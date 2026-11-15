@@ -53,6 +53,8 @@ class MagmaMeteor(services: MegaServices) : AbstractProjectile(services), IAnima
         private var region: TextureRegion? = null
     }
 
+    override val explodesOnDeathFixture = true
+
     // when direction is
     //  - up: rotation = 0
     //  - down: rotation = 180
