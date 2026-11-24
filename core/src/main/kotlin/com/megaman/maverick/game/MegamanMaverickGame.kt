@@ -113,6 +113,7 @@ import com.megaman.maverick.game.players.bots.BotBrain
 import com.megaman.maverick.game.players.bots.FollowBrain
 import com.megaman.maverick.game.players.bots.MegaPlayersPathBrainContext
 import com.megaman.maverick.game.players.bots.PathBrain
+import com.megaman.maverick.game.players.bots.PathBrainDebugShapes
 import com.megaman.maverick.game.screens.ScreenEnum
 import com.megaman.maverick.game.screens.debug.DebugWindow
 import com.megaman.maverick.game.screens.levels.MegaLevelScreen
@@ -152,6 +153,7 @@ class MegamanMaverickGameParams {
     var debugWindow: Boolean = false
     var debugShapes: Boolean = false
     var debugPathfinding: Boolean = false
+    var debugBot: Boolean = false
     var poolChecks: Boolean = false
     var debugText: Boolean = false
     var fixedStepScalar: Float = 1f
@@ -239,6 +241,7 @@ class MegamanMaverickGame(
     private var slot1GamepadInput: GamepadInput? = null
     private var botBrain: BotBrain? = null
     private var pathBrainContext: MegaPlayersPathBrainContext? = null
+    private var pathBrainDebugShapes: PathBrainDebugShapes? = null
     private lateinit var keyboardInput: KeyboardInput
     private val frameBuilders = List(MAX_PLAYERS) { InputFrameBuilder(MegaControllerButton.entries) }
     private val systemFrameBuilder = InputFrameBuilder(SystemButton.entries)
@@ -347,7 +350,16 @@ class MegamanMaverickGame(
         )
         botBrain = when (launch.bot) {
             BotKind.FOLLOW -> FollowBrain(players, clock)
-            BotKind.PATH -> PathBrain(MegaPlayersPathBrainContext(players, clock).also { pathBrainContext = it })
+            BotKind.PATH -> {
+                val context = MegaPlayersPathBrainContext(players, clock)
+                pathBrainContext = context
+                val brain = PathBrain(context, logChanges = params.debugBot)
+                if (params.debugBot) {
+                    pathBrainDebugShapes = PathBrainDebugShapes(brain, context)
+                    GameLogger.tagsToLog.add(PathBrain.TAG)
+                }
+                brain
+            }
             null -> null
         }
 
@@ -611,6 +623,7 @@ class MegamanMaverickGame(
             players.inputs[PlayerSlot(0)] = leaderFrame
             slot1GamepadInput?.let { players.inputs[PlayerSlot(1)] = frameBuilders[1].build(it.held()) }
             botBrain?.let { players.inputs[PlayerSlot(1)] = frameBuilders[1].build(it.held(leaderFrame, delta)) }
+            pathBrainDebugShapes?.addShapes(shapes)
             systemFrameBuilder.build(keyboardInput.systemHeld())
             diagnostics?.endEntry()
 

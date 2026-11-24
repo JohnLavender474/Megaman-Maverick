@@ -39,6 +39,7 @@ object DesktopRunner {
     private const val DEFAULT_DEBUG_WINDOW = false
     private const val DEFAULT_DEBUG_SHAPES = false
     private const val DEFAULT_DEBUG_PATHFINDING = false
+    private const val DEFAULT_DEBUG_BOT = false
     private const val DEFAULT_POOL_CHECKS = false
     private const val DEFAULT_DEBUG_TEXT = false
     private const val DEFAULT_LOG_LEVELS = ""
@@ -130,6 +131,7 @@ object DesktopRunner {
         println("- Fullscreen: " + appArgs.fullScreen)
         println("- Debug Shapes: " + appArgs.debugShapes)
         println("- Debug Pathfinding: " + appArgs.debugPathfinding)
+        println("- Debug Bot: " + appArgs.debugBot)
         println("- Pool Checks: " + appArgs.poolChecks)
         println("- Debug Text: " + appArgs.debugText)
         println("- Log Level: " + appArgs.logLevels)
@@ -162,6 +164,7 @@ object DesktopRunner {
         params.debugWindow = appArgs.debugWindow
         params.debugShapes = appArgs.debugShapes
         params.debugPathfinding = appArgs.debugPathfinding
+        params.debugBot = appArgs.debugBot
         params.poolChecks = appArgs.poolChecks
         params.musicVolume = appArgs.musicVolume
         params.soundVolume = appArgs.soundVolume
@@ -314,6 +317,14 @@ object DesktopRunner {
         var debugPathfinding = DEFAULT_DEBUG_PATHFINDING
 
         @Parameter(
+            names = ["--debugBot"],
+            description = ("With --bot path: draw the ground graph near the bot, the path by link kind and the " +
+                "current link, and log the goal, path and link changes under the PathBrain tag (they print with " +
+                "--logLevels log). Default value = $DEFAULT_DEBUG_BOT.")
+        )
+        var debugBot = DEFAULT_DEBUG_BOT
+
+        @Parameter(
             names = ["--poolChecks"],
             description = ("Poison each pooled scratch object at reclaim (NaN) and never reuse it, so that a " +
                 "scratch object that is kept too long shows at once. Dev runs only. Default value = " +
@@ -453,7 +464,7 @@ object DesktopRunner {
         @Parameter(
             names = ["--bot"],
             description = "Dev option: a bot in slot 1, next to 1 player. Kinds: follow (copies player 1's input " +
-                "with a delay). A session with a bot uses the coop rules, with WARP at the left and right view " +
+                "with a delay), path (walks to player 1 along the ground path). A session with a bot uses the coop rules, with WARP at the left and right view " +
                 "edges, and the camera follows player 1 only. An error with --players 2 or --mode pvp."
         )
         var bot: String? = null

@@ -64,6 +64,8 @@ class GroundPathStrategy(
             goalX = graph.nodeX(goal)
             goalY = graph.nodeY(goal)
         }
+        path.goalColumn = goalX
+        path.goalRow = goalY
 
         stamp++
         heapSize = 0

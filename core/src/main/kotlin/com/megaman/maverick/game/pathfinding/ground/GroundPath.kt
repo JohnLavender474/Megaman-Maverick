@@ -14,6 +14,10 @@ class GroundPath : IPathDebugLines {
 
     var searchCount = 0
         internal set
+    var goalColumn = 0
+        internal set
+    var goalRow = 0
+        internal set
 
     private val debugLines = Array<GameLine>()
 
