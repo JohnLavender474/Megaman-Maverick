@@ -133,7 +133,6 @@ object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
         put(ScreenEnum.SAVE_GAME_SCREEN.name) { SaveGameScreen(it) }
         put(ScreenEnum.SELECT_DIFFICULTY_SCREEN.name) { SelectDifficultyScreen(it) }
         put(ScreenEnum.LEVEL_SELECT_SCREEN.name) { LevelSelectScreenV2(it) }
-        // put(ScreenEnum.ROBOT_MASTER_INTRO_SCREEN.name) { RobotMasterIntroScreenV2(it) }
         put(ScreenEnum.ROBOT_MASTER_INTRO_SCREEN.name) { RobotMasterIntroScreen(it) }
         put(ScreenEnum.GET_WEAPONS_SCREEN.name) { GetWeaponScreen(it) }
         put(ScreenEnum.SIMPLE_INIT_GAME_SCREEN.name) { SimpleInitGameScreen(it) }

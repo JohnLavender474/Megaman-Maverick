@@ -51,7 +51,7 @@ class MockBouncePad(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     companion object {
         const val TAG = "MockBouncePad"
         private const val BOUNCE_ANIM_DUR = 0.5f
-        private const val BOUNCE_IMPULSE = 20f
+        private const val BOUNCE_IMPULSE = 25f
         private val regions = ObjectMap<String, TextureRegion>()
     }
 
