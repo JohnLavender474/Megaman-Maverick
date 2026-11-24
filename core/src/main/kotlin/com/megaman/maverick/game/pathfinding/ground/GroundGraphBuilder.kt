@@ -67,10 +67,11 @@ object GroundGraphBuilder {
             if (!layer.isVisible) return@forEach
             val layerKey = MegaMapLayerBuilders.getLayerKey(layer.name)
             layer.objects.forEach { mapObject ->
+                val name: String? = mapObject.name
                 val grid = when (layerKey) {
                     ConstKeys.BLOCKS -> blockGrid(cells, mapObject)
-                    ConstKeys.SENSORS -> if (DEATH_SENSORS.contains(mapObject.name)) cells.death else null
-                    ConstKeys.HAZARDS -> if (DEATH_HAZARDS.contains(mapObject.name)) cells.death else null
+                    ConstKeys.SENSORS -> if (name != null && DEATH_SENSORS.contains(name)) cells.death else null
+                    ConstKeys.HAZARDS -> if (name != null && DEATH_HAZARDS.contains(name)) cells.death else null
                     else -> null
                 }
                 if (grid != null) markObject(cells, grid, mapObject, cellSize, bounds)

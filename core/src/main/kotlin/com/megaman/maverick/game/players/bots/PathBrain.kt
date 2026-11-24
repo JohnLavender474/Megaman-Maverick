@@ -107,10 +107,17 @@ class PathBrain(private val context: PathBrainContext, private val logChanges: B
         if (currentLink != null || !context.botOnGround) return
 
         // TODO: read threats near the path from BotView before the bot takes a link (178d)
-        val next = if (node == GroundGraph.NO_NODE) {
-            if (path.links.isEmpty) null else path.links.first()
-        } else linkFrom(path, node)
+        val next = if (node == GroundGraph.NO_NODE) firstLinkNearFeet(path, graph) else linkFrom(path, node)
         setLink(graph, next)
+    }
+
+    private fun firstLinkNearFeet(path: GroundPath, graph: GroundGraph): GroundLink? {
+        if (path.links.isEmpty) return null
+        val link = path.links.first()
+        val column = MathUtils.floor(feet.x / graph.cellSize)
+        val row = MathUtils.floor(feet.y / graph.cellSize + ROW_EPSILON)
+        if (graph.nodeX(link.from) != column || abs(graph.nodeY(link.from) - row) > 1) return null
+        return link
     }
 
     private fun linkFrom(path: GroundPath, node: Int): GroundLink? {

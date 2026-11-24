@@ -229,6 +229,20 @@ class PathBrainTest : DescribeSpec({
             rig.brain.currentLink shouldBe link
         }
 
+        it("on ground but on no node, takes no link whose start is away from the bot") {
+            val rig = PathBrainRig("......", "......", "......", "######").also { it.start(0.5f, 1f, 5.5f, 1f) }
+            rig.context.place(3.5f, 2.5f)
+            rig.held() shouldBe 0L
+            rig.brain.currentLink.shouldBeNull()
+        }
+
+        it("on ground but on no node, takes the first link when its start is in the bot's column within one row") {
+            val rig = PathBrainRig("......", "......", "......", "######").also { it.start(0.5f, 1f, 5.5f, 1f) }
+            rig.context.place(0.5f, 2f)
+            rig.held() shouldBe RIGHT
+            rig.graph.nodeX(rig.brain.currentLink.shouldNotBeNull().from) shouldBe 0
+        }
+
         it("drops the link when the bot lands on a node off the link") {
             val rig = flatRig()
             rig.held() shouldBe RIGHT

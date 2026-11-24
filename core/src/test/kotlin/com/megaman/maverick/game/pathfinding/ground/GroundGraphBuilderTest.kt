@@ -130,6 +130,16 @@ class GroundGraphBuilderTest : DescribeSpec({
             graph.linksFrom(2, 4) shouldContainExactly listOf(Triple(GroundLinkKind.WALK, 1 to 4, 1))
         }
 
+        it("skips unnamed objects in the sensors and hazards layers") {
+            val map = map("...", "...", "###")
+            addRect(map.layers, ConstKeys.SENSORS, null, 0, 1)
+            addRect(map.layers, ConstKeys.HAZARDS, null, 1, 1)
+            val graph = build(map)
+
+            graph.nodeAt(0, 1) shouldNotBe GroundGraph.NO_NODE
+            graph.nodeAt(1, 1) shouldNotBe GroundGraph.NO_NODE
+        }
+
         it("gives no node on a spike") {
             val graph = build(map("...", "...", ".^.", "###"))
 

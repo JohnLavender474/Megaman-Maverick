@@ -623,7 +623,7 @@ class MegamanMaverickGame(
             players.inputs[PlayerSlot(0)] = leaderFrame
             slot1GamepadInput?.let { players.inputs[PlayerSlot(1)] = frameBuilders[1].build(it.held()) }
             botBrain?.let { players.inputs[PlayerSlot(1)] = frameBuilders[1].build(it.held(leaderFrame, delta)) }
-            pathBrainDebugShapes?.addShapes(shapes)
+            if (currentScreenKey == ScreenEnum.LEVEL_SCREEN.name) pathBrainDebugShapes?.addShapes(shapes)
             systemFrameBuilder.build(keyboardInput.systemHeld())
             diagnostics?.endEntry()
 

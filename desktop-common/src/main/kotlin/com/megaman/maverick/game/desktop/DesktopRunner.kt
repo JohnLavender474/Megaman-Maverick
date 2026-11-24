@@ -464,8 +464,8 @@ object DesktopRunner {
         @Parameter(
             names = ["--bot"],
             description = "Dev option: a bot in slot 1, next to 1 player. Kinds: follow (copies player 1's input " +
-                "with a delay), path (walks to player 1 along the ground path). A session with a bot uses the coop rules, with WARP at the left and right view " +
-                "edges, and the camera follows player 1 only. An error with --players 2 or --mode pvp."
+                "with a delay), path (walks to player 1 along the ground path). A session with a bot uses the coop " +
+                "rules, with WARP at the left and right view edges, and the camera follows player 1 only. An error with --players 2 or --mode pvp."
         )
         var bot: String? = null
 
