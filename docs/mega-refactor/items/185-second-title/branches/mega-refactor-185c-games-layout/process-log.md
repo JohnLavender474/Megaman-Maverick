@@ -30,3 +30,18 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   `BigAssMaverickRobotOrb.hidden` and `pop()`).
 - Smoke coverage: entity classes before 459 (core) + 10 (LM); after 170 (core) + 289 (Maverick) + 10 (LM).
 - What stays in core and why: `docs/NOTES.md`, "Maverick content left in core".
+
+## 2026-11-24 (step 5, second wave: edge cuts)
+
+- 4 edges cut in one code commit, with all module tests green before the move:
+  `ITitleEntityRules.addBossDamage` (the boss table keeps the 4 damagers of X; `MaverickTitle` adds the other 13
+  with the same values), `IGameTitle.presetBackgrounds` (`MaverickPresetBackgrounds`), the Explosion and
+  Decoration `EntityFactories` factories registered by `MaverickTitle.registerEntityFactories` (shared call sites
+  use `MegaEntityFactory.fetch(X::class)`; `MegaContactRulesTest` mocks `MegaEntityFactory`), and 4 Maverick bosses
+  from `FightPlans` to `MaverickTitle.stageBossFightMusic` (null music, as before).
+- Rescan: 43 more main files freed, moved with `git mv` in a commit with no content change. No test used them.
+- Smoke coverage: 141 (core) + 318 (Maverick) + 10 (LM) = 469 entity classes, as before.
+- Full check (`engine:test core:test core:smokeTest maverick-core:test maverick-core:smokeTest lost-memories-core:test
+  lost-memories-core:smokeTest maverick-desktop:jar lost-memories-desktop:jar detektMain core:verifyRandomRule`):
+  green. Tests: engine 782, core 2092, maverick-core 1005, lost-memories-core 1; smoke cases 163, 320, 12.
+- Edges left and the recommendation: `docs/NOTES.md`, "Maverick content left in core".
