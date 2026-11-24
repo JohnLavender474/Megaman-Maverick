@@ -5,15 +5,58 @@ import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
 import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.common.extensions.gdxArrayOf
+import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.extensions.objectSetOf
+import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.screens.IScreen
+import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.IMusicAsset
-import com.megaman.maverick.game.entities.EntityClassResolver
 import com.megaman.maverick.game.MegamanMaverickGame.RunType
 import com.megaman.maverick.game.PreferenceFiles
-import com.megaman.maverick.game.levels.LevelDefinition
-import com.megaman.maverick.game.levels.MaverickLevelTypes
+import com.megaman.maverick.game.assets.IMusicAsset
+import com.megaman.maverick.game.assets.MusicAsset
+import com.megaman.maverick.game.damage.DamageNegotiation
+import com.megaman.maverick.game.damage.dmgNeg
+import com.megaman.maverick.game.entities.EntityClassResolver
+import com.megaman.maverick.game.entities.EntityType
+import com.megaman.maverick.game.entities.blocks.RocketPlatform
+import com.megaman.maverick.game.entities.bosses.BigAssMaverickRobot
+import com.megaman.maverick.game.entities.bosses.BigAssMaverickRobotHand
+import com.megaman.maverick.game.entities.bosses.DesertMan
+import com.megaman.maverick.game.entities.bosses.ElecDevil
+import com.megaman.maverick.game.entities.bosses.ElecDevilBodyPiece
+import com.megaman.maverick.game.entities.bosses.ElecDevilBodyPieces
+import com.megaman.maverick.game.entities.bosses.ElecDevilClaw
+import com.megaman.maverick.game.entities.bosses.GlacierMan
+import com.megaman.maverick.game.entities.bosses.InfernoMan
+import com.megaman.maverick.game.entities.bosses.MechaDragon
+import com.megaman.maverick.game.entities.bosses.MoonMan
+import com.megaman.maverick.game.entities.bosses.PenguinMiniBoss
+import com.megaman.maverick.game.entities.bosses.ReactorMonkey
+import com.megaman.maverick.game.entities.bosses.SigmaRat
+import com.megaman.maverick.game.entities.bosses.TimberWalker
+import com.megaman.maverick.game.entities.bosses.TimberWoman
+import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
+import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.explosions.BigAssMaverickRobotOrbExplosion
+import com.megaman.maverick.game.entities.explosions.ElecExplosion
+import com.megaman.maverick.game.entities.factories.EntityFactories
+import com.megaman.maverick.game.entities.factories.impl.BlocksFactory
+import com.megaman.maverick.game.entities.factories.impl.BossesFactory
+import com.megaman.maverick.game.entities.factories.impl.EnemiesFactory
+import com.megaman.maverick.game.entities.factories.impl.HazardsFactory
+import com.megaman.maverick.game.entities.factories.impl.ProjectilesFactory
+import com.megaman.maverick.game.entities.factories.impl.SensorsFactory
+import com.megaman.maverick.game.entities.factories.impl.SpecialsFactory
+import com.megaman.maverick.game.entities.hazards.SmallIceCube
+import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
+import com.megaman.maverick.game.entities.projectiles.ElecBall
+import com.megaman.maverick.game.entities.projectiles.FallingIcicle
+import com.megaman.maverick.game.entities.projectiles.Snowhead
+import com.megaman.maverick.game.entities.projectiles.TimberWalkerChipWave
+import com.megaman.maverick.game.entities.projectiles.TimberWalkerLog
+import com.megaman.maverick.game.levels.ILevelRegistry
+import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.screens.ScreenEnum
 import com.megaman.maverick.game.screens.menus.ExtrasScreen
@@ -29,7 +72,7 @@ import com.megaman.maverick.game.screens.other.OpeningScreen
 import com.megaman.maverick.game.screens.other.RobotMasterIntroScreen
 import com.megaman.maverick.game.screens.other.SimpleInitGameScreen
 
-object MaverickTitle : IGameTitle {
+object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
 
     override val saveFileName = PreferenceFiles.MEGAMAN_MAVERICK_SAVE_FILE
 
@@ -37,10 +80,24 @@ object MaverickTitle : IGameTitle {
 
     override val entityPackageRoots: Array<String> = gdxArrayOf(EntityClassResolver.CORE_PACKAGE_ROOT)
 
-    override val stageBossFightMusic = ObjectMap<String, IMusicAsset>()
+    override val stageBossFightMusic = objectMapOf<String, IMusicAsset?>(
+        BigAssMaverickRobot.TAG pairTo MusicAsset.VINNYZ_INTRO_BOSS_MUSIC_INTRO,
+        ElecDevil.TAG pairTo MusicAsset.JX_SHADOW_DEVIL_8BIT_REMIX_MUSIC,
+        TimberWoman.TAG pairTo null,
+        MoonMan.TAG pairTo null,
+        GlacierMan.TAG pairTo null,
+        DesertMan.TAG pairTo null,
+        InfernoMan.TAG pairTo null,
+        SigmaRat.TAG pairTo null,
+        MechaDragon.TAG pairTo null,
+        ReactorMonkey.TAG pairTo null,
+        PenguinMiniBoss.TAG pairTo null,
+        TimberWalker.TAG pairTo null
+    )
 
-    override val levels: OrderedMap<String, LevelDefinition>
-        get() = MaverickLevels.all
+    override val finalBossFightMusic = objectMapOf<String, IMusicAsset>(
+        WilyFinalBoss.TAG pairTo MusicAsset.OUR_BLOOD_BOILS_8_BIT
+    )
 
     override val screenFactories = OrderedMap<String, (MegamanMaverickGame) -> IScreen>().apply {
         put(ScreenEnum.LOGO_SCREEN.name) { LogoScreen(it) }
@@ -69,13 +126,45 @@ object MaverickTitle : IGameTitle {
 
     override val screenOnSettingsBack = ScreenEnum.MAIN_MENU_SCREEN.name
 
-    override fun isExtraLevel(level: LevelDefinition) = level.type == MaverickLevelTypes.EXTRA_LEVEL
+    override fun registerEntityFactories(services: MegaServices) {
+        EntityFactories.factories.put(EntityType.BLOCK, BlocksFactory(services))
+        EntityFactories.factories.put(EntityType.PROJECTILE, ProjectilesFactory(services))
+        EntityFactories.factories.put(EntityType.ENEMY, EnemiesFactory(services))
+        EntityFactories.factories.put(EntityType.BOSS, BossesFactory(services))
+        EntityFactories.factories.put(EntityType.SPECIAL, SpecialsFactory(services))
+        EntityFactories.factories.put(EntityType.HAZARD, HazardsFactory(services))
+        EntityFactories.factories.put(EntityType.SENSOR, SensorsFactory(services))
+    }
 
-    override fun isTestLevel(level: LevelDefinition) = level.type == MaverickLevelTypes.TEST_LEVEL
-
-    override fun usesMarioRules(level: LevelDefinition) = level.type == MaverickLevelTypes.MARIO_LEVEL
-
-    override fun canAlwaysExit(level: LevelDefinition) = isExtraLevel(level) || isTestLevel(level)
+    override fun addPlayerDamage(
+        services: MegaServices,
+        fallbackDamage: (MegaGameEntity) -> Int,
+        out: ObjectMap<String, DamageNegotiation>
+    ) {
+        out.put(BigAssMaverickRobotHand.TAG, dmgNeg(1))
+        out.put(BigAssMaverickRobot.TAG, dmgNeg(1))
+        out.put(BigAssMaverickRobotOrbExplosion.TAG, dmgNeg(1))
+        out.put(BigAssMaverickRobotOrb.TAG, dmgNeg {
+            val owner = (it as BigAssMaverickRobotOrb).owner
+            if (owner is BigAssMaverickRobot || owner is BigAssMaverickRobotHand) 1 else 3
+        })
+        // TODO: consider varied damage per Desert Man damager (item 077)
+        out.put(DesertMan.TAG, dmgNeg(3))
+        out.put(ElecDevil.TAG, dmgNeg(3))
+        out.put(ElecDevilClaw.TAG, dmgNeg(3))
+        out.put(ElecDevilBodyPieces.TAG, dmgNeg(3))
+        out.put(ElecDevilBodyPiece.TAG, dmgNeg(3))
+        out.put(ElecBall.TAG, dmgNeg(3))
+        out.put(ElecExplosion.TAG, dmgNeg(3))
+        out.put(GlacierMan.TAG, dmgNeg(3))
+        out.put(Snowhead.TAG, dmgNeg { if ((it as Snowhead).owner is GlacierMan) 3 else fallbackDamage(it) })
+        out.put(SmallIceCube.TAG, dmgNeg { if ((it as SmallIceCube).owner is GlacierMan) 3 else fallbackDamage(it) })
+        out.put(FallingIcicle.TAG, dmgNeg { if ((it as FallingIcicle).owner is GlacierMan) 3 else fallbackDamage(it) })
+        out.put(RocketPlatform.TAG, dmgNeg(1))
+        out.put(TimberWalker.TAG, dmgNeg(4))
+        out.put(TimberWalkerLog.TAG, dmgNeg(3))
+        out.put(TimberWalkerChipWave.TAG, dmgNeg(2))
+    }
 
     override fun openDefaultStart(game: MegamanMaverickGame) {
         when (game.params.runType) {

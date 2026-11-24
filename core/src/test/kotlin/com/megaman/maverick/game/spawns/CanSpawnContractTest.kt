@@ -1,7 +1,6 @@
 package com.megaman.maverick.game.spawns
 
 import com.maverick.game.engine.common.objects.pairTo
-import com.megaman.maverick.game.titles.MaverickTitle
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.EntityExistenceState
@@ -16,6 +15,7 @@ import com.megaman.maverick.game.entities.items.HealthTank
 import com.megaman.maverick.game.entities.items.HeartTank
 import com.megaman.maverick.game.entities.megaman.constants.MegaHealthTank
 import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
+import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.TestHealthPlayer
 import com.megaman.maverick.game.state.GameState
@@ -57,7 +57,7 @@ class CanSpawnContractTest : DescribeSpec({
 
     describe("the tank canSpawn checks") {
         it("HeartTank rejects a collected tank and writes no field") {
-            val gameState = GameState(MaverickTitle).also { it.addHeartTank(MegaHeartTank.A) }
+            val gameState = GameState(MaverickLevelRegistry).also { it.addHeartTank(MegaHeartTank.A) }
             val tank = HeartTank(testServices(gameState = gameState))
 
             tank.canSpawn(props(ConstKeys.VALUE pairTo "A")) shouldBe false
@@ -66,7 +66,7 @@ class CanSpawnContractTest : DescribeSpec({
         }
 
         it("HealthTank rejects a collected tank and writes no field") {
-            val gameState = GameState(MaverickTitle).also { it.putHealthTank(MegaHealthTank.A) }
+            val gameState = GameState(MaverickLevelRegistry).also { it.putHealthTank(MegaHealthTank.A) }
             val tank = HealthTank(testServices(gameState = gameState))
 
             tank.canSpawn(props(ConstKeys.VALUE pairTo "A")) shouldBe false

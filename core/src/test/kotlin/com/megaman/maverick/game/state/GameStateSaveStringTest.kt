@@ -1,10 +1,10 @@
 package com.megaman.maverick.game.state
 
 import com.megaman.maverick.game.difficulty.DifficultyMode
-import com.megaman.maverick.game.titles.MaverickTitle
 import com.megaman.maverick.game.entities.megaman.constants.MegaEnhancement
 import com.megaman.maverick.game.entities.megaman.constants.MegaHealthTank
 import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
+import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.levels.MaverickLevels
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
@@ -13,7 +13,7 @@ class GameStateSaveStringTest : DescribeSpec({
 
     val saveString = "MOON_MAN,GLACIER_MAN;A,C;B,D;JUMP_BOOST,AIR_DASH_BOOST;42;HARD"
 
-    fun filledState() = GameState(MaverickTitle).apply {
+    fun filledState() = GameState(MaverickLevelRegistry).apply {
         addLevelCompleted(MaverickLevels.GLACIER_MAN)
         addLevelCompleted(MaverickLevels.MOON_MAN)
         addHeartTank(MegaHeartTank.C)
@@ -32,13 +32,13 @@ class GameStateSaveStringTest : DescribeSpec({
         }
 
         it("gives the empty save string for a new state") {
-            GameState(MaverickTitle).toString() shouldBe ";;;;0;NORMAL"
+            GameState(MaverickLevelRegistry).toString() shouldBe ";;;;0;NORMAL"
         }
     }
 
     describe("fromString") {
         it("gives back the same data") {
-            val state = GameState(MaverickTitle)
+            val state = GameState(MaverickLevelRegistry)
             state.fromString(saveString)
 
             state.toString() shouldBe saveString
@@ -54,7 +54,7 @@ class GameStateSaveStringTest : DescribeSpec({
         }
 
         it("ignores whitespace in the string") {
-            val state = GameState(MaverickTitle)
+            val state = GameState(MaverickLevelRegistry)
             state.fromString(" MOON_MAN, GLACIER_MAN ;A,\tC;B ,D;JUMP_BOOST,\nAIR_DASH_BOOST; 42 ; HARD")
 
             state.toString() shouldBe saveString

@@ -1,7 +1,6 @@
 package com.megaman.maverick.game.pathfinding
 
 import com.badlogic.gdx.Gdx
-import com.megaman.maverick.game.titles.MaverickTitle
 import com.badlogic.gdx.Graphics
 import com.badlogic.gdx.maps.MapObjects
 import com.badlogic.gdx.maps.tiled.TiledMap
@@ -19,6 +18,7 @@ import com.maverick.game.engine.world.pathfinding.IBodyCells
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.levels.LevelState
+import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotContain
@@ -58,7 +58,7 @@ class MegaPathfinderFactoryTest : DescribeSpec({
         }
     ).apply { putProperty(ConstKeys.ALLOW_OUT_OF_BOUNDS, false) }
 
-    fun level(width: Int = 10) = LevelState(MaverickTitle).apply {
+    fun level(width: Int = 10) = LevelState(MaverickLevelRegistry).apply {
         worldContainer = SimpleGridWorldContainer(ConstVals.PPM)
         tiledMapLoadResult = mapResult(width)
     }
@@ -98,7 +98,7 @@ class MegaPathfinderFactoryTest : DescribeSpec({
         }
 
         it("gives no snapshot when no level is loaded") {
-            val factory = MegaPathfinderFactory(LevelState(MaverickTitle).apply { tiledMapLoadResult = mapResult(10) }, source)
+            val factory = MegaPathfinderFactory(LevelState(MaverickLevelRegistry).apply { tiledMapLoadResult = mapResult(10) }, source)
             factory.getPathfinder(params()).call()
             seen.first().shouldBeNull()
         }

@@ -7,6 +7,7 @@ import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.resolveLaunchOptions
 import com.megaman.maverick.game.screens.CoreScreenKeys
 import com.megaman.maverick.game.state.GameState
+import com.megaman.maverick.game.titles.TestGameTitle
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe

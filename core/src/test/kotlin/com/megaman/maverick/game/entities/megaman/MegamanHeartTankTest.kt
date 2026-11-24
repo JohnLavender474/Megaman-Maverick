@@ -1,7 +1,5 @@
 package com.megaman.maverick.game.entities.megaman
 
-import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.titles.MaverickTitle
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.points.PointsComponent
 import com.megaman.maverick.game.ConstKeys
@@ -9,7 +7,9 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
+import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.state.GameState
+import com.megaman.maverick.game.testServices
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every
@@ -22,7 +22,7 @@ class MegamanHeartTankTest : DescribeSpec({
     lateinit var megaman: Megaman
 
     beforeEach {
-        state = GameState(MaverickTitle)
+        state = GameState(MaverickLevelRegistry)
         val services = testServices(engine = mockk<GameEngine>(relaxed = true), gameState = state)
 
         megaman = Megaman(services)

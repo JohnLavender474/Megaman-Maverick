@@ -125,7 +125,6 @@ import com.megaman.maverick.game.state.GameSettings
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.state.Performance
 import com.megaman.maverick.game.titles.IGameTitle
-import com.megaman.maverick.game.titles.MaverickTitle
 import com.megaman.maverick.game.utils.AsyncFileWriter
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getMusics
@@ -170,7 +169,7 @@ class MegamanMaverickGameParams {
     var loadKeyboardPrefs: Boolean = false
     var resetBindings: Boolean = false
     var launchOptions: LaunchOptions = LaunchOptions()
-    var title: IGameTitle = MaverickTitle
+    lateinit var title: IGameTitle
 }
 
 class MegamanMaverickGame(
@@ -462,13 +461,15 @@ class MegamanMaverickGame(
             cameraController,
             launch.rules,
             @Suppress("ForbiddenMethodCall") SeededRandom(launch.randSeed ?: System.currentTimeMillis()),
-            EntityClassResolver(params.title.entityPackageRoots)
+            EntityClassResolver(params.title.entityPackageRoots),
+            params.title
         )
 
         MegaEntityFactory.init(services)
 
         // TODO: should replace EntityFactories with MegaEntityFactory
         EntityFactories.initialize(services)
+        params.title.registerEntityFactories(services)
 
         for (i in 0 until launch.slots) {
             val megaman = Megaman(services)

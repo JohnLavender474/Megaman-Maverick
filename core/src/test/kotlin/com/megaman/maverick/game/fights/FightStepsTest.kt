@@ -3,6 +3,7 @@ package com.megaman.maverick.game.fights
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.common.extensions.objectSetOf
+import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
@@ -12,7 +13,6 @@ import com.maverick.game.engine.systems.GameSystem
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.MusicAsset
-import com.maverick.game.engine.common.objects.Properties
 import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.state.BossComponent
@@ -23,6 +23,7 @@ import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.SecondPlayerEntity
 import com.megaman.maverick.game.screens.levels.stats.BossHealthHandler
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.titles.MaverickTitle
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotContain
@@ -30,7 +31,6 @@ import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import com.megaman.maverick.game.titles.MaverickTitle
 
 private val LEVEL_MUSIC = MusicAsset.MMX6_BOSS_FIGHT_MUSIC
 
@@ -90,7 +90,7 @@ private class StageFight(
         if (bossKey != null) it.put("${ConstKeys.BOSS}_${ConstKeys.KEY}", bossKey)
     }
 
-    val plan = FightPlans.find(bossName, mapProps, MaverickTitle.stageBossFightMusic)
+    val plan = FightPlans.find(bossName, mapProps, MaverickTitle.stageBossFightMusic, MaverickTitle.finalBossFightMusic)
     val fight = Fight(boss, plan, services, bar) { LEVEL_MUSIC }
 
     init {

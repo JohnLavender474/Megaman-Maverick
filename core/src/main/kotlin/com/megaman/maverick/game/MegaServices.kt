@@ -19,6 +19,7 @@ import com.megaman.maverick.game.state.GameClock
 import com.megaman.maverick.game.state.GameSettings
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.state.SessionRules
+import com.megaman.maverick.game.titles.ITitleEntityRules
 
 class MegaServices(
     val engine: GameEngine,
@@ -38,5 +39,6 @@ class MegaServices(
     val cameraController: CameraController,
     val rules: SessionRules,
     val random: GameRandom,
-    val entityClassResolver: EntityClassResolver
+    val entityClassResolver: EntityClassResolver,
+    val titleEntityRules: ITitleEntityRules
 )

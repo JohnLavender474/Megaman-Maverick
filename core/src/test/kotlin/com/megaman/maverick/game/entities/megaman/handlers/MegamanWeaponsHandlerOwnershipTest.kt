@@ -1,19 +1,19 @@
 package com.megaman.maverick.game.entities.megaman.handlers
 
-import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.titles.MaverickTitle
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
+import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.levels.MaverickLevels
+import com.megaman.maverick.game.players.PlayerCharacter
 import com.megaman.maverick.game.state.GameState
+import com.megaman.maverick.game.testServices
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.unmockkAll
-import com.megaman.maverick.game.players.PlayerCharacter
 
 class MegamanWeaponsHandlerOwnershipTest : DescribeSpec({
 
@@ -21,7 +21,7 @@ class MegamanWeaponsHandlerOwnershipTest : DescribeSpec({
     lateinit var handler: MegamanWeaponsHandler
 
     beforeEach {
-        state = GameState(MaverickTitle)
+        state = GameState(MaverickLevelRegistry)
         val services = testServices(gameState = state)
         val megaman = mockk<Megaman>(relaxed = true)
         every { megaman.services } returns services

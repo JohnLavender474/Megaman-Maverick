@@ -1,7 +1,6 @@
 package com.megaman.maverick.game.screens.levels
 
 import com.badlogic.gdx.utils.Array
-import com.megaman.maverick.game.titles.MaverickTitle
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.behaviors.BehaviorsSystem
 import com.maverick.game.engine.controller.ControllerSystem
@@ -16,11 +15,12 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.entities.currentHealth
-import com.megaman.maverick.game.entities.translateHealth
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.constants.MegaHealthTank
 import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
+import com.megaman.maverick.game.entities.translateHealth
+import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.screens.levels.stats.PlayerStatsHandler
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.testServices
@@ -39,7 +39,7 @@ private class PauseRig {
     val groups = GroupsSystem()
     val systems = Array<GameSystem>().apply { addAll(controller, behaviors, motion, updatables, sprites, groups) }
 
-    val state = GameState(MaverickTitle)
+    val state = GameState(MaverickLevelRegistry)
     val megaman: Megaman
     val handler: LevelStateHandler
     val stats: PlayerStatsHandler

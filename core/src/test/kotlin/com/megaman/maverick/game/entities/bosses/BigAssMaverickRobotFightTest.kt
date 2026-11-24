@@ -5,19 +5,20 @@ import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.Animator
 import com.maverick.game.engine.audio.AudioComponent
-import com.maverick.game.engine.drawables.sprites.SpritesComponent
-import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Position
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.damage.IDamagerEntity
+import com.maverick.game.engine.drawables.sprites.SpritesComponent
+import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.difficulty.DifficultyMode
+import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.BigAssMaverickRobotTuning
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.HandSide
@@ -30,9 +31,9 @@ import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
 import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb.OrbColor
 import com.megaman.maverick.game.entities.projectiles.InvalidOrbSupplierException
 import com.megaman.maverick.game.entities.state.BossPhase
-import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.players.PlayerDamageNegotiator
+import com.megaman.maverick.game.titles.MaverickTitle
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getPositionPoint
 import io.kotest.assertions.throwables.shouldThrow
@@ -90,7 +91,7 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
     }
 
     beforeEach {
-        rig = BossRig()
+        rig = BossRig(titleEntityRules = MaverickTitle)
         place(322f, 55f)
         boss = BigAssMaverickRobot(rig.services)
         boss.spawn(

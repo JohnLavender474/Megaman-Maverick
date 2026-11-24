@@ -1,6 +1,7 @@
 package com.megaman.lostmemories
 
 import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
 import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.common.extensions.gdxArrayOf
@@ -12,10 +13,13 @@ import com.megaman.lostmemories.entities.bosses.MockBossB
 import com.megaman.lostmemories.screens.LostMemoriesLevelPickerScreen
 import com.megaman.lostmemories.screens.LostMemoriesSplashScreen
 import com.megaman.lostmemories.screens.LostMemoriesTitleMenuScreen
+import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.assets.IMusicAsset
 import com.megaman.maverick.game.assets.MusicAsset
+import com.megaman.maverick.game.damage.DamageNegotiation
 import com.megaman.maverick.game.entities.EntityClassResolver
+import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.levels.LevelDefinition
 import com.megaman.maverick.game.titles.IGameTitle
 
@@ -39,6 +43,8 @@ object LostMemoriesTitle : IGameTitle {
         MockBossA.TAG pairTo MusicAsset.MMX6_BOSS_FIGHT_MUSIC,
         MockBossB.TAG pairTo MusicAsset.MMX5_BOSS_FIGHT_MUSIC
     )
+
+    override val finalBossFightMusic = ObjectMap<String, IMusicAsset>()
 
     override val levels: OrderedMap<String, LevelDefinition>
         get() = LostMemoriesLevels.all
@@ -70,4 +76,12 @@ object LostMemoriesTitle : IGameTitle {
     override fun openDefaultStart(game: MegamanMaverickGame) {
         game.setCurrentScreen(LOST_MEMORIES_SPLASH)
     }
+
+    override fun registerEntityFactories(services: MegaServices) = Unit
+
+    override fun addPlayerDamage(
+        services: MegaServices,
+        fallbackDamage: (MegaGameEntity) -> Int,
+        out: ObjectMap<String, DamageNegotiation>
+    ) = Unit
 }

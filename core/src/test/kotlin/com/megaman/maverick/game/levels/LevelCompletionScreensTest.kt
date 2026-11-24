@@ -1,11 +1,11 @@
 package com.megaman.maverick.game.levels
 
 import com.badlogic.gdx.utils.OrderedSet
-import com.megaman.maverick.game.screens.CoreScreenKeys
-import com.megaman.maverick.game.titles.MaverickTitle
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
-import com.megaman.maverick.game.weapons.WeaponDef
+import com.megaman.maverick.game.levels.MaverickLevelRegistry
+import com.megaman.maverick.game.screens.CoreScreenKeys
 import com.megaman.maverick.game.screens.ScreenEnum
+import com.megaman.maverick.game.weapons.WeaponDef
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 
@@ -59,9 +59,9 @@ class LevelCompletionScreensTest : DescribeSpec({
         MaverickLevels.X6_INTRO to ScreenEnum.EXTRAS_SCREEN.name
     )
 
-    fun noWeapons() = LevelState(MaverickTitle)
+    fun noWeapons() = LevelState(MaverickLevelRegistry)
 
-    fun withWeapons() = LevelState(MaverickTitle).apply {
+    fun withWeapons() = LevelState(MaverickLevelRegistry).apply {
         weaponsAttained = OrderedSet<WeaponDef<*>>().apply { add(MegamanWeapons.NEEDLE_SPIN) }
     }
 

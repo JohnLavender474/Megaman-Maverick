@@ -5,16 +5,16 @@ import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.players.IPlayer
 import com.megaman.maverick.game.MegamanMaverickGame
+import com.megaman.maverick.game.MegamanMaverickGameParams
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.fights.FightPlans
 import com.megaman.maverick.game.screens.ScreenEnum
 import com.megaman.maverick.game.screens.levels.stats.BossHealthHandler
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.titles.MaverickTitle
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
-import com.megaman.maverick.game.MegamanMaverickGameParams
-import com.megaman.maverick.game.titles.MaverickTitle
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -31,7 +31,7 @@ private fun gameWithLivePlayer() = mockk<MegamanMaverickGame>(relaxed = true).al
 
 private fun MegaLevelScreen.ownFight(boss: AbstractBoss) =
     fights.start(
-        boss, FightPlans.find("BigAssMaverickRobot", Properties(), MaverickTitle.stageBossFightMusic), testServices(), mockk<BossHealthHandler>(relaxed = true)
+        boss, FightPlans.find("BigAssMaverickRobot", Properties(), MaverickTitle.stageBossFightMusic, MaverickTitle.finalBossFightMusic), testServices(), mockk<BossHealthHandler>(relaxed = true)
     ) { null }
 
 class MegaLevelScreenEventsTest : DescribeSpec({
