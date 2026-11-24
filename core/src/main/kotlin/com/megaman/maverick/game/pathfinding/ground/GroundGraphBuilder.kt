@@ -209,10 +209,7 @@ object GroundGraphBuilder {
     }
 
     private fun findLandingRow(cells: Cells, column: Int, fromRow: Int): Int {
-        for (row in fromRow - 1 downTo 0) {
-            if (cells.isDeath(column, row)) return -1
-            if (cells.isFloor(column, row)) return row + 1
-        }
+        for (row in fromRow - 1 downTo 0) if (cells.isFloor(column, row)) return row + 1
         return -1
     }
 

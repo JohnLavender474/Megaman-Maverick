@@ -123,6 +123,13 @@ class GroundGraphBuilderTest : DescribeSpec({
             graph.linksFrom(4, 2) shouldContainExactly listOf(Triple(GroundLinkKind.WALK, 5 to 2, 5))
         }
 
+        it("gives no fall link through a death area in the fall column") {
+            val graph = build(map("......", "......", "###x..", "###...", "###...", "######"))
+
+            graph.nodeAt(3, 1) shouldNotBe GroundGraph.NO_NODE
+            graph.linksFrom(2, 4) shouldContainExactly listOf(Triple(GroundLinkKind.WALK, 1 to 4, 1))
+        }
+
         it("gives no node on a spike") {
             val graph = build(map("...", "...", ".^.", "###"))
 
