@@ -7,7 +7,7 @@
 <body>
 <main>
   <header>
-    <p class="eyebrow">Item 178 · Branch 178b · Objectives O8, O2, O4 · <span class="chip warn">draft</span></p>
+    <p class="eyebrow">Item 178 · Branch 178b · Objectives O8, O2, O4 · <span class="chip ok">approved 2026-11-24</span></p>
     <h1>The bot walks to P1 by path</h1>
     <p class="lead">Each pathfinding entity chooses a search strategy. Today's grid search becomes the flyer strategy. A new ground strategy searches a walk-and-fall graph built from the TMX at level load, and a new bot brain follows that path with button presses.</p>
     <p class="meta"><b>In play:</b> with <code>--bot path</code>, the bot walks and drops down ledges to reach P1 and never walks into a death pit. No change for flyers, <code>--bot follow</code> or normal play.</p>
@@ -62,24 +62,12 @@ PathfindingComponent(GroundPathStrategy(levelState.groundGraph!!, from = { bot.s
   </section>
 
   <section>
-    <div class="sec-head"><p class="ve-label caps">Decisions</p><h2>4 decisions</h2></div>
+    <div class="sec-head"><p class="ve-label caps">Decisions</p><h2>4 decisions, all answered</h2></div>
     <p>The item plan of 2026-11-23 also put perception (<code>WorldQuery</code> with an area query and line of sight, <code>BotView</code>, <code>RoomStaticMap</code>) in this branch. A WALK and FALL follower has no use for line of sight or an area query, and the ground graph is already the static map of the TMX.</p>
-    <ve-ask id="d1" q="D1 · Where does the choice of search live?">
-      <ve-opt value="a" default>The strategy object on the component. The entity builds it from session objects. Matches "the component or entity chooses".</ve-opt>
-      <ve-opt value="b">A sealed query type on the component, and one system-wide factory that dispatches on it. Fewer new objects, but a <code>when</code> grows with each strategy.</ve-opt>
-    </ve-ask>
-    <ve-ask id="d2" q="D2 · Perception (WorldQuery, BotView, line of sight) in 178b?">
-      <ve-opt value="a" default>Move it to 178d, where threats and targets are its first caller. 178b keeps the TMX graph only. Follows "code only with a production caller".</ve-opt>
-      <ve-opt value="b">Keep it in 178b as planned on 2026-11-23. The branch adds API that nothing calls until 178d.</ve-opt>
-    </ve-ask>
-    <ve-ask id="d3" q="D3 · How does a launch choose the path brain?">
-      <ve-opt value="a" default>New <code>--bot path</code>. <code>--bot follow</code> stays as it is, so the two brains can be compared, and the follow checks of 178a stay valid.</ve-opt>
-      <ve-opt value="b">The path brain replaces the input copy under <code>--bot follow</code>. One brain less, but the 178a behavior goes.</ve-opt>
-    </ve-ask>
-    <ve-ask id="d4" q="D4 · Which thread runs the ground search?">
-      <ve-opt value="a" default>Always on the main thread, also with <code>--pathfinding async</code>. The graph is small and fixed, and the result is the same on every run, which the course tests of 178i need. Cost measured with <code>--diagnostics</code>.</ve-opt>
-      <ve-opt value="b">Follow <code>--pathfinding</code> like the flyers. The result arrives on a wall-clock frame, as today for flyers, until item 010.</ve-opt>
-    </ve-ask>
+    <p><b>D1 · Where does the choice of search live?</b> <span class="chip ok">Chosen</span> The strategy object on the component.</p>
+    <p><b>D2 · Perception (WorldQuery, BotView, line of sight) in 178b?</b> <span class="chip ok">Chosen</span> Move it to 178d, its first caller. TODOs in the code at the places that will use it.</p>
+    <p><b>D3 · How does a launch choose the path brain?</b> <span class="chip ok">Chosen</span> New <code>--bot path</code>; <code>--bot follow</code> stays.</p>
+    <p><b>D4 · Which thread runs the ground search?</b> <span class="chip ok">Chosen</span> Always on the main thread.</p>
   </section>
 
   <section>

@@ -2,8 +2,8 @@
 
 What this branch changes and why, and its contract. Claude's record; the owner approves the brief.
 
-- Status: draft
-- Approved: no
+- Status: approved
+- Approved: 2026-11-24 (brief D1 to D4, all as recommended)
 
 ## Goal
 
@@ -115,7 +115,7 @@ Scan notes: `temp/mega-refactor-178b-ground-pathfinding/scan-tmx-and-hooks.md` (
 - Moving platforms, gates, toggled, breakable and sinking blocks, timed hazards (`178k`).
 - The room graph, goals other than "go to P1", and the bot as the camera focus (`178j`, open question in the item).
 - Combat, threats and target choice (`178d`).
-- `WorldQuery`, `BotView`, line of sight (see decision D2 in the brief).
+- `WorldQuery`, `BotView`, line of sight (`178d`, D2); `TODO`s at the places in the path brain that will use them.
 - A deterministic tick for the brain or the async results (`010`).
 - Changes to `FollowBrain` other than the `BotBrain` interface.
 
@@ -163,7 +163,15 @@ Scan notes: `temp/mega-refactor-178b-ground-pathfinding/scan-tmx-and-hooks.md` (
 
 ## Open questions
 
-The brief decisions D1 to D4.
+None.
+
+## Decisions (brief, 2026-11-24)
+
+- D1: the strategy object sits on `PathfindingComponent`; the entity builds it from session objects.
+- D2: perception (`WorldQuery`, `BotView`, line of sight) moves to `178d`, its first caller. Owner: put `TODO`s in the
+  code at the places that will use it.
+- D3: new `--bot path`; `--bot follow` stays unchanged.
+- D4: the ground search always runs on the main thread, also with `--pathfinding async`.
 
 # Contract
 
