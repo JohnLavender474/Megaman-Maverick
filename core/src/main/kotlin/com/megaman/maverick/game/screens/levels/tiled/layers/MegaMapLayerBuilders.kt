@@ -43,7 +43,7 @@ class MegaMapLayerBuilders(private val mapLayerParams: MegaMapLayerBuildersParam
         ConstKeys.FOREGROUNDS pairTo { ForegroundLayerBuilder(mapLayerParams) },
         ConstKeys.HAZARDS pairTo { SpawnersLayerBuilder(mapLayerParams) },
         ConstKeys.SPECIALS pairTo { SpawnersLayerBuilder(mapLayerParams) },
-        ConstKeys.SENSORS pairTo { SensorsLayerBuilder() },
+        ConstKeys.SENSORS pairTo { SensorsLayerBuilder(mapLayerParams) },
         ConstKeys.DECORATIONS pairTo { SpawnersLayerBuilder(mapLayerParams) },
         ConstKeys.PROJECTILES pairTo { SpawnersLayerBuilder(mapLayerParams) }
     )

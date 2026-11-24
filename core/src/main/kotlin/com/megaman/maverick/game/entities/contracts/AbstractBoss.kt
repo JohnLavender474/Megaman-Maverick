@@ -24,6 +24,7 @@ import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.IMusicAsset
 import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.damage.DamageNegotiation
@@ -93,7 +94,7 @@ abstract class AbstractBoss(
             ReactorExplosion::class pairTo dmgNeg(1)
         )
 
-        private val DEFAULT_BOSS_BATTLE_MUSIC = MusicAsset.MMX6_BOSS_FIGHT_MUSIC.name
+        private val DEFAULT_BOSS_BATTLE_MUSIC = MusicAsset.MMX6_BOSS_FIGHT_MUSIC
     }
 
     open val healthPhases = 1
@@ -275,8 +276,12 @@ abstract class AbstractBoss(
 
         if (playBossMusic()) {
             try {
-                val musicStr = getOrDefaultProperty(ConstKeys.MUSIC, DEFAULT_BOSS_BATTLE_MUSIC, String::class)
-                val ass = MusicAsset.valueOf(musicStr.uppercase())
+                val ass = when (val music = getProperty(ConstKeys.MUSIC)) {
+                    null -> DEFAULT_BOSS_BATTLE_MUSIC
+                    is IMusicAsset -> music
+                    is String -> MusicAsset.valueOf(music.uppercase())
+                    else -> throw IllegalStateException("The music prop is not a music asset or a music name")
+                }
                 services.audio.playMusic(ass, ass.loop)
             } catch (e: Exception) {
                 throw Exception("Failed to play music. Music prop: ${getProperty(ConstKeys.MUSIC)}.", e)

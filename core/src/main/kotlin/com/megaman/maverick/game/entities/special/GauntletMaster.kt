@@ -143,7 +143,7 @@ class GauntletMaster(services: MegaServices) : MegaGameEntity(services), IEventL
                 )
             }
 
-            val clazz = MegaEntityFactory.getEntityClass(EntityType.ENEMY, value.name)
+            val clazz = services.entityClassResolver.resolve(EntityType.ENEMY, value.name)
 
             val waveNumber = match.groupValues[1].toInt()
             val enemyNumber = match.groupValues[2].toInt()

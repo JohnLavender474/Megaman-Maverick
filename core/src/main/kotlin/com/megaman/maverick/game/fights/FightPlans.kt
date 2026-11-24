@@ -1,9 +1,11 @@
 package com.megaman.maverick.game.fights
 
+import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.state.Step
 import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.assets.IMusicAsset
 import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.entities.bosses.BigAssMaverickRobot
 import com.megaman.maverick.game.entities.bosses.D1000
@@ -27,7 +29,7 @@ import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 
 object FightPlans {
 
-    fun find(bossName: String, props: Properties): FightPlan {
+    fun find(bossName: String, props: Properties, titleStageBossFightMusic: ObjectMap<String, IMusicAsset>): FightPlan {
         val music = when (bossName) {
             BigAssMaverickRobot.TAG -> MusicAsset.VINNYZ_INTRO_BOSS_MUSIC_INTRO
             D1000.TAG -> MusicAsset.MMX6_D1000_MUSIC
@@ -38,7 +40,7 @@ object FightPlans {
             SigmaRat.TAG,
             MoonHead.TAG, MechaDragon.TAG, ReactorMonkey.TAG, PenguinMiniBoss.TAG, TimberWalker.TAG -> null
             WilyFinalBoss.TAG -> return finalBossPlan()
-            else -> throw MissingFightPlanException(bossName)
+            else -> titleStageBossFightMusic.get(bossName) ?: throw MissingFightPlanException(bossName)
         }
 
         val gateKey = props.get("${ConstKeys.BOSS}_${ConstKeys.KEY}", String::class)
@@ -51,14 +53,14 @@ object FightPlans {
 
     fun resolve(plan: FightPlan, spawnProps: Properties) {
         val music = plan.music ?: return
-        spawnProps.put(ConstKeys.MUSIC, music.name)
+        spawnProps.put(ConstKeys.MUSIC, music)
     }
 
-    private fun standardBossPlan(music: MusicAsset?, gateKey: String?) = stageBossPlan(music, gateKey, LevelVictory)
+    private fun standardBossPlan(music: IMusicAsset?, gateKey: String?) = stageBossPlan(music, gateKey, LevelVictory)
 
     private fun finalBossPlan() = stageBossPlan(MusicAsset.OUR_BLOOD_BOILS_8_BIT, null)
 
-    private fun midBossPlan(music: MusicAsset?, gateKey: String?) =
+    private fun midBossPlan(music: IMusicAsset?, gateKey: String?) =
         stageBossPlan(music, gateKey, UnlockGate, ResumeAfterMidBoss, AwaitBossGone)
 
     private fun miniBossPlan(gateKey: String?) = FightPlan(
@@ -80,7 +82,7 @@ object FightPlans {
         gateKey = gateKey
     )
 
-    private fun stageBossPlan(music: MusicAsset?, gateKey: String?, vararg exit: Step<Fight>) = FightPlan(
+    private fun stageBossPlan(music: IMusicAsset?, gateKey: String?, vararg exit: Step<Fight>) = FightPlan(
         intro = gdxArrayOf(
             AwaitBossReady,
             HoldWorld,

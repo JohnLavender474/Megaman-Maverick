@@ -31,7 +31,7 @@ private fun gameWithLivePlayer() = mockk<MegamanMaverickGame>(relaxed = true).al
 
 private fun MegaLevelScreen.ownFight(boss: AbstractBoss) =
     fights.start(
-        boss, FightPlans.find("BigAssMaverickRobot", Properties()), testServices(), mockk<BossHealthHandler>(relaxed = true)
+        boss, FightPlans.find("BigAssMaverickRobot", Properties(), MaverickTitle.stageBossFightMusic), testServices(), mockk<BossHealthHandler>(relaxed = true)
     ) { null }
 
 class MegaLevelScreenEventsTest : DescribeSpec({

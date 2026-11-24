@@ -30,6 +30,7 @@ import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import com.megaman.maverick.game.titles.MaverickTitle
 
 private val LEVEL_MUSIC = MusicAsset.MMX6_BOSS_FIGHT_MUSIC
 
@@ -89,7 +90,7 @@ private class StageFight(
         if (bossKey != null) it.put("${ConstKeys.BOSS}_${ConstKeys.KEY}", bossKey)
     }
 
-    val plan = FightPlans.find(bossName, mapProps)
+    val plan = FightPlans.find(bossName, mapProps, MaverickTitle.stageBossFightMusic)
     val fight = Fight(boss, plan, services, bar) { LEVEL_MUSIC }
 
     init {

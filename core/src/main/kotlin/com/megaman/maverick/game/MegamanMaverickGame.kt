@@ -77,6 +77,8 @@ import com.maverick.game.engine.world.body.IFixture
 import com.maverick.game.engine.world.contacts.ContactRuleDispatcher
 import com.megaman.maverick.game.MegamanMaverickGame.RunType
 import com.megaman.maverick.game.assets.IAsset
+import com.megaman.maverick.game.assets.IMusicAsset
+import com.megaman.maverick.game.assets.ISoundAsset
 import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
@@ -84,6 +86,7 @@ import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.controllers.ScreenController
 import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
+import com.megaman.maverick.game.entities.EntityClassResolver
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.decorations.UnderWaterBubble
@@ -435,8 +438,8 @@ class MegamanMaverickGame(
     }
 
     private fun postCreate() {
-        val sounds = OrderedMap<SoundAsset, Sound>()
-        val music = OrderedMap<MusicAsset, Music>()
+        val sounds = OrderedMap<ISoundAsset, Sound>()
+        val music = OrderedMap<IMusicAsset, Music>()
         audio = MegaAudioManager(assets.getSounds(sounds), assets.getMusics(music))
         audio.musicVolume = params.musicVolume
         audio.soundVolume = params.soundVolume
@@ -458,7 +461,8 @@ class MegamanMaverickGame(
             cameraView,
             cameraController,
             launch.rules,
-            @Suppress("ForbiddenMethodCall") SeededRandom(launch.randSeed ?: System.currentTimeMillis())
+            @Suppress("ForbiddenMethodCall") SeededRandom(launch.randSeed ?: System.currentTimeMillis()),
+            EntityClassResolver(params.title.entityPackageRoots)
         )
 
         MegaEntityFactory.init(services)
@@ -917,6 +921,8 @@ class MegamanMaverickGame(
         queuedAssets.addAll(MusicAsset.valuesAsIAssetArray())
         queuedAssets.addAll(SoundAsset.valuesAsIAssetArray())
         queuedAssets.addAll(TextureAsset.valuesAsIAssetArray())
+        // TODO: a title adds its own sounds, music and atlases here (and to getSounds and getMusics) when it has one;
+        //  Lost Memories has none yet (item 185)
 
         assets.setLoader(TiledMap::class.java, TmxMapLoader(InternalFileHandleResolver()))
         params.title.levels.values().forEach { queuedAssets.add(it) }

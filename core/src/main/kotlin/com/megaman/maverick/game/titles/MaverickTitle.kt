@@ -1,10 +1,15 @@
 package com.megaman.maverick.game.titles
 
+import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
 import com.badlogic.gdx.utils.OrderedMap
+import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.screens.IScreen
 import com.megaman.maverick.game.MegamanMaverickGame
+import com.megaman.maverick.game.assets.IMusicAsset
+import com.megaman.maverick.game.entities.EntityClassResolver
 import com.megaman.maverick.game.MegamanMaverickGame.RunType
 import com.megaman.maverick.game.PreferenceFiles
 import com.megaman.maverick.game.levels.LevelDefinition
@@ -29,6 +34,10 @@ object MaverickTitle : IGameTitle {
     override val saveFileName = PreferenceFiles.MEGAMAN_MAVERICK_SAVE_FILE
 
     override val playerSettingsFileName = PreferenceFiles.MEGAMAN_MAVERICK_PLAYER_SETTINGS
+
+    override val entityPackageRoots: Array<String> = gdxArrayOf(EntityClassResolver.CORE_PACKAGE_ROOT)
+
+    override val stageBossFightMusic = ObjectMap<String, IMusicAsset>()
 
     override val levels: OrderedMap<String, LevelDefinition>
         get() = MaverickLevels.all

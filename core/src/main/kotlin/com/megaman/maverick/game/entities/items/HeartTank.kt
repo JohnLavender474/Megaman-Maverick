@@ -33,7 +33,6 @@ import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.blocks.FeetRiseSinkBlock
 import com.megaman.maverick.game.entities.contracts.ILightSource
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.events.PlayerEventKeys
@@ -139,9 +138,7 @@ class HeartTank(services: MegaServices) : AbstractItem(services), ISpritesEntity
             val props = it.properties.toProps()
 
             val entityType = EntityType.valueOf(props.get(ConstKeys.ENTITY_TYPE, String::class)!!.uppercase())
-            val key = entityType.getFullyQualifiedName(it.name)
-
-            val entity = MegaEntityFactory.fetch(key, MegaGameEntity::class)!!
+            val entity = MegaEntityFactory.fetch(services.entityClassResolver.resolve(entityType, it.name))!!
             entity.spawn(props)
         }
 

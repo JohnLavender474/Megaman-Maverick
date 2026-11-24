@@ -759,7 +759,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
                 val bossMapObject = bossRoom.properties.get(ConstKeys.OBJECT, RectangleMapObject::class.java)
                 val bossSpawnProps = bossMapObject.properties.toProps()
 
-                val plan = FightPlans.find(bossMapObject.name, bossSpawnProps)
+                val plan = FightPlans.find(bossMapObject.name, bossSpawnProps, game.params.title.stageBossFightMusic)
 
                 // if this fight ends the level, then check if the victory event should be triggered (when the
                 // boss is already defeated)

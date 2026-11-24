@@ -15,6 +15,7 @@ import com.maverick.game.engine.common.random.SeededRandom
 import com.maverick.game.engine.events.EventsManager
 import com.maverick.game.engine.groups.GroupsSystem
 import com.megaman.maverick.game.audio.MegaAudioManager
+import com.megaman.maverick.game.entities.EntityClassResolver
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.levels.LevelState
 import com.megaman.maverick.game.players.MegaPlayers
@@ -45,7 +46,8 @@ fun testServices(
     gameCamera: ICameraView = CameraView(OrthographicCamera()),
     cameraController: CameraController = CameraController(OrthographicCamera()),
     rules: SessionRules = GameMode.SINGLE.rules,
-    random: GameRandom = SeededRandom(Random(1L))
+    random: GameRandom = SeededRandom(Random(1L)),
+    entityClassResolver: EntityClassResolver = EntityClassResolver(MaverickTitle.entityPackageRoots)
 ) = MegaServices(
     engine,
     events,
@@ -63,5 +65,6 @@ fun testServices(
     gameCamera,
     cameraController,
     rules,
-    random
+    random,
+    entityClassResolver
 )

@@ -11,6 +11,7 @@ import com.maverick.game.engine.common.random.GameRandom
 import com.maverick.game.engine.events.EventsManager
 import com.maverick.game.engine.groups.GroupsSystem
 import com.megaman.maverick.game.audio.MegaAudioManager
+import com.megaman.maverick.game.entities.EntityClassResolver
 import com.megaman.maverick.game.levels.LevelState
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
@@ -36,5 +37,6 @@ class MegaServices(
     val gameCamera: ICameraView,
     val cameraController: CameraController,
     val rules: SessionRules,
-    val random: GameRandom
+    val random: GameRandom,
+    val entityClassResolver: EntityClassResolver
 )

@@ -33,6 +33,8 @@ flowchart TD
 | `playerSettingsFileName` | `create()`, as the prefix of each slot's settings file |
 | `levels` | the launch check (`--level`), the asset queue, the save load and the save order |
 | `isExtraLevel`, `isTestLevel`, `usesMarioRules` | through `LevelState` and `GameState`, each time a reader asks |
+| `entityPackageRoots` | `postCreate()`, for the `EntityClassResolver` of `MegaServices`: a map object name resolves to the first root that has `<root>.<packageSuffix>.<name>` |
+| `stageBossFightMusic` | the level screen, on `ENTER_BOSS_ROOM`: `FightPlans.find` gives each boss tag of the map the stage plans with that music |
 | `screenFactories` | `postCreate()`, after the core screens: one screen per key, in map order |
 | `launchScreensThatNeedALevel` | the launch check: `--screen` with one of these keys needs `--level` |
 | `screenOnGameComplete` | the level screen, on `GAME_COMPLETE` |
@@ -65,6 +67,14 @@ The host registers the core screens (`CoreScreenKeys`: the level screen, game ov
 because a game of the genre needs them whatever the title. Then it builds each screen of `screenFactories`. A title key
 that is the key of a core screen throws at `postCreate()`. Core code goes to a title screen only through a screen exit
 of the title, never through a `ScreenEnum` key.
+
+## Entities
+
+A title lists its entity package roots in order. A title with its own entities puts its own root first and then
+`EntityClassResolver.CORE_PACKAGE_ROOT`, so that its maps can also name core classes (a gate, a block, a ladder).
+The class of a map object is `<root>.<packageSuffix of the layer's EntityType>.<name>`; the first root that has the
+class wins. Each title module has its own smoke and constructor tests, which reuse the core harness with an
+`EntityClassScan` of the module's root.
 
 ## Rules
 

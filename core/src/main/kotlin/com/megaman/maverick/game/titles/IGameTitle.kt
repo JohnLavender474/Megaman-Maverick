@@ -1,9 +1,12 @@
 package com.megaman.maverick.game.titles
 
+import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
 import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.screens.IScreen
 import com.megaman.maverick.game.MegamanMaverickGame
+import com.megaman.maverick.game.assets.IMusicAsset
 import com.megaman.maverick.game.levels.ILevelRegistry
 
 interface IGameTitle : ILevelRegistry {
@@ -11,6 +14,10 @@ interface IGameTitle : ILevelRegistry {
     val saveFileName: String
 
     val playerSettingsFileName: String
+
+    val entityPackageRoots: Array<String>
+
+    val stageBossFightMusic: ObjectMap<String, IMusicAsset>
 
     val screenFactories: OrderedMap<String, (MegamanMaverickGame) -> IScreen>
 
