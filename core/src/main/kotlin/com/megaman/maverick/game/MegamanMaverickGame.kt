@@ -497,7 +497,7 @@ class MegamanMaverickGame(
             megaman.initialized = true
             // add megaman's progress component as a game state listener
             gameState.addListener(megaman.require(PlayerProgressComponent::class))
-            if (i == 1) pathBrainContext?.let { megaman.addComponent(it.createPathfindingComponent(diagnostics)) }
+            if (i == 1) pathBrainContext?.let { megaman.addComponent(it.createPathfindingComponent()) }
 
             players.register(PlayerSlot(i), megaman)
             roster.add(megaman, if (i == 0) PlayerCharacter.MEGAMAN else null)

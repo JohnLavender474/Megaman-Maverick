@@ -20,17 +20,17 @@ class PathfindingComponentTest : DescribeSpec({
         out.goalRow = 3
     }
 
-    class InlineStrategy(override val runsInline: Boolean) : IPathStrategy {
+    class FixedStrategy : IPathStrategy {
         override fun search() = Callable { writer }
     }
 
     describe("PathfindingComponent") {
         it("gives no result before the first apply") {
-            PathfindingComponent(InlineStrategy(runsInline = true), {}).result.shouldBeNull()
+            PathfindingComponent(FixedStrategy(), {}).result.shouldBeNull()
         }
 
         it("applies a writer to its result and counts the search") {
-            val component = PathfindingComponent(InlineStrategy(runsInline = true), {})
+            val component = PathfindingComponent(FixedStrategy(), {})
             component.apply(writer)
 
             val result = component.result.shouldNotBeNull()
@@ -47,7 +47,7 @@ class PathfindingComponentTest : DescribeSpec({
         }
 
         it("clears the old steps before the writer writes") {
-            val component = PathfindingComponent(InlineStrategy(runsInline = true), {})
+            val component = PathfindingComponent(FixedStrategy(), {})
             component.apply(writer)
             component.apply(IPathWriter { })
 
@@ -56,7 +56,7 @@ class PathfindingComponentTest : DescribeSpec({
         }
 
         it("gives no result after a reset, and keeps the search count for the next apply") {
-            val component = PathfindingComponent(InlineStrategy(runsInline = true), {})
+            val component = PathfindingComponent(FixedStrategy(), {})
             component.apply(writer)
             component.reset()
             component.result.shouldBeNull()
@@ -68,12 +68,11 @@ class PathfindingComponentTest : DescribeSpec({
 
     listOf<Pair<String, () -> AbstractPathfindingSystem>>(
         "SimplePathfindingSystem" to { SimplePathfindingSystem() },
-        "AsyncPathfindingSystem with an inline strategy" to { AsyncPathfindingSystem() }
     ).forEach { (name, create) ->
         describe(name) {
             it("gives the result of the search to the consumer on the next update") {
                 val consumed = ArrayList<PathResult>()
-                val component = PathfindingComponent(InlineStrategy(runsInline = true), { consumed.add(it) })
+                val component = PathfindingComponent(FixedStrategy(), { consumed.add(it) })
                 val entity = MockGameEntity()
                 entity.addComponent(component)
                 val system = create()

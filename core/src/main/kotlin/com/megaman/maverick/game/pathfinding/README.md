@@ -23,7 +23,7 @@ The examples in this file are hypothetical. They show the design, not the curren
 flowchart TD
     subgraph engine["engine (pathfinding/)"]
         Component["PathfindingComponent<br/>strategy, consumer, interval, result"]
-        Strategy["IPathStrategy<br/>search(), runsInline"]
+        Strategy["IPathStrategy<br/>search()"]
         Writer["IPathWriter<br/>writeTo(result)"]
         Result["PathResult<br/>PathSteps, goal cell, searchCount"]
         Systems["SimplePathfindingSystem<br/>AsyncPathfindingSystem"]
@@ -55,11 +55,12 @@ flowchart TD
 
 | Type | Job |
 |---|---|
-| `IPathStrategy` (engine) | One kind of search. `search()` runs on the main thread and gives a `Callable`; its `call()` can run on a worker and returns an `IPathWriter`. `runsInline` says that the search must run on the main thread |
+| `IPathStrategy` (engine) | One kind of search. `search()` runs on the main thread and gives a `Callable`; its `call()` can run on a worker and returns an `IPathWriter`. `search()` copies the live state that the search needs; `call()` reads only those copies |
 | `IPathWriter` (engine) | Writes the found path into a `PathResult`. The system calls it on the main thread |
+| `IPathSearchTarget` (engine) | What a running search gives its writer to: one `apply(writer)`. `PathfindingComponent` implements it, so a search depends only on that step (decision D11 of `178b`) |
 | `PathResult`, `PathStep`, `PathMove` (engine) | The one result type: reused steps (cell column, cell row, move to the next step), the goal cell and `searchCount` |
 | `PathfindingComponent` (engine) | Holds the strategy that the entity chose, the consumer of the result, the `doUpdate` gate, the interval timer and the `PathResult` (`result` is `null` until the first search after a reset) |
-| `SimplePathfindingSystem`, `AsyncPathfindingSystem` (engine) | Start the searches on the interval, apply each writer, and give the last result to the consumer. The async system runs a search on a thread pool, except when the strategy runs inline |
+| `SimplePathfindingSystem`, `AsyncPathfindingSystem` (engine) | Start the searches on the interval, apply each writer, and give the last result to the consumer. The async system runs each search on a thread pool |
 | `PathServices` | The session object of the searches. It gives each flyer search its own body snapshot, filled on the main thread when the search starts, so a worker reads a grid that nothing changes |
 | `FlyerPathStrategy` | The grid search over the live bodies. Its worker keeps its own `PathfinderResult` per search, and the writer copies it as `FLY` steps |
 | `GroundGraphBuilder` | Builds the ground graph from the TMX layers and a move profile |
@@ -109,7 +110,7 @@ sequenceDiagram
     System->>System: interval timer update
     alt interval done and doUpdate() is true
         System->>Strategy: search()
-        alt runsInline, or the sync system
+        alt the sync system
             Strategy-->>System: writer now
         else async
             Strategy-->>System: writer on a later frame (isDone)
@@ -122,11 +123,11 @@ sequenceDiagram
 
 The system gives the last result to the consumer each frame, also when no new search ran. The consumer must accept the same result again. The result object stays the same, and each search writes it again in place, so a consumer that keeps a step past the frame copies its fields (`PathBrain` keeps its current link as two owned `PathStep`s, and compares cells, not step indexes). `searchCount` tells a consumer that a new search applied.
 
-The game builds the bot's input before `screen.render`, so the brain reads the path of the last frame. The ground search runs inline in the async system too, so its result is ready in the frame of the search. The flyer search on the async system can apply on a later frame (wall clock, item `010`).
+The game builds the bot's input before `screen.render`, so the brain reads the path of the last frame. On the async system, every search (flyer and ground) can apply on a later frame (wall clock, item `010`).
 
 ## How to change this package
 
-**Add a strategy.** Write a class that implements `IPathStrategy`. Its `Callable` returns an `IPathWriter` that writes the path as `PathResult` steps. A search on a worker keeps its own data and gives it to the writer; it never writes into the `PathResult`. Set `runsInline` to `true` when the search reads state that only the main thread may read. Give the strategy to the `PathfindingComponent` of the entity that uses it. The engine systems need no change. A strategy must have a production caller when you add it.
+**Add a strategy.** Write a class that implements `IPathStrategy`. Its `Callable` returns an `IPathWriter` that writes the path as `PathResult` steps. `search()` runs on the main thread: copy there every live value the search needs (positions, the graph, a body snapshot). `call()` can run on a worker: it reads only those copies, keeps its own buffers, and gives its data to the writer; it never writes into the `PathResult` or into a field that the main thread reads. Give the strategy to the `PathfindingComponent` of the entity that uses it. The engine systems need no change. A strategy must have a production caller when you add it.
 
 **Add a link kind.** Add a value to `GroundLinkKind` and to `PathMove`, make the links in `GroundGraphBuilder` with a cost, write the move in `GroundPathStrategy`, and teach the consumer (`PathBrain`) to follow it. Add a colour for it in `PathDebugShapes` and `PathBrainDebugShapes`.
 
@@ -137,10 +138,10 @@ The game builds the bot's input before `screen.render`, so the brain reads the p
 ## Rules
 
 - Node order and link order are stable: nodes sorted by cell, links in arrays. The A* breaks ties by node index. So the same map and the same positions give the same path on each machine (rule `O2-R4`).
-- A ground search makes no new objects. The strategy keeps its arrays, its link list, its `Callable` and its writer, and makes the arrays again only when the graph changes (rule `O5-R1`). The `PathResult` reuses its step objects. The graph is made once per level start.
+- Each search owns its data: a flyer search its body snapshot, a ground search its `GroundSearch` with its A* arrays and links (decision D10 of `178b`). This costs new objects per search (`TODO`s in `PathServices` and `GroundPathStrategy`, an accepted gap of rule `O5-R1`). The `PathResult` reuses its step objects. The graph is made once per level start.
 - Only the main thread writes a `PathResult`, through `IPathWriter.writeTo` (decision D6 of `178b`).
 - The engine pathfinding types have no debug draw. The debug draw is in `core` (decision D8 of `178b`).
 - No node in or over a death area, and no FALL link through one.
 - The graph is read-only after the build. A search, a consumer or the debug draw must not change it.
 - The move values come from a `GroundMoveProfile`, not from a class check (rule `O8-R2`). The graph builder does not know the character.
-- The ground search runs inline (`runsInline = true`), also with `--pathfinding async` (decision D4 of `178b`). So its result does not depend on the speed of a thread.
+- Every strategy can run on a worker (decision D10 of `178b`, which replaces D4). A worker reads no live game state.

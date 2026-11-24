@@ -3,7 +3,6 @@ package com.megaman.maverick.game.pathfinding.ground
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
-import com.maverick.game.engine.diagnostics.RuntimeDiagnostics
 import com.maverick.game.engine.pathfinding.IPathStrategy
 import com.maverick.game.engine.pathfinding.IPathWriter
 import com.maverick.game.engine.pathfinding.PathMove
@@ -14,24 +13,45 @@ import kotlin.math.abs
 class GroundPathStrategy(
     private val graphSupplier: () -> GroundGraph?,
     private val from: () -> Vector2,
-    private val to: () -> Vector2,
-    private val diagnostics: RuntimeDiagnostics? = null
+    private val to: () -> Vector2
 ) : IPathStrategy {
-
-    companion object {
-        const val TAG = "GroundPathStrategy"
-
-        private val SIDE_COLUMN_OFFSETS = intArrayOf(0, -1, 1)
-    }
-
-    override val runsInline = true
 
     var resultGraph: GroundGraph? = null
         private set
 
+    override fun search(): Callable<IPathWriter> {
+        val graph = graphSupplier()
+        val fromPosition = from()
+        val toPosition = to()
+        val fromX = fromPosition.x
+        val fromY = fromPosition.y
+        val toX = toPosition.x
+        val toY = toPosition.y
+        // TODO: bottleneck: each search makes a new GroundSearch with A* arrays sized by the graph (178b, simple form chosen 2026-11-24)
+        return Callable {
+            val search = GroundSearch(graph, fromX, fromY, toX, toY)
+            search.run()
+            IPathWriter { out ->
+                resultGraph = graph
+                search.writePath(out)
+            }
+        }
+    }
+}
+
+private class GroundSearch(
+    private val graph: GroundGraph?,
+    private val fromX: Float,
+    private val fromY: Float,
+    private val toX: Float,
+    private val toY: Float
+) {
+
+    companion object {
+        private val SIDE_COLUMN_OFFSETS = intArrayOf(0, -1, 1)
+    }
+
     private val links = Array<GroundLink>()
-    private val writer = IPathWriter { writePath(it) }
-    private val callable = Callable { runSearch() }
 
     private var searchedGraph: GroundGraph? = null
     private var costs = IntArray(0)
@@ -45,19 +65,11 @@ class GroundPathStrategy(
     private var goalX = 0
     private var goalY = 0
 
-    override fun search(): Callable<IPathWriter> = callable
-
-    private fun runSearch(): IPathWriter {
-        diagnostics?.beginEntry(TAG)
-        links.clear()
-        val graph = graphSupplier()
-        resultGraph = graph
+    fun run() {
         if (graph != null) findPath(graph)
-        diagnostics?.endEntry()
-        return writer
     }
 
-    private fun writePath(out: PathResult) {
+    fun writePath(out: PathResult) {
         out.goalColumn = goalX
         out.goalRow = goalY
         if (links.isEmpty) return
@@ -77,14 +89,12 @@ class GroundPathStrategy(
 
     private fun findPath(graph: GroundGraph) {
         prepare(graph)
-        val fromPosition = from()
-        val start = findStandingNode(graph, fromPosition.x, fromPosition.y)
+        val start = findStandingNode(graph, fromX, fromY)
         if (start == GroundGraph.NO_NODE) return
-        val toPosition = to()
-        val goal = findStandingNode(graph, toPosition.x, toPosition.y)
+        val goal = findStandingNode(graph, toX, toY)
         if (goal == GroundGraph.NO_NODE) {
-            goalX = MathUtils.floor(toPosition.x / graph.cellSize)
-            goalY = MathUtils.floor(toPosition.y / graph.cellSize)
+            goalX = MathUtils.floor(toX / graph.cellSize)
+            goalY = MathUtils.floor(toY / graph.cellSize)
         } else {
             goalX = graph.nodeX(goal)
             goalY = graph.nodeY(goal)

@@ -1,7 +1,6 @@
 package com.megaman.maverick.game.players.bots
 
 import com.badlogic.gdx.math.Vector2
-import com.maverick.game.engine.diagnostics.RuntimeDiagnostics
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.pathfinding.PathResult
 import com.maverick.game.engine.pathfinding.PathfindingComponent
@@ -51,12 +50,11 @@ class MegaPlayersPathBrainContext(
 
     override fun botFeet(out: Vector2) = feet(BOT, out)
 
-    fun createPathfindingComponent(diagnostics: RuntimeDiagnostics?): PathfindingComponent {
+    fun createPathfindingComponent(): PathfindingComponent {
         val strategy = GroundPathStrategy(
             graphSupplier = { levelState.groundGraph },
             from = { feet(BOT, searchFrom) },
-            to = { feet(LEADER, searchTo) },
-            diagnostics = diagnostics
+            to = { feet(LEADER, searchTo) }
         )
         this.strategy = strategy
         return PathfindingComponent(

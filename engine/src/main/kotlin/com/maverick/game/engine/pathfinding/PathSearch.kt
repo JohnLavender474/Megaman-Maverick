@@ -5,20 +5,17 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Future
 
 internal class PathSearch(
-    val component: PathfindingComponent,
+    val target: IPathSearchTarget,
     private val callable: Callable<IPathWriter>
 ) {
 
     private var future: Future<IPathWriter>? = null
 
-    val runsInline: Boolean
-        get() = component.strategy.runsInline
-
     val isDone: Boolean
         get() = future!!.isDone
 
     fun runNow() {
-        component.apply(callable.call())
+        target.apply(callable.call())
     }
 
     fun submit(executor: ExecutorService) {
@@ -26,7 +23,7 @@ internal class PathSearch(
     }
 
     fun applyResult() {
-        component.apply(future!!.get())
+        target.apply(future!!.get())
     }
 
     fun cancel() {

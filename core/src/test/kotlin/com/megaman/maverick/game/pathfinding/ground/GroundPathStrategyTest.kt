@@ -12,7 +12,9 @@ import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.sensors.Death
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeSameInstanceAs
 
 class GroundPathStrategyTest : DescribeSpec({
 
@@ -65,8 +67,26 @@ class GroundPathStrategyTest : DescribeSpec({
 
     describe("GroundPathStrategy") {
 
-        it("runs inline") {
-            GroundPathStrategy(graphSupplier = { null }, from = { from }, to = { to }).runsInline shouldBe true
+        it("searches from the positions and the graph read when the search starts") {
+            val graph = graph("......", "......", "......", "######")
+            var current: GroundGraph? = graph
+            from.set(0.5f * cell, 1f * cell)
+            to.set(4.5f * cell, 1f * cell)
+            val strategy = GroundPathStrategy(graphSupplier = { current }, from = { from }, to = { to })
+            val call = strategy.search()
+            from.set(4.5f * cell, 1f * cell)
+            to.set(0.5f * cell, 1f * cell)
+            current = null
+            val writer = call.call()
+            strategy.resultGraph.shouldBeNull()
+
+            val result = PathResult()
+            writer.writeTo(result)
+
+            strategy.resultGraph shouldBeSameInstanceAs graph
+            result[0].column shouldBe 0
+            result[result.size - 1].column shouldBe 4
+            result.goalColumn shouldBe 4
         }
 
         it("walks straight along a flat floor, also from a start in the air") {

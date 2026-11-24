@@ -8,7 +8,7 @@ class PathfindingComponent(
     var consumer: (PathResult) -> Unit,
     var doUpdate: () -> Boolean = { true },
     var intervalTimer: Timer = Timer(DEFAULT_UPDATE_INTERVAL)
-) : IGameComponent {
+) : IGameComponent, IPathSearchTarget {
 
     companion object {
         const val DEFAULT_UPDATE_INTERVAL = 0.1f
@@ -20,7 +20,7 @@ class PathfindingComponent(
     val result: PathResult?
         get() = if (hasResult) currentResult else null
 
-    internal fun apply(writer: IPathWriter) {
+    override fun apply(writer: IPathWriter) {
         currentResult.clear()
         writer.writeTo(currentResult)
         currentResult.searchCount++

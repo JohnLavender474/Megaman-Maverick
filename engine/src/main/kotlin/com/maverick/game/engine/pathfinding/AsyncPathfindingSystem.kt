@@ -26,9 +26,9 @@ class AsyncPathfindingSystem(
     }
 
     private val executors = Executors.newCachedThreadPool()
-    private val futureMap = OrderedMap<PathfindingComponent, PathSearch>()
-    private val submitTimeMap = OrderedMap<PathfindingComponent, Long>()
-    private val completedComponents = Queue<PathfindingComponent>()
+    private val futureMap = OrderedMap<IPathSearchTarget, PathSearch>()
+    private val submitTimeMap = OrderedMap<IPathSearchTarget, Long>()
+    private val completedTargets = Queue<IPathSearchTarget>()
 
     private val timeoutMillis
         get() = timeoutParams.timeoutUnit.toMillis(timeoutParams.timeout)
@@ -45,19 +45,16 @@ class AsyncPathfindingSystem(
         diagnostics?.beginEntry("AsyncPathfindingSystem.handleEntries")
 
         searches.forEach { search ->
-            val component = search.component
-            when {
-                search.runsInline -> search.runNow()
-                !futureMap.containsKey(component) -> {
-                    search.submit(executors)
-                    futureMap.put(component, search)
-                    submitTimeMap.put(component, System.currentTimeMillis())
-                }
+            val target = search.target
+            if (!futureMap.containsKey(target)) {
+                search.submit(executors)
+                futureMap.put(target, search)
+                submitTimeMap.put(target, System.currentTimeMillis())
             }
         }
 
         futureMap.forEach {
-            val component = it.key
+            val target = it.key
             val search = it.value
             when {
                 search.isDone -> {
@@ -67,22 +64,22 @@ class AsyncPathfindingSystem(
                         search.cancel()
                         GameLogger.error(TAG, "Exception occurred while processing future task: ${e.message}")
                     } finally {
-                        submitTimeMap.remove(component)
-                        completedComponents.addLast(component)
+                        submitTimeMap.remove(target)
+                        completedTargets.addLast(target)
                     }
                 }
                 // TODO: the timeout and the apply frame use the wall clock and thread speed, not the tick (item 010)
-                System.currentTimeMillis() - (submitTimeMap[component] ?: 0L) > timeoutMillis -> {
+                System.currentTimeMillis() - (submitTimeMap[target] ?: 0L) > timeoutMillis -> {
                     search.cancel()
-                    submitTimeMap.remove(component)
-                    completedComponents.addLast(component)
+                    submitTimeMap.remove(target)
+                    completedTargets.addLast(target)
                 }
             }
         }
 
-        while (!completedComponents.isEmpty) {
-            val completedComponent = completedComponents.removeFirst()
-            futureMap.remove(completedComponent)
+        while (!completedTargets.isEmpty) {
+            val completedTarget = completedTargets.removeFirst()
+            futureMap.remove(completedTarget)
         }
 
         diagnostics?.endEntry()
