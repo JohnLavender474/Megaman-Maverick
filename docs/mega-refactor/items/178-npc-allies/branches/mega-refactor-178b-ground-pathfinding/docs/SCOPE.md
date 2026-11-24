@@ -90,8 +90,10 @@ Scan notes: `temp/mega-refactor-178b-ground-pathfinding/scan-tmx-and-hooks.md` (
 ## In scope
 
 1. **Strategy seam (engine).** A strategy interface for one kind of search; `PathfindingComponent` holds the
-   strategy that its entity chooses, and a typed result. The systems keep only the shared parts: the interval, sync
-   or async, the timeout, the debug hook. `IPathfinderFactory` and the system-wide factory go.
+   strategy that its entity chooses, and one result type for every strategy (`PathResult`, D5; a search returns an
+   `IPathWriter` that the main thread runs, D6). The systems keep only the shared parts: the interval, sync or
+   async, the timeout. Debug drawing has no hook in the engine (D8): a core drawer reads the component's result.
+   `IPathfinderFactory` and the system-wide factory go.
 2. **Flyer strategy.** `MegaPathfinderFactory` becomes the flyer (grid) strategy under a new name, with the same
    body snapshot, the same parameters and the same search. The 4 flyers choose it; their consumers do not change.
 3. **Ground graph (built at level load).** From the TMX: standing cells on the tops of permanent solids
@@ -197,6 +199,7 @@ Room names of the new rooms are set in `PLAN.md` step 1. Experimental first, sim
 | `REFACTOR_TEST_178 --room path_high --bot path` | P1 jumps onto the ledge out of reach: the bot waits below it |
 | `REFACTOR_TEST_178 --room follow_exit --bot path` | After the room transition, the bot plans again and walks to P1 |
 | `REFACTOR_TEST_178 --room path_drop --bot path --debugBot` | Graph, path and current link drawn |
+| `REFACTOR_TEST_178 --room path_flyers --debugPathfinding` | The path of each flyer is drawn as lines, as before |
 | `REFACTOR_TEST_178 --room path_flyers` | Control: 2 `Bat`, `FloatingCan` and `SubmarineJoe` chase Megaman as before |
 | `REFACTOR_TEST_178 --room path_flyers --pathfinding sync` | Control: the same with the sync system |
 | `REFACTOR_TEST_178 --room follow_steps --bot follow` | Control: the follow brain plays as before |

@@ -4,8 +4,8 @@
 
 - State: active
 - Goal: pathfinding strategies behind one abstraction (flyer strategy = today's grid search); a ground strategy on a TMX walk and fall graph; the bot walks to P1 by path
-- Done: branch start; planning (brief approved 2026-11-24); steps 1 to 9 (review before the play test done)
-- Next: owner play test (`temp/play/`) and Diffity review
+- Done: branch start; planning (brief approved 2026-11-24); steps 1 to 10 (review of step 10 done)
+- Next: owner play test (`temp/play/`, 12 checks) and Diffity review
 - Brief: https://claude.ai/artifact/DJfpL6iBb7X8e4c772UQsN
 - Blocked:
 
@@ -63,3 +63,24 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   updated (check commands only). `core:test` 3048/0, `core:smokeTest` 521/0, both jars. The 3 new cases had no
   mutation run. The main session read the code fixes.
 - Play scripts: `temp/play/play-1.sh` to `play-11.sh`.
+
+## 2026-11-24 (review of the strategy seam)
+
+- Owner questioned `R : Any` on `PathfindingComponent` and the debug draw on the result types. Research by 5 agents
+  (data model, readers, engine seam and threads, debug drawing, other engines), in
+  `temp/178b-path-contract/findings.md`. Owner accepted the recommendations: D5 to D9 in `docs/NOTES.md`.
+- The double buffer of the first recommendation had a race: a search that the async system cancels or times out can
+  still write after the next search starts. D6 (a writer that the main thread runs) replaces it.
+- Owner asked whether the game uses the sync system: no, `async` is the default (`DesktopRunner.kt:56`), since
+  `55930c2a6` (FloatingCan slowdown). D7 keeps it.
+- Contract: new manual check `path_flyers --debugPathfinding`. `PLAN.md` step 10.
+- Step 10 by one subagent (no commit, no Gradle); the main session dropped `PathResult.complete` (no production
+  reader). Review by one Sonnet agent: no severe finding. Fixed: `PathBrain` read the live graph, not the graph of
+  the last search (now `GroundPathStrategy.resultGraph`); a closure per frame in `PathDebugShapes`; README named
+  `complete`; 2 new async tests (search on a worker, writer on the updating thread; a timed-out search never writes).
+  Not fixed: a writer that throws leaves a cleared result (no writer can throw today); `PathfinderResult` keeps the
+  `master` double blank line. No mutation run for the new tests.
+- `engine:test` 791/0, `core:test` 3050/0, `core:smokeTest` 521/0, `detektMain core:verifyRandomRule` pass. No jar
+  (owner, 2026-11-24: tests only during the play test).
+- Play scripts: new `play-9.sh` (`path_flyers --debugPathfinding`); the 3 control checks are now `play-10.sh` to
+  `play-12.sh`.

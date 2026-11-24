@@ -101,3 +101,15 @@ New API and its first caller:
 - Changes: one Sonnet review agent on the diff and every manual check; fixes.
 - Check: as in `docs/mega-refactor/CLAUDE.md`, "Review before the play test".
 - Done: yes
+
+### 10. One path result type, debug drawing out of the engine (D5 to D9)
+
+- Changes: engine `PathResult`, `PathStep`, `PathMove`, `IPathWriter`; `IPathStrategy` and `PathfindingComponent`
+  not generic; `PathSearch` applies a writer on the main thread; `IPathDebugLines` and `pathDebugConsumer` go;
+  `PathfinderResult` back to its `master` shape. Flyer strategy and `MegaPathfinderResultConsumer` read steps;
+  `GroundPathStrategy` writes steps, `GroundPath` goes; `PathBrain` and `PathBrainDebugShapes` read steps and the
+  context graph; core `PathDebugShapes` for `--debugPathfinding`, which skips the `--debugBot` bot. README.
+- Check: `engine:test`, `core:test`, `core:smokeTest`, `detektMain core:verifyRandomRule` (no jar during the play
+  test, owner 2026-11-24); new tests for `PathResult`, the component apply and both systems; one review agent on the
+  step diff.
+- Done: yes
