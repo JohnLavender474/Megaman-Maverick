@@ -27,7 +27,10 @@ import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.levels.LevelDefinition
-import com.megaman.maverick.game.levels.LevelType
+import com.megaman.maverick.game.levels.MaverickLevels
+import com.megaman.maverick.game.levels.MaverickLevelTypes
+import com.megaman.maverick.game.levels.allRobotMasterLevelsCompleted
+import com.megaman.maverick.game.levels.getNextWilyStage
 import com.megaman.maverick.game.screens.ScreenEnum
 import com.megaman.maverick.game.screens.menus.MegaMenuScreen
 
@@ -38,14 +41,14 @@ class LevelSelectScreenV2(game: MegamanMaverickGame) : MegaMenuScreen(game, Posi
         private const val SELECTOR_BLINK_DUR = 0.1f
         private const val OUTRO_DUR = 1f
         private val MUGSHOT_POSITIONS = objectMapOf(
-            Position.TOP_LEFT pairTo LevelDefinition.REACTOR_MAN,
-            Position.TOP_CENTER pairTo LevelDefinition.GLACIER_MAN,
-            Position.TOP_RIGHT pairTo LevelDefinition.PRECIOUS_WOMAN,
-            Position.CENTER_LEFT pairTo LevelDefinition.DESERT_MAN,
-            Position.CENTER_RIGHT pairTo LevelDefinition.INFERNO_MAN,
-            Position.BOTTOM_LEFT pairTo LevelDefinition.TIMBER_WOMAN,
-            Position.BOTTOM_CENTER pairTo LevelDefinition.MOON_MAN,
-            Position.BOTTOM_RIGHT pairTo LevelDefinition.RODENT_MAN
+            Position.TOP_LEFT pairTo MaverickLevels.REACTOR_MAN,
+            Position.TOP_CENTER pairTo MaverickLevels.GLACIER_MAN,
+            Position.TOP_RIGHT pairTo MaverickLevels.PRECIOUS_WOMAN,
+            Position.CENTER_LEFT pairTo MaverickLevels.DESERT_MAN,
+            Position.CENTER_RIGHT pairTo MaverickLevels.INFERNO_MAN,
+            Position.BOTTOM_LEFT pairTo MaverickLevels.TIMBER_WOMAN,
+            Position.BOTTOM_CENTER pairTo MaverickLevels.MOON_MAN,
+            Position.BOTTOM_RIGHT pairTo MaverickLevels.RODENT_MAN
         )
     }
 
@@ -255,7 +258,7 @@ class LevelSelectScreenV2(game: MegamanMaverickGame) : MegaMenuScreen(game, Posi
             if (outroTimer.isJustFinished()) {
                 game.levelState.currentLevel = selectedLevelDef!!
 
-                if (selectedLevelDef!!.type != LevelType.ROBOT_MASTER_LEVEL ||
+                if (selectedLevelDef!!.type != MaverickLevelTypes.ROBOT_MASTER_LEVEL ||
                     game.gameState.isLevelCompleted(selectedLevelDef!!)
                 ) game.startLevel()
                 else game.setCurrentScreen(ScreenEnum.ROBOT_MASTER_INTRO_SCREEN.name)

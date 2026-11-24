@@ -1,16 +1,28 @@
 package com.megaman.maverick.game.titles
 
+import com.badlogic.gdx.utils.ObjectSet
+import com.badlogic.gdx.utils.OrderedMap
+import com.maverick.game.engine.screens.IScreen
 import com.megaman.maverick.game.MegamanMaverickGame
+import com.megaman.maverick.game.levels.ILevelRegistry
 
-interface IGameTitle {
+interface IGameTitle : ILevelRegistry {
 
     val saveFileName: String
 
     val playerSettingsFileName: String
 
-    fun registerScreens(game: MegamanMaverickGame)
+    val screenFactories: OrderedMap<String, (MegamanMaverickGame) -> IScreen>
+
+    val launchScreensThatNeedALevel: ObjectSet<String>
+
+    val screenOnGameComplete: String
+
+    val screenAfterGameOver: String
+
+    val screenOnLevelExit: String
+
+    val screenOnSettingsBack: String
 
     fun openDefaultStart(game: MegamanMaverickGame)
-
-    fun redirectScreen(key: String): String?
 }

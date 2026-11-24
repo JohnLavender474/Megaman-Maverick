@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.entities.megaman.weapons
 
 import com.maverick.game.engine.components.IGameComponent
+import com.megaman.maverick.game.titles.MaverickTitle
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.entities.megaman.Megaman
@@ -69,7 +70,7 @@ class MegamanWeaponsTest : DescribeSpec({
     lateinit var handler: MegamanWeaponsHandler
 
     fun newHandler(): MegamanWeaponsHandler {
-        val state = GameState()
+        val state = GameState(MaverickTitle)
         MEGAMAN_LOADOUT.weapons.forEach { state.addWeapon(PlayerCharacter.MEGAMAN, it) }
         val megaman = mockk<Megaman>(relaxed = true)
         every { megaman.services } returns testServices(gameState = state)

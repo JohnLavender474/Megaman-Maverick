@@ -80,8 +80,6 @@ import com.megaman.maverick.game.fights.FightPlans
 import com.megaman.maverick.game.input.SystemButton
 import com.megaman.maverick.game.events.PlayerEventKeys
 import com.megaman.maverick.game.levels.LevelState
-import com.megaman.maverick.game.levels.LevelType
-import com.megaman.maverick.game.screens.ScreenEnum
 import com.maverick.game.engine.camera.CameraDrawOffset
 import com.maverick.game.engine.camera.CameraSubject
 import com.megaman.maverick.game.screens.levels.camera.CameraEdgeBlocks
@@ -192,7 +190,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
 
     var music: MusicAsset? = null
 
-    lateinit var screenOnCompletion: (LevelState) -> ScreenEnum
+    lateinit var screenOnCompletion: (LevelState) -> String
 
     private lateinit var spawnsMan: SpawnsManager
     private lateinit var playerCheckpointMan: PlayerCheckpointManager
@@ -801,16 +799,16 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
                 eventsMan.submitEvent(Event(EventType.TURN_CONTROLLER_ON))
 
                 val level = game.levelState.currentLevel!!
-                if (level.type != LevelType.EXTRA_LEVEL) game.gameState.addLevelCompleted(level)
+                if (!game.levelState.isInExtraLevel) game.gameState.addLevelCompleted(level)
 
                 val nextScreen = screenOnCompletion.invoke(game.levelState)
-                game.setCurrentScreen(nextScreen.name)
+                game.setCurrentScreen(nextScreen)
             }
 
             EventType.GAME_COMPLETE -> {
                 GameLogger.debug(MEGA_LEVEL_SCREEN_EVENT_LISTENER_TAG, "onEvent(): game complete")
 
-                game.setCurrentScreen(ScreenEnum.ENDING_SCREEN.name)
+                game.setCurrentScreen(game.params.title.screenOnGameComplete)
             }
 
             EventType.EDIT_TILED_MAP -> {
@@ -975,7 +973,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         game.viewports.get(ConstKeys.UI).apply()
         drawer.projectionMatrix = uiCamera.combined
 
-        if (game.levelState.currentLevel!!.type == LevelType.MARIO_LEVEL) {
+        if (game.levelState.isInMarioLevel) {
             levelPointsText.draw(batch)
             coinsText.draw(batch)
         }

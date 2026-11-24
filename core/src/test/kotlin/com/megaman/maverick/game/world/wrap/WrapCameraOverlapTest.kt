@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.world.wrap
 
 import com.badlogic.gdx.graphics.OrthographicCamera
+import com.megaman.maverick.game.titles.MaverickTitle
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.maverick.game.engine.camera.CameraView
 import com.maverick.game.engine.world.body.Body
@@ -46,7 +47,7 @@ class WrapCameraOverlapTest : DescribeSpec({
             it.name = "arena"
             if (wrap != null) it.properties.put(ConstKeys.WRAP, wrap)
         }
-        val levelState = LevelState().apply { currentRoomSupplier = { room } }
+        val levelState = LevelState(MaverickTitle).apply { currentRoomSupplier = { room } }
         return testServices(levelState = levelState, gameCamera = CameraView(camera))
     }
 
@@ -108,7 +109,7 @@ class WrapCameraOverlapTest : DescribeSpec({
 
     describe("with no current room") {
         val services = testServices(
-            levelState = LevelState().apply { currentRoomSupplier = { null } },
+            levelState = LevelState(MaverickTitle).apply { currentRoomSupplier = { null } },
             gameCamera = CameraView(OrthographicCamera().apply {
                 viewportWidth = ROOM_WIDTH
                 viewportHeight = ROOM_HEIGHT

@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.screens.levels
 
 import com.badlogic.gdx.utils.Array
+import com.megaman.maverick.game.titles.MaverickTitle
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.behaviors.BehaviorsSystem
 import com.maverick.game.engine.controller.ControllerSystem
@@ -38,7 +39,7 @@ private class PauseRig {
     val groups = GroupsSystem()
     val systems = Array<GameSystem>().apply { addAll(controller, behaviors, motion, updatables, sprites, groups) }
 
-    val state = GameState()
+    val state = GameState(MaverickTitle)
     val megaman: Megaman
     val handler: LevelStateHandler
     val stats: PlayerStatsHandler

@@ -24,7 +24,7 @@ import com.megaman.maverick.game.entities.contracts.IProjectileEntity
 import com.megaman.maverick.game.entities.explosions.SmokePuff
 import com.megaman.maverick.game.entities.hazards.RisingLavaRiver
 import com.megaman.maverick.game.entities.projectiles.Fireball
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.levels.LevelUtils
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getCenter
@@ -44,7 +44,7 @@ class FrozenBlock(services: MegaServices) : IceBlock(services), ISpritesEntity {
     }
 
     override fun canSpawn(spawnProps: Properties) = super.canSpawn(spawnProps) && when (services.levelState.currentLevel!!) {
-        LevelDefinition.INFERNO_MAN -> LevelUtils.isInfernoManLevelFrozen(services.gameState)
+        MaverickLevels.INFERNO_MAN -> LevelUtils.isInfernoManLevelFrozen(services.gameState)
         else -> true
     }
 

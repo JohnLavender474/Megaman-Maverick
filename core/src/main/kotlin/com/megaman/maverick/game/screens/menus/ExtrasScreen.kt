@@ -13,7 +13,8 @@ import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.levels.LevelDefinition
-import com.megaman.maverick.game.levels.LevelType
+import com.megaman.maverick.game.levels.MaverickLevels
+import com.megaman.maverick.game.titles.MaverickTitle
 import com.megaman.maverick.game.screens.ScreenEnum
 import com.megaman.maverick.game.screens.utils.MenuScrollPane
 import com.megaman.maverick.game.utils.extensions.setToDefaultPosition
@@ -56,7 +57,7 @@ class ExtrasScreen(game: MegamanMaverickGame) : MegaMenuScreen(game, BACK), Init
 
         scrollPane.addItem(BACK)
         val levels = OrderedMap<String, LevelDefinition>()
-        LevelDefinition.entries.filter { it.type == LevelType.EXTRA_LEVEL }.forEach { level ->
+        MaverickLevels.all.values().filter { MaverickTitle.isExtraLevel(it) }.forEach { level ->
             val key = level.getFormattedName()
             scrollPane.addItem(key)
             levels.put(key, level)

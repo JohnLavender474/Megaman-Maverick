@@ -111,12 +111,11 @@ import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.players.applyBootSettings
 import com.megaman.maverick.game.players.bots.BotKind
 import com.megaman.maverick.game.players.bots.FollowBrain
-import com.megaman.maverick.game.screens.ScreenEnum
+import com.megaman.maverick.game.screens.CoreScreenKeys
 import com.megaman.maverick.game.screens.debug.DebugWindow
 import com.megaman.maverick.game.screens.levels.MegaLevelScreen
-import com.megaman.maverick.game.screens.menus.*
-import com.megaman.maverick.game.screens.menus.level.LevelSelectScreenV2
-import com.megaman.maverick.game.screens.other.*
+import com.megaman.maverick.game.screens.menus.ControllerSettingsScreen
+import com.megaman.maverick.game.screens.other.GameOverScreen
 import com.megaman.maverick.game.state.AutoPerformance
 import com.megaman.maverick.game.state.GameClock
 import com.megaman.maverick.game.state.GameSettings
@@ -198,7 +197,7 @@ class MegamanMaverickGame(
         EventType.TOGGLE_PIXEL_PERFECT
     )
 
-    val levelState = LevelState()
+    val levelState = LevelState(params.title)
     val clock = GameClock()
     val cameraRotation = CameraRotation {
         cameraController.stopSmoothFollow()
@@ -288,7 +287,7 @@ class MegamanMaverickGame(
         settings.performance = params.performance
         GameObjectPools.debugChecks = params.poolChecks
 
-        val launchResult = resolveLaunchOptions(params.launchOptions)
+        val launchResult = resolveLaunchOptions(params.launchOptions, params.title)
         if (!launchResult.isValid)
             throw IllegalArgumentException("Invalid launch options: ${launchResult.errors.joinToString("; ")}")
         launch = launchResult.resolved!!
@@ -352,7 +351,7 @@ class MegamanMaverickGame(
             diagnostics = RuntimeDiagnostics("${System.currentTimeMillis()}-diagnostics.txt")
 
         engine = createGameEngine()
-        gameState = GameState()
+        gameState = GameState(params.title)
 
         this.pixelPerfect = params.pixelPerfect
         this.vsync = params.vsync
@@ -499,25 +498,15 @@ class MegamanMaverickGame(
 
         val levelScreen = MegaLevelScreen(this)
         levelScreen.init()
-        screens.put(ScreenEnum.LEVEL_SCREEN.name, levelScreen)
-
-        screens.put(ScreenEnum.LOGO_SCREEN.name, LogoScreen(this))
-        screens.put(ScreenEnum.OPENING_SCREEN.name, OpeningScreen(this))
-        screens.put(ScreenEnum.MAIN_MENU_SCREEN.name, MainMenuScreen(this))
-        screens.put(ScreenEnum.SAVE_GAME_SCREEN.name, SaveGameScreen(this))
-        screens.put(ScreenEnum.GAME_OVER_SCREEN.name, GameOverScreen(this))
-        screens.put(ScreenEnum.KEYBOARD_SETTINGS_SCREEN.name, ControllerSettingsScreen(this, players.settings(PlayerSlot(0)), settingsStore, true))
-        screens.put(ScreenEnum.CONTROLLER_SETTINGS_SCREEN.name, ControllerSettingsScreen(this, players.settings(PlayerSlot(0)), settingsStore, false))
-        screens.put(ScreenEnum.SELECT_DIFFICULTY_SCREEN.name, SelectDifficultyScreen(this))
-        screens.put(ScreenEnum.LEVEL_SELECT_SCREEN.name, LevelSelectScreenV2(this))
-        // screens.put(ScreenEnum.ROBOT_MASTER_INTRO_SCREEN.name, RobotMasterIntroScreenV2(this))
-        screens.put(ScreenEnum.ROBOT_MASTER_INTRO_SCREEN.name, RobotMasterIntroScreen(this))
-        screens.put(ScreenEnum.GET_WEAPONS_SCREEN.name, GetWeaponScreen(this))
-        screens.put(ScreenEnum.SIMPLE_INIT_GAME_SCREEN.name, SimpleInitGameScreen(this))
-        screens.put(ScreenEnum.ENDING_SCREEN.name, EndingScreen(this))
-        screens.put(ScreenEnum.CREDITS_SCREEN.name, CreditsScreen(this))
-        screens.put(ScreenEnum.EXTRAS_SCREEN.name, ExtrasScreen(this))
-        params.title.registerScreens(this)
+        screens.put(CoreScreenKeys.LEVEL_SCREEN, levelScreen)
+        screens.put(CoreScreenKeys.GAME_OVER_SCREEN, GameOverScreen(this))
+        screens.put(CoreScreenKeys.KEYBOARD_SETTINGS_SCREEN, ControllerSettingsScreen(this, players.settings(PlayerSlot(0)), settingsStore, true))
+        screens.put(CoreScreenKeys.CONTROLLER_SETTINGS_SCREEN, ControllerSettingsScreen(this, players.settings(PlayerSlot(0)), settingsStore, false))
+        params.title.screenFactories.forEach { entry ->
+            if (screens.containsKey(entry.key))
+                throw IllegalStateException("Title screen ${entry.key} has the key of a core screen; use another key")
+            screens.put(entry.key, entry.value.invoke(this))
+        }
 
         val start = launch.start
         if (start is LaunchStart.StartLevel) start.level.levelOverride?.let { applyLevelOverride(it) }
@@ -532,10 +521,10 @@ class MegamanMaverickGame(
             is LaunchStart.StartLevel -> startLevel(start.level)
 
             is LaunchStart.OpenScreen -> {
-                if (!screens.containsKey(start.screen.name))
-                    throw IllegalStateException("Launch option --screen: screen ${start.screen.name} is not registered")
+                if (!screens.containsKey(start.screen))
+                    throw IllegalStateException("Launch option --screen: screen ${start.screen} is not registered")
                 start.stagedLevel?.let { levelState.currentLevel = it }
-                setCurrentScreen(start.screen.name)
+                setCurrentScreen(start.screen)
             }
         }
     }
@@ -930,7 +919,7 @@ class MegamanMaverickGame(
         queuedAssets.addAll(TextureAsset.valuesAsIAssetArray())
 
         assets.setLoader(TiledMap::class.java, TmxMapLoader(InternalFileHandleResolver()))
-        LevelDefinition.entries.forEach { queuedAssets.add(it) }
+        params.title.levels.values().forEach { queuedAssets.add(it) }
 
         queuedAssets.forEach {
             GameLogger.debug(TAG, "loadAssets(): Loading ${it.assClass.simpleName} asset: ${it.source}")
@@ -1049,10 +1038,7 @@ class MegamanMaverickGame(
         return engine
     }
 
-    fun setCurrentScreen(requestedKey: String, props: Properties = Properties()) {
-        // TODO: screen redirects are a stopgap until the host contract and a level registry give each title its own flow (item 185, 001b)
-        val key = params.title.redirectScreen(requestedKey) ?: requestedKey
-        if (key != requestedKey) GameLogger.debug(TAG, "setCurrentScreen(): redirect $requestedKey to $key")
+    fun setCurrentScreen(key: String, props: Properties = Properties()) {
         GameLogger.log(TAG, "setCurrentScreen(): set to screen with key = $key")
         currentScreen?.let {
             it.hide()
@@ -1094,7 +1080,7 @@ class MegamanMaverickGame(
     fun startLevel(level: LevelDefinition? = null) {
         if (level != null) levelState.currentLevel = level
 
-        val levelScreen = screens.get(ScreenEnum.LEVEL_SCREEN.name) as MegaLevelScreen
+        val levelScreen = screens.get(CoreScreenKeys.LEVEL_SCREEN) as MegaLevelScreen
 
         val currentLevel = levelState.currentLevel!!
         roster.putInSlot0(currentLevel.characters, launch.slots)
@@ -1103,7 +1089,7 @@ class MegamanMaverickGame(
         levelScreen.start(currentLevel.source)
         levelState.currentLevel = currentLevel
 
-        setCurrentScreen(ScreenEnum.LEVEL_SCREEN.name)
+        setCurrentScreen(CoreScreenKeys.LEVEL_SCREEN)
     }
 
     fun getUiCamera() = viewports.get(ConstKeys.UI).camera as OrthographicCamera

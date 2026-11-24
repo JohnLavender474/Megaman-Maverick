@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.entities.megaman
 
 import com.maverick.game.engine.GameEngine
+import com.megaman.maverick.game.titles.MaverickTitle
 import com.maverick.game.engine.audio.AudioComponent
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
@@ -19,7 +20,7 @@ class MegamanProgressTest : DescribeSpec({
     lateinit var audio: AudioComponent
 
     beforeEach {
-        state = GameState()
+        state = GameState(MaverickTitle)
         services = testServices(engine = mockk<GameEngine>(relaxed = true), gameState = state)
 
         val megaman = Megaman(services)

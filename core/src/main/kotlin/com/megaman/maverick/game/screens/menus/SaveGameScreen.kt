@@ -14,7 +14,7 @@ import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.screens.ScreenEnum
 import com.megaman.maverick.game.screens.utils.BlinkingArrow
 import com.megaman.maverick.game.utils.extensions.setToDefaultPosition
@@ -85,10 +85,10 @@ class SaveGameScreen(game: MegamanMaverickGame) : MegaMenuScreen(game, SAVE), In
             override fun onSelect(delta: Float): Boolean {
                 when {
                     game.levelState.isInExtraLevel -> game.startExtraLevel(game.levelState.currentLevel!!)
-                    game.gameState.isLevelCompleted(LevelDefinition.INTRO_STAGE) ->
+                    game.gameState.isLevelCompleted(MaverickLevels.INTRO_STAGE) ->
                         game.setCurrentScreen(ScreenEnum.LEVEL_SELECT_SCREEN.name)
                     else -> {
-                        game.levelState.currentLevel = LevelDefinition.INTRO_STAGE
+                        game.levelState.currentLevel = MaverickLevels.INTRO_STAGE
                         game.startLevel()
                     }
                 }

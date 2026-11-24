@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.entities.megaman
 
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.titles.MaverickTitle
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.points.PointsComponent
 import com.megaman.maverick.game.ConstKeys
@@ -21,7 +22,7 @@ class MegamanHeartTankTest : DescribeSpec({
     lateinit var megaman: Megaman
 
     beforeEach {
-        state = GameState()
+        state = GameState(MaverickTitle)
         val services = testServices(engine = mockk<GameEngine>(relaxed = true), gameState = state)
 
         megaman = Megaman(services)

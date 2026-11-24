@@ -13,7 +13,7 @@ class LevelOverrideCanSpawnTest : DescribeSpec({
     val services = testServices()
 
     describe("the GAUNTLET_1 spawn filter") {
-        val canSpawn = LevelDefinition.GAUNTLET_1.levelOverride!!.canSpawn!!
+        val canSpawn = MaverickLevels.GAUNTLET_1.levelOverride!!.canSpawn!!
 
         it("rejects lives and weapon energy before the entity runs init()") {
             canSpawn(Life(services)) shouldBe false

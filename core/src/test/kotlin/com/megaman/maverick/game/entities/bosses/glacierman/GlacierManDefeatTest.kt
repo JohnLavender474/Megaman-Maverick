@@ -11,6 +11,7 @@ import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.explosions.ExplosionOrb
 import com.megaman.maverick.game.entities.explosions.IceShard
 import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevels
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
@@ -216,8 +217,8 @@ class GlacierManDefeatTest : DescribeSpec({
                 return out
             }
 
-            val glacier = trace(LevelDefinition.GLACIER_MAN)
-            val wily = trace(LevelDefinition.WILY_STAGE_2)
+            val glacier = trace(MaverickLevels.GLACIER_MAN)
+            val wily = trace(MaverickLevels.WILY_STAGE_2)
             rig = GlacierManRig()
             wily shouldBe glacier
             glacier.any { it.contains("orbs 8") } shouldBe true

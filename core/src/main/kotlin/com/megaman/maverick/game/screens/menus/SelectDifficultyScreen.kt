@@ -16,7 +16,7 @@ import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.screens.ScreenEnum
 import com.megaman.maverick.game.screens.utils.BlinkingArrow
 import com.megaman.maverick.game.utils.extensions.setToDefaultPosition
@@ -88,7 +88,7 @@ class SelectDifficultyScreen(game: MegamanMaverickGame) : MegaMenuScreen(game, N
             override fun onSelect(delta: Float): Boolean {
                 game.gameState.setDifficultyMode(DifficultyMode.NORMAL)
 
-                game.levelState.currentLevel = LevelDefinition.INTRO_STAGE
+                game.levelState.currentLevel = MaverickLevels.INTRO_STAGE
                 game.startLevel()
 
                 game.audio.playSound(SoundAsset.SELECT_PING_SOUND, false)
@@ -108,7 +108,7 @@ class SelectDifficultyScreen(game: MegamanMaverickGame) : MegaMenuScreen(game, N
             override fun onSelect(delta: Float): Boolean {
                 game.gameState.setDifficultyMode(DifficultyMode.HARD)
 
-                game.levelState.currentLevel = LevelDefinition.INTRO_STAGE
+                game.levelState.currentLevel = MaverickLevels.INTRO_STAGE
                 game.startLevel()
 
                 game.audio.playSound(SoundAsset.SELECT_PING_SOUND, false)

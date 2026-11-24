@@ -64,7 +64,6 @@ import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
 import com.megaman.maverick.game.players.PlayerCharacter
 import com.megaman.maverick.game.players.PlayerWeaponsComponent
-import com.megaman.maverick.game.levels.LevelType
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.players.*
@@ -251,7 +250,7 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
     override fun onHealthDepleted() {
         super.onHealthDepleted()
 
-        if (services.levelState.currentLevel!!.type == LevelType.MARIO_LEVEL)
+        if (services.levelState.isInMarioLevel)
             services.audio.playSound(SoundAsset.SMB3_PLAYER_DOWN_SOUND, false)
     }
 
@@ -332,7 +331,7 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
                     if (!body.hasAnyFeetBlock()) canMakeLandSound = true
                 },
                 onHeadHitBlock = {
-                    if (services.levelState.currentLevel!!.type == LevelType.MARIO_LEVEL) {
+                    if (services.levelState.isInMarioLevel) {
                         val shouldMakeBumpSound = when (direction) {
                             Direction.UP -> body.physics.velocity.y >= 0f
                             Direction.DOWN -> body.physics.velocity.y <= 0f

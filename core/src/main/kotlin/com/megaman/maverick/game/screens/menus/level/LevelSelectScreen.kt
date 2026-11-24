@@ -29,9 +29,11 @@ import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
 import com.megaman.maverick.game.entities.megaman.Megaman
-import com.megaman.maverick.game.levels.LevelDefMap
 import com.megaman.maverick.game.levels.LevelDefinition
-import com.megaman.maverick.game.levels.LevelType
+import com.megaman.maverick.game.levels.MaverickLevels
+import com.megaman.maverick.game.levels.MaverickLevelTypes
+import com.megaman.maverick.game.levels.allRobotMasterLevelsCompleted
+import com.megaman.maverick.game.levels.getNextWilyStage
 import com.megaman.maverick.game.screens.ScreenEnum
 import com.megaman.maverick.game.screens.menus.MegaMenuScreen
 import com.megaman.maverick.game.screens.utils.BlinkingArrow
@@ -178,7 +180,7 @@ class LevelSelectScreen(game: MegamanMaverickGame) : MegaMenuScreen(game, Positi
             }
         })
 
-        val levelDefIter = LevelDefMap.getDefsOfLevelType(LevelType.ROBOT_MASTER_LEVEL).iterator()
+        val levelDefIter = MaverickLevels.ofType(MaverickLevelTypes.ROBOT_MASTER_LEVEL).iterator()
         val posIter = Position.entries.iterator()
         while (posIter.hasNext()) {
             if (!levelDefIter.hasNext()) throw IllegalStateException("Not enough levels defined to fill eight mugshots")
@@ -328,7 +330,7 @@ class LevelSelectScreen(game: MegamanMaverickGame) : MegaMenuScreen(game, Positi
             override fun onNavigate(direction: Direction, delta: Float) = navigate(position, direction)
         })
 
-        if (levelDef == LevelDefinition.MOON_MAN) {
+        if (levelDef == MaverickLevels.MOON_MAN) {
             GameLogger.debug(TAG, "putBossMugshot(): put moon pieces for Moon Man")
 
             val region = game.assets.getTextureRegion(TextureAsset.FACES_1.source, MOON_PIECES_REGION_KEY)

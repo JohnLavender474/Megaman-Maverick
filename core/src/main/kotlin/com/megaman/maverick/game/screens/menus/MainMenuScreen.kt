@@ -22,7 +22,7 @@ import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.screens.ScreenEnum
 import com.megaman.maverick.game.screens.utils.BlinkingArrow
 import com.megaman.maverick.game.screens.utils.GameSettingsPanel
@@ -150,11 +150,11 @@ class MainMenuScreen(game: MegamanMaverickGame) : MegaMenuScreen(game, MainScree
                 if (game.hasSavedState() && game.loadSavedState()) {
                     GameLogger.debug(TAG, "Loaded saved state")
                     when {
-                        game.gameState.isLevelCompleted(LevelDefinition.INTRO_STAGE) ->
+                        game.gameState.isLevelCompleted(MaverickLevels.INTRO_STAGE) ->
                             game.setCurrentScreen(ScreenEnum.LEVEL_SELECT_SCREEN.name)
 
                         else -> {
-                            game.levelState.currentLevel = LevelDefinition.INTRO_STAGE
+                            game.levelState.currentLevel = MaverickLevels.INTRO_STAGE
                             game.startLevel()
                         }
                     }

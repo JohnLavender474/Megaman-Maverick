@@ -32,7 +32,7 @@ import com.megaman.maverick.game.entities.state.RunComponent
 import com.megaman.maverick.game.entities.state.StunComponent
 import com.megaman.maverick.game.entities.state.TeleportableComponent
 import com.megaman.maverick.game.entities.state.WeaponChargeComponent
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.testServices
 import io.kotest.core.spec.style.DescribeSpec
@@ -73,7 +73,7 @@ class MegamanWeaponChargeTest : DescribeSpec({
         frame = InputFrame.RELEASED
 
         services = testServices(engine = mockk<GameEngine>(relaxed = true))
-        services.levelState.currentLevel = LevelDefinition.DESERT_MAN
+        services.levelState.currentLevel = MaverickLevels.DESERT_MAN
 
         weapons = mockk(relaxed = true)
         every { weapons.isChargeable(any()) } returns true

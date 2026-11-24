@@ -3,7 +3,7 @@ package com.megaman.maverick.game.entities.state
 import com.megaman.maverick.game.entities.megaman.constants.MegaEnhancement
 import com.megaman.maverick.game.entities.megaman.constants.MegaHealthTank
 import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevels
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 
@@ -38,8 +38,8 @@ class PlayerProgressComponentTest : DescribeSpec({
         }
 
         it("calls no hook for the other members") {
-            component.onAddLevelCompleted(LevelDefinition.DESERT_MAN)
-            component.onRemoveLevelCompleted(LevelDefinition.DESERT_MAN)
+            component.onAddLevelCompleted(MaverickLevels.DESERT_MAN)
+            component.onRemoveLevelCompleted(MaverickLevels.DESERT_MAN)
             component.onPutHealthTank(MegaHealthTank.A)
             component.onRemoveHealthTank(MegaHealthTank.A)
             component.onAddHealthToHealthTank(MegaHealthTank.A, 1)

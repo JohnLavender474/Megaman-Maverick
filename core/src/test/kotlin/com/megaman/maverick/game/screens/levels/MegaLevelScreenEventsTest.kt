@@ -13,6 +13,8 @@ import com.megaman.maverick.game.screens.levels.stats.BossHealthHandler
 import com.megaman.maverick.game.testServices
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
+import com.megaman.maverick.game.MegamanMaverickGameParams
+import com.megaman.maverick.game.titles.MaverickTitle
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -73,8 +75,9 @@ class MegaLevelScreenEventsTest : DescribeSpec({
             screen.eventKeyMask.contains(EventType.GAME_COMPLETE) shouldBe true
         }
 
-        it("switches to the ending screen once") {
+        it("switches to the title's game complete screen once") {
             val game = mockk<MegamanMaverickGame>(relaxed = true)
+            every { game.params } returns MegamanMaverickGameParams().apply { title = MaverickTitle }
             val screen = MegaLevelScreen(game)
 
             screen.onEvent(Event(EventType.GAME_COMPLETE))

@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.state
 
 import com.maverick.game.engine.players.PlayerSlot
+import com.megaman.maverick.game.titles.MaverickTitle
 import com.megaman.maverick.game.ConstVals
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
@@ -12,7 +13,7 @@ class GameStateLivesTest : DescribeSpec({
 
     lateinit var state: GameState
 
-    beforeEach { state = GameState() }
+    beforeEach { state = GameState(MaverickTitle) }
 
     describe("lives") {
         it("start at START_LIVES") {

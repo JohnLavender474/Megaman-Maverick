@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.entities.utils
 
 import com.badlogic.gdx.maps.tiled.TiledMap
+import com.megaman.maverick.game.titles.MaverickTitle
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.entities.GameEntity
@@ -32,7 +33,7 @@ class LevelBoundsTest : DescribeSpec({
 
     beforeEach {
         entity = BoundedEntity()
-        levelState = LevelState()
+        levelState = LevelState(MaverickTitle)
 
         val map = TiledMap()
         map.properties.put(ConstKeys.WIDTH, 10)

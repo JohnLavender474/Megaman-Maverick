@@ -51,7 +51,7 @@ import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.decorations.FloatingEmber
 import com.megaman.maverick.game.entities.utils.SpriteSkin
 import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.levels.LevelUtils
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.*
@@ -167,7 +167,7 @@ class RisingLavaRiver(services: MegaServices) : MegaGameEntity(services), IBodyE
 
     override fun canSpawn(spawnProps: Properties): Boolean {
         val canSpawn = super.canSpawn(spawnProps) &&
-            (services.levelState.currentLevel!! != LevelDefinition.INFERNO_MAN ||
+            (services.levelState.currentLevel!! != MaverickLevels.INFERNO_MAN ||
                 !LevelUtils.isInfernoManLevelFrozen(services.gameState))
 
         GameLogger.debug(TAG, "canSpawn(): canSpawn=$canSpawn")

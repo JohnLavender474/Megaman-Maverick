@@ -1,10 +1,12 @@
 # Mega Man X: Lost Memories
 
 A second game in this repository. Today it is a splash screen (`MEGA MAN X`, `LOST MEMORIES`,
-blinking `PRESS START`). START begins the X6 intro level (`LevelDefinition.X6_INTRO`), played as X.
+blinking `PRESS START`). START begins the X6 intro level (`LostMemoriesTitle.X6_INTRO`, built from the shared
+`SharedLevels.x6Intro`), played as X. At its end, and on game over or a pause exit, the game goes back to the splash screen.
 
 It reuses the Maverick host game and the shared engine. An `IGameTitle` (`LostMemoriesTitle`)
-gives the parts that differ: the save file names, the start screen and the screen redirects.
+gives the parts that differ: the save file names, the levels, the screens, the start screen and the screen
+exits.
 See `core/src/main/kotlin/com/megaman/maverick/game/titles/README.md`.
 
 ## Modules

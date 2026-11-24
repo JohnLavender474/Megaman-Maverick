@@ -1,6 +1,7 @@
 package com.megaman.maverick.game
 
 import com.badlogic.gdx.assets.AssetManager
+import com.megaman.maverick.game.titles.MaverickTitle
 import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.utils.OrderedMap
 import com.badlogic.gdx.utils.Queue
@@ -14,7 +15,7 @@ import com.maverick.game.engine.common.random.SeededRandom
 import com.maverick.game.engine.events.EventsManager
 import com.maverick.game.engine.groups.GroupsSystem
 import com.megaman.maverick.game.audio.MegaAudioManager
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.levels.LevelState
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
@@ -32,10 +33,10 @@ fun testServices(
     events: EventsManager = EventsManager(),
     assets: AssetManager = mockk(relaxed = true),
     audio: MegaAudioManager = mockk(relaxed = true),
-    gameState: GameState = GameState(),
+    gameState: GameState = GameState(MaverickTitle),
     players: MegaPlayers = MegaPlayers(),
     gravity: WorldGravity = WorldGravity(players),
-    levelState: LevelState = LevelState().apply { currentLevel = LevelDefinition.TEST_1 },
+    levelState: LevelState = LevelState(MaverickTitle).apply { currentLevel = MaverickLevels.TEST_1 },
     clock: GameClock = GameClock(),
     settings: GameSettings = GameSettings().apply { performance = Performance.MEDIUM },
     updatables: OrderedMap<String, Updatable> = OrderedMap(),

@@ -4,7 +4,7 @@ import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.objects.Properties
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.utils.extensions.getRotatedBounds
 import com.megaman.maverick.game.world.body.getBounds
 
@@ -21,8 +21,8 @@ class InfernoDeath(services: MegaServices) : Death(services) {
 
     override fun canSpawn(spawnProps: Properties): Boolean {
         if (!super.canSpawn(spawnProps)) return false
-        if (services.gameState.isLevelCompleted(LevelDefinition.INFERNO_MAN)) return true
-        return !services.gameState.isLevelCompleted(LevelDefinition.GLACIER_MAN)
+        if (services.gameState.isLevelCompleted(MaverickLevels.INFERNO_MAN)) return true
+        return !services.gameState.isLevelCompleted(MaverickLevels.GLACIER_MAN)
     }
 
     override fun onSpawn(spawnProps: Properties) {

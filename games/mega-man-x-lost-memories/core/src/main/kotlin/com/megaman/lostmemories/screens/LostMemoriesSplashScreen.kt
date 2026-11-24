@@ -9,7 +9,7 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.lostmemories.LostMemoriesTitle
 import com.megaman.maverick.game.utils.extensions.setToDefaultPosition
 
 class LostMemoriesSplashScreen(private val game: MegamanMaverickGame) : BaseScreen(), Initializable {
@@ -89,7 +89,7 @@ class LostMemoriesSplashScreen(private val game: MegamanMaverickGame) : BaseScre
         }
 
         if (game.players.menuInput.isJustReleased(MegaControllerButton.START))
-            game.startExtraLevel(LevelDefinition.X6_INTRO)
+            game.startExtraLevel(LostMemoriesTitle.X6_INTRO)
     }
 
     override fun draw(drawer: Batch) {

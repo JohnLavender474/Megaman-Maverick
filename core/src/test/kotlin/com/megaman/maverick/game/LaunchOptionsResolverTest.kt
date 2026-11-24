@@ -4,8 +4,9 @@ import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.megaman.constants.MegaHealthTank
 import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.screens.ScreenEnum
+import com.megaman.maverick.game.titles.MaverickTitle
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.state.ViewEdgeRule
 import com.megaman.maverick.game.state.ViewEdgeRules
@@ -17,7 +18,7 @@ import com.megaman.maverick.game.players.bots.BotKind
 
 class LaunchOptionsResolverTest : DescribeSpec({
 
-    fun resolve(options: LaunchOptions) = resolveLaunchOptions(options)
+    fun resolve(options: LaunchOptions) = resolveLaunchOptions(options, MaverickTitle)
 
     describe("no option") {
         it("uses the default start") {
@@ -263,7 +264,7 @@ class LaunchOptionsResolverTest : DescribeSpec({
     describe("--level") {
         it("starts the level, case-insensitively") {
             val result = resolve(LaunchOptions(level = "moon_man"))
-            result.resolved!!.start shouldBe LaunchStart.StartLevel(LevelDefinition.MOON_MAN)
+            result.resolved!!.start shouldBe LaunchStart.StartLevel(MaverickLevels.MOON_MAN)
         }
 
         it("rejects an unknown level and suggests the nearest name") {
@@ -279,18 +280,18 @@ class LaunchOptionsResolverTest : DescribeSpec({
     describe("--screen") {
         it("opens a screen, case-insensitively") {
             val result = resolve(LaunchOptions(screen = "main_menu_screen"))
-            result.resolved!!.start shouldBe LaunchStart.OpenScreen(ScreenEnum.MAIN_MENU_SCREEN, null)
+            result.resolved!!.start shouldBe LaunchStart.OpenScreen(ScreenEnum.MAIN_MENU_SCREEN.name, null)
         }
 
         it("stages the level when the screen is not the level screen") {
             val result = resolve(LaunchOptions(screen = "LEVEL_SELECT_SCREEN", level = "MOON_MAN"))
             result.resolved!!.start shouldBe
-                LaunchStart.OpenScreen(ScreenEnum.LEVEL_SELECT_SCREEN, LevelDefinition.MOON_MAN)
+                LaunchStart.OpenScreen(ScreenEnum.LEVEL_SELECT_SCREEN.name, MaverickLevels.MOON_MAN)
         }
 
         it("starts the level when the screen is the level screen") {
             val result = resolve(LaunchOptions(screen = "LEVEL_SCREEN", level = "MOON_MAN"))
-            result.resolved!!.start shouldBe LaunchStart.StartLevel(LevelDefinition.MOON_MAN)
+            result.resolved!!.start shouldBe LaunchStart.StartLevel(MaverickLevels.MOON_MAN)
         }
 
         it("rejects the level screen without a level") {

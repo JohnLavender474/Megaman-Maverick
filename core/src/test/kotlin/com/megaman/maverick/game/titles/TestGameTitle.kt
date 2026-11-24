@@ -1,0 +1,48 @@
+package com.megaman.maverick.game.titles
+
+import com.badlogic.gdx.utils.ObjectSet
+import com.badlogic.gdx.utils.OrderedMap
+import com.maverick.game.engine.common.extensions.objectSetOf
+import com.maverick.game.engine.screens.IScreen
+import com.megaman.maverick.game.MegamanMaverickGame
+import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.SharedLevels
+import com.megaman.maverick.game.levels.levelsByName
+
+object TestGameTitle : IGameTitle {
+
+    const val MENU = "TEST_TITLE_MENU"
+    const val PICKER = "TEST_TITLE_PICKER"
+    const val EXTRA = "TEST_TITLE_EXTRA"
+
+    val X6_INTRO = SharedLevels.x6Intro(type = EXTRA, screenOnCompletion = { MENU })
+
+    override val saveFileName = "Test Title - Save File"
+
+    override val playerSettingsFileName = "Test Title - Player Settings"
+
+    override val levels: OrderedMap<String, LevelDefinition> = levelsByName(X6_INTRO)
+
+    override val screenFactories = OrderedMap<String, (MegamanMaverickGame) -> IScreen>().apply {
+        put(MENU) { throw UnsupportedOperationException("The test title builds no screens") }
+        put(PICKER) { throw UnsupportedOperationException("The test title builds no screens") }
+    }
+
+    override val launchScreensThatNeedALevel: ObjectSet<String> = objectSetOf(PICKER)
+
+    override val screenOnGameComplete = MENU
+
+    override val screenAfterGameOver = MENU
+
+    override val screenOnLevelExit = MENU
+
+    override val screenOnSettingsBack = MENU
+
+    override fun isExtraLevel(level: LevelDefinition) = level.type == EXTRA
+
+    override fun isTestLevel(level: LevelDefinition) = false
+
+    override fun usesMarioRules(level: LevelDefinition) = false
+
+    override fun openDefaultStart(game: MegamanMaverickGame) = game.setCurrentScreen(MENU)
+}

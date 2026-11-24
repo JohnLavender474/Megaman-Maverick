@@ -1,11 +1,12 @@
 package com.megaman.maverick.game.entities.megaman.handlers
 
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.titles.MaverickTitle
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.state.GameState
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
@@ -20,7 +21,7 @@ class MegamanWeaponsHandlerOwnershipTest : DescribeSpec({
     lateinit var handler: MegamanWeaponsHandler
 
     beforeEach {
-        state = GameState()
+        state = GameState(MaverickTitle)
         val services = testServices(gameState = state)
         val megaman = mockk<Megaman>(relaxed = true)
         every { megaman.services } returns services
@@ -35,10 +36,10 @@ class MegamanWeaponsHandlerOwnershipTest : DescribeSpec({
             handler.hasWeapon(MegamanWeapons.MEGA_BUSTER) shouldBe true
             handler.hasWeapon(MegamanWeapons.FRIGID_SHOT) shouldBe false
 
-            state.addLevelCompleted(LevelDefinition.GLACIER_MAN)
+            state.addLevelCompleted(MaverickLevels.GLACIER_MAN)
             handler.hasWeapon(MegamanWeapons.FRIGID_SHOT) shouldBe true
 
-            state.removeLevelCompleted(LevelDefinition.GLACIER_MAN)
+            state.removeLevelCompleted(MaverickLevels.GLACIER_MAN)
             handler.hasWeapon(MegamanWeapons.FRIGID_SHOT) shouldBe false
         }
 

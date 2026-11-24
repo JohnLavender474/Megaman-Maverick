@@ -62,7 +62,7 @@ import com.megaman.maverick.game.entities.projectiles.MoonScythe
 import com.megaman.maverick.game.entities.projectiles.PreciousGem
 import com.megaman.maverick.game.entities.projectiles.SharpStar
 import com.megaman.maverick.game.entities.utils.hardMode
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.MegaUtilMethods
 import com.megaman.maverick.game.utils.extensions.getCenter
@@ -247,7 +247,7 @@ class MoonMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntity,
         this.direction = direction
         currentGravityChangeDir = direction
 
-        gravityScalar = if (services.levelState.currentLevel!! == LevelDefinition.MOON_MAN)
+        gravityScalar = if (services.levelState.currentLevel!! == MaverickLevels.MOON_MAN)
             spawnProps.getOrDefault("${ConstKeys.GRAVITY}_${ConstKeys.SCALAR}", DEFAULT_GRAVITY_SCALAR, Float::class)
         else 1f
 
@@ -323,7 +323,7 @@ class MoonMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntity,
                         .sub(asteroid.body.getCenter())
                         .nor().scl(speed * ConstVals.PPM)
 
-                    if (services.levelState.currentLevel!! == LevelDefinition.MOON_MAN)
+                    if (services.levelState.currentLevel!! == MaverickLevels.MOON_MAN)
                         impulse.scl(ASTEROID_SCALAR)
 
                     asteroid.impulse.set(impulse)
@@ -667,7 +667,7 @@ class MoonMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntity,
             val rotation = (if (isFacing(Facing.LEFT)) 90f else 270f) + rotOffset
             trajectory.rotateDeg(rotation)
 
-            val scytheScalar = if (services.levelState.currentLevel!! == LevelDefinition.MOON_MAN)
+            val scytheScalar = if (services.levelState.currentLevel!! == MaverickLevels.MOON_MAN)
                 MOON_SCYTHE_MOVEMENT_SCALAR else 1f
 
             val scythe = MegaEntityFactory.fetch(MoonScythe::class)!!
@@ -696,7 +696,7 @@ class MoonMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntity,
         val trajectory =
             targetPlayer.body.getPositionPoint(position).sub(body.getCenter()).nor().scl(speed * ConstVals.PPM)
 
-        val starScalar = if (services.levelState.currentLevel!! == LevelDefinition.MOON_MAN)
+        val starScalar = if (services.levelState.currentLevel!! == MaverickLevels.MOON_MAN)
             SHARP_STAR_MOVEMENT_SCALAR else 1f
 
         val sharpStar = MegaEntityFactory.fetch(SharpStar::class)!!

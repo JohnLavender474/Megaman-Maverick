@@ -12,7 +12,7 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.sprites.MEGAMAN_ANIM_KEY_SUPPLIER_TAG
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.players.CharacterLoadout
 import com.megaman.maverick.game.players.PlayerCharacter
 import com.megaman.maverick.game.weapons.TrailWhileFiring
@@ -106,14 +106,14 @@ val MEGAMAN_LOADOUT: CharacterLoadout<Megaman> = CharacterLoadout(
         )
     ),
     rewards = objectMapOf(
-        LevelDefinition.MOON_MAN pairTo gdxArrayOf(MegamanWeapons.MOON_SCYTHES, MegamanWeapons.RUSH_JET),
-        LevelDefinition.PRECIOUS_WOMAN pairTo gdxArrayOf(MegamanWeapons.PRECIOUS_GUARD),
-        LevelDefinition.INFERNO_MAN pairTo gdxArrayOf(MegamanWeapons.INFERNAL_BARRAGE),
-        LevelDefinition.GLACIER_MAN pairTo gdxArrayOf(MegamanWeapons.FRIGID_SHOT),
-        LevelDefinition.TIMBER_WOMAN pairTo gdxArrayOf(MegamanWeapons.AXE_SWINGER),
-        LevelDefinition.DESERT_MAN pairTo gdxArrayOf(MegamanWeapons.NEEDLE_SPIN),
-        LevelDefinition.RODENT_MAN pairTo gdxArrayOf(MegamanWeapons.RODENT_CLAWS),
-        LevelDefinition.REACTOR_MAN pairTo gdxArrayOf(MegamanWeapons.REACTOR_SHOT)
+        MaverickLevels.MOON_MAN pairTo gdxArrayOf(MegamanWeapons.MOON_SCYTHES, MegamanWeapons.RUSH_JET),
+        MaverickLevels.PRECIOUS_WOMAN pairTo gdxArrayOf(MegamanWeapons.PRECIOUS_GUARD),
+        MaverickLevels.INFERNO_MAN pairTo gdxArrayOf(MegamanWeapons.INFERNAL_BARRAGE),
+        MaverickLevels.GLACIER_MAN pairTo gdxArrayOf(MegamanWeapons.FRIGID_SHOT),
+        MaverickLevels.TIMBER_WOMAN pairTo gdxArrayOf(MegamanWeapons.AXE_SWINGER),
+        MaverickLevels.DESERT_MAN pairTo gdxArrayOf(MegamanWeapons.NEEDLE_SPIN),
+        MaverickLevels.RODENT_MAN pairTo gdxArrayOf(MegamanWeapons.RODENT_CLAWS),
+        MaverickLevels.REACTOR_MAN pairTo gdxArrayOf(MegamanWeapons.REACTOR_SHOT)
     )
 )
 

@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.entities.megaman
 
 import com.maverick.game.engine.GameEngine
+import com.megaman.maverick.game.titles.MaverickTitle
 import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.players.PlayerSlot
 import com.megaman.maverick.game.entities.MegaEntityFactory
@@ -47,7 +48,7 @@ class MegamanDeathCleanupTest : DescribeSpec({
     describe("the axe throw") {
         fun throwAxe(state: EntityExistenceState): GameEngine {
             val engine = mockk<GameEngine>(relaxed = true)
-            val gameState = GameState().also { it.addWeapon(PlayerCharacter.MEGAMAN, MegamanWeapons.AXE_SWINGER) }
+            val gameState = GameState(MaverickTitle).also { it.addWeapon(PlayerCharacter.MEGAMAN, MegamanWeapons.AXE_SWINGER) }
             val services = testServices(engine = engine, gameState = gameState)
             MegaEntityFactory.init(services)
             val megaman = mockk<Megaman>(relaxed = true)

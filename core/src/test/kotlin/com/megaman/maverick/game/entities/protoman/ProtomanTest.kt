@@ -103,7 +103,7 @@ import com.megaman.maverick.game.players.onGravityDeviceSwitch
 import com.megaman.maverick.game.controllers.SelectButtonAction
 import com.maverick.game.engine.common.enums.ProcessState
 import com.megaman.maverick.game.entities.blocks.Block
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.testServices
 import com.maverick.game.engine.components.require
@@ -193,7 +193,7 @@ class ProtomanTest : DescribeSpec({
         val atlas = mockk<TextureAtlas>()
         every { atlas.findRegion(any()) } returns AtlasRegion(mockk<Texture>(relaxed = true), 0, 0, 64, 64)
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
-        services.levelState.currentLevel = LevelDefinition.REFACTOR_TEST_060
+        services.levelState.currentLevel = MaverickLevels.REFACTOR_TEST_060
         MegaEntityFactory.init(services)
         proto = Protoman(services)
         proto.existenceState = EntityExistenceState.LIVE

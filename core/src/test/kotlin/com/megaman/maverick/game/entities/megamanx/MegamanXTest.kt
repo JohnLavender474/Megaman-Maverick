@@ -38,7 +38,7 @@ import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.ChargedShot
 import com.megaman.maverick.game.entities.state.*
 import com.megaman.maverick.game.entities.state.TagsComponent
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.body.BodyKeys
@@ -119,7 +119,7 @@ class MegamanXTest : DescribeSpec({
             true
         }
         val services = testServices(engine = engine)
-        services.levelState.currentLevel = LevelDefinition.X6_INTRO
+        services.levelState.currentLevel = MaverickLevels.X6_INTRO
         MegaEntityFactory.init(services)
 
         x = MegamanX(services)

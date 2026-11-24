@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.screens.levels.respawn
 
 import com.badlogic.gdx.graphics.OrthographicCamera
+import com.megaman.maverick.game.titles.MaverickTitle
 import com.badlogic.gdx.math.Vector3
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.camera.CameraRotation
@@ -49,7 +50,7 @@ private class RespawnRig(lives: Int = 3, rule: SlotRespawnRule = SlotRespawnRule
     val audio = mockk<MegaAudioManager>(relaxed = true)
     val players = MegaPlayers(2)
     val gravity = WorldGravity(players)
-    val gameState = GameState().also { it.setLives(lives) }
+    val gameState = GameState(MaverickTitle).also { it.setLives(lives) }
     val services = testServices(engine = engine, audio = audio, players = players, gravity = gravity, gameState = gameState)
     val camera = OrthographicCamera().also {
         it.viewportWidth = 100f
