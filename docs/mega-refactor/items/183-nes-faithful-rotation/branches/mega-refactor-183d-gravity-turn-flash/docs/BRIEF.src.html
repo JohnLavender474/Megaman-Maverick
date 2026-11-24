@@ -7,7 +7,7 @@
 <body>
 <main>
   <header>
-    <p class="eyebrow">Item 183 · Branch 183d · Objectives O9, O4 · <span class="chip warn">draft</span></p>
+    <p class="eyebrow">Item 183 · Branch 183d · Objectives O9, O4 · <span class="chip ok">approved 2026-11-24</span></p>
     <h1>The gravity turn hides under a white flash</h1>
     <p class="lead">The camera and the backgrounds turn as today, but only while the screen is fully white. The player never sees the view at a free angle.</p>
     <p class="meta"><b>In play:</b> a gravity change waits 0.25 s, fades to white, turns under the white, and fades out on the turned view. The whirl draws over the white. The turn takes 1.5 s in place of 0.75 s, and enemies and shots stay frozen for all of it.</p>
@@ -34,7 +34,7 @@ flowchart LR
   P["player"] -->|"START_GAME_CAM_ROTATION"| S["level screen"]
   S -->|"start(dir, 0.75, hold 0.5, hold 0.25)"| R["CameraRotation"]
   S -->|"same holds"| B["backgrounds"]
-  S -->|"spawns at each player"| W["whirl, FOREGROUND top"]
+  T["trigger"] -->|"spawns at each player, delay 0.5 s, own skin"| W["whirl, FOREGROUND top"]
   R -->|"part and time"| X["GravityTurnFlash: white, FOREGROUND"]
   R -->|"rotating = true 1.5 s"| F["enemies, shots freeze"]
   R -->|"END_GAME_CAM_ROTATION"| P
@@ -76,7 +76,6 @@ gantt
         holdAfter = ConstVals.GRAVITY_TURN_FADE_OUT
     )
     backgrounds.forEach { it.startRotation(direction, ...same holds...) }
-    spawnTurnWhirls()
 }
 
 override fun draw(drawer: Batch) {
@@ -87,17 +86,8 @@ override fun draw(drawer: Batch) {
   </section>
 
   <section>
-    <div class="sec-head"><p class="ve-label caps">Decisions</p><h2>2 decisions about the whirl</h2></div>
-    <p>All 21 switches in Wily Stage 3 give the whirl the <code>lab</code> colour. When the turn spawns the whirl at the player, the switch no longer gives its colour.</p>
-    <ve-ask id="d1" q="D1 · Which colour does the whirl have?">
-      <ve-opt value="a" default>Default colour for every turn. Smallest change; over the white the colour difference is small.</ve-opt>
-      <ve-opt value="b">Keep lab in Wily 3 through a room property <code>whirl_skin=lab</code> that the turn reads. A map edit and one more read.</ve-opt>
-    </ve-ask>
-    <p>The whirl grows 2x every 0.1 s and lives 1 s. If it spawns at the event, it is 64 tiles wide and at half alpha when the white is full.</p>
-    <ve-ask id="d2" q="D2 · When does the whirl spawn?">
-      <ve-opt value="a" default>At full white (0.5 s). Its 1 s life fits the turn and the fade out exactly, so all of it shows over the white.</ve-opt>
-      <ve-opt value="b">At the event, as today. It shows over the world during the delay, and is mostly gone at full white.</ve-opt>
-    </ve-ask>
+    <div class="sec-head"><p class="ve-label caps">Decisions</p><h2>The trigger keeps its whirl and its skin</h2></div>
+    <p><span class="chip ok">Chosen</span> Option A (replaces D1 and D2, 2026-11-24): each trigger spawns its own whirl with its own skin, at each live player, with a 0.5 s delay so that it shows from full white. <code>GravityChange</code> zones get a whirl too. <code>WorldGravity</code> holds no draw data.</p>
   </section>
 
   <section>
@@ -116,7 +106,7 @@ override fun draw(drawer: Batch) {
       <li><code>./run-mega-man-maverick-alpha.sh --level REFACTOR_TEST_183 --room gravity_left</code>: walk into the zone. Delay, white, whirl over the white, no visible turn, fade out on the turned view.</li>
       <li><code>./run-mega-man-maverick-alpha.sh --level REFACTOR_TEST_051 --room to_gravity</code>: enter <code>gravity_room</code>. The room property turn uses the same flash; the room transition is as before.</li>
       <li><code>./run-mega-man-maverick-alpha.sh --level REFACTOR_TEST_051 --room scroll_switch_mid</code>: hit a switch. Same flash, one whirl at the player.</li>
-      <li><code>./run-mega-man-maverick-alpha.sh --level WILY_STAGE_3 --room room2</code>: lab switches. Same flash; the whirl colour as D1 says; enemies and shots stop for the whole flash.</li>
+      <li><code>./run-mega-man-maverick-alpha.sh --level WILY_STAGE_3 --room room2</code>: lab switches. Same flash; the lab whirl at the player; enemies and shots stop for the whole flash.</li>
       <li><code>./run-mega-man-maverick-alpha.sh --level MOON_MAN --room room14 --heartTanks all --healthTanks all</code>: the boss swaps gravity. Same flash; he acts again only after the white is gone.</li>
     </ol>
   </section>

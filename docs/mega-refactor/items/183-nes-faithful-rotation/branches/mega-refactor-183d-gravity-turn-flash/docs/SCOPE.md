@@ -1,7 +1,7 @@
 # Scope: mega-refactor-183d-gravity-turn-flash
 
-- Status: draft
-- Approved: no
+- Status: approved
+- Approved: 2026-11-24
 
 ## Goal
 
@@ -25,6 +25,11 @@ Owner decisions (`ITEM.md`, 2026-11-24): flash colour white; the whirl and the w
 whirl above the white; enemies, shots and non-player bodies stay frozen for the whole sequence; durations 0.25 s
 delay, 0.25 s fade in, 0.75 s turn, 0.25 s fade out; the sequence spawns one whirl at the player for every turn, in
 place of the 3 spawns per trigger; `MoonMan`'s gravity-change end state lasts the full sequence.
+
+Branch decisions (2026-11-24, after the brief): D1 and D2 are replaced by option A: each trigger keeps its own
+whirl spawn and chooses its skin; the whirl spawns at each live player with a delay, so that it shows from full
+white. This reverses "the sequence spawns one whirl at the player for every turn" (the owner did not want the whirl
+skin, an animation detail, on `WorldGravity`, which is physics state).
 
 ## Current state
 
@@ -67,11 +72,14 @@ Scan of `master` at `8894c8709`.
    time it gives the white alpha (0 in the delay, up in the fade in, 1 in the turn, down in the fade out; stepped
    like `Fade`). In `draw`, while the alpha is above 0, it adds one white `FOREGROUND` sprite, centred on the
    camera and as large as the view diagonal, so that it also covers the view during the turn.
-3. `MegaLevelScreen` starts the game rotation and each background rotation with the same holds; it spawns one whirl
-   at the body centre of each live player at the event.
+3. `MegaLevelScreen` starts the game rotation and each background rotation with the same holds.
 4. Constants: the 4 durations and their total in `ConstVals`.
-5. `GravitySwitchAura`: `FOREGROUND` sprite, priority one above the white.
-6. Remove the whirl spawns in `GravitySwitcharoo`, `LevelRoomHandler` and `MoonMan`.
+5. `GravitySwitchAura`: `FOREGROUND` sprite, priority one above the white; a spawn prop `ConstKeys.DELAY`: hidden
+   and not growing until the delay ends.
+6. The whirl spawns move to the player: `GravitySwitcharoo` (with its skin), `LevelRoomHandler` and `MoonMan` spawn
+   one whirl at the body centre of each live player, with the delay of the hold before the turn.
+6b. `GravityChange` zones spawn the same whirl (default skin) when they turn a player (new spawn site, reached from
+   `BodyGravityChangeRule`).
 7. `MoonMan`: `GRAVITY_CHANGE_END_DUR` is the total of the sequence.
 8. Tests: `CameraRotationTest` for the holds (the window, the angle only in the turn, the callback at the end, a
    new start inside the window); a test of the flash alpha per part.
@@ -104,7 +112,7 @@ Active: `078f`, `178b` (`ITEMS.md`). Neither touches the camera, the backgrounds
 |------|--------|------|
 | `O1-R3` No new fragile order | no effect | The flash adds its sprite in `draw` before the `FOREGROUND` poll; the priority sets the order. |
 | `O1-R5` Code only with a production caller | no effect | Each new API has its caller: the holds (`MegaLevelScreen`), the part and time (`GravityTurnFlash`). |
-| `O2-R5` No logic assumes one player | helps | The whirl spawns at each live player, not at slot 0. |
+| `O2-R5` No logic assumes one player | helps | The whirl spawns at each live player, not at slot 0 or at the trigger. |
 | `O2-R7` Gameplay does not depend on rendering | no effect | The window is in `CameraRotation`; the flash only reads it. |
 | `O5-R1` No per-frame allocation | no effect | One sprite, made once. |
 | `O6-R2` Named checks | helps | New `CameraRotationTest` cases and the flash test. |
@@ -112,8 +120,13 @@ Active: `078f`, `178b` (`ITEMS.md`). Neither touches the camera, the backgrounds
 
 ## Open questions
 
-- D1: the whirl skin (`lab` in Wily 3) once the switch no longer spawns the whirl.
-- D2: when the whirl spawns: at the event (as today) or at full white.
+None.
+
+## Found after the brief
+
+- 3 more `WorldGravity.set` callers start a turn and so get the flash, with no whirl (as today):
+  `CapsuleTeleporter.kt:210`, `PortalHopper.kt:205`, and the player spawn `MegaPlayer.kt:295`. The plan checks that
+  a spawn or a respawn does not start a visible flash (the level reset snaps the rotation, `MegaLevelScreen.kt:1096`).
 
 # Contract
 
@@ -135,7 +148,7 @@ Active: `078f`, `178b` (`ITEMS.md`). Neither touches the camera, the backgrounds
 | `REFACTOR_TEST_051` room `gravity_room` | A room `megaman_direction` change: same sequence; the room transition and the camera are as before. |
 | `REFACTOR_TEST_051` (a room with switches) | `GravitySwitcharoo`: same sequence, one whirl at the player; enemies and shots stop for the whole sequence. |
 | `MOON_MAN` | The boss swap: same sequence; `MoonMan` resumes only after the white is gone. |
-| `WILY_STAGE_3` | The lab switches: same sequence, the whirl skin as decided (D1). |
+| `WILY_STAGE_3` | The lab switches: same sequence, the lab whirl at the player. |
 
 ## Behaviors to check
 
@@ -149,6 +162,6 @@ Active: `078f`, `178b` (`ITEMS.md`). Neither touches the camera, the backgrounds
 - The gravity turn takes 1.5 s (0.25 delay, 0.25 fade in, 0.75 turn, 0.25 fade out) in place of 0.75 s, and is
   hidden under a white flash.
 - Enemies, shots and non-player bodies stay frozen for the 1.5 s.
-- The whirl draws in `FOREGROUND` above the white, at each live player, for every turn (also `GravityChange`
-  zones); the switch and `MoonMan` no longer spawn it at their own position.
+- The whirl draws in `FOREGROUND` above the white, at each live player, from full white on; the switch and
+  `MoonMan` no longer spawn it at their own position. `GravityChange` zones now spawn a whirl too.
 - `MoonMan`'s gravity-change end state lasts 1.5 s.
