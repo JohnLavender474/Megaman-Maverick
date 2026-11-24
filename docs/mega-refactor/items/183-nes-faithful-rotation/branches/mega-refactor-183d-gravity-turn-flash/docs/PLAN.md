@@ -20,20 +20,20 @@ Group for one implementation subagent: steps 1 to 2 (engine), steps 3 to 5 (scre
 - Check: `CameraRotationTest`: the old cases pass unchanged; new cases: the window length, no angle change in
   `BEFORE` and `AFTER`, `sideways` per part, the callback once at the end of `AFTER`, a retarget in `BEFORE` and in
   `TURN`, a restart in `AFTER`, a same-direction start is ignored, `snap` mid-window. `./gradlew engine:test`.
-- Done: no
+- Done: yes (2026-11-24)
 
 ### 2. `Background.startRotation` takes the holds
 
 - Changes: pass `holdBefore` and `holdAfter` through to its own `CameraRotation`.
 - Check: compiles; covered by step 1 tests.
-- Done: no
+- Done: yes (2026-11-24)
 
 ### 3. Constants
 
 - Changes: `ConstVals`: `GRAVITY_TURN_DELAY = 0.25f`, `GRAVITY_TURN_FADE_IN = 0.25f`, `GRAVITY_TURN_FADE_OUT = 0.25f`,
   the hold before (`DELAY + FADE_IN`) and the total (`hold before + GAME_CAM_ROTATE_TIME + FADE_OUT`).
 - Check: compiles.
-- Done: no
+- Done: yes (2026-11-24)
 
 ### 4. `GravityTurnFlash` (core, `screens/levels/`)
 
@@ -43,7 +43,7 @@ Group for one implementation subagent: steps 1 to 2 (engine), steps 3 to 5 (scre
   highest found is 20). Sized to the view diagonal, centred on the camera position plus the draw offset. Adds itself
   to the `FOREGROUND` queue only while the alpha is above 0. No per-frame allocation.
 - Check: a core test of the alpha per part and at the part edges. `./gradlew core:test`.
-- Done: no
+- Done: yes (2026-11-24)
 
 ### 5. `MegaLevelScreen`
 
@@ -52,14 +52,14 @@ Group for one implementation subagent: steps 1 to 2 (engine), steps 3 to 5 (scre
   (`snap(UP)`) and the player spawn (`MegaPlayer.kt:295`) do not show a flash at level start or respawn; if they do,
   write it in the process log and fix the start path (no flash at spawn).
 - Check: compiles; `core:test`.
-- Done: no
+- Done: yes (2026-11-24)
 
 ### 6. `GravitySwitchAura`: foreground and delay
 
 - Changes: sprite priority `FOREGROUND`, `FLASH_PRIORITY + 1` (a constant next to the flash). Spawn prop
   `ConstKeys.DELAY` (default `0f`): hidden and not growing until the delay ends; reset in `onSpawn`.
 - Check: `core:smokeTest`; a small test that the whirl stays hidden for the delay if `testServices()` allows it.
-- Done: no
+- Done: yes (2026-11-24)
 
 ### 7. Whirl spawns at each live player
 
@@ -68,13 +68,13 @@ Group for one implementation subagent: steps 1 to 2 (engine), steps 3 to 5 (scre
   reached from `BodyGravityChangeRule` when it sets the gravity for a player (the zone entity spawns it, so the rule
   holds no draw code).
 - Check: compiles; `core:test` (`ContactRuleSelectionTest`).
-- Done: no
+- Done: yes (2026-11-24)
 
 ### 8. `MoonMan` timing
 
 - Changes: `GRAVITY_CHANGE_END_DUR` = the total of the sequence.
 - Check: compiles.
-- Done: no
+- Done: yes (2026-11-24)
 
 ### 9. Automated checks and review before the play test
 

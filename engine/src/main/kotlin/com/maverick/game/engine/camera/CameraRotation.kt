@@ -7,6 +7,8 @@ import com.maverick.game.engine.common.enums.Direction
 
 class CameraRotation(var onFinished: (() -> Unit)? = null) : ICameraPart {
 
+    enum class Part { HOLD_BEFORE, TURN, HOLD_AFTER }
+
     companion object {
         private val interpolation = Interpolation.smooth
     }
@@ -20,21 +22,32 @@ class CameraRotation(var onFinished: (() -> Unit)? = null) : ICameraPart {
     var rotating = false
         private set
 
+    var part: Part? = null
+        private set
+
+    var partTime = 0f
+        private set
+
     val sideways: Float
         get() {
             val end = if (direction.isHorizontal()) 1f else 0f
-            if (!rotating) return end
-            return interpolation.apply(startSideways, end, MathUtils.clamp(blendTime / blendDuration, 0f, 1f))
+            return when (part) {
+                null, Part.HOLD_AFTER -> end
+                Part.HOLD_BEFORE -> startSideways
+                Part.TURN ->
+                    interpolation.apply(startSideways, end, MathUtils.clamp(blendTime / blendDuration, 0f, 1f))
+            }
         }
 
     private var startSideways = 0f
     private var blendTime = 0f
     private var blendDuration = 0f
 
-    private var accumulator = 0f
     private var startAngle = 0f
     private var endAngle = 0f
     private var duration = 0f
+    private var holdBefore = 0f
+    private var holdAfter = 0f
 
     override fun update(camera: Camera, delta: Float): Boolean {
         step(delta)
@@ -42,39 +55,88 @@ class CameraRotation(var onFinished: (() -> Unit)? = null) : ICameraPart {
     }
 
     fun step(delta: Float) {
-        if (!rotating) return
-
-        blendTime += delta
-        accumulator += delta
-        val alpha = MathUtils.clamp(accumulator / duration, 0f, 1f)
-
-        angle += interpolation.apply(startAngle, endAngle, alpha) - angle
-
-        if (MathUtils.isEqual(alpha, 1f, 0.0001f)) {
-            accumulator = 0f
-            rotating = false
-            onFinished?.invoke()
-        }
+        var left = delta
+        while (rotating && left > 0f) left = stepPart(left)
     }
 
-    fun start(direction: Direction, time: Float) {
+    fun start(direction: Direction, time: Float, holdBefore: Float = 0f, holdAfter: Float = 0f) {
+        if (rotating && direction == this.direction) return
+
+        // TODO: a turn asked for during the hold after restarts the window, so a flash shows its fade in again from
+        //  clear (accepted edge case, branch 183d PLAN.md step 1)
+        if (part == Part.HOLD_AFTER) {
+            part = null
+            partTime = 0f
+        }
+
         startSideways = sideways
         blendTime = 0f
-        blendDuration = time - accumulator
+        blendDuration = time - if (part == Part.TURN) partTime else 0f
 
         this.direction = direction
+        this.holdBefore = holdBefore
+        this.holdAfter = holdAfter
 
         startAngle = angle
         endAngle = startAngle + shortestRotation(startAngle, direction.rotation)
         duration = time
         rotating = true
+
+        if (part == null) {
+            part = if (holdBefore > 0f) Part.HOLD_BEFORE else Part.TURN
+            partTime = 0f
+        }
     }
 
     fun snap(direction: Direction) {
         this.direction = direction
         angle += direction.rotation - angle
         rotating = false
-        accumulator = 0f
+        part = null
+        partTime = 0f
+    }
+
+    private fun stepPart(delta: Float): Float = when (part!!) {
+        Part.HOLD_BEFORE -> {
+            partTime += delta
+            if (partTime < holdBefore) 0f else {
+                val left = partTime - holdBefore
+                part = Part.TURN
+                partTime = 0f
+                left
+            }
+        }
+
+        Part.TURN -> {
+            blendTime += delta
+            partTime += delta
+            val alpha = MathUtils.clamp(partTime / duration, 0f, 1f)
+            angle += interpolation.apply(startAngle, endAngle, alpha) - angle
+            if (!MathUtils.isEqual(alpha, 1f, 0.0001f)) 0f else {
+                val left = maxOf(partTime - duration, 0f)
+                if (holdAfter > 0f) {
+                    part = Part.HOLD_AFTER
+                    partTime = 0f
+                    left
+                } else {
+                    finish()
+                    0f
+                }
+            }
+        }
+
+        Part.HOLD_AFTER -> {
+            partTime += delta
+            if (partTime >= holdAfter) finish()
+            0f
+        }
+    }
+
+    private fun finish() {
+        rotating = false
+        part = null
+        partTime = 0f
+        onFinished?.invoke()
     }
 
     private fun shortestRotation(current: Float, target: Float): Float {

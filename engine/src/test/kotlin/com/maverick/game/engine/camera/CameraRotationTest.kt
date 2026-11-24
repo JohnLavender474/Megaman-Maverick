@@ -128,6 +128,118 @@ class CameraRotationTest : DescribeSpec({
         }
     }
 
+    describe("a turn with holds") {
+        fun held(onFinished: (() -> Unit)? = null) = CameraRotation(onFinished).apply {
+            start(Direction.LEFT, time = 1f, holdBefore = 0.5f, holdAfter = 0.25f)
+        }
+
+        it("is rotating for the whole window, in the parts in order") {
+            val rotation = held()
+            rotation.part shouldBe CameraRotation.Part.HOLD_BEFORE
+            rotation.step(0.4f)
+            rotation.part shouldBe CameraRotation.Part.HOLD_BEFORE
+            rotation.partTime shouldBe (0.4f plusOrMinus 0.0001f)
+            rotation.step(0.2f)
+            rotation.part shouldBe CameraRotation.Part.TURN
+            rotation.partTime shouldBe (0.1f plusOrMinus 0.0001f)
+            rotation.step(0.95f)
+            rotation.part shouldBe CameraRotation.Part.HOLD_AFTER
+            rotation.partTime shouldBe (0.05f plusOrMinus 0.0001f)
+            rotation.rotating shouldBe true
+            rotation.step(0.19f)
+            rotation.rotating shouldBe true
+            rotation.step(0.02f)
+            rotation.rotating shouldBe false
+            rotation.part shouldBe null
+        }
+
+        it("moves the angle only in the turn") {
+            val rotation = held()
+            rotation.step(0.5f)
+            rotation.angle shouldBe 0f
+            rotation.step(0.5f)
+            rotation.angle shouldBe (45f plusOrMinus 0.01f)
+            rotation.step(0.5f)
+            rotation.angle shouldBe (90f plusOrMinus 0.01f)
+            rotation.step(0.1f)
+            rotation.angle shouldBe (90f plusOrMinus 0.01f)
+        }
+
+        it("moves sideways only in the turn") {
+            val rotation = held()
+            rotation.step(0.25f)
+            rotation.sideways shouldBe 0f
+            rotation.step(0.25f)
+            rotation.sideways shouldBe 0f
+            rotation.step(0.5f)
+            rotation.sideways shouldBe (0.5f plusOrMinus 0.01f)
+            rotation.step(0.6f)
+            rotation.part shouldBe CameraRotation.Part.HOLD_AFTER
+            rotation.sideways shouldBe 1f
+        }
+
+        it("calls the end callback once, at the end of the hold after") {
+            var calls = 0
+            val rotation = held { calls++ }
+            rotation.step(1.5f)
+            calls shouldBe 0
+            rotation.step(0.25f)
+            calls shouldBe 1
+            rotation.step(1f)
+            calls shouldBe 1
+        }
+
+        it("retargets in the hold before and keeps the time of the hold") {
+            val rotation = held()
+            rotation.step(0.25f)
+            rotation.start(Direction.RIGHT, time = 1f, holdBefore = 0.5f, holdAfter = 0.25f)
+            rotation.part shouldBe CameraRotation.Part.HOLD_BEFORE
+            rotation.partTime shouldBe (0.25f plusOrMinus 0.0001f)
+            rotation.step(1.25f)
+            rotation.angle shouldBe (-90f plusOrMinus 0.01f)
+        }
+
+        it("retargets in the turn and keeps the time of the turn") {
+            val rotation = held()
+            rotation.step(1f)
+            rotation.start(Direction.UP, time = 1f, holdBefore = 0.5f, holdAfter = 0.25f)
+            rotation.part shouldBe CameraRotation.Part.TURN
+            rotation.step(0.5f)
+            rotation.angle shouldBe (0f plusOrMinus 0.01f)
+            rotation.part shouldBe CameraRotation.Part.HOLD_AFTER
+        }
+
+        it("restarts the window from the hold before in the hold after") {
+            val rotation = held()
+            rotation.step(1.6f)
+            rotation.start(Direction.UP, time = 1f, holdBefore = 0.5f, holdAfter = 0.25f)
+            rotation.part shouldBe CameraRotation.Part.HOLD_BEFORE
+            rotation.partTime shouldBe 0f
+            rotation.sideways shouldBe 1f
+            rotation.step(1.5f)
+            rotation.angle shouldBe (0f plusOrMinus 0.01f)
+        }
+
+        it("ignores a start to the same direction") {
+            val rotation = held()
+            rotation.step(1.6f)
+            rotation.start(Direction.LEFT, time = 1f, holdBefore = 0.5f, holdAfter = 0.25f)
+            rotation.part shouldBe CameraRotation.Part.HOLD_AFTER
+            rotation.partTime shouldBe (0.1f plusOrMinus 0.0001f)
+        }
+
+        it("clears the part on a snap") {
+            var calls = 0
+            val rotation = held { calls++ }
+            rotation.step(1f)
+            rotation.snap(Direction.UP)
+            rotation.part shouldBe null
+            rotation.rotating shouldBe false
+            rotation.step(1f)
+            calls shouldBe 0
+        }
+    }
+
     describe("sideways") {
         it("moves from 0 to 1 over a turn from up to left") {
             val rotation = CameraRotation()

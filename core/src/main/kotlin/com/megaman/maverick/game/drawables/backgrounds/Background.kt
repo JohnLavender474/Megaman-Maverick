@@ -115,8 +115,8 @@ open class Background(
         viewport.camera.position.y += deltaY * parallaxY
     }
 
-    fun startRotation(direction: Direction, time: Float) {
-        rotation?.start(direction, time)
+    fun startRotation(direction: Direction, time: Float, holdBefore: Float, holdAfter: Float) {
+        rotation?.start(direction, time, holdBefore, holdAfter)
     }
 
     fun immediateRotation(direction: Direction) {

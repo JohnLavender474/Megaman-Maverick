@@ -19,6 +19,8 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.decorations.GravitySwitchAura
+import com.megaman.maverick.game.entities.utils.SpriteSkin
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
@@ -59,6 +61,8 @@ class GravityChange(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         val cull = spawnProps.getOrDefault(ConstKeys.CULL, true, Boolean::class)
         if (cull) addComponent(createCullablesComponent()) else removeComponent(CullablesComponent::class)
     }
+
+    fun onPlayerGravityChanged() = GravitySwitchAura.spawnAtPlayers(players, SpriteSkin.DEFAULT)
 
     private fun setGravityScalar(scalar: Float) {
         gravityChangeFixture.putProperty(ConstKeys.GRAVITY, scalar)

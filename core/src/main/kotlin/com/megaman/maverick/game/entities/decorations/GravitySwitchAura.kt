@@ -11,12 +11,17 @@ import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.Properties
+import com.maverick.game.engine.common.objects.pairTo
+import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.time.Timer
+import com.maverick.game.engine.drawables.sorting.DrawingPriority
+import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
 import com.maverick.game.engine.drawables.sprites.setCenter
 import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
+import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.megaman.maverick.game.ConstKeys
@@ -24,8 +29,12 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
+import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.utils.SpriteSkin
+import com.megaman.maverick.game.players.MegaPlayers
+import com.megaman.maverick.game.screens.levels.GravityTurnFlash
+import com.megaman.maverick.game.utils.extensions.getCenter
 import kotlin.math.max
 
 class GravitySwitchAura(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, IAnimatedEntity {
@@ -42,8 +51,19 @@ class GravitySwitchAura(services: MegaServices) : MegaGameEntity(services), ISpr
         private val regions = ObjectMap<SpriteSkin, TextureRegion>()
 
         private fun regionName(skin: SpriteSkin) = if (skin == SpriteSkin.DEFAULT) TAG else skin.regionName(TAG, TAG)
+
+        fun spawnAtPlayers(players: MegaPlayers, skin: SpriteSkin) = players.forEachLive { player ->
+            MegaEntityFactory.fetch(GravitySwitchAura::class)!!.spawn(
+                props(
+                    ConstKeys.POSITION pairTo player.body.getCenter(),
+                    ConstKeys.COLOR pairTo skin.name,
+                    ConstKeys.DELAY pairTo ConstVals.GRAVITY_TURN_HOLD_BEFORE
+                )
+            )
+        }
     }
 
+    private val delayTimer = Timer()
     private val deltaTimer = Timer(DELTA_DUR)
     private var deltaIndex = 0
 
@@ -75,11 +95,16 @@ class GravitySwitchAura(services: MegaServices) : MegaGameEntity(services), ISpr
 
         size = INIT_SIZE
 
+        delayTimer.resetDuration(spawnProps.getOrDefault(ConstKeys.DELAY, 0f, Float::class))
         deltaTimer.reset()
         deltaIndex = 0
     }
 
     private fun defineUpdatablesComponent() = UpdatablesComponent(update@{ delta ->
+        if (!delayTimer.isFinished()) {
+            delayTimer.update(delta)
+            return@update
+        }
         deltaTimer.update(delta)
         if (deltaTimer.isFinished()) {
             deltaIndex++
@@ -93,8 +118,9 @@ class GravitySwitchAura(services: MegaServices) : MegaGameEntity(services), ISpr
     })
 
     private fun defineSpritesComponent() = SpritesComponentBuilder()
-        .sprite(TAG, GameSprite())
+        .sprite(TAG, GameSprite(DrawingPriority(DrawingSection.FOREGROUND, GravityTurnFlash.ABOVE_FLASH_PRIORITY)))
         .preProcess { _, sprite ->
+            sprite.hidden = !delayTimer.isFinished()
             sprite.setSize(size * ConstVals.PPM)
             sprite.setCenter(center)
             val alpha = max(0f, 1f - ((1f / SCALE_TIMES) * deltaIndex))

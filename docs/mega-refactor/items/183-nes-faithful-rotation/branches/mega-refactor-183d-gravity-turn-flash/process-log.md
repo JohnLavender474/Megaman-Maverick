@@ -4,9 +4,9 @@
 
 - State: active
 - Goal: the gravity turn runs behind a white flash (delay, fade to white, hidden turn, fade out); the whirl draws above the white
-- Done: planning (scope approved 2026-11-24: option A for the whirl)
+- Done: planning (scope approved 2026-11-24: option A for the whirl); implementation (`PLAN.md` steps 1 to 8)
 - Brief: https://claude.ai/artifact/9sd7x6FELNgPH2u9SEeTgb
-- Next: implementation, from `PLAN.md` step 1
+- Next: review and play test, from `PLAN.md` step 9
 - Blocked:
 
 ## Entries
@@ -23,3 +23,32 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   other worktree touches the camera, the backgrounds, the gravity sources or `MegaLevelScreen`.
 - Owner: option A for the whirl (each trigger keeps its spawn and skin; delayed to full white), in place of D1 and
   D2. `SCOPE.md` approved; brief republished (version 2); `PLAN.md` written (9 steps).
+
+## 2026-11-24 (implementation)
+
+- Steps 1 to 8 written in the main session (no subagent: each group touched few files).
+- Step 1: `CameraRotation.Part` is `HOLD_BEFORE`, `TURN`, `HOLD_AFTER`; `part` is `null` with no turn. A step carries
+  the time left over into the next part. `CameraRotationTest`: 9 new cases; a first run failed on a window end that
+  was exactly equal in floats (test fixed to step past it).
+- Step 4: the flash takes the game camera (`addTo(queue, camera)`) and reads its position after the draw offset, and
+  `viewportWidth`/`viewportHeight` for the diagonal. Priorities: `FLASH_PRIORITY = 100`, the whirl
+  `ABOVE_FLASH_PRIORITY = 101` (both on `GravityTurnFlash`).
+- Step 5, spawn check: `Body.reset` does not reset `direction`, so a spawn turns the camera only when the body
+  direction differs from the spawn `direction` (live maps: only `RefactorTest051.tmx` spawns `24` and `33`, `left`).
+  Today that shows a 0.75 s turn during the beam-in; with the holds it would show a 1.5 s flash. Fix: while the
+  respawn routine runs (`!respawn.finished`), `START_GAME_CAM_ROTATION` snaps the game rotation and the backgrounds
+  and calls the rotation's `onFinished` (so `END_GAME_CAM_ROTATION` unlocks the player). Intended change: a turn at
+  a spawn is a snap, not a visible turn.
+- Step 7: one helper `GravitySwitchAura.spawnAtPlayers(players, skin)` (callers: `GravitySwitcharoo`,
+  `LevelRoomHandler`, `MoonMan`, `GravityChange`). `BodyGravityChangeRule` calls
+  `GravityChange.onPlayerGravityChanged()` on the zone entity of the fixture (cast fails fast: only `GravityChange`
+  has a `GRAVITY_CHANGE` fixture).
+- `MegaContactRulesTest`: the gravity-change fixture got a relaxed `GravityChange` mock as its entity; the 2 cases
+  check `onPlayerGravityChanged()` once for a player, never for a non-player.
+- Mutation run (1 batch, `engine:test core:test`), 6 mutations: `sideways` in the hold before, the restart in the
+  hold after, the flash alpha in the turn, the zone whirl call: each failed its case. 2 survived: the delay branch of
+  the flash alpha was redundant (the clamp gives 0; branch removed), and the same-direction start was tested in the
+  turn, where a retarget looks the same (test moved to the hold after; the mutation then failed it). Code restored
+  from copies in `temp/mega-refactor-183d-gravity-turn-flash/mut-backup/` (`cmp` equal).
+- Automated checks before the alpha fix: `engine:test core:test core:smokeTest lwjgl3:jar detektMain
+  core:verifyRandomRule` pass.

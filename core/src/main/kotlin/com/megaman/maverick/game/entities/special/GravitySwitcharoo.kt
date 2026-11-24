@@ -21,7 +21,6 @@ import com.maverick.game.engine.common.interfaces.IDirectional
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.SmoothOscillationTimer
 import com.maverick.game.engine.common.objects.pairTo
-import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameCircle
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.time.Timer
@@ -47,7 +46,6 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.bosses.InfernoMan
 import com.megaman.maverick.game.entities.decorations.GravitySwitchAura
@@ -206,8 +204,7 @@ class GravitySwitcharoo(services: MegaServices) : Switch(services), IBodyEntity,
 
         requestToPlaySound(SoundAsset.LIFT_OFF_SOUND, false)
 
-        val aura = MegaEntityFactory.fetch(GravitySwitchAura::class)!!
-        aura.spawn(props(ConstKeys.POSITION pairTo body.getCenter(), ConstKeys.COLOR pairTo skin.name))
+        GravitySwitchAura.spawnAtPlayers(players, skin)
     }
 
     override fun defineUpdatablesComponent(component: UpdatablesComponent) {

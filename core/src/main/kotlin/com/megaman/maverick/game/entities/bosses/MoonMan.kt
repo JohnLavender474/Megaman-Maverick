@@ -61,6 +61,7 @@ import com.megaman.maverick.game.entities.projectiles.Asteroid
 import com.megaman.maverick.game.entities.projectiles.MoonScythe
 import com.megaman.maverick.game.entities.projectiles.PreciousGem
 import com.megaman.maverick.game.entities.projectiles.SharpStar
+import com.megaman.maverick.game.entities.utils.SpriteSkin
 import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.levels.LevelDefinition
 import com.megaman.maverick.game.utils.GameObjectPools
@@ -109,7 +110,7 @@ class MoonMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntity,
 
         private const val GRAVITY_CHANGE_BEGIN_DUR = 0.3f
         private const val GRAVITY_CHANGE_CONTINUE_DUR = 1.2f
-        private const val GRAVITY_CHANGE_END_DUR = ConstVals.GAME_CAM_ROTATE_TIME
+        private const val GRAVITY_CHANGE_END_DUR = ConstVals.GRAVITY_TURN_TOTAL
 
         private const val GRAVITY_CHANGE_DELAY_DUR = 2.5f
         private const val GRAVITY_CHANGE_DELAY_DUR_HARD = 1f
@@ -532,8 +533,7 @@ class MoonMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntity,
 
         requestToPlaySound(SoundAsset.LIFT_OFF_SOUND, false)
 
-        val aura = MegaEntityFactory.fetch(GravitySwitchAura::class)!!
-        aura.spawn(props(ConstKeys.POSITION pairTo body.getCenter()))
+        GravitySwitchAura.spawnAtPlayers(players, SpriteSkin.DEFAULT)
 
         GameLogger.debug(TAG, "activateGravityChange(): gravity=$currentGravityChangeDir")
     }

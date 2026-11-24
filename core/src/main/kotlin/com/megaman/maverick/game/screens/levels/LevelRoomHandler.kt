@@ -15,11 +15,11 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.decorations.GravitySwitchAura
 import com.megaman.maverick.game.entities.state.running
+import com.megaman.maverick.game.entities.utils.SpriteSkin
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.events.RoomTransitionEventKeys
 import com.megaman.maverick.game.players.asPlayer
@@ -145,8 +145,7 @@ class LevelRoomHandler(
                 if (direction != services.gravity.direction) {
                     services.gravity.set(direction)
 
-                    val aura = MegaEntityFactory.fetch(GravitySwitchAura::class)!!
-                    aura.spawn(props(ConstKeys.POSITION pairTo player().body.getCenter()))
+                    GravitySwitchAura.spawnAtPlayers(services.players, SpriteSkin.DEFAULT)
 
                     services.audio.playSound(SoundAsset.LIFT_OFF_SOUND, false)
                 }

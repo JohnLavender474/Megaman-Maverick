@@ -165,3 +165,5 @@ None.
 - The whirl draws in `FOREGROUND` above the white, at each live player, from full white on; the switch and
   `MoonMan` no longer spawn it at their own position. `GravityChange` zones now spawn a whirl too.
 - `MoonMan`'s gravity-change end state lasts 1.5 s.
+- A camera turn asked for while the respawn routine runs (a spawn whose `direction` differs from the body's) snaps
+  at once, with no flash (added at implementation, `PLAN.md` step 5; today it is a 0.75 s turn in the beam-in).
