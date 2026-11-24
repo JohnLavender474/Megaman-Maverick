@@ -2,6 +2,8 @@ package com.megaman.maverick.game.entities.megaman.constants
 
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.megaman.maverick.game.controllers.MegaControllerButton
+import com.megaman.maverick.game.entities.megaman.components.MEGAMAN_BODY_HEIGHT
+import com.megaman.maverick.game.pathfinding.ground.GroundMoveProfile
 
 object MegamanValues {
 
@@ -122,4 +124,13 @@ object MegamanValues {
     const val NEEDLE_SPIN_WATER_SCALAR = 0.1f
 
     const val SHOOT_DOWN_IMPULSE_Y_CHARGED = 25f
+
+    const val MAX_FALL_DRIFT_COLUMNS = 2
+
+    val GROUND_MOVE_PROFILE = GroundMoveProfile(
+        bodyHeight = MEGAMAN_BODY_HEIGHT,
+        runSpeed = RUN_MAX_SPEED * RUN_1_SCALAR,
+        fallAcceleration = -FALL_GRAVITY,
+        maxFallDriftColumns = MAX_FALL_DRIFT_COLUMNS
+    )
 }
