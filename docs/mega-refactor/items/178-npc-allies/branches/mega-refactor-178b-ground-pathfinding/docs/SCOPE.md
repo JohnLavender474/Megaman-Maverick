@@ -194,18 +194,19 @@ Room names of the new rooms are set in `PLAN.md` step 1. Experimental first, sim
 | `REFACTOR_TEST_178 --room path_drop --bot path` | Bot walks to the ledge and drops down to P1 |
 | `REFACTOR_TEST_178 --room path_ledges --bot path` | P1 drops down one side; bot takes the side that reaches P1 |
 | `REFACTOR_TEST_178 --room path_pit --bot path` | Bot never walks into the death pit; it takes the safe route |
-| `REFACTOR_TEST_178 --room path_high --bot path` | P1 on a ledge out of reach: bot waits below; warp when P1 leaves the view |
+| `REFACTOR_TEST_178 --room path_high --bot path` | P1 jumps onto the ledge out of reach: the bot waits below it |
 | `REFACTOR_TEST_178 --room follow_exit --bot path` | After the room transition, the bot plans again and walks to P1 |
 | `REFACTOR_TEST_178 --room path_drop --bot path --debugBot` | Graph, path and current link drawn |
+| `REFACTOR_TEST_178 --room path_flyers` | Control: 2 `Bat`, `FloatingCan` and `SubmarineJoe` chase Megaman as before |
+| `REFACTOR_TEST_178 --room path_flyers --pathfinding sync` | Control: the same with the sync system |
 | `REFACTOR_TEST_178 --room follow_steps --bot follow` | Control: the follow brain plays as before |
-| `TEST_1 --room room12` | Control: `Bat`s fly to Megaman as before (also with `--pathfinding sync`) |
-| `TEST_1 --room room_1` | Control: `FloatingCan` and `Bat` as before |
-| `TEST_1 --room room29` | Control: `SubmarineJoe` as before |
 
 ## Behaviors to check
 
-- P1 death and respawn with `--bot path`: the bot stops, and walks again after the respawn.
-- A gate with `--bot path`: pathfinding stops during the gate and starts again after it.
+- P1 death and respawn (`REFACTOR_TEST_178 --room path_pit --bot path`, P1 falls into the pit): the bot stops, and
+  walks again after the respawn.
+- A gate (`REFACTOR_TEST_047 --room coop_gate --bot path`, gate 13 tiles to the right): pathfinding stops during the
+  gate and starts again after it.
 
 ## Intended changes
 

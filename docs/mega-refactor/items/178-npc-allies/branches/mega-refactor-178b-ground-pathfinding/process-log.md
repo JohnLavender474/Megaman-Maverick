@@ -4,8 +4,8 @@
 
 - State: active
 - Goal: pathfinding strategies behind one abstraction (flyer strategy = today's grid search); a ground strategy on a TMX walk and fall graph; the bot walks to P1 by path
-- Done: branch start; planning (brief approved 2026-11-24); steps 1 to 7
-- Next: implementation, `PLAN.md` step 8 (README, live-map graph test), then step 9 (review)
+- Done: branch start; planning (brief approved 2026-11-24); steps 1 to 9 (review before the play test done)
+- Next: owner play test (`temp/play/`) and Diffity review
 - Brief: https://claude.ai/artifact/DJfpL6iBb7X8e4c772UQsN
 - Blocked:
 
@@ -47,3 +47,19 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   paused. After a reset the brain waits for the next search. `core:test` 3045/0; both jars built. No mutation run;
   12 of 15 `PathBrainTest` cases failed on a broken fixture (no blocks), so they fail when no link is followed.
 - Root `CLAUDE.md`: `--bot path`, `--debugBot`, and the pathfinding wording of `MegaServices` (QoL docs line).
+- Step 8: pathfinding `README.md`; `GroundGraphLiveMapsSmokeTest` (in `smokeTest`: the TMX loader needs natives) over
+  39 levels: max build 12.3 ms (`INTRO_STAGE`, cold JIT), others under 5 ms; 24317 nodes, 47616 links; no level with
+  0 nodes. Mutation: `isStandingCell` always false fails every level. All contract checks passed (`engine:test` 782,
+  `core:test` 3045, `core:smokeTest` 521, both jars, `detektMain`, `verifyRandomRule`).
+- Step 9: one Sonnet review agent. Findings: `TEST_1 --room room12|room_1|room29` have no player spawn (the map has
+  one spawn, in `room35`); the `path_high` warp cannot show (room 18 tiles, the bot stays in view); the gate check had
+  no command; `PathBrain` took the first link with the bot on no node; `--debugBot` shapes grew off the level screen;
+  `ObjectSet.contains(null)` on an unnamed `sensors`/`hazards` object; a `DesktopRunner` line over 120 characters;
+  the step-1 TMX re-serialization (noise, kept).
+- Fixes (subagent): first link only near the feet (2 `PathBrainTest` cases); shapes only on the level screen;
+  unnamed objects skipped (1 builder case); line wrapped. New room `path_flyers` (x 308-339, spawn `11`, 2 `Bat`,
+  `FloatingCan`, `SubmarineJoe` in a `Water` in a new `specials` layer) replaces the 3 `TEST_1` checks; `path_high`
+  check text drops the warp; gate check is `REFACTOR_TEST_047 --room coop_gate`; death check is `path_pit`. Contract
+  updated (check commands only). `core:test` 3048/0, `core:smokeTest` 521/0, both jars. The 3 new cases had no
+  mutation run. The main session read the code fixes.
+- Play scripts: `temp/play/play-1.sh` to `play-11.sh`.

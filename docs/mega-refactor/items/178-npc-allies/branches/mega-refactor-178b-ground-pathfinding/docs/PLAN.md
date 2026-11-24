@@ -94,10 +94,10 @@ New API and its first caller:
   the graph build time and node count in a test on the live maps; the `--diagnostics` numbers of the search come
   from the owner's play test (no launch here).
 - Check: all automated checks of the contract.
-- Done: no
+- Done: yes
 
 ### 9. Review before the play test
 
 - Changes: one Sonnet review agent on the diff and every manual check; fixes.
 - Check: as in `docs/mega-refactor/CLAUDE.md`, "Review before the play test".
-- Done: no
+- Done: yes
