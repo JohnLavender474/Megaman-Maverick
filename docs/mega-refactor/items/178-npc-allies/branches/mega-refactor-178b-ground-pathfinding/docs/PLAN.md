@@ -28,7 +28,7 @@ New API and its first caller:
   `RefactorTest178.tmx`, right of `follow_enemies` (x >= 214), with a `player` spawn in each and painted `tiles`.
   Subagent with the `level-builder` skill; no Gradle.
 - Check: script that each room has a spawn and only spawn `0` is near the origin; a render of tiles and blocks.
-- Done: no
+- Done: yes
 
 ### 2. Engine strategy seam
 
@@ -38,7 +38,7 @@ New API and its first caller:
   and each strategy's result draws itself (`IPathDebugLines`). `PathfinderParams`, `IPathfinder` and
   `PathfinderResult` stay as the grid types.
 - Check: `./gradlew engine:test`; the asserts of the existing pathfinding tests do not change (only their setup).
-- Done: no
+- Done: yes
 
 ### 3. Flyer strategy
 
@@ -47,7 +47,7 @@ New API and its first caller:
   not change. `MegamanMaverickGame` builds the systems with no factory. `MegaPathfinderFactoryTest` becomes
   `FlyerPathStrategyTest` with the same asserts.
 - Check: `./gradlew engine:test core:test lwjgl3:jar`.
-- Done: no
+- Done: yes
 
 ### 4. Ground graph
 
@@ -59,7 +59,7 @@ New API and its first caller:
   `MegaLevelScreen.start` after the map load into `LevelState.groundGraph`; cleared on level end.
 - Check: `GroundGraphBuilderTest` on small in-memory layers (flat, ledge, pit with death, one-way, wall, low
   ceiling); `core:test`.
-- Done: no
+- Done: yes
 
 ### 5. Ground strategy
 
@@ -67,7 +67,7 @@ New API and its first caller:
   P1, else the reachable node nearest to it; result `Array<GroundLink>` reused. Runs inline (D4). A `--diagnostics`
   entry.
 - Check: `GroundPathStrategyTest` (straight walk, drop, route round a pit, unreachable goal); `core:test`.
-- Done: no
+- Done: yes
 
 ### 6. Path brain and launch option
 
@@ -79,14 +79,14 @@ New API and its first caller:
   `BotView` and line of sight (D2).
 - Check: `PathBrainTest` with a fake context (walk, fall, give-up, each reset, pause); `LaunchOptionsResolverTest`
   cases for `--bot path`; `core:test`.
-- Done: no
+- Done: yes
 
 ### 7. `--debugBot`
 
 - Changes: flag in `DesktopRunner`; draws the graph near the bot, the path by link kind and the current link; logs
   goal, path and link changes under the `PathBrain` tag.
 - Check: `lwjgl3:jar lost-memories-desktop:jar`.
-- Done: no
+- Done: yes
 
 ### 8. README and full checks
 
