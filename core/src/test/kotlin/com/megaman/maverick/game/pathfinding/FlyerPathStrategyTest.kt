@@ -1,7 +1,5 @@
 package com.megaman.maverick.game.pathfinding
 
-import com.badlogic.gdx.Gdx
-import com.badlogic.gdx.Graphics
 import com.badlogic.gdx.maps.MapObjects
 import com.badlogic.gdx.maps.tiled.TiledMap
 import com.badlogic.gdx.utils.ObjectMap
@@ -26,15 +24,11 @@ import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.types.shouldBeSameInstanceAs
 import io.kotest.matchers.types.shouldNotBeSameInstanceAs
-import io.mockk.every
 import io.mockk.mockk
 
 class FlyerPathStrategyTest : DescribeSpec({
 
-    var frameId = 1L
-    var oldGraphics: Graphics? = null
     val seen = ArrayList<IBodyCells?>()
     val worldBodies = ArrayList<IBody>()
     val out = ArrayList<IBody>()
@@ -86,17 +80,8 @@ class FlyerPathStrategyTest : DescribeSpec({
     }
 
     beforeEach {
-        oldGraphics = Gdx.graphics
-        frameId = 1L
-        val graphics = mockk<Graphics>(relaxed = true)
-        every { graphics.frameId } answers { frameId }
-        Gdx.graphics = graphics
         seen.clear()
         worldBodies.clear()
-    }
-
-    afterEach {
-        Gdx.graphics = oldGraphics
     }
 
     describe("FlyerPathStrategy") {
@@ -146,42 +131,25 @@ class FlyerPathStrategyTest : DescribeSpec({
             strategy.search().call().end() shouldBe IntPair(2, 0)
         }
 
-        it("keeps one snapshot in a frame, and fills it again in a new frame") {
-            val strategy = flyerStrategy(level())
-            val first = block(1)
-            worldBodies.add(first)
-
-            strategy.search().call()
-            val snapshot = seen.last()
-            worldBodies.clear()
-            val second = block(3)
-            worldBodies.add(second)
-            strategy.search().call()
-            seen.last() shouldBeSameInstanceAs snapshot
-            cellBodies(snapshot, 3) shouldNotContain second
-
-            frameId = 2L
-            strategy.search().call()
-            seen.last() shouldBeSameInstanceAs snapshot
-            cellBodies(snapshot, 3) shouldContain second
-            cellBodies(snapshot, 1) shouldNotContain first
-        }
-
-        it("does not fill a snapshot again while a search still uses it") {
+        it("gives each search its own snapshot, filled when the search starts") {
             val strategy = flyerStrategy(level())
             val first = block(1)
             worldBodies.add(first)
 
             val held = strategy.search()
-            frameId = 2L
             worldBodies.clear()
+            val second = block(3)
+            worldBodies.add(second)
             strategy.search().call()
-            val second = seen.last()
+            val laterCells = seen.last()
             held.call()
             val heldCells = seen.last()
 
-            heldCells shouldNotBeSameInstanceAs second
+            heldCells shouldNotBeSameInstanceAs laterCells
             cellBodies(heldCells, 1) shouldContain first
+            cellBodies(heldCells, 3) shouldNotContain second
+            cellBodies(laterCells, 3) shouldContain second
+            cellBodies(laterCells, 1) shouldNotContain first
         }
     }
 })

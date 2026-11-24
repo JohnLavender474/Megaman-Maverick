@@ -2,7 +2,6 @@ package com.megaman.maverick.game.pathfinding
 
 import com.maverick.game.engine.pathfinding.IPathStrategy
 import com.maverick.game.engine.pathfinding.IPathWriter
-import com.maverick.game.engine.pathfinding.IPathfinder
 import com.maverick.game.engine.pathfinding.PathMove
 import com.maverick.game.engine.pathfinding.PathResult
 import com.maverick.game.engine.pathfinding.PathfinderParams
@@ -45,8 +44,7 @@ class FlyerPathStrategy(
             Boolean::class
         )
 
-        val snapshot = pathServices.acquireBodyCellsSnapshot()
-        val cells = snapshot?.cells
+        val cells = pathServices.takeBodyCellsSnapshot()
         if (heuristic is DynamicBodyHeuristic) heuristic.cells = cells
 
         val pathfinder = WorldPathfinder(
@@ -63,10 +61,9 @@ class FlyerPathStrategy(
             maxDistance = maxDistance,
             returnBestPathOnFailure = returnBestPathOnFailure
         )
-        val searchCall: IPathfinder = if (snapshot == null) pathfinder else SnapshotPathfinder(pathfinder, snapshot)
         val targetColumn = target.x
         val targetRow = target.y
-        return Callable<IPathWriter> { FlyerPathWriter(searchCall.call(), targetColumn, targetRow) }
+        return Callable<IPathWriter> { FlyerPathWriter(pathfinder.call(), targetColumn, targetRow) }
     }
 }
 
@@ -85,20 +82,5 @@ private class FlyerPathWriter(
             val cell = path[i]
             out.addStep(cell.x, cell.y, if (i == path.size - 1) PathMove.NONE else PathMove.FLY)
         }
-    }
-}
-
-// TODO: a search that is cancelled before it starts, or that the executor rejects, never runs `call`, so its snapshot
-//  stays in use and the pool grows by one; the cached thread pool starts each task at once and the timeout is 500 ms,
-//  so this does not happen today (docs/issues/2026-11-09-per-frame-allocations-hot-paths.md, short contract)
-private class SnapshotPathfinder(
-    private val pathfinder: IPathfinder,
-    private val snapshot: SharedBodyCellsSnapshot
-) : IPathfinder {
-
-    override fun call(): PathfinderResult = try {
-        pathfinder.call()
-    } finally {
-        snapshot.release()
     }
 }

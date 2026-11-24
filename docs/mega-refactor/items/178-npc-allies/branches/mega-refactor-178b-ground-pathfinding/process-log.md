@@ -84,3 +84,10 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   (owner, 2026-11-24: tests only during the play test).
 - Play scripts: new `play-9.sh` (`path_flyers --debugPathfinding`); the 3 control checks are now `play-10.sh` to
   `play-12.sh`.
+- Owner: set aside optimization and DRY, make the code easy to follow; call out bottlenecks and DRY with `TODO`s.
+  Flyer body snapshot: one new `BodyCellsSnapshot` per search, filled in `search()` on the main thread; the
+  per-frame share, the pool, the reference count and `SharedBodyCellsSnapshot` go (they were `WorldSnapshot` in
+  `MegaPathfinderFactory` on `master`). `TODO` (bottleneck) in `PathServices`. New test: each search keeps its own
+  snapshot. Mutation (one shared snapshot, filled on each call): only that case fails. `core:test` 3049/0, `detektMain`
+  passes. Runs were slow (parallel tests of another session, swap in use): one run hit a 400 s limit.
+- Open, not changed: the worker reads live body bounds and types through the snapshot (`BlockCells`); was on `master`.

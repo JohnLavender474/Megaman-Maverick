@@ -29,7 +29,7 @@ flowchart TD
         Systems["SimplePathfindingSystem<br/>AsyncPathfindingSystem"]
     end
     subgraph core["core (pathfinding/)"]
-        PathServices["PathServices<br/>body snapshot per frame"]
+        PathServices["PathServices<br/>body snapshot per search"]
         Flyer["FlyerPathStrategy<br/>grid search"]
         Builder["GroundGraphBuilder"]
         Graph["GroundGraph<br/>nodes, WALK and FALL links"]
@@ -60,7 +60,7 @@ flowchart TD
 | `PathResult`, `PathStep`, `PathMove` (engine) | The one result type: reused steps (cell column, cell row, move to the next step), the goal cell and `searchCount` |
 | `PathfindingComponent` (engine) | Holds the strategy that the entity chose, the consumer of the result, the `doUpdate` gate, the interval timer and the `PathResult` (`result` is `null` until the first search after a reset) |
 | `SimplePathfindingSystem`, `AsyncPathfindingSystem` (engine) | Start the searches on the interval, apply each writer, and give the last result to the consumer. The async system runs a search on a thread pool, except when the strategy runs inline |
-| `PathServices` | The session object of the searches. It shares one body snapshot per frame between the flyer searches |
+| `PathServices` | The session object of the searches. It gives each flyer search its own body snapshot, filled on the main thread when the search starts, so a worker reads a grid that nothing changes |
 | `FlyerPathStrategy` | The grid search over the live bodies. Its worker keeps its own `PathfinderResult` per search, and the writer copies it as `FLY` steps |
 | `GroundGraphBuilder` | Builds the ground graph from the TMX layers and a move profile |
 | `GroundGraph` | The standing cells and their links. Read-only after the build |
