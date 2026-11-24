@@ -53,5 +53,7 @@ object TestGameTitle : IGameTitle {
 
     override fun usesMarioRules(level: LevelDefinition) = false
 
+    override fun canAlwaysExit(level: LevelDefinition) = false
+
     override fun openDefaultStart(game: MegamanMaverickGame) = game.setCurrentScreen(MENU)
 }

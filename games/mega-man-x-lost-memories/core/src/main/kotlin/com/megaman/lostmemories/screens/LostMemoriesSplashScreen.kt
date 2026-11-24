@@ -89,7 +89,7 @@ class LostMemoriesSplashScreen(private val game: MegamanMaverickGame) : BaseScre
         }
 
         if (game.players.menuInput.isJustReleased(MegaControllerButton.START))
-            game.startExtraLevel(LostMemoriesTitle.X6_INTRO)
+            game.setCurrentScreen(LostMemoriesTitle.TITLE_MENU)
     }
 
     override fun draw(drawer: Batch) {

@@ -328,10 +328,8 @@ class LevelPauseScreen(game: MegamanMaverickGame) :
                             override fun onSelect(delta: Float): Boolean {
                                 GameLogger.debug(TAG, "exit button: onSelect()")
 
-                                // the player can always exit an extra level or a test level
-                                if (game.levelState.isInExtraLevel || game.levelState.isInTestLevel ||
-                                    game.gameState.isLevelCompleted(game.levelState.currentLevel!!)
-                                ) {
+                                val level = game.levelState.currentLevel!!
+                                if (game.params.title.canAlwaysExit(level) || game.gameState.isLevelCompleted(level)) {
                                     game.audio.playSound(SoundAsset.SELECT_PING_SOUND, false)
                                     game.audio.fadeOutMusic(EXIT_DUR)
                                     exiting = true

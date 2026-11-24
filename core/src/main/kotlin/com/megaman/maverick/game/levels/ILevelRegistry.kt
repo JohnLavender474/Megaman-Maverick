@@ -11,4 +11,6 @@ interface ILevelRegistry {
     fun isTestLevel(level: LevelDefinition): Boolean
 
     fun usesMarioRules(level: LevelDefinition): Boolean
+
+    fun canAlwaysExit(level: LevelDefinition): Boolean
 }

@@ -75,6 +75,8 @@ object MaverickTitle : IGameTitle {
 
     override fun usesMarioRules(level: LevelDefinition) = level.type == MaverickLevelTypes.MARIO_LEVEL
 
+    override fun canAlwaysExit(level: LevelDefinition) = isExtraLevel(level) || isTestLevel(level)
+
     override fun openDefaultStart(game: MegamanMaverickGame) {
         when (game.params.runType) {
             RunType.GAME -> game.setCurrentScreen(ScreenEnum.SIMPLE_INIT_GAME_SCREEN.name)

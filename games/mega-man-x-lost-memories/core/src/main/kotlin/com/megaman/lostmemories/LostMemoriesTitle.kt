@@ -9,14 +9,14 @@ import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.screens.IScreen
 import com.megaman.lostmemories.entities.bosses.MockBossA
 import com.megaman.lostmemories.entities.bosses.MockBossB
+import com.megaman.lostmemories.screens.LostMemoriesLevelPickerScreen
 import com.megaman.lostmemories.screens.LostMemoriesSplashScreen
+import com.megaman.lostmemories.screens.LostMemoriesTitleMenuScreen
 import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.assets.IMusicAsset
 import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.entities.EntityClassResolver
 import com.megaman.maverick.game.levels.LevelDefinition
-import com.megaman.maverick.game.levels.SharedLevels
-import com.megaman.maverick.game.levels.levelsByName
 import com.megaman.maverick.game.titles.IGameTitle
 
 object LostMemoriesTitle : IGameTitle {
@@ -24,10 +24,9 @@ object LostMemoriesTitle : IGameTitle {
     const val LOST_MEMORIES_SPLASH = "LOST_MEMORIES_SPLASH"
     const val SAVE_FILE_NAME = "Mega Man X Lost Memories - Save File"
     const val PLAYER_SETTINGS_FILE_NAME = "Mega Man X Lost Memories - Player Settings"
+    const val TITLE_MENU = "LOST_MEMORIES_TITLE_MENU"
+    const val LEVEL_PICKER = "LOST_MEMORIES_LEVEL_PICKER"
     const val ENTITY_PACKAGE_ROOT = "com.megaman.lostmemories.entities"
-    const val EXTRA_LEVEL = "EXTRA_LEVEL"
-
-    val X6_INTRO = SharedLevels.x6Intro(type = EXTRA_LEVEL, screenOnCompletion = { LOST_MEMORIES_SPLASH })
 
     override val saveFileName = SAVE_FILE_NAME
 
@@ -41,27 +40,32 @@ object LostMemoriesTitle : IGameTitle {
         MockBossB.TAG pairTo MusicAsset.MMX5_BOSS_FIGHT_MUSIC
     )
 
-    override val levels: OrderedMap<String, LevelDefinition> = levelsByName(X6_INTRO)
+    override val levels: OrderedMap<String, LevelDefinition>
+        get() = LostMemoriesLevels.all
 
     override val screenFactories = OrderedMap<String, (MegamanMaverickGame) -> IScreen>().apply {
         put(LOST_MEMORIES_SPLASH) { LostMemoriesSplashScreen(it) }
+        put(TITLE_MENU) { LostMemoriesTitleMenuScreen(it) }
+        put(LEVEL_PICKER) { LostMemoriesLevelPickerScreen(it) }
     }
 
     override val launchScreensThatNeedALevel = ObjectSet<String>()
 
-    override val screenOnGameComplete = LOST_MEMORIES_SPLASH
+    override val screenOnGameComplete = LEVEL_PICKER
 
-    override val screenAfterGameOver = LOST_MEMORIES_SPLASH
+    override val screenAfterGameOver = LEVEL_PICKER
 
-    override val screenOnLevelExit = LOST_MEMORIES_SPLASH
+    override val screenOnLevelExit = LEVEL_PICKER
 
-    override val screenOnSettingsBack = LOST_MEMORIES_SPLASH
+    override val screenOnSettingsBack = TITLE_MENU
 
-    override fun isExtraLevel(level: LevelDefinition) = level.type == EXTRA_LEVEL
+    override fun isExtraLevel(level: LevelDefinition) = false
 
     override fun isTestLevel(level: LevelDefinition) = false
 
     override fun usesMarioRules(level: LevelDefinition) = false
+
+    override fun canAlwaysExit(level: LevelDefinition) = true
 
     override fun openDefaultStart(game: MegamanMaverickGame) {
         game.setCurrentScreen(LOST_MEMORIES_SPLASH)
