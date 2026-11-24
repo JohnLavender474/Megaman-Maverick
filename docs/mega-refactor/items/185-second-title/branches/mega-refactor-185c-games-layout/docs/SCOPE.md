@@ -79,27 +79,39 @@ None. Decisions in `NOTES.md`.
 
 ## Automated checks
 
-- [ ] `./gradlew engine:test core:test core:smokeTest detektMain core:verifyRandomRule` passes.
-- [ ] The jar task of each game builds.
+- [ ] `./gradlew engine:test core:test core:smokeTest maverick-core:test maverick-core:smokeTest lost-memories-core:test lost-memories-core:smokeTest maverick-desktop:jar lost-memories-desktop:jar detektMain core:verifyRandomRule` passes.
 - [ ] The smoke and constructor tests cover the entities of each game module.
 - [ ] The review before the play test finds that every manual check compiles, launches and runs as written. No game
   launch.
 
 ## Manual playthrough
 
-Experimental checks (Lost Memories):
+Run from the worktree. Experimental checks (Lost Memories) first, then control checks (Maverick).
 
-1. Lost Memories alpha run: splash, title menu, level picker with 3 levels.
-2. Mock level 1 from the start, through its rooms, boss fight, back to the level picker.
-3. Mock level 2 the same.
-4. X6 intro from the level picker: same as today; at the end, back to the level picker.
-5. Game over in a mock level, and the pause menu exit: back to the Lost Memories menus, never a Maverick screen.
-
-Control checks (Maverick):
-
-6. Maverick alpha run: logo, main menu, save, difficulty, level select, a robot master level, the get-weapon screen.
-7. Maverick extras: the X6 intro from the extras screen; at the end, back to the extras screen.
-8. Maverick `--level` and `--screen` dev options as today.
+1. `./run-mega-man-x-lost-memories-alpha.sh`: splash, then the title menu (START, KEYBOARD SETTINGS, CONTROLLER
+   SETTINGS, EXIT), then START opens the level picker with INTRO STAGE, RUINED HIGHWAY, FACTORY. Settings BACK
+   returns to the title menu.
+2. `./run-mega-man-x-lost-memories-alpha.sh --level LM_MOCK_1`: X plays the Ruined Highway from the start: walkers,
+   flyers, flame jets, falling platforms over the pit.
+3. `./run-mega-man-x-lost-memories-alpha.sh --level LM_MOCK_1 --room gate_hall --heartTanks all --healthTanks all`:
+   boss gate, `MockBossA` intro and fight with music; after the defeat, the level picker shows RUINED HIGHWAY as
+   CLEAR.
+4. `./run-mega-man-x-lost-memories-alpha.sh --level LM_MOCK_2`: Factory: turrets, hoppers, bounce pads up the
+   shaft, electric gates.
+5. `./run-mega-man-x-lost-memories-alpha.sh --level LM_MOCK_2 --room pre_boss --heartTanks all --healthTanks all`:
+   `MockBossB` fight; after the defeat, back to the level picker.
+6. `./run-mega-man-x-lost-memories-alpha.sh --level X6_INTRO --room room2`: the X6 intro and the D-1000 fight as
+   today; at the end, back to the level picker.
+7. `./run-mega-man-x-lost-memories-alpha.sh --level LM_MOCK_1`: pause, EXIT: back to the level picker. Die until
+   game over: the level picker, never a Maverick screen.
+8. `./run-mega-man-maverick-alpha.sh`: logo, main menu, save, difficulty, level select, a robot master stage
+   intro, as today.
+9. `./run-mega-man-maverick-alpha.sh --level DESERT_MAN --room room4`: sand, enemies, decorations and
+   backgrounds as today.
+10. `./run-mega-man-maverick-alpha.sh --level REACTOR_MAN --heartTanks all --healthTanks all`: walk to the boss;
+    the boss takes damage from the buster and from weapons as today; after the defeat, the get-weapon screen.
+11. `./run-mega-man-maverick-alpha.sh --screen EXTRAS_SCREEN`: the X6 intro from the extras screen; pause, EXIT:
+    back to the extras screen.
 
 ## Behaviors to check
 
