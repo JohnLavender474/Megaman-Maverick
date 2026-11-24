@@ -38,7 +38,6 @@ import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.random.SeededRandom
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
-import com.maverick.game.engine.common.shapes.GameLine
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.components.require
 import com.maverick.game.engine.controller.ControllerSystem
@@ -62,7 +61,7 @@ import com.maverick.game.engine.input.InputFrameBuilder
 import com.maverick.game.engine.input.checkInputButtons
 import com.maverick.game.engine.motion.MotionSystem
 import com.maverick.game.engine.pathfinding.AsyncPathfindingSystem
-import com.maverick.game.engine.pathfinding.PathfinderResult
+import com.maverick.game.engine.pathfinding.IPathDebugLines
 import com.maverick.game.engine.pathfinding.SimplePathfindingSystem
 import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.players.forEach
@@ -102,7 +101,7 @@ import com.megaman.maverick.game.input.SystemButton
 import com.megaman.maverick.game.levels.LevelDefinition
 import com.megaman.maverick.game.levels.LevelOverride
 import com.megaman.maverick.game.levels.LevelState
-import com.megaman.maverick.game.pathfinding.MegaPathfinderFactory
+import com.megaman.maverick.game.pathfinding.PathServices
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.PlayerCharacter
 import com.megaman.maverick.game.players.PlayerRoster
@@ -459,7 +458,8 @@ class MegamanMaverickGame(
             cameraView,
             cameraController,
             launch.rules,
-            @Suppress("ForbiddenMethodCall") SeededRandom(launch.randSeed ?: System.currentTimeMillis())
+            @Suppress("ForbiddenMethodCall") SeededRandom(launch.randSeed ?: System.currentTimeMillis()),
+            PathServices(levelState, getSystem(WorldSystem::class)!!)
         )
 
         MegaEntityFactory.init(services)
@@ -946,21 +946,11 @@ class MegamanMaverickGame(
         val shapes = Array<IDrawableShape>()
         this.shapes = shapes
 
-        fun addPathDebugLines(result: PathfinderResult) {
-            val path = result.path ?: return
-            val halfTile = ConstVals.PPM / 2f
-            for (i in 0 until path.size - 1) {
-                val node1 = path[i]
-                val node2 = path[i + 1]
-                shapes.add(
-                    GameLine(
-                        node1.x * ConstVals.PPM + halfTile,
-                        node1.y * ConstVals.PPM + halfTile,
-                        node2.x * ConstVals.PPM + halfTile,
-                        node2.y * ConstVals.PPM + halfTile
-                    )
-                )
+        fun addPathDebugLines(result: Any) {
+            check(result is IPathDebugLines) {
+                "Path result ${result::class.simpleName} is not an IPathDebugLines; --debugPathfinding cannot draw it"
             }
+            result.addPathDebugLines(ConstVals.PPM.toFloat(), shapes)
         }
 
         val pathDebugConsumer = if (params.debugPathfinding) ::addPathDebugLines else null
@@ -1002,13 +992,11 @@ class MegamanMaverickGame(
                 MotionSystem(diagnostics),
                 when (params.pathfinding) {
                     "async" -> AsyncPathfindingSystem(
-                        MegaPathfinderFactory(levelState, worldSystem),
                         diagnostics = diagnostics,
                         pathDebugConsumer = pathDebugConsumer
                     )
 
                     "sync" -> SimplePathfindingSystem(
-                        MegaPathfinderFactory(levelState, worldSystem),
                         diagnostics = diagnostics,
                         pathDebugConsumer = pathDebugConsumer
                     )

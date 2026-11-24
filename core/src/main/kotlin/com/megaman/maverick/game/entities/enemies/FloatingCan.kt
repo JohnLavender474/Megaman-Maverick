@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.entities.enemies
 
 import com.megaman.maverick.game.pathfinding.BlockCells
+import com.megaman.maverick.game.pathfinding.FlyerPathStrategy
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Vector2
@@ -34,6 +35,7 @@ import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.pathfinding.PathfinderParams
+import com.maverick.game.engine.pathfinding.PathfinderResult
 import com.maverick.game.engine.pathfinding.PathfindingComponent
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
@@ -227,7 +229,7 @@ class FloatingCan(services: MegaServices) : AbstractEnemy(services, size = Size.
         return AnimationsComponent(this, animator)
     }
 
-    private fun definePathfindingComponent(): PathfindingComponent {
+    private fun definePathfindingComponent(): PathfindingComponent<PathfinderResult> {
         val params = PathfinderParams(
             startCoordinateSupplier = { body.getCenter(Vector2()).toGridCoordinate() },
             targetCoordinateSupplier = { targetPlayer.body.getCenter(Vector2()).toGridCoordinate() },
@@ -238,7 +240,7 @@ class FloatingCan(services: MegaServices) : AbstractEnemy(services, size = Size.
             properties = props(ConstKeys.HEURISTIC pairTo DynamicBodyHeuristic())
         )
 
-        val pathfindingComponent = PathfindingComponent(params, {
+        val pathfindingComponent = PathfindingComponent(FlyerPathStrategy(services.pathServices, params), {
             when {
                 !frozen && spawnDelayTimer.isFinished() -> MegaPathfinderResultConsumer.consume(
                     result = it,

@@ -2,6 +2,7 @@ package com.megaman.maverick.game.entities.enemies
 
 import com.maverick.game.engine.common.shapes.toGameRectangle
 import com.megaman.maverick.game.pathfinding.BlockCells
+import com.megaman.maverick.game.pathfinding.FlyerPathStrategy
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
@@ -36,6 +37,7 @@ import com.maverick.game.engine.entities.direction
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.pathfinding.PathfinderParams
+import com.maverick.game.engine.pathfinding.PathfinderResult
 import com.maverick.game.engine.pathfinding.PathfindingComponent
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
@@ -396,7 +398,7 @@ class Bat(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         return AnimationsComponent(this, animator)
     }
 
-    private fun definePathfindingComponent(): PathfindingComponent {
+    private fun definePathfindingComponent(): PathfindingComponent<PathfinderResult> {
         val params = PathfinderParams(
             startCoordinateSupplier = { body.getCenter().toGridCoordinate() },
             targetCoordinateSupplier = { targetPlayer.body.getCenter().toGridCoordinate() },
@@ -407,7 +409,7 @@ class Bat(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             properties = props(ConstKeys.HEURISTIC pairTo DynamicBodyHeuristic())
         )
         val pathfindingComponent = PathfindingComponent(
-            params,
+            FlyerPathStrategy(services.pathServices, params),
             {
                 if (canMove) MegaPathfinderResultConsumer.consume(
                     result = it,

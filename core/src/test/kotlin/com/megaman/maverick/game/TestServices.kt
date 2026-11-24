@@ -16,6 +16,7 @@ import com.maverick.game.engine.groups.GroupsSystem
 import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.levels.LevelDefinition
 import com.megaman.maverick.game.levels.LevelState
+import com.megaman.maverick.game.pathfinding.PathServices
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameClock
@@ -44,7 +45,8 @@ fun testServices(
     gameCamera: ICameraView = CameraView(OrthographicCamera()),
     cameraController: CameraController = CameraController(OrthographicCamera()),
     rules: SessionRules = GameMode.SINGLE.rules,
-    random: GameRandom = SeededRandom(Random(1L))
+    random: GameRandom = SeededRandom(Random(1L)),
+    pathServices: PathServices = PathServices(levelState, mockk(relaxed = true))
 ) = MegaServices(
     engine,
     events,
@@ -62,5 +64,6 @@ fun testServices(
     gameCamera,
     cameraController,
     rules,
-    random
+    random,
+    pathServices
 )
