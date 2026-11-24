@@ -142,13 +142,17 @@ None.
 
 ## Manual playthrough
 
+Each check starts away from the trigger, so the sequence starts after the player is in control (owner, 2026-11-24:
+a spawn inside a `GravityChange` zone turned the gravity before the player spawned).
+
 | Level | What to check |
 |-------|---------------|
-| `REFACTOR_TEST_183` room `gravity_left` | A `GravityChange` zone: delay, fade to white, whirl over the white, no visible turn, the white fades on the turned view; the player moves again after the fade. |
-| `REFACTOR_TEST_051` room `to_gravity`, walk right into `gravity_room` | A room `megaman_direction` change: same sequence; the room transition and the camera are as before. |
-| `REFACTOR_TEST_051` room `scroll_switch_mid` | `GravitySwitcharoo`: same sequence, one whirl at the player; enemies and shots stop for the whole sequence. |
+| `MOON_MAN` room `room6`, walk into `room7`/`room8` | `GravitySwitcharoo` contact: delay, fade to white, whirl over the white, no visible turn, the white fades on the turned view; enemies stay frozen; the player moves again after the fade. |
+| `REFACTOR_TEST_051` room `scroll_switch_mid` | `GravitySwitcharoo` contact in a scroll: same sequence, one whirl at the player; the scroll and shots wait for the whole sequence. |
+| `REFACTOR_TEST_051` room `to_gravity`, walk right into `gravity_room` | Room `megaman_direction` change (up to down): same sequence; the room transition and the camera are as before. |
+| `REFACTOR_TEST_051` room `scroll_gravity`, into `scroll_gravity_right` | Room `megaman_direction` change (up to left) at a scroll: same sequence; the scroll waits for it. |
+| `WILY_STAGE_3` room `room6`, `--heartTanks all --healthTanks all` | Real level: the `room7` switch turns the gravity down; after the next 2 bosses, the entry into `room8` turns it up: same sequence. |
 | `MOON_MAN` room `room14` (before the boss room), `--heartTanks all --healthTanks all` | The boss swap: same sequence; `MoonMan` resumes only after the white is gone. |
-| `WILY_STAGE_3` | The lab switches: same sequence, the lab whirl at the player. |
 
 ## Behaviors to check
 

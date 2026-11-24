@@ -6,7 +6,7 @@
 - Goal: the gravity turn runs behind a white flash (delay, fade to white, hidden turn, fade out); the whirl draws above the white
 - Done: planning (scope approved 2026-11-24: option A for the whirl); implementation (`PLAN.md` steps 1 to 8); review before the play test (step 9)
 - Brief: https://claude.ai/artifact/9sd7x6FELNgPH2u9SEeTgb
-- Next: owner play test (`temp/play/`, 4 checks)
+- Next: owner play test (`temp/play/`, 6 checks)
 - Blocked:
 
 ## Entries
@@ -63,3 +63,12 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
 - Contract rooms corrected: `gravity_room` has no player spawn, so check 2 starts in `to_gravity` (directly left);
   the switch check uses `scroll_switch_mid`; `MOON_MAN` starts in `room14`, the room before `boss_room`.
 - Play scripts: `temp/play/play-1.sh` to `play-4.sh`.
+
+## 2026-11-24 (play checks redone)
+
+- Owner: the `REFACTOR_TEST_183` `gravity_left` check is bad (the spawn is inside the `GravityChange` zone, so the
+  gravity turns before Megaman spawns). The checks now cover 2 cases, each starting away from the trigger: a
+  `GravitySwitcharoo` contact (`MOON_MAN` `room6`, `051` `scroll_switch_mid`) and a room transition (`051`
+  `to_gravity`, `051` `scroll_gravity`, `WILY_STAGE_3` `room6` to `room8`). The `MoonMan` boss check stays.
+- Dropped: a `GravityChange` zone check. No live real level has a zone (only `RefactorTest016`, `079`, `183` and
+  `Test1`); the zone whirl call is covered by `MegaContactRulesTest`.
