@@ -1,68 +1,111 @@
 <!doctype html>
-<!--
-  Brief template for a mega-refactor branch. See "Planning", step 3, in docs/mega-refactor/CLAUDE.md.
-  - Copy this file to the branch docs/ folder as BRIEF.src.html. Replace every <placeholder>. Delete these comments.
-  - Keep the 7 sections in this order. Keep the page to about one screen of reading.
-  - No scan inventories, file:line references or objective tables. They stay in SCOPE.md.
-  - Diagrams: Mermaid in <pre class="mermaid"> inside <div class="frame">; the render draws it as SVG.
-  - Decisions: one <ve-ask> per question, with default on the recommended option.
-  - At approval: set the eyebrow chip to "approved <date>", and replace each <ve-ask> with
-    <p><span class="chip ok">Chosen</span> <answer></p>.
-  - On a scope change: mark what changed in the text, with the date, render, and publish to the same link.
--->
 <html lang="en" data-register="blueprint">
 <head>
-<title><id><letter> <Short Name></title>
+<title>183d Gravity turn flash</title>
 <link rel="stylesheet" href="kit.css" data-ve-kit>
 </head>
 <body>
 <main>
   <header>
-    <p class="eyebrow">Item <id> · Branch <id><letter> · Objectives <O-ids> · <span class="chip warn">draft</span></p>
-    <h1><Short name></h1>
-    <p class="lead"><One or two sentences: what the branch changes and why.></p>
-    <p class="meta"><b>In play:</b> <What the player sees change, or "Nothing changes."></p>
+    <p class="eyebrow">Item 183 · Branch 183d · Objectives O9, O4 · <span class="chip warn">draft</span></p>
+    <h1>The gravity turn hides under a white flash</h1>
+    <p class="lead">The camera and the backgrounds turn as today, but only while the screen is fully white. The player never sees the view at a free angle.</p>
+    <p class="meta"><b>In play:</b> a gravity change waits 0.25 s, fades to white, turns under the white, and fades out on the turned view. The whirl draws over the white. The turn takes 1.5 s in place of 0.75 s, and enemies and shots stay frozen for all of it.</p>
   </header>
 
   <section>
-    <div class="sec-head"><p class="ve-label caps">Before and after</p><h2><The change as a takeaway></h2></div>
+    <div class="sec-head"><p class="ve-label caps">Before and after</p><h2>One turn window, with holds before and after the turn</h2></div>
     <figure>
-      <div class="frame"><pre class="mermaid" aria-label="Today: <what it shows>">
+      <div class="frame"><pre class="mermaid" aria-label="Today: the turn starts at the event and is visible">
 flowchart LR
-  A["<sender>"] -->|<EVENT>| B["<listener>"]
+  G["gravity source"] -->|"sets direction"| P["player"]
+  P -->|"START_GAME_CAM_ROTATION"| S["level screen"]
+  S -->|"start(dir, 0.75)"| R["CameraRotation"]
+  S -->|"start(dir, 0.75)"| B["backgrounds"]
+  G -->|"spawns at itself"| W["whirl, PLAYGROUND"]
+  R -->|"rotating = true 0.75 s"| F["enemies, shots freeze"]
+  R -->|"END_GAME_CAM_ROTATION"| P
 </pre></div>
-      <figcaption><span class="fig-n">Today</span><The problem that the diagram shows.></figcaption>
+      <figcaption><span class="fig-n">Today</span>The view turns on screen for 0.75 s, at every angle between the two directions.</figcaption>
     </figure>
     <figure>
-      <div class="frame"><pre class="mermaid" aria-label="After: <what it shows>">
+      <div class="frame"><pre class="mermaid" aria-label="After: the turn has holds and a white flash">
 flowchart LR
-  A["<sender>"] --> B["<new owner>"]
+  P["player"] -->|"START_GAME_CAM_ROTATION"| S["level screen"]
+  S -->|"start(dir, 0.75, hold 0.5, hold 0.25)"| R["CameraRotation"]
+  S -->|"same holds"| B["backgrounds"]
+  S -->|"spawns at each player"| W["whirl, FOREGROUND top"]
+  R -->|"part and time"| X["GravityTurnFlash: white, FOREGROUND"]
+  R -->|"rotating = true 1.5 s"| F["enemies, shots freeze"]
+  R -->|"END_GAME_CAM_ROTATION"| P
 </pre></div>
-      <figcaption><span class="fig-n">After</span><What stays the same for the other code.></figcaption>
+      <figcaption><span class="fig-n">After</span>The freeze readers and the end event keep their code: <code>rotating</code> now covers the whole window.</figcaption>
+    </figure>
+    <figure>
+      <div class="frame"><pre class="mermaid" aria-label="The window in time">
+gantt
+  dateFormat X
+  axisFormat %L
+  section White
+  delay, alpha 0      :a, 0, 250
+  fade in             :b, 250, 500
+  full white          :c, 500, 1250
+  fade out            :d, 1250, 1500
+  section Camera
+  hold                :e, 0, 500
+  turn 0.75 s         :f, 500, 1250
+  hold                :g, 1250, 1500
+</pre></div>
+      <figcaption><span class="fig-n">Window</span>The angle moves only while the white is at full alpha (ms).</figcaption>
     </figure>
   </section>
 
   <section>
-    <div class="sec-head"><p class="ve-label caps">Code sketch</p><h2><The first caller, as a takeaway></h2></div>
-    <p>Today, <code><Caller></code>:</p>
-<pre><code><old code></code></pre>
+    <div class="sec-head"><p class="ve-label caps">Code sketch</p><h2>The level screen passes the holds; the flash only reads the rotation</h2></div>
+    <p>Today, <code>MegaLevelScreen.onEvent</code>:</p>
+<pre><code>EventType.START_GAME_CAM_ROTATION -&gt; {
+    game.cameraRotation.start(direction, ConstVals.GAME_CAM_ROTATE_TIME)
+    backgrounds.forEach { it.startRotation(direction, ConstVals.GAME_CAM_ROTATE_TIME) }
+}</code></pre>
     <p>After:</p>
-<pre><code><new code></code></pre>
+<pre><code>EventType.START_GAME_CAM_ROTATION -&gt; {
+    game.cameraRotation.start(
+        direction,
+        time = ConstVals.GAME_CAM_ROTATE_TIME,
+        holdBefore = ConstVals.GRAVITY_TURN_HOLD_BEFORE,
+        holdAfter = ConstVals.GRAVITY_TURN_FADE_OUT
+    )
+    backgrounds.forEach { it.startRotation(direction, ...same holds...) }
+    spawnTurnWhirls()
+}
+
+override fun draw(drawer: Batch) {
+    ...
+    gravityTurnFlash.addTo(drawables.get(DrawingSection.FOREGROUND))
+    // FOREGROUND poll: world sprites, then the white, then the whirl
+}</code></pre>
   </section>
 
   <section>
-    <div class="sec-head"><p class="ve-label caps">Decisions</p><h2><How many decisions, or "No decisions"></h2></div>
-    <p><The context that the question needs, in one or two sentences.></p>
-    <ve-ask id="d1" q="D1 · <Question?>">
-      <ve-opt value="a" default><Option. Why.></ve-opt>
-      <ve-opt value="b"><Option. Trade-off.></ve-opt>
+    <div class="sec-head"><p class="ve-label caps">Decisions</p><h2>2 decisions about the whirl</h2></div>
+    <p>All 21 switches in Wily Stage 3 give the whirl the <code>lab</code> colour. When the turn spawns the whirl at the player, the switch no longer gives its colour.</p>
+    <ve-ask id="d1" q="D1 · Which colour does the whirl have?">
+      <ve-opt value="a" default>Default colour for every turn. Smallest change; over the white the colour difference is small.</ve-opt>
+      <ve-opt value="b">Keep lab in Wily 3 through a room property <code>whirl_skin=lab</code> that the turn reads. A map edit and one more read.</ve-opt>
+    </ve-ask>
+    <p>The whirl grows 2x every 0.1 s and lives 1 s. If it spawns at the event, it is 64 tiles wide and at half alpha when the white is full.</p>
+    <ve-ask id="d2" q="D2 · When does the whirl spawn?">
+      <ve-opt value="a" default>At full white (0.5 s). Its 1 s life fits the turn and the fade out exactly, so all of it shows over the white.</ve-opt>
+      <ve-opt value="b">At the event, as today. It shows over the world during the delay, and is mostly gone at full white.</ve-opt>
     </ve-ask>
   </section>
 
   <section>
-    <div class="sec-head"><p class="ve-label caps">Risks</p><h2><The main risk as a takeaway></h2></div>
+    <div class="sec-head"><p class="ve-label caps">Risks</p><h2>The shared rotation class must keep its blend inside the turn</h2></div>
     <ul>
-      <li><span class="chip warn">risk</span> <b><Risk.></b> <What can go wrong, and how the branch checks it.></li>
+      <li><span class="chip warn">risk</span> <b>View-size blend.</b> The game camera and each background share <code>CameraRotation</code>; the blend of the view size must move only in the turn part. New engine tests check the angle and the blend per part.</li>
+      <li><span class="chip warn">risk</span> <b>A new turn inside the window.</b> Two players, or a swap while frozen. In the hold before or the turn it retargets as today; in the fade out it restarts the window (rare; a <code>TODO</code> marks it).</li>
+      <li><span class="chip warn">risk</span> <b>White coverage.</b> The white is a world sprite under the turned camera, so it is as large as the view diagonal. The play test checks that no corner shows during the turn.</li>
     </ul>
   </section>
 
@@ -70,14 +113,18 @@ flowchart LR
     <div class="sec-head"><p class="ve-label caps">Play checks</p><h2>For the play test, not for now</h2></div>
 <pre><code>cd /home/johnlavender/IdeaProjects/Megaman-Maverick/.worktrees/mega-refactor-183d-gravity-turn-flash</code></pre>
     <ol>
-      <li><code>./run-mega-man-maverick-alpha.sh --level <LEVEL> --room <room></code>: <what to do, and what to look at.></li>
+      <li><code>./run-mega-man-maverick-alpha.sh --level REFACTOR_TEST_183 --room gravity_left</code>: walk into the zone. Delay, white, whirl over the white, no visible turn, fade out on the turned view.</li>
+      <li><code>./run-mega-man-maverick-alpha.sh --level REFACTOR_TEST_051 --room to_gravity</code>: enter <code>gravity_room</code>. The room property turn uses the same flash; the room transition is as before.</li>
+      <li><code>./run-mega-man-maverick-alpha.sh --level REFACTOR_TEST_051 --room scroll_switch_mid</code>: hit a switch. Same flash, one whirl at the player.</li>
+      <li><code>./run-mega-man-maverick-alpha.sh --level WILY_STAGE_3 --room room2</code>: lab switches. Same flash; the whirl colour as D1 says; enemies and shots stop for the whole flash.</li>
+      <li><code>./run-mega-man-maverick-alpha.sh --level MOON_MAN --room room14 --heartTanks all --healthTanks all</code>: the boss swaps gravity. Same flash; he acts again only after the white is gone.</li>
     </ol>
   </section>
 
   <section class="sources" aria-label="Details">
     <p class="ve-label caps">Details</p>
     <p>The full scan (line numbers, call sites, objective table) and the full contract are in the branch folder:</p>
-    <p><code>docs/mega-refactor/items/<id>-<slug>/branches/mega-refactor-183d-gravity-turn-flash/docs/SCOPE.md</code></p>
+    <p><code>docs/mega-refactor/items/183-nes-faithful-rotation/branches/mega-refactor-183d-gravity-turn-flash/docs/SCOPE.md</code></p>
   </section>
 </main>
 </body>
