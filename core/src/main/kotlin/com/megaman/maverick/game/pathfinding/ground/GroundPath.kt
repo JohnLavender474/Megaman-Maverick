@@ -12,6 +12,9 @@ class GroundPath : IPathDebugLines {
 
     internal var graph: GroundGraph? = null
 
+    var searchCount = 0
+        internal set
+
     private val debugLines = Array<GameLine>()
 
     override fun addPathDebugLines(cellSize: Float, out: Array<IDrawableShape>) {

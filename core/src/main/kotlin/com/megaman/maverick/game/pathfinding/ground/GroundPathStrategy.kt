@@ -42,6 +42,7 @@ class GroundPathStrategy(
     private fun runSearch(): GroundPath {
         diagnostics?.beginEntry(TAG)
         path.links.clear()
+        path.searchCount++
         val graph = graphSupplier()
         path.graph = graph
         if (graph != null) findPath(graph)
