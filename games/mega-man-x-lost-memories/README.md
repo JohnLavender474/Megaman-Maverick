@@ -33,12 +33,20 @@ See `core/src/main/kotlin/com/megaman/maverick/game/titles/README.md`.
 
 | Gradle project | Folder | Purpose |
 |---|---|---|
-| `lost-memories-core` | `core/` | The title and its screens. Depends on `:engine` and `:core`. |
-| `lost-memories-desktop` | `desktop/` | The desktop launcher `LostMemoriesLauncher`. Depends on `:desktop-common`. |
+| `lost-memories-core` | `core/` | The title, its levels, its screens and its mock entities (package `com.megaman.lostmemories`), with its own `test` and `smokeTest` suites. Depends on `:engine` and `:core`. |
+| `lost-memories-desktop` | `desktop/` | The desktop launcher `LostMemoriesLauncher`. Depends on `:desktop-common` and `:lost-memories-core`. |
+
+The mock entities are in `com.megaman.lostmemories.entities.<packageSuffix>`. `LostMemoriesTitle.entityPackageRoots`
+lists this root first and then the core root, so the maps can name both. The 2 mock maps are
+`assets/tiled_maps/tmx/LostMemoriesMock1_16x14_v1.tmx` and `LostMemoriesMock2_16x14_v1.tmx`.
+
+The multi-game setup, and how to add a game, are in `games/README.md`.
 
 ## Run
 
 - `./run-mega-man-x-lost-memories-debug.sh` or `./run-mega-man-x-lost-memories-alpha.sh` (from the repo root)
+- `./gradlew lost-memories-core:test lost-memories-core:smokeTest` runs the constructor test and the smoke test of
+  the mock entities.
 - `./gradlew lost-memories-desktop:jar` writes `Mega-Man-X-Lost-Memories-<lostMemoriesVersion>.jar`.
 - `./build-mega-man-x-lost-memories-linux.sh` (or `-mac.sh`, `-windows.sh`) writes a platform bundle and its zip to
   `game-builds/mega-man-x-lost-memories/`.

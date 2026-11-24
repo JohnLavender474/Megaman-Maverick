@@ -1,0 +1,201 @@
+# Games
+
+This repo builds more than one game on the same engine and the same shared code. Each game is a folder in `games/`
+with a `core` module (its content) and a `desktop` module (its launcher).
+
+The research and the decisions are in `docs/mega-refactor/items/185-second-title/` (`ITEM.md` "Decisions", and
+`NOTES.md` "Research of 2026-11-24").
+
+## Layers
+
+```mermaid
+flowchart TD
+    subgraph games["games/"]
+        MC["maverick-core<br/>games/mega-man-maverick/core"]
+        MD["maverick-desktop<br/>games/mega-man-maverick/desktop"]
+        LC["lost-memories-core<br/>games/mega-man-x-lost-memories/core"]
+        LD["lost-memories-desktop<br/>games/mega-man-x-lost-memories/desktop"]
+    end
+    DC["desktop-common<br/>DesktopRunner, launch flags"]
+    Core["core<br/>shared genre layer, host game, IGameTitle"]
+    Engine["engine<br/>Maverick Engine: ECS, world, camera"]
+    MD --> MC
+    MD --> DC
+    LD --> LC
+    LD --> DC
+    MC --> Core
+    LC --> Core
+    DC --> Core
+    Core --> Engine
+    MC --> Engine
+    LC --> Engine
+```
+
+`settings.gradle` holds the real list of Gradle projects and the folder of each one.
+
+| Layer | Holds | Must not hold |
+|---|---|---|
+| `engine` | Genre mechanisms with no game services: ECS, physics, camera parts, events, pathfinding | `MegaServices`, game content, the asset enums |
+| `core` | The host game `MegamanMaverickGame`, `MegaServices`, the level screen, the core screens, the base classes, the shared entities (blocks, gates, ladders, the X6 content, `Megaman`, `MegamanX`), `IGameTitle` | Content that only one game uses (new code; see "Status") |
+| `games/<game>/core` | The `IGameTitle` object, the levels, the screens, the entities and the tests of one game | Code that another game needs |
+| `games/<game>/desktop` | The launcher `main`, which calls `desktop-common` | Game logic |
+
+Rules:
+
+- Content of one game goes in its module.
+- Code that 2 games use goes in `core`.
+- A genre mechanism with no game services goes in `engine`.
+- Promote by need, not in advance. Code moves down a layer when a second user needs it (the second game is user
+  number 2). A shared abstraction waits for the third user (the rule of three). A new title hook has a real caller
+  in a title.
+- A game module never depends on another game module.
+
+The 3 layers stay. `engine` and `core` do not merge: the module split is the compile-time guard that keeps game
+services out of the engine, `engine:test` stays fast, and a web build needs a platform-neutral engine. `core` sinks
+into `engine` piece by piece, when its services and its closed enums open per game.
+
+## Status
+
+- `maverick-core` uses the packages of `core` (`com.megaman.maverick.game.*`). A class moved between the two modules
+  keeps its package, so a TMX object name still resolves.
+- Some Maverick-only content is still in `core`, because shared code refers to it (for example `MaverickLevels`,
+  `ScreenEnum` and the bosses in `FightPlans`). The branch notes hold the real list, with the edge that keeps each
+  group and a recommendation:
+  `docs/mega-refactor/items/185-second-title/branches/mega-refactor-185c-games-layout/docs/NOTES.md`, "Maverick content
+  left in core".
+- The host class is still `MegamanMaverickGame` for every game (item `001b`).
+
+## What a title supplies
+
+A game supplies one object that implements `IGameTitle` (`core/.../titles/IGameTitle.kt`). The interface file is the
+real list of members; `core/.../titles/README.md` says when the host reads each one.
+
+| Group | Member | What it gives |
+|---|---|---|
+| Files | `saveFileName` | The prefs file of the save, when the launch gives no `--saveFile` |
+| Files | `playerSettingsFileName` | The prefix of the settings file of each player slot |
+| Levels (`ILevelRegistry`) | `levels` | The `LevelDefinition`s by name, in order (asset queue, save order) |
+| Levels (`ILevelRegistry`) | `isExtraLevel`, `isTestLevel`, `usesMarioRules`, `canAlwaysExit` | The title's reading of the `type` string of a level |
+| Screens | `screenFactories` | The title's screens by key, built after the core screens |
+| Screens | `launchScreensThatNeedALevel` | The `--screen` keys that need `--level` |
+| Screens | `openDefaultStart` | The first screen when the launch gives no `--level` and no `--screen` |
+| Screen exits | `screenOnGameComplete` | The screen after `GAME_COMPLETE` |
+| Screen exits | `screenAfterGameOver` | The screen after the game over screen |
+| Screen exits | `screenOnLevelExit` | The screen after the pause menu exit |
+| Screen exits | `screenOnSettingsBack` | The screen after BACK in the keyboard and controller settings |
+| Entities | `entityPackageRoots` | The package roots, in order, where a map object name resolves (`EntityClassResolver`) |
+| Entities | `registerEntityFactories` | The entries of the deprecated `EntityFactories` (`Unit` for a new game) |
+| Entities (`ITitleEntityRules`) | `addPlayerDamage` | The damage that the title's entities do to a player |
+| Entities (`ITitleEntityRules`) | `addBossDamage` | The damage that the title's damagers do to a boss (the boss damage table of `AbstractBoss`) |
+| Fights | `stageBossFightMusic` | The fight music of each stage boss tag (`null`: keep the level music) |
+| Fights | `finalBossFightMusic` | The music of each final boss tag |
+
+The launcher gives the title to `DesktopRunner` in a `DesktopGame` (`desktop-common/.../DesktopRunner.kt`), with the
+window title, the window icon and an optional `testRunLevel` for `--runType test`.
+
+## Run, build, test
+
+| Game | Gradle projects | Run scripts | Jar task | Bundle scripts |
+|---|---|---|---|---|
+| Mega Man Maverick | `maverick-core`, `maverick-desktop` | `run-mega-man-maverick-{alpha,debug,test,test-coop}.sh` | `maverick-desktop:jar` | `build-mega-man-maverick-{linux,mac,windows}.sh` |
+| Mega Man X: Lost Memories | `lost-memories-core`, `lost-memories-desktop` | `run-mega-man-x-lost-memories-{alpha,debug}.sh` | `lost-memories-desktop:jar` | `build-mega-man-x-lost-memories-{linux,mac,windows}.sh` |
+
+Commands (from the repo root):
+
+- `./run-mega-man-maverick-debug.sh`
+- `./run-mega-man-x-lost-memories-debug.sh`
+- `./gradlew maverick-desktop:jar`
+- `./gradlew lost-memories-desktop:jar`
+- `./gradlew engine:test core:test core:smokeTest`
+- `./gradlew maverick-core:test maverick-core:smokeTest`
+- `./gradlew lost-memories-core:test lost-memories-core:smokeTest`
+
+Each run script calls `./gradlew <game>-desktop:run` with its own flags. Extra arguments go through to the game.
+The game runs with the root `assets/` as its working folder.
+
+Each bundle script calls `./build-game.sh <game> <linux64|windows64|mac>`. It builds the jar, bundles it with packr
+and a JRE, and writes `game-builds/<game>/<name>-<version>-<platform>/` and its `.zip`.
+
+Each game core module has its own `test` and `smokeTest` suites. They reuse the harness of `core`:
+`EntityClassScan`, `entityConstructorsSpec` (`core/src/test/`) and `entityInitSmokeSpec` (`core/src/smokeTest/`).
+Each `smokeTest` suite reads its own `src/smokeTest/resources/entity-tags.txt` and `known-entity-failures.txt`.
+A line in these files names a class relative to the package root of the scan (for example `bosses.MockBossA`).
+
+CI (`.github/workflows/ci.yml`) runs the tests, the smoke tests and the jar task of every module in one Gradle job.
+
+## Assets
+
+- All games use the one root `assets/` folder. A game has no asset folder of its own yet.
+- The asset enums `TextureAsset`, `SoundAsset` and `MusicAsset` are in `core`, and the host loads all their values at
+  start (`MegamanMaverickGame.queueAssets()`). A title cannot add its own atlases, sounds or music yet. A new sound
+  or music goes in the `core` enum.
+- `LevelDefinition.music` is a `MusicAsset`. Fight music in a title is an `IMusicAsset`.
+- Some atlases mix the content of more than one game (for example `Enemies1` and `Projectiles1`). Each bundle holds
+  the whole root `assets/`. A real asset split, and whether a game can ship the mixed atlases until a re-pack, is
+  open question 2 of item `185` (`docs/mega-refactor/items/185-second-title/ITEM.md`).
+
+## Add a new game
+
+The example game has the slug `mega-man-example` and the package `com.megaman.example`. Lost Memories is the model
+for each file: copy its file and change the names.
+
+1. **Folders.** Make `games/mega-man-example/core/` and `games/mega-man-example/desktop/`, each with
+   `src/main/kotlin/com/megaman/example/`.
+2. **`settings.gradle`.** Add the 2 projects to the `include` line, and give their folders:
+
+   ```groovy
+   include ..., 'example-core', 'example-desktop'
+
+   project(':example-core').projectDir = file('games/mega-man-example/core')
+   project(':example-desktop').projectDir = file('games/mega-man-example/desktop')
+   ```
+
+3. **`core/build.gradle`.** Copy `games/mega-man-x-lost-memories/core/build.gradle`. It gives `api` dependencies on
+   `:engine` and `:core`, the test dependencies on the test classes of `core`, and the `smokeTest` suite (headless,
+   working folder `assets/`, part of `check`).
+4. **`desktop/build.gradle`.** Copy `games/mega-man-x-lost-memories/desktop/build.gradle`. Change `ext.appName`,
+   `mainClassName`, the project in `implementation project(':lost-memories-core')`, and the version key in
+   `archiveFileName`. Add the version key (for example `exampleVersion=0.1.0`) to `gradle.properties`.
+5. **Title.** Add an `object ExampleTitle : IGameTitle` in `example-core`. Give each member of the table in "What a
+   title supplies". `LostMemoriesTitle.kt` is a small complete example.
+6. **Save and settings files.** Give `saveFileName` and `playerSettingsFileName` names that no other game uses, so
+   that two games never share a save or a key binding file.
+7. **Launcher.** Add an object with a `main` that calls
+   `DesktopRunner.run(args, DesktopGame(windowTitle, windowIconPath, ExampleTitle))` (model:
+   `LostMemoriesLauncher.kt`). Give `testRunLevel` only when the game has a test level.
+8. **Entities.** Put the entity classes in `com.megaman.example.entities.<packageSuffix>`, where `<packageSuffix>`
+   is the one of the layer's `EntityType` (`blocks`, `enemies`, `bosses`, `hazards`, `special`, and the others in
+   `EntityType.kt`). Set `entityPackageRoots` to the game root first and then `EntityClassResolver.CORE_PACKAGE_ROOT`,
+   so that the maps can also name the shared classes. The first root that has the class wins. Use
+   `MegaEntityFactory`; leave `registerEntityFactories` empty.
+9. **Levels.** Make each level a `LevelDefinition` with a unique `name`, a `type` string, a `tmxMapSource` in
+   `assets/tiled_maps/tmx/` and a `screenOnCompletion` that gives a screen key of the title. Collect them with
+   `levelsByName(...)` and return the map from `levels`. Give the hooks `isExtraLevel`, `isTestLevel`,
+   `usesMarioRules` and `canAlwaysExit` from the `type`. For a level that another game also has, call its builder in
+   `SharedLevels` (for example `SharedLevels.x6Intro(type, screenOnCompletion)`). Set `characters` for a level that
+   does not use `Megaman`.
+10. **Screens.** Put each screen in `screenFactories` with a key that is not a `CoreScreenKeys` key (a clash throws
+    at start). Set the 4 screen exits and `openDefaultStart`. Core code reaches a title screen only through these
+    exits.
+11. **Fight music.** Put the tag of each boss of the game in `stageBossFightMusic` or `finalBossFightMusic`. A boss
+    tag that is in no map and not in `FightPlans` throws `MissingFightPlanException` when a player enters its boss room (`ENTER_BOSS_ROOM`).
+12. **Damage tables.** Add the damage of the game's entities to a player in `addPlayerDamage`, and the damage of
+    its damagers to a boss in `addBossDamage`. Leave each one empty when the game has no entries.
+13. **Tests.** In `example-core`, add `src/test/kotlin/.../entities/ExampleEntityClassScan.kt` with an
+    `EntityClassScan` of the game root, and a constructor test that runs `entityConstructorsSpec(scan)`. Add
+    `src/smokeTest/kotlin/.../smoketests/ExampleEntityInitSmokeTest.kt` that runs `entityInitSmokeSpec(scan)`, and
+    the 2 resource files `src/smokeTest/resources/entity-tags.txt` and `known-entity-failures.txt` (model: the files
+    of Lost Memories).
+14. **Run scripts.** Add `run-mega-man-example-alpha.sh` and `run-mega-man-example-debug.sh` at the repo root. Each
+    calls `./gradlew example-desktop:run --args="... $*"` with its own flags.
+15. **Bundle scripts.** Add a `mega-man-example)` case to `build-game.sh` with `GAME_NAME`, `VERSION_KEY`,
+    `JAR_TASK`, `JAR_DIR` and `MAIN_CLASS`, and add the game to its usage and error lines. Add
+    `build-mega-man-example-linux.sh`, `-mac.sh` and `-windows.sh`, each one line:
+    `./build-game.sh mega-man-example linux64` (or `mac`, `windows64`).
+16. **CI.** Add `example-core:test example-core:smokeTest example-desktop:jar` to the Gradle step of
+    `.github/workflows/ci.yml`, and `games/mega-man-example/core/build/reports/tests/` to the report paths.
+17. **Docs.** Add `games/mega-man-example/README.md` (what the game is, its screen flow, its modules, how to run
+    it), and a row for each module in the "Modules" table of the root `CLAUDE.md`.
+
+A shared class that the new game needs and that is in `maverick-core` moves to `core` (rule: code that 2 games use
+goes in `core`). Keep its package, so that the TMX names of Maverick still resolve.
