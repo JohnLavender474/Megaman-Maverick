@@ -113,3 +113,11 @@ New API and its first caller:
   test, owner 2026-11-24); new tests for `PathResult`, the component apply and both systems; one review agent on the
   step diff.
 - Done: yes
+
+### 11. Every strategy can run on a worker; search target interface (D10, D11)
+
+- Changes: flyer snapshot per search (no shared pool); `runsInline` goes; `GroundPathStrategy.search()` copies the
+  graph and the positions, `GroundSearch` per search, the writer sets `resultGraph`; diagnostics entry goes;
+  `IPathSearchTarget`; README; SCOPE objective rows.
+- Check: `engine:test`, `core:test`, `core:smokeTest`, `detektMain core:verifyRandomRule`; mutation of each new test.
+- Done: yes

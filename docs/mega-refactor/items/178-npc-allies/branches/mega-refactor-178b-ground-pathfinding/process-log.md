@@ -4,7 +4,7 @@
 
 - State: active
 - Goal: pathfinding strategies behind one abstraction (flyer strategy = today's grid search); a ground strategy on a TMX walk and fall graph; the bot walks to P1 by path
-- Done: branch start; planning (brief approved 2026-11-24); steps 1 to 10 (review of step 10 done)
+- Done: branch start; planning (brief approved 2026-11-24); steps 1 to 11
 - Next: owner play test (`temp/play/`, 12 checks) and Diffity review
 - Brief: https://claude.ai/artifact/DJfpL6iBb7X8e4c772UQsN
 - Blocked:
@@ -91,3 +91,9 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   snapshot. Mutation (one shared snapshot, filled on each call): only that case fails. `core:test` 3049/0, `detektMain`
   passes. Runs were slow (parallel tests of another session, swap in use): one run hit a 400 s limit.
 - Open, not changed: the worker reads live body bounds and types through the snapshot (`BlockCells`); was on `master`.
+- Step 11 (D10, D11; owner "go for it" after the review of `runsInline`): `runsInline` removed; ground search copies
+  its inputs in `search()` and runs as one `GroundSearch` per search, on a worker under async; `IPathSearchTarget`.
+  New test: the ground search uses the positions and the graph read in `search()`; mutation (read them in `call()`):
+  only that case fails. `engine:test` 790/0 (the "async with an inline strategy" case went), `core:test` 3049/0,
+  `core:smokeTest` 521/0, `detektMain core:verifyRandomRule` pass. No review agent on step 11 yet.
+- `O5-R1`: conflict, accepted gap (owner set optimization aside); write it in the objective at the merge.

@@ -151,14 +151,14 @@ Scan notes: `temp/mega-refactor-178b-ground-pathfinding/scan-tmx-and-hooks.md` (
 | `O1-R5` Code only with a production caller | helps | Seam has 2 strategies; `BotBrain` has 2 brains; D2 drops perception with no caller |
 | `O2-R1` Input only through `InputFrame` | no effect | The brain gives a held mask to slot 1's builder, as `178a` |
 | `O2-R2` Random only from the seeded source | no effect | No random |
-| `O2-R3` One fixed tick | waiting | Brain counts render frames; async flyer results stay wall-clock (`010`); D4 |
+| `O2-R3` One fixed tick | waiting | Brain counts render frames; async results (flyer and ground, D10) stay wall-clock (`010`) |
 | `O2-R4` Stable iteration order | helps | Graph nodes and links in arrays, sorted by cell; A* ties by node index |
 | `O2-R5` No logic assumes one player | no effect | Goal is slot 0, as `178a` (`TODO` for `178j`) |
 | `O2-R7` Gameplay does not depend on rendering | no effect | `--debugBot` only draws |
 | `O4-R1` Mechanics from data | helps | Graph from TMX data, no per-level code |
 | `O4-R2` Test maps for checks | helps | `path_*` rooms |
 | `O4-R3` Common state machine (after `015`) | waiting | Path brain has 2 small modes (follow link, idle); no hand-made machine beyond that |
-| `O5-R1` No per-frame allocation | helps | Path and link arrays reused; the graph is built once |
+| `O5-R1` No per-frame allocation | conflict (accepted gap, owner 2026-11-24) | Each search owns new data: a flyer body snapshot, a ground `GroundSearch` with its arrays (D10, simple form first); `TODO`s at `PathServices` and `GroundPathStrategy`. `PathResult` steps reused; the graph is built once |
 | `O5-R2` Measure hot paths | helps | `--diagnostics` entry for the ground search and the brain |
 | `O6-R1`, `O6-R2` CI, named checks | helps | Graph and brain tests; contract checks |
 | `O8-R2` Capabilities, not character checks | helps | Move profile values, not `is Megaman` |
@@ -173,7 +173,7 @@ None.
 - D2: perception (`WorldQuery`, `BotView`, line of sight) moves to `178d`, its first caller. Owner: put `TODO`s in the
   code at the places that will use it.
 - D3: new `--bot path`; `--bot follow` stays unchanged.
-- D4: the ground search always runs on the main thread, also with `--pathfinding async`.
+- D4: the ground search always runs on the main thread, also with `--pathfinding async`. Replaced by D10 (2026-11-24, `docs/NOTES.md`): every strategy can run on a worker.
 
 # Contract
 

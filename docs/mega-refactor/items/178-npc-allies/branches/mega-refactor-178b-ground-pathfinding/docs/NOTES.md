@@ -20,6 +20,18 @@
     the engine; it runs where `PathBrainDebugShapes` runs.
   - D9: `PathBrain` reads cells from `PathResult` and the graph from its context (`levelState.groundGraph`);
     `GroundPath` goes.
+- 2026-11-24, owner (after the review of `runsInline`):
+  - D10 (replaces D4): every strategy can run on a worker. `search()` copies the live state on the main thread
+    (positions, graph, body snapshot), `call()` reads only those copies and owns its buffers, `writeTo` runs on the
+    main thread. `runsInline` goes. The ground search is one `GroundSearch` per search; the bot's graph comes from
+    the applied writer (`GroundPathStrategy.resultGraph`, set in `writeTo`). Under `--pathfinding async` the bot's
+    path applies 1 or more frames after the search. The `GroundPathStrategy` diagnostics entry goes
+    (`RuntimeDiagnostics` is single-thread). Optimization set aside: a new snapshot and new A* arrays per search,
+    an accepted gap of `O5-R1` (to write in the objective's current state at the merge).
+  - D11: `PathSearch` applies its writer through the engine interface `IPathSearchTarget` (one `apply`), which
+    `PathfindingComponent` implements. An interface with one implementation that narrows a dependency (rule added
+    to `docs/mega-refactor/CLAUDE.md` on `master`, 2026-11-24). The interface is public, because a public class
+    cannot implement an internal interface, so `core` can call `apply`.
 
 ## Overlap with other branches
 
