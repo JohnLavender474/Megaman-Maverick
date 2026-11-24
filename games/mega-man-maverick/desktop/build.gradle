@@ -22,7 +22,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 sourceSets.main.resources.srcDirs += [ rootProject.file('assets').path ]
 mainClassName = 'com.megaman.maverick.game.lwjgl3.DesktopLauncher'
 application.setMainClass(mainClassName)
-eclipse.project.name = appName + '-lwjgl3'
+eclipse.project.name = appName + '-desktop'
 java.sourceCompatibility = 17
 java.targetCompatibility = 17
 if (JavaVersion.current().isJava9Compatible()) {
@@ -32,6 +32,7 @@ kotlin.compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
 
 dependencies {
   implementation project(':desktop-common')
+  implementation project(':maverick-core')
 
   if(enableGraalNative == 'true') {
     implementation "io.github.berstanio:gdx-svmhelper-backend-lwjgl3:$graalHelperVersion"
@@ -136,7 +137,7 @@ distributions {
   }
 }
 
-startScripts.dependsOn(':lwjgl3:jar')
+startScripts.dependsOn(':maverick-desktop:jar')
 startScripts.classpath = project.tasks.jar.outputs.files
 
 if(enableGraalNative == 'true') {

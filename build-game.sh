@@ -13,8 +13,8 @@ case "$GAME" in
     mega-man-maverick)
         GAME_NAME="Megaman-Maverick"
         VERSION_KEY="projectVersion"
-        JAR_TASK="lwjgl3:jar"
-        JAR_DIR="./lwjgl3/build/libs"
+        JAR_TASK="maverick-desktop:jar"
+        JAR_DIR="./games/mega-man-maverick/desktop/build/libs"
         MAIN_CLASS="com.megaman.maverick.game.lwjgl3.DesktopLauncher"
         ;;
     mega-man-x-lost-memories)
