@@ -4,15 +4,20 @@ import com.badlogic.gdx.maps.MapLayer
 import com.badlogic.gdx.maps.MapLayers
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
+import com.maverick.game.engine.GameEngine
+import com.maverick.game.engine.common.objects.Properties
+import com.maverick.game.engine.entities.GameEntity
 import com.maverick.game.engine.input.InputFrameBuilder
+import com.maverick.game.engine.pathfinding.PathMove
+import com.maverick.game.engine.pathfinding.PathResult
+import com.maverick.game.engine.pathfinding.PathfindingComponent
+import com.maverick.game.engine.pathfinding.SimplePathfindingSystem
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.pathfinding.ground.GroundGraph
 import com.megaman.maverick.game.pathfinding.ground.GroundGraphBuilder
-import com.megaman.maverick.game.pathfinding.ground.GroundLinkKind
-import com.megaman.maverick.game.pathfinding.ground.GroundPath
 import com.megaman.maverick.game.pathfinding.ground.GroundPathStrategy
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.nulls.shouldBeNull
@@ -42,21 +47,55 @@ private fun graph(vararg rowsTopFirst: String): GroundGraph {
     return GroundGraphBuilder.build(layers, rowsTopFirst[0].length, height, CELL, MegamanValues.GROUND_MOVE_PROFILE)
 }
 
-private class FakePathBrainContext(graph: GroundGraph?) : PathBrainContext {
+private class SearchEntity(engine: GameEngine) : GameEntity(engine) {
+    override fun onSpawn(spawnProps: Properties) {}
+
+    override fun onDestroy() {}
+}
+
+private data class LinkView(val move: PathMove, val fromColumn: Int, val fromRow: Int, val toColumn: Int, val toRow: Int)
+
+private fun PathBrain.link(): LinkView? {
+    if (!hasLink) return null
+    val start = currentLinkStart
+    val end = currentLinkEnd
+    return LinkView(start.move, start.column, start.row, end.column, end.row)
+}
+
+private class FakePathBrainContext(override val graph: GroundGraph?) : PathBrainContext {
     override var paused = false
     override var botLive = true
     override var leaderLive = true
     override var botOnGround = true
-    override var path: GroundPath? = null
+    override var path: PathResult? = null
 
     val feet = Vector2()
     val leaderFeet = Vector2()
-    private val strategy = GroundPathStrategy(graphSupplier = { graph }, from = { feet }, to = { leaderFeet })
+    private var searching = false
+    private val component = PathfindingComponent(
+        strategy = GroundPathStrategy(graphSupplier = { graph }, from = { feet }, to = { leaderFeet }),
+        consumer = {},
+        doUpdate = { searching }
+    )
+    private val engine = GameEngine()
+
+    init {
+        val system = SimplePathfindingSystem()
+        system.on = true
+        engine.systems.add(system)
+        val entity = SearchEntity(engine)
+        entity.addComponent(component)
+        engine.spawn(entity)
+        engine.update(0f)
+    }
 
     override fun botFeet(out: Vector2): Vector2 = out.set(feet)
 
     fun search() {
-        path = strategy.search().call()
+        searching = true
+        engine.update(1f)
+        searching = false
+        path = component.result
     }
 
     fun place(feetX: Float, feetY: Float, onGround: Boolean = true) {
@@ -94,25 +133,25 @@ class PathBrainTest : DescribeSpec({
             val rig = PathBrainRig("......", "######")
             rig.context.place(0.5f, 1f)
             rig.held() shouldBe 0L
-            rig.brain.currentLink.shouldBeNull()
+            rig.brain.link().shouldBeNull()
         }
 
         it("holds nothing when the bot is already on the node of P1") {
             val rig = PathBrainRig("......", "......", "######").also { it.start(2.5f, 1f, 2.5f, 1f) }
             rig.held() shouldBe 0L
-            rig.brain.currentLink.shouldBeNull()
+            rig.brain.link().shouldBeNull()
         }
 
         it("walks toward the target of a WALK link and advances on the target node") {
             val rig = flatRig()
             rig.held() shouldBe RIGHT
-            val first = rig.brain.currentLink.shouldNotBeNull()
-            first.kind shouldBe GroundLinkKind.WALK
-            rig.graph.nodeX(first.to) shouldBe 1
+            val first = rig.brain.link().shouldNotBeNull()
+            first.move shouldBe PathMove.WALK
+            first.toColumn shouldBe 1
 
             rig.context.place(1.5f, 1f)
             rig.held() shouldBe RIGHT
-            rig.graph.nodeX(rig.brain.currentLink.shouldNotBeNull().to) shouldBe 2
+            rig.brain.link().shouldNotBeNull().toColumn shouldBe 2
         }
 
         it("walks left when P1 is on the left") {
@@ -125,15 +164,15 @@ class PathBrainTest : DescribeSpec({
             rig.held()
             rig.context.place(4.5f, 1f)
             rig.held() shouldBe 0L
-            rig.brain.currentLink.shouldBeNull()
+            rig.brain.link().shouldBeNull()
         }
 
         it("walks off the ledge of a FALL link and steers to the landing column in the air") {
             val rig = dropRig()
             rig.held() shouldBe RIGHT
-            val fall = rig.brain.currentLink.shouldNotBeNull()
-            fall.kind shouldBe GroundLinkKind.FALL
-            fall.landingColumn shouldBe 3
+            val fall = rig.brain.link().shouldNotBeNull()
+            fall.move shouldBe PathMove.FALL
+            fall.toColumn shouldBe 3
 
             rig.context.place(3.2f, 1.6f, onGround = false)
             rig.held() shouldBe RIGHT
@@ -141,11 +180,11 @@ class PathBrainTest : DescribeSpec({
             rig.held() shouldBe 0L
             rig.context.place(3.9f, 1.2f, onGround = false)
             rig.held() shouldBe LEFT
-            rig.brain.currentLink shouldBe fall
+            rig.brain.link() shouldBe fall
 
             rig.context.place(3.5f, 1f)
             rig.held() shouldBe RIGHT
-            rig.brain.currentLink.shouldNotBeNull().kind shouldBe GroundLinkKind.WALK
+            rig.brain.link().shouldNotBeNull().move shouldBe PathMove.WALK
         }
 
         it("gives up a link after the time limit and waits for a new path") {
@@ -154,7 +193,7 @@ class PathBrainTest : DescribeSpec({
             val limit = PathBrain.LINK_TIME_BASE
             rig.held(limit / 2f) shouldBe RIGHT
             rig.held(limit) shouldBe 0L
-            rig.brain.currentLink.shouldBeNull()
+            rig.brain.link().shouldBeNull()
             rig.held() shouldBe 0L
 
             rig.context.search()
@@ -165,7 +204,7 @@ class PathBrainTest : DescribeSpec({
             val rig = PathBrainRig("......", "......", "......", "###...", "......", "......", "######")
             rig.start(2.5f, 4f, 5.5f, 1f)
             rig.held() shouldBe RIGHT
-            rig.brain.currentLink.shouldNotBeNull().kind shouldBe GroundLinkKind.FALL
+            rig.brain.link().shouldNotBeNull().move shouldBe PathMove.FALL
             rig.held(PathBrain.LINK_TIME_BASE + PathBrain.LINK_TIME_PER_ROW) shouldBe RIGHT
             rig.held(PathBrain.LINK_TIME_PER_ROW * 3f) shouldBe 0L
         }
@@ -174,7 +213,7 @@ class PathBrainTest : DescribeSpec({
             val rig = flatRig()
             rig.held() shouldBe RIGHT
             rig.brain.reset()
-            rig.brain.currentLink.shouldBeNull()
+            rig.brain.link().shouldBeNull()
             rig.held() shouldBe 0L
 
             rig.context.search()
@@ -186,7 +225,7 @@ class PathBrainTest : DescribeSpec({
             rig.held() shouldBe RIGHT
             rig.context.place(0.5f + PathBrain.POSITION_JUMP_DISTANCE + 0.5f, 1f)
             rig.held() shouldBe 0L
-            rig.brain.currentLink.shouldBeNull()
+            rig.brain.link().shouldBeNull()
         }
 
         it("does not reset on a normal step") {
@@ -201,7 +240,7 @@ class PathBrainTest : DescribeSpec({
             rig.held() shouldBe RIGHT
             rig.context.botLive = false
             rig.held() shouldBe 0L
-            rig.brain.currentLink.shouldBeNull()
+            rig.brain.link().shouldBeNull()
             rig.context.botLive = true
             rig.held() shouldBe 0L
 
@@ -214,33 +253,33 @@ class PathBrainTest : DescribeSpec({
             rig.held() shouldBe RIGHT
             rig.context.leaderLive = false
             rig.held() shouldBe 0L
-            rig.brain.currentLink.shouldBeNull()
+            rig.brain.link().shouldBeNull()
         }
 
         it("holds nothing while paused and does not count the paused time") {
             val rig = flatRig()
             rig.held() shouldBe RIGHT
-            val link = rig.brain.currentLink
+            val link = rig.brain.link().shouldNotBeNull()
             rig.context.paused = true
             rig.held(PathBrain.LINK_TIME_BASE * 2f) shouldBe 0L
-            rig.brain.currentLink shouldBe link
+            rig.brain.link() shouldBe link
             rig.context.paused = false
             rig.held() shouldBe RIGHT
-            rig.brain.currentLink shouldBe link
+            rig.brain.link() shouldBe link
         }
 
         it("on ground but on no node, takes no link whose start is away from the bot") {
             val rig = PathBrainRig("......", "......", "......", "######").also { it.start(0.5f, 1f, 5.5f, 1f) }
             rig.context.place(3.5f, 2.5f)
             rig.held() shouldBe 0L
-            rig.brain.currentLink.shouldBeNull()
+            rig.brain.link().shouldBeNull()
         }
 
         it("on ground but on no node, takes the first link when its start is in the bot's column within one row") {
             val rig = PathBrainRig("......", "......", "......", "######").also { it.start(0.5f, 1f, 5.5f, 1f) }
             rig.context.place(0.5f, 2f)
             rig.held() shouldBe RIGHT
-            rig.graph.nodeX(rig.brain.currentLink.shouldNotBeNull().from) shouldBe 0
+            rig.brain.link().shouldNotBeNull().fromColumn shouldBe 0
         }
 
         it("drops the link when the bot lands on a node off the link") {
@@ -248,7 +287,7 @@ class PathBrainTest : DescribeSpec({
             rig.held() shouldBe RIGHT
             rig.context.place(3.5f, 1f)
             rig.held() shouldBe RIGHT
-            rig.graph.nodeX(rig.brain.currentLink.shouldNotBeNull().from) shouldBe 3
+            rig.brain.link().shouldNotBeNull().fromColumn shouldBe 3
         }
     }
 })

@@ -6,8 +6,10 @@ import com.badlogic.gdx.maps.MapObjects
 import com.badlogic.gdx.maps.tiled.TiledMap
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.objects.IntPair
+import com.maverick.game.engine.pathfinding.IPathWriter
+import com.maverick.game.engine.pathfinding.PathMove
+import com.maverick.game.engine.pathfinding.PathResult
 import com.maverick.game.engine.pathfinding.PathfinderParams
-import com.maverick.game.engine.pathfinding.PathfinderResult
 import com.maverick.game.engine.screens.levels.tiledmap.TiledMapLoadResult
 import com.maverick.game.engine.world.IWorldBodies
 import com.maverick.game.engine.world.body.Body
@@ -45,7 +47,18 @@ class FlyerPathStrategyTest : DescribeSpec({
     fun mapResult(width: Int) =
         TiledMapLoadResult(mockk<TiledMap>(relaxed = true), ObjectMap<String, MapObjects>(), width, 1, 32, 32)
 
-    fun PathfinderResult.end() = path?.peek()
+    fun IPathWriter.written(): PathResult {
+        val result = PathResult()
+        writeTo(result)
+        return result
+    }
+
+    fun IPathWriter.end(): IntPair? {
+        val result = written()
+        if (result.size == 0) return null
+        val last = result[result.size - 1]
+        return IntPair(last.column, last.row)
+    }
 
     fun params() = PathfinderParams(
         startCoordinateSupplier = { IntPair(0, 0) },
@@ -96,6 +109,25 @@ class FlyerPathStrategyTest : DescribeSpec({
 
             seen.first().shouldNotBeNull()
             cellBodies(seen.first(), 2) shouldContain body
+        }
+
+        it("writes FLY steps from the start, NONE on the last step, and the target as the goal") {
+            val result = flyerStrategy(level()).search().call().written()
+
+            result.size shouldBe 6
+            result[0].column shouldBe 0
+            result[0].row shouldBe 0
+            for (i in 0 until result.size - 1) result[i].move shouldBe PathMove.FLY
+            result[result.size - 1].move shouldBe PathMove.NONE
+            result.goalColumn shouldBe 5
+            result.goalRow shouldBe 0
+        }
+
+        it("ends before the target when the target is out of reach") {
+            val result = flyerStrategy(level(width = 3)).search().call().written()
+
+            result[result.size - 1].column shouldBe 2
+            result.goalColumn shouldBe 5
         }
 
         it("gives no snapshot when no level is loaded") {

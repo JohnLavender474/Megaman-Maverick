@@ -37,7 +37,6 @@ import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.entities.contracts.IDrawableShapesEntity
 import com.maverick.game.engine.pathfinding.PathfinderParams
-import com.maverick.game.engine.pathfinding.PathfinderResult
 import com.maverick.game.engine.pathfinding.PathfindingComponent
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
@@ -246,7 +245,7 @@ class SubmarineJoe(services: MegaServices) : AbstractEnemy(services), IAnimatedE
         )
     }
 
-    private fun definePathfindingComponent(): PathfindingComponent<PathfinderResult> {
+    private fun definePathfindingComponent(): PathfindingComponent {
         val params = PathfinderParams(
             startCoordinateSupplier = { body.getCenter().toGridCoordinate() },
             targetCoordinateSupplier = { targetPlayer.body.getPositionPoint(Position.BOTTOM_CENTER).toGridCoordinate() },

@@ -16,9 +16,8 @@ class AsyncPathfindingSystem(
         DEFAULT_TIMEOUT,
         DEFAULT_TIMEOUT_UNIT
     ),
-    diagnostics: RuntimeDiagnostics? = null,
-    pathDebugConsumer: ((Any) -> Unit)? = null
-) : AbstractPathfindingSystem(diagnostics, pathDebugConsumer) {
+    diagnostics: RuntimeDiagnostics? = null
+) : AbstractPathfindingSystem(diagnostics) {
 
     companion object {
         const val TAG = "PathfindingSystem"
@@ -27,14 +26,14 @@ class AsyncPathfindingSystem(
     }
 
     private val executors = Executors.newCachedThreadPool()
-    private val futureMap = OrderedMap<PathfindingComponent<*>, PathSearch<*>>()
-    private val submitTimeMap = OrderedMap<PathfindingComponent<*>, Long>()
-    private val completedComponents = Queue<PathfindingComponent<*>>()
+    private val futureMap = OrderedMap<PathfindingComponent, PathSearch>()
+    private val submitTimeMap = OrderedMap<PathfindingComponent, Long>()
+    private val completedComponents = Queue<PathfindingComponent>()
 
     private val timeoutMillis
         get() = timeoutParams.timeoutUnit.toMillis(timeoutParams.timeout)
 
-    override fun shouldPerformPathfinding(component: PathfindingComponent<*>) = !futureMap.containsKey(component)
+    override fun shouldPerformPathfinding(component: PathfindingComponent) = !futureMap.containsKey(component)
 
     override fun onEntityLeft(entity: IGameEntity) {
         val component = entity.getComponent(PathfindingComponent::class) ?: return
@@ -42,7 +41,7 @@ class AsyncPathfindingSystem(
         submitTimeMap.remove(component)
     }
 
-    override fun handleSearches(searches: Array<PathSearch<*>>) {
+    override fun handleSearches(searches: Array<PathSearch>) {
         diagnostics?.beginEntry("AsyncPathfindingSystem.handleEntries")
 
         searches.forEach { search ->

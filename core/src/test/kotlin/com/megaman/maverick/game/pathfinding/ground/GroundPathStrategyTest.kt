@@ -4,12 +4,13 @@ import com.badlogic.gdx.maps.MapLayer
 import com.badlogic.gdx.maps.MapLayers
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
+import com.maverick.game.engine.pathfinding.PathMove
+import com.maverick.game.engine.pathfinding.PathResult
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.sensors.Death
 import io.kotest.core.spec.style.DescribeSpec
-import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 
@@ -52,14 +53,15 @@ class GroundPathStrategyTest : DescribeSpec({
     val from = Vector2()
     val to = Vector2()
 
-    fun search(graph: GroundGraph?, fromX: Float, fromY: Float, toX: Float, toY: Float): GroundPath {
+    fun search(graph: GroundGraph?, fromX: Float, fromY: Float, toX: Float, toY: Float): PathResult {
         from.set(fromX * cell, fromY * cell)
         to.set(toX * cell, toY * cell)
-        return GroundPathStrategy(graphSupplier = { graph }, from = { from }, to = { to }).search().call()
+        val result = PathResult()
+        GroundPathStrategy(graphSupplier = { graph }, from = { from }, to = { to }).search().call().writeTo(result)
+        return result
     }
 
-    fun GroundPath.steps(graph: GroundGraph) =
-        (0 until links.size).map { Triple(links[it].kind, graph.nodeX(links[it].to), graph.nodeY(links[it].to)) }
+    fun PathResult.steps() = (0 until size - 1).map { Triple(get(it).move, get(it + 1).column, get(it + 1).row) }
 
     describe("GroundPathStrategy") {
 
@@ -69,24 +71,30 @@ class GroundPathStrategyTest : DescribeSpec({
 
         it("walks straight along a flat floor, also from a start in the air") {
             val graph = graph("......", "......", "......", "######")
+            val result = search(graph, 0.5f, 1.4f, 4.5f, 1f)
 
-            search(graph, 0.5f, 1.4f, 4.5f, 1f).steps(graph) shouldContainExactly listOf(
-                Triple(GroundLinkKind.WALK, 1, 1),
-                Triple(GroundLinkKind.WALK, 2, 1),
-                Triple(GroundLinkKind.WALK, 3, 1),
-                Triple(GroundLinkKind.WALK, 4, 1)
+            result[0].column shouldBe 0
+            result[0].row shouldBe 1
+            result[result.size - 1].move shouldBe PathMove.NONE
+            result.goalColumn shouldBe 4
+            result.goalRow shouldBe 1
+            result.steps() shouldContainExactly listOf(
+                Triple(PathMove.WALK, 1, 1),
+                Triple(PathMove.WALK, 2, 1),
+                Triple(PathMove.WALK, 3, 1),
+                Triple(PathMove.WALK, 4, 1)
             )
         }
 
         it("drops down a ledge to a goal below") {
             val graph = graph("......", "......", "......", "###...", "######")
 
-            search(graph, 0.5f, 2f, 5.5f, 1f).steps(graph) shouldContainExactly listOf(
-                Triple(GroundLinkKind.WALK, 1, 2),
-                Triple(GroundLinkKind.WALK, 2, 2),
-                Triple(GroundLinkKind.FALL, 3, 1),
-                Triple(GroundLinkKind.WALK, 4, 1),
-                Triple(GroundLinkKind.WALK, 5, 1)
+            search(graph, 0.5f, 2f, 5.5f, 1f).steps() shouldContainExactly listOf(
+                Triple(PathMove.WALK, 1, 2),
+                Triple(PathMove.WALK, 2, 2),
+                Triple(PathMove.FALL, 3, 1),
+                Triple(PathMove.WALK, 4, 1),
+                Triple(PathMove.WALK, 5, 1)
             )
         }
 
@@ -99,15 +107,15 @@ class GroundPathStrategyTest : DescribeSpec({
                 "###########"
             )
 
-            search(graph, 6.5f, 4f, 6.5f, 1f).steps(graph) shouldContainExactly listOf(
-                Triple(GroundLinkKind.WALK, 5, 4),
-                Triple(GroundLinkKind.WALK, 4, 4),
-                Triple(GroundLinkKind.WALK, 3, 4),
-                Triple(GroundLinkKind.FALL, 2, 1),
-                Triple(GroundLinkKind.WALK, 3, 1),
-                Triple(GroundLinkKind.WALK, 4, 1),
-                Triple(GroundLinkKind.WALK, 5, 1),
-                Triple(GroundLinkKind.WALK, 6, 1)
+            search(graph, 6.5f, 4f, 6.5f, 1f).steps() shouldContainExactly listOf(
+                Triple(PathMove.WALK, 5, 4),
+                Triple(PathMove.WALK, 4, 4),
+                Triple(PathMove.WALK, 3, 4),
+                Triple(PathMove.FALL, 2, 1),
+                Triple(PathMove.WALK, 3, 1),
+                Triple(PathMove.WALK, 4, 1),
+                Triple(PathMove.WALK, 5, 1),
+                Triple(PathMove.WALK, 6, 1)
             )
         }
 
@@ -120,9 +128,9 @@ class GroundPathStrategyTest : DescribeSpec({
                 "###########"
             )
 
-            search(graph, 6.5f, 4f, 6.5f, 1f).steps(graph) shouldContainExactly listOf(
-                Triple(GroundLinkKind.FALL, 7, 1),
-                Triple(GroundLinkKind.WALK, 6, 1)
+            search(graph, 6.5f, 4f, 6.5f, 1f).steps() shouldContainExactly listOf(
+                Triple(PathMove.FALL, 7, 1),
+                Triple(PathMove.WALK, 6, 1)
             )
         }
 
@@ -136,18 +144,20 @@ class GroundPathStrategyTest : DescribeSpec({
                 "########"
             )
 
-            search(graph, 0.5f, 1f, 4.5f, 4f).steps(graph) shouldContainExactly listOf(
-                Triple(GroundLinkKind.WALK, 1, 1),
-                Triple(GroundLinkKind.WALK, 2, 1),
-                Triple(GroundLinkKind.WALK, 3, 1)
+            val result = search(graph, 0.5f, 1f, 4.5f, 4f)
+
+            result.steps() shouldContainExactly listOf(
+                Triple(PathMove.WALK, 1, 1),
+                Triple(PathMove.WALK, 2, 1),
+                Triple(PathMove.WALK, 3, 1)
             )
         }
 
         it("gives an empty path with no graph or with no node under the start") {
-            search(null, 0.5f, 1f, 4.5f, 1f).links.shouldBeEmpty()
+            search(null, 0.5f, 1f, 4.5f, 1f).size shouldBe 0
 
             val graph = graph("....", "....", "##..")
-            search(graph, 3.5f, 1f, 0.5f, 1f).links.shouldBeEmpty()
+            search(graph, 3.5f, 1f, 0.5f, 1f).size shouldBe 0
         }
     }
 })

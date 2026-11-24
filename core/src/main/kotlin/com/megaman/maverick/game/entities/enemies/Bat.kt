@@ -37,7 +37,6 @@ import com.maverick.game.engine.entities.direction
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.pathfinding.PathfinderParams
-import com.maverick.game.engine.pathfinding.PathfinderResult
 import com.maverick.game.engine.pathfinding.PathfindingComponent
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
@@ -398,7 +397,7 @@ class Bat(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         return AnimationsComponent(this, animator)
     }
 
-    private fun definePathfindingComponent(): PathfindingComponent<PathfinderResult> {
+    private fun definePathfindingComponent(): PathfindingComponent {
         val params = PathfinderParams(
             startCoordinateSupplier = { body.getCenter().toGridCoordinate() },
             targetCoordinateSupplier = { targetPlayer.body.getCenter().toGridCoordinate() },

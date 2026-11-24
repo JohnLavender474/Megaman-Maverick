@@ -2,15 +2,15 @@ package com.megaman.maverick.game.players.bots
 
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
-import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.input.InputFrame
+import com.maverick.game.engine.pathfinding.PathMove
+import com.maverick.game.engine.pathfinding.PathResult
+import com.maverick.game.engine.pathfinding.PathStep
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.pathfinding.ground.GroundGraph
-import com.megaman.maverick.game.pathfinding.ground.GroundLink
-import com.megaman.maverick.game.pathfinding.ground.GroundLinkKind
-import com.megaman.maverick.game.pathfinding.ground.GroundPath
+import com.megaman.maverick.game.utils.OwnedArray
 import kotlin.math.abs
 
 interface PathBrainContext {
@@ -19,7 +19,8 @@ interface PathBrainContext {
     val botLive: Boolean
     val leaderLive: Boolean
     val botOnGround: Boolean
-    val path: GroundPath?
+    val path: PathResult?
+    val graph: GroundGraph?
 
     fun botFeet(out: Vector2): Vector2
 }
@@ -34,13 +35,28 @@ class PathBrain(private val context: PathBrainContext, private val logChanges: B
         const val ROW_EPSILON = 0.25f
         const val LANDING_STEER_DISTANCE = 0.25f
 
+        private const val NO_LINK = -1
         private val LEFT_BIT = 1L shl MegaControllerButton.LEFT.index
         private val RIGHT_BIT = 1L shl MegaControllerButton.RIGHT.index
     }
 
-    var currentLink: GroundLink? = null
+    var hasLink = false
         private set
 
+    val currentLinkStart: PathStep
+        get() {
+            check(hasLink) { "PathBrain has no current link; read hasLink first" }
+            return linkStart
+        }
+
+    val currentLinkEnd: PathStep
+        get() {
+            check(hasLink) { "PathBrain has no current link; read hasLink first" }
+            return linkEnd
+        }
+
+    private val linkStart = PathStep()
+    private val linkEnd = PathStep()
     private var linkGraph: GroundGraph? = null
     private var linkTime = 0f
     private var waitingForSearch = false
@@ -48,7 +64,7 @@ class PathBrain(private val context: PathBrainContext, private val logChanges: B
     private val feet = Vector2()
     private val lastFeet = Vector2()
     private var hasLastFeet = false
-    private val loggedLinks = Array<GroundLink>()
+    private val loggedSteps = OwnedArray { PathStep() }
     private var loggedSearchCount = -1
     private var loggedGoalColumn = Int.MIN_VALUE
     private var loggedGoalRow = Int.MIN_VALUE
@@ -73,12 +89,12 @@ class PathBrain(private val context: PathBrainContext, private val logChanges: B
         hasLastFeet = true
 
         val path = context.path
-        val graph = path?.graph
+        val graph = context.graph
         if (path == null || graph == null) {
             dropLink("no path")
             return 0L
         }
-        if (logChanges) logPathChanges(path, graph)
+        if (logChanges) logPathChanges(path)
         if (waitingForSearch) {
             if (path.searchCount == searchCountAtWait) return 0L
             waitingForSearch = false
@@ -87,57 +103,78 @@ class PathBrain(private val context: PathBrainContext, private val logChanges: B
 
         updateLink(path, graph, standingNode(graph))
         // TODO: test line of sight to P1 with WorldQuery when no path reaches P1 (178d)
-        val link = currentLink ?: return 0L
+        if (!hasLink) return 0L
 
         linkTime += delta
-        if (linkTime > timeLimit(graph, link)) {
+        if (linkTime > timeLimit()) {
             dropLink("gave up after the time limit")
             waitForNewSearch()
             return 0L
         }
-        return heldFor(graph, link)
+        return heldFor(graph)
     }
 
-    private fun updateLink(path: GroundPath, graph: GroundGraph, node: Int) {
-        val link = currentLink
-        if (link != null && node != GroundGraph.NO_NODE) {
-            if (node == link.to) setLink(graph, linkFrom(path, node))
-            else if (node != link.from) dropLink("off the link")
+    private fun updateLink(path: PathResult, graph: GroundGraph, node: Int) {
+        if (hasLink && node != GroundGraph.NO_NODE) {
+            val column = graph.nodeX(node)
+            val row = graph.nodeY(node)
+            if (isCell(linkEnd, column, row)) setLink(path, graph, linkFrom(path, column, row))
+            else if (!isCell(linkStart, column, row)) dropLink("off the link")
         }
-        if (currentLink != null || !context.botOnGround) return
+        if (hasLink || !context.botOnGround) return
 
         // TODO: read threats near the path from BotView before the bot takes a link (178d)
-        val next = if (node == GroundGraph.NO_NODE) firstLinkNearFeet(path, graph) else linkFrom(path, node)
-        setLink(graph, next)
+        val next = if (node == GroundGraph.NO_NODE) firstLinkNearFeet(path, graph)
+        else linkFrom(path, graph.nodeX(node), graph.nodeY(node))
+        setLink(path, graph, next)
     }
 
-    private fun firstLinkNearFeet(path: GroundPath, graph: GroundGraph): GroundLink? {
-        if (path.links.isEmpty) return null
-        val link = path.links.first()
+    private fun firstLinkNearFeet(path: PathResult, graph: GroundGraph): Int {
+        if (path.size < 2) return NO_LINK
+        val start = path[0]
         val column = MathUtils.floor(feet.x / graph.cellSize)
         val row = MathUtils.floor(feet.y / graph.cellSize + ROW_EPSILON)
-        if (graph.nodeX(link.from) != column || abs(graph.nodeY(link.from) - row) > 1) return null
-        return link
+        if (start.column != column || abs(start.row - row) > 1) return NO_LINK
+        return 0
     }
 
-    private fun linkFrom(path: GroundPath, node: Int): GroundLink? {
-        for (i in 0 until path.links.size) if (path.links[i].from == node) return path.links[i]
-        return null
+    private fun linkFrom(path: PathResult, column: Int, row: Int): Int {
+        for (i in 0 until path.size - 1) if (isCell(path[i], column, row)) return i
+        return NO_LINK
     }
 
-    private fun setLink(graph: GroundGraph, link: GroundLink?) {
-        if (logChanges && link !== currentLink) logLink(graph, link)
-        currentLink = link
-        linkGraph = if (link == null) null else graph
+    private fun setLink(path: PathResult, graph: GroundGraph, index: Int) {
+        if (index == NO_LINK) {
+            if (logChanges && hasLink) logNoLink()
+            clearLink()
+            return
+        }
+        val from = path[index]
+        val to = path[index + 1]
+        if (logChanges && !isCurrentLink(from, to)) logLink(from, to)
+        linkStart.set(from.column, from.row, from.move)
+        linkEnd.set(to.column, to.row, to.move)
+        hasLink = true
+        linkGraph = graph
         linkTime = 0f
     }
 
     private fun dropLink(reason: String) {
-        if (logChanges && currentLink != null) GameLogger.log(TAG, "link dropped: $reason")
-        currentLink = null
+        if (logChanges && hasLink) GameLogger.log(TAG, "link dropped: $reason")
+        clearLink()
+    }
+
+    private fun clearLink() {
+        hasLink = false
         linkGraph = null
         linkTime = 0f
     }
+
+    private fun isCurrentLink(from: PathStep, to: PathStep) =
+        hasLink && isCell(linkStart, from.column, from.row) && linkStart.move == from.move &&
+            isCell(linkEnd, to.column, to.row)
+
+    private fun isCell(step: PathStep, column: Int, row: Int) = step.column == column && step.row == row
 
     private fun waitForNewSearch() {
         waitingForSearch = true
@@ -151,30 +188,39 @@ class PathBrain(private val context: PathBrainContext, private val logChanges: B
         return graph.nodeAt(column, row)
     }
 
-    private fun timeLimit(graph: GroundGraph, link: GroundLink) =
-        LINK_TIME_BASE + abs(graph.nodeY(link.from) - graph.nodeY(link.to)) * LINK_TIME_PER_ROW
+    private fun timeLimit() = LINK_TIME_BASE + abs(linkStart.row - linkEnd.row) * LINK_TIME_PER_ROW
 
-    private fun heldFor(graph: GroundGraph, link: GroundLink): Long {
-        val fromX = graph.nodeX(link.from)
-        return when (link.kind) {
-            GroundLinkKind.WALK -> sideBit(graph.nodeX(link.to) - fromX)
-            GroundLinkKind.FALL -> {
+    private fun heldFor(graph: GroundGraph): Long {
+        val fromX = linkStart.column
+        return when (linkStart.move) {
+            PathMove.WALK -> sideBit(linkEnd.column - fromX)
+            PathMove.FALL -> {
                 // TODO: check the landing area with WorldQuery before the bot walks off a ledge (178d)
-                if (context.botOnGround) return sideBit(link.landingColumn - fromX)
-                val dx = (link.landingColumn + 0.5f) * graph.cellSize - feet.x
+                if (context.botOnGround) return sideBit(linkEnd.column - fromX)
+                val dx = (linkEnd.column + 0.5f) * graph.cellSize - feet.x
                 if (abs(dx) <= LANDING_STEER_DISTANCE * ConstVals.PPM) 0L else sideBit(dx)
             }
+            PathMove.NONE, PathMove.FLY -> throw IllegalStateException(
+                "PathBrain cannot follow a ${linkStart.move} step at (${linkStart.column}, ${linkStart.row}); " +
+                    "the bot needs a ground path of WALK and FALL steps"
+            )
         }
     }
 
-    private fun logLink(graph: GroundGraph, link: GroundLink?) {
+    private fun logNoLink() {
         logText.setLength(0)
-        logText.append("link: ")
-        if (link == null) logText.append("none") else appendLink(graph, link)
+        logText.append("link: none")
         GameLogger.log(TAG, logText.toString())
     }
 
-    private fun logPathChanges(path: GroundPath, graph: GroundGraph) {
+    private fun logLink(from: PathStep, to: PathStep) {
+        logText.setLength(0)
+        logText.append("link: ")
+        appendLink(from, to)
+        GameLogger.log(TAG, logText.toString())
+    }
+
+    private fun logPathChanges(path: PathResult) {
         if (path.searchCount == loggedSearchCount) return
         loggedSearchCount = path.searchCount
         if (path.goalColumn != loggedGoalColumn || path.goalRow != loggedGoalRow) {
@@ -182,29 +228,36 @@ class PathBrain(private val context: PathBrainContext, private val logChanges: B
             loggedGoalRow = path.goalRow
             GameLogger.log(TAG, "goal: (${path.goalColumn}, ${path.goalRow})")
         }
-        if (sameLinks(path.links)) return
-        loggedLinks.clear()
-        loggedLinks.addAll(path.links)
+        if (sameSteps(path)) return
+        loggedSteps.clear()
+        for (i in 0 until path.size) {
+            val step = path[i]
+            loggedSteps.add().set(step.column, step.row, step.move)
+        }
+        val linkCount = maxOf(path.size - 1, 0)
         logText.setLength(0)
-        logText.append("path: ").append(path.links.size).append(" links")
-        for (i in 0 until path.links.size) {
+        logText.append("path: ").append(linkCount).append(" links")
+        for (i in 0 until linkCount) {
             logText.append(if (i == 0) ": " else ", ")
-            appendLink(graph, path.links[i])
+            appendLink(path[i], path[i + 1])
         }
         GameLogger.log(TAG, logText.toString())
     }
 
-    private fun sameLinks(links: Array<GroundLink>): Boolean {
-        if (links.size != loggedLinks.size) return false
-        for (i in 0 until links.size) if (links[i] !== loggedLinks[i]) return false
+    private fun sameSteps(path: PathResult): Boolean {
+        if (path.size != loggedSteps.size) return false
+        for (i in 0 until path.size) {
+            val step = path[i]
+            val logged = loggedSteps[i]
+            if (!isCell(logged, step.column, step.row) || logged.move != step.move) return false
+        }
         return true
     }
 
-    private fun appendLink(graph: GroundGraph, link: GroundLink) {
-        logText.append(link.kind).append(" (").append(graph.nodeX(link.from)).append(", ")
-            .append(graph.nodeY(link.from)).append(") -> (").append(graph.nodeX(link.to)).append(", ")
-            .append(graph.nodeY(link.to)).append(')')
-        if (link.kind == GroundLinkKind.FALL) logText.append(" landing column ").append(link.landingColumn)
+    private fun appendLink(from: PathStep, to: PathStep) {
+        logText.append(from.move).append(" (").append(from.column).append(", ").append(from.row)
+            .append(") -> (").append(to.column).append(", ").append(to.row).append(')')
+        if (from.move == PathMove.FALL) logText.append(" landing column ").append(to.column)
     }
 
     private fun sideBit(dx: Int) = if (dx > 0) RIGHT_BIT else LEFT_BIT

@@ -2,8 +2,6 @@ package com.maverick.game.engine.pathfinding
 
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.MockGameEntity
-import com.maverick.game.engine.common.extensions.gdxArrayOf
-import com.maverick.game.engine.common.objects.IntPair
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import java.util.concurrent.Callable
@@ -12,12 +10,15 @@ import java.util.concurrent.TimeUnit
 
 class PathfindingRespawnTest : DescribeSpec({
 
-    val result = PathfinderResult(gdxArrayOf(IntPair(0, 0), IntPair(1, 0)))
+    val writer = IPathWriter { out ->
+        out.addStep(column = 0, row = 0, move = PathMove.FLY)
+        out.addStep(column = 1, row = 0, move = PathMove.NONE)
+    }
 
     describe("PathfindingComponent") {
         it("starts a new spawn with no path") {
-            val strategy = object : IPathStrategy<PathfinderResult> {
-                override fun search() = Callable { result }
+            val strategy = object : IPathStrategy {
+                override fun search() = Callable { writer }
             }
             var consumed = 0
             val entity = MockGameEntity()
@@ -43,10 +44,10 @@ class PathfindingRespawnTest : DescribeSpec({
 
         it("starts a new spawn with a full search interval") {
             var searches = 0
-            val strategy = object : IPathStrategy<PathfinderResult> {
-                override fun search(): Callable<PathfinderResult> {
+            val strategy = object : IPathStrategy {
+                override fun search(): Callable<IPathWriter> {
                     searches++
-                    return Callable { result }
+                    return Callable { writer }
                 }
             }
             val entity = MockGameEntity()
@@ -76,16 +77,16 @@ class PathfindingRespawnTest : DescribeSpec({
             val started = CountDownLatch(1)
             val release = CountDownLatch(1)
             val finished = CountDownLatch(1)
-            val strategy = object : IPathStrategy<PathfinderResult> {
-                override fun search() = object : Callable<PathfinderResult> {
-                    override fun call(): PathfinderResult {
+            val strategy = object : IPathStrategy {
+                override fun search() = object : Callable<IPathWriter> {
+                    override fun call(): IPathWriter {
                         started.countDown()
                         try {
                             release.await(5, TimeUnit.SECONDS)
                         } finally {
                             finished.countDown()
                         }
-                        return result
+                        return writer
                     }
                 }
             }

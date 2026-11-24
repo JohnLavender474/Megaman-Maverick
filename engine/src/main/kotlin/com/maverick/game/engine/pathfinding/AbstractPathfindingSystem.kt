@@ -7,19 +7,18 @@ import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.systems.GameSystem
 
 abstract class AbstractPathfindingSystem(
-    protected val diagnostics: RuntimeDiagnostics? = null,
-    private val pathDebugConsumer: ((Any) -> Unit)? = null
+    protected val diagnostics: RuntimeDiagnostics? = null
 ): GameSystem(PathfindingComponent::class) {
 
     companion object {
         const val TAG = "AbstractPathfindingSystem"
     }
 
-    private val searches = Array<PathSearch<*>>()
+    private val searches = Array<PathSearch>()
 
-    internal abstract fun handleSearches(searches: Array<PathSearch<*>>)
+    internal abstract fun handleSearches(searches: Array<PathSearch>)
 
-    protected open fun shouldPerformPathfinding(component: PathfindingComponent<*>) = true
+    protected open fun shouldPerformPathfinding(component: PathfindingComponent) = true
 
     final override fun process(on: Boolean, entities: ImmutableCollection<IGameEntity>, delta: Float) {
         if (!on) return
@@ -31,8 +30,7 @@ abstract class AbstractPathfindingSystem(
             try {
                 val component = entity.getComponent(PathfindingComponent::class) ?: return@forEach
 
-                val currentPath = component.consumeCurrentPath()
-                if (currentPath != null) pathDebugConsumer?.invoke(currentPath)
+                component.consumeCurrentPath()
 
                 val updateIntervalTimer = component.intervalTimer
                 updateIntervalTimer.update(delta)

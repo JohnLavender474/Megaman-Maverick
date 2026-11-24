@@ -1,7 +1,10 @@
 package com.megaman.maverick.game.pathfinding
 
 import com.maverick.game.engine.pathfinding.IPathStrategy
+import com.maverick.game.engine.pathfinding.IPathWriter
 import com.maverick.game.engine.pathfinding.IPathfinder
+import com.maverick.game.engine.pathfinding.PathMove
+import com.maverick.game.engine.pathfinding.PathResult
 import com.maverick.game.engine.pathfinding.PathfinderParams
 import com.maverick.game.engine.pathfinding.PathfinderResult
 import com.maverick.game.engine.pathfinding.heuristics.EuclideanHeuristic
@@ -15,11 +18,11 @@ import java.util.concurrent.Callable
 class FlyerPathStrategy(
     private val pathServices: PathServices,
     private val params: PathfinderParams
-) : IPathStrategy<PathfinderResult> {
+) : IPathStrategy {
 
     private val defaultHeuristic = EuclideanHeuristic()
 
-    override fun search(): Callable<PathfinderResult> {
+    override fun search(): Callable<IPathWriter> {
         val heuristic = params.getOrDefaultProperty(ConstKeys.HEURISTIC, defaultHeuristic, IHeuristic::class)
         val tiledMapResult = pathServices.levelState.tiledMapLoadResult!!
         val start = params.startCoordinateSupplier()
@@ -60,7 +63,28 @@ class FlyerPathStrategy(
             maxDistance = maxDistance,
             returnBestPathOnFailure = returnBestPathOnFailure
         )
-        return if (snapshot == null) pathfinder else SnapshotPathfinder(pathfinder, snapshot)
+        val searchCall: IPathfinder = if (snapshot == null) pathfinder else SnapshotPathfinder(pathfinder, snapshot)
+        val targetColumn = target.x
+        val targetRow = target.y
+        return Callable<IPathWriter> { FlyerPathWriter(searchCall.call(), targetColumn, targetRow) }
+    }
+}
+
+private class FlyerPathWriter(
+    private val result: PathfinderResult,
+    private val targetColumn: Int,
+    private val targetRow: Int
+) : IPathWriter {
+
+    override fun writeTo(out: PathResult) {
+        out.goalColumn = targetColumn
+        out.goalRow = targetRow
+        val path = result.path
+        if (path == null || path.isEmpty) return
+        for (i in 0 until path.size) {
+            val cell = path[i]
+            out.addStep(cell.x, cell.y, if (i == path.size - 1) PathMove.NONE else PathMove.FLY)
+        }
     }
 }
 

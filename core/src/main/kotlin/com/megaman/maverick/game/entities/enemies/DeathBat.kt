@@ -30,7 +30,6 @@ import com.maverick.game.engine.drawables.sprites.setPosition
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.pathfinding.PathfinderParams
-import com.maverick.game.engine.pathfinding.PathfinderResult
 import com.maverick.game.engine.pathfinding.PathfindingComponent
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.*
@@ -250,7 +249,7 @@ class DeathBat(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         }
         .build()
 
-    private fun definePathfindingComponent(): PathfindingComponent<PathfinderResult> {
+    private fun definePathfindingComponent(): PathfindingComponent {
         val params = PathfinderParams(
             startCoordinateSupplier = { body.getCenter().toGridCoordinate() },
             targetCoordinateSupplier = { targetPlayer.body.getCenter().toGridCoordinate() },

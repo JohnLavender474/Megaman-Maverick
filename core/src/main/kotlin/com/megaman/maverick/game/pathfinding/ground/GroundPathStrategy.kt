@@ -2,8 +2,12 @@ package com.megaman.maverick.game.pathfinding.ground
 
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.diagnostics.RuntimeDiagnostics
 import com.maverick.game.engine.pathfinding.IPathStrategy
+import com.maverick.game.engine.pathfinding.IPathWriter
+import com.maverick.game.engine.pathfinding.PathMove
+import com.maverick.game.engine.pathfinding.PathResult
 import java.util.concurrent.Callable
 import kotlin.math.abs
 
@@ -12,7 +16,7 @@ class GroundPathStrategy(
     private val from: () -> Vector2,
     private val to: () -> Vector2,
     private val diagnostics: RuntimeDiagnostics? = null
-) : IPathStrategy<GroundPath> {
+) : IPathStrategy {
 
     companion object {
         const val TAG = "GroundPathStrategy"
@@ -22,7 +26,11 @@ class GroundPathStrategy(
 
     override val runsInline = true
 
-    private val path = GroundPath()
+    var resultGraph: GroundGraph? = null
+        private set
+
+    private val links = Array<GroundLink>()
+    private val writer = IPathWriter { writePath(it) }
     private val callable = Callable { runSearch() }
 
     private var searchedGraph: GroundGraph? = null
@@ -37,17 +45,34 @@ class GroundPathStrategy(
     private var goalX = 0
     private var goalY = 0
 
-    override fun search(): Callable<GroundPath> = callable
+    override fun search(): Callable<IPathWriter> = callable
 
-    private fun runSearch(): GroundPath {
+    private fun runSearch(): IPathWriter {
         diagnostics?.beginEntry(TAG)
-        path.links.clear()
-        path.searchCount++
+        links.clear()
         val graph = graphSupplier()
-        path.graph = graph
+        resultGraph = graph
         if (graph != null) findPath(graph)
         diagnostics?.endEntry()
-        return path
+        return writer
+    }
+
+    private fun writePath(out: PathResult) {
+        out.goalColumn = goalX
+        out.goalRow = goalY
+        if (links.isEmpty) return
+        val graph = searchedGraph!!
+        for (i in 0 until links.size) {
+            val link = links[i]
+            out.addStep(graph.nodeX(link.from), graph.nodeY(link.from), pathMoveOf(link.kind))
+        }
+        val last = links.peek()
+        out.addStep(graph.nodeX(last.to), graph.nodeY(last.to), PathMove.NONE)
+    }
+
+    private fun pathMoveOf(kind: GroundLinkKind) = when (kind) {
+        GroundLinkKind.WALK -> PathMove.WALK
+        GroundLinkKind.FALL -> PathMove.FALL
     }
 
     private fun findPath(graph: GroundGraph) {
@@ -64,8 +89,6 @@ class GroundPathStrategy(
             goalX = graph.nodeX(goal)
             goalY = graph.nodeY(goal)
         }
-        path.goalColumn = goalX
-        path.goalRow = goalY
 
         stamp++
         heapSize = 0
@@ -101,10 +124,10 @@ class GroundPathStrategy(
         var node = best
         while (cameFromLinks[node] != -1) {
             val link = graph.links[cameFromLinks[node]]
-            path.links.add(link)
+            links.add(link)
             node = link.from
         }
-        path.links.reverse()
+        links.reverse()
     }
 
     private fun isCloser(graph: GroundGraph, node: Int, best: Int): Boolean {

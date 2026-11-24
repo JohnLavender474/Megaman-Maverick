@@ -61,7 +61,6 @@ import com.maverick.game.engine.input.InputFrameBuilder
 import com.maverick.game.engine.input.checkInputButtons
 import com.maverick.game.engine.motion.MotionSystem
 import com.maverick.game.engine.pathfinding.AsyncPathfindingSystem
-import com.maverick.game.engine.pathfinding.IPathDebugLines
 import com.maverick.game.engine.pathfinding.SimplePathfindingSystem
 import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.players.forEach
@@ -101,6 +100,7 @@ import com.megaman.maverick.game.input.SystemButton
 import com.megaman.maverick.game.levels.LevelDefinition
 import com.megaman.maverick.game.levels.LevelOverride
 import com.megaman.maverick.game.levels.LevelState
+import com.megaman.maverick.game.pathfinding.PathDebugShapes
 import com.megaman.maverick.game.pathfinding.PathServices
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.PlayerCharacter
@@ -242,6 +242,7 @@ class MegamanMaverickGame(
     private var botBrain: BotBrain? = null
     private var pathBrainContext: MegaPlayersPathBrainContext? = null
     private var pathBrainDebugShapes: PathBrainDebugShapes? = null
+    private var pathDebugShapes: PathDebugShapes? = null
     private lateinit var keyboardInput: KeyboardInput
     private val frameBuilders = List(MAX_PLAYERS) { InputFrameBuilder(MegaControllerButton.entries) }
     private val systemFrameBuilder = InputFrameBuilder(SystemButton.entries)
@@ -351,7 +352,7 @@ class MegamanMaverickGame(
         botBrain = when (launch.bot) {
             BotKind.FOLLOW -> FollowBrain(players, clock)
             BotKind.PATH -> {
-                val context = MegaPlayersPathBrainContext(players, clock)
+                val context = MegaPlayersPathBrainContext(players, clock, levelState)
                 pathBrainContext = context
                 val brain = PathBrain(context, logChanges = params.debugBot)
                 if (params.debugBot) {
@@ -362,6 +363,9 @@ class MegamanMaverickGame(
             }
             null -> null
         }
+        if (params.debugPathfinding) pathDebugShapes = PathDebugShapes(
+            skip = { pathBrainDebugShapes != null && it === players.get(PlayerSlot(1)) }
+        )
 
         events = EventsManager()
         events.addListener(this)
@@ -493,7 +497,7 @@ class MegamanMaverickGame(
             megaman.initialized = true
             // add megaman's progress component as a game state listener
             gameState.addListener(megaman.require(PlayerProgressComponent::class))
-            if (i == 1) pathBrainContext?.let { megaman.addComponent(it.createPathfindingComponent(levelState, diagnostics)) }
+            if (i == 1) pathBrainContext?.let { megaman.addComponent(it.createPathfindingComponent(diagnostics)) }
 
             players.register(PlayerSlot(i), megaman)
             roster.add(megaman, if (i == 0) PlayerCharacter.MEGAMAN else null)
@@ -623,7 +627,10 @@ class MegamanMaverickGame(
             players.inputs[PlayerSlot(0)] = leaderFrame
             slot1GamepadInput?.let { players.inputs[PlayerSlot(1)] = frameBuilders[1].build(it.held()) }
             botBrain?.let { players.inputs[PlayerSlot(1)] = frameBuilders[1].build(it.held(leaderFrame, delta)) }
-            if (currentScreenKey == ScreenEnum.LEVEL_SCREEN.name) pathBrainDebugShapes?.addShapes(shapes)
+            if (currentScreenKey == ScreenEnum.LEVEL_SCREEN.name) {
+                pathBrainDebugShapes?.addShapes(shapes)
+                pathDebugShapes?.addShapes(shapes)
+            }
             systemFrameBuilder.build(keyboardInput.systemHeld())
             diagnostics?.endEntry()
 
@@ -970,15 +977,6 @@ class MegamanMaverickGame(
         val shapes = Array<IDrawableShape>()
         this.shapes = shapes
 
-        fun addPathDebugLines(result: Any) {
-            check(result is IPathDebugLines) {
-                "Path result ${result::class.simpleName} is not an IPathDebugLines; --debugPathfinding cannot draw it"
-            }
-            result.addPathDebugLines(ConstVals.PPM.toFloat(), shapes)
-        }
-
-        val pathDebugConsumer = if (params.debugPathfinding) ::addPathDebugLines else null
-
         val worldWrap = WorldWrap(
             region = levelState::wrapRegion,
             wraps = WrapPolicy::wraps,
@@ -1015,15 +1013,9 @@ class MegamanMaverickGame(
                 }, diagnostics = diagnostics),
                 MotionSystem(diagnostics),
                 when (params.pathfinding) {
-                    "async" -> AsyncPathfindingSystem(
-                        diagnostics = diagnostics,
-                        pathDebugConsumer = pathDebugConsumer
-                    )
+                    "async" -> AsyncPathfindingSystem(diagnostics = diagnostics)
 
-                    "sync" -> SimplePathfindingSystem(
-                        diagnostics = diagnostics,
-                        pathDebugConsumer = pathDebugConsumer
-                    )
+                    "sync" -> SimplePathfindingSystem(diagnostics = diagnostics)
 
                     else -> throw IllegalArgumentException("Invalid pathfinding value: ${params.pathfinding}")
                 },

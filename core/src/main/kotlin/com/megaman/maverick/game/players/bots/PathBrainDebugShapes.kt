@@ -7,8 +7,9 @@ import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.shapes.GameLine
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.drawables.shapes.IDrawableShape
+import com.maverick.game.engine.pathfinding.PathMove
+import com.maverick.game.engine.pathfinding.PathStep
 import com.megaman.maverick.game.pathfinding.ground.GroundGraph
-import com.megaman.maverick.game.pathfinding.ground.GroundLink
 import com.megaman.maverick.game.pathfinding.ground.GroundLinkKind
 
 class PathBrainDebugShapes(private val brain: PathBrain, private val context: PathBrainContext) {
@@ -36,7 +37,7 @@ class PathBrainDebugShapes(private val brain: PathBrain, private val context: Pa
     fun addShapes(out: Array<IDrawableShape>) {
         if (!context.botLive) return
         val path = context.path ?: return
-        val graph = path.graph ?: return
+        val graph = context.graph ?: return
         nodeCount = 0
         lineCount = 0
 
@@ -50,18 +51,30 @@ class PathBrainDebugShapes(private val brain: PathBrain, private val context: Pa
             for (linkIndex in graph.firstLinkOf(node) until graph.endLinkOf(node)) {
                 val link = graph.links[linkIndex]
                 val color = if (link.kind == GroundLinkKind.WALK) GRAPH_WALK_COLOR else GRAPH_FALL_COLOR
-                out.add(nextLine(graph, link, color, thickness = null))
+                out.add(
+                    nextLine(
+                        graph.nodeX(link.from),
+                        graph.nodeY(link.from),
+                        graph.nodeX(link.to),
+                        graph.nodeY(link.to),
+                        graph,
+                        color,
+                        thickness = null
+                    )
+                )
             }
         }
 
-        for (i in 0 until path.links.size) {
-            val link = path.links[i]
-            val color = if (link.kind == GroundLinkKind.WALK) PATH_WALK_COLOR else PATH_FALL_COLOR
-            out.add(nextLine(graph, link, color, PATH_THICKNESS))
+        for (i in 0 until path.size - 1) {
+            val from = path[i]
+            val color = if (from.move == PathMove.WALK) PATH_WALK_COLOR else PATH_FALL_COLOR
+            out.add(nextLine(from, path[i + 1], graph, color, PATH_THICKNESS))
         }
 
-        val currentLink = brain.currentLink ?: return
-        out.add(nextLine(graph, currentLink, CURRENT_LINK_COLOR, CURRENT_LINK_THICKNESS))
+        if (!brain.hasLink) return
+        out.add(
+            nextLine(brain.currentLinkStart, brain.currentLinkEnd, graph, CURRENT_LINK_COLOR, CURRENT_LINK_THICKNESS)
+        )
     }
 
     private fun nextNode(graph: GroundGraph, node: Int): GameRectangle {
@@ -74,15 +87,21 @@ class PathBrainDebugShapes(private val brain: PathBrain, private val context: Pa
         return rectangle
     }
 
-    private fun nextLine(graph: GroundGraph, link: GroundLink, color: Color, thickness: Float?): GameLine {
+    private fun nextLine(from: PathStep, to: PathStep, graph: GroundGraph, color: Color, thickness: Float?) =
+        nextLine(from.column, from.row, to.column, to.row, graph, color, thickness)
+
+    private fun nextLine(
+        fromColumn: Int,
+        fromRow: Int,
+        toColumn: Int,
+        toRow: Int,
+        graph: GroundGraph,
+        color: Color,
+        thickness: Float?
+    ): GameLine {
         if (lines.size <= lineCount) lines.add(GameLine())
         val line = lines[lineCount++]
-        line.set(
-            centerX(graph, graph.nodeX(link.from)),
-            centerY(graph, graph.nodeY(link.from)),
-            centerX(graph, graph.nodeX(link.to)),
-            centerY(graph, graph.nodeY(link.to))
-        )
+        line.set(centerX(graph, fromColumn), centerY(graph, fromRow), centerX(graph, toColumn), centerY(graph, toRow))
         line.drawingColor = color
         if (thickness == null) line.drawingRenderType = GameLine.GameLineRenderingType.LINE
         else {

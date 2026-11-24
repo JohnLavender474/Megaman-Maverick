@@ -35,7 +35,6 @@ import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.pathfinding.PathfinderParams
-import com.maverick.game.engine.pathfinding.PathfinderResult
 import com.maverick.game.engine.pathfinding.PathfindingComponent
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
@@ -229,7 +228,7 @@ class FloatingCan(services: MegaServices) : AbstractEnemy(services, size = Size.
         return AnimationsComponent(this, animator)
     }
 
-    private fun definePathfindingComponent(): PathfindingComponent<PathfinderResult> {
+    private fun definePathfindingComponent(): PathfindingComponent {
         val params = PathfinderParams(
             startCoordinateSupplier = { body.getCenter(Vector2()).toGridCoordinate() },
             targetCoordinateSupplier = { targetPlayer.body.getCenter(Vector2()).toGridCoordinate() },
