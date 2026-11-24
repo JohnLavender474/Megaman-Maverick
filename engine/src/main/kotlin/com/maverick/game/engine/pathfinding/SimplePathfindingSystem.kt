@@ -1,23 +1,17 @@
 package com.maverick.game.engine.pathfinding
 
-import com.badlogic.gdx.utils.OrderedMap
+import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.diagnostics.RuntimeDiagnostics
 
 class SimplePathfindingSystem(
-    factory: IPathfinderFactory,
     diagnostics: RuntimeDiagnostics? = null,
-    pathDebugConsumer: ((PathfinderResult) -> Unit)? = null
-) : AbstractPathfindingSystem(factory, diagnostics, pathDebugConsumer) {
+    pathDebugConsumer: ((Any) -> Unit)? = null
+) : AbstractPathfindingSystem(diagnostics, pathDebugConsumer) {
 
-    override fun handleEntries(entries: OrderedMap<PathfindingComponent, IPathfinder>) {
+    override fun handleSearches(searches: Array<PathSearch<*>>) {
         diagnostics?.beginEntry("SimplePathfindingSystem.handleEntries")
 
-        entries.forEach {
-            val component = it.key
-            val pathfinder = it.value
-            val result = pathfinder.call()
-            component.currentPath = result
-        }
+        searches.forEach { it.runNow() }
 
         diagnostics?.endEntry()
     }

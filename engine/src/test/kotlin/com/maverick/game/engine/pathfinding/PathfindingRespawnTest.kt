@@ -6,7 +6,7 @@ import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.objects.IntPair
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
-import io.mockk.mockk
+import java.util.concurrent.Callable
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -16,15 +16,13 @@ class PathfindingRespawnTest : DescribeSpec({
 
     describe("PathfindingComponent") {
         it("starts a new spawn with no path") {
-            val factory = object : IPathfinderFactory {
-                override fun getPathfinder(params: PathfinderParams) = object : IPathfinder {
-                    override fun call() = result
-                }
+            val strategy = object : IPathStrategy<PathfinderResult> {
+                override fun search() = Callable { result }
             }
             var consumed = 0
             val entity = MockGameEntity()
-            entity.addComponent(PathfindingComponent(mockk(relaxed = true), { consumed++ }))
-            val system = SimplePathfindingSystem(factory)
+            entity.addComponent(PathfindingComponent(strategy, { consumed++ }))
+            val system = SimplePathfindingSystem()
             val engine = GameEngine()
             engine.systems.add(system)
             system.on = true
@@ -45,17 +43,15 @@ class PathfindingRespawnTest : DescribeSpec({
 
         it("starts a new spawn with a full search interval") {
             var searches = 0
-            val factory = object : IPathfinderFactory {
-                override fun getPathfinder(params: PathfinderParams): IPathfinder {
+            val strategy = object : IPathStrategy<PathfinderResult> {
+                override fun search(): Callable<PathfinderResult> {
                     searches++
-                    return object : IPathfinder {
-                        override fun call() = result
-                    }
+                    return Callable { result }
                 }
             }
             val entity = MockGameEntity()
-            entity.addComponent(PathfindingComponent(mockk(relaxed = true), {}))
-            val system = SimplePathfindingSystem(factory)
+            entity.addComponent(PathfindingComponent(strategy, {}))
+            val system = SimplePathfindingSystem()
             val engine = GameEngine()
             engine.systems.add(system)
             system.on = true
@@ -80,8 +76,8 @@ class PathfindingRespawnTest : DescribeSpec({
             val started = CountDownLatch(1)
             val release = CountDownLatch(1)
             val finished = CountDownLatch(1)
-            val factory = object : IPathfinderFactory {
-                override fun getPathfinder(params: PathfinderParams) = object : IPathfinder {
+            val strategy = object : IPathStrategy<PathfinderResult> {
+                override fun search() = object : Callable<PathfinderResult> {
                     override fun call(): PathfinderResult {
                         started.countDown()
                         try {
@@ -95,8 +91,8 @@ class PathfindingRespawnTest : DescribeSpec({
             }
             var consumed = 0
             val entity = MockGameEntity()
-            entity.addComponent(PathfindingComponent(mockk(relaxed = true), { consumed++ }))
-            val system = AsyncPathfindingSystem(factory)
+            entity.addComponent(PathfindingComponent(strategy, { consumed++ }))
+            val system = AsyncPathfindingSystem()
             val engine = GameEngine()
             engine.systems.add(system)
             system.on = true

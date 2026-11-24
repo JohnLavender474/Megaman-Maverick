@@ -8,23 +8,21 @@ import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
-import io.mockk.mockk
+import java.util.concurrent.Callable
 
 class PathfindingSystemDebugConsumerTest : DescribeSpec({
 
     val result = PathfinderResult(gdxArrayOf(IntPair(0, 0), IntPair(1, 0)))
-    val factory = object : IPathfinderFactory {
-        override fun getPathfinder(params: PathfinderParams) = object : IPathfinder {
-            override fun call() = result
-        }
+    val strategy = object : IPathStrategy<PathfinderResult> {
+        override fun search() = Callable { result }
     }
 
-    lateinit var consumed: ArrayList<PathfinderResult>
-    lateinit var debugConsumed: ArrayList<PathfinderResult>
+    lateinit var consumed: ArrayList<Any>
+    lateinit var debugConsumed: ArrayList<Any>
 
     fun runUntilConsumed(system: AbstractPathfindingSystem) {
         val entity = MockGameEntity()
-        entity.addComponent(PathfindingComponent(mockk(relaxed = true), { consumed.add(it) }))
+        entity.addComponent(PathfindingComponent(strategy, { consumed.add(it) }))
 
         val engine = GameEngine()
         engine.systems.add(system)
@@ -47,9 +45,9 @@ class PathfindingSystemDebugConsumerTest : DescribeSpec({
         debugConsumed = ArrayList()
     }
 
-    listOf<Pair<String, ((PathfinderResult) -> Unit)?.() -> AbstractPathfindingSystem>>(
-        "SimplePathfindingSystem" to { SimplePathfindingSystem(factory, pathDebugConsumer = this) },
-        "AsyncPathfindingSystem" to { AsyncPathfindingSystem(factory, pathDebugConsumer = this) }
+    listOf<Pair<String, ((Any) -> Unit)?.() -> AbstractPathfindingSystem>>(
+        "SimplePathfindingSystem" to { SimplePathfindingSystem(pathDebugConsumer = this) },
+        "AsyncPathfindingSystem" to { AsyncPathfindingSystem(pathDebugConsumer = this) }
     ).forEach { (name, create) ->
         describe(name) {
             it("calls the path debug consumer with the same result as the component consumer") {
