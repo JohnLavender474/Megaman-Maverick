@@ -6,7 +6,7 @@
 - Goal: the gravity turn runs behind a white flash (delay, fade to white, hidden turn, fade out); the whirl draws above the white
 - Done: planning (scope approved 2026-11-24: option A for the whirl); implementation (`PLAN.md` steps 1 to 8); review before the play test (step 9)
 - Brief: https://claude.ai/artifact/9sd7x6FELNgPH2u9SEeTgb
-- Next: owner play test (`temp/play/`, 6 checks)
+- Next: owner play test (`temp/play/`, 7 checks)
 - Blocked:
 
 ## Entries
@@ -72,3 +72,4 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   `to_gravity`, `051` `scroll_gravity`, `WILY_STAGE_3` `room6` to `room8`). The `MoonMan` boss check stays.
 - Dropped: a `GravityChange` zone check. No live real level has a zone (only `RefactorTest016`, `079`, `183` and
   `Test1`); the zone whirl call is covered by `MegaContactRulesTest`.
+- Owner: add the Inferno Man rematch in `WILY_STAGE_3` (2 switches in the boss room); check 7 starts in `room4`.

@@ -153,6 +153,7 @@ a spawn inside a `GravityChange` zone turned the gravity before the player spawn
 | `REFACTOR_TEST_051` room `scroll_gravity`, into `scroll_gravity_right` | Room `megaman_direction` change (up to left) at a scroll: same sequence; the scroll waits for it. |
 | `WILY_STAGE_3` room `room6`, `--heartTanks all --healthTanks all` | Real level: the `room7` switch turns the gravity down; after the next 2 bosses, the entry into `room8` turns it up: same sequence. |
 | `MOON_MAN` room `room14` (before the boss room), `--heartTanks all --healthTanks all` | The boss swap: same sequence; `MoonMan` resumes only after the white is gone. |
+| `WILY_STAGE_3` room `room4` (before the boss room), `--heartTanks all --healthTanks all` | Inferno Man rematch: each of the 2 switches in the boss room runs the same sequence; the boss and its shots stay frozen until the white is gone. |
 
 ## Behaviors to check
 
