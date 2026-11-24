@@ -22,9 +22,8 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.EntityType
+import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.factories.EntityFactories
-import com.megaman.maverick.game.entities.factories.impl.DecorationsFactory
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 
@@ -103,7 +102,7 @@ class WhiteArrowPool(services: MegaServices) : MegaGameEntity(services), ICullab
         var i = if (even) 0 else 1
         while (i < spawns.size) {
             val spawn = spawns[i]
-            val arrow = EntityFactories.fetch(EntityType.DECORATION, DecorationsFactory.WHITE_ARROW)!!
+            val arrow = MegaEntityFactory.fetch(WhiteArrow::class)!!
             arrow.spawn(
                 props(
                     ConstKeys.POSITION pairTo spawn,

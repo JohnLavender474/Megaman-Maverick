@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.titles
 
+import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
@@ -8,6 +9,7 @@ import com.maverick.game.engine.screens.IScreen
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.assets.IMusicAsset
+import com.megaman.maverick.game.drawables.backgrounds.Background
 import com.megaman.maverick.game.levels.ILevelRegistry
 
 interface IGameTitle : ILevelRegistry, ITitleEntityRules {
@@ -21,6 +23,8 @@ interface IGameTitle : ILevelRegistry, ITitleEntityRules {
     val stageBossFightMusic: ObjectMap<String, out IMusicAsset?>
 
     val finalBossFightMusic: ObjectMap<String, IMusicAsset>
+
+    val presetBackgrounds: ObjectMap<String, (MegamanMaverickGame, RectangleMapObject) -> Background>
 
     val screenFactories: OrderedMap<String, (MegamanMaverickGame) -> IScreen>
 

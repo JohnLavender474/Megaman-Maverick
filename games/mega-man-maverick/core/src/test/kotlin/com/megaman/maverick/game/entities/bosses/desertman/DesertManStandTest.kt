@@ -136,7 +136,6 @@ class DesertManStandTest : DescribeSpec({
     describe("the dance") {
         it("never comes twice in a row") {
             rig = DesertManRig()
-            EntityFactories.initialize(rig.services)
             MaverickTitle.registerEntityFactories(rig.services)
             EntityFactories.init()
             try {

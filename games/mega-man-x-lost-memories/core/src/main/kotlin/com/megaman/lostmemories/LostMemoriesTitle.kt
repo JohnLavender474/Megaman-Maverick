@@ -1,5 +1,6 @@
 package com.megaman.lostmemories
 
+import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
@@ -7,6 +8,7 @@ import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.objects.pairTo
+import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.screens.IScreen
 import com.megaman.lostmemories.entities.bosses.MockBossA
 import com.megaman.lostmemories.entities.bosses.MockBossB
@@ -18,10 +20,12 @@ import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.assets.IMusicAsset
 import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.damage.DamageNegotiation
+import com.megaman.maverick.game.drawables.backgrounds.Background
 import com.megaman.maverick.game.entities.EntityClassResolver
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.levels.LevelDefinition
 import com.megaman.maverick.game.titles.IGameTitle
+import kotlin.reflect.KClass
 
 object LostMemoriesTitle : IGameTitle {
 
@@ -45,6 +49,8 @@ object LostMemoriesTitle : IGameTitle {
     )
 
     override val finalBossFightMusic = ObjectMap<String, IMusicAsset>()
+
+    override val presetBackgrounds = ObjectMap<String, (MegamanMaverickGame, RectangleMapObject) -> Background>()
 
     override val levels: OrderedMap<String, LevelDefinition>
         get() = LostMemoriesLevels.all
@@ -84,4 +90,6 @@ object LostMemoriesTitle : IGameTitle {
         fallbackDamage: (MegaGameEntity) -> Int,
         out: ObjectMap<String, DamageNegotiation>
     ) = Unit
+
+    override fun addBossDamage(out: ObjectMap<KClass<out IDamagerEntity>, DamageNegotiation>) = Unit
 }

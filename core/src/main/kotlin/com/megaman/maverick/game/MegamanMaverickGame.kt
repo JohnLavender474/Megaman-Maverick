@@ -90,7 +90,6 @@ import com.megaman.maverick.game.entities.EntityClassResolver
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.decorations.UnderWaterBubble
-import com.megaman.maverick.game.entities.factories.EntityFactories
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.players.weapons
 import com.megaman.maverick.game.levels.WeaponRewardListener
@@ -468,7 +467,6 @@ class MegamanMaverickGame(
         MegaEntityFactory.init(services)
 
         // TODO: should replace EntityFactories with MegaEntityFactory
-        EntityFactories.initialize(services)
         params.title.registerEntityFactories(services)
 
         for (i in 0 until launch.slots) {

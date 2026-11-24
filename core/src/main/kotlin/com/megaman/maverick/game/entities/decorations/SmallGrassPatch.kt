@@ -13,9 +13,8 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.EntityType
+import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.factories.EntityFactories
-import com.megaman.maverick.game.entities.factories.impl.DecorationsFactory
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
 import com.megaman.maverick.game.utils.GameObjectPools
 
@@ -35,7 +34,7 @@ class SmallGrassPatch(services: MegaServices) : MegaGameEntity(services) {
 
                 val position = GameObjectPools.fetch(Vector2::class).set(x, y)
 
-                val grass = EntityFactories.fetch(EntityType.DECORATION, DecorationsFactory.SMALL_GRASS)!! as SmallGrass
+                val grass = MegaEntityFactory.fetch(SmallGrass::class)!!
                 grass.spawn(props(ConstKeys.POSITION pairTo position))
 
                 out.add(grass)

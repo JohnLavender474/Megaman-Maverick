@@ -8,6 +8,7 @@ import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.pairTo
+import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.screens.IScreen
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.MegamanMaverickGame
@@ -17,6 +18,7 @@ import com.megaman.maverick.game.assets.IMusicAsset
 import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.damage.DamageNegotiation
 import com.megaman.maverick.game.damage.dmgNeg
+import com.megaman.maverick.game.drawables.backgrounds.MaverickPresetBackgrounds
 import com.megaman.maverick.game.entities.EntityClassResolver
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.blocks.RocketPlatform
@@ -30,9 +32,13 @@ import com.megaman.maverick.game.entities.bosses.ElecDevilClaw
 import com.megaman.maverick.game.entities.bosses.GlacierMan
 import com.megaman.maverick.game.entities.bosses.InfernoMan
 import com.megaman.maverick.game.entities.bosses.MechaDragon
+import com.megaman.maverick.game.entities.bosses.MoonHead
 import com.megaman.maverick.game.entities.bosses.MoonMan
 import com.megaman.maverick.game.entities.bosses.PenguinMiniBoss
+import com.megaman.maverick.game.entities.bosses.PreciousWoman
+import com.megaman.maverick.game.entities.bosses.ReactorMan
 import com.megaman.maverick.game.entities.bosses.ReactorMonkey
+import com.megaman.maverick.game.entities.bosses.RodentMan
 import com.megaman.maverick.game.entities.bosses.SigmaRat
 import com.megaman.maverick.game.entities.bosses.TimberWalker
 import com.megaman.maverick.game.entities.bosses.TimberWoman
@@ -40,18 +46,32 @@ import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.explosions.BigAssMaverickRobotOrbExplosion
 import com.megaman.maverick.game.entities.explosions.ElecExplosion
+import com.megaman.maverick.game.entities.explosions.IceBombExplosion
+import com.megaman.maverick.game.entities.explosions.ReactorExplosion
 import com.megaman.maverick.game.entities.factories.EntityFactories
 import com.megaman.maverick.game.entities.factories.impl.BlocksFactory
 import com.megaman.maverick.game.entities.factories.impl.BossesFactory
+import com.megaman.maverick.game.entities.factories.impl.DecorationsFactory
 import com.megaman.maverick.game.entities.factories.impl.EnemiesFactory
+import com.megaman.maverick.game.entities.factories.impl.ExplosionsFactory
 import com.megaman.maverick.game.entities.factories.impl.HazardsFactory
 import com.megaman.maverick.game.entities.factories.impl.ProjectilesFactory
 import com.megaman.maverick.game.entities.factories.impl.SensorsFactory
 import com.megaman.maverick.game.entities.factories.impl.SpecialsFactory
+import com.megaman.maverick.game.entities.hazards.MagmaFlame
 import com.megaman.maverick.game.entities.hazards.SmallIceCube
+import com.megaman.maverick.game.entities.projectiles.Axe
 import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
 import com.megaman.maverick.game.entities.projectiles.ElecBall
 import com.megaman.maverick.game.entities.projectiles.FallingIcicle
+import com.megaman.maverick.game.entities.projectiles.Fireball
+import com.megaman.maverick.game.entities.projectiles.MagmaWave
+import com.megaman.maverick.game.entities.projectiles.MoonScythe
+import com.megaman.maverick.game.entities.projectiles.Needle
+import com.megaman.maverick.game.entities.projectiles.PreciousGem
+import com.megaman.maverick.game.entities.projectiles.ProtoBuster
+import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
+import com.megaman.maverick.game.entities.projectiles.SlashWave
 import com.megaman.maverick.game.entities.projectiles.Snowhead
 import com.megaman.maverick.game.entities.projectiles.TimberWalkerChipWave
 import com.megaman.maverick.game.entities.projectiles.TimberWalkerLog
@@ -71,6 +91,7 @@ import com.megaman.maverick.game.screens.other.LogoScreen
 import com.megaman.maverick.game.screens.other.OpeningScreen
 import com.megaman.maverick.game.screens.other.RobotMasterIntroScreen
 import com.megaman.maverick.game.screens.other.SimpleInitGameScreen
+import kotlin.reflect.KClass
 
 object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
 
@@ -92,12 +113,18 @@ object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
         MechaDragon.TAG pairTo null,
         ReactorMonkey.TAG pairTo null,
         PenguinMiniBoss.TAG pairTo null,
-        TimberWalker.TAG pairTo null
+        TimberWalker.TAG pairTo null,
+        ReactorMan.TAG pairTo null,
+        RodentMan.TAG pairTo null,
+        PreciousWoman.TAG pairTo null,
+        MoonHead.TAG pairTo null
     )
 
     override val finalBossFightMusic = objectMapOf<String, IMusicAsset>(
         WilyFinalBoss.TAG pairTo MusicAsset.OUR_BLOOD_BOILS_8_BIT
     )
+
+    override val presetBackgrounds = MaverickPresetBackgrounds.BY_NAME
 
     override val screenFactories = OrderedMap<String, (MegamanMaverickGame) -> IScreen>().apply {
         put(ScreenEnum.LOGO_SCREEN.name) { LogoScreen(it) }
@@ -127,6 +154,8 @@ object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
     override val screenOnSettingsBack = ScreenEnum.MAIN_MENU_SCREEN.name
 
     override fun registerEntityFactories(services: MegaServices) {
+        EntityFactories.factories.put(EntityType.EXPLOSION, ExplosionsFactory(services))
+        EntityFactories.factories.put(EntityType.DECORATION, DecorationsFactory(services))
         EntityFactories.factories.put(EntityType.BLOCK, BlocksFactory(services))
         EntityFactories.factories.put(EntityType.PROJECTILE, ProjectilesFactory(services))
         EntityFactories.factories.put(EntityType.ENEMY, EnemiesFactory(services))
@@ -164,6 +193,22 @@ object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
         out.put(TimberWalker.TAG, dmgNeg(4))
         out.put(TimberWalkerLog.TAG, dmgNeg(3))
         out.put(TimberWalkerChipWave.TAG, dmgNeg(2))
+    }
+
+    override fun addBossDamage(out: ObjectMap<KClass<out IDamagerEntity>, DamageNegotiation>) {
+        out.put(ProtoBuster::class, dmgNeg(1))
+        out.put(Fireball::class, dmgNeg(1))
+        out.put(MagmaFlame::class, dmgNeg(1))
+        out.put(MagmaWave::class, dmgNeg(1))
+        out.put(MoonScythe::class, dmgNeg(1))
+        out.put(SmallIceCube::class, dmgNeg(1))
+        out.put(Axe::class, dmgNeg(1))
+        out.put(Needle::class, dmgNeg(1))
+        out.put(SlashWave::class, dmgNeg(1))
+        out.put(PreciousGem::class, dmgNeg(1))
+        out.put(ReactorManProjectile::class, dmgNeg(1))
+        out.put(IceBombExplosion::class, dmgNeg(1))
+        out.put(ReactorExplosion::class, dmgNeg(1))
     }
 
     override fun openDefaultStart(game: MegamanMaverickGame) {

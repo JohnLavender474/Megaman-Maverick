@@ -33,8 +33,6 @@ import com.megaman.maverick.game.damage.dmgNeg
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.explosions.*
-import com.megaman.maverick.game.entities.hazards.MagmaFlame
-import com.megaman.maverick.game.entities.hazards.SmallIceCube
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.constants.MegaEnhancement
 import com.megaman.maverick.game.entities.projectiles.*
@@ -65,35 +63,6 @@ abstract class AbstractBoss(
         const val DEFAULT_DEFEAT_DURATION = 3f
         const val EXPLOSION_TIME = 0.25f
 
-        protected val BOSS_DMG_NEG = objectMapOf<KClass<out IDamagerEntity>, DamageNegotiation>(
-            Bullet::class pairTo dmgNeg(1),
-            ProtoBuster::class pairTo dmgNeg(1),
-            PlayerSabreSlash::class pairTo dmgNeg {
-                it as PlayerSabreSlash
-                if (it.fullStrength) 2 else 1
-            },
-            Fireball::class pairTo dmgNeg(1),
-            MagmaFlame::class pairTo dmgNeg(1),
-            MagmaWave::class pairTo dmgNeg(1),
-            ChargedShot::class pairTo dmgNeg {
-                it as ChargedShot
-                if (it.fullyCharged) 2 else 1
-            },
-            ChargedShotExplosion::class pairTo dmgNeg {
-                it as ChargedShotExplosion
-                if (it.fullyCharged) 2 else 1
-            },
-            MoonScythe::class pairTo dmgNeg(1),
-            SmallIceCube::class pairTo dmgNeg(1),
-            Axe::class pairTo dmgNeg(1),
-            Needle::class pairTo dmgNeg(1),
-            SlashWave::class pairTo dmgNeg(1),
-            PreciousGem::class pairTo dmgNeg(1),
-            ReactorManProjectile::class pairTo dmgNeg(1),
-            IceBombExplosion::class pairTo dmgNeg(1),
-            ReactorExplosion::class pairTo dmgNeg(1)
-        )
-
         private val DEFAULT_BOSS_BATTLE_MUSIC = MusicAsset.MMX6_BOSS_FIGHT_MUSIC
     }
 
@@ -102,9 +71,25 @@ abstract class AbstractBoss(
     var healthPhase = 1
         private set
 
-    protected open class BossDamageNegotiator : IDamageNegotiator {
+    private val bossDamage = objectMapOf<KClass<out IDamagerEntity>, DamageNegotiation>(
+        Bullet::class pairTo dmgNeg(1),
+        PlayerSabreSlash::class pairTo dmgNeg {
+            it as PlayerSabreSlash
+            if (it.fullStrength) 2 else 1
+        },
+        ChargedShot::class pairTo dmgNeg {
+            it as ChargedShot
+            if (it.fullyCharged) 2 else 1
+        },
+        ChargedShotExplosion::class pairTo dmgNeg {
+            it as ChargedShotExplosion
+            if (it.fullyCharged) 2 else 1
+        }
+    ).also { services.titleEntityRules.addBossDamage(it) }
 
-        override fun get(damager: IDamagerEntity) = BOSS_DMG_NEG[damager::class]?.get(damager) ?: 0
+    protected open inner class BossDamageNegotiator : IDamageNegotiator {
+
+        override fun get(damager: IDamagerEntity) = bossDamage[damager::class]?.get(damager) ?: 0
     }
 
     override val damageNegotiator: IDamageNegotiator = BossDamageNegotiator()

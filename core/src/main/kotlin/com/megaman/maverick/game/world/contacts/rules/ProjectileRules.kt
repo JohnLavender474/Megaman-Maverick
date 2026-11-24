@@ -7,12 +7,11 @@ import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.world.body.IFixture
 import com.maverick.game.engine.world.contacts.IContactRule
 import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.EntityType
+import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.IProjectileEntity
+import com.megaman.maverick.game.entities.decorations.Splash
 import com.megaman.maverick.game.entities.decorations.Splash.SplashType
-import com.megaman.maverick.game.entities.factories.EntityFactories
-import com.megaman.maverick.game.entities.factories.impl.DecorationsFactory
 import com.megaman.maverick.game.state.SessionRules
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getCenter
@@ -64,7 +63,7 @@ class ProjectileRule(private val rules: SessionRules) : IContactRule {
 
             FixtureType.SAND -> {
                 projectile1.hitSand(otherFixture, thisShape, otherShape)
-                val splash = EntityFactories.fetch(EntityType.DECORATION, DecorationsFactory.SPLASH)!!
+                val splash = MegaEntityFactory.fetch(Splash::class)!!
 
                 val overlap = GameObjectPools.fetch(Rectangle::class)
                 Intersector.intersectRectangles(

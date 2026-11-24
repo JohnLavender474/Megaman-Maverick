@@ -35,6 +35,8 @@ flowchart TD
 | `isExtraLevel`, `isTestLevel`, `usesMarioRules` | through `LevelState` and `GameState`, each time a reader asks |
 | `entityPackageRoots` | `postCreate()`, for the `EntityClassResolver` of `MegaServices`: a map object name resolves to the first root that has `<root>.<packageSuffix>.<name>` |
 | `stageBossFightMusic` | the level screen, on `ENTER_BOSS_ROOM`: `FightPlans.find` gives each boss tag of the map the stage plans with that music |
+| `presetBackgrounds` | the background layer builder, at each level load: a background object whose name is a key builds the title's preset; any other object builds a plain `Background` or `AnimatedBackground` from its props |
+| `addBossDamage` | each `AbstractBoss`, at construction: the title adds its damagers to the core table (the damagers of X); a damager in no table does 0 |
 | `screenFactories` | `postCreate()`, after the core screens: one screen per key, in map order |
 | `launchScreensThatNeedALevel` | the launch check: `--screen` with one of these keys needs `--level` |
 | `screenOnGameComplete` | the level screen, on `GAME_COMPLETE` |

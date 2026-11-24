@@ -14,11 +14,9 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.entities.EntityType
+import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.factories.EntityFactories
-import com.megaman.maverick.game.entities.factories.impl.ExplosionsFactory
-
 import com.megaman.maverick.game.utils.GameObjectPools
 
 class ExplosionField(services: MegaServices): MegaGameEntity(services), IOwnable<IGameEntity> {
@@ -72,7 +70,7 @@ class ExplosionField(services: MegaServices): MegaGameEntity(services), IOwnable
 
     private fun spawnExplosion() {
         GameLogger.debug(TAG, "spawnExplosion()")
-        val explosion = EntityFactories.fetch(EntityType.EXPLOSION, ExplosionsFactory.EXPLOSION)!!
+        val explosion = MegaEntityFactory.fetch(Explosion::class)!!
         explosion.spawn(props(
             ConstKeys.POSITION pairTo bounds.getRandomPositionInBounds(services.random, GameObjectPools.fetch(Vector2::class)),
             ConstKeys.SOUND pairTo SoundAsset.EXPLOSION_2_SOUND,
