@@ -12,4 +12,5 @@ enemies.Coldier # silent: no Coldier/frozen region
 enemies.Merserker # no regions
 enemies.SniperJoe_OLD # no regions
 enemies.SpikeBot_OLD # no regions
+explosions.SigmaRatElectricBallExplosion # no SigmaRat regions
 projectiles.SigmaRatElectricBall # no SigmaRat regions
