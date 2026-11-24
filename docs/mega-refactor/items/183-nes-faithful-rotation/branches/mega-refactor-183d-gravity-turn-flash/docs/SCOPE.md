@@ -132,12 +132,12 @@ None.
 
 ## Automated checks
 
-- [ ] `./gradlew engine:test` passes.
-- [ ] `./gradlew core:test` passes.
-- [ ] `./gradlew core:smokeTest` passes.
-- [ ] `./gradlew lwjgl3:jar` builds.
-- [ ] `./gradlew detektMain core:verifyRandomRule` passes.
-- [ ] The review before the play test finds that every manual check compiles, launches and runs as written. No
+- [x] `./gradlew engine:test` passes.
+- [x] `./gradlew core:test` passes.
+- [x] `./gradlew core:smokeTest` passes.
+- [x] `./gradlew lwjgl3:jar` builds.
+- [x] `./gradlew detektMain core:verifyRandomRule` passes.
+- [x] The review before the play test finds that every manual check compiles, launches and runs as written. No
   game launch.
 
 ## Manual playthrough
@@ -145,9 +145,9 @@ None.
 | Level | What to check |
 |-------|---------------|
 | `REFACTOR_TEST_183` room `gravity_left` | A `GravityChange` zone: delay, fade to white, whirl over the white, no visible turn, the white fades on the turned view; the player moves again after the fade. |
-| `REFACTOR_TEST_051` room `gravity_room` | A room `megaman_direction` change: same sequence; the room transition and the camera are as before. |
-| `REFACTOR_TEST_051` (a room with switches) | `GravitySwitcharoo`: same sequence, one whirl at the player; enemies and shots stop for the whole sequence. |
-| `MOON_MAN` | The boss swap: same sequence; `MoonMan` resumes only after the white is gone. |
+| `REFACTOR_TEST_051` room `to_gravity`, walk right into `gravity_room` | A room `megaman_direction` change: same sequence; the room transition and the camera are as before. |
+| `REFACTOR_TEST_051` room `scroll_switch_mid` | `GravitySwitcharoo`: same sequence, one whirl at the player; enemies and shots stop for the whole sequence. |
+| `MOON_MAN` room `room14` (before the boss room), `--heartTanks all --healthTanks all` | The boss swap: same sequence; `MoonMan` resumes only after the white is gone. |
 | `WILY_STAGE_3` | The lab switches: same sequence, the lab whirl at the player. |
 
 ## Behaviors to check

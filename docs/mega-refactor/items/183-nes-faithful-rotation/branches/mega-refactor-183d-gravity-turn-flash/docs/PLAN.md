@@ -82,4 +82,4 @@ Group for one implementation subagent: steps 1 to 2 (engine), steps 3 to 5 (scre
   One Sonnet review agent (diff, contract, `docs/CODE_STYLE.md`, no game launch). Check that `REFACTOR_TEST_051`
   `to_gravity` leads into `gravity_room`. Play scripts in `temp/play/`.
 - Check: all pass; findings fixed.
-- Done: no
+- Done: yes (2026-11-24)

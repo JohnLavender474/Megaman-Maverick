@@ -4,9 +4,9 @@
 
 - State: active
 - Goal: the gravity turn runs behind a white flash (delay, fade to white, hidden turn, fade out); the whirl draws above the white
-- Done: planning (scope approved 2026-11-24: option A for the whirl); implementation (`PLAN.md` steps 1 to 8)
+- Done: planning (scope approved 2026-11-24: option A for the whirl); implementation (`PLAN.md` steps 1 to 8); review before the play test (step 9)
 - Brief: https://claude.ai/artifact/9sd7x6FELNgPH2u9SEeTgb
-- Next: review and play test, from `PLAN.md` step 9
+- Next: owner play test (`temp/play/`, 4 checks)
 - Blocked:
 
 ## Entries
@@ -52,3 +52,14 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   from copies in `temp/mega-refactor-183d-gravity-turn-flash/mut-backup/` (`cmp` equal).
 - Automated checks before the alpha fix: `engine:test core:test core:smokeTest lwjgl3:jar detektMain
   core:verifyRandomRule` pass.
+
+## 2026-11-24 (review before the play test)
+
+- Automated checks pass: `engine:test core:test core:smokeTest lwjgl3:jar detektMain core:verifyRandomRule`.
+- Review (1 Sonnet agent, no game launch): no bugs. Notes: a same-direction `start` while `rotating` is now ignored
+  (planned in step 1); with 2 players the respawn snap submits `END_GAME_CAM_ROTATION` once per event (harmless:
+  the handler only unlocks). Fixed: 1 import out of order in `GravitySwitchAura` (after the checks; the owner's
+  launch compiles it).
+- Contract rooms corrected: `gravity_room` has no player spawn, so check 2 starts in `to_gravity` (directly left);
+  the switch check uses `scroll_switch_mid`; `MOON_MAN` starts in `room14`, the room before `boss_room`.
+- Play scripts: `temp/play/play-1.sh` to `play-4.sh`.
