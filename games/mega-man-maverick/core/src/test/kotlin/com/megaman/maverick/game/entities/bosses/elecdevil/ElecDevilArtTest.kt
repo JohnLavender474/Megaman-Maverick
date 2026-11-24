@@ -12,7 +12,7 @@ import io.kotest.matchers.floats.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe
 import java.io.File
 
-private const val ATLAS = "../assets/sprites/sprite_sheets/Bosses4.txt"
+private const val ATLAS = "../../../assets/sprites/sprite_sheets/Bosses4.txt"
 private const val ART_SCALE = 2
 private const val FRAMES = 8
 private const val TIME_TOLERANCE = 0.0001f

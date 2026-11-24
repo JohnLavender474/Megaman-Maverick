@@ -59,7 +59,7 @@ class BigAssMaverickRobotOrb(services: MegaServices) : AbstractProjectile(servic
     lateinit var color: OrbColor
 
     internal var hit = false
-    internal var hidden = false
+    var hidden = false
 
     private val moveDelay = Timer()
     private val trajectory = Vector2()
@@ -159,7 +159,7 @@ class BigAssMaverickRobotOrb(services: MegaServices) : AbstractProjectile(servic
         getHit()
     }
 
-    internal fun pop() = getHit()
+    fun pop() = getHit()
 
     private fun getHit() {
         GameLogger.debug(TAG, "onHit()")
