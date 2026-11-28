@@ -1,6 +1,6 @@
 # 138: Merge `Wreck` into `MockSpriteEntity`
 
-- Status: done
+- Ticket: #178
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none

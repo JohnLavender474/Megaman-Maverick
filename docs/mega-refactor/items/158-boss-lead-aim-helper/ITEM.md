@@ -1,6 +1,6 @@
 # 158: A shared lead-aim helper for bosses
 
-- Status: idea
+- Ticket: #198
 - Type: refactor
 - Objectives: `O1`, `O4`
 - Depends on: none

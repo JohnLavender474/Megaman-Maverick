@@ -3,6 +3,7 @@
 ## Status
 
 - State: active
+- Ticket: #239
 - Goal: layout `engine`, `core`, `games/mega-man-maverick`, `games/mega-man-x-lost-memories`; title seams; fully playable Lost Memories mock game; Maverick unchanged
 - Done:
 - Next: planning (SCOPE.md, PLAN.md)

@@ -1,6 +1,6 @@
 # 089: Conditional crush surfaces
 
-- Status: idea
+- Ticket: #129
 - Type: feature
 - Objectives: `O4`
 - Depends on: `051`

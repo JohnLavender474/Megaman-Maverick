@@ -1,6 +1,6 @@
 # 080: A larger MockingBit and MockingByte section in Timber Woman's stage
 
-- Status: dropped (2026-11-17): merged into `078`
+- Ticket: #120
 - Type: feature
 - Objectives: `O4`
 - Depends on: none

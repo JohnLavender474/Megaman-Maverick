@@ -1,6 +1,6 @@
 # 162: LibGDX collections in the launch options and level overrides
 
-- Status: idea
+- Ticket: #202
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none

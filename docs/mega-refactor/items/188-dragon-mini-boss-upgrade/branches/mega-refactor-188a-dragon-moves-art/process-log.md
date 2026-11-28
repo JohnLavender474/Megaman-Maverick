@@ -3,6 +3,7 @@
 ## Status
 
 - State: active
+- Ticket: #242
 - Goal: Opus ideation of new MechaDragon moves, then Fable art: the existing frames redrawn with legs, plus new frames for the best new attacks (design and art only).
 - Done: item `188` and this folder created on `master`.
 - Next: Opus ideas in; Fable art round; a draft PR (brief: in chat, `claude-web.md`).

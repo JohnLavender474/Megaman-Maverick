@@ -3,6 +3,7 @@
 ## Status
 
 - State: active
+- Ticket: #246
 - Goal: Rush Jet goes through Rush: `SHOOT` beams Rush down, he sits, a join pause on contact, beam out on unequip
 - Brief: in chat (Claude on the web; the owner gave the flow and asked for a first pass with a draft PR)
 - Done: item and branch docs on `master`

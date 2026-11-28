@@ -1,6 +1,6 @@
 # 025: Level manifest: traits, variants and rewards instead of level-identity checks
 
-- Status: idea
+- Ticket: #65
 - Type: refactor
 - Objectives: `O7`, `O1`
 - Depends on: none

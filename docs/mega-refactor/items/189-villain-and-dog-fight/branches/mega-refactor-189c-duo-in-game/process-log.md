@@ -3,6 +3,7 @@
 ## Status
 
 - State: blocked
+- Ticket: #245
 - Goal: Put the fight into the main game: where and how it starts, and what happens after the win.
 - Done: folder prepared on `master` with item `189`.
 - Next: branch start (after the merge-target answer of `ITEM.md`).

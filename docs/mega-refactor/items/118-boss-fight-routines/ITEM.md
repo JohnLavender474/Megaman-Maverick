@@ -1,6 +1,6 @@
 # 118: Boss fights as routines, rules and leases
 
-- Status: done
+- Ticket: #158
 - Type: refactor
 - Objectives: `O1`, `O4`, `O2`
 - Depends on: none

@@ -1,6 +1,6 @@
 # 093: Use or remove `MegaRegionProcessor`
 
-- Status: idea
+- Ticket: #133
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none

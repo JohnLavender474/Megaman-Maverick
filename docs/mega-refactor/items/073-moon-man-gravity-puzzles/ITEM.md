@@ -1,6 +1,6 @@
 # 073: More gravity-block puzzles in Moon Man's stage
 
-- Status: dropped (2026-11-17): merged into `078`
+- Ticket: #113
 - Type: feature
 - Objectives: `O4`
 - Depends on: none

@@ -1,6 +1,6 @@
 # 086: Player movement modifiers as a component
 
-- Status: idea
+- Ticket: #126
 - Type: refactor
 - Objectives: `O1`, `O4`
 - Depends on: none

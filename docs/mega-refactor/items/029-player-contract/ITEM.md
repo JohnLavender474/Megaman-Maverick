@@ -1,6 +1,6 @@
 # 029: `IPlayer` contract, players service and `CharacterDef`
 
-- Status: done
+- Ticket: #69
 - Type: refactor
 - Objectives: `O2`, `O8`, `O1`
 - Depends on: none

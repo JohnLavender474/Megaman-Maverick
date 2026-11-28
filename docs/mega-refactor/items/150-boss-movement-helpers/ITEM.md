@@ -1,6 +1,6 @@
 # 150: Shared movement helpers for bosses and enemies
 
-- Status: idea
+- Ticket: #190
 - Type: refactor
 - Objectives: `O1`, `O4`
 - Depends on: none

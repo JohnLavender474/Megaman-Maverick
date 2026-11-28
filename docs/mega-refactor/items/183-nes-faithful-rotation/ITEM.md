@@ -1,6 +1,6 @@
 # 183: NES-faithful rotation: no sprite drawn at an angle that is not a multiple of 90
 
-- Status: active
+- Ticket: #223
 - Type: feature
 - Objectives: `O9`, `O4`
 - Depends on: none

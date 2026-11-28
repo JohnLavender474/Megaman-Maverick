@@ -1,6 +1,6 @@
 # 190: Rush in the game: Rush abilities call Rush down to join Mega Man
 
-- Status: active
+- Ticket: #229
 - Type: feature
 - Objectives: `O4`, `O9`
 - Depends on: none

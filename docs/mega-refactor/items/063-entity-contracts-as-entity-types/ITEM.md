@@ -1,6 +1,6 @@
 # 063: Entity contracts are entity types
 
-- Status: done
+- Ticket: #103
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none

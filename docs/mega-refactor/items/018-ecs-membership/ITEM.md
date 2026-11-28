@@ -1,6 +1,6 @@
 # 018: Event-driven system membership; component IDs when needed
 
-- Status: idea
+- Ticket: #58
 - Type: refactor
 - Objectives: `O5`, `O1`
 - Depends on: none

@@ -1,6 +1,6 @@
 # 129: View edge warp visuals, phase 2
 
-- Status: idea
+- Ticket: #169
 - Type: feature
 - Objectives: `O9`, `O2`
 - Depends on: `047`

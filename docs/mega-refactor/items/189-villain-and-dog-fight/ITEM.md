@@ -1,6 +1,6 @@
 # 189: Villain and dog boss fight (two phases)
 
-- Status: active
+- Ticket: #228
 - Type: feature
 - Objectives: `O4`, `O9`
 - Depends on: none
