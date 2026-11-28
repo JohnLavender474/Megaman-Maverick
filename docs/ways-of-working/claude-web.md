@@ -2,13 +2,13 @@
 
 Read this file when the session runs in Claude on the web or the phone (a cloud session that the owner reads in the
 chat), not in Claude Code on the owner's laptop. It replaces the steps of the process that need a laptop: the HTML
-brief, Diffity, a local play test.
+brief, a local play test, the board's Status field.
 
 2026-11-25, owner (session of `078h`, from the phone): the brief as an HTML page and the Diffity review work only in
 Claude Code on a laptop or PC. On the web and mobile, surface simple docs or artifacts here in the chat, and do the
 review on GitHub in a pull request.
 
-How to tell: the session is a cloud session with `add_repo`, no `diffity` skill and no `localhost` browser, and the
+How to tell: the session is a cloud session with `add_repo` and no `localhost` browser, and the
 owner reads in the Claude app. When in doubt, ask once.
 
 ## Rules
@@ -22,20 +22,9 @@ owner reads in the Claude app. When in doubt, ask once.
    text), as in `reports.md`.
 3. **Where to look.** A pull request link, an Artifact or Docs link, or an image sent to the chat. Never a
    `localhost` URL.
-4. **Code review is a GitHub pull request**, in place of Diffity:
-   - Commit all branch work, push the branch (`git -c push.negotiate=true push -u origin <branch>`) and open a pull
-     request to the merge target (REST API: `gh api repos/<owner>/<repo>/pulls -f title=... -f head=<branch> -f base=<target> -F body=@file`;
-     `gh pr create` fails because GitHub GraphQL is blocked in these sessions; add `-F draft=true` for a draft). The body holds the goal, the contract checks and their result,
-     the decisions made without the owner, and a link to `SCOPE.md`.
-   - Give the PR link with the list of play checks.
-   - The owner comments on the PR. Read the comments with the REST API (`gh api repos/<owner>/<repo>/pulls/<n>/comments`,
-     `.../issues/<n>/comments`, `.../pulls/<n>/reviews`; review threads: `GET .../pulls/<n>/ccr/review_threads`), fix them in new commits on the branch (not uncommitted: the PR keeps the history), push, and reply to
-     each thread with what was done. Do not resolve a thread that the owner has not answered; the owner resolves
-     it.
-   - Write each round in the branch process log as for Diffity: the number of threads and what was done.
-   - Do not merge the PR unless the owner says so or approves it. The merge rules of `docs/mega-refactor/CLAUDE.md`
-     ("Branch merge") still apply, with the PR in place of the Diffity threads: no open review threads, and
-     `master` compared before the squash.
+4. **Tickets and pull requests** are the same as on the laptop (`tickets.md`; GitHub GraphQL is blocked here, which
+   is why every command there is REST). Two differences: set a ticket's `status:` label and leave the board's Status
+   field to the next laptop sync, and do not merge a pull request unless the owner says so or approves it.
 5. **No play test in the cloud.** The session has no window. Give the play checks as text. The PR stays open until
    the owner reports that the play test passed or says otherwise.
 6. **Automated checks.** The Gradle checks may not run in the cloud: on 2026-11-25 the proxy blocked
@@ -54,9 +43,3 @@ owner reads in the Claude app. When in doubt, ask once.
    a region with a same-size image in place needs no repack. Do not run art tools that need a display.
 9. **Everything else is the same**: `art.md` (art goes to an art agent; the Fable confirmation), `git.md`, `reports.md`
    (3 parts only), `assets.md`, `temp-files.md`.
-
-## TODO
-
-- Claude Code on the laptop may replace Diffity with GitHub pull requests too (owner, 2026-11-25). When the owner
-  decides, fold the rules of 4 above into `docs/mega-refactor/CLAUDE.md` ("Diff review" and "Branch merge"), drop the
-  Diffity steps and this file's split between the two setups.

@@ -11,7 +11,7 @@ newest entry at the bottom.
 
 - Summary: what changed and why.
 - Contract check: which checks in the branch `docs/CONTRACT.md` were done, and the result.
-- Follow-up: new items added to `ITEMS.md`, bugs filed, or open questions.
+- Follow-up: new item tickets, bug tickets filed, or open questions.
 ```
 
 ## Entries
@@ -3178,3 +3178,17 @@ newest entry at the bottom.
   atlas). Links added in the root `CLAUDE.md` table, `ways-of-working/README.md`, `reports.md` ("Where to look") and the
   "Brief" and "Diff review" parts of `mega-refactor/CLAUDE.md`. TODO in the new file: Claude Code may replace Diffity
   with pull requests too. No game code, so no build.
+
+## 2026-11-28 — Tickets, one board and pull requests (docs, branch `docs-github-board`)
+
+- Summary: owner request from the phone. All Maverick work is now tracked as GitHub issues ("tickets") on one project
+  board linked to the repo, and each change is reviewed in a pull request linked to its ticket, in Claude Code and in
+  Claude on the web. Retired: `ITEMS.md` (one ticket per item, `Item <id>: ...`, and per open branch, a sub-issue
+  `Item <id><letter>: ...`), the bug files of `docs/issues/` (bug tickets; `docs/issues/README.md` keeps the rules and
+  maps each old file to its ticket), and Diffity (pull request review). The `status:<s>` label is the source of
+  truth, because the board's Status field needs GraphQL, which cloud sessions cannot use; `utils/github_board/`
+  syncs the board from the labels on the laptop. Merges use the pull request's squash merge, so GitHub closes the
+  ticket. New `docs/ways-of-working/tickets.md`; changes in `mega-refactor/CLAUDE.md`, `claude-web.md`, `reports.md`,
+  `issues/README.md`, `ROADMAP.md`, the templates and the root `CLAUDE.md`. Each `ITEM.md` has a `Ticket:` line in
+  place of its status line. Old branch folders that mention Diffity or `ITEMS.md` stay as history. The tickets were
+  made by a one-time script (`temp/github-board/migrate.py`, not committed). No game code, so no build.

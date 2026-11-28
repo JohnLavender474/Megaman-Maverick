@@ -1,0 +1,107 @@
+# Tickets, the board and pull requests
+
+Read this file before you create, change or close a ticket, open a pull request, or merge. It applies to every task.
+
+2026-11-28, owner: all work on Maverick is tracked as GitHub issues ("tickets") in this repo, shown on one GitHub
+project board linked to the repo. Each change is reviewed in a pull request linked to its ticket. The local index
+`docs/mega-refactor/ITEMS.md`, the bug files in `docs/issues/` and Diffity are retired. The old files stay in git
+history; `docs/issues/README.md` maps each old bug file to its ticket.
+
+## The board
+
+- One board covers all Maverick work: the mega refactor, bugs, fixes, art, levels, tooling. Its "Auto-add to project"
+  workflow adds every issue and pull request of the repo, so a new ticket needs no step to reach it.
+- The board's Status column has `Idea`, `Planned`, `Blocked`, `In progress`, `In review`, `Done` and `Dropped`.
+- **The `status:<s>` label is the source of truth**, because every session can set a label through the REST API. The
+  board's Status field needs GraphQL, which Claude on the web cannot use. GitHub's own workflows set `Done` when a
+  ticket closes. For the rest, run `utils/github_board/run.sh --project <number>` on the laptop after a session that
+  changed labels (it also adds any ticket that the board missed). In Claude on the web, set the label and say in the
+  report that the board syncs on the next laptop run.
+
+| Label | Board Status | Meaning |
+|---|---|---|
+| `status:idea` | Idea | Under discussion. Not agreed yet. |
+| `status:planned` | Planned | Agreed, but no branch exists yet. |
+| `status:blocked` | Blocked | It waits for other tickets. The ticket body or the branch `process-log.md` names them. |
+| `status:active` | In progress | A branch exists and work is in progress. |
+| `status:review` | In review | The pull request is open for the owner's review and play test. |
+| `status:tentative` | In review | Implemented, but not merged. The owner holds it until a design decision. |
+| `status:dropped` | Dropped | Abandoned, and closed as "not planned". The ticket gives the reason. |
+| (closed, completed) | Done | Merged or fixed. Remove the status label when you close it. |
+
+Change the label when the status changes, and keep only one `status:` label on a ticket.
+
+## Tickets
+
+| Kind | Title | Labels |
+|---|---|---|
+| Mega-refactor item | `Item <id>: <name>`, for example `Item 007: JSON save slots` | `mega-refactor`, `item`, `type:<type>`, the objective IDs (`O1` ...), `status:<s>` |
+| Branch of an item | `Item <id><letter>: <goal>`, for example `Item 190a: Rush Jet goes through Rush` | `mega-refactor`, `branch`, `status:<s>` |
+| Bug | the bug in one line | `bug`, `area:<engine/core/content/build>`, `verified:<yes/no/question>`, `gameplay-change` when the fix changes how the game plays |
+| Other work | what it does, in one line | `enhancement`, `documentation` or no label |
+
+- The `Item <id>` prefix keeps the item IDs that the docs, the branch names and the commits use. The GitHub number
+  (`#42`) is only the link. In docs and commits, refer to an item by its ID (`after 016`), and add the number where a
+  link helps (`016` (#57)).
+- **A branch ticket is a sub-issue of its item ticket.** Create it when the branch folder is prepared or the branch
+  starts, whichever is first. A merged branch closes its ticket; the item ticket closes when its last branch merges and
+  the item needs no more.
+- **Item ticket body:** one line with the type, the objectives (the first is the main one) and "Depends on", a link
+  to `ITEM.md`, and the goal. Long-form docs stay in the repo: `ITEM.md`, `NOTES.md` and the branch folder. Decisions
+  and open questions still go in `ITEM.md` (see `docs/mega-refactor/CLAUDE.md`).
+- **Bug ticket body:** a list with `verified`, `area`, `gameplay-change`, `found-by` and the related items, then the
+  sections `Where`, `What happens`, `What should happen`, `How to reproduce`, and optional `Notes`. The resolution is
+  the closing pull request or commit; add a comment when it is not obvious.
+- **A ticket is not a branch-only file**, so a branch can file a ticket at once, also a bug it finds or a backlog idea.
+  A new mega-refactor item still needs its folder on `master` (see "New item" in `docs/mega-refactor/CLAUDE.md`).
+- The rules for the content of a bug (when to fold it into an item, when to fix it alone) are in
+  `docs/issues/README.md`.
+
+## Commands (REST only)
+
+GitHub GraphQL is blocked in cloud sessions, so `gh issue create` and `gh pr create` fail there. Use `gh api` with the
+REST routes in every setup, so that one set of commands works everywhere:
+
+```bash
+R=repos/JohnLavender474/Megaman-Maverick
+gh api $R/issues -f title='Item 191: ...' -f body=@body.md -f 'labels[]=mega-refactor' -f 'labels[]=item' -f 'labels[]=status:idea'
+gh api $R/issues/<n>/labels -X POST -f 'labels[]=status:active'      # add a label
+gh api $R/issues/<n>/labels/status:planned -X DELETE                 # remove a label
+gh api $R/issues/<n>/sub_issues -X POST -F sub_issue_id=<id of the branch ticket, not its number>
+gh api $R/issues/<n> -X PATCH -f state=closed -f state_reason=completed   # or not_planned
+gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=true -F body=@pr.md
+```
+
+## Pull requests
+
+- Each branch, including `fix/` and docs branches, gets a pull request to its merge target (`master`, or the item's
+  parent branch). Open it as a draft as soon as the branch has its first push; the CI run of the push is the
+  automated check where Gradle cannot run.
+- The first line of the body links the ticket: `Closes #<branch or bug ticket>`. A pull request of an item that has
+  no branch ticket (a docs-only draft scope, say) uses `Part of #<item ticket>`. GitHub closes the ticket only when
+  the pull request merges into `master`; for a merge into a parent branch, close the ticket in the same step.
+- The rest of the body: the goal, the contract checks and their result, the decisions made without the owner, the
+  play checks, and a link to `SCOPE.md`.
+- When the work is ready for the owner, mark the pull request ready for review (`POST .../pulls/<n>/ccr/ready_for_review`
+  in cloud sessions), set the ticket to `status:review`, and give the link with the play checks.
+- **Review rounds.** The owner comments on the pull request. Read the comments with
+  `gh api $R/pulls/<n>/comments`, `.../issues/<n>/comments` and `.../pulls/<n>/reviews` (threads in cloud sessions:
+  `GET .../pulls/<n>/ccr/review_threads`). Fix them in new commits on the branch and push: the pull request keeps the
+  history. Reply to each thread with what was done. Do not resolve a thread that the owner has not answered; the
+  owner resolves it. Write each round in the branch process log: the number of threads and what was done (fixed,
+  answered, decided by the owner, dismissed). A fix that changes code that a play check runs means the owner runs
+  that check again: say which checks.
+- While the review is open, give the pull request link again at the end of each message that reports changes, fixes
+  or a review result, so that the owner does not have to scroll back for it.
+- Review comments from Claude itself go in the pull request only when the owner asks for them.
+
+## Merge
+
+- The merge rules of `docs/mega-refactor/CLAUDE.md` ("Branch merge") hold for every branch. The approval is the
+  owner's report that the play test passed with no other request, or an approving review; do not merge while a
+  review thread is open.
+- Merge with the pull request's squash merge, not a local `git merge --squash`, so that GitHub records the pull
+  request as merged and closes its ticket:
+  `gh api $R/pulls/<n>/merge -X PUT -f merge_method=squash -f commit_title='<branch goal> (#<n>)' -f commit_message=@msg.txt`.
+  The commit message lists the main changes, as before. Then update the main checkout:
+  `git fetch --depth=50 origin master && git merge --ff-only origin/master` (no depth in a full clone).
