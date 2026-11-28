@@ -14,7 +14,7 @@ history; `docs/issues/README.md` maps each old bug file to its ticket.
 - The board's Status column has `Idea`, `Planned`, `Blocked`, `In progress`, `In review`, `Done` and `Dropped`.
 - **The `status:<s>` label is the source of truth**, because every session can set a label through the REST API. The
   board's Status field needs GraphQL, which Claude on the web cannot use. GitHub's own workflows set `Done` when a
-  ticket closes. For the rest, run `utils/github_board/run.sh --project <number>` on the laptop after a session that
+  ticket closes. For the rest, run `utils/github_board/run.sh sync --project <number>` on the laptop after a session that
   changed labels (it also adds any ticket that the board missed). In Claude on the web, set the label and say in the
   report that the board syncs on the next laptop run.
 
@@ -40,6 +40,14 @@ Change the label when the status changes, and keep only one `status:` label on a
 | Bug | the bug in one line | `bug`, `area:<engine/core/content/build>`, `verified:<yes/no/question>`, `gameplay-change` when the fix changes how the game plays |
 | Other work | what it does, in one line | `enhancement`, `documentation` or no label |
 
+- **A new item gets its ID from the helper, never by hand:**
+  `utils/github_board/run.sh new-item --name "<name>" --type <type> --objectives O4,O9 [--depends 190] [--goal "..."] [--status planned] --folder <repo root>`.
+  It creates the ticket with the placeholder title `Item ???: <name>`, then gives it one more than the highest item
+  ID among the tickets with a lower number (plus one for each placeholder among them), renames it, and with
+  `--folder` copies the item template with the ID and the ticket filled in. GitHub never gives two tickets the same
+  number, so parallel sessions cannot take the same ID. If a run stops after the ticket exists, finish it with
+  `run.sh new-item --resume <ticket number> --folder <repo root>`; a placeholder left behind holds an ID, so do not
+  delete it. `--dry-run` prints the next ID without creating a ticket.
 - The `Item <id>` prefix keeps the item IDs that the docs, the branch names and the commits use. The GitHub number
   (`#42`) is only the link. In docs and commits, refer to an item by its ID (`after 016`), and add the number where a
   link helps (`016` (#57)).
@@ -64,7 +72,7 @@ REST routes in every setup, so that one set of commands works everywhere:
 
 ```bash
 R=repos/JohnLavender474/Megaman-Maverick
-gh api $R/issues -f title='Item 191: ...' -f body=@body.md -f 'labels[]=mega-refactor' -f 'labels[]=item' -f 'labels[]=status:idea'
+gh api $R/issues -f title='...' -f body=@body.md -f 'labels[]=bug' -f 'labels[]=area:core'   # a new item: use run.sh new-item
 gh api $R/issues/<n>/labels -X POST -f 'labels[]=status:active'      # add a label
 gh api $R/issues/<n>/labels/status:planned -X DELETE                 # remove a label
 gh api $R/issues/<n>/sub_issues -X POST -F sub_issue_id=<id of the branch ticket, not its number>

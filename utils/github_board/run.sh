@@ -1,7 +1,15 @@
 #!/usr/bin/env bash
-# Set the project board's Status column from the status labels (needs GraphQL: run on the laptop).
-# One time first: gh auth refresh -s project
-# Usage: ./run.sh --project <number> [--dry-run]
+# GitHub board tools.
+#   ./run.sh new-item --name "..." --type feature --objectives O4,O9 [--folder <repo root>] ...
+#       Create a mega-refactor item ticket with the next free item ID (REST: works on the laptop and the web).
+#   ./run.sh sync --project <number> [--dry-run]
+#       Set the board's Status column from the status labels (GraphQL: laptop only;
+#       one time first: gh auth refresh -s project).
 set -euo pipefail
-cd "$(dirname "$0")"
-exec python3 sync_status.py --owner JohnLavender474 "$@"
+here="$(dirname "$0")"
+cmd="${1:-}"; shift || true
+case "$cmd" in
+  new-item) exec python3 "$here/new_item.py" "$@" ;;
+  sync) exec python3 "$here/sync_status.py" --owner JohnLavender474 "$@" ;;
+  *) sed -n '2,8p' "$0"; exit 2 ;;
+esac

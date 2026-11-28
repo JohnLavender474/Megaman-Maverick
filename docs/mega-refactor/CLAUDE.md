@@ -91,7 +91,7 @@ for the objective to stay possible.
 - An item is one feature or change. It can need more than one branch.
 - Each item has a 3-digit ID (`001`, `002`, ...) and a short kebab-case slug. The folder is
   `items/<id>-<slug>/`, for example `items/016-narrow-services/`.
-- Give a new item the next free ID. Never reuse an ID. A dropped item keeps its ID and folder.
+- A new item gets the next free ID from the helper `utils/github_board/run.sh new-item` (see "New item"), never a number picked by hand. Never reuse an ID. A dropped item keeps its ID and folder.
 - `000` is reserved for the bug list (see "Bugs").
 - When an item is too big or too vague, split it into new items and set the old item to
   `dropped` with a pointer to the new IDs.
@@ -143,9 +143,10 @@ that branch's work go in its `docs/NOTES.md` under "Decisions".
 
 Do these steps in a docs-only commit directly on `master`:
 
-1. Create the item ticket (see "Tickets and statuses"). The next free ID is one more than the highest
-   `Item <id>` title on the board.
-2. Copy `_templates/item/` to `items/<id>-<slug>/` and fill in `ITEM.md`, with its objectives and its `Ticket:` line.
+1. Run `utils/github_board/run.sh new-item ... --folder <repo root>` from the main checkout (see
+   `docs/ways-of-working/tickets.md`). It creates the item ticket with the next free ID and copies `_templates/item/`
+   to `items/<id>-<slug>/`, with the ID, the ticket, the type, the objectives and the goal filled in.
+2. Fill in the rest of `ITEM.md`.
 3. Add a row to the "Items" table of each linked objective.
 
 ### Prepare a branch folder ahead of time
