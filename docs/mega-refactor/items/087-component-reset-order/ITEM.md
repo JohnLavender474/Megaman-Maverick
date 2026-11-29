@@ -1,6 +1,6 @@
 # 087: Reset order for components
 
-- Status: idea
+- Ticket: #127
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none

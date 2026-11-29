@@ -1,6 +1,6 @@
 # 078: Stage redesigns (epic)
 
-- Status: active
+- Ticket: #118
 - Type: feature
 - Objectives: `O4`, `O9`
 - Depends on: none

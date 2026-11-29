@@ -1,6 +1,6 @@
 # 038: One ordered respawn routine instead of an event chain
 
-- Status: done
+- Ticket: #78
 - Type: refactor
 - Objectives: `O1`, `O2`
 - Depends on: none

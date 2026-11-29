@@ -1,6 +1,6 @@
 # 143: View edge warp: the cap does not run while no partner is in view
 
-- Status: idea
+- Ticket: #183
 - Type: feature
 - Objectives: `O2`
 - Depends on: `047`

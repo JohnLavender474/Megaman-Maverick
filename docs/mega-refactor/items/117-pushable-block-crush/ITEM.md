@@ -1,6 +1,6 @@
 # 117: Crush with a falling pushable block
 
-- Status: idea
+- Ticket: #157
 - Type: feature
 - Objectives: `O4`
 - Depends on: none

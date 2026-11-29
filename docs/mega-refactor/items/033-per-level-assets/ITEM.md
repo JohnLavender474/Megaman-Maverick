@@ -1,6 +1,6 @@
 # 033: Per-level asset manifests and texture budgets
 
-- Status: planned
+- Ticket: #73
 - Type: refactor
 - Objectives: `O3`, `O5`
 - Depends on: `028`

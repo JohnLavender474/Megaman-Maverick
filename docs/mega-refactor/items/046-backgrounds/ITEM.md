@@ -1,6 +1,6 @@
 # 046: Backgrounds as pure functions of the camera, with visible-cell drawing
 
-- Status: planned
+- Ticket: #86
 - Type: refactor
 - Objectives: `O5`, `O1`
 - Depends on: none

@@ -1,6 +1,6 @@
 # 059: Max health read through from the profile
 
-- Status: idea
+- Ticket: #99
 - Type: refactor
 - Objectives: `O2`, `O1`
 - Depends on: none

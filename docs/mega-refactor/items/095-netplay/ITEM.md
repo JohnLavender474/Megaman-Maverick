@@ -1,6 +1,6 @@
 # 095: Netplay with lockstep (`O2` phase 3)
 
-- Status: idea
+- Ticket: #135
 - Type: feature
 - Objectives: `O2`
 - Depends on: `094`, `010`, `011`, `055`

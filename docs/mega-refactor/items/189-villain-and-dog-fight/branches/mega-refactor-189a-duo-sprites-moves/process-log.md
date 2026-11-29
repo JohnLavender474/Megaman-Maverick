@@ -3,6 +3,7 @@
 ## Status
 
 - State: planned
+- Ticket: #243
 - Goal: Claude Fable 5.2 designs and draws the villain and the dog (strips and an atlas); decide the attacks and animations of both phases.
 - Done: folder prepared on `master` with item `189`.
 - Next: branch start (after the merge-target answer of `ITEM.md`).

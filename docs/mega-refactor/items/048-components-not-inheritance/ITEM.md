@@ -1,6 +1,6 @@
 # 048: Replace entity inheritance with components
 
-- Status: planned
+- Ticket: #88
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none

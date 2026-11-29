@@ -1,6 +1,6 @@
 # 013: Level flow state machine; pause as an overlay
 
-- Status: planned
+- Ticket: #53
 - Type: refactor
 - Objectives: `O1`, `O2`
 - Depends on: `015`

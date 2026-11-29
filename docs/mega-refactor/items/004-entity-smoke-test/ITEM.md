@@ -1,6 +1,6 @@
 # 004: Entity build-and-init smoke test
 
-- Status: done
+- Ticket: #44
 - Type: test
 - Objectives: `O6`
 - Depends on: `002`

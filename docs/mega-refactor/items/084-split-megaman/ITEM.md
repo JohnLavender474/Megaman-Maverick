@@ -1,6 +1,6 @@
 # 084: Split `Megaman` into player components
 
-- Status: done
+- Ticket: #124
 - Type: refactor
 - Objectives: `O8`, `O1`
 - Depends on: none

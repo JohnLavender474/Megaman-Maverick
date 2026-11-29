@@ -1,6 +1,6 @@
 # 058: Camera rotation as its own mechanism, separate from gravity
 
-- Status: idea
+- Ticket: #98
 - Type: refactor
 - Objectives: `O1`, `O4`
 - Depends on: none

@@ -1,6 +1,6 @@
 # 057: Typed event channels and payloads
 
-- Status: idea
+- Ticket: #97
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none
