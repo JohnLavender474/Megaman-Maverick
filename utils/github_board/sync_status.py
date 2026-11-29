@@ -12,8 +12,10 @@ Usage: sync_status.py --owner JohnLavender474 --project <number> [--repo Megaman
 """
 import argparse
 import json
+import re
 import subprocess
 import sys
+import time
 
 LABEL_TO_STATUS = {
     "status:idea": "Idea",
@@ -42,10 +44,13 @@ def graphql(query, **variables):
     cmd = ["gh", "api", "graphql", "-f", f"query={query}"]
     for k, v in variables.items():
         cmd += ["-F" if isinstance(v, int) else "-f", f"{k}={v}"]
-    out = subprocess.run(cmd, capture_output=True, text=True)
-    if out.returncode != 0:
-        sys.exit(out.stderr.strip())
-    return json.loads(out.stdout)["data"]
+    for attempt in range(4):
+        out = subprocess.run(cmd, capture_output=True, text=True)
+        if out.returncode == 0:
+            return json.loads(out.stdout)["data"]
+        if not re.search(r"HTTP 5\d\d|rate limit|timed out", out.stderr, re.I) or attempt == 3:
+            sys.exit(out.stderr.strip())
+        time.sleep(5 * (attempt + 1))  # GitHub answers a long run of mutations with an odd 502/504
 
 
 PROJECT = """

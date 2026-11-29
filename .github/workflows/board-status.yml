@@ -53,6 +53,6 @@ jobs:
           GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
         run: |
           for run in 1 2; do  # cards added in the first run get their Status in the second
-            python3 utils/github_board/sync_status.py --owner "${{ github.repository_owner }}" \
+            python3 -u utils/github_board/sync_status.py --owner "${{ github.repository_owner }}" \
               --repo "${{ github.event.repository.name }}" --project "${{ vars.PROJECT_NUMBER }}"
           done
