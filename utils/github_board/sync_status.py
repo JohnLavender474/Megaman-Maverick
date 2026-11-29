@@ -110,11 +110,14 @@ def rest(*args):
 
 
 def check_options(project):
-    options = {o["name"]: o["id"] for o in project["field"]["options"]}
-    missing = sorted((set(LABEL_TO_STATUS.values()) | {"Done"}) - set(options))
+    """Status name -> option id. Names match without case, so the board's default "In Progress" counts."""
+    have = {o["name"].casefold(): o["id"] for o in project["field"]["options"]}
+    wanted = set(LABEL_TO_STATUS.values()) | {"Done"}
+    missing = sorted(w for w in wanted if w.casefold() not in have)
     if missing:
-        sys.exit(f"Add these Status options to the board first: {', '.join(missing)}")
-    return options
+        names = ", ".join(o["name"] for o in project["field"]["options"])
+        sys.exit(f"Add these Status options to the board first: {', '.join(missing)} (the board has: {names})")
+    return {w: have[w.casefold()] for w in wanted}
 
 
 def sync_one(a):
@@ -134,7 +137,7 @@ def sync_one(a):
     labels = {l["name"] for l in issue["labels"]["nodes"]}
     want = desired_status(issue["state"], issue["stateReason"], labels)
     have = (item.get("fieldValueByName") or {}).get("name")
-    if want and want != have:
+    if want and want.casefold() != (have or "").casefold():
         print(f"#{a.issue}: {have} -> {want}")
         if not a.dry_run:
             graphql(SET, p=project["id"], i=item["id"], f=project["field"]["id"], o=options[want])
@@ -211,7 +214,7 @@ def main():
         labels = {l["name"] for l in issue["labels"]["nodes"]}
         want = desired_status(issue["state"], issue["stateReason"], labels)
         have = (item["fieldValueByName"] or {}).get("name")
-        if want and want != have:
+        if want and want.casefold() != (have or "").casefold():
             changed += 1
             print(f"#{issue['number']}: {have} -> {want}")
             if not a.dry_run:
