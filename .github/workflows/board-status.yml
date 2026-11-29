@@ -8,16 +8,18 @@ on:
     types: [opened, reopened, closed, labeled, unlabeled]
   pull_request:
     types: [ready_for_review]
+  # Actions tab -> Board status -> Run workflow: fix every card at once (the first sync, or after the token expired).
+  workflow_dispatch:
 
 concurrency:
-  group: board-status-${{ github.event.issue.number || github.event.pull_request.number }}
+  group: board-status-${{ github.event.issue.number || github.event.pull_request.number || 'all' }}
   cancel-in-progress: false
 
 jobs:
   sync:
     if: vars.PROJECT_NUMBER != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,3 +44,13 @@ jobs:
           python3 utils/github_board/sync_status.py --owner "${{ github.repository_owner }}"
           --repo "${{ github.event.repository.name }}" --project "${{ vars.PROJECT_NUMBER }}"
           --pr-ready "${{ github.event.pull_request.number }}"
+
+      - name: Every card
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+        run: |
+          for run in 1 2; do  # cards added in the first run get their Status in the second
+            python3 utils/github_board/sync_status.py --owner "${{ github.repository_owner }}" \
+              --repo "${{ github.event.repository.name }}" --project "${{ vars.PROJECT_NUMBER }}"
+          done

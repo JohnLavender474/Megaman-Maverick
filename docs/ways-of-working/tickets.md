@@ -17,8 +17,9 @@ history; `docs/issues/README.md` maps each old bug file to its ticket.
   `.github/workflows/board-status.yml` sets the Status field within seconds of each label change, close or reopen
   (and adds a ticket that the board missed), with the repo secret `PROJECT_TOKEN` and the repo variable
   `PROJECT_NUMBER`. When a pull request is marked ready for review, the same workflow gives the tickets it closes
-  `status:review`. If the board drifts (for example after the token expired), run
-  `utils/github_board/run.sh sync --project <number>` on the laptop to fix every card at once.
+  `status:review`. If the board drifts (for example after the token expired), run the workflow by
+  hand (Actions → Board status → Run workflow, also from the phone) or `utils/github_board/run.sh sync --project <number>`
+  on the laptop: both fix every card at once.
 
 | Label | Board Status | Meaning |
 |---|---|---|
