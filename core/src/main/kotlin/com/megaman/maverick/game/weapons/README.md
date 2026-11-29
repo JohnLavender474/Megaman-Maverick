@@ -40,7 +40,7 @@ flowchart LR
   builds its own windups (its times, sounds and speed) and maps its weapons to them (`Megaman.windupOf`); the
   windup is not a field of the def, so that two players can wind up the same def with different values. The
   player's `WeaponWindupComponent` holds the active windup: a hold of another windup clears the old one first, and
-  a stop clears it. Research and decisions: `docs/mega-refactor/items/188-axe-windup-throw/`.
+  a stop clears it. Research and decisions: `docs/mega-refactor/items/191-axe-windup-throw/`.
 - Owned weapons are not stored. A character owns a weapon of its loadout when the weapon is `alwaysOwned`, when a
   completed level gives it to that character, or when a launch option or a level override gives it. Completed levels
   are shared by all characters, so the save file holds no weapons.

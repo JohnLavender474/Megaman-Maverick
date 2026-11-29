@@ -1,4 +1,4 @@
-# Plan: mega-refactor-188a-axe-windup-throw
+# Plan: mega-refactor-191a-axe-windup-throw
 
 Each group goes to one implementation subagent. Gradle cannot run in this session; CI on the pushed branch checks.
 
@@ -28,5 +28,5 @@ Each group goes to one implementation subagent. Gradle cannot run in this sessio
 ## Group D: wiring and map
 
 9. Preview updatable and the 32 dot sprites in Megaman.
-10. Test map `RefactorTest188.tmx` (`throw_range`, `water`) and `REFACTOR_TEST_188`.
+10. Test map `RefactorTest191.tmx` (`throw_range`, `water`) and `REFACTOR_TEST_191`.
 11. Review, CI, play scripts, draft PR.

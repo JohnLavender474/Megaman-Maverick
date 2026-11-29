@@ -266,9 +266,9 @@ enum class LevelDefinition(
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN }
     ),
-    REFACTOR_TEST_188(
+    REFACTOR_TEST_191(
         type = LevelType.TEST_LEVEL,
-        tmxMapSource = "RefactorTest188.tmx",
+        tmxMapSource = "RefactorTest191.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN }
     ),

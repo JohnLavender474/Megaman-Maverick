@@ -1,11 +1,11 @@
-# 188: Hold-to-aim axe throw on a generic weapon windup
+# 191: Hold-to-aim axe throw on a generic weapon windup
 
-- Status: active
+- Ticket: #395
 - Type: feature
 - Objectives: `O9`, `O1`
 - Depends on: none
 - Related: `024` (weapon defs), `081` (X), `121` (enemy clones of the player)
-- Branches: `mega-refactor-188a-axe-windup-throw`
+- Branches: `mega-refactor-191a-axe-windup-throw`
 
 ## Goal
 

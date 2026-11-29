@@ -1,8 +1,9 @@
-# Process log: mega-refactor-188a-axe-windup-throw
+# Process log: mega-refactor-191a-axe-windup-throw
 
 ## Status
 
 - State: active
+- Ticket: #250
 - Goal: hold-to-aim axe throw with a dotted arc, on a generic per-player weapon windup
 - Brief: in chat (2026-11-26)
 - Done: planning; implementation groups A to D; CI green at `32bc4d1`
@@ -28,3 +29,13 @@
   the sprites in a frame, so it cannot show); on release while running, the frozen run frame 0 shows for one more tick
   (0.125 s frames; cosmetic); the buster's release still stops the global charging sound (old behavior).
 - Draft PR #31 opened; play scripts in `temp/play/`.
+
+## 2026-11-29
+
+- Renumbered from item `188` to item `191` (owner decision 2026-11-29): item `188` on `master` is the dragon
+  mini-boss upgrade. New item ticket #395 from `run.sh new-item`; branch ticket #250 moved under it and renamed
+  `Item 191a`. Branch renamed on GitHub (PR #31 kept) from `mega-refactor-188a-axe-windup-throw`. Item folder,
+  branch folder, test map (`RefactorTest191.tmx`, `REFACTOR_TEST_191`) and the item references in code, tests and
+  docs renamed to match.
+- Merged `origin/master`. Conflicts: `docs/mega-refactor/ITEMS.md` (deleted on `master`, retired by the tickets;
+  taken as deleted) and `objectives/O9-player-experience.md` (items table; kept both sides, row as `191`).

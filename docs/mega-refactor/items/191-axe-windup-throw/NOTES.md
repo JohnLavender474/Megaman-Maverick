@@ -1,4 +1,4 @@
-# Notes: 188 Hold-to-aim axe throw on a generic weapon windup
+# Notes: 191 Hold-to-aim axe throw on a generic weapon windup
 
 Research for this item. Based on `master` at `2189b7a` / `19e713e` (2026-11-26).
 
