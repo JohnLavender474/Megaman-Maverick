@@ -1,6 +1,6 @@
 # 040: Atlas checks and one-command repack (keep TexturePacker)
 
-- Status: idea
+- Ticket: #80
 - Type: tooling
 - Objectives: `O6`
 - Depends on: none

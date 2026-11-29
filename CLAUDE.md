@@ -8,15 +8,15 @@ A multi-branch effort on `engine/` and `core/` is in progress. It includes refac
 
 - All docs for this effort are in `docs/mega-refactor/`. Read `docs/mega-refactor/CLAUDE.md` before you do refactor work.
 - Each item links to at least one objective. Each objective gives the rules that the code must obey, and the current state of each rule.
-- `docs/mega-refactor/ITEMS.md` lists every item and branch with its status. Each item has a folder `docs/mega-refactor/items/<id>-<slug>/`.
+- All work on Maverick is tracked as GitHub tickets on one project board linked to the repo, and each change is reviewed in a pull request linked to its ticket: read `docs/ways-of-working/tickets.md`. Each item has a ticket `Item <id>: ...` and a folder `docs/mega-refactor/items/<id>-<slug>/`.
 - Refactor branches are named `mega-refactor-<id><letter>-<slug>`, for example `mega-refactor-001a-package-rename`.
-- Bugs and behavior questions go in `docs/issues/`, one file each. Read `docs/issues/README.md` first.
+- Bugs and behavior questions are tickets with the label `bug`. Read `docs/issues/README.md` first.
 
 ## Branches
 
 - The main checkout stays on `master`. Never switch branches in it (`git switch`, `git checkout <branch>`).
 - Every other branch goes in its own worktree in `.worktrees/<branch>/` (git-ignored), whatever its type: `git worktree add -b <branch> .worktrees/<branch> master`.
-- `master` itself never goes in a worktree. Work that belongs on `master`, such as `docs/issues/`, is done in the main checkout.
+- `master` itself never goes in a worktree. Work that belongs on `master`, such as a new item folder, is done in the main checkout.
 
 ## Temporary files
 
@@ -60,7 +60,7 @@ Versions are in `gradle.properties` (`projectVersion`, `kotlinVersion`, `gdxVers
 
 Launcher flags are in `DesktopRunner.DesktopAppArgs` (`desktop-common/`). Examples: `--performance low|medium|high`, `--pathfinding async|sync`, `--worldContainer`, `--logLevels debug,log,error`, `--debugShapes`, `--debugPathfinding` (draws the current path of each pathfinding entity as lines), `--poolChecks` (debug: sets each reclaimed `GameObjectPools` scratch to NaN and never reuses it, so code that keeps a scratch shows at once; item `045`), `--fixedStepScalar`, `--loadKeyboardPrefs` (loads the saved keyboard settings at startup, the same as "LOAD SAVED SETTINGS" in the keyboard settings screen; default off), `--resetBindings` (clears the slot settings file at startup, before `--loadKeyboardPrefs` runs), `--interpolation true|false` (default `true`: draws the bodies and the camera between the last 2 physics steps; when the launch gives the flag, the `I` key toggles it live; item `134`). Dev start options (checked by `resolveLaunchOptions`; a bad value exits with code 2): `--level <LevelDefinition>` starts a level; `--screen <ScreenEnum>` opens a screen, and with `--level` it stages that level for the next level start; `--room <name>` (needs `--level`) starts at the first player spawn in that room; `--logTags a,b` or `--logTags all`; `--weapons MOON_SCYTHES,RUSH_JET` or `--weapons all` gives these weapons at start to each character whose loadout lists them (the ids of the `WeaponDef`s, in any case; `all` gives every loadout weapon) (in memory only; the save file does not store weapons); `--heartTanks A,B` or `--heartTanks all` gives these `MegaHeartTank`s and `--healthTanks A,B` or `--healthTanks all` gives these `MegaHealthTank`s full at start (the save file stores tanks, so with either option `saveState()` writes nothing); `--autoPerf false`; `--players 2` adds a second tinted `Megaman` in slot 1, which uses the last connected pad, while slot 0 keeps the keyboard and the other pads (co-op is in progress, see item `047`); `--mode coop|pvp` chooses the `GameMode` of a 2-player session (default `coop`; either value with 1 player is an error; `--players 2` with a level whose `characters` has no `MEGAMAN`, for example `X6_INTRO`, is an error). `--bot follow` puts a bot in slot 1 next to 1 player: it copies player 1's input with a delay (`players/bots/FollowBrain.kt`, item `178`), the session uses the co-op rules with `WARP` at the left and right view edges, slot 0 takes every pad, and the camera follows player 1 only; `--bot` with `--players 2` or `--mode pvp` is an error. A `player` layer spawn can set a `player_2` object property to the spawn point of slot 1, a rectangle in a layer with no builder (for example `player_slot_spawns`); with no property, slot 1 spawns 1 tile to the right, relative to the spawn's `direction`. `--saveFile <name>` reads and writes the save in the preferences file of that name (under `~/.prefs/`) in place of the game's own save file, so a play test can use its own save; a new name starts with no save. `--difficulty normal|hard` sets the `DifficultyMode` at start, after a level's `levelOverride` (a later save load or a choice in the difficulty screen replaces it; the save file stores the difficulty, so with the option `saveState()` writes nothing). `--runType test` is a deprecated alias for `--level TEST_1`.
 
-Python tools in `utils/` (`level_analyzer`, `level_builder`, `diagnostics`, `sprite_slicer`) each have a `run.sh` and a `run_tests.sh`. `utils/tiled_extensions/` holds Tiled editor extensions.
+Python tools in `utils/` (`level_analyzer`, `level_builder`, `diagnostics`, `sprite_slicer`, `github_board`) each have a `run.sh` and a `run_tests.sh`. `utils/tiled_extensions/` holds Tiled editor extensions.
 
 ## Core architecture
 
@@ -166,6 +166,7 @@ The ways of working (the owner's preferences for the approach to a task) are in 
 |---|---|
 | Every task (commits, merges, Gradle, processes) | `docs/ways-of-working/git.md` |
 | Every task (what a report to the owner holds) | `docs/ways-of-working/reports.md` |
+| Every task (tickets, the board, pull requests, merges) | `docs/ways-of-working/tickets.md` |
 | Art: sprites, tiles, backgrounds, art credits | `docs/ways-of-working/art.md` |
 | Frames, atlases, other asset files | `docs/ways-of-working/assets.md` |
 | Helper scripts, generators, drafts | `docs/ways-of-working/temp-files.md` |

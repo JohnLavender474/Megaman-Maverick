@@ -1,6 +1,6 @@
 # 091: Check that a test room loads with no visible game window
 
-- Status: planned
+- Ticket: #131
 - Type: tooling
 - Objectives: `O6`
 - Depends on: none

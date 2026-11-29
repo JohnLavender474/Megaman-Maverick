@@ -1,6 +1,6 @@
 # 177: Backgrounds drawn per room
 
-- Status: idea
+- Ticket: #217
 - Type: feature
 - Objectives: `O9`, `O4`
 - Depends on: none

@@ -1,6 +1,6 @@
 # 015: One entity state machine (enter/update/exit, state-owned timers)
 
-- Status: planned
+- Ticket: #55
 - Type: refactor
 - Objectives: `O1`, `O4`
 - Depends on: none

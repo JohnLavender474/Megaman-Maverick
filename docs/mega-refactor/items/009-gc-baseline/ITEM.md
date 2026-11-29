@@ -1,6 +1,6 @@
 # 009: Allocation and GC baseline per branch
 
-- Status: planned
+- Ticket: #49
 - Type: tooling
 - Objectives: `O5`, `O6`
 - Depends on: none

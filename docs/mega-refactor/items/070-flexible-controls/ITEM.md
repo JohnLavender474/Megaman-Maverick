@@ -1,6 +1,6 @@
 # 070: More flexible controller settings
 
-- Status: idea
+- Ticket: #110
 - Type: feature
 - Objectives: `O9`
 - Depends on: `031`

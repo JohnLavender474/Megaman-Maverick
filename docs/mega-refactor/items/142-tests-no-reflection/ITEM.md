@@ -1,6 +1,6 @@
 # 142: Remove the reflection from `FriendlyFireTest` and `EntityExistenceTest`
 
-- Status: idea
+- Ticket: #182
 - Type: test
 - Objectives: `O6`
 - Depends on: none

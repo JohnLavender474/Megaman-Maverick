@@ -3,6 +3,7 @@
 ## Status
 
 - State: active
+- Ticket: #240
 - Goal: First round of NES-style art for the intro story slides: the city by day, dusk and night, and the exploding city with a billboard screen and a screen carried by a flying Met, as exported layers.
 - Done: item `187` and this folder created on `master`; the art, the previews and the style guide added; draft PR opened (brief: in chat, `claude-web.md`).
 - Next: the owner's review of the PR; then a round that converts the art to the NES master palette and draws slides 2, 3, 4, 6 and 7.

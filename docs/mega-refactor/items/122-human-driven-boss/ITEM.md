@@ -1,6 +1,6 @@
 # 122: Human-driven boss
 
-- Status: idea
+- Ticket: #162
 - Type: feature
 - Objectives: `O8`, `O2`
 - Depends on: `102`
