@@ -351,8 +351,8 @@ The owner reviews the branch diff in its GitHub pull request, at the same time a
 2026-11-28; it replaces Diffity, in Claude Code on the laptop and in Claude on the web). The steps are in
 "Pull requests" in `docs/ways-of-working/tickets.md`:
 
-1. Commit and push all branch work. Mark the pull request ready for review, set the branch ticket to
-   `status:review`, and give the link with the list of checks.
+1. Commit and push all branch work. Mark the pull request ready for review (the board workflow sets the branch
+   ticket to `status:review`), and give the link with the list of checks.
 2. When the owner says that the comments are ready, fix them in new commits, push, and reply to each thread.
 3. A fix that changes code that a manual check runs means that the owner runs that check again. Say which checks.
    While the review is open, give the pull request link again at the end of each message that reports a set of

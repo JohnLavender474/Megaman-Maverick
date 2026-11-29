@@ -13,10 +13,12 @@ history; `docs/issues/README.md` maps each old bug file to its ticket.
   workflow adds every issue and pull request of the repo, so a new ticket needs no step to reach it.
 - The board's Status column has `Idea`, `Planned`, `Blocked`, `In progress`, `In review`, `Done` and `Dropped`.
 - **The `status:<s>` label is the source of truth**, because every session can set a label through the REST API. The
-  board's Status field needs GraphQL, which Claude on the web cannot use. GitHub's own workflows set `Done` when a
-  ticket closes. For the rest, run `utils/github_board/run.sh sync --project <number>` on the laptop after a session that
-  changed labels (it also adds any ticket that the board missed). In Claude on the web, set the label and say in the
-  report that the board syncs on the next laptop run.
+  board's Status field needs GraphQL, which Claude on the web cannot use. The workflow
+  `.github/workflows/board-status.yml` sets the Status field within seconds of each label change, close or reopen
+  (and adds a ticket that the board missed), with the repo secret `PROJECT_TOKEN` and the repo variable
+  `PROJECT_NUMBER`. When a pull request is marked ready for review, the same workflow gives the tickets it closes
+  `status:review`. If the board drifts (for example after the token expired), run
+  `utils/github_board/run.sh sync --project <number>` on the laptop to fix every card at once.
 
 | Label | Board Status | Meaning |
 |---|---|---|
@@ -91,7 +93,7 @@ gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=tr
 - The rest of the body: the goal, the contract checks and their result, the decisions made without the owner, the
   play checks, and a link to `SCOPE.md`.
 - When the work is ready for the owner, mark the pull request ready for review (`POST .../pulls/<n>/ccr/ready_for_review`
-  in cloud sessions), set the ticket to `status:review`, and give the link with the play checks.
+  in cloud sessions; the workflow then sets its tickets to `status:review`), and give the link with the play checks.
 - **Review rounds.** The owner comments on the pull request. Read the comments with
   `gh api $R/pulls/<n>/comments`, `.../issues/<n>/comments` and `.../pulls/<n>/reviews` (threads in cloud sessions:
   `GET .../pulls/<n>/ccr/review_threads`). Fix them in new commits on the branch and push: the pull request keeps the

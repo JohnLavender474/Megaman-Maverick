@@ -7,6 +7,8 @@ web. Run this after a session that changed labels, or any time the board looks o
 that are missing from the board.
 
 Usage: sync_status.py --owner JohnLavender474 --project <number> [--repo Megaman-Maverick] [--dry-run]
+       sync_status.py ... --issue <n>       # one ticket only (the workflow .github/workflows/board-status.yml)
+       sync_status.py ... --pr-ready <n>    # a PR is ready for review: its linked tickets get status:review
 """
 import argparse
 import json
@@ -77,6 +79,84 @@ SET = """mutation($p: ID!, $i: ID!, $f: ID!, $o: String!) {
     projectV2Item { id } } }"""
 
 
+ONE = """
+query($owner: String!, $repo: String!, $number: Int!) {
+  repository(owner: $owner, name: $repo) { issue(number: $number) {
+    id number state stateReason labels(first: 30) { nodes { name } }
+    projectItems(first: 20) { nodes { id project { id number }
+      fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } } } }
+  } }
+}"""
+
+FIELD = """
+query($owner: String!, $number: Int!) {
+  user(login: $owner) { projectV2(number: $number) {
+    id field(name: "Status") { ... on ProjectV2SingleSelectField { id options { id name } } }
+  } }
+}"""
+
+PR_LINKS = """
+query($owner: String!, $repo: String!, $number: Int!) {
+  repository(owner: $owner, name: $repo) { pullRequest(number: $number) {
+    closingIssuesReferences(first: 10) { nodes { number labels(first: 30) { nodes { name } } } }
+  } }
+}"""
+
+
+def rest(*args):
+    out = subprocess.run(["gh", "api", *args], capture_output=True, text=True)
+    if out.returncode != 0:
+        sys.exit(out.stderr.strip())
+
+
+def check_options(project):
+    options = {o["name"]: o["id"] for o in project["field"]["options"]}
+    missing = sorted((set(LABEL_TO_STATUS.values()) | {"Done"}) - set(options))
+    if missing:
+        sys.exit(f"Add these Status options to the board first: {', '.join(missing)}")
+    return options
+
+
+def sync_one(a):
+    project = graphql(FIELD, owner=a.owner, number=a.project)["user"]["projectV2"]
+    options = check_options(project)
+    issue = graphql(ONE, owner=a.owner, repo=a.repo, number=a.issue)["repository"]["issue"]
+    if issue is None:
+        print(f"#{a.issue} is a pull request or does not exist; nothing to do")
+        return
+    item = next((i for i in issue["projectItems"]["nodes"] if i["project"]["number"] == a.project), None)
+    if item is None:
+        print(f"add #{a.issue}")
+        if a.dry_run:
+            return
+        item = graphql(ADD, p=project["id"], c=issue["id"])["addProjectV2ItemById"]["item"]
+        item["fieldValueByName"] = None
+    labels = {l["name"] for l in issue["labels"]["nodes"]}
+    want = desired_status(issue["state"], issue["stateReason"], labels)
+    have = (item.get("fieldValueByName") or {}).get("name")
+    if want and want != have:
+        print(f"#{a.issue}: {have} -> {want}")
+        if not a.dry_run:
+            graphql(SET, p=project["id"], i=item["id"], f=project["field"]["id"], o=options[want])
+    else:
+        print(f"#{a.issue}: {have} (no change)")
+
+
+def pr_ready(a):
+    pr = graphql(PR_LINKS, owner=a.owner, repo=a.repo, number=a.pr_ready)["repository"]["pullRequest"]
+    for issue in pr["closingIssuesReferences"]["nodes"]:
+        labels = {l["name"] for l in issue["labels"]["nodes"]}
+        if "status:review" in labels:
+            continue
+        print(f"#{issue['number']}: status:review")
+        if a.dry_run:
+            continue
+        for old in labels:
+            if old.startswith("status:"):
+                rest(f"repos/{a.owner}/{a.repo}/issues/{issue['number']}/labels/{old}", "-X", "DELETE")
+        rest(f"repos/{a.owner}/{a.repo}/issues/{issue['number']}/labels", "-X", "POST", "-f", "labels[]=status:review")
+
+
 def paged(query, path, **variables):
     cursor = None
     while True:
@@ -99,16 +179,21 @@ def main():
     ap.add_argument("--project", type=int, required=True)
     ap.add_argument("--repo", default="Megaman-Maverick")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--issue", type=int)
+    ap.add_argument("--pr-ready", type=int)
     a = ap.parse_args()
+    if a.issue:
+        sync_one(a)
+        return
+    if a.pr_ready:
+        pr_ready(a)
+        return
 
     items, project = [], None
     for data, nodes in paged(PROJECT, ["user", "projectV2", "items"], owner=a.owner, number=a.project):
         project = data["user"]["projectV2"]
         items += nodes
-    options = {o["name"]: o["id"] for o in project["field"]["options"]}
-    missing = sorted((set(LABEL_TO_STATUS.values()) | {"Done"}) - set(options))
-    if missing:
-        sys.exit(f"Add these Status options to the board first: {', '.join(missing)}")
+    options = check_options(project)
 
     on_board = {i["content"]["id"] for i in items if i["content"]}
     for _, nodes in paged(REPO_ISSUES, ["repository", "issues"], owner=a.owner, repo=a.repo):

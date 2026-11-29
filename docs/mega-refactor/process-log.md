@@ -3186,8 +3186,8 @@ newest entry at the bottom.
   Claude on the web. Retired: `ITEMS.md` (one ticket per item, `Item <id>: ...`, and per open branch, a sub-issue
   `Item <id><letter>: ...`), the bug files of `docs/issues/` (bug tickets; `docs/issues/README.md` keeps the rules and
   maps each old file to its ticket), and Diffity (pull request review). The `status:<s>` label is the source of
-  truth, because the board's Status field needs GraphQL, which cloud sessions cannot use; `utils/github_board/`
-  syncs the board from the labels on the laptop, and `run.sh new-item` gives a new item the next free ID with no race between parallel sessions (the ticket is made first, as a placeholder, and the ID comes from the tickets with a lower number). Merges use the pull request's squash merge, so GitHub closes the
+  truth, because the board's Status field needs GraphQL, which cloud sessions cannot use; the workflow `board-status.yml` sets the board's Status from each label change (with a repo
+  secret `PROJECT_TOKEN`), `utils/github_board/run.sh sync` fixes every card at once from the laptop, and `run.sh new-item` gives a new item the next free ID with no race between parallel sessions (the ticket is made first, as a placeholder, and the ID comes from the tickets with a lower number). Merges use the pull request's squash merge, so GitHub closes the
   ticket. New `docs/ways-of-working/tickets.md`; changes in `mega-refactor/CLAUDE.md`, `claude-web.md`, `reports.md`,
   `issues/README.md`, `ROADMAP.md`, the templates and the root `CLAUDE.md`. Each `ITEM.md` has a `Ticket:` line in
   place of its status line. Old branch folders that mention Diffity or `ITEMS.md` stay as history. The tickets were

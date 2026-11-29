@@ -10,8 +10,7 @@ A report holds only these 3 parts, and each part only when it has content:
 2. **Decisions made without the owner.** One line each: the choice and the reason. A failure, a blocked step or a
    skipped step counts as a decision and stays in the report.
 3. **Where to look.** The pull request link, a ticket link, an Artifact or Docs link, or an image: its absolute path
-   on the laptop, or the image sent to the chat in Claude on the web or mobile (`claude-web.md`). When labels changed
-   in Claude on the web, add that the board syncs on the next laptop run (`tickets.md`).
+   on the laptop, or the image sent to the chat in Claude on the web or mobile (`claude-web.md`).
 
 Leave out:
 

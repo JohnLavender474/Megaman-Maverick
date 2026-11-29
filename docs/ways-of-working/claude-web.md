@@ -2,7 +2,7 @@
 
 Read this file when the session runs in Claude on the web or the phone (a cloud session that the owner reads in the
 chat), not in Claude Code on the owner's laptop. It replaces the steps of the process that need a laptop: the HTML
-brief, a local play test, the board's Status field.
+brief, a local play test.
 
 2026-11-25, owner (session of `078h`, from the phone): the brief as an HTML page and the Diffity review work only in
 Claude Code on a laptop or PC. On the web and mobile, surface simple docs or artifacts here in the chat, and do the
@@ -23,8 +23,8 @@ owner reads in the Claude app. When in doubt, ask once.
 3. **Where to look.** A pull request link, an Artifact or Docs link, or an image sent to the chat. Never a
    `localhost` URL.
 4. **Tickets and pull requests** are the same as on the laptop (`tickets.md`; GitHub GraphQL is blocked here, which
-   is why every command there is REST). Two differences: set a ticket's `status:` label and leave the board's Status
-   field to the next laptop sync, and do not merge a pull request unless the owner says so or approves it.
+   is why every command there is REST). One difference: do not merge a pull request unless the owner says so or
+   approves it.
 5. **No play test in the cloud.** The session has no window. Give the play checks as text. The PR stays open until
    the owner reports that the play test passed or says otherwise.
 6. **Automated checks.** The Gradle checks may not run in the cloud: on 2026-11-25 the proxy blocked
