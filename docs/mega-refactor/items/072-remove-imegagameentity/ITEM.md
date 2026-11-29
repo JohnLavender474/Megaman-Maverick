@@ -1,6 +1,6 @@
 # 072: Remove `IMegaGameEntity`
 
-- Status: planned
+- Ticket: #112
 - Type: refactor
 - Objectives: `O1`
 - Depends on: `016`

@@ -3,6 +3,7 @@
 ## Status
 
 - State: blocked (the branch does not exist yet)
+- Ticket: #231
 - Goal: add the engine host contract (`IMaverickGame` and `MaverickGame`).
 - Done: research (`items/001-maverick-engine/NOTES.md`); draft `docs/SCOPE.md`.
 - Next: wait for `016`. Then the user answers the open questions and approves the scope.

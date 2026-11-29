@@ -1,6 +1,6 @@
 # 106: Make a new line in the known-failures list visible
 
-- Status: idea
+- Ticket: #146
 - Type: test
 - Objectives: `O6`
 - Depends on: `004`

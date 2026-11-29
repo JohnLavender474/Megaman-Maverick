@@ -71,7 +71,7 @@ Audit of `master` at `30d88f0b7`, 2026-11-01. Counts are `grep` or script result
 
 | Item | Status | Note |
 |------|--------|------|
-| `007` | planned | [Versioned JSON save slots with legacy import](../items/007-json-save-slots/ITEM.md) (main) |
+| `007` | planned | [JSON save slots](../items/007-json-save-slots/ITEM.md) (main) |
 | `034` | planned | [Persisted settings file](../items/034-persisted-settings/ITEM.md) (main) |
 | `070` | idea | [More flexible controller settings](../items/070-flexible-controls/ITEM.md) (main) |
 | `076` | done | [Better tileset art for every level](../items/076-final-stage-tileset/ITEM.md) (main) |
@@ -97,6 +97,9 @@ Audit of `master` at `30d88f0b7`, 2026-11-01. Counts are `grep` or script result
 | `177` | idea | [Backgrounds drawn per room](../items/177-backgrounds-per-room/ITEM.md) (main) |
 | `183` | active | [NES-faithful rotation: no sprite drawn at an angle that is not a multiple of 90](../items/183-nes-faithful-rotation/ITEM.md) (main) |
 | `184` | dropped | [Keep button taps that are shorter than one frame](../items/184-sub-frame-taps/ITEM.md) (main) |
+| `187` | active | [Intro story screen and main menu overhaul](../items/187-intro-story-and-menu/ITEM.md) (main) |
+| `189` | planned | [Villain and dog boss fight (two phases)](../items/189-villain-and-dog-fight/ITEM.md) |
+| `190` | active | [Rush in the game: Rush abilities call Rush down to join Mega Man](../items/190-rush/ITEM.md) |
 
 ## Gaps with no item
 

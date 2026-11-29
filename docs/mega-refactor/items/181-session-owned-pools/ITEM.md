@@ -1,6 +1,6 @@
 # 181: Entity pools and factories owned by the session
 
-- Status: idea
+- Ticket: #221
 - Type: refactor
 - Objectives: `O1`, `O6`
 - Depends on: none

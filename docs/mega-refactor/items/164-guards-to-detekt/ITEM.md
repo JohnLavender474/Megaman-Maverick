@@ -1,6 +1,6 @@
 # 164: Move the text-scan guards to detekt
 
-- Status: idea
+- Ticket: #204
 - Type: tooling
 - Objectives: `O6`, `O2`, `O5`
 - Depends on: `161`

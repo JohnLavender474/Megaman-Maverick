@@ -1,6 +1,6 @@
 # 116: Body senses as typed state, then a sense history
 
-- Status: idea
+- Ticket: #156
 - Type: refactor
 - Objectives: `O1`, `O5`
 - Depends on: none

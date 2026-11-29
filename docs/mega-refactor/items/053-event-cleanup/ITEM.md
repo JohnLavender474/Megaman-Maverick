@@ -1,6 +1,6 @@
 # 053: Clean up event-driven logic
 
-- Status: idea
+- Ticket: #93
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none

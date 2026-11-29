@@ -1,6 +1,6 @@
 # 186: A remote bot connector: outside programs drive a player and read the world
 
-- Status: idea
+- Ticket: #392
 - Type: feature
 - Objectives: `O8`, `O6`, `O2`
 - Depends on: `178` (branch `178a` merged; the bot input seam)

@@ -1,6 +1,6 @@
 # 151: Rename the level progress vocabulary from "defeated" to "completed"
 
-- Status: done
+- Ticket: #191
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none

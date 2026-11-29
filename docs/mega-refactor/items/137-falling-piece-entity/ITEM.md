@@ -1,6 +1,6 @@
 # 137: One falling-piece entity in place of `DebrisPiece`, `BlockPiece` and `WoodCratePiece`
 
-- Status: done
+- Ticket: #177
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none

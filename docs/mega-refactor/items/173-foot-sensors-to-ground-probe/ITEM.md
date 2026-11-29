@@ -1,6 +1,6 @@
 # 173: Copied foot-sensor pairs to `GroundProbe`
 
-- Status: idea
+- Ticket: #213
 - Type: refactor
 - Objectives: `O1`, `O4`
 - Depends on: none

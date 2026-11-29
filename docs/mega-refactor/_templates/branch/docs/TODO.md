@@ -7,7 +7,8 @@ Loose tasks that are not steps in `PLAN.md`.
 ## Backlog candidates
 
 Ideas found during this branch that are out of scope. When the branch merges, make each one a
-new item on `master` (a row in `ITEMS.md` and a folder in `items/`).
+new item: a ticket and a folder in `items/` on `master` (or file the ticket at once and leave the folder to the
+merge).
 
 ## Bug candidates
 

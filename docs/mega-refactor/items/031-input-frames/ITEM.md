@@ -1,6 +1,6 @@
 # 031: Input frames per player (`InputFrame`), devices and bindings
 
-- Status: done
+- Ticket: #71
 - Type: refactor
 - Objectives: `O2`, `O9`
 - Depends on: `029`

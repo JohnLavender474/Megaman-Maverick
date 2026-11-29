@@ -1,6 +1,6 @@
 # 098: Typed fixture and body state in place of property bags
 
-- Status: idea
+- Ticket: #138
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none

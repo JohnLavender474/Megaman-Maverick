@@ -1,6 +1,6 @@
 # 002: CI on every branch, one Gradle job, aligned test libraries
 
-- Status: done
+- Ticket: #42
 - Type: tooling
 - Objectives: `O6`
 - Depends on: none

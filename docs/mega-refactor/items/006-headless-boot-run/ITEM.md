@@ -1,6 +1,6 @@
 # 006: Headless boot-and-run per level (stage A)
 
-- Status: idea
+- Ticket: #46
 - Type: test
 - Objectives: `O6`
 - Depends on: `002`, `004`, `010a`, `181`

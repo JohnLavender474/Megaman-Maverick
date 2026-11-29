@@ -1,6 +1,6 @@
 # 026: Per-level render layers and an allocation-free draw queue
 
-- Status: planned
+- Ticket: #66
 - Type: refactor
 - Objectives: `O5`, `O4`
 - Depends on: none

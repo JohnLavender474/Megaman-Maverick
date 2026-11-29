@@ -1,6 +1,6 @@
 # 083: `PathfinderResult.targetReached` means what it says
 
-- Status: done
+- Ticket: #123
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none

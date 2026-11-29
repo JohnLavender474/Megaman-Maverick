@@ -1,6 +1,6 @@
 # 161: A type-aware check for direct random calls
 
-- Status: done
+- Ticket: #201
 - Type: tooling
 - Objectives: `O6`, `O2`
 - Depends on: `011`

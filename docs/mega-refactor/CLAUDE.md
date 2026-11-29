@@ -38,7 +38,7 @@ Rules:
 | Path | Purpose | Who changes it |
 |------|---------|----------------|
 | `CLAUDE.md` | This file. Rules for the effort. | `master` only |
-| `ITEMS.md` | The index: one table of items and one table of branches, with status and dates. Nothing else. | `master` only |
+| (GitHub) | The tickets and the project board replace the old `ITEMS.md` index: one ticket per item, per open branch and per bug, with its status label (`docs/ways-of-working/tickets.md`). | any session |
 | `ROADMAP.md` | The recommended order of the work: stages and parallel tracks. Advice, not a rule. | `master` only |
 | `process-log.md` | One entry for each merged or dropped branch, and for each docs change to the setup. | `master` only |
 | `objectives/README.md` | The index of objectives and the always-on rules. | `master` only |
@@ -56,12 +56,12 @@ Context length costs the most tokens: each request reads the whole conversation 
 accepted the recommendation, 2026-11-19, from a usage scan of 2026-10-19 to 2026-11-19). So:
 
 - **One session per phase.** The phases of a branch are: planning (scan to the owner's answers
-  and the plan), implementation, review and play test (with the Diffity rounds), and merge. At
+  and the plan), implementation, review and play test (with the pull request review rounds), and merge. At
   the end of a phase, bring the branch docs and the status block of the branch `process-log.md`
   up to date. Then tell the owner to start a new session (`/clear`), and give a one-line prompt
   to continue, for example `Continue 079a: implementation, from PLAN.md step 1.` The new session
   reads this file and the branch folder, not the old conversation. A phase that grows very long
-  (for example many Diffity rounds) can also end early in the same way.
+  (for example many review rounds) can also end early in the same way.
 - **Implementation subagents take a group of steps.** Give one subagent a group of plan steps
   that touch the same files (about 3 to 5 steps), not the whole branch. The main session checks
   the result of each group before it dispatches the next group to a new subagent.
@@ -71,7 +71,7 @@ accepted the recommendation, 2026-11-19, from a usage scan of 2026-10-19 to 2026
 An objective is a larger result that items serve. Its rules say what must stay true in the code
 for the objective to stay possible.
 
-- Each item has at least one objective, in the `Objectives:` line of `ITEM.md` and in `ITEMS.md`.
+- Each item has at least one objective, in the `Objectives:` line of `ITEM.md` and as labels on its ticket.
   The first ID is the main objective. If no objective fits, ask the owner.
 - A branch reads `objectives/README.md` and the file of each objective that its item links. It does
   not read the other objective files.
@@ -91,7 +91,7 @@ for the objective to stay possible.
 - An item is one feature or change. It can need more than one branch.
 - Each item has a 3-digit ID (`001`, `002`, ...) and a short kebab-case slug. The folder is
   `items/<id>-<slug>/`, for example `items/016-narrow-services/`.
-- Give a new item the next free ID. Never reuse an ID. A dropped item keeps its ID and folder.
+- A new item gets the next free ID from the helper `utils/github_board/run.sh new-item` (see "New item"), never a number picked by hand. Never reuse an ID. A dropped item keeps its ID and folder.
 - `000` is reserved for the bug list (see "Bugs").
 - When an item is too big or too vague, split it into new items and set the old item to
   `dropped` with a pointer to the new IDs.
@@ -108,39 +108,31 @@ for the objective to stay possible.
   `mega-refactor-051-fix-scroll-room-scope`. It has no letter. It merges back into the parent branch, as a branch of the item does
   (owner decision, 2026-10-31).
 
-## Statuses
+## Tickets and statuses
 
-Item statuses:
+Every item and every branch that is not merged or dropped has a ticket on the Maverick board. The titles, labels,
+status labels and commands are in `docs/ways-of-working/tickets.md`; read it before you create or change a ticket.
 
-| Status | Meaning |
-|--------|---------|
-| `idea` | Under discussion. Not agreed yet. |
-| `planned` | Agreed, but no branch exists yet. |
-| `active` | At least one branch of the item exists. |
-| `done` | All branches that the item needs merged. |
-| `dropped` | Abandoned. `ITEM.md` gives the reason. |
+- Item ticket: `Item <id>: <name>`, with the labels `mega-refactor`, `item`, `type:<type>`, its objective IDs and
+  `status:<s>`. Its body gives "Depends on" (the items that must be done first) and links `ITEM.md`.
+- Branch ticket: `Item <id><letter>: <goal>`, a sub-issue of the item ticket, with `mega-refactor`, `branch` and
+  `status:<s>`. A fix branch of an item (`mega-refactor-<id>-fix-<slug>`) is a branch ticket `Item <id>-fix: <goal>`.
+- `ITEM.md` has a `Ticket: #<n>` line in place of a status line, and each branch `process-log.md` status block has a
+  `Ticket: #<n>` line. The status itself lives only on the ticket.
+- Started and finished dates are the dates GitHub records when a branch ticket opens and closes, and when its pull
+  request merges.
 
-Branch statuses:
+Item statuses: `idea`, `planned`, `active` (at least one branch exists), `done` (all branches that the item needs
+merged; the ticket is closed as completed) and `dropped` (closed as not planned; `ITEM.md` gives the reason).
 
-| Status | Meaning |
-|--------|---------|
-| `planned` | Agreed, but the branch does not exist yet. |
-| `blocked` | It waits for other items or branches. `process-log.md` names them. |
-| `active` | The branch exists and work is in progress. |
-| `tentative` | Implemented, but not merged. The owner holds it until a design decision; `process-log.md` gives the reason. The worktree stays. |
-| `merged` | The branch merged into `master`. |
-| `dropped` | The branch was abandoned. |
-
-## `ITEMS.md` columns
-
-- **Objectives:** the objective IDs of the item. The first is the main objective.
-- **Depends on:** the items that must be done first.
-- **Started:** the date the first branch of the item (or the branch) was created.
-- **Finished:** the date the item was done or dropped (or the branch merged or dropped).
+Branch statuses: `planned`, `blocked` (`process-log.md` names what it waits for), `active`, `review` (the pull
+request is ready for the owner), `tentative` (implemented, but the owner holds it until a design decision;
+`process-log.md` gives the reason and the worktree stays), `merged` (the ticket is closed as completed) and `dropped`
+(closed as not planned).
 
 ## Decisions and open questions
 
-Do not put decisions in `ITEMS.md`. An owner decision goes in the "Decisions" section of the
+Do not put decisions in a ticket. An owner decision goes in the "Decisions" section of the
 `ITEM.md` it affects, with the date. A decision that affects several items goes in each of them.
 An open question goes in "Open questions" of the `ITEM.md`. Once a branch exists, decisions about
 that branch's work go in its `docs/NOTES.md` under "Decisions".
@@ -151,8 +143,10 @@ that branch's work go in its `docs/NOTES.md` under "Decisions".
 
 Do these steps in a docs-only commit directly on `master`:
 
-1. Copy `_templates/item/` to `items/<id>-<slug>/` and fill in `ITEM.md`, with its objectives.
-2. Add a row to the items table in `ITEMS.md`.
+1. Run `utils/github_board/run.sh new-item ... --folder <repo root>` from the main checkout (see
+   `docs/ways-of-working/tickets.md`). It creates the item ticket with the next free ID and copies `_templates/item/`
+   to `items/<id>-<slug>/`, with the ID, the ticket, the type, the objectives and the goal filled in.
+2. Fill in the rest of `ITEM.md`.
 3. Add a row to the "Items" table of each linked objective.
 
 ### Prepare a branch folder ahead of time
@@ -163,9 +157,9 @@ on `master`:
 
 1. Copy `_templates/branch/` to `items/<id>-<slug>/branches/<branch>/`. Replace `<branch>` in the
    files.
-2. Set the status block in the branch `process-log.md` to `planned` or `blocked`, and add an
+2. Create the branch ticket as a sub-issue of the item ticket, with `status:planned` or `status:blocked`.
+3. Set the status block in the branch `process-log.md` to `planned` or `blocked`, with its `Ticket:` line, and add an
    entry that says no branch exists yet.
-3. Add a row to the branches table in `ITEMS.md` with the status `planned` or `blocked`.
 
 A draft `SCOPE.md` written ahead of time still goes through the brief (see "Planning").
 
@@ -187,9 +181,12 @@ Do these steps in a docs-only commit directly on `master`:
 
 1. If the branch folder does not exist yet, create it as in "Prepare a branch folder ahead of
    time".
-2. In `ITEMS.md`, set the branch row to `active` and fill in its start date. If this is the
-   item's first branch, set the item to `active` and fill in its start date.
+2. Set the branch ticket to `status:active`. If this is the item's first branch, set the item ticket to
+   `status:active`.
 3. In `ITEM.md`, list the branch under "Branches".
+
+After the first push of the branch, open its draft pull request with `Closes #<branch ticket>` (see
+`docs/ways-of-working/tickets.md`).
 
 Then create the branch from `master` in its own worktree (see "Worktrees"). If the item uses a parent branch, create
 the branch from the parent branch instead.
@@ -283,12 +280,14 @@ approval, but write the reason in the process log.
   uses, goes on the draw side (`SpritesComponent`, `GameSprite`, the sprites system), not on the
   body (owner decision, 2026-11-09, `134b` D1). When a design puts state of one concern on a type
   of another concern, name it as a decision in the brief.
-- On the branch, write docs only inside the branch folder. Do not edit `ITEMS.md`, `ITEM.md`,
+- On the branch, write docs only inside the branch folder. Do not edit `ITEM.md`,
   the item `NOTES.md` or other top-level files on the branch. Then two active branches cannot
   conflict in the docs.
 - Keep the status block at the top of the branch `process-log.md` up to date.
 - Add a dated entry to the branch `process-log.md` for each work session.
 - Put other docs (design notes, decisions, TODO lists) in the branch `docs/`.
+- Tickets are not files, so a branch may change its own ticket and its item's ticket (status label, a comment) at
+  any time.
 - If you find a new idea that is out of scope, write it in the branch `docs/TODO.md` under
   "Backlog candidates". If you find a bug, write it under "Bug candidates".
 - A very small quality-of-life change that is out of scope (for example a run script option or a
@@ -344,51 +343,32 @@ makes sure that **every** manual check in the contract will compile, launch and 
      describes, and the expected result follows from the code.
 4. Fix each real finding, run the automated checks again, and review the fixed parts again.
 5. Write the result in the branch process log: the agents, the findings and the fixes. Then give
-   the owner the list of checks (see "Test maps"), and open the diff review (see "Diff review").
+   the owner the list of checks (see "Test maps"), and mark the pull request ready for review (see "Diff review").
 
 ### Diff review
 
-In Claude on the web or mobile there is no Diffity: the review is a GitHub pull request, see
-`docs/ways-of-working/claude-web.md`. (TODO, owner 2026-11-25: Claude Code may use pull requests in place of
-Diffity too; then this section changes.)
+The owner reviews the branch diff in its GitHub pull request, at the same time as the play test (owner decision,
+2026-11-28; it replaces Diffity, in Claude Code on the laptop and in Claude on the web). The steps are in
+"Pull requests" in `docs/ways-of-working/tickets.md`:
 
-The owner reviews the branch diff in Diffity, at the same time as the play test (owner decision,
-2026-11-07). Diffity shows the diff in the browser with anchored comment threads. The global
-skills `diffity-open`, `diffity-resolve` and `diffity-review` give the commands and the rules.
-
-1. Commit all branch work before you open it. When you give the owner the play checks, open the
-   review with `diffity-open` from the branch worktree. The base is the merge base with the merge
-   target (`master`, or the item's parent branch). Give the URL with the list of checks.
-   When the owner asks for the Diffity link, give the link of the review of the current worktree:
-   the full URL with the base, `http://localhost:<port>/diff?ref=<merge-base SHA>` (owner decision,
-   2026-11-18). The bare `/diff` URL shows only uncommitted changes. Find the instance with
-   `diffity list --json` (match `repoRoot`), or start it with `diffity-open`.
-2. When the owner says that the comments are ready, handle them with `diffity-resolve`. The fixes
-   stay uncommitted until the round ends: a commit hides the open threads.
-3. A fix that changes code that a manual check runs means that the owner runs that check again.
-   Say which checks.
-   While the review is open, give the Diffity URL again at the end of each message that reports a
-   set of changes, fixes or a review result (owner decision, 2026-11-09). The owner must not have to
-   scroll back for it.
-4. When the owner says that the review is done, commit the fixes, run the automated checks again,
-   and stop the Diffity server.
-5. Write each round in the branch process log: the number of threads and what was done with them
-   (fixed, answered, decided by the owner, dismissed).
-
-Use `diffity-review` (Claude's own comments in the diff) only when the owner asks for it. The
-review before the play test stays the review by subagents.
+1. Commit and push all branch work. Mark the pull request ready for review (the board workflow sets the branch
+   ticket to `status:review`), and give the link with the list of checks.
+2. When the owner says that the comments are ready, fix them in new commits, push, and reply to each thread.
+3. A fix that changes code that a manual check runs means that the owner runs that check again. Say which checks.
+   While the review is open, give the pull request link again at the end of each message that reports a set of
+   changes, fixes or a review result.
+4. Write each round in the branch process log: the number of threads and what was done with them.
 
 ### Branch merge
 
 1. Do the checks in the branch contract: the automated checks, the review before the
-   play test, and then the user's play test and diff review. Write the result in the branch
-   process log.
+   play test, and then the user's play test and the pull request review. Write the result in the
+   branch process log.
 2. **Merge approval.** When the owner reports that the play test passed and adds no other
    request, remark or question, that report is the approval to merge (owner decision,
-   2026-11-06). Do not ask "may I merge?". Go on with the merge. When the owner reports a
+   2026-11-06). An approving review of the pull request is also the approval. Do not ask "may I merge?". Go on with the merge. When the owner reports a
    problem, asks for a change or asks a question, do not merge: handle it first. Also do not
-   merge while the diff review has open threads (`diffity agent list --status open` in the
-   worktree) or uncommitted fixes. Ask the owner about them first. The approval
+   merge while the pull request has open review threads or the branch has unpushed fixes. Ask the owner about them first. The approval
    covers only the branch that the owner tested, also when branches run in parallel. Merge only
    one branch at a time. If `master` changed since the branch last took it in, compare the two
    (`git diff --stat <branch>...master`):
@@ -416,22 +396,21 @@ review before the play test stays the review by subagents.
 
      Tell the owner what you found (the files, the branches and the risk) and give options
      with a recommendation.
-3. Squash-merge the branch into `master`. Do not carry the branch commits over. From the main
-   checkout: `git merge --squash <branch>`, then one commit named after the branch goal. List
-   the main changes in the commit message.
+3. Squash-merge the pull request (`merge_method=squash`, see "Merge" in `docs/ways-of-working/tickets.md`), with
+   one commit named after the branch goal that lists the main changes. Do not carry the branch commits over. Then
+   bring the main checkout up to date with `origin/master`. GitHub closes the branch ticket.
 4. If the branch has a mechanical commit that `.git-blame-ignore-revs` lists (for example a
    rename), replace its branch SHA in that file with the SHA of the squash commit, in a
    separate commit on `master`. Branch SHAs do not exist on `master` after a squash.
 5. On `master`, add an entry to `process-log.md`. Use the entry format in that file.
-6. On `master`, in `ITEMS.md`, set the branch row to `merged` and fill in its finish date. If
-   the item needs no more branches, set the item to `done` and fill in its finish date. In
-   `ROADMAP.md`, remove what the branch finished.
-7. Make each "Backlog candidate" from the branch `docs/TODO.md` a new item (see "New item").
-   File each "Bug candidate" (see "Bugs").
+6. Check that the branch ticket is closed. If the item needs no more branches, close the item ticket as completed
+   and remove its status label. In `ROADMAP.md`, remove what the branch finished.
+7. Make each "Backlog candidate" from the branch `docs/TODO.md` a new item (see "New item"), unless the branch
+   already filed it. File each "Bug candidate" as a bug ticket (see "Bugs").
    On `master`, update "Current state" and "Redo risk" in the file of each objective that the item
    links, and the status in `objectives/README.md` if it changes.
 8. Remove the worktree (`git worktree remove .worktrees/<branch>`). Then delete the branch with
-   `git branch -D <branch>`: after a squash, git does not see the branch as merged, so `-d`
+   `git branch -D <branch>` (and the remote branch with `git push origin --delete <branch>`): after a squash, git does not see the branch as merged, so `-d`
    refuses. If an empty folder stays behind (Gradle can leave an empty `.gradle` folder in it),
    remove it with `rmdir .worktrees/<branch>/.gradle .worktrees/<branch>`. `rmdir` removes only
    empty folders, so it cannot delete files.
@@ -447,12 +426,12 @@ An item that uses a parent branch (see "Item start: merge target") collects its 
 
 - **Name and worktree:** `mega-refactor-<id>-master`, for example `mega-refactor-016-master`, in
   `.worktrees/mega-refactor-<id>-master/`. Create it from `master` when the item starts, in the same docs-only commit
-  as the first branch start. Add a row for it in the branches table of `ITEMS.md` and list it under "Branches" in
+  as the first branch start. It has no ticket of its own (the item ticket stands for it); list it under "Branches" in
   `ITEM.md`. It has no branch folder of its own; its history is in the folders of its branches and in `process-log.md`.
 - **A branch of the item** starts from the parent and does all of "Planning" and "During the branch" as usual.
-- **Merge a branch into the parent:** do "Branch merge" with these changes. The target is the parent, and the squash
-  happens in the parent's worktree (`git merge --squash <branch>` there), not in the main checkout. Step 2 compares
-  with the parent, not with `master`. Steps 5 to 7 (`process-log.md`, `ITEMS.md`, new items and bugs) still happen on
+- **Merge a branch into the parent:** do "Branch merge" with these changes. The target is the parent: the branch's pull request has the parent as its base, and its squash merge goes into the
+  parent. GitHub does not close the ticket on a merge into a parent, so close the branch ticket in the same step. Step 2 compares
+  with the parent, not with `master`. Steps 5 to 7 (`process-log.md`, tickets, new items and bugs) still happen on
   `master`, in a docs-only commit. Step 9 runs the automated checks in the parent's worktree.
 - **Keep the parent current:** after a code change reaches `master`, merge `master` into the parent (`git merge
   master` in the parent's worktree) and run the automated checks there. Then merge the parent into each active branch
@@ -463,10 +442,10 @@ An item that uses a parent branch (see "Item start: merge target") collects its 
      Write the result in `process-log.md`.
   3. Merge approval, conflicts and risks: the same rules as in "Branch merge", step 2. A passed
      play test with no other request is the approval.
-  4. From the main checkout: `git merge --no-ff mega-refactor-<id>-master`, with a message that lists the merged
-     branches. Do not squash: each branch keeps its own squash commit on `master`, and the SHAs in
+  4. Open a pull request from the parent to `master` (`Part of #<item ticket>`), and merge it with
+     `merge_method=merge` (a merge commit), with a message that lists the merged branches. Do not squash: each branch keeps its own squash commit on `master`, and the SHAs in
      `.git-blame-ignore-revs` stay valid.
-  5. Run the automated checks on `master`, add an entry to `process-log.md`, and update `ITEMS.md`.
+  5. Run the automated checks on `master`, add an entry to `process-log.md`, and update the tickets.
   6. If the item has more branches to come, keep the parent and go on. Otherwise remove its worktree and delete it.
 - **Merge order:** a branch of the item never merges directly into `master`. A `fix/` branch or a branch of another
   item still merges into `master` as usual.
@@ -490,11 +469,11 @@ Anything larger, or anything that changes gameplay, is a new item or a branch.
 
 ### Dropped branch or item
 
-- Branch: in `ITEMS.md`, set its row to `dropped` and fill in the finish date. Give the reason in
+- Branch: close its ticket as not planned with `status:dropped`, and close its pull request. Give the reason in
   the branch `process-log.md`. Add a short entry to `process-log.md`. Move its unfinished work
   back into the item `ITEM.md`.
-- Item: set it to `dropped` in `ITEMS.md`, fill in the finish date, and give the reason in
-  `ITEM.md`.
+- Item: close its ticket as not planned with `status:dropped`, and give the reason in `ITEM.md` and in a ticket
+  comment.
 
 ## Test maps
 
@@ -570,12 +549,12 @@ Use targeted test maps for the manual checks in a branch contract where it is pr
 
 ## Bugs
 
-- Bugs go in `docs/issues/`, one Markdown file per bug (decision A in `items/000-bugs/ITEM.md`). The rules and
-  the index are in `docs/issues/README.md`.
-- A bug that an item rewrites anyway is folded into that item (`ITEM.md`, "Bugs folded in"), with no issue file. A bug
-  that players feel before the item lands, or whose fix stands alone, gets an issue file and a `fix/` branch. The rule
+- Bugs are tickets with the label `bug` (owner decision, 2026-11-28; it replaces the files in `docs/issues/`). The
+  rules are in `docs/issues/README.md` and `docs/ways-of-working/tickets.md`.
+- A bug that an item rewrites anyway is folded into that item (`ITEM.md`, "Bugs folded in"), with no bug ticket. A bug
+  that players feel before the item lands, or whose fix stands alone, gets a bug ticket and a `fix/` branch. The rule
   and the "Folded into items" list are in `docs/issues/README.md` (owner decision 2026-11-23).
-- If a branch must change buggy behavior, its contract names the bug (the issue file, or the item's folded bug) under
+- If a branch must change buggy behavior, its contract names the bug (the bug ticket, or the item's folded bug) under
   "Intended changes".
 - A `fix/` branch and a direct change on `master` read the always-on rules in
   `objectives/README.md`. They do not need an "Objective check" section. A conflict goes in the
@@ -584,7 +563,7 @@ Use targeted test maps for the manual checks in a branch contract where it is pr
 ## Worktrees
 
 - The main checkout of the repo always stays on `master`. Docs-only commits to `master` (branch
-  start, merge steps, new items, issue files) happen there.
+  start, merge steps, new items) happen there.
 - Each `mega-refactor-` branch is checked out in its own worktree in `.worktrees/<branch>/`. The
   `.worktrees/` folder is git-ignored. Git creates it with the first worktree.
 - Create the worktree at branch start, from the main checkout:
@@ -600,5 +579,6 @@ Use targeted test maps for the manual checks in a branch contract where it is pr
 ## Parallel branches
 
 - Before a branch starts and before it merges, read the folders of the other active branches
-  (through their worktrees). Look for overlap, for example two branches that change the same
+  (the branch tickets with `status:active`, `status:review` or `status:tentative`; through their worktrees, or on
+  GitHub in Claude on the web). Look for overlap, for example two branches that change the same
   classes or that plan the same feature. Write each overlap in your branch `docs/NOTES.md`.

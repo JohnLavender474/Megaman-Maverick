@@ -1,6 +1,6 @@
 # 060: Proto Man as a playable character
 
-- Status: active
+- Ticket: #100
 - Type: feature
 - Objectives: `O8`
 - Depends on: `081a`, `084`; `024` only for `060h`; `081` (`CharacterDef`) only for `060i`

@@ -1,6 +1,6 @@
 # 130: `LevelCamera` and `SharedView`: the camera stack out of `MegaLevelScreen`
 
-- Status: planned
+- Ticket: #170
 - Type: refactor
 - Objectives: `O1`, `O2`
 - Depends on: `047` (after `047h` merges)

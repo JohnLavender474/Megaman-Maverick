@@ -1,6 +1,6 @@
 # 094: Split screen (`O2` phase 2)
 
-- Status: idea
+- Ticket: #134
 - Type: feature
 - Objectives: `O2`
 - Depends on: `047`, `010`
