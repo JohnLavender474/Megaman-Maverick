@@ -3,6 +3,7 @@
 ## Status
 
 - State: active
+- Ticket: #237
 - Goal: pathfinding strategies behind one abstraction (flyer strategy = today's grid search); a ground strategy on a TMX walk and fall graph; the bot walks to P1 by path
 - Done: branch start
 - Next: planning (scan, `SCOPE.md`, brief)

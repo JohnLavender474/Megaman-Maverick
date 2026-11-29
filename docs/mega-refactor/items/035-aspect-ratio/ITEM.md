@@ -1,6 +1,6 @@
 # 035: Aspect-ratio policy for phones
 
-- Status: planned
+- Ticket: #75
 - Type: research
 - Objectives: `O3`
 - Depends on: none

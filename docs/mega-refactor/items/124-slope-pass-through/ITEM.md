@@ -1,6 +1,6 @@
 # 124: Slope pass-through from below
 
-- Status: idea
+- Ticket: #164
 - Type: feature
 - Objectives: `O4`
 - Depends on: `068`

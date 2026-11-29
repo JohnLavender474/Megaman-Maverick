@@ -1,6 +1,6 @@
 # 113: Character select screen
 
-- Status: idea
+- Ticket: #153
 - Type: feature
 - Objectives: `O8`, `O9`
 - Depends on: `081`

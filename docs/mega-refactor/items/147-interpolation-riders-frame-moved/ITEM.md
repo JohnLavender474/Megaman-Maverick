@@ -1,6 +1,6 @@
 # 147: Render interpolation for riders and for bodies that move once per frame
 
-- Status: idea
+- Ticket: #187
 - Type: refactor
 - Objectives: `O9`, `O5`
 - Depends on: none

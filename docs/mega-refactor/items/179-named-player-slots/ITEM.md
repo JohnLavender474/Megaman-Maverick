@@ -1,6 +1,6 @@
 # 179: Named player slots (`PlayerSlot.PLAYER_1`, `PlayerSlot.PLAYER_2`)
 
-- Status: idea
+- Ticket: #219
 - Type: refactor
 - Objectives: `O1`, `O2`
 - Depends on: none

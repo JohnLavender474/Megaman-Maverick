@@ -1,6 +1,6 @@
 # 100: CI result before a merge
 
-- Status: idea
+- Ticket: #140
 - Type: tooling
 - Objectives: `O6`
 - Depends on: `002`

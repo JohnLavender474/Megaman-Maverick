@@ -1,6 +1,6 @@
 # 081: Playable X for the extra levels, with `CharacterDef`, ported from `mmx-x6`
 
-- Status: active
+- Ticket: #121
 - Type: feature
 - Objectives: `O8`
 - Depends on: `047b`, `084`; `024` only before X moves to slot 0 or gets more than the buster

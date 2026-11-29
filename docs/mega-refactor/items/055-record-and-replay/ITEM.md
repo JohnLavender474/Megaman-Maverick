@@ -1,6 +1,6 @@
 # 055: Record and replay for contract checks
 
-- Status: planned
+- Ticket: #95
 - Type: feature
 - Objectives: `O6`, `O2`
 - Depends on: `010`, `011`, `006`, `031`

@@ -1,6 +1,6 @@
 # 010: One simulation clock: fixed tick for gameplay, separate present phase
 
-- Status: idea
+- Ticket: #50
 - Type: refactor
 - Objectives: `O2`, `O6`, `O5`
 - Depends on: `011`, `017`

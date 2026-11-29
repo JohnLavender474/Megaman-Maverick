@@ -1,6 +1,6 @@
 # 020: Cheaper broad phase with stable contact order
 
-- Status: planned
+- Ticket: #60
 - Type: refactor
 - Objectives: `O5`, `O2`
 - Depends on: none

@@ -1,6 +1,6 @@
 # 082: Dialogue boxes, in-level dialogue scenes and cutscenes
 
-- Status: planned
+- Ticket: #122
 - Type: feature
 - Objectives: `O9`
 - Depends on: `012`, `031`

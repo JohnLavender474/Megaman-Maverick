@@ -1,6 +1,6 @@
 # 185: A second game title on the same engine and shared code
 
-- Status: active
+- Ticket: #225
 - Type: refactor
 - Objectives: `O1`, `O7`, `O8`
 - Depends on: none
