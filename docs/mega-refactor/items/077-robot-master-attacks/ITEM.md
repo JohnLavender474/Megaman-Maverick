@@ -1,6 +1,6 @@
 # 077: Better boss fights for every boss: new and panic attacks, aiming, death animations
 
-- Status: active
+- Ticket: #117
 - Type: feature
 - Objectives: `O4`
 - Depends on: none

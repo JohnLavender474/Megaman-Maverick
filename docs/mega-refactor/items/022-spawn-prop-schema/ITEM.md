@@ -1,6 +1,6 @@
 # 022: Typed property schema per entity, exported to Tiled
 
-- Status: planned
+- Ticket: #62
 - Type: feature
 - Objectives: `O7`
 - Depends on: `021`

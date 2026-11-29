@@ -1,6 +1,6 @@
 # 067: PPM 16 with 1x pixel art
 
-- Status: planned
+- Ticket: #107
 - Type: refactor
 - Objectives: `O5`, `O3`
 - Depends on: none

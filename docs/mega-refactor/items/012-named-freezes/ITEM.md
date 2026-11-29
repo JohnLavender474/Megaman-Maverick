@@ -1,6 +1,6 @@
 # 012: Named, composable freezes with a reason table
 
-- Status: planned
+- Ticket: #52
 - Type: refactor
 - Objectives: `O1`, `O2`
 - Depends on: none

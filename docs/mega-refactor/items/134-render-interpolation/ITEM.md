@@ -1,6 +1,6 @@
 # 134: Draw bodies and the camera between physics steps (render interpolation)
 
-- Status: done
+- Ticket: #174
 - Type: refactor
 - Objectives: `O9`, `O5`
 - Depends on: none

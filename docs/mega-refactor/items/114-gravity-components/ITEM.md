@@ -1,6 +1,6 @@
 # 114: Gravity from components
 
-- Status: idea
+- Ticket: #154
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none

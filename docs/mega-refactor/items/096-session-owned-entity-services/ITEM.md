@@ -1,6 +1,6 @@
 # 096: Session-owned entity factories and lists, in place of statics
 
-- Status: idea
+- Ticket: #136
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none

@@ -3,6 +3,7 @@
 ## Status
 
 - State: planned
+- Ticket: #233
 - Goal: a richer Reactor Man fight, with new laser and emitter art
 - Done:
 - Next: branch start, after `077c`

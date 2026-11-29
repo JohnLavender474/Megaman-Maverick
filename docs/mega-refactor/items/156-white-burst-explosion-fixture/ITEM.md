@@ -1,6 +1,6 @@
 # 156: `WhiteBurst` has an `EXPLOSION` fixture that projectiles react to
 
-- Status: idea
+- Ticket: #196
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none

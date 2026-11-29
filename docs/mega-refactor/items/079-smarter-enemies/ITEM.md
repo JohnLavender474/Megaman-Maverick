@@ -1,6 +1,6 @@
 # 079: Smarter behavior for simple enemies
 
-- Status: active
+- Ticket: #119
 - Type: feature
 - Objectives: `O4`
 - Depends on: none

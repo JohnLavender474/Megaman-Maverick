@@ -1,6 +1,6 @@
 # 127: View edge warp: test the warp spot for solids
 
-- Status: done
+- Ticket: #167
 - Type: feature
 - Objectives: `O2`
 - Depends on: `047`

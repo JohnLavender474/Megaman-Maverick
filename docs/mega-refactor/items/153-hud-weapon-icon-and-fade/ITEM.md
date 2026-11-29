@@ -1,6 +1,6 @@
 # 153: A current-weapon icon on every player's HUD, and a HUD that fades when a player is behind it
 
-- Status: idea
+- Ticket: #193
 - Type: feature
 - Objectives: `O9`, `O8`
 - Depends on: none

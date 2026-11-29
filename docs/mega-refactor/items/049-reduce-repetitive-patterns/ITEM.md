@@ -1,6 +1,6 @@
 # 049: Reduce repetitive object-oriented patterns
 
-- Status: idea
+- Ticket: #89
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none

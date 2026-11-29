@@ -1,6 +1,6 @@
 # 043: Lighter clone without a history rewrite
 
-- Status: planned
+- Ticket: #83
 - Type: tooling
 - Objectives: `O1`
 - Depends on: none
