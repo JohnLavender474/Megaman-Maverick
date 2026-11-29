@@ -129,7 +129,7 @@ Every save asks first, also for an empty slot: choosing a slot on the save scree
 
 ## Behaviors to check
 
-- `--difficulty hard` (or `--heartTanks all`): SAVE, pick a slot: error sound, the slot stays as it was.
+- `--difficulty hard` (or `--heartTanks all`), with `--screen SAVE_GAME_SCREEN` to reach the save screen: SAVE, pick a slot, YES: error sound, the slot stays as it was.
 - A slot file with `"version": 99` (edit it by hand): its row says NEWER VERSION; load and save on it play the error
   sound, and the file does not change.
 - A slot file with a level name that does not exist: the slot loads, the other names stay; the log has an error line.

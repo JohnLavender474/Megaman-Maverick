@@ -4,6 +4,7 @@ import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Direction
+import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.interfaces.Initializable
 import com.maverick.game.engine.drawables.sprites.GameSprite
@@ -106,7 +107,7 @@ class SaveSlotScreen(game: MegamanMaverickGame, private val mode: SaveSlotScreen
         )
 
         var confirmRow = TEXT_ROW_START - 2f * ConstVals.TEXT_ROW_DECREMENT * ConstVals.PPM
-        for (key in arrayOf(YES, NO)) {
+        for (key in gdxArrayOf(YES, NO)) {
             fontHandles.put(
                 key,
                 MegaFontHandle(
