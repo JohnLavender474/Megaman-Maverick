@@ -10,8 +10,6 @@ on:
     types: [ready_for_review]
   # Actions tab -> Board status -> Run workflow: fix every card at once (the first sync, or after the token expired).
   workflow_dispatch:
-  push:  # TEMP: test from the PR branch; removed before merge
-    branches: [docs-github-board]
 
 concurrency:
   group: board-status-${{ github.event.issue.number || github.event.pull_request.number || 'all' }}
@@ -25,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'push' && github.sha || github.event.repository.default_branch }}
+          ref: ${{ github.event.repository.default_branch }}
           sparse-checkout: utils/github_board
 
       - name: Ticket changed
@@ -48,13 +46,10 @@ jobs:
           --pr-ready "${{ github.event.pull_request.number }}"
 
       - name: Every card
-        if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+        if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
         run: |
-          python3 -u utils/github_board/sync_status.py --owner "${{ github.repository_owner }}" --repo "${{ github.event.repository.name }}" --project "${{ vars.PROJECT_NUMBER }}" --issue 393
-          python3 -u utils/github_board/sync_status.py --owner "${{ github.repository_owner }}" --repo "${{ github.event.repository.name }}" --project "${{ vars.PROJECT_NUMBER }}" --pr-ready 35 --dry-run
-          exit 0
           for run in 1 2; do  # cards added in the first run get their Status in the second
             python3 -u utils/github_board/sync_status.py --owner "${{ github.repository_owner }}" \
               --repo "${{ github.event.repository.name }}" --project "${{ vars.PROJECT_NUMBER }}"
