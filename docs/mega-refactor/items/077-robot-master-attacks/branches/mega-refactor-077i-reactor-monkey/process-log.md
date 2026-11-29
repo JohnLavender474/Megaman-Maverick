@@ -77,3 +77,9 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
     a returned ball passes through the monkey while he is invincible after a hit; phase 1 throws are slower than
     `master` (2.0 to 2.5 s, was 1.25 to 2.5 s).
   - Checks 1, 3, 4 and 5: OK (rooms, spawns, routes, atlas regions, spawn properties).
+- Play test round 1 (owner): check 1, the monkey does not render at all. Cause: the engine
+  `AnimationsComponent.putAnimator(key, animator)` dropped its key and stored the animator under `DEFAULT_KEY`, so the
+  2 steam animators replaced the monkey's own animator. The bug dates from `ceaa4cf5c` (2025-10-06), when the method
+  was added; the only caller on `master` (`WilyCapsuleTentacleScissor`) has one animator, so it never showed. Fix: the
+  method stores under its key. New engine test `AnimationsComponentTest` (red before the fix, green after).
+  `engine:test core:test core:smokeTest`: pass.
