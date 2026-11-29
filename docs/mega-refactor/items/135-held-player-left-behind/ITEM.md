@@ -1,6 +1,6 @@
 # 135: A player held below the view is left behind at a side room exit
 
-- Status: idea
+- Ticket: #175
 - Type: feature
 - Objectives: `O2`
 - Depends on: `047`

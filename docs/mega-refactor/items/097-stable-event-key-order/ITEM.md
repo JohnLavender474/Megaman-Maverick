@@ -1,6 +1,6 @@
 # 097: Stable order for event keys in `EventsManager`
 
-- Status: idea
+- Ticket: #137
 - Type: refactor
 - Objectives: `O2`, `O1`
 - Depends on: none

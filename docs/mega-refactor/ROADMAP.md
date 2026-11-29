@@ -6,14 +6,15 @@ The recommended order of the work. Change this file only on `master`.
 
 ## How to use this file
 
-- This file holds only the order: stages, tracks and the reason for each stage. Dependencies and statuses are in
-  `ITEMS.md`, the rationale of an item is in its `ITEM.md`, and each issue is in `docs/issues/README.md`.
+- This file holds only the order: stages, tracks and the reason for each stage. Dependencies and statuses are on the
+  tickets (`docs/ways-of-working/tickets.md`), the rationale of an item is in its `ITEM.md`, and bugs are tickets
+  with the label `bug`.
 - The order is advice, not a rule. If the owner picks other work, the work goes on, and this file changes to match.
 - A stage goes before the next one. Tracks in one stage have no dependency on each other. No overlap scan was done
   for them, so a branch still scans for overlap, and branches still merge one at a time.
 - `→` means "in this order". Items in one cell with no `→` can run in parallel.
 - When a branch merges, remove what it finished (`CLAUDE.md`, "Branch merge", step 6). Add a new item to a stage or to
-  "Any time" when it gets a row in `ITEMS.md`.
+  "Any time" when it gets its ticket.
 - After a full review, change the commit in "Last full review".
 
 ## Current track: one clock, headless runs, bot harness

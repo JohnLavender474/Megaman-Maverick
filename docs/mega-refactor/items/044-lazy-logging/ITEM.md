@@ -1,6 +1,6 @@
 # 044: Lazy debug and log strings
 
-- Status: planned
+- Ticket: #84
 - Type: refactor
 - Objectives: `O5`
 - Depends on: none

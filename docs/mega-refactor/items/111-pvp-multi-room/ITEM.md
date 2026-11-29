@@ -1,6 +1,6 @@
 # 111: PvP across multiple rooms
 
-- Status: idea
+- Ticket: #151
 - Type: feature
 - Objectives: `O2`
 - Depends on: `109`, `094`

@@ -3,6 +3,7 @@
 ## Status
 
 - State: active
+- Ticket: #<n>
 - Goal: <one line>
 - Done:
 - Next:

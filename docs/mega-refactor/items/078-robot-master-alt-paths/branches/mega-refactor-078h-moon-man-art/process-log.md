@@ -3,6 +3,7 @@
 ## Status
 
 - State: active (PR open, waiting for the owner's review and play test)
+- Ticket: #236
 - Goal: Moon Man art make-over: a new lunar rock set in the existing tile slots and a layered parallax space background.
 - Done: tileset, scattered rock in `MoonMan_16x14_v5.tmx`, 5 background layers packed and wired (`Space` replaced in `Backgrounds6`; `MoonNebula`, `MoonSky`, `MoonComets`, `MoonRidge` in the new atlas `Backgrounds14`), README credits.
 - Next: owner review on the PR; play test of the stage; check the ridge layer in the tall shafts; repack `Backgrounds14` with TexturePacker on a laptop (optional).

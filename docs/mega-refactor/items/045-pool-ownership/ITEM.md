@@ -1,6 +1,6 @@
 # 045: Clear ownership rules and debug checks for `GameObjectPools`, and no per-frame allocation of pooled types
 
-- Status: active
+- Ticket: #85
 - Type: refactor
 - Objectives: `O1`, `O5`
 - Depends on: none

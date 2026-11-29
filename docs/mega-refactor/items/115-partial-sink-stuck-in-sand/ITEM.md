@@ -1,6 +1,6 @@
 # 115: Partial sink and stuck behavior in sand
 
-- Status: idea
+- Ticket: #155
 - Type: feature
 - Objectives: `O4`, `O1`
 - Depends on: none

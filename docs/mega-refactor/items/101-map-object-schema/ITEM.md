@@ -1,6 +1,6 @@
 # 101: Typed Tiled fields and checks for camera sections and rooms
 
-- Status: idea
+- Ticket: #141
 - Type: tooling
 - Objectives: `O7`, `O6`
 - Depends on: `022`

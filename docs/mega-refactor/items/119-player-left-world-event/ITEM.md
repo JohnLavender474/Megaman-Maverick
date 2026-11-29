@@ -1,6 +1,6 @@
 # 119: `PLAYER_DESTROYED` and `LEVEL_FAILED`
 
-- Status: planned
+- Ticket: #159
 - Type: refactor
 - Objectives: `O2`, `O1`
 - Depends on: none
