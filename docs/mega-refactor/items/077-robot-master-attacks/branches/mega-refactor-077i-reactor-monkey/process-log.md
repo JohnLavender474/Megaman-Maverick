@@ -2,14 +2,11 @@
 
 ## Status
 
-- State: active
+- Ticket: #248
 - Goal: a richer Reactor Monkey mini boss: 2 phases with the Mad Beat, intro, full death, throw deck, Two-Ball
   Juggle, enraged ball and face, Hot Potato
-- Brief: in the PR text (`claude-web.md`)
-- Done: `PLAN.md` steps 1 (docs), 2 (atlas `ReactorMonkey`, `TextureAsset.REACTOR_MONKEY`, README credit) and 3 to 9
-  (phases, damage, tuning rows, intro, throw deck, Mad Beat, enraged face, steam, Two-Ball Juggle, Hot Potato,
-  death; not compiled)
-- Next: `PLAN.md` step 10 (draft PR; text in `temp/077i-reactor-monkey/pr-body.md`)
+- Done: `PLAN.md` steps 1 to 10; local automated checks; review before the play test
+- Next: owner play test (4 checks in `SCOPE.md`) and diff review in PR #34
 - Blocked:
 
 ## Entries
@@ -63,3 +60,20 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   point (a late catch in a juggle no longer leaves it inside his body). Numbers in `PLAN.md` steps 7 to 9.
 - Test resources: `entity-tags.txt` and `spawn-allocation-baseline.txt` unchanged (no new class, no constructor in
   `onSpawn`/`onDestroy`).
+
+## 2026-11-29
+
+- `master` and the `077h` cleanup (#32, rounds 1 to 4 removed) merged into the branch; no conflicts. #32 merged;
+  #34 retargeted to `master`.
+- Local automated checks (Corretto 17): `engine:test core:test core:smokeTest lwjgl3:jar detektMain
+  core:verifyRandomRule`: pass (8 min 10 s).
+- Review before the play test: 1 Sonnet agent (diff, `CODE_STYLE.md`, the 4 manual checks; no Gradle, no launch).
+  Findings and fixes:
+  - Check 2 (water room) used `--heartTanks all`, which holds E, so the monkey could not drop it: the command now
+    gives `A,B,C,D,F,G,H`.
+  - 4 `TODO` comments marked deferred moves, not accepted edge cases: removed (the moves are in `docs/TODO.md`).
+    A comment-only change, so no new Gradle run.
+  - Not fixed, for the owner: Heart Tank E spawns in `onDestroy` also on a player death mid-fight (same on `master`);
+    a returned ball passes through the monkey while he is invincible after a hit; phase 1 throws are slower than
+    `master` (2.0 to 2.5 s, was 1.25 to 2.5 s).
+  - Checks 1, 3, 4 and 5: OK (rooms, spawns, routes, atlas regions, spawn properties).

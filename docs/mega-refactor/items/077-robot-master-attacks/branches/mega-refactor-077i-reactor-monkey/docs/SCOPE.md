@@ -160,7 +160,7 @@ the CI run of the PR (`claude-web.md` rule 6).
 
 ## Manual playthrough
 
-Run from the worktree. Each check fights the mini boss, so each adds `--heartTanks all --healthTanks all`. `room5` is
+Run from the worktree. Each check fights the mini boss, so each adds `--heartTanks all --healthTanks all` (the water room check leaves out E, so that the monkey drops it). `room5` is
 the nearest room with a player spawn before both room-1 mini bosses: go up at its left end for the water room, and up
 at its right end (through `room6`) for the first room. `room12` comes before the second.
 
@@ -168,7 +168,7 @@ at its right end (through `room6`) for the first room. `room12` comes before the
   right end): intro (drop, land shake, roar; no damage before the fight); phase 1 throw deck (Lob, Skip, Fake) with
   mixed aims; Hot Potato with a full charge; the Mad Beat; phase 2 (red face, steam, red ball, Two-Ball Juggle); death
   (dying, collapse, dead, no fade); every ball gone at the defeat.
-- `./run-mega-man-maverick-alpha.sh --level REACTOR_MAN --room room5 --heartTanks all --healthTanks all` (up at the
+- `./run-mega-man-maverick-alpha.sh --level REACTOR_MAN --room room5 --heartTanks A,B,C,D,F,G,H --healthTanks all` (up at the
   left end): the water room: the same fight, waist-deep; the Heart Tank E appears after the death.
 - `./run-mega-man-maverick-alpha.sh --level REACTOR_MAN --room room12 --heartTanks all --healthTanks all`: the second
   room with the `FloatingCanHole`; the same fight; the stage goes on after the gate.

@@ -268,7 +268,6 @@ class ReactorMonkey(services: MegaServices) :
 
     private enum class ReactorMonkeyMove { THROW, JUGGLE }
 
-    // TODO: the Bank throw (needs the `throw_up` strips) joins the deck here (item 077, branch 077i later)
     private enum class ReactorMonkeyThrowType { LOB, SKIP, FAKE }
 
     override val damageNegotiator: IDamageNegotiator = object : BossDamageNegotiator() {
@@ -740,7 +739,6 @@ class ReactorMonkey(services: MegaServices) :
         throwDelayTimer.update(delta)
         if (!throwDelayTimer.isFinished()) return
 
-        // TODO: the phase-2 moves without art (Chest-Beat Shockwave, Gorilla Leap, Reactor Shake, Knuckle Charge) plug in at nextMove (item 077, branch 077i later)
         val move = nextMove()
         lastMove = move
         when (move) {
@@ -787,7 +785,6 @@ class ReactorMonkey(services: MegaServices) :
             steamTime = 0f
         }
 
-        // TODO: the Chest-Beat Shockwave (needs `RadWave`, a slam frame) ends this pose (item 077, branch 077i later)
         if (madBeatTimer.isFinished()) {
             state = ReactorMonkeyState.STAND
             resetThrowDelay()

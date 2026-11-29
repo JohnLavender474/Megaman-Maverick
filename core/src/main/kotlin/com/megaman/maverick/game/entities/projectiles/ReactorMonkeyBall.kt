@@ -212,7 +212,6 @@ class ReactorMonkeyBall(services: MegaServices) : AbstractProjectile(services) {
         thrown = true
     }
 
-    // TODO: the Fallout Pool leaves a puddle at the enraged ball's last bounce here (item 077, branch 077i later)
     override fun explodeAndDie(vararg params: Any?) {
         if (exploding) return
         val explosion = EntityFactories.fetch(EntityType.EXPLOSION, ExplosionsFactory.EXPLOSION_FIELD)!!
