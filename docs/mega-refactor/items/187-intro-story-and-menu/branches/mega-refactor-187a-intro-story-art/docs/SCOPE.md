@@ -98,7 +98,7 @@ Run `./run-mega-man-maverick-debug.sh`. The art branch's story art is not loaded
 3. No button does anything during the entrance (no skip, no move, no select), and a press held through the end does not select by accident.
 4. After the title is formed, the menu works as before (select, back, settings slide, extras, credits).
 5. Open Credits or Extras and go back: the entrance plays again (every `show()`).
-6. The entrance has the same speed at 30, 60 and 144 FPS (steps of 50 ms).
+6. The entrance has the same speed at 30, 60 and 90 FPS (`--performance very_low`, `medium`, `high`, with `--autoPerf false`; steps of 50 ms).
 
 ## Behaviors to check
 
