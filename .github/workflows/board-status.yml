@@ -52,6 +52,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
         run: |
+          python3 -u utils/github_board/sync_status.py --owner "${{ github.repository_owner }}" --repo "${{ github.event.repository.name }}" --project "${{ vars.PROJECT_NUMBER }}" --issue 393
+          python3 -u utils/github_board/sync_status.py --owner "${{ github.repository_owner }}" --repo "${{ github.event.repository.name }}" --project "${{ vars.PROJECT_NUMBER }}" --pr-ready 35 --dry-run
+          exit 0
           for run in 1 2; do  # cards added in the first run get their Status in the second
             python3 -u utils/github_board/sync_status.py --owner "${{ github.repository_owner }}" \
               --repo "${{ github.event.repository.name }}" --project "${{ vars.PROJECT_NUMBER }}"
