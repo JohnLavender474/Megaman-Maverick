@@ -2,7 +2,7 @@
 
 ## Status
 
-- State: active
+- Ticket: #247
 - Goal: draft art (intro, death, chest beat, mad face, steam) and fight ideas for a phased `ReactorMonkey` fight
 - Done: branch start, draft scope, art drafts (intro, death, enraged), `IDEAS.md`
 - Next: owner review of the drafts and `IDEAS.md` (PR); then `077i` codes the fight
@@ -22,3 +22,9 @@
 - Round 3 (fresh Fable agent, `docs/drafts/round-3/`): raised arms rebuilt from the original arm parts; `collapse` has 7 cells (new rump-up cell 3); floor arm and tail redrawn; `chest_beat_damaged` added. Rough spot: the rump plate in `collapse` 3 to 4.
 - Round 4 (fresh Fable agent, `docs/drafts/round-4/`): lime green mohawk (3 swept-back spikes, `B8F818` with `00A800`, white in `_damaged`) on every monkey strip, plus new `stand` and `throw` drafts (+ `_damaged`) with it. In `throw` 1 the ball sits on the head, so the mohawk is pressed flat. Round 4 is the current art.
 - Round 5 (fresh Fable agent, `docs/drafts/round-5/`): `chest_beat` (+ `_damaged`) now heaves: torso, shoulders and hips drop on each fist hit, rise on the inhale, back arches on the roar; feet planted. 10 cells (was 8). Round 5 is the current art; other strips are the round-4 files. Open: 4 loop passes (8 hits, 2.22 s) or 3 passes (6 hits, 1.82 s); the head rides the shoulders with no lift of its own.
+
+## 2026-11-29
+
+- PR review (owner): rounds 1 to 4 removed from `docs/drafts/` (9 MB of binary files fewer); only round 5 stays. The
+  notes text of rounds 1 to 4 is kept in `drafts/round-5/earlier-rounds-notes.md`. Status block: `Ticket: #247` in
+  place of the state line (rule of #394).

@@ -1,6 +1,6 @@
 # Notes: mega-refactor-077h-reactor-monkey-art
 
-Per-strip timings, ear points and frame tables: `drafts/enraged/notes.md` and `drafts/intro-death/notes.md`.
+Per-strip timings, ear points and frame tables: `drafts/round-5/notes.md` and `drafts/round-5/earlier-rounds-notes.md`.
 Fight ideas: `IDEAS.md`. Art by Claude Fable 5.2 (an AI model by Anthropic), directed by the developer. The original
 Reactor Monkey artist is unknown (ask the owner before any credit line).
 
@@ -14,3 +14,4 @@ Reactor Monkey artist is unknown (ask the owner before any credit line).
 - Known: the strict 3 colors per 8x8 rule fails in about a third of areas, as in today's frames (about 31 to 41 percent).
 - 2026-11-26 (owner): round 3 (arm fixes, extra frames) and round 4 (a "cool green mohawk"). Current drafts: `drafts/round-4/` (everything for the fight, incl. `stand`/`throw` with the mohawk). Older rounds stay for comparison.
 - 2026-11-26 (owner): the body must heave during the chest beat. Current drafts: `drafts/round-5/` (chest_beat with heave; everything else as round 4).
+- 2026-11-29 (owner, PR review): keep only round 5 in the branch; rounds 1 to 4 are removed. Their notes text is in `drafts/round-5/earlier-rounds-notes.md`. Current drafts: `drafts/round-5/` (round 5 holds every strip).
