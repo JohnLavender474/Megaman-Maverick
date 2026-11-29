@@ -116,7 +116,7 @@ the checks before the branch merges, and write the result in the branch process 
 | Level | What to check |
 |-------|---------------|
 | `MOON_MAN` | Play the stage start to end: every platform edge, ladder, wall and ceiling joins without a seam; the player stands on the top art row of each block; ladders and the lattice columns line up; the 5 background layers scroll at different speeds, stars twinkle, nothing flickers or shows a seam on a loop. |
-| `MOON_MAN` | `room3` and `room12` (tall shafts): the ridge layer does not read wrong. |
+| `MOON_MAN` | `room3` (start in `room2`, which holds the nearest player spawn) and `room12` (tall shafts): the ridge layer does not read wrong. |
 | `MOON_MAN` | Frame rate on `--performance low` is as before. |
 
 ## Behaviors to check

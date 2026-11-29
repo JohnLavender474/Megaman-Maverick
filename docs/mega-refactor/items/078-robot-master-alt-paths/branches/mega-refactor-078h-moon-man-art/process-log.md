@@ -21,3 +21,8 @@
 - Packing: TexturePacker is not installed in the cloud session. `Space` is a same-size image, so it replaces the old region in place in `Backgrounds6.png` (no region moved; the 11 other regions are byte-equal) and in `frames/Backgrounds6/Space.png`. The 4 new layers are in a new atlas `Backgrounds14` (`frames/Backgrounds14/`, `texture_packer/Backgrounds14.tps`, `TextureAsset.BACKGROUNDS_14`); its page and `.txt` were made by a script (512x758, regions at 2 px spacing, no rotation), not by TexturePacker.
 - Wiring: new `Background` subclasses `MoonNebula`, `MoonSky`, `MoonComets`, `MoonRidge` (rows and columns sized to the parallax travel of the map, not 100x100), registered in `BackgroundLayerBuilder`; 4 marker objects next to `Space` in the `backgrounds` layer. `Space` parallax 0.1 -> 0.02 and twinkle 0.25 s -> 0.5 s.
 - Checks: `check.py` passes on the final art. Not run: `./gradlew` (the proxy blocks `services.gradle.org`, so the wrapper cannot download Gradle), so no compile, no tests, no smoke test, no game launch. The new classes are copies of the pattern of `DesertCanyon`, `SunriseHills` and `Space`.
+
+## 2026-11-29
+
+- Merged `origin/master` into the branch (one conflict in the status block of this file, kept both lines). CI is the automated check.
+- Review before the play test: one Sonnet agent. No bug. Findings: `--room room3` has no player spawn (the level start throws), so the checks use `room2` and walk up into `room3`; KDoc lines in the 4 new `Moon*` classes (`docs/CODE_STYLE.md`: no comments) removed; their imports sorted. Open for the owner: the `Space` parallax (0.1 -> 0.02) and twinkle (0.25 s -> 0.5 s) change is named in the PR, but it is not art pixels.
