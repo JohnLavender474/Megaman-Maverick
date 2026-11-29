@@ -1,6 +1,6 @@
 # 105: Fail a test task that runs 0 tests
 
-- Status: idea
+- Ticket: #145
 - Type: test
 - Objectives: `O6`
 - Depends on: `004`

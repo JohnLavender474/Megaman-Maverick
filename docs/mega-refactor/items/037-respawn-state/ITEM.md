@@ -1,6 +1,6 @@
 # 037: Explicit respawn state and named `on_respawn` actions
 
-- Status: planned
+- Ticket: #77
 - Type: refactor
 - Objectives: `O1`
 - Depends on: `036`

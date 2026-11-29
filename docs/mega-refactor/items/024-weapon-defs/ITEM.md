@@ -1,6 +1,6 @@
 # 024: One `WeaponDef` per weapon; loadout per character
 
-- Status: done
+- Ticket: #64
 - Type: refactor
 - Objectives: `O8`, `O1`
 - Depends on: `029`

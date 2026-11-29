@@ -1,6 +1,6 @@
 # 139: A shared simple enemy shot, starting with `JunkShot`
 
-- Status: active
+- Ticket: #179
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none

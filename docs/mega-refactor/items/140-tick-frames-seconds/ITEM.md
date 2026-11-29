@@ -1,6 +1,6 @@
 # 140: `TickFrames` as the engine `Animation`, with durations in seconds
 
-- Status: idea
+- Ticket: #180
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none

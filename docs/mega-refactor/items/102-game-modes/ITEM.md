@@ -1,6 +1,6 @@
 # 102: A game mode concept
 
-- Status: idea
+- Ticket: #142
 - Type: feature
 - Objectives: `O8`, `O2`
 - Depends on: none

@@ -1,6 +1,6 @@
 # 112: Targeting as a policy that each entity owns
 
-- Status: planned
+- Ticket: #152
 - Type: refactor
 - Objectives: `O1`, `O2`
 - Depends on: `047b`

@@ -3,6 +3,7 @@
 ## Status
 
 - State: active
+- Ticket: #238
 - Goal: the gravity turn runs behind a white flash (delay, fade to white, hidden turn, fade out); the whirl draws above the white
 - Done: scan; owner decisions (in `ITEM.md`, 2026-11-24)
 - Next: `SCOPE.md`, brief, `PLAN.md`

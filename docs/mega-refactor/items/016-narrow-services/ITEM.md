@@ -1,6 +1,6 @@
 # 016: Narrow services instead of `game` everywhere
 
-- Status: done
+- Ticket: #56
 - Type: refactor
 - Objectives: `O1`, `O2`
 - Depends on: none

@@ -1,6 +1,6 @@
 # 062: One engine-owned entity existence state
 
-- Status: done
+- Ticket: #102
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none

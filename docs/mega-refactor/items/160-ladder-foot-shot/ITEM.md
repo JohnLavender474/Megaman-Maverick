@@ -1,6 +1,6 @@
 # 160: Ladder shot height at a ladder foot
 
-- Status: idea
+- Ticket: #200
 - Type: feature
 - Objectives: `O9`
 - Depends on: none

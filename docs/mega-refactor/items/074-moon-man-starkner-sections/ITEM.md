@@ -1,6 +1,6 @@
 # 074: More Starkner sections in Moon Man's stage
 
-- Status: dropped (2026-11-17): merged into `078`
+- Ticket: #114
 - Type: feature
 - Objectives: `O4`
 - Depends on: none

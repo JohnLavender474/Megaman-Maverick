@@ -1,6 +1,6 @@
 # 155: LibGDX arrays for the falling-piece region keys
 
-- Status: idea
+- Ticket: #195
 - Type: refactor
 - Objectives: `O1`
 - Depends on: `060` (branch `060c`), `139`

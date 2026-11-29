@@ -1,6 +1,6 @@
 # 154: Spawners test the camera after it moves
 
-- Status: dropped (2026-11-13): the owner saw no fault in play; a 1-frame delay is not visible
+- Ticket: #194
 - Type: refactor
 - Objectives: `O9`, `O1`
 - Depends on: none

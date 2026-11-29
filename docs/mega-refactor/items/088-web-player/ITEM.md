@@ -1,6 +1,6 @@
 # 088: Web player (TeaVM Wasm)
 
-- Status: idea
+- Ticket: #128
 - Type: feature
 - Objectives: `O3`
 - Depends on: `021`, `032`

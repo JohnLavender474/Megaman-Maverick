@@ -1,6 +1,6 @@
 # 005: Golden damage-table test
 
-- Status: planned
+- Ticket: #45
 - Type: test
 - Objectives: `O6`
 - Depends on: `004`, `002`
