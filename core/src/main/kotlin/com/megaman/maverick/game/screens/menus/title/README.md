@@ -2,7 +2,9 @@
 
 The main menu title is not one picture that appears: it is built from pieces by a short scripted animation, then
 swaps to the single original image. The animation runs in whole steps of 50 ms (3 frames of a 60 Hz NES), so the
-motion looks the same at any frame rate.
+motion looks the same at any frame rate. One update adds at most one step of time, so a long frame (the first frame
+after a screen change, a hitch) slows the entrance and never skips a step. The step counts are a deliberate stepped
+design, not a conversion of seconds (an accepted exception to "Timing and units" of `docs/CODE_STYLE.md`).
 
 ## Parts
 

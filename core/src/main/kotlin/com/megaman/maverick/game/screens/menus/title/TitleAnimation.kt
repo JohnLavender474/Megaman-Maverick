@@ -15,13 +15,11 @@ import kotlin.math.round
 class TitleAnimation(titleLettersAtlas: TextureAtlas, private val formedTitle: TextureRegion) : Updatable, Resettable {
 
     companion object {
-        const val TAG = "TitleAnimation"
         private const val NES_PIXEL = ConstVals.PPM / 16f
         private const val IMAGE_SIZE = 256
         private const val IMAGE_TOP_CROP = 16
         private const val VISIBLE_ROWS = 224
         private const val STEP_DURATION = 3f / 60f
-        private const val MAX_STEPS_PER_UPDATE = 10
         private const val LEAD_STEPS = 6
         private const val SWOOSH_SCAN_STEPS = 7
         private const val SWOOSH_EDGE_COLUMNS = 2
@@ -43,7 +41,6 @@ class TitleAnimation(titleLettersAtlas: TextureAtlas, private val formedTitle: T
         )
         private const val TOP_Y = 23
         private const val BOTTOM_Y = 66
-        private const val LAST_REVEAL_STEP = 42
         private const val FIRST_FLASH_STEP = 43
         private const val SECOND_FLASH_STEP = 45
         private const val FORMED_STEP = LEAD_STEPS + SECOND_FLASH_STEP + 1
@@ -58,17 +55,18 @@ class TitleAnimation(titleLettersAtlas: TextureAtlas, private val formedTitle: T
     private val plate = titleLettersAtlas.findRegion("title_plate")
     private val swoosh = titleLettersAtlas.findRegion("swoosh")
     private val swooshWhite = titleLettersAtlas.findRegion("swoosh_white")
-    private val swooshScratch = TextureRegion(swoosh)
     private val pixel = titleLettersAtlas.findRegion("pixel")
     private val letters = Array<TitleLetter>()
     private val beamColors = FloatArray(BEAM_COLUMNS * 3)
     private val whiteComponents = FloatArray(3)
+    private val swooshScratch: TextureRegion
 
     init {
         requireNotNull(plate) { "Missing region title_plate in the TitleLetters atlas" }
         requireNotNull(swoosh) { "Missing region swoosh in the TitleLetters atlas" }
         requireNotNull(swooshWhite) { "Missing region swoosh_white in the TitleLetters atlas" }
         requireNotNull(pixel) { "Missing region pixel in the TitleLetters atlas" }
+        swooshScratch = TextureRegion(swoosh)
         addLetters(titleLettersAtlas, "top", TOP_LETTERS, TOP_Y, FIRST_TOP_START, TOP_BEAM_COLOR)
         addLetters(titleLettersAtlas, "bot", BOTTOM_LETTERS, BOTTOM_Y, FIRST_BOTTOM_START, BOTTOM_BEAM_COLOR)
         setComponents(WHITE_COLOR, whiteComponents, 0)
@@ -91,7 +89,6 @@ class TitleAnimation(titleLettersAtlas: TextureAtlas, private val formedTitle: T
                 requireNotNull(atlas.findRegion(whiteName)) { "Missing region $whiteName in the TitleLetters atlas" }
             letters.add(
                 TitleLetter(
-                    name = name,
                     homeX = homeX,
                     homeY = homeY,
                     startStep = firstStart + START_INTERVAL * index,
@@ -123,18 +120,15 @@ class TitleAnimation(titleLettersAtlas: TextureAtlas, private val formedTitle: T
 
     override fun update(delta: Float) {
         if (formed) return
-        accumulator += delta
-        var steps = 0
-        while (accumulator >= STEP_DURATION && steps < MAX_STEPS_PER_UPDATE) {
+        accumulator += min(delta, STEP_DURATION)
+        while (accumulator >= STEP_DURATION) {
             accumulator -= STEP_DURATION
-            steps++
             step++
             if (step >= FORMED_STEP) {
                 finish()
                 return
             }
         }
-        if (steps == MAX_STEPS_PER_UPDATE) accumulator = 0f
     }
 
     fun draw(batch: Batch) {
