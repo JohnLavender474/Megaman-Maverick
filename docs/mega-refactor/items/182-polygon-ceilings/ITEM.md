@@ -1,6 +1,6 @@
 # 182: Polygon ceilings: blocks that push bodies out by their polygon
 
-- Status: active
+- Ticket: #222
 - Type: feature
 - Objectives: `O4`, `O5`
 - Depends on: none

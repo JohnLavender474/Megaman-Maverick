@@ -1,6 +1,6 @@
 # 159: New hand and head art for the intro boss
 
-- Status: done
+- Ticket: #199
 - Type: feature
 - Objectives: `O4`, `O9`
 - Depends on: none

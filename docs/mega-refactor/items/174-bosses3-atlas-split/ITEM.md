@@ -1,6 +1,6 @@
 # 174: Move the D-1000 frames out of `Bosses3` so that it packs with `Basic`
 
-- Status: idea
+- Ticket: #214
 - Type: tooling
 - Objectives: `O6`
 - Depends on: none

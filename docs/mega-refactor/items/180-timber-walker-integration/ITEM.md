@@ -1,6 +1,6 @@
 # 180: Timber Walker: refine with an artist and put into the game
 
-- Status: idea
+- Ticket: #220
 - Type: feature
 - Objectives: `O4`, `O9`
 - Depends on: `078f` (the Timber Woman stage, for the walker's place)

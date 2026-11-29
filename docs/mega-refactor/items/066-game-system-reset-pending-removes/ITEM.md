@@ -1,6 +1,6 @@
 # 066: `GameSystem.reset()` clears pending removes
 
-- Status: done
+- Ticket: #106
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none

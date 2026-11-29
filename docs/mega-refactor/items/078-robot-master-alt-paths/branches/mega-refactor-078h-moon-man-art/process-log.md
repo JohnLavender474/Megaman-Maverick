@@ -3,6 +3,7 @@
 ## Status
 
 - State: active
+- Ticket: #236
 - Goal: Moon Man art make-over: a new lunar rock set in the existing tile slots and a layered parallax space background.
 - Done: first art pass by a Claude Fable 5.2 art agent (tileset `MoonManTiles.png` redrawn in place; 5 background layers, previews and `check.py` in `temp/moon-man-redraw/` of the worktree).
 - Next: owner answers open questions 2-4 in `SCOPE.md`; then the map remap, the background wiring and packing, the README credits, and the play test.

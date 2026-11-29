@@ -1,6 +1,6 @@
 # 146: A marker `IPlayer` interface, so a player has a type
 
-- Status: done
+- Ticket: #186
 - Type: refactor
 - Objectives: `O1`, `O8`
 - Depends on: none

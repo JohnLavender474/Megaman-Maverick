@@ -1,6 +1,6 @@
 # 145: View edge warp: the landing after the cap tests only solids
 
-- Status: idea
+- Ticket: #185
 - Type: feature
 - Objectives: `O2`
 - Depends on: `047`

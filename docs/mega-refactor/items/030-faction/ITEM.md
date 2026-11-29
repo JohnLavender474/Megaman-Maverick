@@ -1,6 +1,6 @@
 # 030: Faction and root owner instead of `owner == megaman`
 
-- Status: planned
+- Ticket: #70
 - Type: refactor
 - Objectives: `O2`, `O8`
 - Depends on: `029`, `005`

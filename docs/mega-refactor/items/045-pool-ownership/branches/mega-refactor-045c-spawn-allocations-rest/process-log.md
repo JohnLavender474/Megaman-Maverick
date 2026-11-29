@@ -3,6 +3,7 @@
 ## Status
 
 - State: planned
+- Ticket: #232
 - Goal: the rest of the spawn sweep: bosses, level objects, child entities made with a constructor, `Block` extras, shared label helpers
 - Done:
 - Next:

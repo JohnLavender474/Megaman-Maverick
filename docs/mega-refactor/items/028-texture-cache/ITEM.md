@@ -1,6 +1,6 @@
 # 028: Game-owned texture and animation cache
 
-- Status: planned
+- Ticket: #68
 - Type: refactor
 - Objectives: `O1`, `O3`
 - Depends on: none
