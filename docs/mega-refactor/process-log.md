@@ -3256,3 +3256,9 @@ newest entry at the bottom.
 - Follow-up: #399 (shared `hardMode`), #400 (one fixed `CullablesComponent` for `FallingPiece`), #403 and #404
   (`BunbyTank` facing and gravity). The branch `TODO.md` candidates are filed as items and a bug ticket (see the
   branch `TODO.md`). The branch temp files are kept in `temp/078h-worktree-temp/`. Item `078` stays active.
+
+## 2026-11-30 — docs: pull request body template
+
+- Summary: `docs/ways-of-working/tickets.md` "Pull requests" now gives a fixed, concise body template (`Problem`,
+  `Fix`, `Tests`, `Play checks`) with an example; decisions and review notes go in the branch docs or a PR comment.
+  Owner request; the open PRs #36, #37 and #38 were rewritten to match.

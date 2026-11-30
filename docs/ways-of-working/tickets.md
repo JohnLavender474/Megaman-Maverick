@@ -110,8 +110,47 @@ gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=tr
 - The first line of the body links the ticket: `Closes #<branch or bug ticket>`. A pull request of an item that has
   no branch ticket (a docs-only draft scope, say) uses `Part of #<item ticket>`. GitHub closes the ticket only when
   the pull request merges into `master`; for a merge into a parent branch, close the ticket in the same step.
-- The rest of the body: the goal, the contract checks and their result, the decisions made without the owner, the
-  play checks, and a link to `SCOPE.md`.
+- The rest of the body follows the template below, and nothing more (owner, 2026-11-30: PR bodies were long reports).
+  Keep it very concise: a few lines per section, one line per play check. Decisions, review findings and process
+  notes go in the branch docs (`SCOPE.md`, `NOTES.md`, `process-log.md`) or in a PR comment, not in the body.
+  Update the body when the fix, the tests or the play checks change.
+
+  | Section | Holds |
+  |---|---|
+  | `## Problem` | What is wrong or missing, as the player or the developer sees it. |
+  | `## Fix` | What the branch changed to solve it. |
+  | `## Tests` | An overview of what the automated tests cover (the new or changed test classes), and the CI result. |
+  | `## Play checks` | The worktree `cd`, then one command per check, each followed by what it covers. A branch with no play check says so and why. |
+
+  Example:
+
+  ````markdown
+  Closes #391
+
+  ## Problem
+
+  A `LavaDrop` that falls past all blocks (into a pit) never splats and is never culled: it falls and updates for the
+  rest of the session.
+
+  ## Fix
+
+  - A falling drop is destroyed 1 s after it leaves the camera view. A drop above the view counts as in view, so it
+    still falls into it.
+  - A hanging drop gets the standard event cull, the same as its `LavaDropSupplier`.
+
+  ## Tests
+
+  - `LavaDropCullTest`: in view, out of view, above the view, a hanging drop off camera, the cull removed on respawn.
+  - CI: pass.
+
+  ## Play checks
+
+  - `cd /home/johnlavender/IdeaProjects/Megaman-Maverick/.worktrees/fix/lava-drop-cull`
+  - `./run-mega-man-maverick-debug.sh --level FIX_TEST_LAVA_DROP_CULL --room ground --debugShapes`: a drop over the
+    floor hangs, falls and splats as before; the supplier keeps its rate.
+  - `./run-mega-man-maverick-debug.sh --level FIX_TEST_LAVA_DROP_CULL --room pit --debugShapes --logTags MegaGameEntity`:
+    a drop that falls into the pit logs `onDestroy()` about 1 s after it leaves the view.
+  ````
 - When the work is ready for the owner, mark the pull request ready for review (`POST .../pulls/<n>/ccr/ready_for_review`
   in cloud sessions; the workflow then sets its tickets to `status:review`), and give the link with the play checks.
 - **Review rounds.** The owner comments on the pull request. Read the comments with
