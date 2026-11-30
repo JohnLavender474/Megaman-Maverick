@@ -1,0 +1,117 @@
+ReactorMonkey2.png
+size: 974, 968
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+ReactorMonkey/mad_skip_release
+  rotate: false
+  xy: 2, 2
+  size: 160, 320
+  orig: 160, 320
+  offset: 0, 0
+  index: -1
+ReactorMonkey/mad_skip_release_damaged
+  rotate: false
+  xy: 164, 2
+  size: 160, 320
+  orig: 160, 320
+  offset: 0, 0
+  index: -1
+ReactorMonkey/mad_tell_fake
+  rotate: false
+  xy: 326, 2
+  size: 160, 320
+  orig: 160, 320
+  offset: 0, 0
+  index: -1
+ReactorMonkey/mad_tell_fake_damaged
+  rotate: false
+  xy: 488, 2
+  size: 160, 320
+  orig: 160, 320
+  offset: 0, 0
+  index: -1
+ReactorMonkey/mad_tell_lob
+  rotate: false
+  xy: 650, 2
+  size: 160, 320
+  orig: 160, 320
+  offset: 0, 0
+  index: -1
+ReactorMonkey/mad_tell_lob_damaged
+  rotate: false
+  xy: 812, 2
+  size: 160, 320
+  orig: 160, 320
+  offset: 0, 0
+  index: -1
+ReactorMonkey/mad_tell_skip
+  rotate: false
+  xy: 2, 324
+  size: 160, 320
+  orig: 160, 320
+  offset: 0, 0
+  index: -1
+ReactorMonkey/mad_tell_skip_damaged
+  rotate: false
+  xy: 164, 324
+  size: 160, 320
+  orig: 160, 320
+  offset: 0, 0
+  index: -1
+ReactorMonkey/skip_release
+  rotate: false
+  xy: 326, 324
+  size: 160, 320
+  orig: 160, 320
+  offset: 0, 0
+  index: -1
+ReactorMonkey/skip_release_damaged
+  rotate: false
+  xy: 488, 324
+  size: 160, 320
+  orig: 160, 320
+  offset: 0, 0
+  index: -1
+ReactorMonkey/tell_fake
+  rotate: false
+  xy: 650, 324
+  size: 160, 320
+  orig: 160, 320
+  offset: 0, 0
+  index: -1
+ReactorMonkey/tell_fake_damaged
+  rotate: false
+  xy: 812, 324
+  size: 160, 320
+  orig: 160, 320
+  offset: 0, 0
+  index: -1
+ReactorMonkey/tell_lob
+  rotate: false
+  xy: 2, 646
+  size: 160, 320
+  orig: 160, 320
+  offset: 0, 0
+  index: -1
+ReactorMonkey/tell_lob_damaged
+  rotate: false
+  xy: 164, 646
+  size: 160, 320
+  orig: 160, 320
+  offset: 0, 0
+  index: -1
+ReactorMonkey/tell_skip
+  rotate: false
+  xy: 326, 646
+  size: 160, 320
+  orig: 160, 320
+  offset: 0, 0
+  index: -1
+ReactorMonkey/tell_skip_damaged
+  rotate: false
+  xy: 488, 646
+  size: 160, 320
+  orig: 160, 320
+  offset: 0, 0
+  index: -1

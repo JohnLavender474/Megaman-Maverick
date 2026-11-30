@@ -105,6 +105,27 @@ class ReactorMonkey(services: MegaServices) :
 
         private const val THROW_DUR = 0.3f
         private const val THROW_RELEASE_TIME = 0.2f
+        private const val THROW_CELL_DUR = 0.1f
+        private const val TELL_THROW_START_CELL = 1
+
+        private val TELL_LOB_DURS = gdxArrayOf(0.1f, 0.18f)
+        private const val TELL_LOB_DUR = 0.28f
+        private val TELL_SKIP_DURS = gdxArrayOf(0.1f, 0.2f)
+        private const val TELL_SKIP_DUR = 0.3f
+        private const val TELL_FAKE_CELL_DUR = 0.12f
+        private val SKIP_RELEASE_DURS = gdxArrayOf(0.08f, 0.14f)
+        private const val SKIP_RELEASE_DUR = 0.22f
+        private const val SKIP_RELEASE_TIME = 0.08f
+        private const val SKIP_RELEASE_BALL_ART_X = 34f
+        private const val SKIP_RELEASE_BALL_ART_Y = 127f
+
+        private val TELL_REGION_KEYS = gdxArrayOf(
+            "tell_lob", "tell_lob_damaged", "mad_tell_lob", "mad_tell_lob_damaged",
+            "tell_skip", "tell_skip_damaged", "mad_tell_skip", "mad_tell_skip_damaged",
+            "tell_fake", "tell_fake_damaged", "mad_tell_fake", "mad_tell_fake_damaged",
+            "skip_release", "skip_release_damaged", "mad_skip_release", "mad_skip_release_damaged"
+        )
+        private val THROW_KEYS = objectSetOf("throw", "throw_damaged", "mad_throw", "mad_throw_damaged")
 
         private const val BALL_CATCH_RADIUS = 0.25f
         private const val BALL_IMPULSE_Y = 6f
@@ -196,28 +217,47 @@ class ReactorMonkey(services: MegaServices) :
             ReactorMonkeyEarPoints(88f, 63f, 101f, 63f),
             ReactorMonkeyEarPoints(42f, 98f, 63f, 98f)
         )
-        private val MAD_THROW_HOLD_EARS = gdxArrayOf(ReactorMonkeyEarPoints(65f, 81f, 86f, 81f))
         private val EAR_POINTS = objectMapOf(
             "mad_stand" pairTo MAD_STAND_EARS,
             "mad_stand_damaged" pairTo MAD_STAND_EARS,
             "mad_throw" pairTo MAD_THROW_EARS,
-            "mad_throw_damaged" pairTo MAD_THROW_EARS,
-            "mad_throw_hold" pairTo MAD_THROW_HOLD_EARS,
-            "mad_throw_hold_damaged" pairTo MAD_THROW_HOLD_EARS
+            "mad_throw_damaged" pairTo MAD_THROW_EARS
         )
 
         private val DAMAGED_KEYS = objectMapOf(
             "stand" pairTo "stand_damaged",
             "throw" pairTo "throw_damaged",
-            "throw_hold" pairTo "throw_hold_damaged",
             "chest_beat" pairTo "chest_beat_damaged",
             "mad_stand" pairTo "mad_stand_damaged",
             "mad_throw" pairTo "mad_throw_damaged",
-            "mad_throw_hold" pairTo "mad_throw_hold_damaged",
             "ball_hit" pairTo "ball_hit_damaged",
-            "mad_ball_hit" pairTo "mad_ball_hit_damaged"
+            "mad_ball_hit" pairTo "mad_ball_hit_damaged",
+            "tell_lob" pairTo "tell_lob_damaged",
+            "mad_tell_lob" pairTo "mad_tell_lob_damaged",
+            "tell_skip" pairTo "tell_skip_damaged",
+            "mad_tell_skip" pairTo "mad_tell_skip_damaged",
+            "tell_fake" pairTo "tell_fake_damaged",
+            "mad_tell_fake" pairTo "mad_tell_fake_damaged",
+            "skip_release" pairTo "skip_release_damaged",
+            "mad_skip_release" pairTo "mad_skip_release_damaged"
         )
         private val TIME_SYNCED_KEYS = objectMapOf(
+            "tell_lob" pairTo "tell_lob_damaged",
+            "tell_lob_damaged" pairTo "tell_lob",
+            "mad_tell_lob" pairTo "mad_tell_lob_damaged",
+            "mad_tell_lob_damaged" pairTo "mad_tell_lob",
+            "tell_skip" pairTo "tell_skip_damaged",
+            "tell_skip_damaged" pairTo "tell_skip",
+            "mad_tell_skip" pairTo "mad_tell_skip_damaged",
+            "mad_tell_skip_damaged" pairTo "mad_tell_skip",
+            "tell_fake" pairTo "tell_fake_damaged",
+            "tell_fake_damaged" pairTo "tell_fake",
+            "mad_tell_fake" pairTo "mad_tell_fake_damaged",
+            "mad_tell_fake_damaged" pairTo "mad_tell_fake",
+            "skip_release" pairTo "skip_release_damaged",
+            "skip_release_damaged" pairTo "skip_release",
+            "mad_skip_release" pairTo "mad_skip_release_damaged",
+            "mad_skip_release_damaged" pairTo "mad_skip_release",
             "throw" pairTo "throw_damaged",
             "throw_damaged" pairTo "throw",
             "mad_throw" pairTo "mad_throw_damaged",
@@ -267,7 +307,7 @@ class ReactorMonkey(services: MegaServices) :
     }
 
     private enum class ReactorMonkeyState {
-        INTRO_DROP, INTRO_LAND, INTRO_ROAR, STAND, HOLD, THROW, MAD_BEAT, BALL_HIT
+        INTRO_DROP, INTRO_LAND, INTRO_ROAR, STAND, TELL, HOLD, THROW, MAD_BEAT, BALL_HIT
     }
 
     private enum class ReactorMonkeyMove { THROW, JUGGLE }
@@ -307,6 +347,10 @@ class ReactorMonkey(services: MegaServices) :
     private var collapseThudDone = false
 
     private val throwTimer = Timer(THROW_DUR)
+    private val tellTimer = Timer()
+    private var throwStartCell = 0
+    private var throwReleaseTime = THROW_RELEASE_TIME
+    private var juggleThrow = false
     private val throwDelayTimer = Timer()
     private val holdTimer = Timer()
     private val introTimer = Timer()
@@ -373,6 +417,8 @@ class ReactorMonkey(services: MegaServices) :
                 val region = atlas.findRegion("$TAG/$key")
                 regions.put(key, region)
             }
+            val tellsAtlas = services.assets.getTextureAtlas(TextureAsset.REACTOR_MONKEY_2.source)
+            TELL_REGION_KEYS.forEach { key -> regions.put(key, tellsAtlas.findRegion("$TAG/$key")) }
         }
         super.init()
         aimCycle.addAll(THROW_AIMS)
@@ -394,6 +440,10 @@ class ReactorMonkey(services: MegaServices) :
         throwDelayTimer.resetDuration(tuning.throwDelayMax)
         throwTimer.reset()
         holdTimer.reset()
+        tellTimer.reset()
+        throwStartCell = 0
+        throwReleaseTime = THROW_RELEASE_TIME
+        juggleThrow = false
         madBeatTimer.reset()
         ballHitTimer.resetDuration(ballHitDur)
         ballHitFromThrow = false
@@ -499,7 +549,7 @@ class ReactorMonkey(services: MegaServices) :
     }
 
     private fun canBeStunned() = !defeated && (state == ReactorMonkeyState.STAND ||
-        state == ReactorMonkeyState.HOLD || state == ReactorMonkeyState.THROW)
+        state == ReactorMonkeyState.TELL || state == ReactorMonkeyState.HOLD || state == ReactorMonkeyState.THROW)
 
     override fun triggerDefeat() {
         super.triggerDefeat()
@@ -606,6 +656,9 @@ class ReactorMonkey(services: MegaServices) :
 
         when (throwType) {
             ReactorMonkeyThrowType.SKIP -> {
+                if (isSkipRelease()) ball.body.setCenter(
+                    artPoint(SKIP_RELEASE_BALL_ART_X, SKIP_RELEASE_BALL_ART_Y, GameObjectPools.fetch(Vector2::class))
+                )
                 val ahead = body.getWidth() / 2f + SKIP_FLOOR_AHEAD * ConstVals.PPM
                 val floorX = body.getCenter().x + facing.value * ahead
                 val floorTarget = GameObjectPools.fetch(Vector2::class).set(floorX, body.getY())
@@ -700,6 +753,7 @@ class ReactorMonkey(services: MegaServices) :
     }
 
     private fun startThrow() {
+        juggleThrow = juggling
         if (juggling) {
             throwType = ReactorMonkeyThrowType.LOB
             throwAim = JUGGLE_AIMS[juggleThrowIndex]
@@ -711,13 +765,35 @@ class ReactorMonkey(services: MegaServices) :
             throwAim = nextAim()
         }
         resetThrowDelay()
-        throwTimer.reset()
-        if (throwType == ReactorMonkeyThrowType.FAKE) {
-            val row = tuning
-            holdTimer.resetDuration(services.random.nextFloat(row.fakeHoldMin, row.fakeHoldMax))
-            state = ReactorMonkeyState.HOLD
-        } else state = ReactorMonkeyState.THROW
+        when {
+            juggleThrow -> beginThrow(startCell = 0)
+            throwType == ReactorMonkeyThrowType.FAKE -> {
+                val row = tuning
+                holdTimer.resetDuration(services.random.nextFloat(row.fakeHoldMin, row.fakeHoldMax))
+                state = ReactorMonkeyState.HOLD
+            }
+
+            else -> {
+                tellTimer.resetDuration(if (throwType == ReactorMonkeyThrowType.SKIP) TELL_SKIP_DUR else TELL_LOB_DUR)
+                state = ReactorMonkeyState.TELL
+            }
+        }
     }
+
+    private fun beginThrow(startCell: Int) {
+        throwStartCell = startCell
+        if (isSkipRelease()) {
+            throwTimer.resetDuration(SKIP_RELEASE_DUR)
+            throwReleaseTime = SKIP_RELEASE_TIME
+        } else {
+            val skipped = startCell * THROW_CELL_DUR
+            throwTimer.resetDuration(THROW_DUR - skipped)
+            throwReleaseTime = THROW_RELEASE_TIME - skipped
+        }
+        state = ReactorMonkeyState.THROW
+    }
+
+    private fun isSkipRelease() = !juggleThrow && throwType == ReactorMonkeyThrowType.SKIP
 
     private fun startMadBeat() {
         GameLogger.debug(TAG, "startMadBeat(): passes=$CHEST_BEAT_PASSES")
@@ -761,15 +837,21 @@ class ReactorMonkey(services: MegaServices) :
         }
     }
 
+    private fun updateTell(delta: Float) {
+        tellTimer.update(delta)
+        if (!tellTimer.isFinished()) return
+        beginThrow(startCell = if (isSkipRelease()) 0 else TELL_THROW_START_CELL)
+    }
+
     private fun updateHold(delta: Float) {
         holdTimer.update(delta)
-        if (holdTimer.isFinished()) state = ReactorMonkeyState.THROW
+        if (holdTimer.isFinished()) beginThrow(startCell = TELL_THROW_START_CELL)
     }
 
     private fun updateThrow(delta: Float) {
         throwTimer.update(delta)
         val ball = heldBall
-        if (throwTimer.time >= THROW_RELEASE_TIME && ball != null) {
+        if (throwTimer.time >= throwReleaseTime && ball != null) {
             hurlMonkeyBall(ball)
             heldBall = null
         }
@@ -813,6 +895,10 @@ class ReactorMonkey(services: MegaServices) :
         juggleBallsToDrop = 0
         throwTimer.reset()
         holdTimer.reset()
+        tellTimer.reset()
+        throwStartCell = 0
+        throwReleaseTime = THROW_RELEASE_TIME
+        juggleThrow = false
         val skipped = if (ballHitFromThrow) cellsTime(BALL_HIT_DURS, BALL_HIT_THROW_START_CELL) else 0f
         ballHitTimer.resetDuration(ballHitDur - skipped)
         state = ReactorMonkeyState.BALL_HIT
@@ -872,6 +958,7 @@ class ReactorMonkey(services: MegaServices) :
 
             when (state) {
                 ReactorMonkeyState.STAND -> updateStand(delta)
+                ReactorMonkeyState.TELL -> updateTell(delta)
                 ReactorMonkeyState.HOLD -> updateHold(delta)
                 ReactorMonkeyState.THROW -> updateThrow(delta)
                 ReactorMonkeyState.MAD_BEAT -> updateMadBeat(delta)
@@ -992,11 +1079,14 @@ class ReactorMonkey(services: MegaServices) :
         ReactorMonkeyState.INTRO_LAND -> "intro_land"
         ReactorMonkeyState.INTRO_ROAR -> "intro_roar"
         ReactorMonkeyState.STAND -> if (enraged) "mad_stand" else "stand"
-        ReactorMonkeyState.HOLD -> if (enraged) "mad_throw_hold" else "throw_hold"
-        ReactorMonkeyState.THROW -> if (enraged) "mad_throw" else "throw"
+        ReactorMonkeyState.TELL -> madKey(if (throwType == ReactorMonkeyThrowType.SKIP) "tell_skip" else "tell_lob")
+        ReactorMonkeyState.HOLD -> madKey("tell_fake")
+        ReactorMonkeyState.THROW -> madKey(if (isSkipRelease()) "skip_release" else "throw")
         ReactorMonkeyState.MAD_BEAT -> "chest_beat"
         ReactorMonkeyState.BALL_HIT -> if (enraged) "mad_ball_hit" else "ball_hit"
     }
+
+    private fun madKey(key: String) = if (enraged) "mad_$key" else key
 
     private fun defeatKey() = when {
         defeatTimer.time < DYING_DUR -> "dying"
@@ -1075,8 +1165,6 @@ class ReactorMonkey(services: MegaServices) :
             "stand_damaged" pairTo Animation(regions["stand_damaged"]),
             "throw" pairTo Animation(regions["throw"], 3, 1, 0.1f, false),
             "throw_damaged" pairTo Animation(regions["throw_damaged"], 3, 1, 0.1f, false),
-            "throw_hold" pairTo Animation(regions["throw"], 3, 1, 0.1f, false).slice(0, 1),
-            "throw_hold_damaged" pairTo Animation(regions["throw_damaged"], 3, 1, 0.1f, false).slice(0, 1),
             "intro_drop" pairTo Animation(regions["intro_drop"]),
             "intro_land" pairTo Animation(regions["intro_land"], 3, 1, INTRO_LAND_DURS, false),
             "intro_roar" pairTo Animation(regions["intro_roar"], 6, 1, INTRO_ROAR_DURS, false),
@@ -1086,15 +1174,31 @@ class ReactorMonkey(services: MegaServices) :
             "mad_stand_damaged" pairTo Animation(regions["mad_stand_damaged"], 2, 1, 0.08f, true),
             "mad_throw" pairTo Animation(regions["mad_throw"], 3, 1, 0.1f, false),
             "mad_throw_damaged" pairTo Animation(regions["mad_throw_damaged"], 3, 1, 0.1f, false),
-            "mad_throw_hold" pairTo Animation(regions["mad_throw"], 3, 1, 0.1f, false).slice(0, 1),
-            "mad_throw_hold_damaged" pairTo Animation(regions["mad_throw_damaged"], 3, 1, 0.1f, false).slice(0, 1),
             "ball_hit" pairTo ballHitAnimation(regions["ball_hit"]),
             "ball_hit_damaged" pairTo ballHitAnimation(regions["ball_hit_damaged"]),
             "mad_ball_hit" pairTo ballHitAnimation(regions["mad_ball_hit"]),
             "mad_ball_hit_damaged" pairTo ballHitAnimation(regions["mad_ball_hit_damaged"]),
             "dying" pairTo Animation(regions["dying"], DYING_FRAMES, 1, DYING_FRAME_DUR, true),
             "collapse" pairTo Animation(regions["collapse"], COLLAPSE_DURS.size, 1, COLLAPSE_DURS, false),
-            "dead" pairTo Animation(regions["dead"])
+            "dead" pairTo Animation(regions["dead"]),
+            "tell_lob" pairTo Animation(regions["tell_lob"], 2, 1, TELL_LOB_DURS, false),
+            "tell_lob_damaged" pairTo Animation(regions["tell_lob_damaged"], 2, 1, TELL_LOB_DURS, false),
+            "mad_tell_lob" pairTo Animation(regions["mad_tell_lob"], 2, 1, TELL_LOB_DURS, false),
+            "mad_tell_lob_damaged" pairTo Animation(regions["mad_tell_lob_damaged"], 2, 1, TELL_LOB_DURS, false),
+            "tell_skip" pairTo Animation(regions["tell_skip"], 2, 1, TELL_SKIP_DURS, false),
+            "tell_skip_damaged" pairTo Animation(regions["tell_skip_damaged"], 2, 1, TELL_SKIP_DURS, false),
+            "mad_tell_skip" pairTo Animation(regions["mad_tell_skip"], 2, 1, TELL_SKIP_DURS, false),
+            "mad_tell_skip_damaged" pairTo Animation(regions["mad_tell_skip_damaged"], 2, 1, TELL_SKIP_DURS, false),
+            "tell_fake" pairTo Animation(regions["tell_fake"], 2, 1, TELL_FAKE_CELL_DUR, true),
+            "tell_fake_damaged" pairTo Animation(regions["tell_fake_damaged"], 2, 1, TELL_FAKE_CELL_DUR, true),
+            "mad_tell_fake" pairTo Animation(regions["mad_tell_fake"], 2, 1, TELL_FAKE_CELL_DUR, true),
+            "mad_tell_fake_damaged" pairTo Animation(regions["mad_tell_fake_damaged"], 2, 1, TELL_FAKE_CELL_DUR, true),
+            "skip_release" pairTo Animation(regions["skip_release"], 2, 1, SKIP_RELEASE_DURS, false),
+            "skip_release_damaged" pairTo Animation(regions["skip_release_damaged"], 2, 1, SKIP_RELEASE_DURS, false),
+            "mad_skip_release" pairTo Animation(regions["mad_skip_release"], 2, 1, SKIP_RELEASE_DURS, false),
+            "mad_skip_release_damaged" pairTo Animation(
+                regions["mad_skip_release_damaged"], 2, 1, SKIP_RELEASE_DURS, false
+            )
         )
         val onChangeKey: (Animator, String?, String?) -> Unit = { _, previous, current ->
             if (previous != null && current != null && TIME_SYNCED_KEYS[previous] == current) {
@@ -1103,6 +1207,8 @@ class ReactorMonkey(services: MegaServices) :
                 GameLogger.debug(TAG, "onChangeKey(): set current to time=$time")
             } else if (current != null && BALL_HIT_KEYS.contains(current) && ballHitFromThrow) {
                 animations[current].setIndex(BALL_HIT_THROW_START_CELL)
+            } else if (current != null && THROW_KEYS.contains(current) && throwStartCell > 0) {
+                animations[current].setIndex(throwStartCell)
             }
         }
         animator = Animator(keySupplier, animations, onChangeKey = onChangeKey)

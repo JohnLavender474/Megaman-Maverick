@@ -95,3 +95,11 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   Tells round 1 (`temp/077i-tells/`): too weak (Lob like `throw` cell 0, Skip ball on the floor with no hands, Fake
   only a face); owner asked for round 2 (fresh Fable agent, `temp/077i-tells/round-2/`), with a red ball in
   `mad_throw` and a `skip_release` strip.
+- Tells round 2 wired in (owner: "wire in and play"): 16 strips in a new atlas `ReactorMonkey2`
+  (`TextureAsset.REACTOR_MONKEY_2`, `.tps` copy of `ReactorMonkey.tps`, packed with `Basic`). The red-ball
+  `mad_throw` and `mad_throw_damaged` and the fixed `throw_damaged` cell 3 replace their frames.
+  `ReactorMonkey.tps` does not repack with `Basic` (12 sprites do not fit, also with no new frames: the atlas was
+  written by a script in the cloud), so the 3 changed regions were pasted in place in `ReactorMonkey.png` and a
+  script checked that the other 19 regions are unchanged. Code: new state `TELL`; the Fake hold uses `tell_fake`;
+  the unused `throw_hold` keys are removed. Open: no steam ear points for the mad tells (the steam hides in them);
+  the `ReactorMonkey` atlas must be split before it can be repacked. Gameplay round: no Gradle.

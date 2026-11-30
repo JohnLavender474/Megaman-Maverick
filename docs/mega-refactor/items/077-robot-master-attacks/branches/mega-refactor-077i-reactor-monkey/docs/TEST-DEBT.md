@@ -90,3 +90,8 @@ scripted `GameRandom`). The code agent fills in the numbers it chooses and marks
   changes only x. WIDE is not used.
 - Skip is chosen only when the player's bottom is at most 3 tiles above the monkey's bottom.
 - Throw type never repeats the last one.
+- A Lob shows `tell_lob` (0.10 + 0.18 s), then the throw from `throw` cell 2 (release 0.1 s after the throw
+  starts). A Skip shows `tell_skip` (0.10 + 0.20 s), then `skip_release` (0.08 + 0.14 s); the ball leaves at 0.08 s
+  from the art point (34, 127). A Fake holds on the looping `tell_fake` (0.12 s per cell), then throws from `throw`
+  cell 2. Juggle throws have no tell and use the full `throw`. The mad versions use the `mad_` keys.
+- He can be stunned (Hot Potato) in the tell too.
