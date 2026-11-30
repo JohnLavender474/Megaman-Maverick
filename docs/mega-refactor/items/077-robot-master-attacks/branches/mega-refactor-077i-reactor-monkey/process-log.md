@@ -289,3 +289,4 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   by Claude Fable 5.2 (synthesized; 0.35 s, mono 48 kHz, peak -11.7 dB), `SoundAsset.FLOATING_CAN_KNOCK_OFF_SOUND`
   with the default (a new play stops the copy that still plays), in place of `SMB3_KICK_SOUND` in
   `FloatingCan.knockOff`. README credit added. Not checked: no Gradle run (gameplay round).
+- Can knock-off sound louder (owner, 2026-11-30: "I can barely hear the sound in gameplay"): the same `c_short` synthesis rendered at peak -1.0 dB, mean -10.9 dB (was -11.7 and -20.9; `enemy_damage.ogg` is 0.0 and -12.2) as `temp/077i-can-sound/can_knock_off_c_short_loud.ogg`.
