@@ -76,6 +76,32 @@ them.
   class BotPlayerSlotAgent(...) : PlayerSlotAgent      // not Bot
   ```
 
+- **A boolean names its subject** (owner, 2026-11-30, branch `078h`). A boolean name says what is true, not only an
+  adjective: a reader must not ask "what is hard?" or "what is fast?".
+
+  ```kotlin
+  private var inPhase2 = false                    // not phase2
+  private fun usesPhase2Rules() = ...             // not fast
+  services.gameState.hardMode                     // not hard
+  ```
+
+## Session state and shared helpers
+
+- **Read session state where it is used; do not copy it into an entity** (owner, 2026-11-30, branch `078h`). The
+  difficulty, the settings and other session values belong to the session, not to an entity. Do not keep them in an
+  entity field set in `onSpawn`. Read them at the use through `services`. For the difficulty, use the shared
+  extension `GameState.hardMode` (`entities/utils/GameStateExtensions.kt`).
+
+  ```kotlin
+  val speed = if (services.gameState.hardMode) SPEED_HARD else SPEED
+  // not: private var hard = false; onSpawn { hard = ... == DifficultyMode.HARD }
+  // not: private fun isHardMode() = services.gameState.getDifficultyMode() == DifficultyMode.HARD
+  ```
+
+- **Search for a shared helper before you write a private one.** When the same check or formula is in more than one
+  class (a difficulty check, a stepped ratio), use the shared helper, or add one in a shared place and tell the owner
+  about the old copies. Do not add one more private copy.
+
 ## Errors
 
 - **Fail fast.** A state that only a mistake can cause (bad map data, a wrong label, a missing entity) throws at once;
@@ -177,6 +203,23 @@ them.
   copies what it keeps from its spawn props into its own fields (`trajectory.set(...)`, not
   `trajectory = spawnProps.get(...)`). No `free()` exists. The rules and the `--poolChecks` debug flag are in
   `core/.../utils/README.md`.
+- **A list that a spawn keeps is an `OwnedArray`, not pool fetches** (owner, 2026-11-30, branch `078h`). The pool
+  has no "keep" flag (`fetch(reclaim = false)`) and no `free()`: item `045a` removed both, and the utils README
+  forbids adding them back. Make the `OwnedArray` once, `clear()` it in `onSpawn`, and fill it with `add()`.
+
+  ```kotlin
+  private val fallSpawns = OwnedArray { Vector2() }            // made once
+
+  override fun onSpawn(spawnProps: Properties) {
+      fallSpawns.clear()
+      spawnProps.forEach { key, value ->
+          if (key.toString().startsWith(FALL_SPAWN))
+              (value as RectangleMapObject).rectangle.getCenter(fallSpawns.add())
+      }
+  }
+  // not: fallSpawns.add(GameObjectPools.fetch(Vector2::class)), then a free() in onDestroy
+  // not: fallSpawns.add(rectangle.getCenter(Vector2()))
+  ```
 - **No pool fetch in a default parameter.** Take an `out` parameter, or give a function with no `out` that returns a
   scratch (`PoolOwnershipGuardTest` checks it).
 

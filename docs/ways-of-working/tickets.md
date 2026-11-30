@@ -43,6 +43,20 @@ Change the label when the status changes, and keep only one `status:` label on a
 | Bug | the bug in one line | `bug`, `area:<engine/core/content/build>`, `verified:<yes/no/question>`, `gameplay-change` when the fix changes how the game plays |
 | Other work | what it does, in one line | `enhancement`, `documentation` or no label |
 
+Two more labels can go on any kind of ticket (owner, 2026-11-30):
+
+- `performance`: the ticket is about frame time, GC, memory or load cost. These matter most on weak hardware.
+- `priority:<p>`, one per ticket, so that the owner can rank tickets at a glance. A grouped ticket takes the highest
+  priority of its rows, and its body gives each row its own priority.
+
+| Label | Meaning |
+|---|---|
+| `priority:critical` | Lag or a hitch that players on weak hardware surely feel. Fix first. |
+| `priority:high` | Likely felt on weak hardware, or a bug that players can see. |
+| `priority:medium` | A real cost or bug, but small or only in some rooms. |
+| `priority:low` | A rare case or a minor cost. |
+| `priority:nitpick` | A clean-up with no felt effect expected. |
+
 - **A new item gets its ID from the helper, never by hand:**
   `utils/github_board/run.sh new-item --name "<name>" --type <type> --objectives O4,O9 [--depends 190] [--goal "..."] [--status planned] --folder <repo root>`.
   It creates the ticket with the placeholder title `Item ???: <name>`, then gives it one more than the highest item
@@ -75,13 +89,18 @@ REST routes in every setup, so that one set of commands works everywhere:
 
 ```bash
 R=repos/JohnLavender474/Megaman-Maverick
-gh api $R/issues -f title='...' -f body=@body.md -f 'labels[]=bug' -f 'labels[]=area:core'   # a new item: use run.sh new-item
-gh api $R/issues/<n>/labels -X POST -f 'labels[]=status:active'      # add a label
+jq -n --arg t '...' --rawfile b body.md '{title: $t, body: $b, labels: ["bug", "area:core"]}' |
+  gh api $R/issues --input -                                         # a new item: use run.sh new-item
+echo '{"labels": ["status:active"]}' | gh api $R/issues/<n>/labels --input -   # add a label
 gh api $R/issues/<n>/labels/status:planned -X DELETE                 # remove a label
 gh api $R/issues/<n>/sub_issues -X POST -F sub_issue_id=<id of the branch ticket, not its number>
 gh api $R/issues/<n> -X PATCH -f state=closed -f state_reason=completed   # or not_planned
 gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=true -F body=@pr.md
 ```
+
+- **Send a body file and labels as JSON** (2026-11-30, tickets #403 and #404). `-f body=@file` sends the path as the
+  text, and `-f 'labels[]=...'` next to `-F body=@file` attached no labels. Build the request with `jq --rawfile` and
+  `--input -` as above, then check the created ticket: its body starts with the text, and it has its labels.
 
 ## Pull requests
 
