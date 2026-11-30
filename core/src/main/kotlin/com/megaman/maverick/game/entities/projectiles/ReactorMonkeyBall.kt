@@ -62,7 +62,8 @@ class ReactorMonkeyBall(services: MegaServices) : AbstractProjectile(services) {
         private const val EXPLODE_CELLS = 8
         private const val EXPLODE_CELL_DUR = 0.05f
         private const val EXPLODE_DUR = EXPLODE_CELLS * EXPLODE_CELL_DUR
-        private const val EXPLODE_DAMAGE_DUR = 4 * EXPLODE_CELL_DUR
+        private const val EXPLODE_DAMAGE_DUR = 7 * EXPLODE_CELL_DUR
+        private val EXPLODE_DAMAGE_RADII = gdxArrayOf(1.9f, 2.1f, 2.3f, 2.65f, 2.9f, 2.95f, 3f)
         private const val BALL_SPRITE_SIZE = 4f
         private const val EXPLODE_SPRITE_SIZE = 6f
         private const val RETURN_TARGET_HEIGHT_RATIO = 0.7f
@@ -236,6 +237,12 @@ class ReactorMonkeyBall(services: MegaServices) : AbstractProjectile(services) {
 
     private fun isDamagerOn() = !exploding || (!harmless && explodeTimer.time < EXPLODE_DAMAGE_DUR)
 
+    private fun damagerRadius(ballRadius: Float): Float {
+        if (!exploding) return ballRadius
+        val cell = (explodeTimer.time / EXPLODE_CELL_DUR).toInt().coerceIn(0, EXPLODE_DAMAGE_RADII.size - 1)
+        return EXPLODE_DAMAGE_RADII[cell] * ConstVals.PPM
+    }
+
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
         if (exploding) {
             explodeTimer.update(delta)
@@ -321,7 +328,9 @@ class ReactorMonkeyBall(services: MegaServices) : AbstractProjectile(services) {
         val circle = GameCircle().setRadius(body.getWidth() / 2f)
 
         body.preProcess.put(ConstKeys.DAMAGER) {
-            body.fixtures[FixtureType.DAMAGER].first().setActive(isDamagerOn())
+            val damager = body.fixtures[FixtureType.DAMAGER].first() as Fixture
+            damager.setActive(isDamagerOn())
+            (damager.rawShape as GameCircle).setRadius(damagerRadius(body.getWidth() / 2f))
         }
 
         return BodyComponentCreator.create(

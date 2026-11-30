@@ -312,3 +312,12 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
     `hidden = false`, so a held ball explodes at the hand. Choice: no damage after the defeat, as other projectiles
     (the default destroy removes them, so they deal no damage; the mini-boss plan has no `BossDefeatLock`).
   - Not checked: no Gradle run (gameplay round).
+- 2026-11-30: ball explosion damager follows the art (owner: the player was inside the drawn explosion and took no
+  damage).
+  - Cause: the damager kept the ball radius (1.75 tiles) and was on for cells 0 to 3 only. The art reaches 1.9 tiles
+    in cell 0 and about 3 tiles in cells 4 to 6.
+  - Fix: the `DAMAGER` circle radius is set each frame from the current explode cell: 1.9, 2.1, 2.3, 2.65, 2.9,
+    2.95, 3 tiles for cells 0 to 6 (95th percentile of the opaque pixels of each 96x96 cell, 16 art px per tile).
+    Damage is on for cells 0 to 6; cell 7 (15 spark pixels) does no damage. This replaces the earlier choice of a
+    fixed 1.75-tile radius for cells 0 to 3.
+  - Not checked: no Gradle run (gameplay round).
