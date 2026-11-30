@@ -84,6 +84,7 @@
     `MoonMan_16x14_v5.tmx`, 2 tiles apart, 1 tile under the ceiling), which `MoonHead` reads by its `fall_spawn_*`
     references; each slam picks 3 different ones (4 in hard mode).
   - Owner: the moon pieces fly away much faster: 6 tiles/s (large) and 8 tiles/s (small), was 1.75 and 2.5.
+  - Owner: the volley keeps 2 shots (normal) and 4 (hard), as before round 5.
   - Owner: the fight ends when the head breaks apart. `breakApart()` destroys the head, so the fight steps (victory
     sound, gate unlock, level music) run at once, not at the end of the 3 s `AbstractBoss` defeat timer.
 - 2026-11-30, final pass: the `TEST-DEBT.md` rules are tests in `MoonHeadTest` (41 cases, rig `MoonHeadRig`) and
