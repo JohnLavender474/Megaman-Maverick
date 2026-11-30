@@ -9,7 +9,8 @@ enum class FallingPieceDef(
     val jitter: Float,
     val size: FallingPieceSize,
     val spin: FallingPieceSpin?,
-    val blink: Float?
+    val blink: Float?,
+    val life: Float = FallingPiece.DEFAULT_LIFE
 ) {
     DEBRIS(
         gravity = -35f,
@@ -37,6 +38,26 @@ enum class FallingPieceDef(
         size = FallingPieceSize.Tiles(0.1875f),
         spin = FallingPieceSpin(step = 90f, delay = 0.05f),
         blink = null
+    ),
+    MOON_HEAD_LARGE(
+        gravity = 0f,
+        fallClamp = null,
+        frictionX = false,
+        jitter = 0f,
+        size = FallingPieceSize.RegionScale(2f),
+        spin = null,
+        blink = 0.05f,
+        life = 5f
+    ),
+    MOON_HEAD_SMALL(
+        gravity = 0f,
+        fallClamp = null,
+        frictionX = false,
+        jitter = 0f,
+        size = FallingPieceSize.RegionScale(2f),
+        spin = FallingPieceSpin(step = 90f, delay = 0.2f),
+        blink = 0.05f,
+        life = 5f
     )
 }
 

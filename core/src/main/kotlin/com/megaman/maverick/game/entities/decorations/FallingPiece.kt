@@ -39,7 +39,8 @@ class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     companion object {
         const val TAG = "FallingPiece"
 
-        private const val LIFE = 2f
+        const val DEFAULT_LIFE = 2f
+
         private const val BODY_SIZE = 0.25f
 
         private val SPEEDS_X = floatArrayOf(-5.6f, -3.75f, 2.8f, 4.7f, -6.6f, -4.7f, 3.75f, 5.6f)
@@ -82,7 +83,7 @@ class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     var key = ""
         private set
 
-    private val lifeTimer = Timer(LIFE)
+    private val lifeTimer = Timer()
     private val spinTimer = Timer(1f)
     private lateinit var region: TextureRegion
     private lateinit var size: FallingPieceSize
@@ -121,7 +122,7 @@ class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         blink = optional(spawnProps, def, ConstKeys.BLINK, Float::class) { it.blink }
         angle = 0f
         spin?.let { spinTimer.resetDuration(it.delay) }
-        lifeTimer.reset()
+        lifeTimer.resetDuration(def?.life ?: DEFAULT_LIFE)
         elapsed = 0f
     }
 

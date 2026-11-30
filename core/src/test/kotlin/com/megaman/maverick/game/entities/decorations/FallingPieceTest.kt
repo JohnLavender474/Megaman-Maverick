@@ -46,6 +46,7 @@ import io.mockk.every
 import io.mockk.mockk
 import java.util.Random
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 private const val PPM = ConstVals.PPM.toFloat()
 private const val DT = 1f / 60f
@@ -129,12 +130,14 @@ class FallingPieceTest : DescribeSpec({
         FallingPieceDef.DEBRIS -> DEBRIS_KEY
         FallingPieceDef.BLOCK -> BlockPieceColor.GOLD.regionKey
         FallingPieceDef.WOOD_CRATE -> FallingPiece.WOOD_CRATE_REGIONS[3]
+        FallingPieceDef.MOON_HEAD_LARGE, FallingPieceDef.MOON_HEAD_SMALL -> DEBRIS_KEY
     }
 
     fun expectedSize(def: FallingPieceDef) = when (def) {
         FallingPieceDef.DEBRIS -> REGION_WIDTH * 2f to REGION_HEIGHT * 2f
         FallingPieceDef.BLOCK -> PPM to PPM
         FallingPieceDef.WOOD_CRATE -> 6f to 6f
+        FallingPieceDef.MOON_HEAD_LARGE, FallingPieceDef.MOON_HEAD_SMALL -> REGION_WIDTH * 2f to REGION_HEIGHT * 2f
     }
 
     fun expectStartOf(piece: FallingPiece, def: FallingPieceDef) {
@@ -159,9 +162,9 @@ class FallingPieceTest : DescribeSpec({
                 expectStartOf(spawn(def, keyOf(def)), def)
             }
 
-            it("is gone after 2 s and not before, as $def") {
+            it("is gone after its life of ${def.life} s and not before, as $def") {
                 val piece = spawn(def, keyOf(def))
-                repeat(118) { step(piece) }
+                repeat((def.life / DT).roundToInt() - 2) { step(piece) }
                 piece.existenceState.liveAfterUpdate shouldBe true
                 repeat(5) { step(piece) }
                 piece.existenceState.liveNow shouldBe false
