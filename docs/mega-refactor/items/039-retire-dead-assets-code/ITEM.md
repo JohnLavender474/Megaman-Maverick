@@ -20,6 +20,7 @@ From the review. Not approved. The branch `SCOPE.md` decides the final scope.
 - `utils/dead_code` generates review sheets (code and assets) with evidence and a verdict column.
 - Apply the owner's verdicts: delete (with a SHA index), retire, or mark `@NotYetUsed`.
 - Known candidate (from `029a`, 2026-10-23): `entities/megaman/sprites/MegamanTrailSprite.kt` (V1) and its pool in the deprecated `DecorationsFactory`. Nothing fetches it. It is the last read of the global `megaman` in the player package, so `029f` (which removes the `megaman` extension) must delete it if this item has not.
+- Known candidate (from `078h`, 2026-11-30): `drawables/backgrounds/Moon.kt`. `BackgroundLayerBuilder` registers it as `"Moon"`, but no map has a `Moon` background object, and `Backgrounds6` (the atlas it reads) has no `Moon` region. Remove it, or reuse it for a moon in a background.
 
 ## Owner's input
 
