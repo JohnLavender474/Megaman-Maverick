@@ -286,7 +286,7 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             else -> {
                 beamFadeTimer.update(delta)
                 cooldownTimer.update(delta)
-                if (canBeam) {
+                if (canBeam && !services.levelState.roomTransition) {
                     beamDelay.update(delta)
                     if (beamDelay.isFinished()) startBeaming()
                 }
@@ -320,7 +320,7 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         spawnExplosionDelay.setToEnd()
 
         if (services.gameCamera.overlaps(rawLine.getBoundingRectangle()))
-            requestToPlaySound(SoundAsset.BURST_SOUND, false)
+            requestToPlaySound(SoundAsset.TUBE_BEAM_FIRE_SOUND, false)
     }
 
     private fun defineBodyComponent(): BodyComponent {
@@ -385,9 +385,10 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         objectMapOf(
             ConstKeys.CULL_ROOM pairTo getStandardEventCullingLogic(
                 this,
-                objectSetOf(EventType.BEGIN_ROOM_TRANS),
+                objectSetOf(EventType.END_ROOM_TRANS),
                 predicate@{ event ->
-                    return@predicate spawnRoom != null && !event.isProperty(ConstKeys.NAME, spawnRoom!!)
+                    val room = event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)!!.name
+                    return@predicate spawnRoom != null && room != spawnRoom
                 }
             )
         )

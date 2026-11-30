@@ -150,3 +150,17 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   wide), the beam timings, growth, clamps, damage, culling and sounds. The beamers that `ReactorMan` spawns are
   destroyed at the beam end, so they show no fade or cooldown, and they now draw in front of the tiles. Not
   checked: no Gradle run (gameplay round), so the compile and the look in the game are open for the play test.
+- Tube beamer round 2 (owner, 2026-11-30: the beamer heads vanish during a room transition, the beam start is flat,
+  the beam needs its own sound). Owner accepted the recommendations (2026-11-30, `/go-with-recs`):
+  - Cull at `END_ROOM_TRANS` (was `BEGIN_ROOM_TRANS`), with the room read from `ConstKeys.ROOM` as in
+    `FireballBar`. Cause: the head was tile 116 before the redraw and is now the entity's sprite, so the cull at the
+    start of the pan hid it. The room spawner already spawns at `BEGIN_ROOM_TRANS`.
+  - The beam delay does not run while `levelState.roomTransition` is true, so no beamer starts a beam during a pan.
+    Side effect: the beamers of a room that the player enters start their delay after the pan.
+  - `beam_start` variant B by Claude Fable 5.2 (`temp/077i-beam-start/`): a 1 px throat at the bore height, a white
+    bloom ball, then the beam. Region patched in place in `TubeBeamerV2.png` (same size and position); a script
+    checked that the region equals the frame. The optional `beam_fade` start cell is not applied (no
+    recommendation; asked).
+  - Sound `tube_beam_fire.ogg` = `laser_fire_a` by Claude Fable 5.2 (`temp/077i-beam-sound/`, synthesized, 0.5 s,
+    mono 48 kHz), `SoundAsset.TUBE_BEAM_FIRE_SOUND`, played where `BURST_SOUND` was. No charge sound. README credit
+    added. Not checked: no Gradle run (gameplay round).
