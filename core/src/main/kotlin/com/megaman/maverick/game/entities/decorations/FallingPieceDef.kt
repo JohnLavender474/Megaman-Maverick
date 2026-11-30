@@ -10,7 +10,8 @@ enum class FallingPieceDef(
     val size: FallingPieceSize,
     val spin: FallingPieceSpin?,
     val blink: Float?,
-    val life: Float = FallingPiece.DEFAULT_LIFE
+    val life: Float = FallingPiece.DEFAULT_LIFE,
+    val cullable: Boolean = false
 ) {
     DEBRIS(
         gravity = -35f,
@@ -47,7 +48,8 @@ enum class FallingPieceDef(
         size = FallingPieceSize.RegionScale(2f),
         spin = null,
         blink = 0.05f,
-        life = 5f
+        life = 5f,
+        cullable = true
     ),
     MOON_HEAD_SMALL(
         gravity = 0f,
@@ -57,7 +59,8 @@ enum class FallingPieceDef(
         size = FallingPieceSize.RegionScale(2f),
         spin = FallingPieceSpin(step = 90f, delay = 0.2f),
         blink = 0.05f,
-        life = 5f
+        life = 5f,
+        cullable = true
     )
 }
 

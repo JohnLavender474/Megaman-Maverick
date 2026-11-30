@@ -5,11 +5,13 @@ import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.extensions.getTextureAtlas
+import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.random.GameRandom
 import com.maverick.game.engine.common.time.Timer
+import com.maverick.game.engine.cullables.CullablesComponent
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
@@ -17,6 +19,7 @@ import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
 import com.maverick.game.engine.drawables.sprites.setCenter
 import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.entities.contracts.IBodyEntity
+import com.maverick.game.engine.entities.contracts.ICullableEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
@@ -29,12 +32,15 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
+import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
+import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.getCenter
 import kotlin.reflect.KClass
 
-class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity {
+class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, ICullableEntity {
 
     companion object {
         const val TAG = "FallingPiece"
@@ -92,6 +98,9 @@ class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private var angle = 0f
     private var elapsed = 0f
 
+    private val cullOnRoomTransition = getStandardEventCullingLogic(this, objectSetOf(EventType.BEGIN_ROOM_TRANS))
+    private val cullOffScreen = getGameCameraCullingLogic(this)
+
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         load(services, BLOCK_REGIONS, TextureAsset.PLATFORMS_1)
@@ -100,6 +109,7 @@ class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         addComponent(defineBodyComponent())
         addComponent(defineSpritesComponent())
         addComponent(defineUpdatablesComponent())
+        addComponent(CullablesComponent())
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -124,6 +134,15 @@ class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         spin?.let { spinTimer.resetDuration(it.delay) }
         lifeTimer.resetDuration(def?.life ?: DEFAULT_LIFE)
         elapsed = 0f
+        if (def?.cullable == true) {
+            cullOnRoomTransition.reset()
+            cullOffScreen.reset()
+            putCullable(ConstKeys.CULL_EVENTS, cullOnRoomTransition)
+            putCullable(ConstKeys.CULL_OUT_OF_BOUNDS, cullOffScreen)
+        } else {
+            removeCullable(ConstKeys.CULL_EVENTS)
+            removeCullable(ConstKeys.CULL_OUT_OF_BOUNDS)
+        }
     }
 
     private fun <T : Any> optional(
