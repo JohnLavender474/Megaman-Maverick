@@ -211,3 +211,4 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
 - Not checked: no Gradle run (gameplay round), so the compile, the smoke test and the look in the game are open for
   the play test. The original artist of the `FloatingCan` sprites is not in the README; the credit says "the Floating
   Can sprites of this game".
+- README credit of the can gag frames: the original Floating Can sprite is by Capcom (owner, 2026-11-30).
