@@ -69,7 +69,8 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
         private const val SHOOT_SPEED = 6f
         private const val SHOOT_SPEED_HARD = 10f
 
-        private const val ASTEROID_OFFSET_Y = -0.65f
+        private const val MOUTH_OFFSET_X = 2f / ConstVals.PPM
+        private const val MOUTH_OFFSET_Y = -28f / ConstVals.PPM
 
         private const val ARC_SPEED = 6f
         private const val ARC_FACTOR = 0.35f
@@ -89,6 +90,7 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
         private const val SHOOT_DUR_HARD = 1.25f
 
         private const val CRUMBLE_DUR = 0.3f
+        private const val DEFEAT_FADE_STEPS = 5
 
         private val regions = ObjectMap<String, TextureRegion>()
     }
@@ -113,6 +115,7 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
     private var firstSpawn = true
 
     private var asteroidsSpawner: AsteroidsSpawner? = null
+    private var formingAsteroid: Asteroid? = null
 
     private lateinit var arcMotion: ArcMotion
 
@@ -163,11 +166,18 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
     override fun onDefeated(delta: Float) {
         super.onDefeated(delta)
         destroyAsteroidsSpawner()
+        destroyFormingAsteroid()
     }
 
     override fun onDestroy() {
         super.onDestroy()
         destroyAsteroidsSpawner()
+        destroyFormingAsteroid()
+    }
+
+    private fun destroyFormingAsteroid() {
+        formingAsteroid?.let { if (it.existenceState.liveAfterUpdate) it.destroy() }
+        formingAsteroid = null
     }
 
     private fun destroyAsteroidsSpawner() {
@@ -181,23 +191,32 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
         return Vector2(randomX, randomY)
     }
 
-    private fun shoot() {
-        val spawn = body.getCenter().add(0f, ASTEROID_OFFSET_Y * ConstVals.PPM)
+    private fun getMouthCenter() =
+        body.getCenter().add(MOUTH_OFFSET_X * ConstVals.PPM, MOUTH_OFFSET_Y * ConstVals.PPM)
 
-        val speed = if (services.gameState.getDifficultyMode() == DifficultyMode.HARD)
-            SHOOT_SPEED_HARD else SHOOT_SPEED
-
-        val impulse = targetPlayer.body.getCenter().sub(spawn).nor().scl(speed * ConstVals.PPM)
-
+    private fun formAsteroid() {
         val asteroid = MegaEntityFactory.fetch(Asteroid::class)!!
         asteroid.spawn(
             props(
                 ConstKeys.OWNER pairTo this,
-                ConstKeys.POSITION pairTo spawn,
-                ConstKeys.IMPULSE pairTo impulse,
+                ConstKeys.POSITION pairTo getMouthCenter(),
                 ConstKeys.TYPE pairTo Asteroid.BLUE,
+                ConstKeys.FORM pairTo true,
             )
         )
+        formingAsteroid = asteroid
+    }
+
+    private fun shoot() {
+        val asteroid = formingAsteroid ?: return
+        formingAsteroid = null
+        if (!asteroid.existenceState.liveAfterUpdate) return
+
+        val speed = if (services.gameState.getDifficultyMode() == DifficultyMode.HARD)
+            SHOOT_SPEED_HARD else SHOOT_SPEED
+
+        val impulse = targetPlayer.body.getCenter().sub(getMouthCenter()).nor().scl(speed * ConstVals.PPM)
+        asteroid.launch(impulse)
     }
 
     private fun calculateBestArcMotion(): ArcMotion {
@@ -295,15 +314,20 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
                     if (!shootInitTimer.isFinished()) return@add
 
                     val shootDelayTimer = timers["shoot_delay"]
+                    val shootTimer = timers["shoot"]
+
+                    if (formingAsteroid == null && shootTimer.duration - shootTimer.time >= shootDelayTimer.duration)
+                        formAsteroid()
+
                     shootDelayTimer.update(delta)
                     if (shootDelayTimer.isFinished()) {
                         shoot()
                         shootDelayTimer.reset()
                     }
 
-                    val shootTimer = timers["shoot"]
                     shootTimer.update(delta)
                     if (shootTimer.isFinished()) {
+                        shoot()
                         shootTimer.reset()
                         shootInitTimer.reset()
                         shootDelayTimer.reset()
@@ -373,7 +397,7 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
         component.putPreProcess { _, _ ->
             sprite.setCenter(body.getCenter())
             sprite.hidden = damageBlink || loop.getCurrent() == MoonHeadState.DELAY
-            val alpha = if (defeated) 1f - defeatTimer.getRatio() else 1f
+            val alpha = if (defeated) 1f - defeatTimer.getRatio().stepped(DEFEAT_FADE_STEPS) else 1f
             sprite.setAlpha(alpha)
         }
         return component
