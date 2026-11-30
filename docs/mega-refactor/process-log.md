@@ -3262,3 +3262,13 @@ newest entry at the bottom.
 - Summary: `docs/ways-of-working/tickets.md` "Pull requests" now gives a fixed, concise body template (`Problem`,
   `Fix`, `Tests`, `Play checks`) with an example; decisions and review notes go in the branch docs or a PR comment.
   Owner request; the open PRs #36, #37 and #38 were rewritten to match.
+
+## 2026-11-30 — fix/lava-drop-cull
+
+- Summary: squash-merged PR #38 as `592ade171` (bug #391 closed). A falling `LavaDrop` is destroyed 1 s after it
+  leaves the camera view (a drop above the view counts as in view); a hanging drop gets the standard event cull. Test
+  map `FIX_TEST_LAVA_DROP_CULL` (rooms `ground`, `pit`).
+- Contract check: `core:test` and `core:smokeTest` pass (`LavaDropCullTest` 5 cases, one mutation check); review by
+  1 Opus agent (1 timing bug fixed: a drop above the view was culled before it fell into view); `master` merged into
+  the branch (conflict: the retired bug file, kept deleted); CI green on `87e6677c0`. Owner play checks passed.
+- Branch temp files kept in `temp/lava-drop-cull-worktree-temp/`.
