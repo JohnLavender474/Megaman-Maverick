@@ -83,6 +83,7 @@ decorations.DustPuff: DustPuff
 decorations.FallingLeaf: FallingLeaf
 decorations.FallingLeaves: FallingLeaves
 decorations.FallingPiece: FallingPiece
+decorations.FloatingCanKnockedOff: FloatingCanKnockedOff
 decorations.FloatingEmber: FloatingEmber
 decorations.FloatingPoints: FloatingPoints
 decorations.ForceDecoration: ForceDecoration

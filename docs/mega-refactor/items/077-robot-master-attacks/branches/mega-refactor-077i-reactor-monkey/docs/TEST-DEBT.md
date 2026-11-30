@@ -116,3 +116,10 @@ scripted `GameRandom`). The code agent fills in the numbers it chooses and marks
 - The beamer and the beam draw in `PLAYGROUND` (beam mid 2, start and sparks 3, end 4, beamer 5); the impact stays
   at `PLAYGROUND` 15, 2x2 tiles, centered on the hit point.
 - A respawn of a pooled beamer starts in `idle` with no fade and no cooldown.
+
+## Floating Can knock-off (2026-11-30)
+
+- [x] A `ReactorMonkeyBall` that touches a `FloatingCan` destroys the can (no item drop, no disintegration) and
+  spawns one `FloatingCanKnockedOff` at the can center, flipped when the ball center is to the right of the can; any
+  other projectile on the can, and the ball's own motion and bounces, do not change. Test on the `testServices()`
+  pattern: spawn both, run the `ProjectileRule` contact, read the entities of the two tags.

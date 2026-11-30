@@ -44,13 +44,18 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.state.Performance
 import com.megaman.maverick.game.animations.AnimationDef
+import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.difficulty.DifficultyMode
+import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.IBossListener
 import com.megaman.maverick.game.entities.contracts.IFreezableEntity
+import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
 import com.megaman.maverick.game.entities.contracts.targetPlayer
+import com.megaman.maverick.game.entities.decorations.FloatingCanKnockedOff
+import com.megaman.maverick.game.entities.projectiles.ReactorMonkeyBall
 import com.megaman.maverick.game.entities.utils.DynamicBodyHeuristic
 import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
 import com.megaman.maverick.game.entities.utils.hardMode
@@ -195,11 +200,33 @@ class FloatingCan(services: MegaServices) : AbstractEnemy(services, size = Size.
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 
-        return BodyComponentCreator.create(
+        val component = BodyComponentCreator.create(
             this,
             body,
             BodyFixtureDef.of(FixtureType.BODY, FixtureType.DAMAGEABLE, FixtureType.DAMAGER)
         )
+        body.fixtures.get(FixtureType.BODY).first().setReceiver(Receivers.HIT_BY_PROJECTILE) { projectile ->
+            if (projectile is ReactorMonkeyBall) knockOff(projectile)
+        }
+        return component
+    }
+
+    private fun knockOff(ball: ReactorMonkeyBall) {
+        if (!existenceState.liveAfterUpdate) return
+
+        val canCenter = body.getCenter()
+        val ballCenter = ball.body.getCenter()
+        val left = when {
+            ballCenter.x != canCenter.x -> ballCenter.x > canCenter.x
+            else -> ball.body.physics.velocity.x < 0f
+        }
+
+        MegaEntityFactory.fetch(FloatingCanKnockedOff::class)!!.spawn(
+            props(ConstKeys.POSITION pairTo canCenter, ConstKeys.FLIP pairTo left)
+        )
+        if (overlapsGameCamera()) services.audio.playSound(SoundAsset.SMB3_KICK_SOUND, false)
+
+        destroy()
     }
 
     override fun defineSpritesComponent(): SpritesComponent {

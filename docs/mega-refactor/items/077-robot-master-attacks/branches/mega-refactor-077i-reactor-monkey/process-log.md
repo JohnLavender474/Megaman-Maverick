@@ -177,3 +177,37 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   that only these 20 tileset cells and these 71 map cells change and that the XML outside the tile data is
   unchanged; `scan.py` still gives 0.2% open at room 10 to 11. Room 13 to 14 (owner: "Yes, apply it to the 13-14 transition, too"): 22 `tiles2` cells of
   room 14 (columns 346 to 351) use the same dim tiles; no new tiles; script checks as above; `scan.py` 0.4% open.
+
+## 2026-11-30 (Floating Can knock-off gag)
+
+- Owner request: in `mini_boss_room_2`, when the monkey's ball hits a `FloatingCan`, the can is "knocked off screen
+  in the foreground": it flies toward the camera and out of the view, spinning and crying. A gag, and it makes the
+  fight fairer (the cans and the throws together were hard to dodge).
+- Decisions (owner, with the art by Claude Fable 5.2 in `temp/077i-can-gag/`): tears only as drawn in
+  `knocked_spin` (no particles); `hit_flash` at the contact point, 0.15 s, above the can; hold `knocked_spin` cell 0
+  for 0.1 s, then tumble on an arc away from the ball, up then down; scale 1 to 3 in whole steps (as
+  `preview_stepped_scale_4x.gif`), then scale 3 until fully out of the view; draw in the foreground; no damage and
+  no collision; the `FloatingCan` is destroyed at once with no explosion, death sound or item drop; the ball keeps
+  its behavior.
+- Built: `FloatingCanKnockedOff` (`entities/decorations/`, pooled, no body): `knocked_spin` 8 cells at 0.05 s, flip X
+  when knocked to the left, `hit_flash` 3 cells at 0.05 s at 0.5 tile from the can center toward the ball (the art
+  preview's 8 art px). Motion from `notes.md` converted to tiles (1 art px = 1/16 tile): `x = 4.375t - 0.625t^2`,
+  `y = 6.875t - 11.875t^2`, `t` from the end of the hit stop. Draw: `FOREGROUND` 25 (can) and 26 (flash), which the
+  level screen draws after the tiles and every `PLAYGROUND` sprite. Cull: out of the camera view for 0.1 s.
+- Hook: a `HIT_BY_PROJECTILE` receiver on the can's `BODY` fixture (`ProjectileRule`, ball `PROJECTILE` against can
+  `BODY`), which spawns the decoration, plays `SMB3_KICK_SOUND` (as the `Whack` of `AbstractEnemy`) and destroys
+  the can. Chosen because it keeps the gag in the can, needs no change to the ball, and the rule already calls it
+  for every projectile that touches the can's body.
+- The ball today on a can: no effect. `DamageRule` asks the can, and `AbstractEnemy.canBeDamagedBy` refuses an
+  owned damager whose owner is not a player; `ProjectileRule` calls `hitBody`, which the ball does not override. The
+  ball still passes through, unchanged.
+- Scope: `FloatingCanHole` is in `QuickRun`, `Test1`, `WilyStage2_v2` and `ReactorMan_v3` (rooms 4, 5, 10 and
+  `mini_boss_room_2`); `ReactorMonkey` is in `mini_boss_room_1`, `alt_path_1_mini_boss_room_1` and
+  `mini_boss_room_2`, and only it spawns the ball. So the ball meets cans only in `mini_boss_room_2`.
+- Frames `knocked_spin.png` and `hit_flash.png` in `assets/sprites/frames/ReactorMonkey3/FloatingCanKnockedOff/`,
+  atlas `ReactorMonkey3` repacked with its `.tps` (`Basic`, 896x1958). A script checked that the 14 old regions keep
+  their names and pixels and that the 2 new regions equal their frames (alpha-0 pixels ignored). README credit added
+  under Reactor Monkey. `entity-tags.txt`: one line added.
+- Not checked: no Gradle run (gameplay round), so the compile, the smoke test and the look in the game are open for
+  the play test. The original artist of the `FloatingCan` sprites is not in the README; the credit says "the Floating
+  Can sprites of this game".
