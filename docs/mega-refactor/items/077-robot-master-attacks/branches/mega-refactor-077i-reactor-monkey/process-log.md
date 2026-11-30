@@ -283,3 +283,9 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   tiles 23 and 24 at columns 1 and 2, the pipe end tile 75 in the ceiling row at column 6; `tiles_back`: the girder
   column at column 1 continues to the ceiling (317, 318). A script checked that only these 8 cells and the 2
   objects change. Render: `temp/077i-can-hole/room_2x.png`.
+- Can knock-off sound (owner, 2026-11-30: "We need a new sound effect to play when a floating can gets knocked off
+  screen"; round 1 too long, "multiple enemies being knocked off at the same time will result in sound overlap";
+  owner chose the short `c`: "I like C too"). `floating_can_knock_off.ogg` = `temp/077i-can-sound/can_knock_off_c_short.ogg`
+  by Claude Fable 5.2 (synthesized; 0.35 s, mono 48 kHz, peak -11.7 dB), `SoundAsset.FLOATING_CAN_KNOCK_OFF_SOUND`
+  with the default (a new play stops the copy that still plays), in place of `SMB3_KICK_SOUND` in
+  `FloatingCan.knockOff`. README credit added. Not checked: no Gradle run (gameplay round).

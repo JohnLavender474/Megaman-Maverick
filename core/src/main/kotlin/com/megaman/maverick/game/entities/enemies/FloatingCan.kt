@@ -224,7 +224,7 @@ class FloatingCan(services: MegaServices) : AbstractEnemy(services, size = Size.
         MegaEntityFactory.fetch(FloatingCanKnockedOff::class)!!.spawn(
             props(ConstKeys.POSITION pairTo canCenter, ConstKeys.FLIP pairTo left)
         )
-        if (overlapsGameCamera()) services.audio.playSound(SoundAsset.SMB3_KICK_SOUND, false)
+        if (overlapsGameCamera()) services.audio.playSound(SoundAsset.FLOATING_CAN_KNOCK_OFF_SOUND, false)
 
         destroy()
     }
