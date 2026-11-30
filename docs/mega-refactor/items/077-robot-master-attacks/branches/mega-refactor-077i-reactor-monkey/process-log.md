@@ -90,3 +90,8 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   `OrbAim.point` unchanged for the other bosses); Fable tell poses per throw type (drafts in
   `temp/077i-tells/`); a new roar sound by a Fable agent (drafts in `temp/077i-roar/`). Gameplay round: no Gradle;
   the rules are in `docs/TEST-DEBT.md`.
+- Roar: owner chose `roar_b` (Fable, synthesized) for both roars: `assets/sounds/reactor_monkey_roar.ogg`,
+  `SoundAsset.REACTOR_MONKEY_ROAR_SOUND`, README credit; the MechaDragon screech is no longer used by the monkey.
+  Tells round 1 (`temp/077i-tells/`): too weak (Lob like `throw` cell 0, Skip ball on the floor with no hands, Fake
+  only a face); owner asked for round 2 (fresh Fable agent, `temp/077i-tells/round-2/`), with a red ball in
+  `mad_throw` and a `skip_release` strip.

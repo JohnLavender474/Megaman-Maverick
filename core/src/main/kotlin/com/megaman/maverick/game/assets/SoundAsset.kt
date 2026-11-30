@@ -54,6 +54,7 @@ enum class SoundAsset(
     CHOMP_SOUND("chomp.ogg", 1f),
     BLOOPITY_SOUND("bloopity.ogg", 1f),
     MM2_MECHA_DRAGON_SOUND("mecha_dragon.mp3", 1f),
+    REACTOR_MONKEY_ROAR_SOUND("reactor_monkey_roar.ogg", 1f),
     BLAST_1_SOUND("blast1.ogg", 1f),
     BLAST_2_SOUND("blast2.ogg", 1f),
     BASSY_BLAST_SOUND("bassy_blast.ogg", 1f),

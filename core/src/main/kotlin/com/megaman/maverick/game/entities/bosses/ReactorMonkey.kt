@@ -469,7 +469,7 @@ class ReactorMonkey(services: MegaServices) :
                 introTimer.update(delta)
                 if (!introRoared && introTimer.time >= INTRO_ROAR_SOUND_TIME) {
                     introRoared = true
-                    requestToPlaySound(SoundAsset.MM2_MECHA_DRAGON_SOUND, false)
+                    requestToPlaySound(SoundAsset.REACTOR_MONKEY_ROAR_SOUND, false)
                 }
                 if (introTimer.isFinished()) state = ReactorMonkeyState.STAND
             }
@@ -785,7 +785,7 @@ class ReactorMonkey(services: MegaServices) :
 
         if (!madBeatRoared && time >= CHEST_BEAT_ROAR_TIME) {
             madBeatRoared = true
-            requestToPlaySound(SoundAsset.MM2_MECHA_DRAGON_SOUND, false)
+            requestToPlaySound(SoundAsset.REACTOR_MONKEY_ROAR_SOUND, false)
         }
 
         while (madBeatHitIndex < chestBeatHitTimes.size && time >= chestBeatHitTimes[madBeatHitIndex]) {
