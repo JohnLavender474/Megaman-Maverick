@@ -105,3 +105,8 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   the `ReactorMonkey` atlas must be split before it can be repacked. Gameplay round: no Gradle.
 - Play test round 2 (owner): the Fake hold is too long. Fake hold times halved: normal 0.15 to 0.3 s (was 0.3 to
   0.6), phase 2 0.15 to 0.25 s, hard 0.1 to 0.25 s, hard phase 2 0.1 to 0.2 s.
+- Death (owner): "a more robust explosion and death; Fable draws the monkey blowing apart". Fable round 1 in
+  `temp/077i-death/`; owner chose the physics debris option. New atlas `ReactorMonkey3` (`blow_apart` = the
+  burst-only strip, `blast`, 12 debris strips), `TextureAsset.REACTOR_MONKEY_3`. `collapse` and `dead` are no longer
+  used by the code (their regions stay in the `ReactorMonkey` atlas until it is split). Debris are sprites of the
+  monkey, not entities (`reactormonkey/ReactorMonkeyDebris.kt`). Gameplay round: no Gradle.

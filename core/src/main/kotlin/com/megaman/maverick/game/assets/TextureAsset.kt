@@ -78,6 +78,7 @@ enum class TextureAsset(src: String) : IAsset {
     MICROWAVE_MAN("MicrowaveMan.txt"),
     REACTOR_MONKEY("ReactorMonkey.txt"),
     REACTOR_MONKEY_2("ReactorMonkey2.txt"),
+    REACTOR_MONKEY_3("ReactorMonkey3.txt"),
     TEST("Test.txt"),
     BITS("Bits.txt"),
     SMB3_ENEMIES("SMB3_Enemies.txt"),

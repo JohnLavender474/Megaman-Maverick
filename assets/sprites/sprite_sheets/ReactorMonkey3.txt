@@ -1,0 +1,103 @@
+ReactorMonkey3.png
+size: 798, 1924
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+ReactorMonkey/blast
+  rotate: false
+  xy: 2, 2
+  size: 224, 1344
+  orig: 224, 1344
+  offset: 0, 0
+  index: -1
+ReactorMonkey/blow_apart
+  rotate: false
+  xy: 228, 2
+  size: 160, 1920
+  orig: 160, 1920
+  offset: 0, 0
+  index: -1
+ReactorMonkey/debris_arm_front
+  rotate: false
+  xy: 390, 2
+  size: 48, 192
+  orig: 48, 192
+  offset: 0, 0
+  index: -1
+ReactorMonkey/debris_arm_mid
+  rotate: false
+  xy: 440, 2
+  size: 48, 192
+  orig: 48, 192
+  offset: 0, 0
+  index: -1
+ReactorMonkey/debris_bolt
+  rotate: false
+  xy: 490, 2
+  size: 8, 32
+  orig: 8, 32
+  offset: 0, 0
+  index: -1
+ReactorMonkey/debris_head
+  rotate: false
+  xy: 500, 2
+  size: 32, 128
+  orig: 32, 128
+  offset: 0, 0
+  index: -1
+ReactorMonkey/debris_leg
+  rotate: false
+  xy: 534, 2
+  size: 32, 128
+  orig: 32, 128
+  offset: 0, 0
+  index: -1
+ReactorMonkey/debris_loincloth
+  rotate: false
+  xy: 568, 2
+  size: 32, 128
+  orig: 32, 128
+  offset: 0, 0
+  index: -1
+ReactorMonkey/debris_shard
+  rotate: false
+  xy: 602, 2
+  size: 8, 32
+  orig: 8, 32
+  offset: 0, 0
+  index: -1
+ReactorMonkey/debris_shoulder_ball
+  rotate: false
+  xy: 612, 2
+  size: 32, 128
+  orig: 32, 128
+  offset: 0, 0
+  index: -1
+ReactorMonkey/debris_shoulder_pad
+  rotate: false
+  xy: 646, 2
+  size: 32, 128
+  orig: 32, 128
+  offset: 0, 0
+  index: -1
+ReactorMonkey/debris_tail
+  rotate: false
+  xy: 680, 2
+  size: 48, 192
+  orig: 48, 192
+  offset: 0, 0
+  index: -1
+ReactorMonkey/debris_torso_back
+  rotate: false
+  xy: 730, 2
+  size: 32, 128
+  orig: 32, 128
+  offset: 0, 0
+  index: -1
+ReactorMonkey/debris_torso_front
+  rotate: false
+  xy: 764, 2
+  size: 32, 128
+  orig: 32, 128
+  offset: 0, 0
+  index: -1

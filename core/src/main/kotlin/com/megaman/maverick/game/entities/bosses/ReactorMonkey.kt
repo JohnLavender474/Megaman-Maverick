@@ -54,6 +54,8 @@ import com.megaman.maverick.game.damage.dmgNeg
 import com.megaman.maverick.game.drawables.ui.BossBitsBar
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.OrbAim
+import com.megaman.maverick.game.entities.bosses.reactormonkey.ReactorMonkeyDebris
+import com.megaman.maverick.game.entities.bosses.reactormonkey.ReactorMonkeyDebrisSpec
 import com.megaman.maverick.game.entities.bosses.reactormonkey.ReactorMonkeyTuning
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.targetPlayer
@@ -156,14 +158,20 @@ class ReactorMonkey(services: MegaServices) :
 
         private const val DYING_FRAMES = 4
         private const val DYING_FRAME_DUR = 0.08f
-        private const val DYING_LOOPS = 4
+        private const val DYING_LOOPS = 2
         private const val DYING_DUR = DYING_LOOPS * DYING_FRAMES * DYING_FRAME_DUR
-        private val COLLAPSE_DURS = gdxArrayOf(0.1f, 0.1f, 0.12f, 0.08f, 0.08f, 0.1f, 0.14f)
-        private val COLLAPSE_DUR = COLLAPSE_DURS.sum()
-        private const val COLLAPSE_THUD_CELL = 4
-        private const val COLLAPSE_SHAKE_DUR = 0.25f
-        private const val DEAD_HOLD_DUR = 1f
-        private val DEFEAT_DUR = DYING_DUR + COLLAPSE_DUR + DEAD_HOLD_DUR
+        private val BLOW_APART_DURS = gdxArrayOf(0.1f, 0.1f, 0.1f, 0.1f, 0.08f, 0.06f, 0.06f, 0.06f, 0.06f, 0.1f, 0.1f, 0.1f)
+        private val BLOW_APART_DUR = BLOW_APART_DURS.sum()
+        private const val BLOW_APART_BLAST_CELL = 5
+        private const val BLAST_SHAKE_DUR = 0.5f
+        private const val BLAST_CELLS = 6
+        private const val BLAST_CELL_SIZE = 224
+        private const val BLAST_CELL_DUR = 0.06f
+        private const val BLAST_CORE_ART_X = 72f
+        private const val BLAST_CORE_ART_Y = 112f
+        private const val DEBRIS_GRAVITY = 30f
+        private const val DEBRIS_HOLD_DUR = 0.6f
+        private val DEFEAT_DUR = DYING_DUR + BLOW_APART_DUR + DEBRIS_HOLD_DUR
 
         private const val INTRO_DROP_SPEED = 10f
         private const val INTRO_DROP_GRAVITY = -22.5f
@@ -191,6 +199,8 @@ class ReactorMonkey(services: MegaServices) :
         private const val SHAKE_Y = 0.005f
 
         private const val SPRITE_SIZE = 10f
+        private const val BLAST_SPRITE = "blast"
+        private const val DEBRIS_SPRITE_PREFIX = "debris_"
         private const val CELL_SIZE = 160f
 
         private const val STEAM_SIZE = 2f
@@ -343,8 +353,11 @@ class ReactorMonkey(services: MegaServices) :
     private var ballHitDur = 0f
     private var ballHitFromThrow = false
 
-    private var collapseThudTime = 0f
-    private var collapseThudDone = false
+    private var blastTime = 0f
+    private var blastDone = false
+    private var blastElapsed = 0f
+    private val blastFrames = Array<TextureRegion>()
+    private val debris = Array<ReactorMonkeyDebris>()
 
     private val throwTimer = Timer(THROW_DUR)
     private val tellTimer = Timer()
@@ -409,8 +422,6 @@ class ReactorMonkey(services: MegaServices) :
                 "mad_ball_hit",
                 "mad_ball_hit_damaged",
                 "dying",
-                "collapse",
-                "dead",
                 STEAM_KEY,
                 STEAM_JET_KEY
             ).forEach { key ->
@@ -419,12 +430,18 @@ class ReactorMonkey(services: MegaServices) :
             }
             val tellsAtlas = services.assets.getTextureAtlas(TextureAsset.REACTOR_MONKEY_2.source)
             TELL_REGION_KEYS.forEach { key -> regions.put(key, tellsAtlas.findRegion("$TAG/$key")) }
+            val deathAtlas = services.assets.getTextureAtlas(TextureAsset.REACTOR_MONKEY_3.source)
+            regions.put("blow_apart", deathAtlas.findRegion("$TAG/blow_apart"))
+            regions.put("blast", deathAtlas.findRegion("$TAG/blast"))
+            ReactorMonkeyDebrisSpec.ALL.forEach { spec ->
+                if (!regions.containsKey(spec.key)) regions.put(spec.key, deathAtlas.findRegion("$TAG/${spec.key}"))
+            }
         }
         super.init()
         aimCycle.addAll(THROW_AIMS)
         defineChestBeatTimes()
         defineBallHitTime()
-        defineCollapseThudTime()
+        blastTime = DYING_DUR + cellsTime(BLOW_APART_DURS, BLOW_APART_BLAST_CELL)
         addComponent(defineAnimationsComponent())
     }
 
@@ -447,7 +464,7 @@ class ReactorMonkey(services: MegaServices) :
         madBeatTimer.reset()
         ballHitTimer.resetDuration(ballHitDur)
         ballHitFromThrow = false
-        collapseThudDone = false
+        resetBlast()
 
         incomingBalls.clear()
         liveBalls.clear()
@@ -558,7 +575,7 @@ class ReactorMonkey(services: MegaServices) :
         juggleBallsToDrop = 0
         madBeatPending = false
         steamOn = false
-        collapseThudDone = false
+        resetBlast()
     }
 
     private fun explodeAllBalls() {
@@ -911,11 +928,42 @@ class ReactorMonkey(services: MegaServices) :
         resetThrowDelay()
     }
 
-    private fun updateDefeat() {
-        if (collapseThudDone || defeatTimer.time < collapseThudTime) return
-        collapseThudDone = true
-        shakeCamera(COLLAPSE_SHAKE_DUR, SHAKE_INTERVAL)
+    private fun resetBlast() {
+        blastDone = false
+        blastElapsed = 0f
+        debris.forEach { it.active = false }
+    }
+
+    private fun updateDefeat(delta: Float) {
+        if (!blastDone) {
+            if (defeatTimer.time < blastTime) return
+            startBlast()
+            return
+        }
+        blastElapsed += delta
+        val gravity = DEBRIS_GRAVITY * ConstVals.PPM
+        debris.forEach { part ->
+            if (!part.active) return@forEach
+            part.time += delta
+            part.velocity.y -= gravity * delta
+            part.position.mulAdd(part.velocity, delta)
+        }
+    }
+
+    private fun startBlast() {
+        blastDone = true
+        blastElapsed = 0f
+        shakeCamera(BLAST_SHAKE_DUR, SHAKE_INTERVAL)
+        requestToPlaySound(SoundAsset.EXPLOSION_2_SOUND, false)
         requestToPlaySound(SoundAsset.QUAKE_SOUND, false)
+        val direction = if (isFacing(Facing.RIGHT)) -1f else 1f
+        debris.forEach { part ->
+            val spec = part.spec
+            artPoint(spec.artX, spec.artY, part.position)
+            part.velocity.set(spec.velocityX * direction, spec.velocityY).scl(ConstVals.PPM.toFloat())
+            part.time = 0f
+            part.active = true
+        }
     }
 
     private fun shakeCamera(duration: Float, interval: Float) {
@@ -938,7 +986,7 @@ class ReactorMonkey(services: MegaServices) :
         super.defineUpdatablesComponent(updatablesComponent)
         updatablesComponent.add { delta ->
             if (defeated) {
-                updateDefeat()
+                updateDefeat(delta)
                 return@add
             }
 
@@ -1005,6 +1053,7 @@ class ReactorMonkey(services: MegaServices) :
             STEAM_LEFT_SPRITE pairTo leftSteam,
             STEAM_RIGHT_SPRITE pairTo rightSteam
         )
+        defineDeathSprites(component)
         component.putPreProcess { _, _ ->
             val position = Position.BOTTOM_CENTER
             sprite.setPosition(body.getPositionPoint(position), position)
@@ -1013,12 +1062,55 @@ class ReactorMonkey(services: MegaServices) :
 
             sprite.setFlip(isFacing(Facing.RIGHT), false)
 
-            sprite.hidden = !defeated && damageBlink
+            sprite.hidden = if (defeated) defeatTimer.time >= DYING_DUR + BLOW_APART_DUR else damageBlink
             sprite.color = if (isMadFlashOn()) MAD_FLASH_COLOR else Color.WHITE
         }
         component.putPreProcess(STEAM_LEFT_SPRITE) { _, steam -> updateSteamSprite(steam, leftEar = true) }
         component.putPreProcess(STEAM_RIGHT_SPRITE) { _, steam -> updateSteamSprite(steam, leftEar = false) }
         return component
+    }
+
+    private fun defineDeathSprites(component: SpritesComponent) {
+        val artPixel = SPRITE_SIZE * ConstVals.PPM / CELL_SIZE
+
+        val blastRegion = regions["blast"]
+        blastFrames.clear()
+        for (i in 0 until BLAST_CELLS) blastFrames.add(
+            TextureRegion(blastRegion, 0, i * BLAST_CELL_SIZE, BLAST_CELL_SIZE, BLAST_CELL_SIZE)
+        )
+        val blast = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 3))
+        blast.setSize(BLAST_CELL_SIZE * artPixel)
+        component.putSprite(BLAST_SPRITE, blast)
+        component.putPreProcess(BLAST_SPRITE) { _, _ ->
+            val index = (blastElapsed / BLAST_CELL_DUR).toInt()
+            blast.hidden = !blastDone || index >= BLAST_CELLS
+            if (blast.hidden) return@putPreProcess
+            blast.setRegion(blastFrames[index])
+            val core = artPoint(BLAST_CORE_ART_X, BLAST_CORE_ART_Y, GameObjectPools.fetch(Vector2::class))
+            blast.setCenter(core.x, core.y)
+        }
+
+        debris.clear()
+        ReactorMonkeyDebrisSpec.ALL.forEachIndexed { index, spec ->
+            val region = regions[spec.key]
+            val frames = Array<TextureRegion>()
+            for (i in 0 until spec.cells) frames.add(
+                TextureRegion(region, 0, i * spec.cellSize, spec.cellSize, spec.cellSize)
+            )
+            val partSprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 2))
+            partSprite.setSize(spec.cellSize * artPixel)
+            val part = ReactorMonkeyDebris(spec, frames, partSprite)
+            debris.add(part)
+            val key = "$DEBRIS_SPRITE_PREFIX$index"
+            component.putSprite(key, partSprite)
+            component.putPreProcess(key) { _, _ ->
+                partSprite.hidden = !part.active
+                if (!part.active) return@putPreProcess
+                partSprite.setRegion(part.frame())
+                partSprite.setFlip(isFacing(Facing.RIGHT), false)
+                partSprite.setCenter(part.position.x, part.position.y)
+            }
+        }
     }
 
     private fun steamKey(): String? = when {
@@ -1090,8 +1182,7 @@ class ReactorMonkey(services: MegaServices) :
 
     private fun defeatKey() = when {
         defeatTimer.time < DYING_DUR -> "dying"
-        defeatTimer.time < DYING_DUR + COLLAPSE_DUR -> "collapse"
-        else -> "dead"
+        else -> "blow_apart"
     }
 
     private fun loopedCells(cellCount: Int, loopStart: Int, loopEnd: Int, passes: Int, out: GdxIntArray): GdxIntArray {
@@ -1120,9 +1211,6 @@ class ReactorMonkey(services: MegaServices) :
         ballHitDur = time + BALL_HIT_HOLD
     }
 
-    private fun defineCollapseThudTime() {
-        collapseThudTime = DYING_DUR + cellsTime(COLLAPSE_DURS, COLLAPSE_THUD_CELL)
-    }
 
     private fun defineChestBeatTimes() {
         val cells = chestBeatCells(GdxIntArray())
@@ -1179,8 +1267,7 @@ class ReactorMonkey(services: MegaServices) :
             "mad_ball_hit" pairTo ballHitAnimation(regions["mad_ball_hit"]),
             "mad_ball_hit_damaged" pairTo ballHitAnimation(regions["mad_ball_hit_damaged"]),
             "dying" pairTo Animation(regions["dying"], DYING_FRAMES, 1, DYING_FRAME_DUR, true),
-            "collapse" pairTo Animation(regions["collapse"], COLLAPSE_DURS.size, 1, COLLAPSE_DURS, false),
-            "dead" pairTo Animation(regions["dead"]),
+            "blow_apart" pairTo Animation(regions["blow_apart"], BLOW_APART_DURS.size, 1, BLOW_APART_DURS, false),
             "tell_lob" pairTo Animation(regions["tell_lob"], 2, 1, TELL_LOB_DURS, false),
             "tell_lob_damaged" pairTo Animation(regions["tell_lob_damaged"], 2, 1, TELL_LOB_DURS, false),
             "mad_tell_lob" pairTo Animation(regions["mad_tell_lob"], 2, 1, TELL_LOB_DURS, false),
