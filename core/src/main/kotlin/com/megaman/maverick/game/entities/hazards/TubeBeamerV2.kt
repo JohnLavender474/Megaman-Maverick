@@ -136,6 +136,8 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private val hitPoints = Array<Vector2>().apply { repeat(4) { add(Vector2()) } }
 
     private var spawnRoom: String? = null
+    private var spawnCanBeam = true
+    private var spawnDelay = 0f
 
     private val beamDelay = Timer()
     private val beamTimer = Timer(BEAM_DUR)
@@ -201,12 +203,17 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
         spawnRoom = spawnProps.get(SpawnType.SPAWN_ROOM, String::class)
 
-        val delayDur = spawnProps.getOrDefault(
+        spawnDelay = spawnProps.getOrDefault(
             ConstKeys.DELAY,
             if (services.gameState.getDifficultyMode() == DifficultyMode.HARD) BEAM_DELAY_HARD else BEAM_DELAY,
             Float::class
         )
-        beamDelay.resetDuration(delayDur)
+        spawnCanBeam = spawnProps.getOrDefault("${CAN}_${BEAM}", true, Boolean::class)
+        resetBeamState()
+    }
+
+    private fun resetBeamState() {
+        beamDelay.resetDuration(spawnDelay)
 
         beamTimer.setToEnd()
         spawnExplosionDelay.setToEnd()
@@ -214,8 +221,14 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         cooldownTimer.setToEnd()
         fadeLength = 0f
 
-        canBeam = spawnProps.getOrDefault("${CAN}_${BEAM}", true, Boolean::class)
+        canBeam = spawnCanBeam
         onEndBeam = null
+    }
+
+    private fun shouldCullOnLevelReset(): Boolean {
+        if (spawnRoom == null || services.levelState.currentRoom?.name != spawnRoom) return true
+        resetBeamState()
+        return false
     }
 
     override fun onDestroy() {
@@ -406,7 +419,7 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 this,
                 objectSetOf(EventType.END_ROOM_TRANS, EventType.LEVEL_RESET),
                 predicate@{ event ->
-                    if (event.key == EventType.LEVEL_RESET) return@predicate true
+                    if (event.key == EventType.LEVEL_RESET) return@predicate shouldCullOnLevelReset()
                     val room = event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)!!.name
                     return@predicate spawnRoom != null && room != spawnRoom
                 }

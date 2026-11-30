@@ -343,3 +343,14 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   `POSE_BOXES`, `hitPose()`, `placePoseFixtures()`. `BODY` keeps the body rectangle. The debug shapes show the
   damagers only (the damageables are the same rectangles).
   - Not checked: no Gradle run (gameplay round).
+- 2026-11-30: beamers missing during the respawn beam-in (owner: after a death in the monkey fight, the beamers on
+  screen showed only after the player was ready).
+  - Cause: `TubeBeamerV2` culled itself on every `LEVEL_RESET`. A `spawn_room` spawner spawns again only on
+    `PLAYER_READY`, `BEGIN_ROOM_TRANS` or `SET_TO_ROOM_NO_TRANS`, and the reset of the room bounds after a death sends
+    none of these before `PLAYER_READY`.
+  - Fix: on `LEVEL_RESET`, a beamer whose `spawn_room` is the room after the reset stays and goes back to its spawn
+    state (`resetBeamState()`: no beam, no fade, spawn delay, spawn `can_beam`, no `onEndBeam`). A beamer of another
+    room is culled, as before. The death still stops every beam, which was the goal of the earlier cull.
+  - If the current room is not yet set when `LEVEL_RESET` arrives, the beamer is culled and spawns at
+    `PLAYER_READY`, as before the fix.
+  - Not checked: no Gradle run (gameplay round).
