@@ -35,9 +35,9 @@ Found by reading the code. Place a `LavaDropSupplier` over a gap in a room (the 
 Branch `fix/lava-drop-cull`. `LavaDrop` gets a `CullablesComponent`:
 
 - the standard event cull (`getStandardEventCullingLogic`: room transition, gate opening, level reset), the same as `LavaDropSupplier`, so a hanging drop and its supplier go away together;
-- a camera cull (`getGameCameraCullingLogic`, 1 s out of the view), put by `setToFall()` and removed in `onSpawn`, so only a falling drop is culled for leaving the camera.
+- a camera cull (a `CullableOnUncontained`, 1 s out of the view), put by `setToFall()` and removed in `onSpawn`, so only a falling drop is culled for leaving the camera. A drop above the top edge of the view counts as in the view: it falls toward the view and can still come into it (a supplier high in a tall room). The standard `getGameCameraCullingLogic` would cull such a drop 1 s after it starts to fall, before the player sees it.
 
-What changes: a drop that falls into a pit or out of the room is destroyed after it has been outside the camera for 1 s.
+What changes: a drop that falls into a pit, out of the room, or beside the view is destroyed after it has been outside the camera, and below the top edge of the view, for 1 s.
 
 What must not change:
 
@@ -47,6 +47,6 @@ What must not change:
 
 Checks:
 
-- Automated (CI): `./gradlew core:test core:smokeTest`. `LavaDropCullTest` fails if the drop has no camera cull after `setToFall()`, if a hanging drop is culled off camera, or if the cull stays after a respawn. `EntityConstructorsTest`, `SpawnAllocationGuardTest` and the `entity-tags.txt` check must stay green.
-- Manual: no live or test map has a `LavaDropSupplier` (only the old `InfernoMan*.tmx` maps do, and none is a `LevelDefinition` map), so there is no play check; the unit test and CI are the check.
+- Automated (CI): `./gradlew core:test core:smokeTest`. `LavaDropCullTest` fails if the drop has no camera cull after `setToFall()`, if a falling drop above the view is culled, if a falling drop beside the view is not culled, if a hanging drop is culled off camera, or if the cull stays after a respawn. `EntityConstructorsTest`, `SpawnAllocationGuardTest` and the `entity-tags.txt` check must stay green.
+- Manual: the test map `FixTestLavaDropCull.tmx` (`LevelDefinition.FIX_TEST_LAVA_DROP_CULL`, type `TEST_LEVEL`; it stays on `master` after the merge). Room `ground` has a `LavaDropSupplier` over the floor; room `pit` has a `LavaDropSupplier` over a 4-tile pit. The play check is in pull request #38.
 
