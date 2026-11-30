@@ -129,3 +129,9 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   background change" in `docs/ways-of-working/levels.md`. Check script `temp/077i-bkg/coverage.py` (main checkout
   temp): view cells with no tile during the pan of each background change: room 2 to 3: 0; room 7 to 8: 85;
   room 10 to 11: 109; room 13 to 14: 104.
+- Reactor Man tiles (owner): Fable rounds 1 to 3 in `temp/077i-pillars/` (round 3: dark line art, so sprites read
+  better; contrast up in 21 of 28 sprite-area pairs). Applied: tileset ids 467-545 appended (ids 0-466 and the
+  animations unchanged, checked by script), 133 pillar cells in room1 and room3 remapped to the variants, and a new
+  tile layer `tiles_cover` under `tiles_back` with 746 cover cells at room 7 to 8, 10 to 11 and 13 to 14. A script
+  checked that the map XML outside the tile data is unchanged. `coverage.py`: 0 free cells at the 3 transitions
+  (was 85, 109, 104). README tileset credit updated.
