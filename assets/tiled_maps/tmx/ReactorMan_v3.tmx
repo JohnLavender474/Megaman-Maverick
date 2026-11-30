@@ -1552,6 +1552,7 @@
   <object id="173" name="DrippingToxicGoop" x="7488" y="4856" width="64" height="40"/>
   <object id="238" name="TubeBeamerV2" x="6528" y="3840" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="right"/>
     <property name="ignore" type="object" value="235"/>
     <property name="spawn_room" value="room8"/>
@@ -1561,6 +1562,7 @@
   </object>
   <object id="239" name="TubeBeamerV2" x="6496" y="3712" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="right"/>
     <property name="ignore" type="object" value="236"/>
     <property name="spawn_room" value="room8"/>
@@ -1572,6 +1574,7 @@
   <object id="302" name="AcidGoopSupplier" x="7320" y="2552" width="16" height="8"/>
   <object id="303" name="TubeBeamerV2" x="6624" y="3040" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="258"/>
     <property name="spawn_room" value="room9"/>
@@ -1581,6 +1584,7 @@
   </object>
   <object id="304" name="TubeBeamerV2" x="6496" y="3136" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="260"/>
     <property name="spawn_room" value="room9"/>
@@ -1590,6 +1594,7 @@
   </object>
   <object id="318" name="TubeBeamerV2" x="7712" y="2880" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="right"/>
     <property name="ignore" type="object" value="287"/>
     <property name="spawn_room" value="room10"/>
@@ -1599,6 +1604,7 @@
   </object>
   <object id="320" name="TubeBeamerV2" x="7392" y="2720" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="282"/>
     <property name="spawn_room" value="room10"/>
@@ -1608,6 +1614,7 @@
   </object>
   <object id="321" name="TubeBeamerV2" x="7904" y="2880" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="left"/>
     <property name="ignore" type="object" value="289"/>
     <property name="spawn_room" value="room10"/>
@@ -1617,6 +1624,7 @@
   </object>
   <object id="322" name="TubeBeamerV2" x="8032" y="2752" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="left"/>
     <property name="ignore" type="object" value="292"/>
     <property name="spawn_room" value="room10"/>
@@ -1628,6 +1636,7 @@
   <object id="339" name="DrippingToxicGoop" x="7264" y="2872" width="96" height="40"/>
   <object id="348" name="TubeBeamerV2" x="7712" y="2656" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="284"/>
     <property name="spawn_room" value="room10"/>
@@ -1643,6 +1652,7 @@
   <object id="544" name="DrippingToxicGoop" x="9696" y="3736" width="64" height="40"/>
   <object id="545" name="TubeBeamerV2" x="7936" y="3232" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="right"/>
     <property name="ignore" type="object" value="511"/>
     <property name="spawn_room" value="room11"/>
@@ -1652,6 +1662,7 @@
   </object>
   <object id="546" name="TubeBeamerV2" x="8192" y="3328" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="left"/>
     <property name="ignore" type="object" value="509"/>
     <property name="spawn_room" value="room11"/>
@@ -1661,6 +1672,7 @@
   </object>
   <object id="547" name="TubeBeamerV2" x="8032" y="3488" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="left"/>
     <property name="ignore" type="object" value="503"/>
     <property name="spawn_room" value="room11"/>
@@ -1670,6 +1682,7 @@
   </object>
   <object id="548" name="TubeBeamerV2" x="8064" y="3552" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="505"/>
     <property name="spawn_room" value="room11"/>
@@ -1679,6 +1692,7 @@
   </object>
   <object id="549" name="TubeBeamerV2" x="8160" y="3648" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="left"/>
     <property name="ignore" type="object" value="508"/>
     <property name="spawn_room" value="room11"/>
@@ -1688,6 +1702,7 @@
   </object>
   <object id="552" name="TubeBeamerV2" x="8864" y="3520" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="524"/>
     <property name="spawn_room" value="room12"/>
@@ -1697,6 +1712,7 @@
   </object>
   <object id="553" name="TubeBeamerV2" x="8672" y="3488" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="512"/>
     <property name="spawn_room" value="room12"/>
@@ -1706,6 +1722,7 @@
   </object>
   <object id="554" name="TubeBeamerV2" x="8640" y="3488" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="512"/>
     <property name="spawn_room" value="room12"/>
@@ -1715,6 +1732,7 @@
   </object>
   <object id="555" name="TubeBeamerV2" x="8960" y="3648" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="left"/>
     <property name="ignore" type="object" value="519"/>
     <property name="spawn_room" value="room12"/>
@@ -1724,6 +1742,7 @@
   </object>
   <object id="590" name="TubeBeamerV2" x="10848" y="3136" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="left"/>
     <property name="ignore" type="object" value="588"/>
     <property name="spawn_room" value="room13"/>
@@ -1733,6 +1752,7 @@
   </object>
   <object id="669" name="TubeBeamerV2" x="10624" y="2912" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="right"/>
     <property name="ignore" type="object" value="662"/>
     <property name="spawn_room" value="room13"/>
@@ -1742,6 +1762,7 @@
   </object>
   <object id="671" name="TubeBeamerV2" x="10848" y="2656" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="left"/>
     <property name="ignore" type="object" value="664"/>
     <property name="spawn_room" value="room13"/>
@@ -1754,6 +1775,7 @@
   <object id="704" name="DrippingToxicGoop" x="6112" y="4920" width="64" height="40"/>
   <object id="680" name="TubeBeamerV2" x="11552" y="2368" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="can_beam" type="bool" value="false"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="620"/>
@@ -1763,6 +1785,7 @@
   </object>
   <object id="681" name="TubeBeamerV2" x="11584" y="2368" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="can_beam" type="bool" value="false"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="620"/>
@@ -1772,6 +1795,7 @@
   </object>
   <object id="682" name="TubeBeamerV2" x="11968" y="2368" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="can_beam" type="bool" value="false"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="620"/>
@@ -1781,6 +1805,7 @@
   </object>
   <object id="683" name="TubeBeamerV2" x="11616" y="2368" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="can_beam" type="bool" value="false"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="620"/>
@@ -1790,6 +1815,7 @@
   </object>
   <object id="684" name="TubeBeamerV2" x="11648" y="2368" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="can_beam" type="bool" value="false"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="620"/>
@@ -1799,6 +1825,7 @@
   </object>
   <object id="685" name="TubeBeamerV2" x="11680" y="2368" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="can_beam" type="bool" value="false"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="620"/>
@@ -1808,6 +1835,7 @@
   </object>
   <object id="686" name="TubeBeamerV2" x="11712" y="2368" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="can_beam" type="bool" value="false"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="620"/>
@@ -1817,6 +1845,7 @@
   </object>
   <object id="687" name="TubeBeamerV2" x="11744" y="2368" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="can_beam" type="bool" value="false"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="620"/>
@@ -1826,6 +1855,7 @@
   </object>
   <object id="688" name="TubeBeamerV2" x="11776" y="2368" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="can_beam" type="bool" value="false"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="620"/>
@@ -1835,6 +1865,7 @@
   </object>
   <object id="689" name="TubeBeamerV2" x="11808" y="2368" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="can_beam" type="bool" value="false"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="620"/>
@@ -1844,6 +1875,7 @@
   </object>
   <object id="690" name="TubeBeamerV2" x="11840" y="2368" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="can_beam" type="bool" value="false"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="620"/>
@@ -1853,6 +1885,7 @@
   </object>
   <object id="691" name="TubeBeamerV2" x="11872" y="2368" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="can_beam" type="bool" value="false"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="620"/>
@@ -1862,6 +1895,7 @@
   </object>
   <object id="692" name="TubeBeamerV2" x="11904" y="2368" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="can_beam" type="bool" value="false"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="620"/>
@@ -1871,6 +1905,7 @@
   </object>
   <object id="693" name="TubeBeamerV2" x="11936" y="2368" width="32" height="32">
    <properties>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="can_beam" type="bool" value="false"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="620"/>

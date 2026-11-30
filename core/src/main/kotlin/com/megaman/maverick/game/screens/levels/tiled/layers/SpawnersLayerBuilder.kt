@@ -119,16 +119,19 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
 
                     GameLogger.debug(TAG, "build(): adding SPAWN_ROOM spawner: entity=${name}, rooms=$roomNames")
 
+                    val defaultEvents = objectSetOf<Any>(
+                        EventType.PLAYER_READY,
+                        EventType.BEGIN_ROOM_TRANS,
+                        EventType.SET_TO_ROOM_NO_TRANS
+                    )
+                    if (spawnProps.getOrDefault(SpawnType.SPAWN_ON_LEVEL_RESET, false, Boolean::class))
+                        defaultEvents.add(EventType.LEVEL_RESET)
+
                     val spawner = SpawnerFactory.spawnerForOnEvent(
                         predicate = predicate@{ event ->
                             val eventsToAccept = spawnProps.get(ConstKeys.EVENTS, String::class)
                                 ?.split(",")
-                                ?.map { str -> EventType.valueOf(str.uppercase()) } ?:
-                                objectSetOf(
-                                    EventType.PLAYER_READY,
-                                    EventType.BEGIN_ROOM_TRANS,
-                                    EventType.SET_TO_ROOM_NO_TRANS
-                                )
+                                ?.map { str -> EventType.valueOf(str.uppercase()) } ?: defaultEvents
                             if (!eventsToAccept.contains(event.key)) return@predicate false
 
                             val currentRoomName = game.levelState.currentRoom?.name
@@ -146,6 +149,7 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
                             return@predicate shouldSpawn
                         },
                         eventKeyMask = objectSetOf(
+                            EventType.LEVEL_RESET,
                             EventType.PLAYER_READY,
                             EventType.END_ROOM_TRANS,
                             EventType.BEGIN_ROOM_TRANS,

@@ -354,3 +354,15 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   - If the current room is not yet set when `LEVEL_RESET` arrives, the beamer is culled and spawns at
     `PLAYER_READY`, as before the fix.
   - Not checked: no Gradle run (gameplay round).
+- 2026-11-30: play test: the beamers still showed only after ready. Cause: the beamers of the respawn room (for
+  example `room12` after a death in `mini_boss_room_2`) were already culled when the player left that room, so only
+  `PLAYER_READY` spawned them again; `641693400` covers only a beamer that is still alive in the respawn room.
+  - Options scanned (read-only): bring back `PLAYER_SPAWN` (rejected: it was renamed to `LEVEL_RESET` in `038b`, D1,
+    and would be a second name for the same moment), a `rearm()` flag, no cull at the reset. Owner chose option A.
+  - Fix (option A): the `spawn_room` spawner reads the bool spawn prop `spawn_on_level_reset`
+    (`SpawnType.SPAWN_ON_LEVEL_RESET`). When true, its default accept set also holds `LEVEL_RESET`, which the
+    respawn routine sends in the step that spawns the players. `LEVEL_RESET` is added to the spawner mask; the predicate
+    ignores it unless the flag is set. The room is set before the event run (`MegaLevelScreen` frame order), so the
+    room check works. All 35 `TubeBeamerV2` objects in `ReactorMan_v3.tmx` set the prop (script
+    `temp/077i-beamer-reset/add_prop.py`). `641693400` stays for a beamer alive in the respawn room.
+  - Not checked: no Gradle run (gameplay round).
