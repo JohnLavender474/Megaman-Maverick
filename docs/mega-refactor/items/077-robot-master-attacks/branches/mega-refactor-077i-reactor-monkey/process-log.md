@@ -241,3 +241,4 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   the 2 new properties; the rest of the XML is identical. Imports and APIs checked by hand.
 - Not checked: no Gradle run (play test round), so the compile, the smoke test and the fight in the game are open
   for the play test.
+- Play test, can gag (owner, 2026-11-30): "The gag appears to be working as intended. Looks very good!" Passed.
