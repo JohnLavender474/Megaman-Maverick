@@ -20,6 +20,22 @@ them.
   class SabreParams(val moves: ObjectMap<SabreState, Array<SabreMove>>)   // not Map<SabreState, List<SabreMove>>
   ```
 
+- **Iterate a shared LibGDX `Array` by index.** A LibGDX `Array` reuses one iterator, so a second `for (x in array)`,
+  `forEach` or `forEachIndexed` over the same `Array` while the first one runs throws
+  `GdxRuntimeException: #iterator() cannot be used nested`. The second walk can be far away: a spawn inside the loop
+  runs the new entity's `init()`, an event handler or a callback, which walks the same `Array`. So walk an `Array`
+  that more than one place reads (a companion table, a static spec list, a list other code can reach during the loop)
+  with an index loop. A local `Array` that only this loop reads can use `forEach`.
+
+  ```kotlin
+  for (index in 0 until DebrisSpec.ALL.size) {   // not DebrisSpec.ALL.forEach { ... }
+      val spec = DebrisSpec.ALL[index]
+      MegaEntityFactory.fetch(Debris::class)!!.spawn(props(ConstKeys.INDEX pairTo index))   // Debris.init() reads ALL
+  }
+  ```
+
+  (Branch `077i`, 2026-11-29: the Reactor Monkey's blast crashed this way.)
+
 - **One shape for every case.** When a value can have one or many entries for some owners, make it a collection for
   all of them, so that one rule handles each case (a list of 1 move, not a single move next to a list of moves).
 
