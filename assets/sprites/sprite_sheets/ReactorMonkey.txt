@@ -157,31 +157,3 @@ ReactorMonkey/throw_damaged
   orig: 160, 480
   offset: 0, 0
   index: -1
-ReactorMonkeyBall/mad_0
-  rotate: false
-  xy: 2, 1926
-  size: 64, 64
-  orig: 64, 64
-  offset: 0, 0
-  index: -1
-ReactorMonkeyBall/mad_1
-  rotate: false
-  xy: 974, 1610
-  size: 64, 128
-  orig: 64, 128
-  offset: 0, 0
-  index: -1
-ReactorMonkeyBall/mad_2
-  rotate: false
-  xy: 974, 1740
-  size: 64, 128
-  orig: 64, 128
-  offset: 0, 0
-  index: -1
-ReactorMonkeyBall/mad_3
-  rotate: false
-  xy: 974, 1870
-  size: 64, 128
-  orig: 64, 128
-  offset: 0, 0
-  index: -1

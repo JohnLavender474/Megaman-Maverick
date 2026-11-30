@@ -27,3 +27,6 @@
 - Move `OrbAim` out of `bosses/bigassmaverickrobot/` (it now has 4 callers).
 
 ## Bug candidates
+
+- A ball spawned in the same frame as the monkey's defeat is not in the engine yet, so `explodeAllBalls` destroys it
+  with no explosion (`TODO` in `ReactorMonkey.kt`). Fix only if a play test shows it.

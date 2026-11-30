@@ -14,6 +14,12 @@ timings come from the round notes there (`round-3/notes.md` frame table, `round-
   `ReactorMonkeyBall/0..3` stay. The monkey reads **all** its regions from `REACTOR_MONKEY` (the new `stand` and
   `throw` have the mohawk). The ball keeps `ReactorMonkeyBall/0..3` from `PROJECTILES_1` for the calm ball and reads
   `ReactorMonkeyBall/mad_0..3` from `REACTOR_MONKEY` for the enraged ball.
+- Since 2026-11-30 (new ball art): the calm ball reads `ReactorMonkeyBall/0..3` and `explode` from `PROJECTILES_1`
+  (repacked with `Projectiles1.tps`). The enraged ball reads `ReactorMonkeyBall/mad/0..3` and `mad/explode` from
+  `REACTOR_MONKEY_2` (frames in `frames/ReactorMonkey2/ReactorMonkeyBall/mad/`, repacked with `ReactorMonkey2.tps`).
+  `ReactorMonkey.tps` does not repack with `Basic`, so the old `mad_0..3` regions were removed from `ReactorMonkey.txt`
+  and their pixels cleared by script. A frame name that ends in `_<n>` gets a TexturePacker index (`mad` + index), so
+  the mad frames are in a `mad/` folder.
 
 ## Scale and anchor
 
@@ -51,8 +57,8 @@ All strips are vertical: `Animation(region, rows = cells, columns = 1, ...)`. "L
 | `ReactorMonkey/dead` | 1 | held | hold | = `collapse` 7; held until the defeat time ends |
 | `ReactorMonkey/steam` | 5 (32 x 32) | 0.09 | one-shot | puff |
 | `ReactorMonkey/steam_jet` | 3 (16 x 16) | 0.06 | one-shot | jet, then puff |
-| `ReactorMonkeyBall/mad_0` | 1 (64 x 64) | held | hold | as `ReactorMonkeyBall/0` |
-| `ReactorMonkeyBall/mad_1..3` | 2 each (64 x 128) | 0.1, 0.075, 0.05 (today's `ANIM_DURS`) | loop | as `ReactorMonkeyBall/1..3` (key = bounces) |
+| `ReactorMonkeyBall/0..3`, `mad/0..3` | 4 each (64 x 256) | 0.125, 0.1, 0.075, 0.05 | loop | key = bounces |
+| `ReactorMonkeyBall/explode`, `mad/explode` | 8 (96 x 96) | 0.05 | one-shot | drawn at 6 x 6 tiles |
 
 - Chest beat: `Animation` has no inner loop. Build it as one `Animation(frames, durations, loop = false)` from
   `region.splitAndFlatten(10, 1, ...)` with cells 4 to 9 repeated N times, N = ONE constant (owner decides at the play
@@ -87,4 +93,4 @@ Art px from the cell's top-left, art facing left (left ear, right ear). Cells co
 |---|---|
 | all `ReactorMonkey/*` except `chest_beat*` | `077h` `docs/drafts/round-4/<name>.png` |
 | `ReactorMonkey/chest_beat`, `chest_beat_damaged` | `077h` `docs/drafts/round-5/<name>.png` |
-| `ReactorMonkeyBall/mad_<i>` | `077h` `docs/drafts/round-4/ball_mad/<i>.png` |
+| `ReactorMonkeyBall/<i>`, `explode`, `mad/<i>`, `mad/explode` | `temp/077i-ball/` (main checkout), `make_ball.py` |

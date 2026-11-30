@@ -15,9 +15,9 @@ import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
-import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameCircle
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.damage.IDamageableEntity
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
 import com.maverick.game.engine.drawables.shapes.IDrawableShape
@@ -30,6 +30,7 @@ import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.entities.GameEntity
 import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.entities.contracts.IBodyEntity
+import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
@@ -39,10 +40,8 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.EntityType
+import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
-import com.megaman.maverick.game.entities.factories.EntityFactories
-import com.megaman.maverick.game.entities.factories.impl.ExplosionsFactory
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.*
 import kotlin.math.abs
@@ -60,14 +59,22 @@ class ReactorMonkeyBall(services: MegaServices) : AbstractProjectile(services) {
         private const val SKIP_MIN_SPEED_X = 3f
         private const val SKIP_MAX_SPEED_X = 8f
         private const val BOUNCE_VEL_SCALAR = 0.75f
-        private const val EXPLODING_ALPHA = 0.5f
+        private const val EXPLODE_CELLS = 8
+        private const val EXPLODE_CELL_DUR = 0.05f
+        private const val EXPLODE_DUR = EXPLODE_CELLS * EXPLODE_CELL_DUR
+        private const val EXPLODE_DAMAGE_DUR = 4 * EXPLODE_CELL_DUR
+        private const val BALL_SPRITE_SIZE = 4f
+        private const val EXPLODE_SPRITE_SIZE = 6f
         private const val RETURN_TARGET_HEIGHT_RATIO = 0.7f
         private const val RETURN_MIN_SPEED = 8f
         private const val RETURN_SPEED_SCALAR = 1.25f
         private val INIT_IMPULSE = Vector2(0f, -3f * ConstVals.PPM)
-        private val ANIM_DURS = gdxArrayOf(0.1f, 0.075f, 0.05f)
+        private const val BALL_CELLS = 4
+        private const val CALM_EXPLODE_KEY = "explode"
+        private const val MAD_EXPLODE_KEY = "mad/explode"
+        private val ANIM_DURS = gdxArrayOf(0.125f, 0.1f, 0.075f, 0.05f)
         private val CALM_KEYS = Array<String>().apply { for (i in 0..BOUNCE_STRIPS) add(i.toString()) }
-        private val MAD_KEYS = Array<String>().apply { for (i in 0..BOUNCE_STRIPS) add("mad_$i") }
+        private val MAD_KEYS = Array<String>().apply { for (i in 0..BOUNCE_STRIPS) add("mad/$i") }
         private val regions = ObjectMap<String, TextureRegion>()
     }
 
@@ -81,6 +88,8 @@ class ReactorMonkeyBall(services: MegaServices) : AbstractProjectile(services) {
     private var thrown = false
     private var thrower: IGameEntity? = null
     private var exploding = false
+    private var harmless = false
+    private val explodeTimer = Timer(EXPLODE_DUR)
     private var bounces = 0
     private var maxBounces = MAX_BOUNCES
     private var enraged = false
@@ -92,14 +101,17 @@ class ReactorMonkeyBall(services: MegaServices) : AbstractProjectile(services) {
     override fun init(vararg params: Any) {
         if (regions.isEmpty) {
             val calmAtlas = services.assets.getTextureAtlas(TextureAsset.PROJECTILES_1.source)
-            val madAtlas = services.assets.getTextureAtlas(TextureAsset.REACTOR_MONKEY.source)
+            val madAtlas = services.assets.getTextureAtlas(TextureAsset.REACTOR_MONKEY_2.source)
             for (i in 0..BOUNCE_STRIPS) {
                 regions.put(CALM_KEYS[i], calmAtlas.findRegion("$TAG/${CALM_KEYS[i]}"))
                 regions.put(MAD_KEYS[i], madAtlas.findRegion("$TAG/${MAD_KEYS[i]}"))
             }
+            regions.put(CALM_EXPLODE_KEY, calmAtlas.findRegion("$TAG/$CALM_EXPLODE_KEY"))
+            regions.put(MAD_EXPLODE_KEY, madAtlas.findRegion("$TAG/$MAD_EXPLODE_KEY"))
         }
         super.init()
         addComponent(defineAnimationsComponent())
+        addComponent(defineUpdatablesComponent())
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -115,6 +127,8 @@ class ReactorMonkeyBall(services: MegaServices) : AbstractProjectile(services) {
         body.physics.velocity.set(INIT_IMPULSE)
 
         exploding = false
+        harmless = false
+        explodeTimer.reset()
         hidden = false
         thrown = false
         returned = false
@@ -129,6 +143,7 @@ class ReactorMonkeyBall(services: MegaServices) : AbstractProjectile(services) {
     override fun onDestroy() {
         super.onDestroy()
         exploding = false
+        harmless = false
         returned = false
         thrower = null
     }
@@ -204,17 +219,29 @@ class ReactorMonkeyBall(services: MegaServices) : AbstractProjectile(services) {
 
     override fun explodeAndDie(vararg params: Any?) {
         if (exploding) return
-        val explosion = EntityFactories.fetch(EntityType.EXPLOSION, ExplosionsFactory.EXPLOSION_FIELD)!!
-        val props = props(
-            ConstKeys.BOUNDS pairTo GameRectangle(body),
-            ConstKeys.OWNER pairTo this,
-            ConstKeys.END pairTo { if (exploding) destroy() }
-        )
-        explosion.spawn(props)
         exploding = true
+        hidden = false
+        explodeTimer.reset()
         body.physics.gravityOn = false
         body.physics.velocity.setZero()
+        requestToPlaySound(SoundAsset.EXPLOSION_2_SOUND, false)
     }
+
+    fun explodeHarmless() {
+        harmless = true
+        explodeAndDie()
+    }
+
+    override fun onBossDefeated(boss: AbstractBoss) = explodeHarmless()
+
+    private fun isDamagerOn() = !exploding || (!harmless && explodeTimer.time < EXPLODE_DAMAGE_DUR)
+
+    private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
+        if (exploding) {
+            explodeTimer.update(delta)
+            if (explodeTimer.isFinished()) destroy()
+        }
+    })
 
     private fun bounce(direction: Direction, add: Boolean = true) {
         if (!collide) return
@@ -293,6 +320,10 @@ class ReactorMonkeyBall(services: MegaServices) : AbstractProjectile(services) {
 
         val circle = GameCircle().setRadius(body.getWidth() / 2f)
 
+        body.preProcess.put(ConstKeys.DAMAGER) {
+            body.fixtures[FixtureType.DAMAGER].first().setActive(isDamagerOn())
+        }
+
         return BodyComponentCreator.create(
             this, body, BodyFixtureDef.of(
                 FixtureType.SHIELD pairTo circle.copy(),
@@ -305,12 +336,12 @@ class ReactorMonkeyBall(services: MegaServices) : AbstractProjectile(services) {
 
     override fun defineSpritesComponent(): SpritesComponent {
         val sprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 5))
-        sprite.setSize(4f * ConstVals.PPM)
+        sprite.setSize(BALL_SPRITE_SIZE * ConstVals.PPM)
         val component = SpritesComponent(sprite)
         component.putPreProcess { _, _ ->
             sprite.hidden = hidden
+            sprite.setSize((if (exploding) EXPLODE_SPRITE_SIZE else BALL_SPRITE_SIZE) * ConstVals.PPM)
             sprite.setCenter(body.getCenter())
-            sprite.setAlpha(if (exploding) EXPLODING_ALPHA else 1f)
         }
         return component
     }
@@ -318,16 +349,21 @@ class ReactorMonkeyBall(services: MegaServices) : AbstractProjectile(services) {
     private fun defineAnimationsComponent(): AnimationsComponent {
         val keySupplier: (String?) -> String? = {
             val index = bounces.coerceIn(0, BOUNCE_STRIPS)
-            if (enraged) MAD_KEYS[index] else CALM_KEYS[index]
+            when {
+                exploding -> if (enraged) MAD_EXPLODE_KEY else CALM_EXPLODE_KEY
+                enraged -> MAD_KEYS[index]
+                else -> CALM_KEYS[index]
+            }
         }
 
         val animations = ObjectMap<String, IAnimation>()
         for (i in 0..BOUNCE_STRIPS) {
             for (key in gdxArrayOf(CALM_KEYS[i], MAD_KEYS[i])) {
-                val region = regions[key]!!
-                val animation = if (i == 0) Animation(region) else Animation(region, 2, 1, ANIM_DURS[i - 1], true)
-                animations.put(key, animation)
+                animations.put(key, Animation(regions[key]!!, BALL_CELLS, 1, ANIM_DURS[i], true))
             }
+        }
+        for (key in gdxArrayOf(CALM_EXPLODE_KEY, MAD_EXPLODE_KEY)) {
+            animations.put(key, Animation(regions[key]!!, EXPLODE_CELLS, 1, EXPLODE_CELL_DUR, false))
         }
 
         val animator = Animator(keySupplier, animations)

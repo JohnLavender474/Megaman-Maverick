@@ -213,6 +213,8 @@ comprehensive listing of the credits for the artwork used in this game.
 - Reactor Monkey
   - Original by [Balloon Cart](https://balloon-cart.itch.io) ([Reactor Man](https://balloon-cart.itch.io/reactor-man-asset-pack))
   - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer: the mohawk, the intro, death, chest beat, mad face, ball hit, throw tell, skip release and steam frames, the blow-apart death with its debris and blast, and the enraged ball
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer, on the original ball shell: the calm and enraged ball animation (turning trefoil, glow, cracks and sparks)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer: the calm and enraged ball explosions
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer, on the Floating Can sprite by Capcom: the crying tumble of a Floating Can that the ball knocks off the screen, and its hit flash
 - Elec Devil
   - Original by [boberatu](https://www.deviantart.com/boberatu/art/Elec-Devil-276493565)

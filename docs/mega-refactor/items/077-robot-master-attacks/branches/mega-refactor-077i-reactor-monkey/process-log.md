@@ -290,3 +290,25 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   with the default (a new play stops the copy that still plays), in place of `SMB3_KICK_SOUND` in
   `FloatingCan.knockOff`. README credit added. Not checked: no Gradle run (gameplay round).
 - Can knock-off sound louder (owner, 2026-11-30: "I can barely hear the sound in gameplay"): the same `c_short` synthesis rendered at peak -1.0 dB, mean -10.9 dB (was -11.7 and -20.9; `enemy_damage.ogg` is 0.0 and -12.2) as `temp/077i-can-sound/can_knock_off_c_short_loud.ogg`.
+- New ball art and ball explosion (art by Claude Fable 5.2 in `temp/077i-ball/` of the main checkout, `notes.md`).
+  Owner decisions (2026-11-30, recommendations accepted): (1) the explosion is drawn at 6x6 tiles (the art size);
+  (2) the ball's own `DAMAGER` circle keeps radius 1.75 tiles and is active for explode cells 0-3 (0.2 s), then off;
+  this replaces the `EXPLOSION_FIELD` (3 random `Explosion`s) and `EXPLODING_ALPHA`. The ball plays
+  `EXPLOSION_2_SOUND` once and is destroyed after 0.4 s.
+  - Frames: `Projectiles1/ReactorMonkeyBall/{0..3,explode}.png`; the mad frames moved to
+    `ReactorMonkey2/ReactorMonkeyBall/mad/{0..3,explode}.png` (regions `ReactorMonkeyBall/mad/<n>`). Reason:
+    `ReactorMonkey.tps` does not repack with `Basic`, and a frame name that ends in `_<n>` gets a TexturePacker index.
+    `Projectiles1` and `ReactorMonkey2` repacked with their `.tps` (`Basic`); the old `mad_0..3` regions removed from
+    `ReactorMonkey.txt` and their pixels cleared by script. A script (`temp/077i-ball-pack/verify.py`, worktree)
+    checked: every unchanged region of the 3 atlases keeps its name and pixels (transparent pixels equal), and every
+    new region equals its frame.
+  - Code: 4-cell loops for all stages (`ANIM_DURS` 0.125, 0.1, 0.075, 0.05), explode animations of 8 cells at 0.05 s
+    (no loop), sprite 6 tiles while exploding.
+  - Defeat (owner: a ball must not vanish at the defeat). Cause: the mini-boss outro step
+    `NotifyListenersOfBossDefeat` calls `onBossDefeated` on every `IBossListener`, and the default destroys the
+    projectile, so each ball sprite vanished in the defeat frame (only the separate `ExplosionField` stayed); the ball
+    in the hand was also still `hidden`. Fix: `ReactorMonkeyBall.onBossDefeated` and `ReactorMonkey.explodeAllBalls`
+    call the new `explodeHarmless()`, which plays the explosion with the damager off; `explodeAndDie` sets
+    `hidden = false`, so a held ball explodes at the hand. Choice: no damage after the defeat, as other projectiles
+    (the default destroy removes them, so they deal no damage; the mini-boss plan has no `BossDefeatLock`).
+  - Not checked: no Gradle run (gameplay round).
