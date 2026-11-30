@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.12.2" name="reactor_man_tileset" tilewidth="32" tileheight="32" tilecount="467" columns="32">
- <image source="../png/reactor_man_tileset.png" width="1024" height="480"/>
+<tileset version="1.10" tiledversion="1.12.2" name="reactor_man_tileset" tilewidth="32" tileheight="32" tilecount="576" columns="32">
+ <image source="../png/reactor_man_tileset.png" width="1024" height="576"/>
  <tile id="13">
   <animation>
    <frame tileid="13" duration="200"/>
@@ -712,6 +712,46 @@
    <frame tileid="438" duration="100"/>
    <frame tileid="439" duration="100"/>
    <frame tileid="440" duration="100"/>
+  </animation>
+ </tile>
+ <tile id="546">
+  <animation>
+   <frame tileid="546" duration="100"/>
+   <frame tileid="547" duration="100"/>
+   <frame tileid="548" duration="100"/>
+   <frame tileid="549" duration="100"/>
+  </animation>
+ </tile>
+ <tile id="550">
+  <animation>
+   <frame tileid="550" duration="100"/>
+   <frame tileid="551" duration="100"/>
+   <frame tileid="552" duration="100"/>
+   <frame tileid="553" duration="100"/>
+  </animation>
+ </tile>
+ <tile id="554">
+  <animation>
+   <frame tileid="554" duration="100"/>
+   <frame tileid="555" duration="100"/>
+   <frame tileid="556" duration="100"/>
+   <frame tileid="557" duration="100"/>
+  </animation>
+ </tile>
+ <tile id="558">
+  <animation>
+   <frame tileid="558" duration="100"/>
+   <frame tileid="559" duration="100"/>
+   <frame tileid="560" duration="100"/>
+   <frame tileid="561" duration="100"/>
+  </animation>
+ </tile>
+ <tile id="562">
+  <animation>
+   <frame tileid="562" duration="100"/>
+   <frame tileid="563" duration="100"/>
+   <frame tileid="564" duration="100"/>
+   <frame tileid="565" duration="100"/>
   </animation>
  </tile>
 </tileset>
