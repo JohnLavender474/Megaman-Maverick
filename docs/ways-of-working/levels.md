@@ -11,6 +11,11 @@ Read this file before you draft or edit a level (TMX), or an entity that reads p
   - Tile layers in a level draft: ask the owner whether to paint them to match the blocks or to leave them out
     (default: leave them out; no empty placeholder layers). A test map is different: it always has a painted `tiles`
     layer (`docs/mega-refactor/CLAUDE.md`, "Test maps").
+- **Split a layer by purpose.** When objects of one builder serve different purposes, put each group in its own
+  layer with the builder's prefix (`blocks_*`, `specials_*`), so that the owner can hide or show one group in Tiled.
+  For example, the `EventTrigger` objects that show or hide backgrounds go in `specials_backgrounds`, not in
+  `specials` (owner, 2026-11-29, branch `077i`, `ReactorMan_v3.tmx`). Only a builder in `MULTI_LAYER_KEYS` of
+  `MegaMapLayerBuilders.kt` reads prefixed layers; add a builder there before you split its layer.
 - **The tiles agree with the goal.** The tiles show the same shape as the blocks, and the look that the task is
   about. A plain square tile on a block that is not a rectangle (a polygon, a slope) is wrong: the room looks flat,
   and a check of that shape cannot be done by eye.

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="500" height="200" tilewidth="32" tileheight="32" infinite="0" nextlayerid="17" nextobjectid="799">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="500" height="200" tilewidth="32" tileheight="32" infinite="0" nextlayerid="18" nextobjectid="799">
  <tileset firstgid="1" source="../tsx/reactor_man_tileset.tsx"/>
  <layer id="16" name="tiles_back" width="500" height="200">
   <data encoding="csv">
@@ -1770,6 +1770,25 @@
   </object>
  </objectgroup>
  <objectgroup id="8" name="specials">
+  <object id="39" name="Ladder" x="480" y="5664" width="32" height="160"/>
+  <object id="56" name="Ladder" x="2688" y="5408" width="32" height="416"/>
+  <object id="101" name="ToxicWater" x="3552" y="4896" width="576" height="224"/>
+  <object id="102" name="ToxicWater" x="4448" y="4896" width="320" height="224"/>
+  <object id="121" name="Ladder" x="5600" y="4224" width="32" height="416"/>
+  <object id="144" name="ToxicWater" x="4768" y="4896" width="384" height="224"/>
+  <object id="145" name="ToxicWater" x="5152" y="4896" width="256" height="224"/>
+  <object id="146" name="ToxicWater" x="5408" y="4896" width="320" height="224"/>
+  <object id="208" name="Ladder" x="7840" y="4416" width="32" height="384"/>
+  <object id="219" name="ToxicWater" x="4128" y="4896" width="320" height="224"/>
+  <object id="228" name="Ladder" x="6624" y="4000" width="32" height="480"/>
+  <object id="241" name="Ladder" x="6656" y="4000" width="32" height="480"/>
+  <object id="252" name="Ladder" x="6848" y="3264" width="32" height="256"/>
+  <object id="294" name="Ladder" x="8192" y="2720" width="32" height="416"/>
+  <object id="333" name="ToxicWater" x="5920" y="4416" width="448" height="128"/>
+  <object id="340" name="Ladder" x="6432" y="2848" width="32" height="448"/>
+  <object id="571" name="ToxicWater" x="10720" y="3712" width="224" height="192"/>
+ </objectgroup>
+ <objectgroup id="17" name="specials_backgrounds">
   <object id="757" name="EventTrigger" x="6656" y="4032" width="32" height="32">
    <properties>
     <property name="backgrounds" value="CityBKG,ReactorHallBKG,ReactorShaftBKG,ReactorCoreBKG"/>
@@ -1850,23 +1869,6 @@
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
-  <object id="39" name="Ladder" x="480" y="5664" width="32" height="160"/>
-  <object id="56" name="Ladder" x="2688" y="5408" width="32" height="416"/>
-  <object id="101" name="ToxicWater" x="3552" y="4896" width="576" height="224"/>
-  <object id="102" name="ToxicWater" x="4448" y="4896" width="320" height="224"/>
-  <object id="121" name="Ladder" x="5600" y="4224" width="32" height="416"/>
-  <object id="144" name="ToxicWater" x="4768" y="4896" width="384" height="224"/>
-  <object id="145" name="ToxicWater" x="5152" y="4896" width="256" height="224"/>
-  <object id="146" name="ToxicWater" x="5408" y="4896" width="320" height="224"/>
-  <object id="208" name="Ladder" x="7840" y="4416" width="32" height="384"/>
-  <object id="219" name="ToxicWater" x="4128" y="4896" width="320" height="224"/>
-  <object id="228" name="Ladder" x="6624" y="4000" width="32" height="480"/>
-  <object id="241" name="Ladder" x="6656" y="4000" width="32" height="480"/>
-  <object id="252" name="Ladder" x="6848" y="3264" width="32" height="256"/>
-  <object id="294" name="Ladder" x="8192" y="2720" width="32" height="416"/>
-  <object id="333" name="ToxicWater" x="5920" y="4416" width="448" height="128"/>
-  <object id="340" name="Ladder" x="6432" y="2848" width="32" height="448"/>
-  <object id="571" name="ToxicWater" x="10720" y="3712" width="224" height="192"/>
  </objectgroup>
  <objectgroup id="2" name="enemies">
   <object id="1" name="RollingBot" x="1080" y="5776" width="16" height="16"/>

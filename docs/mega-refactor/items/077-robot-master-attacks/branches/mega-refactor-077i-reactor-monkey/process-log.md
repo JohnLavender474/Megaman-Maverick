@@ -120,3 +120,8 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
 - Play test round 4 (owner): knocking the balls back with the charged shot is too strong. The charged-shot trigger
   (`ReactorMonkeyBall.hitProjectile`) is removed; the knock-back code stays for a later special weapon (`TODO` in the
   code and in `docs/TODO.md`).
+- Owner QoL (not monkey work, logged as a small out-of-scope change): `specials_*` layers now use the `specials`
+  builder (`MULTI_LAYER_KEYS` in `MegaMapLayerBuilders.kt`), and the 10 background `EventTrigger` objects of
+  `ReactorMan_v3.tmx` moved from `specials` to a new layer `specials_backgrounds` (same object ids; a script checked
+  that all 454 objects stay). Rule in `docs/ways-of-working/levels.md` ("Split a layer by purpose"); root `CLAUDE.md`
+  updated.
