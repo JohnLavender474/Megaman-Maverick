@@ -242,3 +242,37 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
 - Not checked: no Gradle run (play test round), so the compile, the smoke test and the fight in the game are open
   for the play test.
 - Play test, can gag (owner, 2026-11-30): "The gag appears to be working as intended. Looks very good!" Passed.
+
+## 2026-11-30 (boss beamers at the defeat and at a death)
+
+- Owner report (play test): "The beamers disappear when Reactor Man is defeated. They should remain even after he's
+  defeated. But we should make sure they're culled at the end of the player's death if the player dies during the
+  fight."
+- Cause, traced: `AbstractBoss.triggerDefeat` (`AbstractBoss.kt:287`) sets `defeated`; the fight outro of
+  `stageBossPlan` (`FightPlans.kt:93`) runs `NotifyListenersOfBossDefeat` (`FightSteps.kt:118`), which calls
+  `onBossDefeated` on each entity that is an `IBossListener` and not a boss (`FightSteps.kt:123-124`).
+  `TubeBeamerV2` implements `IHazard` (`TubeBeamerV2.kt:72`), and `IHazard` extends `IBossListener`
+  (`IHazard.kt:3`), whose default `onBossDefeated` calls `destroy()` (`IBossListener.kt:5-7`). So all 14 boss
+  beamers were destroyed at the start of the outro. Later `ReactorMan.onDestroy` also destroyed the active beamers.
+- Death path today: `TubeBeamerV2` culled only at `END_ROOM_TRANS` to another room, so a beamer stayed alive through
+  a death and respawn; the boss destroyed only its active beamers at `LEVEL_RESET`.
+- Fix:
+  - `TubeBeamerV2.stopBeaming()`: `canBeam = false`, `onEndBeam = null`, and a beam that is on ends at once into its
+    fade and cooldown (shared with the normal beam end through `startFadeAndCooldown()`). A beamer in its delay or
+    charge stops charging (the charge shows only while `canBeam`).
+  - `TubeBeamerV2.onBossDefeated` overrides the default destroy and calls `stopBeaming()`. The beamers stay idle
+    until the level ends.
+  - `ReactorMan.onDestroy` calls `stopBeaming()` on the active beamers in place of `destroy()`, so no live beamer
+    keeps a callback into a destroyed boss (the callback throws on an index that is not active).
+  - `TubeBeamerV2` culls also at `LEVEL_RESET`, for every `TubeBeamerV2`. Reason: all live `TubeBeamerV2` objects
+    (`ReactorMan_v3`, `Test1`) use `spawn_type=spawn_room` with the default events. The cull calls `destroy()`, the
+    queued destroy runnable releases the room spawner (`Spawner.kt:24-27`, `38`), and `PLAYER_READY` (sent by the
+    respawn step `Ready`, after `BeamIn`, `RespawnSteps.kt:158`) spawns the beamers of the respawn room again
+    (`SpawnersLayerBuilder.kt:116-157`); the beamers of another room spawn at `BEGIN_ROOM_TRANS` into it. So the
+    boss beamers come back fresh when the player re-enters the boss room, and the stage beamers come back fresh in
+    the respawn room, as on the first entry.
+- Behavior change beyond the request: a stage beamer in the respawn room now restarts its beam cycle at the respawn
+  (before, it kept its timing through the death). Any `TubeBeamerV2` alive at any boss defeat now stays idle in
+  place of being destroyed (only the Reactor Man boss room has beamers and a boss together).
+- Not checked: no Gradle run (play test round), so the compile and the fight in the game are open for the play test.
+  Imports and APIs checked by hand (`Timer.setToEnd`, `IBossListener.onBossDefeated`, `EventType.LEVEL_RESET`).

@@ -49,6 +49,7 @@ import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.ReactorMan
+import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.IHazard
 import com.megaman.maverick.game.entities.contracts.ILaserEntity
 import com.megaman.maverick.game.entities.contracts.LaserContacts
@@ -235,6 +236,22 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         beamDelay.resetDuration(delay)
     }
 
+    fun stopBeaming() {
+        canBeam = false
+        onEndBeam = null
+        if (!beaming) return
+        beamTimer.setToEnd()
+        startFadeAndCooldown()
+    }
+
+    override fun onBossDefeated(boss: AbstractBoss) = stopBeaming()
+
+    private fun startFadeAndCooldown() {
+        fadeLength = actualLine.getLength()
+        beamFadeTimer.reset()
+        cooldownTimer.reset()
+    }
+
     override fun isLaserIgnoring(entity: IGameEntity): Boolean {
         if (entity is ReactorMan) return true
         val id = entity.mapObjectId
@@ -246,9 +263,7 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             beaming -> {
                 beamTimer.update(delta)
                 if (beamTimer.isFinished()) {
-                    fadeLength = actualLine.getLength()
-                    beamFadeTimer.reset()
-                    cooldownTimer.reset()
+                    startFadeAndCooldown()
                     beamDelay.reset()
                     onEndBeam?.invoke()
                     return@UpdatablesComponent
@@ -389,8 +404,9 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         objectMapOf(
             ConstKeys.CULL_ROOM pairTo getStandardEventCullingLogic(
                 this,
-                objectSetOf(EventType.END_ROOM_TRANS),
+                objectSetOf(EventType.END_ROOM_TRANS, EventType.LEVEL_RESET),
                 predicate@{ event ->
+                    if (event.key == EventType.LEVEL_RESET) return@predicate true
                     val room = event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)!!.name
                     return@predicate spawnRoom != null && room != spawnRoom
                 }

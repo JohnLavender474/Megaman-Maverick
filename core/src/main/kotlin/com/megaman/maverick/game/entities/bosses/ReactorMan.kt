@@ -271,7 +271,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         projectiles.forEach { it.destroy() }
         projectiles.clear()
 
-        activeBeamers.values().forEach { it.destroy() }
+        activeBeamers.values().forEach { it.stopBeaming() }
         activeBeamers.clear()
         beamerSpawnProps.clear()
 
