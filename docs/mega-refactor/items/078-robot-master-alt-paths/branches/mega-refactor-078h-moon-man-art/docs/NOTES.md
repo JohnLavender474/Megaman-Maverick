@@ -53,6 +53,29 @@
   - `MoonHead` shots: the asteroid forms at the mouth center (`BlueForm` strips, 5 frames, 0.25 s, during the
     existing gap between shots), then launches at the player. The shot count per volley is unchanged.
   - Drafts and scripts: `temp/078h-round5/` of the worktree.
+- 2026-11-30, round 6 (owner): the defeated `MoonHead` cracks for 0.25 s, then breaks into 8 `FallingPiece`s (Claude
+  Fable 5.2 art) that drift out with no gravity (the fight is in space) at 1.75 and 2.5 tiles/s for 5 s, and blink
+  every 0.05 s; 5 non-damaging `Explosion`s burst at the center and the diagonals. No stepped fade.
+- 2026-11-30, round 7, fight rework (owner, from the 12 ideas in `temp/078h-moonhead-fight/IDEAS.md`):
+  - Set: phase tells (crescent = aimed volley, half = 3-way spread, full = slam), the attack chosen by the player's
+    position with a 30% random part and no attack 3 times in a row, the slam with a camera shake and 3 blinking
+    asteroids from the ceiling, and a phase 2 below 15 HP (faster wake and tell, 2 attacks per wake). Hard mode uses
+    the phase-2 timings from the start.
+  - Owner choices: the asteroid rain stays as it is; the slam stuns a grounded player for 0.5 s; phase 2 has its own
+    palette (not only a flash).
+  - Art (Claude Fable 5.2, `temp/078h-round7/`): `tell_crescent` and `tell_half` frames (the angry eyes glow in the
+    shadow); phase-2 palette `blood_moon` `000000 A80020 F83800` and `000000 F8F8F8 F83800` on every frame and piece
+    (`*_p2` regions; owner accepted the recommendation, 2026-11-30).
+  - Play test 1 (owner): the sweep ran to the full face, then stepped back to the tell phase: clunky. Now the
+    head picks its attack when it wakes, and the sweep stops at the tell phase (crescent 2 frames, half 3 frames, slam
+    the full 10). The second attack of a chain wakes again from the dark disc.
+  - Play test 2 (owner): the tells still looked clunky; removed entirely (state, frames, regions). The head wakes
+    with the full sweep, holds the angry face 0.6 s (0.4 s in phase 2 and hard mode), then picks and starts its
+    attack. The second attack of a chain follows after 0.3 s on the angry face.
+  - Play test 3 (owner): the slam stopped early: the block-contact circle had a 1.5-tile radius, the drawn disc 1.25
+    (40 art px tall at 2x). The `BODY` circle is now 1.25 tiles (also stops the charge at the drawn edge). On impact
+    the head crumbles at once and the cycle goes on; a slam ends a phase-2 chain.
+  - Owner: the damager and damageable circles shrink from 1.75 to 1.25 tiles too, to match the drawn disc.
 
 ## Source record for credits
 
