@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.drawables.backgrounds
 
 import com.badlogic.gdx.maps.objects.RectangleMapObject
+import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
@@ -20,7 +21,11 @@ class MoonRidge(game: MegamanMaverickGame, it: RectangleMapObject) : Background(
     columns = 8,
     priority = DrawingPriority(DrawingSection.BACKGROUND, 4),
     parallaxX = 0.25f,
-    parallaxY = 0f
+    parallaxY = 0f,
+    initPos = Vector2(
+        it.rectangle.x + 16f * ConstVals.PPM,
+        it.rectangle.y + ConstVals.VIEW_HEIGHT * ConstVals.PPM / 2f
+    )
 ) {
 
     companion object {

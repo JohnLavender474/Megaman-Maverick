@@ -40,6 +40,13 @@ can be built in multiple layers for different effects."
   `BackgroundLayerBuilder`, and add the objects to the `backgrounds` layer of the map. `Space` gets the new far star
   field and its proposed parallax and animation values.
 - README `CREDITS` lines (see `NOTES.md`).
+- Added 2026-11-29 (owner, look pass): recolors of the shared sprites `MoonCrate`, `RocketPlatform_v2`, `BunbyTank`,
+  `BunbyRedRocket` and `Eyee`, and new DEFAULT frames for `GravitySwitcharoo`. They change the look in every level that
+  uses them (Wily Stage 3, Glacier Man, Gauntlet 2, test maps). No change to their behavior. See `NOTES.md`.
+- Added 2026-11-29 (owner, entity pass): redraws of `SpaceSatellite`, `MoonHead`, `Asteroid` and `AsteroidExplosion`
+  (same draw sizes, now on the NES grid), recolors of the misfits, and NES snaps of near-miss colors of every entity
+  that spawns in the stage. Shared art changes in every level that uses it. Grid fixes that change draw sizes in code
+  are out of scope (`TODO.md`).
 
 ## Out of scope
 
@@ -118,6 +125,11 @@ the checks before the branch merges, and write the result in the branch process 
 | `MOON_MAN` | Play the stage start to end: every platform edge, ladder, wall and ceiling joins without a seam; the player stands on the top art row of each block; ladders and the lattice columns line up; the 5 background layers scroll at different speeds, stars twinkle, nothing flickers or shows a seam on a loop. |
 | `MOON_MAN` | `room3` (start in `room2`, which holds the nearest player spawn) and `room12` (tall shafts): the ridge layer does not read wrong. |
 | `MOON_MAN` | Frame rate on `--performance low` is as before. |
+| `MOON_MAN` | `room8` to `room10` (start in `room6`): the gravity crates and the gravity-turn devices read well; the devices animate and show the "off" frame. |
+| `WILY_STAGE_3` | `room5`: the gravity crates, the gravity-turn devices and `BunbyTank` look right in this stage too. |
+| `GLACIER_MAN` | `room8` (start in `room7`): `Eyee` uses the new red. |
+| `MOON_MAN` | `room11` to the mini boss: the new `SpaceSatellite`, the new `MoonHead` (readable while dark, awakens, shoots teal asteroids, crumbles). |
+| `MOON_MAN` | `room14` to the boss: the new `SpaceSatellite`, Moon Man's snapped colors, orange asteroids and their new burst, the violet gravity pulse. |
 
 ## Behaviors to check
 

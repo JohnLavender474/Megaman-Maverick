@@ -8,7 +8,7 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.assets.TextureAsset
 
-class MoonNebula(game: MegamanMaverickGame, it: RectangleMapObject) : Background(
+class MoonNebula(game: MegamanMaverickGame, it: RectangleMapObject) : AnimatedBackground(
     game = game,
     key = TAG,
     startX = it.rectangle.x,
@@ -18,6 +18,9 @@ class MoonNebula(game: MegamanMaverickGame, it: RectangleMapObject) : Background
     modelHeight = 14f * ConstVals.PPM,
     rows = 3,
     columns = 4,
+    animRows = 2,
+    animColumns = 2,
+    duration = 0.3f,
     priority = DrawingPriority(DrawingSection.BACKGROUND, 1),
     parallaxX = 0.04f,
     parallaxY = 0.04f
