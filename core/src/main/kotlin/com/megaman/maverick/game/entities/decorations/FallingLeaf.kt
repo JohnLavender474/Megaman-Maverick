@@ -10,6 +10,7 @@ import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.extensions.objectSetOf
+import com.maverick.game.engine.common.extensions.stepped
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.time.Timer
@@ -40,7 +41,6 @@ import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.utils.MegaUtilMethods
 import com.megaman.maverick.game.utils.extensions.toGameRectangle
 import com.megaman.maverick.game.world.body.getCenter
-import kotlin.math.floor
 
 class FallingLeaf(services: MegaServices) : MegaGameEntity(services), ICullableEntity, ISpritesEntity, IAnimatedEntity {
 
@@ -234,7 +234,7 @@ class FallingLeaf(services: MegaServices) : MegaGameEntity(services), ICullableE
         val component = SpritesComponent(sprite)
         component.putPreProcess { _, _ ->
             sprite.setCenter(currentPosition)
-            val ratio = floor(fadeTimer.getRatio() * 10) / 10
+            val ratio = fadeTimer.getRatio().stepped(10)
             val alpha = when {
                 fading -> 1f - ratio
                 else -> 1f
