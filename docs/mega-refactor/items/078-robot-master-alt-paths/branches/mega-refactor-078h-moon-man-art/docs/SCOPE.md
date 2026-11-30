@@ -47,11 +47,17 @@ can be built in multiple layers for different effects."
   (same draw sizes, now on the NES grid), recolors of the misfits, and NES snaps of near-miss colors of every entity
   that spawns in the stage. Shared art changes in every level that uses it. Grid fixes that change draw sizes in code
   are out of scope (`TODO.md`).
+- Added 2026-11-30 (owner, rounds 5-7): the `MoonHead` art traced again from the original sheet; tumbling `Asteroid`
+  variants that form in the head's mouth; the `MoonHead` breaks into 8 drifting `FallingPiece`s on defeat with an
+  explosion burst; a fight rework (attack choice by position, 3-way spread, floor slam with shake, stun and falling
+  asteroids from `FallSpawn` map objects, phase 2 below 15 HP with a palette swap and 2 attacks per wake, hit circles
+  fitted to the disc). This is a gameplay change of the mini boss. Decisions: `NOTES.md`.
 
 ## Out of scope
 
 - Gravity puzzles and `Starkner` sections (other parts of the `078` Moon Man section).
-- Any change to block geometry, enemies, rooms, camera sections or collision.
+- Any change to block geometry, enemies, rooms, camera sections or collision, except the `MoonHead` fight above (its
+  hit circles, its attacks, and the 6 `FallSpawn` objects in the `children` layer).
 - New entities or decor (a flying comet sprite, animated tiles). Backlog candidates go in `TODO.md`.
 - Other levels' tilesets (`MoonManTiles.tsx` is used by Moon Man only; confirm in the scan before the map pass).
 
@@ -108,13 +114,16 @@ the checks before the branch merges, and write the result in the branch process 
 
 ## Automated checks
 
-- [ ] `./gradlew engine:test` passes.
-- [ ] `./gradlew core:test` passes.
-- [ ] `./gradlew core:smokeTest` passes.
-- [ ] `./gradlew lwjgl3:jar` builds.
-- [ ] `temp/moon-man-redraw/check.py` passes on the committed tileset and layers (2 px grid, NES palette, 3 colors +
+- [x] `./gradlew engine:test` passes.
+- [x] `./gradlew core:test` passes.
+- [x] `./gradlew core:smokeTest` passes.
+- [x] `./gradlew detektMain core:verifyRandomRule` passes.
+- [x] `MoonHeadTest` and `FallingPieceTest` cover every fight rule of the round 6 and 7 decisions (`TEST-DEBT.md`),
+  each with a mutation check.
+- [x] `./gradlew lwjgl3:jar` builds.
+- [x] `temp/moon-man-redraw/check.py` (on this laptop: `temp/078h-final-pass/check_art.py`) passes on the committed tileset and layers (2 px grid, NES palette, 3 colors +
   backdrop per area, at most 4 palettes per screen).
-- [ ] The tileset keeps its size and transparency mask (11 half-cut blocks of tile 55 excepted).
+- [x] The tileset keeps its size and transparency mask (11 half-cut blocks of tile 55 excepted).
 - [ ] The review before the play test finds that every manual check compiles, launches and runs as written. No game
   launch.
 
@@ -128,14 +137,20 @@ the checks before the branch merges, and write the result in the branch process 
 | `MOON_MAN` | `room8` to `room10` (start in `room6`): the gravity crates and the gravity-turn devices read well; the devices animate and show the "off" frame. |
 | `WILY_STAGE_3` | `room5`: the gravity crates, the gravity-turn devices and `BunbyTank` look right in this stage too. |
 | `GLACIER_MAN` | `room8` (start in `room7`): `Eyee` uses the new red. |
-| `MOON_MAN` | `room11` to the mini boss: the new `SpaceSatellite`, the new `MoonHead` (readable while dark, awakens, shoots teal asteroids, crumbles). |
+| `MOON_MAN` | `room11` to the mini boss: the new `SpaceSatellite`; the `MoonHead` fight: wake, volley, 3-way spread, slam (shake, stun, falling asteroids that do not overlap), the red phase 2 at 15 HP with 2 attacks per wake, the break into drifting, blinking pieces with an explosion burst, the gate opens at once. |
+| `MOON_MAN` | The same fight with `--difficulty hard`: phase-2 timings from the start, 4 falling asteroids. |
 | `MOON_MAN` | `room14` to the boss: the new `SpaceSatellite`, Moon Man's snapped colors, orange asteroids and their new burst, the violet gravity pulse. |
 
 ## Behaviors to check
 
-- Block geometry, enemies, rooms, camera sections and the boss fights are the same as on `master`.
+- Block geometry, enemies, rooms, camera sections and the boss fights are the same as on `master`, except the
+  `MoonHead` fight.
+- `MoonMan`, `MoonEyeStone` and `AsteroidsSpawner` asteroids behave as on `master` (only two `MoonHead` asteroids skip
+  each other).
+- `FallingPiece` debris, blocks and crates behave as on `master` (no culling; 2 s life).
 - Pause, death and respawn in the stage: the backgrounds reset the same way as before.
 
 ## Intended changes
 
-- The look of the Moon Man stage only: tiles, palette and background layers.
+- The look of the Moon Man stage: tiles, palette and background layers, and the shared entity art.
+- The `MoonHead` mini-boss fight (rounds 5-7, `NOTES.md`).

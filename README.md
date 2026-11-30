@@ -211,7 +211,9 @@ comprehensive listing of the credits for the artwork used in this game.
 - Final Boss (Wily) - [kwad_rat](https://www.fiverr.com/kwad_rat)
 - Maverick Robot (Intro Boss) - [Ansimuz](https://ansimuz.itch.io/mega-bot)
 - Inferno Dragon - [Ansimuz](https://ansimuz.itch.io/mega-bot)
-- Moon Head - [oldlavygenes](https://www.deviantart.com/oldlavygenes474/art/MoonHead-Miniboss-Megaman-Maverick-1090151707)
+- Moon Head
+  - Original by [oldlavygenes](https://www.deviantart.com/oldlavygenes474/art/MoonHead-Miniboss-Megaman-Maverick-1090151707)
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer: traced again in the NES palette, the defeat crack and pieces, and the phase-2 palette
 - Reactor Monkey - [Balloon Cart](https://balloon-cart.itch.io/reactor-man-asset-pack)
 - Elec Devil
   - Original by [boberatu](https://www.deviantart.com/boberatu/art/Elec-Devil-276493565)
