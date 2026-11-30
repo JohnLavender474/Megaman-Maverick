@@ -355,9 +355,9 @@ List of creators and the stages in which their artwork is used. Some stages cont
   - Inspired by [Balloon Cart](https://balloon-cart.itch.io) ([Reactor Man](https://balloon-cart.itch.io/reactor-man-asset-pack)): the corridor ceiling pipes and the coolant pipes
 - Wily Stage 3 (tileset, backgrounds and the lab conveyor belt)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
-- Reactor Man (backgrounds, toxic water and waterfall, laser tubes, steam vents and sparks)
+- Reactor Man (backgrounds, toxic water and waterfall, laser tubes, steam vents and sparks, the `TubeBeamerV2` beamer, its beam and the beam impact)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
-  - Inspired by [Balloon Cart](https://balloon-cart.itch.io) ([Reactor Man](https://balloon-cart.itch.io/reactor-man-asset-pack)): the pipes, tanks and louvers of the area backgrounds
+  - Inspired by [Balloon Cart](https://balloon-cart.itch.io) ([Reactor Man](https://balloon-cart.itch.io/reactor-man-asset-pack)): the pipes, tanks and louvers of the area backgrounds, and the white tubes that the beamer sits on
 - Precious Woman (tileset, backgrounds, the moving `PreciousBlock`, the breakable `PinkBlock` and its debris, `LaserBeamer` and the laser beam)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Made NES-conformant (pixel size and palette) by Claude Fable 5.2 and Claude Opus 5.5, AI models by [Anthropic](https://www.anthropic.com/claude), directed by the developer

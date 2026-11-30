@@ -135,3 +135,18 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   tile layer `tiles_cover` under `tiles_back` with 746 cover cells at room 7 to 8, 10 to 11 and 13 to 14. A script
   checked that the map XML outside the tile data is unchanged. `coverage.py`: 0 free cells at the 3 transitions
   (was 85, 109, 104). README tileset credit updated.
+- Tube beamer redraw (owner: "a complete redo of the sprites and anims for the beamers and beam"). Art by Claude
+  Fable 5.2 in `temp/077i-beamers/` (notes there). New atlas `TubeBeamerV2` (frames
+  `assets/sprites/frames/TubeBeamerV2/`, `.tps` copy of `ReactorMonkey3.tps`, packed with `Basic`,
+  `TextureAsset.TUBE_BEAMER_V2`); a script checked that each of the 10 regions equals its frame. `TubeBeamerV2`
+  draws the beamer in `PLAYGROUND` with `idle`, `charge` (+ `charge_sparks`), `fire` and `cooldown`, and the beam as
+  `beam_start`, `beam_mid` per whole tile and `beam_end` at the length (19 mid sprites at most, was 160), then
+  `beam_fade`; all turned by the direction. `TubeBeamExplosion` (used only by the beamer) uses the new `impact`
+  strip, 2x2 tiles (was 4.5); its damager is unchanged. `ReactorMan_v3.tmx`: tile 116 cleared in `tiles1` at the
+  21 beamer cells; a script checked that only these 21 cells change and that the XML outside the tile data is
+  unchanged. Decisions taken from the art agent's recommendations; owner judges in play: rose pink energy, the
+  `charge_sparks` overlay on, the charge at 0.8 s before the beam on both difficulties (was the second half of the
+  delay), `beam_fade` and `cooldown` after the damager is off, tile 116 cleared. Kept: the beam damager (1 tile
+  wide), the beam timings, growth, clamps, damage, culling and sounds. The beamers that `ReactorMan` spawns are
+  destroyed at the beam end, so they show no fade or cooldown, and they now draw in front of the tiles. Not
+  checked: no Gradle run (gameplay round), so the compile and the look in the game are open for the play test.

@@ -102,3 +102,17 @@ scripted `GameRandom`). The code agent fills in the numbers it chooses and marks
   faces right), gravity 30 tiles/s², spin by cells. Each piece is a pooled `ReactorMonkeyDebris` entity with no
   collision: it outlives the monkey and is culled 1 s after it leaves the camera. The main sprite hides after the
   strip; the defeat ends 0.6 s later. A respawn clears the blast.
+
+## Tube beamer redraw (2026-11-29)
+
+- `TubeBeamerV2` shows `charge` and `charge_sparks` when the beam delay has 0.8 s or less left (at once when the
+  delay is under 0.8 s), on both difficulties; before that it shows `idle`.
+- While the beam is on, the beamer shows `fire`, and the beam shows `beam_start` on tile 0, one `beam_mid` on each
+  tile `i` with `i` tiles < the length, and `beam_end` with its far edge at the length (at least 1 tile).
+- After the beam ends (damager off), the beam cells up to the last length show `beam_fade` for 0.15 s and the beamer
+  shows `cooldown` for 0.3 s, then `idle`; `charge` has priority over `cooldown`.
+- All beam sprites start their animations in the same frame, and every beamer and beam sprite turns by
+  `direction.rotation + 90`.
+- The beamer and the beam draw in `PLAYGROUND` (beam mid 2, start and sparks 3, end 4, beamer 5); the impact stays
+  at `PLAYGROUND` 15, 2x2 tiles, centered on the hit point.
+- A respawn of a pooled beamer starts in `idle` with no fade and no cooldown.

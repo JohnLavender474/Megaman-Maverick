@@ -1,0 +1,75 @@
+TubeBeamerV2.png
+size: 390, 72
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+TubeBeamerV2/beam_end
+  rotate: false
+  xy: 52, 2
+  size: 64, 16
+  orig: 64, 16
+  offset: 0, 0
+  index: -1
+TubeBeamerV2/beam_fade
+  rotate: false
+  xy: 2, 2
+  size: 48, 16
+  orig: 48, 16
+  offset: 0, 0
+  index: -1
+TubeBeamerV2/beam_mid
+  rotate: false
+  xy: 118, 2
+  size: 64, 16
+  orig: 64, 16
+  offset: 0, 0
+  index: -1
+TubeBeamerV2/beam_start
+  rotate: false
+  xy: 184, 2
+  size: 64, 16
+  orig: 64, 16
+  offset: 0, 0
+  index: -1
+TubeBeamerV2/beamer_charge
+  rotate: false
+  xy: 100, 20
+  size: 256, 16
+  orig: 256, 16
+  offset: 0, 0
+  index: -1
+TubeBeamerV2/beamer_cooldown
+  rotate: false
+  xy: 2, 20
+  size: 96, 16
+  orig: 96, 16
+  offset: 0, 0
+  index: -1
+TubeBeamerV2/beamer_fire
+  rotate: false
+  xy: 250, 2
+  size: 64, 16
+  orig: 64, 16
+  offset: 0, 0
+  index: -1
+TubeBeamerV2/beamer_idle
+  rotate: false
+  xy: 316, 2
+  size: 64, 16
+  orig: 64, 16
+  offset: 0, 0
+  index: -1
+TubeBeamerV2/charge_sparks
+  rotate: false
+  xy: 2, 38
+  size: 256, 16
+  orig: 256, 16
+  offset: 0, 0
+  index: -1
+TubeBeamerV2/impact
+  rotate: false
+  xy: 260, 38
+  size: 128, 32
+  orig: 128, 32
+  offset: 0, 0
+  index: -1
