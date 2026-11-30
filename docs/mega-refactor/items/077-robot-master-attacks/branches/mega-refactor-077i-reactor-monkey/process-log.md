@@ -366,3 +366,5 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
     room check works. All 35 `TubeBeamerV2` objects in `ReactorMan_v3.tmx` set the prop (script
     `temp/077i-beamer-reset/add_prop.py`). `641693400` stays for a beamer alive in the respawn room.
   - Not checked: no Gradle run (gameplay round).
+- 2026-11-30: play test passed (owner): the monkey `DAMAGEABLE` per pose (`3b365d371`) and the beamers at the respawn
+  beam-in (`641693400`, `6bca85486`).
