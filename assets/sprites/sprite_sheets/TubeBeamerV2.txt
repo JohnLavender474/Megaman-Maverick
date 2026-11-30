@@ -1,11 +1,11 @@
 TubeBeamerV2.png
-size: 390, 72
+size: 424, 72
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
 TubeBeamerV2/beam_end
   rotate: false
-  xy: 52, 2
+  xy: 102, 2
   size: 64, 16
   orig: 64, 16
   offset: 0, 0
@@ -17,44 +17,51 @@ TubeBeamerV2/beam_fade
   orig: 48, 16
   offset: 0, 0
   index: -1
+TubeBeamerV2/beam_fade_start
+  rotate: false
+  xy: 52, 2
+  size: 48, 16
+  orig: 48, 16
+  offset: 0, 0
+  index: -1
 TubeBeamerV2/beam_mid
   rotate: false
-  xy: 118, 2
+  xy: 168, 2
   size: 64, 16
   orig: 64, 16
   offset: 0, 0
   index: -1
 TubeBeamerV2/beam_start
   rotate: false
-  xy: 184, 2
+  xy: 234, 2
   size: 64, 16
   orig: 64, 16
   offset: 0, 0
   index: -1
 TubeBeamerV2/beamer_charge
   rotate: false
-  xy: 100, 20
+  xy: 166, 20
   size: 256, 16
   orig: 256, 16
   offset: 0, 0
   index: -1
 TubeBeamerV2/beamer_cooldown
   rotate: false
-  xy: 2, 20
+  xy: 68, 20
   size: 96, 16
   orig: 96, 16
   offset: 0, 0
   index: -1
 TubeBeamerV2/beamer_fire
   rotate: false
-  xy: 250, 2
+  xy: 300, 2
   size: 64, 16
   orig: 64, 16
   offset: 0, 0
   index: -1
 TubeBeamerV2/beamer_idle
   rotate: false
-  xy: 316, 2
+  xy: 2, 20
   size: 64, 16
   orig: 64, 16
   offset: 0, 0

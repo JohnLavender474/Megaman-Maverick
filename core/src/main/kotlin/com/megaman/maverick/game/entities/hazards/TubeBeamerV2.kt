@@ -110,6 +110,7 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private const val BEAM_MID = "beam_mid"
         private const val BEAM_END = "beam_end"
         private const val BEAM_FADE = "beam_fade"
+        private const val BEAM_FADE_START = "beam_fade_start"
 
         private val regions = ObjectMap<String, TextureRegion>()
     }
@@ -154,7 +155,7 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         if (regions.isEmpty) {
             val keys = gdxArrayOf(
                 BEAMER_IDLE, BEAMER_CHARGE, BEAMER_FIRE, BEAMER_COOLDOWN, CHARGE_SPARKS,
-                BEAM_START, BEAM_MID, BEAM_END, BEAM_FADE
+                BEAM_START, BEAM_MID, BEAM_END, BEAM_FADE, BEAM_FADE_START
             )
             for (i in 0 until keys.size) {
                 val key = keys[i]
@@ -405,6 +406,7 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         for (i in 0 until beamCellCount) {
             val key = "${BEAM}_$i"
             val cellRegionKey = if (i == 0) BEAM_START else BEAM_MID
+            val fadeRegionKey = if (i == 0) BEAM_FADE_START else BEAM_FADE
 
             val priority = if (i == 0) BEAM_START_PRIORITY else BEAM_MID_PRIORITY
             val sprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, priority), hidden = true)
@@ -423,12 +425,12 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
             val cellAnims = objectMapOf<String, IAnimation>(
                 cellRegionKey pairTo Animation(regions[cellRegionKey], 1, 4, CELL_DUR, true),
-                BEAM_FADE pairTo Animation(regions[BEAM_FADE], 1, 3, CELL_DUR, false)
+                fadeRegionKey pairTo Animation(regions[fadeRegionKey], 1, 3, CELL_DUR, false)
             )
             val cellKeySupplier: (String?) -> String? = key@{
                 return@key when {
                     beaming -> cellRegionKey
-                    isFading() -> BEAM_FADE
+                    isFading() -> fadeRegionKey
                     else -> null
                 }
             }

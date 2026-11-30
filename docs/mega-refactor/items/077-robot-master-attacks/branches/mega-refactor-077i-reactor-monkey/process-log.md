@@ -159,8 +159,10 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
     Side effect: the beamers of a room that the player enters start their delay after the pan.
   - `beam_start` variant B by Claude Fable 5.2 (`temp/077i-beam-start/`): a 1 px throat at the bore height, a white
     bloom ball, then the beam. Region patched in place in `TubeBeamerV2.png` (same size and position); a script
-    checked that the region equals the frame. The optional `beam_fade` start cell is not applied (no
-    recommendation; asked).
+    checked that the region equals the frame. The `beam_fade` start cell (owner: "Sure!", 2026-11-30): new frame
+    `beam_fade_start` (cell 0 at the bore height), used by the first beam tile of the fade only. Atlas repacked
+    with the `.tps` project (`Basic`); a script checked that the 10 old regions keep their names and pixels and
+    that the new region equals its frame.
   - Sound `tube_beam_fire.ogg` = `laser_fire_a` by Claude Fable 5.2 (`temp/077i-beam-sound/`, synthesized, 0.5 s,
     mono 48 kHz), `SoundAsset.TUBE_BEAM_FIRE_SOUND`, played where `BURST_SOUND` was. No charge sound. README credit
     added. Not checked: no Gradle run (gameplay round).
