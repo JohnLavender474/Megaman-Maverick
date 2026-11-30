@@ -276,3 +276,10 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   place of being destroyed (only the Reactor Man boss room has beamers and a boss together).
 - Not checked: no Gradle run (play test round), so the compile and the fight in the game are open for the play test.
   Imports and APIs checked by hand (`Timer.setToEnd`, `IBossListener.onBossDefeated`, `EventType.LEVEL_RESET`).
+- Second mini-boss fight, can spawn (owner, 2026-11-30: the cans spawn at the top of the left wall, so wall jumps
+  touch them; owner chose a pipe flush with the ceiling at the top center, so no block reaches into the ball throws).
+  `ReactorMan_v3.tmx`: block `533` (the 1x2 pipe at room column 1) removed; `FloatingCanHole` `561` moved from
+  room column 1, row 3 to column 6, row 1 (under the low ceiling); `tiles1`: the old pipe tiles removed, ceiling
+  tiles 23 and 24 at columns 1 and 2, the pipe end tile 75 in the ceiling row at column 6; `tiles_back`: the girder
+  column at column 1 continues to the ceiling (317, 318). A script checked that only these 8 cells and the 2
+  objects change. Render: `temp/077i-can-hole/room_2x.png`.
