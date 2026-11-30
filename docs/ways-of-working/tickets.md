@@ -106,7 +106,9 @@ gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=tr
 
 - Each branch, including `fix/` and docs branches, gets a pull request to its merge target (`master`, or the item's
   parent branch). Open it as a draft as soon as the branch has its first push; the CI run of the push is the
-  automated check where Gradle cannot run.
+  automated check where Gradle cannot run. To wait for the CI result, run
+  `utils/github_board/run.sh ci-wait <pr|sha>` in the background, not a hand-written loop. It exits 0 when all runs
+  pass, 1 when a run fails, and 3 on timeout.
 - The first line of the body links the ticket: `Closes #<branch or bug ticket>`. A pull request of an item that has
   no branch ticket (a docs-only draft scope, say) uses `Part of #<item ticket>`. GitHub closes the ticket only when
   the pull request merges into `master`; for a merge into a parent branch, close the ticket in the same step.
