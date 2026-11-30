@@ -41,8 +41,6 @@ import com.maverick.game.engine.world.body.*
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstKeys.BEAM
 import com.megaman.maverick.game.ConstKeys.CAN
-import com.megaman.maverick.game.ConstKeys.END
-import com.megaman.maverick.game.ConstKeys.ON
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
@@ -216,7 +214,7 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         fadeLength = 0f
 
         canBeam = spawnProps.getOrDefault("${CAN}_${BEAM}", true, Boolean::class)
-        onEndBeam = spawnProps.get("${ON}_${END}_${BEAM}") as (() -> Unit)?
+        onEndBeam = null
     }
 
     override fun onDestroy() {
@@ -230,6 +228,11 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         rawLine.reset()
         actualLine.reset()
         actualClampEnd.setZero()
+    }
+
+    fun startBeamDelay(delay: Float) {
+        canBeam = true
+        beamDelay.resetDuration(delay)
     }
 
     override fun isLaserIgnoring(entity: IGameEntity): Boolean {

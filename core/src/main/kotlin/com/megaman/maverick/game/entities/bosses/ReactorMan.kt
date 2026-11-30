@@ -39,10 +39,6 @@ import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstKeys.BEAM
-import com.megaman.maverick.game.ConstKeys.CAN
-import com.megaman.maverick.game.ConstKeys.END
-import com.megaman.maverick.game.ConstKeys.ON
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
@@ -51,6 +47,7 @@ import com.megaman.maverick.game.damage.dmgNeg
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.state.BossPhase
 import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.hazards.TubeBeamerV2
@@ -210,6 +207,9 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
     private val beamerSpawnProps = Array<Properties>()
     private val activeBeamers = ObjectMap<Int, TubeBeamerV2>()
     private val queuedBeamerIndices = Queue<Int>()
+    private val endBeamCallbacks = Array<() -> Unit>().apply {
+        for (i in 0 until GIGA_LASER_BEAMER_COUNT) add { onBeamerEndBeam(i) }
+    }
 
     private val reusableIndexArray = Array<Int>()
     private val reusableFloatArray = Array<Float>()
@@ -258,9 +258,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
 
         (1..GIGA_LASER_BEAMER_COUNT).forEach { index ->
             val obj = spawnProps.get("${ConstKeys.BEAMER}_$index", RectangleMapObject::class)!!
-            val props = obj.toProps()
-            props.put(ConstKeys.DELAY, BEAM_DELAY)
-            beamerSpawnProps.add(props)
+            beamerSpawnProps.add(obj.toProps())
         }
     }
 
@@ -380,7 +378,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                                 when {
                                     index != -1 -> {
                                         GameLogger.debug(TAG, "update(): start beaming at index: $index")
-                                        spawnBeamer(index)
+                                        startBeamer(index)
                                     }
 
                                     else -> GameLogger.error(TAG, "update(): failed to find beamer to beam")
@@ -675,21 +673,32 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         return -1
     }
 
-    private fun spawnBeamer(index: Int) {
-        val beamer = MegaEntityFactory.fetch(TubeBeamerV2::class)!!
-
-        val props = beamerSpawnProps[index].copy()
-        props.put("${CAN}_${BEAM}", true)
-        val onEndBeam = {
-            beamer.destroy()
-            activeBeamers.remove(index)
-        }
-        props.put("${ON}_${END}_${BEAM}", onEndBeam)
-
-        beamer.spawn(props)
+    private fun startBeamer(index: Int) {
+        val beamer = getBeamer(index)
+        beamer.onEndBeam = endBeamCallbacks[index]
+        beamer.startBeamDelay(BEAM_DELAY)
         activeBeamers.put(index, beamer)
+        GameLogger.debug(TAG, "startBeamer(): index=$index, beamer=$beamer")
+    }
 
-        GameLogger.debug(TAG, "spawnBeamer(): index=$index, beamer=$beamer")
+    private fun onBeamerEndBeam(index: Int) {
+        val beamer = activeBeamers.remove(index)
+            ?: throw IllegalStateException("Beamer index $index ended a beam but is not in the active beamers")
+        beamer.canBeam = false
+        beamer.onEndBeam = null
+    }
+
+    private fun getBeamer(index: Int): TubeBeamerV2 {
+        val id = beamerSpawnProps[index].get(ConstKeys.ID, Int::class)!!
+        val entities = MegaGameEntities.getOfId(id).orderedItems()
+        for (i in 0 until entities.size) {
+            val entity = entities[i]
+            if (entity is TubeBeamerV2) return entity
+        }
+        throw IllegalStateException(
+            "No live TubeBeamerV2 for map object $id (beamer index $index): the boss room needs a TubeBeamerV2 " +
+                "spawn in the hazards layer for each beamer_N property of ReactorMan"
+        )
     }
 
     private fun jump() {

@@ -116,6 +116,11 @@ scripted `GameRandom`). The code agent fills in the numbers it chooses and marks
 - The beamer and the beam draw in `PLAYGROUND` (beam mid 2, start and sparks 3, end 4, beamer 5); the impact stays
   at `PLAYGROUND` 15, 2x2 tiles, centered on the hit point.
 - A respawn of a pooled beamer starts in `idle` with no fade and no cooldown.
+- Boss beamers (2026-11-30): the 14 boss room beamers are map `TubeBeamerV2` spawns with `can_beam=false`, so they
+  stay in `idle` and never beam on their own. `ReactorMan` fires beamer `i` by `startBeamDelay(1 s)` on the live
+  beamer of its `beamer_<i+1>` map object: charge, fire for 1 s, then fade and cooldown, then `can_beam` is false
+  again and the index leaves the active beamers. A destroy of `ReactorMan` destroys only the beamers that are active.
+  A missing boss beamer entity throws.
 
 ## Floating Can knock-off (2026-11-30)
 

@@ -212,3 +212,32 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   the play test. The original artist of the `FloatingCan` sprites is not in the README; the credit says "the Floating
   Can sprites of this game".
 - README credit of the can gag frames: the original Floating Can sprite is by Capcom (owner, 2026-11-30).
+
+## 2026-11-30 (Reactor Man boss beamers)
+
+- Owner report: "The fight against Reactor Man still renders the 'old' laser beamers; each 'new' laser beamer does
+  not render until it is beaming, and it disappears after it finishes beaming."
+- Cause: the boss room heads were still tile 116 (gid 116, turned) in `tiles1` at the 14 beamer cells (row 74,
+  columns 361 to 374), because the redraw cleared only the 21 stage cells. `ReactorMan` spawned a `TubeBeamerV2`
+  from its `beamer_N` map objects (layer `children`, name `Beamer`) only when it fired, and destroyed it at the beam
+  end, so the new head showed only during the delay and the beam.
+- Fix: the 14 `beamer_N` objects (ids 680 to 693) moved from `children` to `hazards` as `TubeBeamerV2` spawns with
+  `can_beam=false` and `spawn_type=spawn_room` (they keep `spawn_room=boss_room`, `direction` and `ignore`). The room
+  spawner spawns them at `BEGIN_ROOM_TRANS`, as the stage beamers, so the heads show during the pan into the boss
+  room (the boss itself spawns only at the end of the pan), after the defeat, and on a replay of a completed level
+  (no boss spawn). `ReactorMan` finds the live beamer by the map object id (`MegaGameEntities.getOfId`, throws when
+  none), sets `onEndBeam` (one callback per index, made once) and calls the new `TubeBeamerV2.startBeamDelay(1 s)`;
+  the callback sets `canBeam = false` and removes the index from the active beamers. `ReactorMan.onDestroy` destroys
+  only the active beamers (as before, a beam stops at once on a level reset); their spawners rearm, and the room
+  spawner spawns them again when the player enters the boss room. `TubeBeamerV2` no longer reads the
+  `on_end_beam` spawn prop (no caller left); `onEndBeam` is null at each spawn. Tile 116 cleared at the 14 cells.
+- Kept: which beamer fires, the queue, the 1 s delay (charge in its last 0.8 s), the 1 s beam, growth, damage and
+  sounds. Change in the look only: the heads are always there, and each beam now shows `beam_fade` and the head
+  `cooldown` after the beam (the boss beamers were destroyed at the beam end before). Timing detail: the delay
+  starts in the frame of the boss update, not at the next engine update after a spawn, so a beam starts up to 1
+  frame earlier.
+- Checks: `temp/077i-boss-beamers/check_map.py` (main checkout temp folder) compares the map with `HEAD`: only 14
+  `tiles1` cells change (gid 116 with flip bits `0xA0000000` to 0); the 14 objects differ only in layer, name and
+  the 2 new properties; the rest of the XML is identical. Imports and APIs checked by hand.
+- Not checked: no Gradle run (play test round), so the compile, the smoke test and the fight in the game are open
+  for the play test.
