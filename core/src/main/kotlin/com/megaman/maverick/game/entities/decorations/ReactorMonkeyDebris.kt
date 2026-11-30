@@ -46,7 +46,7 @@ class ReactorMonkeyDebris(services: MegaServices) : MegaGameEntity(services), IB
     }
 
     private lateinit var spec: ReactorMonkeyDebrisSpec
-    private var flip = false
+    private var mirrored = false
     private var time = 0f
 
     override fun getType() = EntityType.DECORATION
@@ -76,7 +76,7 @@ class ReactorMonkeyDebris(services: MegaServices) : MegaGameEntity(services), IB
     override fun onSpawn(spawnProps: Properties) {
         super.onSpawn(spawnProps)
         spec = ReactorMonkeyDebrisSpec.ALL[spawnProps.get(ConstKeys.INDEX, Int::class)!!]
-        flip = spawnProps.get(ConstKeys.FLIP, Boolean::class)!!
+        mirrored = spawnProps.get(ConstKeys.FLIP, Boolean::class)!!
         time = 0f
         body.setSize(spec.cellSize * ReactorMonkeyDebrisSpec.ART_PIXEL_TILES * ConstVals.PPM)
         body.setCenter(spawnProps.get(ConstKeys.POSITION, Vector2::class)!!)
@@ -102,7 +102,7 @@ class ReactorMonkeyDebris(services: MegaServices) : MegaGameEntity(services), IB
             sprite.setRegion(cells[(time * spec.spinCellsPerSecond).toInt() % cells.size])
             sprite.setSize(spec.cellSize * ReactorMonkeyDebrisSpec.ART_PIXEL_TILES * ConstVals.PPM)
             sprite.setCenter(body.getCenter())
-            sprite.setFlip(flip, false)
+            sprite.setFlip(mirrored, false)
         }
         return component
     }

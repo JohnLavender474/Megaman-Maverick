@@ -467,7 +467,10 @@ class ReactorMonkey(services: MegaServices) :
                 regions.put(key, region)
             }
             val tellsAtlas = services.assets.getTextureAtlas(TextureAsset.REACTOR_MONKEY_2.source)
-            TELL_REGION_KEYS.forEach { key -> regions.put(key, tellsAtlas.findRegion("$TAG/$key")) }
+            for (i in 0 until TELL_REGION_KEYS.size) {
+                val key = TELL_REGION_KEYS[i]
+                regions.put(key, tellsAtlas.findRegion("$TAG/$key"))
+            }
             val deathAtlas = services.assets.getTextureAtlas(TextureAsset.REACTOR_MONKEY_3.source)
             regions.put("blow_apart", deathAtlas.findRegion("$TAG/blow_apart"))
             regions.put("blast", deathAtlas.findRegion("$TAG/blast"))

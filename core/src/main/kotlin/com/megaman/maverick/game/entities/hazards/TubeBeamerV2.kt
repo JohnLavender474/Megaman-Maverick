@@ -45,7 +45,6 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.ReactorMan
@@ -57,6 +56,7 @@ import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.explosions.TubeBeamExplosion
 import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
+import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 import com.megaman.maverick.game.utils.OwnedArray
@@ -137,7 +137,7 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     private var spawnRoom: String? = null
     private var spawnCanBeam = true
-    private var spawnDelay = 0f
+    private var spawnDelay: Float? = null
 
     private val beamDelay = Timer()
     private val beamTimer = Timer(BEAM_DUR)
@@ -203,17 +203,13 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
         spawnRoom = spawnProps.get(SpawnType.SPAWN_ROOM, String::class)
 
-        spawnDelay = spawnProps.getOrDefault(
-            ConstKeys.DELAY,
-            if (services.gameState.getDifficultyMode() == DifficultyMode.HARD) BEAM_DELAY_HARD else BEAM_DELAY,
-            Float::class
-        )
+        spawnDelay = spawnProps.get(ConstKeys.DELAY, Float::class)
         spawnCanBeam = spawnProps.getOrDefault("${CAN}_${BEAM}", true, Boolean::class)
         resetBeamState()
     }
 
     private fun resetBeamState() {
-        beamDelay.resetDuration(spawnDelay)
+        beamDelay.resetDuration(spawnDelay ?: if (services.gameState.hardMode) BEAM_DELAY_HARD else BEAM_DELAY)
 
         beamTimer.setToEnd()
         spawnExplosionDelay.setToEnd()
@@ -285,8 +281,7 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 val targetLen = actualClampEnd.dst(actualLine.getFirstLocalPoint())
                 when {
                     actualLine.getLength() < targetLen -> {
-                        val growthRate = if (services.gameState.getDifficultyMode() == DifficultyMode.HARD)
-                            BEAM_GROWTH_RATE_HARD else BEAM_GROWTH_RATE
+                        val growthRate = if (services.gameState.hardMode) BEAM_GROWTH_RATE_HARD else BEAM_GROWTH_RATE
 
                         val nextEndPoint = actualLine.getSecondLocalPoint()
                             .add(growthRate * delta * ConstVals.PPM, direction)

@@ -29,9 +29,9 @@ class ReactorMonkeyTuning(
             skipBounces = 5, juggleBalls = 3
         )
 
-        fun of(hard: Boolean, phase: Int) = when {
-            hard && phase >= 2 -> HARD_PHASE_2
-            hard -> HARD
+        fun of(hardMode: Boolean, phase: Int) = when {
+            hardMode && phase >= 2 -> HARD_PHASE_2
+            hardMode -> HARD
             phase >= 2 -> NORMAL_PHASE_2
             else -> NORMAL
         }

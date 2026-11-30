@@ -64,7 +64,7 @@ class FloatingCanKnockedOff(services: MegaServices) : MegaGameEntity(services), 
     private val start = Vector2()
     private val center = Vector2()
     private val bounds = GameRectangle()
-    private var flip = false
+    private var mirrored = false
     private var time = 0f
 
     override fun getType() = EntityType.DECORATION
@@ -89,7 +89,7 @@ class FloatingCanKnockedOff(services: MegaServices) : MegaGameEntity(services), 
     override fun onSpawn(spawnProps: Properties) {
         super.onSpawn(spawnProps)
         start.set(spawnProps.get(ConstKeys.POSITION, Vector2::class)!!)
-        flip = spawnProps.get(ConstKeys.FLIP, Boolean::class)!!
+        mirrored = spawnProps.get(ConstKeys.FLIP, Boolean::class)!!
         time = 0f
         step(0f)
     }
@@ -98,7 +98,7 @@ class FloatingCanKnockedOff(services: MegaServices) : MegaGameEntity(services), 
         time += delta
         val t = flightTime()
         val tx = min(t, SPEED_X / DRAG_X)
-        val dx = (SPEED_X * tx - 0.5f * DRAG_X * tx * tx) * (if (flip) -1f else 1f)
+        val dx = (SPEED_X * tx - 0.5f * DRAG_X * tx * tx) * (if (mirrored) -1f else 1f)
         val dy = SPEED_Y * t - 0.5f * GRAVITY * t * t
         center.set(start.x + dx * ConstVals.PPM, start.y + dy * ConstVals.PPM)
         val size = CELL_TILES * scale() * ConstVals.PPM
@@ -125,14 +125,14 @@ class FloatingCanKnockedOff(services: MegaServices) : MegaGameEntity(services), 
             can.setRegion(spinCells[cell])
             can.setSize(CELL_TILES * scale() * ConstVals.PPM)
             can.setCenter(center)
-            can.setFlip(flip, false)
+            can.setFlip(mirrored, false)
         }
         component.putPreProcess(FLASH_KEY) { _, _ ->
             val cell = (time / FLASH_CELL_DUR).toInt()
             flash.hidden = cell >= FLASH_CELLS
             if (flash.hidden) return@putPreProcess
             flash.setRegion(flashCells[cell])
-            val offset = FLASH_OFFSET_X * ConstVals.PPM * (if (flip) 1f else -1f)
+            val offset = FLASH_OFFSET_X * ConstVals.PPM * (if (mirrored) 1f else -1f)
             flash.setCenter(start.x + offset, start.y)
         }
         return component
