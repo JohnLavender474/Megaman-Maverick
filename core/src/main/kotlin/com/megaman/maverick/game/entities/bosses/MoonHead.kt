@@ -134,8 +134,8 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
         private const val CRUMBLE_DUR = 0.3f
         private const val CRACK_DUR = 0.25f
 
-        private const val PIECE_SPEED_LARGE = 1.75f
-        private const val PIECE_SPEED_SMALL = 2.5f
+        private const val PIECE_SPEED_LARGE = 6f
+        private const val PIECE_SPEED_SMALL = 8f
 
         private const val BURST_SPREAD = 1f
         private val BURST_OFFSETS = gdxArrayOf(0 pairTo 0, -1 pairTo 1, 1 pairTo 1, -1 pairTo -1, 1 pairTo -1)
@@ -415,7 +415,6 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
 
     private fun slamImpact() {
         GameLogger.debug(TAG, "slamImpact()")
-        attacksLeft = 0
         setState(MoonHeadState.CRUMBLE, CRUMBLE_DUR)
 
         services.events.submitEvent(
@@ -646,6 +645,7 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
             )
         }
         requestToPlaySound(SoundAsset.EXPLOSION_2_SOUND, false)
+        destroy()
     }
 
     override fun defineBodyComponent(): BodyComponent {
