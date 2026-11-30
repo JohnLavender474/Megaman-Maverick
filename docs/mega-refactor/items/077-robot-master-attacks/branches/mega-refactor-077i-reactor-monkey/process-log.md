@@ -83,3 +83,10 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   was added; the only caller on `master` (`WilyCapsuleTentacleScissor`) has one animator, so it never showed. Fix: the
   method stores under its key. New engine test `AnimationsComponentTest` (red before the fix, green after).
   `engine:test core:test core:smokeTest`: pass.
+- Play test round 1 (owner), part 2: a player who wall-jumps high on the wall dodged every throw (LEAD capped its
+  height at 3 tiles, WIDE aimed 1 tile above the floor, Skip rolls on the floor); no tell of the throw type; the roar
+  used the MechaDragon screech. Owner answers: every lob aims at the player's height (aim mix changes only x, WIDE
+  removed, Skip only when the player is within 3 tiles of the floor) - done in `ReactorMonkey` (monkey's own aim,
+  `OrbAim.point` unchanged for the other bosses); Fable tell poses per throw type (drafts in
+  `temp/077i-tells/`); a new roar sound by a Fable agent (drafts in `temp/077i-roar/`). Gameplay round: no Gradle;
+  the rules are in `docs/TEST-DEBT.md`.

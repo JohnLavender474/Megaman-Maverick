@@ -83,3 +83,10 @@ scripted `GameRandom`). The code agent fills in the numbers it chooses and marks
 ## Existing tests broken by a round
 
 - None yet.
+
+## Play test round 1 (2026-11-29)
+
+- Every lob (Lob and Fake, juggle balls too) aims at the player's center height; the aim mix (LEAD, CURRENT, NEAR)
+  changes only x. WIDE is not used.
+- Skip is chosen only when the player's bottom is at most 3 tiles above the monkey's bottom.
+- Throw type never repeats the last one.

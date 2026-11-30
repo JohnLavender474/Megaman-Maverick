@@ -2,6 +2,7 @@ package com.megaman.maverick.game.entities.bosses
 
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
@@ -114,10 +115,13 @@ class ReactorMonkey(services: MegaServices) :
         private const val DEFAULT_BALL_SPAWN_Y = 8f
 
         private const val SKIP_FLOOR_AHEAD = 2f
+        private const val SKIP_MAX_PLAYER_HEIGHT = 3f
+        private const val NEAR_SPREAD = 1.5f
 
         private const val MAX_BALLS = 3
         private const val JUGGLE_DROP_INTERVAL = 0.4f
-        private val JUGGLE_AIMS = gdxArrayOf(OrbAim.LEAD, OrbAim.CURRENT, OrbAim.NEAR)
+        private val THROW_AIMS = gdxArrayOf(OrbAim.LEAD, OrbAim.CURRENT, OrbAim.NEAR)
+        private val JUGGLE_AIMS = THROW_AIMS
 
         private const val RETURNED_BALL_DAMAGE = 4
         private const val STUNNED_DAMAGE_SCALAR = 1.5f
@@ -314,6 +318,7 @@ class ReactorMonkey(services: MegaServices) :
     private var throwType = ReactorMonkeyThrowType.LOB
     private var lastThrowType: ReactorMonkeyThrowType? = null
     private val aimCycle = Array<OrbAim>()
+    private val throwTypeChoices = Array<ReactorMonkeyThrowType>()
     private var aimIndex = 0
     private var throwAim = OrbAim.CURRENT
     private val aimTarget = Vector2()
@@ -370,7 +375,7 @@ class ReactorMonkey(services: MegaServices) :
             }
         }
         super.init()
-        OrbAim.entries.forEach { aimCycle.add(it) }
+        aimCycle.addAll(THROW_AIMS)
         defineChestBeatTimes()
         defineBallHitTime()
         defineCollapseThudTime()
@@ -596,15 +601,7 @@ class ReactorMonkey(services: MegaServices) :
     private fun hurlMonkeyBall(ball: ReactorMonkeyBall) {
         services.gameCamera.toGameRectangle(arena)
         arena.set(arena.getX(), body.getY(), arena.getWidth(), arena.getMaxY() - body.getY())
-        OrbAim.point(
-            throwAim,
-            targetPlayer.body.getPosition(),
-            targetPlayer.body.physics.velocity,
-            tuning.leadTime,
-            arena,
-            randomRange,
-            aimTarget
-        )
+        aimAtPlayerHeight(throwAim, aimTarget)
         GameLogger.debug(TAG, "hurlMonkeyBall(): type=$throwType, aim=$throwAim, target=$aimTarget")
 
         when (throwType) {
@@ -628,13 +625,30 @@ class ReactorMonkey(services: MegaServices) :
         }
     }
 
+    private fun aimAtPlayerHeight(aim: OrbAim, out: Vector2): Vector2 {
+        val player = targetPlayer.body
+        val center = player.getCenter()
+        when (aim) {
+            OrbAim.LEAD -> out.set(center.x + player.physics.velocity.x * tuning.leadTime, center.y)
+            OrbAim.CURRENT -> out.set(center)
+            OrbAim.NEAR -> out.set(center.x + randomRange(-NEAR_SPREAD, NEAR_SPREAD) * ConstVals.PPM, center.y)
+            OrbAim.WIDE -> throw IllegalStateException("$TAG: the monkey does not use the WIDE aim")
+        }
+        out.x = MathUtils.clamp(out.x, arena.getX(), arena.getMaxX())
+        out.y = MathUtils.clamp(out.y, arena.getY(), arena.getMaxY())
+        return out
+    }
+
     private fun nextThrowType(): ReactorMonkeyThrowType {
-        val types = ReactorMonkeyThrowType.entries
-        val last = lastThrowType
-        if (last == null) return types[services.random.nextInt(0, types.size - 1)]
-        var index = services.random.nextInt(0, types.size - 2)
-        if (index >= last.ordinal) index++
-        return types[index]
+        val playerHeight = targetPlayer.body.getY() - body.getY()
+        val skipAllowed = playerHeight <= SKIP_MAX_PLAYER_HEIGHT * ConstVals.PPM
+        throwTypeChoices.clear()
+        ReactorMonkeyThrowType.entries.forEach { type ->
+            if (type == lastThrowType) return@forEach
+            if (type == ReactorMonkeyThrowType.SKIP && !skipAllowed) return@forEach
+            throwTypeChoices.add(type)
+        }
+        return throwTypeChoices[services.random.nextInt(0, throwTypeChoices.size - 1)]
     }
 
     private fun nextAim(): OrbAim {
