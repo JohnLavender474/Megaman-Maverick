@@ -75,13 +75,18 @@ REST routes in every setup, so that one set of commands works everywhere:
 
 ```bash
 R=repos/JohnLavender474/Megaman-Maverick
-gh api $R/issues -f title='...' -f body=@body.md -f 'labels[]=bug' -f 'labels[]=area:core'   # a new item: use run.sh new-item
-gh api $R/issues/<n>/labels -X POST -f 'labels[]=status:active'      # add a label
+jq -n --arg t '...' --rawfile b body.md '{title: $t, body: $b, labels: ["bug", "area:core"]}' |
+  gh api $R/issues --input -                                         # a new item: use run.sh new-item
+echo '{"labels": ["status:active"]}' | gh api $R/issues/<n>/labels --input -   # add a label
 gh api $R/issues/<n>/labels/status:planned -X DELETE                 # remove a label
 gh api $R/issues/<n>/sub_issues -X POST -F sub_issue_id=<id of the branch ticket, not its number>
 gh api $R/issues/<n> -X PATCH -f state=closed -f state_reason=completed   # or not_planned
 gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=true -F body=@pr.md
 ```
+
+- **Send a body file and labels as JSON** (2026-11-30, tickets #403 and #404). `-f body=@file` sends the path as the
+  text, and `-f 'labels[]=...'` next to `-F body=@file` attached no labels. Build the request with `jq --rawfile` and
+  `--input -` as above, then check the created ticket: its body starts with the text, and it has its labels.
 
 ## Pull requests
 
