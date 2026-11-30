@@ -301,7 +301,7 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
     }
 
     // TODO: a fall asteroid that exploded and was reused by another spawner before the defeat is destroyed too;
-    //  only the rain spawner shares the room, and the defeat removes its asteroids anyway (078h TODO.md)
+    //  only the rain spawner shares the room, and the defeat removes its asteroids anyway (bug #410)
     private fun destroyFallAsteroids() {
         for (i in 0 until fallAsteroids.size) {
             val asteroid = fallAsteroids[i]
