@@ -80,6 +80,9 @@
     up at the mouth). The moon pieces are culled at the start of a room transition and after 1 s off screen
     (`FallingPieceDef.cullable`; the other piece kinds keep no culling).
     Follow-up #400 (owner): one fixed `CullablesComponent` that culls every piece kind, after this branch merges.
+  - Owner: the slam asteroids overlapped. They now start at 6 `FallSpawn1`-`FallSpawn6` objects (children layer of
+    `MoonMan_16x14_v5.tmx`, 2 tiles apart, 1 tile under the ceiling), which `MoonHead` reads by its `fall_spawn_*`
+    references; each slam picks 3 different ones (4 in hard mode).
 
 ## Source record for credits
 

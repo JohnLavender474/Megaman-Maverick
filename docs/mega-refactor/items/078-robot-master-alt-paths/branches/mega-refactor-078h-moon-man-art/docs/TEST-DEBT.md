@@ -9,7 +9,8 @@ Rules of the `MoonHead` fight (rounds 6 and 7) that the final pass turns into te
 - One attack per wake at more than 15 HP; 2 at 15 HP or less, and from the start in hard mode.
 - At 15 HP or less, every frame and every defeat piece uses the `_p2` regions; the `dark` disc does not change.
 - The spread launches 3 asteroids from the mouth at -25, 0 and +25 degrees around the player direction.
-- The slam drops until a block, then shakes the camera, stuns each grounded player for 0.5 s and drops 3 blinking asteroids from the ceiling, one per third of its width.
+- The slam drops until a block, then shakes the camera, stuns each grounded player for 0.5 s and drops 3 (hard: 4) blinking asteroids, each from a different `fall_spawn_*` object.
+- `MoonHead` throws at spawn when it has fewer than 4 `fall_spawn_*` references.
 - After a volley or a spread the head charges. On slam impact it crumbles at once, and a slam ends the chain.
 - The `BODY`, `DAMAGER` and `DAMAGEABLE` circles have the radius of the drawn disc, 1.25 tiles.
 - The volley keeps its shot count (3 normal, 5 hard).
