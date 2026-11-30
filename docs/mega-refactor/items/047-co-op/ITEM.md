@@ -1,6 +1,6 @@
 # 047: Co-op with multiple controllers
 
-- Status: active
+- Ticket: #87
 - Type: feature
 - Objectives: `O2`
 - Depends on: `029`, `031`

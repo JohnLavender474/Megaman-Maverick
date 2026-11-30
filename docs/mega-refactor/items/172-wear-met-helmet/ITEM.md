@@ -1,6 +1,6 @@
 # 172: Mega Man picks up and wears a `Met` helmet
 
-- Status: idea
+- Ticket: #212
 - Type: feature
 - Objectives: `O4`, `O8`
 - Depends on: none

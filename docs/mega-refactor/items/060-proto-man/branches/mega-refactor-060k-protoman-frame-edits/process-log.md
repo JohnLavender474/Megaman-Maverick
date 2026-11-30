@@ -3,6 +3,7 @@
 ## Status
 
 - State: active
+- Ticket: #230
 - Goal: The owner's own edits of the Proto Man frames; Claude does the tooling only (atlas repack, strip size and frame-count checks, muzzle points and shot offsets, the smoke test)
 - Done:
 - Next: planning (which frames the owner edits, the tooling steps, `SCOPE.md`, `CONTRACT.md`, brief)

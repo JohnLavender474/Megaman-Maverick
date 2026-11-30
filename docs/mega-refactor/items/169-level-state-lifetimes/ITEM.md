@@ -1,6 +1,6 @@
 # 169: `LevelState` by lifetime and owner
 
-- Status: idea
+- Ticket: #209
 - Type: refactor
 - Objectives: `O1`, `O2`
 - Depends on: none

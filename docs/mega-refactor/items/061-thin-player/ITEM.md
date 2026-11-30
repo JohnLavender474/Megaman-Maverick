@@ -1,6 +1,6 @@
 # 061: Thin player view; locks and signals as components and functions
 
-- Status: done
+- Ticket: #101
 - Type: refactor
 - Objectives: `O2`, `O8`, `O1`
 - Depends on: `029`, `031`

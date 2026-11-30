@@ -11,7 +11,7 @@ newest entry at the bottom.
 
 - Summary: what changed and why.
 - Contract check: which checks in the branch `docs/CONTRACT.md` were done, and the result.
-- Follow-up: new items added to `ITEMS.md`, bugs filed, or open questions.
+- Follow-up: new item tickets, bug tickets filed, or open questions.
 ```
 
 ## Entries
@@ -3178,3 +3178,62 @@ newest entry at the bottom.
   atlas). Links added in the root `CLAUDE.md` table, `ways-of-working/README.md`, `reports.md` ("Where to look") and the
   "Brief" and "Diff review" parts of `mega-refactor/CLAUDE.md`. TODO in the new file: Claude Code may replace Diffity
   with pull requests too. No game code, so no build.
+
+## 2026-11-28 — Tickets, one board and pull requests (docs, branch `docs-github-board`)
+
+- Summary: owner request from the phone. All Maverick work is now tracked as GitHub issues ("tickets") on one project
+  board linked to the repo, and each change is reviewed in a pull request linked to its ticket, in Claude Code and in
+  Claude on the web. Retired: `ITEMS.md` (one ticket per item, `Item <id>: ...`, and per open branch, a sub-issue
+  `Item <id><letter>: ...`), the bug files of `docs/issues/` (bug tickets; `docs/issues/README.md` keeps the rules and
+  maps each old file to its ticket), and Diffity (pull request review). The `status:<s>` label is the source of
+  truth, because the board's Status field needs GraphQL, which cloud sessions cannot use; the workflow `board-status.yml` sets the board's Status from each label change (with a repo
+  secret `PROJECT_TOKEN`), `utils/github_board/run.sh sync` fixes every card at once from the laptop, and `run.sh new-item` gives a new item the next free ID with no race between parallel sessions (the ticket is made first, as a placeholder, and the ID comes from the tickets with a lower number). Merges use the pull request's squash merge, so GitHub closes the
+  ticket. New `docs/ways-of-working/tickets.md`; changes in `mega-refactor/CLAUDE.md`, `claude-web.md`, `reports.md`,
+  `issues/README.md`, `ROADMAP.md`, the templates and the root `CLAUDE.md`. Each `ITEM.md` has a `Ticket:` line in
+  place of its status line. Old branch folders that mention Diffity or `ITEMS.md` stay as history. The tickets were
+  made by a one-time script (`temp/github-board/migrate.py`, not committed). No game code, so no build.
+
+## 2026-11-30 — fix/stepped-ratio
+
+- Summary: ticket #397, PR #398 (squash `05eba3f95`). New `Float.stepped(steps)` in
+  `engine/.../common/extensions/FloatExtensions.kt` (`floor(this * steps) / steps`, fail fast on `steps <= 0`), used
+  at the 4 inline copies (`Fade`, `Sealion`, `FallingLeaf`, `UnderWaterBubble`). Found in `078h`, where the
+  `MoonHead` defeat fade becomes stepped and uses the helper. Same output at each site; no gameplay change.
+- Contract check: `engine:test core:test core:smokeTest` pass in the worktree; CI passed on the PR (push and
+  pull_request runs). New `FloatExtensionsTest` cases: on and between steps, above 1, below 0, equality with the
+  inline form, the throw.
+- Follow-up: none. The local `master` held 1 unpushed docs commit (`595d725ea`), so `origin/master` came in with a
+  merge commit, not a fast-forward.
+
+## 2026-11-29 — mega-refactor-077h-reactor-monkey-art
+
+- Summary: draft art and fight ideas for a phased Reactor Monkey fight (item `077`), ticket #247, PR #32 (squash
+  `63c112f51`). Draft art by Claude Fable 5.2 in 5 rounds; only round 5 stays in `docs/drafts/round-5/` (intro drop,
+  land and roar, chest beat, mad face, steam, ball hit, dying, collapse, dead), with the notes of rounds 1 to 4 in
+  `earlier-rounds-notes.md`. Fight ideas in the branch `docs/IDEAS.md`. No code. `077i` built the fight from it.
+- Contract check: owner PR review (2026-11-29): rounds 1 to 4 removed. Docs and draft art only, so no automated check.
+- Follow-up: none. This entry, the worktree removal and the branch deletion were done late, after the `077i` merge
+  (2026-11-30; owner accepted the recommendation).
+
+## 2026-11-30 — mega-refactor-077i-reactor-monkey
+
+- Summary: a richer Reactor Monkey mini boss (item `077`, art of `077h`), ticket #248, PR #34 (squash `244970952`).
+  2 health phases (damage 2 × `master`); intro drop, land and roar; phase 1 throw deck (Lob, Skip, Fake) with a
+  shuffled aim cycle and tell poses; the Mad Beat, enraged face, steam and red ball; phase 2 Two-Ball Juggle; full
+  death (dying, collapse, dead, debris), and every ball explodes harmlessly at the defeat. `DAMAGER` and `DAMAGEABLE`
+  rectangles per pose. New ball art and explosion; Floating Can knock-off gag; `TubeBeamerV2` changes (cull at
+  `END_ROOM_TRANS`, beam waits in a room transition, new art and sound, the 14 boss beamers driven by Reactor Man, no
+  destroy at a boss defeat, reset at a level reset); new spawn prop `spawn_on_level_reset` for `spawn_room` spawners;
+  girder tile bridges at the room 10 to 11 and 13 to 14 transitions of `REACTOR_MAN`. Engine fix:
+  `AnimationsComponent.putAnimator(key, animator)` stored every animator under `DEFAULT_KEY`. The Hot Potato return
+  code stays with a `TODO` (no production caller; owner decision at the merge).
+- Contract check: play tests passed (owner, several rounds, 2026-11-30); final pass: `engine:test` 789,
+  `core:test` 3166, `core:smokeTest` 483, `lwjgl3:jar`, `lost-memories-desktop:jar`, `detektMain`,
+  `core:verifyRandomRule` pass; 94 new cases in 10 specs; 13 mutations in 2 runs, each caught; review by 1 Sonnet
+  agent (1 fix, 3 known or owner points). PR #34: 0 open threads. Gap: no `RefactorTest077.tmx` room for the monkey
+  (`O4-R2` set to `partly`).
+- Follow-up: bug tickets #401 (a ball spawned in the defeat frame has no explosion) and #402 (Heart Tank E drops on a
+  level reset after a player death; also on `master` before). The backlog candidate "move `OrbAim`" is item `158`
+  (#198), already filed; its `ITEM.md` notes the 4 callers. Deferred moves, the Hot Potato trigger, the steam ear
+  points of the mad tells and the atlas cleanup go to a later Reactor Monkey branch of `077` (`ITEM.md`). `077d` and
+  `077e` stay planned; item `077` stays active. Bug #396 was filed during the branch.

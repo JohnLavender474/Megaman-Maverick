@@ -20,6 +20,24 @@ Read this file before you change gameplay that the owner play-tests in rounds (a
   the owner's next launch compiles the change. The full automated checks run once, when the round closes. (Owner,
   2026-11-14, branch `024a`: the play test already covers the JAR build.)
 
+- **A play check's `--room` names a room with a player spawn.** `--room` needs a `player` layer spawn inside that
+  room, and the launch fails if it has none (most boss and mini-boss rooms have none). Before you hand over a launch
+  command, read the TMX by script and list the rooms that hold a player spawn. If the room to check has none, give the
+  nearest room before it that has one, and say how far the player must go from there. (Owner, 2026-11-30, branch
+  `077i`: `--room mini_boss_room_2` failed at launch; the spawn is in `room12`.)
+
+- **A check of a hit area adds `--debugShapes`.** When a play check asks the owner to judge a damage, hit, shield or
+  contact area (its size, its position or when it is on), add `--debugShapes` to the launch command. Make sure the
+  entity puts that fixture in its debug shapes (`DrawableShapesComponent`), and add it if not, so the area shows.
+  (Owner, 2026-11-30, branch `077i`: a check of the ball explosion damager radius came without the flag.)
+
+- **A rare timing is checked by a unit test, not a play check.** When a fix is about a timing that is hard to reach
+  in play (a hit in one short state, a defeat right after one attack) and its result is a state that a test can read
+  (an animation key, a destroyed entity), a unit test that drives the public flow replaces the play check, with a
+  mutation check. Keep a play check, through a test map or a `Test*` entity, when the owner must judge a look or a
+  feel. (Owner accepted the recommendation, 2026-11-30, branch `078h`: phase 2 during the `MoonHead` wake, and the
+  slam asteroids at its defeat.)
+
 - **Damage to the player per fight goes in the player damage table.** Set what a fight's damagers do to the player in
   `PlayerDamageNegotiator` (`players/`), one entry per damager tag, not in a value on the damager class. When a damager
   class is shared by several owners (for example `BigAssMaverickRobotOrb`, used by 3 bosses), the entry chooses by its

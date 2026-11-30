@@ -3,6 +3,7 @@ package com.megaman.maverick.game.entities.hazards
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
+import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
@@ -32,6 +33,7 @@ import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.drawables.sprites.setBounds
 import com.maverick.game.engine.drawables.sprites.setCenter
+import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.entities.contracts.*
 import com.maverick.game.engine.updatables.UpdatablesComponent
@@ -39,16 +41,14 @@ import com.maverick.game.engine.world.body.*
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstKeys.BEAM
 import com.megaman.maverick.game.ConstKeys.CAN
-import com.megaman.maverick.game.ConstKeys.END
-import com.megaman.maverick.game.ConstKeys.ON
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.ReactorMan
+import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.IHazard
 import com.megaman.maverick.game.entities.contracts.ILaserEntity
 import com.megaman.maverick.game.entities.contracts.LaserContacts
@@ -56,6 +56,7 @@ import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.explosions.TubeBeamExplosion
 import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
+import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 import com.megaman.maverick.game.utils.OwnedArray
@@ -65,6 +66,7 @@ import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
 import java.util.*
+import kotlin.math.max
 
 class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ICullableEntity, IAudioEntity,
     ISpritesEntity, IAnimatedEntity, ILaserEntity, IDirectional, IHazard, IDamagerEntity {
@@ -81,12 +83,33 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
         private const val SPAWN_EXPLOSION_DELAY = 0.2f
 
-        private const val BEAM_WIDTH = 0.125f
         private const val BEAM_HEIGHT = 1f
         private const val BEAM_GROWTH_RATE = 18f
         private const val BEAM_GROWTH_RATE_HARD = 24f
-        private const val BEAM_REGION_KEY = "TubeBeam_short"
-        private const val BEAM_DELAY_FLASH_RATIO = 0.5f
+
+        private const val CHARGE_DUR = 0.8f
+        private const val BEAM_FADE_DUR = 0.15f
+        private const val COOLDOWN_DUR = 0.3f
+
+        private const val CELL_DUR = 0.05f
+        private const val IDLE_CELL_DUR = 0.15f
+        private const val NES_PIXELS_PER_TILE = 16f
+
+        private const val BEAM_MID_PRIORITY = 2
+        private const val BEAM_START_PRIORITY = 3
+        private const val BEAM_END_PRIORITY = 4
+        private const val BEAMER_PRIORITY = 5
+
+        private const val BEAMER_IDLE = "beamer_idle"
+        private const val BEAMER_CHARGE = "beamer_charge"
+        private const val BEAMER_FIRE = "beamer_fire"
+        private const val BEAMER_COOLDOWN = "beamer_cooldown"
+        private const val CHARGE_SPARKS = "charge_sparks"
+        private const val BEAM_START = "beam_start"
+        private const val BEAM_MID = "beam_mid"
+        private const val BEAM_END = "beam_end"
+        private const val BEAM_FADE = "beam_fade"
+        private const val BEAM_FADE_START = "beam_fade_start"
 
         private val regions = ObjectMap<String, TextureRegion>()
     }
@@ -113,11 +136,17 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private val hitPoints = Array<Vector2>().apply { repeat(4) { add(Vector2()) } }
 
     private var spawnRoom: String? = null
+    private var spawnCanBeam = true
+    private var spawnDelay: Float? = null
 
     private val beamDelay = Timer()
     private val beamTimer = Timer(BEAM_DUR)
 
     private val spawnExplosionDelay = Timer(SPAWN_EXPLOSION_DELAY)
+
+    private val beamFadeTimer = Timer(BEAM_FADE_DUR)
+    private val cooldownTimer = Timer(COOLDOWN_DUR)
+    private var fadeLength = 0f
 
     var canBeam = true
     var onEndBeam: (() -> Unit)? = null
@@ -125,12 +154,13 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
-            regions.put(
-                BEAM_REGION_KEY,
-                services.assets.getTextureRegion(TextureAsset.PROJECTILES_1.source, BEAM_REGION_KEY)
+            val keys = gdxArrayOf(
+                BEAMER_IDLE, BEAMER_CHARGE, BEAMER_FIRE, BEAMER_COOLDOWN, CHARGE_SPARKS,
+                BEAM_START, BEAM_MID, BEAM_END, BEAM_FADE, BEAM_FADE_START
             )
-            gdxArrayOf(ConstKeys.BLACK, ConstKeys.WHITE, ConstKeys.PINK).forEach { color ->
-                regions.put(color, services.assets.getTextureRegion(TextureAsset.COLORS.source, color))
+            for (i in 0 until keys.size) {
+                val key = keys[i]
+                regions.put(key, services.assets.getTextureRegion(TextureAsset.TUBE_BEAMER_V2.source, "$TAG/$key"))
             }
         }
         super.init()
@@ -173,18 +203,28 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
         spawnRoom = spawnProps.get(SpawnType.SPAWN_ROOM, String::class)
 
-        val delayDur = spawnProps.getOrDefault(
-            ConstKeys.DELAY,
-            if (services.gameState.getDifficultyMode() == DifficultyMode.HARD) BEAM_DELAY_HARD else BEAM_DELAY,
-            Float::class
-        )
-        beamDelay.resetDuration(delayDur)
+        spawnDelay = spawnProps.get(ConstKeys.DELAY, Float::class)
+        spawnCanBeam = spawnProps.getOrDefault("${CAN}_${BEAM}", true, Boolean::class)
+        resetBeamState()
+    }
+
+    private fun resetBeamState() {
+        beamDelay.resetDuration(spawnDelay ?: if (services.gameState.hardMode) BEAM_DELAY_HARD else BEAM_DELAY)
 
         beamTimer.setToEnd()
         spawnExplosionDelay.setToEnd()
+        beamFadeTimer.setToEnd()
+        cooldownTimer.setToEnd()
+        fadeLength = 0f
 
-        canBeam = spawnProps.getOrDefault("${CAN}_${BEAM}", true, Boolean::class)
-        onEndBeam = spawnProps.get("${ON}_${END}_${BEAM}") as (() -> Unit)?
+        canBeam = spawnCanBeam
+        onEndBeam = null
+    }
+
+    private fun shouldCullOnLevelReset(): Boolean {
+        if (spawnRoom == null || services.levelState.currentRoom?.name != spawnRoom) return true
+        resetBeamState()
+        return false
     }
 
     override fun onDestroy() {
@@ -200,6 +240,27 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         actualClampEnd.setZero()
     }
 
+    fun startBeamDelay(delay: Float) {
+        canBeam = true
+        beamDelay.resetDuration(delay)
+    }
+
+    fun stopBeaming() {
+        canBeam = false
+        onEndBeam = null
+        if (!beaming) return
+        beamTimer.setToEnd()
+        startFadeAndCooldown()
+    }
+
+    override fun onBossDefeated(boss: AbstractBoss) = stopBeaming()
+
+    private fun startFadeAndCooldown() {
+        fadeLength = actualLine.getLength()
+        beamFadeTimer.reset()
+        cooldownTimer.reset()
+    }
+
     override fun isLaserIgnoring(entity: IGameEntity): Boolean {
         if (entity is ReactorMan) return true
         val id = entity.mapObjectId
@@ -211,6 +272,7 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             beaming -> {
                 beamTimer.update(delta)
                 if (beamTimer.isFinished()) {
+                    startFadeAndCooldown()
                     beamDelay.reset()
                     onEndBeam?.invoke()
                     return@UpdatablesComponent
@@ -219,8 +281,7 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 val targetLen = actualClampEnd.dst(actualLine.getFirstLocalPoint())
                 when {
                     actualLine.getLength() < targetLen -> {
-                        val growthRate = if (services.gameState.getDifficultyMode() == DifficultyMode.HARD)
-                            BEAM_GROWTH_RATE_HARD else BEAM_GROWTH_RATE
+                        val growthRate = if (services.gameState.hardMode) BEAM_GROWTH_RATE_HARD else BEAM_GROWTH_RATE
 
                         val nextEndPoint = actualLine.getSecondLocalPoint()
                             .add(growthRate * delta * ConstVals.PPM, direction)
@@ -249,12 +310,34 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 }
             }
 
-            else -> if (canBeam) {
-                beamDelay.update(delta)
-                if (beamDelay.isFinished()) startBeaming()
+            else -> {
+                beamFadeTimer.update(delta)
+                cooldownTimer.update(delta)
+                if (canBeam && !services.levelState.roomTransition) {
+                    beamDelay.update(delta)
+                    if (beamDelay.isFinished()) startBeaming()
+                }
             }
         }
     })
+
+    private fun isCharging() = canBeam && !beaming && beamDelay.duration - beamDelay.time <= CHARGE_DUR
+
+    private fun isFading() = !beaming && !beamFadeTimer.isFinished()
+
+    private fun isCoolingDown() = !beaming && !cooldownTimer.isFinished()
+
+    private fun snapToNesPixel(length: Float): Float {
+        val nesPixel = ConstVals.PPM / NES_PIXELS_PER_TILE
+        return MathUtils.round(length / nesPixel) * nesPixel
+    }
+
+    private fun placeBeamCell(sprite: GameSprite, distanceToCenter: Float) {
+        val center = rawLine.getWorldPoints().first.add(distanceToCenter, direction)
+        sprite.setCenter(center)
+        sprite.setOriginCenter()
+        sprite.rotation = direction.rotation + 90f
+    }
 
     private fun startBeaming() {
         val start = rawLine.getFirstLocalPoint()
@@ -264,7 +347,7 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         spawnExplosionDelay.setToEnd()
 
         if (services.gameCamera.overlaps(rawLine.getBoundingRectangle()))
-            requestToPlaySound(SoundAsset.BURST_SOUND, false)
+            requestToPlaySound(SoundAsset.TUBE_BEAM_FIRE_SOUND, false)
     }
 
     private fun defineBodyComponent(): BodyComponent {
@@ -329,9 +412,11 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         objectMapOf(
             ConstKeys.CULL_ROOM pairTo getStandardEventCullingLogic(
                 this,
-                objectSetOf(EventType.BEGIN_ROOM_TRANS),
+                objectSetOf(EventType.END_ROOM_TRANS, EventType.LEVEL_RESET),
                 predicate@{ event ->
-                    return@predicate spawnRoom != null && !event.isProperty(ConstKeys.NAME, spawnRoom!!)
+                    if (event.key == EventType.LEVEL_RESET) return@predicate shouldCullOnLevelReset()
+                    val room = event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)!!.name
+                    return@predicate spawnRoom != null && room != spawnRoom
                 }
             )
         )
@@ -342,45 +427,94 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         val animators = OrderedMap<Any, IAnimator>()
         val updaters = ObjectMap<Any, UpdateFunction<GameSprite>>()
 
-        val beamCount = MAX_LENGTH.div(BEAM_WIDTH).toInt()
-        for (i in 0 until beamCount) {
-            val key = "${BEAM}_$i"
+        val tile = ConstVals.PPM.toFloat()
 
-            val sprite = GameSprite()
-            sprite.setSize(BEAM_WIDTH * ConstVals.PPM, BEAM_HEIGHT * ConstVals.PPM)
+        val beamCellCount = MAX_LENGTH.toInt()
+        for (i in 0 until beamCellCount) {
+            val key = "${BEAM}_$i"
+            val cellRegionKey = if (i == 0) BEAM_START else BEAM_MID
+            val fadeRegionKey = if (i == 0) BEAM_FADE_START else BEAM_FADE
+
+            val priority = if (i == 0) BEAM_START_PRIORITY else BEAM_MID_PRIORITY
+            val sprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, priority), hidden = true)
+            sprite.setSize(tile)
             sprites.put(key, sprite)
 
             updaters.put(key) { _, _ ->
-                sprite.setOriginCenter()
-                sprite.rotation = direction.rotation + 90f
-
-                val center = rawLine.getWorldPoints().first
-                    .add(i * BEAM_WIDTH * ConstVals.PPM.toFloat(), direction)
-                    .add(BEAM_WIDTH * ConstVals.PPM / 2f, direction)
-                sprite.setCenter(center)
-
-                sprite.hidden = !beaming || !actualLine.contains(center)
+                val cellStart = i * tile
+                sprite.hidden = when {
+                    beaming -> i > 0 && cellStart >= snapToNesPixel(actualLine.getLength())
+                    isFading() -> cellStart >= snapToNesPixel(fadeLength)
+                    else -> true
+                }
+                placeBeamCell(sprite, cellStart + tile / 2f)
             }
 
-            val animation = Animation(regions[BEAM_REGION_KEY], 2, 2, 0.05f, true)
-            val animator = Animator(animation)
-            animators.put(key, animator)
+            val cellAnims = objectMapOf<String, IAnimation>(
+                cellRegionKey pairTo Animation(regions[cellRegionKey], 1, 4, CELL_DUR, true),
+                fadeRegionKey pairTo Animation(regions[fadeRegionKey], 1, 3, CELL_DUR, false)
+            )
+            val cellKeySupplier: (String?) -> String? = key@{
+                return@key when {
+                    beaming -> cellRegionKey
+                    isFading() -> fadeRegionKey
+                    else -> null
+                }
+            }
+            animators.put(key, Animator(cellKeySupplier, cellAnims))
         }
 
-        val beamer = GameSprite(DrawingPriority(DrawingSection.BACKGROUND, 1))
+        val beamEnd = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, BEAM_END_PRIORITY), hidden = true)
+        beamEnd.setSize(tile)
+        sprites.put(BEAM_END, beamEnd)
+        updaters.put(BEAM_END) { _, _ ->
+            beamEnd.hidden = !beaming
+            val length = snapToNesPixel(actualLine.getLength())
+            placeBeamCell(beamEnd, max(length, tile) - tile / 2f)
+        }
+        val beamEndAnims = objectMapOf<String, IAnimation>(
+            BEAM_END pairTo Animation(regions[BEAM_END], 1, 4, CELL_DUR, true)
+        )
+        val beamEndKeySupplier: (String?) -> String? = key@{
+            return@key if (beaming) BEAM_END else null
+        }
+        animators.put(BEAM_END, Animator(beamEndKeySupplier, beamEndAnims))
+
+        val sparks = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, BEAM_START_PRIORITY), hidden = true)
+        sparks.setSize(tile)
+        sprites.put(CHARGE_SPARKS, sparks)
+        updaters.put(CHARGE_SPARKS) { _, _ ->
+            sparks.hidden = !isCharging()
+            placeBeamCell(sparks, tile / 2f)
+        }
+        val sparksAnims = objectMapOf<String, IAnimation>(
+            CHARGE_SPARKS pairTo Animation(regions[CHARGE_SPARKS], 1, 16, CELL_DUR, false)
+        )
+        val sparksKeySupplier: (String?) -> String? = key@{
+            return@key if (isCharging()) CHARGE_SPARKS else null
+        }
+        animators.put(CHARGE_SPARKS, Animator(sparksKeySupplier, sparksAnims))
+
+        val beamer = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, BEAMER_PRIORITY))
         sprites.put(ConstKeys.BEAMER, beamer)
-        updaters.put(ConstKeys.BEAMER) { _, _ -> beamer.setBounds(body.getBounds()) }
+        updaters.put(ConstKeys.BEAMER) { _, _ ->
+            beamer.setBounds(body.getBounds())
+            beamer.setOriginCenter()
+            beamer.rotation = direction.rotation + 90f
+        }
 
         val beamerAnims = objectMapOf<String, IAnimation>(
-            ConstKeys.BLACK pairTo Animation(regions[ConstKeys.BLACK]),
-            ConstKeys.PRIOR pairTo Animation(gdxArrayOf(regions[ConstKeys.PINK], regions[ConstKeys.WHITE]), 0.1f, true),
-            BEAM pairTo Animation(gdxArrayOf(regions[ConstKeys.PINK], regions[ConstKeys.WHITE]), 0.05f, true)
+            BEAMER_IDLE pairTo Animation(regions[BEAMER_IDLE], 1, 4, IDLE_CELL_DUR, true),
+            BEAMER_CHARGE pairTo Animation(regions[BEAMER_CHARGE], 1, 16, CELL_DUR, false),
+            BEAMER_FIRE pairTo Animation(regions[BEAMER_FIRE], 1, 4, CELL_DUR, true),
+            BEAMER_COOLDOWN pairTo Animation(regions[BEAMER_COOLDOWN], 1, 6, CELL_DUR, false)
         )
         val beamerKeySupplier: (String?) -> String? = key@{
             return@key when {
-                beaming -> BEAM
-                beamDelay.getRatio() >= BEAM_DELAY_FLASH_RATIO -> ConstKeys.PRIOR
-                else -> ConstKeys.BLACK
+                beaming -> BEAMER_FIRE
+                isCharging() -> BEAMER_CHARGE
+                isCoolingDown() -> BEAMER_COOLDOWN
+                else -> BEAMER_IDLE
             }
         }
         val beamerAnimator = Animator(beamerKeySupplier, beamerAnims)

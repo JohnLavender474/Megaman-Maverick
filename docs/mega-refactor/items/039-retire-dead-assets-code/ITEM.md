@@ -1,6 +1,6 @@
 # 039: Retire unused assets and review dead code
 
-- Status: planned
+- Ticket: #79
 - Type: tooling
 - Objectives: `O1`, `O3`
 - Depends on: none

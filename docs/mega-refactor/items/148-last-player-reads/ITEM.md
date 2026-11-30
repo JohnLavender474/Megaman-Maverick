@@ -1,6 +1,6 @@
 # 148: The last player reads take `IPlayer`
 
-- Status: done
+- Ticket: #188
 - Type: refactor
 - Objectives: `O1`, `O8`
 - Depends on: none

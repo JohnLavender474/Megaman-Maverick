@@ -1,6 +1,6 @@
 # 009: Allocation and GC baseline per branch
 
-- Status: planned
+- Ticket: #49
 - Type: tooling
 - Objectives: `O5`, `O6`
 - Depends on: none
@@ -30,6 +30,13 @@ Answer to review item 8 (2026-10-22, verbatim):
 ## Objectives audit (2026-11-01)
 
 - Give the list of hot paths that `O5-R2` needs.
+
+## Decisions
+
+- 2026-11-30 (owner accepted the recommendation, from the performance scan of that day; `master` `a86cd8531`): the
+  baseline compares G1 and ZGC on a 2-core machine. The bundles use `--useZgcIfSupportedOs` with `Xms512M Xmx1024M`
+  (`build-game.sh:115,118`) on JRE 17.0.14, so ZGC is the non-generational kind; its concurrent threads can take CPU
+  time from the render thread on few cores. Measure both collectors with `--diagnostics` before a change.
 
 ## Open questions
 

@@ -1,6 +1,6 @@
 # 104: Remove the dead `LevelSelectScreen`
 
-- Status: idea
+- Ticket: #144
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none

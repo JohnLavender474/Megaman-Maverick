@@ -1,6 +1,6 @@
 # 107: Tighter floor on the entity class count in the smoke test
 
-- Status: idea
+- Ticket: #147
 - Type: test
 - Objectives: `O6`
 - Depends on: `004`

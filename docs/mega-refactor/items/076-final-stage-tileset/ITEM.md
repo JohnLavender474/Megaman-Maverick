@@ -1,6 +1,6 @@
 # 076: Better tileset art for every level
 
-- Status: done
+- Ticket: #116
 - Type: feature
 - Objectives: `O9`, `O4`
 - Depends on: none

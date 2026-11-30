@@ -1,6 +1,6 @@
 # 149: Tag changes at runtime, with an index that follows them
 
-- Status: idea
+- Ticket: #189
 - Type: refactor
 - Objectives: `O1`, `O7`
 - Depends on: none
