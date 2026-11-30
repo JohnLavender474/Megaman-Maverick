@@ -123,7 +123,9 @@ Not approved. The branch `SCOPE.md` decides the final scope.
   - Steam ear points for the mad tell strips (the steam hides in them now).
   - Atlas cleanup: split `ReactorMonkey` so that TexturePacker can repack it; remove the unused `Bosses1`
     `ReactorMonkey/*` frames and repack `Bosses1`.
-  - `O4-R2` gap: no `RefactorTest077.tmx` room for the monkey (the checks used the 3 live `REACTOR_MAN` rooms).
+  - `O4-R2` gap: no `RefactorTest077.tmx` room for the monkey (the checks used the 3 live `REACTOR_MAN` rooms). The
+    next Reactor Monkey branch adds a monkey room (and a water-room copy) to `RefactorTest077.tmx` (2026-11-30; owner
+    accepted the recommendation).
   - Bugs filed: #401 (a ball spawned in the defeat frame has no explosion), #402 (Heart Tank E drops on a level
     reset).
   - `OrbAim` now has 4 callers: item `158` can start.

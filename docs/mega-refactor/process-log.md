@@ -3205,6 +3205,16 @@ newest entry at the bottom.
 - Follow-up: none. The local `master` held 1 unpushed docs commit (`595d725ea`), so `origin/master` came in with a
   merge commit, not a fast-forward.
 
+## 2026-11-29 — mega-refactor-077h-reactor-monkey-art
+
+- Summary: draft art and fight ideas for a phased Reactor Monkey fight (item `077`), ticket #247, PR #32 (squash
+  `63c112f51`). Draft art by Claude Fable 5.2 in 5 rounds; only round 5 stays in `docs/drafts/round-5/` (intro drop,
+  land and roar, chest beat, mad face, steam, ball hit, dying, collapse, dead), with the notes of rounds 1 to 4 in
+  `earlier-rounds-notes.md`. Fight ideas in the branch `docs/IDEAS.md`. No code. `077i` built the fight from it.
+- Contract check: owner PR review (2026-11-29): rounds 1 to 4 removed. Docs and draft art only, so no automated check.
+- Follow-up: none. This entry, the worktree removal and the branch deletion were done late, after the `077i` merge
+  (2026-11-30; owner accepted the recommendation).
+
 ## 2026-11-30 — mega-refactor-077i-reactor-monkey
 
 - Summary: a richer Reactor Monkey mini boss (item `077`, art of `077h`), ticket #248, PR #34 (squash `244970952`).
