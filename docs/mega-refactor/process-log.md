@@ -3237,3 +3237,22 @@ newest entry at the bottom.
   (#198), already filed; its `ITEM.md` notes the 4 callers. Deferred moves, the Hot Potato trigger, the steam ear
   points of the mad tells and the atlas cleanup go to a later Reactor Monkey branch of `077` (`ITEM.md`). `077d` and
   `077e` stay planned; item `077` stays active. Bug #396 was filed during the branch.
+
+## 2026-11-30 — mega-refactor-078h-moon-man-art
+
+- Summary: squash-merged PR #28 as `f196622ea` (ticket #236 closed). Moon Man art make-over: new lunar rock tiles in
+  the existing slots, 5 parallax background layers (atlas `Backgrounds14`), NES recolors and redraws of the shared
+  stage entities. In rounds 5-7 the owner added the `MoonHead` mini boss: art traced again from the original sheet,
+  tumbling `Asteroid` variants that form in its mouth, a fight rework (attack by player position, 3-way spread, floor
+  slam with shake, stun and falling asteroids from `FallSpawn` map objects, phase 2 at 15 HP with a palette swap) and
+  a break-apart defeat. Late fixes: faster `MoonSky` and `MoonNebula` parallax (the moons stepped). Side work on
+  `master`: `fix/stepped-ratio` (#398) and `CODE_STYLE.md` and ways-of-working rules.
+- Contract check: `engine:test core:test core:smokeTest detektMain core:verifyRandomRule lwjgl3:jar` pass after the
+  merge of `master` (4494 tests, 0 failures); CI green on `17a677728`; `MoonHeadTest` (43 cases) and new
+  `FallingPieceTest` cases with 29 mutation checks; art check on the tileset and layers passes; review by 1 Opus agent
+  (2 bugs fixed, style fixed). Owner play tests: rounds 1-7, the whole stage, and the hard-mode fight passed. The 2
+  review fixes were checked by unit tests (new `gameplay.md` rule). Conflicts with `077i` resolved in `README.md` and
+  the `Projectiles1` atlas (repacked).
+- Follow-up: #399 (shared `hardMode`), #400 (one fixed `CullablesComponent` for `FallingPiece`), #403 and #404
+  (`BunbyTank` facing and gravity). The branch `TODO.md` candidates are filed as items and a bug ticket (see the
+  branch `TODO.md`). The branch temp files are kept in `temp/078h-worktree-temp/`. Item `078` stays active.
