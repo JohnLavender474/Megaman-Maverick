@@ -128,3 +128,11 @@ scripted `GameRandom`). The code agent fills in the numbers it chooses and marks
   spawns one `FloatingCanKnockedOff` at the can center, flipped when the ball center is to the right of the can; any
   other projectile on the can, and the ball's own motion and bounces, do not change. Test on the `testServices()`
   pattern: spawn both, run the `ProjectileRule` contact, read the entities of the two tags.
+
+## Reactor Monkey damager shapes (2026-11-30)
+
+- [ ] The monkey has no `DAMAGER` that covers its whole body rectangle; its damagers are the boxes of the current pose
+  (`HUNCH` for `STAND`, `UPRIGHT` for the intro, `MAD_BEAT` and `BALL_HIT`, `LOB` or `SKIP` for `TELL`, `FAKE` for
+  `HOLD`, `LOB` then `CROUCH` from throw cell 2 for `THROW`, `CROUCH` for a skip release). The boxes mirror with
+  `facing`, the unused fixtures are off, and all damagers are off when `defeated`. A player in the tail box of
+  `STAND` takes the `ReactorMonkey` damage of `PlayerDamageNegotiator`.

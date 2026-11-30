@@ -321,3 +321,16 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
     Damage is on for cells 0 to 6; cell 7 (15 spark pixels) does no damage. This replaces the earlier choice of a
     fixed 1.75-tile radius for cells 0 to 3.
   - Not checked: no Gradle run (gameplay round).
+- 2026-11-30: monkey damagers follow the drawn body (owner: the tail, one shoulder and other drawn parts did not
+  hurt the player).
+  - Cause: one `DAMAGER` equal to the 3.5x5-tile body. A script (`temp/077i-monkey-damagers/eval.py`, worktree)
+    measured the opaque pixels of each fight and intro frame: the body rectangle covered 39% to 77% of the monkey
+    pixels (ball pixels not counted).
+  - Fix: the body-rectangle `DAMAGER` is removed. 4 `DAMAGER` fixtures (rectangles) are placed each frame from the
+    boxes of one of 6 poses (`HUNCH`, `UPRIGHT`, `LOB`, `FAKE`, `SKIP`, `CROUCH`), chosen by state; only `THROW`
+    also reads the cell (cell 2 and after is `CROUCH`). The boxes are in tiles behind the body center and above the
+    body bottom, and mirror with `facing`. Unused fixtures are off; all are off when `defeated`. Each active damager
+    is a debug shape. After: 75% to 97% of the monkey pixels per frame. Not covered on purpose: the hair, the tail
+    tip, the held ball art, the raised fists of the chest beat, the front arm of the crouch.
+  - `BODY` and `DAMAGEABLE` keep the body rectangle (not changed).
+  - Not checked: no Gradle run (gameplay round).
