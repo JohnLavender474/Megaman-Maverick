@@ -66,6 +66,24 @@ class LavaDropCullTest : DescribeSpec({
             drop.culled(CULL_WAIT) shouldBe true
         }
 
+        it("is not culled while it falls toward the camera from above the view") {
+            val drop = LavaDrop(services)
+            drop.spawnAtTile(xTiles = 8f, yTiles = 7f)
+            drop.setToFall()
+
+            camera.position.set(8f * PPM, -40f * PPM, 0f)
+            drop.culled(CULL_WAIT) shouldBe false
+        }
+
+        it("is culled after it fell out of the camera to the side, once it is below the top of the view") {
+            val drop = LavaDrop(services)
+            drop.spawnAtTile(xTiles = 8f, yTiles = 7f)
+            drop.setToFall()
+
+            camera.position.set(40f * PPM, 7f * PPM, 0f)
+            drop.culled(CULL_WAIT) shouldBe true
+        }
+
         it("is not culled while it hangs under its supplier, even off camera") {
             val drop = LavaDrop(services)
             drop.spawnAtTile(xTiles = 8f, yTiles = 7f)

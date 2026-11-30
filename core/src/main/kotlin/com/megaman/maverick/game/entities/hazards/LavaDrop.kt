@@ -16,6 +16,7 @@ import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.time.Timer
+import com.maverick.game.engine.cullables.CullableOnUncontained
 import com.maverick.game.engine.cullables.CullablesComponent
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
@@ -43,8 +44,8 @@ import com.megaman.maverick.game.entities.contracts.IHazard
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
 import com.megaman.maverick.game.entities.explosions.SmokePuff
-import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
 import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
+import com.megaman.maverick.game.utils.extensions.getRotatedBounds
 import com.megaman.maverick.game.world.body.*
 
 class LavaDrop(services: MegaServices) : MegaGameEntity(services), IDamagerEntity, IHazard, ISpritesEntity, IAnimatedEntity,
@@ -62,8 +63,11 @@ class LavaDrop(services: MegaServices) : MegaGameEntity(services), IDamagerEntit
     private val dissipateTimer = Timer(DISSIPATE_DUR)
     private var dissipating = false
 
-    // Only a falling drop is culled for leaving the camera: a drop that hangs under its supplier stays.
-    private val cullOutOfBounds = getGameCameraCullingLogic(this, CULL_DUR)
+    private val cullOutOfBounds = CullableOnUncontained(
+        containerSupplier = { services.gameCamera.getRotatedBounds() },
+        containable = { view -> body.getBounds().overlaps(view) || body.getY() >= view.getMaxY() },
+        timeToCull = CULL_DUR
+    )
 
     override fun getType() = EntityType.HAZARD
 
