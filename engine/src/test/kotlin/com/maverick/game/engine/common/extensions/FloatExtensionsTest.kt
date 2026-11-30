@@ -82,6 +82,18 @@ class FloatExtensionsTest : DescribeSpec({
             0.01f.stepped(5) shouldBe 0f
         }
 
+        it("rounds a value greater than 1 down") {
+            1.37f.stepped(10) shouldBe 1.3f
+            2.99f.stepped(4) shouldBe 2.75f
+            3f.stepped(5) shouldBe 3f
+        }
+
+        it("rounds a negative value down, away from 0") {
+            (-0.15f).stepped(10) shouldBe -0.2f
+            (-1f).stepped(4) shouldBe -1f
+            (-0.01f).stepped(5) shouldBe -0.2f
+        }
+
         it("gives the same result as the inline form") {
             val steps = 5
             for (i in 0..100) {
