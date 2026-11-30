@@ -136,3 +136,38 @@ scripted `GameRandom`). The code agent fills in the numbers it chooses and marks
   `HOLD`, `LOB` then `CROUCH` from throw cell 2 for `THROW`, `CROUCH` for a skip release). The boxes mirror with
   `facing`, the unused fixtures are off, and all damagers are off when `defeated`. A player in the tail box of
   `STAND` takes the `ReactorMonkey` damage of `PlayerDamageNegotiator`.
+
+## Final pass (2026-11-30)
+
+The lines above are now tests, except the lines in "Not tested". A later section replaces an older line where they
+differ (round 1 replaces the old death, aim and tell lines; the WIDE aim and the `collapse` strip are gone). Tests:
+
+| Rules | Test (`core/src/test/.../`) |
+|---|---|
+| Phases, damage on the monkey, damage to the player, tuning rows, waits | `entities/bosses/reactormonkey/ReactorMonkeyDamageTest` |
+| Intro | `ReactorMonkeyIntroTest` |
+| Throw deck, Skip limit, aims (exact target from the lob impulse), tells, Fake hold, Skip hop and bounce limit, `ball_spawn_y` | `ReactorMonkeyThrowTest` |
+| Mad Beat, steam, mad ball, Two-Ball Juggle, move choice, a lost juggle ball | `ReactorMonkeyPhase2Test` |
+| Death (balls, `dying`, `blow_apart`, blast, debris, end), Heart Tank, no ball after `onDestroy` | `ReactorMonkeyDefeatTest` |
+| Damager and damageable pose boxes | `ReactorMonkeyPoseFixturesTest` |
+| Ball explosion damager per cell, harmless explosion | `ReactorMonkeyBallTest` |
+| Floating Can knock-off | `entities/enemies/FloatingCanKnockOffTest` |
+| Tube beamer redraw, boss beamer API, level reset, pooled respawn | `entities/hazards/TubeBeamerV2Test` |
+| `spawn_on_level_reset` | `spawns/SpawnRoomEventsTest` (on the new `SpawnersLayerBuilder.spawnRoomEvents`) |
+| Assets | `core:smokeTest` |
+
+Mutation checks: 13 mutations in 2 runs, each caught (process log).
+
+### Not tested
+
+- Hot Potato (6 lines): no production code calls `ReactorMonkeyBall.returnToThrower` (it is private, and no weapon
+  sends a ball back since 2026-11-29), so `returned` is always false and the return, the stun and the stun damage
+  cannot run. A test could reach them only through reflection.
+- "At most 3 balls fall in at once; a 4th spawn throws": a guard on a private path. No public sequence reaches it
+  (a move starts only when no ball falls in, and the largest juggle is 3).
+- Boss beamers, the `ReactorMan` side (it fires beamer `i` of its `beamer_<i+1>` object, drops the index at the end,
+  stops only the active beamers at its destroy, and throws for a missing beamer): the beamer side is tested; the boss
+  side runs inside the `ReactorMan` fight AI, and no `ReactorMan` test rig exists. The owner's play test covers it.
+- Debris flight (gravity 30 tiles/s², spin by cells, cull 1 s after it leaves the camera), "a respawn clears the
+  blast", and the impact sprite (`PLAYGROUND` 15, 2x2 tiles): draw and decoration values only; the spawn count, the
+  art indices and the mirror of the debris are tested.

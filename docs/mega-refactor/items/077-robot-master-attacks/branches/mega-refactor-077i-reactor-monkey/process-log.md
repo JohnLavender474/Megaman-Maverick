@@ -5,8 +5,9 @@
 - Ticket: #248
 - Goal: a richer Reactor Monkey mini boss: 2 phases with the Mad Beat, intro, full death, throw deck, Two-Ball
   Juggle, enraged ball and face, Hot Potato
-- Done: `PLAN.md` steps 1 to 10; local automated checks; review before the play test
-- Next: owner play test (4 checks in `SCOPE.md`) and diff review in PR #34
+- Done: `PLAN.md` steps 1 to 10; play test passed (owner, 2026-11-30); final pass (merge of `master`, style, tests,
+  mutation checks, full checks, review)
+- Next: squash merge of PR #34 (owner decision open: the unused Hot Potato code, see the final-pass entry)
 - Blocked:
 
 ## Entries
@@ -368,3 +369,47 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   - Not checked: no Gradle run (gameplay round).
 - 2026-11-30: play test passed (owner): the monkey `DAMAGEABLE` per pose (`3b365d371`) and the beamers at the respawn
   beam-in (`641693400`, `6bca85486`).
+
+## 2026-11-30 (final pass before the squash merge)
+
+- Owner: every play test passed; the PR is ready to merge. This pass follows `gameplay.md` ("test when the design is
+  final"). PR #34 has 0 open review threads.
+- Merge: `origin/master` (`58b0a3cb5`, 12 commits: `FloatExtensions`, `DesertMan`, `Fade.kt`, `CODE_STYLE.md`,
+  `README.md`, docs) into the branch, commit `bcb2fde74`. No conflicts.
+- `CODE_STYLE.md` rules from `master`, applied to the branch code (no behavior change):
+  - `ReactorMonkey.init`: the companion table `TELL_REGION_KEYS` is walked by index.
+  - `ReactorMonkeyTuning.of(hard, ...)` parameter renamed `hardMode`.
+  - `TubeBeamerV2`: the difficulty is read with `services.gameState.hardMode`, and at the use: `spawnDelay` keeps
+    only the `delay` spawn prop (nullable), and `resetBeamState()` resolves the default from the difficulty (review
+    finding 3). The `DifficultyMode` import is gone.
+  - Boolean `flip` renamed `mirrored` in `ReactorMonkeyDebris` and `FloatingCanKnockedOff`.
+  - `SpawnersLayerBuilder`: the accepted events of a `spawn_room` spawner are made once by the new companion function
+    `spawnRoomEvents(spawnProps)` (production caller: `build`; test: `SpawnRoomEventsTest`), not parsed again on each
+    event. Same events as before.
+- Tests (all new; no existing test was broken by a round): 94 cases in 10 specs, listed in `docs/TEST-DEBT.md`
+  "Final pass". New rig `ReactorMonkeyRig` (scripted `MonkeyRandom`, camera view 16x14 tiles). The lines left untested
+  and the reasons are in `docs/TEST-DEBT.md` "Not tested".
+- Mutation checks (2 runs, files restored by copy and checked with `cmp`):
+  - Run 1, 6 mutations, each caught: no shake in `updateMadBeat` (Mad Beat shakes); throw-type repeat allowed (deck,
+    Skip limit, aims); `canBeDamagedBy` without the `ENTRANCE` check (intro damage); `explodeAllBalls` with no
+    explosion (death balls); `STAND` pose `UPRIGHT` (pose boxes); `CHARGE_DUR` 0.5 (beamer charge, boss beamer,
+    level reset).
+  - Run 2, 7 mutations, each caught: juggle interval 0.5 (juggle); ear points for every strip (steam hidden);
+    throw delay min and max swapped (waits); knock-off flip inverted (knock-off); `spawn_on_level_reset` adds
+    `PLAYER_READY` (spawn events); explosion damage for 8 cells (ball radii); every beamer culled at the reset (level
+    reset).
+- Full checks (Corretto 17, one run): `engine:test core:test core:smokeTest lwjgl3:jar lost-memories-desktop:jar
+  detektMain core:verifyRandomRule` passed: `engine:test` 789, `core:test` 3166, `core:smokeTest` 483, 0 failures.
+  `entity-tags.txt` and `known-entity-failures.txt` unchanged in this pass.
+- Review (1 agent, Sonnet, read only, on the diff against `master`):
+  1. Open, owner decision: `ReactorMonkeyBall.returnToThrower`, `canBeReturned`, `endReturn`, `thrower`, the
+     `RETURN_*` constants and the `returned` branches (and in `ReactorMonkey` the `RETURNED_BALL_DAMAGE` entry and the
+     whole stun path) have no production caller since the charged shot stopped sending balls back (2026-11-29). This
+     breaks "code only with a production caller". Options: remove it now (no gameplay change), or keep it with its
+     `TODO` for a later weapon.
+  2. Open, known: `TubeBeamerV2.onBossDefeated` stops a beamer in place of the old destroy, for every beamer at any
+     boss defeat (logged as a behavior change on 2026-11-30, "Behavior change beyond the request"). Only the Reactor
+     Man boss room has beamers and a boss together.
+  3. Fixed: the difficulty copy in `TubeBeamerV2.spawnDelay` (above).
+  4. Not confirmed, no fix: `pruneBalls` tests only `liveAfterUpdate`, so a pooled ball destroyed and fetched again
+     in one frame could stay in the lists; a second explode is a no-op.
