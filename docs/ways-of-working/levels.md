@@ -16,6 +16,13 @@ Read this file before you draft or edit a level (TMX), or an entity that reads p
   For example, the `EventTrigger` objects that show or hide backgrounds go in `specials_backgrounds`, not in
   `specials` (owner, 2026-11-29, branch `077i`, `ReactorMan_v3.tmx`). Only a builder in `MULTI_LAYER_KEYS` of
   `MegaMapLayerBuilders.kt` reads prefixed layers; add a builder there before you split its layer.
+- **Hide each background change.** A background change (the `show_backgrounds` and `hide_backgrounds`
+  `EventTrigger` objects) switches the whole background layer at once, when the room event fires (by default
+  `BEGIN_ROOM_TRANS`, the start of the pan). So the player must never see it: put the change at a room transition
+  where opaque tiles cover the whole view before, during and after the pan, for example a pan through a solid wall or
+  a closed shaft. Room 3 to room 4 of `ReactorMan_v3.tmx` does this. When no transition hides the change, paint
+  covering tiles there, or move the change to another transition. Check by script that no view cell of the pan is
+  free of tiles (owner, 2026-11-29, branch `077i`: room 7 to 8, 10 to 11 and room 14 of Reactor Man showed the switch).
 - **The tiles agree with the goal.** The tiles show the same shape as the blocks, and the look that the task is
   about. A plain square tile on a block that is not a rectangle (a polygon, a slope) is wrong: the room looks flat,
   and a check of that shape cannot be done by eye.

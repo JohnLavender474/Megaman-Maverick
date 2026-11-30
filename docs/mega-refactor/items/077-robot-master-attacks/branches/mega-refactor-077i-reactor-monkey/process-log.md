@@ -125,3 +125,7 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   `ReactorMan_v3.tmx` moved from `specials` to a new layer `specials_backgrounds` (same object ids; a script checked
   that all 454 objects stay). Rule in `docs/ways-of-working/levels.md` ("Split a layer by purpose"); root `CLAUDE.md`
   updated.
+- Owner (Reactor Man backgrounds): a background change must be hidden by tiles, as at room 2 to 3. Rule "Hide each
+  background change" in `docs/ways-of-working/levels.md`. Check script `temp/077i-bkg/coverage.py` (main checkout
+  temp): view cells with no tile during the pan of each background change: room 2 to 3: 0; room 7 to 8: 85;
+  room 10 to 11: 109; room 13 to 14: 104.
