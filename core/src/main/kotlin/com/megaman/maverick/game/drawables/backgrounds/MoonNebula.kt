@@ -22,8 +22,8 @@ class MoonNebula(game: MegamanMaverickGame, it: RectangleMapObject) : AnimatedBa
     animColumns = 2,
     duration = 0.3f,
     priority = DrawingPriority(DrawingSection.BACKGROUND, 1),
-    parallaxX = 0.04f,
-    parallaxY = 0.04f
+    parallaxX = 0.08f,
+    parallaxY = 0.08f
 ) {
 
     companion object {

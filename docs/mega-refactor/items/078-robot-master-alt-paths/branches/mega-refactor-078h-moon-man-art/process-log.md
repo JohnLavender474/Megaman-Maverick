@@ -44,3 +44,4 @@
   - New tests for both bugs; one mutation run (both fixes removed) failed exactly those 2 cases.
 - Checks after the fixes: `engine:test core:test core:smokeTest detektMain core:verifyRandomRule lwjgl3:jar` passed (4398 tests, 0 failures).
 - Play rechecks of the 2 review fixes: replaced by their unit tests and the mutation run (owner accepted the recommendation, 2026-11-30; new rule in `docs/ways-of-working/gameplay.md` on `master`). Open before merge: the owner's report on the whole stage and the hard-mode fight.
+- Moon jitter (owner report): a read-only scan found 1-screen-px steps of the slow layers (`Nearest` filter), not a lerp problem. `MoonSky` 0.05 -> 0.1 and `MoonNebula` 0.04 -> 0.08; the owner's play test passed.
