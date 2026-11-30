@@ -175,4 +175,5 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   565, 5 dim-dot twins of the lit girders x 4 frames, by Claude Fable 5.2) with 5 animations in the `.tsx`, and 71
   `tiles2` cells of room 10 changed (42 dim at columns 212 to 243, 29 lit at columns 244 to 259). A script checked
   that only these 20 tileset cells and these 71 map cells change and that the XML outside the tile data is
-  unchanged; `scan.py` still gives 0.2% open at room 10 to 11. Room 13 to 14 (preview made) not applied; asked.
+  unchanged; `scan.py` still gives 0.2% open at room 10 to 11. Room 13 to 14 (owner: "Yes, apply it to the 13-14 transition, too"): 22 `tiles2` cells of
+  room 14 (columns 346 to 351) use the same dim tiles; no new tiles; script checks as above; `scan.py` 0.4% open.
