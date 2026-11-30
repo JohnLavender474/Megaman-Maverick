@@ -103,3 +103,5 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   script checked that the other 19 regions are unchanged. Code: new state `TELL`; the Fake hold uses `tell_fake`;
   the unused `throw_hold` keys are removed. Open: no steam ear points for the mad tells (the steam hides in them);
   the `ReactorMonkey` atlas must be split before it can be repacked. Gameplay round: no Gradle.
+- Play test round 2 (owner): the Fake hold is too long. Fake hold times halved: normal 0.15 to 0.3 s (was 0.3 to
+  0.6), phase 2 0.15 to 0.25 s, hard 0.1 to 0.25 s, hard phase 2 0.1 to 0.2 s.
