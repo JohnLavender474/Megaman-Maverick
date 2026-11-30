@@ -334,3 +334,6 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
     tip, the held ball art, the raised fists of the chest beat, the front arm of the crouch.
   - `BODY` and `DAMAGEABLE` keep the body rectangle (not changed).
   - Not checked: no Gradle run (gameplay round).
+- 2026-11-30: play test passed (owner): new ball art and explosion, all balls explode at the defeat, the explosion
+  damager radius per cell, and the monkey damagers per pose (commits `ab0cc2f8e`, `6a233225e`, `8383f0447`,
+  `11bb7282e`).
