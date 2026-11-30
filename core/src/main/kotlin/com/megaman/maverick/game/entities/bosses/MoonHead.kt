@@ -194,6 +194,7 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
     private val area = GameRectangle()
     private val fallSpawns = OwnedArray { Vector2() }
     private val fallSpawnPicks = Array<Vector2>()
+    private val fallAsteroids = Array<Asteroid>()
 
     private val firstSpawnPos = Vector2()
     private var firstSpawn = true
@@ -211,7 +212,8 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
         if (regions.isEmpty) {
             val atlas = services.assets.getTextureAtlas(TextureAsset.BOSSES_1.source)
             regions.put("dark", atlas.findRegion("$TAG/dark"))
-            PALETTE_KEYS.forEach { key ->
+            for (i in 0 until PALETTE_KEYS.size) {
+                val key = PALETTE_KEYS[i]
                 regions.put(key, atlas.findRegion("$TAG/$key"))
                 regions.put("$key$PHASE_2_SUFFIX", atlas.findRegion("$TAG/$key$PHASE_2_SUFFIX"))
             }
@@ -232,21 +234,18 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
         super.onSpawn(spawnProps)
 
         inPhase2 = false
-
         state = MoonHeadState.DELAY
         stateTimer.resetDuration(DELAY)
-
         shootTimer.resetDuration(if (services.gameState.hardMode) SHOOT_DUR_HARD else SHOOT_DUR)
         shootInitTimer.reset()
         shootDelayTimer.reset()
-
         attacksLeft = 0
         lastAttack = null
         sameAttackCount = 0
         launched = false
-
         crackTimer.reset()
         broken = false
+        fallAsteroids.clear()
 
         area.set(spawnProps.get(ConstKeys.AREA, RectangleMapObject::class)!!.rectangle.toGameRectangle())
 
@@ -255,8 +254,11 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
 
         fallSpawns.clear()
         spawnProps.forEach { key, value ->
-            if (key.toString().startsWith(FALL_SPAWN))
-                (value as RectangleMapObject).rectangle.getCenter(fallSpawns.add())
+            if (!key.toString().startsWith(FALL_SPAWN)) return@forEach
+            val reference = value as? RectangleMapObject ?: throw IllegalStateException(
+                "$TAG property '$key' must be an object reference: found $value"
+            )
+            reference.rectangle.getCenter(fallSpawns.add())
         }
         if (fallSpawns.size < FALL_COUNT_HARD) throw IllegalStateException(
             "$TAG needs at least $FALL_COUNT_HARD '${FALL_SPAWN}_*' object references: found ${fallSpawns.size}"
@@ -280,12 +282,14 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
         super.onDefeated(delta)
         destroyAsteroidsSpawner()
         destroyFormingAsteroid()
+        destroyFallAsteroids()
     }
 
     override fun onDestroy() {
         super.onDestroy()
         destroyAsteroidsSpawner()
         destroyFormingAsteroid()
+        destroyFallAsteroids()
     }
 
     private fun destroyFormingAsteroid() {
@@ -294,6 +298,16 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
             if (asteroid.existenceState.liveAfterUpdate) asteroid.destroy()
         }
         formingAsteroids.clear()
+    }
+
+    // TODO: a fall asteroid that exploded and was reused by another spawner before the defeat is destroyed too;
+    //  only the rain spawner shares the room, and the defeat removes its asteroids anyway (078h TODO.md)
+    private fun destroyFallAsteroids() {
+        for (i in 0 until fallAsteroids.size) {
+            val asteroid = fallAsteroids[i]
+            if (asteroid.existenceState.liveAfterUpdate) asteroid.destroy()
+        }
+        fallAsteroids.clear()
     }
 
     private fun destroyAsteroidsSpawner() {
@@ -439,6 +453,8 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
         requestToPlaySound(SoundAsset.THUMP_SOUND, false)
         requestToPlaySound(SoundAsset.QUAKE_SOUND, false)
 
+        for (i in fallAsteroids.size - 1 downTo 0)
+            if (!fallAsteroids[i].existenceState.liveAfterUpdate) fallAsteroids.removeIndex(i)
         fallSpawnPicks.clear()
         fallSpawns.forEach { fallSpawnPicks.add(it) }
         val count = if (services.gameState.hardMode) FALL_COUNT_HARD else FALL_COUNT
@@ -447,13 +463,15 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
             fallSpawnPicks.swap(i, pick)
             val position = GameObjectPools.fetch(Vector2::class).set(fallSpawnPicks[i])
             val impulse = GameObjectPools.fetch(Vector2::class).set(0f, -FALL_SPEED * ConstVals.PPM)
-            MegaEntityFactory.fetch(Asteroid::class)!!.spawn(
+            val asteroid = MegaEntityFactory.fetch(Asteroid::class)!!
+            asteroid.spawn(
                 props(
                     ConstKeys.POSITION pairTo position,
                     ConstKeys.IMPULSE pairTo impulse,
                     ConstKeys.DELAY pairTo FALL_DELAY
                 )
             )
+            fallAsteroids.add(asteroid)
         }
     }
 
@@ -461,6 +479,7 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
 
     private fun updatePhase() {
         if (inPhase2 || getCurrentHealth() > PHASE_2_HEALTH) return
+        if (state.equalsAny(MoonHeadState.AWAKEN, MoonHeadState.CRUMBLE)) return
         GameLogger.debug(TAG, "updatePhase(): phase 2")
         inPhase2 = true
         requestToPlaySound(SoundAsset.SHAKE_SOUND, false)
@@ -622,7 +641,8 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
         GameLogger.debug(TAG, "breakApart()")
         broken = true
         val center = body.getCenter()
-        PIECES.forEach { piece ->
+        for (i in 0 until PIECES.size) {
+            val piece = PIECES[i]
             val position = GameObjectPools.fetch(Vector2::class).set(
                 center.x + piece.artOffsetX * 2f,
                 center.y + piece.artOffsetY * 2f
@@ -635,7 +655,8 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
             val def = if (piece.small) FallingPieceDef.MOON_HEAD_SMALL else FallingPieceDef.MOON_HEAD_LARGE
             FallingPiece.spawn(def, if (inPhase2) piece.phase2Key else piece.key, position, velocity)
         }
-        BURST_OFFSETS.forEach { (offsetX, offsetY) ->
+        for (i in 0 until BURST_OFFSETS.size) {
+            val (offsetX, offsetY) = BURST_OFFSETS[i]
             val position = GameObjectPools.fetch(Vector2::class).set(
                 center.x + offsetX * BURST_SPREAD * ConstVals.PPM,
                 center.y + offsetY * BURST_SPREAD * ConstVals.PPM

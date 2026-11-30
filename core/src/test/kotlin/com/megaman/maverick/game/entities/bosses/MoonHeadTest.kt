@@ -234,6 +234,23 @@ class MoonHeadTest : DescribeSpec({
             piecesRequested().map { it.second.get(ConstKeys.KEY) as String }.forEach { it.endsWith("_p2") shouldBe true }
         }
 
+        it("waits until the wake sweep ends when the head reaches 15 HP during it") {
+            start(health = 16)
+            moon.follow = FAR_BELOW
+            untilWake(1)
+            val wakeStart = moon.keys.size - 1
+            moon.stepFor(0.5f)
+            moon.setHealth(15)
+            moon.stepUntil(5f) { !moon.key().startsWith("awaken") } shouldBe true
+            val wakeKeys = moon.keys.subList(wakeStart, moon.keys.size - 1)
+            withClue("the sweep keeps its key and its full length") {
+                wakeKeys.toSet() shouldBe setOf("awaken")
+                (wakeKeys.size * STEP) shouldBe (1.6f plusOrMinus SLACK)
+            }
+            moon.step()
+            moon.key().endsWith("_p2") shouldBe true
+        }
+
         it("at 16 HP uses no _p2 region") {
             val keys = runPhase(16)
             keys shouldBe setOf("dark", "awaken", "shoot", "angry", "crumble")
@@ -498,6 +515,24 @@ class MoonHeadTest : DescribeSpec({
             pieceEntities.forEach { moon.rig.destroyed.contains(it, true) shouldBe false }
             moon.rig.ticks(0.2f)
             pieceEntities.forEach { moon.rig.destroyed.contains(it, true) shouldBe true }
+        }
+    }
+
+    describe("the slam asteroids at the defeat") {
+        it("are destroyed when the head is defeated while they fall") {
+            start()
+            moon.placePlayer(CLOSE_BELOW.x, CLOSE_BELOW.y)
+            untilAttacks(1)
+            moon.attacks.first().attack shouldBe MoonAttack.SLAM
+            val before = moon.asteroidRequests()
+            moon.stepUntil(5f) { moon.key() == "crumble" } shouldBe true
+            val falls = moon.asteroidsRequested().drop(before).map { it.first }
+            falls.size shouldBe 3
+            moon.rig.processSpawns()
+            falls.forEach { moon.rig.destroyed.contains(it, true) shouldBe false }
+            defeat()
+            moon.step()
+            falls.forEach { moon.rig.destroyed.contains(it, true) shouldBe true }
         }
     }
 
