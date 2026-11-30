@@ -95,7 +95,7 @@ import com.badlogic.gdx.utils.IntArray as GdxIntArray
 
 private class ReactorMonkeyEarPoints(val leftX: Float, val leftY: Float, val rightX: Float, val rightY: Float)
 
-private class ReactorMonkeyDamagerBox(val backX: Float, val bottom: Float, val width: Float, val height: Float)
+private class ReactorMonkeyPoseBox(val backX: Float, val bottom: Float, val width: Float, val height: Float)
 
 class ReactorMonkey(services: MegaServices) :
     AbstractBoss(
@@ -236,39 +236,39 @@ class ReactorMonkey(services: MegaServices) :
         )
 
         private const val THROW_CROUCH_CELL = 2
-        private val DAMAGER_BOXES = objectMapOf(
-            ReactorMonkeyDamagerPose.HUNCH pairTo gdxArrayOf(
-                ReactorMonkeyDamagerBox(-0.25f, 2.25f, 4.75f, 2.625f),
-                ReactorMonkeyDamagerBox(0.25f, 0f, 4.25f, 2.25f),
-                ReactorMonkeyDamagerBox(2.6875f, 2.375f, 1.125f, 1.75f)
+        private val POSE_BOXES = objectMapOf(
+            ReactorMonkeyPose.HUNCH pairTo gdxArrayOf(
+                ReactorMonkeyPoseBox(-0.25f, 2.25f, 4.75f, 2.625f),
+                ReactorMonkeyPoseBox(0.25f, 0f, 4.25f, 2.25f),
+                ReactorMonkeyPoseBox(2.6875f, 2.375f, 1.125f, 1.75f)
             ),
-            ReactorMonkeyDamagerPose.UPRIGHT pairTo gdxArrayOf(
-                ReactorMonkeyDamagerBox(0.3125f, 5f, 1.375f, 0.75f),
-                ReactorMonkeyDamagerBox(0.6875f, 2.5f, 4.625f, 2.5f),
-                ReactorMonkeyDamagerBox(1f, 0f, 4.25f, 2.5f)
+            ReactorMonkeyPose.UPRIGHT pairTo gdxArrayOf(
+                ReactorMonkeyPoseBox(0.3125f, 5f, 1.375f, 0.75f),
+                ReactorMonkeyPoseBox(0.6875f, 2.5f, 4.625f, 2.5f),
+                ReactorMonkeyPoseBox(1f, 0f, 4.25f, 2.5f)
             ),
-            ReactorMonkeyDamagerPose.LOB pairTo gdxArrayOf(
-                ReactorMonkeyDamagerBox(1.8125f, 3.5f, 4.625f, 2.5f),
-                ReactorMonkeyDamagerBox(1.75f, 1.75f, 3.25f, 1.75f),
-                ReactorMonkeyDamagerBox(0.3125f, 0f, 4.375f, 1.75f)
+            ReactorMonkeyPose.LOB pairTo gdxArrayOf(
+                ReactorMonkeyPoseBox(1.8125f, 3.5f, 4.625f, 2.5f),
+                ReactorMonkeyPoseBox(1.75f, 1.75f, 3.25f, 1.75f),
+                ReactorMonkeyPoseBox(0.3125f, 0f, 4.375f, 1.75f)
             ),
-            ReactorMonkeyDamagerPose.FAKE pairTo gdxArrayOf(
-                ReactorMonkeyDamagerBox(1.125f, 3.75f, 3.5f, 1.875f),
-                ReactorMonkeyDamagerBox(1.5625f, 1.75f, 3.125f, 2f),
-                ReactorMonkeyDamagerBox(0.75f, 0f, 3.5f, 1.75f),
-                ReactorMonkeyDamagerBox(-2.0625f, 4.25f, 2.875f, 0.75f)
+            ReactorMonkeyPose.FAKE pairTo gdxArrayOf(
+                ReactorMonkeyPoseBox(1.125f, 3.75f, 3.5f, 1.875f),
+                ReactorMonkeyPoseBox(1.5625f, 1.75f, 3.125f, 2f),
+                ReactorMonkeyPoseBox(0.75f, 0f, 3.5f, 1.75f),
+                ReactorMonkeyPoseBox(-2.0625f, 4.25f, 2.875f, 0.75f)
             ),
-            ReactorMonkeyDamagerPose.SKIP pairTo gdxArrayOf(
-                ReactorMonkeyDamagerBox(0.1875f, 4.375f, 1.625f, 1f),
-                ReactorMonkeyDamagerBox(0.1875f, 2.5f, 3.625f, 1.875f),
-                ReactorMonkeyDamagerBox(0.625f, 0f, 3.25f, 2.5f)
+            ReactorMonkeyPose.SKIP pairTo gdxArrayOf(
+                ReactorMonkeyPoseBox(0.1875f, 4.375f, 1.625f, 1f),
+                ReactorMonkeyPoseBox(0.1875f, 2.5f, 3.625f, 1.875f),
+                ReactorMonkeyPoseBox(0.625f, 0f, 3.25f, 2.5f)
             ),
-            ReactorMonkeyDamagerPose.CROUCH pairTo gdxArrayOf(
-                ReactorMonkeyDamagerBox(0.1875f, 2f, 6.125f, 2.25f),
-                ReactorMonkeyDamagerBox(0.375f, 0f, 5.25f, 2f)
+            ReactorMonkeyPose.CROUCH pairTo gdxArrayOf(
+                ReactorMonkeyPoseBox(0.1875f, 2f, 6.125f, 2.25f),
+                ReactorMonkeyPoseBox(0.375f, 0f, 5.25f, 2f)
             )
         )
-        private val DAMAGER_FIXTURE_COUNT = DAMAGER_BOXES.values().maxOf { it.size }
+        private val POSE_BOX_COUNT = POSE_BOXES.values().maxOf { it.size }
 
         private val DAMAGED_KEYS = objectMapOf(
             "stand" pairTo "stand_damaged",
@@ -360,7 +360,7 @@ class ReactorMonkey(services: MegaServices) :
 
     private enum class ReactorMonkeyThrowType { LOB, SKIP, FAKE }
 
-    private enum class ReactorMonkeyDamagerPose { HUNCH, UPRIGHT, LOB, FAKE, SKIP, CROUCH }
+    private enum class ReactorMonkeyPose { HUNCH, UPRIGHT, LOB, FAKE, SKIP, CROUCH }
 
     override val damageNegotiator: IDamageNegotiator = object : BossDamageNegotiator() {
         override fun get(damager: IDamagerEntity) = DAMAGE[damager::class]?.get(damager) ?: 0
@@ -434,7 +434,7 @@ class ReactorMonkey(services: MegaServices) :
     private var steamTime = 0f
 
     private lateinit var animator: Animator
-    private val damagerFixtures = Array<Fixture>()
+    private val poseFixtures = Array<Fixture>()
 
     private var megaHeartTank: MegaHeartTank? = null
 
@@ -1061,40 +1061,44 @@ class ReactorMonkey(services: MegaServices) :
         body.addFixture(bodyFixture)
 
         val debugShapes = gdxArrayOf<() -> IDrawableShape?>({ body.getBounds() }, { ballCatchArea })
-        damagerFixtures.clear()
-        for (i in 0 until DAMAGER_FIXTURE_COUNT) {
+        poseFixtures.clear()
+        for (i in 0 until POSE_BOX_COUNT) {
             val damagerFixture = Fixture(body, FixtureType.DAMAGER, GameRectangle())
             damagerFixture.drawingColor = Color.RED
             body.addFixture(damagerFixture)
-            damagerFixtures.add(damagerFixture)
+            poseFixtures.add(damagerFixture)
             debugShapes.add { if (damagerFixture.isActive()) damagerFixture else null }
+
+            val damageableFixture = Fixture(body, FixtureType.DAMAGEABLE, GameRectangle())
+            body.addFixture(damageableFixture)
+            poseFixtures.add(damageableFixture)
         }
 
         body.preProcess.put(ConstKeys.DEFAULT) {
             body.physics.velocity.setZero()
             body.setBottomCenterToPoint(position)
             body.forEachFixture { fixture -> fixture.setActive(!defeated) }
-            if (!defeated) placeDamagerFixtures()
+            if (!defeated) placePoseFixtures()
         }
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 
-        return BodyComponentCreator.create(this, body, BodyFixtureDef.of(FixtureType.DAMAGEABLE))
+        return BodyComponentCreator.create(this, body)
     }
 
-    private fun damagerPose() = when (state) {
+    private fun hitPose() = when (state) {
         ReactorMonkeyState.INTRO_DROP,
         ReactorMonkeyState.INTRO_LAND,
         ReactorMonkeyState.INTRO_ROAR,
         ReactorMonkeyState.MAD_BEAT,
-        ReactorMonkeyState.BALL_HIT -> ReactorMonkeyDamagerPose.UPRIGHT
-        ReactorMonkeyState.STAND -> ReactorMonkeyDamagerPose.HUNCH
+        ReactorMonkeyState.BALL_HIT -> ReactorMonkeyPose.UPRIGHT
+        ReactorMonkeyState.STAND -> ReactorMonkeyPose.HUNCH
         ReactorMonkeyState.TELL ->
-            if (throwType == ReactorMonkeyThrowType.SKIP) ReactorMonkeyDamagerPose.SKIP else ReactorMonkeyDamagerPose.LOB
-        ReactorMonkeyState.HOLD -> ReactorMonkeyDamagerPose.FAKE
+            if (throwType == ReactorMonkeyThrowType.SKIP) ReactorMonkeyPose.SKIP else ReactorMonkeyPose.LOB
+        ReactorMonkeyState.HOLD -> ReactorMonkeyPose.FAKE
         ReactorMonkeyState.THROW ->
-            if (isSkipRelease() || throwCrouchCellReached()) ReactorMonkeyDamagerPose.CROUCH
-            else ReactorMonkeyDamagerPose.LOB
+            if (isSkipRelease() || throwCrouchCellReached()) ReactorMonkeyPose.CROUCH
+            else ReactorMonkeyPose.LOB
     }
 
     private fun throwCrouchCellReached(): Boolean {
@@ -1103,15 +1107,16 @@ class ReactorMonkey(services: MegaServices) :
         return animator.currentAnimation!!.getIndex() >= THROW_CROUCH_CELL
     }
 
-    private fun placeDamagerFixtures() {
-        val boxes = DAMAGER_BOXES[damagerPose()]!!
-        for (i in 0 until damagerFixtures.size) {
-            val fixture = damagerFixtures[i]
-            if (i >= boxes.size) {
+    private fun placePoseFixtures() {
+        val boxes = POSE_BOXES[hitPose()]!!
+        for (i in 0 until poseFixtures.size) {
+            val fixture = poseFixtures[i]
+            val boxIndex = i / 2
+            if (boxIndex >= boxes.size) {
                 fixture.setActive(false)
                 continue
             }
-            val box = boxes[i]
+            val box = boxes[boxIndex]
             (fixture.rawShape as GameRectangle).setSize(box.width * ConstVals.PPM, box.height * ConstVals.PPM)
             fixture.offsetFromBodyAttachment.set(
                 box.backX * -facing.value * ConstVals.PPM,

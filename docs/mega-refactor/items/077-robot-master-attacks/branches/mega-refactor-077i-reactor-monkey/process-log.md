@@ -337,3 +337,9 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
 - 2026-11-30: play test passed (owner): new ball art and explosion, all balls explode at the defeat, the explosion
   damager radius per cell, and the monkey damagers per pose (commits `ab0cc2f8e`, `6a233225e`, `8383f0447`,
   `11bb7282e`).
+- 2026-11-30: monkey `DAMAGEABLE` follows the pose boxes (owner: yes, shots at the tail and the outer shoulder must
+  hit). The body-rectangle `DAMAGEABLE` is gone. Each pose box now has a `DAMAGER` and a `DAMAGEABLE` fixture with the
+  same size and offset, set each frame, off when defeated. Renames: `ReactorMonkeyPose`, `ReactorMonkeyPoseBox`,
+  `POSE_BOXES`, `hitPose()`, `placePoseFixtures()`. `BODY` keeps the body rectangle. The debug shapes show the
+  damagers only (the damageables are the same rectangles).
+  - Not checked: no Gradle run (gameplay round).
