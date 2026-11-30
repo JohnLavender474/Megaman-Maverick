@@ -5,7 +5,7 @@
 - Objectives: `O4`
 - Depends on: none
 - Related: `015`, `023`, `118`
-- Branches: `mega-refactor-077a-intro-boss` (merged, 2026-11-15, squash `c4b402a80`), `mega-refactor-077b-desert-man` (merged, 2026-11-16, squash `740ef9101`), `mega-refactor-077c-elec-devil` (merged, 2026-11-19, squash `10e479f09`), `mega-refactor-077d-reactor-man` (planned), `mega-refactor-077e-elec-devil-serpent` (planned), `mega-refactor-077f-glacier-man-art` (merged, 2026-11-19, squash `a53325f14`), `mega-refactor-077g-glacier-man` (merged, 2026-11-20, squash `e832cda0c`)
+- Branches: `mega-refactor-077a-intro-boss` (merged, 2026-11-15, squash `c4b402a80`), `mega-refactor-077b-desert-man` (merged, 2026-11-16, squash `740ef9101`), `mega-refactor-077c-elec-devil` (merged, 2026-11-19, squash `10e479f09`), `mega-refactor-077d-reactor-man` (planned), `mega-refactor-077e-elec-devil-serpent` (planned), `mega-refactor-077f-glacier-man-art` (merged, 2026-11-19, squash `a53325f14`), `mega-refactor-077g-glacier-man` (merged, 2026-11-20, squash `e832cda0c`), `mega-refactor-077h-reactor-monkey-art` (merged, 2026-11-29, squash `63c112f51`), `mega-refactor-077i-reactor-monkey` (merged, 2026-11-30, squash `244970952`)
 
 ## Goal
 
@@ -113,6 +113,20 @@ Not approved. The branch `SCOPE.md` decides the final scope.
   the 30 tiles/s peak cap allows); the owner chose to remove it (direct change on `master`, same day). Later boss
   branches can copy the `077b` test rig (`core/src/test/.../bosses/desertman/DesertManRig.kt`: a
   scripted `GameRandom` picks the attack) and the fast play-test loop with `TEST-DEBT.md`.
+
+- (2026-11-30) `077i` merged (Reactor Monkey). Open work for a later Reactor Monkey branch of this item (details in
+  the `077i` branch `docs/TODO.md`):
+  - Deferred moves, each waits for art: Bank throw, Chest-Beat Shockwave, Gorilla Leap, Fallout Pool, Reactor Shake,
+    Knuckle Charge.
+  - Hot Potato trigger: no weapon knocks the ball back since 2026-11-29. The return code stays with a `TODO` in
+    `ReactorMonkeyBall.kt`; the owner chooses a special weapon later.
+  - Steam ear points for the mad tell strips (the steam hides in them now).
+  - Atlas cleanup: split `ReactorMonkey` so that TexturePacker can repack it; remove the unused `Bosses1`
+    `ReactorMonkey/*` frames and repack `Bosses1`.
+  - `O4-R2` gap: no `RefactorTest077.tmx` room for the monkey (the checks used the 3 live `REACTOR_MAN` rooms).
+  - Bugs filed: #401 (a ball spawned in the defeat frame has no explosion), #402 (Heart Tank E drops on a level
+    reset).
+  - `OrbAim` now has 4 callers: item `158` can start.
 
 ## Open questions
 

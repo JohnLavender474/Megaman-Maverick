@@ -6,8 +6,10 @@
 - Goal: a richer Reactor Monkey mini boss: 2 phases with the Mad Beat, intro, full death, throw deck, Two-Ball
   Juggle, enraged ball and face, Hot Potato
 - Done: `PLAN.md` steps 1 to 10; play test passed (owner, 2026-11-30); final pass (merge of `master`, style, tests,
-  mutation checks, full checks, review)
-- Next: squash merge of PR #34 (owner decision open: the unused Hot Potato code, see the final-pass entry)
+  mutation checks, full checks, review); squash merge of PR #34 into `master` (`244970952`, 2026-11-30; the Hot
+  Potato return code is kept with its `TODO`)
+- State: merged
+- Next: none. Open work is in the item `ITEM.md` ("Notes for active branches", 2026-11-30)
 - Blocked:
 
 ## Entries
