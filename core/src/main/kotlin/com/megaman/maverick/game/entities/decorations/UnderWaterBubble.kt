@@ -10,6 +10,7 @@ import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Speed
 import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.common.extensions.setToDirection
+import com.maverick.game.engine.common.extensions.stepped
 import com.maverick.game.engine.common.interfaces.IDirectional
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.time.Timer
@@ -29,7 +30,6 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.utils.extensions.getRotatedBounds
-import kotlin.math.floor
 
 class UnderWaterBubble(services: MegaServices) : MegaGameEntity(services), ICullableEntity, ISpritesEntity,
     IDirectional {
@@ -108,7 +108,7 @@ class UnderWaterBubble(services: MegaServices) : MegaGameEntity(services), ICull
 
             sprite.setCenter(position)
 
-            val alpha = 1f - (floor(fadeTimer.getRatio() * 10) / 10)
+            val alpha = 1f - fadeTimer.getRatio().stepped(10)
             sprite.setAlpha(alpha)
         }
         return component
