@@ -100,6 +100,7 @@ decorations.PunkCityLampPostBlock: PunkCityLampPostBlock,Block
 decorations.PunkCityLampPost: PunkCityLampPost
 decorations.RainDrop: RainDrop
 decorations.RainFall: RainFall
+decorations.ReactorMonkeyDebris: ReactorMonkeyDebris
 decorations.SlashDissipation: SlashDissipation
 decorations.SmallGrassPatch: SmallGrassPatch
 decorations.SmallGrass: SmallGrass

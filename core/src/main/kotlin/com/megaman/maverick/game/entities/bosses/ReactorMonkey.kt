@@ -53,8 +53,8 @@ import com.megaman.maverick.game.damage.IDamageNegotiator
 import com.megaman.maverick.game.damage.dmgNeg
 import com.megaman.maverick.game.drawables.ui.BossBitsBar
 import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.decorations.ReactorMonkeyDebris
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.OrbAim
-import com.megaman.maverick.game.entities.bosses.reactormonkey.ReactorMonkeyDebris
 import com.megaman.maverick.game.entities.bosses.reactormonkey.ReactorMonkeyDebrisSpec
 import com.megaman.maverick.game.entities.bosses.reactormonkey.ReactorMonkeyTuning
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
@@ -169,9 +169,8 @@ class ReactorMonkey(services: MegaServices) :
         private const val BLAST_CELL_DUR = 0.06f
         private const val BLAST_CORE_ART_X = 72f
         private const val BLAST_CORE_ART_Y = 112f
-        private const val DEBRIS_GRAVITY = 30f
-        private const val DEBRIS_HOLD_DUR = 0.6f
-        private val DEFEAT_DUR = DYING_DUR + BLOW_APART_DUR + DEBRIS_HOLD_DUR
+        private const val DEFEAT_END_HOLD_DUR = 0.6f
+        private val DEFEAT_DUR = DYING_DUR + BLOW_APART_DUR + DEFEAT_END_HOLD_DUR
 
         private const val INTRO_DROP_SPEED = 10f
         private const val INTRO_DROP_GRAVITY = -22.5f
@@ -200,7 +199,6 @@ class ReactorMonkey(services: MegaServices) :
 
         private const val SPRITE_SIZE = 10f
         private const val BLAST_SPRITE = "blast"
-        private const val DEBRIS_SPRITE_PREFIX = "debris_"
         private const val CELL_SIZE = 160f
 
         private const val STEAM_SIZE = 2f
@@ -357,7 +355,6 @@ class ReactorMonkey(services: MegaServices) :
     private var blastDone = false
     private var blastElapsed = 0f
     private val blastFrames = Array<TextureRegion>()
-    private val debris = Array<ReactorMonkeyDebris>()
 
     private val throwTimer = Timer(THROW_DUR)
     private val tellTimer = Timer()
@@ -433,9 +430,6 @@ class ReactorMonkey(services: MegaServices) :
             val deathAtlas = services.assets.getTextureAtlas(TextureAsset.REACTOR_MONKEY_3.source)
             regions.put("blow_apart", deathAtlas.findRegion("$TAG/blow_apart"))
             regions.put("blast", deathAtlas.findRegion("$TAG/blast"))
-            ReactorMonkeyDebrisSpec.ALL.forEach { spec ->
-                if (!regions.containsKey(spec.key)) regions.put(spec.key, deathAtlas.findRegion("$TAG/${spec.key}"))
-            }
         }
         super.init()
         aimCycle.addAll(THROW_AIMS)
@@ -931,23 +925,14 @@ class ReactorMonkey(services: MegaServices) :
     private fun resetBlast() {
         blastDone = false
         blastElapsed = 0f
-        debris.forEach { it.active = false }
     }
 
     private fun updateDefeat(delta: Float) {
-        if (!blastDone) {
-            if (defeatTimer.time < blastTime) return
-            startBlast()
+        if (blastDone) {
+            blastElapsed += delta
             return
         }
-        blastElapsed += delta
-        val gravity = DEBRIS_GRAVITY * ConstVals.PPM
-        debris.forEach { part ->
-            if (!part.active) return@forEach
-            part.time += delta
-            part.velocity.y -= gravity * delta
-            part.position.mulAdd(part.velocity, delta)
-        }
+        if (defeatTimer.time >= blastTime) startBlast()
     }
 
     private fun startBlast() {
@@ -956,13 +941,20 @@ class ReactorMonkey(services: MegaServices) :
         shakeCamera(BLAST_SHAKE_DUR, SHAKE_INTERVAL)
         requestToPlaySound(SoundAsset.EXPLOSION_2_SOUND, false)
         requestToPlaySound(SoundAsset.QUAKE_SOUND, false)
-        val direction = if (isFacing(Facing.RIGHT)) -1f else 1f
-        debris.forEach { part ->
-            val spec = part.spec
-            artPoint(spec.artX, spec.artY, part.position)
-            part.velocity.set(spec.velocityX * direction, spec.velocityY).scl(ConstVals.PPM.toFloat())
-            part.time = 0f
-            part.active = true
+        val flip = isFacing(Facing.RIGHT)
+        val direction = if (flip) -1f else 1f
+        ReactorMonkeyDebrisSpec.ALL.forEachIndexed { index, spec ->
+            val position = artPoint(spec.artX, spec.artY, GameObjectPools.fetch(Vector2::class))
+            val trajectory = GameObjectPools.fetch(Vector2::class)
+                .set(spec.velocityX * direction * ConstVals.PPM, spec.velocityY * ConstVals.PPM)
+            MegaEntityFactory.fetch(ReactorMonkeyDebris::class)!!.spawn(
+                props(
+                    ConstKeys.INDEX pairTo index,
+                    ConstKeys.POSITION pairTo position,
+                    ConstKeys.TRAJECTORY pairTo trajectory,
+                    ConstKeys.FLIP pairTo flip
+                )
+            )
         }
     }
 
@@ -1053,7 +1045,7 @@ class ReactorMonkey(services: MegaServices) :
             STEAM_LEFT_SPRITE pairTo leftSteam,
             STEAM_RIGHT_SPRITE pairTo rightSteam
         )
-        defineDeathSprites(component)
+        defineBlastSprite(component)
         component.putPreProcess { _, _ ->
             val position = Position.BOTTOM_CENTER
             sprite.setPosition(body.getPositionPoint(position), position)
@@ -1070,7 +1062,7 @@ class ReactorMonkey(services: MegaServices) :
         return component
     }
 
-    private fun defineDeathSprites(component: SpritesComponent) {
+    private fun defineBlastSprite(component: SpritesComponent) {
         val artPixel = SPRITE_SIZE * ConstVals.PPM / CELL_SIZE
 
         val blastRegion = regions["blast"]
@@ -1088,28 +1080,6 @@ class ReactorMonkey(services: MegaServices) :
             blast.setRegion(blastFrames[index])
             val core = artPoint(BLAST_CORE_ART_X, BLAST_CORE_ART_Y, GameObjectPools.fetch(Vector2::class))
             blast.setCenter(core.x, core.y)
-        }
-
-        debris.clear()
-        ReactorMonkeyDebrisSpec.ALL.forEachIndexed { index, spec ->
-            val region = regions[spec.key]
-            val frames = Array<TextureRegion>()
-            for (i in 0 until spec.cells) frames.add(
-                TextureRegion(region, 0, i * spec.cellSize, spec.cellSize, spec.cellSize)
-            )
-            val partSprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 2))
-            partSprite.setSize(spec.cellSize * artPixel)
-            val part = ReactorMonkeyDebris(spec, frames, partSprite)
-            debris.add(part)
-            val key = "$DEBRIS_SPRITE_PREFIX$index"
-            component.putSprite(key, partSprite)
-            component.putPreProcess(key) { _, _ ->
-                partSprite.hidden = !part.active
-                if (!part.active) return@putPreProcess
-                partSprite.setRegion(part.frame())
-                partSprite.setFlip(isFacing(Facing.RIGHT), false)
-                partSprite.setCenter(part.position.x, part.position.y)
-            }
         }
     }
 

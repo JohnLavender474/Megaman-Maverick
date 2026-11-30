@@ -1,10 +1,6 @@
 package com.megaman.maverick.game.entities.bosses.reactormonkey
 
-import com.badlogic.gdx.graphics.g2d.TextureRegion
-import com.badlogic.gdx.math.Vector2
-import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.extensions.gdxArrayOf
-import com.maverick.game.engine.drawables.sprites.GameSprite
 
 class ReactorMonkeyDebrisSpec(
     val key: String,
@@ -18,6 +14,8 @@ class ReactorMonkeyDebrisSpec(
 ) {
 
     companion object {
+        const val ART_PIXEL_TILES = 10f / 160f
+
         private const val PART_CELLS = 4
         private const val SMALL_CELL_SIZE = 8
         private const val SMALL_SPIN = 12f
@@ -51,14 +49,4 @@ class ReactorMonkeyDebrisSpec(
             small("shard", 80f, 116f, 5f, 15f)
         )
     }
-}
-
-class ReactorMonkeyDebris(val spec: ReactorMonkeyDebrisSpec, val frames: Array<TextureRegion>, val sprite: GameSprite) {
-
-    val position = Vector2()
-    val velocity = Vector2()
-    var time = 0f
-    var active = false
-
-    fun frame(): TextureRegion = frames[(time * spec.spinCellsPerSecond).toInt() % frames.size]
 }

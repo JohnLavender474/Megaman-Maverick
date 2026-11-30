@@ -110,3 +110,7 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   burst-only strip, `blast`, 12 debris strips), `TextureAsset.REACTOR_MONKEY_3`. `collapse` and `dead` are no longer
   used by the code (their regions stay in the `ReactorMonkey` atlas until it is split). Debris are sprites of the
   monkey, not entities (`reactormonkey/ReactorMonkeyDebris.kt`). Gameplay round: no Gradle.
+- Play test round 3 (owner): the death looks good, but the pieces must fall off screen before they are culled, so
+  each piece is an entity. New `decorations/ReactorMonkeyDebris` (pooled, abstract body, gravity, camera cull),
+  spawned by the monkey at the blast with the spec index, position, trajectory and flip; `entity-tags.txt` updated.
+  The spec table stays in `bosses/reactormonkey/ReactorMonkeyDebrisSpec.kt`. Gameplay round: no Gradle.

@@ -98,5 +98,6 @@ scripted `GameRandom`). The code agent fills in the numbers it chooses and marks
 - Death: `dying` loops 2 times (0.64 s), then `blow_apart` (12 cells, 1.02 s). At cell 6 (0.48 s into it) the blast
   starts: a 0.5 s shake, `EXPLOSION_2_SOUND` and `QUAKE_SOUND`, the 6-cell `blast` ring on the core point, and 20
   debris sprites (10 parts, 4 bolts, 6 shards) thrown from their art points with their launch speeds (mirrored when he
-  faces right), gravity 30 tiles/s², spin by cells. No collision; they fly out of view. The main sprite hides after
-  the strip; the defeat ends 0.6 s later. A respawn clears the blast and the debris.
+  faces right), gravity 30 tiles/s², spin by cells. Each piece is a pooled `ReactorMonkeyDebris` entity with no
+  collision: it outlives the monkey and is culled 1 s after it leaves the camera. The main sprite hides after the
+  strip; the defeat ends 0.6 s later. A respawn clears the blast.
