@@ -59,6 +59,7 @@ import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.events.PlayerEventKeys
 import com.megaman.maverick.game.utils.GameObjectPools
+import com.megaman.maverick.game.utils.OwnedArray
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getMotionValue
 import com.megaman.maverick.game.utils.extensions.toGameRectangle
@@ -117,10 +118,11 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
         private const val SLAM_SHAKE_X = 0.001f
         private const val SLAM_SHAKE_Y = 0.005f
 
+        private const val FALL_SPAWN = "fall_spawn"
         private const val FALL_COUNT = 3
+        private const val FALL_COUNT_HARD = 4
         private const val FALL_SPEED = 4f
         private const val FALL_DELAY = 0.5f
-        private const val FALL_CEILING_OFFSET = 3f
 
         private const val CHOICE_RANDOM_CHANCE = 0.3f
         private const val CHOICE_FAR_DIST = 5f
@@ -190,7 +192,8 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
     private var inPhase2 = false
 
     private val area = GameRectangle()
-    private val ceiling = GameRectangle()
+    private val fallSpawns = OwnedArray { Vector2() }
+    private val fallSpawnPicks = Array<Vector2>()
 
     private val firstSpawnPos = Vector2()
     private var firstSpawn = true
@@ -250,11 +253,17 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
         firstSpawnPos.set(spawnProps.get(ConstKeys.FIRST, RectangleMapObject::class)!!.rectangle.getCenter())
         firstSpawn = true
 
-        ceiling.set(area).setY(area.getMaxY() + FALL_CEILING_OFFSET * ConstVals.PPM).setHeight(0f)
+        fallSpawns.clear()
+        spawnProps.forEach { key, value ->
+            if (key.toString().startsWith(FALL_SPAWN))
+                (value as RectangleMapObject).rectangle.getCenter(fallSpawns.add())
+        }
+        if (fallSpawns.size < FALL_COUNT_HARD) throw IllegalStateException(
+            "$TAG needs at least $FALL_COUNT_HARD '${FALL_SPAWN}_*' object references: found ${fallSpawns.size}"
+        )
 
         if (spawnProps.containsKey(AsteroidsSpawner.TAG)) {
             val spawnerObj = spawnProps.get(AsteroidsSpawner.TAG, RectangleMapObject::class)!!
-            ceiling.set(spawnerObj.rectangle.toGameRectangle())
             asteroidsSpawner = MegaEntityFactory.fetch(AsteroidsSpawner::class)!!
             asteroidsSpawner!!.spawn(
                 props(
@@ -431,11 +440,13 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
         requestToPlaySound(SoundAsset.THUMP_SOUND, false)
         requestToPlaySound(SoundAsset.QUAKE_SOUND, false)
 
-        val slotWidth = ceiling.getWidth() / FALL_COUNT
-        for (i in 0 until FALL_COUNT) {
-            val minX = ceiling.getX() + i * slotWidth
-            val position = GameObjectPools.fetch(Vector2::class)
-                .set(services.random.nextFloat(minX, minX + slotWidth), ceiling.getMaxY())
+        fallSpawnPicks.clear()
+        fallSpawns.forEach { fallSpawnPicks.add(it) }
+        val count = if (services.gameState.hardMode) FALL_COUNT_HARD else FALL_COUNT
+        for (i in 0 until count) {
+            val pick = services.random.nextInt(i, fallSpawnPicks.size - 1)
+            fallSpawnPicks.swap(i, pick)
+            val position = GameObjectPools.fetch(Vector2::class).set(fallSpawnPicks[i])
             val impulse = GameObjectPools.fetch(Vector2::class).set(0f, -FALL_SPEED * ConstVals.PPM)
             MegaEntityFactory.fetch(Asteroid::class)!!.spawn(
                 props(

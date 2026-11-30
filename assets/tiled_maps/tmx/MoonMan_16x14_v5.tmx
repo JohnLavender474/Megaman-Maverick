@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="600" height="125" tilewidth="32" tileheight="32" infinite="0" nextlayerid="14" nextobjectid="571">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="600" height="125" tilewidth="32" tileheight="32" infinite="0" nextlayerid="14" nextobjectid="577">
  <tileset firstgid="1" source="../tsx/MoonManTiles.tsx"/>
  <layer id="1" name="tiles1" width="600" height="125">
   <data encoding="csv">
@@ -1418,11 +1418,23 @@
     <property name="AsteroidsSpawner" type="object" value="382"/>
     <property name="area" type="object" value="383"/>
     <property name="boss_key" value="1"/>
+    <property name="fall_spawn_1" type="object" value="571"/>
+    <property name="fall_spawn_2" type="object" value="572"/>
+    <property name="fall_spawn_3" type="object" value="573"/>
+    <property name="fall_spawn_4" type="object" value="574"/>
+    <property name="fall_spawn_5" type="object" value="575"/>
+    <property name="fall_spawn_6" type="object" value="576"/>
     <property name="first" type="object" value="387"/>
     <property name="mini" type="bool" value="true"/>
    </properties>
   </object>
   <object id="387" name="FirstSpawn" x="14080" y="1824" width="32" height="32"/>
+  <object id="571" name="FallSpawn1" x="13776" y="1760" width="32" height="32"/>
+  <object id="572" name="FallSpawn2" x="13840" y="1760" width="32" height="32"/>
+  <object id="573" name="FallSpawn3" x="13904" y="1760" width="32" height="32"/>
+  <object id="574" name="FallSpawn4" x="13968" y="1760" width="32" height="32"/>
+  <object id="575" name="FallSpawn5" x="14032" y="1760" width="32" height="32"/>
+  <object id="576" name="FallSpawn6" x="14096" y="1760" width="32" height="32"/>
   <object id="449" name="MoonMan" x="16960" y="1024" width="32" height="32">
    <properties>
     <property name="asteroid" type="object" value="450"/>
