@@ -203,6 +203,23 @@ them.
   copies what it keeps from its spawn props into its own fields (`trajectory.set(...)`, not
   `trajectory = spawnProps.get(...)`). No `free()` exists. The rules and the `--poolChecks` debug flag are in
   `core/.../utils/README.md`.
+- **A list that a spawn keeps is an `OwnedArray`, not pool fetches** (owner, 2026-11-30, branch `078h`). The pool
+  has no "keep" flag (`fetch(reclaim = false)`) and no `free()`: item `045a` removed both, and the utils README
+  forbids adding them back. Make the `OwnedArray` once, `clear()` it in `onSpawn`, and fill it with `add()`.
+
+  ```kotlin
+  private val fallSpawns = OwnedArray { Vector2() }            // made once
+
+  override fun onSpawn(spawnProps: Properties) {
+      fallSpawns.clear()
+      spawnProps.forEach { key, value ->
+          if (key.toString().startsWith(FALL_SPAWN))
+              (value as RectangleMapObject).rectangle.getCenter(fallSpawns.add())
+      }
+  }
+  // not: fallSpawns.add(GameObjectPools.fetch(Vector2::class)), then a free() in onDestroy
+  // not: fallSpawns.add(rectangle.getCenter(Vector2()))
+  ```
 - **No pool fetch in a default parameter.** Take an `out` parameter, or give a function with no `out` that returns a
   scratch (`PoolOwnershipGuardTest` checks it).
 
