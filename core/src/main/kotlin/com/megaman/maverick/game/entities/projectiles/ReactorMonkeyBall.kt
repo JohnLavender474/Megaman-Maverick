@@ -322,6 +322,7 @@ class ReactorMonkeyBall(services: MegaServices) : AbstractProjectile(services) {
         rightFixture.putProperty(ConstKeys.SIDE, ConstKeys.RIGHT)
         body.addFixture(rightFixture)
         debugShapes.add { rightFixture }
+        debugShapes.add { (body.fixtures[FixtureType.DAMAGER].first() as Fixture).takeIf { it.isActive() } }
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 
