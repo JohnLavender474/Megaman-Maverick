@@ -618,7 +618,7 @@ class ReactorMonkey(services: MegaServices) :
 
     private fun explodeAllBalls() {
         // TODO: a ball spawned in the same frame as the defeat is not in the engine yet, so it is destroyed with no
-        //  explosion (item 077, branch 077i docs/TODO.md)
+        //  explosion (bug #401)
         for (i in 0 until liveBalls.size) {
             val ball = liveBalls[i]
             if (ball.existenceState.liveNow) ball.explodeHarmless()
