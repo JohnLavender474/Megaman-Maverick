@@ -257,6 +257,7 @@ class Asteroid(services: MegaServices) : AbstractProjectile(services), IOwnable<
 
     override fun hitProjectile(projectileFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
         val other = projectileFixture.getEntity() as IProjectileEntity
+        if (owner is MoonHead && other.owner is MoonHead) return
         if (HIT_PROJS.contains(other::class)) {
             explodeAndDie()
             other.explodeAndDie()
