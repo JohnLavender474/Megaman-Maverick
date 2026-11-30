@@ -943,7 +943,8 @@ class ReactorMonkey(services: MegaServices) :
         requestToPlaySound(SoundAsset.QUAKE_SOUND, false)
         val flip = isFacing(Facing.RIGHT)
         val direction = if (flip) -1f else 1f
-        ReactorMonkeyDebrisSpec.ALL.forEachIndexed { index, spec ->
+        for (index in 0 until ReactorMonkeyDebrisSpec.ALL.size) {
+            val spec = ReactorMonkeyDebrisSpec.ALL[index]
             val position = artPoint(spec.artX, spec.artY, GameObjectPools.fetch(Vector2::class))
             val trajectory = GameObjectPools.fetch(Vector2::class)
                 .set(spec.velocityX * direction * ConstVals.PPM, spec.velocityY * ConstVals.PPM)

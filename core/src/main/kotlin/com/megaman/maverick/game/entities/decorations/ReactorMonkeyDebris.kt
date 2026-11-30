@@ -54,8 +54,9 @@ class ReactorMonkeyDebris(services: MegaServices) : MegaGameEntity(services), IB
     override fun init(vararg params: Any) {
         if (frames.isEmpty) {
             val atlas = services.assets.getTextureAtlas(TextureAsset.REACTOR_MONKEY_3.source)
-            ReactorMonkeyDebrisSpec.ALL.forEach { spec ->
-                if (frames.containsKey(spec.key)) return@forEach
+            for (index in 0 until ReactorMonkeyDebrisSpec.ALL.size) {
+                val spec = ReactorMonkeyDebrisSpec.ALL[index]
+                if (frames.containsKey(spec.key)) continue
                 val region = atlas.findRegion("${ReactorMonkey.TAG}/${spec.key}")
                     ?: throw IllegalStateException("$TAG: missing region ${ReactorMonkey.TAG}/${spec.key}")
                 val cells = Array<TextureRegion>()

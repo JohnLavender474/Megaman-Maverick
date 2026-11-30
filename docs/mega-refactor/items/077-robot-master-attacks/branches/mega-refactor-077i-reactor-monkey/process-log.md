@@ -114,3 +114,6 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   each piece is an entity. New `decorations/ReactorMonkeyDebris` (pooled, abstract body, gravity, camera cull),
   spawned by the monkey at the blast with the spec index, position, trajectory and flip; `entity-tags.txt` updated.
   The spec table stays in `bosses/reactormonkey/ReactorMonkeyDebrisSpec.kt`. Gameplay round: no Gradle.
+- Play test round 3, crash at the blast: `GdxRuntimeException: #iterator() cannot be used nested`. `startBlast`
+  walked `ReactorMonkeyDebrisSpec.ALL` with an iterator, and the first debris spawn ran `ReactorMonkeyDebris.init()`,
+  which walked the same LibGDX `Array`. Both now use index loops.
