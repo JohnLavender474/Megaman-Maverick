@@ -2,12 +2,12 @@ package com.megaman.maverick.game.screens.utils
 
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.maverick.game.engine.common.extensions.stepped
 import com.maverick.game.engine.common.interfaces.*
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.drawables.IDrawable
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.megaman.maverick.game.screens.utils.Fade.FadeType
-import kotlin.math.floor
 
 /**
  * @param steps optional number of discrete alpha steps. If null, alpha follows the timer ratio
@@ -42,7 +42,7 @@ class Fade(private val type: FadeType, duration: Float, private val steps: Int? 
 
     override fun draw(drawer: Batch) {
         val raw = timer.getRatio()
-        val ratio = if (steps != null) floor(raw * steps) / steps else raw
+        val ratio = if (steps != null) raw.stepped(steps) else raw
         val alpha = when (type) {
             FadeType.FADE_IN -> 1f - ratio
             FadeType.FADE_OUT -> ratio

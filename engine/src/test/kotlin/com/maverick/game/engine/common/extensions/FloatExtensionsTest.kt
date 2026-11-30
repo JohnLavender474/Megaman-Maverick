@@ -66,4 +66,33 @@ class FloatExtensionsTest : DescribeSpec({
             shouldThrow<IllegalArgumentException> { 10f.roundAngleToStep(7f) }
         }
     }
+
+    describe("Float.stepped") {
+
+        it("keeps a value that is at a step") {
+            0f.stepped(10) shouldBe 0f
+            0.5f.stepped(10) shouldBe 0.5f
+            1f.stepped(10) shouldBe 1f
+            0.25f.stepped(4) shouldBe 0.25f
+        }
+
+        it("rounds a value between steps down") {
+            0.19f.stepped(10) shouldBe 0.1f
+            0.99f.stepped(5) shouldBe 0.8f
+            0.01f.stepped(5) shouldBe 0f
+        }
+
+        it("gives the same result as the inline form") {
+            val steps = 5
+            for (i in 0..100) {
+                val ratio = i / 100f
+                ratio.stepped(steps) shouldBe kotlin.math.floor(ratio * steps) / steps
+            }
+        }
+
+        it("fails fast on a step count that is not greater than 0") {
+            shouldThrow<IllegalArgumentException> { 0.5f.stepped(0) }
+            shouldThrow<IllegalArgumentException> { 0.5f.stepped(-3) }
+        }
+    }
 })
