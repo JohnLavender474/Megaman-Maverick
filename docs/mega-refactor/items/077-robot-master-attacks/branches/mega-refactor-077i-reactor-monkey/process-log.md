@@ -166,3 +166,13 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   - Sound `tube_beam_fire.ogg` = `laser_fire_a` by Claude Fable 5.2 (`temp/077i-beam-sound/`, synthesized, 0.5 s,
     mono 48 kHz), `SoundAsset.TUBE_BEAM_FIRE_SOUND`, played where `BURST_SOUND` was. No charge sound. README credit
     added. Not checked: no Gradle run (gameplay round).
+- Reactor Man area look (owner, 2026-11-30: at room 10 to 11 "the background of room 11 has green dots running in an
+  animation while room 10 doesn't"). Scan (`temp/077i-bkg-scan/`, read-only): tiles hide all 4 background switches
+  (0 to 0.4% of the view open per pixel); the jump is in the look. Wily Stage 1 shows its switch at the room 5 to 6
+  pan: bug ticket #396 (owner: "Go for it"). Fable preview (`temp/077i-bkg-bridge/`): the green dots are animated
+  girder tiles in `tiles2` of the shaft rooms only, not the parallax background; a parallax overlay did not help.
+  Owner chose the "dim + lit" bridge for room 10 to 11 ("I like the look of this one"): 20 new tiles (ids 546 to
+  565, 5 dim-dot twins of the lit girders x 4 frames, by Claude Fable 5.2) with 5 animations in the `.tsx`, and 71
+  `tiles2` cells of room 10 changed (42 dim at columns 212 to 243, 29 lit at columns 244 to 259). A script checked
+  that only these 20 tileset cells and these 71 map cells change and that the XML outside the tile data is
+  unchanged; `scan.py` still gives 0.2% open at room 10 to 11. Room 13 to 14 (preview made) not applied; asked.
