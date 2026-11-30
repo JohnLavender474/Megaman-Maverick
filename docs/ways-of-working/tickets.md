@@ -43,6 +43,20 @@ Change the label when the status changes, and keep only one `status:` label on a
 | Bug | the bug in one line | `bug`, `area:<engine/core/content/build>`, `verified:<yes/no/question>`, `gameplay-change` when the fix changes how the game plays |
 | Other work | what it does, in one line | `enhancement`, `documentation` or no label |
 
+Two more labels can go on any kind of ticket (owner, 2026-11-30):
+
+- `performance`: the ticket is about frame time, GC, memory or load cost. These matter most on weak hardware.
+- `priority:<p>`, one per ticket, so that the owner can rank tickets at a glance. A grouped ticket takes the highest
+  priority of its rows, and its body gives each row its own priority.
+
+| Label | Meaning |
+|---|---|
+| `priority:critical` | Lag or a hitch that players on weak hardware surely feel. Fix first. |
+| `priority:high` | Likely felt on weak hardware, or a bug that players can see. |
+| `priority:medium` | A real cost or bug, but small or only in some rooms. |
+| `priority:low` | A rare case or a minor cost. |
+| `priority:nitpick` | A clean-up with no felt effect expected. |
+
 - **A new item gets its ID from the helper, never by hand:**
   `utils/github_board/run.sh new-item --name "<name>" --type <type> --objectives O4,O9 [--depends 190] [--goal "..."] [--status planned] --folder <repo root>`.
   It creates the ticket with the placeholder title `Item ???: <name>`, then gives it one more than the highest item
