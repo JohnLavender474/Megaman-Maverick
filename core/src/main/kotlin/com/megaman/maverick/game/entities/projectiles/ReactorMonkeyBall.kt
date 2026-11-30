@@ -18,7 +18,6 @@ import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameCircle
 import com.maverick.game.engine.common.shapes.GameRectangle
-import com.maverick.game.engine.common.shapes.IGameShape2D
 import com.maverick.game.engine.damage.IDamageableEntity
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
 import com.maverick.game.engine.drawables.shapes.IDrawableShape
@@ -35,7 +34,6 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
@@ -45,7 +43,6 @@ import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.factories.EntityFactories
 import com.megaman.maverick.game.entities.factories.impl.ExplosionsFactory
-import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.*
 import kotlin.math.abs
@@ -144,15 +141,8 @@ class ReactorMonkeyBall(services: MegaServices) : AbstractProjectile(services) {
         if (returned) explodeAndDie()
     }
 
-    override fun hitProjectile(projectileFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
-        val shot = projectileFixture.getEntity()
-        if (shot !is ChargedShot || !shot.fullyCharged || !canBeReturned()) return
-        val shooter = shot.owner
-        if (shooter.asPlayer == null) return
-        returnToThrower(shooter!!)
-        shot.explodeAndDie()
-    }
-
+    // TODO: no weapon knocks the ball back now (the charged shot did, too strong); a special weapon may call
+    //  returnToThrower later (item 077, branch 077i docs/TODO.md)
     private fun canBeReturned() = thrown && collide && !exploding && !returned && owner is IBodyEntity
 
     private fun returnToThrower(shooter: IGameEntity) {

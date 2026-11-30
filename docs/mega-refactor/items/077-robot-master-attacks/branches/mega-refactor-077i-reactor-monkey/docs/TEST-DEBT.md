@@ -59,8 +59,9 @@ scripted `GameRandom`). The code agent fills in the numbers it chooses and marks
 
 ### Hot Potato
 
-- [x] A fully charged shot of a player that hits a ball in flight sends it back toward the monkey (at 0.7 of his
-  body height, speed max(current, 8 tiles/s) × 1.25) and the shot explodes; a weaker shot does not.
+- No weapon sends a ball back now (owner, 2026-11-29: the charged shot made it too strong). A charged shot that
+  hits a ball does what it does on `master`. The rules below hold for a later weapon that calls `returnToThrower`:
+  it sends the ball back toward the monkey (at 0.7 of his body height, speed max(current, 8 tiles/s) × 1.25).
 - [x] A ball that is held, falling in, exploding or already returned cannot be sent back.
 - [x] A returned ball does not hurt the player (it can damage only its thrower).
 - [x] A returned ball that touches him does 4 damage, explodes, and starts the stun (`ball_hit` in phase 1,

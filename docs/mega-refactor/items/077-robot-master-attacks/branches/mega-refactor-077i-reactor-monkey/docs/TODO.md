@@ -9,6 +9,8 @@
 - Later cleanup: remove the unused `Bosses1` `ReactorMonkey/{stand,stand_damaged,throw,throw_damaged}` frames once no
   code reads them, and repack `Bosses1`. The `Projectiles1` `ReactorMonkeyBall/0..3` stay while the calm ball uses
   them (or move them into `ReactorMonkey` with that repack).
+- Hot Potato trigger: no weapon knocks the ball back since 2026-11-29 (the charged shot was too strong). Choose a
+  special weapon that calls `ReactorMonkeyBall.returnToThrower` (owner: later; `TODO` in `ReactorMonkeyBall.kt`).
 - Set the chest-beat passes constant after the owner's play test (art default 4).
 
 ## Deferred moves (art missing; each has a `TODO` in the code)

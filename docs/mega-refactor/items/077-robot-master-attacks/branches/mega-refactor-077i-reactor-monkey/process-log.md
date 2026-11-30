@@ -117,3 +117,6 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
 - Play test round 3, crash at the blast: `GdxRuntimeException: #iterator() cannot be used nested`. `startBlast`
   walked `ReactorMonkeyDebrisSpec.ALL` with an iterator, and the first debris spawn ran `ReactorMonkeyDebris.init()`,
   which walked the same LibGDX `Array`. Both now use index loops.
+- Play test round 4 (owner): knocking the balls back with the charged shot is too strong. The charged-shot trigger
+  (`ReactorMonkeyBall.hitProjectile`) is removed; the knock-back code stays for a later special weapon (`TODO` in the
+  code and in `docs/TODO.md`).
