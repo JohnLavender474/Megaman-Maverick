@@ -15,3 +15,5 @@ Rules of the `MoonHead` fight (rounds 6 and 7) that the final pass turns into te
 - The volley keeps its shot count (3 normal, 5 hard).
 - The head can be hit in every state except `DELAY`, `DARK` and `CRUMBLE`.
 - On defeat: 0.25 s crack, then 8 pieces with no gravity that blink and live 5 s, and 5 non-damaging explosions.
+- Two asteroids of the `MoonHead` do not explode each other (the spread launches 3 from one point); other asteroids still do.
+- A `MOON_HEAD_*` piece is destroyed at `BEGIN_ROOM_TRANS` and after 1 s with its body out of the camera; the other `FallingPieceDef`s are not culled.

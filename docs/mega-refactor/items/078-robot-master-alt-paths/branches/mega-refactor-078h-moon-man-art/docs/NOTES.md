@@ -76,6 +76,10 @@
     (40 art px tall at 2x). The `BODY` circle is now 1.25 tiles (also stops the charge at the drawn edge). On impact
     the head crumbles at once and the cycle goes on; a slam ends a phase-2 chain.
   - Owner: the damager and damageable circles shrink from 1.75 to 1.25 tiles too, to match the drawn disc.
+  - Owner: two `MoonHead` asteroids do not explode each other (the spread launched 3 from one point, and they blew
+    up at the mouth). The moon pieces are culled at the start of a room transition and after 1 s off screen
+    (`FallingPieceDef.cullable`; the other piece kinds keep no culling).
+    Follow-up #400 (owner): one fixed `CullablesComponent` that culls every piece kind, after this branch merges.
 
 ## Source record for credits
 
