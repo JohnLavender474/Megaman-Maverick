@@ -169,11 +169,10 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
 
         private fun extractVector2(value: Any?) = (value as RectangleMapObject).rectangle.getCenter(Vector2())
 
-        private fun sum(values: Array<Float>): Float {
-            var total = 0f
-            values.forEach { total += it }
-            return total
+        private val SWEEP_KEYS = Array<String>().also { keys ->
+            for (i in 0 until MechaDragonArt.SWEEP_ANGLES.size) keys.add("breath_sweep_$i")
         }
+        private val PHASE_TIMED_KEYS = objectSetOf("breath_windup", "breath_end", "chomp", "land", "takeoff")
     }
 
     private enum class MechaDragonState {
@@ -445,6 +444,10 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         leftSideChargeTargets.clear()
         rightSideChargeTargets.clear()
 
+        destroyDrips()
+    }
+
+    private fun destroyDrips() {
         hangingDrips.forEach { if (it.existenceState.liveAfterUpdate) it.destroy() }
         fallingDrips.forEach { if (it.existenceState.liveAfterUpdate) it.destroy() }
         hangingDrips.clear()
@@ -457,6 +460,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
             updateDrips(delta)
 
             if (defeated) {
+                destroyDrips()
                 body.physics.velocity.setZero()
                 explodeOnDefeat(delta)
                 return@add
@@ -656,7 +660,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
                     body.physics.velocity.setZero()
                     stomp()
                     landPhase = LandPhase.IMPACT
-                    phaseTimer.resetDuration(sum(LAND_CELL_DURS) + STAND_SETTLE_DUR)
+                    phaseTimer.resetDuration(LAND_CELL_DURS.sum() + STAND_SETTLE_DUR)
                 }
             }
             LandPhase.IMPACT -> {
@@ -795,7 +799,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
 
     private fun endSweep() {
         breathPhase = BreathPhase.END
-        phaseTimer.resetDuration(sum(END_CELL_DURS))
+        phaseTimer.resetDuration(END_CELL_DURS.sum())
     }
 
     private fun endBreath() {
@@ -848,7 +852,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         chompDurs.clear()
         chompDurs.add(tell)
         chompDurs.addAll(CHOMP_STRIKE_DURS)
-        phaseTimer.resetDuration(sum(chompDurs))
+        phaseTimer.resetDuration(chompDurs.sum())
         chompBurstDone = false
     }
 
@@ -1056,12 +1060,12 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
             MechaDragonState.LAND -> when (landPhase) {
                 LandPhase.APPROACH -> "fly"
                 LandPhase.HANG, LandPhase.DROP -> "land_hang"
-                LandPhase.IMPACT -> if (phaseTimer.time < sum(LAND_CELL_DURS)) "land" else "stand"
+                LandPhase.IMPACT -> if (phaseTimer.time < LAND_CELL_DURS.sum()) "land" else "stand"
             }
             MechaDragonState.BREATH -> when (breathPhase) {
                 BreathPhase.WINDUP -> "breath_windup"
                 BreathPhase.SWEEP, BreathPhase.HOLD, BreathPhase.RETURN ->
-                    "breath_sweep_${MechaDragonArt.sweepCell(sweepAngle)}"
+                    SWEEP_KEYS[MechaDragonArt.sweepCell(sweepAngle)]
                 BreathPhase.END -> "breath_end"
                 BreathPhase.IDLE -> "stand"
             }
@@ -1079,6 +1083,10 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         .animator(
             AnimatorBuilder()
                 .setKeySupplier { animationKey() }
+                .setOnChangeKeyListener { animator, oldKey, nextKey ->
+                    if (oldKey == "frozen" && nextKey != null && PHASE_TIMED_KEYS.contains(nextKey))
+                        animator.animations[nextKey].setCurrentTime(phaseTimer.time)
+                }
                 .applyToAnimations { animations ->
                     animDefs.forEach { entry ->
                         val key = entry.key
@@ -1105,7 +1113,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
 
                     val sweep = Animation(regions["breath_sweep"], 1, MechaDragonArt.SWEEP_ANGLES.size, 1f, false)
                     for (i in 0 until MechaDragonArt.SWEEP_ANGLES.size)
-                        animations.put("breath_sweep_$i", sweep.slice(i, i + 1))
+                        animations.put(SWEEP_KEYS[i], sweep.slice(i, i + 1))
 
                     animations.put(
                         "breath_end", Animation(regions["breath_end"], 1, 2, BREATH_END_FRAME_DUR, false)
@@ -1189,7 +1197,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
             MechaDragonState.CHOMP -> startChomp()
             MechaDragonState.TAKEOFF -> {
                 takeoffPhase = TakeoffPhase.CROUCH
-                phaseTimer.resetDuration(sum(TAKEOFF_CELL_DURS))
+                phaseTimer.resetDuration(TAKEOFF_CELL_DURS.sum())
                 pickHoverTarget(getRoomSideOf(body.getCenter()), excludeCurrent = false)
             }
             else -> {}

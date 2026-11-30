@@ -132,18 +132,19 @@ entries of the dragon, or `InfernoMan_16x14_v3.tmx` (checked the branch folders 
 From the worktree. `room8` is the room above the dragon room (it holds player spawn `4`); drop through the floor hole.
 
 1. `./run-mega-man-maverick-alpha.sh --level INFERNO_MAN --room room8 --heartTanks all --healthTanks all`: the
-   dragon flies in with legs that dangle, hovers and spits volleys (ball 1 at you, ball 2 ahead of you, ball 3 near
-   you). Within 2 hovers it flies over its own ledge, hangs with legs out, stomps down (screen shake), 3 lava drips
+   dragon flies in with legs that dangle, hovers and spits volleys (ball 1 at you; below 50% health
+   also ball 2 ahead of you; below 25% also ball 3 near you). Within 2 hovers it flies over its own ledge, hangs with legs out, stomps down (screen shake), 3 lava drips
    hang from the ceiling and fall (at you, ahead of you, near you). It sweeps its flame breath from high to low; under
    its chin (near half of the center block) and the far ledge are safe. If you stand under its chin, it often chomps
    the floor in front of it (a fire burst). Then it crouches and takes off. The charge uses the high lane only, after
-   a tell (fast wing beats, a short drift back, a roar). Below 25% health it roars once, the breath sweeps back up,
+   a tell (fast wing beats, a short drift back, a roar); the first charge comes in the 2nd air cycle or later. Below 25% health it roars once, the breath sweeps back up,
    and it chomps every time you are under its chin. The legs hurt you on its ledge. The fight ends and the gate opens.
 2. `./run-mega-man-maverick-alpha.sh --level INFERNO_MAN --room room8 --heartTanks all --healthTanks all --difficulty hard`:
    shorter tells and a faster sweep; the breath always sweeps back up.
-3. `./run-mega-man-maverick-alpha.sh --level INFERNO_MAN --room room8 --heartTanks all --healthTanks all --weapons FRIGID_SHOT`:
+3. `./run-mega-man-maverick-alpha.sh --level INFERNO_MAN --room room8 --heartTanks all --healthTanks all --weapons FRIGID_SHOT --debugShapes`:
    control: freeze the dragon with Frigid Shot in the air and on its ledge: it shows the frozen pose
-   (on the ledge: standing on its dangling feet), then goes on. The defeat fades out as before, also on the ledge.
+   (on the ledge: standing on its dangling feet), then goes on. A freeze during the chomp tell or the breath windup:
+   after the thaw the move goes on from where it stopped, and the drawn head matches its hit box (`--debugShapes`). The defeat fades out as before, also on the ledge.
 
 ## Behaviors to check
 
