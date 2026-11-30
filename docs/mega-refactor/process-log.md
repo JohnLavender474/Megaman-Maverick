@@ -3192,3 +3192,15 @@ newest entry at the bottom.
   `issues/README.md`, `ROADMAP.md`, the templates and the root `CLAUDE.md`. Each `ITEM.md` has a `Ticket:` line in
   place of its status line. Old branch folders that mention Diffity or `ITEMS.md` stay as history. The tickets were
   made by a one-time script (`temp/github-board/migrate.py`, not committed). No game code, so no build.
+
+## 2026-11-30 — fix/stepped-ratio
+
+- Summary: ticket #397, PR #398 (squash `05eba3f95`). New `Float.stepped(steps)` in
+  `engine/.../common/extensions/FloatExtensions.kt` (`floor(this * steps) / steps`, fail fast on `steps <= 0`), used
+  at the 4 inline copies (`Fade`, `Sealion`, `FallingLeaf`, `UnderWaterBubble`). Found in `078h`, where the
+  `MoonHead` defeat fade becomes stepped and uses the helper. Same output at each site; no gameplay change.
+- Contract check: `engine:test core:test core:smokeTest` pass in the worktree; CI passed on the PR (push and
+  pull_request runs). New `FloatExtensionsTest` cases: on and between steps, above 1, below 0, equality with the
+  inline form, the throw.
+- Follow-up: none. The local `master` held 1 unpushed docs commit (`595d725ea`), so `origin/master` came in with a
+  merge commit, not a fast-forward.
