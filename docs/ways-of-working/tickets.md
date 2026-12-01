@@ -122,7 +122,7 @@ gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=tr
   | `## Problem` | What is wrong or missing, as the player or the developer sees it. |
   | `## Fix` | What the branch changed to solve it. |
   | `## Tests` | An overview of what the automated tests cover (the new or changed test classes), and the CI result. |
-  | `## Play checks` | One command per check, each followed by what it covers. No worktree `cd`. A branch with no play check says so and why. |
+  | `## Play checks` | One command per check, each followed by what it covers. No worktree `cd`. A branch with no play check says so and why. Each `--room` holds a player spawn: check the TMX by script first (`docs/ways-of-working/gameplay.md`; owner accepted the recommendation, 2026-11-30, PR #413). |
 
   Example:
 
