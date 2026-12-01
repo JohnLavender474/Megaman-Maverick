@@ -5,7 +5,7 @@
 - Objectives: `O4`
 - Depends on: none
 - Related: `015`, `023`, `118`
-- Branches: `mega-refactor-077a-intro-boss` (merged, 2026-11-15, squash `c4b402a80`), `mega-refactor-077b-desert-man` (merged, 2026-11-16, squash `740ef9101`), `mega-refactor-077c-elec-devil` (merged, 2026-11-19, squash `10e479f09`), `mega-refactor-077d-reactor-man` (planned), `mega-refactor-077e-elec-devil-serpent` (planned), `mega-refactor-077f-glacier-man-art` (merged, 2026-11-19, squash `a53325f14`), `mega-refactor-077g-glacier-man` (merged, 2026-11-20, squash `e832cda0c`), `mega-refactor-077h-reactor-monkey-art` (merged, 2026-11-29, squash `63c112f51`), `mega-refactor-077i-reactor-monkey` (merged, 2026-11-30, squash `244970952`)
+- Branches: `mega-refactor-077a-intro-boss` (merged, 2026-11-15, squash `c4b402a80`), `mega-refactor-077b-desert-man` (merged, 2026-11-16, squash `740ef9101`), `mega-refactor-077c-elec-devil` (merged, 2026-11-19, squash `10e479f09`), `mega-refactor-077d-reactor-man` (planned), `mega-refactor-077e-elec-devil-serpent` (planned), `mega-refactor-077f-glacier-man-art` (merged, 2026-11-19, squash `a53325f14`), `mega-refactor-077g-glacier-man` (merged, 2026-11-20, squash `e832cda0c`), `mega-refactor-077h-reactor-monkey-art` (merged, 2026-11-29, squash `63c112f51`), `mega-refactor-077i-reactor-monkey` (merged, 2026-11-30, squash `244970952`), `mega-refactor-077j-wily-final-boss` (planned, #417)
 
 ## Goal
 
@@ -56,6 +56,9 @@ Not approved. The branch `SCOPE.md` decides the final scope.
 > When Guts Tank dies, his eyes shows X's similar to cartoon characters when they die. The boss in the Maverick intro
 > stage does the same. This is "cute", but it's overly simplistic right now. These two bosses and other bosses need
 > more intricate death/dying animations.
+
+2026-12-01, after the play test of PR #416, about the Dr. Wily final fight: difficulty per mode, the blinking ship
+damage, and the look and feel of all 3 phases, and the player hidden behind the boss sprites. The notes are in the draft `SCOPE.md` of `077j`, with bug #304.
 
 ## Decisions
 

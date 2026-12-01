@@ -670,11 +670,14 @@ class ReactorMonkey(services: MegaServices) :
             if (ball.existenceState.liveAfterUpdate) ball.destroy()
         }
         clearBalls()
+    }
 
-        if (megaHeartTank != null && !services.gameState.containsHeartTank(megaHeartTank!!)) {
-            val heartTank = MegaEntityFactory.fetch(HeartTank::class)!!
-            heartTank.spawn(props(ConstKeys.POSITION pairTo body.getCenter(), ConstKeys.VALUE pairTo megaHeartTank!!))
-        }
+    override fun onDefeatEnd() {
+        super.onDefeatEnd()
+        val tank = megaHeartTank ?: return
+        if (services.gameState.containsHeartTank(tank)) return
+        MegaEntityFactory.fetch(HeartTank::class)!!
+            .spawn(props(ConstKeys.POSITION pairTo body.getCenter(), ConstKeys.VALUE pairTo tank))
     }
 
     private fun spawnNewMonkeyBall() {

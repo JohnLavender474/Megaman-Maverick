@@ -3282,3 +3282,65 @@ newest entry at the bottom.
 - Contract check: `test_ci_wait.py` (28 tests) pass; a real run on #412 exited 0. CI does not run the `github_board`
   tests, and `claude-web.md` does not name the script (open owner question).
 - Branch temp files kept in `temp/tooling-ci-wait-worktree-temp/`.
+
+## 2026-11-30 — mega-refactor-188a-dragon-moves-art
+
+- Summary: PR #36 squash-merged by the owner as `0f974640d` (ticket #242 closed). `MechaDragon` art only: legs on
+  every strip, dangling legs on the airborne strips (cells 128x144), new grounded strips (land, stand, flame breath,
+  chomp) and the flame puff. The `Bosses1` atlas is not repacked; `188b` (#37) wires the art into the game.
+- Contract check: `master` merged into the branch (conflict: the process-log status block); CI green. The owner's
+  play test of the dragon fight covers both branches. #37 retargeted to `master`, and `master` merged into `188b`
+  (conflict: the old `Bosses1/MechaDragon/` strips, kept deleted; each equals its moved copy).
+
+## 2026-11-30 — docs: prefer the squash merge
+
+- Summary: `docs/ways-of-working/tickets.md` "Merge" says to prefer the squash merge for every pull request, also on
+  the GitHub page (the parent-branch merge stays a merge commit), and how to retarget a stacked pull request after
+  its base merges. Owner request.
+
+## 2026-11-30 — mega-refactor-187a-intro-story-art
+
+- Summary: PR #30 squash-merged as `46086d041` (ticket #240 closed). Main menu title entrance (beam-in, menu locked
+  until the title forms, code in `screens/menus/title/`, atlas `TitleLetters`) and the first round of intro story art
+  in `assets/sprites/frames/IntroStory/` (not loaded by code yet).
+- Contract check: review before the play test (no bug); `master` merged into the branch, no conflict; CI passes on
+  `ef955161f`; owner's play test passed. Not met: the NES master palette (10 colors outside it).
+- Follow-up: item `187` stays open (#226): `187b` story screen, `187c` main menu; the art rework is listed in
+  `ITEM.md`. `007a`, `185c` (`MainMenuScreen.kt`) and `188b` (`TextureAsset.kt`) meet this change when they take
+  `master`.
+
+## 2026-11-30 — fix/reactor-monkey-heart-tank-reset
+
+- Summary: squash-merged PR #413 as `ee560feb3` (bug #402 closed). New `AbstractBoss.endDefeat()` runs the
+  `onDefeatEnd()` hook once, then `destroy()`; the defeat timer ends a defeat through it. The defeat orbs and the
+  `ReactorMonkey` Heart Tank E drop move from `onDestroy()` to `onDefeatEnd()`, so a `LEVEL_RESET` (a player death)
+  no longer spawns them. `MoonHead` keeps its own `destroy()` in `breakApart()` (`078h`), with a comment.
+- Contract check: CI green on `6741ba966`; owner play checks passed (Reactor Man mini-boss death and win, Desert Man
+  orbs). `core:test`, `core:smokeTest` and `lwjgl3:jar` pass on `master` after the squash.
+- Open: `WilyFinalBoss.onDestroy()` spawns `DrWily` on a depleted phase 3 health, so a player death during its defeat
+  can do the same; not filed yet.
+- Branch temp files kept in `temp/reactor-monkey-heart-tank-reset-worktree-temp/`.
+
+## 2026-12-01 — fix/wily-final-boss-level-reset
+
+- Summary: squash-merged PR #416 as `78da5bdb1` (bug #415 closed). The `DrWily` spawn, the `WILY_FINAL_BOSS`
+  `DAMAGE` locks and `TURN_CONTROLLER_OFF` move from `WilyFinalBoss.onDestroy()` to `onDefeatEnd()`, so a
+  `LEVEL_RESET` (a player death) in any phase does none of them. `DrWily` sets the lock on every player each update,
+  so a co-op partner that slot-respawns during the scene stays locked. New `WilyFinalBossDefeatEndTest` with
+  `WilyFinalBossRig`.
+- Contract check: CI green on `afb40d65b`; owner play test passed (a full boss-fight playthrough). The narrow death
+  timings are covered only by the unit tests.
+- Follow-up: the owner's notes on the fight are in the `077j` branch folder (#417), with bug #304 folded in; the
+  background change before the boss room is bug #418.
+
+## 2026-12-01 — mega-refactor-191a-axe-windup-throw
+
+- Summary: squash-merged PR #414 as `de1d0cec2` (branch ticket #250 closed; item #395 closed). Mega Man's
+  `AXE_SWINGER` is hold-to-aim: a tap throws a weak axe, a hold keeps the axe overhead, draws a dotted arc and grows
+  the impulse; release throws. The per-player weapon charge became a `WeaponWindup` (`BusterCharge` for the buster,
+  `AxeThrowWindup` for the axe), built by each player. New Fable-drawn `run_axe_hold` frames: Mega Man runs with the
+  axe held overhead. Test map `REFACTOR_TEST_191`.
+- Contract check: CI green; owner play checks passed (throw range, water, Moon Man low gravity, X's charge in Lost
+  Memories, co-op holds, run with the axe held).
+- Follow-up: bugs #419 (no cart or jetpack axe animation) and #420 (`climb_finish_axe_throw` region with no def); X's
+  own charge tuning noted on item `081` (#121). `CODE_STYLE.md` and `O8` no longer name `PlayerCharge`.

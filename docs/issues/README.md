@@ -21,7 +21,9 @@ The ticket format (title, labels, body) and the commands are in `docs/ways-of-wo
   contract.
 - A fix that changes gameplay lists its play checks in the short contract, with each full command and what to look
   at. Use the format in "Test maps" in `docs/mega-refactor/CLAUDE.md`: a list, the worktree path first, experimental
-  checks before control checks, and a `--level` and `--room` on each check. List a control check for each live level
+  checks before control checks, and a `--level` and `--room` on each check. Each `--room` must hold a player
+  spawn: check the TMX by script before the handover (`docs/ways-of-working/gameplay.md`; owner accepted the
+  recommendation, 2026-11-30, PR #413). List a control check for each live level
   that the change can affect. When the scope of a fix grows, update the short contract and its checks in the same
   session.
 - Choose the home of a new bug (owner decision 2026-11-23):

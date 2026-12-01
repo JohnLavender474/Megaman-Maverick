@@ -5,7 +5,7 @@
 - Objectives: `O9`
 - Depends on: none
 - Related: `082`, `185`, `183`
-- Branches: `mega-refactor-187a-intro-story-art` (active, 2026-11-26)
+- Branches: `mega-refactor-187a-intro-story-art` (merged 2026-11-30, #30)
 
 ## Goal
 
@@ -34,10 +34,14 @@ Ideas, not decisions: the same timeline could drive boss intros and the ending l
 - 2026-11-26 (owner): the cross-shaped antennas on the buildings are removed.
 - 2026-11-26 (owner): the floating TV is replaced by two screens: a large billboard screen on a building and a smaller screen that a flying Met carries. The screens are blank white for now (no chart or ticker).
 - 2026-11-26 (owner): the art is made in layers (sky, buildings, smoke, explosions, flames, lightning, each screen) so that the game can animate them apart.
+- 2026-11-30 (owner): merge target `master` directly; `187a` squash-merged as `46086d041`.
+
+## Open work
+
+- From the `187a` `TODO.md`: convert the art to the NES master palette and the 4-colors rule of `art.md`; draw slides 2, 3, 4, 6 and 7; add the billboard building to slide 1; pack the frames into an atlas when the story screen (`187b`) loads them.
 
 ## Open questions
 
-- Merge target: `master` directly (recommended: `187a` is art only and safe to ship alone), or a parent branch for the whole item?
 - Sources for the credits (`art.md`): the titles and the rippers of the reference sheets. The sheet of the Mega Man 4 intro names its ripper as "Mister Mike", and another sheet names "Rabbid4240"; the Mega Man 10 sheet names none. Which games are the other sheets from?
 - The helmet mark of the Met in the repo art is a 3 px plus. The branch draws it as a dash (no cross shapes in the city art). Keep the plus (`KEEP_HELMET_PLUS`)?
 - Slide 1 (the city by day) has no billboard building; slide 5 has. Add the building to slide 1, so that both slides show one city?

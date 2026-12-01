@@ -61,7 +61,8 @@ Read this file before you draw, fix or convert art (sprites, tiles, backgrounds)
     commercial art (for example a Spriters Resource sheet of a Capcom game), credit the ripper and the work as the
     README does for the other rips. When the source is unknown, ask the owner; do not guess an artist.
   - **Update by AI:** name the model with its full name and version (for example "Claude Fable 5.2, an AI model by
-    Anthropic"), and say that the developer directed it. When a person and an AI made the update together, name
+    Anthropic"), and say that the developer directed it. Do not list what the update changed: the line ends at
+    "directed by the developer" (owner, 2026-12-01, branch `188b`). When a person and an AI made the update together, name
     both. Do not present AI-made art as the work of a human artist, and do not leave out the original artist
     because the AI changed every pixel.
   - **Inspired by:** when the new art copies no pixels but takes its look from other art (for example AI-made art

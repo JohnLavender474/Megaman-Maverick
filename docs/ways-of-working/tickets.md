@@ -122,7 +122,7 @@ gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=tr
   | `## Problem` | What is wrong or missing, as the player or the developer sees it. |
   | `## Fix` | What the branch changed to solve it. |
   | `## Tests` | An overview of what the automated tests cover (the new or changed test classes), and the CI result. |
-  | `## Play checks` | One command per check, each followed by what it covers. No worktree `cd`. A branch with no play check says so and why. |
+  | `## Play checks` | One command per check, each followed by what it covers. No worktree `cd`. A branch with no play check says so and why. Each `--room` holds a player spawn: check the TMX by script first (`docs/ways-of-working/gameplay.md`; owner accepted the recommendation, 2026-11-30, PR #413). |
 
   Example:
 
@@ -170,8 +170,15 @@ gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=tr
 - The merge rules of `docs/mega-refactor/CLAUDE.md` ("Branch merge") hold for every branch. The approval is the
   owner's report that the play test passed with no other request, or an approving review; do not merge while a
   review thread is open.
+- **Prefer the squash merge** (owner, 2026-11-30): every pull request merges as one squash commit, also when the
+  owner merges it on the GitHub page ("Squash and merge"). The one exception is the merge of an item's parent branch
+  into `master`, which uses a merge commit (see "Parent branches" in `docs/mega-refactor/CLAUDE.md`).
 - Merge with the pull request's squash merge, not a local `git merge --squash`, so that GitHub records the pull
   request as merged and closes its ticket:
   `gh api $R/pulls/<n>/merge -X PUT -f merge_method=squash -f commit_title='<branch goal> (#<n>)' -f commit_message=@msg.txt`.
   The commit message lists the main changes, as before. Then update the main checkout:
   `git fetch --depth=50 origin master && git merge --ff-only origin/master` (no depth in a full clone).
+- **Stacked pull requests.** When a pull request merges and another pull request has its branch as the base,
+  retarget that pull request to `master` (`gh api $R/pulls/<n> -X PATCH -f base=master`), merge `master` into its
+  branch, and push. After a squash, the old base commits are not on `master`, so without the `master` merge the pull
+  request shows the base's changes again or has conflicts.
