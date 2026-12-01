@@ -3381,5 +3381,6 @@ newest entry at the bottom.
 - Contract check: CI green on `b33d5a538`; owner play test passed. New tests: `MechaDragonAtlasTest`,
   `MechaDragonFixturesTest`, `MechaDragonSpitTest`, `SpitFireballDirectionTest`.
 - Follow-up: item `188` done (#227 closed). `Bosses1` is not repacked and still holds the old `MechaDragon/...`
-  regions. Backlog candidates in the `188b` `docs/TODO.md` (ground half, aim mix and panic, `Bosses1` repack, NES
-  palette pass) wait for the owner. The bug candidate is #391 (closed).
+  regions. Backlog candidates: aim mix and panic, the NES palette pass and the `Bosses1` repack are one new item,
+  `193` (#426); the ground half was not chosen. The bug candidate is #391 (closed). New rule in
+  `docs/ways-of-working/tickets.md`: pack small follow-ups into one item.

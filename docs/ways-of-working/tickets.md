@@ -57,6 +57,10 @@ Two more labels can go on any kind of ticket (owner, 2026-11-30):
 | `priority:low` | A rare case or a minor cost. |
 | `priority:nitpick` | A clean-up with no felt effect expected. |
 
+- **Pack small follow-ups into one item** (owner, 2026-12-01, item `193`). When small follow-ups come up together
+  (for example the backlog candidates of one branch: a tweak to a fight, an art pass, an atlas repack), make one item
+  with one ticket, one branch and one pull request for all of them, not one each. This keeps the board and the
+  pull requests few. Split only a part that is large, or that needs a decision the others do not wait for.
 - **A new item gets its ID from the helper, never by hand:**
   `utils/github_board/run.sh new-item --name "<name>" --type <type> --objectives O4,O9 [--depends 190] [--goal "..."] [--status planned] --folder <repo root>`.
   It creates the ticket with the placeholder title `Item ???: <name>`, then gives it one more than the highest item

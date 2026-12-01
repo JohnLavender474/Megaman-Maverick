@@ -108,6 +108,7 @@ Audit of `master` at `30d88f0b7`, 2026-11-01. Counts are `grep` or script result
 | `189` | planned | [Villain and dog boss fight (two phases)](../items/189-villain-and-dog-fight/ITEM.md) (main) |
 | `190` | active | [Rush in the game: Rush abilities call Rush down to join Mega Man](../items/190-rush/ITEM.md) (main) |
 | `192` | idea | [NES grid draw sizes for shared entity sprites](../items/192-nes-grid-draw-sizes-for-shared-entity-sp/ITEM.md) |
+| `193` | idea | [MechaDragon follow-ups: aim mix and panic, NES palette, Bosses1 repack](../items/193-mechadragon-follow-ups-aim-mix-and-panic/ITEM.md) (main) |
 
 ## Gaps with no item
 
