@@ -21,6 +21,9 @@ Read this file before you commit, merge, run Gradle or stop a process. It applie
   or the tests now (another session runs Gradle in the same checkout, memory is too low, or a run fails for a reason
   outside your change, for example `NoClassDefFoundError` from a parallel build), stop and tell the owner: which
   check, why it cannot run, and what is still open. The owner keeps track and says when to retry.
+- **Wait for CI with the tool, not a loop.** To wait for the CI of a pull request or a commit, run
+  `utils/github_board/run.sh ci-wait <pr|sha>` in the background. Do not write a loop around `gh run watch`,
+  `gh run list` or `gh pr checks`.
 - **Select a process by its PID.** Several sessions run Gradle at once on this machine. List the candidates with
   the PID, the age (`etimes`), the working folder (`readlink /proc/<pid>/cwd`) and the parent, keep only those whose
   folder is your worktree, and act on those PIDs. Never use `pkill -f <name>`, and never take `pgrep ... | head -1`

@@ -112,6 +112,12 @@ The owner calls it "Gravity Man's stage".
    `mega-refactor-078h-moon-man-art`. A new rock set with no repeating pattern and a lunar grey palette (blue only as
    an accent), and a parallax background of several layers (stars, nebula, moons and a planet, comets and debris, a near
    ridge). The block geometry and the gameplay do not change.
+4. **Art follow-ups** (backlog candidates of `078h`, after its merge on 2026-11-30, `f196622ea`). Not started.
+   - A real flying-comet sprite. Today `MoonComets` is one background layer: a 16-frame animation of the whole layer
+     (7 frames of 0.06 s per comet, then 1.4 s and 2.3 s of clear sky) that drifts with parallax 0.12/0.08. A comet
+     cannot fly on its own path.
+   - Animated tiles for the lunar surface (dust, lights) in `MoonManTiles.png`. Tiled tile animations run on wall
+     time today (item `176`).
 
 ### Timber Woman (`TIMBER_WOMAN`, `TimberWoman_16x14_v4.tmx`) (from `080`)
 
