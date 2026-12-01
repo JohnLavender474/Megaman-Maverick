@@ -81,3 +81,4 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
 - 2 moved tests read the assets from `../assets`; now `../../../assets`, as the other Maverick tests.
 - Automated checks (full contract list): pass. Tests: `engine` 789, `core` 2275 + 164 smoke, `maverick-core` 1145 +
   321 smoke, `lost-memories-core` 1 + 12 smoke.
+- Second merge of `master` (2 commits, `077k` #428): no conflict; `maverick-core:test` and `core:smokeTest` pass.
