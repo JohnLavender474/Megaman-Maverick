@@ -1,6 +1,6 @@
 # 167: No per-frame allocations in `AnimatedBackground` and `Background`
 
-- Status: idea
+- Ticket: #207
 - Type: refactor
 - Objectives: `O5`
 - Depends on: none

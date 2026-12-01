@@ -1,6 +1,6 @@
 # 099: Use camera zones and scroll sections in real stages
 
-- Status: dropped (2026-11-17): merged into `078`
+- Ticket: #139
 - Type: feature
 - Objectives: `O4`
 - Depends on: `051`

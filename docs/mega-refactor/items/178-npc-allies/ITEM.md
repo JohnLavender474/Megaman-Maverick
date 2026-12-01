@@ -1,6 +1,6 @@
 # 178: NPCs and AI allies that fight next to the players
 
-- Status: active
+- Ticket: #218
 - Type: feature
 - Objectives: `O8`, `O2`, `O4`
 - Depends on: `031`; later branches `006`, `010`, `015`, `030`, `112`, `128`, `082`

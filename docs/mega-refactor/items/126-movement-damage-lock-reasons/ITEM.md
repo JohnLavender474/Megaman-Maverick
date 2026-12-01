@@ -1,6 +1,6 @@
 # 126: Movement and damage blocks as lock reasons
 
-- Status: idea
+- Ticket: #166
 - Type: refactor
 - Objectives: `O1`, `O8`
 - Depends on: `048` (the damage timer)

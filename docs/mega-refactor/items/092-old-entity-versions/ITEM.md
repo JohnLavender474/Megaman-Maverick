@@ -1,6 +1,6 @@
 # 092: Remove old entity versions and the version suffixes
 
-- Status: idea
+- Ticket: #132
 - Type: refactor
 - Objectives: `O1`, `O7`
 - Depends on: `084e`

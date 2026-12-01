@@ -1,6 +1,6 @@
 # 133: A cue that shows who waits at a room exit
 
-- Status: idea
+- Ticket: #173
 - Type: feature
 - Objectives: `O9`, `O2`
 - Depends on: `047`

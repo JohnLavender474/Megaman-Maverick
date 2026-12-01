@@ -1,6 +1,6 @@
 # <id>: <title>
 
-- Status: idea
+- Ticket: #<n> (the status is on the ticket)
 - Type: <refactor | feature | test | tooling | research | bugs>
 - Objectives: <at least one objective ID; the first is the main objective>
 - Depends on: none

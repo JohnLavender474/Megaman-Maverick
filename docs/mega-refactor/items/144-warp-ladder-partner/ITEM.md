@@ -1,6 +1,6 @@
 # 144: View edge warp beside a partner on a ladder
 
-- Status: idea
+- Ticket: #184
 - Type: feature
 - Objectives: `O2`
 - Depends on: `047`

@@ -1,6 +1,6 @@
 # 132: Spread the players after a room transition
 
-- Status: idea
+- Ticket: #172
 - Type: feature
 - Objectives: `O2`, `O9`
 - Depends on: `047`

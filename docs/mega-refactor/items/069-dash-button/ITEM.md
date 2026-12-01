@@ -1,6 +1,6 @@
 # 069: A dash button for X
 
-- Status: dropped (2026-11-05): folded into `081`
+- Ticket: #109
 - Type: feature
 - Objectives: `O8`
 - Depends on: `031`, `081a` (the first X branch, because only X reads the new button)

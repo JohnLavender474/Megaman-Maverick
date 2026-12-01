@@ -1,6 +1,6 @@
 # 166: Desert Man's stage rework (epic)
 
-- Status: dropped (2026-11-17): merged into `078`
+- Ticket: #206
 - Type: feature
 - Objectives: `O4`, `O9`
 - Depends on: none

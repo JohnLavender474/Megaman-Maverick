@@ -1,6 +1,6 @@
 # 136: Co-op: a player can skip a spike floor in a tall room by falling below the view
 
-- Status: idea
+- Ticket: #176
 - Type: feature
 - Objectives: `O2`, `O4`
 - Depends on: `047`

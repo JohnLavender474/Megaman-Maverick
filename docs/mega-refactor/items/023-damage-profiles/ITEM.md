@@ -1,6 +1,6 @@
 # 023: Damage profiles keyed by damage tags
 
-- Status: planned
+- Ticket: #63
 - Type: refactor
 - Objectives: `O1`
 - Depends on: `005`

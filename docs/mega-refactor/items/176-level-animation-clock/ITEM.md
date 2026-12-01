@@ -1,6 +1,6 @@
 # 176: One level animation clock for tiles and entities
 
-- Status: idea
+- Ticket: #216
 - Type: refactor
 - Objectives: `O9`, `O1`
 - Depends on: none

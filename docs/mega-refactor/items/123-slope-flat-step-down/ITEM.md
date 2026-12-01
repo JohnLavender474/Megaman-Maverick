@@ -1,6 +1,6 @@
 # 123: X6 flat step-down off a slope
 
-- Status: idea
+- Ticket: #163
 - Type: feature
 - Objectives: `O4`, `O8`
 - Depends on: `017`, `068`

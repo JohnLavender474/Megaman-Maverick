@@ -1,6 +1,6 @@
 # 085: Remove the dead `ConstKeys.FOCUS` override in `Megaman`
 
-- Status: dropped
+- Ticket: #125
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none

@@ -1,6 +1,6 @@
 # 008: Dev launch options and level staging
 
-- Status: active
+- Ticket: #48
 - Type: tooling
 - Objectives: `O6`
 - Depends on: none

@@ -1,6 +1,6 @@
 # 125: Spatial or room index for spawners, if a measure shows a cost
 
-- Status: idea
+- Ticket: #165
 - Type: refactor
 - Objectives: `O5`
 - Depends on: none

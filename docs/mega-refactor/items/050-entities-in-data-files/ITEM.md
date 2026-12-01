@@ -1,6 +1,6 @@
 # 050: Define entities in data files
 
-- Status: planned
+- Ticket: #90
 - Type: feature
 - Objectives: `O7`
 - Depends on: `021`, `022`

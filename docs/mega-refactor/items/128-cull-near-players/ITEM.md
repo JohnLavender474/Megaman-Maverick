@@ -1,6 +1,6 @@
 # 128: Cull near players, not only by the camera view
 
-- Status: idea
+- Ticket: #168
 - Type: refactor
 - Objectives: `O2`, `O5`
 - Depends on: none

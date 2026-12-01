@@ -1,6 +1,6 @@
 # 014: Table-driven contact and collision rules
 
-- Status: done
+- Ticket: #54
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none

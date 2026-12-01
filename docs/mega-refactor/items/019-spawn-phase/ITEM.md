@@ -1,6 +1,6 @@
 # 019: One spawn phase per tick with destroy notifications
 
-- Status: done
+- Ticket: #59
 - Type: refactor
 - Objectives: `O1`, `O2`
 - Depends on: none

@@ -1,6 +1,6 @@
 # 000: Bugs found during the review
 
-- Status: done
+- Ticket: #40
 - Type: bugs
 - Objectives: `O6`
 - Depends on: none

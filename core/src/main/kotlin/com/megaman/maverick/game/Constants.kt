@@ -385,6 +385,7 @@ object ConstKeys {
     const val PENDULUM = "pendulum"
     const val ROTATION = "rotation"
     const val LAUNCH = "launch"
+    const val FORM = "form"
     const val VALUE = "value"
     const val DIRECTION = "direction"
     const val MASK = "mask"

@@ -1,6 +1,6 @@
 # 188: Dragon mini-boss upgrade (legs and new attacks)
 
-- Status: active
+- Ticket: #227
 - Type: feature
 - Objectives: `O4`
 - Depends on: none
