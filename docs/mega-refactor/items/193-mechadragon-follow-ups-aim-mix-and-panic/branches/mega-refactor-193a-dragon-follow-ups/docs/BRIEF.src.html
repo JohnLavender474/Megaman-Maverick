@@ -9,8 +9,8 @@
   <header>
     <p class="eyebrow">Item 193 · Branch 193a · Objectives O4 · <span class="chip ok">approved 2026-12-01</span></p>
     <h1>The dragon aims a mix, tells its charge, and charges with fire under 25%</h1>
-    <p class="lead">The MechaDragon volley aims at, ahead of and near the player. The charge gets a visible tell. Under 25% health each charge spits fireballs one at a time. The art gets a strict NES palette, and <code>Bosses1</code> drops 8 dead regions.</p>
-    <p class="meta"><b>In play:</b> new dragon and fireball colors; a wing beat, drift back and roar before each charge; a varied volley at 2 and 3 balls; a fire charge in the last quarter of the fight.</p>
+    <p class="lead">The MechaDragon volley aims at, ahead of and near the player. The charge gets a visible tell. Under 25% health each charge spits fireballs one at a time. The fireball snaps to the nearest NES colors <span class="chip">changed 2026-12-01</span>, and <code>Bosses1</code> drops 8 dead regions.</p>
+    <p class="meta"><b>In play:</b> fireball colors snapped to NES; a new open-mouth charge pose; a wing beat, drift back and roar before each charge; a varied volley at 2 and 3 balls; a fire charge in the last quarter of the fight.</p>
   </header>
 
   <section>
@@ -58,7 +58,7 @@ var angle = target.sub(spawn).nor().angleDeg() - 90f</code></pre>
 
   <section>
     <div class="sec-head"><p class="ve-label caps">Decisions</p><h2>2 decisions, answered</h2></div>
-    <p>Already chosen: merge into <code>master</code>; panic = charge with fire, one ball at a time; strict NES pass by a Fable art agent; live room, no test map.</p>
+    <p>Already chosen: merge into <code>master</code>; panic = charge with fire, one ball at a time; <s>strict NES pass</s> nearest NES colors only (changed 2026-12-01 after the preview round); a Fable art agent draws <code>charge_fire</code>; live room, no test map.</p>
     <p><span class="chip ok">Chosen</span> D1: high lane only.</p>
     <p><span class="chip ok">Chosen</span> D2: a new strip <code>charge_fire</code> (wing beat, mouth open).</p>
   </section>
@@ -68,7 +68,7 @@ var angle = target.sub(spawn).nor().angleDeg() - 90f</code></pre>
     <ul>
       <li><span class="chip warn">risk</span> <b>Two repacks of Bosses1.</b> 077k recolors Reactor Monkey frames in the same atlas. The second branch to merge takes <code>master</code> and repacks again; a script checks every region.</li>
       <li><span class="chip warn">risk</span> <b>Fire charge too dense.</b> First values: one ball every 0.35 s (0.25 s hard), about 5 per crossing. Tuned at the play test.</li>
-      <li><span class="chip warn">risk</span> <b>Strict palette changes the dragon's look.</b> A preview round (fly cell 1, one fireball) goes to you before the full pass.</li>
+      <li><span class="chip warn">risk</span> <b>New <code>charge_fire</code> pose must match the other strips.</b> A compare sheet and a GIF go to you first. <span class="chip">changed 2026-12-01</span></li>
     </ul>
   </section>
 

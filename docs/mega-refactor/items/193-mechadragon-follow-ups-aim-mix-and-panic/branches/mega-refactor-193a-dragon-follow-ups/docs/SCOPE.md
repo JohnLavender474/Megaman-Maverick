@@ -9,8 +9,11 @@ file. If the scope changes later, update this file and the brief, and ask the ow
 ## Goal
 
 The `MechaDragon` mini-boss fight gets a volley aim mix, a charge with a tell, and a panic attack: a charge that spits
-fireballs one at a time. Its art gets a strict NES palette pass, and `Bosses1` is repacked without the old
+fireballs one at a time. The fireball art snaps to the nearest NES colors, and `Bosses1` is repacked without the old
 `MechaDragon/...` regions.
+
+Changed 2026-12-01 (owner, after the art preview round): the strict NES palette pass is dropped (`NOTES.md`,
+"Decisions"). Items 5, 6 and 7 and the art check below follow the new rule.
 
 ## Item
 
@@ -70,11 +73,11 @@ round first; the play checks use the live `INFERNO_MAN` room (gap of `O4-R2` acc
    clamped to the side it faces), on a fixed gap (first value 0.35 s, 0.25 s hard; set at the play test). Charge
    tells × 0.8. The volley and the hover do not change in panic (the volley is already 3 balls).
 5. **Fire charge art** (owner, D2, 2026-12-01): a new strip `charge_fire` (the charging wing beat with the mouth open), drawn by the art
-   agent in the strict palette. The fireball spawns at the mouth of this strip.
-6. **Strict NES palette pass** (Fable art agent): all 8 dragon strips and the new strip to at most 2 sprite palettes
-   of 3 NES colors, 3 colors per 8x8 area; the 5 fireball drawings to NES colors (fireball palette counts as its own
-   entity). A preview round on `fly` cell 1 and one fireball before the full pass. Shapes and pixel places stay.
-7. **Atlases:** repack `MechaDragon` (the recolored strips and `charge_fire`) and `Bosses1` (drops the 8 old
+   agent in the dragon's existing colors. The fireball spawns at the mouth of this strip.
+6. **Nearest NES colors** (owner, 2026-12-01, replaces the strict pass): each color snaps to its nearest NES master
+   color; no limit on colors per area or palettes. The 8 dragon strips already meet it and do not change. The 5
+   fireball drawings snap their 4 colors (map in `NOTES.md`). Shapes and pixel places stay.
+7. **Atlases:** repack `MechaDragon` (the snapped fireball and `charge_fire`) and `Bosses1` (drops the 8 old
    regions) with TexturePacker `Basic`; a script checks that every unchanged region keeps its name and pixels.
 8. **Tests:** the fight rules (aim per ball, panic entry once, fire charge spits one ball per gap and none outside
    panic, the lane choice) and `MechaDragonAtlasTest` for the new strip.
@@ -104,7 +107,7 @@ No new public type, no new `ConstKeys`, no new `TextureAsset`.
 - `077k` (#427, active) recolors the Reactor Monkey frames, which are in `Bosses1`. Both branches repack
   `Bosses1`, so the second to merge must take `master` and repack again (the frames folder is the source; the atlas
   files are generated).
-- The strict pass changes the look of the whole dragon. The preview round goes to the owner first.
+- `charge_fire` must match the style of the other strips; the owner sees a compare sheet and a GIF first.
 
 ## Overlap with other branches
 
@@ -142,8 +145,8 @@ No new public type, no new `ConstKeys`, no new `TextureAsset`.
 - [ ] `./gradlew lwjgl3:jar` builds; `detektMain core:verifyRandomRule` pass.
 - [ ] Atlas check script: every unchanged region of `MechaDragon` and `Bosses1` keeps its name and pixels; the 8 old
   `MechaDragon/...` regions are gone from `Bosses1`.
-- [ ] Art check script: NES colors only; at most 3 colors per 8x8 area; at most 2 sprite palettes per strip set;
-  alpha 0 or 255; sizes as before.
+- [ ] Art check script (`temp/193a-art/check.py`, default mode): NES colors only; alpha 0 or 255; sizes and alpha
+  masks as before (fireball).
 - [ ] The review before the play test finds that every manual check compiles, launches and runs as written. No game
   launch.
 
@@ -151,12 +154,12 @@ No new public type, no new `ConstKeys`, no new `TextureAsset`.
 
 From the worktree. `room8` is the room above the dragon room (it holds player spawn `4`); drop through the floor hole.
 
-1. `./run-mega-man-maverick-alpha.sh --level INFERNO_MAN --room room8 --heartTanks all --healthTanks all`: the new
-   colors in every pose; the charge tell (wing beat, drift back, roar); the volley at 2 and 3 balls has one ball on
+1. `./run-mega-man-maverick-alpha.sh --level INFERNO_MAN --room room8 --heartTanks all --healthTanks all`: the
+   fireball colors and the `charge_fire` pose; the charge tell (wing beat, drift back, roar); the volley at 2 and 3 balls has one ball on
    you, one ahead of you, one near you; at ≤ 25% the roar, then each charge spits fireballs one at a time.
 2. Same command with `--difficulty hard`: the fire charge spits faster.
 3. Same command with `--weapons FRIGID_SHOT --debugShapes`: freeze the dragon during a fire charge: it stops
-   spitting, and goes on after the thaw; the frozen and defeated poses in the new colors.
+   spitting, and goes on after the thaw.
 
 ## Behaviors to check
 
@@ -165,5 +168,6 @@ From the worktree. `room8` is the room above the dragon room (it holds player sp
 ## Intended changes
 
 - The volley aim mix, the charge tell, the high charge lane only, the panic fire charge.
-- The dragon and fireball colors.
+- The fireball colors (nearest NES colors); the new `charge_fire` pose. The charge flight to the lane height plays
+  `fly` (was `charging`).
 - `Bosses1` loses the 8 unused `MechaDragon/...` regions.

@@ -7,6 +7,15 @@
   Fable 5.2 art agent (Fable confirmed for this item); the live `INFERNO_MAN` room, no test-map room.
 - 2026-12-01 (owner, brief D1): the charge uses the high lane only (`ChargeTarget1`), as in `188b`.
 - 2026-12-01 (owner, brief D2): the fire charge has its own strip `charge_fire` (wing beat, mouth open).
+- 2026-12-01 (owner, after the art preview round): no strict NES pass; it replaces the strict-pass decision in
+  `ITEM.md` (copy it there at the merge). "I don't care for any of these choices. The eyes are no longer white. Some
+  of the shades and details are gone. [...] It's okay to have more colors. Let's just make sure each color is
+  'coerced' to its closest NES-compatible neighbor." The dragon strips already use only NES colors and stay as they
+  are. The fireball snaps `B21030` → `A80020`, `E35100` → `E45C10`, `FFA200` → `F8B800`, `FFF392` → `F8D878` (CIELAB
+  nearest; RGB nearest gave `FCE0A8`; owner accepted the recommendation). `charge_fire` uses the dragon's existing
+  colors. Rejected preview: `temp/193a-art/preview/` (worktree).
+- 2026-12-01 (Claude, during step 4): the charge `BEGIN` flight (to the lane height) plays `fly`, so that the
+  `charging` wing beat of the wait reads as the tell. On `master` the whole charge plays `charging`.
 
 ## Overlap with other branches
 
