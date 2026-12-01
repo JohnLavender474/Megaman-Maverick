@@ -20,6 +20,16 @@ Leave out:
 
 Detail that someone can need later goes in the task's notes or temp folder, not in the message.
 
+## Questions that need a play test
+
+2026-11-29, owner (PR of branch `078h`, Moon Man art): the owner cannot judge a change in feel or look (a parallax
+speed, a timing, a scroll, an animation rate) before they play it.
+
+- Do not ask such a question before the play test. Hand over the play checks, and put the question in a play check:
+  what to watch, and the old and new values.
+- Ask the question after the owner reports the play test, with the options and a recommendation.
+- A question that a play test cannot answer (scope, naming, process) can still come before the play test.
+
 ## Answers to "why" questions
 
 2026-11-18, owner (branch `079a`): a long answer about why code exists was "word vomit".

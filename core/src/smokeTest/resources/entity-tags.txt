@@ -83,6 +83,7 @@ decorations.DustPuff: DustPuff
 decorations.FallingLeaf: FallingLeaf
 decorations.FallingLeaves: FallingLeaves
 decorations.FallingPiece: FallingPiece
+decorations.FloatingCanKnockedOff: FloatingCanKnockedOff
 decorations.FloatingEmber: FloatingEmber
 decorations.FloatingPoints: FloatingPoints
 decorations.ForceDecoration: ForceDecoration
@@ -100,6 +101,7 @@ decorations.PunkCityLampPostBlock: PunkCityLampPostBlock,Block
 decorations.PunkCityLampPost: PunkCityLampPost
 decorations.RainDrop: RainDrop
 decorations.RainFall: RainFall
+decorations.ReactorMonkeyDebris: ReactorMonkeyDebris
 decorations.SlashDissipation: SlashDissipation
 decorations.SmallGrassPatch: SmallGrassPatch
 decorations.SmallGrass: SmallGrass

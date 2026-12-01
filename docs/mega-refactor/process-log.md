@@ -3192,3 +3192,93 @@ newest entry at the bottom.
   `issues/README.md`, `ROADMAP.md`, the templates and the root `CLAUDE.md`. Each `ITEM.md` has a `Ticket:` line in
   place of its status line. Old branch folders that mention Diffity or `ITEMS.md` stay as history. The tickets were
   made by a one-time script (`temp/github-board/migrate.py`, not committed). No game code, so no build.
+
+## 2026-11-30 — fix/stepped-ratio
+
+- Summary: ticket #397, PR #398 (squash `05eba3f95`). New `Float.stepped(steps)` in
+  `engine/.../common/extensions/FloatExtensions.kt` (`floor(this * steps) / steps`, fail fast on `steps <= 0`), used
+  at the 4 inline copies (`Fade`, `Sealion`, `FallingLeaf`, `UnderWaterBubble`). Found in `078h`, where the
+  `MoonHead` defeat fade becomes stepped and uses the helper. Same output at each site; no gameplay change.
+- Contract check: `engine:test core:test core:smokeTest` pass in the worktree; CI passed on the PR (push and
+  pull_request runs). New `FloatExtensionsTest` cases: on and between steps, above 1, below 0, equality with the
+  inline form, the throw.
+- Follow-up: none. The local `master` held 1 unpushed docs commit (`595d725ea`), so `origin/master` came in with a
+  merge commit, not a fast-forward.
+
+## 2026-11-29 — mega-refactor-077h-reactor-monkey-art
+
+- Summary: draft art and fight ideas for a phased Reactor Monkey fight (item `077`), ticket #247, PR #32 (squash
+  `63c112f51`). Draft art by Claude Fable 5.2 in 5 rounds; only round 5 stays in `docs/drafts/round-5/` (intro drop,
+  land and roar, chest beat, mad face, steam, ball hit, dying, collapse, dead), with the notes of rounds 1 to 4 in
+  `earlier-rounds-notes.md`. Fight ideas in the branch `docs/IDEAS.md`. No code. `077i` built the fight from it.
+- Contract check: owner PR review (2026-11-29): rounds 1 to 4 removed. Docs and draft art only, so no automated check.
+- Follow-up: none. This entry, the worktree removal and the branch deletion were done late, after the `077i` merge
+  (2026-11-30; owner accepted the recommendation).
+
+## 2026-11-30 — mega-refactor-077i-reactor-monkey
+
+- Summary: a richer Reactor Monkey mini boss (item `077`, art of `077h`), ticket #248, PR #34 (squash `244970952`).
+  2 health phases (damage 2 × `master`); intro drop, land and roar; phase 1 throw deck (Lob, Skip, Fake) with a
+  shuffled aim cycle and tell poses; the Mad Beat, enraged face, steam and red ball; phase 2 Two-Ball Juggle; full
+  death (dying, collapse, dead, debris), and every ball explodes harmlessly at the defeat. `DAMAGER` and `DAMAGEABLE`
+  rectangles per pose. New ball art and explosion; Floating Can knock-off gag; `TubeBeamerV2` changes (cull at
+  `END_ROOM_TRANS`, beam waits in a room transition, new art and sound, the 14 boss beamers driven by Reactor Man, no
+  destroy at a boss defeat, reset at a level reset); new spawn prop `spawn_on_level_reset` for `spawn_room` spawners;
+  girder tile bridges at the room 10 to 11 and 13 to 14 transitions of `REACTOR_MAN`. Engine fix:
+  `AnimationsComponent.putAnimator(key, animator)` stored every animator under `DEFAULT_KEY`. The Hot Potato return
+  code stays with a `TODO` (no production caller; owner decision at the merge).
+- Contract check: play tests passed (owner, several rounds, 2026-11-30); final pass: `engine:test` 789,
+  `core:test` 3166, `core:smokeTest` 483, `lwjgl3:jar`, `lost-memories-desktop:jar`, `detektMain`,
+  `core:verifyRandomRule` pass; 94 new cases in 10 specs; 13 mutations in 2 runs, each caught; review by 1 Sonnet
+  agent (1 fix, 3 known or owner points). PR #34: 0 open threads. Gap: no `RefactorTest077.tmx` room for the monkey
+  (`O4-R2` set to `partly`).
+- Follow-up: bug tickets #401 (a ball spawned in the defeat frame has no explosion) and #402 (Heart Tank E drops on a
+  level reset after a player death; also on `master` before). The backlog candidate "move `OrbAim`" is item `158`
+  (#198), already filed; its `ITEM.md` notes the 4 callers. Deferred moves, the Hot Potato trigger, the steam ear
+  points of the mad tells and the atlas cleanup go to a later Reactor Monkey branch of `077` (`ITEM.md`). `077d` and
+  `077e` stay planned; item `077` stays active. Bug #396 was filed during the branch.
+
+## 2026-11-30 — mega-refactor-078h-moon-man-art
+
+- Summary: squash-merged PR #28 as `f196622ea` (ticket #236 closed). Moon Man art make-over: new lunar rock tiles in
+  the existing slots, 5 parallax background layers (atlas `Backgrounds14`), NES recolors and redraws of the shared
+  stage entities. In rounds 5-7 the owner added the `MoonHead` mini boss: art traced again from the original sheet,
+  tumbling `Asteroid` variants that form in its mouth, a fight rework (attack by player position, 3-way spread, floor
+  slam with shake, stun and falling asteroids from `FallSpawn` map objects, phase 2 at 15 HP with a palette swap) and
+  a break-apart defeat. Late fixes: faster `MoonSky` and `MoonNebula` parallax (the moons stepped). Side work on
+  `master`: `fix/stepped-ratio` (#398) and `CODE_STYLE.md` and ways-of-working rules.
+- Contract check: `engine:test core:test core:smokeTest detektMain core:verifyRandomRule lwjgl3:jar` pass after the
+  merge of `master` (4494 tests, 0 failures); CI green on `17a677728`; `MoonHeadTest` (43 cases) and new
+  `FallingPieceTest` cases with 29 mutation checks; art check on the tileset and layers passes; review by 1 Opus agent
+  (2 bugs fixed, style fixed). Owner play tests: rounds 1-7, the whole stage, and the hard-mode fight passed. The 2
+  review fixes were checked by unit tests (new `gameplay.md` rule). Conflicts with `077i` resolved in `README.md` and
+  the `Projectiles1` atlas (repacked).
+- Follow-up: #399 (shared `hardMode`), #400 (one fixed `CullablesComponent` for `FallingPiece`), #403 and #404
+  (`BunbyTank` facing and gravity). The branch `TODO.md` candidates are filed as items and a bug ticket (see the
+  branch `TODO.md`). The branch temp files are kept in `temp/078h-worktree-temp/`. Item `078` stays active.
+
+## 2026-11-30 — docs: pull request body template
+
+- Summary: `docs/ways-of-working/tickets.md` "Pull requests" now gives a fixed, concise body template (`Problem`,
+  `Fix`, `Tests`, `Play checks`) with an example; decisions and review notes go in the branch docs or a PR comment.
+  Owner request; the open PRs #36, #37 and #38 were rewritten to match.
+
+## 2026-11-30 — fix/lava-drop-cull
+
+- Summary: squash-merged PR #38 as `592ade171` (bug #391 closed). A falling `LavaDrop` is destroyed 1 s after it
+  leaves the camera view (a drop above the view counts as in view); a hanging drop gets the standard event cull. Test
+  map `FIX_TEST_LAVA_DROP_CULL` (rooms `ground`, `pit`).
+- Contract check: `core:test` and `core:smokeTest` pass (`LavaDropCullTest` 5 cases, one mutation check); review by
+  1 Opus agent (1 timing bug fixed: a drop above the view was culled before it fell into view); `master` merged into
+  the branch (conflict: the retired bug file, kept deleted); CI green on `87e6677c0`. Owner play checks passed.
+- Branch temp files kept in `temp/lava-drop-cull-worktree-temp/`.
+
+## 2026-11-30 — tooling-ci-wait
+
+- Summary: PR #412 merged by the owner as `8720943c6` (ticket #411 closed). New `utils/github_board/run.sh ci-wait
+  <pr|sha> [--timeout]`: it finds the CI runs of a PR head or a commit and waits until they end (exit 0 pass, 1 fail
+  with the failed jobs, 2 bad argument, 3 timeout). `git.md` and `tickets.md` point to it in place of a hand-written
+  wait loop.
+- Contract check: `test_ci_wait.py` (28 tests) pass; a real run on #412 exited 0. CI does not run the `github_board`
+  tests, and `claude-web.md` does not name the script (open owner question).
+- Branch temp files kept in `temp/tooling-ci-wait-worktree-temp/`.

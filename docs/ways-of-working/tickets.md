@@ -43,6 +43,20 @@ Change the label when the status changes, and keep only one `status:` label on a
 | Bug | the bug in one line | `bug`, `area:<engine/core/content/build>`, `verified:<yes/no/question>`, `gameplay-change` when the fix changes how the game plays |
 | Other work | what it does, in one line | `enhancement`, `documentation` or no label |
 
+Two more labels can go on any kind of ticket (owner, 2026-11-30):
+
+- `performance`: the ticket is about frame time, GC, memory or load cost. These matter most on weak hardware.
+- `priority:<p>`, one per ticket, so that the owner can rank tickets at a glance. A grouped ticket takes the highest
+  priority of its rows, and its body gives each row its own priority.
+
+| Label | Meaning |
+|---|---|
+| `priority:critical` | Lag or a hitch that players on weak hardware surely feel. Fix first. |
+| `priority:high` | Likely felt on weak hardware, or a bug that players can see. |
+| `priority:medium` | A real cost or bug, but small or only in some rooms. |
+| `priority:low` | A rare case or a minor cost. |
+| `priority:nitpick` | A clean-up with no felt effect expected. |
+
 - **A new item gets its ID from the helper, never by hand:**
   `utils/github_board/run.sh new-item --name "<name>" --type <type> --objectives O4,O9 [--depends 190] [--goal "..."] [--status planned] --folder <repo root>`.
   It creates the ticket with the placeholder title `Item ???: <name>`, then gives it one more than the highest item
@@ -75,24 +89,69 @@ REST routes in every setup, so that one set of commands works everywhere:
 
 ```bash
 R=repos/JohnLavender474/Megaman-Maverick
-gh api $R/issues -f title='...' -f body=@body.md -f 'labels[]=bug' -f 'labels[]=area:core'   # a new item: use run.sh new-item
-gh api $R/issues/<n>/labels -X POST -f 'labels[]=status:active'      # add a label
+jq -n --arg t '...' --rawfile b body.md '{title: $t, body: $b, labels: ["bug", "area:core"]}' |
+  gh api $R/issues --input -                                         # a new item: use run.sh new-item
+echo '{"labels": ["status:active"]}' | gh api $R/issues/<n>/labels --input -   # add a label
 gh api $R/issues/<n>/labels/status:planned -X DELETE                 # remove a label
 gh api $R/issues/<n>/sub_issues -X POST -F sub_issue_id=<id of the branch ticket, not its number>
 gh api $R/issues/<n> -X PATCH -f state=closed -f state_reason=completed   # or not_planned
 gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=true -F body=@pr.md
 ```
 
+- **Send a body file and labels as JSON** (2026-11-30, tickets #403 and #404). `-f body=@file` sends the path as the
+  text, and `-f 'labels[]=...'` next to `-F body=@file` attached no labels. Build the request with `jq --rawfile` and
+  `--input -` as above, then check the created ticket: its body starts with the text, and it has its labels.
+
 ## Pull requests
 
 - Each branch, including `fix/` and docs branches, gets a pull request to its merge target (`master`, or the item's
   parent branch). Open it as a draft as soon as the branch has its first push; the CI run of the push is the
-  automated check where Gradle cannot run.
+  automated check where Gradle cannot run. To wait for the CI result, run
+  `utils/github_board/run.sh ci-wait <pr|sha>` in the background, not a hand-written loop. It exits 0 when all runs
+  pass, 1 when a run fails, and 3 on timeout.
 - The first line of the body links the ticket: `Closes #<branch or bug ticket>`. A pull request of an item that has
   no branch ticket (a docs-only draft scope, say) uses `Part of #<item ticket>`. GitHub closes the ticket only when
   the pull request merges into `master`; for a merge into a parent branch, close the ticket in the same step.
-- The rest of the body: the goal, the contract checks and their result, the decisions made without the owner, the
-  play checks, and a link to `SCOPE.md`.
+- The rest of the body follows the template below, and nothing more (owner, 2026-11-30: PR bodies were long reports).
+  Keep it very concise: a few lines per section, one line per play check. Decisions, review findings and process
+  notes go in the branch docs (`SCOPE.md`, `NOTES.md`, `process-log.md`) or in a PR comment, not in the body.
+  Update the body when the fix, the tests or the play checks change.
+
+  | Section | Holds |
+  |---|---|
+  | `## Problem` | What is wrong or missing, as the player or the developer sees it. |
+  | `## Fix` | What the branch changed to solve it. |
+  | `## Tests` | An overview of what the automated tests cover (the new or changed test classes), and the CI result. |
+  | `## Play checks` | One command per check, each followed by what it covers. No worktree `cd`. A branch with no play check says so and why. |
+
+  Example:
+
+  ````markdown
+  Closes #391
+
+  ## Problem
+
+  A `LavaDrop` that falls past all blocks (into a pit) never splats and is never culled: it falls and updates for the
+  rest of the session.
+
+  ## Fix
+
+  - A falling drop is destroyed 1 s after it leaves the camera view. A drop above the view counts as in view, so it
+    still falls into it.
+  - A hanging drop gets the standard event cull, the same as its `LavaDropSupplier`.
+
+  ## Tests
+
+  - `LavaDropCullTest`: in view, out of view, above the view, a hanging drop off camera, the cull removed on respawn.
+  - CI: pass.
+
+  ## Play checks
+
+  - `./run-mega-man-maverick-debug.sh --level FIX_TEST_LAVA_DROP_CULL --room ground --debugShapes`: a drop over the
+    floor hangs, falls and splats as before; the supplier keeps its rate.
+  - `./run-mega-man-maverick-debug.sh --level FIX_TEST_LAVA_DROP_CULL --room pit --debugShapes --logTags MegaGameEntity`:
+    a drop that falls into the pit logs `onDestroy()` about 1 s after it leaves the view.
+  ````
 - When the work is ready for the owner, mark the pull request ready for review (`POST .../pulls/<n>/ccr/ready_for_review`
   in cloud sessions; the workflow then sets its tickets to `status:review`), and give the link with the play checks.
 - **Review rounds.** The owner comments on the pull request. Read the comments with
