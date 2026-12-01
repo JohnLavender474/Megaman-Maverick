@@ -1,11 +1,18 @@
 MechaDragon.png
-size: 688, 1302
+size: 774, 1446
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
+MechaDragon/charge_fire
+  rotate: false
+  xy: 1, 291
+  size: 256, 432
+  orig: 256, 432
+  offset: 0, 0
+  index: -1
 MechaDragon/charging
   rotate: false
-  xy: 1, 581
+  xy: 259, 291
   size: 256, 432
   orig: 256, 432
   offset: 0, 0
@@ -19,21 +26,21 @@ MechaDragon/defeated
   index: -1
 MechaDragon/fire1
   rotate: false
-  xy: 1, 291
+  xy: 131, 725
   size: 640, 288
   orig: 640, 288
   offset: 0, 0
   index: -1
 MechaDragon/fire2
   rotate: false
-  xy: 259, 581
+  xy: 517, 291
   size: 256, 432
   orig: 256, 432
   offset: 0, 0
   index: -1
 MechaDragon/fly
   rotate: false
-  xy: 1, 581
+  xy: 259, 291
   size: 256, 432
   orig: 256, 432
   offset: 0, 0
@@ -54,7 +61,7 @@ MechaDragon/init
   index: -1
 MechaDragon/turning
   rotate: false
-  xy: 517, 581
+  xy: 1, 725
   size: 128, 720
   orig: 128, 720
   offset: 0, 0
