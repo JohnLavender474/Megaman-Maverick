@@ -3320,3 +3320,15 @@ newest entry at the bottom.
 - Open: `WilyFinalBoss.onDestroy()` spawns `DrWily` on a depleted phase 3 health, so a player death during its defeat
   can do the same; not filed yet.
 - Branch temp files kept in `temp/reactor-monkey-heart-tank-reset-worktree-temp/`.
+
+## 2026-12-01 — fix/wily-final-boss-level-reset
+
+- Summary: squash-merged PR #416 as `78da5bdb1` (bug #415 closed). The `DrWily` spawn, the `WILY_FINAL_BOSS`
+  `DAMAGE` locks and `TURN_CONTROLLER_OFF` move from `WilyFinalBoss.onDestroy()` to `onDefeatEnd()`, so a
+  `LEVEL_RESET` (a player death) in any phase does none of them. `DrWily` sets the lock on every player each update,
+  so a co-op partner that slot-respawns during the scene stays locked. New `WilyFinalBossDefeatEndTest` with
+  `WilyFinalBossRig`.
+- Contract check: CI green on `afb40d65b`; owner play test passed (a full boss-fight playthrough). The narrow death
+  timings are covered only by the unit tests.
+- Follow-up: the owner's notes on the fight are in the `077j` branch folder (#417), with bug #304 folded in; the
+  background change before the boss room is bug #418.
