@@ -220,8 +220,10 @@ class SaveSlotScreen(game: MegamanMaverickGame, private val mode: SaveSlotScreen
         val label = slotKey(slot)
         rowTexts[slot - 1] = when (val content = game.saveSlots.read(slot)) {
             SaveSlotContent.Empty -> "$label  EMPTY"
-            is SaveSlotContent.Used ->
-                "$label  ${content.save.difficulty.name}  ${content.save.levelsCompleted.size} LEVELS"
+            is SaveSlotContent.Used -> {
+                val count = content.save.levelsCompleted.size
+                "$label  ${content.save.difficulty.name}  $count ${if (count == 1) "LEVEL" else "LEVELS"}"
+            }
             is SaveSlotContent.NewerVersion -> "$label  NEWER VERSION"
             is SaveSlotContent.Unreadable -> {
                 GameLogger.error(TAG, "refreshRow(): slot $slot is unreadable: ${content.reason}")

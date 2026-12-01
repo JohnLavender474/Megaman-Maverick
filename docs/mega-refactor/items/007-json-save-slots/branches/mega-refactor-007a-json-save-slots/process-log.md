@@ -70,3 +70,4 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   of the text, so the title at row 11 hung down over the bar line (10.88 tiles). `TITLE_ROW` is now 11.6, inside the
   strip (10.88 to 11.94 tiles, measured on `menu_screen_bkg_v2.png`). Not compiled here; CI is the check.
 - PR body rewritten to the template of `tickets.md`.
+- Owner nit: the slot row says `1 LEVEL` for one completed level, `<k> LEVELS` otherwise.

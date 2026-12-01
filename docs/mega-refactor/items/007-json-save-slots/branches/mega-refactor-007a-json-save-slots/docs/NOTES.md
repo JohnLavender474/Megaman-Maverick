@@ -50,7 +50,7 @@ Made without the owner (2026-11-26, implementation agent):
   `SAVE TO SLOT N?` first (YES/NO, cursor on NO), also for an empty slot (owner, 2026-11-26). Not kept across restarts (item `034`).
 - **One screen class, two screens.** `SaveSlotScreen(game, mode)` is registered as `SAVE_SLOT_SCREEN` and
   `LOAD_SLOT_SCREEN`. It reuses the `SaveGameScreen` rows (font handles with a text supplier, blinking arrows,
-  `menu_screen_bkg_v2`). It does not change the music. Rows: `SLOT N  EMPTY`, `SLOT N  <DIFFICULTY>  <k> LEVELS`,
+  `menu_screen_bkg_v2`). It does not change the music. Rows: `SLOT N  EMPTY`, `SLOT N  <DIFFICULTY>  <k> LEVELS` (`1 LEVEL` for one),
   `SLOT N  NEWER VERSION`, `SLOT N  UNREADABLE`, then `BACK`.
 - **After a save** the screen stays (ping, the row text changes); BACK goes back to the save screen. **After a load** the
   flow of the old LOAD SAVE FILE row runs (level select if `INTRO_STAGE` is completed, else start `INTRO_STAGE`).

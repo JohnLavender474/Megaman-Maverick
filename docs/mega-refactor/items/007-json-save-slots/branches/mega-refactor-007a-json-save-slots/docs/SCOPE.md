@@ -124,7 +124,7 @@ Every save asks first, also for an empty slot: choosing a slot on the save scree
 | Level | What to check |
 |-------|---------------|
 | Main menu, `./run-mega-man-maverick-alpha.sh --saveFile slots-test` | LOAD SAVE FILE opens the slot list; all 5 rows say EMPTY; picking one plays the error sound; BACK and the back key return to the main menu. |
-| `INTRO_STAGE`, same launch | START NEW GAME, beat the intro stage, SAVE on the save screen: the list opens on slot 1; pick slot 2: ping, the row shows the difficulty and `1 LEVELS`; BACK; MAIN MENU; LOAD SAVE FILE, slot 2: the level select opens with the intro stage done. |
+| `INTRO_STAGE`, same launch | START NEW GAME, beat the intro stage, SAVE on the save screen: the list opens on slot 1; pick slot 2: ping, the row shows the difficulty and `1 LEVEL`; BACK; MAIN MENU; LOAD SAVE FILE, slot 2: the level select opens with the intro stage done. |
 | Any robot master level after loading slot 2 | Beat it, SAVE: the list opens on slot 2 (the active slot); save there. `~/.megaman-maverick/saves/slots-test/` holds `slot-2.json` and `slot-2.json.bak`. |
 
 ## Behaviors to check
