@@ -15,6 +15,8 @@ Status: approved (owner, 2026-12-01, in the request; small branch, no brief)
 - Added 2026-12-01 (owner, after round 1): the monkey's death explosion takes the colors of his body (the magenta
   `D800CC` and `940084` family) in place of green: `ReactorMonkey3/ReactorMonkey/blast.png` and the blast and crack
   pixels of `blow_apart.png`. His hair, eyes and debris greens stay.
+- Added 2026-12-01 (owner): fix the `TubeBeamerV2` beam that draws one tile into the block for one frame
+  (`TubeBeamerV2.kt` growth step). See `NOTES.md`.
 
 ## Contract
 

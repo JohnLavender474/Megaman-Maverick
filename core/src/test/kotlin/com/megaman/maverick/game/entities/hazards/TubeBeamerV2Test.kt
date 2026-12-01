@@ -167,6 +167,22 @@ class TubeBeamerV2Test : DescribeSpec({
             withClue("all beam cells in the same frame") { times.toSet().size shouldBe 1 }
         }
 
+        listOf(false, true).forEach { hardMode ->
+            it("hard=$hardMode: draws no cell and no beam_end past a block, also on the frame the beam reaches it") {
+                val blockBottom = 7f * T
+                start(hardMode, "${ConstKeys.OBSTACLE}_0" to RectangleMapObject(4f * T, blockBottom, 3f * T, T))
+                secondsWhile(3f) { key() != "beamer_fire" }
+                secondsWhile(1f) {
+                    beamCells().forEachIndexed { i, cell ->
+                        withClue("cell $i") { if (i >= 5) sprite(cell).hidden shouldBe true }
+                    }
+                    val end = sprite("beam_end")
+                    withClue("beam_end top ${end.y + end.height}") { (end.y + end.height <= blockBottom + 0.01f) shouldBe true }
+                    key() == "beamer_fire"
+                }
+            }
+        }
+
         it("draws in PLAYGROUND: beam mid 2, start and sparks 3, end 4, beamer 5; each sprite turns by rotation + 90") {
             start()
             secondsWhile(3f) { key() != "beamer_fire" }

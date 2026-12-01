@@ -282,11 +282,13 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 when {
                     actualLine.getLength() < targetLen -> {
                         val growthRate = if (services.gameState.hardMode) BEAM_GROWTH_RATE_HARD else BEAM_GROWTH_RATE
+                        val growth = growthRate * delta * ConstVals.PPM
 
-                        val nextEndPoint = actualLine.getSecondLocalPoint()
-                            .add(growthRate * delta * ConstVals.PPM, direction)
-
-                        actualLine.setSecondLocalPoint(nextEndPoint)
+                        if (actualLine.getLength() + growth >= targetLen) actualLine.setSecondLocalPoint(actualClampEnd)
+                        else {
+                            val nextEndPoint = actualLine.getSecondLocalPoint().add(growth, direction)
+                            actualLine.setSecondLocalPoint(nextEndPoint)
+                        }
                     }
 
                     else -> {

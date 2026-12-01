@@ -32,3 +32,7 @@
   gain 1 color (old art already over the limit in 226 areas). Scripts in `temp/reactor-blue/round2/`.
 - `ReactorMonkey3` repacked (`Basic`, `.txt` unchanged); region check: only `blast` and `blow_apart` changed, each
   equal to its frame.
+- Owner folded in the `TubeBeamerV2` overshoot (a read-only scan found the cause: the growth step was not clamped
+  to the contact, so one more whole tile was drawn inside the block for one frame). Fix in the growth step; new
+  `TubeBeamerV2Test` cases (normal and hard). `core:test` passes; mutation check (no clamp): both new cases fail.
+  Decisions in `docs/NOTES.md`.
