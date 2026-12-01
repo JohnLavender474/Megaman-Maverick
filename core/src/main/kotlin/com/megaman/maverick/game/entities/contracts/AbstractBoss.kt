@@ -119,6 +119,7 @@ abstract class AbstractBoss(
     var defeated = false
         private set
     var spawnDefeatOrbs = true
+    private var defeatEnded = false
 
     private val playerDamagedListener: (PlayerDamaged) -> Unit = { onPlayerDamaged(it.damager, it.player) }
 
@@ -148,6 +149,7 @@ abstract class AbstractBoss(
 
         bossComponent.phase = BossPhase.ENTRANCE
         defeated = false
+        defeatEnded = false
 
         healthPhase = 1
         defeatTimer.setToEnd()
@@ -167,8 +169,18 @@ abstract class AbstractBoss(
         players.playerDamaged.disconnect(playerDamagedListener)
         services.events.removeListener(this)
         removeProperty("${ConstKeys.BOSS}_${ConstKeys.KEY}")
+    }
 
-        if (isHealthDepleted() && spawnDefeatOrbs) spawnExplosionOrbs(body.getCenter())
+    protected fun endDefeat() {
+        if (defeatEnded) return
+        defeatEnded = true
+        GameLogger.debug(TAG, "endDefeat()")
+        onDefeatEnd()
+        destroy()
+    }
+
+    protected open fun onDefeatEnd() {
+        if (spawnDefeatOrbs) spawnExplosionOrbs(body.getCenter())
     }
 
     protected open fun spawnExplosionOrbs(spawn: Vector2) {
@@ -223,7 +235,7 @@ abstract class AbstractBoss(
 
                 if (defeatTimer.isFinished()) {
                     GameLogger.debug(TAG, "update(): defeat timer finished")
-                    destroy()
+                    endDefeat()
                 }
             }
         }
