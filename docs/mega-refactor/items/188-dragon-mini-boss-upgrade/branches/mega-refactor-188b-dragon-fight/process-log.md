@@ -3,9 +3,9 @@
 ## Status
 
 - State: active
-- Goal: MechaDragon fight code: legs, standing sweeping breath of fireballs, stomp landing and takeoff, aimed volley, high-lane charge, panic return sweep; atlas and credits for the 188a art; tests.
-- Done: implementation (atlas, map points, `MechaDragon` moves, `MechaDragonFlame`, damage entries, tests, credits); branch folder created inside this branch (stacked on `mega-refactor-188a-dragon-moves-art`, which holds the art); `ITEMS.md` row and the item `ITEM.md` branch list are added on `master` at the merge.
-- Next: owner play test (checks 1 to 3, `temp/play/`; also the leg motion of art round 7 and the ground feet of art round 8) and the review of PR #37 (with #36).
+- Goal: MechaDragon legs art in the game; the fight stays as on `master` (owner, 2026-11-30). Atlas, credits, atlas test.
+- Done: atlas and art wiring in `MechaDragon.kt`; the ground fight (built first) reverted to `master` on 2026-11-30; branch folder created inside this branch (stacked on `mega-refactor-188a-dragon-moves-art`, which holds the art); `ITEMS.md` row and the item `ITEM.md` branch list (and its `188b` split line) are changed on `master` at the merge.
+- Next: owner play test (checks 1 to 3 of `SCOPE.md`: legs on every pose, fight as before) and the review of PR #37 (with #36).
 - Blocked: no.
 
 ## Entries
@@ -155,3 +155,17 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
     high), `defeated` (limp paws of the same size), `init`, `frozen`, and the 4 air strips of round 7.
   - No code change. Atlas repacked with the TexturePacker CLI (`Basic`), same check as before.
   - Not run: Gradle, the game. Previews: `temp/dragon-legs/previews/round8/`. Details: `docs/NOTES.md`, "Art round 8".
+
+- Owner decision: legs art only, the fight as on `master` (agent: Claude Opus 5.5). Owner: "get rid of the 'land on
+  the ground' state too. The fight goes the same way as it did before this branch; only diff is now he has legs."
+  - Method: `git diff master...HEAD` for each non-doc file. `MechaDragon.kt`, `Constants.kt`,
+    `PlayerDamageNegotiator.kt`, `spawn-allocation-baseline.txt` and `InfernoMan_16x14_v3.tmx` restored from the
+    merge base (equal to `master` for these files). Then the art wiring only: `TextureAsset.MECHA_DRAGON`, `fire1`
+    as `AnimationDef(2, 5)`, the sprite 8x9 tiles with its bottom 5 tiles under the body center.
+  - Removed: the `mechadragon/` package and its 3 specs; `MechaDragonAtlasTest` moved to the `bosses` test package.
+  - Kept: the art, the atlas, `TextureAsset.MECHA_DRAGON`, the README credits, `MechaDragonAtlasTest`. No bug fix
+    of `master` behavior was found to keep.
+  - Unused art kept (no repack): listed in `docs/NOTES.md` "Decisions".
+  - `ITEM.md` still names the new states and attacks as `188b` work; it is a `master` file (rule: a branch edits only
+    its folder), so it changes on `master`.
+  - No local Gradle (the owner play-tests this worktree); CI on the push is the check.

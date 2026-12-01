@@ -8,14 +8,15 @@
 
 ## Backlog candidates
 
-- Item `158` (shared lead-aim helper): `OrbAim` now has 3 callers (`BigAssMaverickRobot`, `GlacierMan`,
-  `MechaDragon`).
-- Charge art (`charge_windup`, a real `charging` strip) for a proper charge tell (IDEAS move F); the tell uses the
-  existing frames today.
-- Lava Gargle Mortar (IDEAS move D) as a second ground move.
+- The ground half of the fight (land, stand, breath, takeoff) and its art, removed from this branch on 2026-11-30
+  (`NOTES.md` "Decisions"): a later item if the owner wants it, with the lessons of the play test (the drips came
+  from thin air, the chomp neck looked stretched, the breath looked weird).
+- The aim mix of the volley (item `077` style), the high-lane charge with a tell and a panic phase: built and
+  reverted with the ground half.
+- Remove or repack the unused art: the ground strips and the flame puff in the `MechaDragon` atlas, the
+  `frames/Bosses1/MechaDragon/` copies, the old regions in `Bosses1`.
 - A strict NES palette pass on the dragon (open question of `188a`).
 
 ## Bug candidates
 
-- `LavaDrop` has no cull: a drop that falls into a pit falls for ever (the dragon destroys its own drips; a
-  `LavaDropSupplier` over a pit would not).
+- `LavaDrop` has no cull: a drop that falls into a pit falls for ever (a `LavaDropSupplier` over a pit).

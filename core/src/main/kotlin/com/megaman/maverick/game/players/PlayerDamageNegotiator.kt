@@ -21,7 +21,6 @@ import com.megaman.maverick.game.entities.bosses.ElecDevilBodyPiece
 import com.megaman.maverick.game.entities.bosses.ElecDevilBodyPieces
 import com.megaman.maverick.game.entities.bosses.ElecDevilClaw
 import com.megaman.maverick.game.entities.bosses.GlacierMan
-import com.megaman.maverick.game.entities.bosses.MechaDragon
 import com.megaman.maverick.game.entities.bosses.ReactorMonkey
 import com.megaman.maverick.game.entities.bosses.TimberWalker
 import com.megaman.maverick.game.entities.contracts.IHazard
@@ -73,7 +72,6 @@ class PlayerDamageNegotiator(private val player: MegaGameEntity) : IDamageNegoti
         ElecBall.TAG pairTo dmgNeg(3),
         ElecExplosion.TAG pairTo dmgNeg(3),
         GlacierMan.TAG pairTo dmgNeg(3),
-        MechaDragon.TAG pairTo dmgNeg(3),
         Snowhead.TAG pairTo dmgNeg { if ((it as Snowhead).owner is GlacierMan) 3 else fallbackDamage(it) },
         SmallIceCube.TAG pairTo dmgNeg { if ((it as SmallIceCube).owner is GlacierMan) 3 else fallbackDamage(it) },
         FallingIcicle.TAG pairTo dmgNeg { if ((it as FallingIcicle).owner is GlacierMan) 3 else fallbackDamage(it) },

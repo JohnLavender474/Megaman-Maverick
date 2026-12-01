@@ -1,7 +1,6 @@
-package com.megaman.maverick.game.entities.bosses.mechadragon
+package com.megaman.maverick.game.entities.bosses
 
 import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.bosses.MechaDragon
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
@@ -14,9 +13,9 @@ private const val FLAME_REGION = "MechaDragonFlame"
 
 private class Strip(val rows: Int, val cols: Int, val cellWidth: Int, val cellHeight: Int)
 
-private val AIR = MechaDragonArt.AIR_CELL_HEIGHT
-private val GROUND = MechaDragonArt.GROUND_CELL_HEIGHT
-private val WIDTH = MechaDragonArt.CELL_WIDTH
+private const val AIR = 144
+private const val GROUND = 128
+private const val WIDTH = 128
 
 private val STRIPS = linkedMapOf(
     "init" to Strip(1, 1, WIDTH, AIR),
@@ -30,7 +29,7 @@ private val STRIPS = linkedMapOf(
     "land" to Strip(1, 4, WIDTH, GROUND),
     "stand" to Strip(1, 2, WIDTH, GROUND),
     "breath_windup" to Strip(1, 3, WIDTH, GROUND),
-    "breath_sweep" to Strip(1, MechaDragonArt.SWEEP_ANGLES.size, WIDTH, GROUND),
+    "breath_sweep" to Strip(1, 6, WIDTH, GROUND),
     "breath_end" to Strip(1, 2, WIDTH, GROUND),
     "chomp" to Strip(1, 4, WIDTH, GROUND)
 )
@@ -55,7 +54,7 @@ private fun atlasRegions(): Map<String, Pair<Int, Int>> {
 class MechaDragonAtlasTest : DescribeSpec({
 
     describe("the MechaDragon frames and atlas") {
-        it("each frame strip has the layout that the code cuts it with") {
+        it("each frame strip has its cell layout (the airborne strips as MechaDragon cuts them)") {
             STRIPS.forEach { (key, strip) ->
                 val image = ImageIO.read(File("$FRAMES_DIR/${MechaDragon.TAG}/$key.png"))
                 withClue(key) {
@@ -71,7 +70,7 @@ class MechaDragonAtlasTest : DescribeSpec({
             image.height shouldBe 16
         }
 
-        it("the atlas has a region of the same size for every strip that the dragon and the flame request") {
+        it("the atlas has a region of the same size for every frame strip and the flame puff") {
             val regions = atlasRegions()
             STRIPS.forEach { (key, strip) ->
                 withClue(key) { regions["${MechaDragon.TAG}/$key"] shouldBe (strip.cols * strip.cellWidth to strip.rows * strip.cellHeight) }

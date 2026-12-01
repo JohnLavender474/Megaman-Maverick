@@ -2,6 +2,29 @@
 
 ## Decisions
 
+- **Legs art only; the fight as on `master`** (owner, play test, 2026-11-30): "get rid of the 'land on the ground'
+  state too. The fight goes the same way as it did before this branch; only diff is now he has legs." Before that
+  the owner said the breath flurry looked weird (it lands, then 3 shots back to back, with no change of the head).
+  - `MechaDragon.kt` is the `master` file plus the art wiring: the regions from `TextureAsset.MECHA_DRAGON`, `fire1`
+    cut as `AnimationDef(2, 5)` (10 cells; at 0.1 s per cell the strip ends at the 1 s fire time, as the old cut
+    showed its first 10 cells), and the sprite 8x9 tiles with its bottom 5 tiles under the body center (art row 64
+    of the 144-row cell is the body center, so the top edge stays where the old centered 8x8 sprite had it). The
+    `master` fixtures stay: the drawn body does not move, and the dangling legs have no fixture.
+  - Reverted to `master`: the ground states (`LAND`, `BREATH`, `TAKEOFF`), the stomp, the breath fireballs, the aim
+    mix of the volley, the high-lane charge and its tell, panic, the hard rows, the `fireTimer` and `flyToTarget`
+    allocation changes, the `PlayerDamageNegotiator` entry of `MechaDragon`, `ConstKeys.LAND`, the land points
+    943 and 944 and their props in `InfernoMan_16x14_v3.tmx`, and `spawn-allocation-baseline.txt`.
+  - Removed: the package `entities/bosses/mechadragon/` (`MechaDragonArt`, `MechaDragonDirector`,
+    `MechaDragonTuning`, its README) and its tests (`MechaDragonArtTest`, `MechaDragonDirectorTest`,
+    `MechaDragonTuningTest`). `MechaDragonAtlasTest` moved to the `bosses` test package with literal cell sizes.
+  - No bug fix of `master` behavior was found on the way; nothing else is kept.
+  - Art now unused, kept and not repacked: the ground strips `land`, `stand`, `breath_windup`, `breath_sweep`,
+    `breath_end`, `chomp` in `frames/MechaDragon/MechaDragon/` and in the `MechaDragon` atlas; the flame puff
+    `frames/MechaDragon/MechaDragonFlame.png` and its region; the copies in `frames/Bosses1/MechaDragon/`; the old
+    `MechaDragon/...` regions in the packed `Bosses1` atlas.
+  - The entries below describe the first version (ground fight), which is no longer in the code. They stay as the
+    record.
+
 Made by the implementation agent on 2026-11-26 within the approved design (the brief of the main session and
 `temp/dragon-moves/IDEAS.md`).
 
