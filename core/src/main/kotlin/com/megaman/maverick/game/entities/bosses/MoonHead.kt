@@ -666,6 +666,8 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
             )
         }
         requestToPlaySound(SoundAsset.EXPLOSION_2_SOUND, false)
+        // The fight ends here, not at the end of the AbstractBoss defeat timer (078h), so onDefeatEnd() does not run;
+        // call endDefeat() in place of destroy() if MoonHead ever needs a defeat-end drop
         destroy()
     }
 
