@@ -3344,3 +3344,16 @@ newest entry at the bottom.
   Memories, co-op holds, run with the axe held).
 - Follow-up: bugs #419 (no cart or jetpack axe animation) and #420 (`climb_finish_axe_throw` region with no def); X's
   own charge tuning noted on item `081` (#121). `CODE_STYLE.md` and `O8` no longer name `PlayerCharge`.
+
+## 2026-12-01 — fix/core-test-heap
+
+- Summary: squash-merged PR #424 as `f95c20aab` (bug #423 closed). `ProjectConfig` (Kotest project config) now clears
+  the answers, child mocks and recorded calls of every mock after each spec, except the cached `Texture`,
+  `TextureRegion` and `TextureAtlas` mocks; it unregisters every entity from `MegaGameEntities` after each spec and
+  reclaims the `GameObjectPools` scratch after each test. Test code only.
+- Cause: MockK `1.14.11` keeps every mock, and the rigs' `answers { }` lambdas held each finished spec's entity world
+  (792 `MegaServices` alive at 245 s). Found when PR #37 (`188b`) took in `master` and `core:test` ran out of its 1 GB
+  heap.
+- Contract check: CI green on PR #424; live heap at 320 s 159 MB (was 876 MB); 3355 tests pass.
+- Open: about 100 MB of slow growth from the mocks themselves; freeing them waits for item `028` (`TODO` in
+  `ProjectConfig`).
