@@ -666,7 +666,7 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
             )
         }
         requestToPlaySound(SoundAsset.EXPLOSION_2_SOUND, false)
-        endDefeat()
+        destroy()
     }
 
     override fun defineBodyComponent(): BodyComponent {
