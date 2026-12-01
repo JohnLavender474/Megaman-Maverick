@@ -70,7 +70,7 @@ Changed 2026-12-01 after step 1: no palette change for the dragon strips.
 - Changes: play scripts in `temp/play/`; process log.
 - Check: the full automated checks of the contract; one Sonnet review agent (diff, contract, "do not launch the
   game"); then mark the PR ready.
-- Done: no
+- Done: yes, 2026-12-01. All automated checks pass; one Sonnet review: no bug, all 3 play checks OK (process log).
 
 ### 8. Tests for the final moveset
 
