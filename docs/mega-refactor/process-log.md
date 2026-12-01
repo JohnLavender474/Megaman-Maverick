@@ -3384,3 +3384,16 @@ newest entry at the bottom.
   regions. Backlog candidates: aim mix and panic, the NES palette pass and the `Bosses1` repack are one new item,
   `193` (#426); the ground half was not chosen. The bug candidate is #391 (closed). New rule in
   `docs/ways-of-working/tickets.md`: pack small follow-ups into one item.
+
+## 2026-12-01 — mega-refactor-077k-reactor-monkey-blue-ball
+
+- Summary: squash-merged PR #428 as `3639d73ab` (branch ticket #427 closed). From a player comment: the calm Reactor
+  Monkey ball glows Cherenkov blue (`0058F8`, `3CBCFC`, `00FCFC`) in place of green, in the thrown ball, its
+  explosion and the held ball. Owner additions: the monkey's death explosion (`ReactorMonkey3` `blast`,
+  `blow_apart`) in his body colors (`D800CC`, `F8B8F8`); `TubeBeamerV2` stops its beam at the block on the frame it
+  reaches it (before, one more tile was drawn inside the block for one frame). Recolors by Claude Fable 5.2.
+  `ReactorMonkey.png` patched in place (that atlas does not repack with `Basic`); the other 3 atlases repacked.
+- Contract check: CI green; owner play checks passed (both monkeys, the death, the giga laser in normal and hard).
+  Region check of the 4 atlases; `TubeBeamerV2Test` cases mutation-checked.
+- Open: a beam that hits a target in the middle of a tile still shows its last tile up to 31 px past it (branch
+  `docs/NOTES.md`; no owner decision yet).

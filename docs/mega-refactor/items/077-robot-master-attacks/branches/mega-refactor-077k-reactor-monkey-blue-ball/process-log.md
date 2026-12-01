@@ -2,11 +2,11 @@
 
 ## Status
 
-- State: active
+- State: merged
 - Ticket: #427
 - Goal: the calm Reactor Monkey ball in Cherenkov blue (thrown ball, explosion, held ball), not green
 - Done: recolor, atlases, region check
-- Next: owner play test (PR)
+- Next: none
 - Blocked:
 
 ## Entries
