@@ -75,6 +75,7 @@ import com.megaman.maverick.game.world.body.getEntity
 import java.util.*
 import kotlin.math.abs
 import kotlin.math.ceil
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, IHazard, IDamagerEntity,
@@ -370,6 +371,22 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
     fun set(other: GameLine) {
         line.set(other)
     }
+
+    fun drawnDistanceTo(point: Vector2): Float {
+        val reflected = reflectingLaser?.drawnDistanceTo(point) ?: Float.MAX_VALUE
+        if (!isBeamDrawn()) return reflected
+        return min((damagerFixture.getShape() as GameLine).worldDistanceFromPoint(point), reflected)
+    }
+
+    fun drawnBeamOverlaps(area: GameRectangle): Boolean {
+        if (reflectingLaser?.drawnBeamOverlaps(area) == true) return true
+        if (!isBeamDrawn()) return false
+        val bounds = (damagerFixture.getShape() as GameLine)
+            .getBoundingRectangle(GameObjectPools.fetch(GameRectangle::class))
+        return bounds.overlaps(area)
+    }
+
+    private fun isBeamDrawn() = on && spriteOnDelay.isFinished()
 
     private fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)
