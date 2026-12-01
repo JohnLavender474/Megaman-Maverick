@@ -34,6 +34,12 @@ Answer to review item 45 (2026-10-22, verbatim):
 ## Decisions
 
 - F (2026-10-22, partial): a map property selects the render order: `legacy` (today's order; the value for existing maps), `default` (the order of the layers in the Tiled panel) or `custom` (an explicit order). The rest of F is still under discussion.
+- 2026-11-30 (owner accepted the recommendation, from the performance scan of that day; `master` `a86cd8531`): the
+  sort key of each layer bucket has a texture tie-break (`texture.textureObjectHandle`) before the insertion order,
+  where the draw order allows it. Today the key is only (section, value), then insertion order
+  (`GameSprite.kt:91`), so sprites at one priority mix the 97 atlas pages in entity order, and each texture change
+  flushes the `SpriteBatch`. Also look at the tile layers: `OrthogonalTiledMapRenderer` flushes at each tileset change
+  in a layer (up to 9 tilesets in a map, 4 in `TimberWoman`).
 
 ## Open questions
 
