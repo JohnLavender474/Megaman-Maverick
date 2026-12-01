@@ -9,8 +9,8 @@ file.
 
 ## Goal
 
-Put the `188a` art into the game and give `MechaDragon` its new fight: it lands on its side ledge, sweeps a flame
-breath, takes off again, and aims its fireball volley with the item `077` aim mix.
+Put the `188a` art into the game and give `MechaDragon` its new fight: it lands on its side ledge, sweeps a breath of
+fireballs, takes off again, and aims its fireball volley with the item `077` aim mix.
 The player sees legs on every pose, a grounded half of the fight and a panic mode under 25% health.
 
 ## Item
@@ -48,8 +48,10 @@ plan (`FightPlans.miniBossPlan`) needs no change: the dragon stays a mini boss w
   tell; panic below 25%; hard-mode rows.
 - New package `entities/bosses/mechadragon/`: `MechaDragonArt` (cell layout, anchors, the angle-to-frame map),
   `MechaDragonDirector` (move choice), `MechaDragonTuning` (normal, hard, panic rows).
-- New projectile `MechaDragonFlame` (`entities/projectiles/`).
-- `PlayerDamageNegotiator`: entries for `MechaDragon` and `MechaDragonFlame` (3 each).
+- The breath fires a stream of `SpitFireball`s, the projectile of the air volley (2026-11-30, owner request after
+  the play test). The first version had its own projectile `MechaDragonFlame`; it was removed with its test, its
+  damage entry and its `entity-tags.txt` line. Its frame `MechaDragonFlame.png` and atlas region stay, unused.
+- `PlayerDamageNegotiator`: entry for `MechaDragon` (3).
 - Map: objects `LeftLandTarget` and `RightLandTarget` in `children`, and the spawn props `left_land_target`,
   `right_land_target` on object `399`. New key `ConstKeys.LAND`.
 - README `CREDITS`: the Inferno Dragon entry with the original and the update.
@@ -67,12 +69,11 @@ plan (`FightPlans.miniBossPlan`) needs no change: the dragon stays a mini boss w
 
 | API | First caller |
 |---|---|
-| `TextureAsset.MECHA_DRAGON` | `MechaDragon.init`, `MechaDragonFlame.init` |
+| `TextureAsset.MECHA_DRAGON` | `MechaDragon.init` |
 | `ConstKeys.LAND` | `MechaDragon` spawn-prop names |
-| `MechaDragonArt` (anchors, `sweepCell`, `cellAt`, offsets) | `MechaDragon` (fixtures, sprite, flame spawn) |
+| `MechaDragonArt` (anchors, `sweepCell`, `cellAt`, offsets) | `MechaDragon` (fixtures, sprite, breath fireball spawn) |
 | `MechaDragonDirector.afterHover/afterBreath/chargeChanceAfter` | `MechaDragon.endHover`, `MechaDragon.endBreath` |
 | `MechaDragonTuning.of(hard, panic)` | `MechaDragon.tuning` |
-| `MechaDragonFlame` | `MechaDragon.emitFlame` |
 
 ## Affected areas and risks
 
@@ -94,7 +95,7 @@ entries of the dragon, or `InfernoMan_16x14_v3.tmx` (checked the branch folders 
 | Rule | Effect | Note |
 |------|--------|------|
 | `O1-R1` No global session state | no effect | Session reads go through `services`. |
-| `O1-R2` Components, not inheritance | no effect | `MechaDragonFlame` extends `AbstractProjectile`, as every projectile. |
+| `O1-R2` Components, not inheritance | no effect | The breath reuses `SpitFireball`; no new projectile. |
 | `O1-R3` No new fragile order | no effect | |
 | `O1-R4` Typed state, not property keys | no effect | One new map key (`land`), for map data. |
 | `O1-R5` Code only with a production caller | helps | Each new API has its caller (table above). |
@@ -119,9 +120,8 @@ entries of the dragon, or `InfernoMan_16x14_v3.tmx` (checked the branch folders 
 
 - [ ] `./gradlew engine:test` passes.
 - [ ] `./gradlew core:test` passes, with the new specs `MechaDragonDirectorTest`, `MechaDragonArtTest`,
-  `MechaDragonAtlasTest`, `MechaDragonFlameTest`, `MechaDragonTuningTest`.
-- [ ] `./gradlew core:smokeTest` passes (`MechaDragon` and `MechaDragonFlame` find every region in the real atlas;
-  `entity-tags.txt` lists `MechaDragonFlame`).
+  `MechaDragonAtlasTest`, `MechaDragonTuningTest`.
+- [ ] `./gradlew core:smokeTest` passes (`MechaDragon` finds every region in the real atlas).
 - [ ] `./gradlew lwjgl3:jar` builds; `detektMain core:verifyRandomRule` pass.
 - [ ] The atlas check script (`temp/dragon-code/check_atlas.py`, not committed): every region equals its source strip
   pixel for pixel.
@@ -135,8 +135,9 @@ From the worktree. `room8` is the room above the dragon room (it holds player sp
 1. `./run-mega-man-maverick-alpha.sh --level INFERNO_MAN --room room8 --heartTanks all --healthTanks all`: the
    dragon flies in with legs that dangle, hovers and spits volleys (ball 1 at you; below 50% health
    also ball 2 ahead of you; below 25% also ball 3 near you). Within 2 hovers it flies over its own ledge, hangs with legs out, stomps down (screen shake), no lava
-   drips. It sweeps its flame breath from high to low; under its chin (near half of the center block) and the far
-   ledge are safe. It never chomps. Then it breathes again or crouches and takes off. The charge uses the high lane only, after
+   drips. It sweeps its breath from high to low: a stream of fireballs (the volley's
+   fireballs), one at each drawn head angle, with gaps to jump or slide through; under its chin (near half of the
+   center block) is safe. It never chomps. Then it breathes again or crouches and takes off. The charge uses the high lane only, after
    a tell (fast wing beats, a short drift back, a roar); the first charge comes in the 2nd air cycle or later. Below 25% health it roars once and the breath sweeps back
    up. The legs hurt you on its ledge. The fight ends and the gate opens.
 2. `./run-mega-man-maverick-alpha.sh --level INFERNO_MAN --room room8 --heartTanks all --healthTanks all --difficulty hard`:
@@ -154,7 +155,8 @@ From the worktree. `room8` is the room above the dragon room (it holds player sp
 ## Intended changes
 
 - Legs on every pose; the airborne sprite is 8x9 tiles (top edge as before), the grounded sprite 8x8 on the ledge.
-- New moves: landing stomp, sweeping flame breath, takeoff. The lava drips and the chin chomp were removed at the
+- New moves: landing stomp, sweeping breath of fireballs (`SpitFireball`, one every 0.24 s, 0.18 s in hard),
+  takeoff. The lava drips and the chin chomp were removed at the
   owner's request after the play test (2026-11-30); the `chomp` frames stay in the atlas, unused.
 - The volley aims with the `077` mix (current, lead about 1 s, near) in place of a 10 degree spread.
 - The charge uses the high lane only and has a tell.

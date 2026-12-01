@@ -36,6 +36,33 @@ class MechaDragonTuningTest : DescribeSpec({
             }
         }
 
+        it("breath fireballs: one every 0.24 s in normal and 0.18 s in hard, at the volley speed of 10 tiles/s") {
+            val normal = MechaDragonTuning.of(hard = false, panic = false)
+            val hard = MechaDragonTuning.of(hard = true, panic = false)
+            normal.breathShotGap shouldBe 0.24f
+            hard.breathShotGap shouldBe 0.18f
+            normal.breathShotSpeed shouldBe 10f
+            hard.breathShotSpeed shouldBe 10f
+        }
+
+        it("breath fireballs: the sweep turns 15 degrees between 2 shots in every row, one shot per drawn angle") {
+            listOf(false, true).forEach { hard ->
+                listOf(false, true).forEach { panic ->
+                    val row = MechaDragonTuning.of(hard = hard, panic = panic)
+                    (75f * row.breathShotGap / row.sweepDur) shouldBe (15f plusOrMinus 0.001f)
+                }
+            }
+        }
+
+        it("panic keeps the breath fireball gap and speed") {
+            listOf(false, true).forEach { hard ->
+                val base = MechaDragonTuning.of(hard = hard, panic = false)
+                val panic = MechaDragonTuning.of(hard = hard, panic = true)
+                panic.breathShotGap shouldBe base.breathShotGap
+                panic.breathShotSpeed shouldBe base.breathShotSpeed
+            }
+        }
+
         it("keeps the old charge wait of 1 to 2 s in normal mode") {
             val row = MechaDragonTuning.of(hard = false, panic = false)
             row.chargeTellMinDur shouldBe 1f

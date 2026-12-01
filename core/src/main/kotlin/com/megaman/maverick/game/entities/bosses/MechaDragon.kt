@@ -67,7 +67,6 @@ import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
 import com.megaman.maverick.game.entities.explosions.IceShard
 import com.megaman.maverick.game.entities.hazards.SmallIceCube
 import com.megaman.maverick.game.entities.projectiles.Axe
-import com.megaman.maverick.game.entities.projectiles.MechaDragonFlame
 import com.megaman.maverick.game.entities.projectiles.SlashWave
 import com.megaman.maverick.game.entities.projectiles.SpitFireball
 import com.megaman.maverick.game.events.EventType
@@ -132,8 +131,6 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         private const val SWEEP_HOLD_DUR = 0.25f
         private const val BREATH_END_FRAME_DUR = 0.15f
         private const val BREATH_IDLE_DUR = 0.4f
-        private const val FLAME_GAP = 0.05f
-        private const val FLAME_SPEED = 11f
 
         private const val TAKEOFF_RISE_SPEED = 8f
 
@@ -262,7 +259,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
     private var breathPhase = BreathPhase.WINDUP
     private var takeoffPhase = TakeoffPhase.CROUCH
     private var sweepAngle = SWEEP_START_ANGLE
-    private val flameTimer = Timer(FLAME_GAP)
+    private val breathShotTimer = Timer()
 
     private val windupDurs = Array<Float>()
     private lateinit var windupAnimation: Animation
@@ -669,12 +666,13 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
             BreathPhase.WINDUP -> if (phaseTimer.isFinished()) {
                 breathPhase = BreathPhase.SWEEP
                 phaseTimer.resetDuration(tuning.sweepDur)
-                flameTimer.setToEnd()
+                breathShotTimer.resetDuration(tuning.breathShotGap)
+                breathShotTimer.setToEnd()
                 requestToPlaySound(SoundAsset.FLAMETHROWER_SOUND, false)
             }
             BreathPhase.SWEEP -> {
                 sweepAngle = MathUtils.lerp(SWEEP_START_ANGLE, SWEEP_END_ANGLE, phaseTimer.getRatio())
-                emitFlames(delta)
+                spitBreathFireballs(delta)
                 if (phaseTimer.isFinished()) {
                     breathPhase = BreathPhase.HOLD
                     phaseTimer.resetDuration(SWEEP_HOLD_DUR)
@@ -682,7 +680,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
             }
             BreathPhase.HOLD -> {
                 sweepAngle = SWEEP_END_ANGLE
-                emitFlames(delta)
+                spitBreathFireballs(delta)
                 if (phaseTimer.isFinished()) {
                     if (tuning.returnSweep) {
                         breathPhase = BreathPhase.RETURN
@@ -692,7 +690,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
             }
             BreathPhase.RETURN -> {
                 sweepAngle = MathUtils.lerp(SWEEP_END_ANGLE, SWEEP_START_ANGLE, phaseTimer.getRatio())
-                emitFlames(delta)
+                spitBreathFireballs(delta)
                 if (phaseTimer.isFinished()) endSweep()
             }
             BreathPhase.END -> if (phaseTimer.isFinished()) {
@@ -717,10 +715,10 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         }
     }
 
-    private fun emitFlames(delta: Float) {
-        flameTimer.update(delta)
-        if (!flameTimer.isFinished()) return
-        flameTimer.reset()
+    private fun spitBreathFireballs(delta: Float) {
+        breathShotTimer.update(delta)
+        if (!breathShotTimer.isFinished()) return
+        breathShotTimer.reset()
 
         val cell = MechaDragonArt.sweepCell(sweepAngle)
         val spawn = MechaDragonArt.pixelOffset(
@@ -732,10 +730,10 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         val trajectory = GameObjectPools.fetch(Vector2::class).set(
             MathUtils.cosDeg(sweepAngle) * facing.value,
             MathUtils.sinDeg(sweepAngle)
-        ).scl(FLAME_SPEED * ConstVals.PPM)
+        ).scl(tuning.breathShotSpeed * ConstVals.PPM)
 
-        val flame = MegaEntityFactory.fetch(MechaDragonFlame::class)!!
-        flame.spawn(
+        val fireball = MegaEntityFactory.fetch(SpitFireball::class)!!
+        fireball.spawn(
             props(
                 ConstKeys.OWNER pairTo this,
                 ConstKeys.POSITION pairTo spawn,

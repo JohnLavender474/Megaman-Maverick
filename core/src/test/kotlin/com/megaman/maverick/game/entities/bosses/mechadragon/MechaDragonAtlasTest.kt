@@ -2,7 +2,6 @@ package com.megaman.maverick.game.entities.bosses.mechadragon
 
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.bosses.MechaDragon
-import com.megaman.maverick.game.entities.projectiles.MechaDragonFlame
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
@@ -11,6 +10,7 @@ import javax.imageio.ImageIO
 
 private const val FRAMES_DIR = "../assets/sprites/frames/MechaDragon"
 private const val ASSETS_DIR = "../assets"
+private const val FLAME_REGION = "MechaDragonFlame"
 
 private class Strip(val rows: Int, val cols: Int, val cellWidth: Int, val cellHeight: Int)
 
@@ -66,7 +66,7 @@ class MechaDragonAtlasTest : DescribeSpec({
         }
 
         it("the flame puff strip has 4 cells of 16x16") {
-            val image = ImageIO.read(File("$FRAMES_DIR/${MechaDragonFlame.TAG}.png"))
+            val image = ImageIO.read(File("$FRAMES_DIR/$FLAME_REGION.png"))
             image.width shouldBe 4 * 16
             image.height shouldBe 16
         }
@@ -76,11 +76,11 @@ class MechaDragonAtlasTest : DescribeSpec({
             STRIPS.forEach { (key, strip) ->
                 withClue(key) { regions["${MechaDragon.TAG}/$key"] shouldBe (strip.cols * strip.cellWidth to strip.rows * strip.cellHeight) }
             }
-            regions[MechaDragonFlame.TAG] shouldBe (64 to 16)
+            regions[FLAME_REGION] shouldBe (64 to 16)
         }
 
         it("the atlas holds nothing else, so a stale region cannot hide a missing frame") {
-            atlasRegions().keys shouldBe (STRIPS.keys.map { "${MechaDragon.TAG}/$it" } + MechaDragonFlame.TAG).toSet()
+            atlasRegions().keys shouldBe (STRIPS.keys.map { "${MechaDragon.TAG}/$it" } + FLAME_REGION).toSet()
         }
     }
 })

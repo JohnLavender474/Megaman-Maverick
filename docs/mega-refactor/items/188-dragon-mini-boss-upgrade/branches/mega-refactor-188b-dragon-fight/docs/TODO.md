@@ -5,8 +5,6 @@
 - Play test (checks 1 to 3 of the contract) and the CI result of the PR (Gradle could not run in the cloud).
 - The owner can repack `MechaDragon.tps` and `Bosses1.tps` with TexturePacker on a laptop (`Basic`): `Bosses1` then
   drops the old, unused `MechaDragon/...` regions.
-- Flame breath sweep: owner: "a bit cool, but the implementation leaves much to be desired: would be better to shoot
-  more instances of the same flames he usually shoots". Not done yet (owner note of the play test, 2026-11-30).
 
 ## Backlog candidates
 
