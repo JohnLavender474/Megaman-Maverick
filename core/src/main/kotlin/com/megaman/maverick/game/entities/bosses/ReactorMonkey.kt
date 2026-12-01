@@ -671,7 +671,8 @@ class ReactorMonkey(services: MegaServices) :
         }
         clearBalls()
 
-        if (megaHeartTank != null && !services.gameState.containsHeartTank(megaHeartTank!!)) {
+        val defeatFinished = defeated && defeatTimer.isFinished()
+        if (defeatFinished && megaHeartTank != null && !services.gameState.containsHeartTank(megaHeartTank!!)) {
             val heartTank = MegaEntityFactory.fetch(HeartTank::class)!!
             heartTank.spawn(props(ConstKeys.POSITION pairTo body.getCenter(), ConstKeys.VALUE pairTo megaHeartTank!!))
         }
