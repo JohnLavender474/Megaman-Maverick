@@ -5,7 +5,7 @@
 - State: active
 - Goal: MechaDragon fight code: legs, standing sweeping flame breath, stomp landing and takeoff, chin chomp, aimed volley, high-lane charge, panic return sweep; atlas and credits for the 188a art; tests.
 - Done: implementation (atlas, map points, `MechaDragon` moves, `MechaDragonFlame`, damage entries, tests, credits); branch folder created inside this branch (stacked on `mega-refactor-188a-dragon-moves-art`, which holds the art); `ITEMS.md` row and the item `ITEM.md` branch list are added on `master` at the merge.
-- Next: owner play test (checks 1 to 3, `temp/play/`) and the review of PR #37 (with #36).
+- Next: owner play test (checks 1 to 3, `temp/play/`; also the look of the rigid legs of art round 4) and the review of PR #37 (with #36).
 - Blocked: no.
 
 ## Entries
@@ -44,3 +44,22 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
     cells) and 2 visual notes (hover target 3 legs below the ledge top, tail over the right gate) go to the play test.
 - `./gradlew core:test core:smokeTest detektMain` pass after the fixes.
 
+- Art round 4 (art agent: Claude Fable 5.2): rigid legs. Owner request: the legs are "too wormy" in look and motion;
+  the owner chose one fixed rigid leg pose per strip, with only a 1 to 2 px bob.
+  - All 14 strips of `assets/sprites/frames/MechaDragon/MechaDragon/` have new hind legs: blue hip joint, flat-sided
+    thigh plate with a light panel, blue knee hinge, straight shin strut, ankle cuff, paw. Sizes, cells, anchors and
+    the foot rows that the code reads (`FROZEN_FOOT_ROW` 133, `DEFEATED_FOOT_ROW` 135, ground row 127) are unchanged.
+    No code change.
+  - Legs that hold still: `fly`, `charging`, `fire1`, `fire2`, `init`, `frozen` (one pose; in the wing cycle the whole
+    leg is 0, 1, 1 px lower), `defeated` (one pose in all 4 cells), `stand` (both cells), `breath_windup`,
+    `breath_sweep`, `breath_end` (one braced pose in all 11 cells), `chomp` cells 1, 2, 4, `land` cells 1, 4.
+  - Legs that move on purpose: `land` cells 2 and 3 (the squat of the stomp; takeoff is the reverse), `chomp` cell 3
+    (the body is 2 px lower in the lunge), `turning` (side, three-quarter and front views of the same leg). In these
+    cells the feet stay planted and the thigh and shin keep their lengths.
+  - Atlas: `MechaDragon` repacked with the TexturePacker CLI 7.9.0 from `MechaDragon.tps` (`Basic`). The first atlas
+    was written by a script, so the layout changed (902x1852, was 1934x998). Check by script: 15 regions, the same
+    names and sizes, each region equal to its frame file, `MechaDragonFlame` unchanged.
+  - README credits: no change (the entry already names the hind legs and the model).
+  - Not run: Gradle, the game. CI is the check. Details: `docs/NOTES.md`, "Art round 4".
+  - Found, not changed: `assets/sprites/frames/Bosses1/MechaDragon/` holds 7 strips again (the merge of `master`
+    with the `188a` squash brought them back). No code and no atlas uses them; they are copies of the old art.

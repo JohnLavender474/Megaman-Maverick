@@ -58,6 +58,33 @@ Made by the implementation agent on 2026-11-26 within the approved design (the b
 - **`fireTimer`** is made once (the spawn made a new `Timer` and runnable); the spit time is checked by crossing.
   So `MechaDragon.kt` leaves the spawn allocation baseline.
 
+## Art round 4 (2026-11-30, art agent: Claude Fable 5.2): rigid legs
+
+- **Owner feedback:** the legs change shape and place from frame to frame and look "wormy". The owner chose one fixed
+  rigid leg pose per strip, with only a 1 to 2 px bob that follows the body.
+- **Leg design (all strips):** blue hip joint (round), thigh plate with flat sides and a light panel, blue knee
+  hinge, straight shin strut, ankle cuff (the cuff of the grounded feet), paw with 3 claws. The far leg is the same
+  shape in plain dark green. The side-view leg of the airborne strips and of `stand` is the same drawing; only the
+  foot differs (hanging paw, flat paw).
+- **This replaces the leg text of the `188a` notes** (rounds 1 to 3: the sway per cell, the limp `defeated` legs, the
+  lowest opaque rows). New lowest opaque rows: `fly`, `charging`, `fire2` 133, 134, 134, 133, 134, 134; `fire1` 134,
+  134, 133, 134, 134, 133, 134, 134, 133, 134; `init`, `frozen` 133; `defeated` 135; `turning` 136 (was 138);
+  grounded strips 127.
+- **Bob:** the body below the wings does not move in the wing cycle, so the whole leg moves as one piece: 0 px with
+  the wings up, 1 px lower in the 2 other wing poses.
+- **Grounded strips:** the feet and cuffs are the old pixels. `land` and `chomp` now use the feet of `stand` at the
+  same place in every cell (they slid by up to 3 px before). `stand`, `land` cells 1 and 4 and `chomp` cells 1, 2, 4
+  share one leg drawing. The breath strips keep the braced wide stance: the rear leg bent, the front leg straight.
+- **Moving legs kept on purpose:** `land` cells 2 and 3 (squat), `chomp` cell 3 (body 2 px lower), `turning` (3
+  views). The thigh and the shin keep their lengths; the knee angle changes.
+- **Method:** the airborne cells are rebuilt from the original legless cells (git `f1ef28b15^`, with the round-1
+  palette snap). In the grounded cells the old legs are removed by a flood mask and the body behind them is filled
+  from the same legless cells, shifted to the body. Outside the leg area no pixel changed (checked by script).
+- **Checks** (`temp/dragon-legs/check.py`, `check_atlas.py`): sizes, alpha 0 or 255, no new color, changes only in
+  the leg area, the legs equal across the cells listed above, mirrors of `turning`, the foot rows of the code.
+- **Scripts and previews:** `temp/dragon-legs/` (`lib.py`, `rig.py`, `rig2.py`, `ground.py`, `build.py`;
+  `previews/<strip>_before_after.png`, `previews/fly_after.gif`).
+
 ## For the play test
 
 - The stomp shake strength (0.005 tile, as `D1000`), the drip timing and the pocket width are first guesses.
