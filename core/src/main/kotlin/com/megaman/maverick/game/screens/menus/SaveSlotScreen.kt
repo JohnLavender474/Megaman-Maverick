@@ -35,7 +35,7 @@ class SaveSlotScreen(game: MegamanMaverickGame, private val mode: SaveSlotScreen
         private const val YES = "YES"
         private const val NO = "NO"
         private const val BKG_REG_KEY = "menu_screen_bkg_v2"
-        private const val TITLE_ROW = 11f
+        private const val TITLE_ROW = 11.6f
         private const val TEXT_ROW_START = 9f
         private const val TEXT_X = 2.5f
         private const val ARROW_OFFSET_X = -0.5f
