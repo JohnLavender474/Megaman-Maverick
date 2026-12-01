@@ -143,6 +143,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
             "fire2" pairTo gdxArrayOf(0, 3),
             "charging" pairTo gdxArrayOf(0, 3),
             "charge_fire" pairTo gdxArrayOf(0, 3),
+            "charge_roar" pairTo gdxArrayOf(0, 3),
             "frozen" pairTo gdxArrayOf(0)
         )
 
@@ -154,6 +155,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
             "turning" pairTo AnimationDef(5, 1, 0.1f, false),
             "charging" pairTo AnimationDef(3, 2, 0.05f, true),
             "charge_fire" pairTo AnimationDef(3, 2, 0.05f, true),
+            "charge_roar" pairTo AnimationDef(3, 2, 0.05f, true),
             "defeated" pairTo AnimationDef(2, 2, 0.1f, true),
             "frozen" pairTo AnimationDef(),
         )
@@ -652,8 +654,8 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
                         MechaDragonState.INIT -> if (isTargetReached(currentTarget)) "init" else "fly"
                         MechaDragonState.CHARGE_TO_OTHER_SIDE -> when {
                             chargeState == ProcessState.BEGIN -> "fly"
-                            panic && chargeState == ProcessState.CONTINUE && beginChargeDelay.isFinished() ->
-                                "charge_fire"
+                            chargeState == ProcessState.CONTINUE && !beginChargeDelay.isFinished() -> "charge_roar"
+                            panic && chargeState == ProcessState.CONTINUE -> "charge_fire"
                             else -> "charging"
                         }
                         MechaDragonState.TURNING_AROUND -> "turning"

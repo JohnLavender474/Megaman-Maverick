@@ -49,3 +49,8 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   with no braces: no `CODE_STYLE.md` rule, left as is; (F5) the hard gap is hard to see: the `play-2.sh` text now asks
   for a ball count per crossing. No code fix, so no second review.
 - Play scripts in `temp/play/` (worktree). PR #430 marked ready for review.
+- Play round 1 (owner): the charge tell roared with a closed mouth. Owner chose "open the mouth" over "drop the
+  roar". New strip `charge_roar` = the `charging` cells with the open-jaw head of `fire1` cell 8, no flame (same
+  patch as `charge_fire`; generator `temp/193a-art/roar/make_charge_roar.py`, art check PASS). It plays for the whole
+  `CONTINUE` wait; then `charge_fire` (panic) or `charging`. `MechaDragon` atlas repacked: 14 of 14 regions equal,
+  `charge_roar` new. `MechaDragonAtlasTest` lists it. No Gradle run (play round, `gameplay.md`).
