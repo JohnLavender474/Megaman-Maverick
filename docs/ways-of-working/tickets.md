@@ -77,6 +77,10 @@ Two more labels can go on any kind of ticket (owner, 2026-11-30):
 - **Bug ticket body:** a list with `verified`, `area`, `gameplay-change`, `found-by` and the related items, then the
   sections `Where`, `What happens`, `What should happen`, `How to reproduce`, and optional `Notes`. The resolution is
   the closing pull request or commit; add a comment when it is not obvious.
+- **One parent issue per kind of bug, one sub-issue per stage** (owner, 2026-12-01). A bug kind that shows up in
+  many stages (for example visible background switches, #425) has one parent issue. Each sub-issue covers one whole
+  stage and fixes every case of that kind there. A new case goes into its stage's sub-issue as a comment; make a new
+  sub-issue only for a stage that has none yet.
 - **A ticket is not a branch-only file**, so a branch can file a ticket at once, also a bug it finds or a backlog idea.
   A new mega-refactor item still needs its folder on `master` (see "New item" in `docs/mega-refactor/CLAUDE.md`).
 - The rules for the content of a bug (when to fold it into an item, when to fix it alone) are in
