@@ -6,8 +6,8 @@
 - Ticket: #250
 - Goal: hold-to-aim axe throw with a dotted arc, on a generic per-player weapon windup
 - Brief: in chat (2026-11-26)
-- Done: planning; implementation groups A to D; CI green at `32bc4d1`
-- Next: owner play test and review on draft PR https://github.com/JohnLavender474/Megaman-Maverick/pull/31
+- Done: planning; implementation groups A to D; merged `master` (2026-11-30); CI task set green locally
+- Next: owner play test and review on the new PR (PR #31 closed by the branch rename)
 - Blocked:
 
 ## Entries
@@ -39,3 +39,13 @@
   docs renamed to match.
 - Merged `origin/master`. Conflicts: `docs/mega-refactor/ITEMS.md` (deleted on `master`, retired by the tickets;
   taken as deleted) and `objectives/O9-player-experience.md` (items table; kept both sides, row as `191`).
+
+## 2026-11-30
+
+- PR #31 was closed by GitHub when the branch rename deleted its head `mega-refactor-188a-axe-windup-throw`; the
+  log entry of 2026-11-29 that says "PR #31 kept" is wrong. A new PR replaces it.
+- Merged `origin/master` (32 commits). One conflict: `objectives/O9-player-experience.md` items table; kept both
+  rows (`191`, `192`).
+- Local run of the CI task set on the merge (`engine:test core:test core:smokeTest detektMain core:verifyRandomRule
+  lwjgl3:jar lost-memories-desktop:jar`, Corretto 17): pass.
+- The play scripts of `temp/play/` were in the cloud session only; the PR gives the commands.
