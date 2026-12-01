@@ -59,3 +59,4 @@
 - `run_axe_hold.png` added to `Megaman_v3_Axe` and repacked (`Basic`); every old region keeps its name and pixels.
 - Code: the axe look gives `run_axe_hold` (looping) on a run while holding; on release the run throw starts at the
   throw frame. README credit added.
+- Owner play check of the run with the axe held (hold, release while running, tap while running): pass.
