@@ -1,6 +1,6 @@
 # 021: Entity registry with stable readable IDs and aliases
 
-- Status: planned
+- Ticket: #61
 - Type: refactor
 - Objectives: `O7`, `O3`
 - Depends on: none

@@ -1,6 +1,6 @@
 # 042: Split god classes and extract reusable motion and attack components
 
-- Status: planned
+- Ticket: #82
 - Type: refactor
 - Objectives: `O1`, `O4`
 - Depends on: none

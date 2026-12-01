@@ -1,6 +1,6 @@
 # 168: `allowRotation` off in the TexturePacker projects
 
-- Status: idea
+- Ticket: #208
 - Type: tooling
 - Objectives: `O6`
 - Depends on: none

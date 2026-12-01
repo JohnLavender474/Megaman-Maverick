@@ -1,6 +1,6 @@
 # 034: Persisted settings file
 
-- Status: planned
+- Ticket: #74
 - Type: feature
 - Objectives: `O9`
 - Depends on: `007`

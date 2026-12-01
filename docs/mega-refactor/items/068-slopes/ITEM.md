@@ -1,6 +1,6 @@
 # 068: Floor slopes for extra levels
 
-- Status: done
+- Ticket: #108
 - Type: feature
 - Objectives: `O8`, `O4`
 - Depends on: none

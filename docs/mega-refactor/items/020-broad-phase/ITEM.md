@@ -1,6 +1,6 @@
 # 020: Cheaper broad phase with stable contact order
 
-- Status: planned
+- Ticket: #60
 - Type: refactor
 - Objectives: `O5`, `O2`
 - Depends on: none
@@ -36,6 +36,16 @@ Answer to review item 19 (2026-10-22, verbatim):
   follow-up".
 - 2026-10-25: not now. The owner put this item on hold to work on more pressing items. The scan and the options in
   `NOTES.md` stay valid until the code changes; check the line numbers again before the work starts.
+- 2026-11-30 (owner accepted the recommendation, from the performance scan of that day): add 3 findings to the
+  scope (`master` `a86cd8531`):
+  - The world container queries in `WorldSystem.kt:352-357,411-416,429-435` use `floor(min)..ceil(max)`, but
+    `SimpleGridWorldContainer.addBody/addFixture` (`:48-51`) inserts up to `floor(adjustedMax)`. So a query can scan
+    1 extra column and 1 extra row (4 cells in place of 1 for a 1×1-tile fixture). Check it, and use the insert math
+    in the query.
+  - `priorContactSet.addAll(currentContactSet)` then `clear()` after each cycle (`WorldSystem.kt:385-394`) hashes
+    every contact again. Swap the 2 references.
+  - `Body.forEachFixture` (`Body.kt:139-141`) walks an `OrderedMap` of `OrderedSet`s 3 times per body per cycle.
+    Keep a flat `Array<IFixture>` next to it for iteration.
 
 ## Open questions
 

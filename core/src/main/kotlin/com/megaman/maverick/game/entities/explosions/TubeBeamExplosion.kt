@@ -50,6 +50,8 @@ class TubeBeamExplosion(services: MegaServices) : MegaGameEntity(services), IBod
         const val TAG = "TubeBeamExplosion"
         private const val ANIM_FRAME_DUR = 0.05f
         private const val EXPLOSION_DUR = 0.2f
+        private const val SPRITE_SIZE = 2f
+        private const val IMPACT_REGION = "TubeBeamerV2/impact"
         private var region: TextureRegion? = null
     }
 
@@ -59,7 +61,7 @@ class TubeBeamExplosion(services: MegaServices) : MegaGameEntity(services), IBod
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
-        if (region == null) region = services.assets.getTextureRegion(TextureAsset.EXPLOSIONS_1.source, TAG)
+        if (region == null) region = services.assets.getTextureRegion(TextureAsset.TUBE_BEAMER_V2.source, IMPACT_REGION)
         super.init()
         addComponent(defineBodyComponent())
         addComponent(defineUpdatablesComponent())
@@ -104,14 +106,14 @@ class TubeBeamExplosion(services: MegaServices) : MegaGameEntity(services), IBod
 
     private fun defineSpritesComponent(): SpritesComponent {
         val sprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 15))
-        sprite.setSize(4.5f * ConstVals.PPM)
+        sprite.setSize(SPRITE_SIZE * ConstVals.PPM)
         val component = SpritesComponent(sprite)
         component.putPreProcess { _, _ -> sprite.setCenter(body.getCenter()) }
         return component
     }
 
     private fun defineAnimationsComponent(): AnimationsComponent {
-        val animation = Animation(region!!, 2, 2, ANIM_FRAME_DUR, false)
+        val animation = Animation(region!!, 1, 4, ANIM_FRAME_DUR, false)
         val animator = Animator(animation)
         return AnimationsComponent(this, animator)
     }

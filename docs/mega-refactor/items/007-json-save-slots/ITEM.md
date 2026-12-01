@@ -1,6 +1,6 @@
 # 007: JSON save slots
 
-- Status: active
+- Ticket: #47
 - Type: feature
 - Objectives: `O9`
 - Depends on: none

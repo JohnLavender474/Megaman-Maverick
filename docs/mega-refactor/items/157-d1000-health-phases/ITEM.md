@@ -1,6 +1,6 @@
 # 157: D-1000 overdrive on the shared boss health phases
 
-- Status: idea
+- Ticket: #197
 - Type: refactor
 - Objectives: `O1`, `O4`
 - Depends on: none

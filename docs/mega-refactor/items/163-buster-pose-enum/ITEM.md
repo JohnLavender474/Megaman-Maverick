@@ -1,6 +1,6 @@
 # 163: One shot pose in `PlayerBuster`
 
-- Status: idea
+- Ticket: #203
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none

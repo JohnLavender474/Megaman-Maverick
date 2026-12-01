@@ -1,6 +1,6 @@
 # 090: Branch name in the game window title
 
-- Status: planned
+- Ticket: #130
 - Type: tooling
 - Objectives: `O6`
 - Depends on: none

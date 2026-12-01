@@ -1,6 +1,6 @@
 # 158: A shared lead-aim helper for bosses
 
-- Status: idea
+- Ticket: #198
 - Type: refactor
 - Objectives: `O1`, `O4`
 - Depends on: none
@@ -21,4 +21,6 @@ Not approved. The branch `SCOPE.md` decides the final scope.
 
 ## Sources
 
+- 2026-11-30 (`077i` backlog candidate): `OrbAim` now has callers in `BigAssMaverickRobot`, `ElecDevil`,
+  `GlacierMan` and `ReactorMonkey`, so the condition "a second caller exists" is met.
 - From the `077a` backlog candidates (2026-11-15). The `ArenaPerimeter` reuse research of 2026-11-15 found no second caller for that class either; if one comes, the proposed shape is a `RectPerimeter` in `engine/.../common/shapes/`.

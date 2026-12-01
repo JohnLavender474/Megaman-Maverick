@@ -1,6 +1,6 @@
 # 051: X-style camera bounds, auto-scroll and other camera behaviors
 
-- Status: done
+- Ticket: #91
 - Type: feature
 - Objectives: `O4`, `O1`, `O2`
 - Depends on: none

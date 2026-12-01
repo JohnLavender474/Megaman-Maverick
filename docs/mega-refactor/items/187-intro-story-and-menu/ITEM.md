@@ -1,6 +1,6 @@
 # 187: Intro story screen and main menu overhaul
 
-- Status: active
+- Ticket: #226
 - Type: feature
 - Objectives: `O9`
 - Depends on: none

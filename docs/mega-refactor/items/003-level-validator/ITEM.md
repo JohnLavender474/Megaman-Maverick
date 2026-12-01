@@ -1,6 +1,6 @@
 # 003: Level content validator (local tool in `utils/`, CI test)
 
-- Status: planned
+- Ticket: #43
 - Type: tooling
 - Objectives: `O6`, `O7`
 - Depends on: `002`

@@ -1,6 +1,6 @@
 # 171: A shared ledge-walk helper for enemies
 
-- Status: idea
+- Ticket: #211
 - Type: refactor
 - Objectives: `O1`, `O4`
 - Depends on: none

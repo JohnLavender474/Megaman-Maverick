@@ -1,6 +1,6 @@
 # 121: Enemy clones of a playable character
 
-- Status: idea
+- Ticket: #161
 - Type: feature
 - Objectives: `O4`, `O8`
 - Depends on: `081`

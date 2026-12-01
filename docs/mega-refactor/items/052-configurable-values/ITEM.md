@@ -1,6 +1,6 @@
 # 052: Make values configurable
 
-- Status: idea
+- Ticket: #92
 - Type: refactor
 - Objectives: `O1`, `O7`
 - Depends on: none

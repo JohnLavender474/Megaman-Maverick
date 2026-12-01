@@ -1,6 +1,6 @@
 # 064: Entity instance identity: `id` and `group`
 
-- Status: done
+- Ticket: #104
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none

@@ -11,7 +11,7 @@ changes later, update this file and the brief, and ask the owner again.
 
 ## Item
 
-The item (`ITEMS.md` ID) and the parts of its `ITEM.md` that this branch takes, copied here in full.
+The item (its ID and ticket) and the parts of its `ITEM.md` that this branch takes, copied here in full.
 
 ## Current state
 

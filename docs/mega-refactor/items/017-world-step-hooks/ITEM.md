@@ -1,6 +1,6 @@
 # 017: Shared entity logic as systems and world-step hooks
 
-- Status: planned
+- Ticket: #57
 - Type: refactor
 - Objectives: `O1`, `O5`
 - Depends on: none

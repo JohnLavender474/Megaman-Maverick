@@ -1,6 +1,6 @@
 # 141: The sabre damage by slash kind and by target
 
-- Status: idea
+- Ticket: #181
 - Type: feature
 - Objectives: `O8`
 - Depends on: `081`

@@ -12,6 +12,7 @@ import com.maverick.game.engine.common.enums.Position
 import com.maverick.game.engine.common.enums.Size
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.extensions.objectMapOf
+import com.maverick.game.engine.common.extensions.stepped
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
@@ -45,7 +46,6 @@ import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.world.body.*
-import kotlin.math.floor
 
 class Sealion(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM), IAnimatedEntity,
     IFreezableEntity, IDrawableShapesEntity {
@@ -262,7 +262,7 @@ class Sealion(services: MegaServices) : AbstractEnemy(services, size = Size.MEDI
             when {
                 fadingOut -> {
                     val fadeOutTimer = timers["pout_fade_out"]
-                    val alpha = floor(fadeOutTimer.getRatio() * POUT_FADE_ALPHA_STEPS) / POUT_FADE_ALPHA_STEPS
+                    val alpha = fadeOutTimer.getRatio().stepped(POUT_FADE_ALPHA_STEPS)
                     sprite.setAlpha(1f - alpha)
                 }
 

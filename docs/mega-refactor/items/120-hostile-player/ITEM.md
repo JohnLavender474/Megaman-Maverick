@@ -1,6 +1,6 @@
 # 120: A player that turns hostile and comes back
 
-- Status: idea
+- Ticket: #160
 - Type: feature
 - Objectives: `O8`, `O2`
 - Depends on: `030`, `047c`, `047e`, `112`, `118`, `119`

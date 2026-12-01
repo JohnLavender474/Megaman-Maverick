@@ -1,6 +1,6 @@
 # 027: Non-null APIs instead of `!!`
 
-- Status: planned
+- Ticket: #67
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none

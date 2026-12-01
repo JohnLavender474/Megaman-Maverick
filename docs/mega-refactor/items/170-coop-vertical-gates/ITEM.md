@@ -1,6 +1,6 @@
 # 170: `UP` and `DOWN` gates in co-op
 
-- Status: idea
+- Ticket: #210
 - Type: feature
 - Objectives: `O2`, `O9`
 - Depends on: `047`

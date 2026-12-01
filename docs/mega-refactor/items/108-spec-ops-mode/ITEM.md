@@ -1,6 +1,6 @@
 # 108: Spec Ops co-op missions
 
-- Status: idea
+- Ticket: #148
 - Type: feature
 - Objectives: `O2`, `O8`
 - Depends on: `047`, `102`

@@ -1,6 +1,6 @@
 # 175: `LevelPlayers`: player spawns, deaths and slot respawn out of `MegaLevelScreen`
 
-- Status: idea
+- Ticket: #215
 - Type: refactor
 - Objectives: `O1`, `O2`
 - Depends on: none
