@@ -58,7 +58,7 @@ Not approved. The branch `SCOPE.md` decides the final scope.
 > more intricate death/dying animations.
 
 2026-12-01, after the play test of PR #416, about the Dr. Wily final fight: difficulty per mode, the blinking ship
-damage, and the look and feel of all 3 phases. The notes are in the draft `SCOPE.md` of `077j`, with bug #304.
+damage, and the look and feel of all 3 phases, and the player hidden behind the boss sprites. The notes are in the draft `SCOPE.md` of `077j`, with bug #304.
 
 ## Decisions
 

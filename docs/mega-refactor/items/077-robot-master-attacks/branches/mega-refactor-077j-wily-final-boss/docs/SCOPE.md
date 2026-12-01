@@ -35,6 +35,10 @@ From the play test of `fix/wily-final-boss-level-reset` (PR #416). Not done in t
    - the balls launched from the ship's mouth are weak (look and effect);
    - phase 2: the boss does not use its tentacles to their full potential;
    - phase 3: too repetitive, and the look and feel need refinement.
+4. **Player hidden behind the boss.** The ship and the capsule always draw over the player, so a player behind them
+   cannot see where they are. Find ideas to handle it. Owner's suggestion: the player's silhouette blinks at a fast
+   interval while the boss covers the player. This can apply to other cases in the game where a large sprite draws
+   over the player: the brief asks whether the branch makes it a shared draw rule or keeps it to this fight.
 
 The visible background change in the two rooms before the boss room is a level issue, not part of this branch: see
 bug #418 (`WILY_STAGE_3`, `room8` and `room9`).
