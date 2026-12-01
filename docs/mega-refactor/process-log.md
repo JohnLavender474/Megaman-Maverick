@@ -3308,3 +3308,15 @@ newest entry at the bottom.
 - Follow-up: item `187` stays open (#226): `187b` story screen, `187c` main menu; the art rework is listed in
   `ITEM.md`. `007a`, `185c` (`MainMenuScreen.kt`) and `188b` (`TextureAsset.kt`) meet this change when they take
   `master`.
+
+## 2026-11-30 — fix/reactor-monkey-heart-tank-reset
+
+- Summary: squash-merged PR #413 as `ee560feb3` (bug #402 closed). New `AbstractBoss.endDefeat()` runs the
+  `onDefeatEnd()` hook once, then `destroy()`; the defeat timer ends a defeat through it. The defeat orbs and the
+  `ReactorMonkey` Heart Tank E drop move from `onDestroy()` to `onDefeatEnd()`, so a `LEVEL_RESET` (a player death)
+  no longer spawns them. `MoonHead` keeps its own `destroy()` in `breakApart()` (`078h`), with a comment.
+- Contract check: CI green on `6741ba966`; owner play checks passed (Reactor Man mini-boss death and win, Desert Man
+  orbs). `core:test`, `core:smokeTest` and `lwjgl3:jar` pass on `master` after the squash.
+- Open: `WilyFinalBoss.onDestroy()` spawns `DrWily` on a depleted phase 3 health, so a player death during its defeat
+  can do the same; not filed yet.
+- Branch temp files kept in `temp/reactor-monkey-heart-tank-reset-worktree-temp/`.
