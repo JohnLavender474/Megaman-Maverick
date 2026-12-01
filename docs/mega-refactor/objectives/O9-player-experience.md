@@ -100,6 +100,7 @@ Audit of `master` at `30d88f0b7`, 2026-11-01. Counts are `grep` or script result
 | `187` | active | [Intro story screen and main menu overhaul](../items/187-intro-story-and-menu/ITEM.md) (main) |
 | `189` | planned | [Villain and dog boss fight (two phases)](../items/189-villain-and-dog-fight/ITEM.md) |
 | `190` | active | [Rush in the game: Rush abilities call Rush down to join Mega Man](../items/190-rush/ITEM.md) |
+| `191` | active | [Hold-to-aim axe throw on a generic weapon windup](../items/191-axe-windup-throw/ITEM.md) (main) |
 | `192` | idea | [NES grid draw sizes for shared entity sprites](../items/192-nes-grid-draw-sizes-for-shared-entity-sp/ITEM.md) (main) |
 
 ## Gaps with no item
