@@ -85,6 +85,22 @@ Made by the implementation agent on 2026-11-26 within the approved design (the b
 - **Scripts and previews:** `temp/dragon-legs/` (`lib.py`, `rig.py`, `rig2.py`, `ground.py`, `build.py`;
   `previews/<strip>_before_after.png`, `previews/fly_after.gif`).
 
+## Art round 5 (2026-11-30, art agent: Claude Fable 5.2): the old leg shape, held still
+
+- **Owner feedback on round 4:** the thigh plate over a thin strut reads as a chicken drumstick; the shape of the
+  older legs was better. Round 5 drops the round-4 design. The text of "Art round 4" on the leg design, the method of
+  the leg drawing and the `turning` foot row no longer holds; its text on the legless cells and the planted feet does.
+- **References (art before `9db0ca67c`):** air = old `fly` cell 1; `defeated` = old `defeated` cell 1; ground = old
+  `stand` cell 1. Each is cut out as a layer (the pixels that differ from the legless cell) and pasted on the legless
+  body of every target cell. The reference cells themselves come out equal to the old art, pixel for pixel.
+- **Lowest opaque rows:** `fly`, `charging`, `fire2` 133, 134, 134, 133, 134, 134; `fire1` 134, 134, 133, 134, 134,
+  133, 134, 134, 133, 134; `init`, `frozen` 133; `defeated` 135; `turning` 136, 138, 138, 138, 136; grounded 127.
+- **Moving cells:** `land` cells 2 and 3 and `chomp` cell 3 are the old drawings of these cells above row 111, on the
+  feet of `stand`. In `land` cell 3 the old feet were 2 px left and 1 px lower, so the short shins now meet the cuffs
+  2 px off; the squat hides it. `chomp` cell 2: the neck stays in front of the far thigh, as in the old cell.
+- **Scripts and previews:** `temp/dragon-legs/round5.py`, `check.py new5`; `previews/round5/<strip>_3col.png`
+  (before round 4, round 4, round 5) and `previews/round5/fly_3versions.gif`.
+
 ## For the play test
 
 - The stomp shake strength (0.005 tile, as `D1000`), the drip timing and the pocket width are first guesses.

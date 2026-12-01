@@ -5,7 +5,7 @@
 - State: active
 - Goal: MechaDragon fight code: legs, standing sweeping flame breath, stomp landing and takeoff, chin chomp, aimed volley, high-lane charge, panic return sweep; atlas and credits for the 188a art; tests.
 - Done: implementation (atlas, map points, `MechaDragon` moves, `MechaDragonFlame`, damage entries, tests, credits); branch folder created inside this branch (stacked on `mega-refactor-188a-dragon-moves-art`, which holds the art); `ITEMS.md` row and the item `ITEM.md` branch list are added on `master` at the merge.
-- Next: owner play test (checks 1 to 3, `temp/play/`; also the look of the rigid legs of art round 4) and the review of PR #37 (with #36).
+- Next: owner play test (checks 1 to 3, `temp/play/`; also the look of the still legs of art round 5) and the review of PR #37 (with #36).
 - Blocked: no.
 
 ## Entries
@@ -63,3 +63,22 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   - Not run: Gradle, the game. CI is the check. Details: `docs/NOTES.md`, "Art round 4".
   - Found, not changed: `assets/sprites/frames/Bosses1/MechaDragon/` holds 7 strips again (the merge of `master`
     with the `188a` squash brought them back). No code and no atlas uses them; they are copies of the old art.
+
+- Art round 5 (art agent: Claude Fable 5.2): the old leg shape, held still. Owner feedback on round 4 (`9db0ca67c`):
+  "Now his legs look like chicken drumsticks. The shape of the older legs was better."
+  - The round-4 leg design is gone. Every leg is again a drawing of the art before `9db0ca67c`, copied without a
+    change of shape:
+    - Air reference: old `fly` cell 1 (wings up, foot row 133). It is in every cell of `fly`, `charging`, `fire1`,
+      `fire2`, in `init` and `frozen`, and in `turning` cells 1 and 5 (3 px lower, with the body). In the wing cycle
+      the whole leg is 0, 1, 1 px lower.
+    - `defeated`: the limp legs of old `defeated` cell 1 in all 4 cells.
+    - Ground reference: old `stand` cell 1. It is in both `stand` cells, `land` cells 1 and 4 and `chomp` cells 1, 2
+      and 4.
+    - The breath strips are the old art again, pixel for pixel (their braced legs were already equal in all 11 cells).
+  - Motion kept on purpose, with the old drawings of these cells: `land` cells 2 and 3 (squat), `chomp` cell 3
+    (lunge), `turning` cells 2 to 4 (three-quarter and front views, the old cells unchanged). `land` and `chomp` keep
+    the planted feet of round 4 (the feet of `stand` in every cell).
+  - Unchanged from before round 4: sizes, cells, anchors, `FROZEN_FOOT_ROW` 133, `DEFEATED_FOOT_ROW` 135, ground row
+    127. No code change. Atlas repacked with the TexturePacker CLI from `MechaDragon.tps` (`Basic`), same check as
+    round 4.
+  - Not run: Gradle, the game. Previews: `temp/dragon-legs/previews/round5/`. Details: `docs/NOTES.md`, "Art round 5".
