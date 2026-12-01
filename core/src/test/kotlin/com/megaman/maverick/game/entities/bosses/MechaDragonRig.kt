@@ -20,6 +20,8 @@ const val DRAGON_ROOM_CENTER_Y = 8f
 const val DRAGON_LEFT_X = 10f
 const val DRAGON_RIGHT_X = 22f
 const val DRAGON_HOVER_Y = 7f
+const val DRAGON_HIGH_LANE_Y = DRAGON_HOVER_Y - 1f
+const val DRAGON_LOW_LANE_Y = DRAGON_HOVER_Y - 3f
 private const val BODY_CENTER_ABOVE_SPAWN = 2.5f
 
 class MechaDragonRig {
@@ -37,7 +39,13 @@ class MechaDragonRig {
         return obj
     }
 
-    fun spawn(bodyX: Float, bodyY: Float = DRAGON_HOVER_Y, firstTargetX: Float = bodyX, firstTargetY: Float = bodyY) {
+    fun spawn(
+        bodyX: Float,
+        bodyY: Float = DRAGON_HOVER_Y,
+        firstTargetX: Float = bodyX,
+        firstTargetY: Float = bodyY,
+        lowChargeLane: Boolean = false
+    ) {
         val bounds = GameRectangle().setSize(BOSS_RIG_PPM, BOSS_RIG_PPM)
             .setCenter((bodyX) * BOSS_RIG_PPM, (bodyY - BODY_CENTER_ABOVE_SPAWN) * BOSS_RIG_PPM) as GameRectangle
         val spawnProps = props(
@@ -51,9 +59,13 @@ class MechaDragonRig {
             "left_hover_target_2" pairTo target(DRAGON_LEFT_X, DRAGON_HOVER_Y + 2f),
             "right_hover_target_1" pairTo target(DRAGON_RIGHT_X, DRAGON_HOVER_Y),
             "right_hover_target_2" pairTo target(DRAGON_RIGHT_X, DRAGON_HOVER_Y + 2f),
-            "left_charge_target_1" pairTo target(DRAGON_LEFT_X, DRAGON_HOVER_Y - 1f),
-            "right_charge_target_1" pairTo target(DRAGON_RIGHT_X, DRAGON_HOVER_Y - 1f)
+            "left_charge_target_1" pairTo target(DRAGON_LEFT_X, DRAGON_HIGH_LANE_Y),
+            "right_charge_target_1" pairTo target(DRAGON_RIGHT_X, DRAGON_HIGH_LANE_Y)
         )
+        if (lowChargeLane) {
+            spawnProps.put("left_charge_target_2", target(DRAGON_LEFT_X, DRAGON_LOW_LANE_Y))
+            spawnProps.put("right_charge_target_2", target(DRAGON_RIGHT_X, DRAGON_LOW_LANE_Y))
+        }
         boss = MegaEntityFactory.fetch(MechaDragon::class)!!
         boss.spawn(spawnProps)
         rig.processSpawns()
