@@ -182,6 +182,5 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   - Owner play test of the round: passed. Then the owner accepted the open recommendations: unused art deleted,
     `MechaDragon` and `Projectiles2` repacked (checked by script), README credit lines trimmed. `Bosses1` not repacked
     (its frames folder drifted; see NOTES).
-  - Open: the original artist of the old fireball strip, for its credit line (asked the owner). The `art.md` rule
-    "an AI credit line ends at 'directed by the developer'" is a `master` doc; its commit on `master` waits for the
-    owner (patch: `temp/188b-dragon-fireball/art-md.patch` in the main checkout).
+  - Owner: Ansimuz drew the old fireball; the README entry is now "Inferno Dragon and its fireball". The `art.md`
+    rule "an AI credit line ends at 'directed by the developer'" went to `master` (`9ee0107ac`).

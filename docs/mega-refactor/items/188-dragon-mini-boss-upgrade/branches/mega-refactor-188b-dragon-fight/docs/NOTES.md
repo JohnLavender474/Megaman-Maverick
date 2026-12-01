@@ -17,7 +17,7 @@
   - Owner: redraw the fireballs to match "no rotated pixels". Choices: 11.25° steps (32 directions from 5 drawings
     and 90° turns and flips, as `ChargedShot` does with 45°); the flight snaps to the step; the volley spread is 1
     step (`SUBSEQUENT_FIRE_ANGLE_DIFF` 10 → 11.25). Art by Claude Fable 5.2 from the old `Projectiles2/SpitFireball`
-    strip (source of the old strip: not known; asked the owner). Frames: `frames/MechaDragon/SpitFireball/`.
+    strip (original by Ansimuz, owner 2026-12-01; credited under "Inferno Dragon and its fireball"). Frames: `frames/MechaDragon/SpitFireball/`.
   - Tests: `MechaDragonFixturesTest`, `MechaDragonSpitTest`, `SpitFireballDirectionTest` (32 directions, with a
     pixel check against the preview mapping); each was checked to fail on a broken copy of the code.
   - Owner accepted the recommendations (2026-12-01): unused art deleted and the `MechaDragon` and `Projectiles2`
