@@ -10,6 +10,7 @@ import com.badlogic.gdx.utils.OrderedMap
 import com.badlogic.gdx.utils.OrderedSet
 import com.maverick.game.engine.animations.Animation
 import com.maverick.game.engine.animations.AnimationsComponentBuilder
+import com.maverick.game.engine.animations.Animator
 import com.maverick.game.engine.animations.AnimatorBuilder
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.UtilMethods
@@ -24,6 +25,7 @@ import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameCircle
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.common.shapes.IGameShape2D
 import com.maverick.game.engine.common.time.TimeMarkedRunnable
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.damage.IDamagerEntity
@@ -111,11 +113,22 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         private const val FIRE_SPEED = 10f
         private const val FIRE_ANGLE_DELTA = 75f
 
-        private const val SUBSEQUENT_FIRE_ANGLE_DIFF = 10f
+        private const val SUBSEQUENT_FIRE_ANGLE_DIFF = 11.25f
 
         private const val SPRITE_WIDTH = 8f
         private const val SPRITE_HEIGHT = 9f
         private const val SPRITE_BOTTOM_BELOW_CENTER = 5f
+
+        private const val BODY_FIXTURE_SCALE = 0.9f
+
+        private val wingUpFrames = objectMapOf(
+            "init" pairTo gdxArrayOf(0),
+            "fly" pairTo gdxArrayOf(0, 3),
+            "fire1" pairTo gdxArrayOf(2, 5, 8),
+            "fire2" pairTo gdxArrayOf(0, 3),
+            "charging" pairTo gdxArrayOf(0, 3),
+            "frozen" pairTo gdxArrayOf(0)
+        )
 
         private val animDefs = orderedMapOf(
             "init" pairTo AnimationDef(),
@@ -135,6 +148,13 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
     private enum class MechaDragonState { INIT, HOVER_IN_PLACE, FLY_TO_TARGET, CHARGE_TO_OTHER_SIDE, TURNING_AROUND }
 
     private enum class RoomSide { LEFT, RIGHT }
+
+    private enum class HitPartActivity { ALWAYS, NOT_TURNING, TURNING, WING_UP }
+
+    private class HitPart(val offsetX: Float, val activity: HitPartActivity) {
+        val fixtures = Array<Fixture>()
+        val shieldFixtures = Array<Fixture>()
+    }
 
     override lateinit var facing: Facing
     override var frozen: Boolean
@@ -465,137 +485,102 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         val debugShapes = Array<() -> IDrawableShape?>()
         debugShapes.add { body.getBounds() }
 
-        val headDamagerFixture = Fixture(
-            body,
-            FixtureType.DAMAGER,
-            GameRectangle().setSize(1.5f * ConstVals.PPM, 2.5f * ConstVals.PPM)
-        )
-        headDamagerFixture.offsetFromBodyAttachment.y = 1.25f * ConstVals.PPM
-        body.addFixture(headDamagerFixture)
-        debugShapes.add { headDamagerFixture }
+        val hitParts = Array<HitPart>()
 
-        val headDamageableFixture = Fixture(
-            body,
-            FixtureType.DAMAGEABLE,
-            GameRectangle().setSize(1.5f * ConstVals.PPM, 2.5f * ConstVals.PPM)
-        )
-        headDamageableFixture.offsetFromBodyAttachment.y = 1.25f * ConstVals.PPM
-        body.addFixture(headDamageableFixture)
-        // debugShapes.add { headDamageableFixture }
+        fun addHitPart(
+            offsetX: Float,
+            offsetY: Float,
+            activity: HitPartActivity,
+            damagerShape: IGameShape2D,
+            damageableShape: GameRectangle?
+        ) {
+            val part = HitPart(offsetX * ConstVals.PPM, activity)
 
-        val neckDamagerFixture =
-            Fixture(body, FixtureType.DAMAGER, GameCircle().setRadius(ConstVals.PPM.toFloat()))
-        neckDamagerFixture.offsetFromBodyAttachment.y = 1.25f * ConstVals.PPM
-        body.addFixture(neckDamagerFixture)
-        debugShapes.add { neckDamagerFixture }
+            val damagerFixture = Fixture(body, FixtureType.DAMAGER, damagerShape)
+            damagerFixture.offsetFromBodyAttachment.y = offsetY * ConstVals.PPM
+            body.addFixture(damagerFixture)
+            part.fixtures.add(damagerFixture)
+            debugShapes.add { damagerFixture }
 
-        val neckDamageableFixture =
-            Fixture(body, FixtureType.DAMAGEABLE, GameRectangle().setSize(ConstVals.PPM.toFloat()))
-        neckDamageableFixture.offsetFromBodyAttachment.y = 1.25f * ConstVals.PPM
-        body.addFixture(neckDamageableFixture)
-        // debugShapes.add { neckDamageableFixture }
+            if (damageableShape != null) {
+                val damageableFixture = Fixture(body, FixtureType.DAMAGEABLE, damageableShape)
+                damageableFixture.offsetFromBodyAttachment.y = offsetY * ConstVals.PPM
+                body.addFixture(damageableFixture)
+                part.fixtures.add(damageableFixture)
 
-        val bodyDamagerFixture =
-            Fixture(body, FixtureType.DAMAGER, GameRectangle().setSize(2.5f * ConstVals.PPM, 6f * ConstVals.PPM))
-        body.addFixture(bodyDamagerFixture)
-        debugShapes.add { bodyDamagerFixture }
+                val bodyShape = GameRectangle().setSize(
+                    damageableShape.getWidth() * BODY_FIXTURE_SCALE,
+                    damageableShape.getHeight() * BODY_FIXTURE_SCALE
+                )
+                val bodyFixture = Fixture(body, FixtureType.BODY, bodyShape)
+                bodyFixture.offsetFromBodyAttachment.y = offsetY * ConstVals.PPM
+                body.addFixture(bodyFixture)
+                part.fixtures.add(bodyFixture)
 
-        val bodyDamageableFixture =
-            Fixture(body, FixtureType.DAMAGEABLE, GameRectangle().setSize(2.5f * ConstVals.PPM, 6f * ConstVals.PPM))
-        body.addFixture(bodyDamageableFixture)
-        // debugShapes.add { bodyDamageableFixture }
+                val shieldFixture = Fixture(body, FixtureType.SHIELD, damageableShape.copy())
+                shieldFixture.offsetFromBodyAttachment.y = offsetY * ConstVals.PPM
+                body.addFixture(shieldFixture)
+                part.shieldFixtures.add(shieldFixture)
+            }
 
-        val tailDamagerFixture1 = Fixture(
-            body, FixtureType.DAMAGER, GameRectangle().setSize(0.75f * ConstVals.PPM, 2f * ConstVals.PPM)
-        )
-        tailDamagerFixture1.offsetFromBodyAttachment.y = -1.25f * ConstVals.PPM
-        body.addFixture(tailDamagerFixture1)
-        debugShapes.add { tailDamagerFixture1 }
-
-        val tailDamageableFixture1 = Fixture(
-            body, FixtureType.DAMAGEABLE, GameRectangle().setSize(0.75f * ConstVals.PPM, 2f * ConstVals.PPM)
-        )
-        tailDamageableFixture1.offsetFromBodyAttachment.y = -1.25f * ConstVals.PPM
-        body.addFixture(tailDamageableFixture1)
-        // debugShapes.add { tailDamageableFixture1 }
-
-        val tailDamagerFixture2 = Fixture(
-            body,
-            FixtureType.DAMAGER,
-            GameRectangle().setSize(ConstVals.PPM.toFloat(), 0.5f * ConstVals.PPM)
-        )
-
-        tailDamagerFixture2.offsetFromBodyAttachment.y = -0.25f * ConstVals.PPM
-        body.addFixture(tailDamagerFixture2)
-        debugShapes.add { tailDamagerFixture2 }
-
-        val tailDamageableFixture2 = Fixture(
-            body,
-            FixtureType.DAMAGEABLE,
-            GameRectangle().setSize(ConstVals.PPM.toFloat(), 0.5f * ConstVals.PPM)
-        )
-        tailDamageableFixture2.offsetFromBodyAttachment.y = -0.25f * ConstVals.PPM
-        body.addFixture(tailDamageableFixture2)
-        // debugShapes.add { tailDamageableFixture2 }
-
-        val shieldFixtures = Array<Fixture>()
-        gdxArrayOf(
-            headDamageableFixture,
-            neckDamageableFixture,
-            tailDamageableFixture1,
-            tailDamageableFixture2,
-            bodyDamageableFixture
-        ).forEach { t ->
-            val bodyFixture1 = Fixture(
-                body = body,
-                type = FixtureType.BODY,
-                rawShape = t.rawShape.copy(),
-                offsetFromBodyAttachment = t.offsetFromBodyAttachment.cpy()
-            )
-            val width = bodyFixture1.getShape().getBoundingRectangle().getWidth() * 0.9f
-            val height = bodyFixture1.getShape().getBoundingRectangle().getHeight() * 0.9f
-            bodyFixture1.rawShape.setWithProps(props(ConstKeys.WIDTH pairTo width, ConstKeys.HEIGHT pairTo height))
-            body.addFixture(bodyFixture1)
-
-            val shieldFixture = Fixture(
-                body = body,
-                type = FixtureType.SHIELD,
-                rawShape = t.rawShape.copy(),
-                offsetFromBodyAttachment = t.offsetFromBodyAttachment.cpy()
-            )
-            body.addFixture(shieldFixture)
-            shieldFixtures.add(shieldFixture)
+            hitParts.add(part)
         }
 
+        fun rect(width: Float, height: Float) = GameRectangle().setSize(width * ConstVals.PPM, height * ConstVals.PPM)
+
+        addHitPart(2.625f, 1f, HitPartActivity.NOT_TURNING, rect(1.75f, 3f), rect(1.75f, 3f))
+        addHitPart(2f, 2.875f, HitPartActivity.NOT_TURNING, rect(1.5f, 0.75f), rect(1.5f, 0.75f))
+        addHitPart(
+            1f,
+            1.25f,
+            HitPartActivity.NOT_TURNING,
+            GameCircle().setRadius(ConstVals.PPM.toFloat()),
+            rect(1f, 1f)
+        )
+        addHitPart(0f, 0f, HitPartActivity.ALWAYS, rect(2.5f, 6f), rect(2.5f, 6f))
+        addHitPart(0.6875f, -2.125f, HitPartActivity.NOT_TURNING, rect(2.125f, 4.5f), rect(2.125f, 4.5f))
+        addHitPart(-1.875f, -1.5f, HitPartActivity.NOT_TURNING, rect(1.25f, 2f), rect(1.25f, 2f))
+        addHitPart(-2.875f, -0.4375f, HitPartActivity.NOT_TURNING, rect(1.25f, 0.875f), rect(1.25f, 0.875f))
+        addHitPart(-1.1875f, -2.875f, HitPartActivity.NOT_TURNING, rect(1.375f, 0.75f), rect(1.375f, 0.75f))
+        addHitPart(-2.375f, 2.25f, HitPartActivity.WING_UP, rect(2.25f, 2.5f), damageableShape = null)
+        addHitPart(0f, -0.75f, HitPartActivity.TURNING, rect(3.5f, 7.5f), rect(3.5f, 7.5f))
+
         body.preProcess.put(ConstKeys.DEFAULT) {
-            val headOffsetX = 2.5f * ConstVals.PPM * facing.value
-            headDamagerFixture.offsetFromBodyAttachment.x = headOffsetX
-            headDamageableFixture.offsetFromBodyAttachment.x = headOffsetX
-            shieldFixtures[0].offsetFromBodyAttachment.x = headOffsetX
-
-            val neckOffsetX = 0.25f * ConstVals.PPM * facing.value
-            neckDamagerFixture.offsetFromBodyAttachment.x = neckOffsetX
-            neckDamageableFixture.offsetFromBodyAttachment.x = neckOffsetX
-            shieldFixtures[1].offsetFromBodyAttachment.x = neckOffsetX
-
-            val tail1OffsetX = 2f * ConstVals.PPM * -facing.value
-            tailDamagerFixture1.offsetFromBodyAttachment.x = tail1OffsetX
-            tailDamageableFixture1.offsetFromBodyAttachment.x = tail1OffsetX
-            shieldFixtures[2].offsetFromBodyAttachment.x = tail1OffsetX
-
-            val tail2OffsetX = 3f * ConstVals.PPM * -facing.value
-            tailDamagerFixture2.offsetFromBodyAttachment.x = tail2OffsetX
-            tailDamageableFixture2.offsetFromBodyAttachment.x = tail2OffsetX
-            shieldFixtures[3].offsetFromBodyAttachment.x = tail2OffsetX
-
-            shieldFixtures.forEach { it.setActive(frozen && !defeated) }
-
-            body.forEachFixture { fixture -> if (!shieldFixtures.contains(fixture)) fixture.setActive(!defeated) }
+            val turning = currentState == MechaDragonState.TURNING_AROUND
+            val wingUp = isWingUp()
+            for (i in 0 until hitParts.size) {
+                val part = hitParts[i]
+                val active = !defeated && when (part.activity) {
+                    HitPartActivity.ALWAYS -> true
+                    HitPartActivity.NOT_TURNING -> !turning
+                    HitPartActivity.TURNING -> turning
+                    HitPartActivity.WING_UP -> wingUp && !turning
+                }
+                val offsetX = part.offsetX * facing.value
+                for (j in 0 until part.fixtures.size) {
+                    val fixture = part.fixtures[j]
+                    fixture.offsetFromBodyAttachment.x = offsetX
+                    fixture.setActive(active)
+                }
+                for (j in 0 until part.shieldFixtures.size) {
+                    val fixture = part.shieldFixtures[j]
+                    fixture.offsetFromBodyAttachment.x = offsetX
+                    fixture.setActive(active && frozen)
+                }
+            }
         }
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 
         return BodyComponentCreator.create(this, body)
+    }
+
+    private fun isWingUp(): Boolean {
+        val animator = animators[TAG] as Animator? ?: return false
+        val key = animator.currentKey ?: return false
+        val animation = animator.currentAnimation ?: return false
+        val frames = wingUpFrames[key] ?: return false
+        return frames.contains(animation.getIndex(), false)
     }
 
     override fun defineSpritesComponent() = SpritesComponentBuilder()

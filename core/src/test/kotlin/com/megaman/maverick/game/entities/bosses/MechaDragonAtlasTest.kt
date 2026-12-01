@@ -9,12 +9,11 @@ import javax.imageio.ImageIO
 
 private const val FRAMES_DIR = "../assets/sprites/frames/MechaDragon"
 private const val ASSETS_DIR = "../assets"
-private const val FLAME_REGION = "MechaDragonFlame"
+private val SPIT_FIREBALL_REGIONS = listOf("000", "011", "022", "033", "045").map { "SpitFireball/$it" }
 
 private class Strip(val rows: Int, val cols: Int, val cellWidth: Int, val cellHeight: Int)
 
 private const val AIR = 144
-private const val GROUND = 128
 private const val WIDTH = 128
 
 private val STRIPS = linkedMapOf(
@@ -25,13 +24,7 @@ private val STRIPS = linkedMapOf(
     "turning" to Strip(5, 1, WIDTH, AIR),
     "charging" to Strip(3, 2, WIDTH, AIR),
     "defeated" to Strip(2, 2, WIDTH, AIR),
-    "frozen" to Strip(1, 1, WIDTH, AIR),
-    "land" to Strip(1, 4, WIDTH, GROUND),
-    "stand" to Strip(1, 2, WIDTH, GROUND),
-    "breath_windup" to Strip(1, 3, WIDTH, GROUND),
-    "breath_sweep" to Strip(1, 6, WIDTH, GROUND),
-    "breath_end" to Strip(1, 2, WIDTH, GROUND),
-    "chomp" to Strip(1, 4, WIDTH, GROUND)
+    "frozen" to Strip(1, 1, WIDTH, AIR)
 )
 
 private fun atlasRegions(): Map<String, Pair<Int, Int>> {
@@ -64,22 +57,26 @@ class MechaDragonAtlasTest : DescribeSpec({
             }
         }
 
-        it("the flame puff strip has 4 cells of 16x16") {
-            val image = ImageIO.read(File("$FRAMES_DIR/$FLAME_REGION.png"))
-            image.width shouldBe 4 * 16
-            image.height shouldBe 16
-        }
-
-        it("the atlas has a region of the same size for every frame strip and the flame puff") {
+        it("the atlas has a region of the same size for every frame strip") {
             val regions = atlasRegions()
             STRIPS.forEach { (key, strip) ->
                 withClue(key) { regions["${MechaDragon.TAG}/$key"] shouldBe (strip.cols * strip.cellWidth to strip.rows * strip.cellHeight) }
             }
-            regions[FLAME_REGION] shouldBe (64 to 16)
+        }
+
+        it("the atlas has the 5 SpitFireball drawings, each 2 frames of 32x32, the same size as their frame strips") {
+            val regions = atlasRegions()
+            SPIT_FIREBALL_REGIONS.forEach { region ->
+                val image = ImageIO.read(File("$FRAMES_DIR/$region.png"))
+                withClue(region) {
+                    (image.width to image.height) shouldBe (32 to 64)
+                    regions[region] shouldBe (32 to 64)
+                }
+            }
         }
 
         it("the atlas holds nothing else, so a stale region cannot hide a missing frame") {
-            atlasRegions().keys shouldBe (STRIPS.keys.map { "${MechaDragon.TAG}/$it" } + FLAME_REGION).toSet()
+            atlasRegions().keys shouldBe (STRIPS.keys.map { "${MechaDragon.TAG}/$it" } + SPIT_FIREBALL_REGIONS).toSet()
         }
     }
 })

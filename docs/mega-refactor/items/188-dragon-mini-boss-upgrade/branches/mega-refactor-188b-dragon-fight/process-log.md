@@ -169,3 +169,19 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   - `ITEM.md` still names the new states and attacks as `188b` work; it is a `master` file (rule: a branch edits only
     its folder), so it changes on `master`.
   - No local Gradle (the owner play-tests this worktree); CI on the push is the check.
+
+- 2026-12-01, play test round (agent: Claude Opus 5.5; art agent: Claude Fable 5.2; scan and test agents: Claude
+  Opus 5.5). Owner play test: feet sink into the floor and the lava, the legs do not hurt the player. Decisions and
+  details: `docs/NOTES.md`, "Feet above the floor, hit boxes on the art, fireball at set angles".
+  - TMX: the lowest charge row up 3 tiles, the lowest hover row up 0.5 tile.
+  - `MechaDragon`: new hit parts (legs, crest, tail base, turn box, wing on wing-up frames); BODY and SHIELD copies
+    follow their part; volley spread 11.25°.
+  - `SpitFireball`: 5 new drawings in the `MechaDragon` atlas; flight snapped to 11.25°; 90° turns and flips only.
+  - Tests: `MechaDragonFixturesTest`, `MechaDragonSpitTest`, `SpitFireballDirectionTest` added;
+    `MechaDragonAtlasTest` updated. `core:test` and `core:smokeTest` pass locally.
+  - Owner play test of the round: passed. Then the owner accepted the open recommendations: unused art deleted,
+    `MechaDragon` and `Projectiles2` repacked (checked by script), README credit lines trimmed. `Bosses1` not repacked
+    (its frames folder drifted; see NOTES).
+  - Open: the original artist of the old fireball strip, for its credit line (asked the owner). The `art.md` rule
+    "an AI credit line ends at 'directed by the developer'" is a `master` doc; its commit on `master` waits for the
+    owner (patch: `temp/188b-dragon-fireball/art-md.patch` in the main checkout).

@@ -2,6 +2,32 @@
 
 ## Decisions
 
+- **Feet above the floor, hit boxes on the art, fireball at set angles** (owner, play test round, 2026-12-01).
+  - Owner: "When the mecha dragon is at the lowest allowed point in the air, his feet go into the level." Choices:
+    `LeftChargeTarget2` and `RightChargeTarget2` up 3 tiles (`y` 1504 → 1408), `LeftHoverTarget3` and
+    `RightHoverTarget3` up 0.5 tile (`y` 1440 → 1424), in `InfernoMan_16x14_v3.tmx`. The low charge flies higher.
+  - Owner: "the dragon's legs do not damage the player". A fixture scan of every frame (agent report:
+    `temp/188b-dragon-fixtures/REPORT.md` in the main checkout) gave the new parts in `MechaDragon.defineBodyComponent()`:
+    head, crest, neck, body, legs, tail mid, tail tip, tail base and a turn box, each with DAMAGER, DAMAGEABLE, BODY
+    (0.9 size) and SHIELD. Owner choices: legs damageable; crest and turn box damageable; a wing DAMAGER on only on
+    the wing-up frames; the BODY copies follow their part (they stayed at x = 0 before); side parts off and the turn
+    box on during `TURNING_AROUND`.
+  - Lava: no change. `LavaRiver` has no fixture, and `AbstractBoss` sets `ENTITY_KILLED_BY_DEATH_FIXTURE` false, so
+    the `InfernoDeath` sensors under the lava do not hurt the dragon.
+  - Owner: redraw the fireballs to match "no rotated pixels". Choices: 11.25° steps (32 directions from 5 drawings
+    and 90° turns and flips, as `ChargedShot` does with 45°); the flight snaps to the step; the volley spread is 1
+    step (`SUBSEQUENT_FIRE_ANGLE_DIFF` 10 → 11.25). Art by Claude Fable 5.2 from the old `Projectiles2/SpitFireball`
+    strip (source of the old strip: not known; asked the owner). Frames: `frames/MechaDragon/SpitFireball/`.
+  - Tests: `MechaDragonFixturesTest`, `MechaDragonSpitTest`, `SpitFireballDirectionTest` (32 directions, with a
+    pixel check against the preview mapping); each was checked to fail on a broken copy of the code.
+  - Owner accepted the recommendations (2026-12-01): unused art deleted and the `MechaDragon` and `Projectiles2`
+    atlases repacked (all other regions keep name and pixels, checked by script); README credit text of the removed
+    art cut. Not done: the repack of `Bosses1` to drop its old `MechaDragon/...` regions, because the `Bosses1`
+    frames folder has drifted from the packed atlas (a repack changed the regions of 6 other bosses); its 8 stale
+    regions stay.
+  - Owner (2026-12-01): an AI credit line ends at "directed by the developer", with no list of what changed. All
+    "Updated by" lines of the README trimmed.
+
 - **Legs art only; the fight as on `master`** (owner, play test, 2026-11-30): "get rid of the 'land on the ground'
   state too. The fight goes the same way as it did before this branch; only diff is now he has legs." Before that
   the owner said the breath flurry looked weird (it lands, then 3 shots back to back, with no change of the head).
