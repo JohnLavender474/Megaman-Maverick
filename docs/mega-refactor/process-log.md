@@ -3282,3 +3282,18 @@ newest entry at the bottom.
 - Contract check: `test_ci_wait.py` (28 tests) pass; a real run on #412 exited 0. CI does not run the `github_board`
   tests, and `claude-web.md` does not name the script (open owner question).
 - Branch temp files kept in `temp/tooling-ci-wait-worktree-temp/`.
+
+## 2026-11-30 — mega-refactor-188a-dragon-moves-art
+
+- Summary: PR #36 squash-merged by the owner as `0f974640d` (ticket #242 closed). `MechaDragon` art only: legs on
+  every strip, dangling legs on the airborne strips (cells 128x144), new grounded strips (land, stand, flame breath,
+  chomp) and the flame puff. The `Bosses1` atlas is not repacked; `188b` (#37) wires the art into the game.
+- Contract check: `master` merged into the branch (conflict: the process-log status block); CI green. The owner's
+  play test of the dragon fight covers both branches. #37 retargeted to `master`, and `master` merged into `188b`
+  (conflict: the old `Bosses1/MechaDragon/` strips, kept deleted; each equals its moved copy).
+
+## 2026-11-30 — docs: prefer the squash merge
+
+- Summary: `docs/ways-of-working/tickets.md` "Merge" says to prefer the squash merge for every pull request, also on
+  the GitHub page (the parent-branch merge stays a merge commit), and how to retarget a stacked pull request after
+  its base merges. Owner request.
