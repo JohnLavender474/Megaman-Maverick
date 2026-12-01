@@ -15,7 +15,7 @@ The owner's decisions are in `SCOPE.md` ("Decisions"). Choices made in the imple
   The axe pause (room transition, camera turn) applies only to the axe.
 - Freeze: the Megaman `Animator`'s `shouldUpdateAnimationPredicate`; it also sets time 0 each frame, because
   `Animation.reset()` leaves a stale frame index.
-- Run while holding: frozen on frame 0. `run_axe_throw` (2x2, read row by row) shows the axe overhead only in frame 0;
+- Run while holding (before 2026-12-01; now `run_axe_hold`, a looping run with the axe overhead): frozen on frame 0. `run_axe_throw` (2x2, read row by row) shows the axe overhead only in frame 0;
   frames 1 to 3 are after the throw (`temp/188-axe-frames/run_axe_throw_frames.png`).
 - The arc uses `services.settings.performance.fixedStep`; the world's physics delta is always that step
   (`--fixedStepScalar` only changes how much real time a step uses).

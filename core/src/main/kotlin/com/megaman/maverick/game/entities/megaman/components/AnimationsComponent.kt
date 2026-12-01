@@ -13,6 +13,8 @@ import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.megaman.weapons.currentLook
 
 private const val AXE_THROW_KEY = "axe_throw"
+private const val AXE_HOLD_KEY = "axe_hold"
+internal const val RUN_AXE_HOLD_KEY = "run_$AXE_HOLD_KEY"
 
 internal fun Megaman.onChangeAnimationKey(
     currentKey: String?, nextKey: String?, animations: OrderedMap<String, IAnimation>
@@ -22,9 +24,10 @@ internal fun Megaman.onChangeAnimationKey(
     // the current animation is at.
     if (currentLook.keepsAnimTimeAcrossKeys &&
         currentKey != null && nextKey != null &&
-        currentKey.contains(AXE_THROW_KEY)
+        (currentKey.contains(AXE_THROW_KEY) || currentKey.contains(AXE_HOLD_KEY))
     ) {
-        val time = if (holdingAxe) 0f else animations[currentKey]?.getCurrentTime()
+        val timeKey = currentKey.replace(AXE_HOLD_KEY, AXE_THROW_KEY)
+        val time = if (holdingAxe) 0f else animations[timeKey]?.getCurrentTime()
         time?.let { t -> animations[nextKey]?.setCurrentTime(t) }
     }
 }
@@ -38,7 +41,11 @@ internal fun Megaman.shouldUpdateAnimation(key: String, animation: IAnimation): 
 internal fun Megaman.setAxeThrowAnimationToThrowFrame() {
     val animator = require(AnimationsComponent::class).getAnimator(MEGAMAN_SPRITE_KEY) as Animator
     val key = animator.currentKey ?: return
-    if (key.contains(AXE_THROW_KEY)) animator.currentAnimation?.setCurrentTime(MegamanValues.AXE_WINDUP_TIME)
+    when {
+        key.contains(AXE_THROW_KEY) -> animator.currentAnimation?.setCurrentTime(MegamanValues.AXE_WINDUP_TIME)
+        key.contains(AXE_HOLD_KEY) -> animator.animations[key.replace(AXE_HOLD_KEY, AXE_THROW_KEY)]
+            ?.setCurrentTime(MegamanValues.AXE_WINDUP_TIME)
+    }
 }
 
 internal fun Megaman.shouldEqualAnimKeysTriggerChange(key: String?): Boolean {

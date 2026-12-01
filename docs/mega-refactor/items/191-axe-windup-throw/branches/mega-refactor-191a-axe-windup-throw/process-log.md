@@ -49,3 +49,13 @@
 - Local run of the CI task set on the merge (`engine:test core:test core:smokeTest detektMain core:verifyRandomRule
   lwjgl3:jar lost-memories-desktop:jar`, Corretto 17): pass.
 - The play scripts of `temp/play/` were in the cloud session only; the PR gives the commands.
+
+## 2026-12-01
+
+- The owner asked for run frames with the axe held: while running and holding, the legs were frozen on `run_axe_throw`
+  frame 0. A Sonnet composite was rejected (three arms); a Fable agent redrew the strip in 2 rounds (round 2: the
+  frame 2 torso and the frame 1/3 hip). Source: `run.png` and `run_axe_throw.png` of `Megaman_v3_Axe`; drafts and
+  notes in the main checkout `temp/191-axe-hold-frames/fable/`.
+- `run_axe_hold.png` added to `Megaman_v3_Axe` and repacked (`Basic`); every old region keeps its name and pixels.
+- Code: the axe look gives `run_axe_hold` (looping) on a run while holding; on release the run throw starts at the
+  throw frame. README credit added.

@@ -5,7 +5,14 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.animations.Animation
+import com.maverick.game.engine.animations.AnimationsComponent
+import com.maverick.game.engine.animations.Animator
 import com.maverick.game.engine.animations.IAnimation
+import com.maverick.game.engine.animations.IAnimator
+import com.maverick.game.engine.common.extensions.objectMapOf
+import com.maverick.game.engine.common.extensions.orderedMapOf
+import com.maverick.game.engine.common.objects.pairTo
+import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.audio.AudioComponent
 import com.maverick.game.engine.behaviors.BehaviorsComponent
 import com.maverick.game.engine.behaviors.IBehavior
@@ -29,8 +36,11 @@ import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.entities.megaman.behaviors.climbBehavior
 import com.megaman.maverick.game.entities.megaman.components.clearChargeWhenHurt
+import com.megaman.maverick.game.entities.megaman.components.MEGAMAN_SPRITE_KEY
+import com.megaman.maverick.game.entities.megaman.components.RUN_AXE_HOLD_KEY
 import com.megaman.maverick.game.entities.megaman.components.holdingAxe
 import com.megaman.maverick.game.entities.megaman.components.onChangeAnimationKey
+import com.megaman.maverick.game.entities.megaman.components.setAxeThrowAnimationToThrowFrame
 import com.megaman.maverick.game.entities.megaman.components.shouldUpdateAnimation
 import com.megaman.maverick.game.entities.megaman.components.stopWindupNotOfCurrentWeapon
 import com.megaman.maverick.game.entities.megaman.constants.MegaChargeStatus
@@ -61,6 +71,8 @@ import io.mockk.unmockkAll
 import io.mockk.verify
 
 private const val AXE_KEY = "stand_axe_throw_axeswinger"
+private const val RUN_HOLD_FULL_KEY = "run_axe_hold_axeswinger"
+private const val RUN_THROW_FULL_KEY = "run_axe_throw_axeswinger"
 
 class MegamanAxeHoldTest : DescribeSpec({
 
@@ -192,8 +204,14 @@ class MegamanAxeHoldTest : DescribeSpec({
         it("gives the axe throw key of each base that has one") {
             hold(0.2f)
 
-            listOf("stand", "run", "jump", "swim", "wallslide", "groundslide", "airdash", "crouch", "slip", "climb_still")
+            listOf("stand", "jump", "swim", "wallslide", "groundslide", "airdash", "crouch", "slip", "climb_still")
                 .forEach { base -> megaman.amendKey(base) shouldBe "${base}_axe_throw" }
+        }
+
+        it("gives the run axe hold key on a run") {
+            hold(0.2f)
+
+            megaman.amendKey("run") shouldBe RUN_AXE_HOLD_KEY
         }
 
         it("gives the base key with no hold") {
@@ -251,6 +269,61 @@ class MegamanAxeHoldTest : DescribeSpec({
             megaman.onChangeAnimationKey(AXE_KEY, "run_axe_throw_axeswinger", animations)
 
             verify { next.setCurrentTime(0f) }
+        }
+
+        it("advances the run axe hold key while holding") {
+            hold(0.2f)
+            val animation = mockk<IAnimation>(relaxed = true)
+
+            megaman.shouldUpdateAnimation(RUN_HOLD_FULL_KEY, animation) shouldBe true
+        }
+
+        it("starts the next axe throw key at time 0 after the run axe hold key while holding") {
+            hold(0.2f)
+            val next = mockk<IAnimation>(relaxed = true)
+            val animations = OrderedMap<String, IAnimation>()
+            animations.put(RUN_HOLD_FULL_KEY, mockk(relaxed = true))
+            animations.put(AXE_KEY, next)
+
+            megaman.onChangeAnimationKey(RUN_HOLD_FULL_KEY, AXE_KEY, animations)
+
+            verify { next.setCurrentTime(0f) }
+        }
+
+        it("starts the run axe throw key at its own time after the run axe hold key on release") {
+            val runThrow = mockk<IAnimation>(relaxed = true)
+            every { runThrow.getCurrentTime() } returns MegamanValues.AXE_WINDUP_TIME
+            val animations = OrderedMap<String, IAnimation>()
+            animations.put(RUN_HOLD_FULL_KEY, mockk(relaxed = true))
+            animations.put(RUN_THROW_FULL_KEY, runThrow)
+
+            megaman.onChangeAnimationKey(RUN_HOLD_FULL_KEY, RUN_THROW_FULL_KEY, animations)
+
+            verify { runThrow.setCurrentTime(MegamanValues.AXE_WINDUP_TIME) }
+        }
+
+        it("sets the run axe throw animation to the throw frame when the throw starts from the run axe hold") {
+            val hold = mockk<IAnimation>(relaxed = true)
+            val runThrow = mockk<IAnimation>(relaxed = true)
+            val animator = object : Animator(
+                keySupplier = { RUN_HOLD_FULL_KEY },
+                animations = objectMapOf(RUN_HOLD_FULL_KEY pairTo hold, RUN_THROW_FULL_KEY pairTo runThrow)
+            ) {
+                init {
+                    currentKey = RUN_HOLD_FULL_KEY
+                }
+            }
+            megaman.addComponent(
+                AnimationsComponent(
+                    orderedMapOf<Any, IAnimator>(MEGAMAN_SPRITE_KEY pairTo animator),
+                    OrderedMap<Any, GameSprite>()
+                )
+            )
+
+            megaman.setAxeThrowAnimationToThrowFrame()
+
+            verify { runThrow.setCurrentTime(MegamanValues.AXE_WINDUP_TIME) }
+            verify(exactly = 0) { hold.setCurrentTime(any()) }
         }
     }
 })
