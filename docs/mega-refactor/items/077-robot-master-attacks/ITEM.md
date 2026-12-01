@@ -104,6 +104,10 @@ damage, and the look and feel of all 3 phases, and the player hidden behind the 
 - `077d` (planned, owner 2026-11-18): the Reactor Man fight upgrade includes new laser and emitter art. When it is
   done, update the Reactor Man refight in Wily Stage 1 (`078a` keeps the old `Reactor_Man_3` emitter tiles there as
   a TODO).
+  2026-12-01, owner accepted the recommendation: the beamer part of this note is not left for `077d`. Since `077i`
+  the refight crashed at the first giga laser (no `TubeBeamerV2` spawns), so a standalone fix does it: bug #421,
+  branch `fix/wily1-reactor-man-beamers`, PR #422 (map only; same setup as the `ReactorMan_v3.tmx` boss room).
+  `077d` keeps the rest of the refight update (its new fight and art).
 
 - (2026-11-15) `077a` merged. The `060c` note is done: the boss table has `ProtoBuster` 4 and `PlayerSabreSlash`
   half 4 / full 6 (equal to the half and full charge, the rule of the boss tables on `master`).

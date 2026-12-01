@@ -3357,3 +3357,16 @@ newest entry at the bottom.
 - Contract check: CI green on PR #424; live heap at 320 s 159 MB (was 876 MB); 3355 tests pass.
 - Open: about 100 MB of slow growth from the mocks themselves; freeing them waits for item `028` (`TODO` in
   `ProjectConfig`).
+
+## 2026-12-01 — fix/wily1-reactor-man-beamers
+
+- Summary: squash-merged PR #422 as `1cd4b4431` (bug #421 closed). The Reactor Man refight in Wily Stage 1 gets the
+  `077i` boss-room setup: the 14 `beamer_N` objects are `TubeBeamerV2` spawns in `hazards` (`spawn_room`,
+  `can_beam=false`, `spawn_on_level_reset`), and the old `Reactor_Man_3` emitter tiles are cleared; before, the first
+  giga laser threw `IllegalStateException`. The 2 coolant `AcidGoopSupplier`s spawn on `END_BOSS_SPAWN`:
+  `SpawnersLayerBuilder` now gives a `spawn_room` spawner its accepted events as its listen mask, so a listed event
+  outside the room events reaches it. `ReactorManProjectile.hitBody` ignores an `AcidGoop`, so shots fly through drips.
+- Contract check: CI green; owner play test passed and the owner squash-merged the PR. New tests:
+  `ReactorManProjectileAcidGoopTest` (mutation-checked), a case in `SpawnRoomEventsTest`.
+- Follow-up: the background snap at the Reactor Man gate is case 2 of #396 (Wily Stage 1 sub-issue of #425). The
+  rest of the refight update (new fight and art) stays with `077d` (#233); see the `077` `ITEM.md` note.
