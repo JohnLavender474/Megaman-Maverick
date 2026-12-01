@@ -44,7 +44,7 @@ them.
 - **Named arguments for a `null` or a literal boolean**, where the meaning is not clear from the call.
 
   ```kotlin
-  playerChargeComponent(this, halfTime = null, fullTime = TIME_TO_FULL_CHARGE)   // not (this, null, ...)
+  spawnShot(target = null, charged = false)   // not spawnShot(null, false)
   requestToPlaySound(SoundAsset.WHIP, loop = false)
   ```
 

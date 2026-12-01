@@ -3332,3 +3332,15 @@ newest entry at the bottom.
   timings are covered only by the unit tests.
 - Follow-up: the owner's notes on the fight are in the `077j` branch folder (#417), with bug #304 folded in; the
   background change before the boss room is bug #418.
+
+## 2026-12-01 — mega-refactor-191a-axe-windup-throw
+
+- Summary: squash-merged PR #414 as `de1d0cec2` (branch ticket #250 closed; item #395 closed). Mega Man's
+  `AXE_SWINGER` is hold-to-aim: a tap throws a weak axe, a hold keeps the axe overhead, draws a dotted arc and grows
+  the impulse; release throws. The per-player weapon charge became a `WeaponWindup` (`BusterCharge` for the buster,
+  `AxeThrowWindup` for the axe), built by each player. New Fable-drawn `run_axe_hold` frames: Mega Man runs with the
+  axe held overhead. Test map `REFACTOR_TEST_191`.
+- Contract check: CI green; owner play checks passed (throw range, water, Moon Man low gravity, X's charge in Lost
+  Memories, co-op holds, run with the axe held).
+- Follow-up: bugs #419 (no cart or jetpack axe animation) and #420 (`climb_finish_axe_throw` region with no def); X's
+  own charge tuning noted on item `081` (#121). `CODE_STYLE.md` and `O8` no longer name `PlayerCharge`.
