@@ -5,7 +5,7 @@
 - State: active
 - Goal: MechaDragon fight code: legs, standing sweeping flame breath, stomp landing and takeoff, chin chomp, aimed volley, high-lane charge, panic return sweep; atlas and credits for the 188a art; tests.
 - Done: implementation (atlas, map points, `MechaDragon` moves, `MechaDragonFlame`, damage entries, tests, credits); branch folder created inside this branch (stacked on `mega-refactor-188a-dragon-moves-art`, which holds the art); `ITEMS.md` row and the item `ITEM.md` branch list are added on `master` at the merge.
-- Next: owner play test (checks 1 to 3, `temp/play/`; also the leg sway of art round 6) and the review of PR #37 (with #36).
+- Next: owner play test (checks 1 to 3, `temp/play/`; also the leg motion of art round 7) and the review of PR #37 (with #36).
 - Blocked: no.
 
 ## Entries
@@ -96,3 +96,19 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   - The lowest opaque row is 133 in every cell of the 4 strips. Sizes, cells, anchors and the rows of the code are
     unchanged. No code change. Atlas repacked with the TexturePacker CLI (`Basic`), same check as before.
   - Not run: Gradle, the game. Previews: `temp/dragon-legs/previews/round6/`. Details: `docs/NOTES.md`, "Art round 6".
+
+- Art round 7 (art agent: Claude Fable 5.2): 2 rigid parts per leg. Owner feedback on round 6 (`e0e24fd91`): "In the
+  right direction, but the legs now look too 'wavy' like water." Cause: 3 bands of rows per leg moved one after the
+  other, so a wave ran down the leg.
+  - Changed: `fly`, `charging`, `fire1`, `fire2`. Each leg has 2 parts now: the thigh with the hip (fixed in every
+    cell) and the whole lower leg (the row where the shin leaves the thigh, the shin, the cuff, the paw and the
+    claws) as one block. The block has 2 positions: rest, and 1 px back (to the left). No 2 px step, and no part
+    moves inside the block.
+  - Per `fly` cell 1 to 6: near block 0, 1, 1, 1, 0, 0; far block 0, 0, 1, 1, 1, 0 (1 = 1 px back). Each leg changes
+    position 2 times per loop, and the far leg follows the near leg by 1 cell.
+  - The seam is at the thigh's lower edge (near leg: art row 109, far leg: row 108). The block moves back, under the
+    wider thigh row above it, so the outline stays closed in both positions.
+  - Not changed: all other strips (`init` and `frozen` equal the rest pose). Lowest opaque row 133 in every cell.
+    Sizes, cells, anchors and the rows of the code are unchanged. No code change. Atlas repacked with the
+    TexturePacker CLI (`Basic`), same check as before.
+  - Not run: Gradle, the game. Previews: `temp/dragon-legs/previews/round7/`. Details: `docs/NOTES.md`, "Art round 7".

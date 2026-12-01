@@ -129,6 +129,29 @@ Made by the implementation agent on 2026-11-26 within the approved design (the b
 - **Previews:** `temp/dragon-legs/previews/round6/` (`fly_round5_round6.gif`, `fire1_round5_round6.gif`,
   `<strip>_2col.png`, `debug_fixed_hip_pixels.png`: the fixed leg pixels in magenta).
 
+## Art round 7 (2026-11-30, art agent: Claude Fable 5.2): 2 rigid parts per leg
+
+- **Owner feedback on round 6:** the legs look "wavy" like water. The 3 moving bands per leg of round 6 are gone;
+  the offsets table of "Art round 6" no longer holds. The fixed hips and the round-5 leg shape stay.
+- **Parts:** per leg, the thigh with the hip (never moves) and the lower leg as one block (near leg: art rows 109 and
+  below; far leg: rows 108 and below). The block is at rest or 1 px to the left (back). The direction is back
+  because the thigh row above the seam is wider on that side, so the moved block stays under the thigh and the
+  outline has no gap and no overhang; 1 px forward would stick out under the thigh.
+- **Offsets** (px to the left, per `fly` cell 1 to 6; `fire2` the same; `fire1` cell `i` = `fly` cell `i + 1`):
+
+  | Part | Offsets |
+  |---|---|
+  | thighs and hips (both legs) | 0, 0, 0, 0, 0, 0 |
+  | near lower leg | 0, 1, 1, 1, 0, 0 |
+  | far lower leg | 0, 0, 1, 1, 1, 0 |
+
+- Where the moved block had its left outline in a body pixel of the same color (the tail edge), the outline pixel
+  moves with the block.
+- **Checks** (in `temp/dragon-legs/round7.py`): rows 0 to 107 equal the reference pose on each cell's body; a cell
+  with both blocks at rest equals the reference pose; lowest row 133; palette; alpha.
+- **Previews:** `temp/dragon-legs/previews/round7/` (`fly_round5_round6_round7.gif`,
+  `fire1_round5_round6_round7.gif`, `<strip>_2col.png`).
+
 ## For the play test
 
 - The stomp shake strength (0.005 tile, as `D1000`), the drip timing and the pocket width are first guesses.
