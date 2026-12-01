@@ -5,7 +5,8 @@
 - Objectives: `O4`
 - Depends on: none
 - Related: `118`, `159`
-- Branches: `mega-refactor-188a-dragon-moves-art` (active, 2026-11-26)
+- Status: done (2026-12-01)
+- Branches: `mega-refactor-188a-dragon-moves-art` (merged), `mega-refactor-188b-dragon-fight` (merged, PR #37)
 
 ## Goal
 
@@ -26,6 +27,8 @@ Not approved. The branch `SCOPE.md` decides the final scope. A proposed split:
 
 - 2026-11-26 (owner): the branches of this item merge directly into `master`.
 - 2026-11-26 (owner): Fable is approved for the art of this item (`art.md` confirmation).
+- 2026-11-30 (owner): legs art only. The fight stays as on `master`; the ground half (land, stand, breath, chomp,
+  takeoff) and the new attacks built in `188b` were removed. See the `188b` `NOTES.md`, "Decisions".
 
 ## Open questions
 

@@ -3370,3 +3370,16 @@ newest entry at the bottom.
   `ReactorManProjectileAcidGoopTest` (mutation-checked), a case in `SpawnRoomEventsTest`.
 - Follow-up: the background snap at the Reactor Man gate is case 2 of #396 (Wily Stage 1 sub-issue of #425). The
   rest of the refight update (new fight and art) stays with `077d` (#233); see the `077` `ITEM.md` note.
+
+## 2026-12-01 — mega-refactor-188b-dragon-fight
+
+- Summary: squash-merged PR #37 as `9bdf47dc2` (ticket #249 closed). The `MechaDragon` mini boss has legs: a new
+  `MechaDragon` atlas (`TextureAsset.MECHA_DRAGON`), an 8x9-tile sprite, hit parts that follow the art, and
+  `SpitFireball` drawings at set angles (flight snapped to 11.25°). `InfernoMan_16x14_v3.tmx`: the lowest charge row
+  up 3 tiles and the lowest hover row up 0.5 tile, so the feet stay above the floor and the lava. The fight moves,
+  timings and damage are as before (owner decision, 2026-11-30: legs art only).
+- Contract check: CI green on `b33d5a538`; owner play test passed. New tests: `MechaDragonAtlasTest`,
+  `MechaDragonFixturesTest`, `MechaDragonSpitTest`, `SpitFireballDirectionTest`.
+- Follow-up: item `188` done (#227 closed). `Bosses1` is not repacked and still holds the old `MechaDragon/...`
+  regions. Backlog candidates in the `188b` `docs/TODO.md` (ground half, aim mix and panic, `Bosses1` repack, NES
+  palette pass) wait for the owner. The bug candidate is #391 (closed).
