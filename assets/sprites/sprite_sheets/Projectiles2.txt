@@ -318,13 +318,6 @@ SphinxBall
   orig: 48, 48
   offset: 0, 0
   index: -1
-SpitFireball
-  rotate: false
-  xy: 184, 200
-  size: 32, 64
-  orig: 32, 64
-  offset: 0, 0
-  index: -1
 SuperCoolActionStarWarsSpaceLazer/burst
   rotate: false
   xy: 116, 16
@@ -362,7 +355,7 @@ TeardropBlast
   index: -1
 UFOBomb
   rotate: false
-  xy: 216, 200
+  xy: 184, 200
   size: 16, 80
   orig: 16, 80
   offset: 0, 0
