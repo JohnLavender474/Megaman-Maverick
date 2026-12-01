@@ -12,11 +12,28 @@ Made by the implementation agent on 2026-11-26 within the approved design (the b
   After a breath the dragon now breathes again on 30% (at most 2 breaths per ground cycle) or takes off. The
   `chomp.png` frame strip and its atlas region stay (the owner said "for now"); the code does not load the region.
   The entries below that describe the drips and the chomp are kept as the record of the first version.
+- **Breath fires `SpitFireball`s** (owner, play test, 2026-11-30): "The flurry of fire from his mouth is a bit cool,
+  but the implementation leaves much to be desired: would be better to shoot more instances of the same flames he
+  usually shoots." The breath keeps its windup, sweep (+30 to -45), hold, return sweep and end; along the sweep it
+  spits a `SpitFireball` (the air volley's projectile, same spawn props, same fallback damage) along the current
+  sweep angle from the mouth of the drawn cell. `MechaDragonFlame` and its test, damage entry and tag line are
+  removed; its frame and atlas region stay, unused.
+  - Numbers (`MechaDragonTuning`): one shot every 0.24 s in normal and 0.18 s in hard (panic keeps the gap), speed
+    10 tiles/s in both (the volley's `FIRE_SPEED`).
+  - Reason: the gap is the sweep duration over 5, so the head turns 15 degrees between 2 shots in every row: one
+    shot per drawn angle (+30, +15, 0, -15, -30, -45). The old 0.05 s gap made a solid wall; a fireball is 1.25 x 1
+    tile, so at 6 to 8 tiles from the mouth, 15 degrees leaves about 0.6 to 1.1 tile of open space between 2 shots,
+    and 2.4 tiles (normal) or 1.8 tiles (hard) along a line between 2 shots. Hard keeps the same spacing in angle and
+    fires faster because its sweep is faster. A faster ball or a smaller gap would close the openings.
+  - Count: about 7 shots per sweep and hold (5 in the sweep, 2 at -45 in the 0.25 s hold), and about 5 more on the
+    return sweep (hard and panic).
+  - Changed on purpose: the old flames died after 0.5 s (about 5.5 tiles); a `SpitFireball` flies until a block, so
+    the far ledge is no longer safe from the flat shots. To check at the play test.
 
 - **Atlas: a new `MechaDragon` atlas, frames moved.** TexturePacker names a region by its path inside the packed
   folder, so the frames moved to `assets/sprites/frames/MechaDragon/MechaDragon/` (regions `MechaDragon/<strip>`) and
   `flame_puff.png` became `frames/MechaDragon/MechaDragonFlame.png` (region `MechaDragonFlame`, the `TAG` of the
-  projectile). The `Bosses1.tps` entries of the moved files were removed. The packed `Bosses1` atlas still holds the
+  projectile; unused since 2026-11-30, see above). The `Bosses1.tps` entries of the moved files were removed. The packed `Bosses1` atlas still holds the
   old `MechaDragon/...` regions, unused (no other code reads them: `MechaDragon_OLD` is commented out); a repack of
   `Bosses1` on a laptop drops them.
 - **Atlas method (no TexturePacker in the cloud).** `temp/dragon-code/make_atlas.py` writes `MechaDragon.txt` and
@@ -158,6 +175,28 @@ Made by the implementation agent on 2026-11-26 within the approved design (the b
   with both blocks at rest equals the reference pose; lowest row 133; palette; alpha.
 - **Previews:** `temp/dragon-legs/previews/round7/` (`fly_round5_round6_round7.gif`,
   `fire1_round5_round6_round7.gif`, `<strip>_2col.png`).
+
+## Art round 8 (2026-11-30, art agent: Claude Fable 5.2): ground feet in the air size
+
+- **Owner feedback (play test):** on the ground the feet and claws do not have the size that they have in the air.
+- **Sizes** (art px, outline included):
+
+  | Foot | Paw | Claws | Cuff |
+  |---|---|---|---|
+  | Air (old `fly` cell 1) | 14 x 12 | 3, each 3 wide x 5 long, pointed | 11 x 7 |
+  | Ground before (old `stand`, breath) | about 25 x 15 | 3, 9 / 6 / 6 wide x 6 high, wedges that point forward | 11 x 9 |
+  | Ground now | 14 x 11 | 3, each 3 wide x 4 long, flat on the floor | 11 x 7 |
+
+- **Ground foot:** the cuff and the paw of the air reference, pixel for pixel, with the claw tips cut flat at the
+  floor row 127. The cuff covers the top row of the paw (2 rows in the breath strips, where the ankle is 1 px lower).
+  Cuff centers as before: `stand`, `land`, `chomp` near 62, far 76; breath strips near 56, far 86.
+- **Far foot:** lit on the ground, as the old ground feet and the far ground shin are; in the air the far leg and
+  its paw are plain dark green (old art). The size and the design are the same.
+- The feet no longer reach forward of the ankle, so the pair of feet spans art columns 55 to 82 in `stand` (before:
+  56 to 94). `FEET_ANCHOR_X` (76) is not changed; it is the far ankle now.
+- **Checks** (in `temp/dragon-legs/round8.py`): only rows 111 and below changed, lowest row 127, palette, alpha.
+- **Previews:** `temp/dragon-legs/previews/round8/` (`paws_air_ground_before_after_x8.png`, `<strip>_2col.png`,
+  `fly_land_stand_breath_round7_round8.gif`).
 
 ## For the play test
 

@@ -3,9 +3,9 @@
 ## Status
 
 - State: active
-- Goal: MechaDragon fight code: legs, standing sweeping flame breath, stomp landing and takeoff, aimed volley, high-lane charge, panic return sweep; atlas and credits for the 188a art; tests.
+- Goal: MechaDragon fight code: legs, standing sweeping breath of fireballs, stomp landing and takeoff, aimed volley, high-lane charge, panic return sweep; atlas and credits for the 188a art; tests.
 - Done: implementation (atlas, map points, `MechaDragon` moves, `MechaDragonFlame`, damage entries, tests, credits); branch folder created inside this branch (stacked on `mega-refactor-188a-dragon-moves-art`, which holds the art); `ITEMS.md` row and the item `ITEM.md` branch list are added on `master` at the merge.
-- Next: owner play test (checks 1 to 3, `temp/play/`; also the leg motion of art round 7) and the review of PR #37 (with #36).
+- Next: owner play test (checks 1 to 3, `temp/play/`; also the leg motion of art round 7 and the ground feet of art round 8) and the review of PR #37 (with #36).
 - Blocked: no.
 
 ## Entries
@@ -128,3 +128,30 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
     `./gradlew core:test core:smokeTest`: pass (core 3259 tests, smoke 484, 0 failures).
   - Owner's third note (flame breath sweep) recorded in `docs/TODO.md`, not done. `SCOPE.md`, `NOTES.md`, the
     package README and the PR #37 body updated.
+
+- Play-test round (owner): the breath fires the volley's fireballs (agent: Claude Opus 5.5). Correction from the
+  owner: the third note was a change request, not a TODO ("would be better to shoot more instances of the same
+  flames he usually shoots"). The `docs/TODO.md` line of the last entry is removed.
+  - The breath sweep, hold and return sweep spit a `SpitFireball` (the air volley's projectile) along the current
+    sweep angle. New tuning fields `breathShotGap` (0.24 s normal, 0.18 s hard, panic keeps it) and
+    `breathShotSpeed` (10 tiles/s): 15 degrees of sweep between 2 shots in every row. Reasons in `docs/NOTES.md`.
+  - Removed: `MechaDragonFlame` and `MechaDragonFlameTest`, its `PlayerDamageNegotiator` entry, its
+    `entity-tags.txt` line. `MechaDragonAtlasTest` names the still packed region `MechaDragonFlame` by a string. The
+    frame `assets/sprites/frames/MechaDragon/MechaDragonFlame.png` and the atlas region stay (another agent works on
+    the atlas now; the coordinator decides their removal).
+  - Tests: `MechaDragonTuningTest` has 3 new cases (gap and speed, 15 degrees per shot, panic keeps them). Gradle
+    was not run locally (the owner play-tests this worktree); CI on the push is the check.
+
+- Art round 8 (art agent: Claude Fable 5.2): ground feet in the size of the air feet. Owner feedback after a play
+  test (round 7 legs kept): "When he lands on the ground, the size of his feet and claws don't match the size when
+  he's in the air."
+  - Measured (art px, outline included): air paw 14 wide x 12 high, 3 claws of 3 wide x 5 long with a pointed tip,
+    cuff 11 x 7. Ground paw before: about 25 wide x 15 high, 3 claws of 9, 6 and 6 wide x 6 high.
+  - Changed: `stand`, `land`, `chomp`, `breath_windup`, `breath_sweep`, `breath_end`. Each ground foot is now the air
+    cuff and the air paw (the same pixels), planted: the claw tips are cut flat on the floor, so the paw is 14 x 11
+    and each claw 3 wide x 4 long. The cuffs stay at their places (the planted positions), and the lowest opaque row
+    stays 127. Only pixels in rows 111 and below changed.
+  - Checked, no change: `turning` (cells 1, 5 the air leg; the old three-quarter and front paws are 14 wide x 12
+    high), `defeated` (limp paws of the same size), `init`, `frozen`, and the 4 air strips of round 7.
+  - No code change. Atlas repacked with the TexturePacker CLI (`Basic`), same check as before.
+  - Not run: Gradle, the game. Previews: `temp/dragon-legs/previews/round8/`. Details: `docs/NOTES.md`, "Art round 8".
