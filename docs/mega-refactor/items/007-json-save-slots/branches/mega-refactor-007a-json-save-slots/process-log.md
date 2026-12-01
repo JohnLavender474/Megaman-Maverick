@@ -63,3 +63,10 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
 - `master` merged in (17 commits behind, no conflict). A trial merge with `187a` (#30, which merges first and also changes `MainMenuScreen.kt`) has no conflict.
 - Review before the play test: one Sonnet code-review agent (the diff, the contract, no launch). No compile error after the merge. Findings: (1) a save over an unreadable slot replaces the old `.bak` with the damaged file (owner question); (2) an IO error in `FileSaveStorage` throws uncaught from the slot screen (accepted: fail fast); (3) a version written as `99.0` or `"99"` reads as unreadable (nit, kept); (4) the contract line for `--difficulty`/`--heartTanks` missed the YES step and the way to the save screen (fixed in `SCOPE.md`); (5) `--saveFile` takes any path text (dev flag, kept); (6) root `CLAUDE.md` text of `--saveFile` (at the merge, as `NOTES.md` says); (7) Kotlin `arrayOf` in `SaveSlotScreen` (fixed to `gdxArrayOf`; the literal booleans go to Java methods, which take no named arguments); (8) BACK from the slot list puts the main menu cursor on START NEW GAME and, with `187a`, replays the title entrance (noted for the owner).
 - Play scripts in `temp/play/` of the worktree.
+
+## 2026-11-30 (play test feedback)
+
+- Owner: the slot screen title was drawn in the blue bar, not in the black strip above it. `font.draw` takes the top
+  of the text, so the title at row 11 hung down over the bar line (10.88 tiles). `TITLE_ROW` is now 11.6, inside the
+  strip (10.88 to 11.94 tiles, measured on `menu_screen_bkg_v2.png`). Not compiled here; CI is the check.
+- PR body rewritten to the template of `tickets.md`.
