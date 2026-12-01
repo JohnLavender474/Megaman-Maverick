@@ -5,7 +5,7 @@
 - Objectives: `O4`
 - Depends on: `188`
 - Related: `077`, `188`
-- Branches: none yet
+- Branches: `mega-refactor-193a-dragon-follow-ups` (#429)
 
 ## Goal
 
@@ -26,6 +26,16 @@ Not approved. The branch `SCOPE.md` decides the final scope. One branch and one 
 
 - 2026-12-01, on the `188b` backlog candidates (aim mix and panic, NES palette, `Bosses1` repack chosen; the ground
   half not chosen): "Let's do all of these in a single issue/PR instead of split apart."
+
+## Decisions
+
+- 2026-12-01 (owner): merge target: the one branch squash-merges directly into `master`.
+- 2026-12-01 (owner): the panic attack is a charge with fire: the dragon spits fireballs while it charges across,
+  "one at a time during this attack instead of a volley".
+- 2026-12-01 (owner): a strict NES pass by a Claude Fable 5.2 art agent (confirms Fable for this item): all dragon
+  strips to 2 sprite palettes (3 colors per 8x8 area), the fireball to NES colors, with a preview round first.
+- 2026-12-01 (owner): the play checks use the live `INFERNO_MAN` room (`--room room8`); no test-map room. The gap of
+  `O4-R2` is accepted and goes in the `O4` current state at the merge.
 
 ## Open questions
 
