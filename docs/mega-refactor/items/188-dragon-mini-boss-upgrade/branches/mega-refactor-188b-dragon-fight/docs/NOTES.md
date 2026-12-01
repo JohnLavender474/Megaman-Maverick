@@ -101,6 +101,34 @@ Made by the implementation agent on 2026-11-26 within the approved design (the b
 - **Scripts and previews:** `temp/dragon-legs/round5.py`, `check.py new5`; `previews/round5/<strip>_3col.png`
   (before round 4, round 4, round 5) and `previews/round5/fly_3versions.gif`.
 
+## Art round 6 (2026-11-30, art agent: Claude Fable 5.2): fixed hips, segment sway
+
+- **Owner feedback on round 5:** the whole leg bobs, also at the joint with the torso. Keep the joints still; let
+  each part of the leg move a little and more naturally. This replaces the 0, 1, 1 px bob of round 5.
+- **Strips:** `fly`, `charging` (a copy of `fly`), `fire2` (cell for cell as `fly`), `fire1` (cell `i` uses the legs
+  of `fly` cell `i + 1`, as its wing poses do). All other strips are the round-5 files.
+- **Parts and offsets** (px to the right of the reference pose, old `fly` cell 1, per `fly` cell 1 to 6). The parts
+  are whole rows of one leg, moved sideways; no part changes its shape, and no row moves up or down.
+
+  | Leg | Part (art rows) | Offsets |
+  |---|---|---|
+  | both | hip joint and upper thigh (up to 99) | 0, 0, 0, 0, 0, 0 |
+  | near | lower thigh and knee (100 to 110) | 0, 1, 1, 1, 0, 0 |
+  | near | shin, cuff and paw (111 to 128) | 0, 0, 1, 2, 1, 0 |
+  | near | claw tips (129 to 133) | 0, 0, 0, 1, 2, 1 |
+  | far | lower thigh and knee (100 to 109) | 0, 0, 1, 1, 1, 0 |
+  | far | shin, cuff, paw and claws (110 to 131) | 0, 0, 0, 1, 2, 1 |
+
+- The sway takes the 6 cells (2 wing beats). A sway per wing beat (3 cells) cannot have a lag between the parts with
+  steps of 1 px.
+- Where the far thigh moves right, the strip of it that the near thigh covered before is filled with its own green,
+  so no gap opens between the thighs.
+- **Checks** (in `temp/dragon-legs/round6.py`): rows 0 to 99 of each cell equal the round-5 reference pose on that
+  cell's body; changes only in rows 100 and below, columns 50 to 95; lowest row 133; palette; alpha; cell 1 equals the
+  reference pose.
+- **Previews:** `temp/dragon-legs/previews/round6/` (`fly_round5_round6.gif`, `fire1_round5_round6.gif`,
+  `<strip>_2col.png`, `debug_fixed_hip_pixels.png`: the fixed leg pixels in magenta).
+
 ## For the play test
 
 - The stomp shake strength (0.005 tile, as `D1000`), the drip timing and the pocket width are first guesses.

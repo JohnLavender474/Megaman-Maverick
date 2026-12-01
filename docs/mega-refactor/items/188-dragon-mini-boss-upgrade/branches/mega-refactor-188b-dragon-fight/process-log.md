@@ -5,7 +5,7 @@
 - State: active
 - Goal: MechaDragon fight code: legs, standing sweeping flame breath, stomp landing and takeoff, chin chomp, aimed volley, high-lane charge, panic return sweep; atlas and credits for the 188a art; tests.
 - Done: implementation (atlas, map points, `MechaDragon` moves, `MechaDragonFlame`, damage entries, tests, credits); branch folder created inside this branch (stacked on `mega-refactor-188a-dragon-moves-art`, which holds the art); `ITEMS.md` row and the item `ITEM.md` branch list are added on `master` at the merge.
-- Next: owner play test (checks 1 to 3, `temp/play/`; also the look of the still legs of art round 5) and the review of PR #37 (with #36).
+- Next: owner play test (checks 1 to 3, `temp/play/`; also the leg sway of art round 6) and the review of PR #37 (with #36).
 - Blocked: no.
 
 ## Entries
@@ -82,3 +82,17 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
     127. No code change. Atlas repacked with the TexturePacker CLI from `MechaDragon.tps` (`Basic`), same check as
     round 4.
   - Not run: Gradle, the game. Previews: `temp/dragon-legs/previews/round5/`. Details: `docs/NOTES.md`, "Art round 5".
+
+- Art round 6 (art agent: Claude Fable 5.2): fixed hip joints, the leg sways in segments. Owner feedback on round 5
+  (`a81b7c120`): the look is good, but the whole leg bobs, also where it joins the torso; keep the joints still and
+  let each part of the leg move a little, in a natural way.
+  - Changed: `fly`, `charging`, `fire1`, `fire2`. The whole-leg bob is gone. Every pixel of both legs above art row
+    100 (hip joint and upper thigh) is the same in every cell. Below it the round-5 leg (old `fly` cell 1) sways
+    forward and back once in the 6 cells, in rigid parts: the lower thigh and knee move 1 px, the shin and foot
+    follow 1 cell later (up to 2 px), the claw tips of the near foot 1 more cell later. The far leg runs 1 cell
+    behind the near leg. Cell 1 is the reference pose, so the loop closes with steps of 1 px.
+  - Not changed: `init`, `frozen` (equal to the legs of `fly` cell 1, which has no offset), `turning` (cells 1 and 5
+    are single poses of the reference leg; no bob there), `defeated`, the ground strips, the breath strips.
+  - The lowest opaque row is 133 in every cell of the 4 strips. Sizes, cells, anchors and the rows of the code are
+    unchanged. No code change. Atlas repacked with the TexturePacker CLI (`Basic`), same check as before.
+  - Not run: Gradle, the game. Previews: `temp/dragon-legs/previews/round6/`. Details: `docs/NOTES.md`, "Art round 6".
