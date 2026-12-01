@@ -1,6 +1,6 @@
 # 054: Support web browsers and Android
 
-- Status: planned
+- Ticket: #94
 - Type: feature
 - Objectives: `O3`
 - Depends on: `032`, `033`, `035`

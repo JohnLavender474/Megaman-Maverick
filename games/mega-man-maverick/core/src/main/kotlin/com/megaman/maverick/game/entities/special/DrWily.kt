@@ -27,6 +27,8 @@ import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
+import com.maverick.game.engine.locks.lock
+import com.maverick.game.engine.players.forEach
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
@@ -38,6 +40,8 @@ import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.locks.MegaLockGroup
+import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.utils.AnimationUtils
 
 class DrWily(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, IAnimatedEntity, Updatable, IFaceable,
@@ -122,6 +126,8 @@ class DrWily(services: MegaServices) : MegaGameEntity(services), ISpritesEntity,
     }
 
     override fun update(delta: Float) {
+        players.forEach { it.lock(MegaLockGroup.DAMAGE, MegaLockReason.WILY_FINAL_BOSS) }
+
         when (state) {
             DrWilyState.FLY_UP -> {
                 position.y += FLY_UP_SPEED * ConstVals.PPM * delta

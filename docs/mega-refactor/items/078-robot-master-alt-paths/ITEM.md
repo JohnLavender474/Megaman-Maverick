@@ -1,11 +1,11 @@
 # 078: Stage redesigns (epic)
 
-- Status: active
+- Ticket: #118
 - Type: feature
 - Objectives: `O4`, `O9`
 - Depends on: none
 - Related: `077`, `079`, `089`, `051`, `067`
-- Branches: `mega-refactor-078a-wily-stage-1-art` (merged, 2026-11-18, squash `d7cd4b9ae`); `mega-refactor-078b-wily-stage-3-art` (merged, 2026-11-19, squash `e346c558d`); `mega-refactor-078c-wily-stage-3-enemy-skins` (merged, 2026-11-19, squash `464775afc`); `mega-refactor-078d-reactor-man-art` (merged, 2026-11-20, squash `e4f083bb6`); `mega-refactor-078e-precious-woman-art` (active, 2026-11-20); `mega-refactor-078f-timber-woman-art` (active, 2026-11-20); `mega-refactor-078g-timber-walker` (merged, 2026-11-23, squash `c17c1df88`)
+- Branches: `mega-refactor-078a-wily-stage-1-art` (merged, 2026-11-18, squash `d7cd4b9ae`); `mega-refactor-078b-wily-stage-3-art` (merged, 2026-11-19, squash `e346c558d`); `mega-refactor-078c-wily-stage-3-enemy-skins` (merged, 2026-11-19, squash `464775afc`); `mega-refactor-078d-reactor-man-art` (merged, 2026-11-20, squash `e4f083bb6`); `mega-refactor-078e-precious-woman-art` (active, 2026-11-20); `mega-refactor-078f-timber-woman-art` (active, 2026-11-20); `mega-refactor-078g-timber-walker` (merged, 2026-11-23, squash `c17c1df88`); `mega-refactor-078h-moon-man-art` (active, 2026-11-25)
 
 ## Goal
 
@@ -106,6 +106,18 @@ The owner calls it "Gravity Man's stage".
 2. **More `Starkner` sections** (from `074`). The stage introduces `Starkner` late, so the enemy gets little use. Add
    new sections with more `Starkner` encounters: introduce him earlier, in a safe room, and then use him in harder
    layouts, for example together with the gravity changes of the stage.
+3. **Art make-over: the tileset and a layered space background** (owner, 2026-11-25, verbatim: "There are some issues
+   with his tileset/background: overly repetitive rock textures, too much blue, an overly simplistic background lacking
+   moons, comets, etc. The background can be built in multiple layers for different effects."). Branch
+   `mega-refactor-078h-moon-man-art`. A new rock set with no repeating pattern and a lunar grey palette (blue only as
+   an accent), and a parallax background of several layers (stars, nebula, moons and a planet, comets and debris, a near
+   ridge). The block geometry and the gameplay do not change.
+4. **Art follow-ups** (backlog candidates of `078h`, after its merge on 2026-11-30, `f196622ea`). Not started.
+   - A real flying-comet sprite. Today `MoonComets` is one background layer: a 16-frame animation of the whole layer
+     (7 frames of 0.06 s per comet, then 1.4 s and 2.3 s of clear sky) that drifts with parallax 0.12/0.08. A comet
+     cannot fly on its own path.
+   - Animated tiles for the lunar surface (dust, lights) in `MoonManTiles.png`. Tiled tile animations run on wall
+     time today (item `176`).
 
 ### Timber Woman (`TIMBER_WOMAN`, `TimberWoman_16x14_v4.tmx`) (from `080`)
 
@@ -244,6 +256,31 @@ where the back wall was. Art only: blocks and spawns stay.
   rooms and areas. The walker is not in the `078f` boss-room background. A Claude Fable 5.2 agent draws a concept
   mockup of the walker (a few poses). Note: the mini boss is stage content, so it is in `078`, not in `077`.
 
+- 2026-11-28 (owner, Desert Man part 2, ideation from the phone; drafts in `temp/078-desert-fork/` in the main
+  checkout, not in git: `SPEC.md`, layout renders, art rounds 1-5):
+  - The stage forks at `room5`: walk on for the darkness cave (unchanged), or climb a ladder up through a ceiling hole
+    that pours sand to the new outdoor sandstorm route. The routes join again at the oasis (`room15`); the sandstorm
+    route drops onto the ledge where the cave route arrives. The heart tank stays in the cave (`room14`); the
+    sandstorm route's reward is a Screw cache on a ledge reached only by a gust-only tornado.
+  - The sandstorm only pushes (no damage): a carry speed, not a force, of 7 tiles/s on the ground and 4 in the air,
+    in a cycle of calm, telegraph and gust. Standing in the lee of a block at least 2 tiles tall shields Megaman.
+  - The route as drafted: `fork_rise`, `fork_ridge`, 6 storm rooms (`storm_gust` to `storm_eye`), `join_lull`,
+    `join_clearing` (the agents' extra `storm_lull` is cut).
+  - Look: the storm blots out the sky with a pixel-by-pixel dithered veil, with the sun shining through as a pale
+    disk; dense streak layers behind Megaman and a violent front (streaks, grit, dust surges) in front, with dust caps
+    that keep the actors and the block edges readable. Art by Claude Fable 5.2.
+  - The veil and the sun are drawn generatively each frame into a reusable `engine` pixel buffer at NES resolution
+    (the storm's density field is in `core`). `DarknessV2` does not move onto it now (a later candidate; review in
+    `temp/078-desert-fork/darkness-review/REVIEW.md`).
+  - Lee cues: lee plants and a windward sand drift on every cover rock, a calm pocket in the dust behind the rock,
+    and a lesson in `storm_gust`: one `Met` shelters in a lee while an exposed one is carried off-screen (no pit).
+  - Generic design (owner accepted the recommendations): a hazard phase event, a shelter field computed from the
+    blocks (with `StormLee` / `StormExposed` overrides), carry as an opt-in component with a factor (enemies at
+    5 tiles/s), and a reusable shelter-seeking AI helper (`Met` gets a `SHELTERING` state, enabled per map object).
+    All in a new `core` package with a README; only the pixel buffer in `engine`.
+  - Branch order: hazard code with a test map, then art, then the map. The play test is the final gate for the
+    approach.
+
 Decisions carried over from `076` (they apply to the tileset and background work):
 
 - 2026-11-17 (owner): the Desert Man tileset is fully new and original art, based on the current Desert Man tilesets,
@@ -347,9 +384,8 @@ Desert Man:
 
 - Which enemy is the palm tree? No class has "palm" in its name. `Cokeyro` (3 objects in the live map) is the
   probable one. The owner confirms.
-- Does the larger oasis come after the join point, so that both paths reach it, or is it on one path only?
-- Does the sandstorm push Megaman, kill him, or do damage? The owner's text says "pushed or killed".
-- What does a sand tornado do (carry Megaman up, push him, do damage), and does it move?
+- Sand tornado (proposal, not yet confirmed): lifts and flings Megaman, no damage; fixed or patrolling, and
+  always, calm-only or gust-only (`temp/078-desert-fork/agents/B/storm_mechanic.md`). The owner confirms.
 - Does the `Jetto` hatch need new art from the owner, or a draft by Claude first (see `docs/ways-of-working/art.md`)?
 - Which callbacks to the two games does the owner want (for example a mechanic, a layout or a background)?
 - The open issue `docs/issues/2026-10-27-desert-man-enemies-on-wrong-layers.md` (5 enemies on layers where they

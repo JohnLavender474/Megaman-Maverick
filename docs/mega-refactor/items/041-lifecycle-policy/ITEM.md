@@ -1,6 +1,6 @@
 # 041: Lifecycle policy per entity, room inferred from geometry
 
-- Status: planned
+- Ticket: #81
 - Type: refactor
 - Objectives: `O7`
 - Depends on: `021`, `022`

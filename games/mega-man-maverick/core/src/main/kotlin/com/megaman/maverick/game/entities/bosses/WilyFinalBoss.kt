@@ -283,29 +283,32 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             .rectangle.getCenter().y
     }
 
+    override fun onDefeatEnd() {
+        super.onDefeatEnd()
+        if (!targetPlayer.existenceState.liveAfterUpdate) return
+
+        val wily = MegaEntityFactory.fetch(DrWily::class)!!
+        val facing = if (targetPlayer.body.getX() >= body.getX()) Facing.RIGHT else Facing.LEFT
+        wily.spawn(
+            props(
+                ConstKeys.POSITION pairTo body.getCenter(),
+                ConstKeys.TARGET pairTo wilyLowerTarget,
+                ConstKeys.MAX_Y pairTo wilyUpperTarget.y,
+                ConstKeys.FACING pairTo facing
+            )
+        )
+
+        players.forEach {
+            it.lock(MegaLockGroup.DAMAGE, MegaLockReason.WILY_FINAL_BOSS)
+            (it as? IFaceable)?.facing =
+                if (body.getCenter().x > it.body.getX()) Facing.RIGHT else Facing.LEFT
+        }
+
+        services.events.submitEvent(Event(EventType.TURN_CONTROLLER_OFF))
+    }
+
     override fun onDestroy() {
         GameLogger.debug(TAG, "onDestroy()")
-
-        if (targetPlayer.existenceState.liveAfterUpdate && isHealthDepleted() && currentPhase == WilyFinalBossPhase.PHASE_3) {
-            val wily = MegaEntityFactory.fetch(DrWily::class)!!
-            val facing = if (targetPlayer.body.getX() >= body.getX()) Facing.RIGHT else Facing.LEFT
-            wily.spawn(
-                props(
-                    ConstKeys.POSITION pairTo body.getCenter(),
-                    ConstKeys.TARGET pairTo wilyLowerTarget,
-                    ConstKeys.MAX_Y pairTo wilyUpperTarget.y,
-                    ConstKeys.FACING pairTo facing
-                )
-            )
-
-            players.forEach {
-                it.lock(MegaLockGroup.DAMAGE, MegaLockReason.WILY_FINAL_BOSS)
-                (it as? IFaceable)?.facing =
-                    if (body.getCenter().x > it.body.getX()) Facing.RIGHT else Facing.LEFT
-            }
-
-            services.events.submitEvent(Event(EventType.TURN_CONTROLLER_OFF))
-        }
 
         super.onDestroy()
 

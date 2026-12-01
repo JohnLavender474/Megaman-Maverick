@@ -73,6 +73,7 @@ explosions.SnowballExplosion: SnowballExplosion
 explosions.SpreadExplosion: SpreadExplosion
 explosions.StarExplosion: StarExplosion
 explosions.TubeBeamExplosion: TubeBeamExplosion
+hazards.AcidGoop: AcidGoop
 hazards.AsteroidsSpawner: AsteroidsSpawner
 hazards.D1000CeilingDebris: D1000CeilingDebris
 hazards.D1000Pillar: D1000Pillar

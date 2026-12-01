@@ -1,6 +1,6 @@
 # 152: Record the last Wily stage as completed at the ending
 
-- Status: idea
+- Ticket: #192
 - Type: feature
 - Objectives: `O9`
 - Depends on: none

@@ -3,9 +3,10 @@
 ## Status
 
 - State: active
+- Ticket: #239
 - Goal: layout `engine`, `core`, `games/mega-man-maverick`, `games/mega-man-x-lost-memories`; title seams; fully playable Lost Memories mock game; Maverick unchanged
 - Done: plan steps 1 to 7 (code, docs, review before the play test)
-- Next: owner play test (`temp/play/play-1.sh` to `play-11.sh`) and Diffity review
+- Next: owner play test (`temp/play/play-1.sh` to `play-11.sh`) and Diffity review (on the code after the merge of `master` of 2026-12-01)
 - Blocked: none
 
 ## Entries
@@ -63,3 +64,20 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
   1h47m after its report; stopped by PID. Owner request: a hook that blocks such loops, global and in the project
   (direct change on `master`).
 - Play scripts: `temp/play/play-1.sh` to `play-11.sh`.
+
+## 2026-12-01 (merge of `master`)
+
+- Owner asked to resume `185c`; `master` was 82 commits ahead (501 non-doc files). Owner chose: merge `master`
+  first, then the full checks, then the play test.
+- 10 conflicts. Resolved in the branch homes: the 2 new test levels (`REFACTOR_TEST_191`,
+  `FIX_TEST_LAVA_DROP_CULL`) in `MaverickLevels` and its 2 tests; the 4 new Moon backgrounds in
+  `MaverickPresetBackgrounds`; the 2 Reactor Monkey damage entries in `MaverickTitle.addPlayerDamage`; the axe
+  windup tests on `GameState(MaverickLevelRegistry)`; `LevelDefinition.X` to `MaverickLevels.X` in 5 new files.
+- Files that `master` added in `core` and that only Maverick content uses: 11 main and 17 test files moved to
+  `maverick-core` (Moon backgrounds, Reactor Monkey tuning and debris, `FloatingCanKnockedOff`, the title animation
+  in `screens/menus/title/`, the MechaDragon, Reactor Monkey and Wily final boss tests, and 5 others). 2 tag lines
+  moved to the Maverick `entity-tags.txt`. Classification script: `temp/185c/classify_added.py`.
+- `AcidGoop` moved back to `core`: `ReactorManProjectile` (core, many shared users) now ignores hits on it (`#422`).
+- 2 moved tests read the assets from `../assets`; now `../../../assets`, as the other Maverick tests.
+- Automated checks (full contract list): pass. Tests: `engine` 789, `core` 2275 + 164 smoke, `maverick-core` 1145 +
+  321 smoke, `lost-memories-core` 1 + 12 smoke.

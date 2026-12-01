@@ -11,6 +11,8 @@ import com.maverick.game.engine.drawables.sprites.containsRegion
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.megaman.Megaman
+import com.megaman.maverick.game.entities.megaman.components.RUN_AXE_HOLD_KEY
+import com.megaman.maverick.game.entities.megaman.components.holdingAxe
 import com.megaman.maverick.game.entities.megaman.sprites.MEGAMAN_ANIM_KEY_SUPPLIER_TAG
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.players.CharacterLoadout
@@ -72,7 +74,9 @@ val MEGAMAN_LOADOUT: CharacterLoadout<Megaman> = CharacterLoadout(
         weaponWithLook(
             MegamanWeapons.AXE_SWINGER,
             TextureAsset.MEGAMAN_AXE_THROW,
-            shootKey = { _, baseKey -> "${baseKey}_axe_throw" },
+            shootKey = { megaman, baseKey ->
+                if (baseKey == "run" && megaman.holdingAxe) RUN_AXE_HOLD_KEY else "${baseKey}_axe_throw"
+            },
             keepsAnimTimeAcrossKeys = true,
             hudBitRegion = "axe"
         ),

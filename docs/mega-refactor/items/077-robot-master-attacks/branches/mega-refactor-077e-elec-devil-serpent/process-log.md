@@ -3,6 +3,7 @@
 ## Status
 
 - State: planned
+- Ticket: #234
 - Goal: `ElecDevil` phase 2: Spark Serpent, Circuit Floor and Storm Rain (`077c` `PLAN.md` steps 5 and 6)
 - Done:
 - Next: branch start

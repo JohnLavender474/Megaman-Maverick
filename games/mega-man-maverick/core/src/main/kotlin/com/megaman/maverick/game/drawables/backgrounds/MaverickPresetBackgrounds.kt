@@ -23,6 +23,10 @@ object MaverickPresetBackgrounds {
         "DesertNoSunSky" pairTo { game, o -> DesertNoSunSky(game, o) },
         "DesertSunSky" pairTo { game, o -> DesertSunSky(game, o) },
         "Space" pairTo { game, o -> Space(game, o) },
+        "MoonNebula" pairTo { game, o -> MoonNebula(game, o) },
+        "MoonSky" pairTo { game, o -> MoonSky(game, o) },
+        "MoonComets" pairTo { game, o -> MoonComets(game, o) },
+        "MoonRidge" pairTo { game, o -> MoonRidge(game, o) },
         "EarthBackdrop" pairTo { game, o -> EarthBackdrop(game, o) },
         "Moon" pairTo { game, o -> Moon(game, o) },
         "WindyClouds" pairTo { game, o ->

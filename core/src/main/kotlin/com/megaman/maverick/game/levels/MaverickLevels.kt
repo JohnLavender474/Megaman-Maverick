@@ -336,10 +336,26 @@ object MaverickLevels {
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
+    val REFACTOR_TEST_191 = LevelDefinition(
+        name = "REFACTOR_TEST_191",
+        type = MaverickLevelTypes.TEST_LEVEL,
+        tmxMapSource = "RefactorTest191.tmx",
+        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
+    )
+
     val FIX_TEST_SPAWNER_REARM = LevelDefinition(
         name = "FIX_TEST_SPAWNER_REARM",
         type = MaverickLevelTypes.TEST_LEVEL,
         tmxMapSource = "FixTestSpawnerRearm.tmx",
+        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
+    )
+
+    val FIX_TEST_LAVA_DROP_CULL = LevelDefinition(
+        name = "FIX_TEST_LAVA_DROP_CULL",
+        type = MaverickLevelTypes.TEST_LEVEL,
+        tmxMapSource = "FixTestLavaDropCull.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
@@ -446,7 +462,9 @@ object MaverickLevels {
         REFACTOR_TEST_178,
         REFACTOR_TEST_182,
         REFACTOR_TEST_183,
+        REFACTOR_TEST_191,
         FIX_TEST_SPAWNER_REARM,
+        FIX_TEST_LAVA_DROP_CULL,
         SMB3_1,
         GAUNTLET_1,
         X6_INTRO

@@ -170,7 +170,6 @@ enemies.YellowTiggerSquirt: YellowTiggerSquirt
 explosions.BigAssMaverickRobotOrbExplosion: BigAssMaverickRobotOrbExplosion
 explosions.ElecExplosion: ElecExplosion
 explosions.GroundExplosion: GroundExplosion
-hazards.AcidGoop: AcidGoop
 hazards.AcidGoopSupplier: AcidGoopSupplier
 hazards.Bolt: Bolt
 hazards.BulletBillLauncher: BulletBillLauncher
@@ -291,6 +290,7 @@ decorations.AirConditioner: AirConditioner
 decorations.CrystalConveyorBKG: CrystalConveyorBKG
 decorations.FallingLeaf: FallingLeaf
 decorations.FallingLeaves: FallingLeaves
+decorations.FloatingCanKnockedOff: FloatingCanKnockedOff
 decorations.ForceDecoration: ForceDecoration
 decorations.Furnace: Furnace
 decorations.Lantern: LightSource
@@ -316,3 +316,4 @@ explosions.ToxicGoopSplash: ToxicGoopSplash
 projectiles.MagmaPellet: MagmaPellet
 decorations.RainDrop: RainDrop
 decorations.RainFall: RainFall
+decorations.ReactorMonkeyDebris: ReactorMonkeyDebris

@@ -1,6 +1,6 @@
 # 011: One seedable, interceptable random source with named streams
 
-- Status: done
+- Ticket: #51
 - Type: refactor
 - Objectives: `O2`, `O6`
 - Depends on: none

@@ -1,6 +1,6 @@
 # 184: Keep button taps that are shorter than one frame
 
-- Status: dropped (2026-11-23)
+- Ticket: #224
 - Type: feature
 - Objectives: `O9`, `O5`
 - Depends on: none

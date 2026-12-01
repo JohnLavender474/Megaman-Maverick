@@ -23,7 +23,7 @@ class MegaMapLayerBuilders(private val mapLayerParams: MegaMapLayerBuildersParam
     companion object {
         const val TAG = "MegaMapLayerBuilders"
 
-        private val MULTI_LAYER_KEYS = setOf(ConstKeys.BLOCKS)
+        private val MULTI_LAYER_KEYS = setOf(ConstKeys.BLOCKS, ConstKeys.SPECIALS)
 
         fun getLayerKey(name: String?): String? {
             if (name == null) return null

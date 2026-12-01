@@ -154,7 +154,7 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,150,151,150,151,97,95,94,95,94,95,94,95,94,95,94,95,94,95,94,95,94,95,94,95,94,95,94,95,94,95,94,95,96,95,94,95,94,95,94,95,94,95,94,95,94,95,94,95,94,95,94,95,94,95,94,95,94,95,94,95,94,95,94,95,94,95,94,95,94,95,94,95,94,95,94,95,94,95,94,95,94,95,98,156,2684355075,2684355075,2684355075,2684355075,2684355075,2684355075,2684355075,2684355075,2684355075,2684355075,2684355075,2684355075,2684355075,2684355075,161,220,47,198,200,198,200,198,200,198,200,198,200,198,200,198,200,198,200,198,47,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,47,198,198,47,47,198,200,198,47,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,47,198,200,198,200,198,200,198,200,198,47,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,247,234,236,234,236,234,236,234,236,234,236,47,243,242,243,242,243,245,244,245,244,245,242,243,242,243,242,47,234,236,234,236,234,236,234,236,234,236,47,243,242,242,243,242,47,234,47,242,243,242,243,242,243,242,47,234,236,234,236,234,47,47,234,236,234,236,234,236,234,236,234,236,234,234,236,234,236,234,236,234,236,234,236,234,236,234,236,234,236,47,235,237,235,237,235,237,235,237,235,237,235,237,235,237,47,47,235,237,235,237,235,237,235,237,235,237,235,237,235,237,47,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,152,153,152,153,145,145,145,145,145,145,145,145,145,145,145,145,145,145,145,145,145,145,145,145,145,145,148,149,148,149,145,145,148,149,0,0,0,148,149,145,145,145,145,145,145,145,145,145,145,145,145,145,145,145,145,148,149,148,149,148,149,148,149,148,149,148,149,148,149,148,149,148,149,148,149,148,149,148,149,148,149,148,149,157,2684355076,2684355076,2684355076,2684355076,2684355076,2684355076,2684355076,2684355076,2684355076,2684355076,2684355076,2684355076,2684355076,2684355076,162,218,47,199,201,199,201,199,201,199,201,199,201,199,201,199,201,199,201,199,47,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,47,199,199,47,47,199,201,199,47,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,47,199,201,199,201,199,201,199,201,199,47,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,249,235,237,235,237,235,237,235,237,235,237,252,286,286,286,286,286,286,286,286,286,286,286,286,286,286,286,249,235,237,235,237,235,237,235,237,235,237,252,286,286,286,286,286,249,235,253,286,286,286,286,286,286,286,249,235,237,235,237,235,47,47,235,237,235,237,235,237,235,237,235,237,235,235,237,235,237,235,237,235,237,235,237,235,237,235,237,235,237,47,242,243,242,243,242,243,242,243,242,243,242,243,242,243,47,47,242,243,242,243,242,243,242,243,242,243,242,243,242,243,47,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,152,153,152,153,145,145,145,145,145,145,145,145,145,145,145,145,145,145,145,145,145,145,145,145,145,145,148,149,148,149,145,145,148,149,0,0,0,148,149,145,145,145,145,145,145,145,145,145,145,145,145,145,145,145,145,148,149,148,149,148,149,148,149,148,149,148,149,148,149,148,149,148,149,148,149,148,149,148,149,148,149,148,149,157,0,0,0,0,0,0,0,0,0,0,0,0,0,0,162,218,47,199,201,199,201,199,201,199,201,199,201,199,201,199,201,199,201,199,47,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,47,199,199,47,47,199,201,199,47,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,47,199,201,199,201,199,201,199,201,199,47,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,249,235,237,235,237,235,237,235,237,235,237,252,286,286,286,286,286,286,286,286,286,286,286,286,286,286,286,249,235,237,235,237,235,237,235,237,235,237,252,286,286,286,286,286,249,235,253,286,286,286,286,286,286,286,249,235,237,235,237,235,47,47,235,237,235,237,235,237,235,237,235,237,235,235,237,235,237,235,237,235,237,235,237,235,237,235,237,235,237,47,242,243,242,243,242,243,242,243,242,243,242,243,242,243,47,47,242,243,242,243,242,243,242,243,242,243,242,243,242,243,47,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,150,151,150,151,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,150,151,150,151,0,0,150,151,0,0,0,150,151,178,178,185,186,182,0,0,0,0,180,183,179,178,178,185,186,150,151,150,151,150,151,150,151,150,151,150,151,150,151,150,151,150,151,150,151,150,151,150,151,150,151,150,151,158,0,0,0,180,185,186,178,178,178,178,178,185,186,181,163,221,47,198,200,198,200,198,200,198,200,198,200,198,200,198,200,198,200,198,47,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,47,198,198,47,47,198,200,198,47,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,47,198,200,198,200,198,200,198,200,198,47,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,247,234,236,234,236,234,236,234,236,234,236,250,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,247,234,236,234,236,234,236,234,236,234,236,250,0,0,0,0,0,247,234,251,0,0,0,0,0,0,0,247,234,236,234,236,234,47,47,234,236,234,236,234,236,234,236,234,236,234,234,236,234,236,234,236,234,236,234,236,234,236,234,236,234,236,250,286,286,286,286,286,286,286,286,286,286,286,286,286,286,248,253,286,286,286,286,286,286,286,286,286,286,286,286,286,286,248,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,152,153,152,153,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,152,153,152,153,0,0,152,153,0,0,0,152,153,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,152,153,152,153,152,153,152,153,152,153,152,153,152,153,152,153,152,153,152,153,152,153,152,153,152,153,152,153,159,0,0,0,0,0,0,0,0,0,0,0,0,0,0,163,221,48,199,201,199,201,199,201,199,201,199,201,199,201,199,201,199,201,199,48,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,45,44,44,44,48,199,201,199,48,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,48,199,201,199,201,199,201,199,201,199,48,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,249,235,237,235,237,235,237,235,237,235,237,252,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,249,235,237,235,237,235,237,235,237,235,237,252,0,0,0,0,0,249,235,253,0,0,0,0,0,0,0,249,235,237,235,237,235,47,47,235,237,235,237,235,237,235,237,235,237,235,235,237,235,237,235,237,235,237,235,237,235,237,235,237,235,237,252,0,0,0,0,0,0,0,0,0,0,0,0,0,0,246,251,0,0,0,0,0,0,0,0,0,0,0,0,0,0,246,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,150,151,150,151,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,154,155,154,155,0,0,154,155,0,0,0,154,155,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,154,155,154,155,154,155,154,155,154,155,154,155,154,155,154,155,154,155,154,155,154,155,154,155,154,155,154,155,160,0,0,0,0,0,0,0,0,0,0,0,0,0,0,163,221,47,198,200,198,200,198,200,198,200,198,200,198,200,198,200,198,200,198,47,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,47,198,200,198,47,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,47,198,200,198,200,198,200,198,200,198,47,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,57,54,54,54,54,58,0,0,0,0,247,234,236,234,236,234,236,234,236,234,236,250,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,263,242,243,242,243,242,243,242,243,242,243,266,0,0,0,0,0,247,234,251,0,0,0,0,0,0,0,247,234,236,234,236,234,47,47,234,236,234,236,234,236,234,236,234,236,234,234,236,234,236,234,236,234,236,234,236,234,236,234,236,234,236,250,0,0,0,0,0,0,0,0,0,0,0,0,0,0,248,253,0,0,0,0,0,0,0,0,0,0,0,0,0,0,248,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -501,104 +501,6 @@
   </object>
   <object id="509" name="SerpentPathB" x="17792" y="2096">
    <polyline points="0,0 -64,32 -112,48 -208,48 -256,-16 -304,-64 -320,0"/>
-  </object>
-  <object id="475" name="Beamer" x="9728" y="1472" width="32" height="32">
-   <properties>
-    <property name="direction" value="down"/>
-    <property name="ignore" type="object" value="246"/>
-    <property name="spawn_room" value="boss_room"/>
-   </properties>
-  </object>
-  <object id="476" name="Beamer" x="9760" y="1472" width="32" height="32">
-   <properties>
-    <property name="direction" value="down"/>
-    <property name="ignore" type="object" value="246"/>
-    <property name="spawn_room" value="boss_room"/>
-   </properties>
-  </object>
-  <object id="477" name="Beamer" x="9792" y="1472" width="32" height="32">
-   <properties>
-    <property name="direction" value="down"/>
-    <property name="ignore" type="object" value="246"/>
-    <property name="spawn_room" value="boss_room"/>
-   </properties>
-  </object>
-  <object id="478" name="Beamer" x="9824" y="1472" width="32" height="32">
-   <properties>
-    <property name="direction" value="down"/>
-    <property name="ignore" type="object" value="246"/>
-    <property name="spawn_room" value="boss_room"/>
-   </properties>
-  </object>
-  <object id="479" name="Beamer" x="9856" y="1472" width="32" height="32">
-   <properties>
-    <property name="direction" value="down"/>
-    <property name="ignore" type="object" value="246"/>
-    <property name="spawn_room" value="boss_room"/>
-   </properties>
-  </object>
-  <object id="480" name="Beamer" x="9888" y="1472" width="32" height="32">
-   <properties>
-    <property name="direction" value="down"/>
-    <property name="ignore" type="object" value="246"/>
-    <property name="spawn_room" value="boss_room"/>
-   </properties>
-  </object>
-  <object id="481" name="Beamer" x="9920" y="1472" width="32" height="32">
-   <properties>
-    <property name="direction" value="down"/>
-    <property name="ignore" type="object" value="246"/>
-    <property name="spawn_room" value="boss_room"/>
-   </properties>
-  </object>
-  <object id="482" name="Beamer" x="9952" y="1472" width="32" height="32">
-   <properties>
-    <property name="direction" value="down"/>
-    <property name="ignore" type="object" value="246"/>
-    <property name="spawn_room" value="boss_room"/>
-   </properties>
-  </object>
-  <object id="483" name="Beamer" x="9984" y="1472" width="32" height="32">
-   <properties>
-    <property name="direction" value="down"/>
-    <property name="ignore" type="object" value="246"/>
-    <property name="spawn_room" value="boss_room"/>
-   </properties>
-  </object>
-  <object id="484" name="Beamer" x="10016" y="1472" width="32" height="32">
-   <properties>
-    <property name="direction" value="down"/>
-    <property name="ignore" type="object" value="246"/>
-    <property name="spawn_room" value="boss_room"/>
-   </properties>
-  </object>
-  <object id="485" name="Beamer" x="10048" y="1472" width="32" height="32">
-   <properties>
-    <property name="direction" value="down"/>
-    <property name="ignore" type="object" value="246"/>
-    <property name="spawn_room" value="boss_room"/>
-   </properties>
-  </object>
-  <object id="486" name="Beamer" x="10080" y="1472" width="32" height="32">
-   <properties>
-    <property name="direction" value="down"/>
-    <property name="ignore" type="object" value="246"/>
-    <property name="spawn_room" value="boss_room"/>
-   </properties>
-  </object>
-  <object id="487" name="Beamer" x="10112" y="1472" width="32" height="32">
-   <properties>
-    <property name="direction" value="down"/>
-    <property name="ignore" type="object" value="246"/>
-    <property name="spawn_room" value="boss_room"/>
-   </properties>
-  </object>
-  <object id="488" name="Beamer" x="10144" y="1472" width="32" height="32">
-   <properties>
-    <property name="direction" value="down"/>
-    <property name="ignore" type="object" value="246"/>
-    <property name="spawn_room" value="boss_room"/>
-   </properties>
   </object>
  </objectgroup>
  <objectgroup id="15" name="items">
@@ -1531,11 +1433,17 @@
   </object>
   <object id="434" name="AcidGoopSupplier" x="9880" y="1530" width="16" height="8">
    <properties>
+    <property name="events" value="end_boss_spawn"/>
+    <property name="spawn_room" value="reactor_man_room"/>
+    <property name="spawn_type" value="spawn_room"/>
     <property name="type" value="coolant"/>
    </properties>
   </object>
   <object id="435" name="AcidGoopSupplier" x="10104" y="1530" width="16" height="8">
    <properties>
+    <property name="events" value="end_boss_spawn"/>
+    <property name="spawn_room" value="reactor_man_room"/>
+    <property name="spawn_type" value="spawn_room"/>
     <property name="type" value="coolant"/>
    </properties>
   </object>
@@ -1572,6 +1480,146 @@
   <object id="444" name="AcidGoopSupplier" x="8376" y="1530" width="16" height="8">
    <properties>
     <property name="type" value="coolant"/>
+   </properties>
+  </object>
+  <object id="475" name="TubeBeamerV2" x="9728" y="1472" width="32" height="32">
+   <properties>
+    <property name="can_beam" type="bool" value="false"/>
+    <property name="direction" value="down"/>
+    <property name="ignore" type="object" value="246"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
+    <property name="spawn_room" value="reactor_man_room"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="476" name="TubeBeamerV2" x="9760" y="1472" width="32" height="32">
+   <properties>
+    <property name="can_beam" type="bool" value="false"/>
+    <property name="direction" value="down"/>
+    <property name="ignore" type="object" value="246"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
+    <property name="spawn_room" value="reactor_man_room"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="477" name="TubeBeamerV2" x="9792" y="1472" width="32" height="32">
+   <properties>
+    <property name="can_beam" type="bool" value="false"/>
+    <property name="direction" value="down"/>
+    <property name="ignore" type="object" value="246"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
+    <property name="spawn_room" value="reactor_man_room"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="478" name="TubeBeamerV2" x="9824" y="1472" width="32" height="32">
+   <properties>
+    <property name="can_beam" type="bool" value="false"/>
+    <property name="direction" value="down"/>
+    <property name="ignore" type="object" value="246"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
+    <property name="spawn_room" value="reactor_man_room"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="479" name="TubeBeamerV2" x="9856" y="1472" width="32" height="32">
+   <properties>
+    <property name="can_beam" type="bool" value="false"/>
+    <property name="direction" value="down"/>
+    <property name="ignore" type="object" value="246"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
+    <property name="spawn_room" value="reactor_man_room"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="480" name="TubeBeamerV2" x="9888" y="1472" width="32" height="32">
+   <properties>
+    <property name="can_beam" type="bool" value="false"/>
+    <property name="direction" value="down"/>
+    <property name="ignore" type="object" value="246"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
+    <property name="spawn_room" value="reactor_man_room"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="481" name="TubeBeamerV2" x="9920" y="1472" width="32" height="32">
+   <properties>
+    <property name="can_beam" type="bool" value="false"/>
+    <property name="direction" value="down"/>
+    <property name="ignore" type="object" value="246"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
+    <property name="spawn_room" value="reactor_man_room"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="482" name="TubeBeamerV2" x="9952" y="1472" width="32" height="32">
+   <properties>
+    <property name="can_beam" type="bool" value="false"/>
+    <property name="direction" value="down"/>
+    <property name="ignore" type="object" value="246"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
+    <property name="spawn_room" value="reactor_man_room"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="483" name="TubeBeamerV2" x="9984" y="1472" width="32" height="32">
+   <properties>
+    <property name="can_beam" type="bool" value="false"/>
+    <property name="direction" value="down"/>
+    <property name="ignore" type="object" value="246"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
+    <property name="spawn_room" value="reactor_man_room"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="484" name="TubeBeamerV2" x="10016" y="1472" width="32" height="32">
+   <properties>
+    <property name="can_beam" type="bool" value="false"/>
+    <property name="direction" value="down"/>
+    <property name="ignore" type="object" value="246"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
+    <property name="spawn_room" value="reactor_man_room"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="485" name="TubeBeamerV2" x="10048" y="1472" width="32" height="32">
+   <properties>
+    <property name="can_beam" type="bool" value="false"/>
+    <property name="direction" value="down"/>
+    <property name="ignore" type="object" value="246"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
+    <property name="spawn_room" value="reactor_man_room"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="486" name="TubeBeamerV2" x="10080" y="1472" width="32" height="32">
+   <properties>
+    <property name="can_beam" type="bool" value="false"/>
+    <property name="direction" value="down"/>
+    <property name="ignore" type="object" value="246"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
+    <property name="spawn_room" value="reactor_man_room"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="487" name="TubeBeamerV2" x="10112" y="1472" width="32" height="32">
+   <properties>
+    <property name="can_beam" type="bool" value="false"/>
+    <property name="direction" value="down"/>
+    <property name="ignore" type="object" value="246"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
+    <property name="spawn_room" value="reactor_man_room"/>
+    <property name="spawn_type" value="spawn_room"/>
+   </properties>
+  </object>
+  <object id="488" name="TubeBeamerV2" x="10144" y="1472" width="32" height="32">
+   <properties>
+    <property name="can_beam" type="bool" value="false"/>
+    <property name="direction" value="down"/>
+    <property name="ignore" type="object" value="246"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
+    <property name="spawn_room" value="reactor_man_room"/>
+    <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
  </objectgroup>

@@ -11,7 +11,7 @@ newest entry at the bottom.
 
 - Summary: what changed and why.
 - Contract check: which checks in the branch `docs/CONTRACT.md` were done, and the result.
-- Follow-up: new items added to `ITEMS.md`, bugs filed, or open questions.
+- Follow-up: new item tickets, bug tickets filed, or open questions.
 ```
 
 ## Entries
@@ -3151,3 +3151,236 @@ newest entry at the bottom.
 - Follow-up: item `183` stays active (`183a` deferred, `183d` and later). No backlog or bug candidates.
 - Checks on `master` after the squash: `engine:test`, `core:test`, `core:smokeTest`, `lwjgl3:jar`, `detektMain
   core:verifyRandomRule` pass.
+
+## 2026-11-24 — Interfaces with one implementation (docs only)
+
+- Summary: owner decision: an interface with only one implementation stays advisable to avoid, but it is allowed when
+  it narrows a dependency to the one part that a caller needs; the plan or the review names it. Rule added under
+  "During the branch" in `CLAUDE.md`, next to the "real caller" rule. Example: `178b`, the pathfinding search applies
+  its result through a one-method interface, not through the whole `PathfindingComponent`.
+
+## 2026-11-24 — Hook against poll loops (tooling, direct change on `master`)
+
+- Summary: owner request after a `185c` subagent hung for about 1h47m in a wait loop whose process match (`pgrep`
+  with the full-command flag) matched its own shell. New project hook `.claude/hooks/block-poll-loops.sh`, set in
+  `.claude/settings.json` (`PreToolUse` on `Bash`): it denies a command with an `until`/`while` loop that calls
+  `sleep`, and any `pgrep` with the full-command flag, and tells the agent to use `run_in_background` and wait for
+  the notification. The text match also hits such words inside a commit message or heredoc. The owner's global
+  settings have the same hook. Direct change on `master` so that every session and every clone has it at once; no
+  game code, so no build.
+
+## 2026-11-25 — Ways of working for Claude on the web or mobile (docs, direct change on `master`)
+
+- Summary: owner request from the phone, in the session of `078h`. The process had two laptop-only steps (the HTML brief
+  with `visual-explainer`, and the Diffity review). New `docs/ways-of-working/claude-web.md`: in Claude on the web or
+  mobile, the brief goes in the chat or a simple doc, the review is a GitHub pull request, there is no play test in the
+  cloud, the Gradle checks may not run (the CI of the PR is the check), and TexturePacker is missing (a script makes the
+  atlas). Links added in the root `CLAUDE.md` table, `ways-of-working/README.md`, `reports.md` ("Where to look") and the
+  "Brief" and "Diff review" parts of `mega-refactor/CLAUDE.md`. TODO in the new file: Claude Code may replace Diffity
+  with pull requests too. No game code, so no build.
+
+## 2026-11-28 — Tickets, one board and pull requests (docs, branch `docs-github-board`)
+
+- Summary: owner request from the phone. All Maverick work is now tracked as GitHub issues ("tickets") on one project
+  board linked to the repo, and each change is reviewed in a pull request linked to its ticket, in Claude Code and in
+  Claude on the web. Retired: `ITEMS.md` (one ticket per item, `Item <id>: ...`, and per open branch, a sub-issue
+  `Item <id><letter>: ...`), the bug files of `docs/issues/` (bug tickets; `docs/issues/README.md` keeps the rules and
+  maps each old file to its ticket), and Diffity (pull request review). The `status:<s>` label is the source of
+  truth, because the board's Status field needs GraphQL, which cloud sessions cannot use; the workflow `board-status.yml` sets the board's Status from each label change (with a repo
+  secret `PROJECT_TOKEN`), `utils/github_board/run.sh sync` fixes every card at once from the laptop, and `run.sh new-item` gives a new item the next free ID with no race between parallel sessions (the ticket is made first, as a placeholder, and the ID comes from the tickets with a lower number). Merges use the pull request's squash merge, so GitHub closes the
+  ticket. New `docs/ways-of-working/tickets.md`; changes in `mega-refactor/CLAUDE.md`, `claude-web.md`, `reports.md`,
+  `issues/README.md`, `ROADMAP.md`, the templates and the root `CLAUDE.md`. Each `ITEM.md` has a `Ticket:` line in
+  place of its status line. Old branch folders that mention Diffity or `ITEMS.md` stay as history. The tickets were
+  made by a one-time script (`temp/github-board/migrate.py`, not committed). No game code, so no build.
+
+## 2026-11-30 — fix/stepped-ratio
+
+- Summary: ticket #397, PR #398 (squash `05eba3f95`). New `Float.stepped(steps)` in
+  `engine/.../common/extensions/FloatExtensions.kt` (`floor(this * steps) / steps`, fail fast on `steps <= 0`), used
+  at the 4 inline copies (`Fade`, `Sealion`, `FallingLeaf`, `UnderWaterBubble`). Found in `078h`, where the
+  `MoonHead` defeat fade becomes stepped and uses the helper. Same output at each site; no gameplay change.
+- Contract check: `engine:test core:test core:smokeTest` pass in the worktree; CI passed on the PR (push and
+  pull_request runs). New `FloatExtensionsTest` cases: on and between steps, above 1, below 0, equality with the
+  inline form, the throw.
+- Follow-up: none. The local `master` held 1 unpushed docs commit (`595d725ea`), so `origin/master` came in with a
+  merge commit, not a fast-forward.
+
+## 2026-11-29 — mega-refactor-077h-reactor-monkey-art
+
+- Summary: draft art and fight ideas for a phased Reactor Monkey fight (item `077`), ticket #247, PR #32 (squash
+  `63c112f51`). Draft art by Claude Fable 5.2 in 5 rounds; only round 5 stays in `docs/drafts/round-5/` (intro drop,
+  land and roar, chest beat, mad face, steam, ball hit, dying, collapse, dead), with the notes of rounds 1 to 4 in
+  `earlier-rounds-notes.md`. Fight ideas in the branch `docs/IDEAS.md`. No code. `077i` built the fight from it.
+- Contract check: owner PR review (2026-11-29): rounds 1 to 4 removed. Docs and draft art only, so no automated check.
+- Follow-up: none. This entry, the worktree removal and the branch deletion were done late, after the `077i` merge
+  (2026-11-30; owner accepted the recommendation).
+
+## 2026-11-30 — mega-refactor-077i-reactor-monkey
+
+- Summary: a richer Reactor Monkey mini boss (item `077`, art of `077h`), ticket #248, PR #34 (squash `244970952`).
+  2 health phases (damage 2 × `master`); intro drop, land and roar; phase 1 throw deck (Lob, Skip, Fake) with a
+  shuffled aim cycle and tell poses; the Mad Beat, enraged face, steam and red ball; phase 2 Two-Ball Juggle; full
+  death (dying, collapse, dead, debris), and every ball explodes harmlessly at the defeat. `DAMAGER` and `DAMAGEABLE`
+  rectangles per pose. New ball art and explosion; Floating Can knock-off gag; `TubeBeamerV2` changes (cull at
+  `END_ROOM_TRANS`, beam waits in a room transition, new art and sound, the 14 boss beamers driven by Reactor Man, no
+  destroy at a boss defeat, reset at a level reset); new spawn prop `spawn_on_level_reset` for `spawn_room` spawners;
+  girder tile bridges at the room 10 to 11 and 13 to 14 transitions of `REACTOR_MAN`. Engine fix:
+  `AnimationsComponent.putAnimator(key, animator)` stored every animator under `DEFAULT_KEY`. The Hot Potato return
+  code stays with a `TODO` (no production caller; owner decision at the merge).
+- Contract check: play tests passed (owner, several rounds, 2026-11-30); final pass: `engine:test` 789,
+  `core:test` 3166, `core:smokeTest` 483, `lwjgl3:jar`, `lost-memories-desktop:jar`, `detektMain`,
+  `core:verifyRandomRule` pass; 94 new cases in 10 specs; 13 mutations in 2 runs, each caught; review by 1 Sonnet
+  agent (1 fix, 3 known or owner points). PR #34: 0 open threads. Gap: no `RefactorTest077.tmx` room for the monkey
+  (`O4-R2` set to `partly`).
+- Follow-up: bug tickets #401 (a ball spawned in the defeat frame has no explosion) and #402 (Heart Tank E drops on a
+  level reset after a player death; also on `master` before). The backlog candidate "move `OrbAim`" is item `158`
+  (#198), already filed; its `ITEM.md` notes the 4 callers. Deferred moves, the Hot Potato trigger, the steam ear
+  points of the mad tells and the atlas cleanup go to a later Reactor Monkey branch of `077` (`ITEM.md`). `077d` and
+  `077e` stay planned; item `077` stays active. Bug #396 was filed during the branch.
+
+## 2026-11-30 — mega-refactor-078h-moon-man-art
+
+- Summary: squash-merged PR #28 as `f196622ea` (ticket #236 closed). Moon Man art make-over: new lunar rock tiles in
+  the existing slots, 5 parallax background layers (atlas `Backgrounds14`), NES recolors and redraws of the shared
+  stage entities. In rounds 5-7 the owner added the `MoonHead` mini boss: art traced again from the original sheet,
+  tumbling `Asteroid` variants that form in its mouth, a fight rework (attack by player position, 3-way spread, floor
+  slam with shake, stun and falling asteroids from `FallSpawn` map objects, phase 2 at 15 HP with a palette swap) and
+  a break-apart defeat. Late fixes: faster `MoonSky` and `MoonNebula` parallax (the moons stepped). Side work on
+  `master`: `fix/stepped-ratio` (#398) and `CODE_STYLE.md` and ways-of-working rules.
+- Contract check: `engine:test core:test core:smokeTest detektMain core:verifyRandomRule lwjgl3:jar` pass after the
+  merge of `master` (4494 tests, 0 failures); CI green on `17a677728`; `MoonHeadTest` (43 cases) and new
+  `FallingPieceTest` cases with 29 mutation checks; art check on the tileset and layers passes; review by 1 Opus agent
+  (2 bugs fixed, style fixed). Owner play tests: rounds 1-7, the whole stage, and the hard-mode fight passed. The 2
+  review fixes were checked by unit tests (new `gameplay.md` rule). Conflicts with `077i` resolved in `README.md` and
+  the `Projectiles1` atlas (repacked).
+- Follow-up: #399 (shared `hardMode`), #400 (one fixed `CullablesComponent` for `FallingPiece`), #403 and #404
+  (`BunbyTank` facing and gravity). The branch `TODO.md` candidates are filed as items and a bug ticket (see the
+  branch `TODO.md`). The branch temp files are kept in `temp/078h-worktree-temp/`. Item `078` stays active.
+
+## 2026-11-30 — docs: pull request body template
+
+- Summary: `docs/ways-of-working/tickets.md` "Pull requests" now gives a fixed, concise body template (`Problem`,
+  `Fix`, `Tests`, `Play checks`) with an example; decisions and review notes go in the branch docs or a PR comment.
+  Owner request; the open PRs #36, #37 and #38 were rewritten to match.
+
+## 2026-11-30 — fix/lava-drop-cull
+
+- Summary: squash-merged PR #38 as `592ade171` (bug #391 closed). A falling `LavaDrop` is destroyed 1 s after it
+  leaves the camera view (a drop above the view counts as in view); a hanging drop gets the standard event cull. Test
+  map `FIX_TEST_LAVA_DROP_CULL` (rooms `ground`, `pit`).
+- Contract check: `core:test` and `core:smokeTest` pass (`LavaDropCullTest` 5 cases, one mutation check); review by
+  1 Opus agent (1 timing bug fixed: a drop above the view was culled before it fell into view); `master` merged into
+  the branch (conflict: the retired bug file, kept deleted); CI green on `87e6677c0`. Owner play checks passed.
+- Branch temp files kept in `temp/lava-drop-cull-worktree-temp/`.
+
+## 2026-11-30 — tooling-ci-wait
+
+- Summary: PR #412 merged by the owner as `8720943c6` (ticket #411 closed). New `utils/github_board/run.sh ci-wait
+  <pr|sha> [--timeout]`: it finds the CI runs of a PR head or a commit and waits until they end (exit 0 pass, 1 fail
+  with the failed jobs, 2 bad argument, 3 timeout). `git.md` and `tickets.md` point to it in place of a hand-written
+  wait loop.
+- Contract check: `test_ci_wait.py` (28 tests) pass; a real run on #412 exited 0. CI does not run the `github_board`
+  tests, and `claude-web.md` does not name the script (open owner question).
+- Branch temp files kept in `temp/tooling-ci-wait-worktree-temp/`.
+
+## 2026-11-30 — mega-refactor-188a-dragon-moves-art
+
+- Summary: PR #36 squash-merged by the owner as `0f974640d` (ticket #242 closed). `MechaDragon` art only: legs on
+  every strip, dangling legs on the airborne strips (cells 128x144), new grounded strips (land, stand, flame breath,
+  chomp) and the flame puff. The `Bosses1` atlas is not repacked; `188b` (#37) wires the art into the game.
+- Contract check: `master` merged into the branch (conflict: the process-log status block); CI green. The owner's
+  play test of the dragon fight covers both branches. #37 retargeted to `master`, and `master` merged into `188b`
+  (conflict: the old `Bosses1/MechaDragon/` strips, kept deleted; each equals its moved copy).
+
+## 2026-11-30 — docs: prefer the squash merge
+
+- Summary: `docs/ways-of-working/tickets.md` "Merge" says to prefer the squash merge for every pull request, also on
+  the GitHub page (the parent-branch merge stays a merge commit), and how to retarget a stacked pull request after
+  its base merges. Owner request.
+
+## 2026-11-30 — mega-refactor-187a-intro-story-art
+
+- Summary: PR #30 squash-merged as `46086d041` (ticket #240 closed). Main menu title entrance (beam-in, menu locked
+  until the title forms, code in `screens/menus/title/`, atlas `TitleLetters`) and the first round of intro story art
+  in `assets/sprites/frames/IntroStory/` (not loaded by code yet).
+- Contract check: review before the play test (no bug); `master` merged into the branch, no conflict; CI passes on
+  `ef955161f`; owner's play test passed. Not met: the NES master palette (10 colors outside it).
+- Follow-up: item `187` stays open (#226): `187b` story screen, `187c` main menu; the art rework is listed in
+  `ITEM.md`. `007a`, `185c` (`MainMenuScreen.kt`) and `188b` (`TextureAsset.kt`) meet this change when they take
+  `master`.
+
+## 2026-11-30 — fix/reactor-monkey-heart-tank-reset
+
+- Summary: squash-merged PR #413 as `ee560feb3` (bug #402 closed). New `AbstractBoss.endDefeat()` runs the
+  `onDefeatEnd()` hook once, then `destroy()`; the defeat timer ends a defeat through it. The defeat orbs and the
+  `ReactorMonkey` Heart Tank E drop move from `onDestroy()` to `onDefeatEnd()`, so a `LEVEL_RESET` (a player death)
+  no longer spawns them. `MoonHead` keeps its own `destroy()` in `breakApart()` (`078h`), with a comment.
+- Contract check: CI green on `6741ba966`; owner play checks passed (Reactor Man mini-boss death and win, Desert Man
+  orbs). `core:test`, `core:smokeTest` and `lwjgl3:jar` pass on `master` after the squash.
+- Open: `WilyFinalBoss.onDestroy()` spawns `DrWily` on a depleted phase 3 health, so a player death during its defeat
+  can do the same; not filed yet.
+- Branch temp files kept in `temp/reactor-monkey-heart-tank-reset-worktree-temp/`.
+
+## 2026-12-01 — fix/wily-final-boss-level-reset
+
+- Summary: squash-merged PR #416 as `78da5bdb1` (bug #415 closed). The `DrWily` spawn, the `WILY_FINAL_BOSS`
+  `DAMAGE` locks and `TURN_CONTROLLER_OFF` move from `WilyFinalBoss.onDestroy()` to `onDefeatEnd()`, so a
+  `LEVEL_RESET` (a player death) in any phase does none of them. `DrWily` sets the lock on every player each update,
+  so a co-op partner that slot-respawns during the scene stays locked. New `WilyFinalBossDefeatEndTest` with
+  `WilyFinalBossRig`.
+- Contract check: CI green on `afb40d65b`; owner play test passed (a full boss-fight playthrough). The narrow death
+  timings are covered only by the unit tests.
+- Follow-up: the owner's notes on the fight are in the `077j` branch folder (#417), with bug #304 folded in; the
+  background change before the boss room is bug #418.
+
+## 2026-12-01 — mega-refactor-191a-axe-windup-throw
+
+- Summary: squash-merged PR #414 as `de1d0cec2` (branch ticket #250 closed; item #395 closed). Mega Man's
+  `AXE_SWINGER` is hold-to-aim: a tap throws a weak axe, a hold keeps the axe overhead, draws a dotted arc and grows
+  the impulse; release throws. The per-player weapon charge became a `WeaponWindup` (`BusterCharge` for the buster,
+  `AxeThrowWindup` for the axe), built by each player. New Fable-drawn `run_axe_hold` frames: Mega Man runs with the
+  axe held overhead. Test map `REFACTOR_TEST_191`.
+- Contract check: CI green; owner play checks passed (throw range, water, Moon Man low gravity, X's charge in Lost
+  Memories, co-op holds, run with the axe held).
+- Follow-up: bugs #419 (no cart or jetpack axe animation) and #420 (`climb_finish_axe_throw` region with no def); X's
+  own charge tuning noted on item `081` (#121). `CODE_STYLE.md` and `O8` no longer name `PlayerCharge`.
+
+## 2026-12-01 — fix/core-test-heap
+
+- Summary: squash-merged PR #424 as `f95c20aab` (bug #423 closed). `ProjectConfig` (Kotest project config) now clears
+  the answers, child mocks and recorded calls of every mock after each spec, except the cached `Texture`,
+  `TextureRegion` and `TextureAtlas` mocks; it unregisters every entity from `MegaGameEntities` after each spec and
+  reclaims the `GameObjectPools` scratch after each test. Test code only.
+- Cause: MockK `1.14.11` keeps every mock, and the rigs' `answers { }` lambdas held each finished spec's entity world
+  (792 `MegaServices` alive at 245 s). Found when PR #37 (`188b`) took in `master` and `core:test` ran out of its 1 GB
+  heap.
+- Contract check: CI green on PR #424; live heap at 320 s 159 MB (was 876 MB); 3355 tests pass.
+- Open: about 100 MB of slow growth from the mocks themselves; freeing them waits for item `028` (`TODO` in
+  `ProjectConfig`).
+
+## 2026-12-01 — fix/wily1-reactor-man-beamers
+
+- Summary: squash-merged PR #422 as `1cd4b4431` (bug #421 closed). The Reactor Man refight in Wily Stage 1 gets the
+  `077i` boss-room setup: the 14 `beamer_N` objects are `TubeBeamerV2` spawns in `hazards` (`spawn_room`,
+  `can_beam=false`, `spawn_on_level_reset`), and the old `Reactor_Man_3` emitter tiles are cleared; before, the first
+  giga laser threw `IllegalStateException`. The 2 coolant `AcidGoopSupplier`s spawn on `END_BOSS_SPAWN`:
+  `SpawnersLayerBuilder` now gives a `spawn_room` spawner its accepted events as its listen mask, so a listed event
+  outside the room events reaches it. `ReactorManProjectile.hitBody` ignores an `AcidGoop`, so shots fly through drips.
+- Contract check: CI green; owner play test passed and the owner squash-merged the PR. New tests:
+  `ReactorManProjectileAcidGoopTest` (mutation-checked), a case in `SpawnRoomEventsTest`.
+- Follow-up: the background snap at the Reactor Man gate is case 2 of #396 (Wily Stage 1 sub-issue of #425). The
+  rest of the refight update (new fight and art) stays with `077d` (#233); see the `077` `ITEM.md` note.
+
+## 2026-12-01 — mega-refactor-188b-dragon-fight
+
+- Summary: squash-merged PR #37 as `9bdf47dc2` (ticket #249 closed). The `MechaDragon` mini boss has legs: a new
+  `MechaDragon` atlas (`TextureAsset.MECHA_DRAGON`), an 8x9-tile sprite, hit parts that follow the art, and
+  `SpitFireball` drawings at set angles (flight snapped to 11.25°). `InfernoMan_16x14_v3.tmx`: the lowest charge row
+  up 3 tiles and the lowest hover row up 0.5 tile, so the feet stay above the floor and the lava. The fight moves,
+  timings and damage are as before (owner decision, 2026-11-30: legs art only).
+- Contract check: CI green on `b33d5a538`; owner play test passed. New tests: `MechaDragonAtlasTest`,
+  `MechaDragonFixturesTest`, `MechaDragonSpitTest`, `SpitFireballDirectionTest`.
+- Follow-up: item `188` done (#227 closed). `Bosses1` is not repacked and still holds the old `MechaDragon/...`
+  regions. Backlog candidates: aim mix and panic, the NES palette pass and the `Bosses1` repack are one new item,
+  `193` (#426); the ground half was not chosen. The bug candidate is #391 (closed). New rule in
+  `docs/ways-of-working/tickets.md`: pack small follow-ups into one item.

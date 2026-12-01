@@ -1,0 +1,117 @@
+ReactorMonkey3.png
+size: 896, 1958
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+FloatingCanKnockedOff/hit_flash
+  rotate: false
+  xy: 410, 2
+  size: 96, 32
+  orig: 96, 32
+  offset: 0, 0
+  index: -1
+FloatingCanKnockedOff/knocked_spin
+  rotate: false
+  xy: 2, 1924
+  size: 256, 32
+  orig: 256, 32
+  offset: 0, 0
+  index: -1
+ReactorMonkey/blast
+  rotate: false
+  xy: 670, 2
+  size: 224, 1344
+  orig: 224, 1344
+  offset: 0, 0
+  index: -1
+ReactorMonkey/blow_apart
+  rotate: false
+  xy: 508, 2
+  size: 160, 1920
+  orig: 160, 1920
+  offset: 0, 0
+  index: -1
+ReactorMonkey/debris_arm_front
+  rotate: false
+  xy: 260, 2
+  size: 48, 192
+  orig: 48, 192
+  offset: 0, 0
+  index: -1
+ReactorMonkey/debris_arm_mid
+  rotate: false
+  xy: 310, 2
+  size: 48, 192
+  orig: 48, 192
+  offset: 0, 0
+  index: -1
+ReactorMonkey/debris_bolt
+  rotate: false
+  xy: 2, 2
+  size: 8, 32
+  orig: 8, 32
+  offset: 0, 0
+  index: -1
+ReactorMonkey/debris_head
+  rotate: false
+  xy: 22, 2
+  size: 32, 128
+  orig: 32, 128
+  offset: 0, 0
+  index: -1
+ReactorMonkey/debris_leg
+  rotate: false
+  xy: 56, 2
+  size: 32, 128
+  orig: 32, 128
+  offset: 0, 0
+  index: -1
+ReactorMonkey/debris_loincloth
+  rotate: false
+  xy: 90, 2
+  size: 32, 128
+  orig: 32, 128
+  offset: 0, 0
+  index: -1
+ReactorMonkey/debris_shard
+  rotate: false
+  xy: 12, 2
+  size: 8, 32
+  orig: 8, 32
+  offset: 0, 0
+  index: -1
+ReactorMonkey/debris_shoulder_ball
+  rotate: false
+  xy: 124, 2
+  size: 32, 128
+  orig: 32, 128
+  offset: 0, 0
+  index: -1
+ReactorMonkey/debris_shoulder_pad
+  rotate: false
+  xy: 158, 2
+  size: 32, 128
+  orig: 32, 128
+  offset: 0, 0
+  index: -1
+ReactorMonkey/debris_tail
+  rotate: false
+  xy: 360, 2
+  size: 48, 192
+  orig: 48, 192
+  offset: 0, 0
+  index: -1
+ReactorMonkey/debris_torso_back
+  rotate: false
+  xy: 192, 2
+  size: 32, 128
+  orig: 32, 128
+  offset: 0, 0
+  index: -1
+ReactorMonkey/debris_torso_front
+  rotate: false
+  xy: 226, 2
+  size: 32, 128
+  orig: 32, 128
+  offset: 0, 0
+  index: -1

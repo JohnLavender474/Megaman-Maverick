@@ -1,6 +1,6 @@
 # 131: Room exit: a player past the exit wall outside the shared span
 
-- Status: idea
+- Ticket: #171
 - Type: feature
 - Objectives: `O2`
 - Depends on: `047`

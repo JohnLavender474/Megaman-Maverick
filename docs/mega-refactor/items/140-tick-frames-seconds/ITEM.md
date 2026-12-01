@@ -1,6 +1,6 @@
 # 140: `TickFrames` as the engine `Animation`, with durations in seconds
 
-- Status: idea
+- Ticket: #180
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none
@@ -28,6 +28,14 @@ Not approved. The branch `SCOPE.md` decides the final scope.
 
 Found in `081e` (2026-11-09), when the "X6" prefix was removed from `X6TickFrames`. A backlog candidate in the `081e`
 branch `docs/TODO.md`.
+
+## Decisions
+
+- 2026-11-30 (owner accepted the recommendation, from the performance scan of that day; `master` `a86cd8531`): the
+  engine `Animation` caches its total duration. Today `getDuration()` is `durations.sum()` over a boxed
+  `Array<Float>` on each `update` and each `isFinished` (`engine/.../animations/Animation.kt:98,122`), per animated
+  sprite per frame. Keep the total in a field that `setFrameDuration` and the constructors update, and store the
+  durations in a `FloatArray`.
 
 ## Open questions
 

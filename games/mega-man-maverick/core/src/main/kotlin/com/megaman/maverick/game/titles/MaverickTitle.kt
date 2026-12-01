@@ -71,6 +71,7 @@ import com.megaman.maverick.game.entities.projectiles.Needle
 import com.megaman.maverick.game.entities.projectiles.PreciousGem
 import com.megaman.maverick.game.entities.projectiles.ProtoBuster
 import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
+import com.megaman.maverick.game.entities.projectiles.ReactorMonkeyBall
 import com.megaman.maverick.game.entities.projectiles.SlashWave
 import com.megaman.maverick.game.entities.projectiles.Snowhead
 import com.megaman.maverick.game.entities.projectiles.TimberWalkerChipWave
@@ -188,6 +189,10 @@ object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
         out.put(Snowhead.TAG, dmgNeg { if ((it as Snowhead).owner is GlacierMan) 3 else fallbackDamage(it) })
         out.put(SmallIceCube.TAG, dmgNeg { if ((it as SmallIceCube).owner is GlacierMan) 3 else fallbackDamage(it) })
         out.put(FallingIcicle.TAG, dmgNeg { if ((it as FallingIcicle).owner is GlacierMan) 3 else fallbackDamage(it) })
+        out.put(ReactorMonkey.TAG, dmgNeg(4))
+        out.put(ReactorMonkeyBall.TAG, dmgNeg {
+            if ((it as ReactorMonkeyBall).owner is ReactorMonkey) 3 else fallbackDamage(it)
+        })
         out.put(RocketPlatform.TAG, dmgNeg(1))
         out.put(TimberWalker.TAG, dmgNeg(4))
         out.put(TimberWalkerLog.TAG, dmgNeg(3))

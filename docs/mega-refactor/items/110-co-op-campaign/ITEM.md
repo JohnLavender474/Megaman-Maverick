@@ -1,6 +1,6 @@
 # 110: Co-op in the main campaign
 
-- Status: idea
+- Ticket: #150
 - Type: feature
 - Objectives: `O2`
 - Depends on: `108`, `109`

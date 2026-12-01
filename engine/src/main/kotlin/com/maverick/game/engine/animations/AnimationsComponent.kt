@@ -51,7 +51,7 @@ class AnimationsComponent() : IGameComponent {
         if (entity == null)
             throw Exception("Animations component must be initialized with a SpritesEntity instance containin")
         val sprite = entity!!.sprites.get(key) ?: throw Exception("No sprite with key $key found")
-        putAnimator(sprite, animator)
+        putAnimator(key, sprite, animator)
     }
 
     fun putAnimator(sprite: GameSprite, animator: IAnimator) = putAnimator(DEFAULT_KEY, sprite, animator)

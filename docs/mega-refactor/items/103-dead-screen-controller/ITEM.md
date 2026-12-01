@@ -1,6 +1,6 @@
 # 103: Remove the dead `ScreenController` path or give it a real use
 
-- Status: idea
+- Ticket: #143
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none

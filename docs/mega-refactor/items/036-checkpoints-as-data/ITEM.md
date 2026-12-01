@@ -1,6 +1,6 @@
 # 036: Checkpoints as typed Tiled data: respawn point, triggers, order
 
-- Status: planned
+- Ticket: #76
 - Type: feature
 - Objectives: `O7`, `O4`
 - Depends on: none

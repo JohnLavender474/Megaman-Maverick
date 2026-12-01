@@ -1,6 +1,6 @@
 # 071: `getEntity()` without a cast to `MegaGameEntity`
 
-- Status: idea
+- Ticket: #111
 - Type: refactor
 - Objectives: `O1`
 - Depends on: none
