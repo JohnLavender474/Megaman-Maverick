@@ -3297,3 +3297,14 @@ newest entry at the bottom.
 - Summary: `docs/ways-of-working/tickets.md` "Merge" says to prefer the squash merge for every pull request, also on
   the GitHub page (the parent-branch merge stays a merge commit), and how to retarget a stacked pull request after
   its base merges. Owner request.
+
+## 2026-11-30 — mega-refactor-187a-intro-story-art
+
+- Summary: PR #30 squash-merged as `46086d041` (ticket #240 closed). Main menu title entrance (beam-in, menu locked
+  until the title forms, code in `screens/menus/title/`, atlas `TitleLetters`) and the first round of intro story art
+  in `assets/sprites/frames/IntroStory/` (not loaded by code yet).
+- Contract check: review before the play test (no bug); `master` merged into the branch, no conflict; CI passes on
+  `ef955161f`; owner's play test passed. Not met: the NES master palette (10 colors outside it).
+- Follow-up: item `187` stays open (#226): `187b` story screen, `187c` main menu; the art rework is listed in
+  `ITEM.md`. `007a`, `185c` (`MainMenuScreen.kt`) and `188b` (`TextureAsset.kt`) meet this change when they take
+  `master`.

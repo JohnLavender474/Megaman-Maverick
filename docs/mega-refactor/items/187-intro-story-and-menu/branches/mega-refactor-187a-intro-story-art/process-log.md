@@ -2,11 +2,11 @@
 
 ## Status
 
-- State: active
+- State: merged (2026-11-30, #30, `46086d041`)
 - Ticket: #240
 - Goal: First round of NES-style art for the intro story slides: the city by day, dusk and night, and the exploding city with a billboard screen and a screen carried by a flying Met, as exported layers.
 - Done: item `187` and this folder created on `master`; the art, the previews and the style guide added; draft PR opened (brief: in chat, `claude-web.md`).
-- Next: the owner's review of the PR; then a round that converts the art to the NES master palette and draws slides 2, 3, 4, 6 and 7.
+- Next: none in this branch; the open work is listed in the item `ITEM.md`.
 - Blocked:
 
 ## Entries
@@ -28,3 +28,10 @@
 - Review before the play test: one Sonnet code-review agent (the diff, the contract, no launch). No bug. Findings: (1) `swooshScratch` built before the region checks; (2) a frame longer than 0.5 s skipped up to 10 steps and dropped the rest, so a hitch on the first frame after `show()` cut the start of the entrance; (3) the step counts deviate from `CODE_STYLE.md` "Timing and units"; (4) unused `TAG`, `LAST_REVEAL_STEP` and `TitleLetter.name`; (5) a press on the frame the title forms is not counted (safe side, kept).
 - Fixes: (1) moved below the checks; (2) one update adds at most one step of time, so a long frame slows the entrance and never skips; (3) recorded as an accepted exception in the package `README.md`; (4) removed. Manual checks 1 and 6 cover the change to the step clock.
 - Play scripts in `temp/play/` of the worktree (`play-1.sh` ... `play-6.sh`). The game has no 144 FPS tier: check 6 runs `--performance very_low|medium|high` (30, 60, 90 FPS) with `--autoPerf false`.
+
+## 2026-11-30
+
+- Owner: "187a is ready to merge" (play test passed, PR approved). No open review threads.
+- `master` merged in (`ef955161f`): no conflict; the branch and `master` both changed `TextureAsset.kt` (one enum line each). CI passes on `ef955161f`.
+- Other active branches: `007a` and `185c` change `MainMenuScreen.kt`, `188b` changes `TextureAsset.kt`; no hunk overlaps this branch's hunks.
+- Squash-merged as `46086d041`; ticket #240 closed.
