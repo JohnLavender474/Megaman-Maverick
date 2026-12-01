@@ -3,7 +3,7 @@
 ## Status
 
 - State: active
-- Goal: MechaDragon fight code: legs, standing sweeping flame breath, stomp landing and takeoff, chin chomp, aimed volley, high-lane charge, panic return sweep; atlas and credits for the 188a art; tests.
+- Goal: MechaDragon fight code: legs, standing sweeping flame breath, stomp landing and takeoff, aimed volley, high-lane charge, panic return sweep; atlas and credits for the 188a art; tests.
 - Done: implementation (atlas, map points, `MechaDragon` moves, `MechaDragonFlame`, damage entries, tests, credits); branch folder created inside this branch (stacked on `mega-refactor-188a-dragon-moves-art`, which holds the art); `ITEMS.md` row and the item `ITEM.md` branch list are added on `master` at the merge.
 - Next: owner play test (checks 1 to 3, `temp/play/`; also the leg motion of art round 7) and the review of PR #37 (with #36).
 - Blocked: no.
@@ -112,3 +112,19 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
     Sizes, cells, anchors and the rows of the code are unchanged. No code change. Atlas repacked with the
     TexturePacker CLI (`Basic`), same check as before.
   - Not run: Gradle, the game. Previews: `temp/dragon-legs/previews/round7/`. Details: `docs/NOTES.md`, "Art round 7".
+
+- Play-test round (owner): 2 attacks removed (agent: Claude Opus 5.5). Owner words: "The lava drops don't appear to
+  come from anything other than from thin air" and "The dragon cranes his neck so low, it's like his neck got
+  stretched out ... Let's just get rid of the first 2 listed attacks for now."
+  - Lava drips: the stomp keeps its sound and screen shake and spawns no `LavaDrop` and no `SmokePuff`. The drip
+    fields, timer, update, cleanup and the ceiling y are gone.
+  - Chin chomp: the `CHOMP` state, its transitions, `MechaDragonMove.CHOMP`, the chomp tell rows in
+    `MechaDragonTuning`, `CHOMP_HEAD_BOXES` and `CHOMP_MOUTH` in `MechaDragonArt`, the `MagmaExplosion` burst and the
+    pocket check are gone. After a breath: a second breath on 30% (at most 2 per ground cycle), else takeoff.
+  - Art: `chomp.png` and its `MechaDragon/chomp` atlas region stay; the code no longer loads the region.
+    `MechaDragonAtlasTest` keeps the strip (4 cells), because its "nothing else" check compares the atlas with the
+    strip list.
+  - Tests: the chomp cases of `MechaDragonDirectorTest`, `MechaDragonTuningTest` and `MechaDragonArtTest` removed.
+    `./gradlew core:test core:smokeTest`: pass (core 3259 tests, smoke 484, 0 failures).
+  - Owner's third note (flame breath sweep) recorded in `docs/TODO.md`, not done. `SCOPE.md`, `NOTES.md`, the
+    package README and the PR #37 body updated.

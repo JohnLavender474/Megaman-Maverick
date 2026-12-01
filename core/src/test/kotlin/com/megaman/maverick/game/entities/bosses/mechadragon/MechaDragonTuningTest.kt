@@ -21,7 +21,6 @@ class MechaDragonTuningTest : DescribeSpec({
             (hard.breathWindupDur < normal.breathWindupDur) shouldBe true
             (hard.sweepDur < normal.sweepDur) shouldBe true
             (hard.landHangDur < normal.landHangDur) shouldBe true
-            (hard.chompTellDur < normal.chompTellDur) shouldBe true
             (hard.chargeTellMaxDur < normal.chargeTellMaxDur) shouldBe true
         }
 
@@ -33,7 +32,6 @@ class MechaDragonTuningTest : DescribeSpec({
                 panic.sweepDur shouldBe base.sweepDur
                 panic.breathWindupDur shouldBe (base.breathWindupDur * 0.8f plusOrMinus 0.0001f)
                 panic.landHangDur shouldBe (base.landHangDur * 0.8f plusOrMinus 0.0001f)
-                panic.chompTellDur shouldBe (base.chompTellDur * 0.8f plusOrMinus 0.0001f)
                 panic.chargeTellMinDur shouldBe (base.chargeTellMinDur * 0.8f plusOrMinus 0.0001f)
             }
         }

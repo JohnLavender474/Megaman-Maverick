@@ -71,36 +71,17 @@ class MechaDragonDirectorTest : DescribeSpec({
     }
 
     describe("after a breath") {
-        it("chomps a player in the pocket on 70% of the rolls") {
-            MechaDragonDirector.afterBreath(1, playerInPocket = true, panic = false, random = rolls(100, 69)) shouldBe
-                MechaDragonMove.CHOMP
-            MechaDragonDirector.afterBreath(1, playerInPocket = true, panic = false, random = rolls(100, 70, 99)) shouldBe
-                MechaDragonMove.TAKEOFF
-        }
-
-        it("in panic, always chomps a player in the pocket") {
-            MechaDragonDirector.afterBreath(1, playerInPocket = true, panic = true, random = rolls(100, 99, 99)) shouldBe
-                MechaDragonMove.CHOMP
-        }
-
-        it("chomps only rarely when no player is in the pocket") {
-            MechaDragonDirector.afterBreath(1, playerInPocket = false, panic = true, random = rolls(100, 14)) shouldBe
-                MechaDragonMove.CHOMP
-            MechaDragonDirector.afterBreath(1, playerInPocket = false, panic = true, random = rolls(100, 15, 99)) shouldBe
-                MechaDragonMove.TAKEOFF
-        }
-
         it("breathes a second time on 30% of the rolls, never a third time") {
-            MechaDragonDirector.afterBreath(1, playerInPocket = false, panic = false, random = rolls(100, 99, 29)) shouldBe
+            MechaDragonDirector.afterBreath(1, random = rolls(100, 29)) shouldBe
                 MechaDragonMove.BREATH
-            MechaDragonDirector.afterBreath(1, playerInPocket = false, panic = false, random = rolls(100, 99, 30)) shouldBe
+            MechaDragonDirector.afterBreath(1, random = rolls(100, 30)) shouldBe
                 MechaDragonMove.TAKEOFF
-            MechaDragonDirector.afterBreath(2, playerInPocket = false, panic = false, random = rolls(100, 99, 0)) shouldBe
+            MechaDragonDirector.afterBreath(2, random = rolls(100, 0)) shouldBe
                 MechaDragonMove.TAKEOFF
         }
     }
 
-    describe("the aim mix of the volley and the drips") {
+    describe("the aim mix of the volley") {
         val arena = GameRectangle(0f, 0f, 16f * PPM, 14f * PPM)
         val player = Vector2(8f * PPM, 3f * PPM)
         val velocity = Vector2(2f * PPM, 0f)

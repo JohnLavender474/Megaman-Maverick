@@ -14,7 +14,6 @@ import com.maverick.game.engine.animations.AnimationsComponentBuilder
 import com.maverick.game.engine.animations.AnimatorBuilder
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.UtilMethods
-import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.enums.Position
 import com.maverick.game.engine.common.enums.ProcessState
@@ -66,9 +65,6 @@ import com.megaman.maverick.game.entities.contracts.IFreezerEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
 import com.megaman.maverick.game.entities.explosions.IceShard
-import com.megaman.maverick.game.entities.explosions.MagmaExplosion
-import com.megaman.maverick.game.entities.explosions.SmokePuff
-import com.megaman.maverick.game.entities.hazards.LavaDrop
 import com.megaman.maverick.game.entities.hazards.SmallIceCube
 import com.megaman.maverick.game.entities.projectiles.Axe
 import com.megaman.maverick.game.entities.projectiles.MechaDragonFlame
@@ -131,9 +127,6 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         private const val SHAKE_INTERVAL = 0.1f
         private const val SHAKE_Y = 0.005f
 
-        private const val DRIP_TELL_DUR = 0.5f
-        private const val DRIP_WALL_MARGIN = 0.5f
-
         private const val SWEEP_START_ANGLE = 30f
         private const val SWEEP_END_ANGLE = -45f
         private const val SWEEP_HOLD_DUR = 0.25f
@@ -142,18 +135,12 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         private const val FLAME_GAP = 0.05f
         private const val FLAME_SPEED = 11f
 
-        private const val CHOMP_BURST_FORWARD = 0.75f
-        private const val CHOMP_BURST_UP = 0.75f
-        private const val POCKET_MIN_X = 1f
-        private const val POCKET_MAX_X = 5f
-
         private const val TAKEOFF_RISE_SPEED = 8f
 
         private val LAND_CELL_DURS = gdxArrayOf(0.08f, 0.12f, 0.12f)
         private val TAKEOFF_CELL_DURS = gdxArrayOf(0.12f, 0.12f, 0.08f, 0.1f)
-        private val CHOMP_STRIKE_DURS = gdxArrayOf(0.06f, 0.3f, 0.15f)
         private val END_CELL_DURS = gdxArrayOf(BREATH_END_FRAME_DUR, BREATH_END_FRAME_DUR)
-        private val GROUND_STRIPS = gdxArrayOf("land", "stand", "breath_windup", "breath_sweep", "breath_end", "chomp")
+        private val GROUND_STRIPS = gdxArrayOf("land", "stand", "breath_windup", "breath_sweep", "breath_end")
 
         private val animDefs = orderedMapOf(
             "init" pairTo AnimationDef(),
@@ -172,11 +159,11 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         private val SWEEP_KEYS = Array<String>().also { keys ->
             for (i in 0 until MechaDragonArt.SWEEP_ANGLES.size) keys.add("breath_sweep_$i")
         }
-        private val PHASE_TIMED_KEYS = objectSetOf("breath_windup", "breath_end", "chomp", "land", "takeoff")
+        private val PHASE_TIMED_KEYS = objectSetOf("breath_windup", "breath_end", "land", "takeoff")
     }
 
     private enum class MechaDragonState {
-        INIT, HOVER_IN_PLACE, FLY_TO_TARGET, CHARGE_TO_OTHER_SIDE, TURNING_AROUND, LAND, BREATH, CHOMP, TAKEOFF
+        INIT, HOVER_IN_PLACE, FLY_TO_TARGET, CHARGE_TO_OTHER_SIDE, TURNING_AROUND, LAND, BREATH, TAKEOFF
     }
 
     private enum class RoomSide { LEFT, RIGHT }
@@ -244,7 +231,6 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
 
     private val min = Vector2()
     private val max = Vector2()
-    private var ceilingY = 0f
     private val arena = GameRectangle()
 
     private val roomCenter = Vector2()
@@ -277,16 +263,9 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
     private var takeoffPhase = TakeoffPhase.CROUCH
     private var sweepAngle = SWEEP_START_ANGLE
     private val flameTimer = Timer(FLAME_GAP)
-    private var chompBurstDone = false
-
-    private val hangingDrips = Array<LavaDrop>()
-    private val fallingDrips = Array<LavaDrop>()
-    private val dripTimer = Timer(DRIP_TELL_DUR)
 
     private val windupDurs = Array<Float>()
-    private val chompDurs = Array<Float>()
     private lateinit var windupAnimation: Animation
-    private lateinit var chompAnimation: Animation
 
     private val parts = Array<DragonPart>()
     private lateinit var head: DragonPart
@@ -341,7 +320,6 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
 
         val maxObject = spawnProps.get(ConstKeys.MAX, RectangleMapObject::class)!!
         maxObject.rectangle.getCenter(max)
-        ceilingY = maxObject.rectangle.y
         arena.set(this.min.x, this.min.y, max.x - this.min.x, max.y - this.min.y)
 
         readLandTarget(spawnProps.get(LEFT_LAND_TARGET, RectangleMapObject::class)!!, leftLandTarget)
@@ -396,8 +374,6 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         breathPhase = BreathPhase.WINDUP
         takeoffPhase = TakeoffPhase.CROUCH
         sweepAngle = SWEEP_START_ANGLE
-        chompBurstDone = false
-        dripTimer.reset()
 
         val blockOnSpawn = spawnProps.get(BLOCK_ON_SPAWN, RectangleMapObject::class)!!.rectangle.toGameRectangle()
         val block = MegaEntityFactory.fetch(Block::class)!!
@@ -443,24 +419,12 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
 
         leftSideChargeTargets.clear()
         rightSideChargeTargets.clear()
-
-        destroyDrips()
-    }
-
-    private fun destroyDrips() {
-        hangingDrips.forEach { if (it.existenceState.liveAfterUpdate) it.destroy() }
-        fallingDrips.forEach { if (it.existenceState.liveAfterUpdate) it.destroy() }
-        hangingDrips.clear()
-        fallingDrips.clear()
     }
 
     override fun defineUpdatablesComponent(updatablesComponent: UpdatablesComponent) {
         super.defineUpdatablesComponent(updatablesComponent)
         updatablesComponent.add { delta ->
-            updateDrips(delta)
-
             if (defeated) {
-                destroyDrips()
                 body.physics.velocity.setZero()
                 explodeOnDefeat(delta)
                 return@add
@@ -515,7 +479,6 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
                 }
                 MechaDragonState.LAND -> updateLand(delta)
                 MechaDragonState.BREATH -> updateBreath(delta)
-                MechaDragonState.CHOMP -> updateChomp(delta)
                 MechaDragonState.TAKEOFF -> updateTakeoff(delta)
             }
         }
@@ -684,63 +647,6 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
                 )
             )
         )
-
-        hangingDrips.forEach { if (it.existenceState.liveAfterUpdate) it.setToFall() }
-        fallingDrips.addAll(hangingDrips)
-        hangingDrips.clear()
-
-        val minX = leftLandTarget.x - DRIP_WALL_MARGIN * ConstVals.PPM
-        val maxX = rightLandTarget.x + DRIP_WALL_MARGIN * ConstVals.PPM
-        MechaDragonDirector.AIMS.forEach { aim ->
-            val point = OrbAim.point(
-                aim,
-                targetPlayer.body.getCenter(),
-                targetPlayer.body.physics.velocity,
-                MechaDragonDirector.AIM_LEAD_TIME,
-                arena,
-                randomRange,
-                GameObjectPools.fetch(Vector2::class)
-            )
-            val spawn = GameObjectPools.fetch(Vector2::class).set(MathUtils.clamp(point.x, minX, maxX), ceilingY)
-
-            val drop = MegaEntityFactory.fetch(LavaDrop::class)!!
-            drop.spawn(props(ConstKeys.POSITION pairTo spawn))
-            hangingDrips.add(drop)
-
-            val puff = MegaEntityFactory.fetch(SmokePuff::class)!!
-            puff.spawn(
-                props(
-                    ConstKeys.OWNER pairTo this,
-                    ConstKeys.POSITION pairTo spawn,
-                    ConstKeys.DIRECTION pairTo Direction.DOWN
-                )
-            )
-        }
-        dripTimer.reset()
-    }
-
-    private fun updateDrips(delta: Float) {
-        if (!hangingDrips.isEmpty) {
-            dripTimer.update(delta)
-            if (dripTimer.isFinished()) {
-                hangingDrips.forEach { if (it.existenceState.liveAfterUpdate) it.setToFall() }
-                fallingDrips.addAll(hangingDrips)
-                hangingDrips.clear()
-            }
-        }
-
-        val iter = fallingDrips.iterator()
-        while (iter.hasNext()) {
-            val drop = iter.next()
-            if (!drop.existenceState.liveAfterUpdate) {
-                iter.remove()
-                continue
-            }
-            if (drop.body.getMaxY() < min.y) {
-                drop.destroy()
-                iter.remove()
-            }
-        }
     }
 
     private fun startBreath() {
@@ -803,19 +709,12 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
     }
 
     private fun endBreath() {
-        val pocket = players.anyLive { isInPocket(it.body.getCenter()) }
-        val move = MechaDragonDirector.afterBreath(breathsThisGroundCycle, pocket, panic, services.random)
-        GameLogger.debug(TAG, "endBreath(): move=$move, pocket=$pocket, breaths=$breathsThisGroundCycle")
+        val move = MechaDragonDirector.afterBreath(breathsThisGroundCycle, services.random)
+        GameLogger.debug(TAG, "endBreath(): move=$move, breaths=$breathsThisGroundCycle")
         when (move) {
-            MechaDragonMove.CHOMP -> goTo(MechaDragonState.CHOMP)
             MechaDragonMove.BREATH -> startBreath()
             else -> goTo(MechaDragonState.TAKEOFF)
         }
-    }
-
-    private fun isInPocket(point: Vector2): Boolean {
-        val dx = (point.x - currentLandTarget().x) * facing.value
-        return dx > POCKET_MIN_X * ConstVals.PPM && dx <= POCKET_MAX_X * ConstVals.PPM
     }
 
     private fun emitFlames(delta: Float) {
@@ -846,40 +745,6 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         )
     }
 
-    private fun startChomp() {
-        val tell = tuning.chompTellDur
-        chompAnimation.setFrameDuration(0, tell)
-        chompDurs.clear()
-        chompDurs.add(tell)
-        chompDurs.addAll(CHOMP_STRIKE_DURS)
-        phaseTimer.resetDuration(chompDurs.sum())
-        chompBurstDone = false
-    }
-
-    private fun updateChomp(delta: Float) {
-        body.physics.velocity.setZero()
-        phaseTimer.update(delta)
-
-        if (!chompBurstDone && phaseTimer.time >= chompDurs[0]) {
-            chompBurstDone = true
-            requestToPlaySound(SoundAsset.CHOMP_SOUND, false)
-
-            val burst = MechaDragonArt.pixelOffset(
-                MechaDragonArt.CHOMP_MOUTH,
-                MechaDragonArt.GROUND_CENTER_ROW,
-                facing,
-                GameObjectPools.fetch(Vector2::class)
-            ).add(body.getCenter()).add(
-                CHOMP_BURST_FORWARD * ConstVals.PPM * facing.value,
-                CHOMP_BURST_UP * ConstVals.PPM
-            )
-            val explosion = MegaEntityFactory.fetch(MagmaExplosion::class)!!
-            explosion.spawn(props(ConstKeys.OWNER pairTo this, ConstKeys.POSITION pairTo burst))
-        }
-
-        if (phaseTimer.isFinished()) goTo(MechaDragonState.TAKEOFF)
-    }
-
     private fun updateTakeoff(delta: Float) {
         when (takeoffPhase) {
             TakeoffPhase.CROUCH -> {
@@ -906,7 +771,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
 
     private fun isGroundLayout() = when (currentState) {
         MechaDragonState.LAND -> landPhase != LandPhase.APPROACH
-        MechaDragonState.BREATH, MechaDragonState.CHOMP -> true
+        MechaDragonState.BREATH -> true
         MechaDragonState.TAKEOFF -> takeoffPhase == TakeoffPhase.CROUCH
         else -> false
     }
@@ -919,7 +784,6 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
             BreathPhase.END -> MechaDragonArt.END_HEAD_BOXES[MechaDragonArt.cellAt(END_CELL_DURS, phaseTimer.time)]
             BreathPhase.IDLE -> MechaDragonArt.STAND_HEAD_BOX
         }
-        MechaDragonState.CHOMP -> MechaDragonArt.CHOMP_HEAD_BOXES[MechaDragonArt.cellAt(chompDurs, phaseTimer.time)]
         else -> MechaDragonArt.STAND_HEAD_BOX
     }
 
@@ -1069,7 +933,6 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
                 BreathPhase.END -> "breath_end"
                 BreathPhase.IDLE -> "stand"
             }
-            MechaDragonState.CHOMP -> "chomp"
             MechaDragonState.TAKEOFF -> if (takeoffPhase == TakeoffPhase.CROUCH) "takeoff" else "fly"
             else -> when {
                 firing -> if (fireTimer.time <= fireTime) "fire1" else "fire2"
@@ -1118,10 +981,6 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
                     animations.put(
                         "breath_end", Animation(regions["breath_end"], 1, 2, BREATH_END_FRAME_DUR, false)
                     )
-
-                    chompAnimation = Animation(regions["chomp"], 1, 4, 0.1f, false)
-                    for (i in 0 until CHOMP_STRIKE_DURS.size) chompAnimation.setFrameDuration(i + 1, CHOMP_STRIKE_DURS[i])
-                    animations.put("chomp", chompAnimation)
                 }
                 .build()
         )
@@ -1142,9 +1001,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
             MechaDragonState.TURNING_AROUND pairTo MechaDragonState.HOVER_IN_PLACE,
             MechaDragonState.FLY_TO_TARGET pairTo MechaDragonState.HOVER_IN_PLACE,
             MechaDragonState.LAND pairTo MechaDragonState.BREATH,
-            MechaDragonState.BREATH pairTo MechaDragonState.CHOMP,
             MechaDragonState.BREATH pairTo MechaDragonState.TAKEOFF,
-            MechaDragonState.CHOMP pairTo MechaDragonState.TAKEOFF,
             MechaDragonState.TAKEOFF pairTo MechaDragonState.HOVER_IN_PLACE
         ).forEach { (from, to) -> builder.transition(from, to) { plannedState == to } }
         return builder.build()
@@ -1194,7 +1051,6 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
                 breathsThisGroundCycle = 0
             }
             MechaDragonState.BREATH -> startBreath()
-            MechaDragonState.CHOMP -> startChomp()
             MechaDragonState.TAKEOFF -> {
                 takeoffPhase = TakeoffPhase.CROUCH
                 phaseTimer.resetDuration(TAKEOFF_CELL_DURS.sum())

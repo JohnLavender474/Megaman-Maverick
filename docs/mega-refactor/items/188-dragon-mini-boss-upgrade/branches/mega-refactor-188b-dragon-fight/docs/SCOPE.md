@@ -10,7 +10,7 @@ file.
 ## Goal
 
 Put the `188a` art into the game and give `MechaDragon` its new fight: it lands on its side ledge, sweeps a flame
-breath, chomps the pocket under its chin, takes off again, and aims its fireball volley with the item `077` aim mix.
+breath, takes off again, and aims its fireball volley with the item `077` aim mix.
 The player sees legs on every pose, a grounded half of the fight and a panic mode under 25% health.
 
 ## Item
@@ -42,7 +42,8 @@ plan (`FightPlans.miniBossPlan`) needs no change: the dragon stays a mini boss w
   `MechaDragon/<strip>`), and `flame_puff.png` becomes `frames/MechaDragon/MechaDragonFlame.png` (region
   `MechaDragonFlame`, the `TAG` of its entity). The `Bosses1.tps` entries of the moved files are removed; the packed
   `Bosses1` atlas keeps its old, now unused `MechaDragon/...` regions until a repack on a laptop.
-- `MechaDragon`: new states `LAND`, `BREATH`, `CHOMP`, `TAKEOFF`; air and ground fixture layouts; leg fixtures;
+- `MechaDragon`: new states `LAND`, `BREATH`, `TAKEOFF` (the `CHOMP` state was removed after the play test,
+  2026-11-30); air and ground fixture layouts; leg fixtures;
   head fixtures from the head boxes of `ANCHORS.json`; the aim mix for the volley; high charge lane only; a charge
   tell; panic below 25%; hard-mode rows.
 - New package `entities/bosses/mechadragon/`: `MechaDragonArt` (cell layout, anchors, the angle-to-frame map),
@@ -99,7 +100,7 @@ entries of the dragon, or `InfernoMan_16x14_v3.tmx` (checked the branch folders 
 | `O1-R5` Code only with a production caller | helps | Each new API has its caller (table above). |
 | `O2-R2` Random only from the seeded source | helps | Every roll goes through `services.random`. |
 | `O2-R4` Stable order | no effect | |
-| `O2-R5` No logic assumes one player | helps | The pocket check takes any live player; aims use `targetPlayer` as before. |
+| `O2-R5` No logic assumes one player | no effect | Aims use `targetPlayer` as before (the pocket check left with the chomp). |
 | `O2-R7` Gameplay does not depend on rendering | no effect | The head boxes come from the state timer, not from the drawn frame. |
 | `O5-R1` No per-frame allocation | helps | New code uses owned fields and pool scratches; the old `flyToTarget` `cpy()` is replaced. |
 | `O6-R1` CI passes | waiting | Gradle cannot run in the cloud; CI of the PR is the check. |
@@ -133,17 +134,16 @@ From the worktree. `room8` is the room above the dragon room (it holds player sp
 
 1. `./run-mega-man-maverick-alpha.sh --level INFERNO_MAN --room room8 --heartTanks all --healthTanks all`: the
    dragon flies in with legs that dangle, hovers and spits volleys (ball 1 at you; below 50% health
-   also ball 2 ahead of you; below 25% also ball 3 near you). Within 2 hovers it flies over its own ledge, hangs with legs out, stomps down (screen shake), 3 lava drips
-   hang from the ceiling and fall (at you, ahead of you, near you). It sweeps its flame breath from high to low; under
-   its chin (near half of the center block) and the far ledge are safe. If you stand under its chin, it often chomps
-   the floor in front of it (a fire burst). Then it crouches and takes off. The charge uses the high lane only, after
-   a tell (fast wing beats, a short drift back, a roar); the first charge comes in the 2nd air cycle or later. Below 25% health it roars once, the breath sweeps back up,
-   and it chomps every time you are under its chin. The legs hurt you on its ledge. The fight ends and the gate opens.
+   also ball 2 ahead of you; below 25% also ball 3 near you). Within 2 hovers it flies over its own ledge, hangs with legs out, stomps down (screen shake), no lava
+   drips. It sweeps its flame breath from high to low; under its chin (near half of the center block) and the far
+   ledge are safe. It never chomps. Then it breathes again or crouches and takes off. The charge uses the high lane only, after
+   a tell (fast wing beats, a short drift back, a roar); the first charge comes in the 2nd air cycle or later. Below 25% health it roars once and the breath sweeps back
+   up. The legs hurt you on its ledge. The fight ends and the gate opens.
 2. `./run-mega-man-maverick-alpha.sh --level INFERNO_MAN --room room8 --heartTanks all --healthTanks all --difficulty hard`:
    shorter tells and a faster sweep; the breath always sweeps back up.
 3. `./run-mega-man-maverick-alpha.sh --level INFERNO_MAN --room room8 --heartTanks all --healthTanks all --weapons FRIGID_SHOT --debugShapes`:
    control: freeze the dragon with Frigid Shot in the air and on its ledge: it shows the frozen pose
-   (on the ledge: standing on its dangling feet), then goes on. A freeze during the chomp tell or the breath windup:
+   (on the ledge: standing on its dangling feet), then goes on. A freeze during the breath windup:
    after the thaw the move goes on from where it stopped, and the drawn head matches its hit box (`--debugShapes`). The defeat fades out as before, also on the ledge.
 
 ## Behaviors to check
@@ -154,7 +154,8 @@ From the worktree. `room8` is the room above the dragon room (it holds player sp
 ## Intended changes
 
 - Legs on every pose; the airborne sprite is 8x9 tiles (top edge as before), the grounded sprite 8x8 on the ledge.
-- New moves: landing stomp with lava drips, sweeping flame breath, chin chomp, takeoff.
+- New moves: landing stomp, sweeping flame breath, takeoff. The lava drips and the chin chomp were removed at the
+  owner's request after the play test (2026-11-30); the `chomp` frames stay in the atlas, unused.
 - The volley aims with the `077` mix (current, lead about 1 s, near) in place of a 10 degree spread.
 - The charge uses the high lane only and has a tell.
 - Panic below 25% health; hard mode has shorter tells and sweeps and always the return sweep.

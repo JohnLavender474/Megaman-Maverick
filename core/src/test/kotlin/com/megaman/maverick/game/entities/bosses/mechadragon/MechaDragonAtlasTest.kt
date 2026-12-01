@@ -32,7 +32,7 @@ private val STRIPS = linkedMapOf(
     "breath_windup" to Strip(1, 3, WIDTH, GROUND),
     "breath_sweep" to Strip(1, MechaDragonArt.SWEEP_ANGLES.size, WIDTH, GROUND),
     "breath_end" to Strip(1, 2, WIDTH, GROUND),
-    "chomp" to Strip(1, MechaDragonArt.CHOMP_HEAD_BOXES.size, WIDTH, GROUND)
+    "chomp" to Strip(1, 4, WIDTH, GROUND)
 )
 
 private fun atlasRegions(): Map<String, Pair<Int, Int>> {

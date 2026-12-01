@@ -35,10 +35,6 @@ object MechaDragonArt {
     )
     val WINDUP_HEAD_BOXES = gdxArrayOf(ArtBox(88, 9, 37, 44), ArtBox(86, 9, 39, 42), ArtBox(84, 10, 43, 30))
     val END_HEAD_BOXES = gdxArrayOf(ArtBox(90, 24, 28, 40), ArtBox(93, 19, 28, 41))
-    val CHOMP_HEAD_BOXES = gdxArrayOf(
-        ArtBox(86, 4, 39, 43), ArtBox(98, 82, 29, 41), ArtBox(98, 84, 28, 41), ArtBox(90, 20, 28, 44)
-    )
-    val CHOMP_MOUTH = ArtPoint(125, 115)
     val STAND_HEAD_BOX = ArtBox(92, 18, 28, 42)
     val GROUND_TORSO_BOX = ArtBox(44, 30, 40, 76)
     val GROUND_NECK_CENTER = ArtPoint(84, 46)

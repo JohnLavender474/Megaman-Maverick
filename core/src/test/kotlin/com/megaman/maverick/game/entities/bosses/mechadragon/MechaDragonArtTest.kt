@@ -129,12 +129,5 @@ class MechaDragonArtTest : DescribeSpec({
             MechaDragonArt.cellAt(durations, 0.9f) shouldBe 3
             MechaDragonArt.cellAt(durations, 5f) shouldBe 3
         }
-
-        it("puts the chomp head on the floor only in cells 2 and 3") {
-            val floorRow = MechaDragonArt.GROUND_CELL_HEIGHT / 2
-            MechaDragonArt.CHOMP_HEAD_BOXES.forEachIndexed { i, box ->
-                withClue(i) { (box.y + box.height > floorRow + 40) shouldBe (i == 1 || i == 2) }
-            }
-        }
     }
 })

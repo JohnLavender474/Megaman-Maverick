@@ -5,6 +5,14 @@
 Made by the implementation agent on 2026-11-26 within the approved design (the brief of the main session and
 `temp/dragon-moves/IDEAS.md`).
 
+- **Lava drips and chin chomp removed** (owner, play test, 2026-11-30): "The lava drops don't appear to come from
+  anything other than from thin air" and "The dragon cranes his neck so low, it's like his neck got stretched out
+  ... Let's just get rid of the first 2 listed attacks for now." The stomp keeps its sound and screen shake and
+  spawns nothing. The `CHOMP` state, its tell rows, head boxes, mouth point, burst and the pocket check are gone.
+  After a breath the dragon now breathes again on 30% (at most 2 breaths per ground cycle) or takes off. The
+  `chomp.png` frame strip and its atlas region stay (the owner said "for now"); the code does not load the region.
+  The entries below that describe the drips and the chomp are kept as the record of the first version.
+
 - **Atlas: a new `MechaDragon` atlas, frames moved.** TexturePacker names a region by its path inside the packed
   folder, so the frames moved to `assets/sprites/frames/MechaDragon/MechaDragon/` (regions `MechaDragon/<strip>`) and
   `flame_puff.png` became `frames/MechaDragon/MechaDragonFlame.png` (region `MechaDragonFlame`, the `TAG` of the
@@ -26,7 +34,7 @@ Made by the implementation agent on 2026-11-26 within the approved design (the b
   spans art x 52 to 104, so the back foot reaches into the wall and the front foot over the pit edge by under a tile.
 - **Map points.** `LeftLandTarget` (943) and `RightLandTarget` (944) in `children`, 32x32, bottom edge on the ledge
   top; props `left_land_target`, `right_land_target` on `399`. New key `ConstKeys.LAND`.
-- **Drips** hang from the bottom edge of the `Max` object (the ceiling face, row 2), x clamped to 0.5 tile outside
+- **Drips (removed 2026-11-30)** hung from the bottom edge of the `Max` object (the ceiling face, row 2), x clamped to 0.5 tile outside
   the two land points (so a drip never starts in a wall). A drip over the sealed entry hole hangs 1 tile under the
   seal. Drips that fall into a pit are destroyed when they pass the `Min` point (`LavaDrop` has no cull of its own);
   the dragon destroys its drips when it is destroyed. The telegraph is the hanging drip itself (as `LavaDropSupplier`
@@ -38,23 +46,22 @@ Made by the implementation agent on 2026-11-26 within the approved design (the b
   0.5 tile/s and the dragon roar during the old 1 to 2 s wait. High lane: the charge target with the greatest y of
   the other side (the low-lane objects stay in the map, unused).
 - **Head fixtures follow the head box of the cell that the state timer gives** (`MechaDragonArt.cellAt`, the same
-  frame rule as `Animation`), not the drawn frame: gameplay does not read the renderer (`O2-R7`). The chomp's
-  "snout damager" is the head part on chomp cells 2 and 3, whose head boxes lie on the floor.
-- **Legs** hurt and take damage only in the ground layout (hang, drop, stand, breath, chomp, takeoff crouch). The
+  frame rule as `Animation`), not the drawn frame: gameplay does not read the renderer (`O2-R7`).
+- **Legs** hurt and take damage only in the ground layout (hang, drop, stand, breath, takeoff crouch). The
   dangling airborne legs have no fixture (as the old airborne fixtures).
 - **Frozen or defeated on the ledge:** the airborne `frozen` / `defeated` pose stands on its lowest foot row (133 /
   135) at the ledge top.
 - **Panic** (health at or below 25%, once, after the entry): the dragon roar; tells 20% shorter (breath, land hang,
-  chomp, charge wait), the return sweep, chomp 100% in the pocket. The volley is already 3 balls there.
-- **Hard:** breath tell 0.6 s, sweep 0.9 s, land hang 0.4 s, chomp tell 0.36 s, charge wait 0.8 to 1.6 s (it was the
+  charge wait), the return sweep. (Before 2026-11-30 also the chomp tell, and chomp 100% in
+  the pocket.) The volley is already 3 balls there.
+- **Hard:** breath tell 0.6 s, sweep 0.9 s, land hang 0.4 s, charge wait 0.8 to 1.6 s (it was the
   same as normal before), return sweep always.
 - **Move choice** (`MechaDragonDirector`): after a hover, land when 2 hovers are done; else charge by the old pity
   rule (`nextInt(0, 100) <= chance`, +35 per hover without a charge); else land on 50%; else hover again. After a
-  breath: chomp 70% with a player in the pocket (100% in panic), 15% with none; else a second breath on 30% (at most
-  2); else take off. The pocket: a live player whose center is 1 to 5 tiles ahead of the land point.
+  breath: a second breath on 30% (at most 2); else take off. (Before 2026-11-30 a chomp came first: 70% with a
+  live player 1 to 5 tiles ahead of the land point, 100% in panic, 15% with none.)
 - **Sounds (existing only):** `MM2_MECHA_DRAGON_SOUND` (roar, breath inhale, charge tell, panic), `QUAKE_SOUND`
-  (stomp), `FLAMETHROWER_SOUND` (sweep start), `CHOMP_SOUND` (snap), `WHOOSH_SOUND` (takeoff); `MagmaExplosion`
-  plays its own.
+  (stomp), `FLAMETHROWER_SOUND` (sweep start), `WHOOSH_SOUND` (takeoff).
 - **`fireTimer`** is made once (the spawn made a new `Timer` and runnable); the spit time is checked by crossing.
   So `MechaDragon.kt` leaves the spawn allocation baseline.
 
@@ -154,7 +161,7 @@ Made by the implementation agent on 2026-11-26 within the approved design (the b
 
 ## For the play test
 
-- The stomp shake strength (0.005 tile, as `D1000`), the drip timing and the pocket width are first guesses.
+- The stomp shake strength (0.005 tile, as `D1000`) is a first guess.
 - The front foot of the braced stance over the pit edge, and the pose pop between `fly` and the hang pose.
 - With a standing player, the lead ball and the current ball fly on the same line.
 

@@ -27,7 +27,7 @@ stateDiagram-v2
     [*] --> Air: fly in
     Air --> Air: hover again, or charge to the other side
     Air --> Ground: land on the ledge of its side
-    Ground --> Ground: breath, then a chomp or a second breath
+    Ground --> Ground: breath, then a second breath
     Ground --> Air: take off
 ```
 
