@@ -26,3 +26,9 @@
   written into `ReactorMonkey.png` at their `xy` (same size, no layout change). Script check
   (`temp/reactor-blue/check_atlas.py`): every region keeps its name; only the 15 recolored regions changed, and each
   equals its frame.
+- Round 2 (owner: the monkey's explosion in his body colors). Fresh Fable art agent: `B8F818` to `F8B8F8`,
+  `58D854` to `D800CC` in `ReactorMonkey3` `blast` (all cells) and `blow_apart` (cracks, arcs, glow, blast, sparks);
+  the hair and eye greens of `blow_apart` cells 0 to 3 stay; the white core stays. 5 head areas of `blow_apart`
+  gain 1 color (old art already over the limit in 226 areas). Scripts in `temp/reactor-blue/round2/`.
+- `ReactorMonkey3` repacked (`Basic`, `.txt` unchanged); region check: only `blast` and `blow_apart` changed, each
+  equal to its frame.

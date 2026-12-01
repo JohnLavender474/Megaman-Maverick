@@ -12,6 +12,10 @@ Status: approved (owner, 2026-12-01, in the request; small branch, no brief)
 - Credit: the `Reactor Monkey` entry of the root `README.md` already names the original and the Fable update; no
   new line.
 
+- Added 2026-12-01 (owner, after round 1): the monkey's death explosion takes the colors of his body (the magenta
+  `D800CC` and `940084` family) in place of green: `ReactorMonkey3/ReactorMonkey/blast.png` and the blast and crack
+  pixels of `blow_apart.png`. His hair, eyes and debris greens stay.
+
 ## Contract
 
 - Intended change: the calm ball, its explosion and the held ball show blue; green no longer shows on the ball.
