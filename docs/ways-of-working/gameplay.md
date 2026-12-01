@@ -26,6 +26,12 @@ Read this file before you change gameplay that the owner play-tests in rounds (a
   nearest room before it that has one, and say how far the player must go from there. (Owner, 2026-11-30, branch
   `077i`: `--room mini_boss_room_2` failed at launch; the spawn is in `room12`.)
 
+- **A play check gives the weapons that the path to the check needs.** When the owner must pass a gap, a wall or a
+  fight before the check (for example a Rush Jet gap, or a boss weakness that the check expects), add
+  `--weapons <ids>` (or `--weapons all`) to the launch command. Before you hand over the command, read the rooms from
+  the start room to the check and list the weapons they need; the ids are the `WeaponDef` ids of the character's
+  loadout. (Owner, 2026-12-01, bug `#413`: the play check did not give the weapons needed to reach the fight.)
+
 - **A check of a hit area adds `--debugShapes`.** When a play check asks the owner to judge a damage, hit, shield or
   contact area (its size, its position or when it is on), add `--debugShapes` to the launch command. Make sure the
   entity puts that fixture in its debug shapes (`DrawableShapesComponent`), and add it if not, so the area shows.
