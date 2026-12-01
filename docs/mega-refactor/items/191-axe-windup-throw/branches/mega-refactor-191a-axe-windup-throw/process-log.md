@@ -7,7 +7,7 @@
 - Goal: hold-to-aim axe throw with a dotted arc, on a generic per-player weapon windup
 - Brief: in chat (2026-11-26)
 - Done: planning; implementation groups A to D; merged `master` (2026-11-30); CI task set green locally
-- Next: owner play test and review on the new PR (PR #31 closed by the branch rename)
+- Next: owner play test and review on PR https://github.com/JohnLavender474/Megaman-Maverick/pull/414
 - Blocked:
 
 ## Entries
