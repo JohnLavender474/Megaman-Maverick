@@ -3272,3 +3272,13 @@ newest entry at the bottom.
   1 Opus agent (1 timing bug fixed: a drop above the view was culled before it fell into view); `master` merged into
   the branch (conflict: the retired bug file, kept deleted); CI green on `87e6677c0`. Owner play checks passed.
 - Branch temp files kept in `temp/lava-drop-cull-worktree-temp/`.
+
+## 2026-11-30 — tooling-ci-wait
+
+- Summary: PR #412 merged by the owner as `8720943c6` (ticket #411 closed). New `utils/github_board/run.sh ci-wait
+  <pr|sha> [--timeout]`: it finds the CI runs of a PR head or a commit and waits until they end (exit 0 pass, 1 fail
+  with the failed jobs, 2 bad argument, 3 timeout). `git.md` and `tickets.md` point to it in place of a hand-written
+  wait loop.
+- Contract check: `test_ci_wait.py` (28 tests) pass; a real run on #412 exited 0. CI does not run the `github_board`
+  tests, and `claude-web.md` does not name the script (open owner question).
+- Branch temp files kept in `temp/tooling-ci-wait-worktree-temp/`.
