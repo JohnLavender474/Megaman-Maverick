@@ -33,4 +33,9 @@ class SpawnRoomEventsTest : DescribeSpec({
             props(ConstKeys.EVENTS pairTo "player_ready,end_room_trans", SpawnType.SPAWN_ON_LEVEL_RESET pairTo true)
         ).toSet() shouldBe setOf<Any>(EventType.PLAYER_READY, EventType.END_ROOM_TRANS)
     }
+
+    it("accepts a listed event outside the room events, such as END_BOSS_SPAWN") {
+        SpawnersLayerBuilder.spawnRoomEvents(props(ConstKeys.EVENTS pairTo "end_boss_spawn")).toSet() shouldBe
+            setOf<Any>(EventType.END_BOSS_SPAWN)
+    }
 })

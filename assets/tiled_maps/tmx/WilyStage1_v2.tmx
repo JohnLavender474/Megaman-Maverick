@@ -1433,11 +1433,17 @@
   </object>
   <object id="434" name="AcidGoopSupplier" x="9880" y="1530" width="16" height="8">
    <properties>
+    <property name="events" value="end_boss_spawn"/>
+    <property name="spawn_room" value="reactor_man_room"/>
+    <property name="spawn_type" value="spawn_room"/>
     <property name="type" value="coolant"/>
    </properties>
   </object>
   <object id="435" name="AcidGoopSupplier" x="10104" y="1530" width="16" height="8">
    <properties>
+    <property name="events" value="end_boss_spawn"/>
+    <property name="spawn_room" value="reactor_man_room"/>
+    <property name="spawn_type" value="spawn_room"/>
     <property name="type" value="coolant"/>
    </properties>
   </object>
