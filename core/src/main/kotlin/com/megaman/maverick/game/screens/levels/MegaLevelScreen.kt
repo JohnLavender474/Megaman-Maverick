@@ -1081,6 +1081,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
 
         fights.cancel()
         engine.reset()
+        audioMan.stopAllLoopingSounds()
         levelStateHandler.clear()
 
         spawnsMan.reset()
