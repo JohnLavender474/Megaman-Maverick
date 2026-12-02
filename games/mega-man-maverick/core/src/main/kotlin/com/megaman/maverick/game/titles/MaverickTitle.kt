@@ -49,6 +49,8 @@ import com.megaman.maverick.game.entities.bosses.TimberWoman
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.enemies.HoverGunner
+import com.megaman.maverick.game.entities.enemies.Junkroid
 import com.megaman.maverick.game.entities.explosions.BigAssMaverickRobotOrbExplosion
 import com.megaman.maverick.game.entities.explosions.ElecExplosion
 import com.megaman.maverick.game.entities.explosions.IceBombExplosion
@@ -72,6 +74,8 @@ import com.megaman.maverick.game.entities.hazards.SmallIceCube
 import com.megaman.maverick.game.entities.items.HealthBulb
 import com.megaman.maverick.game.entities.items.Life
 import com.megaman.maverick.game.entities.items.WeaponEnergyBulb
+import com.megaman.maverick.game.entities.megaman.Megaman
+import com.megaman.maverick.game.entities.megamanx.MegamanXCharacter
 import com.megaman.maverick.game.entities.projectiles.Asteroid
 import com.megaman.maverick.game.entities.projectiles.Axe
 import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
@@ -96,6 +100,8 @@ import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.levels.ILevelRegistry
 import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.levels.MaverickLevels
+import com.megaman.maverick.game.players.IPlayerCharacter
+import com.megaman.maverick.game.players.MaverickCharacter
 import com.megaman.maverick.game.screens.ScreenEnum
 import com.megaman.maverick.game.screens.menus.ExtrasScreen
 import com.megaman.maverick.game.screens.menus.MainMenuScreen
@@ -119,6 +125,11 @@ object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
     override val playerSettingsFileName = "Megaman Maverick - Player Settings"
 
     override val entityPackageRoots: Array<String> = gdxArrayOf(EntityClassResolver.CORE_PACKAGE_ROOT)
+
+    override val playerCharacters: Array<IPlayerCharacter> =
+        gdxArrayOf(MaverickCharacter.MEGAMAN, MegamanXCharacter, MaverickCharacter.PROTOMAN)
+
+    override val coopCharacter: IPlayerCharacter = MaverickCharacter.MEGAMAN
 
     override val stageBossFightMusic = objectMapOf<String, IMusicAsset?>(
         BigAssMaverickRobot.TAG pairTo MusicAsset.VINNYZ_INTRO_BOSS_MUSIC_INTRO,
@@ -237,9 +248,18 @@ object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
         out.put(ReactorExplosion::class, dmgNeg(1))
     }
 
+    override fun addEnemyDamage(enemy: AbstractEnemy, out: ObjectMap<KClass<out IDamagerEntity>, DamageNegotiation?>) {
+        when (enemy) {
+            is Junkroid -> out.put(ProtoBuster::class, dmgNeg(15))
+            is HoverGunner -> out.put(ProtoBuster::class, dmgNeg(30))
+        }
+    }
+
     override fun addSizeDamage(size: Size, out: ObjectMap<KClass<out IDamagerEntity>, DamageNegotiation>) {
         when (size) {
             Size.LARGE -> {
+                out.put(ProtoBuster::class, dmgNeg(3))
+                out.put(Megaman::class, dmgNeg(15))
                 out.put(Fireball::class, dmgNeg(5))
                 out.put(MagmaFlame::class, dmgNeg(5))
                 out.put(MagmaWave::class, dmgNeg(5))
@@ -261,6 +281,8 @@ object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
                 out.put(ReactorExplosion::class, dmgNeg(8))
             }
             Size.MEDIUM -> {
+                out.put(ProtoBuster::class, dmgNeg(10))
+                out.put(Megaman::class, dmgNeg(ConstVals.MAX_HEALTH))
                 out.put(Fireball::class, dmgNeg(15))
                 out.put(MagmaFlame::class, dmgNeg(15))
                 out.put(MagmaWave::class, dmgNeg(15))
@@ -282,6 +304,8 @@ object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
                 out.put(ReactorExplosion::class, dmgNeg(15))
             }
             Size.SMALL -> {
+                out.put(ProtoBuster::class, dmgNeg(15))
+                out.put(Megaman::class, dmgNeg(ConstVals.MAX_HEALTH))
                 out.put(Fireball::class, dmgNeg(ConstVals.MAX_HEALTH))
                 out.put(MagmaFlame::class, dmgNeg(ConstVals.MAX_HEALTH))
                 out.put(MagmaWave::class, dmgNeg(ConstVals.MAX_HEALTH))

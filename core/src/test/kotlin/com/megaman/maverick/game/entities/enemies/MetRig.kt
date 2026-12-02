@@ -35,7 +35,6 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.hazards.MetHelmet
-import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.megamanx.MegamanX
 import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.PlayPhaseComponent
@@ -62,6 +61,8 @@ import io.mockk.mockk
 
 const val MET_PPM = ConstVals.PPM.toFloat()
 const val MET_DELTA = 1f / 60f
+
+private const val BULLET_VEL = 12f
 
 class MetRig(cameraTiles: Float = 60f) {
 
@@ -178,7 +179,7 @@ class MetRig(cameraTiles: Float = 60f) {
                 ConstKeys.OWNER pairTo player,
                 ConstKeys.BOOLEAN pairTo full,
                 ConstKeys.POSITION pairTo Vector2(x * MET_PPM, y * MET_PPM),
-                ConstKeys.TRAJECTORY pairTo direction.cpy().scl(MegamanValues.BULLET_VEL * MET_PPM)
+                ConstKeys.TRAJECTORY pairTo direction.cpy().scl(BULLET_VEL * MET_PPM)
             )
         )
         return shot
@@ -190,7 +191,7 @@ class MetRig(cameraTiles: Float = 60f) {
             props(
                 ConstKeys.OWNER pairTo player,
                 ConstKeys.POSITION pairTo Vector2(x * MET_PPM, y * MET_PPM),
-                ConstKeys.TRAJECTORY pairTo Vector2(direction * MegamanValues.BULLET_VEL * MET_PPM, 0f)
+                ConstKeys.TRAJECTORY pairTo Vector2(direction * BULLET_VEL * MET_PPM, 0f)
             )
         )
         return shot

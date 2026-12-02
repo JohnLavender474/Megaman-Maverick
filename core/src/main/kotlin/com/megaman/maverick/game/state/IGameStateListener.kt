@@ -1,8 +1,5 @@
 package com.megaman.maverick.game.state
 
-import com.megaman.maverick.game.entities.megaman.constants.MegaEnhancement
-import com.megaman.maverick.game.entities.megaman.constants.MegaHealthTank
-import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
 import com.megaman.maverick.game.levels.LevelDefinition
 
 interface IGameStateListener {

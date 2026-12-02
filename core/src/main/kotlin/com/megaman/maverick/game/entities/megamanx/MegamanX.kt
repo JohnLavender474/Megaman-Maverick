@@ -46,8 +46,7 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.entities.blocks.Block
-import com.megaman.maverick.game.entities.megaman.constants.MegaChargeStatus
-import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
+import com.megaman.maverick.game.weapons.MegaChargeStatus
 import com.megaman.maverick.game.entities.state.*
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.players.*
@@ -69,7 +68,7 @@ class MegamanX(services: MegaServices) : MegaPlayer(services), ISpritesEntity, I
             body.direction = value
         }
 
-    override val character = PlayerCharacter.X
+    override val character = MegamanXCharacter
 
     override val shooting: Boolean
         get() = buster.shooting
@@ -333,14 +332,14 @@ class MegamanX(services: MegaServices) : MegaPlayer(services), ISpritesEntity, I
     )
 
     override fun defineStunComponent() = StunComponent(
-        MegamanValues.STUN_DUR,
+        MegamanXValues.STUN_DUR,
         onSurface = { body.isSensing(BodySense.FEET_ON_GROUND) },
         onStun = {
             // TODO: the stun bounce assumes that the body points up, as Megaman's does; the X6 levels have no gravity
             //  change (item 058)
             body.physics.velocity.let {
-                it.x = MegamanValues.STUN_IMPULSE_X * ConstVals.PPM * -facing.value
-                it.y = MegamanValues.STUN_IMPULSE_Y * ConstVals.PPM
+                it.x = MegamanXValues.STUN_IMPULSE_X * ConstVals.PPM * -facing.value
+                it.y = MegamanXValues.STUN_IMPULSE_Y * ConstVals.PPM
             }
         }
     )

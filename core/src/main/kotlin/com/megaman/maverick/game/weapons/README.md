@@ -10,15 +10,16 @@ The research and the decisions are in ticket #64 (item `024`).
 
 ## Status
 
-- Only Megaman has weapons. His defs are in `entities/megaman/weapons/MegamanWeapons.kt`, and his loadout is in
-  `MegamanLoadout.kt`. X and Proto Man have empty loadouts.
-- The pause screen has one layout, Megaman's, for every character (`TODO`, item `060h`).
+- Only Megaman has weapons. His defs and his loadout are Maverick content, in `maverick-core`
+  (`entities/megaman/weapons/MegamanWeapons.kt`, `MegamanLoadout.kt`). X and Proto Man have empty loadouts.
+- The loadout gives the weapon rows of the pause screen (`pauseGridRows`); a character with no weapons shows no
+  weapon icons.
 
 ## Parts
 
 ```mermaid
 flowchart LR
-  Loadouts["CharacterLoadouts<br/>one loadout per character"] -->|holds| Loadout["CharacterLoadout&lt;O&gt;<br/>weapons in select order, rewards"]
+  Character["IPlayerCharacter<br/>one per character, listed by the title"] -->|holds| Loadout["CharacterLoadout&lt;O&gt;<br/>weapons in select order, rewards, pause grid rows"]
   Loadout -->|lists| Def["WeaponDef&lt;in O&gt;<br/>id, rules, hooks, fire"]
   Loadout -->|one per def| Look["WeaponLook&lt;in O&gt;<br/>atlas, keys, HUD and screen regions"]
   Def -->|newState, once per player| State["WeaponState<br/>ammo, cooldown, spawned"]
@@ -51,9 +52,9 @@ flowchart LR
 val SPARK_SHOT = WeaponDef<MegaPlayer>(id = "spark_shot", cooldown = 0.25f, fire = ::fireSparkShot, cost = { 2 })
 
 val SOME_LOADOUT = CharacterLoadout<SomePlayer>(
-    character = PlayerCharacter.SOME_PLAYER,
     looksInSelectOrder = orderedMapOf(SPARK_SHOT pairTo sparkShotLookOfSomePlayer),
-    rewards = objectMapOf(SomeLevels.SOME_LEVEL pairTo gdxArrayOf(SPARK_SHOT))
+    rewards = objectMapOf(SomeLevels.SOME_LEVEL pairTo gdxArrayOf(SPARK_SHOT)),
+    pauseGridRows = gdxArrayOf(gdxArrayOf<WeaponDef<SomePlayer>?>(SPARK_SHOT, null))
 )
 ```
 
@@ -64,4 +65,4 @@ val SOME_LOADOUT = CharacterLoadout<SomePlayer>(
 - The order of a loadout is the `SELECT` cycle order and the energy fill order of that character.
 - A rule that only some weapons have goes in a field or a hook of the def, or in the look, with a default that means
   "no change". Do not add a check for one weapon, or for one player class, in the code that reads it.
-- A reward of a loadout must be a weapon of that loadout; the loadout fails fast otherwise.
+- A reward or a pause grid weapon of a loadout must be a weapon of that loadout; the loadout fails fast otherwise.

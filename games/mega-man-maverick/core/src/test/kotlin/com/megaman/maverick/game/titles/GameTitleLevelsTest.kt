@@ -45,6 +45,16 @@ class GameTitleLevelsTest : DescribeSpec({
             val result = resolveLaunchOptions(LaunchOptions(screen = TestGameTitle.PICKER), TestGameTitle)
             result.errors[0] shouldContain "--screen ${TestGameTitle.PICKER} needs --level"
         }
+
+        it("reject 2 players with no level when the title has no co-op character") {
+            val result = resolveLaunchOptions(LaunchOptions(players = "2"), TestGameTitle)
+            result.errors[0] shouldContain "plays only with 1 player; remove --players"
+        }
+
+        it("reject a bot when the title has no co-op character") {
+            val result = resolveLaunchOptions(LaunchOptions(bot = "follow"), TestGameTitle)
+            result.errors[0] shouldContain "plays only with 1 player; remove --bot"
+        }
     }
 
     describe("the game state of another title") {

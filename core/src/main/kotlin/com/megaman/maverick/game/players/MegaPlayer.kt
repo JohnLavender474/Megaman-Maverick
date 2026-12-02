@@ -7,7 +7,7 @@ import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.locks.clearLocks
 import com.megaman.maverick.game.difficulty.DifficultyMode
-import com.megaman.maverick.game.entities.megaman.constants.MegaEnhancement
+import com.megaman.maverick.game.state.MegaEnhancement
 import com.megaman.maverick.game.events.PlayerEventKeys
 import com.megaman.maverick.game.utils.extensions.stopSmoothFollow
 import com.maverick.game.engine.animations.AnimationsComponent
@@ -45,8 +45,7 @@ import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.AbstractHealthEntity
 import com.megaman.maverick.game.entities.explosions.ExplosionOrb
 import com.megaman.maverick.game.entities.explosions.IceShard
-import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
-import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
+import com.megaman.maverick.game.state.MegaHeartTank
 import com.megaman.maverick.game.entities.state.*
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.events.RoomTransitionEventKeys
@@ -66,9 +65,9 @@ abstract class MegaPlayer(services: MegaServices) : AbstractHealthEntity(service
 
     final override val damageNegotiator = PlayerDamageNegotiator(this)
 
-    // TODO: shared player values come from MegamanValues until a character needs other values (item 060)
-    internal val damageRecovery =
-        DamageRecoveryComponent(MegamanValues.DAMAGE_RECOVERY_TIME, MegamanValues.DAMAGE_FLASH_DURATION)
+    // TODO: every character reads the shared PlayerValues until each character has its own value set (item 178l)
+    val damageRecovery =
+        DamageRecoveryComponent(PlayerValues.DAMAGE_RECOVERY_TIME, PlayerValues.DAMAGE_FLASH_DURATION)
 
     final override val invincible: Boolean
         get() {
@@ -78,7 +77,7 @@ abstract class MegaPlayer(services: MegaServices) : AbstractHealthEntity(service
             return damaged || recovery.recovering || damageLocks.isLocked() || !existenceState.liveAfterUpdate ||
                 playPhase.phase != PlayPhase.IN_PLAY
         }
-    final override val damageTimer = Timer(MegamanValues.DAMAGE_DURATION).setToEnd()
+    final override val damageTimer = Timer(PlayerValues.DAMAGE_DURATION).setToEnd()
 
     final override val eventKeyMask = objectSetOf<Any>(
         EventType.BEGIN_ROOM_TRANS,
@@ -91,27 +90,27 @@ abstract class MegaPlayer(services: MegaServices) : AbstractHealthEntity(service
 
     final override lateinit var facing: Facing
 
-    abstract val character: PlayerCharacter
+    abstract val character: IPlayerCharacter
 
     abstract val shooting: Boolean
 
     protected abstract val cameraFocusHeight: Float
 
-    internal abstract fun defineBodyComponent(): BodyComponent
+    abstract fun defineBodyComponent(): BodyComponent
 
-    internal abstract fun defineMomentumComponent(): PostActionMomentumComponent
+    abstract fun defineMomentumComponent(): PostActionMomentumComponent
 
-    internal abstract fun defineKnockbackComponent(): KnockbackComponent
+    protected abstract fun defineKnockbackComponent(): KnockbackComponent
 
-    internal abstract fun defineStunComponent(): StunComponent
+    abstract fun defineStunComponent(): StunComponent
 
-    internal abstract fun defineBehaviorsComponent(): BehaviorsComponent
+    abstract fun defineBehaviorsComponent(): BehaviorsComponent
 
-    internal abstract fun defineControllerComponent(): ControllerComponent
+    abstract fun defineControllerComponent(): ControllerComponent
 
-    internal abstract fun defineSpritesComponent(): SpritesComponent
+    abstract fun defineSpritesComponent(): SpritesComponent
 
-    internal abstract fun defineAnimationsComponent(): AnimationsComponent
+    protected abstract fun defineAnimationsComponent(): AnimationsComponent
 
     protected open fun teleportableComponent() = TeleportableComponent()
 
@@ -207,7 +206,7 @@ abstract class MegaPlayer(services: MegaServices) : AbstractHealthEntity(service
     final override fun canBeDamagedBy(damager: IDamagerEntity) =
         existenceState.liveAfterUpdate && super.canBeDamagedBy(damager) && playerAllowsDamageFrom(damager, services.rules)
 
-    final override fun getDamageDuration(damager: IDamagerEntity) = MegamanValues.DAMAGE_DURATION
+    final override fun getDamageDuration(damager: IDamagerEntity) = PlayerValues.DAMAGE_DURATION
 
     final override fun takeDamageFrom(damager: IDamagerEntity): Boolean {
         val oldHealth = getCurrentHealth()
@@ -232,7 +231,7 @@ abstract class MegaPlayer(services: MegaServices) : AbstractHealthEntity(service
         val component = super.definePointsComponent()
 
         val points = component.getPoints(ConstKeys.HEALTH)
-        points.max = MegamanValues.START_HEALTH
+        points.max = PlayerValues.START_HEALTH
 
         return component
     }
@@ -268,14 +267,14 @@ abstract class MegaPlayer(services: MegaServices) : AbstractHealthEntity(service
     //  ticket #69)
     private fun setMaxHealthFromHeartTanks() {
         val heartTanks = MegaHeartTank.entries.count { services.gameState.containsHeartTank(it) }
-        setMaxHealth(MegamanValues.START_HEALTH + heartTanks * MegaHeartTank.HEALTH_BUMP)
+        setMaxHealth(PlayerValues.START_HEALTH + heartTanks * MegaHeartTank.HEALTH_BUMP)
     }
 
     internal fun defineFreezeComponent() = FreezeComponent(
         MashThawRule(
-            MegamanValues.HITS_TO_UNFREEZE,
-            MegamanValues.FROZEN_PUSH_DUR,
-            mashed = { MegamanValues.BUTTONS_TO_UNFREEZE.any { input.isJustReleased(it) } },
+            PlayerValues.HITS_TO_UNFREEZE,
+            PlayerValues.FROZEN_PUSH_DUR,
+            mashed = { PlayerValues.BUTTONS_TO_UNFREEZE.any { input.isJustReleased(it) } },
             onMash = { requestToPlaySound(SoundAsset.ICE_SHARD_1_SOUND, false) }
         ),
         onThaw = { IceShard.spawn5(body.getCenter()) }

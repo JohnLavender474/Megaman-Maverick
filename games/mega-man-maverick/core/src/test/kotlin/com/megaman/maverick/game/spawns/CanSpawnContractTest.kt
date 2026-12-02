@@ -13,8 +13,8 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.entities.enemies.TellySaucer
 import com.megaman.maverick.game.entities.items.HealthTank
 import com.megaman.maverick.game.entities.items.HeartTank
-import com.megaman.maverick.game.entities.megaman.constants.MegaHealthTank
-import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
+import com.megaman.maverick.game.state.MegaHealthTank
+import com.megaman.maverick.game.state.MegaHeartTank
 import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.TestHealthPlayer

@@ -68,8 +68,6 @@ class Asteroid(services: MegaServices) : AbstractProjectile(services), IOwnable<
         private const val DEFAULT_MIN_Y = -10f * ConstVals.PPM
 
         private val HIT_PROJS = objectSetOf<KClass<out IProjectileEntity>>(
-            Bullet::class,
-            ProtoBuster::class,
             Asteroid::class,
             SharpStar::class,
             MoonScythe::class,
@@ -258,7 +256,7 @@ class Asteroid(services: MegaServices) : AbstractProjectile(services), IOwnable<
     override fun hitProjectile(projectileFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
         val other = projectileFixture.getEntity() as IProjectileEntity
         if (owner is MoonHead && other.owner is MoonHead) return
-        if (HIT_PROJS.contains(other::class)) {
+        if (other is Bullet || HIT_PROJS.contains(other::class)) {
             explodeAndDie()
             other.explodeAndDie()
         }

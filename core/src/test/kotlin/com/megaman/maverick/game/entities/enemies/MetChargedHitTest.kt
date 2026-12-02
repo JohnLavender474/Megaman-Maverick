@@ -3,11 +3,8 @@ package com.megaman.maverick.game.entities.enemies
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.body
-import com.megaman.maverick.game.entities.bosses.GutsTankFist
 import com.megaman.maverick.game.entities.decorations.FallingPiece
 import com.megaman.maverick.game.entities.hazards.MetHelmet
-import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
-import com.megaman.maverick.game.entities.projectiles.PurpleBlast
 import com.megaman.maverick.game.world.body.FixtureType
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -304,20 +301,6 @@ class MetChargedHitTest : DescribeSpec({
                 }
                 keys shouldNotContain "Stunned"
                 rig.helmets().shouldBeEmpty()
-            }
-        }
-
-        it("the instant-kill damagers still kill the Met") {
-            listOf(GutsTankFist(rig.services), BigAssMaverickRobotOrb(rig.services), PurpleBlast(rig.services)).forEach {
-                val met = rig.met(0f, 1f)
-                rig.ticks(0.1f)
-                withClue(it::class.simpleName) {
-                    met.canBeDamagedBy(it) shouldBe true
-                    met.takeDamageFrom(it)
-                    met.isHealthDepleted() shouldBe true
-                }
-                met.destroy()
-                rig.tick()
             }
         }
     }

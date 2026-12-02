@@ -90,11 +90,8 @@ import com.megaman.maverick.game.entities.EntityClassResolver
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.decorations.UnderWaterBubble
-import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.players.weapons
 import com.megaman.maverick.game.levels.WeaponRewardListener
-import com.megaman.maverick.game.entities.megamanx.MegamanX
-import com.megaman.maverick.game.entities.protoman.Protoman
 import com.megaman.maverick.game.entities.state.PlayerProgressComponent
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.input.GamepadInput
@@ -105,8 +102,9 @@ import com.megaman.maverick.game.levels.LevelDefinition
 import com.megaman.maverick.game.levels.LevelOverride
 import com.megaman.maverick.game.levels.LevelState
 import com.megaman.maverick.game.pathfinding.MegaPathfinderFactory
+import com.megaman.maverick.game.players.MegaPlayer
 import com.megaman.maverick.game.players.MegaPlayers
-import com.megaman.maverick.game.players.PlayerCharacter
+import com.megaman.maverick.game.players.IPlayerCharacter
 import com.megaman.maverick.game.players.PlayerRoster
 import com.megaman.maverick.game.players.PlayerSettingsStore
 import com.megaman.maverick.game.players.WorldGravity
@@ -250,7 +248,7 @@ class MegamanMaverickGame(
     lateinit var gameState: GameState
 
     val players = MegaPlayers(MAX_PLAYERS)
-    private val roster = PlayerRoster(players)
+    private val roster = PlayerRoster(players, params.title.coopCharacter)
     val gravity = WorldGravity(players)
 
     private var currentScreenKey: String? = null
@@ -469,16 +467,15 @@ class MegamanMaverickGame(
         // TODO: should replace EntityFactories with MegaEntityFactory
         params.title.registerEntityFactories(services)
 
+        val characters = params.title.playerCharacters
         for (i in 0 until launch.slots) {
-            val megaman = Megaman(services)
-            // manually call init and set initialized to true before megaman is spawned
-            megaman.init()
-            megaman.initialized = true
-            // add megaman's progress component as a game state listener
-            gameState.addListener(megaman.require(PlayerProgressComponent::class))
-
-            players.register(PlayerSlot(i), megaman)
-            roster.add(megaman, if (i == 0) PlayerCharacter.MEGAMAN else null)
+            val character = if (i == 0) characters[0] else params.title.coopCharacter
+            if (character == null) throw IllegalStateException(
+                "The title has no co-op character for slot $i; the launch check must refuse more than 1 player"
+            )
+            val player = createPlayer(character)
+            players.register(PlayerSlot(i), player)
+            roster.add(player, if (i == 0) character else null)
         }
         if (launch.bot != null) {
             players.setBot(PlayerSlot(1))
@@ -487,17 +484,10 @@ class MegamanMaverickGame(
 
         gameState.addListener(WeaponRewardListener(levelState, players))
 
-        val megamanX = MegamanX(services)
-        megamanX.init()
-        megamanX.initialized = true
-        gameState.addListener(megamanX.require(PlayerProgressComponent::class))
-        roster.add(megamanX, PlayerCharacter.X)
-
-        val protoman = Protoman(services)
-        protoman.init()
-        protoman.initialized = true
-        gameState.addListener(protoman.require(PlayerProgressComponent::class))
-        roster.add(protoman, PlayerCharacter.PROTOMAN)
+        for (i in 1 until characters.size) {
+            val character = characters[i]
+            roster.add(createPlayer(character), character)
+        }
 
         val levelScreen = MegaLevelScreen(this)
         levelScreen.init()
@@ -513,7 +503,7 @@ class MegamanMaverickGame(
 
         val start = launch.start
         if (start is LaunchStart.StartLevel) start.level.levelOverride?.let { applyLevelOverride(it) }
-        launch.weapons.forEach { gameState.addWeaponToEachLoadout(it) }
+        launch.weapons.forEach { gameState.addWeaponToEachLoadout(params.title.playerCharacters, it) }
         launch.heartTanks.forEach { gameState.addHeartTank(it) }
         launch.healthTanks.forEach { gameState.fillHealthTank(it) }
         launch.difficulty?.let { gameState.setDifficultyMode(it) }
@@ -830,6 +820,14 @@ class MegamanMaverickGame(
         return room
     }
 
+    private fun createPlayer(character: IPlayerCharacter): MegaPlayer {
+        val player = character.create(services)
+        player.init()
+        player.initialized = true
+        gameState.addListener(player.require(PlayerProgressComponent::class))
+        return player
+    }
+
     /**
      * Removes all the player's progress from memory: the game state, the weapons, the lives, and the
      * weapons attained (`weaponsAttained`). The save file does not change.
@@ -854,7 +852,7 @@ class MegamanMaverickGame(
         loadout.heartTanks.forEach { gameState.addHeartTank(it) }
         loadout.healthTanks.forEach { (tank, value) -> gameState.putHealthTank(tank, value) }
         loadout.enhancements.forEach { gameState.addEnhancement(it) }
-        loadout.weapons.forEach { gameState.addWeaponToEachLoadout(it) }
+        loadout.weapons.forEach { gameState.addWeaponToEachLoadout(params.title.playerCharacters, it) }
         override.difficultyMode?.let { gameState.setDifficultyMode(it) }
         override.lives?.let { gameState.setLives(it) }
     }

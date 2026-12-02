@@ -18,14 +18,18 @@ The examples in this file are hypothetical. The real code is in `MegaPlayer.kt`.
 
 ## Status
 
-`Megaman`, `MegamanX` (`081b`) and `Protoman` (`060b`) are the player classes, all on `MegaPlayer` (`060j`). The
+`Megaman`, `MegamanX` (`081b`) and `Protoman` (`060b`) are the player classes, all on `MegaPlayer` (`060j`).
+`MegamanX` is shared; `Megaman` and `Protoman` are Maverick content in `maverick-core` (item `194b`). A title lists its
+characters (`IGameTitle.playerCharacters`, each an `IPlayerCharacter` with its name, loadout and factory), and the
+host builds one entity per character. The
 classes show the two forms of a class: X has its own body and run (the X6 feet and walk); `Protoman` moves like Megaman,
 so it has no move code of its own. It calls `playerBody`, `playerRunButton`, `playerJumpBehavior`,
 `playerWallSlideBehavior`, `playerAirDashBehavior`, `playerSwimBehavior`, `playerGroundSlideBehavior` and
 `playerClimbBehavior` with its own values file, and gives only its values, its sprites and its list of moves. `Megaman`
 and `Protoman` use the `A` task part (`060m`); X does not. `Megaman` and `Protoman` turn the camera on a gravity change
 through `turnBodyAndCamera` (`PlayerGravity.kt`; it moves to `WorldGravity` with item `058`). `MegaPlayer` reads the
-shared values (damage time, start health, freeze) from `MegamanValues` until a character needs other values. Some rules still have another owner, and a `TODO` at the
+shared values (damage time, start health, freeze, ammo) from `PlayerValues` until each character has its own value set
+(item `178l`). Some rules still have another owner, and a `TODO` at the
 function names it: the difficulty change of the damage (`023`), the owner chain of a shot (`030`), the death event
 (`119`), the health base class (`048`), and the locks for stun, freeze and damage (`126`). Only slot 0 can change its character, at the level start (`047` for co-op, `113` for a select screen).
 
@@ -45,7 +49,7 @@ flowchart LR
     Class -- "charges with" --> Charge["its own BusterCharge (weapons/),<br/>held by WeaponWindupComponent;<br/>PlayerWindup.kt: windups, stopWindup"]
     Buster -- "reads" --> Charge
     Moves --> Input["PlayerInput.kt, the air dash input reads<br/>the run side, A or SELECT"]
-    Game["the game, at level start"] -- "putInSlot0" --> Roster["PlayerRoster<br/>one entity per PlayerCharacter;<br/>slot 0 gets the level's character"]
+    Game["the game, at level start"] -- "putInSlot0" --> Roster["PlayerRoster<br/>one entity per IPlayerCharacter;<br/>slot 0 gets the level's character"]
     Base --> State["the mechanism components<br/>(entities/state/)"]
     Moves --> State
 ```

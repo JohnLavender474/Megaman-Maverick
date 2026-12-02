@@ -7,9 +7,11 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.entities.megamanx.MegamanXCharacter
 import com.megaman.maverick.game.players.MegaPlayers
-import com.megaman.maverick.game.players.PlayerCharacter
+import com.megaman.maverick.game.players.IPlayerCharacter
 import com.megaman.maverick.game.players.TestMegaPlayer
+import com.megaman.maverick.game.players.TestPlayerCharacter
 import com.megaman.maverick.game.testServices
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
@@ -17,7 +19,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.unmockkAll
 
-private class ShootingTestPlayer(services: MegaServices, override val character: PlayerCharacter) :
+private class ShootingTestPlayer(services: MegaServices, override val character: IPlayerCharacter) :
     TestMegaPlayer(services) {
 
     override var shooting = false
@@ -33,7 +35,7 @@ class EnemyShootingQueryTest : DescribeSpec({
     lateinit var players: MegaPlayers
     lateinit var enemy: AbstractEnemy
 
-    fun playerOf(character: PlayerCharacter): ShootingTestPlayer {
+    fun playerOf(character: IPlayerCharacter): ShootingTestPlayer {
         val services = testServices(engine = mockk<GameEngine>(relaxed = true))
         val player = ShootingTestPlayer(services, character)
         players.register(PlayerSlot(0), player)
@@ -50,7 +52,7 @@ class EnemyShootingQueryTest : DescribeSpec({
 
     afterEach { unmockkAll() }
 
-    listOf(PlayerCharacter.X, PlayerCharacter.PROTOMAN).forEach { character ->
+    listOf(MegamanXCharacter, TestPlayerCharacter("PROTOMAN")).forEach { character ->
         describe("$character") {
             it("shoots at the enemy when it shoots toward it") {
                 val player = playerOf(character)

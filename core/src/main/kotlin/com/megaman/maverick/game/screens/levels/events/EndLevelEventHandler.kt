@@ -32,11 +32,7 @@ import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.megaman.components.MEGAMAN_SPRITE_SIZE
-import com.megaman.maverick.game.entities.megaman.components.getMegamanSpritePriority
-import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
-import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
-import com.megaman.maverick.game.players.CharacterLoadouts
+import com.megaman.maverick.game.screens.levels.PlayerBeamValues
 import com.megaman.maverick.game.players.weapons
 import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.setPlayPhase
@@ -60,7 +56,7 @@ class EndLevelEventHandler(private val game: MegamanMaverickGame) : Initializabl
         private val BEAM_REGIONS = ObjectMap<TextureAsset, TextureRegion>()
         private val BEAM_TRANS_ANIMS = ObjectMap<TextureAsset, Animation>()
 
-        private val NO_WEAPONS_BEAM_ATLAS = MEGAMAN_LOADOUT.lookOf(MegamanWeapons.MEGA_BUSTER).atlas
+        private val NO_WEAPONS_BEAM_ATLAS = PlayerBeamValues.NO_WEAPONS_BEAM_ATLAS
     }
 
     val finished: Boolean
@@ -90,24 +86,28 @@ class EndLevelEventHandler(private val game: MegamanMaverickGame) : Initializabl
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (!initialized) {
-            CharacterLoadouts.all.forEach { loadout ->
-                loadout.weapons.forEach { weapon ->
-                    val key = loadout.lookOf(weapon).atlas
-                    if (BEAM_REGIONS.containsKey(key)) return@forEach
-                    val atlas = game.assets.getTextureAtlas(key.source)
-                    atlas.findRegion(ConstKeys.BEAM)?.let { BEAM_REGIONS.put(key, it) }
-                    atlas.findRegion(ConstKeys.SPAWN)?.let {
-                        BEAM_TRANS_ANIMS.put(key, Animation(it, 1, 7, 0.05f, false).reversed())
-                    }
+            fun loadBeam(key: TextureAsset) {
+                if (BEAM_REGIONS.containsKey(key)) return
+                val atlas = game.assets.getTextureAtlas(key.source)
+                atlas.findRegion(ConstKeys.BEAM)?.let { BEAM_REGIONS.put(key, it) }
+                atlas.findRegion(ConstKeys.SPAWN)?.let {
+                    BEAM_TRANS_ANIMS.put(key, Animation(it, 1, 7, 0.05f, false).reversed())
                 }
+            }
+
+            loadBeam(NO_WEAPONS_BEAM_ATLAS)
+            val characters = game.params.title.playerCharacters
+            for (i in 0 until characters.size) {
+                val loadout = characters[i].loadout
+                loadout.weapons.forEach { weapon -> loadBeam(loadout.lookOf(weapon).atlas) }
             }
 
             beamRegion = BEAM_REGIONS.get(NO_WEAPONS_BEAM_ATLAS)
             beamTransAnim = BEAM_TRANS_ANIMS.get(NO_WEAPONS_BEAM_ATLAS)
 
             val priority = DrawingPriority()
-            beamSprite = GameSprite(beamRegion, getMegamanSpritePriority(priority))
-            beamSprite.setSize(MEGAMAN_SPRITE_SIZE * ConstVals.PPM)
+            beamSprite = GameSprite(beamRegion, PlayerBeamValues.spritePriority(priority))
+            beamSprite.setSize(PlayerBeamValues.SPRITE_SIZE * ConstVals.PPM)
 
             initialized = true
         }

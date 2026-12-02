@@ -6,7 +6,7 @@ import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.entities.decorations.ReactorMonkeyDebris
 import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.items.HeartTank
-import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
+import com.megaman.maverick.game.state.MegaHeartTank
 import com.megaman.maverick.game.entities.projectiles.ReactorMonkeyBall
 import com.megaman.maverick.game.events.EventType
 import io.kotest.assertions.withClue

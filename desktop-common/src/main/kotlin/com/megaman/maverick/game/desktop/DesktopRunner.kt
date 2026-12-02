@@ -430,21 +430,22 @@ object DesktopRunner {
 
         @Parameter(
             names = ["--weapons"],
-            description = "Comma-separated weapons to give Megaman at start, for example MOON_SCYTHES, or 'all'. " +
+            description = "Comma-separated weapons to give at start to each character whose loadout lists them, for example " +
+                "MOON_SCYTHES, or 'all'. " +
                 "The weapons are not written to the save file."
         )
         var weapons: String? = null
 
         @Parameter(
             names = ["--heartTanks"],
-            description = "Comma-separated heart tanks to give Megaman at start, for example A,B, or 'all'. " +
+            description = "Comma-separated heart tanks to give at start, for example A,B, or 'all'. " +
                 "When given, the game does not write the save file."
         )
         var heartTanks: String? = null
 
         @Parameter(
             names = ["--healthTanks"],
-            description = "Comma-separated health tanks to give Megaman at start, full, for example A,B, or 'all'. " +
+            description = "Comma-separated health tanks to give at start, full, for example A,B, or 'all'. " +
                 "When given, the game does not write the save file."
         )
         var healthTanks: String? = null

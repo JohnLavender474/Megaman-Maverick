@@ -17,9 +17,7 @@ import com.maverick.game.engine.entities.facing
 import com.maverick.game.engine.players.IPlayer
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.megaman.components.MEGAMAN_SPRITE_SIZE
-import com.megaman.maverick.game.entities.megaman.components.getMegamanSpritePriority
+import com.megaman.maverick.game.screens.levels.PlayerBeamValues
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.world.body.getCenter
 
@@ -94,10 +92,10 @@ class BeamDown(private val assets: AssetManager, private val addDrawable: (IComp
 
     private fun load() {
         if (loaded) return
-        val atlas = assets.getTextureAtlas(TextureAsset.MEGAMAN_BUSTER.source)
+        val atlas = assets.getTextureAtlas(PlayerBeamValues.NO_WEAPONS_BEAM_ATLAS.source)
         beamRegion = atlas.findRegion(ConstKeys.BEAM)
-        beamSprite = GameSprite(beamRegion, getMegamanSpritePriority(DrawingPriority()))
-        beamSprite.setSize(MEGAMAN_SPRITE_SIZE * ConstVals.PPM)
+        beamSprite = GameSprite(beamRegion, PlayerBeamValues.spritePriority(DrawingPriority()))
+        beamSprite.setSize(PlayerBeamValues.SPRITE_SIZE * ConstVals.PPM)
         beamLandAnimation = Animation(atlas.findRegion(ConstKeys.SPAWN), 1, 7, 0.05f, false)
         loaded = true
     }

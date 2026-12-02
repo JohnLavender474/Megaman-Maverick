@@ -29,7 +29,9 @@ import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.items.HealthBulb
 import com.megaman.maverick.game.entities.items.Life
 import com.megaman.maverick.game.entities.items.WeaponEnergyBulb
+import com.megaman.maverick.game.entities.megamanx.MegamanXCharacter
 import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.players.IPlayerCharacter
 import com.megaman.maverick.game.titles.IGameTitle
 import kotlin.reflect.KClass
 
@@ -48,6 +50,10 @@ object LostMemoriesTitle : IGameTitle {
 
     override val entityPackageRoots: Array<String> =
         gdxArrayOf(ENTITY_PACKAGE_ROOT, EntityClassResolver.CORE_PACKAGE_ROOT)
+
+    override val playerCharacters: Array<IPlayerCharacter> = gdxArrayOf(MegamanXCharacter)
+
+    override val coopCharacter: IPlayerCharacter? = null
 
     override val stageBossFightMusic = objectMapOf<String, IMusicAsset>(
         MockBossA.TAG pairTo MusicAsset.MMX6_BOSS_FIGHT_MUSIC,
@@ -98,6 +104,11 @@ object LostMemoriesTitle : IGameTitle {
     ) = Unit
 
     override fun addBossDamage(out: ObjectMap<KClass<out IDamagerEntity>, DamageNegotiation>) = Unit
+
+    override fun addEnemyDamage(
+        enemy: AbstractEnemy,
+        out: ObjectMap<KClass<out IDamagerEntity>, DamageNegotiation?>
+    ) = Unit
 
     override fun addSizeDamage(size: Size, out: ObjectMap<KClass<out IDamagerEntity>, DamageNegotiation>) = Unit
 

@@ -3,7 +3,6 @@ package com.megaman.maverick.game.levels
 import com.badlogic.gdx.utils.OrderedSet
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.players.PlayerSlot
-import com.megaman.maverick.game.players.CharacterLoadouts
 import com.megaman.maverick.game.players.MegaPlayer
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.state.IGameStateListener
@@ -23,7 +22,7 @@ class WeaponRewardListener(
             ?: throw IllegalStateException("Slot 0 has no player to give the rewards of $level to")
         val character = slot0Player.character
 
-        val levelRewards = CharacterLoadouts.of(character).rewardsFor(level)
+        val levelRewards = character.loadout.rewardsFor(level)
         val rewards = if (levelRewards.isEmpty) null else OrderedSet<WeaponDef<*>>().apply {
             levelRewards.forEach { add(it) }
         }

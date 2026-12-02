@@ -4,7 +4,7 @@ import com.badlogic.gdx.maps.tiled.TiledMap
 import com.badlogic.gdx.utils.OrderedMap
 import com.megaman.maverick.game.assets.IAsset
 import com.megaman.maverick.game.assets.MusicAsset
-import com.megaman.maverick.game.players.PlayerCharacter
+import com.megaman.maverick.game.players.IPlayerCharacter
 
 data class LevelDefinition(
     val name: String,
@@ -15,7 +15,7 @@ data class LevelDefinition(
     val mugshotAtlas: String? = null,
     val mugshotRegion: String? = null,
     val levelOverride: LevelOverride? = null,
-    val characters: Set<PlayerCharacter> = setOf(PlayerCharacter.MEGAMAN),
+    val characters: Set<IPlayerCharacter>,
     val hasLowGravity: Boolean = false,
     val isAirless: Boolean = false,
     val heartTanksGiveLight: Boolean = false

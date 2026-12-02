@@ -1,8 +1,8 @@
 package com.megaman.maverick.game
 
 import com.megaman.maverick.game.difficulty.DifficultyMode
-import com.megaman.maverick.game.entities.megaman.constants.MegaHealthTank
-import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
+import com.megaman.maverick.game.state.MegaHealthTank
+import com.megaman.maverick.game.state.MegaHeartTank
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.screens.ScreenEnum
@@ -13,7 +13,6 @@ import com.megaman.maverick.game.state.ViewEdgeRules
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
-import com.megaman.maverick.game.players.CharacterLoadouts
 import com.megaman.maverick.game.players.bots.BotKind
 
 class LaunchOptionsResolverTest : DescribeSpec({
@@ -353,7 +352,7 @@ class LaunchOptionsResolverTest : DescribeSpec({
 
         it("gives every weapon with 'all'") {
             resolve(LaunchOptions(weapons = "ALL")).resolved!!.weapons.toSet() shouldBe
-                CharacterLoadouts.all.flatMap { it.weapons.toList() }.toSet()
+                MaverickTitle.playerCharacters.flatMap { it.loadout.weapons.toList() }.toSet()
         }
 
         it("rejects an unknown weapon and suggests the nearest name") {

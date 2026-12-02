@@ -20,8 +20,8 @@ flowchart TD
   reads each member).
 - The level screen, the Tiled layer builders, the camera setup, and the core screens (`CoreScreenKeys`).
 - The base classes of entities (`entities/contracts/`), the factories, the contact rules and the damage tables.
-- The entities, players and levels that 2 or more games use (`Megaman`, `MegamanX`, blocks, gates, the X6 content,
-  `SharedLevels`).
+- The entities, players and levels that 2 or more games use (`MegaPlayer`, `MegamanX` and `MegamanXCharacter`,
+  blocks, gates, the X6 content, `SharedLevels`).
 - The asset enums (`TextureAsset`, `SoundAsset`, `MusicAsset`): a title cannot add its own assets yet.
 - The test harness that the game modules reuse: `testServices()`, `EntityClassScan` and `entityConstructorsSpec`
   (`src/test/`), and `entityInitSmokeSpec` (`src/smokeTest/`).

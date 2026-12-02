@@ -38,7 +38,6 @@ import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.decorations.ChargedShotResidual
 import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
-import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
@@ -57,7 +56,8 @@ private const val PPM = ConstVals.PPM.toFloat()
 private const val STEP = 1f / 150f
 private const val VIEW_SIZE = 64f
 private const val TEXTURE_SIZE = 1024
-private const val SPEED = MegamanValues.BULLET_VEL * PPM
+private const val BULLET_VEL = 12f
+private const val SPEED = BULLET_VEL * PPM
 private const val OVERLAP = 2f
 private const val BLOCK_DEPTH = 2f * PPM
 private const val BLOCK_SPAN = 4f * PPM

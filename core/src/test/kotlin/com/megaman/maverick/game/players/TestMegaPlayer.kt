@@ -13,7 +13,7 @@ import com.megaman.maverick.game.entities.state.StunComponent
 
 abstract class TestMegaPlayer(services: MegaServices) : MegaPlayer(services) {
 
-    override val character = PlayerCharacter.MEGAMAN
+    override val character: IPlayerCharacter = TestPlayerCharacter.DEFAULT
 
     override val shooting = false
 

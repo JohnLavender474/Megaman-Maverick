@@ -10,7 +10,6 @@ import com.maverick.game.engine.controller.buttons.ButtonActuator
 import com.maverick.game.engine.entities.input
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.explosions.IceShard
 import com.megaman.maverick.game.entities.state.*
 import com.megaman.maverick.game.players.bodyOverGround

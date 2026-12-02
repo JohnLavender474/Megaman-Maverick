@@ -8,11 +8,9 @@ import com.maverick.game.engine.damage.IDamagerEntity
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
 import com.megaman.maverick.game.entities.explosions.Explosion
-import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.players.PlayerSabreSlash
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.ChargedShot
-import com.megaman.maverick.game.entities.projectiles.ProtoBuster
 import com.megaman.maverick.game.titles.ITitleEntityRules
 import kotlin.reflect.KClass
 
@@ -20,7 +18,6 @@ class SizeDamageTable(titleEntityRules: ITitleEntityRules) {
 
     private val large = objectMapOf<KClass<out IDamagerEntity>, DamageNegotiation>(
         Bullet::class pairTo dmgNeg(3),
-        ProtoBuster::class pairTo dmgNeg(3),
         PlayerSabreSlash::class pairTo dmgNeg {
             it as PlayerSabreSlash
             if (it.fullStrength) 12 else 10
@@ -33,13 +30,11 @@ class SizeDamageTable(titleEntityRules: ITitleEntityRules) {
             it as ChargedShotExplosion
             if (it.fullyCharged) 3 else 1
         },
-        Explosion::class pairTo dmgNeg(5),
-        Megaman::class pairTo dmgNeg(15)
+        Explosion::class pairTo dmgNeg(5)
     ).also { titleEntityRules.addSizeDamage(Size.LARGE, it) }
 
     private val medium = objectMapOf<KClass<out IDamagerEntity>, DamageNegotiation>(
         Bullet::class pairTo dmgNeg(5),
-        ProtoBuster::class pairTo dmgNeg(10),
         PlayerSabreSlash::class pairTo dmgNeg {
             it as PlayerSabreSlash
             if (it.fullStrength) 15 else 12
@@ -52,13 +47,11 @@ class SizeDamageTable(titleEntityRules: ITitleEntityRules) {
             it as ChargedShotExplosion
             if (it.fullyCharged) 10 else 5
         },
-        Explosion::class pairTo dmgNeg(15),
-        Megaman::class pairTo dmgNeg(ConstVals.MAX_HEALTH)
+        Explosion::class pairTo dmgNeg(15)
     ).also { titleEntityRules.addSizeDamage(Size.MEDIUM, it) }
 
     private val small = objectMapOf<KClass<out IDamagerEntity>, DamageNegotiation>(
         Bullet::class pairTo dmgNeg(15),
-        ProtoBuster::class pairTo dmgNeg(15),
         PlayerSabreSlash::class pairTo dmgNeg {
             it as PlayerSabreSlash
             if (it.fullStrength) ConstVals.MAX_HEALTH else 20
@@ -71,8 +64,7 @@ class SizeDamageTable(titleEntityRules: ITitleEntityRules) {
             it as ChargedShotExplosion
             if (it.fullyCharged) 15 else 10
         },
-        Explosion::class pairTo dmgNeg(ConstVals.MAX_HEALTH),
-        Megaman::class pairTo dmgNeg(ConstVals.MAX_HEALTH)
+        Explosion::class pairTo dmgNeg(ConstVals.MAX_HEALTH)
     ).also { titleEntityRules.addSizeDamage(Size.SMALL, it) }
 
     fun get(size: Size, damager: IDamagerEntity): Int {
