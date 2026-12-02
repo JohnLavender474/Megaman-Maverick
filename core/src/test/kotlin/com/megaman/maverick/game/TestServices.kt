@@ -17,8 +17,6 @@ import com.maverick.game.engine.groups.GroupsSystem
 import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.entities.EntityClassResolver
 import com.megaman.maverick.game.levels.LevelState
-import com.megaman.maverick.game.levels.MaverickLevelRegistry
-import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameClock
@@ -37,10 +35,10 @@ fun testServices(
     events: EventsManager = EventsManager(),
     assets: AssetManager = mockk(relaxed = true),
     audio: MegaAudioManager = mockk(relaxed = true),
-    gameState: GameState = GameState(MaverickLevelRegistry),
+    gameState: GameState = GameState(TestGameTitle),
     players: MegaPlayers = MegaPlayers(),
     gravity: WorldGravity = WorldGravity(players),
-    levelState: LevelState = LevelState(MaverickLevelRegistry).apply { currentLevel = MaverickLevels.TEST_1 },
+    levelState: LevelState = LevelState(TestGameTitle).apply { currentLevel = TestGameTitle.TEST_LEVEL },
     clock: GameClock = GameClock(),
     settings: GameSettings = GameSettings().apply { performance = Performance.MEDIUM },
     updatables: OrderedMap<String, Updatable> = OrderedMap(),

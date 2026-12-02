@@ -1,0 +1,16 @@
+# Map objects of live Maverick maps whose names resolve to no entity class (<tmx file>:<object id>).
+# The level screen logs an error and skips each one. Do not add lines; remove a line when you fix the object.
+DesertMan_16x14_v4.tmx:103
+DesertMan_16x14_v4.tmx:104
+DesertMan_16x14_v4.tmx:616
+DesertMan_16x14_v4.tmx:710
+DesertMan_16x14_v4.tmx:711
+GlacierMan_16x14_v2.tmx:695
+PreciousWoman_v2.tmx:443
+QuickRun.tmx:509
+QuickRun.tmx:510
+Test1.tmx:65
+Test1.tmx:274
+WilyStage1_v2.tmx:322
+WilyStage2_v2.tmx:187
+WilyStage2_v2.tmx:188

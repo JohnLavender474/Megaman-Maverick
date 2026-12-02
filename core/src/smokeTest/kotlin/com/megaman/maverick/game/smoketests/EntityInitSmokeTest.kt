@@ -10,6 +10,7 @@ import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.state.TagsComponent
 import io.kotest.assertions.fail
 import io.kotest.assertions.withClue
+import io.kotest.core.spec.Order
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.ints.shouldBeGreaterThanOrEqual
@@ -34,6 +35,9 @@ private fun TagsComponent.toList() = (0 until size).map { get(it) }
 
 fun entityInitSmokeSpec(scan: EntityClassScan): DescribeSpec.() -> Unit = {
 
+    check(!LevelStartHarness.createdInThisJvm) {
+        "A level-start harness ran before this spec: the entity region caches hold its regions (see SmokeSpecOrder.kt)"
+    }
     val harness = HeadlessHarness()
     val classes = scan.concreteEntityClasses()
     val knownFailures = knownFailures()
@@ -87,4 +91,5 @@ fun entityInitSmokeSpec(scan: EntityClassScan): DescribeSpec.() -> Unit = {
     }
 }
 
+@Order(SMOKE_SPEC_ORDER_ENTITY_INIT)
 class EntityInitSmokeTest : DescribeSpec(entityInitSmokeSpec(CORE_ENTITY_CLASS_SCAN))

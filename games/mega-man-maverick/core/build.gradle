@@ -62,6 +62,7 @@ testing {
         implementation "io.kotest:kotest-assertions-core:$kotestVersion"
         implementation "io.mockk:mockk:$mockkVersion"
         runtimeOnly "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+        runtimeOnly "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-desktop"
       }
       targets {
         all {

@@ -35,9 +35,9 @@ import com.megaman.maverick.game.entities.state.TagsComponent
 import com.megaman.maverick.game.entities.state.TeleportableComponent
 import com.megaman.maverick.game.entities.state.WeaponWindupComponent
 import com.megaman.maverick.game.entities.state.setPlayPhase
-import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.players.windups
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.titles.TestGameTitle
 import com.megaman.maverick.game.world.body.getCenter
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
@@ -69,7 +69,7 @@ class AxeThrowPreviewTest : DescribeSpec({
             engine = mockk<GameEngine>(relaxed = true),
             gameCamera = CameraView(OrthographicCamera(), rotation)
         )
-        services.levelState.currentLevel = MaverickLevels.DESERT_MAN
+        services.levelState.currentLevel = TestGameTitle.TEST_LEVEL
 
         megaman = Megaman(services)
         megaman.existenceState = EntityExistenceState.LIVE

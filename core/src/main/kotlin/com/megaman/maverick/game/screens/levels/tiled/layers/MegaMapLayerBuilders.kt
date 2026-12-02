@@ -12,6 +12,7 @@ import com.maverick.game.engine.screens.levels.tiledmap.builders.ITiledMapLayerB
 import com.maverick.game.engine.screens.levels.tiledmap.builders.ITiledMapLayerBuilders
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.MegamanMaverickGame
+import com.megaman.maverick.game.entities.EntityType
 
 data class MegaMapLayerBuildersParams(
     val game: MegamanMaverickGame,
@@ -28,6 +29,18 @@ class MegaMapLayerBuilders(private val mapLayerParams: MegaMapLayerBuildersParam
         fun getLayerKey(name: String?): String? {
             if (name == null) return null
             return MULTI_LAYER_KEYS.firstOrNull { name == it || name.startsWith("${it}_") } ?: name
+        }
+
+        fun getEntityTypeOfLayer(name: String?): EntityType? = when (getLayerKey(name)) {
+            ConstKeys.DECORATIONS -> EntityType.DECORATION
+            ConstKeys.ENEMIES -> EntityType.ENEMY
+            ConstKeys.ITEMS -> EntityType.ITEM
+            ConstKeys.BLOCKS -> EntityType.BLOCK
+            ConstKeys.SPECIALS -> EntityType.SPECIAL
+            ConstKeys.HAZARDS -> EntityType.HAZARD
+            ConstKeys.PROJECTILES -> EntityType.PROJECTILE
+            ConstKeys.SENSORS -> EntityType.SENSOR
+            else -> null
         }
     }
 

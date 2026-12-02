@@ -72,7 +72,7 @@ into `engine` piece by piece, when its services and its closed enums open per ga
 - `maverick-core` uses the packages of `core` (`com.megaman.maverick.game.*`). A class moved between the two modules
   keeps its package, so a TMX object name still resolves.
 - Some Maverick-only content is still in `core`, because shared code refers to it. A group moves to `maverick-core`
-  when its last edge from shared code is gone. The groups (state of branch `194c`, 2026-12-02):
+  when its last edge from shared code is gone. The groups (state of branches `194a` and `194c`, 2026-12-02):
 
   | Edge: the shared code that keeps it | Examples | Recommendation |
   |---|---|---|
@@ -81,7 +81,7 @@ into `engine` piece by piece, when its services and its closed enums open per ga
   | `MegaPlayer`, `Megaman`, the Megaman weapons, `Protoman` | `PreciousWoman`, `RodentMan`, `SmallIceCube` | Item `194b` (#453): `Megaman` becomes Maverick content behind a roster hook |
   | Items (`AbstractEnemy` drops, `HeartTank`, the energy items) | `Life`, `WeaponEnergyBulb` | Item `194e` (#462): one `Item` class with an `ItemDef` per game |
   | Contact rules, collisions, the host, the level screen, `AbstractBoss` | `PushableBlock`, `Cart`, `CameraEdgeBlock`, `Explosion` | Keep: genre parts |
-  | `MaverickLevels`, `MaverickLevelTypes`, `MaverickLevelRegistry`, `ScreenEnum`, `RobotMasterLevelOnCompletion` | `Megaman`, `AbstractItem` and `HeartTank` compare the current level with `MOON_MAN` or `DESERT_MAN`; `MegamanLoadout` maps levels to weapons | A level property (for example a gravity scale on `LevelDefinition`) in place of the comparisons, then move the levels |
+  | `MaverickLevels`, `MaverickLevelTypes`, `ScreenEnum`, `RobotMasterLevelOnCompletion` | `MegamanLoadout` maps `MaverickLevels` to reward weapons | Item `194b` (#453): move with `Megaman` |
 
   Item `194c` (#452) cut the damage tables, the enemy drops, `DeathRule`, `FightPlans` and the class checks in shared
   hubs: the title adds its entries (`ITitleEntityRules`) or the Maverick class has a marker interface. The

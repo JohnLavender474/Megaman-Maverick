@@ -53,7 +53,9 @@ object MaverickLevels {
         mugshotRegion = "Moon Man",
         tmxMapSource = "MoonMan_16x14_v5.tmx",
         music = MusicAsset.MMX5_DARK_DIZZY_MUSIC,
-        screenOnCompletion = RobotMasterLevelOnCompletion
+        screenOnCompletion = RobotMasterLevelOnCompletion,
+        hasLowGravity = true,
+        isAirless = true
     )
 
     val RODENT_MAN = LevelDefinition(
@@ -73,7 +75,8 @@ object MaverickLevels {
         mugshotRegion = "Desert Man",
         tmxMapSource = "DesertMan_16x14_v4.tmx",
         music = MusicAsset.CODY_O_QUINN_BATTLE_MAN_MUSIC_INTRO,
-        screenOnCompletion = RobotMasterLevelOnCompletion
+        screenOnCompletion = RobotMasterLevelOnCompletion,
+        heartTanksGiveLight = true
     )
 
     val INFERNO_MAN = LevelDefinition(
