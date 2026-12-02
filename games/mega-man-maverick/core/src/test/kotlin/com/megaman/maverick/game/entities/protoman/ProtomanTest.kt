@@ -61,7 +61,6 @@ import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.MegaEntityFactory
 import com.maverick.game.engine.entities.enemies.MetaWheelF
 import com.megaman.maverick.game.entities.enemies.Robbit
-import com.megaman.maverick.game.entities.state.*
 import com.maverick.game.engine.entities.state.*
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.entities.IGameEntity

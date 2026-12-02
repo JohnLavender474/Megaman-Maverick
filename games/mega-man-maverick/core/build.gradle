@@ -36,7 +36,7 @@ tasks.named('compileTestKotlin') {
 test {
   useJUnitPlatform()
   maxHeapSize = '1g'
-  dependsOn ':core:testClasses'
+  dependsOn ':engine:testClasses'
   testLogging {
     events "passed", "skipped", "failed"
     showStandardStreams = false
@@ -65,7 +65,7 @@ testing {
       targets {
         all {
           testTask.configure {
-            dependsOn ':core:testClasses', ':core:smokeTestClasses'
+            dependsOn ':engine:testClasses', ':engine:smokeTestClasses'
             workingDir = rootProject.file('assets')
             inputs.dir(rootProject.file('assets/sprites/sprite_sheets')).withPropertyName('spriteSheets')
             testLogging {

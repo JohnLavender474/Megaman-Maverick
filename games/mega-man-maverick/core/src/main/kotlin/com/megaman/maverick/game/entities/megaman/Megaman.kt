@@ -60,7 +60,6 @@ import com.megaman.maverick.game.entities.megaman.handlers.MegamanJetpackHandler
 import com.megaman.maverick.game.entities.megaman.handlers.MegamanWeaponsHandler
 import com.megaman.maverick.game.entities.megaman.sprites.MegamanAnimations
 import com.megaman.maverick.game.entities.megaman.sprites.getAnimationKey
-import com.megaman.maverick.game.entities.state.*
 import com.maverick.game.engine.entities.state.*
 import com.maverick.game.engine.entities.utils.standardOnTeleportEnd
 import com.maverick.game.engine.entities.utils.standardOnTeleportStart

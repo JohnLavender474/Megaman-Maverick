@@ -123,11 +123,14 @@ import com.maverick.game.engine.titles.IGameTitle
 
 object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
 
+    const val ENTITY_PACKAGE_ROOT = "com.megaman.maverick.game.entities"
+
     override val saveFileName = "Megaman Maverick - Save File"
 
     override val playerSettingsFileName = "Megaman Maverick - Player Settings"
 
-    override val entityPackageRoots: Array<String> = gdxArrayOf(EntityClassResolver.CORE_PACKAGE_ROOT)
+    override val entityPackageRoots: Array<String> =
+        gdxArrayOf(ENTITY_PACKAGE_ROOT, EntityClassResolver.CORE_PACKAGE_ROOT)
 
     override val itemDefs: Array<ItemDef> = MaverickItems.ALL
 

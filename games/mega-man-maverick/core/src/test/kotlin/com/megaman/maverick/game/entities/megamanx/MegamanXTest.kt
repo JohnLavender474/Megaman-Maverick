@@ -37,7 +37,6 @@ import com.maverick.game.engine.weapons.MegaChargeStatus
 import com.maverick.game.engine.state.MegaEnhancement
 import com.maverick.game.engine.entities.projectiles.Bullet
 import com.maverick.game.engine.entities.projectiles.ChargedShot
-import com.megaman.maverick.game.entities.state.*
 import com.maverick.game.engine.entities.state.*
 import com.maverick.game.engine.entities.state.TagsComponent
 import com.maverick.game.engine.locks.MegaLockGroup
@@ -64,7 +63,6 @@ import com.maverick.game.engine.entities.megamanx.MEGAMAN_X_SPRITE_KEY
 import com.maverick.game.engine.entities.megamanx.MegamanX
 import com.maverick.game.engine.entities.megamanx.MegamanXValues
 import com.maverick.game.engine.entities.megamanx.animationKey
-import com.maverick.game.engine.entities.megamanx.jumpBehavior
 
 private const val DELTA = 0.05f
 private const val TOLERANCE = 0.001f

@@ -89,7 +89,7 @@ tasks.named('check') { dependsOn testing.suites.smokeTest }
 def randomRuleFixture = tasks.register('detektRandomRuleFixture', dev.detekt.gradle.Detekt) {
   description = 'Runs the detekt random-call rules on a fixture of forbidden and allowed calls'
   setSource(files('src/detektFixture/kotlin'))
-  classpath.setFrom(sourceSets.main.compileClasspath)
+  classpath.setFrom(sourceSets.main.compileClasspath, sourceSets.main.output)
   jvmTarget = '17'
   config.setFrom(rootProject.file('config/detekt/detekt.yml'), file('src/detektFixture/detekt-fixture.yml'))
   ignoreFailures = true

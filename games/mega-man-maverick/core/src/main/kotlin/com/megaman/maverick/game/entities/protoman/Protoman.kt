@@ -56,7 +56,6 @@ import com.maverick.game.engine.weapons.MegaChargeStatus
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.maverick.game.engine.entities.movement.RunParams
 import com.maverick.game.engine.entities.movement.maxRunSpeed
-import com.megaman.maverick.game.entities.state.*
 import com.maverick.game.engine.entities.state.*
 import com.maverick.game.engine.events.EventType
 import com.megaman.maverick.game.players.*
