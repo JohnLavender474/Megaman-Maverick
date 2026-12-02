@@ -1,6 +1,5 @@
 package com.megaman.maverick.game.levels
 
-import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.state.GameState
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec

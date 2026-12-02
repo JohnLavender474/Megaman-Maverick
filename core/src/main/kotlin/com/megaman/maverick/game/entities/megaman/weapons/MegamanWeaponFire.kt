@@ -214,7 +214,7 @@ internal fun fireInfernalBarrage(megaman: Megaman, state: WeaponState, stat: Meg
 
         return
     } else if (services.levelState.currentLevel!!.isAirless) {
-        GameLogger.debug(TAG, "fireInfernalBarrage(): in Moon Man's stage")
+        GameLogger.debug(TAG, "fireInfernalBarrage(): the level is airless")
 
         val explosion = MegaEntityFactory.fetch(MagmaExplosion::class)!!
         explosion.spawn(

@@ -7,6 +7,7 @@ import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.screens.levels.tiledmap.builders.ITiledMapLayerBuilder
 import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.screens.levels.tiled.layers.SpawnersLayerBuilder.Companion.TAG
@@ -16,8 +17,6 @@ import kotlin.reflect.KClass
 class SensorsLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITiledMapLayerBuilder {
 
     override fun build(layer: MapLayer, returnProps: Properties) {
-        val entityType = MegaMapLayerBuilders.getEntityTypeOfLayer(layer.name)
-            ?: throw IllegalArgumentException("Unknown sensor layer: ${layer.name}")
         layer.objects.forEach { mapObject ->
             if (mapObject is RectangleMapObject) {
                 val name = mapObject.name
@@ -28,7 +27,7 @@ class SensorsLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITil
                 val clazz: KClass<out MegaGameEntity>
 
                 try {
-                    clazz = params.game.services.entityClassResolver.resolve(entityType, name)
+                    clazz = params.game.services.entityClassResolver.resolve(EntityType.SENSOR, name)
                 } catch (e: Exception) {
                     GameLogger.error(
                         TAG, "Failed to create spawner for entity: name=${name}, layer.name=${layer.name}", e

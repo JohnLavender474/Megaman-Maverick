@@ -77,7 +77,7 @@ into `engine` piece by piece, when its services and its closed enums open per ga
   | Edge: the shared code that keeps it | Examples | Recommendation |
   |---|---|---|
   | TMX object names in the shared maps, and what these classes reach (`AbstractBlock`, `HealthBulb`, `Bullet`, `ChargedShot`, the `D1000` parts) | `Block`, `Gate`, `D1000Core`, `SpringHead` | Keep: genre parts of two titles |
-  | Special cases in shared projectiles (`Bullet`, `ChargedShot`) | `GutsTank`, `WoodCrate` | Cut the special cases (item `194`), then move |
+  | Special cases in shared code (`Bullet`, `ChargedShot` and more; `grep -rlw -e GutsTank -e WoodCrate core/src/main` lists them) | `GutsTank`, `WoodCrate` | Cut the special cases (item `194`), then move |
   | `MegaPlayer`, `Megaman`, the Megaman weapons, `Protoman` | `PreciousWoman`, `RodentMan`, `IceBlock` | Design choice: a weapon definition per title, or `Megaman` as Maverick content |
   | `AbstractEnemy` (drops, effects) | `Life`, `WeaponEnergyBulb`, `ReactorMan` | Keep the drops |
   | `PlayerDamageNegotiator`, `StandardDamageNegotiator` | `Laser`, `Needle`, `LampeonBullet` | Keep; a cut of the static `StandardDamageNegotiator.get` needs a registry or a services parameter |
