@@ -30,7 +30,6 @@ import com.megaman.maverick.game.entities.contracts.ItemEntity
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.special.CartV2
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
-import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
@@ -115,10 +114,7 @@ abstract class AbstractItem(services: MegaServices) : MegaGameEntity(services), 
 
         gravity = spawnProps.getOrDefault(
             ConstKeys.GRAVITY,
-            when (MaverickLevels.MOON_MAN) {
-                services.levelState.currentLevel!! -> MOON_GRAVITY
-                else -> GRAVITY
-            },
+            if (services.levelState.currentLevel!!.hasLowGravity) MOON_GRAVITY else GRAVITY,
             Float::class
         )
         velClamp = spawnProps.getOrDefault(ConstKeys.CLAMP, VEL_CLAMP, Float::class)
@@ -162,7 +158,7 @@ abstract class AbstractItem(services: MegaServices) : MegaGameEntity(services), 
                 .scl(if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAV else gravity)
                 .scl(gravityScalar * ConstVals.PPM.toFloat())
 
-            if (services.levelState.currentLevel!! == MaverickLevels.MOON_MAN) velClamp = MOON_VEL_CLAMP
+            if (services.levelState.currentLevel!!.hasLowGravity) velClamp = MOON_VEL_CLAMP
             body.physics.velocityClamp.set(velClamp * ConstVals.PPM)
 
             if (body.isSensing(BodySense.FEET_ON_SAND)) whenFeetOnSand()

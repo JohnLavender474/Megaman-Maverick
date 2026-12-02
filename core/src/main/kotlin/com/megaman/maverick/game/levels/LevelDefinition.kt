@@ -15,7 +15,10 @@ data class LevelDefinition(
     val mugshotAtlas: String? = null,
     val mugshotRegion: String? = null,
     val levelOverride: LevelOverride? = null,
-    val characters: Set<PlayerCharacter> = setOf(PlayerCharacter.MEGAMAN)
+    val characters: Set<PlayerCharacter> = setOf(PlayerCharacter.MEGAMAN),
+    val hasLowGravity: Boolean = false,
+    val isAirless: Boolean = false,
+    val heartTanksGiveLight: Boolean = false
 ) : IAsset {
 
     companion object {

@@ -7,7 +7,6 @@ import com.maverick.game.engine.common.enums.Facing
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
-import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.isSensing
 
@@ -53,7 +52,7 @@ internal object AxeThrow {
         return out
     }
 
-    fun slowed(megaman: Megaman) = megaman.services.levelState.currentLevel!! == MaverickLevels.MOON_MAN ||
+    fun slowed(megaman: Megaman) = megaman.services.levelState.currentLevel!!.hasLowGravity ||
         megaman.body.isSensing(BodySense.IN_WATER)
 
     fun launch(megaman: Megaman, holdTime: Float, outPosition: Vector2, outImpulse: Vector2) {

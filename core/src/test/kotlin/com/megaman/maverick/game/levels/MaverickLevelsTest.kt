@@ -36,6 +36,15 @@ class MaverickLevelsTest : DescribeSpec({
         it("rejects a type with no levels") {
             shouldThrow<IllegalArgumentException> { MaverickLevels.ofType("NO_SUCH_TYPE") }
         }
+
+        it("gives low gravity and no air only to the Moon Man level") {
+            MaverickLevels.all.values().filter { it.hasLowGravity }.map { it.name } shouldBe listOf("MOON_MAN")
+            MaverickLevels.all.values().filter { it.isAirless }.map { it.name } shouldBe listOf("MOON_MAN")
+        }
+
+        it("makes heart tanks give light only in the Desert Man level") {
+            MaverickLevels.all.values().filter { it.heartTanksGiveLight }.map { it.name } shouldBe listOf("DESERT_MAN")
+        }
     }
 
     describe("levelsByName") {
