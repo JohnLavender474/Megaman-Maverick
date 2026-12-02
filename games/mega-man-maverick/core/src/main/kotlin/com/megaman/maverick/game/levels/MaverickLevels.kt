@@ -445,7 +445,7 @@ object MaverickLevels {
     //         ),
     //         difficultyMode = DifficultyMode.HARD,
     //         canSpawn = {
-    //             it !is Life && it !is WeaponEnergyBulb
+    //             it !is Item || (it.def !== MaverickItems.LIFE && it.def !== MaverickItems.WEAPON_ENERGY_BULB)
     //         }
     //     ),
     // )
@@ -463,7 +463,7 @@ object MaverickLevels {
     //         ),
     //         difficultyMode = DifficultyMode.HARD,
     //         canSpawn = {
-    //             it !is Life && it !is WeaponEnergyBulb
+    //             it !is Item || (it.def !== MaverickItems.LIFE && it.def !== MaverickItems.WEAPON_ENERGY_BULB)
     //         }
     //     ),
     // )

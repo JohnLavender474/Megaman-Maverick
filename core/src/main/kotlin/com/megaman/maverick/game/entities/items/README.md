@@ -29,7 +29,8 @@ flowchart TD
   the destroy returns it to the same pool. An `Item` gets its def in its constructor and never changes it, so `init()`
   builds the sprite, the animations and the fixtures of that def once.
 - `ItemForm` is one size of an item: its region, its animation and its body size. A def with a `small` form reads the
-  `large` spawn prop to choose one; a def without one ignores it.
+  `large` spawn prop to choose one; a def without one ignores it. Each `Item` instance looks up the regions of its def
+  once, in `init()`, and keeps them; there is no shared region cache, because a pool holds instances of one def only.
 - The flags and small types of the def (`ItemGravity`, `ItemCullTimer`, `ItemLight`, `ItemAnchor`, `sinksInSand`,
   `passesThrough`, `followsWorldGravity`, `cullsOutOfCamera`) each select one of the behaviors that `Item` holds.
 - `canSpawn` and `onPlayerContact` are the two callbacks. `canSpawn` runs before `onSpawn` (also for

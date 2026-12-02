@@ -156,7 +156,8 @@ class Item(services: MegaServices, val def: ItemDef) : MegaGameEntity(services),
         GameLogger.debug(TAG, "onSpawn(): def=$def, spawnProps=$spawnProps")
         super.onSpawn(spawnProps)
 
-        large = def.small == null || spawnProps.getOrDefault(ConstKeys.LARGE, true, Boolean::class)
+        sticksToBlock = true
+        large =def.small == null || spawnProps.getOrDefault(ConstKeys.LARGE, true, Boolean::class)
         val form = if (large) def.large else def.small!!
         body.setSize(form.bodyWidth * ConstVals.PPM, form.bodyHeight * ConstVals.PPM)
         value = spawnProps.get(ConstKeys.VALUE)
