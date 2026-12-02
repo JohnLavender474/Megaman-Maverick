@@ -94,7 +94,8 @@ Two more labels can go on any kind of ticket (owner, 2026-11-30):
 - **List each branch in its ticket** (owner, 2026-12-02). When you create a branch, add its name to the description of
   the ticket it works on (the branch ticket, or the bug or other ticket), as a bullet under a last section
   `## Branches`. Do this before the first push, so that a branch with no pull request yet is still found from its
-  ticket. When a branch is dropped or deleted unmerged, remove its bullet.
+  ticket. When a branch is dropped or deleted unmerged, strike its bullet through (`- ~~name~~ (dropped)`) and keep
+  it, so that a branch kept locally can still be found.
 - **Lists in ticket and pull request bodies are bulleted lists** (owner, 2026-12-02): one item per bullet, not a
   comma-separated line.
 - **Dropped:** close the branch or item ticket as not planned with `status:dropped`, close its pull request, and give
