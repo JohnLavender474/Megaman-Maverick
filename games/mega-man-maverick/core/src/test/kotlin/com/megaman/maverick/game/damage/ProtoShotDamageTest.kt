@@ -1,10 +1,13 @@
 package com.megaman.maverick.game.damage
 
-import com.badlogic.gdx.utils.ObjectMap
+import com.badlogic.gdx.graphics.Texture
+import com.badlogic.gdx.graphics.g2d.TextureAtlas
+import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.maverick.game.engine.common.enums.Size
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.entities.contracts.AbstractEnemy
+import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.entities.contracts.AbstractHealthEntity
 import com.megaman.maverick.game.entities.enemies.HoverGunner
 import com.megaman.maverick.game.entities.enemies.Junkroid
 import com.megaman.maverick.game.entities.megamanx.MegamanXSabreMoves
@@ -15,8 +18,9 @@ import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.titles.MaverickTitle
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
+import io.mockk.every
+import io.mockk.mockk
 import io.mockk.unmockkAll
-import kotlin.reflect.KClass
 
 class ProtoShotDamageTest : DescribeSpec({
 
@@ -44,20 +48,25 @@ class ProtoShotDamageTest : DescribeSpec({
     }
 
     describe("an X6 enemy with its own damage table") {
-        val services = testServices(titleEntityRules = MaverickTitle)
+        fun protoBusterDamageOn(target: (MegaServices) -> AbstractHealthEntity): Int {
+            val services = testServices(titleEntityRules = MaverickTitle)
+            val atlas = mockk<TextureAtlas>()
+            every { atlas.findRegion(any()) } returns AtlasRegion(mockk<Texture>(relaxed = true), 0, 0, 64, 64)
+            every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
 
-        fun protoBusterDamageOn(enemy: AbstractEnemy): Int {
-            val out = ObjectMap<KClass<out IDamagerEntity>, DamageNegotiation?>()
-            MaverickTitle.addEnemyDamage(enemy, out)
-            return out[ProtoBuster::class]!!.get(ProtoBuster(services))
+            val enemy = target(services)
+            enemy.init()
+            enemy.setHealthToMax()
+            enemy.takeDamageFrom(ProtoBuster(services)) shouldBe true
+            return enemy.getMaxHealth() - enemy.getCurrentHealth()
         }
 
         it("takes the Maverick ProtoBuster damage on a Junkroid") {
-            protoBusterDamageOn(Junkroid(services)) shouldBe 15
+            protoBusterDamageOn { Junkroid(it) } shouldBe 15
         }
 
         it("takes the Maverick ProtoBuster damage on a HoverGunner") {
-            protoBusterDamageOn(HoverGunner(services)) shouldBe 30
+            protoBusterDamageOn { HoverGunner(it) } shouldBe 30
         }
     }
 
