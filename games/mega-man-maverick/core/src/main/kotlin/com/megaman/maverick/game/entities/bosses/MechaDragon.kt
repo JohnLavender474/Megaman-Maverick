@@ -3,6 +3,7 @@ package com.megaman.maverick.game.entities.bosses
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
+import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
@@ -54,6 +55,7 @@ import com.megaman.maverick.game.damage.dmgNeg
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.blocks.Block
+import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.OrbAim
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.IFreezableEntity
 import com.megaman.maverick.game.entities.contracts.IFreezerEntity
@@ -64,6 +66,7 @@ import com.megaman.maverick.game.entities.hazards.SmallIceCube
 import com.megaman.maverick.game.entities.projectiles.Axe
 import com.megaman.maverick.game.entities.projectiles.SlashWave
 import com.megaman.maverick.game.entities.projectiles.SpitFireball
+import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getBoundingRectangle
 import com.megaman.maverick.game.utils.extensions.getCenter
@@ -101,6 +104,15 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         private const val CHARGE_BEGIN_MIN_DELAY = 1f
         private const val CHARGE_END_DELAY = 0.1f
         private const val CHARGE_CHANCE_DELTA = 35
+        private const val CHARGE_TELL_DRIFT_SPEED = 0.5f
+
+        private const val PANIC_HEALTH_RATIO = 0.25f
+        private const val PANIC_TELL_SCALE = 0.8f
+
+        private const val CHARGE_FIRE_GAP = 0.35f
+        private const val CHARGE_FIRE_GAP_HARD = 0.25f
+        private const val CHARGE_FIRE_MOUTH_X = 2.75f
+        private const val CHARGE_FIRE_MOUTH_Y = -0.125f
 
         private const val FIRE_DUR = 2f
         private const val FIRE_DUR_HARD = 1.5f
@@ -113,7 +125,10 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         private const val FIRE_SPEED = 10f
         private const val FIRE_ANGLE_DELTA = 75f
 
-        private const val SUBSEQUENT_FIRE_ANGLE_DIFF = 11.25f
+        private const val AIM_LEAD_TIME = 1f
+
+        // TODO: take the aim mix from a shared lead-aim helper when one exists (item 158)
+        private val volleyAims = gdxArrayOf(OrbAim.CURRENT, OrbAim.LEAD, OrbAim.NEAR)
 
         private const val SPRITE_WIDTH = 8f
         private const val SPRITE_HEIGHT = 9f
@@ -127,6 +142,8 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
             "fire1" pairTo gdxArrayOf(2, 5, 8),
             "fire2" pairTo gdxArrayOf(0, 3),
             "charging" pairTo gdxArrayOf(0, 3),
+            "charge_fire" pairTo gdxArrayOf(0, 3),
+            "charge_roar" pairTo gdxArrayOf(0, 3),
             "frozen" pairTo gdxArrayOf(0)
         )
 
@@ -137,6 +154,8 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
             "fire2" pairTo AnimationDef(3, 2, 0.1f, true),
             "turning" pairTo AnimationDef(5, 1, 0.1f, false),
             "charging" pairTo AnimationDef(3, 2, 0.05f, true),
+            "charge_fire" pairTo AnimationDef(3, 2, 0.05f, true),
+            "charge_roar" pairTo AnimationDef(3, 2, 0.05f, true),
             "defeated" pairTo AnimationDef(2, 2, 0.1f, true),
             "frozen" pairTo AnimationDef(),
         )
@@ -186,6 +205,8 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
 
     private val min = Vector2()
     private val max = Vector2()
+    private val arena = GameRectangle()
+    private val randomRange: (Float, Float) -> Float = { from, to -> services.random.nextFloat(from, to) }
 
     private val roomCenter = Vector2()
 
@@ -195,6 +216,9 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
     private var chargeChance = 0
     private val beginChargeDelay = Timer()
     private val endChargeDelay = Timer(CHARGE_END_DELAY)
+
+    private var panic = false
+    private val chargeFireDelay = Timer()
 
     private val fireDelay = Timer()
     private lateinit var fireTimer: Timer
@@ -246,6 +270,8 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         val max = extractVector2(spawnProps.get(ConstKeys.MAX))
         this.max.set(max)
 
+        arena.set(this.min.x, this.min.y, this.max.x - this.min.x, this.max.y - this.min.y)
+
         spawnProps.forEach { key, value ->
             key.toString().let {
                 when {
@@ -267,6 +293,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         chargeState = ProcessState.BEGIN
         chargeChance = 0
         endChargeDelay.reset()
+        panic = false
 
         val fireDur: Float
         val fireTime: Float
@@ -357,6 +384,12 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
                 return@add
             }
 
+            if (!panic && currentState != MechaDragonState.INIT && getHealthRatio() <= PANIC_HEALTH_RATIO) {
+                GameLogger.debug(TAG, "update(): panic")
+                panic = true
+                requestToPlaySound(SoundAsset.MM2_MECHA_DRAGON_SOUND, false)
+            }
+
             when (currentState) {
                 MechaDragonState.INIT -> {
                     if (!isTargetReached(currentTarget)) {
@@ -435,18 +468,30 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
                                 CHARGE_BEGIN_MAX_DELAY,
                                 1f - getHealthRatio()
                             )
-                            beginChargeDelay.resetDuration(delay)
+                            beginChargeDelay.resetDuration(if (panic) delay * PANIC_TELL_SCALE else delay)
+                            chargeFireDelay.resetDuration(
+                                if (services.gameState.hardMode) CHARGE_FIRE_GAP_HARD else CHARGE_FIRE_GAP
+                            )
+                            requestToPlaySound(SoundAsset.MM2_MECHA_DRAGON_SOUND, false)
                         }
                     }
 
                     ProcessState.CONTINUE -> {
                         beginChargeDelay.update(delta)
                         if (!beginChargeDelay.isFinished()) {
-                            body.physics.velocity.setZero()
+                            body.physics.velocity.set(-CHARGE_TELL_DRIFT_SPEED * ConstVals.PPM * facing.value, 0f)
                             return@add
                         }
 
                         flyToTarget(currentTarget, CHARGE_SPEED * ConstVals.PPM)
+
+                        if (panic) {
+                            chargeFireDelay.update(delta)
+                            if (chargeFireDelay.isFinished()) {
+                                spitChargeFireball()
+                                chargeFireDelay.reset()
+                            }
+                        }
 
                         if (isTargetReached(currentTarget)) {
                             chargeState = ProcessState.END
@@ -607,7 +652,12 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
                 .setKeySupplier {
                     if (defeated) "defeated" else if (frozen) "frozen" else when (currentState) {
                         MechaDragonState.INIT -> if (isTargetReached(currentTarget)) "init" else "fly"
-                        MechaDragonState.CHARGE_TO_OTHER_SIDE -> "charging"
+                        MechaDragonState.CHARGE_TO_OTHER_SIDE -> when {
+                            chargeState == ProcessState.BEGIN -> "fly"
+                            chargeState == ProcessState.CONTINUE && !beginChargeDelay.isFinished() -> "charge_roar"
+                            panic && chargeState == ProcessState.CONTINUE -> "charge_fire"
+                            else -> "charging"
+                        }
                         MechaDragonState.TURNING_AROUND -> "turning"
                         else -> when {
                             firing -> if (fireTimer.time <= FIRE_TIME) "fire1" else "fire2"
@@ -665,10 +715,12 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         when (current) {
             MechaDragonState.CHARGE_TO_OTHER_SIDE -> {
                 val roomSide = getRoomSideOf(body.getCenter())
-                val target = when (roomSide) {
-                    RoomSide.LEFT -> services.random.pick(rightSideChargeTargets)
-                    RoomSide.RIGHT -> services.random.pick(leftSideChargeTargets)
+                val targets = when (roomSide) {
+                    RoomSide.LEFT -> rightSideChargeTargets
+                    RoomSide.RIGHT -> leftSideChargeTargets
                 }
+                var target = targets[0]
+                for (i in 1 until targets.size) if (targets[i].y > target.y) target = targets[i]
                 currentTarget.set(target)
 
                 chargeState = ProcessState.BEGIN
@@ -729,62 +781,59 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
             else -> 3
         }
 
-        (0 until fireballsToLaunch).forEach { i ->
+        for (i in 0 until fireballsToLaunch) {
             val spawn = body.getCenter().add(3f * ConstVals.PPM * facing.value, 0f)
-
-            val maxAngle: Float
-            val minAngle: Float
-            when (facing) {
-                Facing.LEFT -> {
-                    maxAngle = 90f + FIRE_ANGLE_DELTA
-                    minAngle = 90f - FIRE_ANGLE_DELTA
-                }
-
-                Facing.RIGHT -> {
-                    maxAngle = 270f + FIRE_ANGLE_DELTA
-                    minAngle = 270f - FIRE_ANGLE_DELTA
-                }
-            }
-
-            var megamanToSpawnAngle = targetPlayer.body.getCenter().sub(spawn).nor().angleDeg() - 90f
-            if (megamanToSpawnAngle < 0f) megamanToSpawnAngle += 360f
-
-            var angle = megamanToSpawnAngle
-            when {
-                angle > maxAngle -> angle = maxAngle
-                angle < minAngle -> angle = minAngle
-            }
-
-            when (i) {
-                1 -> angle += SUBSEQUENT_FIRE_ANGLE_DIFF
-                2 -> angle -= SUBSEQUENT_FIRE_ANGLE_DIFF
-            }
-
-            val trajectory = GameObjectPools.fetch(Vector2::class)
-                .set(0f, FIRE_SPEED * ConstVals.PPM)
-                .rotateDeg(angle)
-
-            GameLogger.debug(
-                TAG,
-                "spitFireball(): " +
-                    "spawn=$spawn, " +
-                    "megamanToSpawnAngle=${megamanToSpawnAngle}, " +
-                    "angle=$angle, " +
-                    "trajectory=$trajectory"
+            val aim = volleyAims[i]
+            val target = OrbAim.point(
+                aim,
+                targetPlayer.body.getCenter(),
+                targetPlayer.body.physics.velocity,
+                AIM_LEAD_TIME,
+                arena,
+                randomRange,
+                GameObjectPools.fetch(Vector2::class)
             )
-
-            val fireball = MegaEntityFactory.fetch(SpitFireball::class)!!
-            fireball.spawn(
-                props(
-                    ConstKeys.OWNER pairTo this,
-                    ConstKeys.POSITION pairTo spawn,
-                    ConstKeys.BLOCKS pairTo blockIds,
-                    ConstKeys.TRAJECTORY pairTo trajectory
-                )
-            )
-
-            requestToPlaySound(SoundAsset.MM2_MECHA_DRAGON_SOUND, false)
+            GameLogger.debug(TAG, "spitFireballs(): aim=$aim, target=$target")
+            spitFireballAt(spawn, target)
         }
+    }
+
+    private fun spitChargeFireball() {
+        val spawn = body.getCenter().add(
+            CHARGE_FIRE_MOUTH_X * ConstVals.PPM * facing.value,
+            CHARGE_FIRE_MOUTH_Y * ConstVals.PPM
+        )
+        spitFireballAt(spawn, targetPlayer.body.getCenter())
+    }
+
+    private fun spitFireballAt(spawn: Vector2, target: Vector2) {
+        val sideAngle = if (facing == Facing.LEFT) 90f else 270f
+
+        var targetAngle = GameObjectPools.fetch(Vector2::class).set(target).sub(spawn).nor().angleDeg() - 90f
+        if (targetAngle < 0f) targetAngle += 360f
+
+        val angle = MathUtils.clamp(targetAngle, sideAngle - FIRE_ANGLE_DELTA, sideAngle + FIRE_ANGLE_DELTA)
+
+        val trajectory = GameObjectPools.fetch(Vector2::class)
+            .set(0f, FIRE_SPEED * ConstVals.PPM)
+            .rotateDeg(angle)
+
+        GameLogger.debug(
+            TAG,
+            "spitFireballAt(): spawn=$spawn, targetAngle=$targetAngle, angle=$angle, trajectory=$trajectory"
+        )
+
+        val fireball = MegaEntityFactory.fetch(SpitFireball::class)!!
+        fireball.spawn(
+            props(
+                ConstKeys.OWNER pairTo this,
+                ConstKeys.POSITION pairTo spawn,
+                ConstKeys.BLOCKS pairTo blockIds,
+                ConstKeys.TRAJECTORY pairTo trajectory
+            )
+        )
+
+        requestToPlaySound(SoundAsset.MM2_MECHA_DRAGON_SOUND, false)
     }
 
     private fun updateFacingByRoomSide(roomSide: RoomSide) {

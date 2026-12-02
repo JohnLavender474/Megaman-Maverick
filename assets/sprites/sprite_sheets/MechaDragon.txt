@@ -1,95 +1,109 @@
 MechaDragon.png
-size: 688, 1302
+size: 900, 1446
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
+MechaDragon/charge_fire
+  rotate: false
+  xy: 1, 1
+  size: 256, 432
+  orig: 256, 432
+  offset: 0, 0
+  index: -1
+MechaDragon/charge_roar
+  rotate: false
+  xy: 259, 1
+  size: 256, 432
+  orig: 256, 432
+  offset: 0, 0
+  index: -1
 MechaDragon/charging
   rotate: false
-  xy: 1, 581
+  xy: 517, 1
   size: 256, 432
   orig: 256, 432
   offset: 0, 0
   index: -1
 MechaDragon/defeated
   rotate: false
-  xy: 431, 1
+  xy: 1, 435
   size: 256, 288
   orig: 256, 288
   offset: 0, 0
   index: -1
 MechaDragon/fire1
   rotate: false
-  xy: 1, 291
+  xy: 259, 435
   size: 640, 288
   orig: 640, 288
   offset: 0, 0
   index: -1
 MechaDragon/fire2
   rotate: false
-  xy: 259, 581
+  xy: 1, 725
   size: 256, 432
   orig: 256, 432
   offset: 0, 0
   index: -1
 MechaDragon/fly
   rotate: false
-  xy: 1, 581
+  xy: 517, 1
   size: 256, 432
   orig: 256, 432
   offset: 0, 0
   index: -1
 MechaDragon/frozen
   rotate: false
-  xy: 171, 1
+  xy: 259, 725
   size: 128, 144
   orig: 128, 144
   offset: 0, 0
   index: -1
 MechaDragon/init
   rotate: false
-  xy: 301, 1
+  xy: 389, 725
   size: 128, 144
   orig: 128, 144
   offset: 0, 0
   index: -1
 MechaDragon/turning
   rotate: false
-  xy: 517, 581
+  xy: 519, 725
   size: 128, 720
   orig: 128, 720
   offset: 0, 0
   index: -1
 SpitFireball/000
   rotate: false
-  xy: 1, 1
+  xy: 649, 725
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 SpitFireball/011
   rotate: false
-  xy: 35, 1
+  xy: 683, 725
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 SpitFireball/022
   rotate: false
-  xy: 69, 1
+  xy: 717, 725
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 SpitFireball/033
   rotate: false
-  xy: 103, 1
+  xy: 751, 725
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 SpitFireball/045
   rotate: false
-  xy: 137, 1
+  xy: 785, 725
   size: 32, 64
   orig: 32, 64
   offset: 0, 0

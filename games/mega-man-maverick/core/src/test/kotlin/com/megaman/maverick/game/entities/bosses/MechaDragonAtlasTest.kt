@@ -23,6 +23,8 @@ private val STRIPS = linkedMapOf(
     "fire2" to Strip(3, 2, WIDTH, AIR),
     "turning" to Strip(5, 1, WIDTH, AIR),
     "charging" to Strip(3, 2, WIDTH, AIR),
+    "charge_fire" to Strip(3, 2, WIDTH, AIR),
+    "charge_roar" to Strip(3, 2, WIDTH, AIR),
     "defeated" to Strip(2, 2, WIDTH, AIR),
     "frozen" to Strip(1, 1, WIDTH, AIR)
 )
