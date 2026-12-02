@@ -4,9 +4,11 @@ import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.animations.Animation
 import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.Animator
+import com.maverick.game.engine.animations.IAnimation
 import com.maverick.game.engine.audio.AudioComponent
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.extensions.getTextureRegion
@@ -51,18 +53,25 @@ class AsteroidExplosion(services: MegaServices) : MegaGameEntity(services), IBod
 
     companion object {
         const val TAG = "AsteroidExplosion"
-        private const val EXPLOSION_DUR = 0.5f
-        private var region: TextureRegion? = null
+        private val regions = ObjectMap<String, TextureRegion>()
+    }
+
+    enum class Look(val region: String, val rows: Int, val columns: Int, val frameDuration: Float, val duration: Float) {
+        STANDARD(TAG, 3, 2, 0.1f, 0.5f),
+        PRECIOUS_LASER("PreciousLaserExplosion", 1, 7, 0.05f, 0.35f)
     }
 
     override var owner: IGameEntity? = null
 
     private var damager = true
-    private val timer = Timer(EXPLOSION_DUR)
+    private val timer = Timer(Look.STANDARD.duration)
+    private var look = Look.STANDARD
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
-        if (region == null) region = services.assets.getTextureRegion(TextureAsset.EXPLOSIONS_1.source, TAG)
+        if (regions.isEmpty) Look.entries.forEach {
+            regions.put(it.region, services.assets.getTextureRegion(TextureAsset.EXPLOSIONS_1.source, it.region))
+        }
         super.init()
         addComponent(AudioComponent())
         addComponent(defineBodyComponent())
@@ -80,7 +89,8 @@ class AsteroidExplosion(services: MegaServices) : MegaGameEntity(services), IBod
         val spawn = spawnProps.get(ConstKeys.POSITION, Vector2::class)!!
         body.setCenter(spawn)
 
-        timer.reset()
+        look = spawnProps.getOrDefault(ConstKeys.TYPE, Look.STANDARD, Look::class)
+        timer.resetDuration(look.duration)
 
         val sound = spawnProps.getOrDefault(ConstKeys.SOUND, true, Boolean::class)
         if (sound &&
@@ -128,8 +138,11 @@ class AsteroidExplosion(services: MegaServices) : MegaGameEntity(services), IBod
     }
 
     private fun defineAnimationsComponent(): AnimationsComponent {
-        val animation = Animation(region!!, 3, 2, 0.1f, false)
-        val animator = Animator(animation)
+        val animations = ObjectMap<String, IAnimation>()
+        Look.entries.forEach {
+            animations.put(it.name, Animation(regions[it.region], it.rows, it.columns, it.frameDuration, false))
+        }
+        val animator = Animator({ look.name }, animations)
         return AnimationsComponent(this, animator)
     }
 

@@ -160,6 +160,8 @@ open class Block(services: MegaServices) : MegaGameEntity(services), IBodyEntity
                 blockFixture.addFixtureLabels(labels)
             }
         }
+        if (spawnProps.getOrDefault(ConstKeys.LASER_SHARDS, false, Boolean::class))
+            blockFixture.addFixtureLabel(FixtureLabel.LASER_SHARDS)
 
         val bounds = spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)
         when {
