@@ -27,7 +27,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Test and build
-        run: ./gradlew --continue engine:test core:test core:smokeTest maverick-core:test maverick-core:smokeTest lost-memories-core:test lost-memories-core:smokeTest maverick-desktop:jar lost-memories-desktop:jar detektMain core:verifyRandomRule
+        run: ./gradlew --continue engine:test engine:smokeTest maverick-core:test maverick-core:smokeTest lost-memories-core:test lost-memories-core:smokeTest maverick-desktop:jar lost-memories-desktop:jar detektMain engine:verifyRandomRule
 
       - name: Upload test reports on failure
         if: failure()
@@ -36,8 +36,7 @@ jobs:
           name: test-reports
           path: |
             engine/build/reports/tests/test/
-            core/build/reports/tests/test/
-            core/build/reports/tests/smokeTest/
+            engine/build/reports/tests/smokeTest/
             games/mega-man-maverick/core/build/reports/tests/
             games/mega-man-x-lost-memories/core/build/reports/tests/
             */build/reports/detekt/
