@@ -100,7 +100,7 @@ abstract class MegaPlayer(services: MegaServices) : AbstractHealthEntity(service
 
     abstract fun defineMomentumComponent(): PostActionMomentumComponent
 
-    abstract fun defineKnockbackComponent(): KnockbackComponent
+    protected abstract fun defineKnockbackComponent(): KnockbackComponent
 
     abstract fun defineStunComponent(): StunComponent
 
@@ -110,7 +110,7 @@ abstract class MegaPlayer(services: MegaServices) : AbstractHealthEntity(service
 
     abstract fun defineSpritesComponent(): SpritesComponent
 
-    abstract fun defineAnimationsComponent(): AnimationsComponent
+    protected abstract fun defineAnimationsComponent(): AnimationsComponent
 
     protected open fun teleportableComponent() = TeleportableComponent()
 
