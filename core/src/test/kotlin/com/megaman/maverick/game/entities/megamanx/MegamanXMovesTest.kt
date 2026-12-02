@@ -23,6 +23,7 @@ import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.megaman.maverick.game.entities.enemies.MetaWheelF
 import com.megaman.maverick.game.entities.state.TagsComponent
+import com.megaman.maverick.game.titles.TestGameTitle
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.ConstKeys
@@ -32,7 +33,6 @@ import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.controllers.SelectButtonAction
 import com.megaman.maverick.game.entities.state.*
-import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.body.BodySense
@@ -110,7 +110,7 @@ class MegamanXMovesTest : DescribeSpec({
         overGround = false
 
         services = testServices(engine = mockk<GameEngine>(relaxed = true))
-        services.levelState.currentLevel = MaverickLevels.X6_INTRO
+        services.levelState.currentLevel = TestGameTitle.X6_INTRO
         services.levelState.worldContainer = SimpleGridWorldContainer(ConstVals.PPM)
 
         x = MegamanX(services)

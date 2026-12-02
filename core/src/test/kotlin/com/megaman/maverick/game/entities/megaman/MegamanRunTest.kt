@@ -29,11 +29,11 @@ import com.megaman.maverick.game.entities.state.PlayPhaseComponent
 import com.megaman.maverick.game.entities.state.RunComponent
 import com.megaman.maverick.game.entities.state.TeleportableComponent
 import com.megaman.maverick.game.entities.state.running
-import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.players.playerRunButton
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.titles.TestGameTitle
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.setBodySense
 import io.kotest.core.spec.style.DescribeSpec
@@ -112,7 +112,7 @@ class MegamanRunTest : DescribeSpec({
         frame = InputFrame.RELEASED
 
         val services = testServices(engine = mockk<GameEngine>(relaxed = true))
-        services.levelState.currentLevel = MaverickLevels.DESERT_MAN
+        services.levelState.currentLevel = TestGameTitle.TEST_LEVEL
 
         megaman = Megaman(services)
         megaman.weaponsHandler = mockk(relaxed = true)

@@ -44,10 +44,10 @@ import com.megaman.maverick.game.entities.state.PostActionMomentumComponent
 import com.megaman.maverick.game.entities.state.RunComponent
 import com.megaman.maverick.game.entities.state.TagsComponent
 import com.megaman.maverick.game.entities.state.TeleportableComponent
-import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.titles.TestGameTitle
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.setBodySense
@@ -132,7 +132,7 @@ class MegamanGroundSlideTest : DescribeSpec({
             engine = mockk<GameEngine>(relaxed = true),
             gameCamera = CameraView(OrthographicCamera(), rotation)
         )
-        services.levelState.currentLevel = MaverickLevels.DESERT_MAN
+        services.levelState.currentLevel = TestGameTitle.TEST_LEVEL
 
         megaman = Megaman(services)
         megaman.existenceState = EntityExistenceState.LIVE

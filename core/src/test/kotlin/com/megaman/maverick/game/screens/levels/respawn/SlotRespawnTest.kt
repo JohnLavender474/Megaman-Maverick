@@ -24,7 +24,6 @@ import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.playPhase
 import com.megaman.maverick.game.entities.state.setPlayPhase
-import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.TestFreezer
@@ -35,6 +34,7 @@ import com.megaman.maverick.game.screens.levels.camera.WarpSpotTest
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.state.SlotRespawnRule
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.titles.TestGameTitle
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.setBodySense
 import io.kotest.assertions.throwables.shouldThrow
@@ -50,7 +50,7 @@ private class RespawnRig(lives: Int = 3, rule: SlotRespawnRule = SlotRespawnRule
     val audio = mockk<MegaAudioManager>(relaxed = true)
     val players = MegaPlayers(2)
     val gravity = WorldGravity(players)
-    val gameState = GameState(MaverickLevelRegistry).also { it.setLives(lives) }
+    val gameState = GameState(TestGameTitle).also { it.setLives(lives) }
     val services = testServices(engine = engine, audio = audio, players = players, gravity = gravity, gameState = gameState)
     val camera = OrthographicCamera().also {
         it.viewportWidth = 100f

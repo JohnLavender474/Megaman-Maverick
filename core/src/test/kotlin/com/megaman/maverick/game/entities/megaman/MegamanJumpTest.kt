@@ -25,8 +25,8 @@ import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
 import com.megaman.maverick.game.entities.state.PostActionMomentumComponent
 import com.megaman.maverick.game.entities.state.TeleportableComponent
-import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.titles.TestGameTitle
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.setBodySense
 import io.kotest.core.spec.style.DescribeSpec
@@ -63,7 +63,7 @@ class MegamanJumpTest : DescribeSpec({
         overGround = true
 
         val services = testServices(engine = mockk<GameEngine>(relaxed = true))
-        services.levelState.currentLevel = MaverickLevels.DESERT_MAN
+        services.levelState.currentLevel = TestGameTitle.TEST_LEVEL
 
         megaman = Megaman(services)
         megaman.existenceState = EntityExistenceState.LIVE

@@ -26,8 +26,24 @@ object TestGameTitle : IGameTitle {
     const val MENU = "TEST_TITLE_MENU"
     const val PICKER = "TEST_TITLE_PICKER"
     const val EXTRA = "TEST_TITLE_EXTRA"
+    const val TEST = "TEST_TITLE_TEST"
+    const val MARIO = "TEST_TITLE_MARIO"
 
     val X6_INTRO = SharedLevels.x6Intro(type = EXTRA, screenOnCompletion = { MENU })
+
+    val TEST_LEVEL = LevelDefinition(
+        name = "TEST_LEVEL",
+        type = TEST,
+        tmxMapSource = X6_INTRO.tmxMapSource,
+        screenOnCompletion = { MENU }
+    )
+
+    val MARIO_LEVEL = LevelDefinition(
+        name = "MARIO_LEVEL",
+        type = MARIO,
+        tmxMapSource = X6_INTRO.tmxMapSource,
+        screenOnCompletion = { MENU }
+    )
 
     override val saveFileName = "Test Title - Save File"
 
@@ -41,7 +57,7 @@ object TestGameTitle : IGameTitle {
 
     override val presetBackgrounds = ObjectMap<String, (MegamanMaverickGame, RectangleMapObject) -> Background>()
 
-    override val levels: OrderedMap<String, LevelDefinition> = levelsByName(X6_INTRO)
+    override val levels: OrderedMap<String, LevelDefinition> = levelsByName(X6_INTRO, TEST_LEVEL, MARIO_LEVEL)
 
     override val screenFactories = OrderedMap<String, (MegamanMaverickGame) -> IScreen>().apply {
         put(MENU) { throw UnsupportedOperationException("The test title builds no screens") }
@@ -60,9 +76,9 @@ object TestGameTitle : IGameTitle {
 
     override fun isExtraLevel(level: LevelDefinition) = level.type == EXTRA
 
-    override fun isTestLevel(level: LevelDefinition) = false
+    override fun isTestLevel(level: LevelDefinition) = level.type == TEST
 
-    override fun usesMarioRules(level: LevelDefinition) = false
+    override fun usesMarioRules(level: LevelDefinition) = level.type == MARIO
 
     override fun canAlwaysExit(level: LevelDefinition) = false
 

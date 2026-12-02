@@ -12,7 +12,7 @@ import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
 import com.megaman.maverick.game.entities.protoman.Protoman
-import com.megaman.maverick.game.levels.MaverickLevels
+import com.megaman.maverick.game.titles.TestGameTitle
 import com.megaman.maverick.game.weapons.WeaponDef
 import com.megaman.maverick.game.weapons.WeaponLook
 import io.kotest.assertions.throwables.shouldThrow
@@ -65,7 +65,7 @@ class CharacterLoadoutTest : DescribeSpec({
                 CharacterLoadout<Protoman>(
                     character = PlayerCharacter.PROTOMAN,
                     looksInSelectOrder = orderedMapOf(SHARED_SHOT pairTo look(TextureAsset.MEGAMAN_BUSTER)),
-                    rewards = objectMapOf(MaverickLevels.DESERT_MAN pairTo gdxArrayOf<WeaponDef<Protoman>>(notInLoadout))
+                    rewards = objectMapOf(TestGameTitle.TEST_LEVEL pairTo gdxArrayOf<WeaponDef<Protoman>>(notInLoadout))
                 )
             }
         }

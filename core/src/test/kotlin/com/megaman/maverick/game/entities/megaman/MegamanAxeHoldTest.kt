@@ -55,10 +55,10 @@ import com.megaman.maverick.game.entities.state.RunComponent
 import com.megaman.maverick.game.entities.state.StunComponent
 import com.megaman.maverick.game.entities.state.TeleportableComponent
 import com.megaman.maverick.game.entities.state.WeaponWindupComponent
-import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.players.windups
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.titles.TestGameTitle
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.setBodySense
@@ -96,7 +96,7 @@ class MegamanAxeHoldTest : DescribeSpec({
         frame = InputFrame.RELEASED
 
         services = testServices(engine = mockk<GameEngine>(relaxed = true))
-        services.levelState.currentLevel = MaverickLevels.DESERT_MAN
+        services.levelState.currentLevel = TestGameTitle.TEST_LEVEL
 
         weapons = mockk(relaxed = true)
         every { weapons.canFireWeapon(any(), any()) } returns true
