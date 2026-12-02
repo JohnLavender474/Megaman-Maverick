@@ -2,11 +2,11 @@
 
 ## Status
 
-- State: active
+- State: review
 - Ticket: #239
 - Goal: layout `engine`, `core`, `games/mega-man-maverick`, `games/mega-man-x-lost-memories`; title seams; fully playable Lost Memories mock game; Maverick unchanged
 - Done: plan steps 1 to 7 (code, docs, review before the play test)
-- Next: owner play test (`temp/play/play-1.sh` to `play-11.sh`) and Diffity review (on the code after the merge of `master` of 2026-12-01)
+- Next: owner diff review in the pull request, then the squash merge into `master`
 - Blocked: none
 
 ## Entries
@@ -93,3 +93,8 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
 - `titles/README.md`: rows for `canAlwaysExit`, `registerEntityFactories`, `finalBossFightMusic`, `addPlayerDamage`.
 - Stale `lwjgl3` task names replaced in `docs/mega-refactor/CLAUDE.md`, the branch `SCOPE.md` template and
   `docs/ways-of-working/gameplay.md`. Not changed: rule `O6-R1` (objective text) and old branch docs (history).
+
+## 2026-12-02 (play test)
+
+- Owner play test: all 11 checks passed (`temp/play/play-1.sh` to `play-11.sh`), on the code after the merges of `master` and the doc pass `18b676057`.
+- Owner chose to open the pull request for the diff review before the merge.
