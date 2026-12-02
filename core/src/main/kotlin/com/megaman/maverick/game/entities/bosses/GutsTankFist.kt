@@ -46,6 +46,7 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.GutsTank.GutsTankAttackState
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
+import com.megaman.maverick.game.entities.contracts.IExplodesMet
 import com.megaman.maverick.game.entities.contracts.IProjectileEntity
 import com.megaman.maverick.game.entities.contracts.IShieldPassThrough
 import com.megaman.maverick.game.entities.contracts.targetPlayer
@@ -66,7 +67,7 @@ import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 
 class GutsTankFist(services: MegaServices) : AbstractEnemy(services, dmgDuration = DAMAGE_DURATION, size = Size.MEDIUM),
-    IChildEntity, IDrawableShapesEntity, IFaceable, IShieldPassThrough {
+    IChildEntity, IDrawableShapesEntity, IFaceable, IShieldPassThrough, IExplodesMet {
 
     enum class GutsTankFistState { ATTACHED, LAUNCHED, RETURNING }
 

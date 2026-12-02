@@ -47,22 +47,21 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.damage.dmgNeg
+import com.megaman.maverick.game.damage.IDamageNegotiator
+import com.megaman.maverick.game.damage.SelfSizeDamageNegotiator
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
-import com.megaman.maverick.game.entities.bosses.GutsTankFist
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.contracts.IExplodesMet
 import com.megaman.maverick.game.entities.contracts.IFreezableEntity
 import com.megaman.maverick.game.entities.contracts.IProjectileEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.hazards.MetHelmet
-import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.ChargedShot
-import com.megaman.maverick.game.entities.projectiles.PurpleBlast
 import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
 import com.megaman.maverick.game.entities.utils.GravityFrame
 import com.megaman.maverick.game.entities.utils.GroundAhead
@@ -225,6 +224,13 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     }
     private val hopGoal: (GameRectangle) -> Boolean = { true }
 
+    override val damageNegotiator: IDamageNegotiator = object : IDamageNegotiator {
+        private val sizeNegotiator = SelfSizeDamageNegotiator(this@Met)
+
+        override fun get(damager: IDamagerEntity) =
+            if (damager is IExplodesMet) ConstVals.MAX_HEALTH else sizeNegotiator.get(damager)
+    }
+
     private val judgedShots = ObjectSet<MegaGameEntity>()
     private val shotsToForget = Array<MegaGameEntity>()
 
@@ -258,9 +264,6 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         if (atlas == null) atlas = services.assets.getTextureAtlas(TextureAsset.ENEMIES_1.source)
         MetHelmet.loadPieces(services)
         addComponent(defineAnimationsComponent())
-        damageOverrides.put(GutsTankFist::class, dmgNeg(ConstVals.MAX_HEALTH))
-        damageOverrides.put(BigAssMaverickRobotOrb::class, dmgNeg(ConstVals.MAX_HEALTH))
-        damageOverrides.put(PurpleBlast::class, dmgNeg(ConstVals.MAX_HEALTH))
         groundProbe = GroundProbe(this, services.levelState)
         jumpPlanner = JumpPlanner(
             owner = this,
@@ -324,12 +327,12 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     }
 
     override fun canBeDamagedBy(damager: IDamagerEntity): Boolean {
-        if (damageOverrides.containsKey(damager::class)) return true
+        if (damager is IExplodesMet) return true
         return super.canBeDamagedBy(damager)
     }
 
     override fun takeDamageFrom(damager: IDamagerEntity): Boolean {
-        if (damageOverrides.containsKey(damager::class)) explode()
+        if (damager is IExplodesMet) explode()
         val damaged = super.takeDamageFrom(damager)
         if (damaged && damager is ChargedShot && !isHealthDepleted()) onChargedHit(damager)
         return damaged
