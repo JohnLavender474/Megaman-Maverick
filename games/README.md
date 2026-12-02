@@ -72,17 +72,17 @@ into `engine` piece by piece, when its services and its closed enums open per ga
 - `maverick-core` uses the packages of `core` (`com.megaman.maverick.game.*`). A class moved between the two modules
   keeps its package, so a TMX object name still resolves.
 - Some Maverick-only content is still in `core`, because shared code refers to it. A group moves to `maverick-core`
-  when its last edge from shared code is gone. The groups (state of branch `185c`, 2026-11-24):
+  when its last edge from shared code is gone. The groups (state of branch `194a`, 2026-12-02):
 
   | Edge: the shared code that keeps it | Examples | Recommendation |
   |---|---|---|
   | TMX object names in the shared maps, and what these classes reach (`AbstractBlock`, `HealthBulb`, `Bullet`, `ChargedShot`, the `D1000` parts) | `Block`, `Gate`, `D1000Core`, `SpringHead` | Keep: genre parts of two titles |
-  | Lost Memories mock entities and screens | `GutsTank`, `WoodCrate` | Keep: shared by design |
+  | Special cases in shared projectiles (`Bullet`, `ChargedShot`) | `GutsTank`, `WoodCrate` | Cut the special cases (item `194`), then move |
   | `MegaPlayer`, `Megaman`, the Megaman weapons, `Protoman` | `PreciousWoman`, `RodentMan`, `IceBlock` | Design choice: a weapon definition per title, or `Megaman` as Maverick content |
   | `AbstractEnemy` (drops, effects) | `Life`, `WeaponEnergyBulb`, `ReactorMan` | Keep the drops |
   | `PlayerDamageNegotiator`, `StandardDamageNegotiator` | `Laser`, `Needle`, `LampeonBullet` | Keep; a cut of the static `StandardDamageNegotiator.get` needs a registry or a services parameter |
   | Contact rules, collisions, the host, the level screen, `AbstractBoss` | `PushableBlock`, `Cart`, `CameraEdgeBlock`, `Explosion` | Keep: genre parts |
-  | `MaverickLevels`, `MaverickLevelTypes`, `MaverickLevelRegistry`, `ScreenEnum`, `RobotMasterLevelOnCompletion` | `Megaman`, `AbstractItem` and `HeartTank` compare the current level with `MOON_MAN` or `DESERT_MAN`; `MegamanLoadout` maps levels to weapons | A level property (for example a gravity scale on `LevelDefinition`) in place of the comparisons, then move the levels |
+  | `MaverickLevels`, `MaverickLevelTypes`, `ScreenEnum`, `RobotMasterLevelOnCompletion` | `MegamanLoadout` maps `MaverickLevels` to reward weapons | Move with `Megaman` (item `194`) |
 
   The next step with a real gain is the design choice on `Megaman` and its weapons. Old branch notes, for history:
   [NOTES.md of `185c`](https://github.com/JohnLavender474/Megaman-Maverick/blob/f7a57753b/docs/mega-refactor/items/185-second-title/branches/mega-refactor-185c-games-layout/docs/NOTES.md).
