@@ -77,7 +77,7 @@ Two more labels can go on any kind of ticket (owner, 2026-11-30):
   gives two tickets the same number, so parallel sessions cannot take the same ID. If a run stops after the ticket
   exists, finish it with `run.sh new-item --resume <ticket number>`; a placeholder left behind holds an ID, so do not
   delete it. `--dry-run` prints the next ID without creating a ticket.
-- **Item ticket body:** one line with the type and "Depends on", then the problem and the goal. When an owner
+- **Item ticket body:** a bulleted list with the type and "Depends on", then the problem, the goal and the branches. When an owner
   decision changes the goal or the scope (for example the merge target, `git.md`), edit the goal.
 - When an item is too big or too vague, split it into new items and drop the old one with a comment that names the new
   IDs.
@@ -92,9 +92,11 @@ Two more labels can go on any kind of ticket (owner, 2026-11-30):
   branch is planned ahead (`status:planned` or `status:blocked`). A merged branch closes its ticket; the item ticket
   closes as completed when its last branch merges and the item needs no more.
 - **List each branch in its ticket** (owner, 2026-12-02). When you create a branch, add its name to the description of
-  the ticket it works on (the branch ticket, or the bug or other ticket), in a last line `Branches: <name>, ...`. Do
-  this before the first push, so that a branch with no pull request yet is still found from its ticket. When a branch
-  is dropped or deleted unmerged, remove it from the line.
+  the ticket it works on (the branch ticket, or the bug or other ticket), as a bullet under a last section
+  `## Branches`. Do this before the first push, so that a branch with no pull request yet is still found from its
+  ticket. When a branch is dropped or deleted unmerged, remove its bullet.
+- **Lists in ticket and pull request bodies are bulleted lists** (owner, 2026-12-02): one item per bullet, not a
+  comma-separated line.
 - **Dropped:** close the branch or item ticket as not planned with `status:dropped`, close its pull request, and give
   the reason in a ticket comment. Move unfinished work of a dropped branch into the item ticket's goal, or into a new
   ticket.
