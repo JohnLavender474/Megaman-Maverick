@@ -23,6 +23,7 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.megaman.components.MEGAMAN_SPRITE_KEY
+import com.megaman.maverick.game.players.MaverickCharacter
 import com.megaman.maverick.game.weapons.MegaChargeStatus
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.megaman.handlers.MegamanWeaponsHandler
@@ -33,7 +34,6 @@ import com.megaman.maverick.game.entities.state.FreezeComponent
 import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.PlayPhaseComponent
 import com.megaman.maverick.game.entities.state.TagsComponent
-import com.megaman.maverick.game.players.PlayerCharacter
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.titles.TestGameTitle
@@ -84,7 +84,7 @@ class MegamanDeathCleanupTest : DescribeSpec({
 
         beforeEach {
             engine = mockk(relaxed = true)
-            val gameState = GameState(TestGameTitle).also { it.addWeapon(PlayerCharacter.MEGAMAN, MegamanWeapons.AXE_SWINGER) }
+            val gameState = GameState(TestGameTitle).also { it.addWeapon(MaverickCharacter.MEGAMAN, MegamanWeapons.AXE_SWINGER) }
             services = testServices(engine = engine, gameState = gameState)
             MegaEntityFactory.init(services)
             existence = EntityExistenceState.LIVE
@@ -102,7 +102,7 @@ class MegamanDeathCleanupTest : DescribeSpec({
 
             val megaman = mockk<Megaman>(relaxed = true)
             every { megaman.services } returns services
-            every { megaman.character } returns PlayerCharacter.MEGAMAN
+            every { megaman.character } returns MaverickCharacter.MEGAMAN
             every { megaman.existenceState } answers { existence }
             every { megaman.getComponent(PlayPhaseComponent::class) } returns PlayPhaseComponent(PlayPhase.IN_PLAY)
             every { megaman.getComponent(FreezeComponent::class) } returns null

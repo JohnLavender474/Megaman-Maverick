@@ -3,11 +3,11 @@ package com.megaman.maverick.game
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.state.MegaHealthTank
 import com.megaman.maverick.game.state.MegaHeartTank
+import com.badlogic.gdx.utils.Array as GdxArray
 import com.badlogic.gdx.utils.ObjectSet
-import com.megaman.maverick.game.players.CharacterLoadouts
 import com.megaman.maverick.game.weapons.WeaponDef
 import com.megaman.maverick.game.levels.LevelDefinition
-import com.megaman.maverick.game.players.PlayerCharacter
+import com.megaman.maverick.game.players.IPlayerCharacter
 import com.megaman.maverick.game.titles.IGameTitle
 import com.megaman.maverick.game.players.bots.BotKind
 import com.megaman.maverick.game.screens.CoreScreenKeys
@@ -80,7 +80,7 @@ fun resolveLaunchOptions(options: LaunchOptions, title: IGameTitle): LaunchResul
         (screen == CoreScreenKeys.LEVEL_SCREEN || title.launchScreensThatNeedALevel.contains(screen))
     if (screenNeedsALevel && !levelGiven) errors.add("--screen $screen needs --level.")
 
-    val weapons = parseWeaponListOption(options.weapons, errors)
+    val weapons = parseWeaponListOption(options.weapons, title.playerCharacters, errors)
     val heartTanks = parseEnumListOption<MegaHeartTank>("--heartTanks", options.heartTanks, errors)
     val healthTanks = parseEnumListOption<MegaHealthTank>("--healthTanks", options.healthTanks, errors)
     val players = parsePlayers(options.players, errors)
@@ -94,9 +94,12 @@ fun resolveLaunchOptions(options: LaunchOptions, title: IGameTitle): LaunchResul
     val difficulty = options.difficulty?.takeIf { it.isNotBlank() }
         ?.let { parseEnumOption<DifficultyMode>("--difficulty", it, errors) }
     val randSeed = parseRandSeed(options.randSeed, errors)
-    if (level != null && slots != null && slots > 1 && PlayerCharacter.MEGAMAN !in level.characters) {
+    if (slots != null && slots > 1) {
         val remove = if (bot != null) "--bot" else "--players"
-        errors.add("--level $level plays only with 1 player (${level.characters.joinToString()}); remove $remove.")
+        val coopCharacter = title.coopCharacter
+        if (coopCharacter == null) errors.add("This game plays only with 1 player; remove $remove.")
+        else if (level != null && coopCharacter !in level.characters)
+            errors.add("--level $level plays only with 1 player (${level.characters.joinToString()}); remove $remove.")
     }
 
     if (errors.isNotEmpty()) return LaunchResult(null, errors)
@@ -226,20 +229,31 @@ private inline fun <reified E : Enum<E>> parseEnumListOption(
     return if (names.any { it.equals(ALL_ENTRIES, ignoreCase = true) }) enumValues<E>().toSet() else named.toSet()
 }
 
-private fun parseWeaponListOption(value: String?, errors: MutableList<String>): ObjectSet<WeaponDef<*>> {
+private fun parseWeaponListOption(
+    value: String?,
+    characters: GdxArray<IPlayerCharacter>,
+    errors: MutableList<String>
+): ObjectSet<WeaponDef<*>> {
     val names = value?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() } ?: emptyList()
     val weapons = ObjectSet<WeaponDef<*>>()
     names.filterNot { it.equals(ALL_ENTRIES, ignoreCase = true) }.forEach { name ->
-        val weapon = CharacterLoadouts.weaponById(name)
+        val weapon = weaponById(characters, name)
         if (weapon == null) {
-            val allowed = CharacterLoadouts.all.flatMap { loadout -> loadout.weapons.map { it.id.uppercase() } }
+            val allowed = (0 until characters.size).flatMap { i -> characters[i].loadout.weapons.map { it.id.uppercase() } }
             val suggestion = nearestName(name, allowed)?.let { " Did you mean $it?" } ?: ""
             errors.add("Invalid --weapons '$name'.$suggestion Allowed: ${allowed.joinToString(", ")}")
         } else weapons.add(weapon)
     }
     if (names.any { it.equals(ALL_ENTRIES, ignoreCase = true) })
-        CharacterLoadouts.all.forEach { loadout -> loadout.weapons.forEach { weapons.add(it) } }
+        for (i in 0 until characters.size) characters[i].loadout.weapons.forEach { weapons.add(it) }
     return weapons
+}
+
+private fun weaponById(characters: GdxArray<IPlayerCharacter>, id: String): WeaponDef<*>? {
+    for (i in 0 until characters.size) {
+        characters[i].loadout.weapons.forEach { weapon -> if (weapon.id.equals(id, ignoreCase = true)) return weapon }
+    }
+    return null
 }
 
 fun parseNameOption(optionName: String, value: String, names: List<String>, errors: MutableList<String>): String? {

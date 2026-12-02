@@ -64,7 +64,7 @@ import com.megaman.maverick.game.entities.utils.standardOnTeleportEnd
 import com.megaman.maverick.game.entities.utils.standardOnTeleportStart
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
-import com.megaman.maverick.game.players.PlayerCharacter
+import com.megaman.maverick.game.players.MaverickCharacter
 import com.megaman.maverick.game.players.PlayerWeaponsComponent
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.locks.MegaLockReason
@@ -97,7 +97,7 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
     internal lateinit var weaponsHandler: MegamanWeaponsHandler
     internal lateinit var jetpackHandler: MegamanJetpackHandler
 
-    override val character = PlayerCharacter.MEGAMAN
+    override val character = MaverickCharacter.MEGAMAN
 
     override var shooting: Boolean
         get() = !shootAnimTimer.isFinished()
@@ -216,6 +216,7 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
     }
 
     private fun defineWeaponsComponent() = PlayerWeaponsComponent(
+        character = character,
         loadout = MEGAMAN_LOADOUT,
         currentWeaponSupplier = { currentWeapon },
         selectWeapon = { currentWeapon = it },

@@ -23,9 +23,11 @@ import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.items.HealthBulb
 import com.megaman.maverick.game.entities.items.Life
 import com.megaman.maverick.game.entities.items.WeaponEnergyBulb
+import com.megaman.maverick.game.entities.megamanx.MegamanXCharacter
 import com.megaman.maverick.game.levels.LevelDefinition
 import com.megaman.maverick.game.levels.SharedLevels
 import com.megaman.maverick.game.levels.levelsByName
+import com.megaman.maverick.game.players.IPlayerCharacter
 import kotlin.reflect.KClass
 
 object TestGameTitle : IGameTitle {
@@ -42,14 +44,16 @@ object TestGameTitle : IGameTitle {
         name = "TEST_LEVEL",
         type = TEST,
         tmxMapSource = X6_INTRO.tmxMapSource,
-        screenOnCompletion = { MENU }
+        screenOnCompletion = { MENU },
+        characters = setOf(MegamanXCharacter)
     )
 
     val MARIO_LEVEL = LevelDefinition(
         name = "MARIO_LEVEL",
         type = MARIO,
         tmxMapSource = X6_INTRO.tmxMapSource,
-        screenOnCompletion = { MENU }
+        screenOnCompletion = { MENU },
+        characters = setOf(MegamanXCharacter)
     )
 
     override val saveFileName = "Test Title - Save File"
@@ -57,6 +61,10 @@ object TestGameTitle : IGameTitle {
     override val playerSettingsFileName = "Test Title - Player Settings"
 
     override val entityPackageRoots: Array<String> = gdxArrayOf(EntityClassResolver.CORE_PACKAGE_ROOT)
+
+    override val playerCharacters: Array<IPlayerCharacter> = gdxArrayOf(MegamanXCharacter)
+
+    override val coopCharacter: IPlayerCharacter? = null
 
     override val stageBossFightMusic = ObjectMap<String, IMusicAsset>()
 

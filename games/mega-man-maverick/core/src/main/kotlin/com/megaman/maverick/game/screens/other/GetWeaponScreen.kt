@@ -30,7 +30,6 @@ import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
-import com.megaman.maverick.game.players.CharacterLoadouts
 import com.megaman.maverick.game.players.PlayerWeaponsComponent
 import com.megaman.maverick.game.players.weapons
 import com.megaman.maverick.game.weapons.WeaponDef
@@ -98,7 +97,9 @@ class GetWeaponScreen(private val game: MegamanMaverickGame) : BaseScreen(), Ini
 
         val weaponGetAtlas = game.assets.getTextureAtlas(TextureAsset.WEAPON_GET.source)
         overlaySprite.setRegion(weaponGetAtlas.findRegion("overlay"))
-        CharacterLoadouts.all.forEach { loadout ->
+        val characters = game.params.title.playerCharacters
+        for (i in 0 until characters.size) {
+            val loadout = characters[i].loadout
             loadout.weapons.forEach weapon@{ weapon ->
                 val key = loadout.lookOf(weapon).getWeaponRegion
                 if (!weaponGetAtlas.containsRegion(key)) {

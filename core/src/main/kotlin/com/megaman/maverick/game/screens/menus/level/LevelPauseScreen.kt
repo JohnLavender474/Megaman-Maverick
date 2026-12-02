@@ -36,7 +36,8 @@ import com.megaman.maverick.game.entities.currentHealth
 import com.megaman.maverick.game.entities.maxHealth
 import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
 import com.megaman.maverick.game.players.CharacterLoadout
-import com.megaman.maverick.game.players.CharacterLoadouts
+import com.megaman.maverick.game.players.IPlayerCharacter
+import com.megaman.maverick.game.players.MaverickCharacter
 import com.megaman.maverick.game.players.weapons
 import com.megaman.maverick.game.state.MegaHealthTank
 import com.megaman.maverick.game.players.PlayerValues
@@ -117,6 +118,8 @@ class LevelPauseScreen(game: MegamanMaverickGame) :
     // TODO: a player with no weapons sees Megaman's grid and owned weapons with 0 ammo, as before (item 060h)
     private val gridLoadout: CharacterLoadout<*>
         get() = player.weapons?.loadout ?: MEGAMAN_LOADOUT
+    private val gridCharacter: IPlayerCharacter
+        get() = player.weapons?.character ?: MaverickCharacter.MEGAMAN
     private val state: GameState
         get() = game.gameState
     private val audioMan: MegaAudioManager
@@ -213,7 +216,9 @@ class LevelPauseScreen(game: MegamanMaverickGame) :
         )
 
         // TODO: the regions are keyed by weapon id, so a shared def with a look per character needs a (character, def) key (item 060h)
-        CharacterLoadouts.all.forEach { loadout ->
+        val characters = game.params.title.playerCharacters
+        for (i in 0 until characters.size) {
+            val loadout = characters[i].loadout
             loadout.weapons.forEach { weapon ->
                 val key = weapon.id
                 val region = loadout.lookOf(weapon).pauseRegion
@@ -277,7 +282,7 @@ class LevelPauseScreen(game: MegamanMaverickGame) :
             for (j in 0 until columnCount) {
                 when (val element = FULL_TABLE.get(i, j).element) {
                     is WeaponDef<*> -> {
-                        if (state.ownsWeapon(gridLoadout.character, element)) {
+                        if (state.ownsWeapon(gridCharacter, element)) {
                             row.add(element)
 
                             val button = createWeaponButton(element)
@@ -403,8 +408,9 @@ class LevelPauseScreen(game: MegamanMaverickGame) :
         buttonSprites.put(ConstKeys.SETTINGS, settingsButtonSprite)
 
         val loadout = gridLoadout
+        val character = gridCharacter
         loadout.weapons.forEach { weapon ->
-            if (!state.ownsWeapon(loadout.character, weapon)) return@forEach
+            if (!state.ownsWeapon(character, weapon)) return@forEach
 
             val key = weapon.id
             try {

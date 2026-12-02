@@ -4,12 +4,12 @@ import com.maverick.game.engine.components.IGameComponent
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.entities.megaman.Megaman
+import com.megaman.maverick.game.players.MaverickCharacter
 import com.megaman.maverick.game.weapons.MegaChargeStatus
 import com.megaman.maverick.game.players.PlayerValues
 import com.megaman.maverick.game.entities.megaman.handlers.MegamanWeaponsHandler
 import com.megaman.maverick.game.entities.megaman.sprites.MegamanAnimations
 import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
-import com.megaman.maverick.game.players.PlayerCharacter
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.titles.TestGameTitle
@@ -72,10 +72,10 @@ class MegamanWeaponsTest : DescribeSpec({
 
     fun newHandler(): MegamanWeaponsHandler {
         val state = GameState(TestGameTitle)
-        MEGAMAN_LOADOUT.weapons.forEach { state.addWeapon(PlayerCharacter.MEGAMAN, it) }
+        MEGAMAN_LOADOUT.weapons.forEach { state.addWeapon(MaverickCharacter.MEGAMAN, it) }
         val megaman = mockk<Megaman>(relaxed = true)
         every { megaman.services } returns testServices(gameState = state)
-        every { megaman.character } returns PlayerCharacter.MEGAMAN
+        every { megaman.character } returns MaverickCharacter.MEGAMAN
         every { megaman.getComponent(any<KClass<IGameComponent>>()) } returns null
         return MegamanWeaponsHandler(megaman).also { it.reset() }
     }

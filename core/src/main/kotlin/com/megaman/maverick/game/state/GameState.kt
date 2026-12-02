@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.state
 
+import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
 import com.badlogic.gdx.utils.OrderedSet
@@ -13,8 +14,7 @@ import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.state.MegaEnhancement
 import com.megaman.maverick.game.state.MegaHealthTank
 import com.megaman.maverick.game.state.MegaHeartTank
-import com.megaman.maverick.game.players.CharacterLoadouts
-import com.megaman.maverick.game.players.PlayerCharacter
+import com.megaman.maverick.game.players.IPlayerCharacter
 import com.megaman.maverick.game.weapons.WeaponDef
 import com.megaman.maverick.game.levels.ILevelRegistry
 import com.megaman.maverick.game.levels.LevelDefinition
@@ -30,7 +30,7 @@ class GameState(private val levelRegistry: ILevelRegistry) : Resettable {
     private val heartTanksCollected = ObjectSet<MegaHeartTank>()
     private val enhancementsAttained = ObjectSet<MegaEnhancement>()
     private val healthTanksCollected = ObjectMap<MegaHealthTank, Points>()
-    private val extraWeapons = ObjectMap<PlayerCharacter, ObjectSet<WeaponDef<*>>>()
+    private val extraWeapons = ObjectMap<IPlayerCharacter, ObjectSet<WeaponDef<*>>>()
     private var currency = Points(ConstVals.MIN_CURRENCY, ConstVals.MAX_CURRENCY, ConstVals.MIN_CURRENCY)
     private var difficultyMode = DifficultyMode.NORMAL
 
@@ -70,23 +70,26 @@ class GameState(private val levelRegistry: ILevelRegistry) : Resettable {
         }
     }
 
-    fun ownsWeapon(character: PlayerCharacter, weapon: WeaponDef<*>): Boolean {
-        val loadout = CharacterLoadouts.of(character)
+    fun ownsWeapon(character: IPlayerCharacter, weapon: WeaponDef<*>): Boolean {
+        val loadout = character.loadout
         if (!loadout.contains(weapon)) return false
         if (weapon.alwaysOwned || extraWeapons[character]?.contains(weapon) == true) return true
         return loadout.isRewardOfAny(levelsCompleted, weapon)
     }
 
-    fun addWeapon(character: PlayerCharacter, weapon: WeaponDef<*>) {
-        if (!CharacterLoadouts.of(character).contains(weapon))
+    fun addWeapon(character: IPlayerCharacter, weapon: WeaponDef<*>) {
+        if (!character.loadout.contains(weapon))
             throw IllegalArgumentException("The $character loadout has no weapon $weapon")
         val owned = extraWeapons[character] ?: ObjectSet<WeaponDef<*>>().also { extraWeapons.put(character, it) }
         val added = owned.add(weapon)
         GameLogger.debug(TAG, "addWeapon(): character=$character, weapon=$weapon, added=$added")
     }
 
-    fun addWeaponToEachLoadout(weapon: WeaponDef<*>) = CharacterLoadouts.all.forEach { loadout ->
-        if (loadout.contains(weapon)) addWeapon(loadout.character, weapon)
+    fun addWeaponToEachLoadout(characters: Array<IPlayerCharacter>, weapon: WeaponDef<*>) {
+        for (i in 0 until characters.size) {
+            val character = characters[i]
+            if (character.loadout.contains(weapon)) addWeapon(character, weapon)
+        }
     }
 
     fun clearWeapons() {

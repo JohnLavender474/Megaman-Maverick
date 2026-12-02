@@ -5,6 +5,7 @@ import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.players.PlayerNotRegisteredException
 import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.players.isPlayer
+import com.megaman.maverick.game.entities.megamanx.MegamanXCharacter
 import com.megaman.maverick.game.testServices
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
@@ -22,8 +23,9 @@ class PlayerRosterTest : DescribeSpec({
     lateinit var second: TestHealthPlayer
 
     val slot0 = PlayerSlot(0)
-    val megamanLevel = setOf(PlayerCharacter.MEGAMAN)
-    val xLevel = setOf(PlayerCharacter.X)
+    val coopCharacter = TestPlayerCharacter("COOP")
+    val megamanLevel = setOf<IPlayerCharacter>(coopCharacter)
+    val xLevel = setOf<IPlayerCharacter>(MegamanXCharacter)
 
     beforeEach {
         players = MegaPlayers(2)
@@ -33,9 +35,9 @@ class PlayerRosterTest : DescribeSpec({
         second = TestHealthPlayer(services)
 
         players.register(slot0, megaman)
-        roster = PlayerRoster(players)
-        roster.add(megaman, PlayerCharacter.MEGAMAN)
-        roster.add(x, PlayerCharacter.X)
+        roster = PlayerRoster(players, coopCharacter)
+        roster.add(megaman, coopCharacter)
+        roster.add(x, MegamanXCharacter)
         roster.add(second)
     }
 
@@ -85,7 +87,7 @@ class PlayerRosterTest : DescribeSpec({
 
         it("throws for a level with more than 1 character") {
             shouldThrow<IllegalArgumentException> {
-                roster.putInSlot0(setOf(PlayerCharacter.MEGAMAN, PlayerCharacter.X), 1)
+                roster.putInSlot0(setOf(coopCharacter, MegamanXCharacter), 1)
             }
         }
     }

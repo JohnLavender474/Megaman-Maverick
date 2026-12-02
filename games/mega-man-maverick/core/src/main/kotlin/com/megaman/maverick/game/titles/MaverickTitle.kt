@@ -72,6 +72,7 @@ import com.megaman.maverick.game.entities.hazards.SmallIceCube
 import com.megaman.maverick.game.entities.items.HealthBulb
 import com.megaman.maverick.game.entities.items.Life
 import com.megaman.maverick.game.entities.items.WeaponEnergyBulb
+import com.megaman.maverick.game.entities.megamanx.MegamanXCharacter
 import com.megaman.maverick.game.entities.projectiles.Asteroid
 import com.megaman.maverick.game.entities.projectiles.Axe
 import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
@@ -96,6 +97,8 @@ import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.levels.ILevelRegistry
 import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.levels.MaverickLevels
+import com.megaman.maverick.game.players.IPlayerCharacter
+import com.megaman.maverick.game.players.MaverickCharacter
 import com.megaman.maverick.game.screens.ScreenEnum
 import com.megaman.maverick.game.screens.menus.ExtrasScreen
 import com.megaman.maverick.game.screens.menus.MainMenuScreen
@@ -119,6 +122,11 @@ object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
     override val playerSettingsFileName = "Megaman Maverick - Player Settings"
 
     override val entityPackageRoots: Array<String> = gdxArrayOf(EntityClassResolver.CORE_PACKAGE_ROOT)
+
+    override val playerCharacters: Array<IPlayerCharacter> =
+        gdxArrayOf(MaverickCharacter.MEGAMAN, MegamanXCharacter, MaverickCharacter.PROTOMAN)
+
+    override val coopCharacter: IPlayerCharacter = MaverickCharacter.MEGAMAN
 
     override val stageBossFightMusic = objectMapOf<String, IMusicAsset?>(
         BigAssMaverickRobot.TAG pairTo MusicAsset.VINNYZ_INTRO_BOSS_MUSIC_INTRO,

@@ -36,7 +36,6 @@ import com.megaman.maverick.game.entities.megaman.components.MEGAMAN_SPRITE_SIZE
 import com.megaman.maverick.game.entities.megaman.components.getMegamanSpritePriority
 import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
-import com.megaman.maverick.game.players.CharacterLoadouts
 import com.megaman.maverick.game.players.weapons
 import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.setPlayPhase
@@ -90,7 +89,9 @@ class EndLevelEventHandler(private val game: MegamanMaverickGame) : Initializabl
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (!initialized) {
-            CharacterLoadouts.all.forEach { loadout ->
+            val characters = game.params.title.playerCharacters
+            for (i in 0 until characters.size) {
+                val loadout = characters[i].loadout
                 loadout.weapons.forEach { weapon ->
                     val key = loadout.lookOf(weapon).atlas
                     if (BEAM_REGIONS.containsKey(key)) return@forEach

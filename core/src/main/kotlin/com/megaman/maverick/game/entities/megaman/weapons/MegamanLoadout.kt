@@ -16,7 +16,6 @@ import com.megaman.maverick.game.entities.megaman.components.holdingAxe
 import com.megaman.maverick.game.entities.megaman.sprites.MEGAMAN_ANIM_KEY_SUPPLIER_TAG
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.players.CharacterLoadout
-import com.megaman.maverick.game.players.PlayerCharacter
 import com.megaman.maverick.game.weapons.TrailWhileFiring
 import com.megaman.maverick.game.weapons.WeaponDef
 import com.megaman.maverick.game.weapons.WeaponLook
@@ -64,7 +63,6 @@ private fun rodentClawsShootKey(megaman: Megaman, baseKey: String): String {
 }
 
 val MEGAMAN_LOADOUT: CharacterLoadout<Megaman> = CharacterLoadout(
-    character = PlayerCharacter.MEGAMAN,
     looksInSelectOrder = orderedMapOf(
         weaponWithLook(MegamanWeapons.MEGA_BUSTER, TextureAsset.MEGAMAN_BUSTER, jumpDownChargeKeys = true),
         weaponWithLook(MegamanWeapons.FRIGID_SHOT, TextureAsset.MEGAMAN_ICE_CUBE, hudBitRegion = ConstKeys.ICE),

@@ -25,7 +25,6 @@ import com.megaman.maverick.game.entities.maxHealth
 import com.megaman.maverick.game.state.MegaHealthTank
 import com.megaman.maverick.game.state.MegaHeartTank
 import com.megaman.maverick.game.players.PlayerValues
-import com.megaman.maverick.game.players.CharacterLoadouts
 import com.megaman.maverick.game.players.PlayerWeaponsComponent
 import com.megaman.maverick.game.players.weapons
 import com.megaman.maverick.game.screens.levels.LevelStateHandler
@@ -79,7 +78,9 @@ class PlayerStatsHandler(
         healthBar.init()
 
         val weaponBars = ObjectMap<WeaponLook<*>, BitsBar>()
-        CharacterLoadouts.all.forEach { loadout ->
+        val characters = game.params.title.playerCharacters
+        for (i in 0 until characters.size) {
+            val loadout = characters[i].loadout
             loadout.weapons.forEach weapon@{ weapon ->
                 val look = loadout.lookOf(weapon)
                 val bitSource = look.hudBitRegion ?: return@weapon
@@ -199,7 +200,7 @@ class PlayerStatsHandler(
                 break
             }
 
-            if (!state.ownsWeapon(weapons.loadout.character, weapon)) {
+            if (!state.ownsWeapon(weapons.character, weapon)) {
                 GameLogger.debug(TAG, "addWeaponEnergy(): loop: the player does not have weapon $weapon")
                 continue
             }
@@ -218,7 +219,7 @@ class PlayerStatsHandler(
 
     private fun canAddWeaponEnergyTo(weapons: PlayerWeaponsComponent<*>, weapon: WeaponDef<*>) =
         !weapon.infiniteAmmo &&
-            state.ownsWeapon(weapons.loadout.character, weapon) &&
+            state.ownsWeapon(weapons.character, weapon) &&
             weapons.ammo(weapon) < PlayerValues.MAX_WEAPON_AMMO
 
     private fun addWeaponEnergyTo(weapons: PlayerWeaponsComponent<*>, weapon: WeaponDef<*>, ammoToAdd: Int): Int {

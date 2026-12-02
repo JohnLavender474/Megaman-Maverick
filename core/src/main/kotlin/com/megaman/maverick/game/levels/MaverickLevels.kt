@@ -8,10 +8,11 @@ import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.items.Life
 import com.megaman.maverick.game.entities.items.WeaponEnergyBulb
+import com.megaman.maverick.game.entities.megamanx.MegamanXCharacter
 import com.megaman.maverick.game.state.MegaHealthTank
 import com.megaman.maverick.game.state.MegaHeartTank
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
-import com.megaman.maverick.game.players.PlayerCharacter
+import com.megaman.maverick.game.players.MaverickCharacter
 import com.megaman.maverick.game.screens.CoreScreenKeys
 import com.megaman.maverick.game.screens.ScreenEnum
 import com.megaman.maverick.game.state.GameState
@@ -31,6 +32,7 @@ object MaverickLevels {
     val INTRO_STAGE = LevelDefinition(
         name = "INTRO_STAGE",
         type = MaverickLevelTypes.INTRO_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "IntroStage_v3.tmx",
         music = MusicAsset.VINNYZ_INTRO_STAGE_MUSIC,
         screenOnCompletion = RobotMasterLevelOnCompletion
@@ -39,6 +41,7 @@ object MaverickLevels {
     val TIMBER_WOMAN = LevelDefinition(
         name = "TIMBER_WOMAN",
         type = MaverickLevelTypes.ROBOT_MASTER_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         mugshotAtlas = "FACES_1",
         mugshotRegion = "Timber Woman",
         tmxMapSource = "TimberWoman_16x14_v4.tmx",
@@ -49,6 +52,7 @@ object MaverickLevels {
     val MOON_MAN = LevelDefinition(
         name = "MOON_MAN",
         type = MaverickLevelTypes.ROBOT_MASTER_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         mugshotAtlas = "FACES_1",
         mugshotRegion = "Moon Man",
         tmxMapSource = "MoonMan_16x14_v5.tmx",
@@ -61,6 +65,7 @@ object MaverickLevels {
     val RODENT_MAN = LevelDefinition(
         name = "RODENT_MAN",
         type = MaverickLevelTypes.ROBOT_MASTER_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         mugshotAtlas = "FACES_1",
         mugshotRegion = "Rodent Man",
         tmxMapSource = "RodentMan_16x14.tmx",
@@ -71,6 +76,7 @@ object MaverickLevels {
     val DESERT_MAN = LevelDefinition(
         name = "DESERT_MAN",
         type = MaverickLevelTypes.ROBOT_MASTER_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         mugshotAtlas = "FACES_1",
         mugshotRegion = "Desert Man",
         tmxMapSource = "DesertMan_16x14_v4.tmx",
@@ -82,6 +88,7 @@ object MaverickLevels {
     val INFERNO_MAN = LevelDefinition(
         name = "INFERNO_MAN",
         type = MaverickLevelTypes.ROBOT_MASTER_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         mugshotAtlas = "FACES_1",
         mugshotRegion = "Inferno Man",
         tmxMapSource = "InfernoMan_16x14_v3.tmx",
@@ -92,6 +99,7 @@ object MaverickLevels {
     val REACTOR_MAN = LevelDefinition(
         name = "REACTOR_MAN",
         type = MaverickLevelTypes.ROBOT_MASTER_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         mugshotAtlas = "FACES_1",
         mugshotRegion = "Reactor Man",
         tmxMapSource = "ReactorMan_v3.tmx",
@@ -102,6 +110,7 @@ object MaverickLevels {
     val GLACIER_MAN = LevelDefinition(
         name = "GLACIER_MAN",
         type = MaverickLevelTypes.ROBOT_MASTER_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         mugshotAtlas = "FACES_1",
         mugshotRegion = "Glacier Man",
         tmxMapSource = "GlacierMan_16x14_v2.tmx",
@@ -112,6 +121,7 @@ object MaverickLevels {
     val PRECIOUS_WOMAN = LevelDefinition(
         name = "PRECIOUS_WOMAN",
         type = MaverickLevelTypes.ROBOT_MASTER_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         mugshotAtlas = "FACES_1",
         mugshotRegion = "Precious Woman",
         tmxMapSource = "PreciousWoman_v2.tmx",
@@ -122,6 +132,7 @@ object MaverickLevels {
     val WILY_STAGE_1 = LevelDefinition(
         name = "WILY_STAGE_1",
         type = MaverickLevelTypes.WILY_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "WilyStage1_v2.tmx",
         music = MusicAsset.MMX_SIGMA_FORTRESS_1_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
@@ -130,6 +141,7 @@ object MaverickLevels {
     val WILY_STAGE_2 = LevelDefinition(
         name = "WILY_STAGE_2",
         type = MaverickLevelTypes.WILY_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "WilyStage2_v2.tmx",
         music = MusicAsset.CYBERNETIC_FACTORY_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
@@ -138,6 +150,7 @@ object MaverickLevels {
     val WILY_STAGE_3 = LevelDefinition(
         name = "WILY_STAGE_3",
         type = MaverickLevelTypes.WILY_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "WilyStage3_v4.tmx",
         music = MusicAsset.MMX6_GATE_STAGE_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
@@ -146,6 +159,7 @@ object MaverickLevels {
     val TEST_1 = LevelDefinition(
         name = "TEST_1",
         type = MaverickLevelTypes.TEST_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "Test1.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
@@ -154,6 +168,7 @@ object MaverickLevels {
     val TEST_2 = LevelDefinition(
         name = "TEST_2",
         type = MaverickLevelTypes.TEST_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "QuickRun.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
@@ -162,6 +177,7 @@ object MaverickLevels {
     val REFACTOR_TEST_029 = LevelDefinition(
         name = "REFACTOR_TEST_029",
         type = MaverickLevelTypes.TEST_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest029.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name },
@@ -175,6 +191,7 @@ object MaverickLevels {
     val REFACTOR_TEST_031 = LevelDefinition(
         name = "REFACTOR_TEST_031",
         type = MaverickLevelTypes.TEST_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest031.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name },
@@ -188,6 +205,7 @@ object MaverickLevels {
     val REFACTOR_TEST_084 = LevelDefinition(
         name = "REFACTOR_TEST_084",
         type = MaverickLevelTypes.TEST_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest084.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
@@ -196,6 +214,7 @@ object MaverickLevels {
     val REFACTOR_TEST_016 = LevelDefinition(
         name = "REFACTOR_TEST_016",
         type = MaverickLevelTypes.TEST_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest016.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
@@ -204,6 +223,7 @@ object MaverickLevels {
     val REFACTOR_TEST_051 = LevelDefinition(
         name = "REFACTOR_TEST_051",
         type = MaverickLevelTypes.TEST_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest051.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
@@ -212,6 +232,7 @@ object MaverickLevels {
     val REFACTOR_TEST_038 = LevelDefinition(
         name = "REFACTOR_TEST_038",
         type = MaverickLevelTypes.TEST_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest038.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
@@ -220,6 +241,7 @@ object MaverickLevels {
     val REFACTOR_TEST_047 = LevelDefinition(
         name = "REFACTOR_TEST_047",
         type = MaverickLevelTypes.TEST_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest047.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
@@ -228,6 +250,7 @@ object MaverickLevels {
     val REFACTOR_TEST_127 = LevelDefinition(
         name = "REFACTOR_TEST_127",
         type = MaverickLevelTypes.TEST_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest127.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
@@ -236,6 +259,7 @@ object MaverickLevels {
     val REFACTOR_TEST_068 = LevelDefinition(
         name = "REFACTOR_TEST_068",
         type = MaverickLevelTypes.TEST_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest068.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
@@ -247,7 +271,7 @@ object MaverickLevels {
         tmxMapSource = "RefactorTest081.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name },
-        characters = setOf(PlayerCharacter.X)
+        characters = setOf(MegamanXCharacter)
     )
 
     val REFACTOR_TEST_060 = LevelDefinition(
@@ -256,12 +280,13 @@ object MaverickLevels {
         tmxMapSource = "RefactorTest060.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name },
-        characters = setOf(PlayerCharacter.PROTOMAN)
+        characters = setOf(MaverickCharacter.PROTOMAN)
     )
 
     val REFACTOR_TEST_134 = LevelDefinition(
         name = "REFACTOR_TEST_134",
         type = MaverickLevelTypes.TEST_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest134.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
@@ -270,6 +295,7 @@ object MaverickLevels {
     val REFACTOR_TEST_137 = LevelDefinition(
         name = "REFACTOR_TEST_137",
         type = MaverickLevelTypes.TEST_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest137.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
@@ -278,6 +304,7 @@ object MaverickLevels {
     val REFACTOR_TEST_079 = LevelDefinition(
         name = "REFACTOR_TEST_079",
         type = MaverickLevelTypes.TEST_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest079.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
@@ -286,6 +313,7 @@ object MaverickLevels {
     val REFACTOR_TEST_045 = LevelDefinition(
         name = "REFACTOR_TEST_045",
         type = MaverickLevelTypes.TEST_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest045.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
@@ -294,6 +322,7 @@ object MaverickLevels {
     val REFACTOR_TEST_077 = LevelDefinition(
         name = "REFACTOR_TEST_077",
         type = MaverickLevelTypes.TEST_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest077.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
@@ -302,6 +331,7 @@ object MaverickLevels {
     val REFACTOR_TEST_078 = LevelDefinition(
         name = "REFACTOR_TEST_078",
         type = MaverickLevelTypes.TEST_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest078.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
@@ -310,6 +340,7 @@ object MaverickLevels {
     val REFACTOR_TEST_109 = LevelDefinition(
         name = "REFACTOR_TEST_109",
         type = MaverickLevelTypes.TEST_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest109.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
@@ -318,6 +349,7 @@ object MaverickLevels {
     val REFACTOR_TEST_178 = LevelDefinition(
         name = "REFACTOR_TEST_178",
         type = MaverickLevelTypes.TEST_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest178.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
@@ -326,6 +358,7 @@ object MaverickLevels {
     val REFACTOR_TEST_182 = LevelDefinition(
         name = "REFACTOR_TEST_182",
         type = MaverickLevelTypes.TEST_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest182.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
@@ -334,6 +367,7 @@ object MaverickLevels {
     val REFACTOR_TEST_183 = LevelDefinition(
         name = "REFACTOR_TEST_183",
         type = MaverickLevelTypes.TEST_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest183.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
@@ -342,6 +376,7 @@ object MaverickLevels {
     val REFACTOR_TEST_191 = LevelDefinition(
         name = "REFACTOR_TEST_191",
         type = MaverickLevelTypes.TEST_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest191.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
@@ -350,6 +385,7 @@ object MaverickLevels {
     val FIX_TEST_SPAWNER_REARM = LevelDefinition(
         name = "FIX_TEST_SPAWNER_REARM",
         type = MaverickLevelTypes.TEST_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "FixTestSpawnerRearm.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
@@ -358,6 +394,7 @@ object MaverickLevels {
     val FIX_TEST_LAVA_DROP_CULL = LevelDefinition(
         name = "FIX_TEST_LAVA_DROP_CULL",
         type = MaverickLevelTypes.TEST_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "FixTestLavaDropCull.tmx",
         music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
@@ -366,6 +403,7 @@ object MaverickLevels {
     val SMB3_1 = LevelDefinition(
         name = "SMB3_1",
         type = MaverickLevelTypes.MARIO_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "SMB3_1.tmx",
         screenOnCompletion = { CoreScreenKeys.LEVEL_SCREEN }
     )
@@ -373,6 +411,7 @@ object MaverickLevels {
     val GAUNTLET_1 = LevelDefinition(
         name = "GAUNTLET_1",
         type = MaverickLevelTypes.EXTRA_LEVEL,
+        characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "Gauntlet1_v2.tmx",
         music = MusicAsset.MMX5_VOLT_KRAKEN_MUSIC,
         screenOnCompletion = { ScreenEnum.EXTRAS_SCREEN.name },

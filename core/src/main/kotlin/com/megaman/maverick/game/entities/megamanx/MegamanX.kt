@@ -68,7 +68,7 @@ class MegamanX(services: MegaServices) : MegaPlayer(services), ISpritesEntity, I
             body.direction = value
         }
 
-    override val character = PlayerCharacter.X
+    override val character = MegamanXCharacter
 
     override val shooting: Boolean
         get() = buster.shooting

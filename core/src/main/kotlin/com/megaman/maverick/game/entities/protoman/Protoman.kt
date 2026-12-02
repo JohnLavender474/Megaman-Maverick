@@ -152,7 +152,7 @@ class Protoman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, I
         movementScalar = { 1f }
     )
 
-    override val character = PlayerCharacter.PROTOMAN
+    override val character = MaverickCharacter.PROTOMAN
 
     override val shooting: Boolean
         get() = buster.shooting

@@ -90,7 +90,7 @@ abstract class MegaPlayer(services: MegaServices) : AbstractHealthEntity(service
 
     final override lateinit var facing: Facing
 
-    abstract val character: PlayerCharacter
+    abstract val character: IPlayerCharacter
 
     abstract val shooting: Boolean
 

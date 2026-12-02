@@ -32,7 +32,6 @@ class CharacterLoadoutTest : DescribeSpec({
         val megamanLook = look(TextureAsset.MEGAMAN_BUSTER)
         val protomanLook = look(TextureAsset.MEGAMAN_ICE_CUBE)
         val megamanLoadout = CharacterLoadout<Megaman>(
-            character = PlayerCharacter.MEGAMAN,
             looksInSelectOrder = orderedMapOf(
                 MegamanWeapons.MEGA_BUSTER pairTo MEGAMAN_LOADOUT.lookOf(MegamanWeapons.MEGA_BUSTER),
                 SHARED_SHOT pairTo megamanLook
@@ -40,7 +39,6 @@ class CharacterLoadoutTest : DescribeSpec({
             rewards = ObjectMap()
         )
         val protomanLoadout = CharacterLoadout<Protoman>(
-            character = PlayerCharacter.PROTOMAN,
             looksInSelectOrder = orderedMapOf(SHARED_SHOT pairTo protomanLook),
             rewards = ObjectMap()
         )
@@ -63,7 +61,6 @@ class CharacterLoadoutTest : DescribeSpec({
             val notInLoadout = WeaponDef<MegaPlayer>(id = "not_in_loadout", cooldown = 0.1f, fire = { _, _, _ -> })
             shouldThrow<IllegalArgumentException> {
                 CharacterLoadout<Protoman>(
-                    character = PlayerCharacter.PROTOMAN,
                     looksInSelectOrder = orderedMapOf(SHARED_SHOT pairTo look(TextureAsset.MEGAMAN_BUSTER)),
                     rewards = objectMapOf(TestGameTitle.TEST_LEVEL pairTo gdxArrayOf<WeaponDef<Protoman>>(notInLoadout))
                 )

@@ -4,7 +4,7 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.state.MegaHealthTank
 import com.megaman.maverick.game.state.MegaHeartTank
-import com.megaman.maverick.game.players.PlayerCharacter
+import com.megaman.maverick.game.entities.megamanx.MegamanXCharacter
 
 object SharedLevels {
 
@@ -16,7 +16,7 @@ object SharedLevels {
         tmxMapSource = "X6Intro_16x14_v1.tmx",
         music = MusicAsset.MMX6_INTRO_STAGE_MUSIC,
         screenOnCompletion = screenOnCompletion,
-        characters = setOf(PlayerCharacter.X),
+        characters = setOf(MegamanXCharacter),
         // TODO: X starts the intro with every heart tank and health tank, a play-test aid for the D-1000 fight; consider removing this loadout override later (item 081)
         levelOverride = LevelOverride(
             loadout = LoadoutOverride(

@@ -6,6 +6,7 @@ import com.megaman.maverick.game.weapons.WeaponDef
 import com.megaman.maverick.game.weapons.WeaponLook
 
 class PlayerWeaponsComponent<O : MegaPlayer>(
+    val character: IPlayerCharacter,
     val loadout: CharacterLoadout<O>,
     private val currentWeaponSupplier: () -> WeaponDef<O>,
     private val selectWeapon: (WeaponDef<O>) -> Unit,

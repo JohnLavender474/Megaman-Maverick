@@ -8,7 +8,7 @@ import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.levels.LevelDefinition
 import com.megaman.maverick.game.levels.SharedLevels
 import com.megaman.maverick.game.levels.levelsByName
-import com.megaman.maverick.game.players.PlayerCharacter
+import com.megaman.maverick.game.entities.megamanx.MegamanXCharacter
 
 object LostMemoriesLevels {
 
@@ -22,7 +22,7 @@ object LostMemoriesLevels {
         tmxMapSource = "LostMemoriesMock1_16x14_v1.tmx",
         screenOnCompletion = { LostMemoriesTitle.LEVEL_PICKER },
         music = MusicAsset.MMX3_INTRO_STAGE_MUSIC,
-        characters = setOf(PlayerCharacter.X)
+        characters = setOf(MegamanXCharacter)
     )
 
     val LM_MOCK_2 = LevelDefinition(
@@ -31,7 +31,7 @@ object LostMemoriesLevels {
         tmxMapSource = "LostMemoriesMock2_16x14_v1.tmx",
         screenOnCompletion = { LostMemoriesTitle.LEVEL_PICKER },
         music = MusicAsset.MMX6_GATE_STAGE_MUSIC,
-        characters = setOf(PlayerCharacter.X)
+        characters = setOf(MegamanXCharacter)
     )
 
     val all: OrderedMap<String, LevelDefinition> = levelsByName(X6_INTRO, LM_MOCK_1, LM_MOCK_2)
