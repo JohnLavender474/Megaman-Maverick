@@ -136,7 +136,7 @@ sensors.Death: Death
 sensors.Gate: Gate
 special.Cart: Cart
 special.CartV2: CartV2,Block
-special.DarknessV2: DarknessV2
+special.DarknessV2: DarknessV2,KeyedDarkness
 special.Ladder: Ladder
 special.PipePortal: PipePortal
 special.ToxicWater: ToxicWater
