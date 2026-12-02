@@ -32,13 +32,15 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
+import com.megaman.maverick.game.entities.contracts.IDamagerWithoutKnockback
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.utils.VelocityAlteration
 import com.megaman.maverick.game.utils.VelocityAlterationType
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.world.body.*
 
-class SpringHead(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), IFaceable {
+class SpringHead(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), IFaceable,
+    IDamagerWithoutKnockback {
 
     companion object {
         const val TAG = "SpringHead"

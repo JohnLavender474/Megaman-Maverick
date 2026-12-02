@@ -14,7 +14,6 @@ import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.extensions.objectMapOf
-import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.extensions.orderedMapOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
@@ -53,7 +52,6 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.GutsTank
 import com.megaman.maverick.game.entities.contracts.IScalableGravityEntity
 import com.megaman.maverick.game.entities.decorations.WhiteBurst
-import com.megaman.maverick.game.entities.enemies.SpringHead
 import com.megaman.maverick.game.entities.megaman.constants.MegaChargeStatus
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.movement.RunParams
@@ -472,8 +470,7 @@ class Protoman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, I
     // TODO: Megaman's knockback and stun values until Protoman's own damage reaction (item 060e)
     override fun defineKnockbackComponent() = KnockbackComponent(
         MegamanValues.DMG_X * ConstVals.PPM,
-        MegamanValues.DMG_Y * ConstVals.PPM,
-        objectSetOf(SpringHead::class)
+        MegamanValues.DMG_Y * ConstVals.PPM
     )
 
     override fun defineStunComponent() = StunComponent(
