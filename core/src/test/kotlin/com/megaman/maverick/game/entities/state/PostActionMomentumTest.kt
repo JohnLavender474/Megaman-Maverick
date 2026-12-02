@@ -8,12 +8,14 @@ import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
-import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.setBodySense
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.mockk
+
+private const val POST_ACTION_MOMENTUM_DUR = 0.35f
+private const val POST_ACTION_BURST_RESISTANCE = 16f
 
 private class MovedEntity : GameEntity(mockk(relaxed = true)), IBodyEntity {
 
@@ -26,8 +28,8 @@ private class MovedEntity : GameEntity(mockk(relaxed = true)), IBodyEntity {
         addComponent(BodyComponent(Body(BodyType.DYNAMIC)))
         addComponent(
             PostActionMomentumComponent(
-                MegamanValues.POST_ACTION_MOMENTUM_DUR,
-                MegamanValues.POST_ACTION_BURST_RESISTANCE,
+                POST_ACTION_MOMENTUM_DUR,
+                POST_ACTION_BURST_RESISTANCE,
                 maxSpeed = {
                     maxSpeedReads++
                     100f

@@ -66,7 +66,7 @@ abstract class MegaPlayer(services: MegaServices) : AbstractHealthEntity(service
     final override val damageNegotiator = PlayerDamageNegotiator(this)
 
     // TODO: every character reads the shared PlayerValues until each character has its own value set (item 178l)
-    internal val damageRecovery =
+    val damageRecovery =
         DamageRecoveryComponent(PlayerValues.DAMAGE_RECOVERY_TIME, PlayerValues.DAMAGE_FLASH_DURATION)
 
     final override val invincible: Boolean
@@ -96,21 +96,21 @@ abstract class MegaPlayer(services: MegaServices) : AbstractHealthEntity(service
 
     protected abstract val cameraFocusHeight: Float
 
-    internal abstract fun defineBodyComponent(): BodyComponent
+    abstract fun defineBodyComponent(): BodyComponent
 
-    internal abstract fun defineMomentumComponent(): PostActionMomentumComponent
+    abstract fun defineMomentumComponent(): PostActionMomentumComponent
 
-    internal abstract fun defineKnockbackComponent(): KnockbackComponent
+    abstract fun defineKnockbackComponent(): KnockbackComponent
 
-    internal abstract fun defineStunComponent(): StunComponent
+    abstract fun defineStunComponent(): StunComponent
 
-    internal abstract fun defineBehaviorsComponent(): BehaviorsComponent
+    abstract fun defineBehaviorsComponent(): BehaviorsComponent
 
-    internal abstract fun defineControllerComponent(): ControllerComponent
+    abstract fun defineControllerComponent(): ControllerComponent
 
-    internal abstract fun defineSpritesComponent(): SpritesComponent
+    abstract fun defineSpritesComponent(): SpritesComponent
 
-    internal abstract fun defineAnimationsComponent(): AnimationsComponent
+    abstract fun defineAnimationsComponent(): AnimationsComponent
 
     protected open fun teleportableComponent() = TeleportableComponent()
 
