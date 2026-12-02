@@ -6,9 +6,9 @@ import com.maverick.game.engine.common.interfaces.IDirectional
 import com.maverick.game.engine.world.body.IFixture
 import com.maverick.game.engine.world.contacts.IContactRule
 import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.entities.contracts.IGravityChangeZone
 import com.megaman.maverick.game.entities.contracts.IScalableGravityEntity
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.special.GravityChange
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.extensions.getCenter
@@ -28,7 +28,7 @@ class BodyGravityChangeRule(private val gravity: WorldGravity) : IContactRule {
             return
         }
         gravity.set(direction)
-        (gravityChangeFixture.getEntity() as GravityChange).onPlayerGravityChanged()
+        (gravityChangeFixture.getEntity() as IGravityChangeZone).onPlayerGravityChanged()
     }
 
     // TODO: the body point is on the real side; a gravity changer across a wrap edge is missed (item 109, ticket #149)

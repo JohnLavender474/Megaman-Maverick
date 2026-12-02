@@ -18,6 +18,7 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.EntityType
+import com.megaman.maverick.game.entities.contracts.IGravityChangeZone
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.decorations.GravitySwitchAura
 import com.megaman.maverick.game.entities.utils.SpriteSkin
@@ -26,7 +27,8 @@ import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
 
-class GravityChange(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ICullableEntity {
+class GravityChange(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ICullableEntity,
+    IGravityChangeZone {
 
     private lateinit var gravityChangeFixture: Fixture
 
@@ -62,7 +64,7 @@ class GravityChange(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         if (cull) addComponent(createCullablesComponent()) else removeComponent(CullablesComponent::class)
     }
 
-    fun onPlayerGravityChanged() = GravitySwitchAura.spawnAtPlayers(players, SpriteSkin.DEFAULT)
+    override fun onPlayerGravityChanged() = GravitySwitchAura.spawnAtPlayers(players, SpriteSkin.DEFAULT)
 
     private fun setGravityScalar(scalar: Float) {
         gravityChangeFixture.putProperty(ConstKeys.GRAVITY, scalar)
