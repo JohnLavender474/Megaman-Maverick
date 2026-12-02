@@ -28,6 +28,8 @@ import com.maverick.game.engine.common.shapes.IGameShape2D
 import com.maverick.game.engine.common.shapes.toGameLines
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
+import com.megaman.maverick.game.assets.IMusicAsset
+import com.megaman.maverick.game.assets.ISoundAsset
 import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.utils.GameObjectPools
@@ -123,12 +125,12 @@ fun Camera.setToDefaultPosition() {
     position.set(v)
 }
 
-fun AssetManager.getSounds(out: OrderedMap<SoundAsset, Sound>): OrderedMap<SoundAsset, Sound> {
+fun AssetManager.getSounds(out: OrderedMap<ISoundAsset, Sound>): OrderedMap<ISoundAsset, Sound> {
     for (ass in SoundAsset.entries) out.put(ass, getSound(ass.source))
     return out
 }
 
-fun AssetManager.getMusics(out: OrderedMap<MusicAsset, Music>): OrderedMap<MusicAsset, Music> {
+fun AssetManager.getMusics(out: OrderedMap<IMusicAsset, Music>): OrderedMap<IMusicAsset, Music> {
     for (ass in MusicAsset.entries) out.put(ass, getMusic(ass.source))
     return out
 }

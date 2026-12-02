@@ -2,6 +2,7 @@ package com.megaman.maverick.game.state
 
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.entities.megaman.constants.MegaHealthTank
+import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 
@@ -11,7 +12,7 @@ class GameStateHealthTankTest : DescribeSpec({
 
     fun tankValues() = MegaHealthTank.entries.associateWith { state.getHealthTankValue(it) }
 
-    beforeEach { state = GameState() }
+    beforeEach { state = GameState(MaverickLevelRegistry) }
 
     describe("addToHealthTanks") {
         it("fills a partially filled tank before an empty tank that comes earlier in enum order") {

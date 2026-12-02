@@ -48,10 +48,10 @@ class CharacterLoadout<O : MegaPlayer>(
     fun lookOf(weapon: WeaponDef<*>): WeaponLook<O> =
         looks[weapon] ?: throw IllegalArgumentException("The $character loadout has no look for the weapon $weapon")
 
-    fun isRewardOfAny(levels: ObjectSet<LevelDefinition>, weapon: WeaponDef<*>): Boolean {
+    fun isRewardOfAny(levelNames: ObjectSet<String>, weapon: WeaponDef<*>): Boolean {
         for (i in 0 until rewardLevels.size) {
             val level = rewardLevels[i]
-            if (levels.contains(level) && holds(rewardsFor(level), weapon)) return true
+            if (levelNames.contains(level.name) && holds(rewardsFor(level), weapon)) return true
         }
         return false
     }

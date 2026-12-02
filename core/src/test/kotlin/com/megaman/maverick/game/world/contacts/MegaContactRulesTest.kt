@@ -19,9 +19,9 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.decorations.Splash
 import com.megaman.maverick.game.entities.decorations.Splash.SplashType
-import com.megaman.maverick.game.entities.factories.EntityFactories
-import com.megaman.maverick.game.entities.factories.impl.DecorationsFactory
 import com.megaman.maverick.game.entities.special.GravityChange
 import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.PlayPhaseComponent
@@ -40,7 +40,7 @@ import io.mockk.mockkObject
 import io.mockk.slot
 import io.mockk.unmockkObject
 import io.mockk.verify
-import io.mockk.verify
+import kotlin.reflect.KClass
 
 private class RulesTestEntity(services: MegaServices) : MegaGameEntity(services), IBodyEntity, IDirectional, IPlayer {
     override var direction = Direction.UP
@@ -53,7 +53,7 @@ class MegaContactRulesTest : DescribeSpec({
     lateinit var gravity: WorldGravity
     lateinit var table: ContactRuleTable
     lateinit var services: MegaServices
-    lateinit var splash: MegaGameEntity
+    lateinit var splash: Splash
 
     fun entity(): RulesTestEntity {
         val entity = RulesTestEntity(services)
@@ -91,12 +91,12 @@ class MegaContactRulesTest : DescribeSpec({
         services = testServices(engine = mockk<GameEngine>(relaxed = true), players = players, gravity = gravity)
         table = megaContactRules(players, gravity, GameMode.SINGLE.rules) { _, _ -> false }
         splash = mockk(relaxed = true)
-        mockkObject(EntityFactories)
-        every { EntityFactories.fetch(EntityType.DECORATION, DecorationsFactory.SPLASH) } returns splash
+        mockkObject(MegaEntityFactory)
+        every { MegaEntityFactory.fetch(Splash::class) } returns splash
     }
 
     afterEach {
-        unmockkObject(EntityFactories)
+        unmockkObject(MegaEntityFactory)
     }
 
     describe("feet on sand, begin") {
@@ -105,7 +105,7 @@ class MegaContactRulesTest : DescribeSpec({
 
             table.dispatch(ProcessState.BEGIN, feet, sandFixture(), 0f)
 
-            verify(exactly = 0) { EntityFactories.fetch(any(), any()) }
+            verify(exactly = 0) { MegaEntityFactory.fetch(any<KClass<Splash>>()) }
             feet.body.isSensing(BodySense.FEET_ON_SAND) shouldBe true
         }
 
@@ -115,7 +115,7 @@ class MegaContactRulesTest : DescribeSpec({
 
             table.dispatch(ProcessState.BEGIN, sandFixture(), feet, 0f)
 
-            verify(exactly = 0) { EntityFactories.fetch(any(), any()) }
+            verify(exactly = 0) { MegaEntityFactory.fetch(any<KClass<Splash>>()) }
             feet.body.isSensing(BodySense.FEET_ON_SAND) shouldBe true
         }
 
@@ -127,7 +127,7 @@ class MegaContactRulesTest : DescribeSpec({
 
             table.dispatch(ProcessState.BEGIN, feet, sandFixture(), 0f)
 
-            verify(exactly = 1) { EntityFactories.fetch(EntityType.DECORATION, DecorationsFactory.SPLASH) }
+            verify(exactly = 1) { MegaEntityFactory.fetch(Splash::class) }
             verify(exactly = 1) { splash.spawn(any()) }
             props.captured.get(ConstKeys.POSITION, Vector2::class) shouldBe Vector2(16f, 0f)
             props.captured.get(ConstKeys.TYPE) shouldBe SplashType.SAND

@@ -1,0 +1,56 @@
+# Keeps the project board's Status column in step with the tickets' status labels
+# (docs/ways-of-working/tickets.md). The built-in GITHUB_TOKEN cannot write to a board that the user owns, so this
+# uses the repo secret PROJECT_TOKEN (a classic token with the `project` scope) and the repo variable PROJECT_NUMBER.
+name: Board status
+
+on:
+  issues:
+    types: [opened, reopened, closed, labeled, unlabeled]
+  pull_request:
+    types: [ready_for_review]
+  # Actions tab -> Board status -> Run workflow: fix every card at once (the first sync, or after the token expired).
+  workflow_dispatch:
+
+concurrency:
+  group: board-status-${{ github.event.issue.number || github.event.pull_request.number || 'all' }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: vars.PROJECT_NUMBER != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: utils/github_board
+
+      - name: Ticket changed
+        if: github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+        run: >
+          python3 utils/github_board/sync_status.py --owner "${{ github.repository_owner }}"
+          --repo "${{ github.event.repository.name }}" --project "${{ vars.PROJECT_NUMBER }}"
+          --issue "${{ github.event.issue.number }}"
+
+      # Sets status:review on the tickets that the PR closes; that label change runs the step above for each ticket.
+      - name: Pull request ready for review
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+        run: >
+          python3 utils/github_board/sync_status.py --owner "${{ github.repository_owner }}"
+          --repo "${{ github.event.repository.name }}" --project "${{ vars.PROJECT_NUMBER }}"
+          --pr-ready "${{ github.event.pull_request.number }}"
+
+      - name: Every card
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+        run: |
+          for run in 1 2; do  # cards added in the first run get their Status in the second
+            python3 -u utils/github_board/sync_status.py --owner "${{ github.repository_owner }}" \
+              --repo "${{ github.event.repository.name }}" --project "${{ vars.PROJECT_NUMBER }}"
+          done

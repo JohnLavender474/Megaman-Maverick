@@ -35,9 +35,9 @@ flowchart LR
 - A helper with no `services` takes a `GameRandom` parameter; it does not reach for a global.
 - One stream: a cosmetic draw (debris, leaves) also moves the values that gameplay draws after it. A split into
   streams is a later decision.
-- A seed alone does not repeat a run until the game runs on a fixed tick (item `010`), because the frame delta
+- A seed alone does not repeat a run until the game runs on a fixed tick (item `010`, #50), because the frame delta
   changes the number of draws.
 
 ## History
 
-Item `011`, branch `011a`: `docs/mega-refactor/items/011-game-random/`.
+Item `011`, branch `011a`: #51.

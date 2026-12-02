@@ -6,19 +6,22 @@ to every task.
 
 | File | Read it before you |
 |---|---|
-| [`git.md`](git.md) | commit, merge, run Gradle or stop a process (every task) |
+| [`git.md`](git.md) | commit, start a branch, run Gradle or stop a process; branch names, parent branches (every task) |
 | [`reports.md`](reports.md) | report work to the owner (every task) |
+| [`tickets.md`](tickets.md) | create, change or close a ticket, open a pull request, or merge (every task) |
+| [`bugs.md`](bugs.md) | file, fix or close a bug |
+| [`planning.md`](planning.md) | plan an item or branch (scan, brief, plan, sessions), or choose between a stopgap and the real fix |
+| [`gameplay.md`](gameplay.md) | write play checks, do the review before the play test, or change gameplay that the owner play-tests in rounds |
+| [`levels.md`](levels.md) | draft or edit a level or a test map, or an entity that reads places from its room |
 | [`art.md`](art.md) | draw, fix, convert or credit art: sprites, tiles, backgrounds |
 | [`assets.md`](assets.md) | add or change frames, atlases or other asset files |
-| [`temp-files.md`](temp-files.md) | write a helper script, a generator or a draft |
-| [`gameplay.md`](gameplay.md) | change gameplay that the owner play-tests in rounds |
-| [`levels.md`](levels.md) | draft or edit a level, or an entity that reads places from its room |
-| [`planning.md`](planning.md) | plan an item or branch, or choose between a stopgap and the real fix |
+| [`temp-files.md`](temp-files.md) | write working notes, a plan, a helper script, a generator or a draft |
+| [`claude-web.md`](claude-web.md) | work in Claude on the web or mobile (no laptop): briefs, tools missing in the cloud |
 
-Related, in other places:
+How Kotlin code looks and is shaped is in `docs/CODE_STYLE.md`.
 
-- How Kotlin code looks and is shaped: `docs/CODE_STYLE.md`.
-- The process of refactor branches (planning, briefs, reviews, merges): `docs/mega-refactor/CLAUDE.md`.
+The committed docs of a change are its ticket and its pull request (`tickets.md`). Working notes go in `temp/<task>/`
+(`temp-files.md`).
 
 ## Add a rule
 

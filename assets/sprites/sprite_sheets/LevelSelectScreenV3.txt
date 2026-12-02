@@ -1,7 +1,7 @@
 LevelSelectScreenV3.png
 size: 1806, 1354
 format: RGBA8888
-filter: Nearest,Nearest
+filter: Nearest, Nearest
 repeat: none
 background_selected
   rotate: false

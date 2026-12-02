@@ -31,7 +31,7 @@ class BodyGravityChangeRule(private val gravity: WorldGravity) : IContactRule {
         (gravityChangeFixture.getEntity() as GravityChange).onPlayerGravityChanged()
     }
 
-    // TODO: the body point is on the real side; a gravity changer across a wrap edge is missed (item 109, D2)
+    // TODO: the body point is on the real side; a gravity changer across a wrap edge is missed (item 109, ticket #149)
     private fun begin(bodyFixture: IFixture, gravityChangeFixture: IFixture) {
         val body = bodyFixture.getBody()
         val pd = body.getPositionDelta()

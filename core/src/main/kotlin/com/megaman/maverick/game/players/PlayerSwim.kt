@@ -49,7 +49,7 @@ fun playerSwimBehavior(player: MegaPlayer, params: SwimParams): IBehavior = obje
         timer.reset()
 
         // TODO: DOWN and RIGHT negate the signed speed again, so the stroke pushes the wrong way
-        //  (bug candidate, 060m TODO.md)
+        //  (bug candidate, 060m, ticket #100)
         val speed = params.speed()
         val impulse = GameObjectPools.fetch(Vector2::class)
         when (player.direction) {

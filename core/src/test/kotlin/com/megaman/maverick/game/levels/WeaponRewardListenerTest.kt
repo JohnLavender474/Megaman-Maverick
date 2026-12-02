@@ -4,6 +4,7 @@ import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.players.PlayerSlot
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
+import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.PlayerCharacter
 import com.megaman.maverick.game.players.TestMegaPlayer
@@ -31,8 +32,8 @@ class WeaponRewardListenerTest : DescribeSpec({
     }
 
     beforeEach {
-        state = GameState()
-        levelState = spyk(LevelState())
+        state = GameState(MaverickLevelRegistry)
+        levelState = spyk(LevelState(MaverickLevelRegistry))
         players = MegaPlayers(capacity = 2)
         state.addListener(WeaponRewardListener(levelState, players))
     }
@@ -43,7 +44,7 @@ class WeaponRewardListenerTest : DescribeSpec({
         it("sets exactly the rewards of the slot-0 character") {
             register(0, PlayerCharacter.MEGAMAN)
 
-            state.addLevelCompleted(LevelDefinition.MOON_MAN)
+            state.addLevelCompleted(MaverickLevels.MOON_MAN)
 
             levelState.weaponsAttained!!.toList() shouldBe listOf(MegamanWeapons.MOON_SCYTHES, MegamanWeapons.RUSH_JET)
         }
@@ -52,7 +53,7 @@ class WeaponRewardListenerTest : DescribeSpec({
             register(0, PlayerCharacter.MEGAMAN)
             register(1, PlayerCharacter.MEGAMAN)
 
-            state.addLevelCompleted(LevelDefinition.DESERT_MAN)
+            state.addLevelCompleted(MaverickLevels.DESERT_MAN)
 
             verify(exactly = 1) { levelState.weaponsAttained = any() }
             levelState.weaponsAttained!!.toList() shouldBe listOf(MegamanWeapons.NEEDLE_SPIN)
@@ -61,17 +62,17 @@ class WeaponRewardListenerTest : DescribeSpec({
         it("sets no reward when the slot-0 character's loadout has none for the level") {
             register(0, PlayerCharacter.X)
 
-            state.addLevelCompleted(LevelDefinition.DESERT_MAN)
+            state.addLevelCompleted(MaverickLevels.DESERT_MAN)
 
             levelState.weaponsAttained shouldBe null
         }
 
         it("does not set them again for a level that is already completed") {
             register(0, PlayerCharacter.MEGAMAN)
-            state.addLevelCompleted(LevelDefinition.DESERT_MAN)
+            state.addLevelCompleted(MaverickLevels.DESERT_MAN)
             levelState.weaponsAttained = null
 
-            state.addLevelCompleted(LevelDefinition.DESERT_MAN)
+            state.addLevelCompleted(MaverickLevels.DESERT_MAN)
 
             levelState.weaponsAttained shouldBe null
         }

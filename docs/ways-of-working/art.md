@@ -61,7 +61,8 @@ Read this file before you draw, fix or convert art (sprites, tiles, backgrounds)
     commercial art (for example a Spriters Resource sheet of a Capcom game), credit the ripper and the work as the
     README does for the other rips. When the source is unknown, ask the owner; do not guess an artist.
   - **Update by AI:** name the model with its full name and version (for example "Claude Fable 5.2, an AI model by
-    Anthropic"), and say that the developer directed it. When a person and an AI made the update together, name
+    Anthropic"), and say that the developer directed it. Do not list what the update changed: the line ends at
+    "directed by the developer" (owner, 2026-12-01, branch `188b`). When a person and an AI made the update together, name
     both. Do not present AI-made art as the work of a human artist, and do not leave out the original artist
     because the AI changed every pixel.
   - **Inspired by:** when the new art copies no pixels but takes its look from other art (for example AI-made art
@@ -74,10 +75,10 @@ Read this file before you draw, fix or convert art (sprites, tiles, backgrounds)
       - Inspired by [<artist>](<link>) ([<work>](<link>)): the hills
     ```
 
-  - **When:** in the branch that adds the art to the game, before its merge. The brief or the contract lists the
-    credit lines. A draft in `temp/` needs no credit until it goes into the game.
-  - Keep a record of the source of each new piece of art (the files or the pack it builds on) in the branch docs,
-    so that the credit can be checked later.
+  - **When:** in the branch that adds the art to the game, before its merge. The brief lists the credit lines. A draft
+    in `temp/` needs no credit until it goes into the game.
+  - Name the source of each new piece of art (the files or the pack it builds on) in the pull request ("Fix"), so
+    that the credit can be checked later.
 
   Example (owner, 2026-11-17, after `076a`): the new Desert Man tileset builds on the Mega 8-Bit Pixel Pack by Super
   Icon Ltd, and Claude Fable 5.2 redrew and refined it. The README credits both under the Super Icon Ltd entry. The
