@@ -106,7 +106,6 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         private const val CHARGE_CHANCE_DELTA = 35
         private const val CHARGE_TELL_DRIFT_SPEED = 0.5f
 
-        private const val PANIC_HEALTH_RATIO = 0.25f
         private const val PANIC_TELL_SCALE = 0.8f
 
         private const val CHARGE_FIRE_GAP = 0.35f
@@ -136,9 +135,10 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
 
         private const val BODY_FIXTURE_SCALE = 0.9f
 
-        private val wingUpFrames = objectMapOf(
+        private val baseWingUpFrames = objectMapOf(
             "init" pairTo gdxArrayOf(0),
             "fly" pairTo gdxArrayOf(0, 3),
+            "pant" pairTo gdxArrayOf(0, 3),
             "fire1" pairTo gdxArrayOf(2, 5, 8),
             "fire2" pairTo gdxArrayOf(0, 3),
             "charging" pairTo gdxArrayOf(0, 3),
@@ -146,10 +146,16 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
             "charge_roar" pairTo gdxArrayOf(0, 3),
             "frozen" pairTo gdxArrayOf(0)
         )
+        private val wingUpFrames = ObjectMap<String, Array<Int>>().also { map ->
+            baseWingUpFrames.forEach { entry ->
+                MechaDragonDamageStage.entries.forEach { stage -> map.put(entry.key + stage.keySuffix, entry.value) }
+            }
+        }
 
         private val animDefs = orderedMapOf(
             "init" pairTo AnimationDef(),
             "fly" pairTo AnimationDef(3, 2, 0.1f, true),
+            "pant" pairTo AnimationDef(3, 2, 0.1f, true),
             "fire1" pairTo AnimationDef(2, 5, 0.1f, false),
             "fire2" pairTo AnimationDef(3, 2, 0.1f, true),
             "turning" pairTo AnimationDef(5, 1, 0.1f, false),
@@ -159,9 +165,30 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
             "defeated" pairTo AnimationDef(2, 2, 0.1f, true),
             "frozen" pairTo AnimationDef(),
         )
+        private val untintedKeys = objectSetOf("frozen")
+        private val stagedKeys = ObjectMap<String, Array<String>>().also { map ->
+            animDefs.keys().forEach { baseKey ->
+                val keys = Array<String>()
+                MechaDragonDamageStage.entries.forEach { stage ->
+                    keys.add(if (untintedKeys.contains(baseKey)) baseKey else baseKey + stage.keySuffix)
+                }
+                map.put(baseKey, keys)
+            }
+        }
         private val regions = ObjectMap<String, TextureRegion>()
 
         private fun extractVector2(value: Any?) = (value as RectangleMapObject).rectangle.getCenter(Vector2())
+
+        private inline fun forEachAnimationKey(
+            action: (baseKey: String, key: String, stage: MechaDragonDamageStage) -> Unit
+        ) {
+            animDefs.keys().forEach { baseKey ->
+                MechaDragonDamageStage.entries.forEach { stage ->
+                    if (stage == MechaDragonDamageStage.NONE || !untintedKeys.contains(baseKey))
+                        action(baseKey, baseKey + stage.keySuffix, stage)
+                }
+            }
+        }
     }
 
     private enum class MechaDragonState { INIT, HOVER_IN_PLACE, FLY_TO_TARGET, CHARGE_TO_OTHER_SIDE, TURNING_AROUND }
@@ -225,13 +252,20 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
     private val firing: Boolean
         get() = !fireTimer.isFinished()
 
+    private val damageStage: MechaDragonDamageStage
+        get() = MechaDragonDamageStage.of(getHealthRatio())
+
     private val blockIds = OrderedSet<Int>()
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
             val atlas = services.assets.getTextureAtlas(TextureAsset.MECHA_DRAGON.source)
-            animDefs.keys().forEach { key -> regions.put(key, atlas.findRegion("$TAG/$key")) }
+            val panicAtlas = services.assets.getTextureAtlas(TextureAsset.MECHA_DRAGON_2.source)
+            forEachAnimationKey { _, key, stage ->
+                val stageAtlas = if (stage == MechaDragonDamageStage.PANIC) panicAtlas else atlas
+                regions.put(key, stageAtlas.findRegion("$TAG/$key"))
+            }
         }
         if (stateTimers.isEmpty) stateTimers.putAll(
             MechaDragonState.INIT pairTo Timer(INIT_DUR),
@@ -384,7 +418,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
                 return@add
             }
 
-            if (!panic && currentState != MechaDragonState.INIT && getHealthRatio() <= PANIC_HEALTH_RATIO) {
+            if (!panic && currentState != MechaDragonState.INIT && damageStage == MechaDragonDamageStage.PANIC) {
                 GameLogger.debug(TAG, "update(): panic")
                 panic = true
                 requestToPlaySound(SoundAsset.MM2_MECHA_DRAGON_SOUND, false)
@@ -650,7 +684,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         .animator(
             AnimatorBuilder()
                 .setKeySupplier {
-                    if (defeated) "defeated" else if (frozen) "frozen" else when (currentState) {
+                    val baseKey = if (defeated) "defeated" else if (frozen) "frozen" else when (currentState) {
                         MechaDragonState.INIT -> if (isTargetReached(currentTarget)) "init" else "fly"
                         MechaDragonState.CHARGE_TO_OTHER_SIDE -> when {
                             chargeState == ProcessState.BEGIN -> "fly"
@@ -661,14 +695,16 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
                         MechaDragonState.TURNING_AROUND -> "turning"
                         else -> when {
                             firing -> if (fireTimer.time <= FIRE_TIME) "fire1" else "fire2"
+                            currentState == MechaDragonState.HOVER_IN_PLACE &&
+                                damageStage != MechaDragonDamageStage.NONE -> "pant"
                             else -> "fly"
                         }
                     }
+                    stagedKeys[baseKey][damageStage.ordinal]
                 }
                 .applyToAnimations { animations ->
-                    animDefs.forEach { entry ->
-                        val key = entry.key
-                        val (rows, cols, durations, loop) = entry.value
+                    forEachAnimationKey { baseKey, key, _ ->
+                        val (rows, cols, durations, loop) = animDefs[baseKey]
                         try {
                             animations.put(key, Animation(regions[key], rows, cols, durations, loop))
                         } catch (e: Exception) {
@@ -775,10 +811,10 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
     private fun getRoomSideOf(target: Vector2) = if (target.x < roomCenter.x) RoomSide.LEFT else RoomSide.RIGHT
 
     private fun spitFireballs() {
-        val fireballsToLaunch = when {
-            getHealthRatio() > 0.5f -> 1
-            getHealthRatio() > 0.25f -> 2
-            else -> 3
+        val fireballsToLaunch = when (damageStage) {
+            MechaDragonDamageStage.NONE -> 1
+            MechaDragonDamageStage.HURT -> 2
+            MechaDragonDamageStage.PANIC -> 3
         }
 
         for (i in 0 until fireballsToLaunch) {
