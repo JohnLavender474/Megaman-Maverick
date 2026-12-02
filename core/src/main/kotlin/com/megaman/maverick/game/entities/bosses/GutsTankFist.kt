@@ -47,6 +47,7 @@ import com.megaman.maverick.game.entities.bosses.GutsTank.GutsTankAttackState
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.contracts.IProjectileEntity
+import com.megaman.maverick.game.entities.contracts.IShieldPassThrough
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.enemies.HeliMet
 import com.megaman.maverick.game.entities.enemies.Met
@@ -65,7 +66,7 @@ import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 
 class GutsTankFist(services: MegaServices) : AbstractEnemy(services, dmgDuration = DAMAGE_DURATION, size = Size.MEDIUM),
-    IChildEntity, IDrawableShapesEntity, IFaceable {
+    IChildEntity, IDrawableShapesEntity, IFaceable, IShieldPassThrough {
 
     enum class GutsTankFistState { ATTACHED, LAUNCHED, RETURNING }
 
@@ -310,4 +311,6 @@ class GutsTankFist(services: MegaServices) : AbstractEnemy(services, dmgDuration
         val animator = Animator(keySupplier, animations)
         return AnimationsComponent(this, animator)
     }
+
+    override fun letsShotThroughShield(shot: IProjectileEntity) = shot.owner is GutsTank
 }

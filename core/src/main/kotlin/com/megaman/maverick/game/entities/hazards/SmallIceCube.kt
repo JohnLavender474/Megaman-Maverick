@@ -49,7 +49,7 @@ import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.*
 
-class SmallIceCube(services: MegaServices) : AbstractProjectile(services), IFreezerEntity {
+class SmallIceCube(services: MegaServices) : AbstractProjectile(services), IFreezerEntity, IPassesThroughAbstractBlocks {
 
     companion object {
         const val TAG = "SmallIceCube"
