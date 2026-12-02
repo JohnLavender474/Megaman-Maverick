@@ -14,7 +14,7 @@ def test_closed_is_done():
 
 
 def test_open_follows_label():
-    assert desired_status("OPEN", None, {"status:idea", "O1"}) == "Idea"
+    assert desired_status("OPEN", None, {"status:idea", "item"}) == "Idea"
     assert desired_status("OPEN", None, {"status:active"}) == "In progress"
     assert desired_status("OPEN", None, {"status:review"}) == "In review"
 

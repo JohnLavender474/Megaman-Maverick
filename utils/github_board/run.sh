@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # GitHub board tools.
-#   ./run.sh new-item --name "..." --type feature --objectives O4,O9 [--folder <repo root>] ...
+#   ./run.sh new-item --name "..." --type feature ...
 #       Create a mega-refactor item ticket with the next free item ID (REST: works on the laptop and the web).
 #   ./run.sh sync --project <number> [--dry-run]
 #       Set the board's Status column from the status labels (GraphQL: laptop only;
