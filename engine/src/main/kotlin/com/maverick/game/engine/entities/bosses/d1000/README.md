@@ -107,4 +107,4 @@ In a volley the volley owns the clock. For each orb it runs a signal, a flight a
 - The guard sees every damager. A new hazard that the fight spawns gets a reader in `D1000TrapGuard.addLive` and, if a move spawns it later in its timeline, a line in that move's `forecast`.
 - A tuning value is a field read. Do not add an `if (hard)` or a tier branch in the body or the eye; add a column to `D1000Tuning` and fill the four rows.
 - The body falls until it hits the ground and rises at most to 0.5 tile under the ceiling; the range uses the hit box, and the ram wind-up uses the same range. At the lowest hover the body keeps the ground-pose art over the floor, and a stun at a low hover falls at once (as in X6).
-- The tests drive the public flow through `D1000Rig` (`core/src/test/.../entities/bosses/`). No reflection, no private state.
+- The tests drive the public flow through `D1000Rig` (`engine/src/test/.../entities/bosses/`). No reflection, no private state.

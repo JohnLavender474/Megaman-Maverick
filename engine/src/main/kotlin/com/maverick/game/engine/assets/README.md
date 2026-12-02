@@ -18,7 +18,7 @@ flowchart TD
 
 - `IAsset` (`name`, `source`, `assClass`) with `ITextureAsset`, `ISoundAsset` and `IMusicAsset`. An enum gives
   `name` itself.
-- The shared enums hold an entry only when shared code (`core`, `desktop-common`) names it as a constant.
+- The shared enums hold an entry only when shared code (`engine`, `desktop-common`) names it as a constant.
 - A game's enums carry the game's prefix and live in the game's module. An entry that two games use, and shared code
   does not, is in each game's enum, with the same file.
 - `TitleAssets` is what a title supplies; `GameAssets` (on the game and on `MegaServices`) joins the shared enums and

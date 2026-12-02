@@ -16,34 +16,29 @@ flowchart TD
         LD["lost-memories-desktop<br/>games/mega-man-x-lost-memories/desktop"]
     end
     DC["desktop-common<br/>DesktopRunner, launch flags"]
-    Core["core<br/>shared genre layer, host game, IGameTitle"]
-    Engine["engine<br/>Maverick Engine: ECS, world, camera"]
+    Engine["engine<br/>Maverick Engine and shared code:<br/>ECS, world, camera, host game, IGameTitle"]
     MD --> MC
     MD --> DC
     LD --> LC
     LD --> DC
-    MC --> Core
-    LC --> Core
-    DC --> Core
-    Core --> Engine
     MC --> Engine
     LC --> Engine
+    DC --> Engine
 ```
 
 `settings.gradle` holds the real list of Gradle projects and the folder of each one.
 
 | Layer | Holds | Must not hold |
 |---|---|---|
-| `engine` | Genre mechanisms with no game services: ECS, physics, camera parts, events, pathfinding | `MegaServices`, game content, the asset enums |
-| `core` | The host game `MegamanMaverickGame`, `MegaServices`, the level screen, the core screens, the base classes, the shared entities (blocks, gates, ladders, the X6 content, `MegaPlayer`, `MegamanX`), `IGameTitle` | Content that only one game uses (new code; see "Status") |
+| `engine` | Low level: genre mechanisms with no game services (ECS, physics, camera parts, events, pathfinding). Genre layer: the host game `MegamanMaverickGame`, `MegaServices`, the level screen, the core screens, the base classes, the shared entities (blocks, gates, ladders, the X6 content, `MegaPlayer`, `MegamanX`), `IGameTitle` | Content that only one game uses (new code; see "Status") |
 | `games/<game>/core` | The `IGameTitle` object, the levels, the screens, the entities and the tests of one game | Code that another game needs |
 | `games/<game>/desktop` | The launcher `main`, which calls `desktop-common` | Game logic |
 
 Rules:
 
 - Content of one game goes in its module.
-- Code that 2 games use goes in `core`.
-- A genre mechanism with no game services goes in `engine`.
+- Code that 2 games use goes in `engine`. In `engine`, a genre mechanism with no game services is low level: it
+  never reads `MegaServices`, the title or the session state (`engine/README.md`, "Layers in `engine`").
 - Promote by need, not in advance. Code moves down a layer when a second user needs it (the second game is user
   number 2). A shared abstraction waits for the third user (the rule of three). A new title hook has a real caller
   in a title.
@@ -53,25 +48,27 @@ Where new code goes:
 
 ```mermaid
 flowchart TD
-    Start["new code"] --> Q1{"Does it need MegaServices,<br/>the asset enums or game content?"}
-    Q1 -- no --> Engine["engine"]
-    Q1 -- yes --> Q2{"Do 2 or more games use it?"}
-    Q2 -- yes --> Core["core"]
-    Q2 -- no --> Game["games/&lt;game&gt;/core"]
+    Start["new code"] --> Q1{"Do 2 or more games use it?"}
+    Q1 -- no --> Game["games/&lt;game&gt;/core"]
+    Q1 -- yes --> Q2{"Does it need MegaServices,<br/>the title or the asset enums?"}
+    Q2 -- no --> Low["engine, low level"]
+    Q2 -- yes --> Genre["engine, genre layer"]
 ```
 
 Launch code (window, JVM flags, launch options) goes in `desktop-common`. A game's `desktop` module holds only its
 `main`.
 
-The 3 layers stay. `engine` and `core` do not merge: the module split is the compile-time guard that keeps game
-services out of the engine, `engine:test` stays fast, and a web build needs a platform-neutral engine. `core` sinks
-into `engine` piece by piece, when its services and its closed enums open per game.
+Item `194` (#449) merged `core` into `engine` (owner decision of 2026-12-02, which replaces the decision of
+2026-11-24 to keep the 2 modules). No module split guards the low level any more: docs and code review keep the
+layer rules of `engine/README.md`.
 
 ## Status
 
-- `maverick-core` uses the packages of `core` (`com.megaman.maverick.game.*`). A class moved between the two modules
-  keeps its package, so a TMX object name still resolves.
-- Some Maverick-only content is still in `core`, because shared code refers to it. A group moves to `maverick-core`
+- Shared code is in `com.maverick.game.engine.*`, Maverick code in `com.megaman.maverick.game.*`, Lost Memories code
+  in `com.megaman.lostmemories.*`. The package root of an import shows the layer. A class that moves between
+  `engine` and a game module changes its package; the TMX names still resolve when the title lists both roots in
+  `entityPackageRoots`.
+- Some Maverick-only content is still in `engine`, because shared code refers to it. A group moves to `maverick-core`
   when its last edge from shared code is gone. The groups (state of branches `194a`, `194b`, `194c` and `194e`, 2026-12-02):
 
   | Edge: the shared code that keeps it | Examples | Recommendation |
@@ -88,8 +85,8 @@ into `engine` piece by piece, when its services and its closed enums open per ga
   `Protoman`, their weapons and loadouts, `MaverickLevels`, `ScreenEnum` and the Maverick entities that only they
   held to `maverick-core`. `Water`, `MuzzleFlash` and `WhiteBurst` stay as genre parts.
 
-  Item `194e` (#462) replaced the 7 item classes with one `Item` class in `core` and an `ItemDef` per item that each
-  game supplies (`MaverickItems`, `LostMemoriesItems`); see `core/.../entities/items/README.md`. Then the Maverick
+  Item `194e` (#462) replaced the 7 item classes with one `Item` class in `engine` and an `ItemDef` per item that each
+  game supplies (`MaverickItems`, `LostMemoriesItems`); see `engine/.../entities/items/README.md`. Then the Maverick
   entities that only the items held moved to `maverick-core` (`PushableBlock`, `Axe`, the Precious Gem and moon sets,
   `FeetRiseSinkBlock` and the sand floors, and others).
 
@@ -99,8 +96,8 @@ into `engine` piece by piece, when its services and its closed enums open per ga
 
 ## What a title supplies
 
-A game supplies one object that implements `IGameTitle` (`core/.../titles/IGameTitle.kt`). The interface file is the
-real list of members; `core/.../titles/README.md` says when the host reads each one.
+A game supplies one object that implements `IGameTitle` (`engine/.../titles/IGameTitle.kt`). The interface file is the
+real list of members; `engine/.../titles/README.md` says when the host reads each one.
 
 | Group | Member | What it gives |
 |---|---|---|
@@ -144,7 +141,7 @@ Commands (from the repo root):
 - `./run-mega-man-x-lost-memories-debug.sh`
 - `./gradlew maverick-desktop:jar`
 - `./gradlew lost-memories-desktop:jar`
-- `./gradlew engine:test core:test core:smokeTest`
+- `./gradlew engine:test engine:smokeTest`
 - `./gradlew maverick-core:test maverick-core:smokeTest`
 - `./gradlew lost-memories-core:test lost-memories-core:smokeTest`
 
@@ -154,8 +151,8 @@ The game runs with the root `assets/` as its working folder.
 Each bundle script calls `./build-game.sh <game> <linux64|windows64|mac>`. It builds the jar, bundles it with packr
 and a JRE, and writes `game-builds/<game>/<name>-<version>-<platform>/` and its `.zip`.
 
-Each game core module has its own `test` and `smokeTest` suites. They reuse the harness of `core`:
-`EntityClassScan`, `entityConstructorsSpec` (`core/src/test/`) and `entityInitSmokeSpec` (`core/src/smokeTest/`).
+Each game core module has its own `test` and `smokeTest` suites. They reuse the harness of `engine`:
+`EntityClassScan`, `entityConstructorsSpec` (`engine/src/test/`) and `entityInitSmokeSpec` (`engine/src/smokeTest/`).
 Each `smokeTest` suite reads its own `src/smokeTest/resources/entity-tags.txt` and `known-entity-failures.txt`.
 A line in these files names a class relative to the package root of the scan (for example `bosses.MockBossA`).
 
@@ -164,7 +161,7 @@ CI (`.github/workflows/ci.yml`) runs the tests, the smoke tests and the jar task
 ## Assets
 
 - All games use the one root `assets/` folder. A game has no asset folder of its own yet.
-- The shared enums `TextureAsset`, `SoundAsset` and `MusicAsset` (`core`) hold only the entries that shared code
+- The shared enums `TextureAsset`, `SoundAsset` and `MusicAsset` (`engine`) hold only the entries that shared code
   names. Each game has its own enums with a prefix (`MaverickTextureAsset`, `LostMemoriesMusicAsset`, ...) and lists
   them in `IGameTitle.assets`. The host loads the shared entries plus the running title's entries at start
   (`GameAssets`, `MegamanMaverickGame.queueAssets()`); a game does not load the other game's entries.
@@ -193,7 +190,7 @@ for each file: copy its file and change the names.
    ```
 
 3. **`core/build.gradle`.** Copy `games/mega-man-x-lost-memories/core/build.gradle`. It gives `api` dependencies on
-   `:engine` and `:core`, the test dependencies on the test classes of `core`, and the `smokeTest` suite (headless,
+   `:engine`, the test dependencies on the test classes of `engine`, and the `smokeTest` suite (headless,
    working folder `assets/`, part of `check`).
 4. **`desktop/build.gradle`.** Copy `games/mega-man-x-lost-memories/desktop/build.gradle`. Change `ext.appName`,
    `mainClassName`, the project in `implementation project(':lost-memories-core')`, and the version key in
@@ -248,5 +245,6 @@ for each file: copy its file and change the names.
     it), a row for each module in the "Modules" table of the root `CLAUDE.md`, the run and jar commands in its
     "Build, run, test" section, and the game in "Games in this repo" of the root `README.md`.
 
-A shared class that the new game needs and that is in `maverick-core` moves to `core` (rule: code that 2 games use
-goes in `core`). Keep its package, so that the TMX names of Maverick still resolve.
+A shared class that the new game needs and that is in `maverick-core` moves to `engine` (rule: code that 2 games
+use goes in `engine`), into the same package under `com.maverick.game.engine`. The TMX names of Maverick still
+resolve, because `MaverickTitle.entityPackageRoots` lists the shared root after the Maverick root.

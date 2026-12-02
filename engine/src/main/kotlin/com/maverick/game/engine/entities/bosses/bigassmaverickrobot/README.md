@@ -78,4 +78,4 @@ flowchart TD
 - A mode changes only at a cycle end.
 - Defeat during an attack sends both hands to `DEFEATED` at once.
 - With 2 players, the boss picks the target player of a punch, slam or clap in turn by slot order, then the free hand nearest to that player; each orb of a volley takes the next live player in slot order.
-- The tests drive the public flow through `BossRig` (`core/src/test/.../entities/bosses/`).
+- The tests drive the public flow through `BossRig` (`engine/src/test/.../entities/bosses/`).

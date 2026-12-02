@@ -8,9 +8,9 @@ The research and the decisions are in ticket #462 (item `194e`, part of item `19
 
 ## Status
 
-`Item`, `ItemDef` and the shared contact effects (`ItemContacts`) are in `core`. They move to `engine` with item
-`194d`. The defs are in the games: `MaverickItems` (`maverick-core`) and `LostMemoriesItems` (`lost-memories-core`).
-The `core` tests use `TestItems`.
+`Item`, `ItemDef` and the shared contact effects (`ItemContacts`) are in `engine` (moved from `core` with item
+`194d`). The defs are in the games: `MaverickItems` (`maverick-core`) and `LostMemoriesItems` (`lost-memories-core`).
+The `engine` tests use `TestItems`.
 
 ## The parts
 

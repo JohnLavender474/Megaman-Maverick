@@ -81,7 +81,7 @@ generated JAR, you need Java 17+ on your local machine. Gradle runs on JDK 17 or
 
 ### Games in this repo
 
-The repo holds two games on the same engine (`engine/`) and the same shared code (`core/`). Each game has its own
+The repo holds two games on the same engine and shared code (`engine/`). Each game has its own
 folder in `games/`:
 
 - `games/mega-man-maverick/`: Mega Man Maverick.
@@ -483,11 +483,10 @@ This project was first generated with the GDX Liftoff template.
 
 ### Modules
 
-- `engine`: The "Maverick Engine", a custom ECS engine for Mega Man-like games.
-- `core`: The shared game layer of all games (host game, level screen, base classes, shared entities). Depends on
-  `engine`.
+- `engine`: The "Maverick Engine", a custom ECS engine for Mega Man-like games, and the shared game layer of all
+  games (host game, level screen, base classes, shared entities).
 - `desktop-common`: The shared desktop launcher (LWJGL3 window, launch flags).
-- `maverick-core` (`games/mega-man-maverick/core`): The Maverick-only content. Depends on `core`.
+- `maverick-core` (`games/mega-man-maverick/core`): The Maverick-only content. Depends on `engine`.
 - `maverick-desktop` (`games/mega-man-maverick/desktop`): The Maverick desktop launcher; was called `lwjgl3`, and
   'desktop' before that.
 - `lost-memories-core` and `lost-memories-desktop` (`games/mega-man-x-lost-memories/`): Mega Man X: Lost Memories.
@@ -512,11 +511,11 @@ Useful Gradle tasks and flags:
   `games/mega-man-maverick/desktop/build/libs`.
 - `maverick-desktop:run`: starts Mega Man Maverick.
 - `lost-memories-desktop:jar` and `lost-memories-desktop:run`: the same for Mega Man X: Lost Memories.
-- `test`: runs the unit tests of every module (`engine:test`, `core:test`, `maverick-core:test`,
+- `test`: runs the unit tests of every module (`engine:test`, `maverick-core:test`,
   `lost-memories-core:test`).
-- `core:smokeTest`, `maverick-core:smokeTest`, `lost-memories-core:smokeTest`: build every entity class of the module
+- `engine:smokeTest`, `maverick-core:smokeTest`, `lost-memories-core:smokeTest`: build every entity class of the module
   headless and check its sprite regions.
 
 Note that most tasks that are not specific to a single project can be run with `name:` prefix, where the `name` should 
-be replaced with the ID of a specific project. For example, `core:clean` removes `build` folder only from the `core` 
+be replaced with the ID of a specific project. For example, `engine:clean` removes `build` folder only from the `engine` 
 project.

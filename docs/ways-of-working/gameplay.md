@@ -71,7 +71,7 @@ or before you write play checks or hand over a play test.
   boss change was too slow.)
 
 - **No JAR build during a play test round.** After the play checks are handed over, a fix runs only the unit tests
-  (`engine:test`, `core:test`, and the `test` of the game module), and only when the owner says no game runs from the
+  (`engine:test` and the `test` of the game module), and only when the owner says no game runs from the
   worktree. Do not run a jar task (`maverick-desktop:jar`, `lost-memories-desktop:jar`):
   the owner's next launch compiles the change. The full automated checks run once, when the round closes. (Owner,
   2026-11-14, branch `024a`: the play test already covers the JAR build.)

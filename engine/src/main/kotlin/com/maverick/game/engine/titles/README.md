@@ -62,7 +62,7 @@ flowchart TD
 ## Levels
 
 A `LevelDefinition` is data. Its `name` is its key in the title's `levels` map and in the save file. Its `type` is a
-string that only the title reads, through the hooks of `ILevelRegistry`; core code never compares a type. Its
+string that only the title reads, through the hooks of `ILevelRegistry`; shared code never compares a type. Its
 `screenOnCompletion` gives a screen key.
 
 Content that two titles share is a function that builds the definition, with the parts that differ as parameters (for
@@ -81,17 +81,17 @@ object ExampleTitle : IGameTitle {
 
 The host registers the core screens (`CoreScreenKeys`: the level screen, game over, keyboard and controller settings),
 because a game of the genre needs them whatever the title. Then it builds each screen of `screenFactories`. A title key
-that is the key of a core screen throws at `postCreate()`. Core code goes to a title screen only through a screen exit
+that is the key of a core screen throws at `postCreate()`. Shared code goes to a title screen only through a screen exit
 of the title, never through a `ScreenEnum` key.
 
 ## Entities
 
 A title lists its entity package roots in order. A title with its own entities puts its own root first and then
-`EntityClassResolver.CORE_PACKAGE_ROOT`, so that its maps can also name core classes (a gate, a block, a ladder).
+`EntityClassResolver.CORE_PACKAGE_ROOT`, so that its maps can also name shared classes (a gate, a block, a ladder).
 The class of a map object is `<root>.<packageSuffix of the layer's EntityType>.<name>`; the first root that has the
 class wins. Items have no class of their own: a title lists its `ItemDef`s in `itemDefs`, and an object of the `items`
 layer names the def (`entities/items/README.md`). Each title module has its own smoke and constructor tests, which
-reuse the core harness with an `EntityClassScan` of the module's root and the title's item defs.
+reuse the shared harness with an `EntityClassScan` of the module's root and the title's item defs.
 
 ## Rules
 

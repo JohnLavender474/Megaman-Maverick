@@ -27,17 +27,17 @@ flowchart LR
 It reuses the Maverick host game and the shared engine. An `IGameTitle` (`LostMemoriesTitle`)
 gives the parts that differ: the save file names, the levels, the screens, the start screen and the screen
 exits.
-See `core/src/main/kotlin/com/megaman/maverick/game/titles/README.md`.
+See `engine/src/main/kotlin/com/maverick/game/engine/titles/README.md`.
 
 ## Modules
 
 | Gradle project | Folder | Purpose |
 |---|---|---|
-| `lost-memories-core` | `core/` | The title, its levels, its screens and its mock entities (package `com.megaman.lostmemories`), with its own `test` and `smokeTest` suites. Depends on `:engine` and `:core`. |
+| `lost-memories-core` | `core/` | The title, its levels, its screens and its mock entities (package `com.megaman.lostmemories`), with its own `test` and `smokeTest` suites. Depends on `:engine`. |
 | `lost-memories-desktop` | `desktop/` | The desktop launcher `LostMemoriesLauncher`. Depends on `:desktop-common` and `:lost-memories-core`. |
 
 The mock entities are in `com.megaman.lostmemories.entities.<packageSuffix>`. `LostMemoriesTitle.entityPackageRoots`
-lists this root first and then the core root, so the maps can name both. The 2 mock maps are
+lists this root first and then the shared root (`com.maverick.game.engine.entities`), so the maps can name both. The 2 mock maps are
 `assets/tiled_maps/tmx/LostMemoriesMock1_16x14_v1.tmx` and `LostMemoriesMock2_16x14_v1.tmx`.
 
 The multi-game setup, and how to add a game, are in `games/README.md`.

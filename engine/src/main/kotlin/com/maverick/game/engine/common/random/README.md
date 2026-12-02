@@ -1,6 +1,6 @@
 # Random source
 
-Every random value in `engine/` and `core/` comes from one `GameRandom` per session. A test or a later replay can
+Every random value in `engine/` and the game modules comes from one `GameRandom` per session. A test or a later replay can
 then fix the seed, or give its own source, and get the same values again.
 
 ## Parts
@@ -26,7 +26,7 @@ flowchart LR
   them. It resolves types, so it also sees a call with no receiver (`shuffle()` in an `Array` subclass or in
   `with(array)`) and a call with an argument (`list.shuffle(rng)`). `config/detekt/detekt.yml` holds the list.
 - A new way to make a random value (a new library call) goes into that list, with a line in the fixture
-  `core/src/detektFixture/`. `core:verifyRandomRule` checks the rule against the fixture; after a deliberate change,
+  `engine/src/detektFixture/`. `engine:verifyRandomRule` checks the rule against the fixture; after a deliberate change,
   run it once with `-PupdateRandomRuleFixture` and read the diff of `expected-findings.txt`.
 - Only the game makes the session source: `SeededRandom(...)` is also on the list, and its one call in
   `MegamanMaverickGame` has `@Suppress("ForbiddenMethodCall")`.

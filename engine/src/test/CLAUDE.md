@@ -1,14 +1,14 @@
-# Tests in `core`
+# Tests in `engine`
 
 ## Run
 
-- Run with a time limit: `timeout 900 ./gradlew core:test --console=plain`. An `OutOfMemoryError` can kill the Kotest thread, and the run then hangs with no output. A full run takes 5 to 9 minutes on the owner's laptop (2026-12-01).
-- `--tests` filters find no Kotest tests here. Run the full task, and read the results in `core/build/test-results/test/*.xml`.
+- Run with a time limit: `timeout 900 ./gradlew engine:test --console=plain`. An `OutOfMemoryError` can kill the Kotest thread, and the run then hangs with no output. A full run takes 5 to 9 minutes on the owner's laptop (2026-12-01).
+- `--tests` filters find no Kotest tests here. Run the full task, and read the results in `engine/build/test-results/test/*.xml`.
 
 ## Do not
 
 - Do not call code that needs the LibGDX natives. They are not loaded, and the call throws `UnsatisfiedLinkError`. Example: `OrthographicCamera.update()` calls `Matrix4.prj`. Set `camera.position` and the viewport fields, and do not call `update()`: `CameraView` reads those fields.
-- Do not make many calls to a MockK mock. MockK keeps each call with a full stack trace, and a mock held in a static field keeps them for the whole run. The test heap is 1 GB (`core/build.gradle`). A spec with many steps can call `clearAllMocks(answers = false)` in `afterEach` to drop the recorded calls and keep the stubs (`ProtomanTest`). Example: each spawn of `QuickSand` reads a mocked `Texture` for each 1-tile cell, and the regions are static, so keep test sand small.
+- Do not make many calls to a MockK mock. MockK keeps each call with a full stack trace, and a mock held in a static field keeps them for the whole run. The test heap is 1 GB (`engine/build.gradle`). A spec with many steps can call `clearAllMocks(answers = false)` in `afterEach` to drop the recorded calls and keep the stubs (`ProtomanTest`). Example: each spawn of `QuickSand` reads a mocked `Texture` for each 1-tile cell, and the regions are static, so keep test sand small.
 - Do not rely on state that an earlier spec left. MockK `1.14.11` keeps every mock for the whole run, so `ProjectConfig` (`io/kotest/provided/`) cleans up after each spec: it clears the answers, child mocks and recorded calls of every mock except the `Texture`, `TextureRegion` and `TextureAtlas` mocks (the companion region caches keep those), and it removes every entity from `MegaGameEntities`. After each test it reclaims the `GameObjectPools` scratch, as the game does at each frame end. An answer that captures a rig or an entity kept that whole test world alive before this cleanup.
 
 ## What the test setup does not do
