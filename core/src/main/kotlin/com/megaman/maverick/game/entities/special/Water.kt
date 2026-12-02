@@ -34,8 +34,8 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.blocks.WoodCrate
 import com.megaman.maverick.game.entities.contracts.IProjectileEntity
+import com.megaman.maverick.game.entities.contracts.ISilentSplash
 import com.megaman.maverick.game.entities.contracts.IWater
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.decorations.Splash.SplashType
@@ -152,7 +152,7 @@ class Water(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
         return entity.getType() != EntityType.PROJECTILE || (entity as IProjectileEntity).owner.asPlayer == null
     }
 
-    override fun doMakeSplashSound(fixture: IFixture) = splashSound && fixture.getEntity() !is WoodCrate
+    override fun doMakeSplashSound(fixture: IFixture) = splashSound && fixture.getEntity() !is ISilentSplash
 
     override fun getSplashType(fixture: IFixture) = SplashType.BLUE
 
