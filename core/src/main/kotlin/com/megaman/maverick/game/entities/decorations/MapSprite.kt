@@ -55,7 +55,7 @@ class MapSprite(services: MegaServices) : MegaGameEntity(services), ISpritesEnti
         )
         val source = TEXTURE_ASSET_PREFIX + atlas
         if (!services.assets.isLoaded(source, TextureAtlas::class.java)) throw IllegalArgumentException(
-            "$where: no atlas $source is loaded: use the file name of a TextureAsset"
+            "$where: no atlas $source is loaded: use the file name of a texture asset of the shared list or of the title's list (IGameTitle.assets)"
         )
         return services.assets.getTextureAtlas(source).findRegion(region)
             ?: throw IllegalArgumentException("$where: region $region is not in atlas $atlas")
