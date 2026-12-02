@@ -1,6 +1,7 @@
 blocks.AnimatedBlock: AnimatedBlock,Block
 blocks.AsteroidSpawnersBlock: AsteroidSpawnersBlock,Block
 blocks.BreakableBlock: BreakableBlock,Block
+blocks.BreakableIce: BreakableIce,Block
 blocks.CollideDownOnlyBlock: CollideDownOnlyBlock,Block
 blocks.ConveyorBelt: ConveyorBelt,Block
 blocks.CrumblingBlock: CrumblingBlock,Block
@@ -13,6 +14,7 @@ blocks.GearTrolley: GearTrolley,Block
 blocks.GoldBlock: GoldBlock,Block
 blocks.GravityBlock: GravityBlock
 blocks.GroundSlideBlocker: GroundSlideBlocker,Block,AbstractBlock
+blocks.IceBlock: IceBlock,Block
 blocks.InfernoChainPlatform: InfernoChainPlatform,Block
 blocks.InfernoIceBlock: InfernoIceBlock,Block
 blocks.Lift: Lift,Block
@@ -23,6 +25,7 @@ blocks.SMB3_GoldBreakableBlock: SMB3_GoldBreakableBlock,Block
 blocks.SteamRoller: SteamRoller
 blocks.SwingingPlatform: SwingingPlatform,Block
 blocks.SwitchGate: SwitchGate,Block
+blocks.WoodCrate: WoodCrate,Block
 blocks.WoodPlank: WoodPlank,Block
 bosses.BigAssMaverickRobot: BigAssMaverickRobot
 bosses.BigAssMaverickRobotBody: BigAssMaverickRobotBody
@@ -50,6 +53,7 @@ decorations.KoopaShellTrailSprite: KoopaShellTrailSprite
 decorations.MockingByteNest: MockingByteNest
 decorations.PunkCityLampPostBlock: PunkCityLampPostBlock,Block
 decorations.PunkCityLampPost: PunkCityLampPost
+decorations.Snow: Snow
 decorations.StarknerTrailSprite: StarknerTrailSprite
 decorations.SteamVent: SteamVent
 decorations.WarningSign: WarningSign
@@ -202,6 +206,7 @@ hazards.PreciousCubeChute: PreciousCubeChute
 hazards.PreciousSpike: PreciousSpike
 hazards.RisingLavaRiver: RisingLavaRiver
 hazards.SaucerRay: SaucerRay
+hazards.Saw: Saw
 hazards.SeaMine: SeaMine
 hazards.SpikeBall: SpikeBall
 hazards.Spike: Spike
@@ -231,6 +236,7 @@ projectiles.DeathBomb: DeathBomb
 projectiles.DuoBall: DuoBall
 projectiles.ElecBall: ElecBall
 projectiles.ElectricBall: ElectricBall
+projectiles.FallingIcicle: FallingIcicle
 projectiles.FireMetFlame: FireMetFlame
 projectiles.GroundPebble: GroundPebble
 projectiles.HomingMissile: HomingMissile
@@ -252,11 +258,13 @@ projectiles.SealionBall: SealionBall
 projectiles.SigmaRatElectricBall: SigmaRatElectricBall
 projectiles.SmallGreenMissile: SmallGreenMissile
 projectiles.SniperJoeShield: SniperJoeShield
+projectiles.Snowball: Snowball
 projectiles.Snowhead: Snowhead
 projectiles.SphinxBall: SphinxBall
 projectiles.SpiderWeb: SpiderWeb
 projectiles.SubmarineMissile: SubmarineMissile
 projectiles.SuperCoolActionStarWarsSpaceLazer: SuperCoolActionStarWarsSpaceLazer
+projectiles.TeardropBlast: TeardropBlast
 projectiles.TimberWalkerChipWave: TimberWalkerChipWave
 projectiles.TimberWalkerLog: TimberWalkerLog
 projectiles.ToxicGoopShot: ToxicGoopShot
@@ -326,6 +334,7 @@ explosions.CaveRockExplosion: CaveRockExplosion
 explosions.ExplosionField: ExplosionField
 explosions.MagmaGoopExplosion: MagmaGoopExplosion
 explosions.SigmaRatElectricBallExplosion: SigmaRatElectricBallExplosion
+explosions.SnowballExplosion: SnowballExplosion
 explosions.SpreadExplosion: SpreadExplosion
 explosions.ToxicGoopSplash: ToxicGoopSplash
 projectiles.MagmaPellet: MagmaPellet

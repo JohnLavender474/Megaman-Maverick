@@ -1,11 +1,9 @@
 blocks.AbstractBlock: AbstractBlock,Block
 blocks.Block: Block
-blocks.BreakableIce: BreakableIce,Block
 blocks.CameraEdgeBlock: CameraEdgeBlock,Block,AbstractBlock
 blocks.CeilingPolygonBlock: CeilingPolygonBlock,Block
 blocks.FeetRiseSinkBlock: FeetRiseSinkBlock,Block
 blocks.GroundSlope: GroundSlope,Block
-blocks.IceBlock: IceBlock,Block
 blocks.LadderTop: LadderTop,Block
 blocks.PreciousBlock: PreciousBlock,Block
 blocks.PrivateSandFloor: PrivateSandFloor,Block
@@ -16,7 +14,6 @@ blocks.SabreBlock: SabreBlock,Block
 blocks.SharedSandFloor: SharedSandFloor,Block
 blocks.ShieldBlock: ShieldBlock,Block
 blocks.ShieldEntity: ShieldEntity
-blocks.WoodCrate: WoodCrate,Block
 bosses.D1000Core: D1000Core
 bosses.D1000: D1000
 bosses.GutsTankFist: GutsTankFist
@@ -37,7 +34,6 @@ decorations.GravitySwitchAura: GravitySwitchAura
 decorations.MapSprite: MapSprite
 decorations.MuzzleFlash: MuzzleFlash
 decorations.SlashDissipation: SlashDissipation
-decorations.Snow: Snow
 decorations.Splash: Splash
 decorations.UnderWaterBubble: UnderWaterBubble
 decorations.Whack: Whack
@@ -63,7 +59,6 @@ explosions.IceShard: IceShard
 explosions.MagmaExplosion: MagmaExplosion
 explosions.ReactorExplosion: ReactorExplosion
 explosions.SmokePuff: SmokePuff
-explosions.SnowballExplosion: SnowballExplosion
 explosions.StarExplosion: StarExplosion
 explosions.TubeBeamExplosion: TubeBeamExplosion
 hazards.AcidGoop: AcidGoop
@@ -75,7 +70,6 @@ hazards.FireballBar: FireballBar
 hazards.FlameThrower: FlameThrower
 hazards.MagmaFlame: MagmaFlame
 hazards.MetHelmet: MetHelmet
-hazards.Saw: Saw
 hazards.SmallIceCube: SmallIceCube
 hazards.TubeBeamerV2: TubeBeamerV2
 hazards.ViewEdgeHazard: ViewEdgeHazard
@@ -96,7 +90,6 @@ projectiles.ChargedShot: ChargedShot
 projectiles.D1000Bomb: D1000Bomb
 projectiles.EnemyShot: EnemyShot
 projectiles.ExplodingBall: ExplodingBall
-projectiles.FallingIcicle: FallingIcicle
 projectiles.Fireball: Fireball
 projectiles.FireWall: FireWall
 projectiles.GreenPelletBlast: GreenPelletBlast
@@ -114,9 +107,7 @@ projectiles.ReactorManProjectile: ReactorManProjectile
 projectiles.RocketBomb: RocketBomb
 projectiles.SharpStar: SharpStar
 projectiles.SlashWave: SlashWave
-projectiles.Snowball: Snowball
 projectiles.SpitFireball: SpitFireball
-projectiles.TeardropBlast: TeardropBlast
 protoman.Protoman: Protoman
 sensors.Death: Death
 sensors.Gate: Gate
