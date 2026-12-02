@@ -34,6 +34,7 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
+import com.megaman.maverick.game.entities.contracts.ISuppressesEnemyItemDrop
 import com.megaman.maverick.game.entities.depleteHealth
 import com.megaman.maverick.game.entities.feetFixture
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
@@ -44,7 +45,8 @@ import com.megaman.maverick.game.utils.misc.HeadUtils
 import com.megaman.maverick.game.world.body.*
 import kotlin.math.abs
 
-class CartV2(services: MegaServices) : Block(services), ISpritesEntity, IAnimatedEntity, IFaceable {
+class CartV2(services: MegaServices) : Block(services), ISpritesEntity, IAnimatedEntity, IFaceable,
+    ISuppressesEnemyItemDrop {
 
     companion object {
         const val TAG = "CartV2"
@@ -147,11 +149,17 @@ class CartV2(services: MegaServices) : Block(services), ISpritesEntity, IAnimate
         leftFixture.bodyAttachmentPosition = Position.CENTER_LEFT
         leftFixture.putProperty(ConstKeys.SIDE, ConstKeys.LEFT)
         leftFixture.setReceiver(Receivers.HIT_BY_BODY) { entity, _ ->
-            if (moving && entity is AbstractEnemy) entity.depleteHealth()
+            if (moving && entity is AbstractEnemy) {
+                entity.recordKiller(this)
+                entity.depleteHealth()
+            }
         }
         leftFixture.setReceiver(Receivers.HIT_BY_SIDE) { fixture, _ ->
             val entity = fixture.getEntity()
-            if (moving && entity is AbstractEnemy) entity.depleteHealth()
+            if (moving && entity is AbstractEnemy) {
+                entity.recordKiller(this)
+                entity.depleteHealth()
+            }
         }
         body.addFixture(leftFixture)
         leftFixture.drawingColor = Color.YELLOW
@@ -163,11 +171,17 @@ class CartV2(services: MegaServices) : Block(services), ISpritesEntity, IAnimate
         rightFixture.bodyAttachmentPosition = Position.CENTER_RIGHT
         rightFixture.putProperty(ConstKeys.SIDE, ConstKeys.RIGHT)
         rightFixture.setReceiver(Receivers.HIT_BY_BODY) { entity, _ ->
-            if (moving && entity is AbstractEnemy) entity.depleteHealth()
+            if (moving && entity is AbstractEnemy) {
+                entity.recordKiller(this)
+                entity.depleteHealth()
+            }
         }
         rightFixture.setReceiver(Receivers.HIT_BY_SIDE) { fixture, _ ->
             val entity = fixture.getEntity()
-            if (moving && entity is AbstractEnemy) entity.depleteHealth()
+            if (moving && entity is AbstractEnemy) {
+                entity.recordKiller(this)
+                entity.depleteHealth()
+            }
         }
         body.addFixture(rightFixture)
         rightFixture.drawingColor = Color.YELLOW
