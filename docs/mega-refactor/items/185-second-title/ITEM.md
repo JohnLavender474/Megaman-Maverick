@@ -5,7 +5,7 @@
 - Objectives: `O1`, `O7`, `O8`
 - Depends on: none
 - Related: `001` (`001b` host contract), `021`, `032`, `072`, `081`, `181`
-- Branches: `mega-refactor-185a-lost-memories-launcher` (merged 2026-11-23), `mega-refactor-185b-game-builds` (merged 2026-11-23), `mega-refactor-185c-games-layout` (active, 2026-11-24), `mega-refactor-185d-game-assets` (blocked by `185c`, #435)
+- Branches: `mega-refactor-185a-lost-memories-launcher` (merged 2026-11-23), `mega-refactor-185b-game-builds` (merged 2026-11-23), `mega-refactor-185c-games-layout` (merged 2026-12-02, #434), `mega-refactor-185d-game-assets` (planned, #435)
 
 ## Goal
 

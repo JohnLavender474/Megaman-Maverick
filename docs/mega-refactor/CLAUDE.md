@@ -330,16 +330,18 @@ makes sure that **every** manual check in the contract will compile, launch and 
    play-check validator, the reviewer runs it in place of the command and level checks below.
 3. The review covers the branch diff (bugs, behavior that the contract does not name as a change,
    and the rules of `docs/CODE_STYLE.md`) and each manual check. For each check, it makes sure that:
-   - the command is valid: the `--level` is a `LevelDefinition` entry, the `--room` is a room in
+   - the command is valid: the `--level` is a `name` in the `levels` map of the title of the run script (`MaverickLevels`,
+     `LostMemoriesLevels`), the `--room` is a room in
      the live TMX file of that level and has a player spawn inside it, and each other option value
      (for example `--weapons`) is a valid name;
    - the level loads: each layer name has a builder or is skipped on purpose, each spawner `name`
-     matches a class in the package of the layer's `EntityType`, the required spawn properties
+     matches a class `<root>.<packageSuffix>.<name>` under one of the title's `entityPackageRoots`,
+     with the `packageSuffix` of the layer's `EntityType`, the required spawn properties
      are present with the correct types, object references point to objects that exist, and the
      rooms have painted `tiles`;
    - the code that the check runs does not throw at start: new or changed entities get through
-     `init()` and `onSpawn()` with the spawn properties of the map (`core:smokeTest` covers only
-     `init()`), and new code on the level start path has no missing asset or bad cast;
+     `init()` and `onSpawn()` with the spawn properties of the map (the `smokeTest` suites of `core`,
+     `maverick-core` and `lost-memories-core` cover only `init()`), and new code on the level start path has no missing asset or bad cast;
    - the check can show what it says: the room holds the entities and the setup that the check
      describes, and the expected result follows from the code.
 4. Fix each real finding, run the automated checks again, and review the fixed parts again.
@@ -482,8 +484,8 @@ A manual check is faster and easier to repeat in a small room made for it than i
 Use targeted test maps for the manual checks in a branch contract where it is practical.
 
 - **One test map per item:** `assets/tiled_maps/tmx/RefactorTest<id>.tmx` (for example
-  `RefactorTest029.tmx`), with a `LevelDefinition` entry `REFACTOR_TEST_<id>` of type
-  `TEST_LEVEL`. Each check gets its own room with a short descriptive room name, so that
+  `RefactorTest029.tmx`), with a `LevelDefinition` `val REFACTOR_TEST_<id>` in `MaverickLevels` (and in
+  `MaverickLevels.all`), with type `MaverickLevelTypes.TEST_LEVEL`. Each check gets its own room with a short descriptive room name, so that
   `--level REFACTOR_TEST_<id> --room <name>` goes straight to it. Several branches of the item add
   rooms to the same map.
 - **Who builds it:** a subagent builds or edits the map with the `level-builder` skill, as a plan
@@ -513,7 +515,8 @@ Use targeted test maps for the manual checks in a branch contract where it is pr
   flags. A failure in a simple setup is easier to read, and it can make a complex check pointless.
 - **Test-only entities:** if no existing entity can trigger a behavior in a small room (for
   example a boss attack), the branch can add a small test entity. Its name starts with `Test`
-  (for example `TestStunPulser`), it goes in the package of its `EntityType`, and only test maps
+  (for example `TestStunPulser`), it goes in the package of its `EntityType`, in the module of the game whose test map uses
+  it (`maverick-core` for a `RefactorTest<id>.tmx`), with a line in that module's `entity-tags.txt`, and only test maps
   use it. Log it in the branch process log. A test entity must not change any real level.
 - **Real levels stay in the contract** where the behavior depends on real level content or on the
   level type (for example a `MARIO_LEVEL` sound), and as one short sanity pass of a real stage.
@@ -542,7 +545,7 @@ Use targeted test maps for the manual checks in a branch contract where it is pr
   room before the boss room: the room that holds the boss `Gate` (a `game_rooms` object with the
   property `event=boss` is the boss room). If that room has no player spawn, give the nearest room
   before it that has one, and say so. Do not name the boss room in the command or next to it. Find
-  the rooms in the live TMX file that `LevelDefinition` names.
+  the rooms in the live TMX file that the level's `tmxMapSource` names.
 - A check that fights a boss adds `--heartTanks all --healthTanks all`, so the owner has the
   most health and can finish the fight (owner decision, 2026-11-10). With either option the game
   does not write the save file. Leave the options out only when the check is about health, heart

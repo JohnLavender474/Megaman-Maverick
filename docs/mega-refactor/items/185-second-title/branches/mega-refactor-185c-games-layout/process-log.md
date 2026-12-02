@@ -2,11 +2,11 @@
 
 ## Status
 
-- State: review
+- State: merged
 - Ticket: #239
 - Goal: layout `engine`, `core`, `games/mega-man-maverick`, `games/mega-man-x-lost-memories`; title seams; fully playable Lost Memories mock game; Maverick unchanged
 - Done: plan steps 1 to 7 (code, docs, review before the play test)
-- Next: owner diff review in the pull request, then the squash merge into `master`
+- Next: none (merged 2026-12-02, #434, squash `9acbc4100`)
 - Blocked: none
 
 ## Entries
@@ -102,3 +102,7 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
 ## 2026-12-02 (185d TODOs)
 
 - Owner asked for ticket `185d` (#435, an asset folder per game, folder prepared on `master`) and `TODO`s at the code that the split changes: `MegamanMaverickGame.queueAssets()`, `LostMemoriesLauncher` (icon), both game desktop `build.gradle` files (resources, `workingDir`), `build-game.sh` (packr `--resources`); `games/README.md` points to `185d`. Comments only, no build.
+
+## 2026-12-02 (merge)
+
+- Owner merged #434 (squash `9acbc4100`). Merge tasks of `docs/TODO.md` done on `master`. No backlog or bug candidates.

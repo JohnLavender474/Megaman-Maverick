@@ -3404,3 +3404,14 @@ newest entry at the bottom.
   date when modules change (`185c` renames `lwjgl3` and adds game modules). Owner accepted the recommendation.
 - Contract check: not needed (docs only).
 - Follow-up: none.
+
+## 2026-12-02 — mega-refactor-185c-games-layout
+
+- Summary: merged (#434, squash `9acbc4100`). New layout: `engine`, `core` (shared genre layer), and one `core` and
+  `desktop` module per game in `games/`; `lwjgl3` is now `maverick-desktop`. Title seams on `IGameTitle` (levels as
+  data, screen factories and exits, entity package roots, preset backgrounds, boss music, damage hooks). Maverick-only
+  content moved to `maverick-core`. Lost Memories: title menu, level picker, 2 mock levels and the X6 intro. Module
+  READMEs for `engine` and `core`, and the steps to add a game in `games/README.md`. The branch merge tasks updated the
+  master-only docs (`docs/mega-refactor/CLAUDE.md`, `O2`, `O4`, `O7`).
+- Contract check: CI green; owner play test passed (11 checks); owner diff review in #434.
+- Follow-up: `185d` (#435, an asset folder per game) is now planned. Item `185` stays active.

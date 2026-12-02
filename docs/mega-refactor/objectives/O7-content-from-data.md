@@ -44,7 +44,7 @@ Level authors and other developers build and change content from data and tools,
 
 - Rule: new code does not check which level is running. A level describes itself with traits.
 - Problem: `P3`
-- Check: search for `LevelDefinition.` comparisons in gameplay code.
+- Check: search for comparisons with a level `val` (`MaverickLevels.<NAME>`) or a level `name` in gameplay code.
 - Applies: `always-on`
 - Active: `now`
 - Strength: `preference` (owner, 2026-11-10)
@@ -57,7 +57,7 @@ Audit of `master` at `30d88f0b7`, 2026-11-01. Counts are `grep` or script result
 |------|-------|----------|--------------|
 | `O7-R1` | `broken` (waiting) | No registry exists. 5 paths turn a map name into a class: `SpawnersLayerBuilder.kt:76` through `MegaEntityFactory.kt:49`, `SensorsLayerBuilder.kt:30`, `GauntletMaster.kt:143`, `HeartTank.kt:143-146`, `GameEntityUtils.kt:123`. | `021` |
 | `O7-R2` | `broken` (waiting) | No schema type exists. `spawnProps` reads: 1413 lines in 416 files. `propertyTypes` in the Tiled project is empty. Entity objects in live maps use 251 property names. | `022` |
-| `O7-R3` | `partly` | 0 new checks since `5b4d76c5a`. Old code remains: 14 entity lines in 8 files (9 `MOON_MAN`), 8 in `LevelRewards.kt:11-18`, 2 in `LevelUtils.kt:7-8`. 56 non-import `LevelDefinition.<NAME>` lines in total. | `025` |
+| `O7-R3` | `partly` | 0 new checks since `5b4d76c5a`. Old code remains: 14 entity lines in 8 files (9 `MOON_MAN`), 8 in `LevelRewards.kt:11-18`, 2 in `LevelUtils.kt:7-8`. 56 non-import `LevelDefinition.<NAME>` lines in total. Since `185c` (2026-12-02): 56 non-import `MaverickLevels.<NAME>` lines in the main sources of `core` and the game modules. | `025` |
 
 ## Redo risk
 

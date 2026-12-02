@@ -2,12 +2,12 @@
 
 ## Status
 
-- State: blocked
+- State: planned
 - Ticket: #435
 - Goal: an asset folder per game (step 4): merged shared + game assets for run and bundles, title asset lists, re-pack of the mixed atlases, Lost Memories icon
 - Done:
-- Next: planning, after `185c` merges
-- Blocked: waits for `185c` (#239): the game desktop modules and `build-game.sh` layout
+- Next: planning
+- Blocked: none (`185c` merged 2026-12-02)
 
 ## Entries
 
