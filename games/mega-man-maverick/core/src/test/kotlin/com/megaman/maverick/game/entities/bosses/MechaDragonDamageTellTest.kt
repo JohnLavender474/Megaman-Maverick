@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.entities.bosses
 
+import com.badlogic.gdx.math.Vector2
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.entities.decorations.MechaDragonFx
 import com.megaman.maverick.game.entities.decorations.MechaDragonFxKind
@@ -7,6 +8,7 @@ import com.megaman.maverick.game.entities.explosions.Explosion
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
+import io.kotest.matchers.floats.shouldBeGreaterThan as shouldBeGreaterThanFloat
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.ints.shouldBeInRange
 import io.kotest.matchers.shouldBe
@@ -15,6 +17,7 @@ private const val FULL_HEALTH = 30
 private const val HALF_HEALTH = 15
 private const val PANIC_HEALTH = 7
 private const val PANIC_DIP_DEPTH = 0.25f
+private const val FALL_SPEED = 8f * BOSS_RIG_PPM
 
 class MechaDragonDamageTellTest : DescribeSpec({
 
@@ -131,6 +134,25 @@ class MechaDragonDamageTellTest : DescribeSpec({
             val explosions = dragon.rig.spawned.count { it is Explosion } - explosionsBefore
             explosions shouldBeGreaterThan 0
             fxOf(MechaDragonFxKind.SPARK) shouldBeInRange (2 * explosions..4 * explosions)
+        }
+
+        it("bounces a bolt up in the step a block pushes it up, and not in a free fall step") {
+            start(PANIC_HEALTH)
+            MechaDragonFx.spawn(MechaDragonFxKind.BOLT, Vector2(0f, 10f * BOSS_RIG_PPM), Vector2(0f, -FALL_SPEED))
+            dragon.rig.processSpawns()
+            val bolt = dragon.rig.spawned.last { it is MechaDragonFx } as MechaDragonFx
+            val body = bolt.body
+            val step = dragon.rig.step
+
+            body.preProcess()
+            body.translate(0f, -FALL_SPEED * step)
+            body.postProcess()
+            body.physics.velocity.y shouldBe -FALL_SPEED
+
+            body.preProcess()
+            body.translate(0f, -FALL_SPEED * step * 0.5f)
+            body.postProcess()
+            body.physics.velocity.y shouldBeGreaterThanFloat 0f
         }
 
         it("dips in the hover only at 25% health") {

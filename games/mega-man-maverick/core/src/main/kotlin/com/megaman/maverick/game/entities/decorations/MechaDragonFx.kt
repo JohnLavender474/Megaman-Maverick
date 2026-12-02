@@ -60,6 +60,7 @@ class MechaDragonFx(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         private const val GAME_PX_PER_ART_PX = 2f
         private const val BOUNCE_FRICTION_X = 0.8f
         private const val BODY_SIZE = 0.25f
+        private const val PUSH_EPSILON = 0.01f
 
         private val regions = ObjectMap<MechaDragonFxKind, TextureRegion>()
 
@@ -113,7 +114,8 @@ class MechaDragonFx(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         body.preProcess.put(ConstKeys.DEFAULT) { stepStartY = body.getY() }
         body.postProcess.put(ConstKeys.DEFAULT) {
             val velocity = body.physics.velocity
-            if (body.physics.collisionOn && velocity.y < 0f && body.getY() >= stepStartY) {
+            val unpushedY = stepStartY + velocity.y * services.settings.performance.fixedStep
+            if (body.physics.collisionOn && velocity.y < 0f && body.getY() - unpushedY > PUSH_EPSILON) {
                 velocity.y = -velocity.y * kind.bounce
                 velocity.x *= BOUNCE_FRICTION_X
             }
