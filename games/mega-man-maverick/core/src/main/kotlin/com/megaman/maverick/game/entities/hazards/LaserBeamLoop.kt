@@ -1,43 +1,48 @@
 package com.megaman.maverick.game.entities.hazards
 
+import com.maverick.game.engine.audio.SoundRequest
 import com.maverick.game.engine.common.interfaces.Updatable
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.audio.MegaAudioManager
+import com.megaman.maverick.game.audio.ProximityGain
+import com.megaman.maverick.game.audio.SoundHandle
+import kotlin.math.min
 
-object LaserBeamLoop : Updatable {
+class LaserBeamLoop private constructor(private val services: MegaServices) : Updatable {
 
-    const val KEY = "LaserBeamLoop"
-    private val SOUND = SoundAsset.LASER_LOOP_SOUND
+    companion object {
+        const val KEY = "LaserBeamLoop"
+        const val NEAR_TILES = 2f
+        const val FAR_TILES = 16f
+        const val FADE_SECONDS = 0.5f
 
-    private var users = 0
-    private var requested = false
-    private var audio: MegaAudioManager? = null
-
-    fun join(services: MegaServices) {
-        users++
-        audio = services.audio
-        if (!services.updatables.containsKey(KEY)) services.updatables.put(KEY, this)
+        fun of(services: MegaServices): LaserBeamLoop {
+            var loop = services.updatables.get(KEY)
+            if (loop == null) {
+                loop = LaserBeamLoop(services)
+                services.updatables.put(KEY, loop)
+            }
+            check(loop is LaserBeamLoop) { "$KEY: the updatable under this key is a ${loop::class.simpleName}" }
+            return loop
+        }
     }
 
-    fun leave(services: MegaServices) {
-        check(users > 0) { "$KEY: leave() without a join()" }
-        users--
-        if (users > 0) return
-        services.updatables.remove(KEY)
-        if (services.audio.isSoundPlaying(SOUND)) services.audio.stopSound(SOUND)
-        requested = false
-    }
+    private val handle = SoundHandle()
 
-    fun request() {
-        requested = true
+    private val request = SoundRequest(SoundAsset.LASER_LOOP_SOUND, loop = true, allowOverlap = true)
+    private val gainByDistance = ProximityGain(NEAR_TILES, FAR_TILES)
+    private var nearestDistance = Float.MAX_VALUE
+
+    fun report(distance: Float) {
+        nearestDistance = min(nearestDistance, distance)
     }
 
     override fun update(delta: Float) {
-        val audio = audio!!
-        val playing = audio.isSoundPlaying(SOUND)
-        if (requested && !playing) audio.playSound(SOUND, loop = true)
-        if (!requested && playing) audio.stopSound(SOUND)
-        requested = false
+        if (services.clock.paused) return
+        val target = gainByDistance.gainAt(nearestDistance)
+        nearestDistance = Float.MAX_VALUE
+        if (target == 0f && !handle.active) return
+        if (target > 0f && !handle.active) services.audio.playSound(request, handle)
+        services.audio.setTargetGain(handle, target, FADE_SECONDS)
     }
 }
