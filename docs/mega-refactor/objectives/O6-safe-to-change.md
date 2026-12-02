@@ -24,7 +24,7 @@ A large change is safe because a check finds the break, not because a person hap
 
 ### `O6-R1`: CI passes
 
-- Rule: `engine:test`, `core:test`, `core:smokeTest` and `lwjgl3:jar` pass on each branch before a merge.
+- Rule: the Gradle job of `.github/workflows/ci.yml` passes on each branch before a merge. The job's task list is the list of checks.
 - Problem: `P1`
 - Check: the CI result of the branch.
 - Applies: `always-on`
@@ -109,5 +109,6 @@ None. The objectives audit of 2026-11-01 gave each gap an item or a note on an e
 ## Decisions
 
 - 2026-11-01: `O6-R1` names `core:smokeTest`, because CI runs it since `004a`. The owner approved the change.
+- 2026-12-02: `O6-R1` names the CI Gradle job, not a task list, so that the rule does not go out of date when the modules change (`185c` renames `lwjgl3` and adds game modules). Owner accepted the recommendation.
 
 ## Open questions
