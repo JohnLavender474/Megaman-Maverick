@@ -82,6 +82,7 @@ object MegamanAnimationDefs {
         "run_shoot" pairTo AnimationDef(2, 2, DEFAULT_FRAME_DUR),
         "run_shoot_left" pairTo AnimationDef(2, 2, DEFAULT_FRAME_DUR),
         "run_axe_throw" pairTo AnimationDef(2, 2, DEFAULT_FRAME_DUR, false),
+        "run_axe_hold" pairTo AnimationDef(2, 2, DEFAULT_FRAME_DUR),
 
         "jump" pairTo AnimationDef(),
         "jump_down" pairTo AnimationDef(),

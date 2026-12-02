@@ -1,565 +1,572 @@
 Bosses2.png
-size: 1024, 1024
+size: 1024, 992
 format: RGBA8888
-filter: Nearest,Nearest
+filter: Nearest, Nearest
 repeat: none
 DesertMan/arm_extension
   rotate: false
-  xy: 288, 0
+  xy: 528, 0
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 DesertMan/arm_extension_punch
   rotate: false
-  xy: 512, 608
+  xy: 512, 736
   size: 128, 256
   orig: 128, 256
   offset: 0, 0
   index: -1
 DesertMan/burrow
   rotate: false
-  xy: 0, 544
+  xy: 592, 0
   size: 256, 64
   orig: 256, 64
   offset: 0, 0
   index: -1
 DesertMan/dance
   rotate: false
-  xy: 240, 160
+  xy: 240, 288
   size: 64, 128
   orig: 64, 128
   offset: 0, 0
   index: -1
 DesertMan/dance_flash
   rotate: false
-  xy: 304, 160
+  xy: 304, 288
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: -1
 DesertMan/defeated
   rotate: false
-  xy: 624, 416
+  xy: 624, 544
   size: 64, 192
   orig: 64, 192
   offset: 0, 0
   index: -1
 DesertMan/erupt
   rotate: false
-  xy: 784, 288
+  xy: 0, 64
   size: 192, 64
   orig: 192, 64
   offset: 0, 0
   index: -1
+DesertMan/intro
+  rotate: false
+  xy: 192, 64
+  size: 448, 64
+  orig: 448, 64
+  offset: 0, 0
+  index: -1
 DesertMan/jump
   rotate: false
-  xy: 352, 0
+  xy: 640, 64
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 DesertMan/jump_flash
   rotate: false
-  xy: 432, 160
+  xy: 432, 288
   size: 64, 128
   orig: 64, 128
   offset: 0, 0
   index: -1
+DesertMan/needle_spin
+  rotate: false
+  xy: 704, 64
+  size: 256, 64
+  orig: 256, 64
+  offset: 0, 0
+  index: -1
 DesertMan/needle_spin_tell
   rotate: false
-  xy: 848, 864
+  xy: 496, 288
   size: 64, 128
   orig: 64, 128
   offset: 0, 0
   index: -1
 DesertMan/needle_spin_tuck
   rotate: false
-  xy: 784, 352
+  xy: 960, 64
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 DesertMan/punch
   rotate: false
-  xy: 688, 416
+  xy: 688, 544
   size: 64, 192
   orig: 64, 192
-  offset: 0, 0
-  index: -1
-DesertMan/punch_short
-  rotate: false
-  xy: 496, 160
-  size: 64, 128
-  orig: 64, 128
-  offset: 0, 0
-  index: -1
-DesertMan/stand
-  rotate: false
-  xy: 560, 160
-  size: 64, 128
-  orig: 64, 128
-  offset: 0, 0
-  index: -1
-DesertMan/tornado
-  rotate: false
-  xy: 624, 160
-  size: 64, 128
-  orig: 64, 128
-  offset: 0, 0
-  index: -1
-DesertMan/tornado_punch
-  rotate: false
-  xy: 688, 160
-  size: 128, 128
-  orig: 128, 128
-  offset: 0, 0
-  index: -1
-DesertMan/tornado_start
-  rotate: false
-  xy: 816, 160
-  size: 64, 128
-  orig: 64, 128
-  offset: 0, 0
-  index: -1
-DesertMan/wall_slide
-  rotate: false
-  xy: 416, 0
-  size: 64, 64
-  orig: 64, 64
-  offset: 0, 0
-  index: -1
-InfernoMan/defeated
-  rotate: false
-  xy: 752, 416
-  size: 64, 192
-  orig: 64, 192
-  offset: 0, 0
-  index: -1
-InfernoMan/flamehead
-  rotate: false
-  xy: 880, 160
-  size: 128, 128
-  orig: 128, 128
-  offset: 0, 0
-  index: -1
-InfernoMan/frozen
-  rotate: false
-  xy: 480, 0
-  size: 64, 64
-  orig: 64, 64
-  offset: 0, 0
-  index: -1
-InfernoMan/init
-  rotate: false
-  xy: 816, 416
-  size: 192, 192
-  orig: 192, 192
-  offset: 0, 0
-  index: -1
-InfernoMan/jump_down
-  rotate: false
-  xy: 544, 0
-  size: 64, 64
-  orig: 64, 64
-  offset: 0, 0
-  index: -1
-InfernoMan/jump_shoot_down
-  rotate: false
-  xy: 608, 0
-  size: 64, 64
-  orig: 64, 64
-  offset: 0, 0
-  index: -1
-InfernoMan/jump_shoot_straight
-  rotate: false
-  xy: 672, 0
-  size: 64, 64
-  orig: 64, 64
-  offset: 0, 0
-  index: -1
-InfernoMan/jump_shoot_up
-  rotate: false
-  xy: 736, 0
-  size: 64, 64
-  orig: 64, 64
-  offset: 0, 0
-  index: -1
-InfernoMan/jump_up
-  rotate: false
-  xy: 800, 0
-  size: 64, 64
-  orig: 64, 64
-  offset: 0, 0
-  index: -1
-InfernoMan/slide
-  rotate: false
-  xy: 864, 0
-  size: 64, 64
-  orig: 64, 64
-  offset: 0, 0
-  index: -1
-InfernoMan/stand
-  rotate: false
-  xy: 0, 288
-  size: 64, 128
-  orig: 64, 128
-  offset: 0, 0
-  index: -1
-InfernoMan/stand_flash
-  rotate: false
-  xy: 64, 288
-  size: 64, 128
-  orig: 64, 128
-  offset: 0, 0
-  index: -1
-InfernoMan/stand_shoot_mega
-  rotate: false
-  xy: 0, 608
-  size: 128, 192
-  orig: 128, 192
-  offset: 0, 0
-  index: -1
-InfernoMan/stand_shoot_straight
-  rotate: false
-  xy: 928, 0
-  size: 64, 64
-  orig: 64, 64
-  offset: 0, 0
-  index: -1
-InfernoMan/stand_shoot_up
-  rotate: false
-  xy: 0, 64
-  size: 64, 64
-  orig: 64, 64
-  offset: 0, 0
-  index: -1
-InfernoMan/wallslide
-  rotate: false
-  xy: 64, 64
-  size: 64, 64
-  orig: 64, 64
-  offset: 0, 0
-  index: -1
-MoonMan/defeated
-  rotate: false
-  xy: 576, 64
-  size: 96, 96
-  orig: 96, 96
-  offset: 0, 0
-  index: -1
-MoonMan/gravity_change_begin
-  rotate: false
-  xy: 384, 416
-  size: 48, 144
-  orig: 48, 144
-  offset: 0, 0
-  index: -1
-MoonMan/gravity_change_continue
-  rotate: false
-  xy: 672, 64
-  size: 96, 96
-  orig: 96, 96
-  offset: 0, 0
-  index: -1
-MoonMan/gravity_change_end
-  rotate: false
-  xy: 0, 0
-  size: 48, 48
-  orig: 48, 48
-  offset: 0, 0
-  index: -1
-MoonMan/jump
-  rotate: false
-  xy: 48, 0
-  size: 48, 48
-  orig: 48, 48
-  offset: 0, 0
-  index: -1
-MoonMan/jump_land
-  rotate: false
-  xy: 768, 64
-  size: 48, 96
-  orig: 48, 96
-  offset: 0, 0
-  index: -1
-MoonMan/jump_land_flash
-  rotate: false
-  xy: 816, 64
-  size: 48, 96
-  orig: 48, 96
-  offset: 0, 0
-  index: -1
-MoonMan/jump_shoot
-  rotate: false
-  xy: 96, 0
-  size: 48, 48
-  orig: 48, 48
-  offset: 0, 0
-  index: 0
-MoonMan/jump_shoot
-  rotate: false
-  xy: 432, 416
-  size: 48, 144
-  orig: 48, 144
-  offset: 0, 0
-  index: 1
-MoonMan/jump_shoot
-  rotate: false
-  xy: 144, 0
-  size: 48, 48
-  orig: 48, 48
-  offset: 0, 0
-  index: 2
-MoonMan/shoot
-  rotate: false
-  xy: 864, 64
-  size: 96, 96
-  orig: 96, 96
-  offset: 0, 0
-  index: 0
-MoonMan/shoot
-  rotate: false
-  xy: 480, 416
-  size: 48, 144
-  orig: 48, 144
-  offset: 0, 0
-  index: 1
-MoonMan/shoot
-  rotate: false
-  xy: 528, 416
-  size: 48, 144
-  orig: 48, 144
-  offset: 0, 0
-  index: 2
-MoonMan/shoot
-  rotate: false
-  xy: 960, 64
-  size: 48, 96
-  orig: 48, 96
-  offset: 0, 0
-  index: 3
-MoonMan/shoot
-  rotate: false
-  xy: 576, 416
-  size: 48, 144
-  orig: 48, 144
-  offset: 0, 0
-  index: 4
-MoonMan/shoot
-  rotate: false
-  xy: 192, 0
-  size: 48, 48
-  orig: 48, 48
-  offset: 0, 0
-  index: 5
-MoonMan/shoot
-  rotate: false
-  xy: 0, 160
-  size: 96, 96
-  orig: 96, 96
-  offset: 0, 0
-  index: 6
-MoonMan/stand
-  rotate: false
-  xy: 96, 160
-  size: 48, 96
-  orig: 48, 96
-  offset: 0, 0
-  index: -1
-MoonMan/throw
-  rotate: false
-  xy: 240, 0
-  size: 48, 48
-  orig: 48, 48
-  offset: 0, 0
-  index: -1
-MoonMan/throw_asteroids
-  rotate: false
-  xy: 144, 160
-  size: 96, 96
-  orig: 96, 96
-  offset: 0, 0
-  index: -1
-TimberWoman/axe_pound1
-  rotate: false
-  xy: 128, 64
-  size: 64, 64
-  orig: 64, 64
-  offset: 0, 0
-  index: -1
-TimberWoman/axe_pound2
-  rotate: false
-  xy: 192, 64
-  size: 64, 64
-  orig: 64, 64
-  offset: 0, 0
-  index: -1
-TimberWoman/axe_swing1
-  rotate: false
-  xy: 256, 64
-  size: 64, 64
-  orig: 64, 64
-  offset: 0, 0
-  index: -1
-TimberWoman/axe_swing2
-  rotate: false
-  xy: 320, 64
-  size: 64, 64
-  orig: 64, 64
-  offset: 0, 0
-  index: -1
-TimberWoman/axe_wallslide
-  rotate: false
-  xy: 384, 64
-  size: 96, 64
-  orig: 96, 64
-  offset: 0, 0
-  index: -1
-TimberWoman/burn
-  rotate: false
-  xy: 128, 608
-  size: 96, 192
-  orig: 96, 192
-  offset: 0, 0
-  index: -1
-TimberWoman/defeated
-  rotate: false
-  xy: 224, 608
-  size: 96, 192
-  orig: 96, 192
-  offset: 0, 0
-  index: -1
-TimberWoman/init
-  rotate: false
-  xy: 640, 608
-  size: 192, 256
-  orig: 192, 256
-  offset: 0, 0
-  index: -1
-TimberWoman/init_flash
-  rotate: false
-  xy: 128, 288
-  size: 96, 128
-  orig: 96, 128
-  offset: 0, 0
-  index: -1
-TimberWoman/jump_down
-  rotate: false
-  xy: 224, 288
-  size: 96, 128
-  orig: 96, 128
-  offset: 0, 0
-  index: -1
-TimberWoman/jump_spin
-  rotate: false
-  xy: 832, 608
-  size: 192, 256
-  orig: 192, 256
-  offset: 0, 0
-  index: -1
-TimberWoman/jump_up
-  rotate: false
-  xy: 320, 288
-  size: 96, 128
-  orig: 96, 128
-  offset: 0, 0
-  index: -1
-TimberWoman/run
-  rotate: false
-  xy: 416, 288
-  size: 192, 128
-  orig: 192, 128
-  offset: 0, 0
-  index: -1
-TimberWoman/stand
-  rotate: false
-  xy: 608, 288
-  size: 96, 128
-  orig: 96, 128
-  offset: 0, 0
-  index: -1
-TimberWoman/stand_pound
-  rotate: false
-  xy: 320, 608
-  size: 192, 192
-  orig: 192, 192
-  offset: 0, 0
-  index: -1
-TimberWoman/stand_swing
-  rotate: false
-  xy: 0, 416
-  size: 384, 128
-  orig: 384, 128
-  offset: 0, 0
-  index: -1
-TimberWoman/wallslide
-  rotate: false
-  xy: 480, 64
-  size: 96, 64
-  orig: 96, 64
-  offset: 0, 0
-  index: -1
-DesertMan/punch_body
-  rotate: false
-  xy: 705, 289
-  size: 64, 64
-  orig: 64, 64
   offset: 0, 0
   index: -1
 DesertMan/punch_arm
   rotate: false
-  xy: 0, 49
+  xy: 0, 0
   size: 192, 5
   orig: 192, 5
   offset: 0, 0
   index: -1
+DesertMan/punch_body
+  rotate: false
+  xy: 0, 128
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
 DesertMan/punch_fist
   rotate: false
-  xy: 993, 0
+  xy: 192, 0
   size: 12, 20
   orig: 12, 20
   offset: 0, 0
   index: -1
+DesertMan/punch_short
+  rotate: false
+  xy: 560, 288
+  size: 64, 128
+  orig: 64, 128
+  offset: 0, 0
+  index: -1
 DesertMan/punch_speed
   rotate: false
-  xy: 992, 20
+  xy: 204, 0
   size: 22, 34
   orig: 22, 34
   offset: 0, 0
   index: -1
-DesertMan/throw_windup
+DesertMan/stand
   rotate: false
-  xy: 0, 801
+  xy: 624, 288
   size: 64, 128
   orig: 64, 128
   offset: 0, 0
   index: -1
 DesertMan/throw
   rotate: false
-  xy: 65, 801
+  xy: 64, 128
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 DesertMan/throw_burst
   rotate: false
-  xy: 977, 289
+  xy: 226, 0
   size: 14, 42
   orig: 14, 42
   offset: 0, 0
   index: -1
-DesertMan/needle_spin
+DesertMan/throw_windup
   rotate: false
-  xy: 130, 801
+  xy: 688, 288
+  size: 64, 128
+  orig: 64, 128
+  offset: 0, 0
+  index: -1
+DesertMan/tornado
+  rotate: false
+  xy: 752, 288
+  size: 64, 128
+  orig: 64, 128
+  offset: 0, 0
+  index: -1
+DesertMan/tornado_punch
+  rotate: false
+  xy: 816, 288
+  size: 128, 128
+  orig: 128, 128
+  offset: 0, 0
+  index: -1
+DesertMan/tornado_spin
+  rotate: false
+  xy: 128, 128
   size: 256, 64
   orig: 256, 64
   offset: 0, 0
   index: -1
-DesertMan/intro
+DesertMan/tornado_start
   rotate: false
-  xy: 387, 865
-  size: 448, 64
-  orig: 448, 64
+  xy: 944, 288
+  size: 64, 128
+  orig: 64, 128
+  offset: 0, 0
+  index: -1
+DesertMan/wall_slide
+  rotate: false
+  xy: 384, 128
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+InfernoMan/defeated
+  rotate: false
+  xy: 752, 544
+  size: 64, 192
+  orig: 64, 192
+  offset: 0, 0
+  index: -1
+InfernoMan/flamehead
+  rotate: false
+  xy: 0, 416
+  size: 128, 128
+  orig: 128, 128
+  offset: 0, 0
+  index: -1
+InfernoMan/frozen
+  rotate: false
+  xy: 448, 128
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+InfernoMan/init
+  rotate: false
+  xy: 816, 544
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+InfernoMan/jump_down
+  rotate: false
+  xy: 512, 128
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+InfernoMan/jump_shoot_down
+  rotate: false
+  xy: 576, 128
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+InfernoMan/jump_shoot_straight
+  rotate: false
+  xy: 640, 128
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+InfernoMan/jump_shoot_up
+  rotate: false
+  xy: 704, 128
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+InfernoMan/jump_up
+  rotate: false
+  xy: 768, 128
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+InfernoMan/slide
+  rotate: false
+  xy: 832, 128
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+InfernoMan/stand
+  rotate: false
+  xy: 128, 416
+  size: 64, 128
+  orig: 64, 128
+  offset: 0, 0
+  index: -1
+InfernoMan/stand_flash
+  rotate: false
+  xy: 192, 416
+  size: 64, 128
+  orig: 64, 128
+  offset: 0, 0
+  index: -1
+InfernoMan/stand_shoot_mega
+  rotate: false
+  xy: 0, 736
+  size: 128, 192
+  orig: 128, 192
+  offset: 0, 0
+  index: -1
+InfernoMan/stand_shoot_straight
+  rotate: false
+  xy: 896, 128
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+InfernoMan/stand_shoot_up
+  rotate: false
+  xy: 960, 128
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+InfernoMan/wallslide
+  rotate: false
+  xy: 0, 192
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+MoonMan/defeated
+  rotate: false
+  xy: 512, 192
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: -1
+MoonMan/gravity_change_begin
+  rotate: false
+  xy: 384, 544
+  size: 48, 144
+  orig: 48, 144
+  offset: 0, 0
+  index: -1
+MoonMan/gravity_change_continue
+  rotate: false
+  xy: 608, 192
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: -1
+MoonMan/gravity_change_end
+  rotate: false
+  xy: 240, 0
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: -1
+MoonMan/jump
+  rotate: false
+  xy: 288, 0
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: -1
+MoonMan/jump_land
+  rotate: false
+  xy: 704, 192
+  size: 48, 96
+  orig: 48, 96
+  offset: 0, 0
+  index: -1
+MoonMan/jump_land_flash
+  rotate: false
+  xy: 752, 192
+  size: 48, 96
+  orig: 48, 96
+  offset: 0, 0
+  index: -1
+MoonMan/jump_shoot
+  rotate: false
+  xy: 336, 0
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+MoonMan/jump_shoot
+  rotate: false
+  xy: 432, 544
+  size: 48, 144
+  orig: 48, 144
+  offset: 0, 0
+  index: 1
+MoonMan/jump_shoot
+  rotate: false
+  xy: 384, 0
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+MoonMan/shoot
+  rotate: false
+  xy: 800, 192
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: 0
+MoonMan/shoot
+  rotate: false
+  xy: 480, 544
+  size: 48, 144
+  orig: 48, 144
+  offset: 0, 0
+  index: 1
+MoonMan/shoot
+  rotate: false
+  xy: 528, 544
+  size: 48, 144
+  orig: 48, 144
+  offset: 0, 0
+  index: 2
+MoonMan/shoot
+  rotate: false
+  xy: 896, 192
+  size: 48, 96
+  orig: 48, 96
+  offset: 0, 0
+  index: 3
+MoonMan/shoot
+  rotate: false
+  xy: 576, 544
+  size: 48, 144
+  orig: 48, 144
+  offset: 0, 0
+  index: 4
+MoonMan/shoot
+  rotate: false
+  xy: 432, 0
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 5
+MoonMan/shoot
+  rotate: false
+  xy: 0, 288
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: 6
+MoonMan/stand
+  rotate: false
+  xy: 96, 288
+  size: 48, 96
+  orig: 48, 96
+  offset: 0, 0
+  index: -1
+MoonMan/throw
+  rotate: false
+  xy: 480, 0
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: -1
+MoonMan/throw_asteroids
+  rotate: false
+  xy: 144, 288
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: -1
+TimberWoman/axe_pound1
+  rotate: false
+  xy: 64, 192
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+TimberWoman/axe_pound2
+  rotate: false
+  xy: 128, 192
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+TimberWoman/axe_swing1
+  rotate: false
+  xy: 192, 192
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+TimberWoman/axe_swing2
+  rotate: false
+  xy: 256, 192
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+TimberWoman/axe_wallslide
+  rotate: false
+  xy: 320, 192
+  size: 96, 64
+  orig: 96, 64
+  offset: 0, 0
+  index: -1
+TimberWoman/burn
+  rotate: false
+  xy: 128, 736
+  size: 96, 192
+  orig: 96, 192
+  offset: 0, 0
+  index: -1
+TimberWoman/defeated
+  rotate: false
+  xy: 224, 736
+  size: 96, 192
+  orig: 96, 192
+  offset: 0, 0
+  index: -1
+TimberWoman/init
+  rotate: false
+  xy: 640, 736
+  size: 192, 256
+  orig: 192, 256
+  offset: 0, 0
+  index: -1
+TimberWoman/init_flash
+  rotate: false
+  xy: 256, 416
+  size: 96, 128
+  orig: 96, 128
+  offset: 0, 0
+  index: -1
+TimberWoman/jump_down
+  rotate: false
+  xy: 352, 416
+  size: 96, 128
+  orig: 96, 128
+  offset: 0, 0
+  index: -1
+TimberWoman/jump_spin
+  rotate: false
+  xy: 832, 736
+  size: 192, 256
+  orig: 192, 256
+  offset: 0, 0
+  index: -1
+TimberWoman/jump_up
+  rotate: false
+  xy: 448, 416
+  size: 96, 128
+  orig: 96, 128
+  offset: 0, 0
+  index: -1
+TimberWoman/run
+  rotate: false
+  xy: 544, 416
+  size: 192, 128
+  orig: 192, 128
+  offset: 0, 0
+  index: -1
+TimberWoman/stand
+  rotate: false
+  xy: 736, 416
+  size: 96, 128
+  orig: 96, 128
+  offset: 0, 0
+  index: -1
+TimberWoman/stand_pound
+  rotate: false
+  xy: 320, 736
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+TimberWoman/stand_swing
+  rotate: false
+  xy: 0, 544
+  size: 384, 128
+  orig: 384, 128
+  offset: 0, 0
+  index: -1
+TimberWoman/wallslide
+  rotate: false
+  xy: 416, 192
+  size: 96, 64
+  orig: 96, 64
   offset: 0, 0
   index: -1

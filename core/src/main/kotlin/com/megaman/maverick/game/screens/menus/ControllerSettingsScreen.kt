@@ -26,7 +26,6 @@ import com.megaman.maverick.game.players.PlayerSettings
 import com.megaman.maverick.game.players.PlayerSettingsStore
 import com.megaman.maverick.game.players.keyLabel
 import com.megaman.maverick.game.players.padLabel
-import com.megaman.maverick.game.screens.ScreenEnum
 import com.megaman.maverick.game.screens.utils.BlinkingArrow
 import com.megaman.maverick.game.utils.extensions.setToDefaultPosition
 
@@ -36,7 +35,7 @@ class ControllerSettingsScreen(
     private val store: PlayerSettingsStore,
     var isKeyboardSettings: Boolean,
     var backAction: () -> Boolean = backAction@{
-        game.setCurrentScreen(ScreenEnum.MAIN_MENU_SCREEN.name)
+        game.setCurrentScreen(game.params.title.screenOnSettingsBack)
         return@backAction true
     },
 ) : MegaMenuScreen(game, BACK), Initializable {
@@ -447,7 +446,7 @@ class ControllerSettingsScreen(
         super.reset()
         endCapture()
         backAction = backAction@{
-            game.setCurrentScreen(ScreenEnum.MAIN_MENU_SCREEN.name)
+            game.setCurrentScreen(game.params.title.screenOnSettingsBack)
             return@backAction true
         }
     }

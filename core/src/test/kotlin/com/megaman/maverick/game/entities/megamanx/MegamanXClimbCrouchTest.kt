@@ -25,7 +25,7 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.entities.state.*
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.players.playerCanMove
 import com.megaman.maverick.game.testServices
@@ -114,7 +114,7 @@ class MegamanXClimbCrouchTest : DescribeSpec({
         overGround = false
 
         services = testServices(engine = mockk<GameEngine>(relaxed = true))
-        services.levelState.currentLevel = LevelDefinition.X6_INTRO
+        services.levelState.currentLevel = MaverickLevels.X6_INTRO
         services.levelState.worldContainer = SimpleGridWorldContainer(ConstVals.PPM)
 
         x = MegamanX(services)
@@ -131,7 +131,7 @@ class MegamanXClimbCrouchTest : DescribeSpec({
         x.addComponent(x.damageRecovery)
         x.addComponent(x.defineStunComponent())
         x.addComponent(x.defineFreezeComponent())
-        x.addComponent(x.defineWeaponChargeComponent())
+        x.addComponent(WeaponWindupComponent())
         x.addComponent(PostActionMomentumComponent(0f, 0f, { 0f }, { overGround }, { false }, { false }))
         x.addComponent(AudioComponent())
         x.addComponent(PointsComponent(ConstKeys.HEALTH pairTo Points(0, ConstVals.MAX_HEALTH, ConstVals.MAX_HEALTH)))

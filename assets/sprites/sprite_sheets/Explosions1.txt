@@ -5,9 +5,9 @@ filter: Nearest, Nearest
 repeat: none
 AsteroidExplosion
   rotate: false
-  xy: 1808, 0
-  size: 48, 72
-  orig: 48, 72
+  xy: 1824, 0
+  size: 64, 96
+  orig: 64, 96
   offset: 0, 0
   index: -1
 BigAssMaverickRobotOrbExplosion/ElectricDissipate
@@ -26,14 +26,14 @@ BigAssMaverickRobotOrbExplosion/ElectricPulse
   index: -1
 ChargedShotExplosion
   rotate: false
-  xy: 1872, 0
+  xy: 1888, 0
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 ChargedShotExplosion_diagonal
   rotate: false
-  xy: 1904, 0
+  xy: 1920, 0
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
@@ -82,14 +82,14 @@ GroundExplosion
   index: -1
 HalfChargedShotExplosion
   rotate: false
-  xy: 1936, 0
+  xy: 1952, 0
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 HalfChargedShotExplosion_diagonal
   rotate: false
-  xy: 1968, 0
+  xy: 1984, 0
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
@@ -103,7 +103,7 @@ IceBombExplosion
   index: -1
 IcicleShards
   rotate: false
-  xy: 1856, 0
+  xy: 1808, 0
   size: 16, 80
   orig: 16, 80
   offset: 0, 0

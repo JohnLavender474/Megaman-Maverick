@@ -174,7 +174,7 @@ class MetaWheelF(services: MegaServices) : AbstractEnemy(services, size = Size.L
         if (body.isSensing(wall)) return true
 
         // TODO: in X6 a wheel that lands on another wheel crushes the lower one; here wheels only turn when they
-        //  meet (docs/x6-intro/intro-objects-plan.md, Meta Wheel F)
+        //  meet (X6 intro, ticket #121)
         val ahead = GameObjectPools.fetch(GameRectangle::class).set(body.getBounds())
         ahead.translate(2f * facing.value, 0f)
         return MegaGameEntities.getOfTag(TAG).any { other ->

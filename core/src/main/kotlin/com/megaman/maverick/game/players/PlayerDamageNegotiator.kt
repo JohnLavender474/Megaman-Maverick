@@ -10,18 +10,8 @@ import com.megaman.maverick.game.damage.IDamageNegotiator
 import com.megaman.maverick.game.damage.dmgNeg
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.blocks.PropellerPlatform
-import com.megaman.maverick.game.entities.blocks.RocketPlatform
-import com.megaman.maverick.game.entities.bosses.BigAssMaverickRobot
-import com.megaman.maverick.game.entities.bosses.BigAssMaverickRobotHand
 import com.megaman.maverick.game.entities.bosses.D1000
 import com.megaman.maverick.game.entities.bosses.D1000Core
-import com.megaman.maverick.game.entities.bosses.DesertMan
-import com.megaman.maverick.game.entities.bosses.ElecDevil
-import com.megaman.maverick.game.entities.bosses.ElecDevilBodyPiece
-import com.megaman.maverick.game.entities.bosses.ElecDevilBodyPieces
-import com.megaman.maverick.game.entities.bosses.ElecDevilClaw
-import com.megaman.maverick.game.entities.bosses.GlacierMan
-import com.megaman.maverick.game.entities.bosses.TimberWalker
 import com.megaman.maverick.game.entities.contracts.IHazard
 import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
@@ -29,20 +19,11 @@ import com.megaman.maverick.game.entities.enemies.HoverGunner
 import com.megaman.maverick.game.entities.enemies.Junkroid
 import com.megaman.maverick.game.entities.enemies.MetaDridler
 import com.megaman.maverick.game.entities.enemies.MetaWheelF
-import com.megaman.maverick.game.entities.explosions.BigAssMaverickRobotOrbExplosion
-import com.megaman.maverick.game.entities.explosions.ElecExplosion
 import com.megaman.maverick.game.entities.hazards.D1000CeilingDebris
 import com.megaman.maverick.game.entities.hazards.Laser
-import com.megaman.maverick.game.entities.hazards.SmallIceCube
-import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
 import com.megaman.maverick.game.entities.projectiles.D1000Bomb
-import com.megaman.maverick.game.entities.projectiles.ElecBall
 import com.megaman.maverick.game.entities.projectiles.EnemyShot
-import com.megaman.maverick.game.entities.projectiles.FallingIcicle
 import com.megaman.maverick.game.entities.projectiles.Needle
-import com.megaman.maverick.game.entities.projectiles.Snowhead
-import com.megaman.maverick.game.entities.projectiles.TimberWalkerChipWave
-import com.megaman.maverick.game.entities.projectiles.TimberWalkerLog
 import com.megaman.maverick.game.entities.state.tags
 import com.megaman.maverick.game.entities.utils.hardMode
 
@@ -53,26 +34,7 @@ class PlayerDamageNegotiator(private val player: MegaGameEntity) : IDamageNegoti
     private val services = player.services
 
     private val custom = objectMapOf(
-        BigAssMaverickRobotHand.TAG pairTo dmgNeg(1),
-        BigAssMaverickRobot.TAG pairTo dmgNeg(1),
-        BigAssMaverickRobotOrbExplosion.TAG pairTo dmgNeg(1),
-        BigAssMaverickRobotOrb.TAG pairTo dmgNeg {
-            val owner = (it as BigAssMaverickRobotOrb).owner
-            if (owner is BigAssMaverickRobot || owner is BigAssMaverickRobotHand) 1 else 3
-        },
-        // TODO: consider varied damage per Desert Man damager (item 077)
-        DesertMan.TAG pairTo dmgNeg(3),
         Needle.TAG pairTo dmgNeg(3),
-        ElecDevil.TAG pairTo dmgNeg(3),
-        ElecDevilClaw.TAG pairTo dmgNeg(3),
-        ElecDevilBodyPieces.TAG pairTo dmgNeg(3),
-        ElecDevilBodyPiece.TAG pairTo dmgNeg(3),
-        ElecBall.TAG pairTo dmgNeg(3),
-        ElecExplosion.TAG pairTo dmgNeg(3),
-        GlacierMan.TAG pairTo dmgNeg(3),
-        Snowhead.TAG pairTo dmgNeg { if ((it as Snowhead).owner is GlacierMan) 3 else fallbackDamage(it) },
-        SmallIceCube.TAG pairTo dmgNeg { if ((it as SmallIceCube).owner is GlacierMan) 3 else fallbackDamage(it) },
-        FallingIcicle.TAG pairTo dmgNeg { if ((it as FallingIcicle).owner is GlacierMan) 3 else fallbackDamage(it) },
         D1000.TAG pairTo dmgNeg(2),
         D1000Core.TAG pairTo dmgNeg(2),
         EnemyShot.TAG pairTo dmgNeg { (it as EnemyShot).kind.damage },
@@ -83,12 +45,8 @@ class PlayerDamageNegotiator(private val player: MegaGameEntity) : IDamageNegoti
         D1000Bomb.TAG pairTo dmgNeg(2),
         D1000CeilingDebris.TAG pairTo dmgNeg(D1000CeilingDebris.DAMAGE),
         PropellerPlatform.TAG pairTo dmgNeg(1),
-        RocketPlatform.TAG pairTo dmgNeg(1),
-        TimberWalker.TAG pairTo dmgNeg(4),
-        TimberWalkerLog.TAG pairTo dmgNeg(3),
-        TimberWalkerChipWave.TAG pairTo dmgNeg(2),
         Laser.TAG pairTo dmgNeg { if (services.gameState.hardMode) 15 else 8 },
-    )
+    ).also { services.titleEntityRules.addPlayerDamage(services, ::fallbackDamage, it) }
     private val entityTypes = objectSetOf(EntityType.ENEMY, EntityType.EXPLOSION)
 
     override fun get(damager: IDamagerEntity): Int {

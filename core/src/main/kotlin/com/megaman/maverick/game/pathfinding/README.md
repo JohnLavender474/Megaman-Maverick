@@ -6,7 +6,7 @@ A flyer and a walker need different searches. A flyer can go to each free cell, 
 
 All strategies write one result type, the engine class `PathResult`: a list of cells, each with the move to the next cell (`PathMove`: `FLY`, `WALK`, `FALL`, and `NONE` on the last cell). A consumer and the debug draw read one shape for every strategy, so they need no type parameter and no cast. A search does not return the result. It returns an `IPathWriter`, and the system calls `writeTo(result)` on the main thread. So no buffer is shared with a worker thread, and a search that the async system cancels or times out cannot write into the next result.
 
-The research and the decisions are in `docs/mega-refactor/items/178-npc-allies/`.
+The work is ticket #218 (item `178`, branch `178b`).
 
 The examples in this file are hypothetical. They show the design, not the current users. Search for `PathfindingComponent(` to find the entities that use each strategy.
 
@@ -131,7 +131,7 @@ The game builds the bot's input before `screen.render`, so the brain reads the p
 
 **Add a link kind.** Add a value to `GroundLinkKind` and to `PathMove`, make the links in `GroundGraphBuilder` with a cost, write the move in `GroundPathStrategy`, and teach the consumer (`PathBrain`) to follow it. Add a colour for it in `PathDebugShapes` and `PathBrainDebugShapes`.
 
-**Add a block class to the graph.** Add its tag to the solid or the one-way set in `GroundGraphBuilder`. A block that moves, toggles or breaks needs a graph that changes, which is item `178k`.
+**Add a block class to the graph.** For a class in `core`, add its tag to the solid or the one-way set in `GroundGraphBuilder`. For a class of one game, add its tag to the title's `groundGraphObjectNames` (one-way blocks, death sensors, death hazards). A block that moves, toggles or breaks needs a graph that changes, which is item `178k`.
 
 **Add a walker.** Give it its own `GroundMoveProfile`. If its profile differs from the profile of the built graph, it needs a graph of its own.
 

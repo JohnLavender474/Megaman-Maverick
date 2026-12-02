@@ -130,7 +130,7 @@ class PlayerStatsHandler(
                 state.addHeartTank(heartTank)
 
                 // TODO: a heart tank heals only slot 0, also when slot 1 collects it; who gets the heal is a rewards
-                //  rule (item 047, open questions, "Rewards")
+                //  rule (item 047, ticket #87)
                 eventsMan.submitEvent(
                     Event(
                         EventType.ADD_PLAYER_HEALTH, props(

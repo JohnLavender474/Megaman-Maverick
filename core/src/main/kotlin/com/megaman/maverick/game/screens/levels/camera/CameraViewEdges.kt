@@ -185,7 +185,7 @@ class CameraViewEdges(
 
     // TODO: WARP on a side edge is experimental and not tuned: with no side walls, both players steer the group view,
     //  and the play test found it odd; the sides stay WALL by default until more play tests choose a group or a leader
-    //  camera for it (item 047, branch 047g play test, 2026-11-06)
+    //  camera for it (item 047, branch 047g play test, ticket #87)
     private fun checkWarpOut(direction: Direction, edge: Float) {
         players.forEach { player ->
             if (players.isLive(player) && !isHeld(player) && hasFreePartner(player) &&
@@ -196,7 +196,7 @@ class CameraViewEdges(
 
     // TODO: a held player is frozen out of view until the warp; the sprite should float back into the view, and
     //  bubbles should move to the warp spot before the warp; this first draft only draws a guide line and circle
-    //  (item 047, branch 047g play test, 2026-11-06)
+    //  (item 047, branch 047g play test, ticket #87)
     private fun hold(player: IPlayer) {
         val slot = player.slot.index
         held[slot] = true
@@ -251,7 +251,7 @@ class CameraViewEdges(
             player.body.physics.velocity.setZero()
 
             // TODO: the cap does not run while no free partner is in view (for example above a NONE top edge), so the
-            //  held player waits until the partner comes back into view (127a review, docs/TODO.md)
+            //  held player waits until the partner comes back into view (127a review, ticket #167)
             hasWarpSpot[slot] = findWarpSpot(player, slot)
             heldTimes[slot] += delta
             if (heldTimes[slot] < rules.delay || !hasWarpSpot[slot]) return@forEach

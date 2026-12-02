@@ -4,16 +4,15 @@ This package holds the players service (`MegaPlayers`) and the rules that every 
 spawns, dies, moves through a room transition, takes damage and is blocked.
 
 A second playable character must not copy `Megaman.kt`. Each player class extends the abstract base class
-`MegaPlayer` (`O8-R1` allows a thin base). `MegaPlayer` owns the lifecycle that every player runs: the final
+`MegaPlayer` (a thin base class is allowed). `MegaPlayer` owns the lifecycle that every player runs: the final
 `onSpawn`, `onDestroy`, `onEvent` and `takeDamageFrom`, the shared components and the shared damage rules. A class
 gives its own parts through abstract members (body, momentum, knockback, stun, behaviors, controller, sprites,
 animations, the camera focus height) and puts its own lines in open hooks (`onPlayerSpawn`, `onPlayerDestroy`,
 `onPlayerEvent`, `afterPlayerDamage`, `onLevelCompleted`, `teleportableComponent`). The moves that only some characters
 use are plain functions in this package, and a class opts in by calling them.
 
-The research and the decisions are in `docs/mega-refactor/items/081-playable-x/` (branch `081a`) and
-`docs/mega-refactor/items/060-proto-man/` (branch `060j`, the base class; branch `060b`, the first class that only
-calls the shared moves).
+The research and the decisions are in #121 (item `081`, branch `081a`) and #100 (item `060`; branch `060j`, the base
+class; branch `060b`, the first class that only calls the shared moves).
 
 The examples in this file are hypothetical. The real code is in `MegaPlayer.kt`.
 
@@ -43,7 +42,7 @@ flowchart LR
     Class -- "defineBodyComponent" --> Body["PlayerBody.kt<br/>shared fixtures and pre-step,<br/>with PlayerBodyParams and hooks"]
     Body -- "reads" --> Gravity["PlayerGravityComponent<br/>gravity table, signed by direction"]
     Class -- "its B button calls" --> Buster["PlayerBuster.kt<br/>one BusterShot per charge level:<br/>speed, wait, pose, cap, sound, fetch"]
-    Class -- "charges with" --> Charge["PlayerCharge.kt<br/>charge component, status, stop"]
+    Class -- "charges with" --> Charge["its own BusterCharge (weapons/),<br/>held by WeaponWindupComponent;<br/>PlayerWindup.kt: windups, stopWindup"]
     Buster -- "reads" --> Charge
     Moves --> Input["PlayerInput.kt, the air dash input reads<br/>the run side, A or SELECT"]
     Game["the game, at level start"] -- "putInSlot0" --> Roster["PlayerRoster<br/>one entity per PlayerCharacter;<br/>slot 0 gets the level's character"]
@@ -140,9 +139,11 @@ class Dasher(services: MegaServices) : MegaPlayer(services) {
   offset from the muzzle point of its shot art, relative to the body center of that pose (Proto Man:
   `ProtomanValues`). The fire rule
   (on the press or on the release)
-  stays in each class's `B` actuator, because X's actuator also drives the sabre. A class reads the charge with
-  `playerChargeStatus` and stops it with `stopCharging()`; Megaman adds his weapon gate on top. Megaman's own shots
-  still go through his weapon handler (item `024`). Research and decisions: `docs/mega-refactor/items/060-proto-man/`.
+  stays in each class's `B` actuator, because X's actuator also drives the sabre. A class builds its own
+  `BusterCharge` (its times and sound), holds it through its `WeaponWindupComponent` (`windups.hold`), reads the
+  level with `status()` only while it is the active windup, and stops it with `stopWindup()`; Megaman adds his
+  weapon gate on top (`windupOf`). Megaman's own shots
+  still go through his weapon handler (item `024`). Research and decisions: #100.
 - **The sabre is data; the class gives the button.** `PlayerSabre` runs a slash from its `SabreParams`: one move
   list for each `SabreState` (floor, air, wall), the atlas, the start rule and the state rule. The state rule
   chooses the state of each new slash. A press during a move
@@ -171,7 +172,7 @@ class Dasher(services: MegaServices) : MegaPlayer(services) {
   dash, swim) and whether the air dash of this jump is used live in `PlayerAButtonComponent`, which a class adds in
   `init()`. The class does not set the task by its own rules: it calls the rule functions of `PlayerAButton.kt` at
   the matching points (the spawn, each frame, the body's feet and water hooks, the start and end of a move, a gravity
-  switch, a teleport end; Proto Man does not yet call it at a teleport end, a `060m` backlog candidate), and its
+  switch, a teleport end; Proto Man does not yet call it at a teleport end, #100), and its
   move params read the task in their start rule (`canStart`). A class with no
   component cannot read the task, and a read throws. The order of the frame matters: the behaviors read the task
   first, and the frame rule (`updateAButtonTask`) runs after them in the class's updatables, so a move that a frame

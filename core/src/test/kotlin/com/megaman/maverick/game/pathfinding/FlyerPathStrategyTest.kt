@@ -18,6 +18,7 @@ import com.maverick.game.engine.world.pathfinding.IBodyCells
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.levels.LevelState
+import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotContain
@@ -66,7 +67,7 @@ class FlyerPathStrategyTest : DescribeSpec({
 
     fun flyerStrategy(levelState: LevelState) = FlyerPathStrategy(PathServices(levelState, source), params())
 
-    fun level(width: Int = 10) = LevelState().apply {
+    fun level(width: Int = 10) = LevelState(MaverickLevelRegistry).apply {
         worldContainer = SimpleGridWorldContainer(ConstVals.PPM)
         tiledMapLoadResult = mapResult(width)
     }
@@ -116,7 +117,7 @@ class FlyerPathStrategyTest : DescribeSpec({
         }
 
         it("gives no snapshot when no level is loaded") {
-            val strategy = flyerStrategy(LevelState().apply { tiledMapLoadResult = mapResult(10) })
+            val strategy = flyerStrategy(LevelState(MaverickLevelRegistry).apply { tiledMapLoadResult = mapResult(10) })
             strategy.search().call()
             seen.first().shouldBeNull()
         }

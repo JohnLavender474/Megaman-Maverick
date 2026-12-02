@@ -14,7 +14,7 @@ import com.megaman.maverick.game.screens.levels.tiled.layers.SpawnersLayerBuilde
 import com.megaman.maverick.game.utils.extensions.toProps
 import kotlin.reflect.KClass
 
-class SensorsLayerBuilder : ITiledMapLayerBuilder {
+class SensorsLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITiledMapLayerBuilder {
 
     override fun build(layer: MapLayer, returnProps: Properties) {
         layer.objects.forEach { mapObject ->
@@ -27,9 +27,7 @@ class SensorsLayerBuilder : ITiledMapLayerBuilder {
                 val clazz: KClass<out MegaGameEntity>
 
                 try {
-                    clazz = Class.forName(
-                        EntityType.SENSOR.getFullyQualifiedName(name)
-                    ).kotlin as KClass<out MegaGameEntity>
+                    clazz = params.game.services.entityClassResolver.resolve(EntityType.SENSOR, name)
                 } catch (e: Exception) {
                     GameLogger.error(
                         TAG, "Failed to create spawner for entity: name=${name}, layer.name=${layer.name}", e

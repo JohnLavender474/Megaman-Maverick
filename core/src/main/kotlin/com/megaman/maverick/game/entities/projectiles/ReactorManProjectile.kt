@@ -42,6 +42,7 @@ import com.megaman.maverick.game.entities.bosses.ReactorMan
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.contracts.IHealthEntity
 import com.megaman.maverick.game.entities.explosions.ReactorExplosion
+import com.megaman.maverick.game.entities.hazards.AcidGoop
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.world.body.*
 
@@ -230,7 +231,8 @@ class ReactorManProjectile(services: MegaServices) : AbstractProjectile(services
     }
 
     override fun hitBody(bodyFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
-        if (!active || bodyFixture.getEntity() == owner) return
+        val entity = bodyFixture.getEntity()
+        if (!active || entity == owner || entity is AcidGoop) return
         if (big) shatter(bodyFixture.getShape())
         explodeAndDie()
     }

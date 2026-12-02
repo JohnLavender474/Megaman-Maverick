@@ -48,7 +48,7 @@ class GroundPathStrategyTest : DescribeSpec({
             }
         }
         return GroundGraphBuilder.build(
-            layers, rowsTopFirst[0].length, height, cell, MegamanValues.GROUND_MOVE_PROFILE
+            layers, rowsTopFirst[0].length, height, cell, MegamanValues.GROUND_MOVE_PROFILE, GroundGraphObjectNames.NONE
         )
     }
 

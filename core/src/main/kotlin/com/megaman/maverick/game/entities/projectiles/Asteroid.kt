@@ -4,6 +4,10 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
+import com.maverick.game.engine.animations.Animation
+import com.maverick.game.engine.animations.AnimationsComponent
+import com.maverick.game.engine.animations.Animator
+import com.maverick.game.engine.animations.IAnimation
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.extensions.isAny
@@ -52,6 +56,13 @@ class Asteroid(services: MegaServices) : AbstractProjectile(services), IOwnable<
         const val REGULAR = "Regular"
         const val BLUE = "Blue"
 
+        private const val VARIANTS = 3
+        private const val FRAMES = 4
+        private const val FRAME_DUR = 0.12f
+        private const val FORM_FRAMES = 5
+        private const val FORM_FRAME_DUR = 0.05f
+        private const val FORM_SUFFIX = "Form"
+
         private const val BLINK_DUR = 0.01f
         private const val CULL_TIME = 2.5f
         private const val DEFAULT_MIN_Y = -10f * ConstVals.PPM
@@ -78,7 +89,7 @@ class Asteroid(services: MegaServices) : AbstractProjectile(services), IOwnable<
             val iter = set.iterator()
             while (iter.hasNext) {
                 val asteroid = iter.next() as Asteroid
-                if (!asteroid.existenceState.liveAfterUpdate) continue
+                if (!asteroid.existenceState.liveAfterUpdate || asteroid.forming) continue
 
                 // nobody can see this one, so take it out silently: no explosion entity, no pop
                 if (!asteroid.body.overlapsGameCam()) {
@@ -94,14 +105,20 @@ class Asteroid(services: MegaServices) : AbstractProjectile(services), IOwnable<
         }
 
         private val regions = ObjectMap<String, TextureRegion>()
+        private val formRegions = ObjectMap<String, TextureRegion>()
     }
 
     override var owner: IGameEntity? = null
 
     val impulse = Vector2()
     var hard = false
+    var forming = false
+        private set
 
     private lateinit var type: String
+    private var variant = 0
+
+    private val animations = ObjectMap<String, IAnimation>()
 
     private val ownedDelayTimer = Timer()
     private var delayTimer: Timer? = null
@@ -115,11 +132,16 @@ class Asteroid(services: MegaServices) : AbstractProjectile(services), IOwnable<
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
             val atlas = services.assets.getTextureAtlas(TextureAsset.PROJECTILES_1.source)
-            regions.put(REGULAR, atlas.findRegion("$TAG/$REGULAR"))
-            regions.put(BLUE, atlas.findRegion("$TAG/$BLUE"))
+            for (key in arrayOf(REGULAR, BLUE)) for (i in 0 until VARIANTS) {
+                regions.put("${key}_$i", atlas.findRegion("$TAG/$key", i))
+            }
+            for (i in 0 until VARIANTS) formRegions.put(
+                "$BLUE${FORM_SUFFIX}_$i", atlas.findRegion("$TAG/$BLUE$FORM_SUFFIX", i)
+            )
         }
         super.init()
         addComponent(defineUpdatablesComponent())
+        addComponent(defineAnimationsComponent())
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -141,15 +163,22 @@ class Asteroid(services: MegaServices) : AbstractProjectile(services), IOwnable<
         type = spawnProps.getOrDefault(ConstKeys.TYPE, REGULAR, String::class)
         owner = spawnProps.get(ConstKeys.OWNER, GameEntity::class)
 
+        forming = spawnProps.getOrDefault(ConstKeys.FORM, false, Boolean::class)
+        if (forming && type != BLUE) throw IllegalArgumentException("Only a $BLUE asteroid can form: type=$type")
+
+        variant = services.random.nextInt(0, VARIANTS - 1)
+        val tumble = animations.get(tumbleKey())
+        if (forming) tumble.setIndex(0) else tumble.setIndex(services.random.nextInt(0, FRAMES - 1))
+
         val delay = spawnProps.get(ConstKeys.DELAY, Float::class)
         delayTimer = if (delay != null) ownedDelayTimer.resetDuration(delay) else null
 
         blinkTimer.reset()
         blink = false
 
-        val active = delayTimer == null
+        val active = delayTimer == null && !forming
         body.physics.collisionOn = active
-        body.forEachFixture { it.setActive(delayTimer == null) }
+        body.forEachFixture { it.setActive(active) }
 
         hard = spawnProps.getOrDefault(ConstKeys.HARD, false, Boolean::class)
         minY = spawnProps.getOrDefault("${ConstKeys.MIN}_${ConstKeys.Y}", DEFAULT_MIN_Y, Float::class)
@@ -161,6 +190,16 @@ class Asteroid(services: MegaServices) : AbstractProjectile(services), IOwnable<
         GameLogger.debug(TAG, "onDestroy()")
         super.onDestroy()
         impulse.setZero()
+        forming = false
+    }
+
+    fun launch(impulse: Vector2) {
+        GameLogger.debug(TAG, "launch(): impulse=$impulse")
+        if (!forming) throw IllegalStateException("Asteroid is not forming")
+        forming = false
+        this.impulse.set(impulse)
+        body.physics.collisionOn = delayTimer == null
+        body.forEachFixture { it.setActive(delayTimer == null) }
     }
 
     private fun defineUpdatablesComponent() = UpdatablesComponent(update@{ delta ->
@@ -218,6 +257,7 @@ class Asteroid(services: MegaServices) : AbstractProjectile(services), IOwnable<
 
     override fun hitProjectile(projectileFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
         val other = projectileFixture.getEntity() as IProjectileEntity
+        if (owner is MoonHead && other.owner is MoonHead) return
         if (HIT_PROJS.contains(other::class)) {
             explodeAndDie()
             other.explodeAndDie()
@@ -271,11 +311,20 @@ class Asteroid(services: MegaServices) : AbstractProjectile(services), IOwnable<
         sprite.setSize(2f * ConstVals.PPM)
         val component = SpritesComponent(sprite)
         component.putPreProcess { _, _ ->
-            val region = regions.get(type)
-            sprite.setRegion(region)
             sprite.setCenter(body.getCenter())
             sprite.hidden = blink
         }
         return component
+    }
+
+    private fun tumbleKey() = "${type}_$variant"
+
+    private fun animationKey() = if (forming) "$type${FORM_SUFFIX}_$variant" else tumbleKey()
+
+    private fun defineAnimationsComponent(): AnimationsComponent {
+        regions.forEach { animations.put(it.key, Animation(it.value, 1, FRAMES, FRAME_DUR, true)) }
+        formRegions.forEach { animations.put(it.key, Animation(it.value, 1, FORM_FRAMES, FORM_FRAME_DUR, false)) }
+        val animator = Animator({ animationKey() }, animations)
+        return AnimationsComponent(this, animator)
     }
 }

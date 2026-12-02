@@ -48,8 +48,8 @@ class MegaCollisionHandler : ICollisionHandler {
             dynamicBodyFilters.any { it.invoke(staticEntity, dynamicEntity) }
         ) return true
 
-        // TODO: the ceiling and slope checks here run for every static-dynamic collision in every level (accepted O5-R2
-        //  gap of 068a; 182a measures with one --diagnostics pair, see docs/mega-refactor/objectives/O5-performance.md; item 009)
+        // TODO: the ceiling and slope checks here run for every static-dynamic collision in every level (an accepted
+        //  per-frame cost of 068a; 182a measures it with one --diagnostics pair; item 009, ticket #49)
         if (staticBody.hasBodyLabel(BodyLabel.CEILING)) {
             val ceiling = try {
                 staticEntity as CeilingPolygonBlock

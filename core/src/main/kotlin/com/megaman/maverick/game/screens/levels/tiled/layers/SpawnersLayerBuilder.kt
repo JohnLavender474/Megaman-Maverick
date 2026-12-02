@@ -5,7 +5,6 @@ import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.Disposable
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.common.GameLogger
-import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.screens.levels.tiledmap.builders.ITiledMapLayerBuilder
 import com.megaman.maverick.game.ConstKeys
@@ -38,6 +37,19 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
                     "Set it to 0 or more tiles, or remove it."
             )
             return tiles * ConstVals.PPM
+        }
+
+        fun spawnRoomEvents(spawnProps: Properties): ObjectSet<Any> {
+            val events = ObjectSet<Any>()
+            val listed = spawnProps.get(ConstKeys.EVENTS, String::class)
+            if (listed != null) {
+                listed.split(",").forEach { str -> events.add(EventType.valueOf(str.uppercase())) }
+                return events
+            }
+            events.addAll(EventType.PLAYER_READY, EventType.BEGIN_ROOM_TRANS, EventType.SET_TO_ROOM_NO_TRANS)
+            if (spawnProps.getOrDefault(SpawnType.SPAWN_ON_LEVEL_RESET, false, Boolean::class))
+                events.add(EventType.LEVEL_RESET)
+            return events
         }
 
         private fun predBasedOnRoomTrans(game: MegamanMaverickGame): (Float) -> Boolean {
@@ -83,7 +95,7 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
 
             val clazz: KClass<out MegaGameEntity>
             try {
-                clazz = MegaEntityFactory.getEntityClass(entityType, name)
+                clazz = game.services.entityClassResolver.resolve(entityType, name)
             } catch (e: Exception) {
                 GameLogger.error(
                     TAG, "Failed to create spawner for entity: name=${name}, layer.name=${layer.name}", e
@@ -119,16 +131,10 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
 
                     GameLogger.debug(TAG, "build(): adding SPAWN_ROOM spawner: entity=${name}, rooms=$roomNames")
 
+                    val eventsToAccept = spawnRoomEvents(spawnProps)
+
                     val spawner = SpawnerFactory.spawnerForOnEvent(
                         predicate = predicate@{ event ->
-                            val eventsToAccept = spawnProps.get(ConstKeys.EVENTS, String::class)
-                                ?.split(",")
-                                ?.map { str -> EventType.valueOf(str.uppercase()) } ?:
-                                objectSetOf(
-                                    EventType.PLAYER_READY,
-                                    EventType.BEGIN_ROOM_TRANS,
-                                    EventType.SET_TO_ROOM_NO_TRANS
-                                )
                             if (!eventsToAccept.contains(event.key)) return@predicate false
 
                             val currentRoomName = game.levelState.currentRoom?.name
@@ -145,12 +151,7 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
 
                             return@predicate shouldSpawn
                         },
-                        eventKeyMask = objectSetOf(
-                            EventType.PLAYER_READY,
-                            EventType.END_ROOM_TRANS,
-                            EventType.BEGIN_ROOM_TRANS,
-                            EventType.SET_TO_ROOM_NO_TRANS
-                        ),
+                        eventKeyMask = eventsToAccept,
                         respawnable = respawnable,
                         spawnSupplier = spawnSupplier,
                         shouldTest = shouldTestSpawnerPredicate
