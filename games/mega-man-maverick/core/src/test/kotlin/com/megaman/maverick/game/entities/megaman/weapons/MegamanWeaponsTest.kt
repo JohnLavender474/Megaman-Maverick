@@ -9,7 +9,6 @@ import com.megaman.maverick.game.weapons.MegaChargeStatus
 import com.megaman.maverick.game.players.PlayerValues
 import com.megaman.maverick.game.entities.megaman.handlers.MegamanWeaponsHandler
 import com.megaman.maverick.game.entities.megaman.sprites.MegamanAnimations
-import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.titles.TestGameTitle

@@ -1,9 +1,6 @@
 package com.megaman.maverick.game.state
 
 import com.megaman.maverick.game.difficulty.DifficultyMode
-import com.megaman.maverick.game.state.MegaEnhancement
-import com.megaman.maverick.game.state.MegaHealthTank
-import com.megaman.maverick.game.state.MegaHeartTank
 import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.levels.MaverickLevels
 import io.kotest.core.spec.style.DescribeSpec

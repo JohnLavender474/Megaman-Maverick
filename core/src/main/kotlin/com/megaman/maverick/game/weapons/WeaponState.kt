@@ -8,7 +8,6 @@ import com.maverick.game.engine.common.UtilMethods
 import com.maverick.game.engine.common.interfaces.Updatable
 import com.maverick.game.engine.common.time.Timer
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.weapons.MegaChargeStatus
 import com.megaman.maverick.game.players.PlayerValues
 
 open class WeaponState(cooldown: Float) : Updatable {
