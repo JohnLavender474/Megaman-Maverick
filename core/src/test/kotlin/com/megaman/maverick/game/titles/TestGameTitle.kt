@@ -5,8 +5,11 @@ import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
 import com.badlogic.gdx.utils.OrderedMap
+import com.maverick.game.engine.common.enums.Size
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.objectSetOf
+import com.maverick.game.engine.common.objects.GamePair
+import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.screens.IScreen
 import com.megaman.maverick.game.MegaServices
@@ -15,7 +18,11 @@ import com.megaman.maverick.game.assets.IMusicAsset
 import com.megaman.maverick.game.damage.DamageNegotiation
 import com.megaman.maverick.game.drawables.backgrounds.Background
 import com.megaman.maverick.game.entities.EntityClassResolver
+import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.items.HealthBulb
+import com.megaman.maverick.game.entities.items.Life
+import com.megaman.maverick.game.entities.items.WeaponEnergyBulb
 import com.megaman.maverick.game.levels.LevelDefinition
 import com.megaman.maverick.game.levels.SharedLevels
 import com.megaman.maverick.game.levels.levelsByName
@@ -93,4 +100,12 @@ object TestGameTitle : IGameTitle {
     ) = Unit
 
     override fun addBossDamage(out: ObjectMap<KClass<out IDamagerEntity>, DamageNegotiation>) = Unit
+
+    override fun addSizeDamage(size: Size, out: ObjectMap<KClass<out IDamagerEntity>, DamageNegotiation>) = Unit
+
+    override fun addEnemyItemDrops(out: Array<GamePair<KClass<out MegaGameEntity>, (AbstractEnemy) -> Number>>) {
+        out.add(Life::class pairTo { AbstractEnemy.lifeDropChance(it) })
+        out.add(HealthBulb::class pairTo { AbstractEnemy.healthBulbDropChance(it) })
+        out.add(WeaponEnergyBulb::class pairTo { AbstractEnemy.WEAPON_CHANCE })
+    }
 }

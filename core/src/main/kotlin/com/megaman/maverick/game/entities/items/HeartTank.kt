@@ -32,6 +32,7 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.blocks.FeetRiseSinkBlock
+import com.megaman.maverick.game.entities.contracts.IDestroyedByDeathFixture
 import com.megaman.maverick.game.entities.contracts.ILightSource
 import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
 import com.megaman.maverick.game.events.EventType
@@ -47,7 +48,8 @@ import com.megaman.maverick.game.world.body.getEntity
 import com.megaman.maverick.game.world.body.getPositionPoint
 import com.megaman.maverick.game.world.body.setReceiver
 
-class HeartTank(services: MegaServices) : AbstractItem(services), ISpritesEntity, IAnimatedEntity, ILightSource {
+class HeartTank(services: MegaServices) : AbstractItem(services), ISpritesEntity, IAnimatedEntity, ILightSource,
+    IDestroyedByDeathFixture {
 
     companion object {
         const val TAG = "HeartTank"

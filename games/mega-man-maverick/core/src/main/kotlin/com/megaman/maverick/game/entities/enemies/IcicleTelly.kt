@@ -288,7 +288,7 @@ class IcicleTelly(services: MegaServices) : AbstractEnemy(services, size = Size.
 
     private fun shatterIcicle() {
         val position = body.getPositionPoint(Position.BOTTOM_CENTER)
-        IceShard.spawn5(position, FallingIcicle.TAG)
+        IceShard.spawn5(position, IceShard.Style.ICICLE)
 
         icicleShattered = true
         stateMachine.next()

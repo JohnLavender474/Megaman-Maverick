@@ -32,7 +32,6 @@ import com.megaman.maverick.game.world.body.receiver
 import com.megaman.maverick.game.world.contacts.rules.DamageRule
 import com.megaman.maverick.game.world.contacts.rules.ProjectileRule
 import com.maverick.game.engine.common.enums.Size
-import com.megaman.maverick.game.damage.StandardDamageNegotiator
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.animations.Animation
@@ -647,7 +646,7 @@ class ProtomanTest : DescribeSpec({
             fun damageOf(): List<Int> {
                 val slash = proto.sabre.slash!!
                 slash.body.preProcess()
-                return listOf(Size.LARGE, Size.MEDIUM, Size.SMALL).map { StandardDamageNegotiator.get(it, slash) }
+                return listOf(Size.LARGE, Size.MEDIUM, Size.SMALL).map { proto.services.sizeDamage.get(it, slash) }
             }
             upB()
             damageOf() shouldBe listOf(10, 12, 20)
@@ -666,7 +665,7 @@ class ProtomanTest : DescribeSpec({
             upB()
             val slash = proto.sabre.slash!!
             slash.body.preProcess()
-            StandardDamageNegotiator.get(Size.MEDIUM, slash) shouldBe 12
+            proto.services.sizeDamage.get(Size.MEDIUM, slash) shouldBe 12
         }
 
         it("shows the body frame of the slash") {

@@ -55,7 +55,7 @@ class DarkSerketClaw(services: MegaServices) : AbstractHealthEntity(services), I
         private var region: TextureRegion? = null
     }
 
-    override val damageNegotiator = StandardDamageNegotiator()
+    override val damageNegotiator = StandardDamageNegotiator(services)
     override var owner: IGameEntity? = null
     override lateinit var facing: Facing
     override var size = Size.SMALL

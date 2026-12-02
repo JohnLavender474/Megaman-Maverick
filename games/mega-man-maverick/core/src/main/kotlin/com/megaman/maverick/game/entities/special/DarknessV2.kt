@@ -33,6 +33,7 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaGameEntities
+import com.megaman.maverick.game.entities.contracts.IKeyedDarkness
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.enemies.PicketJoe
 import com.megaman.maverick.game.entities.enemies.ShieldAttacker
@@ -44,6 +45,7 @@ import com.megaman.maverick.game.entities.hazards.MagmaFlame
 import com.megaman.maverick.game.entities.items.Life
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.projectiles.*
+import com.megaman.maverick.game.entities.state.TagsComponent
 import com.megaman.maverick.game.entities.state.inPlay
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.players.PlayerLight
@@ -55,7 +57,7 @@ import kotlin.reflect.KClass
 import kotlin.math.ceil
 
 class DarknessV2(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, IEventListener,
-    IGameShapeOverlappable {
+    IGameShapeOverlappable, IKeyedDarkness {
 
     companion object {
         const val TAG = "DarknessV2"
@@ -172,7 +174,7 @@ class DarknessV2(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
         EventType.ADD_LIGHT_SOURCE
     )
 
-    var key = -1
+    override var key = -1
         private set
 
     private class TileLight {
@@ -478,4 +480,10 @@ class DarknessV2(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
     override fun overlaps(shape: IGameShape2D) = this.bounds.overlaps(shape)
 
     override fun getType() = EntityType.SPECIAL
+
+    override fun defineTagsComponent(): TagsComponent {
+        val component = super.defineTagsComponent()
+        component.add(IKeyedDarkness.TAG)
+        return component
+    }
 }

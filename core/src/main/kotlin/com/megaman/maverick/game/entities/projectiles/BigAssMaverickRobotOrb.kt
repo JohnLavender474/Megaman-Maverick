@@ -37,9 +37,11 @@ import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
+import com.megaman.maverick.game.entities.contracts.IExplodesMet
 import com.megaman.maverick.game.world.body.*
 
-class BigAssMaverickRobotOrb(services: MegaServices) : AbstractProjectile(services, size = Size.MEDIUM), IAnimatedEntity {
+class BigAssMaverickRobotOrb(services: MegaServices) : AbstractProjectile(services, size = Size.MEDIUM), IAnimatedEntity,
+    IExplodesMet {
 
     companion object {
         const val TAG = "BigAssMaverickRobotOrb"

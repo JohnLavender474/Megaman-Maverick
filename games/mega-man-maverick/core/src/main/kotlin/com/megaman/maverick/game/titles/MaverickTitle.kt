@@ -4,12 +4,15 @@ import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
 import com.badlogic.gdx.utils.OrderedMap
+import com.maverick.game.engine.common.enums.Size
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.extensions.objectSetOf
+import com.maverick.game.engine.common.objects.GamePair
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.screens.IScreen
+import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.MegamanMaverickGame.RunType
@@ -20,6 +23,7 @@ import com.megaman.maverick.game.damage.dmgNeg
 import com.megaman.maverick.game.drawables.backgrounds.MaverickPresetBackgrounds
 import com.megaman.maverick.game.entities.EntityClassResolver
 import com.megaman.maverick.game.entities.EntityType
+import com.megaman.maverick.game.entities.blocks.PropellerPlatform
 import com.megaman.maverick.game.entities.blocks.RocketPlatform
 import com.megaman.maverick.game.entities.bosses.BigAssMaverickRobot
 import com.megaman.maverick.game.entities.bosses.BigAssMaverickRobotHand
@@ -43,10 +47,12 @@ import com.megaman.maverick.game.entities.bosses.SigmaRat
 import com.megaman.maverick.game.entities.bosses.TimberWalker
 import com.megaman.maverick.game.entities.bosses.TimberWoman
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
+import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.explosions.BigAssMaverickRobotOrbExplosion
 import com.megaman.maverick.game.entities.explosions.ElecExplosion
 import com.megaman.maverick.game.entities.explosions.IceBombExplosion
+import com.megaman.maverick.game.entities.explosions.MagmaExplosion
 import com.megaman.maverick.game.entities.explosions.ReactorExplosion
 import com.megaman.maverick.game.entities.factories.EntityFactories
 import com.megaman.maverick.game.entities.factories.impl.BlocksFactory
@@ -58,17 +64,27 @@ import com.megaman.maverick.game.entities.factories.impl.HazardsFactory
 import com.megaman.maverick.game.entities.factories.impl.ProjectilesFactory
 import com.megaman.maverick.game.entities.factories.impl.SensorsFactory
 import com.megaman.maverick.game.entities.factories.impl.SpecialsFactory
+import com.megaman.maverick.game.entities.hazards.DrippingToxicGoop
+import com.megaman.maverick.game.entities.hazards.Laser
 import com.megaman.maverick.game.entities.hazards.MagmaFlame
+import com.megaman.maverick.game.entities.hazards.Saw
 import com.megaman.maverick.game.entities.hazards.SmallIceCube
+import com.megaman.maverick.game.entities.items.HealthBulb
+import com.megaman.maverick.game.entities.items.Life
+import com.megaman.maverick.game.entities.items.WeaponEnergyBulb
+import com.megaman.maverick.game.entities.projectiles.Asteroid
 import com.megaman.maverick.game.entities.projectiles.Axe
 import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
 import com.megaman.maverick.game.entities.projectiles.ElecBall
 import com.megaman.maverick.game.entities.projectiles.FallingIcicle
 import com.megaman.maverick.game.entities.projectiles.Fireball
+import com.megaman.maverick.game.entities.projectiles.GreenPelletBlast
+import com.megaman.maverick.game.entities.projectiles.LampeonBullet
 import com.megaman.maverick.game.entities.projectiles.MagmaWave
 import com.megaman.maverick.game.entities.projectiles.MoonScythe
 import com.megaman.maverick.game.entities.projectiles.Needle
 import com.megaman.maverick.game.entities.projectiles.PreciousGem
+import com.megaman.maverick.game.entities.projectiles.PreciousShard
 import com.megaman.maverick.game.entities.projectiles.ProtoBuster
 import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
 import com.megaman.maverick.game.entities.projectiles.ReactorMonkeyBall
@@ -76,6 +92,7 @@ import com.megaman.maverick.game.entities.projectiles.SlashWave
 import com.megaman.maverick.game.entities.projectiles.Snowhead
 import com.megaman.maverick.game.entities.projectiles.TimberWalkerChipWave
 import com.megaman.maverick.game.entities.projectiles.TimberWalkerLog
+import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.levels.ILevelRegistry
 import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.levels.MaverickLevels
@@ -92,6 +109,7 @@ import com.megaman.maverick.game.screens.other.LogoScreen
 import com.megaman.maverick.game.screens.other.OpeningScreen
 import com.megaman.maverick.game.screens.other.RobotMasterIntroScreen
 import com.megaman.maverick.game.screens.other.SimpleInitGameScreen
+import kotlin.math.ceil
 import kotlin.reflect.KClass
 
 object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
@@ -198,6 +216,9 @@ object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
         out.put(TimberWalker.TAG, dmgNeg(4))
         out.put(TimberWalkerLog.TAG, dmgNeg(3))
         out.put(TimberWalkerChipWave.TAG, dmgNeg(2))
+        out.put(Needle.TAG, dmgNeg(3))
+        out.put(PropellerPlatform.TAG, dmgNeg(1))
+        out.put(Laser.TAG, dmgNeg { if (services.gameState.hardMode) 15 else 8 })
     }
 
     override fun addBossDamage(out: ObjectMap<KClass<out IDamagerEntity>, DamageNegotiation>) {
@@ -214,6 +235,83 @@ object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
         out.put(ReactorManProjectile::class, dmgNeg(1))
         out.put(IceBombExplosion::class, dmgNeg(1))
         out.put(ReactorExplosion::class, dmgNeg(1))
+    }
+
+    override fun addSizeDamage(size: Size, out: ObjectMap<KClass<out IDamagerEntity>, DamageNegotiation>) {
+        when (size) {
+            Size.LARGE -> {
+                out.put(Fireball::class, dmgNeg(5))
+                out.put(MagmaFlame::class, dmgNeg(5))
+                out.put(MagmaWave::class, dmgNeg(5))
+                out.put(MagmaExplosion::class, dmgNeg(5))
+                out.put(Saw::class, dmgNeg(ConstVals.MAX_HEALTH))
+                out.put(MoonScythe::class, dmgNeg(5))
+                out.put(SmallIceCube::class, dmgNeg(3))
+                out.put(IceBombExplosion::class, dmgNeg(3))
+                out.put(DrippingToxicGoop::class, dmgNeg(1))
+                out.put(Asteroid::class, dmgNeg(10))
+                out.put(PreciousGem::class, dmgNeg(10))
+                out.put(PreciousShard::class, dmgNeg(1))
+                out.put(LampeonBullet::class, dmgNeg(5))
+                out.put(Axe::class, dmgNeg(10))
+                out.put(Needle::class, dmgNeg(10))
+                out.put(SlashWave::class, dmgNeg { ceil(0.5f * (it as SlashWave).getDissipation()).toInt() })
+                out.put(GreenPelletBlast::class, dmgNeg(3))
+                out.put(ReactorManProjectile::class, dmgNeg { if ((it as ReactorManProjectile).big) 15 else 5 })
+                out.put(ReactorExplosion::class, dmgNeg(8))
+            }
+            Size.MEDIUM -> {
+                out.put(Fireball::class, dmgNeg(15))
+                out.put(MagmaFlame::class, dmgNeg(15))
+                out.put(MagmaWave::class, dmgNeg(15))
+                out.put(MagmaExplosion::class, dmgNeg(15))
+                out.put(Saw::class, dmgNeg(ConstVals.MAX_HEALTH))
+                out.put(MoonScythe::class, dmgNeg(15))
+                out.put(SmallIceCube::class, dmgNeg(5))
+                out.put(IceBombExplosion::class, dmgNeg(5))
+                out.put(DrippingToxicGoop::class, dmgNeg(1))
+                out.put(Asteroid::class, dmgNeg(20))
+                out.put(PreciousGem::class, dmgNeg(15))
+                out.put(PreciousShard::class, dmgNeg(5))
+                out.put(LampeonBullet::class, dmgNeg(15))
+                out.put(Axe::class, dmgNeg(ConstVals.MAX_HEALTH))
+                out.put(Needle::class, dmgNeg(20))
+                out.put(SlashWave::class, dmgNeg { (it as SlashWave).getDissipation() })
+                out.put(GreenPelletBlast::class, dmgNeg(10))
+                out.put(ReactorManProjectile::class, dmgNeg { if ((it as ReactorManProjectile).big) 20 else 10 })
+                out.put(ReactorExplosion::class, dmgNeg(15))
+            }
+            Size.SMALL -> {
+                out.put(Fireball::class, dmgNeg(ConstVals.MAX_HEALTH))
+                out.put(MagmaFlame::class, dmgNeg(ConstVals.MAX_HEALTH))
+                out.put(MagmaWave::class, dmgNeg(ConstVals.MAX_HEALTH))
+                out.put(MagmaExplosion::class, dmgNeg(ConstVals.MAX_HEALTH))
+                out.put(Saw::class, dmgNeg(ConstVals.MAX_HEALTH))
+                out.put(MoonScythe::class, dmgNeg(ConstVals.MAX_HEALTH))
+                out.put(SmallIceCube::class, dmgNeg(15))
+                out.put(IceBombExplosion::class, dmgNeg(15))
+                out.put(DrippingToxicGoop::class, dmgNeg(1))
+                out.put(Asteroid::class, dmgNeg(ConstVals.MAX_HEALTH))
+                out.put(PreciousGem::class, dmgNeg(ConstVals.MAX_HEALTH))
+                out.put(PreciousShard::class, dmgNeg(15))
+                out.put(LampeonBullet::class, dmgNeg(ConstVals.MAX_HEALTH))
+                out.put(Axe::class, dmgNeg(ConstVals.MAX_HEALTH))
+                out.put(Needle::class, dmgNeg(ConstVals.MAX_HEALTH))
+                out.put(SlashWave::class, dmgNeg { 3 * (it as SlashWave).getDissipation() })
+                out.put(GreenPelletBlast::class, dmgNeg(ConstVals.MAX_HEALTH))
+                out.put(ReactorManProjectile::class, dmgNeg {
+                    if ((it as ReactorManProjectile).big) ConstVals.MAX_HEALTH else 20
+                })
+                out.put(ReactorExplosion::class, dmgNeg(25))
+            }
+        }
+    }
+
+    override fun addEnemyItemDrops(out: Array<GamePair<KClass<out MegaGameEntity>, (AbstractEnemy) -> Number>>) {
+        out.add(Life::class pairTo { AbstractEnemy.lifeDropChance(it) })
+        // TODO: out.add(Screw::class pairTo { AbstractEnemy.SCREW_CHANCE })
+        out.add(HealthBulb::class pairTo { AbstractEnemy.healthBulbDropChance(it) })
+        out.add(WeaponEnergyBulb::class pairTo { AbstractEnemy.WEAPON_CHANCE })
     }
 
     override fun openDefaultStart(game: MegamanMaverickGame) {

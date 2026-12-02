@@ -2,7 +2,6 @@ package com.megaman.maverick.game.entities.state
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.enums.Direction
-import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.entities.GameEntity
@@ -10,6 +9,7 @@ import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
+import com.megaman.maverick.game.entities.contracts.IDamagerWithoutKnockback
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.mockk
@@ -26,7 +26,7 @@ private open class KnockedEntity : GameEntity(mockk(relaxed = true)), IBodyEntit
 
 private class KnockDamager : KnockedEntity(), IDamagerEntity
 
-private class ExemptDamager : KnockedEntity(), IDamagerEntity
+private class ExemptDamager : KnockedEntity(), IDamagerEntity, IDamagerWithoutKnockback
 
 private class NoBodyDamager : GameEntity(mockk(relaxed = true)), IDamagerEntity {
     override fun onSpawn(spawnProps: Properties) {}
@@ -37,7 +37,7 @@ class KnockbacksTest : DescribeSpec({
 
     fun knocked(direction: Direction, damager: KnockedEntity, damagerOffset: Float): Vector2 {
         val entity = KnockedEntity()
-        entity.addComponent(KnockbackComponent(8f, 5f, objectSetOf<Any>(ExemptDamager::class)))
+        entity.addComponent(KnockbackComponent(8f, 5f))
         entity.body.direction = direction
         damager.body.setX(damagerOffset)
         damager.body.setY(damagerOffset)
@@ -63,7 +63,7 @@ class KnockbacksTest : DescribeSpec({
 
         it("does nothing for a damager with no body") {
             val entity = KnockedEntity()
-            entity.addComponent(KnockbackComponent(8f, 5f, objectSetOf()))
+            entity.addComponent(KnockbackComponent(8f, 5f))
 
             entity.knockBackFrom(NoBodyDamager())
 

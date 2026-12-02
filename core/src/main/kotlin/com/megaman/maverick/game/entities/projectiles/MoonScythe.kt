@@ -37,11 +37,12 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.blocks.AbstractBlock
 import com.megaman.maverick.game.entities.blocks.LadderTop
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
+import com.megaman.maverick.game.entities.contracts.IPassesThroughAbstractBlocks
 import com.megaman.maverick.game.entities.state.hasAnyTag
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.*
 
-class MoonScythe(services: MegaServices) : AbstractProjectile(services), IAnimatedEntity {
+class MoonScythe(services: MegaServices) : AbstractProjectile(services), IAnimatedEntity, IPassesThroughAbstractBlocks {
 
     companion object {
         const val TAG = "MoonScythe"
