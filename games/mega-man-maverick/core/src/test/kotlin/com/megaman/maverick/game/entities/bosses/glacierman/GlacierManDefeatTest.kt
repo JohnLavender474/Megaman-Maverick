@@ -6,7 +6,6 @@ import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.entities.blocks.BreakableIce
 import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.explosions.ExplosionOrb
 import com.megaman.maverick.game.entities.explosions.IceShard
@@ -115,7 +114,7 @@ class GlacierManDefeatTest : DescribeSpec({
     describe("the shards") {
         listOf(6f to Facing.LEFT, 24f to Facing.RIGHT).forEach { (playerX, facing) ->
             it("facing ${facing.name.lowercase()}: IceShard.spawn5 once at the first frozen_shatter frame " +
-                "(1.35 s), from cell point (32, 22), with the BreakableIce shards") {
+                "(1.35 s), from cell point (32, 22), with the BLOCK shards") {
                 val begin = defeat(playerX = playerX)
                 rig.boss.facing shouldBe facing
                 var keyAtShards: String? = null
@@ -139,7 +138,7 @@ class GlacierManDefeatTest : DescribeSpec({
                 shards.forEach { shard ->
                     shard.position.x shouldBe (spriteLeft + x * 4f * T / 64f plusOrMinus 0.01f)
                     shard.position.y shouldBe (body.getY() + 22f * 3f * T / 48f plusOrMinus 0.01f)
-                    shard.props.get(ConstKeys.TAG) shouldBe BreakableIce.TAG
+                    shard.props.get(ConstKeys.TYPE) shouldBe IceShard.Style.BLOCK
                 }
             }
         }
