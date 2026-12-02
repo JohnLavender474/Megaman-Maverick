@@ -3397,3 +3397,10 @@ newest entry at the bottom.
   Region check of the 4 atlases; `TubeBeamerV2Test` cases mutation-checked.
 - Open: a beam that hits a target in the middle of a tile still shows its last tile up to 31 px past it (branch
   `docs/NOTES.md`; no owner decision yet).
+
+## 2026-12-02 — master (docs)
+
+- Summary: rule `O6-R1` names the Gradle job of `ci.yml` in place of a task list, so that the rule does not go out of
+  date when modules change (`185c` renames `lwjgl3` and adds game modules). Owner accepted the recommendation.
+- Contract check: not needed (docs only).
+- Follow-up: none.
