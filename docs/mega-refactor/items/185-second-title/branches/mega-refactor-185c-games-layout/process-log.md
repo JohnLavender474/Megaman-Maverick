@@ -98,3 +98,7 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
 
 - Owner play test: all 11 checks passed (`temp/play/play-1.sh` to `play-11.sh`), on the code after the merges of `master` and the doc pass `18b676057`.
 - Owner chose to open the pull request for the diff review before the merge.
+
+## 2026-12-02 (185d TODOs)
+
+- Owner asked for ticket `185d` (#435, an asset folder per game, folder prepared on `master`) and `TODO`s at the code that the split changes: `MegamanMaverickGame.queueAssets()`, `LostMemoriesLauncher` (icon), both game desktop `build.gradle` files (resources, `workingDir`), `build-game.sh` (packr `--resources`); `games/README.md` points to `185d`. Comments only, no build.

@@ -147,7 +147,7 @@ CI (`.github/workflows/ci.yml`) runs the tests, the smoke tests and the jar task
 - `LevelDefinition.music` is a `MusicAsset`. Fight music in a title is an `IMusicAsset`.
 - Some atlases mix the content of more than one game (for example `Enemies1` and `Projectiles1`). Each bundle holds
   the whole root `assets/`. A real asset split, and whether a game can ship the mixed atlases until a re-pack, is
-  open question 2 of item `185` (`docs/mega-refactor/items/185-second-title/ITEM.md`).
+  open question 2 of item `185` (`docs/mega-refactor/items/185-second-title/ITEM.md`). Branch `185d` (#435) does the split.
 
 ## Add a new game
 

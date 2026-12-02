@@ -920,8 +920,8 @@ class MegamanMaverickGame(
         queuedAssets.addAll(MusicAsset.valuesAsIAssetArray())
         queuedAssets.addAll(SoundAsset.valuesAsIAssetArray())
         queuedAssets.addAll(TextureAsset.valuesAsIAssetArray())
-        // TODO: a title adds its own sounds, music and atlases here (and to getSounds and getMusics) when it has one;
-        //  Lost Memories has none yet (item 185)
+        // TODO: a title adds its own sounds, music and atlases here (and to getSounds and getMusics), in place of every
+        //  enum value; Lost Memories has none yet (item 185d, #435)
 
         assets.setLoader(TiledMap::class.java, TmxMapLoader(InternalFileHandleResolver()))
         params.title.levels.values().forEach { queuedAssets.add(it) }
