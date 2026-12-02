@@ -26,7 +26,8 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.items.HealthBulb
+import com.megaman.maverick.game.entities.items.Item
+import com.megaman.maverick.game.entities.items.TestItems
 import com.megaman.maverick.game.levels.LevelDefinition
 import com.megaman.maverick.game.levels.LevelState
 import com.megaman.maverick.game.state.GameState
@@ -114,8 +115,8 @@ class CartV2ItemTest : DescribeSpec({
 
     afterEach { engine.reset() }
 
-    fun spawnBulb(x: Float, y: Float): HealthBulb {
-        val bulb = HealthBulb(services)
+    fun spawnBulb(x: Float, y: Float): Item {
+        val bulb = TestItems.HEALTH_BULB.create(services)
         bulb.spawn(
             props(
                 ConstKeys.POSITION pairTo Vector2(x, y),

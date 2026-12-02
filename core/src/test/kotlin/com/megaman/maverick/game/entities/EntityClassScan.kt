@@ -1,6 +1,8 @@
 package com.megaman.maverick.game.entities
 
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.items.Item
+import com.megaman.maverick.game.entities.items.ItemDef
 import java.io.File
 import java.lang.reflect.Modifier
 import java.util.zip.ZipFile
@@ -10,15 +12,18 @@ class EntityClassScan(
     val anchor: Class<*>,
     val packageRoot: String,
     val minClasses: Int,
-    val notPooled: Set<String>
+    val notPooled: Set<String>,
+    val itemDefs: List<ItemDef> = emptyList()
 ) {
 
     fun entityId(clazz: KClass<*>) = clazz.java.name.removePrefix("$packageRoot.")
 
+    fun itemId(def: ItemDef) = "${EntityType.ITEM.packageSuffix}.${Item::class.simpleName}/${def.name}"
+
     fun concreteEntityClasses(): List<KClass<out MegaGameEntity>> {
         val loader = anchor.classLoader
         return compiledClassNames()
-            .filter { it !in notPooled }
+            .filter { it !in notPooled && it != Item::class.java.name }
             .map { Class.forName(it, false, loader) }
             .filter { MegaGameEntity::class.java.isAssignableFrom(it) }
             .filter { !it.isInterface && !Modifier.isAbstract(it.modifiers) }
@@ -46,6 +51,6 @@ class EntityClassScan(
 val CORE_ENTITY_CLASS_SCAN = EntityClassScan(
     anchor = MegaGameEntity::class.java,
     packageRoot = EntityClassResolver.CORE_PACKAGE_ROOT,
-    minClasses = 79,
+    minClasses = 75,
     notPooled = setOf("${EntityClassResolver.CORE_PACKAGE_ROOT}.blocks.PushableBlock\$InnerBlock")
 )

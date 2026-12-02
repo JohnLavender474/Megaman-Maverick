@@ -154,13 +154,13 @@ abstract class AbstractEnemy(
                     val drops = services.enemyItemDrops
                     services.random.shuffle(drops)
                     for (i in 0 until drops.size) {
-                        val (type, chanceFunction) = drops[i]
+                        val (def, chanceFunction) = drops[i]
                         val random = services.random.nextInt(0, 100)
                         val chance = chanceFunction.invoke(this)
                         if (random <= chance.toInt()) {
                             val position = body.getCenter()
                             val large = services.random.nextInt(0, 100) <= LARGE_ITEM_CHANCE
-                            val entity = MegaEntityFactory.fetch(type)!!
+                            val entity = MegaEntityFactory.fetch(def)
                             if (entity.spawn(
                                     props(ConstKeys.LARGE pairTo large, ConstKeys.POSITION pairTo position)
                                 )

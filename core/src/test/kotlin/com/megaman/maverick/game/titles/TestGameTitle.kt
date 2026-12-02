@@ -20,9 +20,8 @@ import com.megaman.maverick.game.drawables.backgrounds.Background
 import com.megaman.maverick.game.entities.EntityClassResolver
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.items.HealthBulb
-import com.megaman.maverick.game.entities.items.Life
-import com.megaman.maverick.game.entities.items.WeaponEnergyBulb
+import com.megaman.maverick.game.entities.items.ItemDef
+import com.megaman.maverick.game.entities.items.TestItems
 import com.megaman.maverick.game.entities.megamanx.MegamanXCharacter
 import com.megaman.maverick.game.levels.LevelDefinition
 import com.megaman.maverick.game.levels.SharedLevels
@@ -61,6 +60,8 @@ object TestGameTitle : IGameTitle {
     override val playerSettingsFileName = "Test Title - Player Settings"
 
     override val entityPackageRoots: Array<String> = gdxArrayOf(EntityClassResolver.CORE_PACKAGE_ROOT)
+
+    override val itemDefs: Array<ItemDef> = TestItems.ALL
 
     override val playerCharacters: Array<IPlayerCharacter> = gdxArrayOf(MegamanXCharacter)
 
@@ -116,9 +117,9 @@ object TestGameTitle : IGameTitle {
 
     override fun addSizeDamage(size: Size, out: ObjectMap<KClass<out IDamagerEntity>, DamageNegotiation>) = Unit
 
-    override fun addEnemyItemDrops(out: Array<GamePair<KClass<out MegaGameEntity>, (AbstractEnemy) -> Number>>) {
-        out.add(Life::class pairTo { AbstractEnemy.lifeDropChance(it) })
-        out.add(HealthBulb::class pairTo { AbstractEnemy.healthBulbDropChance(it) })
-        out.add(WeaponEnergyBulb::class pairTo { AbstractEnemy.WEAPON_CHANCE })
+    override fun addEnemyItemDrops(out: Array<GamePair<ItemDef, (AbstractEnemy) -> Number>>) {
+        out.add(TestItems.LIFE pairTo { AbstractEnemy.lifeDropChance(it) })
+        out.add(TestItems.HEALTH_BULB pairTo { AbstractEnemy.healthBulbDropChance(it) })
+        out.add(TestItems.WEAPON_ENERGY_BULB pairTo { AbstractEnemy.WEAPON_CHANCE })
     }
 }

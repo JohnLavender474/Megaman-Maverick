@@ -10,6 +10,7 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.assets.IMusicAsset
 import com.megaman.maverick.game.drawables.backgrounds.Background
+import com.megaman.maverick.game.entities.items.ItemDef
 import com.megaman.maverick.game.levels.ILevelRegistry
 import com.megaman.maverick.game.players.IPlayerCharacter
 
@@ -20,6 +21,8 @@ interface IGameTitle : ILevelRegistry, ITitleEntityRules {
     val playerSettingsFileName: String
 
     val entityPackageRoots: Array<String>
+
+    val itemDefs: Array<ItemDef>
 
     val playerCharacters: Array<IPlayerCharacter>
 

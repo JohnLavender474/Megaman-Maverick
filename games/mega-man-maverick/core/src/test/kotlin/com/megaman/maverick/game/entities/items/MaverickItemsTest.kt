@@ -58,7 +58,7 @@ private const val STEP = 1f / 150f
 
 private class ItemKindFacts(
     val name: String,
-    val build: (MegaServices) -> MegaGameEntity,
+    val def: ItemDef,
     val spawnProps: () -> Properties,
     val largeBody: Vector2,
     val smallBody: Vector2?,
@@ -72,9 +72,9 @@ private class ItemKindFacts(
     val followsWorldGravity: Boolean
 )
 
-private fun energyFacts(name: String, build: (MegaServices) -> MegaGameEntity) = ItemKindFacts(
+private fun energyFacts(name: String, def: ItemDef) = ItemKindFacts(
     name = name,
-    build = build,
+    def = def,
     spawnProps = { Properties() },
     largeBody = Vector2(1f, 0.75f),
     smallBody = Vector2(0.5f, 0.5f),
@@ -89,12 +89,12 @@ private fun energyFacts(name: String, build: (MegaServices) -> MegaGameEntity) =
 )
 
 private val KINDS = listOf(
-    energyFacts("HealthBulb") { HealthBulb(it) },
-    energyFacts("WeaponEnergyBulb") { WeaponEnergyBulb(it) },
-    energyFacts("Screw") { Screw(it) },
+    energyFacts("HealthBulb", MaverickItems.HEALTH_BULB),
+    energyFacts("WeaponEnergyBulb", MaverickItems.WEAPON_ENERGY_BULB),
+    energyFacts("Screw", MaverickItems.SCREW),
     ItemKindFacts(
         name = "Life",
-        build = { Life(it) },
+        def = MaverickItems.LIFE,
         spawnProps = { Properties() },
         largeBody = Vector2(1f, 1f),
         smallBody = Vector2(1f, 1f),
@@ -109,7 +109,7 @@ private val KINDS = listOf(
     ),
     ItemKindFacts(
         name = "HeartTank",
-        build = { HeartTank(it) },
+        def = MaverickItems.HEART_TANK,
         spawnProps = { props(ConstKeys.VALUE pairTo MegaHeartTank.C) },
         largeBody = Vector2(1f, 1f),
         smallBody = null,
@@ -124,7 +124,7 @@ private val KINDS = listOf(
     ),
     ItemKindFacts(
         name = "HealthTank",
-        build = { HealthTank(it) },
+        def = MaverickItems.HEALTH_TANK,
         spawnProps = { props(ConstKeys.VALUE pairTo "A") },
         largeBody = Vector2(1f, 1.25f),
         smallBody = null,
@@ -139,7 +139,7 @@ private val KINDS = listOf(
     ),
     ItemKindFacts(
         name = "Coin",
-        build = { Coin(it) },
+        def = MaverickItems.COIN,
         spawnProps = { Properties() },
         largeBody = Vector2(1f, 1f),
         smallBody = null,
@@ -217,7 +217,7 @@ class MaverickItemsTest : DescribeSpec({
     fun step(frames: Int) = repeat(frames) { engine.update(STEP) }
 
     fun spawn(kind: ItemKindFacts, extra: Properties = Properties()): MegaGameEntity {
-        val entity = kind.build(services)
+        val entity = kind.def.create(services)
         val spawnProps = kind.spawnProps()
         spawnProps.put(ConstKeys.POSITION, Vector2(0f, 4f * PPM))
         spawnProps.putAll(extra)

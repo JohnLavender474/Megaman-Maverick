@@ -50,10 +50,6 @@ hazards.D1000Pillar: D1000Pillar
 hazards.D1000Shockwave: D1000Shockwave
 hazards.MetHelmet: MetHelmet
 hazards.ViewEdgeHazard: ViewEdgeHazard
-items.HealthBulb: HealthBulb
-items.HeartTank: HeartTank
-items.Life: Life
-items.WeaponEnergyBulb: WeaponEnergyBulb
 megamanx.MegamanX: MegamanX
 players.PlayerSabreSlash: PlayerSabreSlash
 projectiles.Asteroid: Asteroid

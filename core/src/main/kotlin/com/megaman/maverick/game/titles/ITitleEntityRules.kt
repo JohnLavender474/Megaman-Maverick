@@ -9,6 +9,7 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.damage.DamageNegotiation
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.items.ItemDef
 import kotlin.reflect.KClass
 
 interface ITitleEntityRules {
@@ -25,5 +26,5 @@ interface ITitleEntityRules {
 
     fun addSizeDamage(size: Size, out: ObjectMap<KClass<out IDamagerEntity>, DamageNegotiation>)
 
-    fun addEnemyItemDrops(out: Array<GamePair<KClass<out MegaGameEntity>, (AbstractEnemy) -> Number>>)
+    fun addEnemyItemDrops(out: Array<GamePair<ItemDef, (AbstractEnemy) -> Number>>)
 }

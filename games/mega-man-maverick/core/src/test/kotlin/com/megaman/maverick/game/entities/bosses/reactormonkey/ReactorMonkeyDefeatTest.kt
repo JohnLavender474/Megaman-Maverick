@@ -5,7 +5,8 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.entities.decorations.ReactorMonkeyDebris
 import com.megaman.maverick.game.entities.explosions.Explosion
-import com.megaman.maverick.game.entities.items.HeartTank
+import com.megaman.maverick.game.entities.items.Item
+import com.megaman.maverick.game.entities.items.MaverickItems
 import com.megaman.maverick.game.state.MegaHeartTank
 import com.megaman.maverick.game.entities.projectiles.ReactorMonkeyBall
 import com.megaman.maverick.game.events.EventType
@@ -95,7 +96,7 @@ class ReactorMonkeyDefeatTest : DescribeSpec({
             rig.startFight(props = props)
             rig.defeat()
             rig.ticksUntil(3f) { rig.boss.existenceState == EntityExistenceState.UNSPAWNED } shouldBe true
-            val tanks = rig.spawnsOf<HeartTank>()
+            val tanks = rig.spawnsOf<Item>().filter { (it.entity as Item).def === MaverickItems.HEART_TANK }
             tanks.size shouldBe 1
             tanks.first().props.get(ConstKeys.VALUE) shouldBe MegaHeartTank.E
         }
@@ -108,7 +109,7 @@ class ReactorMonkeyDefeatTest : DescribeSpec({
             rig.startFight(props = props)
             rig.defeat()
             rig.ticksUntil(3f) { rig.boss.existenceState == EntityExistenceState.UNSPAWNED } shouldBe true
-            rig.spawnsOf<HeartTank>().size shouldBe 0
+            rig.spawnsOf<Item>().size shouldBe 0
         }
 
         it("leaves no ball in the engine after onDestroy") {

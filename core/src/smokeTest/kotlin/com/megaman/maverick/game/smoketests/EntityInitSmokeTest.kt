@@ -3,6 +3,8 @@ package com.megaman.maverick.game.smoketests
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.CORE_ENTITY_CLASS_SCAN
+import com.megaman.maverick.game.entities.ClassKey
+import com.megaman.maverick.game.entities.EntityKey
 import com.megaman.maverick.game.entities.EntityClassScan
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
@@ -14,7 +16,6 @@ import io.kotest.core.spec.Order
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.ints.shouldBeGreaterThanOrEqual
-import kotlin.reflect.KClass
 
 private const val KNOWN_FAILURES = "/known-entity-failures.txt"
 private const val EXPECTED_TAGS = "/entity-tags.txt"
@@ -45,9 +46,9 @@ fun entityInitSmokeSpec(scan: EntityClassScan): DescribeSpec.() -> Unit = {
 
     afterSpec { harness.dispose() }
 
-    fun initProblem(id: String, clazz: KClass<out MegaGameEntity>): AssertionError? {
+    fun initProblem(id: String, key: EntityKey<out MegaGameEntity>): AssertionError? {
         harness.regionMisses.clear()
-        val entity = MegaEntityFactory.fetch(clazz)!!
+        val entity = MegaEntityFactory.fetch(key)
         val thrown = runCatching { entity.init() }.exceptionOrNull()
         if (thrown == null && entity is AbstractBoss) {
             val bits = harness.assets.getTextureAtlas(TextureAsset.BITS.source)
@@ -64,13 +65,21 @@ fun entityInitSmokeSpec(scan: EntityClassScan): DescribeSpec.() -> Unit = {
         }
     }
 
+    fun checkInit(id: String, key: EntityKey<out MegaGameEntity>) {
+        val problem = initProblem(id, key)
+        when {
+            id in knownFailures && problem == null -> fail("$id now passes. Remove it from $KNOWN_FAILURES.")
+            id !in knownFailures && problem != null -> throw problem
+        }
+    }
+
     describe("the entity classes") {
         it("are found by the scan") {
             classes.size shouldBeGreaterThanOrEqual scan.minClasses
         }
 
         it("include every class on the known-failures list") {
-            val ids = classes.map { scan.entityId(it) }.toSet()
+            val ids = classes.map { scan.entityId(it) }.toSet() + scan.itemDefs.map { scan.itemId(it) }
             withClue("Listed classes that do not exist") { (knownFailures - ids).shouldBeEmpty() }
         }
     }
@@ -79,13 +88,16 @@ fun entityInitSmokeSpec(scan: EntityClassScan): DescribeSpec.() -> Unit = {
         classes.forEach { clazz ->
             val id = scan.entityId(clazz)
             it("$id builds and runs init()") {
-                val problem = initProblem(id, clazz)
-                when {
-                    id in knownFailures && problem == null ->
-                        fail("$id now passes. Remove it from $KNOWN_FAILURES.")
+                checkInit(id, ClassKey.of(clazz))
+            }
+        }
+    }
 
-                    id !in knownFailures && problem != null -> throw problem
-                }
+    describe("every item def") {
+        scan.itemDefs.forEach { def ->
+            val id = scan.itemId(def)
+            it("$id builds and runs init()") {
+                checkInit(id, def)
             }
         }
     }

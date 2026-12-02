@@ -7,4 +7,7 @@ enemies.MockTurret: MockTurret
 enemies.MockWalker: MockWalker
 hazards.MockElectricGate: MockElectricGate
 hazards.MockFlameJet: MockFlameJet
+items.Item/HealthBulb: HealthBulb
+items.Item/Life: Life
+items.Item/WeaponEnergyBulb: WeaponEnergyBulb
 special.MockBouncePad: MockBouncePad

@@ -48,7 +48,8 @@ fun testServices(
     cameraController: CameraController = CameraController(OrthographicCamera()),
     rules: SessionRules = GameMode.SINGLE.rules,
     random: GameRandom = SeededRandom(Random(1L)),
-    entityClassResolver: EntityClassResolver = EntityClassResolver(gdxArrayOf(EntityClassResolver.CORE_PACKAGE_ROOT)),
+    entityClassResolver: EntityClassResolver =
+        EntityClassResolver(gdxArrayOf(EntityClassResolver.CORE_PACKAGE_ROOT), TestGameTitle.itemDefs),
     titleEntityRules: ITitleEntityRules = TestGameTitle
 ) = MegaServices(
     engine,

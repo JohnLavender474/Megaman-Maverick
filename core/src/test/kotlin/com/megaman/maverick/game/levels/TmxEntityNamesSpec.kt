@@ -2,10 +2,10 @@ package com.megaman.maverick.game.levels
 
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.entities.EntityClassResolver
+import com.megaman.maverick.game.entities.EntityKey
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.items.HeartTank
 import com.megaman.maverick.game.screens.levels.tiled.layers.MegaMapLayerBuilders
 import com.megaman.maverick.game.titles.IGameTitle
 import io.kotest.assertions.withClue
@@ -15,7 +15,6 @@ import io.kotest.matchers.shouldBe
 import org.w3c.dom.Element
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
-import kotlin.reflect.KClass
 
 class TmxProperty(val type: String?, val value: String)
 
@@ -94,21 +93,6 @@ fun interface TmxPropertyNameRule {
     fun namesIn(owner: TmxMapObject, map: TmxMap, problems: MutableList<String>): List<TmxEntityName>
 }
 
-val HEART_TANK_SPAWN_RULE = TmxPropertyNameRule { owner, map, problems ->
-    val names = ArrayList<TmxEntityName>()
-    owner.properties.keys.filter { it.contains(ConstKeys.SPAWN) }.forEach { key ->
-        val refId = owner.objectRef(key) ?: return@forEach
-        val ref = map.objectsById[refId]
-        val typeName = ref?.properties?.get(ConstKeys.ENTITY_TYPE)?.value
-        if (ref?.name == null || typeName == null) {
-            problems.add("$owner: $key refers to object id=$refId, which is missing or has no name or ${ConstKeys.ENTITY_TYPE}")
-            return@forEach
-        }
-        names.add(TmxEntityName(EntityType.valueOf(typeName.uppercase()), ref.name, "$owner, property $key"))
-    }
-    names
-}
-
 private fun bossNames(map: TmxMap, problems: MutableList<String>): List<TmxEntityName> {
     val rooms = map.layers.filter { (layerName, _) -> layerName == ConstKeys.GAME_ROOMS }.flatMap { it.second }
     return rooms.filter { it.properties[ConstKeys.EVENT]?.value == ConstKeys.BOSS }.mapNotNull { room ->
@@ -147,15 +131,14 @@ fun knownUnresolvedTmxObjects(resource: String): Set<String> {
 fun tmxEntityNamesSpec(
     title: IGameTitle,
     tmxDir: File,
-    propertyRules: Map<KClass<out MegaGameEntity>, TmxPropertyNameRule> = emptyMap(),
+    propertyRules: Map<EntityKey<out MegaGameEntity>, TmxPropertyNameRule> = emptyMap(),
     knownUnresolved: Set<String> = emptySet()
 ): DescribeSpec.() -> Unit = {
 
-    val rules = mapOf(HeartTank::class to HEART_TANK_SPAWN_RULE) + propertyRules
-    val resolver = EntityClassResolver(title.entityPackageRoots)
+    val resolver = EntityClassResolver(title.entityPackageRoots, title.itemDefs)
 
-    fun resolveProblem(entityName: TmxEntityName): Pair<KClass<out MegaGameEntity>?, String?> = try {
-        resolver.resolve(entityName.entityType, entityName.name) to null
+    fun resolveProblem(entityName: TmxEntityName): Pair<EntityKey<out MegaGameEntity>?, String?> = try {
+        resolver.resolveKey(entityName.entityType, entityName.name) to null
     } catch (e: Exception) {
         null to "${entityName.source}: ${entityName.entityType} ${entityName.name} does not resolve (${e.message})"
     }
@@ -169,15 +152,15 @@ fun tmxEntityNamesSpec(
         }
 
         levels.forEach { level ->
-            it("${level.name} (${level.tmxMapSource}) resolve to entity classes") {
+            it("${level.name} (${level.tmxMapSource}) resolve to entity classes and item defs") {
                 val map = TmxMap(File(tmxDir, level.tmxMapSource))
                 val problems = ArrayList<String>()
                 val knownOfMap = knownUnresolved.filter { it.substringBefore(':') == level.tmxMapSource }.toMutableSet()
                 layerNames(map, problems).forEach { (mapObject, entityName) ->
-                    val (clazz, problem) = resolveProblem(entityName)
+                    val (key, problem) = resolveProblem(entityName)
                     if (problem != null && !knownOfMap.remove("${level.tmxMapSource}:${mapObject.id}"))
                         problems.add(problem)
-                    val rule = rules[clazz] ?: return@forEach
+                    val rule = propertyRules[key] ?: return@forEach
                     rule.namesIn(mapObject, map, problems).forEach { resolveProblem(it).second?.let(problems::add) }
                 }
                 bossNames(map, problems).forEach { resolveProblem(it).second?.let(problems::add) }

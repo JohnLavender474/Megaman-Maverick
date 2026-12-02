@@ -244,9 +244,13 @@ hazards.WilyCapsuleTentacle: WilyCapsuleTentacle
 hazards.WilyDeathPlaneLazor: WilyDeathPlaneLazor
 hazards.WilyFakeCapsule: WilyFakeCapsule
 hazards.WilyPlaneBody: WilyPlaneBody
-items.Coin: Coin
-items.HealthTank: HealthTank
-items.Screw: Screw
+items.Item/Coin: Coin
+items.Item/HealthBulb: HealthBulb
+items.Item/HealthTank: HealthTank
+items.Item/HeartTank: HeartTank
+items.Item/Life: Life
+items.Item/Screw: Screw
+items.Item/WeaponEnergyBulb: WeaponEnergyBulb
 megaman.Megaman: Megaman
 megaman.sprites.MegamanTrailSpriteV2: MegamanTrailingSprite_v2
 projectiles.ArigockBall: ArigockBall
