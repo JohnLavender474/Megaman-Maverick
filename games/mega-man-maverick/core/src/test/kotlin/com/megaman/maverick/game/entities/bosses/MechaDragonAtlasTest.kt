@@ -8,6 +8,7 @@ import java.io.File
 import javax.imageio.ImageIO
 
 private const val FRAMES_DIR = "../../../assets/sprites/frames/MechaDragon"
+private const val FRAMES_DIR_2 = "../../../assets/sprites/frames/MechaDragon2"
 private const val ASSETS_DIR = "../../../assets"
 private val SPIT_FIREBALL_REGIONS = listOf("000", "011", "022", "033", "045").map { "SpitFireball/$it" }
 
@@ -26,11 +27,22 @@ private val STRIPS = linkedMapOf(
     "charge_fire" to Strip(3, 2, WIDTH, AIR),
     "charge_roar" to Strip(3, 2, WIDTH, AIR),
     "defeated" to Strip(2, 2, WIDTH, AIR),
-    "frozen" to Strip(1, 1, WIDTH, AIR)
+    "frozen" to Strip(1, 1, WIDTH, AIR),
+    "pant" to Strip(3, 2, WIDTH, AIR)
 )
 
-private fun atlasRegions(): Map<String, Pair<Int, Int>> {
-    val lines = File("$ASSETS_DIR/${TextureAsset.MECHA_DRAGON.source}").readLines()
+private val UNTINTED = setOf("frozen")
+
+private val HURT_STRIPS = STRIPS.filterKeys { it !in UNTINTED }.mapKeys { "${it.key}_hurt" }
+
+private val PANIC_STRIPS = STRIPS.filterKeys { it !in UNTINTED }.mapKeys { "${it.key}_panic" }
+
+private val PAGE_1_STRIPS = STRIPS + HURT_STRIPS
+
+private val FX_REGIONS = listOf("steam", "oil", "smoke", "bolt", "spark").map { "MechaDragonFx/$it" }
+
+private fun atlasRegions(asset: TextureAsset = TextureAsset.MECHA_DRAGON): Map<String, Pair<Int, Int>> {
+    val lines = File("$ASSETS_DIR/${asset.source}").readLines()
     val regions = LinkedHashMap<String, Pair<Int, Int>>()
     var name: String? = null
     lines.drop(1).forEach { line ->
@@ -50,20 +62,13 @@ class MechaDragonAtlasTest : DescribeSpec({
 
     describe("the MechaDragon frames and atlas") {
         it("each frame strip has its cell layout (the airborne strips as MechaDragon cuts them)") {
-            STRIPS.forEach { (key, strip) ->
-                val image = ImageIO.read(File("$FRAMES_DIR/${MechaDragon.TAG}/$key.png"))
-                withClue(key) {
-                    image.width shouldBe strip.cols * strip.cellWidth
-                    image.height shouldBe strip.rows * strip.cellHeight
-                }
-            }
+            PAGE_1_STRIPS.forEach { (key, strip) -> checkStrip(FRAMES_DIR, key, strip) }
+            PANIC_STRIPS.forEach { (key, strip) -> checkStrip(FRAMES_DIR_2, key, strip) }
         }
 
         it("the atlas has a region of the same size for every frame strip") {
-            val regions = atlasRegions()
-            STRIPS.forEach { (key, strip) ->
-                withClue(key) { regions["${MechaDragon.TAG}/$key"] shouldBe (strip.cols * strip.cellWidth to strip.rows * strip.cellHeight) }
-            }
+            checkRegions(atlasRegions(), PAGE_1_STRIPS)
+            checkRegions(atlasRegions(TextureAsset.MECHA_DRAGON_2), PANIC_STRIPS)
         }
 
         it("the atlas has the 5 SpitFireball drawings, each 2 frames of 32x32, the same size as their frame strips") {
@@ -77,8 +82,32 @@ class MechaDragonAtlasTest : DescribeSpec({
             }
         }
 
-        it("the atlas holds nothing else, so a stale region cannot hide a missing frame") {
-            atlasRegions().keys shouldBe (STRIPS.keys.map { "${MechaDragon.TAG}/$it" } + SPIT_FIREBALL_REGIONS).toSet()
+        it("the atlas has each MechaDragonFx strip at the size of its frame file") {
+            val regions = atlasRegions()
+            FX_REGIONS.forEach { region ->
+                val image = ImageIO.read(File("$FRAMES_DIR/$region.png"))
+                withClue(region) { regions[region] shouldBe (image.width to image.height) }
+            }
+        }
+
+        it("the atlases hold nothing else, so a stale region cannot hide a missing frame") {
+            atlasRegions().keys shouldBe
+                (PAGE_1_STRIPS.keys.map { "${MechaDragon.TAG}/$it" } + SPIT_FIREBALL_REGIONS + FX_REGIONS).toSet()
+            atlasRegions(TextureAsset.MECHA_DRAGON_2).keys shouldBe PANIC_STRIPS.keys.map { "${MechaDragon.TAG}/$it" }.toSet()
         }
     }
 })
+
+private fun checkStrip(dir: String, key: String, strip: Strip) {
+    val image = ImageIO.read(File("$dir/${MechaDragon.TAG}/$key.png"))
+    withClue(key) {
+        image.width shouldBe strip.cols * strip.cellWidth
+        image.height shouldBe strip.rows * strip.cellHeight
+    }
+}
+
+private fun checkRegions(regions: Map<String, Pair<Int, Int>>, strips: Map<String, Strip>) {
+    strips.forEach { (key, strip) ->
+        withClue(key) { regions["${MechaDragon.TAG}/$key"] shouldBe (strip.cols * strip.cellWidth to strip.rows * strip.cellHeight) }
+    }
+}

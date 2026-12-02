@@ -1,109 +1,221 @@
 MechaDragon.png
-size: 900, 1446
+size: 1896, 1446
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
 MechaDragon/charge_fire
   rotate: false
-  xy: 1, 1
+  xy: 643, 291
+  size: 256, 432
+  orig: 256, 432
+  offset: 0, 0
+  index: -1
+MechaDragon/charge_fire_hurt
+  rotate: false
+  xy: 901, 291
   size: 256, 432
   orig: 256, 432
   offset: 0, 0
   index: -1
 MechaDragon/charge_roar
   rotate: false
-  xy: 259, 1
+  xy: 1159, 291
+  size: 256, 432
+  orig: 256, 432
+  offset: 0, 0
+  index: -1
+MechaDragon/charge_roar_hurt
+  rotate: false
+  xy: 1417, 291
   size: 256, 432
   orig: 256, 432
   offset: 0, 0
   index: -1
 MechaDragon/charging
   rotate: false
-  xy: 517, 1
+  xy: 1, 725
+  size: 256, 432
+  orig: 256, 432
+  offset: 0, 0
+  index: -1
+MechaDragon/charging_hurt
+  rotate: false
+  xy: 259, 725
   size: 256, 432
   orig: 256, 432
   offset: 0, 0
   index: -1
 MechaDragon/defeated
   rotate: false
-  xy: 1, 435
+  xy: 739, 1
+  size: 256, 288
+  orig: 256, 288
+  offset: 0, 0
+  index: -1
+MechaDragon/defeated_hurt
+  rotate: false
+  xy: 997, 1
   size: 256, 288
   orig: 256, 288
   offset: 0, 0
   index: -1
 MechaDragon/fire1
   rotate: false
-  xy: 259, 435
+  xy: 1255, 1
+  size: 640, 288
+  orig: 640, 288
+  offset: 0, 0
+  index: -1
+MechaDragon/fire1_hurt
+  rotate: false
+  xy: 1, 291
   size: 640, 288
   orig: 640, 288
   offset: 0, 0
   index: -1
 MechaDragon/fire2
   rotate: false
-  xy: 1, 725
+  xy: 517, 725
+  size: 256, 432
+  orig: 256, 432
+  offset: 0, 0
+  index: -1
+MechaDragon/fire2_hurt
+  rotate: false
+  xy: 775, 725
   size: 256, 432
   orig: 256, 432
   offset: 0, 0
   index: -1
 MechaDragon/fly
   rotate: false
-  xy: 517, 1
+  xy: 1, 725
+  size: 256, 432
+  orig: 256, 432
+  offset: 0, 0
+  index: -1
+MechaDragon/fly_hurt
+  rotate: false
+  xy: 259, 725
   size: 256, 432
   orig: 256, 432
   offset: 0, 0
   index: -1
 MechaDragon/frozen
   rotate: false
-  xy: 259, 725
+  xy: 349, 1
   size: 128, 144
   orig: 128, 144
   offset: 0, 0
   index: -1
 MechaDragon/init
   rotate: false
-  xy: 389, 725
+  xy: 479, 1
   size: 128, 144
   orig: 128, 144
   offset: 0, 0
   index: -1
+MechaDragon/init_hurt
+  rotate: false
+  xy: 609, 1
+  size: 128, 144
+  orig: 128, 144
+  offset: 0, 0
+  index: -1
+MechaDragon/pant
+  rotate: false
+  xy: 1033, 725
+  size: 256, 432
+  orig: 256, 432
+  offset: 0, 0
+  index: -1
+MechaDragon/pant_hurt
+  rotate: false
+  xy: 1291, 725
+  size: 256, 432
+  orig: 256, 432
+  offset: 0, 0
+  index: -1
 MechaDragon/turning
   rotate: false
-  xy: 519, 725
+  xy: 1549, 725
   size: 128, 720
   orig: 128, 720
   offset: 0, 0
   index: -1
+MechaDragon/turning_hurt
+  rotate: false
+  xy: 1679, 725
+  size: 128, 720
+  orig: 128, 720
+  offset: 0, 0
+  index: -1
+MechaDragonFx/bolt
+  rotate: false
+  xy: 1, 1
+  size: 24, 6
+  orig: 24, 6
+  offset: 0, 0
+  index: -1
+MechaDragonFx/oil
+  rotate: false
+  xy: 27, 1
+  size: 8, 6
+  orig: 8, 6
+  offset: 0, 0
+  index: -1
+MechaDragonFx/smoke
+  rotate: false
+  xy: 113, 1
+  size: 64, 16
+  orig: 64, 16
+  offset: 0, 0
+  index: -1
+MechaDragonFx/spark
+  rotate: false
+  xy: 37, 1
+  size: 24, 8
+  orig: 24, 8
+  offset: 0, 0
+  index: -1
+MechaDragonFx/steam
+  rotate: false
+  xy: 63, 1
+  size: 48, 12
+  orig: 48, 12
+  offset: 0, 0
+  index: -1
 SpitFireball/000
   rotate: false
-  xy: 649, 725
+  xy: 179, 1
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 SpitFireball/011
   rotate: false
-  xy: 683, 725
+  xy: 213, 1
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 SpitFireball/022
   rotate: false
-  xy: 717, 725
+  xy: 247, 1
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 SpitFireball/033
   rotate: false
-  xy: 751, 725
+  xy: 281, 1
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 SpitFireball/045
   rotate: false
-  xy: 785, 725
+  xy: 315, 1
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
