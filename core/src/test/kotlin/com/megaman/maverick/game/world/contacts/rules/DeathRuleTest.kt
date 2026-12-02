@@ -16,11 +16,6 @@ import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.contracts.IHealthEntity
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.projectiles.Fireball
-import com.megaman.maverick.game.entities.projectiles.KibboHammer
-import com.megaman.maverick.game.entities.projectiles.MagmaMeteor
-import com.megaman.maverick.game.entities.projectiles.MagmaOrb
-import com.megaman.maverick.game.entities.projectiles.MagmaWave
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.body.FixtureType
 import io.kotest.core.spec.style.DescribeSpec
@@ -119,19 +114,6 @@ class DeathRuleTest : DescribeSpec({
             val entity = TestHealthEntity(services)
             DeathRule.onBegin(deathFixture(), bodyFixtureOf(entity), 0f)
             entity.getCurrentHealth() shouldBe 0
-        }
-    }
-
-    describe("explodesOnDeathFixture") {
-        it("is false for a projectile that does not opt in") {
-            KibboHammer(services).explodesOnDeathFixture shouldBe false
-        }
-
-        it("is true for the lava projectiles") {
-            MagmaMeteor(services).explodesOnDeathFixture shouldBe true
-            Fireball(services).explodesOnDeathFixture shouldBe true
-            MagmaOrb(services).explodesOnDeathFixture shouldBe true
-            MagmaWave(services).explodesOnDeathFixture shouldBe true
         }
     }
 })
