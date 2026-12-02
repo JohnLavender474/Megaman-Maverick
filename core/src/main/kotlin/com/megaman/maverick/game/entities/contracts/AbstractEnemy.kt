@@ -7,10 +7,8 @@ import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.enums.Size
-import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.interfaces.ISizable
-import com.maverick.game.engine.common.objects.GamePair
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
@@ -46,13 +44,8 @@ import com.megaman.maverick.game.entities.decorations.Whack
 import com.megaman.maverick.game.entities.explosions.Disintegration
 import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.healthRatio
-import com.megaman.maverick.game.entities.items.HealthBulb
-import com.megaman.maverick.game.entities.items.Life
-import com.megaman.maverick.game.entities.items.WeaponEnergyBulb
 import com.megaman.maverick.game.entities.megaman.constants.MegaEnhancement
-import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
 import com.megaman.maverick.game.entities.shooting
-import com.megaman.maverick.game.entities.special.CartV2
 import com.megaman.maverick.game.entities.state.SandReactionComponent
 import com.megaman.maverick.game.entities.state.sandReaction
 import com.megaman.maverick.game.entities.state.SandReaction
@@ -66,7 +59,6 @@ import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 import com.megaman.maverick.game.world.body.isSensing
-import kotlin.reflect.KClass
 
 abstract class AbstractEnemy(
     services: MegaServices,
@@ -95,22 +87,17 @@ abstract class AbstractEnemy(
 
         private const val SPAWN_BLINK_INTERVAL = 0.05f
 
+        fun lifeDropChance(enemy: AbstractEnemy) = when {
+            enemy.services.gameState.getLives(enemy.targetPlayer.slot) < LIVES_THRESHOLD -> HIGH_LIFE_CHANCE
+            else -> LOW_LIFE_CHANCE
+        }
+
         // TODO: the HealthBulb odds read the target player's health ratio; with more players, whose health counts
         //  is a co-op rule (item 047)
-        private val DROP_ENTITIES = gdxArrayOf<GamePair<KClass<out MegaGameEntity>, (AbstractEnemy) -> Number>>(
-            Life::class pairTo {
-                when {
-                    it.services.gameState.getLives(it.targetPlayer.slot) < LIVES_THRESHOLD -> HIGH_LIFE_CHANCE
-                    else -> LOW_LIFE_CHANCE
-                }
-            },
-            // TODO: Screw::class pairTo { SCREW_CHANCE },
-            HealthBulb::class pairTo chance@{ it ->
-                val playerHealthModifier = 100 - (100 * it.targetPlayer.healthRatio)
-                return@chance HEALTH_CHANCE + (playerHealthModifier * MEGAMAN_HEALTH_INFLUENCE_FACTOR)
-            },
-            WeaponEnergyBulb::class pairTo { WEAPON_CHANCE }
-        )
+        fun healthBulbDropChance(enemy: AbstractEnemy): Float {
+            val playerHealthModifier = 100 - (100 * enemy.targetPlayer.healthRatio)
+            return HEALTH_CHANCE + (playerHealthModifier * MEGAMAN_HEALTH_INFLUENCE_FACTOR)
+        }
     }
 
     val canDamagePredicates = Array<(IDamageableEntity) -> Boolean>()
@@ -164,8 +151,9 @@ abstract class AbstractEnemy(
                 disintegrate()
 
                 if (dropItemOnDeath && !body.isSensing(BodySense.BODY_TOUCHING_BLOCK)) {
-                    services.random.shuffle(DROP_ENTITIES)
-                    DROP_ENTITIES.any { (type, chanceFunction) ->
+                    val drops = services.enemyItemDrops
+                    services.random.shuffle(drops)
+                    drops.any { (type, chanceFunction) ->
                         val random = services.random.nextInt(0, 100)
                         val chance = chanceFunction.invoke(this)
                         if (random <= chance.toInt()) {
@@ -208,7 +196,7 @@ abstract class AbstractEnemy(
         }
     }
 
-    protected open fun canSpawnItemOnHealthDepleted() = lastDamager != CartV2
+    protected open fun canSpawnItemOnHealthDepleted() = true
 
     override fun onSpawn(spawnProps: Properties) {
         super.onSpawn(spawnProps)
@@ -264,7 +252,7 @@ abstract class AbstractEnemy(
         val canBeDamaged = super.canBeDamagedBy(damager)
         if (!canBeDamaged) return false
 
-        if (damager is ReactorManProjectile) return damager.owner != this
+        if (damager is IDamagesEnemiesOfAnyOwner) return damager.owner != this
         if (damager is IOwnable<*>) return damager.owner.asPlayer != null || damager.owner == null
 
         return true

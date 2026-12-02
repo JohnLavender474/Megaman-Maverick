@@ -9,7 +9,6 @@ import com.maverick.game.engine.damage.IDamagerEntity
 import com.megaman.maverick.game.damage.IDamageNegotiator
 import com.megaman.maverick.game.damage.dmgNeg
 import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.blocks.PropellerPlatform
 import com.megaman.maverick.game.entities.bosses.D1000
 import com.megaman.maverick.game.entities.bosses.D1000Core
 import com.megaman.maverick.game.entities.contracts.IHazard
@@ -20,12 +19,9 @@ import com.megaman.maverick.game.entities.enemies.Junkroid
 import com.megaman.maverick.game.entities.enemies.MetaDridler
 import com.megaman.maverick.game.entities.enemies.MetaWheelF
 import com.megaman.maverick.game.entities.hazards.D1000CeilingDebris
-import com.megaman.maverick.game.entities.hazards.Laser
 import com.megaman.maverick.game.entities.projectiles.D1000Bomb
 import com.megaman.maverick.game.entities.projectiles.EnemyShot
-import com.megaman.maverick.game.entities.projectiles.Needle
 import com.megaman.maverick.game.entities.state.tags
-import com.megaman.maverick.game.entities.utils.hardMode
 
 // TODO: a player class cannot give its own entries yet; item 081 branch 081b adds an overrides parameter, with X as
 //  its first caller
@@ -34,7 +30,6 @@ class PlayerDamageNegotiator(private val player: MegaGameEntity) : IDamageNegoti
     private val services = player.services
 
     private val custom = objectMapOf(
-        Needle.TAG pairTo dmgNeg(3),
         D1000.TAG pairTo dmgNeg(2),
         D1000Core.TAG pairTo dmgNeg(2),
         EnemyShot.TAG pairTo dmgNeg { (it as EnemyShot).kind.damage },
@@ -43,9 +38,7 @@ class PlayerDamageNegotiator(private val player: MegaGameEntity) : IDamageNegoti
         MetaWheelF.TAG pairTo dmgNeg(4),
         MetaDridler.TAG pairTo dmgNeg(8),
         D1000Bomb.TAG pairTo dmgNeg(2),
-        D1000CeilingDebris.TAG pairTo dmgNeg(D1000CeilingDebris.DAMAGE),
-        PropellerPlatform.TAG pairTo dmgNeg(1),
-        Laser.TAG pairTo dmgNeg { if (services.gameState.hardMode) 15 else 8 },
+        D1000CeilingDebris.TAG pairTo dmgNeg(D1000CeilingDebris.DAMAGE)
     ).also { services.titleEntityRules.addPlayerDamage(services, ::fallbackDamage, it) }
     private val entityTypes = objectSetOf(EntityType.ENEMY, EntityType.EXPLOSION)
 

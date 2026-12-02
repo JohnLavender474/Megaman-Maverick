@@ -8,6 +8,7 @@ import com.megaman.maverick.game.entities.players.PlayerSabreSlash
 import com.megaman.maverick.game.entities.protoman.ProtomanSabreMoves
 import com.megaman.maverick.game.entities.projectiles.ProtoBuster
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.titles.TestGameTitle
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.unmockkAll
@@ -16,10 +17,12 @@ class ProtoShotDamageTest : DescribeSpec({
 
     afterEach { unmockkAll() }
 
+    val table = SizeDamageTable(TestGameTitle)
+
     fun halfChargeDamage(damager: IDamagerEntity) {
-        StandardDamageNegotiator.get(Size.LARGE, damager) shouldBe 3
-        StandardDamageNegotiator.get(Size.MEDIUM, damager) shouldBe 10
-        StandardDamageNegotiator.get(Size.SMALL, damager) shouldBe 15
+        table.get(Size.LARGE, damager) shouldBe 3
+        table.get(Size.MEDIUM, damager) shouldBe 10
+        table.get(Size.SMALL, damager) shouldBe 15
     }
 
     describe("a standard target") {
@@ -29,9 +32,9 @@ class ProtoShotDamageTest : DescribeSpec({
 
         it("takes the full sabre damage of its size from a sabre slash that has not placed a move") {
             val slash = PlayerSabreSlash(testServices())
-            StandardDamageNegotiator.get(Size.LARGE, slash) shouldBe 12
-            StandardDamageNegotiator.get(Size.MEDIUM, slash) shouldBe 15
-            StandardDamageNegotiator.get(Size.SMALL, slash) shouldBe ConstVals.MAX_HEALTH
+            table.get(Size.LARGE, slash) shouldBe 12
+            table.get(Size.MEDIUM, slash) shouldBe 15
+            table.get(Size.SMALL, slash) shouldBe ConstVals.MAX_HEALTH
         }
     }
 
