@@ -1,36 +1,55 @@
 package com.megaman.maverick.game.smoketests
 
+import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.TmxMap
+import com.megaman.maverick.game.screens.levels.tiled.layers.SpawnersLayerBuilder
 import com.megaman.maverick.game.titles.IGameTitle
-import io.kotest.assertions.fail
-import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
-import io.kotest.matchers.collections.shouldBeEmpty
+import java.io.File
 
-private const val KNOWN_LEVEL_FAILURES = "/known-level-start-failures.txt"
 private const val MAX_FRAMES_TO_PLAYER_LIVE = 300
 private const val FRAMES_AFTER_PLAYER_LIVE = 60
 
-private fun knownLevelFailures(): Set<String> {
-    val file = requireNotNull(LevelStartHarness::class.java.getResource(KNOWN_LEVEL_FAILURES)) { KNOWN_LEVEL_FAILURES }
-    return file.readText().lines().map { it.substringBefore('#').trim() }.filter { it.isNotEmpty() }.toSet()
-}
+private fun unresolvedSpawnerMessage(name: String?, layerName: String) =
+    "Failed to create spawner for entity: name=$name, layer.name=$layerName"
 
-fun levelStartSmokeSpec(title: IGameTitle): DescribeSpec.() -> Unit = {
+fun levelStartSmokeSpec(
+    title: IGameTitle,
+    tmxDir: File = File("tiled_maps/tmx"),
+    knownUnresolved: Set<String> = emptySet()
+): DescribeSpec.() -> Unit = {
 
     val levels = title.levels.values().toList()
-    val knownFailures = knownLevelFailures()
-    val harnessHolder = lazy { LevelStartHarness(title) }
-    val harness by harnessHolder
+    var harness: LevelStartHarness? = null
 
-    afterSpec { if (harnessHolder.isInitialized()) harness.dispose() }
+    afterSpec { harness?.dispose() }
 
-    fun startProblem(name: String): AssertionError? {
-        harness.errors.clear()
+    fun expectedErrors(level: LevelDefinition): MutableList<String> {
+        val ids = knownUnresolved
+            .filter { it.substringBefore(':') == level.tmxMapSource }
+            .map { it.substringAfter(':').toInt() }
+        if (ids.isEmpty()) return ArrayList()
+        val map = TmxMap(File(tmxDir, level.tmxMapSource))
+        return ids.mapTo(ArrayList()) { id ->
+            val mapObject = requireNotNull(map.objectsById[id]) { "${level.tmxMapSource}: no object id=$id" }
+            unresolvedSpawnerMessage(mapObject.name, mapObject.layerName)
+        }
+    }
+
+    fun startProblem(level: LevelDefinition): AssertionError? {
+        val current = harness ?: LevelStartHarness(title).also { harness = it }
+        current.errors.clear()
         val result = runCatching {
-            harness.startLevelAndCheckPlayerLive(title.levels[name], MAX_FRAMES_TO_PLAYER_LIVE, FRAMES_AFTER_PLAYER_LIVE)
+            current.startLevelAndCheckPlayerLive(level, MAX_FRAMES_TO_PLAYER_LIVE, FRAMES_AFTER_PLAYER_LIVE)
         }
         val thrown = result.exceptionOrNull()
-        val errors = harness.errors.toList()
+        val expected = expectedErrors(level)
+        val errors = current.errors.filterNot { it.tag == SpawnersLayerBuilder.TAG && expected.remove(it.message) }
+        if (thrown != null) {
+            harness = null
+            runCatching { current.dispose() }.exceptionOrNull()?.let(thrown::addSuppressed)
+        }
+        val name = level.name
         return when {
             thrown != null -> AssertionError("$name: the level start threw; logged errors: $errors", thrown)
             errors.isNotEmpty() -> AssertionError("$name: logged errors:\n${errors.joinToString("\n")}")
@@ -40,20 +59,9 @@ fun levelStartSmokeSpec(title: IGameTitle): DescribeSpec.() -> Unit = {
     }
 
     describe("the levels of ${title::class.simpleName}") {
-        it("include every level on the known-failures list") {
-            val names = levels.map { it.name }.toSet()
-            withClue("Listed levels that do not exist") { (knownFailures - names).shouldBeEmpty() }
-        }
-
         levels.forEach { level ->
             it("${level.name} starts, the player beams in and $FRAMES_AFTER_PLAYER_LIVE frames run") {
-                val problem = startProblem(level.name)
-                when {
-                    level.name in knownFailures && problem == null ->
-                        fail("${level.name} now passes. Remove it from $KNOWN_LEVEL_FAILURES.")
-
-                    level.name !in knownFailures && problem != null -> throw problem
-                }
+                startProblem(level)?.let { throw it }
             }
         }
     }

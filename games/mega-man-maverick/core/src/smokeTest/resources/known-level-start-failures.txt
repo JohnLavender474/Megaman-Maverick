@@ -1,9 +1,0 @@
-# Levels whose start fails today (<level name> # reason). The level-start smoke test fails on a new failure
-# and on a listed level that now passes. Do not add lines; remove a line when you fix the level.
-DESERT_MAN # unresolved map objects Cactus (blocks) and Bat (specials); see known-unresolved-tmx-objects.txt
-GLACIER_MAN # unresolved map object Sealion (blocks); see known-unresolved-tmx-objects.txt
-PRECIOUS_WOMAN # unresolved map object FirstSpawn (blocks); see known-unresolved-tmx-objects.txt
-WILY_STAGE_1 # unresolved map object DuoBallCanon (blocks); see known-unresolved-tmx-objects.txt
-WILY_STAGE_2 # unresolved map object Saw (enemies); see known-unresolved-tmx-objects.txt
-TEST_1 # unresolved map objects JetpackIceBlaster (enemies) and SwinginAxe (hazards); see known-unresolved-tmx-objects.txt
-TEST_2 # unresolved map object SpikeCopter (hazards); see known-unresolved-tmx-objects.txt

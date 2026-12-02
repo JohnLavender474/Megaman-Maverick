@@ -1,2 +1,0 @@
-# Levels whose start fails today (<level name> # reason). The level-start smoke test fails on a new failure
-# and on a listed level that now passes. Do not add lines; remove a line when you fix the level.
