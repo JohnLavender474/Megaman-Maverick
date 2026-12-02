@@ -86,18 +86,20 @@ class EndLevelEventHandler(private val game: MegamanMaverickGame) : Initializabl
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (!initialized) {
+            fun loadBeam(key: TextureAsset) {
+                if (BEAM_REGIONS.containsKey(key)) return
+                val atlas = game.assets.getTextureAtlas(key.source)
+                atlas.findRegion(ConstKeys.BEAM)?.let { BEAM_REGIONS.put(key, it) }
+                atlas.findRegion(ConstKeys.SPAWN)?.let {
+                    BEAM_TRANS_ANIMS.put(key, Animation(it, 1, 7, 0.05f, false).reversed())
+                }
+            }
+
+            loadBeam(NO_WEAPONS_BEAM_ATLAS)
             val characters = game.params.title.playerCharacters
             for (i in 0 until characters.size) {
                 val loadout = characters[i].loadout
-                loadout.weapons.forEach { weapon ->
-                    val key = loadout.lookOf(weapon).atlas
-                    if (BEAM_REGIONS.containsKey(key)) return@forEach
-                    val atlas = game.assets.getTextureAtlas(key.source)
-                    atlas.findRegion(ConstKeys.BEAM)?.let { BEAM_REGIONS.put(key, it) }
-                    atlas.findRegion(ConstKeys.SPAWN)?.let {
-                        BEAM_TRANS_ANIMS.put(key, Animation(it, 1, 7, 0.05f, false).reversed())
-                    }
-                }
+                loadout.weapons.forEach { weapon -> loadBeam(loadout.lookOf(weapon).atlas) }
             }
 
             beamRegion = BEAM_REGIONS.get(NO_WEAPONS_BEAM_ATLAS)
