@@ -1,5 +1,6 @@
 blocks.AnimatedBlock: AnimatedBlock,Block
 blocks.AsteroidSpawnersBlock: AsteroidSpawnersBlock,Block
+blocks.BreakableBlock: BreakableBlock,Block
 blocks.CollideDownOnlyBlock: CollideDownOnlyBlock,Block
 blocks.ConveyorBelt: ConveyorBelt,Block
 blocks.CrumblingBlock: CrumblingBlock,Block
@@ -15,6 +16,7 @@ blocks.GroundSlideBlocker: GroundSlideBlocker,Block,AbstractBlock
 blocks.InfernoChainPlatform: InfernoChainPlatform,Block
 blocks.InfernoIceBlock: InfernoIceBlock,Block
 blocks.Lift: Lift,Block
+blocks.PinkBlock: PinkBlock,Block
 blocks.QuestionBlock: QuestionBlock,Block
 blocks.RocketPlatform: RocketPlatform,Block
 blocks.SMB3_GoldBreakableBlock: SMB3_GoldBreakableBlock,Block
@@ -125,10 +127,12 @@ enemies.Penguin: Penguin
 enemies.Petaspark: Petaspark
 enemies.PetitDevilChild: PetitDevilChild
 enemies.PetitDevil: PetitDevil
+enemies.PicketJoe: PicketJoe
 enemies.Pipi: Pipi
 enemies.Popoheli: Popoheli
 enemies.PopupCanon: PopupCanon
 enemies.PreciousCube: PreciousCube
+enemies.PreciousGemCanon: PreciousGemCanon
 enemies.PreciousTron: PreciousTron
 enemies.Ratton: Ratton
 enemies.RedKoopa: RedKoopa
@@ -146,6 +150,7 @@ enemies.SpikeBot_OLD: SpikeBot_OLD
 enemies.SpikeBot: SpikeBot
 enemies.SpikeCopter: SpikeCopter
 enemies.Spiky: Spiky
+enemies.SpringHead: SpringHead
 enemies.StagedMoonLandingFlag: StagedMoonLandingFlag
 enemies.Starkner: Starkner
 enemies.SteamRollerMan: SteamRollerMan
@@ -166,6 +171,7 @@ enemies.UnderwaterPenguinBot: UnderwaterPenguinBot
 enemies.UpNDown: UpNDown
 enemies.UziJoe: UziJoe
 enemies.WalrusBot: WalrusBot
+enemies.Wanaan: Wanaan
 enemies.YellowTiggerSquirt: YellowTiggerSquirt
 explosions.BigAssMaverickRobotOrbExplosion: BigAssMaverickRobotOrbExplosion
 explosions.ElecExplosion: ElecExplosion
@@ -175,6 +181,7 @@ hazards.Bolt: Bolt
 hazards.BulletBillLauncher: BulletBillLauncher
 hazards.CeilingCrusher: CeilingCrusher
 hazards.DeadlyLeaf: DeadlyLeaf
+hazards.DrippingToxicGoop: DrippingToxicGoop
 hazards.ElectrocutieChild: ElectrocutieChild
 hazards.Electrocutie: ElectrocutieParent
 hazards.Flame: Flame
@@ -182,6 +189,7 @@ hazards.HoneyDrip: HoneyDrip
 hazards.IceCubeMaker: IceCubeMaker
 hazards.InfernoMeteorShower: InfernoMeteorShower
 hazards.InfernoOven: InfernoOven
+hazards.Laser: Laser
 hazards.LaserBeamer: LaserBeamer
 hazards.LavaBeamer: LavaBeamer
 hazards.LavaBeam: LavaBeam
@@ -211,13 +219,16 @@ hazards.WilyPlaneBody: WilyPlaneBody
 items.Coin: Coin
 items.HealthTank: HealthTank
 items.Screw: Screw
+projectiles.ArigockBall: ArigockBall
 projectiles.BoulderProjectile: BoulderProjectile
 projectiles.BouncingPebble: BouncingPebble
 projectiles.CacaFlame: CacaFlame
+projectiles.CactusMissile: CactusMissile
 projectiles.CaveRock: CaveRock
 projectiles.Cokonut: Cokonut
 projectiles.DarkSerketClaw: DarkSerketClaw
 projectiles.DeathBomb: DeathBomb
+projectiles.DuoBall: DuoBall
 projectiles.ElecBall: ElecBall
 projectiles.ElectricBall: ElectricBall
 projectiles.FireMetFlame: FireMetFlame
@@ -226,12 +237,14 @@ projectiles.HomingMissile: HomingMissile
 projectiles.IceBomb: IceBomb
 projectiles.JoeBall: JoeBall
 projectiles.KibboHammer: KibboHammer
+projectiles.LampeonBullet: LampeonBullet
 projectiles.MagmaGoop: MagmaGoop
 projectiles.MagmaOrb: MagmaOrb
 projectiles.MockingByteEgg: MockingByteEgg
 projectiles.MockingByteEggShatter: MockingByteEggShatter
 projectiles.Nutt: Nutt
 projectiles.Petal: Petal
+projectiles.Picket: Picket
 projectiles.PipiEgg: PipiEgg
 projectiles.ReactorMonkeyBall: ReactorMonkeyBall
 projectiles.Rock: Rock
@@ -256,6 +269,7 @@ sensors.InstantDeath: InstantDeath,Death
 sensors.PlayerDeath: PlayerDeath
 special.CapsuleTeleporter: CapsuleTeleporter
 special.Darkness: Darkness
+special.DarknessV2: DarknessV2,KeyedDarkness
 special.DarknessV4: DarknessV4
 special.DecoratedGravityForce: GravityForce
 special.DisappearingBlocks: DisappearingBlocks
@@ -312,6 +326,7 @@ explosions.CaveRockExplosion: CaveRockExplosion
 explosions.ExplosionField: ExplosionField
 explosions.MagmaGoopExplosion: MagmaGoopExplosion
 explosions.SigmaRatElectricBallExplosion: SigmaRatElectricBallExplosion
+explosions.SpreadExplosion: SpreadExplosion
 explosions.ToxicGoopSplash: ToxicGoopSplash
 projectiles.MagmaPellet: MagmaPellet
 decorations.RainDrop: RainDrop
