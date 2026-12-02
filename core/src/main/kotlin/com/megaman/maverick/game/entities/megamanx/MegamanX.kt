@@ -348,7 +348,7 @@ class MegamanX(services: MegaServices) : MegaPlayer(services), ISpritesEntity, I
         }
     )
 
-    // TODO: the wall grab, the wall kick and the air dash play no sound yet (owner decision D4 of 081c)
+    // TODO: the wall grab, the wall kick and the air dash play no sound yet (owner decision of 081c, ticket #121)
     override fun defineBehaviorsComponent(): BehaviorsComponent {
         val component = BehaviorsComponent()
         component.addBehavior(BehaviorType.WALL_SLIDING, wallSlideBehavior())

@@ -80,8 +80,6 @@ import com.megaman.maverick.game.fights.FightPlans
 import com.megaman.maverick.game.input.SystemButton
 import com.megaman.maverick.game.events.PlayerEventKeys
 import com.megaman.maverick.game.levels.LevelState
-import com.megaman.maverick.game.levels.LevelType
-import com.megaman.maverick.game.screens.ScreenEnum
 import com.maverick.game.engine.camera.CameraDrawOffset
 import com.maverick.game.engine.camera.CameraSubject
 import com.megaman.maverick.game.screens.levels.camera.CameraEdgeBlocks
@@ -192,7 +190,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
 
     var music: MusicAsset? = null
 
-    lateinit var screenOnCompletion: (LevelState) -> ScreenEnum
+    lateinit var screenOnCompletion: (LevelState) -> String
 
     private lateinit var spawnsMan: SpawnsManager
     private lateinit var playerCheckpointMan: PlayerCheckpointManager
@@ -354,8 +352,8 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         )
 
         // TODO: the view edge rules are off in a turned room and in a room with a camera zone or scroll, because a
-        //  section can move the view into a player; phase 5 of the shared screen sets the rule there (item 047,
-        //  "Decisions", 2026-11-06)
+        //  section can move the view into a player; a later phase of the shared screen sets the rule there (item 047,
+        //  ticket #87)
         val viewEdgesOn = {
             anyInPlay && !roomTransition.transitioning && !game.cameraView.rotating &&
                 game.cameraRotation.direction == Direction.UP && !roomHasCameraSection()
@@ -394,7 +392,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
             PlayersFocus(game.players, game.cameraView, game.services.rules.viewEdges, viewEdgesOn) { edges.isHeld(it) }
         }
         // TODO: the room exits hold the players only in an upright room; in a turned room a side exit is not a left or
-        //  right room edge (item 047, "Decisions", 2026-11-06)
+        //  right room edge (item 047, ticket #87)
         val roomExits = viewEdges?.let { edges ->
             CameraRoomExits(game.players, roomBounds, {
                 anyInPlay && !roomTransition.transitioning && !game.cameraView.rotating &&
@@ -761,7 +759,12 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
                 val bossMapObject = bossRoom.properties.get(ConstKeys.OBJECT, RectangleMapObject::class.java)
                 val bossSpawnProps = bossMapObject.properties.toProps()
 
-                val plan = FightPlans.find(bossMapObject.name, bossSpawnProps)
+                val plan = FightPlans.find(
+                    bossMapObject.name,
+                    bossSpawnProps,
+                    game.params.title.stageBossFightMusic,
+                    game.params.title.finalBossFightMusic
+                )
 
                 // if this fight ends the level, then check if the victory event should be triggered (when the
                 // boss is already defeated)
@@ -801,16 +804,16 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
                 eventsMan.submitEvent(Event(EventType.TURN_CONTROLLER_ON))
 
                 val level = game.levelState.currentLevel!!
-                if (level.type != LevelType.EXTRA_LEVEL) game.gameState.addLevelCompleted(level)
+                if (!game.levelState.isInExtraLevel) game.gameState.addLevelCompleted(level)
 
                 val nextScreen = screenOnCompletion.invoke(game.levelState)
-                game.setCurrentScreen(nextScreen.name)
+                game.setCurrentScreen(nextScreen)
             }
 
             EventType.GAME_COMPLETE -> {
                 GameLogger.debug(MEGA_LEVEL_SCREEN_EVENT_LISTENER_TAG, "onEvent(): game complete")
 
-                game.setCurrentScreen(ScreenEnum.ENDING_SCREEN.name)
+                game.setCurrentScreen(game.params.title.screenOnGameComplete)
             }
 
             EventType.EDIT_TILED_MAP -> {
@@ -975,7 +978,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         game.viewports.get(ConstKeys.UI).apply()
         drawer.projectionMatrix = uiCamera.combined
 
-        if (game.levelState.currentLevel!!.type == LevelType.MARIO_LEVEL) {
+        if (game.levelState.isInMarioLevel) {
             levelPointsText.draw(batch)
             coinsText.draw(batch)
         }

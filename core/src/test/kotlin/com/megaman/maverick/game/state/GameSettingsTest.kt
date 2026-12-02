@@ -1,6 +1,8 @@
 package com.megaman.maverick.game.state
 
 import com.megaman.maverick.game.MegamanMaverickGame
+import com.megaman.maverick.game.MegamanMaverickGameParams
+import com.megaman.maverick.game.titles.TestGameTitle
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
@@ -22,7 +24,7 @@ class GameSettingsTest : DescribeSpec({
 
     describe("the game") {
         it("holds one GameSettings for the session") {
-            val game = MegamanMaverickGame()
+            val game = MegamanMaverickGame(MegamanMaverickGameParams().apply { title = TestGameTitle })
             game.settings shouldBeSameInstanceAs game.settings
         }
     }

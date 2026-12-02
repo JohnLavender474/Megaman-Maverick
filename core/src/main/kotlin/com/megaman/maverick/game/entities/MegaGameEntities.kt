@@ -14,7 +14,7 @@ object MegaGameEntities {
     private val entities = OrderedSet<MegaGameEntity>()
     // TODO: one shared empty set, so that a lookup with no entities does not allocate a new set on each call. It
     //  guards only against `add`, and the lookups still give out the mutable index sets. Find a more robust design
-    //  (see docs/issues/2026-11-10-mega-game-entities-shared-empty-set.md)
+    //  (see ticket #358)
     private val noEntities = NoEntities()
     private val idToEntities = IntMap<OrderedSet<MegaGameEntity>>()
     private val entityTagToEntities = OrderedMap<String, OrderedSet<MegaGameEntity>>()

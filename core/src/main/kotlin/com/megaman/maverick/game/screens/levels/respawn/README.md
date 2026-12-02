@@ -4,7 +4,7 @@ This package runs the death of the lead player and the respawn of all players, a
 
 In the old flow, 5 events handed control from one part to the next: the screen started a death handler, the handler sent an event back to the screen, the screen started a spawn handler, and so on. The order lived in the event timing across frames, and a comment in the screen warned not to change it. In this package, one list of steps holds that order. To change the respawn, you change the list.
 
-The research and the decisions are in `docs/mega-refactor/items/038-respawn-routine/`.
+The research and the decisions are in ticket #78 (item `038`).
 
 The examples in this file are hypothetical. The real steps are in `RespawnSteps.kt`, and the two lists are in `RespawnRoutine.kt`.
 

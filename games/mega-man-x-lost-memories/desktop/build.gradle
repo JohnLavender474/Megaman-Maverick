@@ -7,6 +7,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 ext.appName = 'Mega-Man-X-Lost-Memories'
 
+// TODO: use the merged asset folder of the game (shared + own), not the root assets/ (item 185d, #435)
 sourceSets.main.resources.srcDirs += [ rootProject.file('assets').path ]
 mainClassName = 'com.megaman.lostmemories.desktop.LostMemoriesLauncher'
 application.setMainClass(mainClassName)
@@ -26,6 +27,7 @@ dependencies {
 def os = System.properties['os.name'].toLowerCase()
 
 run {
+  // TODO: run from the merged asset folder of the game (item 185d, #435)
   workingDir = rootProject.file('assets').path
   setIgnoreExitValue(true)
 

@@ -6,6 +6,7 @@ import com.maverick.game.engine.common.shapes.GameRectangle
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.levels.LevelState
+import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.nulls.shouldBeNull
@@ -50,7 +51,7 @@ class WrapRoomsTest : DescribeSpec({
 
         it("gives the bounds of a current wrap room") {
             val arena = room("arena", 32f, VIEW_PX, wrap = true)
-            val levelState = LevelState().apply { currentRoomSupplier = { arena } }
+            val levelState = LevelState(MaverickLevelRegistry).apply { currentRoomSupplier = { arena } }
             val region = levelState.wrapRegion(out)!!
             region shouldBeSameInstanceAs out
             region.getX() shouldBe 32f
@@ -59,9 +60,9 @@ class WrapRoomsTest : DescribeSpec({
 
         it("gives null for a room with no wrap, and with no room") {
             val plain = room("plain", 0f, VIEW_PX, wrap = null)
-            LevelState().apply { currentRoomSupplier = { plain } }.wrapRegion(out).shouldBeNull()
-            LevelState().apply { currentRoomSupplier = { null } }.wrapRegion(out).shouldBeNull()
-            LevelState().wrapRegion(out).shouldBeNull()
+            LevelState(MaverickLevelRegistry).apply { currentRoomSupplier = { plain } }.wrapRegion(out).shouldBeNull()
+            LevelState(MaverickLevelRegistry).apply { currentRoomSupplier = { null } }.wrapRegion(out).shouldBeNull()
+            LevelState(MaverickLevelRegistry).wrapRegion(out).shouldBeNull()
         }
     }
 })

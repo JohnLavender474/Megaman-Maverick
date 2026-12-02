@@ -32,8 +32,8 @@ import com.megaman.maverick.game.entities.state.PlayPhaseComponent
 import com.megaman.maverick.game.entities.state.RunComponent
 import com.megaman.maverick.game.entities.state.StunComponent
 import com.megaman.maverick.game.entities.state.TeleportableComponent
+import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.entities.state.WeaponWindupComponent
-import com.megaman.maverick.game.levels.LevelDefinition
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.testServices
 import io.kotest.core.spec.style.DescribeSpec
@@ -75,7 +75,7 @@ class MegamanWeaponChargeTest : DescribeSpec({
         frame = InputFrame.RELEASED
 
         services = testServices(engine = mockk<GameEngine>(relaxed = true))
-        services.levelState.currentLevel = LevelDefinition.DESERT_MAN
+        services.levelState.currentLevel = MaverickLevels.DESERT_MAN
 
         weapons = mockk(relaxed = true)
         every { weapons.canFireWeapon(any(), any()) } returns true
@@ -309,7 +309,7 @@ class MegamanWeaponChargeTest : DescribeSpec({
             chargeSoundStops() shouldBe 0
         }
 
-        it("clears the charge and stops the sound after a switch to another weapon (item 191a, intended change 5)") {
+        it("clears the charge and stops the sound after a switch to another weapon (item 191a)") {
             hold(HALF)
             megaman.currentWeapon = MegamanWeapons.FRIGID_SHOT
 
@@ -321,7 +321,7 @@ class MegamanWeaponChargeTest : DescribeSpec({
             megaman.chargeStatus shouldBe MegaChargeStatus.NOT_CHARGED
         }
 
-        it("sends no sound stop each frame with no windup active (item 191a, intended change 4)") {
+        it("sends no sound stop each frame with no windup active (item 191a)") {
             megaman.currentWeapon = MegamanWeapons.FRIGID_SHOT
 
             repeat(3) { megaman.stopWindupNotOfCurrentWeapon() }
@@ -339,7 +339,7 @@ class MegamanWeaponChargeTest : DescribeSpec({
             megaman.chargeStatus shouldBe MegaChargeStatus.HALF_CHARGED
         }
 
-        it("clears the charge during a stun, and stops the sound (item 191a, intended change 3)") {
+        it("clears the charge during a stun, and stops the sound (item 191a)") {
             hold(HALF)
             megaman.getComponent(StunComponent::class)!!.start()
 

@@ -4,37 +4,91 @@ This package lets more than one game run on the same host class, `MegamanMaveric
 that supplies what differs between the games. The host reads it from `MegamanMaverickGameParams.title`, and each
 launcher sets it.
 
-The research and the decisions are in `docs/mega-refactor/items/185-second-title/`.
+The research and the decisions are in ticket #225 (item `185`).
 
 ## Status
 
-This is a stopgap. The host contract (item `001b`) and a level registry replace it later, so that each title has its
-own screen flow. Until then, a title changes the Maverick flow only through screen redirects.
+The host contract (item `001b`) is not done: the host class is still `MegamanMaverickGame` for every title.
+`MaverickTitle` and the Maverick screens are in `games/mega-man-maverick/core`. `MaverickLevels` is still in `core`,
+because shared entities compare the current level with Maverick levels (`games/README.md`,
+"Status"). A title owns its levels, its screens and its screen exits, so a second title changes no
+Maverick code. `games/README.md` says how to add a title.
 
 ## The parts
 
 ```mermaid
 flowchart TD
     Launcher["a launcher"] -- "sets params.title" --> Game["MegamanMaverickGame"]
-    Game -- "save and settings file names" --> Title["IGameTitle"]
-    Game -- "postCreate: registerScreens, then openDefaultStart" --> Title
-    Game -- "setCurrentScreen: redirectScreen" --> Title
-    Title --> Maverick["MaverickTitle<br/>today's values, no redirects"]
-    Title --> Other["another title<br/>its own screens and redirects"]
+    Runner["DesktopRunner"] -- "checks --level and --screen" --> Title
+    Game -- "file names, levels, screen factories, screen exits" --> Title["IGameTitle"]
+    Title -- "extends" --> Registry["ILevelRegistry<br/>levels by name, level type hooks"]
+    LevelState["LevelState"] -- "isInExtraLevel, isInTestLevel, isInMarioLevel" --> Registry
+    GameState["GameState"] -- "save order, load by name" --> Registry
+    Registry --> Def["LevelDefinition<br/>data: name, type, map, exit screen"]
+    Title --> Maverick["MaverickTitle<br/>MaverickLevels, ScreenEnum keys"]
+    Title --> Other["another title<br/>its own levels and screens"]
 ```
 
 | Member | When the host reads it |
 |---|---|
 | `saveFileName` | `create()`, when the launch gives no `--saveFile` |
 | `playerSettingsFileName` | `create()`, as the prefix of each slot's settings file |
-| `registerScreens` | `postCreate()`, after the host registers its own screens |
+| `levels` | the launch check (`--level`), the asset queue, the save load and the save order |
+| `isExtraLevel`, `isTestLevel`, `usesMarioRules` | through `LevelState` and `GameState`, each time a reader asks |
+| `canAlwaysExit` | the pause screen, on EXIT: a level that is not completed can be exited only when this is true |
+| `entityPackageRoots` | `postCreate()`, for the `EntityClassResolver` of `MegaServices`: a map object name resolves to the first root that has `<root>.<packageSuffix>.<name>` |
+| `registerEntityFactories` | `postCreate()`, after `MegaEntityFactory.init`: the entries of the deprecated `EntityFactories` |
+| `stageBossFightMusic`, `finalBossFightMusic` | the level screen, on `ENTER_BOSS_ROOM`: `FightPlans.find` gives a tag in `finalBossFightMusic` the final boss plan, and a tag in `stageBossFightMusic` a stage plan with that music; a tag in neither map, and not named in `FightPlans`, throws `MissingFightPlanException` |
+| `presetBackgrounds` | the background layer builder, at each level load: a background object whose name is a key builds the title's preset; any other object builds a plain `Background` or `AnimatedBackground` from its props |
+| `addPlayerDamage` | each player (`PlayerDamageNegotiator`), at construction: the title adds its damage entries to the core table |
+| `addBossDamage` | each `AbstractBoss`, at construction: the title adds its damagers to the core table (the damagers of X); a damager in no table does 0 |
+| `screenFactories` | `postCreate()`, after the core screens: one screen per key, in map order |
+| `launchScreensThatNeedALevel` | the launch check: `--screen` with one of these keys needs `--level` |
+| `screenOnGameComplete` | the level screen, on `GAME_COMPLETE` |
+| `screenAfterGameOver` | the game over screen, on START |
+| `screenOnLevelExit` | the pause screen, after the exit fade |
+| `screenOnSettingsBack` | the keyboard and controller settings screens, on BACK (not over a pause) |
 | `openDefaultStart` | `postCreate()`, when the launch gives no `--level` and no `--screen` |
-| `redirectScreen` | each `setCurrentScreen` call, once, before the screen changes |
+
+## Levels
+
+A `LevelDefinition` is data. Its `name` is its key in the title's `levels` map and in the save file. Its `type` is a
+string that only the title reads, through the hooks of `ILevelRegistry`; core code never compares a type. Its
+`screenOnCompletion` gives a screen key.
+
+Content that two titles share is a function that builds the definition, with the parts that differ as parameters (for
+example `SharedLevels.x6Intro(type, screenOnCompletion)`). Each title calls it once and lists the result.
+
+```kotlin
+object ExampleTitle : IGameTitle {
+    val INTRO = SharedLevels.x6Intro(type = "EXTRA", screenOnCompletion = { MENU })
+    override val levels = levelsByName(INTRO)
+    override fun isExtraLevel(level: LevelDefinition) = level.type == "EXTRA"
+    // ...
+}
+```
+
+## Screens
+
+The host registers the core screens (`CoreScreenKeys`: the level screen, game over, keyboard and controller settings),
+because a game of the genre needs them whatever the title. Then it builds each screen of `screenFactories`. A title key
+that is the key of a core screen throws at `postCreate()`. Core code goes to a title screen only through a screen exit
+of the title, never through a `ScreenEnum` key.
+
+## Entities
+
+A title lists its entity package roots in order. A title with its own entities puts its own root first and then
+`EntityClassResolver.CORE_PACKAGE_ROOT`, so that its maps can also name core classes (a gate, a block, a ladder).
+The class of a map object is `<root>.<packageSuffix of the layer's EntityType>.<name>`; the first root that has the
+class wins. Each title module has its own smoke and constructor tests, which reuse the core harness with an
+`EntityClassScan` of the module's root.
 
 ## Rules
 
-- `MaverickTitle` keeps the Maverick behavior exactly: its file names do not change, and it has no redirects.
+- `MaverickTitle` keeps the Maverick behavior exactly: its file names, its level order (asset queue, extras list, save
+  string) and its screen exits do not change.
 - A title gives its own save and settings file names, so that two games never share a save.
-- A redirect maps one screen key to one other key. The host applies it once, so a redirect target is not redirected
-  again.
-- A launch option (`--level`, `--screen`, `--saveFile`) wins over the title's default.
+- `GameState.addLevelCompleted` throws for a level that is not in the title's map, so a save holds only the levels of
+  its own title. A saved name that the title does not have is logged and skipped at load.
+- A launch option (`--level`, `--screen`, `--saveFile`) wins over the title's default. `--level` and `--screen` are
+  checked against the current title before the window opens; a bad value exits with code 2.

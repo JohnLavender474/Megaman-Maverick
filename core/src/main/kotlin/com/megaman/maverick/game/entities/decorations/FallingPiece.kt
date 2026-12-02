@@ -52,7 +52,7 @@ class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private val SPEEDS_X = floatArrayOf(-5.6f, -3.75f, 2.8f, 4.7f, -6.6f, -4.7f, 3.75f, 5.6f)
         private val SPEEDS_Y = floatArrayOf(6.6f, 8.4f, 11.25f, 5.6f, 7.5f, 9.4f, 10.3f, 4.7f)
 
-        // TODO: make these region lists, and the keys of load and throwDebris, LibGDX Arrays after 060c and 139a merge (137a TODO.md backlog)
+        // TODO: make these region lists, and the keys of load and throwDebris, LibGDX Arrays after 060c and 139a merge (tickets #100, #179)
         val WOOD_CRATE_REGIONS = Array(10) { "WoodCratePiece/$it" }
         private val BLOCK_REGIONS = Array(BlockPieceColor.entries.size) { BlockPieceColor.entries[it].regionKey }
 

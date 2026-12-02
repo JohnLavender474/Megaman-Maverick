@@ -13,8 +13,8 @@ case "$GAME" in
     mega-man-maverick)
         GAME_NAME="Megaman-Maverick"
         VERSION_KEY="projectVersion"
-        JAR_TASK="lwjgl3:jar"
-        JAR_DIR="./lwjgl3/build/libs"
+        JAR_TASK="maverick-desktop:jar"
+        JAR_DIR="./games/mega-man-maverick/desktop/build/libs"
         MAIN_CLASS="com.megaman.maverick.game.lwjgl3.DesktopLauncher"
         ;;
     mega-man-x-lost-memories)
@@ -108,6 +108,7 @@ mkdir -p "$OUTPUT_DIR"
 rm -rf "${OUTPUT_DIR:?}/$BUILD_NAME" "${OUTPUT_DIR:?}/$BUILD_NAME.zip"
 
 echo "Running packr for game=$GAME, platform=$PLATFORM, jdk=$JDK_PATH"
+# TODO: bundle the merged asset folder of the game (shared + own), not all of assets/ (item 185d, #435)
 java -jar "$GAME_BUILDS_DIR/packr-all-4.0.0.jar" \
      --platform "$PLATFORM" \
      --jdk "$JDK_PATH" \

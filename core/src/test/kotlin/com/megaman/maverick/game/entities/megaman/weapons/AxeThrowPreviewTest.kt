@@ -35,7 +35,7 @@ import com.megaman.maverick.game.entities.state.TagsComponent
 import com.megaman.maverick.game.entities.state.TeleportableComponent
 import com.megaman.maverick.game.entities.state.WeaponWindupComponent
 import com.megaman.maverick.game.entities.state.setPlayPhase
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.players.windups
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.body.getCenter
@@ -69,7 +69,7 @@ class AxeThrowPreviewTest : DescribeSpec({
             engine = mockk<GameEngine>(relaxed = true),
             gameCamera = CameraView(OrthographicCamera(), rotation)
         )
-        services.levelState.currentLevel = LevelDefinition.DESERT_MAN
+        services.levelState.currentLevel = MaverickLevels.DESERT_MAN
 
         megaman = Megaman(services)
         megaman.existenceState = EntityExistenceState.LIVE

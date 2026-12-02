@@ -18,7 +18,7 @@ Leave out:
 - the next steps of the process (the process docs hold them)
 - owner decisions said again, and facts from an earlier message said again
 
-Detail that someone can need later goes in the task's notes or temp folder, not in the message.
+Detail that someone can need later goes in `temp/<task>/` (`temp-files.md`), not in the message.
 
 ## Questions that need a play test
 
@@ -40,5 +40,5 @@ When the owner asks why code exists, or whether another mechanism covers it, ans
 2. the updated logic, in a few short lines;
 3. the code.
 
-This also applies to `/read-only` questions. The full reasoning (history, edge cases, evidence) goes in the branch
-process log, not in the message.
+This also applies to `/read-only` questions. The full reasoning (history, edge cases, evidence) goes in
+`temp/<task>/notes.md` (`temp-files.md`), not in the message.

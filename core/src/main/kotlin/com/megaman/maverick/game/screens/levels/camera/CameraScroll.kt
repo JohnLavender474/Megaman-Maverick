@@ -71,7 +71,7 @@ private class KeptEdge(val value: Float, val section: CameraScrollSection)
  * | up     | B                   | A                 | C                    | C                    |
  * | down   | A                   | B                 | C                    | C                    |
  *
- * The case updates during play if gravity changes. The tables are also in the `051` item `NOTES.md`.
+ * The case updates during play if gravity changes. Item `051`: ticket #91.
  */
 class CameraScroll(
     private val view: CameraView,
