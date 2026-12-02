@@ -60,6 +60,8 @@ import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.IFreezableEntity
 import com.megaman.maverick.game.entities.contracts.IFreezerEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
+import com.megaman.maverick.game.entities.decorations.MechaDragonFx
+import com.megaman.maverick.game.entities.decorations.MechaDragonFxKind
 import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
 import com.megaman.maverick.game.entities.explosions.IceShard
 import com.megaman.maverick.game.entities.hazards.SmallIceCube
@@ -125,6 +127,21 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         private const val FIRE_ANGLE_DELTA = 75f
 
         private const val AIM_LEAD_TIME = 1f
+
+        private const val STEAM_GAP = 0.2f
+        private const val STEAM_RISE_SPEED = 1.5f
+        private const val OIL_GAP = 0.4f
+        private const val OIL_MAX_SPEED_X = 3f
+        private const val OIL_MIN_SPEED_Y = 3f
+        private const val OIL_MAX_SPEED_Y = 6f
+        private const val SMOKE_GAP = 0.08f
+
+        private const val PANIC_DIP_DEPTH = 0.25f
+        private const val PANIC_DIP_PERIOD = 1f
+
+        private val steamOffsets = gdxArrayOf(Vector2(3.25f, 0.875f), Vector2(-0.5f, 0.625f), Vector2(-0.625f, -1.5f))
+        private val oilOffset = Vector2(2.25f, 1.625f)
+        private val smokeOffset = Vector2(-3.25f, -0.5f)
 
         // TODO: take the aim mix from a shared lead-aim helper when one exists (item 158)
         private val volleyAims = gdxArrayOf(OrbAim.CURRENT, OrbAim.LEAD, OrbAim.NEAR)
@@ -255,6 +272,12 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
     private val damageStage: MechaDragonDamageStage
         get() = MechaDragonDamageStage.of(getHealthRatio())
 
+    private val steamTimer = Timer(STEAM_GAP)
+    private var steamIndex = 0
+    private val oilTimer = Timer(OIL_GAP)
+    private val smokeTimer = Timer(SMOKE_GAP)
+    private var panicDipTime = 0f
+
     private val blockIds = OrderedSet<Int>()
 
     override fun init(vararg params: Any) {
@@ -328,6 +351,11 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         chargeChance = 0
         endChargeDelay.reset()
         panic = false
+        steamTimer.reset()
+        steamIndex = 0
+        oilTimer.reset()
+        smokeTimer.reset()
+        panicDipTime = 0f
 
         val fireDur: Float
         val fireTime: Float
@@ -424,6 +452,8 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
                 requestToPlaySound(SoundAsset.MM2_MECHA_DRAGON_SOUND, false)
             }
 
+            updateDamageFx(delta)
+
             when (currentState) {
                 MechaDragonState.INIT -> {
                     if (!isTargetReached(currentTarget)) {
@@ -443,7 +473,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
                     hoverScalar.update(delta)
 
                     val velX = HOVER_SWAY_X * ConstVals.PPM * hoverScalar.getValue()
-                    body.physics.velocity.set(velX, 0f)
+                    body.physics.velocity.set(velX, panicDipVelocityY(delta))
 
                     val stateTimer = stateTimers[MechaDragonState.HOVER_IN_PLACE]
                     stateTimer.update(delta)
@@ -792,9 +822,58 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
 
                 fireDelay.reset()
                 fireTimer.setToEnd(false)
+                panicDipTime = 0f
             }
             else -> {}
         }
+    }
+
+    private fun updateDamageFx(delta: Float) {
+        val stage = damageStage
+        if (stage == MechaDragonDamageStage.NONE) return
+
+        steamTimer.update(delta)
+        if (steamTimer.isFinished()) {
+            val trajectory = GameObjectPools.fetch(Vector2::class).set(0f, STEAM_RISE_SPEED * ConstVals.PPM)
+            MechaDragonFx.spawn(MechaDragonFxKind.STEAM, fxPoint(steamOffsets[steamIndex]), trajectory)
+            steamIndex = (steamIndex + 1) % steamOffsets.size
+            steamTimer.reset()
+        }
+
+        if (stage != MechaDragonDamageStage.PANIC) return
+
+        oilTimer.update(delta)
+        if (oilTimer.isFinished()) {
+            val trajectory = GameObjectPools.fetch(Vector2::class).set(
+                services.random.nextFloat(-OIL_MAX_SPEED_X, OIL_MAX_SPEED_X) * ConstVals.PPM,
+                services.random.nextFloat(OIL_MIN_SPEED_Y, OIL_MAX_SPEED_Y) * ConstVals.PPM
+            )
+            MechaDragonFx.spawn(MechaDragonFxKind.OIL, fxPoint(oilOffset), trajectory)
+            oilTimer.reset()
+        }
+
+        if (!isChargeMoving()) return
+
+        smokeTimer.update(delta)
+        if (smokeTimer.isFinished()) {
+            MechaDragonFx.spawn(MechaDragonFxKind.SMOKE, fxPoint(smokeOffset), GameObjectPools.fetch(Vector2::class))
+            smokeTimer.reset()
+        }
+    }
+
+    private fun isChargeMoving() = currentState == MechaDragonState.CHARGE_TO_OTHER_SIDE &&
+        chargeState == ProcessState.CONTINUE && beginChargeDelay.isFinished()
+
+    private fun fxPoint(offset: Vector2) = body.getCenter().add(
+        offset.x * ConstVals.PPM * facing.value,
+        offset.y * ConstVals.PPM
+    )
+
+    private fun panicDipVelocityY(delta: Float): Float {
+        if (damageStage != MechaDragonDamageStage.PANIC) return 0f
+        panicDipTime += delta
+        val angle = MathUtils.PI2 * panicDipTime / PANIC_DIP_PERIOD
+        return -PANIC_DIP_DEPTH * ConstVals.PPM * MathUtils.PI / PANIC_DIP_PERIOD * MathUtils.sin(angle)
     }
 
     private fun shouldChargeToOtherSide() = services.random.nextInt(0, 100) <= chargeChance

@@ -296,6 +296,7 @@ decorations.Furnace: Furnace
 decorations.Lantern: LightSource
 decorations.LavaFall: LavaFall
 decorations.LightSourceEntity: LightSource
+decorations.MechaDragonFx: MechaDragonFx
 decorations.PipiEggShatter: PipiEggShatter
 decorations.SmallGrassPatch: SmallGrassPatch
 decorations.SmallGrass: SmallGrass
