@@ -36,7 +36,7 @@ import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.items.Coin
+import com.megaman.maverick.game.entities.items.MaverickItems
 import com.megaman.maverick.game.entities.special.GrowingVine
 import com.megaman.maverick.game.entities.special.GrowingVine.GrowingVineState
 import com.megaman.maverick.game.events.EventType
@@ -178,7 +178,7 @@ class QuestionBlock(services: MegaServices) : Block(services), ISpritesEntity, I
                 val impulse = GameObjectPools.fetch(Vector2::class)
                     .set(0f, COIN_IMPULSE_Y * ConstVals.PPM)
 
-                val coin = MegaEntityFactory.fetch(Coin::class)!!
+                val coin = MegaEntityFactory.fetch(MaverickItems.COIN)
                 coin.spawn(
                     props(
                         ConstKeys.IMPULSE pairTo impulse,

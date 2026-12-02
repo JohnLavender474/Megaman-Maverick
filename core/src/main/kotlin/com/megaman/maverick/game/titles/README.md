@@ -41,6 +41,7 @@ flowchart TD
 | `playerCharacters` | `postCreate()`: slot 0 gets `playerCharacters[0]`; after the slot players, the bot and the weapon reward listener, the host builds each other character in list order. Also the `--weapons` check, `GameState.addWeaponToEachLoadout`, and the HUD, pause, get-weapon and beam-out screens, which load the art of each loadout |
 | `coopCharacter` | `postCreate()`, for slot 1 with `--players 2` or `--bot`; the launch check refuses more than 1 player when it is `null`, and a level whose `characters` lack it; `PlayerRoster.putInSlot0` throws for another character with more than 1 player |
 | `entityPackageRoots` | `postCreate()`, for the `EntityClassResolver` of `MegaServices`: a map object name resolves to the first root that has `<root>.<packageSuffix>.<name>` |
+| `itemDefs` | `postCreate()`, for the same `EntityClassResolver`: an `items` layer object name resolves to the `ItemDef` of that `name` (two defs of one name throw) |
 | `registerEntityFactories` | `postCreate()`, after `MegaEntityFactory.init`: the entries of the deprecated `EntityFactories` |
 | `stageBossFightMusic`, `finalBossFightMusic` | the level screen, on `ENTER_BOSS_ROOM`: `FightPlans.find` gives a tag in `finalBossFightMusic` the final boss plan, and a tag in `stageBossFightMusic` a stage plan with that music; a tag in neither map, and not named in `FightPlans`, throws `MissingFightPlanException` |
 | `presetBackgrounds` | the background layer builder, at each level load: a background object whose name is a key builds the title's preset; any other object builds a plain `Background` or `AnimatedBackground` from its props |
@@ -48,7 +49,7 @@ flowchart TD
 | `addBossDamage` | each `AbstractBoss`, at construction: the title adds its damagers to the core table (the damagers of X); a damager in no table does 0 |
 | `addEnemyDamage` | each shared enemy with its own damage table (`Junkroid`, `HoverGunner`), at construction: the title adds its damagers to that table |
 | `addSizeDamage` | `MegaServices`, once per session (`sizeDamage`, a `SizeDamageTable`): the title adds its damagers to the core table of each target size, which `SelfSizeDamageNegotiator` and `StandardDamageNegotiator` read; a damager in no table does 0 |
-| `addEnemyItemDrops` | `MegaServices`, once per session (`enemyItemDrops`): the items that an `AbstractEnemy` can drop at death, each with its chance; the list is shuffled in place before each drop |
+| `addEnemyItemDrops` | `MegaServices`, once per session (`enemyItemDrops`): the item defs that an `AbstractEnemy` can drop at death, each with its chance; the list is shuffled in place before each drop |
 | `screenFactories` | `postCreate()`, after the core screens: one screen per key, in map order |
 | `launchScreensThatNeedALevel` | the launch check: `--screen` with one of these keys needs `--level` |
 | `screenOnGameComplete` | the level screen, on `GAME_COMPLETE` |
@@ -87,8 +88,9 @@ of the title, never through a `ScreenEnum` key.
 A title lists its entity package roots in order. A title with its own entities puts its own root first and then
 `EntityClassResolver.CORE_PACKAGE_ROOT`, so that its maps can also name core classes (a gate, a block, a ladder).
 The class of a map object is `<root>.<packageSuffix of the layer's EntityType>.<name>`; the first root that has the
-class wins. Each title module has its own smoke and constructor tests, which reuse the core harness with an
-`EntityClassScan` of the module's root.
+class wins. Items have no class of their own: a title lists its `ItemDef`s in `itemDefs`, and an object of the `items`
+layer names the def (`entities/items/README.md`). Each title module has its own smoke and constructor tests, which
+reuse the core harness with an `EntityClassScan` of the module's root and the title's item defs.
 
 ## Rules
 

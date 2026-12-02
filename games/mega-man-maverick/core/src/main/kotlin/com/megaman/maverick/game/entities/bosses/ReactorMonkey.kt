@@ -65,7 +65,7 @@ import com.megaman.maverick.game.entities.explosions.IceBombExplosion
 import com.megaman.maverick.game.entities.explosions.ReactorExplosion
 import com.megaman.maverick.game.entities.hazards.MagmaFlame
 import com.megaman.maverick.game.entities.hazards.SmallIceCube
-import com.megaman.maverick.game.entities.items.HeartTank
+import com.megaman.maverick.game.entities.items.MaverickItems
 import com.megaman.maverick.game.state.MegaHeartTank
 import com.megaman.maverick.game.entities.players.PlayerSabreSlash
 import com.megaman.maverick.game.entities.projectiles.Axe
@@ -676,7 +676,7 @@ class ReactorMonkey(services: MegaServices) :
         super.onDefeatEnd()
         val tank = megaHeartTank ?: return
         if (services.gameState.containsHeartTank(tank)) return
-        MegaEntityFactory.fetch(HeartTank::class)!!
+        MegaEntityFactory.fetch(MaverickItems.HEART_TANK)
             .spawn(props(ConstKeys.POSITION pairTo body.getCenter(), ConstKeys.VALUE pairTo tank))
     }
 

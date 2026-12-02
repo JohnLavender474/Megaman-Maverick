@@ -10,6 +10,7 @@ import com.maverick.game.engine.screens.levels.tiledmap.builders.ITiledMapLayerB
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
+import com.megaman.maverick.game.entities.EntityKey
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.blocks.Block
@@ -21,7 +22,6 @@ import com.megaman.maverick.game.spawns.Spawn
 import com.megaman.maverick.game.spawns.SpawnerFactory
 import com.megaman.maverick.game.spawns.SpawnerShapeFactory
 import com.megaman.maverick.game.utils.extensions.convertToProps
-import kotlin.reflect.KClass
 
 class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITiledMapLayerBuilder {
 
@@ -85,9 +85,9 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
                 else -> throw IllegalStateException("Name cannot be blank in layer ${layer.name}: spawnProps=$spawnProps")
             }
 
-            val clazz: KClass<out MegaGameEntity>
+            val key: EntityKey<out MegaGameEntity>
             try {
-                clazz = game.services.entityClassResolver.resolve(entityType, name)
+                key = game.services.entityClassResolver.resolveKey(entityType, name)
             } catch (e: Exception) {
                 GameLogger.error(
                     TAG, "Failed to create spawner for entity: name=${name}, layer.name=${layer.name}", e
@@ -98,21 +98,12 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
 
             val spawnType = spawnProps.get(ConstKeys.SPAWN_TYPE, String::class)
             if (spawnType == SpawnType.SPAWN_NOW) {
-                val entity = MegaEntityFactory.fetch(clazz) ?: throw IllegalStateException(
-                    "Entity of type $entityType not found: $name"
-                )
-
-                entity.spawn(spawnProps)
+                MegaEntityFactory.fetch(key).spawn(spawnProps)
 
                 return@forEach
             }
 
-            val spawnSupplier = {
-                val entity = MegaEntityFactory.fetch(clazz) ?: throw IllegalStateException(
-                    "Entity of type $entityType not found: $name"
-                )
-                Spawn(entity, spawnProps)
-            }
+            val spawnSupplier = { Spawn(MegaEntityFactory.fetch(key), spawnProps) }
 
             val respawnable = spawnProps.getOrDefault(ConstKeys.RESPAWNABLE, true, Boolean::class)
 

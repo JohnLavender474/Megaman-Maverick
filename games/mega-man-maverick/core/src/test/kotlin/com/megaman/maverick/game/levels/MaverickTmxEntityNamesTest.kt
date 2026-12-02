@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.levels
 
+import com.megaman.maverick.game.entities.ClassKey
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.special.GauntletMaster
 import com.megaman.maverick.game.titles.MaverickTitle
@@ -24,7 +25,7 @@ class MaverickTmxEntityNamesTest : DescribeSpec(
     tmxEntityNamesSpec(
         title = MaverickTitle,
         tmxDir = File("../../../assets/tiled_maps/tmx"),
-        propertyRules = mapOf(GauntletMaster::class to GAUNTLET_WAVE_RULE),
+        propertyRules = mapOf(ClassKey.of(GauntletMaster::class) to GAUNTLET_WAVE_RULE),
         knownUnresolved = knownUnresolvedTmxObjects("/known-unresolved-tmx-objects.txt")
     )
 )

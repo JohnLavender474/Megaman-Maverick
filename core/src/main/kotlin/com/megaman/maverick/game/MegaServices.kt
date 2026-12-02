@@ -16,7 +16,7 @@ import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.damage.SizeDamageTable
 import com.megaman.maverick.game.entities.EntityClassResolver
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.items.ItemDef
 import com.megaman.maverick.game.levels.LevelState
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
@@ -25,7 +25,6 @@ import com.megaman.maverick.game.state.GameSettings
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.state.SessionRules
 import com.megaman.maverick.game.titles.ITitleEntityRules
-import kotlin.reflect.KClass
 
 class MegaServices(
     val engine: GameEngine,
@@ -51,6 +50,6 @@ class MegaServices(
 
     val sizeDamage = SizeDamageTable(titleEntityRules)
 
-    val enemyItemDrops = Array<GamePair<KClass<out MegaGameEntity>, (AbstractEnemy) -> Number>>()
+    val enemyItemDrops = Array<GamePair<ItemDef, (AbstractEnemy) -> Number>>()
         .also { titleEntityRules.addEnemyItemDrops(it) }
 }

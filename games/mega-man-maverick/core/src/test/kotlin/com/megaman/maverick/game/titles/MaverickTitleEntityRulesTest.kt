@@ -9,9 +9,7 @@ import com.megaman.maverick.game.damage.DamageNegotiation
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.bosses.GutsTank
 import com.megaman.maverick.game.entities.hazards.Laser
-import com.megaman.maverick.game.entities.items.HealthBulb
-import com.megaman.maverick.game.entities.items.Life
-import com.megaman.maverick.game.entities.items.WeaponEnergyBulb
+import com.megaman.maverick.game.entities.items.MaverickItems
 import com.megaman.maverick.game.entities.projectiles.Axe
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.MoonScythe
@@ -63,7 +61,7 @@ class MaverickTitleEntityRulesTest : DescribeSpec({
         it("are the life, the health bulb and the weapon energy bulb, in this order") {
             val services = testServices(titleEntityRules = MaverickTitle)
             services.enemyItemDrops.map { it.first } shouldBe
-                listOf(Life::class, HealthBulb::class, WeaponEnergyBulb::class)
+                listOf(MaverickItems.LIFE, MaverickItems.HEALTH_BULB, MaverickItems.WEAPON_ENERGY_BULB)
         }
     }
 

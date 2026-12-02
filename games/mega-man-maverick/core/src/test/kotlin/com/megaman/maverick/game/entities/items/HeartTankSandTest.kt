@@ -122,13 +122,13 @@ class HeartTankSandTest : DescribeSpec({
         ConstKeys.VALUE pairTo MegaHeartTank.C
     )
 
-    fun spawnTank(x: Float = 0f): HeartTank {
-        val tank = HeartTank(services)
+    fun spawnTank(x: Float = 0f): Item {
+        val tank = MaverickItems.HEART_TANK.create(services)
         tank.spawn(tankProps(x)) shouldBe true
         return tank
     }
 
-    fun measureSinkSpeed(tank: HeartTank): Float {
+    fun measureSinkSpeed(tank: Item): Float {
         val startY = tank.body.getY()
         step(SINK_CYCLES)
         return (startY - tank.body.getY()) / PPM / (SINK_CYCLES * STEP)
@@ -140,7 +140,7 @@ class HeartTankSandTest : DescribeSpec({
 
             step(1)
 
-            tank.heartTank shouldBe MegaHeartTank.C
+            tank.value shouldBe MegaHeartTank.C
         }
 
         it("sinks below the top of the block") {
@@ -196,7 +196,7 @@ class HeartTankSandTest : DescribeSpec({
         }
 
         it("another item that falls on the quicksand block stops on it") {
-            val bulb = HealthBulb(services)
+            val bulb = MaverickItems.HEALTH_BULB.create(services)
             bulb.spawn(
                 props(
                     ConstKeys.POSITION pairTo Vector2(0f, SAND_TOP + 2f * PPM),

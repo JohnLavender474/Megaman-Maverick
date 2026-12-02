@@ -6,6 +6,7 @@ import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.ints.shouldBeGreaterThanOrEqual
+import io.kotest.matchers.shouldBe
 import kotlin.reflect.full.primaryConstructor
 import kotlin.reflect.jvm.isAccessible
 
@@ -35,6 +36,18 @@ fun entityConstructorsSpec(scan: EntityClassScan): DescribeSpec.() -> Unit = {
                 }
             }
             withClue(failures.joinToString("\n")) { failures.shouldBeEmpty() }
+        }
+
+        it("includes no item: each item is an item def") {
+            scan.concreteEntityClasses().filter { it.java.name.contains(".items.") }.shouldBeEmpty()
+        }
+    }
+
+    describe("every item def") {
+        scan.itemDefs.forEach { def ->
+            it("${scan.itemId(def)} builds an item of its def with a holder") {
+                (def.create(testServices()).def === def) shouldBe true
+            }
         }
     }
 }

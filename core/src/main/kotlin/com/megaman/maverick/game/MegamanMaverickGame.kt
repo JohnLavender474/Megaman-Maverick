@@ -458,7 +458,7 @@ class MegamanMaverickGame(
             cameraController,
             launch.rules,
             @Suppress("ForbiddenMethodCall") SeededRandom(launch.randSeed ?: System.currentTimeMillis()),
-            EntityClassResolver(params.title.entityPackageRoots),
+            EntityClassResolver(params.title.entityPackageRoots, params.title.itemDefs),
             params.title
         )
 

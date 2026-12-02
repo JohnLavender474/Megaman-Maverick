@@ -11,8 +11,7 @@ import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.entities.enemies.TellySaucer
-import com.megaman.maverick.game.entities.items.HealthTank
-import com.megaman.maverick.game.entities.items.HeartTank
+import com.megaman.maverick.game.entities.items.MaverickItems
 import com.megaman.maverick.game.state.MegaHealthTank
 import com.megaman.maverick.game.state.MegaHeartTank
 import com.megaman.maverick.game.levels.MaverickLevelRegistry
@@ -58,20 +57,20 @@ class CanSpawnContractTest : DescribeSpec({
     describe("the tank canSpawn checks") {
         it("HeartTank rejects a collected tank and writes no field") {
             val gameState = GameState(MaverickLevelRegistry).also { it.addHeartTank(MegaHeartTank.A) }
-            val tank = HeartTank(testServices(gameState = gameState))
+            val tank = MaverickItems.HEART_TANK.create(testServices(gameState = gameState))
 
             tank.canSpawn(props(ConstKeys.VALUE pairTo "A")) shouldBe false
             tank.canSpawn(props(ConstKeys.VALUE pairTo "B")) shouldBe true
-            shouldThrow<UninitializedPropertyAccessException> { tank.heartTank }
+            tank.value shouldBe null
         }
 
         it("HealthTank rejects a collected tank and writes no field") {
             val gameState = GameState(MaverickLevelRegistry).also { it.putHealthTank(MegaHealthTank.A) }
-            val tank = HealthTank(testServices(gameState = gameState))
+            val tank = MaverickItems.HEALTH_TANK.create(testServices(gameState = gameState))
 
             tank.canSpawn(props(ConstKeys.VALUE pairTo "A")) shouldBe false
             tank.canSpawn(props(ConstKeys.VALUE pairTo "B")) shouldBe true
-            shouldThrow<UninitializedPropertyAccessException> { tank.healthTank }
+            tank.value shouldBe null
         }
     }
 })

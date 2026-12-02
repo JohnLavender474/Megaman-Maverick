@@ -6,8 +6,8 @@ import com.maverick.game.engine.common.extensions.objectSetOf
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.difficulty.DifficultyMode
-import com.megaman.maverick.game.entities.items.Life
-import com.megaman.maverick.game.entities.items.WeaponEnergyBulb
+import com.megaman.maverick.game.entities.items.Item
+import com.megaman.maverick.game.entities.items.MaverickItems
 import com.megaman.maverick.game.entities.megamanx.MegamanXCharacter
 import com.megaman.maverick.game.state.MegaHealthTank
 import com.megaman.maverick.game.state.MegaHeartTank
@@ -421,7 +421,7 @@ object MaverickLevels {
                 healthTanks = MegaHealthTank.entries.associateWith { ConstVals.MAX_HEALTH }
             ),
             difficultyMode = DifficultyMode.HARD,
-            canSpawn = { it !is Life && it !is WeaponEnergyBulb }
+            canSpawn = { it !is Item || (it.def !== MaverickItems.LIFE && it.def !== MaverickItems.WEAPON_ENERGY_BULB) }
         )
     )
 
@@ -445,7 +445,7 @@ object MaverickLevels {
     //         ),
     //         difficultyMode = DifficultyMode.HARD,
     //         canSpawn = {
-    //             it !is Life && it !is WeaponEnergyBulb
+    //             it !is Item || (it.def !== MaverickItems.LIFE && it.def !== MaverickItems.WEAPON_ENERGY_BULB)
     //         }
     //     ),
     // )
@@ -463,7 +463,7 @@ object MaverickLevels {
     //         ),
     //         difficultyMode = DifficultyMode.HARD,
     //         canSpawn = {
-    //             it !is Life && it !is WeaponEnergyBulb
+    //             it !is Item || (it.def !== MaverickItems.LIFE && it.def !== MaverickItems.WEAPON_ENERGY_BULB)
     //         }
     //     ),
     // )

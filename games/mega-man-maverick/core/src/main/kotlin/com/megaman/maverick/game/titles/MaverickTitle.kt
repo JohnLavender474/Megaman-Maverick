@@ -71,9 +71,8 @@ import com.megaman.maverick.game.entities.hazards.Laser
 import com.megaman.maverick.game.entities.hazards.MagmaFlame
 import com.megaman.maverick.game.entities.hazards.Saw
 import com.megaman.maverick.game.entities.hazards.SmallIceCube
-import com.megaman.maverick.game.entities.items.HealthBulb
-import com.megaman.maverick.game.entities.items.Life
-import com.megaman.maverick.game.entities.items.WeaponEnergyBulb
+import com.megaman.maverick.game.entities.items.ItemDef
+import com.megaman.maverick.game.entities.items.MaverickItems
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megamanx.MegamanXCharacter
 import com.megaman.maverick.game.entities.projectiles.Asteroid
@@ -125,6 +124,8 @@ object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
     override val playerSettingsFileName = "Megaman Maverick - Player Settings"
 
     override val entityPackageRoots: Array<String> = gdxArrayOf(EntityClassResolver.CORE_PACKAGE_ROOT)
+
+    override val itemDefs: Array<ItemDef> = MaverickItems.ALL
 
     override val playerCharacters: Array<IPlayerCharacter> =
         gdxArrayOf(MaverickCharacter.MEGAMAN, MegamanXCharacter, MaverickCharacter.PROTOMAN)
@@ -331,11 +332,11 @@ object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
         }
     }
 
-    override fun addEnemyItemDrops(out: Array<GamePair<KClass<out MegaGameEntity>, (AbstractEnemy) -> Number>>) {
-        out.add(Life::class pairTo { AbstractEnemy.lifeDropChance(it) })
-        // TODO: out.add(Screw::class pairTo { AbstractEnemy.SCREW_CHANCE })
-        out.add(HealthBulb::class pairTo { AbstractEnemy.healthBulbDropChance(it) })
-        out.add(WeaponEnergyBulb::class pairTo { AbstractEnemy.WEAPON_CHANCE })
+    override fun addEnemyItemDrops(out: Array<GamePair<ItemDef, (AbstractEnemy) -> Number>>) {
+        out.add(MaverickItems.LIFE pairTo { AbstractEnemy.lifeDropChance(it) })
+        // TODO: out.add(MaverickItems.SCREW pairTo { AbstractEnemy.SCREW_CHANCE })
+        out.add(MaverickItems.HEALTH_BULB pairTo { AbstractEnemy.healthBulbDropChance(it) })
+        out.add(MaverickItems.WEAPON_ENERGY_BULB pairTo { AbstractEnemy.WEAPON_CHANCE })
     }
 
     override fun openDefaultStart(game: MegamanMaverickGame) {

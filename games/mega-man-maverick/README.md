@@ -17,8 +17,8 @@ modules keeps its package. So the TMX object names of the Maverick maps resolve 
 
 ## Maverick content that is still in `core`
 
-Some Maverick-only code stays in `core`, because shared code refers to it. Examples are the items (`Life`,
-`WeaponEnergyBulb`) and the content that the shared maps reach. `Megaman`, `Protoman`, their weapons,
+Some Maverick-only code stays in `core`, because shared code refers to it. Examples are the content that the shared
+maps reach. The Maverick items are `ItemDef`s in `entities/items/MaverickItems.kt` (item `194e`). `Megaman`, `Protoman`, their weapons,
 `MaverickCharacter`, `MaverickLevels` and `ScreenEnum` are in this module (item `194b`). The list of groups,
 with the shared code that keeps each group in `core` and a recommendation for each group, is in
 `games/README.md`, "Status". A group moves to this module when its last edge from shared code is gone.
