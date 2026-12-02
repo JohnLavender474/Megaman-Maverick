@@ -34,7 +34,7 @@ class MaverickTitleEntityRulesTest : DescribeSpec({
                 listOf(10, ConstVals.MAX_HEALTH, ConstVals.MAX_HEALTH)
         }
 
-        it("keeps the core damagers") {
+        it("keeps the shared damagers") {
             val services = testServices(titleEntityRules = MaverickTitle)
             Size.entries.map { services.sizeDamage.get(it, Bullet(services)) } shouldBe listOf(3, 5, 15)
         }

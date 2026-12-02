@@ -9,7 +9,7 @@ import java.io.File
 
 class OnDestroySuperCallTest : DescribeSpec({
 
-    describe("onDestroy overrides in core and in the Maverick module") {
+    describe("onDestroy overrides in engine and in the Maverick module") {
         it("all call super.onDestroy(), except the MegaGameEntity base") {
             val roots = SOURCE_ROOTS.map { File(it) }
             roots.forEach { root -> withClue(root.absolutePath) { root.isDirectory shouldBe true } }

@@ -38,7 +38,7 @@ private class PartsEntity(services: MegaServices) : MegaGameEntity(services), ID
 
 class MegaEntityQueriesTest : DescribeSpec({
 
-    describe("core entity queries on an entity without the parts") {
+    describe("shared entity queries on an entity without the parts") {
         it("fail at the read for needed parts") {
             val entity = BareEntity()
 
@@ -58,7 +58,7 @@ class MegaEntityQueriesTest : DescribeSpec({
         }
     }
 
-    describe("core entity queries on an entity with the parts") {
+    describe("shared entity queries on an entity with the parts") {
         it("read the focus, invincibility, health, light and gravity device") {
             val services = testServices(engine = mockk<GameEngine>(relaxed = true))
             var switches = 0

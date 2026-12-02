@@ -4,8 +4,6 @@ gradle-app.setting
 /gradle/gradle-daemon-jvm.properties
 /build/
 /android/build/
-/core/build/
-/core/out
 /lwjgl2/build/
 /desktop-common/build/
 /games/*/*/build/
@@ -71,7 +69,6 @@ www-test/
 .project
 .metadata/
 /android/bin/
-/core/bin/
 /lwjgl2/bin/
 /games/mega-man-maverick/desktop/bin/
 /html/bin/
@@ -95,7 +92,6 @@ www-test/
 
 /nbproject/private/
 /android/nbproject/private/
-/core/nbproject/private/
 /lwjgl2/nbproject/private/
 /games/mega-man-maverick/desktop/nbproject/private/
 /html/nbproject/private/
@@ -108,7 +104,6 @@ www-test/
 
 /nbbuild/
 /android/nbbuild/
-/core/nbbuild/
 /lwjgl2/nbbuild/
 /games/mega-man-maverick/desktop/nbbuild/
 /html/nbbuild/
@@ -121,7 +116,6 @@ www-test/
 
 /dist/
 /android/dist/
-/core/dist/
 /lwjgl2/dist/
 /games/mega-man-maverick/desktop/dist/
 /html/dist/
@@ -134,7 +128,6 @@ www-test/
 
 /nbdist/
 /android/nbdist/
-/core/nbdist/
 /lwjgl2/nbdist/
 /games/mega-man-maverick/desktop/nbdist/
 /html/nbdist/
