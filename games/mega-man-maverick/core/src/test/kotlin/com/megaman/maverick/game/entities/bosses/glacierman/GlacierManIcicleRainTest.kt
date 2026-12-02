@@ -367,7 +367,7 @@ class GlacierManIcicleRainTest : DescribeSpec({
             rig.boss.defeated shouldBe true
             own.forEach { rig.destroyed.contains(it, true) shouldBe true }
             rig.destroyed.contains(other, true) shouldBe false
-            rig.spawnsOf<IceShard>().count { it.props.get(ConstKeys.TAG) == FallingIcicle.TAG } shouldBe 5 * own.size
+            rig.spawnsOf<IceShard>().count { it.props.get(ConstKeys.TYPE) == IceShard.Style.ICICLE } shouldBe 5 * own.size
             val count = icicles().size
             rig.ticks(1f)
             icicles().size shouldBe count

@@ -167,7 +167,7 @@ class FallingIcicle(services: MegaServices) : AbstractProjectile(services), IAni
 
     override fun explodeAndDie(vararg params: Any?) {
         GameLogger.debug(TAG, "explodeAndDie(): params=$params")
-        IceShard.spawn5(body.getCenter(), TAG)
+        IceShard.spawn5(body.getCenter(), IceShard.Style.ICICLE)
         destroy()
     }
 

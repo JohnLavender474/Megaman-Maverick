@@ -32,17 +32,16 @@ import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.blocks.BreakableIce
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
-import com.megaman.maverick.game.entities.hazards.SmallIceCube
-import com.megaman.maverick.game.entities.projectiles.FallingIcicle
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.getCenter
 
 class IceShard(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, IAudioEntity {
+
+    enum class Style { BLOCK, ICICLE, SMALL_CUBE }
 
     companion object {
         const val TAG = "IceShard"
@@ -52,7 +51,7 @@ class IceShard(services: MegaServices) : MegaGameEntity(services), IBodyEntity, 
 
         private const val FADE_OUT_DUR = 0.25f
         private const val GRAVITY = -22.5f
-        private val SCALARS = ObjectMap<String, Float>()
+        private val SCALARS = ObjectMap<Style, Float>()
         private val TRAJECTORIES = gdxArrayOf(
             Vector2(-7f, 5f),
             Vector2(-3f, 7f),
@@ -61,16 +60,16 @@ class IceShard(services: MegaServices) : MegaGameEntity(services), IBodyEntity, 
             Vector2(7f, 5f),
         )
 
-        private val TEXTURES = ObjectMap<String, Array<TextureRegion>>()
+        private val TEXTURES = ObjectMap<Style, Array<TextureRegion>>()
 
-        fun spawn5(center: Vector2, tag: String = BreakableIce.TAG, forceSound: Boolean = false) {
+        fun spawn5(center: Vector2, style: Style = Style.BLOCK, forceSound: Boolean = false) {
             for (i in 0 until 5) {
                 val shard = MegaEntityFactory.fetch(IceShard::class)!!
                 shard.spawn(
                     props(
                         ConstKeys.POSITION pairTo center,
                         ConstKeys.INDEX pairTo i,
-                        ConstKeys.TAG pairTo tag,
+                        ConstKeys.TYPE pairTo style,
                         ConstKeys.SOUND pairTo forceSound
                     )
                 )
@@ -87,20 +86,20 @@ class IceShard(services: MegaServices) : MegaGameEntity(services), IBodyEntity, 
             val region1 = services.assets.getTextureRegion(TextureAsset.PLATFORMS_1.source, "BreakableIce/Shards")
             val array1 = Array<TextureRegion>()
             val out1 = region1.splitAndFlatten(1, 5, array1)
-            TEXTURES.put(BreakableIce.TAG, out1)
-            SCALARS.put(BreakableIce.TAG, 2f)
+            TEXTURES.put(Style.BLOCK, out1)
+            SCALARS.put(Style.BLOCK, 2f)
 
             val region2 = services.assets.getTextureRegion(TextureAsset.EXPLOSIONS_1.source, "IcicleShards")
             val array2 = Array<TextureRegion>()
             val out2 = region2.splitAndFlatten(5, 1, array2)
-            TEXTURES.put(FallingIcicle.TAG, out2)
-            SCALARS.put(FallingIcicle.TAG, 1f)
+            TEXTURES.put(Style.ICICLE, out2)
+            SCALARS.put(Style.ICICLE, 1f)
 
             val region3 = services.assets.getTextureRegion(TextureAsset.PLATFORMS_1.source, "BreakableIce/SmallShards")
             val array3 = Array<TextureRegion>()
             val out3 = region3.splitAndFlatten(5, 1, array3)
-            TEXTURES.put(SmallIceCube.TAG, out3)
-            SCALARS.put(SmallIceCube.TAG, 1f)
+            TEXTURES.put(Style.SMALL_CUBE, out3)
+            SCALARS.put(Style.SMALL_CUBE, 1f)
         }
         super.init()
         addComponent(AudioComponent())
@@ -123,9 +122,9 @@ class IceShard(services: MegaServices) : MegaGameEntity(services), IBodyEntity, 
             .scl(ConstVals.PPM.toFloat())
         body.physics.velocity.set(velocity)
 
-        val tag = spawnProps.getOrDefault(ConstKeys.TAG, BreakableIce.TAG, String::class)
-        val scalar = SCALARS[tag]
-        val region = TEXTURES[tag].get(index)
+        val style = spawnProps.getOrDefault(ConstKeys.TYPE, Style.BLOCK, Style::class)
+        val scalar = SCALARS[style]
+        val region = TEXTURES[style].get(index)
         defaultSprite.setRegion(region)
         defaultSprite.setSize(scalar * ConstVals.PPM)
 
