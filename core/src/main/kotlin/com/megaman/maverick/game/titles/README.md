@@ -9,9 +9,9 @@ The research and the decisions are in ticket #225 (item `185`).
 ## Status
 
 The host contract (item `001b`) is not done: the host class is still `MegamanMaverickGame` for every title.
-`MaverickTitle`, `MaverickLevelRegistry` and the Maverick screens are in `games/mega-man-maverick/core`.
-`MaverickLevels` is still in `core`, because `MegamanLoadout` maps Maverick levels to reward weapons (`games/README.md`,
-"Status"). Shared code reads a level's traits from `LevelDefinition` fields (for example `hasLowGravity`), never by a
+`MaverickTitle`, `MaverickLevelRegistry`, `MaverickLevels`, `ScreenEnum`, the Maverick screens and the Maverick
+player characters (`MaverickCharacter`: `Megaman`, `Protoman`) are in `games/mega-man-maverick/core` (item `194b`).
+The host builds no player by name: it builds the characters that the title lists. Shared code reads a level's traits from `LevelDefinition` fields (for example `hasLowGravity`), never by a
 comparison with a level of one title. A title owns its levels, its screens and its screen exits, so a second title changes no
 Maverick code. `games/README.md` says how to add a title.
 
@@ -26,6 +26,7 @@ flowchart TD
     LevelState["LevelState"] -- "isInExtraLevel, isInTestLevel, isInMarioLevel" --> Registry
     GameState["GameState"] -- "save order, load by name" --> Registry
     Registry --> Def["LevelDefinition<br/>data: name, type, map, exit screen, level traits"]
+    Title -- "playerCharacters, coopCharacter" --> Characters["IPlayerCharacter<br/>name, loadout, factory"]
     Title --> Maverick["MaverickTitle<br/>MaverickLevels, ScreenEnum keys"]
     Title --> Other["another title<br/>its own levels and screens"]
 ```
@@ -37,12 +38,15 @@ flowchart TD
 | `levels` | the launch check (`--level`), the asset queue, the save load and the save order |
 | `isExtraLevel`, `isTestLevel`, `usesMarioRules` | through `LevelState` and `GameState`, each time a reader asks |
 | `canAlwaysExit` | the pause screen, on EXIT: a level that is not completed can be exited only when this is true |
+| `playerCharacters` | `postCreate()`: slot 0 gets `playerCharacters[0]`; after the slot players, the bot and the weapon reward listener, the host builds each other character in list order. Also the `--weapons` check, `GameState.addWeaponToEachLoadout`, and the HUD, pause, get-weapon and beam-out screens, which load the art of each loadout |
+| `coopCharacter` | `postCreate()`, for slot 1 with `--players 2` or `--bot`; the launch check refuses more than 1 player when it is `null`, and a level whose `characters` lack it; `PlayerRoster.putInSlot0` throws for another character with more than 1 player |
 | `entityPackageRoots` | `postCreate()`, for the `EntityClassResolver` of `MegaServices`: a map object name resolves to the first root that has `<root>.<packageSuffix>.<name>` |
 | `registerEntityFactories` | `postCreate()`, after `MegaEntityFactory.init`: the entries of the deprecated `EntityFactories` |
 | `stageBossFightMusic`, `finalBossFightMusic` | the level screen, on `ENTER_BOSS_ROOM`: `FightPlans.find` gives a tag in `finalBossFightMusic` the final boss plan, and a tag in `stageBossFightMusic` a stage plan with that music; a tag in neither map, and not named in `FightPlans`, throws `MissingFightPlanException` |
 | `presetBackgrounds` | the background layer builder, at each level load: a background object whose name is a key builds the title's preset; any other object builds a plain `Background` or `AnimatedBackground` from its props |
 | `addPlayerDamage` | each player (`PlayerDamageNegotiator`), at construction: the title adds its damage entries to the core table |
 | `addBossDamage` | each `AbstractBoss`, at construction: the title adds its damagers to the core table (the damagers of X); a damager in no table does 0 |
+| `addEnemyDamage` | each shared enemy with its own damage table (`Junkroid`, `HoverGunner`), at construction: the title adds its damagers to that table |
 | `addSizeDamage` | `MegaServices`, once per session (`sizeDamage`, a `SizeDamageTable`): the title adds its damagers to the core table of each target size, which `SelfSizeDamageNegotiator` and `StandardDamageNegotiator` read; a damager in no table does 0 |
 | `addEnemyItemDrops` | `MegaServices`, once per session (`enemyItemDrops`): the items that an `AbstractEnemy` can drop at death, each with its chance; the list is shuffled in place before each drop |
 | `screenFactories` | `postCreate()`, after the core screens: one screen per key, in map order |

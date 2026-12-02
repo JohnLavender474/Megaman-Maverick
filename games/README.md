@@ -35,7 +35,7 @@ flowchart TD
 | Layer | Holds | Must not hold |
 |---|---|---|
 | `engine` | Genre mechanisms with no game services: ECS, physics, camera parts, events, pathfinding | `MegaServices`, game content, the asset enums |
-| `core` | The host game `MegamanMaverickGame`, `MegaServices`, the level screen, the core screens, the base classes, the shared entities (blocks, gates, ladders, the X6 content, `Megaman`, `MegamanX`), `IGameTitle` | Content that only one game uses (new code; see "Status") |
+| `core` | The host game `MegamanMaverickGame`, `MegaServices`, the level screen, the core screens, the base classes, the shared entities (blocks, gates, ladders, the X6 content, `MegaPlayer`, `MegamanX`), `IGameTitle` | Content that only one game uses (new code; see "Status") |
 | `games/<game>/core` | The `IGameTitle` object, the levels, the screens, the entities and the tests of one game | Code that another game needs |
 | `games/<game>/desktop` | The launcher `main`, which calls `desktop-common` | Game logic |
 
@@ -72,20 +72,23 @@ into `engine` piece by piece, when its services and its closed enums open per ga
 - `maverick-core` uses the packages of `core` (`com.megaman.maverick.game.*`). A class moved between the two modules
   keeps its package, so a TMX object name still resolves.
 - Some Maverick-only content is still in `core`, because shared code refers to it. A group moves to `maverick-core`
-  when its last edge from shared code is gone. The groups (state of branches `194a` and `194c`, 2026-12-02):
+  when its last edge from shared code is gone. The groups (state of branches `194a`, `194b` and `194c`, 2026-12-02):
 
   | Edge: the shared code that keeps it | Examples | Recommendation |
   |---|---|---|
   | TMX object names in the shared maps, and what these classes reach (`AbstractBlock`, `HealthBulb`, `Bullet`, `ChargedShot`, the `D1000` parts) | `Block`, `Gate`, `D1000Core` | Keep: genre parts of two titles |
   | Lost Memories mock entities and screens | `GutsTank` | Keep: shared by design |
-  | `MegaPlayer`, `Megaman`, the Megaman weapons, `Protoman` | `PreciousWoman`, `RodentMan`, `SmallIceCube` | Item `194b` (#453): `Megaman` becomes Maverick content behind a roster hook |
   | Items (`AbstractEnemy` drops, `HeartTank`, the energy items) | `Life`, `WeaponEnergyBulb` | Item `194e` (#462): one `Item` class with an `ItemDef` per game |
   | Contact rules, collisions, the host, the level screen, `AbstractBoss` | `PushableBlock`, `Cart`, `CameraEdgeBlock`, `Explosion` | Keep: genre parts |
-  | `MaverickLevels`, `MaverickLevelTypes`, `ScreenEnum`, `RobotMasterLevelOnCompletion` | `MegamanLoadout` maps `MaverickLevels` to reward weapons | Item `194b` (#453): move with `Megaman` |
 
   Item `194c` (#452) cut the damage tables, the enemy drops, `DeathRule`, `FightPlans` and the class checks in shared
   hubs: the title adds its entries (`ITitleEntityRules`) or the Maverick class has a marker interface. The
   Maverick-only entities that no shared code named any more moved to `maverick-core`.
+
+  Item `194b` (#453) added the roster hook (`IGameTitle.playerCharacters`, `coopCharacter`) and moved `Megaman`,
+  `Protoman`, their weapons and loadouts, `MaverickLevels`, `ScreenEnum` and the Maverick entities that only they
+  held to `maverick-core`. `Axe` and `AxeTrajectory` stay in `core` until the items move (`PushableBlock` and
+  `PreciousGem` name `Axe`); `Water`, `MuzzleFlash` and `WhiteBurst` stay as genre parts.
 
   Old branch notes, for history:
   [NOTES.md of `185c`](https://github.com/JohnLavender474/Megaman-Maverick/blob/f7a57753b/docs/mega-refactor/items/185-second-title/branches/mega-refactor-185c-games-layout/docs/NOTES.md).
@@ -110,10 +113,13 @@ real list of members; `core/.../titles/README.md` says when the host reads each 
 | Screen exits | `screenOnLevelExit` | The screen after the pause menu exit |
 | Screen exits | `screenOnSettingsBack` | The screen after BACK in the keyboard and controller settings |
 | Levels | `presetBackgrounds` | The background builders by object name (a background object with another name builds a plain `Background` or `AnimatedBackground` from its props) |
+| Players | `playerCharacters` | The characters of the game (`IPlayerCharacter`: name, loadout, factory); the first one sits in slot 0 before the first level start |
+| Players | `coopCharacter` | The character of slot 1 with `--players 2` or `--bot`; `null` for a game with 1 player only (the launch check refuses more players) |
 | Entities | `entityPackageRoots` | The package roots, in order, where a map object name resolves (`EntityClassResolver`) |
 | Entities | `registerEntityFactories` | The entries of the deprecated `EntityFactories` (`Unit` for a new game) |
 | Entities (`ITitleEntityRules`) | `addPlayerDamage` | The damage that the title's entities do to a player |
 | Entities (`ITitleEntityRules`) | `addBossDamage` | The damage that the title's damagers do to a boss (the boss damage table of `AbstractBoss`) |
+| Entities (`ITitleEntityRules`) | `addEnemyDamage` | The damage that the title's damagers do to one shared enemy with its own damage table (for example `Junkroid`) |
 | Fights | `stageBossFightMusic` | The fight music of each stage boss tag (`null`: keep the level music) |
 | Fights | `finalBossFightMusic` | The music of each final boss tag |
 
@@ -199,9 +205,11 @@ for each file: copy its file and change the names.
    `assets/tiled_maps/tmx/` and a `screenOnCompletion` that gives a screen key of the title. Collect them with
    `levelsByName(...)` and return the map from `levels`. Give the hooks `isExtraLevel`, `isTestLevel`,
    `usesMarioRules` and `canAlwaysExit` from the `type`. For a level that another game also has, call its builder in
-   `SharedLevels` (for example `SharedLevels.x6Intro(type, screenOnCompletion)`). Set `characters` for a level that
-   does not use `Megaman`. Put a builder in `presetBackgrounds` for each background object name that needs one
-   (an empty map when the maps use only plain backgrounds).
+   `SharedLevels` (for example `SharedLevels.x6Intro(type, screenOnCompletion)`). List the characters of the game in
+   `playerCharacters` (a shared one such as `MegamanXCharacter`, or an enum of the game that implements
+   `IPlayerCharacter`), set `coopCharacter`, and set `characters` of each level to the character that plays it. Put
+   a builder in `presetBackgrounds` for each background object name that needs one (an empty map when the maps use
+   only plain backgrounds).
 10. **Screens.** Put each screen in `screenFactories` with a key that is not a `CoreScreenKeys` key (a clash throws
     at start). Set the 4 screen exits and `openDefaultStart`. Core code reaches a title screen only through these
     exits.
@@ -209,7 +217,8 @@ for each file: copy its file and change the names.
     player enters a boss room (`ENTER_BOSS_ROOM`), a boss tag that is in neither map, and that `FightPlans` does not
     name itself, throws `MissingFightPlanException`.
 12. **Damage tables.** Add the damage of the game's entities to a player in `addPlayerDamage`, and the damage of
-    its damagers to a boss in `addBossDamage`. Leave each one empty when the game has no entries.
+    its damagers to a boss in `addBossDamage` and to a shared enemy in `addEnemyDamage`. Leave each one empty when the
+    game has no entries.
 13. **Tests.** In `example-core`, add `src/test/kotlin/.../entities/ExampleEntityClassScan.kt` with an
     `EntityClassScan` of the game root, and a constructor test that runs `entityConstructorsSpec(scan)`. Add
     `src/smokeTest/kotlin/.../smoketests/ExampleEntityInitSmokeTest.kt` that runs `entityInitSmokeSpec(scan)`, and
