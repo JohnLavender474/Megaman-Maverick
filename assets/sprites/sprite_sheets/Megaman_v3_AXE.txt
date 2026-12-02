@@ -1,7 +1,7 @@
 Megaman_v3_AXE.png
-size: 500, 392
+size: 448, 442
 format: RGBA8888
-filter: Nearest,Nearest
+filter: Nearest, Nearest
 repeat: none
 airdash
   rotate: false
@@ -12,7 +12,7 @@ airdash
   index: -1
 airdash_axe_throw
   rotate: false
-  xy: 439, 51
+  xy: 101, 101
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
@@ -26,7 +26,7 @@ beam
   index: -1
 climb
   rotate: false
-  xy: 1, 149
+  xy: 151, 101
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
@@ -40,7 +40,7 @@ climb_finish
   index: -1
 climb_finish_axe_throw
   rotate: false
-  xy: 51, 149
+  xy: 201, 101
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
@@ -54,7 +54,7 @@ climb_still
   index: -1
 climb_still_axe_throw
   rotate: false
-  xy: 101, 149
+  xy: 251, 101
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
@@ -68,14 +68,14 @@ crouch
   index: -1
 crouch_axe_throw
   rotate: false
-  xy: 151, 149
+  xy: 301, 101
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 damaged
   rotate: false
-  xy: 399, 247
+  xy: 251, 297
   size: 48, 144
   orig: 48, 144
   offset: 0, 0
@@ -89,7 +89,7 @@ frozen
   index: -1
 frozen_push
   rotate: false
-  xy: 201, 149
+  xy: 351, 101
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
@@ -103,7 +103,7 @@ groundslide
   index: -1
 groundslide_axe_throw
   rotate: false
-  xy: 299, 149
+  xy: 1, 199
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
@@ -117,98 +117,105 @@ jump
   index: -1
 jump_axe_throw
   rotate: false
-  xy: 349, 149
+  xy: 51, 199
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 run
   rotate: false
-  xy: 399, 149
+  xy: 101, 199
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: -1
+run_axe_hold
+  rotate: false
+  xy: 199, 199
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
   index: -1
 run_axe_throw
   rotate: false
-  xy: 1, 247
+  xy: 297, 199
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
   index: -1
 run_trans
   rotate: false
-  xy: 401, 1
+  xy: 1, 51
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
 slip
   rotate: false
-  xy: 451, 1
+  xy: 51, 51
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
 slip_axe_throw
   rotate: false
-  xy: 99, 247
+  xy: 395, 199
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 spawn
   rotate: false
-  xy: 1, 51
+  xy: 101, 51
   size: 336, 48
   orig: 336, 48
   offset: 0, 0
   index: -1
 stand
   rotate: false
-  xy: 149, 247
+  xy: 1, 297
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 stand_axe_throw
   rotate: false
-  xy: 199, 247
+  xy: 51, 297
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 stunned
   rotate: false
-  xy: 249, 247
+  xy: 101, 297
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 swim
   rotate: false
-  xy: 339, 51
+  xy: 1, 101
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
 swim_axe_throw
   rotate: false
-  xy: 299, 247
+  xy: 151, 297
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 wallslide
   rotate: false
-  xy: 389, 51
+  xy: 51, 101
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
 wallslide_axe_throw
   rotate: false
-  xy: 349, 247
+  xy: 201, 297
   size: 48, 96
   orig: 48, 96
   offset: 0, 0

@@ -4,6 +4,7 @@ import com.maverick.game.engine.components.IGameComponent
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
+import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.players.PlayerCharacter
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.testServices
@@ -20,7 +21,7 @@ class MegamanWeaponChangeRushTest : DescribeSpec({
     lateinit var weaponsHandler: MegamanWeaponsHandler
 
     beforeEach {
-        val state = GameState()
+        val state = GameState(MaverickLevelRegistry)
         MEGAMAN_LOADOUT.weapons.forEach { state.addWeapon(PlayerCharacter.MEGAMAN, it) }
         rushHandler = mockk(relaxed = true)
         val megaman = mockk<Megaman>(relaxed = true)

@@ -23,7 +23,7 @@ import kotlin.math.min
 import com.megaman.maverick.game.entities.bosses.D1000
 import com.megaman.maverick.game.entities.bosses.D1000Core
 
-// TODO: the D-1000 fight (its behaviors, mechanics, tuning and anti-trap rules) was AI-generated from owner play tests; it needs more scrutiny and refinement (see the branch NOTES of 081f, section "AI-generated fight")
+// TODO: the D-1000 fight (its behaviors, mechanics, tuning and anti-trap rules) was AI-generated from owner play tests; it needs more scrutiny and refinement (ticket #121)
 class D1000TrapGuard(private val boss: D1000) {
 
     companion object {

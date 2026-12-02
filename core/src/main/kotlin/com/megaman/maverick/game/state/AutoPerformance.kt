@@ -27,7 +27,7 @@ class AutoPerformance {
     private var measuredFps = NO_READING
 
     fun update(delta: Float, performance: Performance): Performance? {
-        // TODO: a window that the OS slows to about 1 frame/s while it is hidden counts as a slow machine and can drop the tier (see docs/issues/2026-11-23-auto-perf-drops-tier-after-freeze.md)
+        // TODO: a window that the OS slows to about 1 frame/s while it is hidden counts as a slow machine and can drop the tier (see ticket #388)
         val frameTime = min(delta, HITCH_FRAME_DUR)
 
         measureFrame(frameTime)

@@ -23,7 +23,7 @@ class PlayerSettingsStore(slot: PlayerSlot, fileNamePrefix: String) {
 
     // TODO: a saved code that is not a number throws here, as on master, so with --loadKeyboardPrefs the game does not
     //  start until --resetBindings runs; a hand-edited duplicate or reserved key loads as written and an alias then
-    //  gives 2 buttons; follow-up in item 034 (see 031e CONTRACT.md, question 3)
+    //  gives 2 buttons; follow-up in item 034 (ticket #74)
     private fun readCode(key: String): Int? {
         val prefs = prefs()
         return if (prefs.contains(key)) prefs.getInteger(key) else null

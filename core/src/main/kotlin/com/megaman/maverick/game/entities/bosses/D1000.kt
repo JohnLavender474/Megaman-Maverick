@@ -94,7 +94,7 @@ import com.megaman.maverick.game.entities.bosses.d1000.D1000Ceiling
 
 internal enum class D1000State { ENTRY, THINK, WALK, CROUCH, BOMB, SUMMON, RAM, STUN, CEILING, ENRAGE }
 
-// TODO: the D-1000 fight (its behaviors, mechanics, tuning and anti-trap rules) was AI-generated from owner play tests; it needs more scrutiny and refinement (see the branch NOTES of 081f, section "AI-generated fight")
+// TODO: the D-1000 fight (its behaviors, mechanics, tuning and anti-trap rules) was AI-generated from owner play tests; it needs more scrutiny and refinement (ticket #121)
 class D1000(services: MegaServices) :
     AbstractBoss(services, dmgDuration = DAMAGE_DURATION, defeatDur = D1000Defeat.DEFEAT_DUR, size = Size.LARGE), IAnimatedEntity,
     IFaceable {
@@ -779,7 +779,7 @@ class D1000(services: MegaServices) :
         }
         facePlayer()
         // TODO: a SUMMON follow-up (RAM) shows its lamp color only when it starts, because SUMMON ends at the core
-        //  signal, which the body cannot see ahead (see the 081f NOTES.md "Telegraphs", row "Combo follow-ups")
+        //  signal, which the body cannot see ahead (ticket #121)
         if (coreSignaled || core == null) finishAction(D1000State.WALK)
     }
 

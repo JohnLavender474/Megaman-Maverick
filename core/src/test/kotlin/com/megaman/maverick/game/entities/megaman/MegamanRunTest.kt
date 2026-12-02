@@ -29,7 +29,7 @@ import com.megaman.maverick.game.entities.state.PlayPhaseComponent
 import com.megaman.maverick.game.entities.state.RunComponent
 import com.megaman.maverick.game.entities.state.TeleportableComponent
 import com.megaman.maverick.game.entities.state.running
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.players.playerRunButton
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.locks.MegaLockReason
@@ -112,7 +112,7 @@ class MegamanRunTest : DescribeSpec({
         frame = InputFrame.RELEASED
 
         val services = testServices(engine = mockk<GameEngine>(relaxed = true))
-        services.levelState.currentLevel = LevelDefinition.DESERT_MAN
+        services.levelState.currentLevel = MaverickLevels.DESERT_MAN
 
         megaman = Megaman(services)
         megaman.weaponsHandler = mockk(relaxed = true)

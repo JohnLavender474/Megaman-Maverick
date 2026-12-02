@@ -6,14 +6,18 @@ import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.animations.Animation
+import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.AnimationsComponentBuilder
 import com.maverick.game.engine.animations.Animator
+import com.maverick.game.engine.animations.IAnimation
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.UtilMethods.getOverlapPushDirection
 import com.maverick.game.engine.common.UtilMethods.getSingleMostDirectionFromStartToTarget
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.extensions.gdxArrayOf
-import com.maverick.game.engine.common.extensions.getTextureRegion
+import com.maverick.game.engine.common.extensions.getTextureAtlas
+import com.maverick.game.engine.common.extensions.roundAngleToStep
+import kotlin.math.roundToInt
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
@@ -54,15 +58,25 @@ class SpitFireball(services: MegaServices) : AbstractProjectile(services), IFire
         private const val FIREBALL_IMPULSE = 3f
         private const val FIREBALL_GRAVITY = -22.5f
         private const val FIREBALL_CULL_TIME = 0.15f
+        private const val ANGLE_STEP = 11.25f
+        private const val STEPS_PER_QUARTER = 8
+        private const val DRAWN_STEPS = 5
         private val angles = ObjectMap<Direction, Array<Float>>()
-        private var region: TextureRegion? = null
+        private val drawingKeys = gdxArrayOf("000", "011", "022", "033", "045")
+        private val regions = ObjectMap<String, TextureRegion>()
     }
 
     private val blockIds = ObjectSet<Int>()
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
-        if (region == null) region = services.assets.getTextureRegion(TextureAsset.PROJECTILES_2.source, TAG)
+        if (regions.isEmpty) {
+            val atlas = services.assets.getTextureAtlas(TextureAsset.MECHA_DRAGON.source)
+            for (i in 0 until drawingKeys.size) {
+                val key = drawingKeys[i]
+                regions.put(key, atlas.findRegion("$TAG/$key"))
+            }
+        }
         if (angles.isEmpty) {
             angles.put(Direction.UP, gdxArrayOf(45f, 315f))
             angles.put(Direction.LEFT, gdxArrayOf(45f, 135f))
@@ -81,7 +95,7 @@ class SpitFireball(services: MegaServices) : AbstractProjectile(services), IFire
         body.setCenter(spawn)
 
         val trajectory = spawnProps.get(ConstKeys.TRAJECTORY, Vector2::class)!!
-        body.physics.velocity.set(trajectory)
+        body.physics.velocity.set(trajectory).setAngleDeg(trajectory.angleDeg().roundAngleToStep(ANGLE_STEP))
 
         (spawnProps.get(ConstKeys.BLOCKS) as Iterable<Int>).forEach { id -> blockIds.add(id) }
     }
@@ -176,10 +190,34 @@ class SpitFireball(services: MegaServices) : AbstractProjectile(services), IFire
         .preProcess { _, sprite ->
             sprite.setCenter(body.getCenter())
             sprite.setOriginCenter()
-            sprite.rotation = body.physics.velocity.angleDeg()
+            val index = directionIndex()
+            val transposed = index % STEPS_PER_QUARTER >= DRAWN_STEPS
+            val quarterTurns = index / STEPS_PER_QUARTER + if (transposed) 1 else 0
+            sprite.rotation = quarterTurns * 90f
+            sprite.setFlip(false, transposed)
         }
         .build()
 
-    private fun defineAnimationsComponent() = AnimationsComponentBuilder(this)
-        .key(TAG).animator(Animator(Animation(region!!, 2, 1, 0.05f, true))).build()
+    private fun directionIndex(): Int {
+        val angle = body.physics.velocity.angleDeg().roundAngleToStep(ANGLE_STEP)
+        return (angle / ANGLE_STEP).roundToInt() % (4 * STEPS_PER_QUARTER)
+    }
+
+    private fun drawingKey(): String {
+        val stepInQuarter = directionIndex() % STEPS_PER_QUARTER
+        val drawing = if (stepInQuarter >= DRAWN_STEPS) STEPS_PER_QUARTER - stepInQuarter else stepInQuarter
+        return drawingKeys[drawing]
+    }
+
+    private fun defineAnimationsComponent(): AnimationsComponent {
+        val animations = ObjectMap<String, IAnimation>()
+        for (i in 0 until drawingKeys.size) {
+            val key = drawingKeys[i]
+            animations.put(key, Animation(regions[key], 2, 1, 0.05f, true))
+        }
+        return AnimationsComponentBuilder(this)
+            .key(TAG)
+            .animator(Animator({ drawingKey() }, animations))
+            .build()
+    }
 }

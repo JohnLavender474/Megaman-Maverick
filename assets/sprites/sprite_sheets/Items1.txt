@@ -1,7 +1,7 @@
 Items1.png
 size: 64, 530
 format: RGBA8888
-filter: Nearest,Nearest
+filter: Nearest, Nearest
 repeat: none
 HealthBulb/large
   rotate: false

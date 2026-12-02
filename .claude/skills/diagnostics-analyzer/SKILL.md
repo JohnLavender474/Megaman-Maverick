@@ -45,7 +45,8 @@ pairs must match, and the class is **not** thread safe (render thread only).
 ## Capturing a run
 
 Launch with `--diagnostics`. The file is written to the process working
-directory, which for `./gradlew lwjgl3:run` is `assets/`, named
+directory, which for `./gradlew maverick-desktop:run` and `./gradlew lost-memories-desktop:run` (and the
+`run-<game>-<mode>.sh` scripts that call them) is `assets/`, named
 `<epoch-millis>-diagnostics.txt`.
 
 Keep captures short and targeted — every frame appends several lines, so a few

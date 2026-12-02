@@ -18,7 +18,6 @@ class WeaponDef<in O : MegaPlayer>(
     val fire: (O, WeaponState, MegaChargeStatus) -> Unit,
     val newState: (O) -> WeaponState = { WeaponState(cooldown) },
     val cost: (WeaponState) -> Int = { 0 },
-    val chargeable: Boolean = false,
     val alwaysOwned: Boolean = false,
     val infiniteAmmo: Boolean = false,
     val onDeselect: (O, WeaponState) -> Unit = { _, _ -> },
@@ -26,6 +25,7 @@ class WeaponDef<in O : MegaPlayer>(
     val airDash: WeaponAirDash<O>? = null,
     val enablesJetpack: Boolean = false,
     val summonsRush: Boolean = false,
+    // TODO: rename to a windup name, since the hold also stops the axe windup (item 191 follow-up)
     val stopsChargeOnHold: Boolean = false,
     val stopsRunWhileFiring: Boolean = false,
     val gripsWall: Boolean = false,

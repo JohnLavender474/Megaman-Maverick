@@ -1,7 +1,7 @@
 # Protoman_prepared.png is made by prepare_protoman.py from the fan sheet "Proto Man (Expanded) (Inti Creates
 # 8-bit-Style)" (sprites by Hansungkee and others; see assets/credits.txt). The script crops the cells, keys the
 # cell colors and mirrors each frame to face right. See
-# docs/mega-refactor/items/060-proto-man/branches/mega-refactor-060b-protoman-move/docs/NOTES.md.
+# item 060, ticket #100.
 name: Protoman
 sheet: Protoman_prepared.png
 

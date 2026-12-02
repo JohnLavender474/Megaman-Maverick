@@ -148,6 +148,7 @@ abstract class MegaPlayer(services: MegaServices) : AbstractHealthEntity(service
         addComponent(defineBehaviorsComponent())
         addComponent(defineControllerComponent())
         addComponent(defineSpritesComponent())
+        addComponent(WeaponWindupComponent())
         addComponent(AudioComponent())
         addComponent(defineAnimationsComponent())
     }
@@ -164,7 +165,7 @@ abstract class MegaPlayer(services: MegaServices) : AbstractHealthEntity(service
         onPlayerSpawn(spawnProps)
 
         // TODO: a behavior that ends in the component reset pass can write momentum after the momentum component reset, so clear it
-        //  here too; a reset order for components would remove this line (see the 084c docs/NOTES.md)
+        //  here too; a reset order for components would remove this line (084c, ticket #124)
         require(PostActionMomentumComponent::class).reset()
 
         playerSpawnEnd()
@@ -263,8 +264,8 @@ abstract class MegaPlayer(services: MegaServices) : AbstractHealthEntity(service
     )
 
     // TODO: the max health is a stored copy that is set when a heart tank changes; a max that is read through from
-    //  the game state on each access needs a change to the engine Points (backlog candidate "max health read through
-    //  from the profile", item 029)
+    //  the game state on each access needs a change to the engine Points (item 029,
+    //  ticket #69)
     private fun setMaxHealthFromHeartTanks() {
         val heartTanks = MegaHeartTank.entries.count { services.gameState.containsHeartTank(it) }
         setMaxHealth(MegamanValues.START_HEALTH + heartTanks * MegaHeartTank.HEALTH_BUMP)
@@ -320,7 +321,8 @@ abstract class MegaPlayer(services: MegaServices) : AbstractHealthEntity(service
                 val position = event.getProperty(ConstKeys.POSITION, Vector2::class)!!
                 if (event.key == EventType.BEGIN_ROOM_TRANS)
                     GameLogger.debug(logTag, "playerOnRoomTransition(): begin: position=$position")
-                // TODO: a vertical axis-only pan sets only y; phase 3 of the shared screen adds its caller (item 047)
+                // TODO: a vertical axis-only pan sets only y; a later phase of the shared screen adds its caller
+                //  (item 047, ticket #87)
                 val axisOnly = event.getProperty(RoomTransitionEventKeys.AXIS_ONLY)!!
                 if (axisOnly) body.setCenter(position.x, body.getCenter().y) else body.setCenter(position)
 

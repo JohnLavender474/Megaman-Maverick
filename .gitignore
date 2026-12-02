@@ -7,7 +7,6 @@ gradle-app.setting
 /core/build/
 /core/out
 /lwjgl2/build/
-/lwjgl3/build/
 /desktop-common/build/
 /games/*/*/build/
 /html/build/
@@ -74,7 +73,7 @@ www-test/
 /android/bin/
 /core/bin/
 /lwjgl2/bin/
-/lwjgl3/bin/
+/games/mega-man-maverick/desktop/bin/
 /html/bin/
 /teavm/bin/
 /ios/bin/
@@ -98,7 +97,7 @@ www-test/
 /android/nbproject/private/
 /core/nbproject/private/
 /lwjgl2/nbproject/private/
-/lwjgl3/nbproject/private/
+/games/mega-man-maverick/desktop/nbproject/private/
 /html/nbproject/private/
 /teavm/nbproject/private/
 /ios/nbproject/private/
@@ -111,7 +110,7 @@ www-test/
 /android/nbbuild/
 /core/nbbuild/
 /lwjgl2/nbbuild/
-/lwjgl3/nbbuild/
+/games/mega-man-maverick/desktop/nbbuild/
 /html/nbbuild/
 /teavm/nbbuild/
 /ios/nbbuild/
@@ -124,7 +123,7 @@ www-test/
 /android/dist/
 /core/dist/
 /lwjgl2/dist/
-/lwjgl3/dist/
+/games/mega-man-maverick/desktop/dist/
 /html/dist/
 /teavm/dist/
 /ios/dist/
@@ -137,7 +136,7 @@ www-test/
 /android/nbdist/
 /core/nbdist/
 /lwjgl2/nbdist/
-/lwjgl3/nbdist/
+/games/mega-man-maverick/desktop/nbdist/
 /html/nbdist/
 /teavm/nbdist/
 /ios/nbdist/

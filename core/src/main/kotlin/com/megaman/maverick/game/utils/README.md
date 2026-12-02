@@ -5,12 +5,11 @@ This README covers `GameObjectPools.kt` and `OwnedArray.kt`. The other files in 
 ## Purpose
 
 Game code needs many short-lived math objects every frame: a body center, a bounds rectangle, a direction. A `new`
-for each of them makes garbage every frame, and on weak hardware the garbage collector then causes frame spikes
-(objective `O5`). So the game gives these objects from pools, and it takes them back on its own, with no `free()`
-call.
+for each of them makes garbage every frame, and on weak hardware the garbage collector then causes frame spikes. So the game
+gives these objects from pools, and it takes them back on its own, with no `free()` call.
 
 That only works if each object has one clear owner and one clear life. The ownership contract below is that rule.
-The research and the decisions are in `docs/mega-refactor/items/045-pool-ownership/` (branch `045a`).
+The research and the decisions are in ticket #85 (item `045`, branch `045a`).
 
 ## The parts
 

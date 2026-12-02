@@ -19,7 +19,7 @@ import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.state.mapObjectId
 
 // TODO: a map sprite appears 1 frame after its rect enters the view, because the spawner tests the camera of the
-//  frame before (MegaLevelScreen: spawns update before the camera moves); see the 138a docs/TODO.md backlog candidate
+//  frame before (MegaLevelScreen: spawns update before the camera moves) (item 138, ticket #178)
 class MapSprite(services: MegaServices) : MegaGameEntity(services), ISpritesEntity {
 
     companion object {

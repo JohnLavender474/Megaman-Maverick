@@ -2,7 +2,7 @@
 
 This package holds the parts of the D-1000 boss fight (the X6 intro stage). The two entities stay one level up, in `bosses/`, because the boss spawner resolves a Tiled name through the `bosses` package: `D1000` is the body and `D1000Core` is the eye. Everything else about the fight is here.
 
-The fight was AI-generated from owner play tests and needs more scrutiny (the `TODO` note over each class). The design record, with every value and the reason for it, is in `docs/mega-refactor/items/081-playable-x/branches/mega-refactor-081f-x6-intro-fixes/docs/NOTES.md`. The round that gave the code this shape is "Round 11b" there. The whole fight, state by state, is drawn in `../D1000.md`.
+The fight was AI-generated from owner play tests and needs more scrutiny (the `TODO` note over each class). The work is ticket #121 (item `081`, branch `081f`). The old branch notes, with every value and the reason for it, are kept for history at [NOTES.md of `081f`](https://github.com/JohnLavender474/Megaman-Maverick/blob/f7a57753b/docs/mega-refactor/items/081-playable-x/branches/mega-refactor-081f-x6-intro-fixes/docs/NOTES.md); "Round 11b" there is the round that gave the code this shape. The whole fight, state by state, is drawn in `../D1000.md`.
 
 ## Why this shape
 
@@ -106,4 +106,5 @@ In a volley the volley owns the clock. For each orb it runs a signal, a flight a
 - The boxes follow the art. The body's fixtures and the forecast boxes come from `D1000Frames`, placed by the drawn frame. Do not place a box by hand.
 - The guard sees every damager. A new hazard that the fight spawns gets a reader in `D1000TrapGuard.addLive` and, if a move spawns it later in its timeline, a line in that move's `forecast`.
 - A tuning value is a field read. Do not add an `if (hard)` or a tier branch in the body or the eye; add a column to `D1000Tuning` and fill the four rows.
+- The body falls until it hits the ground and rises at most to 0.5 tile under the ceiling; the range uses the hit box, and the ram wind-up uses the same range. At the lowest hover the body keeps the ground-pose art over the floor, and a stun at a low hover falls at once (as in X6).
 - The tests drive the public flow through `D1000Rig` (`core/src/test/.../entities/bosses/`). No reflection, no private state.

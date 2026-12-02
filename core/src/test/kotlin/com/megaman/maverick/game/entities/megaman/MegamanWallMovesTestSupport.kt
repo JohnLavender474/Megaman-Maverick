@@ -13,6 +13,7 @@ import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
+import com.megaman.maverick.game.entities.state.WeaponWindupComponent
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.behaviors.BehaviorType
@@ -24,7 +25,7 @@ import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
 import com.megaman.maverick.game.entities.state.PostActionMomentumComponent
 import com.megaman.maverick.game.entities.state.RunComponent
 import com.megaman.maverick.game.entities.state.TeleportableComponent
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.testServices
 import io.mockk.every
 import io.mockk.mockk
@@ -39,7 +40,7 @@ class MegamanMovesRig {
     var overGround = false
 
     init {
-        services.levelState.currentLevel = LevelDefinition.DESERT_MAN
+        services.levelState.currentLevel = MaverickLevels.DESERT_MAN
 
         megaman = Megaman(services)
         megaman.existenceState = EntityExistenceState.LIVE
@@ -57,6 +58,7 @@ class MegamanMovesRig {
         body.putProperty(ConstKeys.BODY_OVER_GROUND, { overGround })
         megaman.addComponent(BodyComponent(body))
         megaman.addComponent(TeleportableComponent())
+        megaman.addComponent(WeaponWindupComponent())
         megaman.addComponent(RunComponent())
         megaman.addComponent(PostActionMomentumComponent(1f, 1f, { 1f }, { overGround }, { false }, { false }))
         megaman.addComponent(behaviors)
