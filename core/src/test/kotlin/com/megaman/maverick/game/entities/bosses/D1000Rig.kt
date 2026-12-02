@@ -48,7 +48,7 @@ import com.megaman.maverick.game.entities.projectiles.EnemyShot
 import com.megaman.maverick.game.entities.state.BossPhase
 import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.PlayPhaseComponent
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.testServices
 import io.mockk.clearAllMocks
 import io.mockk.clearMocks
@@ -114,7 +114,7 @@ class D1000Rig(val arenaHeight: Float = RIG_ARENA_HEIGHT, val arenaWidth: Float 
         every { texture.height } returns RIG_TEXTURE_SIZE
         every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 64, 64)
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
-        services.levelState.currentLevel = LevelDefinition.X6_INTRO
+        services.levelState.currentLevel = MaverickLevels.X6_INTRO
         MegaEntityFactory.init(services)
 
         x = MegamanX(services)

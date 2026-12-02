@@ -27,7 +27,7 @@ enum class D1000BombPattern {
 
 enum class D1000Role { HUNT, CUT, FEINT, SWEEP, HERD }
 
-// TODO: the D-1000 fight (its behaviors, mechanics, tuning and anti-trap rules) was AI-generated from owner play tests; it needs more scrutiny and refinement (see the branch NOTES of 081f, section "AI-generated fight")
+// TODO: the D-1000 fight (its behaviors, mechanics, tuning and anti-trap rules) was AI-generated from owner play tests; it needs more scrutiny and refinement (ticket #121)
 object D1000Orbs {
 
     const val LANE_MARGIN = 0.5f * ConstVals.PPM

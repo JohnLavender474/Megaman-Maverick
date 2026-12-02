@@ -26,7 +26,7 @@ import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
 import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.screens.ScreenEnum
+import com.megaman.maverick.game.screens.CoreScreenKeys
 import com.megaman.maverick.game.state.Performance
 
 class GameSettingsPanel(
@@ -319,10 +319,10 @@ class GameSettingsPanel(
                         return@backAction true
                     }
                     game.showOverPause(
-                        ScreenEnum.KEYBOARD_SETTINGS_SCREEN.name,
+                        CoreScreenKeys.KEYBOARD_SETTINGS_SCREEN,
                         props("${ConstKeys.BACK}_${ConstKeys.ACTION}" pairTo backAction)
                     )
-                } else game.setCurrentScreen(ScreenEnum.KEYBOARD_SETTINGS_SCREEN.name)
+                } else game.setCurrentScreen(CoreScreenKeys.KEYBOARD_SETTINGS_SCREEN)
 
                 return true
             }
@@ -355,10 +355,10 @@ class GameSettingsPanel(
                         return@backAction true
                     }
                     game.showOverPause(
-                        ScreenEnum.CONTROLLER_SETTINGS_SCREEN.name,
+                        CoreScreenKeys.CONTROLLER_SETTINGS_SCREEN,
                         props("${ConstKeys.BACK}_${ConstKeys.ACTION}" pairTo backAction)
                     )
-                } else game.setCurrentScreen(ScreenEnum.CONTROLLER_SETTINGS_SCREEN.name)
+                } else game.setCurrentScreen(CoreScreenKeys.CONTROLLER_SETTINGS_SCREEN)
 
                 return true
             }

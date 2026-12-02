@@ -63,7 +63,7 @@ fun findSideExits(room: RectangleMapObject, rooms: Array<RectangleMapObject>, ou
 }
 
 // TODO: only side exits hold the players; a top or bottom room edge (a ladder, a jump or a fall into another room)
-//  still lets one player leave alone; phase 3 of the shared screen (item 047, "Decisions", 2026-11-06)
+//  still lets one player leave alone; a later phase of the shared screen (item 047, ticket #87)
 class CameraRoomExits(
     private val players: MegaPlayers,
     private val roomBounds: CameraRoomBounds,
@@ -149,7 +149,7 @@ class CameraRoomExits(
     }
 
     // TODO: an exit that a gate covers gets no wall, so the gate keeps its own trigger, which any one player starts;
-    //  gates with 2 players are phase 4 of the shared screen (item 047, "Decisions", 2026-11-06)
+    //  gates with 2 players are a later phase of the shared screen (item 047, ticket #87)
     private fun coveredByGate(exit: SideExit): Boolean {
         val thickness = ConstVals.PPM.toFloat()
         for (i in 0 until gates.size) {

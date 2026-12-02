@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.screens.levels.respawn
 
 import com.badlogic.gdx.utils.Queue
+import com.megaman.maverick.game.screens.CoreScreenKeys
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.events.Event
@@ -14,7 +15,6 @@ import com.megaman.maverick.game.entities.state.playPhase
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.SecondPlayerEntity
-import com.megaman.maverick.game.screens.ScreenEnum
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.testServices
 import io.kotest.core.spec.style.DescribeSpec
@@ -149,7 +149,7 @@ class RespawnRoutineTest : DescribeSpec({
 
             r.runQueue.removeLast().invoke()
             r.log.takeLast(2) shouldBe listOf("${r.frame}:MUSIC", "${r.frame}:SCREEN")
-            verify(exactly = 1) { r.game.setCurrentScreen(ScreenEnum.GAME_OVER_SCREEN.name, any()) }
+            verify(exactly = 1) { r.game.setCurrentScreen(CoreScreenKeys.GAME_OVER_SCREEN, any()) }
             verify(exactly = 1) { r.gameState.resetLives() }
         }
 

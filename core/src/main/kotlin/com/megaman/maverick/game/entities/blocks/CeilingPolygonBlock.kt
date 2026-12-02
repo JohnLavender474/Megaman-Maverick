@@ -160,7 +160,7 @@ class CeilingPolygonBlock(services: MegaServices) : Block(services) {
         head.receiver(Receivers.HIT_BY_BLOCK, state)?.invoke(this, services.settings.performance.fixedStep)
     }
 
-    // TODO: with update_distance on the map object the block body can stop updating, and a head sense it set stays on until the block is destroyed; no map sets it (182a docs/TODO.md)
+    // TODO: with update_distance on the map object the block body can stop updating, and a head sense it set stays on until the block is destroyed; no map sets it (item 182, ticket #222)
     private fun checkHeadContacts() {
         val entries = headContacts.iterator()
         while (entries.hasNext()) {

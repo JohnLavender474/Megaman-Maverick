@@ -145,7 +145,7 @@ class MegamanSwimTest : DescribeSpec({
                 (swimSpeed * MegaEnhancement.JUMP_BOOST_SCALAR plusOrMinus TOLERANCE)
         }
 
-        it("pushes along the axis of each gravity direction, with the old signs (bug candidate in the 060m TODO.md)") {
+        it("pushes along the axis of each gravity direction, with the old signs (bug candidate of 060m, ticket #100)") {
             val expected = mapOf(
                 Direction.UP to (0f to swimSpeed),
                 Direction.DOWN to (0f to swimSpeed),

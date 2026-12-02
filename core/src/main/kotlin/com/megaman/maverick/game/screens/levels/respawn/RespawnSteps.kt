@@ -15,7 +15,7 @@ import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.events.PlayerEventKeys
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.locks.MegaLockReason
-import com.megaman.maverick.game.screens.ScreenEnum
+import com.megaman.maverick.game.screens.CoreScreenKeys
 
 fun defeat(context: RespawnContext) {
     val game = context.game
@@ -85,7 +85,7 @@ object CheckLives : Step<RespawnContext> {
         if (context.gameOver) {
             game.runQueue.addLast {
                 music?.let { game.audio.playMusic(it, it.loop) }
-                game.setCurrentScreen(ScreenEnum.GAME_OVER_SCREEN.name)
+                game.setCurrentScreen(CoreScreenKeys.GAME_OVER_SCREEN)
                 game.gameState.resetLives()
             }
             return

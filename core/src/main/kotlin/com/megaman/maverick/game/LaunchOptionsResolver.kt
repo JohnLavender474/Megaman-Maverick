@@ -8,8 +8,9 @@ import com.megaman.maverick.game.players.CharacterLoadouts
 import com.megaman.maverick.game.weapons.WeaponDef
 import com.megaman.maverick.game.levels.LevelDefinition
 import com.megaman.maverick.game.players.PlayerCharacter
+import com.megaman.maverick.game.titles.IGameTitle
 import com.megaman.maverick.game.players.bots.BotKind
-import com.megaman.maverick.game.screens.ScreenEnum
+import com.megaman.maverick.game.screens.CoreScreenKeys
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.state.SessionRules
 import com.megaman.maverick.game.state.ViewEdgeRule
@@ -19,7 +20,7 @@ sealed interface LaunchStart {
 
     data object Default : LaunchStart
 
-    data class OpenScreen(val screen: ScreenEnum, val stagedLevel: LevelDefinition?) : LaunchStart
+    data class OpenScreen(val screen: String, val stagedLevel: LevelDefinition?) : LaunchStart
 
     data class StartLevel(val level: LevelDefinition) : LaunchStart
 }
@@ -61,20 +62,23 @@ private const val ALL_ENTRIES = "all"
 
 const val MAX_PLAYERS = 2
 
-private val SCREENS_THAT_NEED_A_LEVEL = setOf(ScreenEnum.LEVEL_SCREEN, ScreenEnum.ROBOT_MASTER_INTRO_SCREEN)
-
-fun resolveLaunchOptions(options: LaunchOptions): LaunchResult {
+fun resolveLaunchOptions(options: LaunchOptions, title: IGameTitle): LaunchResult {
     val errors = ArrayList<String>()
 
+    val screenKeys = CoreScreenKeys.all.toMutableList()
+    title.screenFactories.keys().forEach { screenKeys.add(it) }
     val screen = options.screen?.takeIf { it.isNotBlank() }
-        ?.let { parseEnumOption<ScreenEnum>("--screen", it, errors) }
+        ?.let { parseNameOption("--screen", it, screenKeys, errors) }
     val level = options.level?.takeIf { it.isNotBlank() }
-        ?.let { parseEnumOption<LevelDefinition>("--level", it, errors) }
+        ?.let { parseNameOption("--level", it, title.levels.keys().toList(), errors) }
+        ?.let { title.levels[it] }
 
     val levelGiven = !options.level.isNullOrBlank()
     val room = options.room?.trim()?.takeIf { it.isNotEmpty() }
     if (room != null && !levelGiven) errors.add("--room '$room' needs --level.")
-    if (screen in SCREENS_THAT_NEED_A_LEVEL && !levelGiven) errors.add("--screen $screen needs --level.")
+    val screenNeedsALevel = screen != null &&
+        (screen == CoreScreenKeys.LEVEL_SCREEN || title.launchScreensThatNeedALevel.contains(screen))
+    if (screenNeedsALevel && !levelGiven) errors.add("--screen $screen needs --level.")
 
     val weapons = parseWeaponListOption(options.weapons, errors)
     val heartTanks = parseEnumListOption<MegaHeartTank>("--heartTanks", options.heartTanks, errors)
@@ -99,7 +103,7 @@ fun resolveLaunchOptions(options: LaunchOptions): LaunchResult {
 
     val start = when {
         screen == null && level == null -> LaunchStart.Default
-        screen == null || screen == ScreenEnum.LEVEL_SCREEN -> LaunchStart.StartLevel(level!!)
+        screen == null || screen == CoreScreenKeys.LEVEL_SCREEN -> LaunchStart.StartLevel(level!!)
         else -> LaunchStart.OpenScreen(screen, level)
     }
 
@@ -236,6 +240,14 @@ private fun parseWeaponListOption(value: String?, errors: MutableList<String>): 
     if (names.any { it.equals(ALL_ENTRIES, ignoreCase = true) })
         CharacterLoadouts.all.forEach { loadout -> loadout.weapons.forEach { weapons.add(it) } }
     return weapons
+}
+
+fun parseNameOption(optionName: String, value: String, names: List<String>, errors: MutableList<String>): String? {
+    names.firstOrNull { it.equals(value.trim(), ignoreCase = true) }?.let { return it }
+
+    val suggestion = nearestName(value, names)?.let { " Did you mean $it?" } ?: ""
+    errors.add("Invalid $optionName '$value'.$suggestion Allowed: ${names.joinToString(", ")}")
+    return null
 }
 
 inline fun <reified E : Enum<E>> parseEnumOption(

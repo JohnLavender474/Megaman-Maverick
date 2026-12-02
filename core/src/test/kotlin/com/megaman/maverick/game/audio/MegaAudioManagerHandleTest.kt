@@ -4,7 +4,8 @@ import com.badlogic.gdx.audio.Music
 import com.badlogic.gdx.audio.Sound
 import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.audio.SoundRequest
-import com.megaman.maverick.game.assets.MusicAsset
+import com.megaman.maverick.game.assets.IMusicAsset
+import com.megaman.maverick.game.assets.ISoundAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
@@ -30,9 +31,9 @@ class MegaAudioManagerHandleTest : DescribeSpec({
         sound = mockk(relaxed = true)
         every { sound.loop(any()) } returns loopId
         every { sound.setVolume(loopId, capture(lastVolume)) } returns Unit
-        val sounds = OrderedMap<SoundAsset, Sound>()
+        val sounds = OrderedMap<ISoundAsset, Sound>()
         sounds.put(loopAsset, sound)
-        audio = MegaAudioManager(sounds, OrderedMap<MusicAsset, Music>())
+        audio = MegaAudioManager(sounds, OrderedMap<IMusicAsset, Music>())
         audio.soundVolume = 1f
         handle = SoundHandle()
     }
