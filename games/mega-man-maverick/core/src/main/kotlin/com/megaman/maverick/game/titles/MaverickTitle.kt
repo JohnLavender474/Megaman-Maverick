@@ -13,7 +13,6 @@ import com.maverick.game.engine.screens.IScreen
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.MegamanMaverickGame.RunType
-import com.megaman.maverick.game.PreferenceFiles
 import com.megaman.maverick.game.assets.IMusicAsset
 import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.damage.DamageNegotiation
@@ -30,6 +29,7 @@ import com.megaman.maverick.game.entities.bosses.ElecDevilBodyPiece
 import com.megaman.maverick.game.entities.bosses.ElecDevilBodyPieces
 import com.megaman.maverick.game.entities.bosses.ElecDevilClaw
 import com.megaman.maverick.game.entities.bosses.GlacierMan
+import com.megaman.maverick.game.entities.bosses.GutsTank
 import com.megaman.maverick.game.entities.bosses.InfernoMan
 import com.megaman.maverick.game.entities.bosses.MechaDragon
 import com.megaman.maverick.game.entities.bosses.MoonHead
@@ -96,15 +96,16 @@ import kotlin.reflect.KClass
 
 object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
 
-    override val saveFileName = PreferenceFiles.MEGAMAN_MAVERICK_SAVE_FILE
+    override val saveFileName = "Megaman Maverick - Save File"
 
-    override val playerSettingsFileName = PreferenceFiles.MEGAMAN_MAVERICK_PLAYER_SETTINGS
+    override val playerSettingsFileName = "Megaman Maverick - Player Settings"
 
     override val entityPackageRoots: Array<String> = gdxArrayOf(EntityClassResolver.CORE_PACKAGE_ROOT)
 
     override val stageBossFightMusic = objectMapOf<String, IMusicAsset?>(
         BigAssMaverickRobot.TAG pairTo MusicAsset.VINNYZ_INTRO_BOSS_MUSIC_INTRO,
         ElecDevil.TAG pairTo MusicAsset.JX_SHADOW_DEVIL_8BIT_REMIX_MUSIC,
+        GutsTank.TAG pairTo MusicAsset.MMX6_SIGMA_2_BATTLE_INTRO_MUSIC,
         TimberWoman.TAG pairTo null,
         MoonMan.TAG pairTo null,
         GlacierMan.TAG pairTo null,
