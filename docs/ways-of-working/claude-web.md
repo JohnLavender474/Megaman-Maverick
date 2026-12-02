@@ -1,8 +1,8 @@
 # Claude on the web or mobile
 
 Read this file when the session runs in Claude on the web or the phone (a cloud session that the owner reads in the
-chat), not in Claude Code on the owner's laptop. It replaces the steps of the process that need a laptop: the HTML
-brief, a local play test.
+chat), not in Claude Code on the owner's laptop. It replaces the steps of the process that need a laptop: a visual
+page, the Diffity review, a local play test.
 
 2026-11-25, owner (session of `078h`, from the phone): the brief as an HTML page and the Diffity review work only in
 Claude Code on a laptop or PC. On the web and mobile, surface simple docs or artifacts here in the chat, and do the
@@ -13,9 +13,11 @@ owner reads in the Claude app. When in doubt, ask once.
 
 ## Rules
 
-1. **Briefs.** Do not use `visual-explainer`. Put the brief in the reply as short text with the parts of
-   `planning.md` (goal, before and after, code sketch, decisions, risks, play checks). Use a simple Docs artifact only
-   when the brief is too long for the chat or the owner should keep or share it; give its link.
+1. **Briefs.** The brief goes in the chat, the same as on the laptop (`planning.md`; owner, 2026-12-02, #441): short
+   text with the parts of `planning.md` (goal, before and after, code sketch, decisions, risks, play checks). Do not
+   use `visual-explainer`. When a part needs a picture, send an image to the chat or put it in a simple Docs artifact.
+   Use a simple Docs artifact also when the brief is too long for the chat or the owner should keep or share it; give
+   its link.
 2. **Questions.** Ask in the chat with the options and a recommendation (`AskUserQuestion` when it exists, else plain
    text), as in `reports.md`.
 3. **Where to look.** A pull request link, an Artifact or Docs link, or an image sent to the chat. Never a
