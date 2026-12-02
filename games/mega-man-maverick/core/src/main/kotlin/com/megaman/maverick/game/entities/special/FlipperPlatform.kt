@@ -31,7 +31,7 @@ import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
@@ -181,7 +181,7 @@ class FlipperPlatform(services: MegaServices) : MegaGameEntity(services), ISprit
                     }
                 ) {
                     switchDelay.reset()
-                    requestToPlaySound(SoundAsset.BLOOPITY_SOUND, false)
+                    requestToPlaySound(MaverickSoundAsset.BLOOPITY_SOUND, false)
                 }
             }
 
@@ -195,7 +195,7 @@ class FlipperPlatform(services: MegaServices) : MegaGameEntity(services), ISprit
                     }
                 ) {
                     switchDelay.reset()
-                    requestToPlaySound(SoundAsset.BLOOPITY_SOUND, false)
+                    requestToPlaySound(MaverickSoundAsset.BLOOPITY_SOUND, false)
                 }
             }
         }

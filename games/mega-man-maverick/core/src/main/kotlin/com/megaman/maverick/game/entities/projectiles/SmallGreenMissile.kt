@@ -28,8 +28,8 @@ import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
@@ -58,7 +58,7 @@ class SmallGreenMissile(services: MegaServices) : AbstractProjectile(services), 
     private lateinit var explosionType: String
 
     override fun init(vararg params: Any) {
-        if (region == null) region = services.assets.getTextureRegion(TextureAsset.PROJECTILES_2.source, TAG)
+        if (region == null) region = services.assets.getTextureRegion(MaverickTextureAsset.PROJECTILES_2.source, TAG)
         super.init()
     }
 

@@ -31,8 +31,8 @@ import com.maverick.game.engine.world.body.*
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.contracts.IHealthEntity
@@ -83,7 +83,7 @@ class Needle(services: MegaServices) : AbstractProjectile(services), IHealthEnti
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.PROJECTILES_2.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.PROJECTILES_2.source)
             NeedleType.entries.forEach { needleType ->
                 val name = needleType.name.lowercase()
                 val frames = Array<TextureRegion>()

@@ -36,8 +36,8 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.IHazard
@@ -66,7 +66,7 @@ class SpikeTeeth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
     override var owner: IGameEntity? = null
 
     override fun init(vararg params: Any) {
-        if (region == null) region = services.assets.getTextureRegion(TextureAsset.HAZARDS_1.source, TAG)
+        if (region == null) region = services.assets.getTextureRegion(MaverickTextureAsset.HAZARDS_1.source, TAG)
         super.init()
         addComponent(AudioComponent())
         addComponent(defineBodyComponent())
@@ -120,7 +120,7 @@ class SpikeTeeth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
         val feetFixture =
             Fixture(body, FixtureType.FEET, GameRectangle().setSize(0.75f * ConstVals.PPM, 0.1f * ConstVals.PPM))
         feetFixture.setReceiver(Receivers.HIT_BY_BLOCK, ProcessState.BEGIN) { _, _ ->
-            requestToPlaySound(SoundAsset.CRASH_BOMBER_SOUND, false)
+            requestToPlaySound(MaverickSoundAsset.CRASH_BOMBER_SOUND, false)
         }
         feetFixture.bodyAttachmentPosition = Position.BOTTOM_CENTER
         body.addFixture(feetFixture)

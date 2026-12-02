@@ -39,7 +39,7 @@ import com.maverick.game.engine.world.body.BodyType
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.damage.dmgNeg
 import com.megaman.maverick.game.entities.EntityType
@@ -297,6 +297,6 @@ class DemonMet(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             )
         }
 
-        if (overlapsGameCamera()) requestToPlaySound(SoundAsset.WHIP_SOUND, false)
+        if (overlapsGameCamera()) requestToPlaySound(MaverickSoundAsset.WHIP_SOUND, false)
     }
 }

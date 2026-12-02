@@ -39,6 +39,8 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.damage.dmgNeg
@@ -119,7 +121,7 @@ class Popoheli(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         if (heliRegion == null || flameRegion == null) {
             heliRegion = services.assets.getTextureRegion(TextureAsset.ENEMIES_1.source, "${TAG}/fly")
             frozenRegion = services.assets.getTextureRegion(TextureAsset.ENEMIES_1.source, "${TAG}/frozen")
-            flameRegion = services.assets.getTextureRegion(TextureAsset.HAZARDS_1.source, "Flame2")
+            flameRegion = services.assets.getTextureRegion(MaverickTextureAsset.HAZARDS_1.source, "Flame2")
         }
         super.init()
         addComponent(defineAnimationsComponent())
@@ -229,7 +231,7 @@ class Popoheli(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                     attackDelayTimer.update(delta)
                     if (!attackDelayTimer.isFinished()) return@add
                     if (attackDelayTimer.isJustFinished() && overlapsGameCamera())
-                        requestToPlaySound(SoundAsset.ATOMIC_FIRE_SOUND, false)
+                        requestToPlaySound(MaverickSoundAsset.ATOMIC_FIRE_SOUND, false)
 
                     attackTimer.update(delta)
                     if (attackTimer.isFinished()) state = PopoheliState.FLEEING

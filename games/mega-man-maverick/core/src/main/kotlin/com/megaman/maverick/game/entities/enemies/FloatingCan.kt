@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.entities.enemies
 
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.pathfinding.BlockCells
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
@@ -44,7 +45,6 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.state.Performance
 import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.MegaEntityFactory
@@ -224,7 +224,7 @@ class FloatingCan(services: MegaServices) : AbstractEnemy(services, size = Size.
         MegaEntityFactory.fetch(FloatingCanKnockedOff::class)!!.spawn(
             props(ConstKeys.POSITION pairTo canCenter, ConstKeys.FLIP pairTo left)
         )
-        if (overlapsGameCamera()) services.audio.playSound(SoundAsset.FLOATING_CAN_KNOCK_OFF_SOUND, false)
+        if (overlapsGameCamera()) services.audio.playSound(MaverickSoundAsset.FLOATING_CAN_KNOCK_OFF_SOUND, false)
 
         destroy()
     }

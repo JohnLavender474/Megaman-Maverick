@@ -13,7 +13,7 @@ import com.maverick.game.engine.screens.BaseScreen
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.MusicAsset
+import com.megaman.maverick.game.assets.MaverickMusicAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.controllers.MegaControllerButton
@@ -67,7 +67,7 @@ class CreditsScreen(
         creditsQueue = CreditsLoader.load()
 
         game.getUiCamera().setToDefaultPosition()
-        game.audio.playMusic(MusicAsset.VINNYZ_CREDITS_MUSIC, true)
+        game.audio.playMusic(MaverickMusicAsset.VINNYZ_CREDITS_MUSIC, true)
 
         val blackRegion = game.assets.getTextureRegion(
             TextureAsset.COLORS.source,

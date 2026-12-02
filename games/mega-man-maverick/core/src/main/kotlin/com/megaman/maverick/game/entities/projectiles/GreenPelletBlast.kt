@@ -34,7 +34,7 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.SoundAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.utils.SpriteSkin
@@ -104,7 +104,7 @@ class GreenPelletBlast(services: MegaServices) : AbstractProjectile(services, si
     override fun onDamageInflictedTo(damageable: IDamageableEntity) = burst()
 
     private fun burst() {
-        if (!burst) requestToPlaySound(SoundAsset.ASTEROID_EXPLODE_SOUND, false)
+        if (!burst) requestToPlaySound(MaverickSoundAsset.ASTEROID_EXPLODE_SOUND, false)
         burst = true
     }
 

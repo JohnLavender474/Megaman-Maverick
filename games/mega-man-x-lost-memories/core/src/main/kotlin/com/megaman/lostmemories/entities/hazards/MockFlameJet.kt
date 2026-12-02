@@ -3,8 +3,8 @@ package com.megaman.lostmemories.entities.hazards
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.maverick.game.engine.animations.Animation
 import com.maverick.game.engine.common.extensions.getTextureRegion
+import com.megaman.lostmemories.assets.LostMemoriesTextureAsset
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
 
 class MockFlameJet(services: MegaServices) : AbstractMockTimedHazard(services) {
 
@@ -16,7 +16,7 @@ class MockFlameJet(services: MegaServices) : AbstractMockTimedHazard(services) {
 
     override fun init(vararg params: Any) {
         // TODO: temporary art reused from Hazards1/Flame (item 185)
-        if (region == null) region = services.assets.getTextureRegion(TextureAsset.HAZARDS_1.source, "Flame")
+        if (region == null) region = services.assets.getTextureRegion(LostMemoriesTextureAsset.HAZARDS_1.source, "Flame")
         super.init()
     }
 

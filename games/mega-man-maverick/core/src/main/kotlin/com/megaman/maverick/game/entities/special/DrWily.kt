@@ -34,8 +34,8 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.MusicAsset
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickMusicAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
@@ -79,7 +79,7 @@ class DrWily(services: MegaServices) : MegaGameEntity(services), ISpritesEntity,
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.WILY_FINAL_BOSS.source)
             animDefs.keys().forEach {
                 val region = atlas.findRegion("defeated/$it")
                 regions.put(it, region)
@@ -144,7 +144,7 @@ class DrWily(services: MegaServices) : MegaGameEntity(services), ISpritesEntity,
                     position.set(target)
                     state = DrWilyState.LAND
                     if (targetPlayer.existenceState.liveAfterUpdate)
-                        services.audio.playMusic(MusicAsset.MM3_ALL_CLEAR_MUSIC, false)
+                        services.audio.playMusic(MaverickMusicAsset.MM3_ALL_CLEAR_MUSIC, false)
                 }
             }
 

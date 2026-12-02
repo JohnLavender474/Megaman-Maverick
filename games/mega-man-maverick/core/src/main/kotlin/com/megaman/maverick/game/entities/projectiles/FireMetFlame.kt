@@ -33,8 +33,8 @@ import com.maverick.game.engine.world.body.*
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
@@ -59,7 +59,7 @@ class FireMetFlame(services: MegaServices) : AbstractProjectile(services), IAnim
 
     override fun init(vararg params: Any) {
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.HAZARDS_1.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.HAZARDS_1.source)
             regions.put("still", atlas.findRegion("Flame3/Still"))
             regions.put("whoosh", atlas.findRegion("Flame3/Whoosh"))
         }

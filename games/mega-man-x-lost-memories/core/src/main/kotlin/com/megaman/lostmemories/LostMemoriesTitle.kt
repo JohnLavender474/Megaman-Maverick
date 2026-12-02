@@ -12,6 +12,7 @@ import com.maverick.game.engine.common.objects.GamePair
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.screens.IScreen
+import com.megaman.lostmemories.assets.LostMemoriesMusicAsset
 import com.megaman.lostmemories.entities.bosses.MockBossA
 import com.megaman.lostmemories.entities.bosses.MockBossB
 import com.megaman.lostmemories.entities.items.LostMemoriesItems
@@ -61,7 +62,7 @@ object LostMemoriesTitle : IGameTitle {
 
     override val stageBossFightMusic = objectMapOf<String, IMusicAsset>(
         MockBossA.TAG pairTo MusicAsset.MMX6_BOSS_FIGHT_MUSIC,
-        MockBossB.TAG pairTo MusicAsset.MMX5_BOSS_FIGHT_MUSIC
+        MockBossB.TAG pairTo LostMemoriesMusicAsset.MMX5_BOSS_FIGHT_MUSIC
     )
 
     override val finalBossFightMusic = ObjectMap<String, IMusicAsset>()

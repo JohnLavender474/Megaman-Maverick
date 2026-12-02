@@ -27,7 +27,7 @@ import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
@@ -123,7 +123,7 @@ class WilyGenerator(services: MegaServices) : MegaGameEntity(services), ISprites
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (offRegion == null) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.DECORATIONS_2.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.DECORATIONS_2.source)
             atlas.findRegion("$TAG/on").splitAndFlatten(2, 4, onFrames)
             atlas.findRegion("$TAG/power_down").splitAndFlatten(2, 3, powerDownFrames)
             atlas.findRegion("$TAG/sparks").splitAndFlatten(1, SPARK_FRAMES, sparkFrames)

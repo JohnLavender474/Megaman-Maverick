@@ -7,7 +7,7 @@ import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.utils.extensions.getCenter
 
 class Space(game: MegamanMaverickGame, it: RectangleMapObject) : AnimatedBackground(
@@ -24,7 +24,7 @@ class Space(game: MegamanMaverickGame, it: RectangleMapObject) : AnimatedBackgro
     animRows = ANIM_ROWS,
     animColumns = ANIM_COLS,
     duration = ANIM_DUR,
-    model = game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_6.source, TAG),
+    model = game.assets.getTextureRegion(MaverickTextureAsset.BACKGROUNDS_6.source, TAG),
     priority = DrawingPriority(DrawingSection.BACKGROUND, 0),
     initPos = Vector2(it.rectangle.getCenter().x + 15f * ConstVals.PPM, it.rectangle.getCenter().y + 5f * ConstVals.PPM)
 ) {

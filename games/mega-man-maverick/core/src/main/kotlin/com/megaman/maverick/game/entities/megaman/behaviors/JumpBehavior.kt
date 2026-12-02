@@ -3,9 +3,9 @@ package com.megaman.maverick.game.entities.megaman.behaviors
 import com.maverick.game.engine.behaviors.IBehavior
 import com.maverick.game.engine.entities.input
 import com.maverick.game.engine.entities.isBehaviorActive
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.behaviors.BehaviorType
-import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.state.MegaEnhancement
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
@@ -37,7 +37,7 @@ internal fun Megaman.jumpBehavior(): IBehavior = playerJumpBehavior(
         endKeepsFall = false,
         onJump = {
             if (services.levelState.isInMarioLevel)
-                requestToPlaySound(SoundAsset.SMB3_JUMP_SOUND, false)
+                requestToPlaySound(MaverickSoundAsset.SMB3_JUMP_SOUND, false)
             canMakeLandSound = true
         }
     )

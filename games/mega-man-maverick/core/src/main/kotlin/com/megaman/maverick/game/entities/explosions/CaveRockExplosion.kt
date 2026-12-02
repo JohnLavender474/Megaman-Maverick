@@ -31,7 +31,7 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
@@ -67,7 +67,7 @@ class CaveRockExplosion(services: MegaServices) : MegaGameEntity(services), IDam
         super.onSpawn(spawnProps)
         val spawn = spawnProps.get(ConstKeys.POSITION, Vector2::class)!!
         body.setCenter(spawn)
-        requestToPlaySound(SoundAsset.BURST_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.BURST_SOUND, false)
         timer.reset()
     }
 

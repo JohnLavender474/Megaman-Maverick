@@ -38,7 +38,7 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.SoundAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
@@ -569,7 +569,7 @@ class DarkSerket(services: MegaServices) : AbstractEnemy(services), IFreezableEn
             )
         )
 
-        requestToPlaySound(SoundAsset.BURST_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.BURST_SOUND, false)
     }
 
     private fun isMegamanOverlappingScanner(): Boolean {

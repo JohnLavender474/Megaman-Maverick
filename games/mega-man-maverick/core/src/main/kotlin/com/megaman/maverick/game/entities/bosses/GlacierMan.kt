@@ -44,8 +44,9 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.damage.DamageNegotiation
 import com.megaman.maverick.game.damage.IDamageNegotiator
 import com.megaman.maverick.game.damage.dmgNeg
@@ -291,7 +292,7 @@ class GlacierMan(services: MegaServices) : AbstractBoss(services, defeatDur = DE
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.BOSSES_1.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.BOSSES_1.source)
             gdxArrayOf(
                 "freeze",
                 "frozen_crack",
@@ -434,7 +435,7 @@ class GlacierMan(services: MegaServices) : AbstractBoss(services, defeatDur = DE
 
         if (takeDamage && damager is IFireEntity) {
             timers["fired"].reset()
-            requestToPlaySound(SoundAsset.SOLAR_BLAZE_SOUND, false)
+            requestToPlaySound(MaverickSoundAsset.SOLAR_BLAZE_SOUND, false)
         }
 
         return takeDamage
@@ -974,7 +975,7 @@ class GlacierMan(services: MegaServices) : AbstractBoss(services, defeatDur = DE
                 )
             )
         )
-        requestToPlaySound(SoundAsset.CHILL_SHOOT_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.CHILL_SHOOT_SOUND, false)
     }
 
     private fun canIceBlast(): Boolean {

@@ -7,7 +7,7 @@ import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.utils.extensions.getCenter
 
 class UndergroundPipes(game: MegamanMaverickGame, it: RectangleMapObject) : Background(
@@ -15,7 +15,7 @@ class UndergroundPipes(game: MegamanMaverickGame, it: RectangleMapObject) : Back
     key = TAG,
     startX = it.rectangle.x,
     startY = it.rectangle.y,
-    model = game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_6.source, TAG),
+    model = game.assets.getTextureRegion(MaverickTextureAsset.BACKGROUNDS_6.source, TAG),
     modelWidth = WIDTH * ConstVals.PPM,
     modelHeight = HEIGHT * ConstVals.PPM,
     rows = 1,

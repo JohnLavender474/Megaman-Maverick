@@ -6,10 +6,10 @@ import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.interfaces.Initializable
 import com.maverick.game.engine.screens.menus.IMenuButton
 import com.megaman.lostmemories.LostMemoriesTitle
+import com.megaman.lostmemories.assets.LostMemoriesMusicAsset
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
 import com.megaman.maverick.game.screens.CoreScreenKeys
@@ -31,7 +31,7 @@ class LostMemoriesTitleMenuScreen(game: MegamanMaverickGame) :
         private const val TITLE_ROW = 11f
         private const val TEXT_ROW_START = 7f
         private const val TEXT_X = 4f
-        private val MUSIC = MusicAsset.MMX3_ZERO_THEME_MUSIC
+        private val MUSIC = LostMemoriesMusicAsset.MMX3_ZERO_THEME_MUSIC
     }
 
     private lateinit var megaManXText: MegaFontHandle

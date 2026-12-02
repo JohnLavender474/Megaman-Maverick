@@ -34,7 +34,7 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
@@ -61,7 +61,7 @@ class TubeBeamExplosion(services: MegaServices) : MegaGameEntity(services), IBod
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
-        if (region == null) region = services.assets.getTextureRegion(TextureAsset.TUBE_BEAMER_V2.source, IMPACT_REGION)
+        if (region == null) region = services.assets.getTextureRegion(MaverickTextureAsset.TUBE_BEAMER_V2.source, IMPACT_REGION)
         super.init()
         addComponent(defineBodyComponent())
         addComponent(defineUpdatablesComponent())

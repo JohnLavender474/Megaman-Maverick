@@ -17,7 +17,7 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.MegamanMaverickGame.RunType
 import com.megaman.maverick.game.assets.IMusicAsset
-import com.megaman.maverick.game.assets.MusicAsset
+import com.megaman.maverick.game.assets.MaverickMusicAsset
 import com.megaman.maverick.game.assets.TitleAssets
 import com.megaman.maverick.game.damage.DamageNegotiation
 import com.megaman.maverick.game.damage.dmgNeg
@@ -136,9 +136,9 @@ object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
     override val coopCharacter: IPlayerCharacter = MaverickCharacter.MEGAMAN
 
     override val stageBossFightMusic = objectMapOf<String, IMusicAsset?>(
-        BigAssMaverickRobot.TAG pairTo MusicAsset.VINNYZ_INTRO_BOSS_MUSIC_INTRO,
-        ElecDevil.TAG pairTo MusicAsset.JX_SHADOW_DEVIL_8BIT_REMIX_MUSIC,
-        GutsTank.TAG pairTo MusicAsset.MMX6_SIGMA_2_BATTLE_INTRO_MUSIC,
+        BigAssMaverickRobot.TAG pairTo MaverickMusicAsset.VINNYZ_INTRO_BOSS_MUSIC_INTRO,
+        ElecDevil.TAG pairTo MaverickMusicAsset.JX_SHADOW_DEVIL_8BIT_REMIX_MUSIC,
+        GutsTank.TAG pairTo MaverickMusicAsset.MMX6_SIGMA_2_BATTLE_INTRO_MUSIC,
         TimberWoman.TAG pairTo null,
         MoonMan.TAG pairTo null,
         GlacierMan.TAG pairTo null,
@@ -156,7 +156,7 @@ object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
     )
 
     override val finalBossFightMusic = objectMapOf<String, IMusicAsset>(
-        WilyFinalBoss.TAG pairTo MusicAsset.OUR_BLOOD_BOILS_8_BIT
+        WilyFinalBoss.TAG pairTo MaverickMusicAsset.OUR_BLOOD_BOILS_8_BIT
     )
 
     override val presetBackgrounds = MaverickPresetBackgrounds.BY_NAME

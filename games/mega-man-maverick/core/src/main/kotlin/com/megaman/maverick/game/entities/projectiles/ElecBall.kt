@@ -33,7 +33,7 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.SoundAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.contracts.ILightSource
@@ -171,7 +171,7 @@ class ElecBall(services: MegaServices) : AbstractProjectile(services), IAnimated
 
     private fun hit() {
         hit = true
-        requestToPlaySound(SoundAsset.ASTEROID_EXPLODE_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.ASTEROID_EXPLODE_SOUND, false)
     }
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->

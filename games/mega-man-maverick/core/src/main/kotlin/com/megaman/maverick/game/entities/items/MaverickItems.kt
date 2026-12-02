@@ -7,8 +7,8 @@ import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.events.Event
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.blocks.FeetRiseSinkBlock
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.events.PlayerEventKeys
@@ -25,7 +25,7 @@ object MaverickItems {
 
     private fun energyItem(name: String, eventType: EventType) = ItemDef(
         name = name,
-        atlas = TextureAsset.ITEMS_1,
+        atlas = MaverickTextureAsset.ITEMS_1,
         large = ItemForm("$name/large", AnimationDef(2, 2, 0.15f, true), bodyWidth = 1f, bodyHeight = 0.75f),
         small = ItemForm("$name/small", AnimationDef(2, 2, 0.15f, true), bodyWidth = 0.5f, bodyHeight = 0.5f),
         spriteSize = 2f,
@@ -51,7 +51,7 @@ object MaverickItems {
 
     val LIFE = ItemDef(
         name = "Life",
-        atlas = TextureAsset.ITEMS_1,
+        atlas = MaverickTextureAsset.ITEMS_1,
         large = ItemForm("Life", AnimationDef(2, 1, 0.1f, true), bodyWidth = 1f, bodyHeight = 1f),
         spriteSize = 2f,
         onPlayerContact = ItemContacts.addLife
@@ -59,7 +59,7 @@ object MaverickItems {
 
     val HEART_TANK = ItemDef(
         name = "HeartTank",
-        atlas = TextureAsset.ITEMS_1,
+        atlas = MaverickTextureAsset.ITEMS_1,
         large = ItemForm("HeartTank", AnimationDef(1, 2, 0.15f, true), bodyWidth = 1f, bodyHeight = 1f),
         spriteSize = 2f,
         drawPriority = 10,
@@ -87,7 +87,7 @@ object MaverickItems {
 
     val HEALTH_TANK = ItemDef(
         name = "HealthTank",
-        atlas = TextureAsset.ITEMS_1,
+        atlas = MaverickTextureAsset.ITEMS_1,
         large = ItemForm("HealthTank", AnimationDef(1, 2, 0.15f, true), bodyWidth = 1f, bodyHeight = 1.25f),
         spriteSize = 2f,
         drawPriority = 10,
@@ -107,7 +107,7 @@ object MaverickItems {
 
     val COIN = ItemDef(
         name = "Coin",
-        atlas = TextureAsset.SMB3_ITEMS,
+        atlas = MaverickTextureAsset.SMB3_ITEMS,
         large = ItemForm("coin", AnimationDef(2, 2, 0.1f, true), bodyWidth = 1f, bodyHeight = 1f),
         spriteSize = 1f,
         anchor = ItemAnchor.CENTER,
@@ -117,7 +117,7 @@ object MaverickItems {
         cullTimer = ItemCullTimer.FromSpawnProps,
         onPlayerContact = { item, _ ->
             item.services.levelState.coins += 1
-            item.services.audio.playSound(SoundAsset.SMB3_COIN_SOUND, false)
+            item.services.audio.playSound(MaverickSoundAsset.SMB3_COIN_SOUND, false)
         }
     )
 

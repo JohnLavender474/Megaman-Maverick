@@ -36,8 +36,8 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.IHazard
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
@@ -81,7 +81,7 @@ class FlameThrower(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     override fun init(vararg params: Any) {
         super.init()
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.HAZARDS_1.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.HAZARDS_1.source)
             regions.put("flame_column", atlas.findRegion("FlameColumn"))
             regions.put("cool_thrower", atlas.findRegion("$TAG/Cool"))
             regions.put("blink_thrower", atlas.findRegion("$TAG/Blink"))
@@ -140,7 +140,7 @@ class FlameThrower(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                     blinkTimer.reset()
                     loop.next()
 
-                    if (overlapsGameCamera()) requestToPlaySound(SoundAsset.FLAMETHROWER_SOUND, false)
+                    if (overlapsGameCamera()) requestToPlaySound(MaverickSoundAsset.FLAMETHROWER_SOUND, false)
                 }
             }
 

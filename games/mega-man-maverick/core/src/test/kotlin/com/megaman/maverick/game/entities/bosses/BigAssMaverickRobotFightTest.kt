@@ -16,6 +16,7 @@ import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.MegaEntityFactory
@@ -235,8 +236,8 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
                 pillars.count { it.direction == Direction.RIGHT } shouldBe 0
             }
             withClue("one hit sound per pillar and no electric pulse") {
-                soundsOf(right, SoundAsset.SHOCK_WAVE_HIT_SOUND) shouldBe pillars.size
-                soundsOf(right, SoundAsset.MM3_ELECTRIC_PULSE_SOUND) shouldBe 0
+                soundsOf(right, MaverickSoundAsset.SHOCK_WAVE_HIT_SOUND) shouldBe pillars.size
+                soundsOf(right, MaverickSoundAsset.MM3_ELECTRIC_PULSE_SOUND) shouldBe 0
             }
             rig.runEvents()
             rig.eventsOf(EventType.SHAKE_CAM) shouldBeGreaterThan 0
@@ -265,8 +266,8 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
                 pillars.count { it.direction == Direction.LEFT } shouldBe 0
             }
             withClue("one hit sound per pillar and no electric pulse") {
-                soundsOf(right, SoundAsset.SHOCK_WAVE_HIT_SOUND) shouldBe pillars.size
-                soundsOf(right, SoundAsset.MM3_ELECTRIC_PULSE_SOUND) shouldBe 0
+                soundsOf(right, MaverickSoundAsset.SHOCK_WAVE_HIT_SOUND) shouldBe pillars.size
+                soundsOf(right, MaverickSoundAsset.MM3_ELECTRIC_PULSE_SOUND) shouldBe 0
             }
         }
     }
@@ -631,7 +632,7 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
             rig.ticks(0.2f)
             withClue("the last blast of 5 at 3.5 s, with the defeat explosions that keep coming") {
                 setOf(5, 7) shouldContain (rig.spawned.count { it is Explosion } - before)
-                soundsOf(boss, SoundAsset.BASSY_BLAST_SOUND) shouldBe 1
+                soundsOf(boss, MaverickSoundAsset.BASSY_BLAST_SOUND) shouldBe 1
             }
             rig.destroyed.contains(boss, true) shouldBe false
             rig.ticks(0.5f)

@@ -39,6 +39,8 @@ import com.maverick.game.engine.world.body.*
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
@@ -90,7 +92,7 @@ class Fireball(services: MegaServices) : AbstractProjectile(services), IAnimated
             val fireballAtlas = services.assets.getTextureAtlas(TextureAsset.PROJECTILES_1.source)
             regions.put("fireball", fireballAtlas.findRegion("Fire/Fireball"))
 
-            val flameAtlas = services.assets.getTextureAtlas(TextureAsset.HAZARDS_1.source)
+            val flameAtlas = services.assets.getTextureAtlas(MaverickTextureAsset.HAZARDS_1.source)
             regions.put("burst", flameAtlas.findRegion("Flame"))
         }
         super.init()
@@ -160,7 +162,7 @@ class Fireball(services: MegaServices) : AbstractProjectile(services), IAnimated
             GameLogger.error(TAG, "Error while creating fireball burst", e)
             destroy()
         }
-        if (overlapsGameCamera()) requestToPlaySound(SoundAsset.ATOMIC_FIRE_SOUND, false)
+        if (overlapsGameCamera()) requestToPlaySound(MaverickSoundAsset.ATOMIC_FIRE_SOUND, false)
     }
 
     override fun hitShield(shieldFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {

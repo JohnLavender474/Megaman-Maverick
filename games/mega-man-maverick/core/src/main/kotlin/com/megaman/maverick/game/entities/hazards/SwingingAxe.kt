@@ -32,7 +32,7 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.utils.extensions.getCenter
@@ -64,7 +64,7 @@ class SwingingAxe(services: MegaServices) : MegaGameEntity(services), ISpritesEn
     override fun init(vararg params: Any) {
         super.init()
         if (textureRegion == null) textureRegion = services.assets.getTextureRegion(
-            TextureAsset.HAZARDS_1.source, "SwingingAxe_HandleEndCentered"
+            MaverickTextureAsset.HAZARDS_1.source, "SwingingAxe_HandleEndCentered"
         )
         addComponent(DrawableShapesComponent(debug = true))
         addComponent(defineBodyComponent())

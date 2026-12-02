@@ -40,7 +40,7 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.SoundAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
@@ -293,7 +293,7 @@ class SpikeCopter(services: MegaServices) : AbstractEnemy(services, size = Size.
             )
         )
 
-        requestToPlaySound(SoundAsset.CHILL_SHOOT_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.CHILL_SHOOT_SOUND, false)
     }
 
     private fun shouldDrop(): Boolean {

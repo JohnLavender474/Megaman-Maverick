@@ -36,8 +36,8 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.IHazard
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
@@ -73,7 +73,7 @@ class AcidGoop(services: MegaServices) : MegaGameEntity(services), IDamagerEntit
     override fun init(vararg params: Any) {
         super.init()
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.HAZARDS_1.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.HAZARDS_1.source)
             AcidGoopType.entries.forEach { type ->
                 regions.put("falling${type.regionSuffix}", atlas.findRegion("$TAG/falling${type.regionSuffix}"))
                 regions.put("landed${type.regionSuffix}", atlas.findRegion("$TAG/landed${type.regionSuffix}"))

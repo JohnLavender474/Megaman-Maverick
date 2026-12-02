@@ -31,8 +31,8 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.IHazard
@@ -70,7 +70,7 @@ class WilyPlaneBody(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (region == null)
-            region = services.assets.getTextureRegion(TextureAsset.WILY_FINAL_BOSS.source, TAG)
+            region = services.assets.getTextureRegion(MaverickTextureAsset.WILY_FINAL_BOSS.source, TAG)
         super.init()
         addComponent(AudioComponent())
         addComponent(defineBodyComponent())

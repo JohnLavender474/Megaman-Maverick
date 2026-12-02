@@ -36,6 +36,7 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.behaviors.BehaviorType
@@ -269,7 +270,7 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
         super.onHealthDepleted()
 
         if (services.levelState.isInMarioLevel)
-            services.audio.playSound(SoundAsset.SMB3_PLAYER_DOWN_SOUND, false)
+            services.audio.playSound(MaverickSoundAsset.SMB3_PLAYER_DOWN_SOUND, false)
     }
 
     override fun onPlayerEvent(event: Event) {
@@ -340,7 +341,7 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
                 onFeetBlockBegin = { makesSound ->
                     aButtonTask = AButtonTask.JUMP
                     if (makesSound && canMakeLandSound) {
-                        requestToPlaySound(SoundAsset.MEGAMAN_LAND_SOUND, false)
+                        requestToPlaySound(MaverickSoundAsset.MEGAMAN_LAND_SOUND, false)
                         canMakeLandSound = false
                     }
                 },
@@ -357,7 +358,7 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
                             Direction.LEFT -> body.physics.velocity.x <= 0f
                             Direction.RIGHT -> body.physics.velocity.x >= 0f
                         }
-                        if (shouldMakeBumpSound) requestToPlaySound(SoundAsset.SMB3_BUMP_SOUND, false)
+                        if (shouldMakeBumpSound) requestToPlaySound(MaverickSoundAsset.SMB3_BUMP_SOUND, false)
                     }
                 },
                 sideSticksTo = { blockFixture ->

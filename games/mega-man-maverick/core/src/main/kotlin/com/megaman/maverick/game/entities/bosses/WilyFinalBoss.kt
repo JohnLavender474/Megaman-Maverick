@@ -57,6 +57,8 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
@@ -213,7 +215,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
-            val bossAtlas = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source)
+            val bossAtlas = services.assets.getTextureAtlas(MaverickTextureAsset.WILY_FINAL_BOSS.source)
             animDefs.keys().forEach {
                 regions.put(it, bossAtlas.findRegion(it))
 
@@ -1777,7 +1779,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 )
             )
 
-            requestToPlaySound(SoundAsset.POUND_SOUND, false)
+            requestToPlaySound(MaverickSoundAsset.POUND_SOUND, false)
         }
 
         private fun startLazors() {
@@ -1827,7 +1829,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 return false
             }
 
-            if (lazorStartPauseTimer.isJustFinished()) requestToPlaySound(SoundAsset.LASER_BEAM_SOUND, false)
+            if (lazorStartPauseTimer.isJustFinished()) requestToPlaySound(MaverickSoundAsset.LASER_BEAM_SOUND, false)
 
             // Ramp up horizontal amplitude from Phase1ConstVals.LAZOR_WARM_UP_START to 1
             lazorWarmUpScalar = minOf(1f, lazorWarmUpScalar + Phase1ConstVals.LAZOR_WARM_UP_RATE * delta)
@@ -1911,7 +1913,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             bulletTraj1 = !bulletTraj1
 
-            requestToPlaySound(SoundAsset.SOLAR_BLAZE_SOUND, false)
+            requestToPlaySound(MaverickSoundAsset.SOLAR_BLAZE_SOUND, false)
         }
 
         fun shootMissiles(up: Boolean) {
@@ -1967,7 +1969,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     )
                 }
 
-                MegaUtilMethods.delayRun(services, delay) { requestToPlaySound(SoundAsset.ASTEROID_EXPLODE_SOUND, false) }
+                MegaUtilMethods.delayRun(services, delay) { requestToPlaySound(MaverickSoundAsset.ASTEROID_EXPLODE_SOUND, false) }
             }
         }
 

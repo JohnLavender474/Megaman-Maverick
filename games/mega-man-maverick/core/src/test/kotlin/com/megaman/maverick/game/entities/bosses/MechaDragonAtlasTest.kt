@@ -1,6 +1,6 @@
 package com.megaman.maverick.game.entities.bosses
 
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
@@ -30,7 +30,7 @@ private val STRIPS = linkedMapOf(
 )
 
 private fun atlasRegions(): Map<String, Pair<Int, Int>> {
-    val lines = File("$ASSETS_DIR/${TextureAsset.MECHA_DRAGON.source}").readLines()
+    val lines = File("$ASSETS_DIR/${MaverickTextureAsset.MECHA_DRAGON.source}").readLines()
     val regions = LinkedHashMap<String, Pair<Int, Int>>()
     var name: String? = null
     lines.drop(1).forEach { line ->

@@ -35,7 +35,7 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.bosses.ElecDevilConstants.BODY_SPRITE_FACING_LEFT_OFFSET_X
 import com.megaman.maverick.game.entities.bosses.ElecDevilConstants.BODY_SPRITE_FACING_RIGHT_OFFSET_X
@@ -108,7 +108,7 @@ class ElecDevilBody(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init(): hashcode=${hashCode()}")
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.BOSSES_4.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.BOSSES_4.source)
             AnimationUtils.loadRegions(ElecDevil.TAG, atlas, animDefs.keys(), regions)
         }
         super.init()

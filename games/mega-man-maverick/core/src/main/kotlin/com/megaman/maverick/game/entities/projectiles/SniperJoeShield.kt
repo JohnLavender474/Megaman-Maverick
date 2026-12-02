@@ -29,8 +29,8 @@ import com.maverick.game.engine.world.body.*
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.factories.EntityFactories
@@ -62,7 +62,7 @@ class SniperJoeShield(services: MegaServices) : AbstractProjectile(services), IF
 
     override fun init(vararg params: Any) {
         if (orangeRegion == null || blueRegion == null) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.ITEMS_1.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.ITEMS_1.source)
             orangeRegion = atlas.findRegion("$TAG/$ORANGE_TYPE")
             blueRegion = atlas.findRegion("$TAG/$BLUE_TYPE")
         }

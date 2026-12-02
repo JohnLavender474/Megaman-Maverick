@@ -25,7 +25,7 @@ import com.maverick.game.engine.world.body.BodyType
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.bosses.ReactorMonkey
 import com.megaman.maverick.game.entities.bosses.reactormonkey.ReactorMonkeyDebrisSpec
@@ -53,7 +53,7 @@ class ReactorMonkeyDebris(services: MegaServices) : MegaGameEntity(services), IB
 
     override fun init(vararg params: Any) {
         if (frames.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.REACTOR_MONKEY_3.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.REACTOR_MONKEY_3.source)
             for (index in 0 until ReactorMonkeyDebrisSpec.ALL.size) {
                 val spec = ReactorMonkeyDebrisSpec.ALL[index]
                 if (frames.containsKey(spec.key)) continue

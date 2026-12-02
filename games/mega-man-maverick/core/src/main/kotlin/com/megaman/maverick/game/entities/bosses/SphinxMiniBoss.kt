@@ -106,7 +106,7 @@ package com.megaman.maverick.game.entities.bosses
 //
 //     override fun init(vararg params: Any) {
 //         if (regions.isEmpty) {
-//             val atlas = game.assMan.getTextureAtlas(TextureAsset.BOSSES_1.source)
+//             val atlas = game.assMan.getTextureAtlas(MaverickTextureAsset.BOSSES_1.source)
 //             regions.put("defeated", atlas.findRegion("$TAG/defeated"))
 //             regions.put("wait", atlas.findRegion("$TAG/wait"))
 //             regions.put("open", atlas.findRegion("$TAG/open"))

@@ -33,6 +33,7 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
@@ -166,7 +167,7 @@ class BigAssMaverickRobotOrb(services: MegaServices) : AbstractProjectile(servic
     private fun getHit() {
         GameLogger.debug(TAG, "onHit()")
         enterHitState()
-        requestToPlaySound(SoundAsset.ASTEROID_EXPLODE_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.ASTEROID_EXPLODE_SOUND, false)
     }
 
     private fun enterHitState() {

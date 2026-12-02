@@ -7,7 +7,7 @@ import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.utils.extensions.getCenter
 
 class DesertNoSunSky(game: MegamanMaverickGame, it: RectangleMapObject) : Background(
@@ -15,7 +15,7 @@ class DesertNoSunSky(game: MegamanMaverickGame, it: RectangleMapObject) : Backgr
     "DesertNoSunSky",
     startX = it.rectangle.x,
     startY = it.rectangle.y,
-    model = game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_6.source, "Desert/NoSunSky"),
+    model = game.assets.getTextureRegion(MaverickTextureAsset.BACKGROUNDS_6.source, "Desert/NoSunSky"),
     modelWidth = it.rectangle.width,
     modelHeight = it.rectangle.height,
     rows = 1,

@@ -46,7 +46,7 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.SoundAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
@@ -367,8 +367,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                     stateTimer.update(delta)
                     if (stateTimer.isFinished()) destroy()
 
-                    if (!services.audio.isSoundPlaying(SoundAsset.BLACKHOLE_SOUND))
-                        services.audio.playSound(SoundAsset.BLACKHOLE_SOUND, false)
+                    if (!services.audio.isSoundPlaying(MaverickSoundAsset.BLACKHOLE_SOUND))
+                        services.audio.playSound(MaverickSoundAsset.BLACKHOLE_SOUND, false)
                 }
             }
         }

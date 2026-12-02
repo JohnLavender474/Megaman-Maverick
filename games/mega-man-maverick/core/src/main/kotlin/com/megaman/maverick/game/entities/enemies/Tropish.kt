@@ -37,6 +37,7 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
@@ -123,7 +124,7 @@ class Tropish(services: MegaServices) : AbstractEnemy(services, size = Size.SMAL
         state = TropishState.BENT
         body.physics.velocity.setZero()
         body.physics.gravityOn = true
-        if (overlapsGameCamera()) requestToPlaySound(SoundAsset.MARIO_FIREBALL_SOUND, false)
+        if (overlapsGameCamera()) requestToPlaySound(MaverickSoundAsset.MARIO_FIREBALL_SOUND, false)
     }
 
     private fun explodeAndDie() {

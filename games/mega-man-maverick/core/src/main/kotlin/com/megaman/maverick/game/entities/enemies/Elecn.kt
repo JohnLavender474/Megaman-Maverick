@@ -36,7 +36,7 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
@@ -207,7 +207,7 @@ class Elecn(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
     }
 
     private fun shock() {
-        requestToPlaySound(SoundAsset.MM3_ELECTRIC_PULSE_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.MM3_ELECTRIC_PULSE_SOUND, false)
         Position.entries.forEach {
             if (it == Position.CENTER) return@forEach
 

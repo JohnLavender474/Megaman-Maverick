@@ -35,7 +35,7 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.IHazard
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
@@ -69,7 +69,7 @@ class ElectrocutieChild(services: MegaServices) : MegaGameEntity(services), IHaz
     override fun init(vararg params: Any) {
         super.init()
         if (moveRegion == null || chargeRegion == null || shockRegion == null) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.HAZARDS_1.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.HAZARDS_1.source)
             moveRegion = atlas.findRegion("Electrocutie/Move")
             chargeRegion = atlas.findRegion("Electrocutie/Charge")
             shockRegion = atlas.findRegion("Electrocutie/Shock")

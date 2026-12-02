@@ -76,7 +76,7 @@ class ElectricBall(services: MegaServices) : AbstractProjectile(services) {
 
     override fun explodeAndDie(vararg params: Any?) {
         // TODO: create zap explosion
-        // requestToPlaySound(SoundAsset.MM3_ELECTRIC_PULSE_SOUND, false)
+        // requestToPlaySound(MaverickSoundAsset.MM3_ELECTRIC_PULSE_SOUND, false)
     }
 
     override fun defineBodyComponent(): BodyComponent {

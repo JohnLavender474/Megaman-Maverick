@@ -31,7 +31,7 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.IHazard
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
@@ -62,7 +62,7 @@ class SpikeBall(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
     override fun init(vararg params: Any) {
         super.init()
         if (spikeRegion == null || chainRegion == null) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.HAZARDS_1.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.HAZARDS_1.source)
             spikeRegion = atlas.findRegion("SpikeBall/SpikeBall")
             chainRegion = atlas.findRegion("SpikeBall/Chain")
         }

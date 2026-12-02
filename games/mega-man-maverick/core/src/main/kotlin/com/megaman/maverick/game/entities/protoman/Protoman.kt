@@ -44,8 +44,8 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.entities.MegaEntityFactory
@@ -393,7 +393,7 @@ class Protoman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, I
                 onFeetBlockBegin = { makesSound ->
                     aButtonTask = AButtonTask.JUMP
                     if (makesSound && canMakeLandSound) {
-                        requestToPlaySound(SoundAsset.MEGAMAN_LAND_SOUND, loop = false)
+                        requestToPlaySound(MaverickSoundAsset.MEGAMAN_LAND_SOUND, loop = false)
                         canMakeLandSound = false
                     }
                 },
@@ -653,7 +653,7 @@ class Protoman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, I
 
     override fun defineAnimationsComponent(): AnimationsComponent {
         // TODO: each new Proto Man frame needs the v2 restyle (Megaman_v3 physique) before it joins the atlas (060)
-        val atlas = services.assets.getTextureAtlas(TextureAsset.PROTOMAN.source)
+        val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.PROTOMAN.source)
         fun frames(name: String, count: Int): Array<TextureRegion> =
             atlas.findRegion(name)!!.splitAndFlatten(count, 1, Array())
 

@@ -24,7 +24,8 @@ import com.maverick.game.engine.screens.BaseScreen
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.MusicAsset
+import com.megaman.maverick.game.assets.MaverickMusicAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.drawables.backgrounds.ScrollingStars
 import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
@@ -215,7 +216,7 @@ class RobotMasterIntroScreen(private val game: MegamanMaverickGame) : BaseScreen
         uiCam.position.set(camPos)
         scrollingStars.set(camPos.x, camPos.y)
 
-        audioMan.playMusic(MusicAsset.VINNYZ_STAGE_START_MUSIC, false)
+        audioMan.playMusic(MaverickMusicAsset.VINNYZ_STAGE_START_MUSIC, false)
     }
 
     override fun render(delta: Float) {
@@ -303,7 +304,7 @@ class RobotMasterIntroScreen(private val game: MegamanMaverickGame) : BaseScreen
 
     private fun buildRobotMasterAnimDef(level: LevelDefinition): RobotMasterAnimDef = when (level) {
         MaverickLevels.TIMBER_WOMAN -> {
-            val atlas = game.assets.getTextureAtlas(TextureAsset.BOSSES_2.source)
+            val atlas = game.assets.getTextureAtlas(MaverickTextureAsset.BOSSES_2.source)
 
             val animQueue = Queue<GamePair<IAnimation, Timer?>>()
             animQueue.addLast(
@@ -350,7 +351,7 @@ class RobotMasterIntroScreen(private val game: MegamanMaverickGame) : BaseScreen
         }
 
         MaverickLevels.MOON_MAN -> {
-            val atlas = game.assets.getTextureAtlas(TextureAsset.BOSSES_2.source)
+            val atlas = game.assets.getTextureAtlas(MaverickTextureAsset.BOSSES_2.source)
 
             val animQueue = Queue<GamePair<IAnimation, Timer?>>()
             animQueue.addLast(
@@ -443,7 +444,7 @@ class RobotMasterIntroScreen(private val game: MegamanMaverickGame) : BaseScreen
         }
 
         MaverickLevels.DESERT_MAN -> {
-            val atlas = game.assets.getTextureAtlas(TextureAsset.BOSSES_2.source)
+            val atlas = game.assets.getTextureAtlas(MaverickTextureAsset.BOSSES_2.source)
 
             val animQueue = Queue<GamePair<IAnimation, Timer?>>()
             animQueue.addLast(
@@ -481,7 +482,7 @@ class RobotMasterIntroScreen(private val game: MegamanMaverickGame) : BaseScreen
         }
 
         MaverickLevels.INFERNO_MAN -> {
-            val atlas = game.assets.getTextureAtlas(TextureAsset.BOSSES_2.source)
+            val atlas = game.assets.getTextureAtlas(MaverickTextureAsset.BOSSES_2.source)
 
             val animQueue = Queue<GamePair<IAnimation, Timer?>>()
             animQueue.addLast(
@@ -510,7 +511,7 @@ class RobotMasterIntroScreen(private val game: MegamanMaverickGame) : BaseScreen
         }
 
         MaverickLevels.REACTOR_MAN -> {
-            val atlas = game.assets.getTextureAtlas(TextureAsset.BOSSES_1.source)
+            val atlas = game.assets.getTextureAtlas(MaverickTextureAsset.BOSSES_1.source)
 
             val animQueue = Queue<GamePair<IAnimation, Timer?>>()
             animQueue.addLast(
@@ -545,7 +546,7 @@ class RobotMasterIntroScreen(private val game: MegamanMaverickGame) : BaseScreen
         }
 
         MaverickLevels.GLACIER_MAN -> {
-            val atlas = game.assets.getTextureAtlas(TextureAsset.BOSSES_1.source)
+            val atlas = game.assets.getTextureAtlas(MaverickTextureAsset.BOSSES_1.source)
 
             val animQueue = Queue<GamePair<IAnimation, Timer?>>()
             animQueue.addLast(

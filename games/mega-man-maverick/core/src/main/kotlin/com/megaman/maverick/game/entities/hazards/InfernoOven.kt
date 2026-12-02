@@ -43,8 +43,8 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.IHazard
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
@@ -99,7 +99,7 @@ class InfernoOven(services: MegaServices) : MegaGameEntity(services), IBodyEntit
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.HAZARDS_1.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.HAZARDS_1.source)
             SKINS.forEach { entry ->
                 InfernoOvenState.entries.forEach { state ->
                     val name = entry.regionName(TAG, state.name.lowercase())
@@ -157,7 +157,7 @@ class InfernoOven(services: MegaServices) : MegaGameEntity(services), IBodyEntit
             val nextState = loop.next()
 
             if (nextState == InfernoOvenState.HOT && overlapsGameCamera())
-                requestToPlaySound(SoundAsset.FLAMETHROWER_SOUND, false)
+                requestToPlaySound(MaverickSoundAsset.FLAMETHROWER_SOUND, false)
 
             timer.reset()
         }

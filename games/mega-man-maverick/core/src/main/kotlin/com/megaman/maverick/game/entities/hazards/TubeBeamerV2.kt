@@ -43,8 +43,8 @@ import com.megaman.maverick.game.ConstKeys.BEAM
 import com.megaman.maverick.game.ConstKeys.CAN
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.ReactorMan
@@ -160,7 +160,7 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             )
             for (i in 0 until keys.size) {
                 val key = keys[i]
-                regions.put(key, services.assets.getTextureRegion(TextureAsset.TUBE_BEAMER_V2.source, "$TAG/$key"))
+                regions.put(key, services.assets.getTextureRegion(MaverickTextureAsset.TUBE_BEAMER_V2.source, "$TAG/$key"))
             }
         }
         super.init()
@@ -349,7 +349,7 @@ class TubeBeamerV2(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         spawnExplosionDelay.setToEnd()
 
         if (services.gameCamera.overlaps(rawLine.getBoundingRectangle()))
-            requestToPlaySound(SoundAsset.TUBE_BEAM_FIRE_SOUND, false)
+            requestToPlaySound(MaverickSoundAsset.TUBE_BEAM_FIRE_SOUND, false)
     }
 
     private fun defineBodyComponent(): BodyComponent {

@@ -7,14 +7,14 @@ import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 
 class MoonRidge(game: MegamanMaverickGame, it: RectangleMapObject) : Background(
     game = game,
     key = TAG,
     startX = it.rectangle.x,
     startY = it.rectangle.y,
-    model = game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_14.source, TAG),
+    model = game.assets.getTextureRegion(MaverickTextureAsset.BACKGROUNDS_14.source, TAG),
     modelWidth = 32f * ConstVals.PPM,
     modelHeight = 5f * ConstVals.PPM,
     rows = 1,

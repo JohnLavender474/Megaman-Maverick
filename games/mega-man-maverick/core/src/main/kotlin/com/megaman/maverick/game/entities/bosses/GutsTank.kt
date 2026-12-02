@@ -44,8 +44,9 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.damage.IDamageNegotiator
 import com.megaman.maverick.game.entities.state.BossPhase
 import com.megaman.maverick.game.entities.MegaEntityFactory
@@ -191,7 +192,7 @@ class GutsTank(services: MegaServices) : AbstractBoss(services, size = Size.LARG
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.BOSSES_1.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.BOSSES_1.source)
             animDefs.keys().forEach { key -> regions.put(key, atlas.findRegion("$TAG/$key")) }
         }
         super.init()
@@ -436,7 +437,7 @@ class GutsTank(services: MegaServices) : AbstractBoss(services, size = Size.LARG
                     if (blastShootDelayTimer.isFinished()) {
                         if (blastsShot >= BLASTS_TO_SHOOT) finishAttack(attackState!!)
                         else {
-                            requestToPlaySound(SoundAsset.BASSY_BLAST_SOUND, false)
+                            requestToPlaySound(MaverickSoundAsset.BASSY_BLAST_SOUND, false)
 
                             val randomIndex = services.random.nextInt(0, blastAngles.size - 1)
                             val angle = blastAngles.removeIndex(randomIndex)
@@ -474,7 +475,7 @@ class GutsTank(services: MegaServices) : AbstractBoss(services, size = Size.LARG
                             runningMets.size >= RUNNING_METS_TO_LAUNCH
                         ) finishAttack(attackState!!)
                         else {
-                            requestToPlaySound(SoundAsset.CHILL_SHOOT_SOUND, false)
+                            requestToPlaySound(MaverickSoundAsset.CHILL_SHOOT_SOUND, false)
 
                             val runningMet = MegaEntityFactory.fetch(Met::class)!!
                             runningMet.spawn(
@@ -505,7 +506,7 @@ class GutsTank(services: MegaServices) : AbstractBoss(services, size = Size.LARG
                             heliMets.size >= HELI_METS_TO_LAUNCH
                         ) finishAttack(attackState!!)
                         else {
-                            requestToPlaySound(SoundAsset.CHILL_SHOOT_SOUND, false)
+                            requestToPlaySound(MaverickSoundAsset.CHILL_SHOOT_SOUND, false)
 
                             val heliMet = MegaEntityFactory.fetch(HeliMet::class)!!
                             val target = heliMetTargets.get(heliMets.size)

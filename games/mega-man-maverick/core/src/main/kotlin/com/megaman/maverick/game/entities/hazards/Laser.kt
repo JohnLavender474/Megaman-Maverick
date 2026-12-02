@@ -42,8 +42,8 @@ import com.maverick.game.engine.world.body.*
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
@@ -677,7 +677,7 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
     }
 
     private fun loadFrames(out: Array<TextureRegion>, name: String, width: Int, height: Int) {
-        val region = services.assets.getTextureRegion(TextureAsset.HAZARDS_1.source, "$TAG/$name")
+        val region = services.assets.getTextureRegion(MaverickTextureAsset.HAZARDS_1.source, "$TAG/$name")
         region.split(width, height).forEach { row -> out.add(row[0]) }
     }
 

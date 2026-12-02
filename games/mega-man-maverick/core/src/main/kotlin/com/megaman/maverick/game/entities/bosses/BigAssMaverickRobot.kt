@@ -44,6 +44,7 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.damage.DamageNegotiation
@@ -332,7 +333,7 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
         spawnHands(spawnProps)
 
         requestToPlaySound(SoundAsset.THUMP_SOUND, false)
-        requestToPlaySound(SoundAsset.SHAKE_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.SHAKE_SOUND, false)
     }
 
     override fun preReady(delta: Float) {
@@ -411,7 +412,7 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
                 ConstKeys.COLOR pairTo OrbColor.ORANGE
             )
         )
-        requestToPlaySound(SoundAsset.SMB3_BUMP_SOUND, loop = false)
+        requestToPlaySound(MaverickSoundAsset.SMB3_BUMP_SOUND, loop = false)
     }
 
     override fun isReady(delta: Float) =
@@ -477,7 +478,7 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
                 )
             )
         }
-        requestToPlaySound(SoundAsset.BASSY_BLAST_SOUND, loop = false)
+        requestToPlaySound(MaverickSoundAsset.BASSY_BLAST_SOUND, loop = false)
     }
 
     override fun onDestroy() {

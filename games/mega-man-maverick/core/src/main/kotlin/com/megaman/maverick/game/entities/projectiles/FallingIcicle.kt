@@ -38,7 +38,7 @@ import com.maverick.game.engine.world.body.*
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.decorations.Snow
 import com.megaman.maverick.game.entities.explosions.IceShard
@@ -79,7 +79,7 @@ class FallingIcicle(services: MegaServices) : AbstractProjectile(services), IAni
 
     override fun init(vararg params: Any) {
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.PROJECTILES_2.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.PROJECTILES_2.source)
             gdxArrayOf("form", "still", "shake").forEach { regions.put(it, atlas.findRegion("$TAG/$it")) }
         }
         super.init()

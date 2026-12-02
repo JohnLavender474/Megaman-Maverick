@@ -44,8 +44,8 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
@@ -99,7 +99,7 @@ class Lava(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ICul
     override fun init(vararg params: Any) {
         super.init()
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.HAZARDS_1.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.HAZARDS_1.source)
             regions.put(FLOW, atlas.findRegion("$TAG/${FLOW}"))
             regions.put("${TOP}${FLOW}1", atlas.findRegion("$TAG/${TOP}${FLOW}1"))
             regions.put("${TOP}${FLOW}2", atlas.findRegion("$TAG/${TOP}${FLOW}2"))
@@ -148,7 +148,7 @@ class Lava(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ICul
         movingBeforeKill = false
 
         val playSound = spawnProps.getOrDefault(ConstKeys.SOUND, false, Boolean::class)
-        if (playSound && overlapsGameCamera()) requestToPlaySound(SoundAsset.ATOMIC_FIRE_SOUND, false)
+        if (playSound && overlapsGameCamera()) requestToPlaySound(MaverickSoundAsset.ATOMIC_FIRE_SOUND, false)
 
         val dimensions = bounds.getSplitDimensions(ConstVals.PPM.toFloat(), pair)
         defineDrawables(dimensions.first, dimensions.second)

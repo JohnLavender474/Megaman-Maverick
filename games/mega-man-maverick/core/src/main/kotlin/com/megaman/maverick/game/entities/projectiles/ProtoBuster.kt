@@ -8,7 +8,7 @@ import com.maverick.game.engine.animations.AnimatorBuilder
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.objects.pairTo
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 
 class ProtoBuster(services: MegaServices) : Bullet(services) {
 
@@ -20,7 +20,7 @@ class ProtoBuster(services: MegaServices) : Bullet(services) {
 
     override fun init(vararg params: Any) {
         if (region == null)
-            region = services.assets.getTextureAtlas(TextureAsset.PROTOMAN.source).findRegion(TAG)!!
+            region = services.assets.getTextureAtlas(MaverickTextureAsset.PROTOMAN.source).findRegion(TAG)!!
         super.init()
     }
 

@@ -8,7 +8,7 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.IMusicAsset
 import com.megaman.maverick.game.assets.ISoundAsset
-import com.megaman.maverick.game.assets.SoundAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.testServices
 import io.kotest.assertions.throwables.shouldThrow
@@ -39,7 +39,7 @@ class LaserBeamLoopTest : DescribeSpec({
         sound = mockk(relaxed = true)
         every { sound.loop(any()) } returns loopId
         val sounds = OrderedMap<ISoundAsset, Sound>()
-        sounds.put(SoundAsset.LASER_LOOP_SOUND, sound)
+        sounds.put(MaverickSoundAsset.LASER_LOOP_SOUND, sound)
         audio = MegaAudioManager(sounds, OrderedMap<IMusicAsset, Music>())
         services = testServices(audio = audio)
         loop = LaserBeamLoop.of(services)
@@ -65,7 +65,7 @@ class LaserBeamLoopTest : DescribeSpec({
                 frame(0.1f)
             }
             verify(exactly = 1) { sound.loop(any()) }
-            audio.isSoundPlaying(SoundAsset.LASER_LOOP_SOUND) shouldBe true
+            audio.isSoundPlaying(MaverickSoundAsset.LASER_LOOP_SOUND) shouldBe true
         }
 
         it("keeps the loop off while every beam is at or past the far distance") {
@@ -83,7 +83,7 @@ class LaserBeamLoopTest : DescribeSpec({
             }
             repeat(10) { frame(0.1f) }
             verify(exactly = 1) { sound.stop(loopId) }
-            audio.isSoundPlaying(SoundAsset.LASER_LOOP_SOUND) shouldBe false
+            audio.isSoundPlaying(MaverickSoundAsset.LASER_LOOP_SOUND) shouldBe false
         }
 
         it("does not stop the loop while the game clock is paused") {

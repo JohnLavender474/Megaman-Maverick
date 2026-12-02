@@ -39,6 +39,7 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
@@ -535,7 +536,7 @@ class SniperJoe_OLD(services: MegaServices) : AbstractEnemy(services, size = Siz
                 props.put(ConstKeys.GRAVITY_ON, true)
                 props.put(ConstKeys.GRAVITY, Vector2(0f, -SNOWBALL_GRAV * ConstVals.PPM))
 
-                sound = SoundAsset.CHILL_SHOOT_SOUND
+                sound = MaverickSoundAsset.CHILL_SHOOT_SOUND
 
                 EntityFactories.fetch(EntityType.PROJECTILE, ProjectilesFactory.SNOWBALL)!!
             }

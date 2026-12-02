@@ -36,8 +36,8 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.targetPlayer
@@ -109,7 +109,7 @@ class FireFlower(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.SMB3_ENEMIES.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.SMB3_ENEMIES.source)
             AnimationUtils.loadRegions(TAG, atlas, animDefs.keys(), regions)
         }
         super.init()
@@ -268,6 +268,6 @@ class FireFlower(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
             )
         )
 
-        requestToPlaySound(SoundAsset.MARIO_FIREBALL_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.MARIO_FIREBALL_SOUND, false)
     }
 }
