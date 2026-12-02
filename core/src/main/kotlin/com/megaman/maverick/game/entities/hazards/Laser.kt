@@ -69,12 +69,15 @@ import com.megaman.maverick.game.utils.OwnedArray
 import com.megaman.maverick.game.utils.extensions.*
 import com.megaman.maverick.game.utils.misc.LightSourceUtils
 import com.megaman.maverick.game.world.body.BodyComponentCreator
+import com.megaman.maverick.game.world.body.FixtureLabel
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getEntity
+import com.megaman.maverick.game.world.body.hasFixtureLabel
 import java.util.*
 import kotlin.math.abs
 import kotlin.math.ceil
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, IHazard, IDamagerEntity,
@@ -182,6 +185,7 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
     private var reflectingLaser: Laser? = null
 
     private var hitShieldFixture: IFixture? = null
+    private var hitShardsBlock = false
     private var reflectionIndex = 0
 
     private val laserShardsTimer = Timer(LASER_PRECIOUS_SHARDS_DELAY)
@@ -286,6 +290,7 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
         ignoringEntities.clear()
 
         hitShieldFixture = null
+        hitShardsBlock = false
 
         line.reset()
         (damagerFixture.rawShape as GameLine).reset()
@@ -301,27 +306,43 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
         val shield = shieldFixture.getEntity()
         if (shield !is PreciousBlock) return
 
+        val direction = when {
+            shieldFixture.hasProperty("${ConstKeys.REFLECT}_${ConstKeys.DIRECTION}") ->
+                shieldFixture.getProperty("${ConstKeys.REFLECT}_${ConstKeys.DIRECTION}", Direction::class)!!
+            else -> {
+                val tempRect = GameObjectPools.fetch(GameRectangle::class)
+                    .setSize(0.25f * ConstVals.PPM)
+                    .setCenter(actualEndPoint)
+                UtilMethods.getOverlapPushDirection(tempRect, shieldFixture.getShape())
+            }
+        }
+
+        spawnShards(direction, delta)
+    }
+
+    private fun beamBackDirection(): Direction {
+        val origin = getFirstLocalPoint()
+        val dx = actualEndPoint.x - origin.x
+        val dy = actualEndPoint.y - origin.y
+        return when {
+            abs(dx) >= abs(dy) -> if (dx > 0f) Direction.LEFT else Direction.RIGHT
+            else -> if (dy > 0f) Direction.DOWN else Direction.UP
+        }
+    }
+
+    private fun spawnShards(direction: Direction?, delta: Float) {
         laserShardsTimer.update(delta)
         if (laserShardsTimer.isFinished()) {
             val explosion = MegaEntityFactory.fetch(AsteroidExplosion::class)!!
             explosion.spawn(
                 props(
                     ConstKeys.OWNER pairTo this,
-                    ConstKeys.POSITION pairTo actualEndPoint
+                    ConstKeys.POSITION pairTo actualEndPoint,
+                    ConstKeys.TYPE pairTo AsteroidExplosion.Look.PRECIOUS_LASER
                 )
             )
 
             if (Gdx.graphics.framesPerSecond >= FPS_GUARD) {
-                val tempRect = GameObjectPools.fetch(GameRectangle::class)
-                    .setSize(0.25f * ConstVals.PPM)
-                    .setCenter(actualEndPoint)
-
-                val direction = when {
-                    shieldFixture.hasProperty("${ConstKeys.REFLECT}_${ConstKeys.DIRECTION}") ->
-                        shieldFixture.getProperty("${ConstKeys.REFLECT}_${ConstKeys.DIRECTION}", Direction::class)!!
-                    else -> UtilMethods.getOverlapPushDirection(tempRect, shieldFixture.getShape())
-                }
-
                 if (direction == null) return
 
                 val shardsPosition = GameObjectPools.fetch(Vector2::class)
@@ -370,6 +391,22 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
     fun set(other: GameLine) {
         line.set(other)
     }
+
+    fun drawnDistanceTo(point: Vector2): Float {
+        val reflected = reflectingLaser?.drawnDistanceTo(point) ?: Float.MAX_VALUE
+        if (!isBeamDrawn()) return reflected
+        return min((damagerFixture.getShape() as GameLine).worldDistanceFromPoint(point), reflected)
+    }
+
+    fun drawnBeamOverlaps(area: GameRectangle): Boolean {
+        if (reflectingLaser?.drawnBeamOverlaps(area) == true) return true
+        if (!isBeamDrawn()) return false
+        val bounds = (damagerFixture.getShape() as GameLine)
+            .getBoundingRectangle(GameObjectPools.fetch(GameRectangle::class))
+        return bounds.overlaps(area)
+    }
+
+    private fun isBeamDrawn() = on && spriteOnDelay.isFinished()
 
     private fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)
@@ -423,7 +460,9 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
                         if (fixture?.getType() == FixtureType.SHIELD) {
                             if (shouldHitShield(fixture)) hitShieldFixture = fixture
                             else resetReflectingLaserIfAny()
-                        }
+                        } else if (fixture?.getType() == FixtureType.BLOCK &&
+                            fixture.hasFixtureLabel(FixtureLabel.LASER_SHARDS)
+                        ) hitShardsBlock = true
                         endPoint
                     }
                 }
@@ -499,12 +538,16 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
 
         if (hitShieldFixture == null) {
             resetReflectingLaserIfAny()
-            laserShardsTimer.setToEnd()
+            if (hitShardsBlock) {
+                hitShardsBlock = false
+                spawnShards(beamBackDirection(), delta)
+            } else laserShardsTimer.setToEnd()
             return@update
         }
 
         val shieldFixture = hitShieldFixture!!
         hitShieldFixture = null
+        hitShardsBlock = false
 
         /*
         GameLogger.debug(

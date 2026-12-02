@@ -35,6 +35,7 @@ import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.motion.MotionComponent
 import com.maverick.game.engine.motion.RotatingLine
+import com.maverick.game.engine.players.forEach
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
@@ -57,6 +58,7 @@ import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 import com.megaman.maverick.game.utils.extensions.getCenter
+import com.megaman.maverick.game.utils.extensions.getRotatedBounds
 import com.megaman.maverick.game.utils.extensions.getFirstLocalPoint
 import com.megaman.maverick.game.utils.extensions.getOrigin
 import com.megaman.maverick.game.utils.extensions.getSecondLocalPoint
@@ -64,6 +66,8 @@ import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
+import com.megaman.maverick.game.world.body.getCenter
+import kotlin.math.min
 
 class LaserBeamer(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, IBodyEntity,
     ICullableEntity, IAudioEntity, IEventListener, IDirectional, Resettable {
@@ -128,7 +132,6 @@ class LaserBeamer(services: MegaServices) : MegaGameEntity(services), ISpritesEn
         super.onSpawn(spawnProps)
 
         services.events.addListener(this)
-        LaserBeamLoop.join(services)
 
         skin = SpriteSkin.of(TAG, spawnProps, SKINS)
 
@@ -181,7 +184,6 @@ class LaserBeamer(services: MegaServices) : MegaGameEntity(services), ISpritesEn
         super.onDestroy()
 
         services.events.removeListener(this)
-        LaserBeamLoop.leave(services)
 
         laser?.destroy()
         laser = null
@@ -256,6 +258,25 @@ class LaserBeamer(services: MegaServices) : MegaGameEntity(services), ISpritesEn
         }
         .build()
 
+    private fun soundArea(): GameRectangle {
+        val margin = LaserBeamLoop.FAR_TILES * ConstVals.PPM
+        val view = services.gameCamera.getRotatedBounds()
+        return view.set(
+            view.getX() - margin,
+            view.getY() - margin,
+            view.getWidth() + 2f * margin,
+            view.getHeight() + 2f * margin
+        )
+    }
+
+    private fun nearestLivePlayerDistance(): Float {
+        var nearest = Float.MAX_VALUE
+        players.forEach { player ->
+            if (players.isLive(player)) nearest = min(nearest, laser!!.drawnDistanceTo(player.body.getCenter()))
+        }
+        return nearest
+    }
+
     private fun defineUpdatablesComponent() = UpdatablesComponent(update@{ delta ->
         if (!beaming) {
             if (targetPlayer.existenceState.liveNow && targetPlayer.inPlay && overlapsGameCamera()) {
@@ -268,7 +289,7 @@ class LaserBeamer(services: MegaServices) : MegaGameEntity(services), ISpritesEn
 
         if (!beaming) return@update
 
-        if (targetPlayer.existenceState.liveNow && targetPlayer.inPlay && overlapsGameCamera()) LaserBeamLoop.request()
+        if (laser!!.drawnBeamOverlaps(soundArea())) LaserBeamLoop.of(services).report(nearestLivePlayerDistance())
 
         switchTimer.update(delta)
         if (!switchTimer.isFinished()) return@update

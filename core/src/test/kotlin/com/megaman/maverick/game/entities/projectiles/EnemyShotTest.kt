@@ -306,7 +306,7 @@ class EnemyShotTest : DescribeSpec({
             step(2)
 
             tagCount(Disintegration.TAG) shouldBe before + 1
-            verify(exactly = 0) { audio.playSound(any(), any()) }
+            verify(exactly = 0) { audio.playSound(any<Any>(), any<Boolean>()) }
         }
 
         it("the Rolling Bot kind leaves a ChargedShotExplosion with the hit sound") {
