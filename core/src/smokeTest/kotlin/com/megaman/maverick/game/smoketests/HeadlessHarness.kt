@@ -13,12 +13,13 @@ import com.badlogic.gdx.files.FileHandle
 import com.badlogic.gdx.graphics.GL20
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.utils.Array
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.GameAssets
+import com.megaman.maverick.game.assets.TitleAssets
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.testServices
 import io.mockk.mockk
 
-class HeadlessHarness {
+class HeadlessHarness(titleAssets: TitleAssets) {
 
     val regionMisses = LinkedHashSet<String>()
 
@@ -34,10 +35,11 @@ class HeadlessHarness {
         val resolver = InternalFileHandleResolver()
         assets = AssetManager(resolver)
         assets.setLoader(TextureAtlas::class.java, RecordingAtlasLoader(resolver, regionMisses))
-        TextureAsset.entries.forEach { assets.load(it.source, TextureAtlas::class.java) }
+        val gameAssets = GameAssets(titleAssets)
+        gameAssets.textures.forEach { assets.load(it.source, TextureAtlas::class.java) }
         assets.finishLoading()
 
-        MegaEntityFactory.init(testServices(assets = assets))
+        MegaEntityFactory.init(testServices(assets = assets, gameAssets = gameAssets))
         check(regionMisses.isEmpty()) { "Region misses in the preloaded entities: $regionMisses" }
     }
 

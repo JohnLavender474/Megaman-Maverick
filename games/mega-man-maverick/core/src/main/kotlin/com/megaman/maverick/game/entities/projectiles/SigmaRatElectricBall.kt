@@ -34,8 +34,9 @@ import com.maverick.game.engine.world.body.*
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.factories.EntityFactories
@@ -60,7 +61,7 @@ class SigmaRatElectricBall(services: MegaServices) : AbstractProjectile(services
 
     override fun init(vararg params: Any) {
         if (ballRegion == null || hitRegion == null) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.BOSSES_1.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.BOSSES_1.source)
             ballRegion = atlas.findRegion("SigmaRat/ElectricBall")
             hitRegion = atlas.findRegion("SigmaRat/ElectricBallDissipate")
         }
@@ -94,7 +95,7 @@ class SigmaRatElectricBall(services: MegaServices) : AbstractProjectile(services
         val blockBounds = blockFixture.getBody().getBounds()
         explosionDirection = getOverlapPushDirection(body.getBounds(), blockBounds)
 
-        requestToPlaySound(SoundAsset.BASSY_BLAST_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.BASSY_BLAST_SOUND, false)
     }
 
     internal fun launch(trajectory: Vector2) {

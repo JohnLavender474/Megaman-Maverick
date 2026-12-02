@@ -2,8 +2,8 @@ package com.megaman.lostmemories.entities.items
 
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.extensions.gdxArrayOf
+import com.megaman.lostmemories.assets.LostMemoriesTextureAsset
 import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.items.ItemContacts
 import com.megaman.maverick.game.entities.items.ItemCullTimer
 import com.megaman.maverick.game.entities.items.ItemDef
@@ -22,7 +22,7 @@ object LostMemoriesItems {
 
     private fun energyItem(name: String, eventType: EventType) = ItemDef(
         name = name,
-        atlas = TextureAsset.ITEMS_1,
+        atlas = LostMemoriesTextureAsset.ITEMS_1,
         large = ItemForm("$name/large", AnimationDef(2, 2, 0.15f, true), bodyWidth = 1f, bodyHeight = 0.75f),
         small = ItemForm("$name/small", AnimationDef(2, 2, 0.15f, true), bodyWidth = 0.5f, bodyHeight = 0.5f),
         spriteSize = 2f,
@@ -38,7 +38,7 @@ object LostMemoriesItems {
 
     val LIFE = ItemDef(
         name = "Life",
-        atlas = TextureAsset.ITEMS_1,
+        atlas = LostMemoriesTextureAsset.ITEMS_1,
         large = ItemForm("Life", AnimationDef(2, 1, 0.1f, true), bodyWidth = 1f, bodyHeight = 1f),
         spriteSize = 2f,
         onPlayerContact = ItemContacts.addLife

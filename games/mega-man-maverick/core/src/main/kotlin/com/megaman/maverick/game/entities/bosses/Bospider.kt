@@ -159,7 +159,7 @@ package com.megaman.maverick.game.entities.bosses
 //     override fun init(vararg params: Any) {
 //         GameLogger.debug(TAG, "init()")
 //         if (regions.isEmpty) {
-//             val atlas = services.assets.getTextureAtlas(TextureAsset.BOSSES_1.source)
+//             val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.BOSSES_1.source)
 //             animDefs.keys().forEach { key -> regions.put(key, atlas.findRegion("$TAG/$key")) }
 //         }
 //         super.init()
@@ -203,7 +203,7 @@ package com.megaman.maverick.game.entities.bosses
 //     override fun onReady() {
 //         GameLogger.debug(TAG, "onReady()")
 //         super.onReady()
-//         if (!mini) services.audio.playMusic(MusicAsset.MM7_FINAL_BOSS_LOOP_MUSIC, true)
+//         if (!mini) services.audio.playMusic(MaverickMusicAsset.MM7_FINAL_BOSS_LOOP_MUSIC, true)
 //     }
 //
 //     override fun takeDamageFrom(damager: IDamagerEntity): Boolean {
@@ -214,7 +214,7 @@ package com.megaman.maverick.game.entities.bosses
 //                 GameLogger.debug(TAG, "takeDamageFrom(): set burning")
 //                 frozen = false
 //                 burning = true
-//                 requestToPlaySound(SoundAsset.ATOMIC_FIRE_SOUND, false)
+//                 requestToPlaySound(MaverickSoundAsset.ATOMIC_FIRE_SOUND, false)
 //             }
 //
 //             damager is IFreezerEntity && !burning && !frozen -> {

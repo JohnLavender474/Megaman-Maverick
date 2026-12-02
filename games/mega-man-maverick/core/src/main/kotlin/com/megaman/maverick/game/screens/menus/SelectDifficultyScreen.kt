@@ -11,7 +11,7 @@ import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.screens.menus.IMenuButton
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.MusicAsset
+import com.megaman.maverick.game.assets.MaverickMusicAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.difficulty.DifficultyMode
@@ -140,7 +140,7 @@ class SelectDifficultyScreen(game: MegamanMaverickGame) : MegaMenuScreen(game, N
 
         game.getUiCamera().setToDefaultPosition()
 
-        game.audio.playMusic(MusicAsset.VINNYZ_PASSWORD_MUSIC)
+        game.audio.playMusic(MaverickMusicAsset.VINNYZ_PASSWORD_MUSIC)
     }
 
     override fun render(delta: Float) {

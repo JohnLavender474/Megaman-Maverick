@@ -34,7 +34,7 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.targetPlayer
@@ -93,7 +93,7 @@ class Adamski(services: MegaServices) : AbstractEnemy(services, size = Size.SMAL
         )
         putMotionDefinition("sineWave", sineDefinition)
 
-        requestToPlaySound(SoundAsset.ALARM_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.ALARM_SOUND, false)
     }
 
     override fun onDestroy() {

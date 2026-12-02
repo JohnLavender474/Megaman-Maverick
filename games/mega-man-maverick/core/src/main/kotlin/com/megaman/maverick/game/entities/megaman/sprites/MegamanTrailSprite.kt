@@ -56,7 +56,7 @@ package com.megaman.maverick.game.entities.megaman.sprites
 //
 //     override fun init(vararg params: Any) {
 //         if (regions.isEmpty) {
-//             val atlas = game.assMan.getTextureAtlas(TextureAsset.MEGAMAN_TRAIL_SPRITE.source)
+//             val atlas = game.assMan.getTextureAtlas(MaverickTextureAsset.MEGAMAN_TRAIL_SPRITE.source)
 //             gdxArrayOf(AIR_DASH, GROUND_SLIDE, GROUND_SLIDE_SHOOT).forEach { regions.put(it, atlas.findRegion(it)) }
 //         }
 //         super.init()

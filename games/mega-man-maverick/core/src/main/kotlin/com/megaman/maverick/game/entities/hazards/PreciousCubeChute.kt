@@ -24,7 +24,7 @@ import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
@@ -52,7 +52,7 @@ class PreciousCubeChute(services: MegaServices) : MegaGameEntity(services), ISpr
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.HAZARDS_1.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.HAZARDS_1.source)
             gdxArrayOf("top", "bottom").forEach { key ->
                 val region = atlas.findRegion("$TAG/$key")
                 if (region == null) throw IllegalStateException("Region is null: $key")

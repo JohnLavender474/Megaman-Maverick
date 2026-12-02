@@ -12,6 +12,7 @@ import com.maverick.game.engine.common.objects.GamePair
 import com.maverick.game.engine.common.random.GameRandom
 import com.maverick.game.engine.events.EventsManager
 import com.maverick.game.engine.groups.GroupsSystem
+import com.megaman.maverick.game.assets.GameAssets
 import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.damage.SizeDamageTable
 import com.megaman.maverick.game.entities.EntityClassResolver
@@ -30,6 +31,7 @@ class MegaServices(
     val engine: GameEngine,
     val events: EventsManager,
     val assets: AssetManager,
+    val gameAssets: GameAssets,
     val audio: MegaAudioManager,
     val gameState: GameState,
     val players: MegaPlayers,

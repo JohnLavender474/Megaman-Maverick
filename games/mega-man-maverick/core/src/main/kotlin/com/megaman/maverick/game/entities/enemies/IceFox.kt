@@ -39,7 +39,7 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.SoundAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.MegaEntityFactory
@@ -229,6 +229,6 @@ class IceFox(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity,
             )
         )
 
-        if (overlapsGameCamera()) requestToPlaySound(SoundAsset.CHILL_SHOOT_SOUND, false)
+        if (overlapsGameCamera()) requestToPlaySound(MaverickSoundAsset.CHILL_SHOOT_SOUND, false)
     }
 }

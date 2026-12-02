@@ -109,7 +109,7 @@ package com.megaman.maverick.game.entities.bosses
 //
 //     override fun init(vararg params: Any) {
 //         if (regions.isEmpty) {
-//             val atlas = game.assMan.getTextureAtlas(TextureAsset.BOSSES_1.source)
+//             val atlas = game.assMan.getTextureAtlas(MaverickTextureAsset.BOSSES_1.source)
 //             animDefs.keys().forEach { key -> regions.put(key, atlas.findRegion("$TAG/$key")) }
 //         }
 //         super.init()

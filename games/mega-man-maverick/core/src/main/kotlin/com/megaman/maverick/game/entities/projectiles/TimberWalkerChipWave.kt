@@ -26,7 +26,7 @@ import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
@@ -49,7 +49,7 @@ class TimberWalkerChipWave(services: MegaServices) : AbstractProjectile(services
 
     override fun init(vararg params: Any) {
         if (regions.isEmpty) for (i in 1..3) regions.add(
-            services.assets.getTextureRegion(TextureAsset.TIMBER_WALKER.source, "$TAG/wave_$i")
+            services.assets.getTextureRegion(MaverickTextureAsset.TIMBER_WALKER.source, "$TAG/wave_$i")
         )
         super.init()
         wave = Animation(regions, FRAME_DUR, loop = true)

@@ -50,8 +50,8 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.damage.dmgNeg
 import com.megaman.maverick.game.entities.state.BossPhase
 import com.megaman.maverick.game.entities.MegaEntityFactory
@@ -270,7 +270,7 @@ class TimberWoman(services: MegaServices) : AbstractBoss(services), IFireableEnt
         GameLogger.debug(TAG, "init()")
 
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.BOSSES_2.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.BOSSES_2.source)
 
             val keys = gdxArrayOf(
                 ConstKeys.DEFEATED,

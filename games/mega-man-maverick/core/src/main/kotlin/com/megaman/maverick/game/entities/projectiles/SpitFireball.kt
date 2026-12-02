@@ -17,6 +17,7 @@ import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.extensions.roundAngleToStep
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import kotlin.math.roundToInt
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
@@ -38,7 +39,6 @@ import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.contracts.IFireEntity
@@ -70,7 +70,7 @@ class SpitFireball(services: MegaServices) : AbstractProjectile(services), IFire
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.MECHA_DRAGON.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.MECHA_DRAGON.source)
             for (i in 0 until drawingKeys.size) {
                 val key = drawingKeys[i]
                 regions.put(key, atlas.findRegion("$TAG/$key"))

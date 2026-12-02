@@ -4,7 +4,7 @@ import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.objects.pairTo
-import com.megaman.maverick.game.assets.MusicAsset
+import com.megaman.lostmemories.assets.LostMemoriesMusicAsset
 import com.megaman.maverick.game.levels.LevelDefinition
 import com.megaman.maverick.game.levels.SharedLevels
 import com.megaman.maverick.game.levels.levelsByName
@@ -21,7 +21,7 @@ object LostMemoriesLevels {
         type = STAGE,
         tmxMapSource = "LostMemoriesMock1_16x14_v1.tmx",
         screenOnCompletion = { LostMemoriesTitle.LEVEL_PICKER },
-        music = MusicAsset.MMX3_INTRO_STAGE_MUSIC,
+        music = LostMemoriesMusicAsset.MMX3_INTRO_STAGE_MUSIC,
         characters = setOf(MegamanXCharacter)
     )
 
@@ -30,7 +30,7 @@ object LostMemoriesLevels {
         type = STAGE,
         tmxMapSource = "LostMemoriesMock2_16x14_v1.tmx",
         screenOnCompletion = { LostMemoriesTitle.LEVEL_PICKER },
-        music = MusicAsset.MMX6_GATE_STAGE_MUSIC,
+        music = LostMemoriesMusicAsset.MMX6_GATE_STAGE_MUSIC,
         characters = setOf(MegamanXCharacter)
     )
 

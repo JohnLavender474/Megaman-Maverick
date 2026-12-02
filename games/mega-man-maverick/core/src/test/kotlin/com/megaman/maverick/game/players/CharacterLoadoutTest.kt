@@ -7,6 +7,8 @@ import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.extensions.orderedMapOf
 import com.maverick.game.engine.common.objects.pairTo
+import com.megaman.maverick.game.assets.ITextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.entities.megaman.Megaman
@@ -24,7 +26,7 @@ import io.kotest.matchers.types.shouldBeSameInstanceAs
 
 private val SHARED_SHOT = WeaponDef<MegaPlayer>(id = "shared_shot", cooldown = 0.1f, fire = { _, _, _ -> })
 
-private fun look(atlas: TextureAsset) = WeaponLook<MegaPlayer>(
+private fun look(atlas: ITextureAsset) = WeaponLook<MegaPlayer>(
     atlas = atlas, pauseRegion = "weapons/shared_shot", getWeaponRegion = "test/shared_shot"
 )
 
@@ -32,7 +34,7 @@ class CharacterLoadoutTest : DescribeSpec({
 
     describe("a shared weapon") {
         val megamanLook = look(TextureAsset.MEGAMAN_BUSTER)
-        val protomanLook = look(TextureAsset.MEGAMAN_ICE_CUBE)
+        val protomanLook = look(MaverickTextureAsset.MEGAMAN_ICE_CUBE)
         val megamanLoadout = CharacterLoadout<Megaman>(
             looksInSelectOrder = orderedMapOf(
                 MegamanWeapons.MEGA_BUSTER pairTo MEGAMAN_LOADOUT.lookOf(MegamanWeapons.MEGA_BUSTER),

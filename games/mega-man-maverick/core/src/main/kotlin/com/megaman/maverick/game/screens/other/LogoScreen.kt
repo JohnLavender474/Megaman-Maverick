@@ -15,7 +15,7 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.MusicAsset
+import com.megaman.maverick.game.assets.MaverickMusicAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
@@ -184,7 +184,7 @@ class LogoScreen(private val game: MegamanMaverickGame) : BaseScreen(), Initiali
                 stateQueue.isEmpty -> onCompletion()
 
                 currentState == LogoScreenState.FADE_IN_LOGO ->
-                    game.audio.playMusic(MusicAsset.MM6_CAPCOM_LOGO_MUSIC, false)
+                    game.audio.playMusic(MaverickMusicAsset.MM6_CAPCOM_LOGO_MUSIC, false)
             }
         }
     }

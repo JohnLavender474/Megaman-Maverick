@@ -17,6 +17,7 @@ import com.maverick.game.engine.entities.isAnyBehaviorActive
 import com.maverick.game.engine.entities.isBehaviorActive
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.controllers.MegaControllerButton
@@ -191,7 +192,7 @@ internal fun fireFrigidShot(megaman: Megaman, state: WeaponState, stat: MegaChar
         )
     )
 
-    megaman.requestToPlaySound(SoundAsset.CHILL_SHOOT_SOUND, loop = false)
+    megaman.requestToPlaySound(MaverickSoundAsset.CHILL_SHOOT_SOUND, loop = false)
 }
 
 internal fun fireInfernalBarrage(megaman: Megaman, state: WeaponState, stat: MegaChargeStatus) {
@@ -261,7 +262,7 @@ internal fun fireInfernalBarrage(megaman: Megaman, state: WeaponState, stat: Meg
     )
 
     state.addSpawned(stat, fireWave)
-    megaman.requestToPlaySound(SoundAsset.CRASH_BOMBER_SOUND, loop = false)
+    megaman.requestToPlaySound(MaverickSoundAsset.CRASH_BOMBER_SOUND, loop = false)
 }
 
 internal fun fireMoonScythes(megaman: Megaman, state: WeaponState, stat: MegaChargeStatus) {
@@ -292,7 +293,7 @@ internal fun fireMoonScythes(megaman: Megaman, state: WeaponState, stat: MegaCha
         )
 
         state.addSpawned(stat, scythe)
-        megaman.requestToPlaySound(SoundAsset.WHIP_SOUND, loop = false)
+        megaman.requestToPlaySound(MaverickSoundAsset.WHIP_SOUND, loop = false)
     }
 
     state.fadeExtraScythes()

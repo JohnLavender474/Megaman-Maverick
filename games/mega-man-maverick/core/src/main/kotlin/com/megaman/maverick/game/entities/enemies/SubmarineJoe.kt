@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.entities.enemies
 
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.pathfinding.BlockCells
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.Color
@@ -45,7 +46,6 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
@@ -316,7 +316,7 @@ class SubmarineJoe(services: MegaServices) : AbstractEnemy(services), IAnimatedE
             )
         )
 
-        requestToPlaySound(SoundAsset.BURST_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.BURST_SOUND, false)
     }
 
     private fun getShootPosition() = body.getPositionPoint(Position.BOTTOM_CENTER)

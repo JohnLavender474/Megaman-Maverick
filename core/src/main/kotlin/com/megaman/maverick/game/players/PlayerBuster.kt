@@ -8,7 +8,7 @@ import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.time.Timer
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.assets.SoundAsset
+import com.megaman.maverick.game.assets.ISoundAsset
 import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.weapons.MegaChargeStatus
@@ -23,7 +23,7 @@ class BusterShot(
     val wait: Float,
     val poseTime: Float,
     val limit: Int?,
-    val sound: SoundAsset,
+    val sound: ISoundAsset,
     val fetch: (Properties) -> MegaGameEntity
 )
 

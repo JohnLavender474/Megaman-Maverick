@@ -42,7 +42,7 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.damage.dmgNeg
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.state.BossPhase
@@ -217,7 +217,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.BOSSES_1.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.BOSSES_1.source)
             val failedKeys = Array<String>()
             animDefs.keys().forEach { key ->
                 val region = atlas.findRegion("$TAG/$key")

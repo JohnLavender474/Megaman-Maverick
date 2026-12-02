@@ -44,8 +44,9 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.damage.dmgNeg
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.state.BossPhase
@@ -164,7 +165,7 @@ class InfernoMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.BOSSES_2.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.BOSSES_2.source)
             InfernoManState.entries.forEach { state ->
                 val key = state.name.lowercase()
                 if (atlas.containsRegion("$TAG/$key")) regions.put(key, atlas.findRegion("$TAG/$key"))
@@ -658,7 +659,7 @@ class InfernoMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
 
         wave.spawn(props)
 
-        requestToPlaySound(SoundAsset.ATOMIC_FIRE_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.ATOMIC_FIRE_SOUND, false)
     }
 
     private fun shootGoop() {
@@ -712,7 +713,7 @@ class InfernoMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         val orb = MegaEntityFactory.fetch(MagmaOrb::class)!!
         orb.spawn(props(ConstKeys.POSITION pairTo spawn, ConstKeys.TRAJECTORY pairTo trajectory))
 
-        requestToPlaySound(SoundAsset.WHIP_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.WHIP_SOUND, false)
     }
 
     private fun setMeteorToBeSpawned(targetMegaman: Boolean) {

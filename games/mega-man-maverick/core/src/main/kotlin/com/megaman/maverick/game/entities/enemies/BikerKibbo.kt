@@ -38,7 +38,7 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.SoundAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
@@ -121,7 +121,7 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
 
         onSpawnDelay.reset()
 
-        requestToPlaySound(SoundAsset.REV_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.REV_SOUND, false)
     }
 
     override fun onDestroy() {
@@ -162,13 +162,13 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
         GameLogger.debug(TAG, "swapFacing()")
         super.swapFacing()
         body.physics.velocity.x = 0f
-        requestToPlaySound(SoundAsset.REV_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.REV_SOUND, false)
     }
 
     private fun jump() {
         GameLogger.debug(TAG, "jump()")
         body.physics.velocity.y = JUMP_IMPULSE * ConstVals.PPM
-        requestToPlaySound(SoundAsset.REV_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.REV_SOUND, false)
     }
 
     private fun spawnDustPuff(index: Int) {

@@ -26,7 +26,8 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.MusicAsset
+import com.megaman.maverick.game.assets.MaverickMusicAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
@@ -95,7 +96,7 @@ class GetWeaponScreen(private val game: MegamanMaverickGame) : BaseScreen(), Ini
         val backgroundRegion = uiAtlas.findRegion("menu_screen_bkg")
         backgroundSprite.setRegion(backgroundRegion)
 
-        val weaponGetAtlas = game.assets.getTextureAtlas(TextureAsset.WEAPON_GET.source)
+        val weaponGetAtlas = game.assets.getTextureAtlas(MaverickTextureAsset.WEAPON_GET.source)
         overlaySprite.setRegion(weaponGetAtlas.findRegion("overlay"))
         val characters = game.params.title.playerCharacters
         for (i in 0 until characters.size) {
@@ -165,7 +166,7 @@ class GetWeaponScreen(private val game: MegamanMaverickGame) : BaseScreen(), Ini
 
         resetEventTimer()
 
-        game.audio.playMusic(MusicAsset.VINNYZ_WEAPON_GET_MUSIC, true)
+        game.audio.playMusic(MaverickMusicAsset.VINNYZ_WEAPON_GET_MUSIC, true)
     }
 
     override fun render(delta: Float) {

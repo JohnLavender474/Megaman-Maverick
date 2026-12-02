@@ -33,7 +33,7 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.IHazard
 import com.megaman.maverick.game.entities.contracts.IOwnable
@@ -86,7 +86,7 @@ class WilyCapsuleTentacleScissor(services: MegaServices) : MegaGameEntity(servic
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.WILY_FINAL_BOSS.source)
             regions.put(CLOSED_KEY, atlas.findRegion("phase_2/scissors/closed"))
             regions.put(CHOP_KEY, atlas.findRegion("phase_2/scissors/chop"))
         }

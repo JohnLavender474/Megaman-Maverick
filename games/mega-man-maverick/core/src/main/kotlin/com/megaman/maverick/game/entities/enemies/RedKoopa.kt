@@ -37,8 +37,9 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
@@ -88,7 +89,7 @@ class RedKoopa(services: MegaServices) : AbstractEnemy(services), IFaceable {
         GameLogger.debug(TAG, "init()")
         super.init()
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.SMB3_ENEMIES.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.SMB3_ENEMIES.source)
             AnimationUtils.loadRegions(TAG, atlas, animDefs.keys(), regions)
         }
         addComponent(defineAnimationsComponent())
@@ -212,7 +213,7 @@ class RedKoopa(services: MegaServices) : AbstractEnemy(services), IFaceable {
                 // TODO: every player bounces with Mega Man's jump velocity; a bounce for each character is for the
                 //  second playable character (item 081)
                 player.body.physics.velocity.y = MegamanValues.JUMP_VEL * ConstVals.PPM / 2f
-                services.audio.playSound(SoundAsset.SWIM_SOUND, false)
+                services.audio.playSound(MaverickSoundAsset.SWIM_SOUND, false)
             }
         }
         body.addFixture(headFixture)

@@ -16,7 +16,7 @@ import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.megaman.Megaman
@@ -113,7 +113,7 @@ class MegamanTrailSpriteV2(services: MegaServices) : MegaGameEntity(services), I
         val keySupplier: (String?) -> String? = { animKey }
         val animations = ObjectMap<String, IAnimation>()
 
-        val atlas = services.assets.getTextureAtlas(TextureAsset.MEGAMAN_TRAIL_SPRITE_V2.source)
+        val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.MEGAMAN_TRAIL_SPRITE_V2.source)
 
         MEGAMAN_LOADOUT.weapons.forEach { weapon ->
             MegamanAnimationDefs.getKeys().forEach { key ->

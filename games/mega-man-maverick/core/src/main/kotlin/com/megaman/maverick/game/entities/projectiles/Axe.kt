@@ -33,8 +33,8 @@ import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.utils.extensions.getCenter
@@ -64,7 +64,7 @@ class Axe(services: MegaServices) : AbstractProjectile(services), IAnimatedEntit
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
-        if (region == null) region = services.assets.getTextureRegion(TextureAsset.PROJECTILES_2.source, "$TAG/spin")
+        if (region == null) region = services.assets.getTextureRegion(MaverickTextureAsset.PROJECTILES_2.source, "$TAG/spin")
         super.init()
         addComponent(defineAnimationsComponent())
     }

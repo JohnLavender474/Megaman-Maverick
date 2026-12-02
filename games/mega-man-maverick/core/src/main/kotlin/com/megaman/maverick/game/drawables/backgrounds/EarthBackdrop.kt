@@ -7,7 +7,7 @@ import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.utils.extensions.getCenter
 
 class EarthBackdrop(game: MegamanMaverickGame, it: RectangleMapObject) : Background(
@@ -21,7 +21,7 @@ class EarthBackdrop(game: MegamanMaverickGame, it: RectangleMapObject) : Backgro
     columns = COLS,
     parallaxX = 0.25f,
     parallaxY = 0.1f,
-    model = game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_6.source, TAG),
+    model = game.assets.getTextureRegion(MaverickTextureAsset.BACKGROUNDS_6.source, TAG),
     priority = DrawingPriority(DrawingSection.BACKGROUND, 1),
     initPos = Vector2(it.rectangle.getCenter().x, it.rectangle.getCenter().y + 3f * ConstVals.PPM)
 ) {

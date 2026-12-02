@@ -16,9 +16,9 @@ import com.maverick.game.engine.screens.menus.IMenuButton
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.MusicAsset
+import com.megaman.maverick.game.assets.MaverickMusicAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
 import com.megaman.maverick.game.levels.MaverickLevels
@@ -47,7 +47,7 @@ class MainMenuScreen(game: MegamanMaverickGame) : MegaMenuScreen(game, MainScree
         const val TAG = "MainMenuScreen"
         private const val DEBUG_SHAPES = false
         private const val MAIN_MENU_TEXT_START_ROW = 6f
-        private val MAIN_MENU_MUSIC = MusicAsset.VINNYZ_MAIN_MENU_MUSIC
+        private val MAIN_MENU_MUSIC = MaverickMusicAsset.VINNYZ_MAIN_MENU_MUSIC
     }
 
     private lateinit var titleAnimation: TitleAnimation
@@ -125,9 +125,9 @@ class MainMenuScreen(game: MegamanMaverickGame) : MegaMenuScreen(game, MainScree
         settingsPanel.init()
         settingsPanel.buttons.forEach { buttons.put(it.key, it.value) }
 
-        val atlas = game.assets.getTextureAtlas(TextureAsset.UI_2.source)
+        val atlas = game.assets.getTextureAtlas(MaverickTextureAsset.UI_2.source)
         titleAnimation = TitleAnimation(
-            game.assets.getTextureAtlas(TextureAsset.TITLE_LETTERS.source),
+            game.assets.getTextureAtlas(MaverickTextureAsset.TITLE_LETTERS.source),
             atlas.findRegion("TitleScreenBackgroundv4")
         )
 

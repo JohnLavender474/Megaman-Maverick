@@ -12,7 +12,6 @@ import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.players.forEach
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
@@ -171,12 +170,11 @@ class LevelRoomHandler(
 
     private fun tryToPlayCurrentRoomMusic() {
         if (roomBounds.currentGameRoom?.properties?.containsKey(ConstKeys.MUSIC) == true) {
-            val musicAsset = MusicAsset.valueOf(
+            val musicAsset = services.gameAssets.music(
                 roomBounds
                     .currentGameRoom!!
                     .properties
                     .get(ConstKeys.MUSIC, String::class.java)
-                    .uppercase()
             )
             if (musicAsset != services.audio.getCurrentMusicAsset()) musicAsset.let { services.audio.playMusic(it, it.loop) }
         }

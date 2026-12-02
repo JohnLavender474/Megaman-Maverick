@@ -33,8 +33,8 @@ import com.maverick.game.engine.world.body.*
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
@@ -77,7 +77,7 @@ class CeilingCrusher(services: MegaServices) : MegaGameEntity(services), IBodyEn
     override fun init(vararg params: Any) {
         super.init()
         if (crusherRegion == null || barRegion == null) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.HAZARDS_1.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.HAZARDS_1.source)
             crusherRegion = atlas.findRegion("CeilingCrusher/Crusher")
             barRegion = atlas.findRegion("CeilingCrusher/Bar")
         }
@@ -137,7 +137,7 @@ class CeilingCrusher(services: MegaServices) : MegaGameEntity(services), IBodyEn
             ceilingCrusherState = CeilingCrusherState.RAISING
             body.physics.velocity.setZero()
             raiseDelayTimer.reset()
-            requestToPlaySound(SoundAsset.TIME_STOPPER_SOUND, false)
+            requestToPlaySound(MaverickSoundAsset.TIME_STOPPER_SOUND, false)
         }
     }
 

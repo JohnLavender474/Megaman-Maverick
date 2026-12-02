@@ -23,7 +23,7 @@ import com.maverick.game.engine.world.body.BodyType
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.contracts.IHazard
@@ -63,7 +63,7 @@ class WilyDeathPlaneLazor(services: MegaServices) : MegaGameEntity(services), IB
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.HAZARDS_2.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.HAZARDS_2.source)
             for (i in 1..5) regions.put(i, atlas.findRegion("$TAG/$i"))
         }
         super.init()

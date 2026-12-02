@@ -45,7 +45,7 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.SoundAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.*
@@ -211,7 +211,7 @@ class LumberJoe(services: MegaServices) : AbstractEnemy(services, size = Size.ME
         val damaged = super.takeDamageFrom(damager)
         if (damaged && damager is IFireEntity) {
             burning = true
-            requestToPlaySound(SoundAsset.ATOMIC_FIRE_SOUND, false)
+            requestToPlaySound(MaverickSoundAsset.ATOMIC_FIRE_SOUND, false)
         }
         return damaged
     }

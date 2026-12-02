@@ -6,8 +6,8 @@ import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.ISoundAsset
+import com.megaman.maverick.game.assets.ITextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.players.PlayerSabreSlash
 import com.megaman.maverick.game.entities.state.running
@@ -64,10 +64,10 @@ class SabreMove(
 
 class SabreParams(
     val moves: ObjectMap<SabreState, Array<SabreMove>>,
-    val atlas: TextureAsset,
+    val atlas: ITextureAsset,
     val spriteSize: Float,
     val artPxPerBodyFrame: Int,
-    val sound: SoundAsset,
+    val sound: ISoundAsset,
     val canStart: () -> Boolean,
     val chooseState: () -> SabreState,
     val spriteOffsetY: () -> Float,

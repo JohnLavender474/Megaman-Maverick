@@ -30,8 +30,8 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.utils.DrawableShapesComponentBuilder
@@ -55,7 +55,7 @@ class GrowingVine(services: MegaServices) : MegaGameEntity(services), IBodyEntit
         set(value) {
             field = value
             if (value == GrowingVineState.GROWING)
-                requestToPlaySound(SoundAsset.SMB3_BEANSTALK_SOUND, false)
+                requestToPlaySound(MaverickSoundAsset.SMB3_BEANSTALK_SOUND, false)
         }
 
     private var up = true
@@ -71,7 +71,7 @@ class GrowingVine(services: MegaServices) : MegaGameEntity(services), IBodyEntit
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (region == null)
-            region = services.assets.getTextureRegion(TextureAsset.SMB3_SPECIALS.source, "$TAG/vine")
+            region = services.assets.getTextureRegion(MaverickTextureAsset.SMB3_SPECIALS.source, "$TAG/vine")
         super.init()
         addComponent(AudioComponent())
         addComponent(SpritesComponent())

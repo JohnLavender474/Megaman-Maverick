@@ -39,8 +39,9 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.timberwalker.PxBox
 import com.megaman.maverick.game.entities.bosses.timberwalker.TimberWalkerAnchors
@@ -217,7 +218,7 @@ class TimberWalker(services: MegaServices) :
 
     override fun init(vararg params: Any) {
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.TIMBER_WALKER.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.TIMBER_WALKER.source)
             TimberWalkerFrames.ANIMATIONS.values().forEach { def ->
                 def.frames.forEach { frame ->
                     if (!regions.containsKey(frame)) regions.put(
@@ -588,7 +589,7 @@ class TimberWalker(services: MegaServices) :
             TimberWalkerState.ROAR -> {
                 setAnimation("roar_start", restart = true)
                 stateTimer.resetDuration(ROAR_DUR)
-                requestToPlaySound(SoundAsset.MM2_MECHA_DRAGON_SOUND, false)
+                requestToPlaySound(MaverickSoundAsset.MM2_MECHA_DRAGON_SOUND, false)
             }
             TimberWalkerState.IDLE -> {
                 setAnimation(animKey("idle"))
@@ -638,8 +639,8 @@ class TimberWalker(services: MegaServices) :
     }
 
     private fun tellSound(attack: TimberWalkerState) = when (attack) {
-        TimberWalkerState.CLAW_HIGH, TimberWalkerState.CLAW_GRAB -> SoundAsset.BUTTON_SOUND
-        else -> SoundAsset.REV_SOUND
+        TimberWalkerState.CLAW_HIGH, TimberWalkerState.CLAW_GRAB -> MaverickSoundAsset.BUTTON_SOUND
+        else -> MaverickSoundAsset.REV_SOUND
     }
 
     private fun animKey(key: String): String {
@@ -678,9 +679,9 @@ class TimberWalker(services: MegaServices) :
         when (currentFrame) {
             "saw_low_2", "saw_level_2" -> if (state == TimberWalkerState.SAW_THRUST_LOW ||
                 state == TimberWalkerState.SAW_THRUST_LEVEL
-            ) requestToPlaySound(SoundAsset.MM3_ELECTRIC_SAW_SOUND, false)
+            ) requestToPlaySound(MaverickSoundAsset.MM3_ELECTRIC_SAW_SOUND, false)
             "attack_strike" -> if (state == TimberWalkerState.SAW_CHOP) {
-                requestToPlaySound(SoundAsset.POUND_SOUND, false)
+                requestToPlaySound(MaverickSoundAsset.POUND_SOUND, false)
                 shakeRoom()
             }
             "log_throw" -> if (state == TimberWalkerState.LOG_THROW) throwLog()
@@ -792,7 +793,7 @@ class TimberWalker(services: MegaServices) :
         player.body.physics.velocity.setZero()
         player.body.physics.gravityOn = false
         if (!currentGrip(holdPoint)) holdPoint.set(player.body.getCenter())
-        requestToPlaySound(SoundAsset.CHOMP_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.CHOMP_SOUND, false)
     }
 
     private fun currentGrip(out: Vector2): Boolean {
@@ -828,7 +829,7 @@ class TimberWalker(services: MegaServices) :
         player.body.physics.velocity.set(
             THROW_IMPULSE_X * ConstVals.PPM * facing.value, THROW_IMPULSE_Y * ConstVals.PPM
         )
-        requestToPlaySound(SoundAsset.WHIP_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.WHIP_SOUND, false)
     }
 
     private fun releaseHeldPlayer() {

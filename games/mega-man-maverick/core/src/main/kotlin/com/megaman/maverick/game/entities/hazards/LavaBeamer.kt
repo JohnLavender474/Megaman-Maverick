@@ -35,8 +35,8 @@ import com.maverick.game.engine.world.body.BodyType
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.IHazard
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
@@ -86,7 +86,7 @@ class LavaBeamer(services: MegaServices) : MegaGameEntity(services), IBodyEntity
     override fun init(vararg params: Any) {
         super.init()
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.HAZARDS_1.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.HAZARDS_1.source)
             regions.put("on", atlas.findRegion("$TAG/On"))
             regions.put("off", atlas.findRegion("$TAG/Off"))
             regions.put("switch", atlas.findRegion("$TAG/SwitchingOn"))
@@ -155,7 +155,7 @@ class LavaBeamer(services: MegaServices) : MegaGameEntity(services), IBodyEntity
                 ConstKeys.SPEED pairTo FIRE_SPEED * ConstVals.PPM
             )
         )
-        if (overlapsGameCamera()) requestToPlaySound(SoundAsset.WHEE_SOUND, false)
+        if (overlapsGameCamera()) requestToPlaySound(MaverickSoundAsset.WHEE_SOUND, false)
     }
 
     private fun defineBodyComponent(): BodyComponent {

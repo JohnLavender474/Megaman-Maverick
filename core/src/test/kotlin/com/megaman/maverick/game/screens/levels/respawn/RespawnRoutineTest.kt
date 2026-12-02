@@ -25,7 +25,7 @@ import io.mockk.verify
 
 private const val DEATH_FRAMES = 3
 private const val BEAM_FRAMES = 4
-private val LEVEL_MUSIC = MusicAsset.MM3_SNAKE_MAN_MUSIC
+private val LEVEL_MUSIC = MusicAsset.MMX6_INTRO_STAGE_MUSIC
 
 private class Respawn(livesLeft: Boolean = true) {
 

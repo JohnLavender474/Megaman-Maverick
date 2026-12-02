@@ -24,6 +24,8 @@ import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaGameEntities
@@ -85,7 +87,7 @@ open class BreakableBlock(services: MegaServices) : Block(services), ISpritesEnt
             regions.put(BRICK_TYPE, platformsAtlas.findRegion(BRICK_TYPE))
             regions.put(PRECIOUS_TYPE, platformsAtlas.findRegion(PRECIOUS_TYPE))
 
-            val smb3BlocksAtlas = services.assets.getTextureAtlas(TextureAsset.SMB3_BLOCKS.source)
+            val smb3BlocksAtlas = services.assets.getTextureAtlas(MaverickTextureAsset.SMB3_BLOCKS.source)
             regions.put(SMB3_GOLD_TYPE, smb3BlocksAtlas.findRegion("GoldBreakableBlock/block"))
         }
         FallingPiece.load(services, PRECIOUS_DEBRIS, TextureAsset.PLATFORMS_1)
@@ -122,7 +124,7 @@ open class BreakableBlock(services: MegaServices) : Block(services), ISpritesEnt
         if (!existenceState.liveAfterUpdate) return
         breakWithConnectedBlocks()
 
-        val sound = if (type == PRECIOUS_TYPE) SoundAsset.PINK_BLOCK_EXPLODE_SOUND else SoundAsset.THUMP_SOUND
+        val sound = if (type == PRECIOUS_TYPE) MaverickSoundAsset.PINK_BLOCK_EXPLODE_SOUND else SoundAsset.THUMP_SOUND
         if (services.audio.isSoundPlaying(sound)) services.audio.stopSound(sound)
         services.audio.playSound(sound, loop = false)
     }

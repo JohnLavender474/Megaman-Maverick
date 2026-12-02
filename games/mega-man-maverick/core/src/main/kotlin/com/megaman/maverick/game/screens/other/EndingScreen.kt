@@ -4,12 +4,12 @@ import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.MusicAsset
+import com.megaman.maverick.game.assets.MaverickMusicAsset
 import com.megaman.maverick.game.screens.ScreenEnum
 
 class EndingScreen(game: MegamanMaverickGame) : AbstractStoryScreen(game) {
 
-    override val music = MusicAsset.MMX3_ZERO_THEME_MUSIC
+    override val music = MaverickMusicAsset.MMX3_ZERO_THEME_MUSIC
     override val slides: OrderedMap<Array<String>, Float> = OrderedMap<Array<String>, Float>().apply {
         put(gdxArrayOf("DR. WILY HAS BEEN DEFEATED!"), 5f)
         put(gdxArrayOf("THANKS TO MEGA MAN'S BRAVERY,", "THE WORLD IS SAFE ONCE MORE."), 5f)

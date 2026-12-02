@@ -17,7 +17,7 @@ import com.maverick.game.engine.world.body.Fixture
 import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.assets.SoundAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.bosses.GutsTank
@@ -149,7 +149,7 @@ class MegamanBodyFixturesTest : DescribeSpec({
 
             contact.invoke(ProcessState.BEGIN, block())
             rig.megaman.aButtonTask shouldBe AButtonTask.JUMP
-            audio.playSoundRequests.map { it.source } shouldBe listOf(SoundAsset.MEGAMAN_LAND_SOUND)
+            audio.playSoundRequests.map { it.source } shouldBe listOf(MaverickSoundAsset.MEGAMAN_LAND_SOUND)
 
             contact.invoke(ProcessState.BEGIN, block())
             audio.playSoundRequests.size shouldBe 1
@@ -204,7 +204,7 @@ class MegamanBodyFixturesTest : DescribeSpec({
 
             rig.megaman.services.levelState.currentLevel = TestGameTitle.MARIO_LEVEL
             hit.invoke(block(), 0f)
-            audio.playSoundRequests.map { it.source } shouldBe listOf(SoundAsset.SMB3_BUMP_SOUND)
+            audio.playSoundRequests.map { it.source } shouldBe listOf(MaverickSoundAsset.SMB3_BUMP_SOUND)
 
             rig.body.physics.velocity.y = -2f * ConstVals.PPM
             hit.invoke(block(), 0f)

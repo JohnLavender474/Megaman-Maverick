@@ -2,7 +2,7 @@ package com.megaman.maverick.game.smoketests
 
 import com.badlogic.gdx.files.FileHandle
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.protoman.ProtomanValues
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
@@ -11,7 +11,7 @@ import java.io.File
 class ProtomanGuardStripsSmokeTest : DescribeSpec({
 
     describe("the Proto Man atlas") {
-        val file = FileHandle(File(TextureAsset.PROTOMAN.source))
+        val file = FileHandle(File(MaverickTextureAsset.PROTOMAN.source))
         val regions = TextureAtlas.TextureAtlasData(file, file.parent(), false).regions.associateBy { it.name }
 
         mapOf(

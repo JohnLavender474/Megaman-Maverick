@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.entities
 
+import com.megaman.maverick.game.assets.TitleAssets
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.items.Item
 import com.megaman.maverick.game.entities.items.ItemDef
@@ -13,7 +14,8 @@ class EntityClassScan(
     val packageRoot: String,
     val minClasses: Int,
     val notPooled: Set<String>,
-    val itemDefs: List<ItemDef> = emptyList()
+    val itemDefs: List<ItemDef> = emptyList(),
+    val titleAssets: TitleAssets = TitleAssets()
 ) {
 
     fun entityId(clazz: KClass<*>) = clazz.java.name.removePrefix("$packageRoot.")

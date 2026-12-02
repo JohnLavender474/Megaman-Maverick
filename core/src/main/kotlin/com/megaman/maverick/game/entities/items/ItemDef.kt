@@ -5,7 +5,7 @@ import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.players.IPlayer
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.ITextureAsset
 import com.megaman.maverick.game.entities.EntityKey
 
 class ItemForm(val region: String, val animation: AnimationDef, val bodyWidth: Float, val bodyHeight: Float)
@@ -39,7 +39,7 @@ class ItemLight(val radius: Int, val radiance: Float, val keys: ItemLightKeys)
 
 class ItemDef(
     val name: String,
-    val atlas: TextureAsset,
+    val atlas: ITextureAsset,
     val large: ItemForm,
     val small: ItemForm? = null,
     val spriteSize: Float,

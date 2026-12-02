@@ -4,9 +4,9 @@ import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.entities.isBehaviorActive
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.behaviors.BehaviorType
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.players.SabreParams
 import com.megaman.maverick.game.players.SabreState
 import com.megaman.maverick.game.players.bodyOverGround
@@ -21,10 +21,10 @@ internal fun protomanSabreParams(proto: Protoman) = SabreParams(
         SabreState.AIR pairTo gdxArrayOf(ProtomanSabreMoves.AIR),
         SabreState.WALL pairTo gdxArrayOf(ProtomanSabreMoves.WALL)
     ),
-    atlas = TextureAsset.PROTOMAN,
+    atlas = MaverickTextureAsset.PROTOMAN,
     spriteSize = ProtomanValues.SPRITE_SIZE,
     artPxPerBodyFrame = 48,
-    sound = SoundAsset.PROTO_SABRE_SOUND,
+    sound = MaverickSoundAsset.PROTO_SABRE_SOUND,
     canStart = { !proto.buster.shooting },
     chooseState = {
         when {

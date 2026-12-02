@@ -15,6 +15,7 @@ import com.maverick.game.engine.screens.IScreen
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.assets.IMusicAsset
+import com.megaman.maverick.game.assets.TitleAssets
 import com.megaman.maverick.game.damage.DamageNegotiation
 import com.megaman.maverick.game.drawables.backgrounds.Background
 import com.megaman.maverick.game.entities.EntityClassResolver
@@ -62,6 +63,8 @@ object TestGameTitle : IGameTitle {
     override val entityPackageRoots: Array<String> = gdxArrayOf(EntityClassResolver.CORE_PACKAGE_ROOT)
 
     override val itemDefs: Array<ItemDef> = TestItems.ALL
+
+    override val assets = TitleAssets(textures = gdxArrayOf(TestTitleTextureAsset.ITEMS_1))
 
     override val playerCharacters: Array<IPlayerCharacter> = gdxArrayOf(MegamanXCharacter)
 

@@ -35,7 +35,7 @@ import com.maverick.game.engine.world.body.BodyComponent
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
+import com.megaman.maverick.game.assets.ISoundAsset
 import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.MegaEntityFactory
@@ -499,7 +499,7 @@ internal class GlacierManRig(hard: Boolean = false) {
 
     fun sprite(): GameSprite = boss.getComponent(SpritesComponent::class)!!.sprites.values().first()
 
-    fun sounds(sound: SoundAsset) =
+    fun sounds(sound: ISoundAsset) =
         boss.getComponent(AudioComponent::class)!!.playSoundRequests.count { it.source == sound }
 
     fun eventsOf(type: EventType) = events.count { it.key == type }

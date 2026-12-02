@@ -42,6 +42,7 @@ flowchart TD
 | `coopCharacter` | `postCreate()`, for slot 1 with `--players 2` or `--bot`; the launch check refuses more than 1 player when it is `null`, and a level whose `characters` lack it; `PlayerRoster.putInSlot0` throws for another character with more than 1 player |
 | `entityPackageRoots` | `postCreate()`, for the `EntityClassResolver` of `MegaServices`: a map object name resolves to the first root that has `<root>.<packageSuffix>.<name>` |
 | `itemDefs` | `postCreate()`, for the same `EntityClassResolver`: an `items` layer object name resolves to the `ItemDef` of that `name` (two defs of one name throw) |
+| `assets` | the construction of the game (`GameAssets`): the asset queue at `create()`, the audio maps at `postCreate()`, and the name lookups of `services.gameAssets` |
 | `registerEntityFactories` | `postCreate()`, after `MegaEntityFactory.init`: the entries of the deprecated `EntityFactories` |
 | `stageBossFightMusic`, `finalBossFightMusic` | the level screen, on `ENTER_BOSS_ROOM`: `FightPlans.find` gives a tag in `finalBossFightMusic` the final boss plan, and a tag in `stageBossFightMusic` a stage plan with that music; a tag in neither map, and not named in `FightPlans`, throws `MissingFightPlanException` |
 | `presetBackgrounds` | the background layer builder, at each level load: a background object whose name is a key builds the title's preset; any other object builds a plain `Background` or `AnimatedBackground` from its props |

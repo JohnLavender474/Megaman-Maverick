@@ -6,14 +6,14 @@ import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 
 class DesertSunSky(game: MegamanMaverickGame, it: RectangleMapObject) : AnimatedBackground(
     game,
     "DesertSunSky",
     startX = it.rectangle.x,
     startY = it.rectangle.y,
-    model = game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_7.source, "Desert/SunSky"),
+    model = game.assets.getTextureRegion(MaverickTextureAsset.BACKGROUNDS_7.source, "Desert/SunSky"),
     modelWidth = 16f * ConstVals.PPM,
     modelHeight = 14f * ConstVals.PPM,
     rows = 1,

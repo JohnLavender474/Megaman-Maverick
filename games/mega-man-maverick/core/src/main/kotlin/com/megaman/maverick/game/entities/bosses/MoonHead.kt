@@ -39,8 +39,9 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.damage.dmgNeg
 import com.megaman.maverick.game.entities.state.BossPhase
 import com.megaman.maverick.game.entities.EntityType
@@ -210,7 +211,7 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.BOSSES_1.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.BOSSES_1.source)
             regions.put("dark", atlas.findRegion("$TAG/dark"))
             for (i in 0 until PALETTE_KEYS.size) {
                 val key = PALETTE_KEYS[i]
@@ -221,7 +222,7 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
         FallingPiece.load(
             services,
             kotlin.Array(PIECES.size * 2) { if (it % 2 == 0) PIECES[it / 2].key else PIECES[it / 2].phase2Key },
-            TextureAsset.BOSSES_1
+            MaverickTextureAsset.BOSSES_1
         )
         super.init()
         addComponent(defineAnimationsComponent())
@@ -361,7 +362,7 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
 
     private fun awaken() {
         attacksLeft = if (usesPhase2Rules()) 2 else 1
-        requestToPlaySound(SoundAsset.SHAKE_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.SHAKE_SOUND, false)
         val sweep = AWAKEN_FRAMES * if (usesPhase2Rules()) AWAKEN_FRAME_DUR_FAST else AWAKEN_FRAME_DUR
         val hold = if (usesPhase2Rules()) AWAKEN_HOLD_FAST else AWAKEN_HOLD
         setState(MoonHeadState.AWAKEN, sweep + hold)
@@ -482,7 +483,7 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
         if (state.equalsAny(MoonHeadState.AWAKEN, MoonHeadState.CRUMBLE)) return
         GameLogger.debug(TAG, "updatePhase(): phase 2")
         inPhase2 = true
-        requestToPlaySound(SoundAsset.SHAKE_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.SHAKE_SOUND, false)
     }
 
     private fun calculateBestArcMotion(): ArcMotion {
@@ -623,7 +624,7 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
                     val position = arcMotion.getMotionValue()
                     if (position == null || body.isSensing(BodySense.BODY_TOUCHING_BLOCK)) {
                         setState(MoonHeadState.CRUMBLE, CRUMBLE_DUR)
-                        requestToPlaySound(SoundAsset.BURST_SOUND, false)
+                        requestToPlaySound(MaverickSoundAsset.BURST_SOUND, false)
                         return@add
                     }
                     body.setCenter(position)

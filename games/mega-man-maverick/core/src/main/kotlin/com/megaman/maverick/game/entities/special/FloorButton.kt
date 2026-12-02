@@ -45,7 +45,7 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.blocks.PushableBlock
 import com.megaman.maverick.game.entities.feetFixture
@@ -154,12 +154,12 @@ class FloorButton(services: MegaServices) : Switch(services), IBodyEntity, ISpri
 
     override fun onFinishSwitchToDown() {
         GameLogger.debug(TAG, "onFinishSwitchToDown()")
-        requestToPlaySound(SoundAsset.BUTTON_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.BUTTON_SOUND, false)
     }
 
     override fun onFinishSwitchToUp() {
         GameLogger.debug(TAG, "onFinishSwitchToUp()")
-        requestToPlaySound(SoundAsset.BUTTON_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.BUTTON_SOUND, false)
     }
 
     override fun defineUpdatablesComponent(component: UpdatablesComponent) {

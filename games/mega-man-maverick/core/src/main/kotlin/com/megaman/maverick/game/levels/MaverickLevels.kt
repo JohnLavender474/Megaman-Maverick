@@ -4,7 +4,7 @@ import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.assets.MusicAsset
+import com.megaman.maverick.game.assets.MaverickMusicAsset
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.items.Item
 import com.megaman.maverick.game.entities.items.MaverickItems
@@ -34,7 +34,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.INTRO_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "IntroStage_v3.tmx",
-        music = MusicAsset.VINNYZ_INTRO_STAGE_MUSIC,
+        music = MaverickMusicAsset.VINNYZ_INTRO_STAGE_MUSIC,
         screenOnCompletion = RobotMasterLevelOnCompletion
     )
 
@@ -45,7 +45,7 @@ object MaverickLevels {
         mugshotAtlas = "FACES_1",
         mugshotRegion = "Timber Woman",
         tmxMapSource = "TimberWoman_16x14_v4.tmx",
-        music = MusicAsset.MEGA_QUEST_2_LEVEL_1_MUSIC,
+        music = MaverickMusicAsset.MEGA_QUEST_2_LEVEL_1_MUSIC,
         screenOnCompletion = RobotMasterLevelOnCompletion
     )
 
@@ -56,7 +56,7 @@ object MaverickLevels {
         mugshotAtlas = "FACES_1",
         mugshotRegion = "Moon Man",
         tmxMapSource = "MoonMan_16x14_v5.tmx",
-        music = MusicAsset.MMX5_DARK_DIZZY_MUSIC,
+        music = MaverickMusicAsset.MMX5_DARK_DIZZY_MUSIC,
         screenOnCompletion = RobotMasterLevelOnCompletion,
         hasLowGravity = true,
         isAirless = true
@@ -69,7 +69,7 @@ object MaverickLevels {
         mugshotAtlas = "FACES_1",
         mugshotRegion = "Rodent Man",
         tmxMapSource = "RodentMan_16x14.tmx",
-        music = MusicAsset.FAMITARD_OC_2_MUSIC,
+        music = MaverickMusicAsset.FAMITARD_OC_2_MUSIC,
         screenOnCompletion = RobotMasterLevelOnCompletion
     )
 
@@ -80,7 +80,7 @@ object MaverickLevels {
         mugshotAtlas = "FACES_1",
         mugshotRegion = "Desert Man",
         tmxMapSource = "DesertMan_16x14_v4.tmx",
-        music = MusicAsset.CODY_O_QUINN_BATTLE_MAN_MUSIC_INTRO,
+        music = MaverickMusicAsset.CODY_O_QUINN_BATTLE_MAN_MUSIC_INTRO,
         screenOnCompletion = RobotMasterLevelOnCompletion,
         heartTanksGiveLight = true
     )
@@ -92,7 +92,7 @@ object MaverickLevels {
         mugshotAtlas = "FACES_1",
         mugshotRegion = "Inferno Man",
         tmxMapSource = "InfernoMan_16x14_v3.tmx",
-        music = MusicAsset.INFERNO_MAN_INTRO_MUSIC,
+        music = MaverickMusicAsset.INFERNO_MAN_INTRO_MUSIC,
         screenOnCompletion = RobotMasterLevelOnCompletion
     )
 
@@ -103,7 +103,7 @@ object MaverickLevels {
         mugshotAtlas = "FACES_1",
         mugshotRegion = "Reactor Man",
         tmxMapSource = "ReactorMan_v3.tmx",
-        music = MusicAsset.FAMITARD_OC_1_MUSIC,
+        music = MaverickMusicAsset.FAMITARD_OC_1_MUSIC,
         screenOnCompletion = RobotMasterLevelOnCompletion
     )
 
@@ -114,7 +114,7 @@ object MaverickLevels {
         mugshotAtlas = "FACES_1",
         mugshotRegion = "Glacier Man",
         tmxMapSource = "GlacierMan_16x14_v2.tmx",
-        music = MusicAsset.VINNYZ_GLACIER_MUSIC,
+        music = MaverickMusicAsset.VINNYZ_GLACIER_MUSIC,
         screenOnCompletion = RobotMasterLevelOnCompletion
     )
 
@@ -125,7 +125,7 @@ object MaverickLevels {
         mugshotAtlas = "FACES_1",
         mugshotRegion = "Precious Woman",
         tmxMapSource = "PreciousWoman_v2.tmx",
-        music = MusicAsset.MMX2_CRYSTAL_SNAIL_MUSIC,
+        music = MaverickMusicAsset.MMX2_CRYSTAL_SNAIL_MUSIC,
         screenOnCompletion = RobotMasterLevelOnCompletion
     )
 
@@ -134,7 +134,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.WILY_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "WilyStage1_v2.tmx",
-        music = MusicAsset.MMX_SIGMA_FORTRESS_1_MUSIC,
+        music = MaverickMusicAsset.MMX_SIGMA_FORTRESS_1_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
@@ -143,7 +143,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.WILY_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "WilyStage2_v2.tmx",
-        music = MusicAsset.CYBERNETIC_FACTORY_MUSIC,
+        music = MaverickMusicAsset.CYBERNETIC_FACTORY_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
@@ -152,7 +152,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.WILY_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "WilyStage3_v4.tmx",
-        music = MusicAsset.MMX6_GATE_STAGE_MUSIC,
+        music = MaverickMusicAsset.MMX6_GATE_STAGE_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
@@ -161,7 +161,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.TEST_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "Test1.tmx",
-        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        music = MaverickMusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
@@ -170,7 +170,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.TEST_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "QuickRun.tmx",
-        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        music = MaverickMusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
@@ -179,7 +179,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.TEST_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest029.tmx",
-        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        music = MaverickMusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name },
         levelOverride = LevelOverride(
             loadout = LoadoutOverride(
@@ -193,7 +193,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.TEST_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest031.tmx",
-        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        music = MaverickMusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name },
         levelOverride = LevelOverride(
             loadout = LoadoutOverride(
@@ -207,7 +207,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.TEST_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest084.tmx",
-        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        music = MaverickMusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
@@ -216,7 +216,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.TEST_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest016.tmx",
-        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        music = MaverickMusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
@@ -225,7 +225,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.TEST_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest051.tmx",
-        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        music = MaverickMusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
@@ -234,7 +234,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.TEST_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest038.tmx",
-        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        music = MaverickMusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
@@ -243,7 +243,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.TEST_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest047.tmx",
-        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        music = MaverickMusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
@@ -252,7 +252,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.TEST_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest127.tmx",
-        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        music = MaverickMusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
@@ -261,7 +261,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.TEST_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest068.tmx",
-        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        music = MaverickMusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
@@ -269,7 +269,7 @@ object MaverickLevels {
         name = "REFACTOR_TEST_081",
         type = MaverickLevelTypes.TEST_LEVEL,
         tmxMapSource = "RefactorTest081.tmx",
-        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        music = MaverickMusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name },
         characters = setOf(MegamanXCharacter)
     )
@@ -278,7 +278,7 @@ object MaverickLevels {
         name = "REFACTOR_TEST_060",
         type = MaverickLevelTypes.TEST_LEVEL,
         tmxMapSource = "RefactorTest060.tmx",
-        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        music = MaverickMusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name },
         characters = setOf(MaverickCharacter.PROTOMAN)
     )
@@ -288,7 +288,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.TEST_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest134.tmx",
-        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        music = MaverickMusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
@@ -297,7 +297,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.TEST_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest137.tmx",
-        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        music = MaverickMusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
@@ -306,7 +306,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.TEST_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest079.tmx",
-        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        music = MaverickMusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
@@ -315,7 +315,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.TEST_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest045.tmx",
-        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        music = MaverickMusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
@@ -324,7 +324,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.TEST_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest077.tmx",
-        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        music = MaverickMusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
@@ -333,7 +333,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.TEST_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest078.tmx",
-        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        music = MaverickMusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
@@ -342,7 +342,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.TEST_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest109.tmx",
-        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        music = MaverickMusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
@@ -351,7 +351,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.TEST_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest178.tmx",
-        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        music = MaverickMusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
@@ -360,7 +360,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.TEST_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest182.tmx",
-        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        music = MaverickMusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
@@ -369,7 +369,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.TEST_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest183.tmx",
-        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        music = MaverickMusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
@@ -378,7 +378,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.TEST_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "RefactorTest191.tmx",
-        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        music = MaverickMusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
@@ -387,7 +387,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.TEST_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "FixTestSpawnerRearm.tmx",
-        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        music = MaverickMusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
@@ -396,7 +396,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.TEST_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "FixTestLavaDropCull.tmx",
-        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        music = MaverickMusicAsset.MM3_SNAKE_MAN_MUSIC,
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
@@ -413,7 +413,7 @@ object MaverickLevels {
         type = MaverickLevelTypes.EXTRA_LEVEL,
         characters = setOf(MaverickCharacter.MEGAMAN),
         tmxMapSource = "Gauntlet1_v2.tmx",
-        music = MusicAsset.MMX5_VOLT_KRAKEN_MUSIC,
+        music = MaverickMusicAsset.MMX5_VOLT_KRAKEN_MUSIC,
         screenOnCompletion = { ScreenEnum.EXTRAS_SCREEN.name },
         levelOverride = LevelOverride(
             loadout = LoadoutOverride(
@@ -436,7 +436,7 @@ object MaverickLevels {
     //     name = "GAUNTLET_2",
     //     type = MaverickLevelTypes.EXTRA_LEVEL,
     //     tmxMapSource = "Gauntlet2.tmx",
-    //     music = MusicAsset.MMX5_VOLT_KRAKEN_MUSIC,
+    //     music = MaverickMusicAsset.MMX5_VOLT_KRAKEN_MUSIC,
     //     screenOnCompletion = { ScreenEnum.EXTRAS_SCREEN.name },
     //     levelOverride = LevelOverride(
     //         loadout = LoadoutOverride(
@@ -454,7 +454,7 @@ object MaverickLevels {
     //     name = "RUMBLECADE_FACTORY",
     //     type = MaverickLevelTypes.EXTRA_LEVEL,
     //     tmxMapSource = "RumblecadeFactory.tmx",
-    //     music = MusicAsset.MMX5_VOLT_KRAKEN_MUSIC,
+    //     music = MaverickMusicAsset.MMX5_VOLT_KRAKEN_MUSIC,
     //     screenOnCompletion = { ScreenEnum.EXTRAS_SCREEN.name },
     //     levelOverride = LevelOverride(
     //         loadout = LoadoutOverride(

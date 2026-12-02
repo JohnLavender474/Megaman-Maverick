@@ -275,7 +275,7 @@ abstract class AbstractBoss(
                 val ass = when (val music = getProperty(ConstKeys.MUSIC)) {
                     null -> DEFAULT_BOSS_BATTLE_MUSIC
                     is IMusicAsset -> music
-                    is String -> MusicAsset.valueOf(music.uppercase())
+                    is String -> services.gameAssets.music(music)
                     else -> throw IllegalStateException("The music prop is not a music asset or a music name")
                 }
                 services.audio.playMusic(ass, ass.loop)

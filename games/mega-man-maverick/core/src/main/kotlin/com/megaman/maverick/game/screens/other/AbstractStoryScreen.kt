@@ -12,7 +12,7 @@ import com.maverick.game.engine.screens.BaseScreen
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.MusicAsset
+import com.megaman.maverick.game.assets.IMusicAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.controllers.MegaControllerButton
@@ -31,7 +31,7 @@ abstract class AbstractStoryScreen(protected val game: MegamanMaverickGame) : Ba
     protected open val doneDur = 1f
     protected open val lineSpacing = 1.5f
 
-    protected abstract val music: MusicAsset?
+    protected abstract val music: IMusicAsset?
     protected abstract val slides: OrderedMap<Array<String>, Float>
 
     protected abstract fun onCompletion()

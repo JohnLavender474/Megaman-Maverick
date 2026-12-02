@@ -32,6 +32,7 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.damage.DamageNegotiation
 import com.megaman.maverick.game.damage.IDamageNegotiator
@@ -425,7 +426,7 @@ class ElecDevil(services: MegaServices) : AbstractBoss(services), IStateable<Ele
     override fun onHealthPhaseStart(phase: Int) {
         GameLogger.debug(TAG, "onHealthPhaseStart(): phase=$phase")
         phaseFlashTimer.reset()
-        requestToPlaySound(SoundAsset.MM3_ELECTRIC_PULSE_SOUND, loop = false)
+        requestToPlaySound(MaverickSoundAsset.MM3_ELECTRIC_PULSE_SOUND, loop = false)
         if (phase == 2) powerDownGenerators()
     }
 
@@ -484,7 +485,7 @@ class ElecDevil(services: MegaServices) : AbstractBoss(services), IStateable<Ele
                 if (clawTimer.isFinished()) {
                     claw!!.fire()
                     clawPhase = ClawPhase.OUT
-                    requestToPlaySound(SoundAsset.MM3_ELECTRIC_SAW_SOUND, loop = false)
+                    requestToPlaySound(MaverickSoundAsset.MM3_ELECTRIC_SAW_SOUND, loop = false)
                 }
             }
 
@@ -1013,7 +1014,7 @@ class ElecDevil(services: MegaServices) : AbstractBoss(services), IStateable<Ele
         eyeSpreadTime += delta
         while (eyeSpreadShotsFired < eyeSpreadShots && eyeSpreadTime >= eyeSpreadShotsFired * eyeSpreadGap) {
             spawnElecBall(GameObjectPools.fetch(Vector2::class).set(eyeSpreadTargets[eyeSpreadShotsFired]))
-            if (eyeSpreadGap > 0f || eyeSpreadShotsFired == 0) requestToPlaySound(SoundAsset.VOLT_SOUND, loop = false)
+            if (eyeSpreadGap > 0f || eyeSpreadShotsFired == 0) requestToPlaySound(MaverickSoundAsset.VOLT_SOUND, loop = false)
             eyeSpreadShotsFired++
         }
     }

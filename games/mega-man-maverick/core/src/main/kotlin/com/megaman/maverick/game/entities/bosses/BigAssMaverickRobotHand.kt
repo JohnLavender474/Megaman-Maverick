@@ -43,6 +43,7 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
@@ -373,7 +374,7 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
         val offset = ArenaPerimeter.offsetOf(owner!!.arena, slamPlan.hit, slamPlan.surface)
         shockWaves.start(offset, -1f, attackTuning.waveLife)
         shockWaves.start(offset, 1f, attackTuning.waveLife)
-        requestToPlaySound(SoundAsset.POUND_SOUND, loop = false)
+        requestToPlaySound(MaverickSoundAsset.POUND_SOUND, loop = false)
         services.events.submitEvent(
             Event(
                 EventType.SHAKE_CAM, props(
@@ -390,7 +391,7 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
     private fun spawnPillar(offset: Float) {
         val point = GameObjectPools.fetch(Vector2::class)
         val side = ArenaPerimeter.pointAt(owner!!.arena, offset, point)
-        requestToPlaySound(SoundAsset.SHOCK_WAVE_HIT_SOUND, loop = false)
+        requestToPlaySound(MaverickSoundAsset.SHOCK_WAVE_HIT_SOUND, loop = false)
         val pillar = MegaEntityFactory.fetch(BigAssMaverickRobotOrbExplosion::class)!!
         pillar.spawn(
             props(
@@ -599,7 +600,7 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
                     if (!bounced) {
                         bounced = true
                         body.physics.velocity.set(0f, DEFEAT_BOUNCE * ConstVals.PPM)
-                        requestToPlaySound(SoundAsset.SMB3_THWOMP_SOUND, loop = false)
+                        requestToPlaySound(MaverickSoundAsset.SMB3_THWOMP_SOUND, loop = false)
                     } else body.physics.velocity.setZero()
                 }
             } else {

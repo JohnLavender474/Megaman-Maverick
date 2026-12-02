@@ -44,7 +44,7 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
@@ -116,7 +116,7 @@ class LaserBeamer(services: MegaServices) : MegaGameEntity(services), ISpritesEn
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) SKINS.forEach { skin ->
             val name = if (skin == SpriteSkin.DEFAULT) TAG else skin.regionName(TAG, TAG)
-            regions.put(skin, services.assets.getTextureRegion(TextureAsset.HAZARDS_1.source, name))
+            regions.put(skin, services.assets.getTextureRegion(MaverickTextureAsset.HAZARDS_1.source, name))
         }
         super.init()
         addComponent(AudioComponent())

@@ -35,7 +35,7 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.SoundAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.ITeleporterEntity
@@ -247,7 +247,7 @@ class PortalHopper(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             if (timer.isFinished()) {
                 GameLogger.debug(TAG, "update(): thisKey=$thisKey, timer finished")
 
-                requestToPlaySound(SoundAsset.FLOATING_PORTAL_SOUND, false)
+                requestToPlaySound(MaverickSoundAsset.FLOATING_PORTAL_SOUND, false)
 
                 entity.endTeleport()
 

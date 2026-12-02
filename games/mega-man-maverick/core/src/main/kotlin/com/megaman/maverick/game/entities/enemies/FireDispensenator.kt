@@ -44,7 +44,7 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.damage.dmgNeg
 import com.megaman.maverick.game.entities.MegaEntityFactory
@@ -268,6 +268,6 @@ class FireDispensenator(services: MegaServices) : AbstractEnemy(services, size =
             )
         )
 
-        requestToPlaySound(SoundAsset.ATOMIC_FIRE_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.ATOMIC_FIRE_SOUND, false)
     }
 }

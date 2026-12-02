@@ -38,8 +38,9 @@ import com.maverick.game.engine.world.body.BodyType
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
@@ -81,7 +82,7 @@ class WanaanLauncher(services: MegaServices) : AbstractHealthEntity(services), I
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.HAZARDS_1.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.HAZARDS_1.source)
             SKINS.forEach { skin ->
                 gdxArrayOf("launcher", "bust").forEach { key ->
                     val name = skin.regionName(TAG, key)
@@ -242,7 +243,7 @@ class WanaanLauncher(services: MegaServices) : AbstractHealthEntity(services), I
         }
         wanaan!!.goingUpward = true
 
-        requestToPlaySound(SoundAsset.CHOMP_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.CHOMP_SOUND, false)
     }
 
     override fun getType() = EntityType.HAZARD

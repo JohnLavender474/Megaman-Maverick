@@ -28,8 +28,8 @@ import com.maverick.game.engine.world.body.BodyType
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.IHazard
@@ -62,7 +62,7 @@ class BulletBillLauncher(services: MegaServices) : MegaGameEntity(services), IBo
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (region == null) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.SMB3_ENEMIES.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.SMB3_ENEMIES.source)
             region = atlas.findRegion("${BulletBill.TAG}/launcher")
         }
         super.init()
@@ -158,7 +158,7 @@ class BulletBillLauncher(services: MegaServices) : MegaGameEntity(services), IBo
             )
         )
 
-        requestToPlaySound(SoundAsset.SMB3_THWOMP_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.SMB3_THWOMP_SOUND, false)
     }
 
     override fun getType() = EntityType.HAZARD

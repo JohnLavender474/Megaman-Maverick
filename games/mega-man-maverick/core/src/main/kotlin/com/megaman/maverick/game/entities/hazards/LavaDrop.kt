@@ -36,8 +36,8 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.IHazard
@@ -74,7 +74,7 @@ class LavaDrop(services: MegaServices) : MegaGameEntity(services), IDamagerEntit
     override fun init(vararg params: Any) {
         super.init()
         if (fallingRegion == null || splatRegion == null) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.HAZARDS_1.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.HAZARDS_1.source)
             fallingRegion = atlas.findRegion("LavaDrop/Falling")
             splatRegion = atlas.findRegion("LavaDrop/Landed")
         }

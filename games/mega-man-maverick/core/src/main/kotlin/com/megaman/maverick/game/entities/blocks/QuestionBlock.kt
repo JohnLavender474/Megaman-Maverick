@@ -32,8 +32,8 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.items.MaverickItems
@@ -81,7 +81,7 @@ class QuestionBlock(services: MegaServices) : Block(services), ISpritesEntity, I
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.SMB3_BLOCKS.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.SMB3_BLOCKS.source)
             AnimationUtils.loadRegions(TAG, atlas, animDefs.keys(), regions)
         }
         super.init()
@@ -192,7 +192,7 @@ class QuestionBlock(services: MegaServices) : Block(services), ISpritesEntity, I
                 val coins = services.levelState.coins
                 services.levelState.coins = coins + 1
 
-                services.audio.playSound(SoundAsset.SMB3_COIN_SOUND, false)
+                services.audio.playSound(MaverickSoundAsset.SMB3_COIN_SOUND, false)
 
                 return coin
             }

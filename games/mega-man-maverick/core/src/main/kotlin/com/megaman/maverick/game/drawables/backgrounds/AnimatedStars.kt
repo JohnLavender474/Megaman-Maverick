@@ -4,7 +4,7 @@ import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 
 class AnimatedStars(
     game: MegamanMaverickGame,
@@ -16,7 +16,7 @@ class AnimatedStars(
     "AnimatedStars",
     start.x - (ROWS * ConstVals.PPM) / 2f,
     start.y - (COLS * ConstVals.PPM) / 2f,
-    game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_1.source, "AnimatedStarsBG"),
+    game.assets.getTextureRegion(MaverickTextureAsset.BACKGROUNDS_1.source, "AnimatedStarsBG"),
     width,
     height,
     ROWS,

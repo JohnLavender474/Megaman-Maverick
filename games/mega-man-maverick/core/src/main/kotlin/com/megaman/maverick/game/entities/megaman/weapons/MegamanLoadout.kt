@@ -9,6 +9,8 @@ import com.maverick.game.engine.common.extensions.orderedMapOf
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.drawables.sprites.containsRegion
 import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.assets.ITextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.components.RUN_AXE_HOLD_KEY
@@ -25,7 +27,7 @@ private const val GET_WEAPON_REGION_PREFIX = "megaman"
 
 private fun weaponWithLook(
     weapon: WeaponDef<Megaman>,
-    atlas: TextureAsset,
+    atlas: ITextureAsset,
     shootKey: ((Megaman, String) -> String)? = null,
     airDashKey: String = "airdash",
     jumpDownChargeKeys: Boolean = false,
@@ -65,13 +67,13 @@ private fun rodentClawsShootKey(megaman: Megaman, baseKey: String): String {
 val MEGAMAN_LOADOUT: CharacterLoadout<Megaman> = CharacterLoadout(
     looksInSelectOrder = orderedMapOf(
         weaponWithLook(MegamanWeapons.MEGA_BUSTER, TextureAsset.MEGAMAN_BUSTER, jumpDownChargeKeys = true),
-        weaponWithLook(MegamanWeapons.FRIGID_SHOT, TextureAsset.MEGAMAN_ICE_CUBE, hudBitRegion = ConstKeys.ICE),
-        weaponWithLook(MegamanWeapons.INFERNAL_BARRAGE, TextureAsset.MEGAMAN_MAGMA_WAVE, hudBitRegion = ConstKeys.FIRE),
-        weaponWithLook(MegamanWeapons.MOON_SCYTHES, TextureAsset.MEGAMAN_MOON_SCYTHE, hudBitRegion = ConstKeys.MOON),
-        weaponWithLook(MegamanWeapons.PRECIOUS_GUARD, TextureAsset.MEGAMAN_PRECIOUS_GUARD, hudBitRegion = "precious"),
+        weaponWithLook(MegamanWeapons.FRIGID_SHOT, MaverickTextureAsset.MEGAMAN_ICE_CUBE, hudBitRegion = ConstKeys.ICE),
+        weaponWithLook(MegamanWeapons.INFERNAL_BARRAGE, MaverickTextureAsset.MEGAMAN_MAGMA_WAVE, hudBitRegion = ConstKeys.FIRE),
+        weaponWithLook(MegamanWeapons.MOON_SCYTHES, MaverickTextureAsset.MEGAMAN_MOON_SCYTHE, hudBitRegion = ConstKeys.MOON),
+        weaponWithLook(MegamanWeapons.PRECIOUS_GUARD, MaverickTextureAsset.MEGAMAN_PRECIOUS_GUARD, hudBitRegion = "precious"),
         weaponWithLook(
             MegamanWeapons.AXE_SWINGER,
-            TextureAsset.MEGAMAN_AXE_THROW,
+            MaverickTextureAsset.MEGAMAN_AXE_THROW,
             shootKey = { megaman, baseKey ->
                 if (baseKey == "run" && megaman.holdingAxe) RUN_AXE_HOLD_KEY else "${baseKey}_axe_throw"
             },
@@ -80,7 +82,7 @@ val MEGAMAN_LOADOUT: CharacterLoadout<Megaman> = CharacterLoadout(
         ),
         weaponWithLook(
             MegamanWeapons.NEEDLE_SPIN,
-            TextureAsset.MEGAMAN_NEEDLE_SPIN,
+            MaverickTextureAsset.MEGAMAN_NEEDLE_SPIN,
             shootKey = { _, _ -> "needle_spin" },
             trailWhileFiring = TrailWhileFiring.NONE,
             showsTornadoWhileFiring = true,
@@ -88,7 +90,7 @@ val MEGAMAN_LOADOUT: CharacterLoadout<Megaman> = CharacterLoadout(
         ),
         weaponWithLook(
             MegamanWeapons.RODENT_CLAWS,
-            TextureAsset.MEGAMAN_RATTY_CLAWS,
+            MaverickTextureAsset.MEGAMAN_RATTY_CLAWS,
             shootKey = ::rodentClawsShootKey,
             trailWhileFiring = TrailWhileFiring.PLAIN_KEY,
             restartsSameKeyOnPress = true,
@@ -96,13 +98,13 @@ val MEGAMAN_LOADOUT: CharacterLoadout<Megaman> = CharacterLoadout(
         ),
         weaponWithLook(
             MegamanWeapons.REACTOR_SHOT,
-            TextureAsset.MEGAMAN_REACTOR_SHOT,
+            MaverickTextureAsset.MEGAMAN_REACTOR_SHOT,
             jumpDownChargeKeys = true,
             hudBitRegion = "reactor"
         ),
         weaponWithLook(
             MegamanWeapons.RUSH_JET,
-            TextureAsset.MEGAMAN_RUSH_JETPACK,
+            MaverickTextureAsset.MEGAMAN_RUSH_JETPACK,
             airDashKey = "jetpack_airdash",
             hudBitRegion = "rush_jet"
         )

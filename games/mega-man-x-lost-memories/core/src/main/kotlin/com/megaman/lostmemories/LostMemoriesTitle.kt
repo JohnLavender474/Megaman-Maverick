@@ -12,6 +12,8 @@ import com.maverick.game.engine.common.objects.GamePair
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.screens.IScreen
+import com.megaman.lostmemories.assets.LostMemoriesMusicAsset
+import com.megaman.lostmemories.assets.LostMemoriesTextureAsset
 import com.megaman.lostmemories.entities.bosses.MockBossA
 import com.megaman.lostmemories.entities.bosses.MockBossB
 import com.megaman.lostmemories.entities.items.LostMemoriesItems
@@ -22,6 +24,7 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.assets.IMusicAsset
 import com.megaman.maverick.game.assets.MusicAsset
+import com.megaman.maverick.game.assets.TitleAssets
 import com.megaman.maverick.game.damage.DamageNegotiation
 import com.megaman.maverick.game.drawables.backgrounds.Background
 import com.megaman.maverick.game.entities.EntityClassResolver
@@ -52,13 +55,18 @@ object LostMemoriesTitle : IGameTitle {
 
     override val itemDefs: Array<ItemDef> = LostMemoriesItems.ALL
 
+    override val assets = TitleAssets(
+        textures = gdxArrayOf(*LostMemoriesTextureAsset.entries.toTypedArray()),
+        music = gdxArrayOf(*LostMemoriesMusicAsset.entries.toTypedArray())
+    )
+
     override val playerCharacters: Array<IPlayerCharacter> = gdxArrayOf(MegamanXCharacter)
 
     override val coopCharacter: IPlayerCharacter? = null
 
     override val stageBossFightMusic = objectMapOf<String, IMusicAsset>(
         MockBossA.TAG pairTo MusicAsset.MMX6_BOSS_FIGHT_MUSIC,
-        MockBossB.TAG pairTo MusicAsset.MMX5_BOSS_FIGHT_MUSIC
+        MockBossB.TAG pairTo LostMemoriesMusicAsset.MMX5_BOSS_FIGHT_MUSIC
     )
 
     override val finalBossFightMusic = ObjectMap<String, IMusicAsset>()

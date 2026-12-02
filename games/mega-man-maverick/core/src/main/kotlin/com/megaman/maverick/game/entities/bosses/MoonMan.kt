@@ -47,8 +47,9 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.damage.dmgNeg
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.state.BossPhase
@@ -192,7 +193,7 @@ class MoonMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntity,
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.BOSSES_2.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.BOSSES_2.source)
             ANIM_DEFS.keys().forEach { key ->
                 val atlasKey = "${TAG}/${key}"
                 when {
@@ -685,7 +686,7 @@ class MoonMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntity,
             scythes.add(scythe)
         }
 
-        requestToPlaySound(SoundAsset.WHIP_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.WHIP_SOUND, false)
     }
 
     private fun shootStar() {
@@ -709,7 +710,7 @@ class MoonMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntity,
             )
         )
 
-        requestToPlaySound(SoundAsset.SOLAR_BLAZE_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.SOLAR_BLAZE_SOUND, false)
     }
 
     private fun spawnAsteroid() {

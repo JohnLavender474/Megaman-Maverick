@@ -29,9 +29,9 @@ import com.maverick.game.engine.players.forEach
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
+import com.megaman.maverick.game.assets.ITextureAsset
 import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.screens.levels.PlayerBeamValues
 import com.megaman.maverick.game.players.weapons
 import com.megaman.maverick.game.entities.state.PlayPhase
@@ -53,8 +53,8 @@ class EndLevelEventHandler(private val game: MegamanMaverickGame) : Initializabl
         private const val BEAM_TRANS_DUR = 0.2f
         private const val BEAM_END_DUR = 0.5f
 
-        private val BEAM_REGIONS = ObjectMap<TextureAsset, TextureRegion>()
-        private val BEAM_TRANS_ANIMS = ObjectMap<TextureAsset, Animation>()
+        private val BEAM_REGIONS = ObjectMap<ITextureAsset, TextureRegion>()
+        private val BEAM_TRANS_ANIMS = ObjectMap<ITextureAsset, Animation>()
 
         private val NO_WEAPONS_BEAM_ATLAS = PlayerBeamValues.NO_WEAPONS_BEAM_ATLAS
     }
@@ -86,7 +86,7 @@ class EndLevelEventHandler(private val game: MegamanMaverickGame) : Initializabl
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (!initialized) {
-            fun loadBeam(key: TextureAsset) {
+            fun loadBeam(key: ITextureAsset) {
                 if (BEAM_REGIONS.containsKey(key)) return
                 val atlas = game.assets.getTextureAtlas(key.source)
                 atlas.findRegion(ConstKeys.BEAM)?.let { BEAM_REGIONS.put(key, it) }

@@ -7,7 +7,7 @@ import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.utils.extensions.getCenter
 
 class DesertCanyon(game: MegamanMaverickGame, it: RectangleMapObject) : Background(
@@ -15,7 +15,7 @@ class DesertCanyon(game: MegamanMaverickGame, it: RectangleMapObject) : Backgrou
     "DesertCanyon",
     it.rectangle.x,
     it.rectangle.y,
-    game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_6.source, "Desert/Canyon"),
+    game.assets.getTextureRegion(MaverickTextureAsset.BACKGROUNDS_6.source, "Desert/Canyon"),
     it.rectangle.width,
     it.rectangle.height,
     rows = 1,

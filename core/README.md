@@ -22,7 +22,9 @@ flowchart TD
 - The base classes of entities (`entities/contracts/`), the factories, the contact rules and the damage tables.
 - The entities, players and levels that 2 or more games use (`MegaPlayer`, `MegamanX` and `MegamanXCharacter`,
   blocks, gates, the X6 content, `SharedLevels`).
-- The asset enums (`TextureAsset`, `SoundAsset`, `MusicAsset`): a title cannot add its own assets yet.
+- The shared asset enums (`TextureAsset`, `SoundAsset`, `MusicAsset`: only the entries that shared code names), the
+  asset interfaces, `TitleAssets` and `GameAssets`; each title adds its own assets (`IGameTitle.assets`, see
+  `assets/README.md`).
 - The test harness that the game modules reuse: `testServices()`, `EntityClassScan` and `entityConstructorsSpec`
   (`src/test/`), and `entityInitSmokeSpec` (`src/smokeTest/`).
 

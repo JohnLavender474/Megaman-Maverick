@@ -40,8 +40,9 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.state.BossPhase
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.blocks.Block
@@ -104,7 +105,7 @@ class SigmaRatClaw(services: MegaServices) : AbstractEnemy(services), IChildEnti
 
     override fun init(vararg params: Any) {
         if (closedRegion == null || openRegion == null || shockRegion == null) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.BOSSES_1.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.BOSSES_1.source)
             closedRegion = atlas.findRegion("SigmaRat/ClawClosed")
             openRegion = atlas.findRegion("SigmaRat/ClawOpen")
             shockRegion = atlas.findRegion("SigmaRat/ClawFlash")
@@ -198,7 +199,7 @@ class SigmaRatClaw(services: MegaServices) : AbstractEnemy(services), IChildEnti
             )
         )
 
-        requestToPlaySound(SoundAsset.BURST_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.BURST_SOUND, false)
 
         shockBall!!.launch(
             targetPlayer.body.getCenter().sub(body.getCenter()).nor().scl(SHOCK_VELOCITY_Y * ConstVals.PPM)

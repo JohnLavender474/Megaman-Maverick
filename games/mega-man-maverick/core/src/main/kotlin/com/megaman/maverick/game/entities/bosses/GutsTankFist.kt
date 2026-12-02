@@ -39,8 +39,9 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.damage.IDamageNegotiator
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.GutsTank.GutsTankAttackState
@@ -121,7 +122,7 @@ class GutsTankFist(services: MegaServices) : AbstractEnemy(services, dmgDuration
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (launchedRegion == null || fistRegion == null) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.BOSSES_1.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.BOSSES_1.source)
             fistRegion = atlas.findRegion("${GutsTank.TAG}/fist")
             launchedRegion = atlas.findRegion("${GutsTank.TAG}/fist_launched")
         }
@@ -198,7 +199,7 @@ class GutsTankFist(services: MegaServices) : AbstractEnemy(services, dmgDuration
                             .scl(LAUNCH_DIST * ConstVals.PPM)
                         target.set(body.getCenter().add(direction))
 
-                        requestToPlaySound(SoundAsset.BURST_SOUND, false)
+                        requestToPlaySound(MaverickSoundAsset.BURST_SOUND, false)
                     }
 
                     val speed = when {

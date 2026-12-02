@@ -15,9 +15,6 @@ import com.maverick.game.engine.drawables.fonts.BitmapFontHandle
 import com.maverick.game.engine.screens.BaseScreen
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.MusicAsset
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.drawables.backgrounds.ScrollingStars
 import com.megaman.maverick.game.utils.MegaUtilMethods.getDefaultFontSize
 import com.megaman.maverick.game.utils.extensions.getDefaultCameraPosition
@@ -129,7 +126,7 @@ class temp_BossIntroScreen(private val game: MegamanMaverickGame) : BaseScreen()
 
         uiCam.position.set(getDefaultCameraPosition())
 
-        audioMan.playMusic(MusicAsset.MM2_BOSS_INTRO_MUSIC, false)
+        audioMan.playMusic(MaverickMusicAsset.MM2_BOSS_INTRO_MUSIC, false)
     }
 
     override fun render(delta: Float) {

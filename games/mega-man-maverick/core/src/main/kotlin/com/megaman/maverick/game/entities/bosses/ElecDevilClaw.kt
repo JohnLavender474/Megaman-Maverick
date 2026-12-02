@@ -35,8 +35,8 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.bosses.elecdevil.LiveWireArcSprites
 import com.megaman.maverick.game.entities.contracts.IOwnable
@@ -98,7 +98,7 @@ class ElecDevilClaw(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (region == null)
-            region = services.assets.getTextureRegion(TextureAsset.BOSSES_4.source, "${ElecDevil.TAG}/claw")
+            region = services.assets.getTextureRegion(MaverickTextureAsset.BOSSES_4.source, "${ElecDevil.TAG}/claw")
         LiveWireArcSprites.loadRegions(services.assets)
         super.init()
         addComponent(defineBodyComponent())

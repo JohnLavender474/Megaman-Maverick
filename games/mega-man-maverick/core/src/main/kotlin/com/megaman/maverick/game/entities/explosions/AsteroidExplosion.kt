@@ -38,7 +38,7 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.IOwnable
@@ -95,8 +95,8 @@ class AsteroidExplosion(services: MegaServices) : MegaGameEntity(services), IBod
         val sound = spawnProps.getOrDefault(ConstKeys.SOUND, true, Boolean::class)
         if (sound &&
             overlapsGameCamera() &&
-            !services.audio.isSoundPlaying(SoundAsset.ASTEROID_EXPLODE_SOUND)
-        ) requestToPlaySound(SoundAsset.ASTEROID_EXPLODE_SOUND, false)
+            !services.audio.isSoundPlaying(MaverickSoundAsset.ASTEROID_EXPLODE_SOUND)
+        ) requestToPlaySound(MaverickSoundAsset.ASTEROID_EXPLODE_SOUND, false)
 
         damager = spawnProps.getOrDefault(ConstKeys.DAMAGER, false, Boolean::class)
     }

@@ -40,7 +40,7 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
@@ -170,7 +170,7 @@ class GravityBlock(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             if (block == innerBlock) return@hitByBlock
 
             if (services.gameCamera.getRotatedBounds().overlaps(body.getBounds()))
-                requestToPlaySound(SoundAsset.POUND_SOUND, false)
+                requestToPlaySound(MaverickSoundAsset.POUND_SOUND, false)
         }
         feetFixture.offsetFromBodyAttachment.y = -body.getHeight() / 2f
         body.addFixture(feetFixture)

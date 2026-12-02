@@ -35,8 +35,8 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.contracts.IProjectileEntity
@@ -80,7 +80,7 @@ class Snowhead(services: MegaServices) : AbstractProjectile(services), IAnimated
 
     override fun init(vararg params: Any) {
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.PROJECTILES_2.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.PROJECTILES_2.source)
             animDefs.keys().forEach { key ->
                 val region = atlas.findRegion("$TAG/$key")
                 regions.put(key, region)
@@ -144,7 +144,7 @@ class Snowhead(services: MegaServices) : AbstractProjectile(services), IAnimated
 
         tempSnowballsArray.clear()
 
-        if (overlapsGameCamera()) services.audio.playSound(SoundAsset.CHILL_SHOOT_SOUND, false)
+        if (overlapsGameCamera()) services.audio.playSound(MaverickSoundAsset.CHILL_SHOOT_SOUND, false)
     }
 
     override fun explodeAndDie(vararg params: Any?) {

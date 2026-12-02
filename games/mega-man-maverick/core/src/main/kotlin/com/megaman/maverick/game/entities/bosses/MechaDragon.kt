@@ -49,8 +49,8 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.damage.dmgNeg
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.MegaEntityFactory
@@ -230,7 +230,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.MECHA_DRAGON.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.MECHA_DRAGON.source)
             animDefs.keys().forEach { key -> regions.put(key, atlas.findRegion("$TAG/$key")) }
         }
         if (stateTimers.isEmpty) stateTimers.putAll(
@@ -387,7 +387,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
             if (!panic && currentState != MechaDragonState.INIT && getHealthRatio() <= PANIC_HEALTH_RATIO) {
                 GameLogger.debug(TAG, "update(): panic")
                 panic = true
-                requestToPlaySound(SoundAsset.MM2_MECHA_DRAGON_SOUND, false)
+                requestToPlaySound(MaverickSoundAsset.MM2_MECHA_DRAGON_SOUND, false)
             }
 
             when (currentState) {
@@ -400,7 +400,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
                     body.physics.velocity.setZero()
 
                     val stateTimer = stateTimers[MechaDragonState.INIT]
-                    if (stateTimer.isAtBeginning()) requestToPlaySound(SoundAsset.MM2_MECHA_DRAGON_SOUND, false)
+                    if (stateTimer.isAtBeginning()) requestToPlaySound(MaverickSoundAsset.MM2_MECHA_DRAGON_SOUND, false)
                     stateTimer.update(delta)
                     if (stateTimer.isFinished()) stateMachine.next()
                 }
@@ -472,7 +472,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
                             chargeFireDelay.resetDuration(
                                 if (services.gameState.hardMode) CHARGE_FIRE_GAP_HARD else CHARGE_FIRE_GAP
                             )
-                            requestToPlaySound(SoundAsset.MM2_MECHA_DRAGON_SOUND, false)
+                            requestToPlaySound(MaverickSoundAsset.MM2_MECHA_DRAGON_SOUND, false)
                         }
                     }
 
@@ -833,7 +833,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
             )
         )
 
-        requestToPlaySound(SoundAsset.MM2_MECHA_DRAGON_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.MM2_MECHA_DRAGON_SOUND, false)
     }
 
     private fun updateFacingByRoomSide(roomSide: RoomSide) {

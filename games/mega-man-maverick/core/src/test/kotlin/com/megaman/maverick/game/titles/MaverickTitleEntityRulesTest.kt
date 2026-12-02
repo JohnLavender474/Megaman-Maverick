@@ -4,7 +4,7 @@ import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.enums.Size
 import com.maverick.game.engine.common.objects.Properties
 import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.assets.MusicAsset
+import com.megaman.maverick.game.assets.MaverickMusicAsset
 import com.megaman.maverick.game.damage.DamageNegotiation
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.bosses.GutsTank
@@ -70,7 +70,7 @@ class MaverickTitleEntityRulesTest : DescribeSpec({
             val plan = FightPlans.find(
                 GutsTank.TAG, Properties(), MaverickTitle.stageBossFightMusic, MaverickTitle.finalBossFightMusic
             )
-            plan.music shouldBe MusicAsset.MMX6_SIGMA_2_BATTLE_INTRO_MUSIC
+            plan.music shouldBe MaverickMusicAsset.MMX6_SIGMA_2_BATTLE_INTRO_MUSIC
         }
     }
 })

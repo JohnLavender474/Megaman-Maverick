@@ -27,8 +27,8 @@ import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
 import com.megaman.maverick.game.world.body.BodyComponentCreator
@@ -56,9 +56,9 @@ class TimberWalkerLog(services: MegaServices) : AbstractProjectile(services) {
     override fun init(vararg params: Any) {
         if (spinRegions.isEmpty) {
             for (i in 1..4) spinRegions.add(
-                services.assets.getTextureRegion(TextureAsset.TIMBER_WALKER.source, "$TAG/spin_$i")
+                services.assets.getTextureRegion(MaverickTextureAsset.TIMBER_WALKER.source, "$TAG/spin_$i")
             )
-            breakRegion = services.assets.getTextureRegion(TextureAsset.TIMBER_WALKER.source, "$TAG/break")
+            breakRegion = services.assets.getTextureRegion(MaverickTextureAsset.TIMBER_WALKER.source, "$TAG/break")
         }
         super.init()
         spin = Animation(spinRegions, SPIN_FRAME_DUR, loop = true)

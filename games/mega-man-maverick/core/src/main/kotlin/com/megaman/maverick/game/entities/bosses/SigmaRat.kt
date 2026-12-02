@@ -33,8 +33,8 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.damage.IDamageNegotiator
 import com.megaman.maverick.game.entities.state.BossPhase
 import com.megaman.maverick.game.entities.EntityType
@@ -151,7 +151,7 @@ class SigmaRat(services: MegaServices) : AbstractBoss(services, size = Size.LARG
 
     override fun init(vararg params: Any) {
         if (bodyRegion == null || bodyDamagedRegion == null || bodyTittyShootRegion == null || bodyTittyShootDamagedRegion == null) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.BOSSES_1.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.BOSSES_1.source)
             bodyRegion = atlas.findRegion("SigmaRat/Body")
             bodyDamagedRegion = atlas.findRegion("SigmaRat/BodyDamaged")
             bodyTittyShootRegion = atlas.findRegion("SigmaRat/BodyTittyShoot")

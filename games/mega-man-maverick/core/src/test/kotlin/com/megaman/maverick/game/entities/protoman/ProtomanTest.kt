@@ -8,6 +8,7 @@ import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.world.body.Fixture
 import com.maverick.game.engine.world.body.IFixture
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.decorations.WhiteBurst
 import com.megaman.maverick.game.entities.blocks.SabreBlock
 import com.megaman.maverick.game.entities.bosses.BigAssMaverickRobot
@@ -89,7 +90,6 @@ import com.maverick.game.engine.locks.isLocked
 import com.badlogic.gdx.utils.ObjectSet
 import com.megaman.maverick.game.weapons.MegaChargeStatus
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.objects.props
 import com.megaman.maverick.game.events.EventType
@@ -629,7 +629,7 @@ class ProtomanTest : DescribeSpec({
             val sabre = PlayerSabre(
                 proto, SabreParams(
                     moves = objectMapOf(SabreState.FLOOR pairTo gdxArrayOf(ProtomanSabreMoves.SLASH_1)),
-                    atlas = TextureAsset.PROTOMAN,
+                    atlas = MaverickTextureAsset.PROTOMAN,
                     spriteSize = ProtomanValues.SPRITE_SIZE,
                     artPxPerBodyFrame = 48,
                     sound = SoundAsset.WHIP_V2_SOUND,

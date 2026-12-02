@@ -47,8 +47,9 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.damage.DamageNegotiation
 import com.megaman.maverick.game.damage.IDamageNegotiator
 import com.megaman.maverick.game.damage.dmgNeg
@@ -440,7 +441,7 @@ class ReactorMonkey(services: MegaServices) :
 
     override fun init(vararg params: Any) {
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.REACTOR_MONKEY.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.REACTOR_MONKEY.source)
             gdxArrayOf(
                 "stand",
                 "stand_damaged",
@@ -466,12 +467,12 @@ class ReactorMonkey(services: MegaServices) :
                 val region = atlas.findRegion("$TAG/$key")
                 regions.put(key, region)
             }
-            val tellsAtlas = services.assets.getTextureAtlas(TextureAsset.REACTOR_MONKEY_2.source)
+            val tellsAtlas = services.assets.getTextureAtlas(MaverickTextureAsset.REACTOR_MONKEY_2.source)
             for (i in 0 until TELL_REGION_KEYS.size) {
                 val key = TELL_REGION_KEYS[i]
                 regions.put(key, tellsAtlas.findRegion("$TAG/$key"))
             }
-            val deathAtlas = services.assets.getTextureAtlas(TextureAsset.REACTOR_MONKEY_3.source)
+            val deathAtlas = services.assets.getTextureAtlas(MaverickTextureAsset.REACTOR_MONKEY_3.source)
             regions.put("blow_apart", deathAtlas.findRegion("$TAG/blow_apart"))
             regions.put("blast", deathAtlas.findRegion("$TAG/blast"))
         }
@@ -574,7 +575,7 @@ class ReactorMonkey(services: MegaServices) :
                 introTimer.update(delta)
                 if (!introRoared && introTimer.time >= INTRO_ROAR_SOUND_TIME) {
                     introRoared = true
-                    requestToPlaySound(SoundAsset.REACTOR_MONKEY_ROAR_SOUND, false)
+                    requestToPlaySound(MaverickSoundAsset.REACTOR_MONKEY_ROAR_SOUND, false)
                 }
                 if (introTimer.isFinished()) state = ReactorMonkeyState.STAND
             }
@@ -927,13 +928,13 @@ class ReactorMonkey(services: MegaServices) :
 
         if (!madBeatRoared && time >= CHEST_BEAT_ROAR_TIME) {
             madBeatRoared = true
-            requestToPlaySound(SoundAsset.REACTOR_MONKEY_ROAR_SOUND, false)
+            requestToPlaySound(MaverickSoundAsset.REACTOR_MONKEY_ROAR_SOUND, false)
         }
 
         while (madBeatHitIndex < chestBeatHitTimes.size && time >= chestBeatHitTimes[madBeatHitIndex]) {
             madBeatHitIndex++
             shakeCamera(CHEST_BEAT_SHAKE_DUR, CHEST_BEAT_SHAKE_INTERVAL)
-            requestToPlaySound(SoundAsset.POUND_SOUND, false)
+            requestToPlaySound(MaverickSoundAsset.POUND_SOUND, false)
         }
 
         if (!steamOn && time >= chestBeatSteamTime) {

@@ -9,6 +9,7 @@ import com.maverick.game.engine.screens.IScreen
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.assets.IMusicAsset
+import com.megaman.maverick.game.assets.TitleAssets
 import com.megaman.maverick.game.drawables.backgrounds.Background
 import com.megaman.maverick.game.entities.items.ItemDef
 import com.megaman.maverick.game.levels.ILevelRegistry
@@ -23,6 +24,8 @@ interface IGameTitle : ILevelRegistry, ITitleEntityRules {
     val entityPackageRoots: Array<String>
 
     val itemDefs: Array<ItemDef>
+
+    val assets: TitleAssets
 
     val playerCharacters: Array<IPlayerCharacter>
 

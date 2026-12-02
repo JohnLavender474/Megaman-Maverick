@@ -32,7 +32,7 @@ import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.utils.SpriteSkin
 import com.megaman.maverick.game.world.body.*
@@ -54,7 +54,7 @@ class SuperCoolActionStarWarsSpaceLazer(services: MegaServices) : AbstractProjec
         GameLogger.debug(TAG, "init()")
 
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.PROJECTILES_2.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.PROJECTILES_2.source)
             SKINS.forEach { skin ->
                 gdxArrayOf("lazer", "burst").forEach { key ->
                     val name = skin.regionName(TAG, key)

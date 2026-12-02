@@ -120,6 +120,7 @@ real list of members; `core/.../titles/README.md` says when the host reads each 
 | Players | `coopCharacter` | The character of slot 1 with `--players 2` or `--bot`; `null` for a game with 1 player only (the launch check refuses more players) |
 | Entities | `entityPackageRoots` | The package roots, in order, where a map object name resolves (`EntityClassResolver`) |
 | Entities | `itemDefs` | The `ItemDef`s of the game: an `items` layer object name is the `name` of one of them |
+| Assets | `assets` | The game's asset enums (`TitleAssets`: textures, sounds, music), loaded at start next to the shared enums |
 | Entities | `registerEntityFactories` | The entries of the deprecated `EntityFactories` (`Unit` for a new game) |
 | Entities (`ITitleEntityRules`) | `addPlayerDamage` | The damage that the title's entities do to a player |
 | Entities (`ITitleEntityRules`) | `addBossDamage` | The damage that the title's damagers do to a boss (the boss damage table of `AbstractBoss`) |
@@ -163,10 +164,14 @@ CI (`.github/workflows/ci.yml`) runs the tests, the smoke tests and the jar task
 ## Assets
 
 - All games use the one root `assets/` folder. A game has no asset folder of its own yet.
-- The asset enums `TextureAsset`, `SoundAsset` and `MusicAsset` are in `core`, and the host loads all their values at
-  start (`MegamanMaverickGame.queueAssets()`). A title cannot add its own atlases, sounds or music yet. A new sound
-  or music goes in the `core` enum.
-- `LevelDefinition.music` is a `MusicAsset`. Fight music in a title is an `IMusicAsset`.
+- The shared enums `TextureAsset`, `SoundAsset` and `MusicAsset` (`core`) hold only the entries that shared code
+  names. Each game has its own enums with a prefix (`MaverickTextureAsset`, `LostMemoriesMusicAsset`, ...) and lists
+  them in `IGameTitle.assets`. The host loads the shared entries plus the running title's entries at start
+  (`GameAssets`, `MegamanMaverickGame.queueAssets()`); a game does not load the other game's entries.
+- A new atlas, sound or music goes in the enum of the game that uses it. It goes in a shared enum only when shared
+  code names it. When both games use it and shared code does not, each game's enum gets its own entry for the file.
+- `LevelDefinition.music` and fight music are an `IMusicAsset`. A name in a string (TMX `music`, `sound`, `atlas`,
+  `mugshotAtlas`) must name an entry of the shared list or the title's list; `TmxEntityNamesSpec` checks it.
 - Some atlases mix the content of more than one game (for example `Enemies1` and `Projectiles1`). Each bundle holds
   the whole root `assets/`. A real asset split, and whether a game can ship the mixed atlases until a re-pack, is
   open in ticket #225 (item `185`). Branch `185d` (#435) does the split.
@@ -214,7 +219,9 @@ for each file: copy its file and change the names.
    `playerCharacters` (a shared one such as `MegamanXCharacter`, or an enum of the game that implements
    `IPlayerCharacter`), set `coopCharacter`, and set `characters` of each level to the character that plays it. Put
    a builder in `presetBackgrounds` for each background object name that needs one (an empty map when the maps use
-   only plain backgrounds).
+   only plain backgrounds). Put the game's atlases, sounds and music in its own enums (`ExampleTextureAsset`,
+   `ExampleSoundAsset`, `ExampleMusicAsset` in `com.megaman.example.assets`) and list them in `assets` (model:
+   `LostMemoriesTitle.assets`).
 10. **Screens.** Put each screen in `screenFactories` with a key that is not a `CoreScreenKeys` key (a clash throws
     at start). Set the 4 screen exits and `openDefaultStart`. Core code reaches a title screen only through these
     exits.

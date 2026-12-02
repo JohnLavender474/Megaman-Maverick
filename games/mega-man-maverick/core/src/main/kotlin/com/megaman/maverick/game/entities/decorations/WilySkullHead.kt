@@ -20,8 +20,8 @@ import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
@@ -53,7 +53,7 @@ class WilySkullHead(services: MegaServices) : MegaGameEntity(services), IAudioEn
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (region == null)
-            region = services.assets.getTextureRegion(TextureAsset.WILY_FINAL_BOSS.source, TAG)
+            region = services.assets.getTextureRegion(MaverickTextureAsset.WILY_FINAL_BOSS.source, TAG)
         super.init()
         addComponent(AudioComponent())
         addComponent(defineSpritesComponent())

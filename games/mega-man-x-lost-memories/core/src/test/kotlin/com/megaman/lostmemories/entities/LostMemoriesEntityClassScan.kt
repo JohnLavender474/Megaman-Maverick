@@ -9,5 +9,6 @@ val LOST_MEMORIES_ENTITY_CLASS_SCAN = EntityClassScan(
     packageRoot = LostMemoriesTitle.ENTITY_PACKAGE_ROOT,
     minClasses = 10,
     notPooled = emptySet(),
-    itemDefs = LostMemoriesItems.ALL.toList()
+    itemDefs = LostMemoriesItems.ALL.toList(),
+    titleAssets = LostMemoriesTitle.assets
 )

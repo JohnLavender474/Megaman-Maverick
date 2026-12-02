@@ -3,6 +3,7 @@ package com.megaman.maverick.game.entities.bosses.desertman
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.objects.Properties
 import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.entities.bosses.DesertMan.DesertManState
 import com.megaman.maverick.game.entities.projectiles.Needle
@@ -101,7 +102,7 @@ class DesertManNeedleSpinTest : DescribeSpec({
         describe("the needle spin, ${row.name}") {
             it("tells for ${row.tell} s standing still, with the flashing crouch, the rev sound and no needle") {
                 start(row.hard, row.phase2)
-                val revs = rig.sounds(SoundAsset.REV_SOUND)
+                val revs = rig.sounds(MaverickSoundAsset.REV_SOUND)
                 val frames = spin()
                 val tell = frames.takeWhile { it.key == "needle_spin_tell" }
                 tell.size * STEP shouldBe (row.tell plusOrMinus 1.5f * STEP)
@@ -113,7 +114,7 @@ class DesertManNeedleSpinTest : DescribeSpec({
                     val cycles = (k + 1) * STEP / 0.08f
                     if (abs(cycles - Math.round(cycles)) > 0.05f) withClue("tick $k") { f.index shouldBe cycles.toInt() % 2 }
                 }
-                rig.sounds(SoundAsset.REV_SOUND) - revs shouldBe 1
+                rig.sounds(MaverickSoundAsset.REV_SOUND) - revs shouldBe 1
             }
 
             it("fires ${row.bursts} bursts from the top of the jump, ${row.delay} s apart, each with a hover and a whoosh") {

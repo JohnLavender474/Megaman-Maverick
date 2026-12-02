@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.entities.megaman.weapons
 
 import com.maverick.game.engine.components.IGameComponent
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.entities.megaman.Megaman
@@ -40,10 +41,10 @@ private val DISPLAY_NAMES = listOf(
 private val NORMAL_COSTS = listOf(0, 1, 3, 3, 6, 1, 2, 2, 2, 0)
 
 private val ATLASES = listOf(
-    TextureAsset.MEGAMAN_BUSTER, TextureAsset.MEGAMAN_ICE_CUBE, TextureAsset.MEGAMAN_MAGMA_WAVE,
-    TextureAsset.MEGAMAN_MOON_SCYTHE, TextureAsset.MEGAMAN_PRECIOUS_GUARD, TextureAsset.MEGAMAN_AXE_THROW,
-    TextureAsset.MEGAMAN_NEEDLE_SPIN, TextureAsset.MEGAMAN_RATTY_CLAWS, TextureAsset.MEGAMAN_REACTOR_SHOT,
-    TextureAsset.MEGAMAN_RUSH_JETPACK
+    TextureAsset.MEGAMAN_BUSTER, MaverickTextureAsset.MEGAMAN_ICE_CUBE, MaverickTextureAsset.MEGAMAN_MAGMA_WAVE,
+    MaverickTextureAsset.MEGAMAN_MOON_SCYTHE, MaverickTextureAsset.MEGAMAN_PRECIOUS_GUARD, MaverickTextureAsset.MEGAMAN_AXE_THROW,
+    MaverickTextureAsset.MEGAMAN_NEEDLE_SPIN, MaverickTextureAsset.MEGAMAN_RATTY_CLAWS, MaverickTextureAsset.MEGAMAN_REACTOR_SHOT,
+    MaverickTextureAsset.MEGAMAN_RUSH_JETPACK
 )
 
 private val HUD_BIT_REGIONS = listOf(

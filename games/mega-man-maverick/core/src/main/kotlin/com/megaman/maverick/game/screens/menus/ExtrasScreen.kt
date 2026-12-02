@@ -9,7 +9,7 @@ import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.screens.menus.IMenuButton
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.MusicAsset
+import com.megaman.maverick.game.assets.MaverickMusicAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.levels.LevelDefinition
@@ -88,7 +88,7 @@ class ExtrasScreen(game: MegamanMaverickGame) : MegaMenuScreen(game, BACK), Init
         super.show()
         scrollPane.reset()
         game.getUiCamera().setToDefaultPosition()
-        game.audio.playMusic(MusicAsset.MM3_SNAKE_MAN_MUSIC, true)
+        game.audio.playMusic(MaverickMusicAsset.MM3_SNAKE_MAN_MUSIC, true)
     }
 
     override fun render(delta: Float) {

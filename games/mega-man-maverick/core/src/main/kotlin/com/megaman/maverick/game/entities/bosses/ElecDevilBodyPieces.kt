@@ -44,7 +44,7 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.bosses.ElecDevilConstants.BODY_SPRITE_FACING_LEFT_OFFSET_X
 import com.megaman.maverick.game.entities.bosses.ElecDevilConstants.BODY_SPRITE_FACING_RIGHT_OFFSET_X
@@ -92,7 +92,7 @@ class ElecDevilBodyPieces(services: MegaServices) : MegaGameEntity(services), IB
 
     override fun init(vararg params: Any) {
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.BOSSES_4.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.BOSSES_4.source)
             ElecDevilConstants.forEachCell { row, column ->
                 val rowColumnKey = ElecDevilConstants.getRowColumnKey(row, column)
                 colors.forEach { color ->
