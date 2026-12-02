@@ -66,16 +66,8 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
         if (!returnProps.containsKey(ConstKeys.SPAWNERS)) returnProps.put(ConstKeys.SPAWNERS, Array<ISpawner>())
         val spawners = returnProps.get(ConstKeys.SPAWNERS) as Array<ISpawner>
 
-        val entityType = when (MegaMapLayerBuilders.getLayerKey(layer.name)) {
-            ConstKeys.DECORATIONS -> EntityType.DECORATION
-            ConstKeys.ENEMIES -> EntityType.ENEMY
-            ConstKeys.ITEMS -> EntityType.ITEM
-            ConstKeys.BLOCKS -> EntityType.BLOCK
-            ConstKeys.SPECIALS -> EntityType.SPECIAL
-            ConstKeys.HAZARDS -> EntityType.HAZARD
-            ConstKeys.PROJECTILES -> EntityType.PROJECTILE
-            else -> throw IllegalArgumentException("Unknown spawner type: ${layer.name}")
-        }
+        val entityType = MegaMapLayerBuilders.getEntityTypeOfLayer(layer.name)
+            ?: throw IllegalArgumentException("Unknown spawner type: ${layer.name}")
 
         GameLogger.debug(TAG, "build(): layerName=${layer.name}, entityType=$entityType")
 
