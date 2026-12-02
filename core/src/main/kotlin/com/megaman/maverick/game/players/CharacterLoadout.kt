@@ -10,7 +10,8 @@ import com.megaman.maverick.game.weapons.WeaponLook
 
 class CharacterLoadout<O : MegaPlayer>(
     looksInSelectOrder: OrderedMap<WeaponDef<O>, WeaponLook<O>>,
-    private val rewards: ObjectMap<LevelDefinition, Array<WeaponDef<O>>>
+    private val rewards: ObjectMap<LevelDefinition, Array<WeaponDef<O>>>,
+    val pauseGridRows: Array<Array<WeaponDef<O>?>>
 ) {
 
     val weapons = Array<WeaponDef<O>>()
@@ -23,6 +24,13 @@ class CharacterLoadout<O : MegaPlayer>(
         looksInSelectOrder.forEach { entry ->
             weapons.add(entry.key)
             looks.put(entry.key, entry.value)
+        }
+        pauseGridRows.forEach { row ->
+            row.forEach { weapon ->
+                if (weapon != null && !looks.containsKey(weapon)) throw IllegalArgumentException(
+                    "The pause grid weapon $weapon is not a weapon of the loadout $weapons"
+                )
+            }
         }
         rewards.forEach { entry ->
             rewardLevels.add(entry.key)

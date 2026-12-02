@@ -34,14 +34,11 @@ import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
 import com.megaman.maverick.game.entities.currentHealth
 import com.megaman.maverick.game.entities.maxHealth
-import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
-import com.megaman.maverick.game.players.CharacterLoadout
+import com.megaman.maverick.game.players.MegaPlayer
 import com.megaman.maverick.game.players.IPlayerCharacter
-import com.megaman.maverick.game.players.MaverickCharacter
 import com.megaman.maverick.game.players.weapons
 import com.megaman.maverick.game.state.MegaHealthTank
 import com.megaman.maverick.game.players.PlayerValues
-import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
 import com.megaman.maverick.game.weapons.WeaponDef
 import com.megaman.maverick.game.entities.translateHealth
 import com.megaman.maverick.game.screens.menus.MegaMenuScreen
@@ -67,18 +64,11 @@ class LevelPauseScreen(game: MegamanMaverickGame) :
             MegaHealthTank.A, MegaHealthTank.C, MegaHealthTank.B, MegaHealthTank.D
         )
 
-        // TODO: one layout for every character, Megaman's; a layout per loadout comes with a second loadout (item 060h)
-        private val FULL_TABLE = TableBuilder<Any>()
-            .row(gdxArrayOf(MegamanWeapons.MEGA_BUSTER, MegamanWeapons.REACTOR_SHOT))
-            .row(gdxArrayOf(MegamanWeapons.NEEDLE_SPIN, MegamanWeapons.RODENT_CLAWS))
-            .row(gdxArrayOf(MegamanWeapons.FRIGID_SHOT, MegamanWeapons.AXE_SWINGER))
-            .row(gdxArrayOf(MegamanWeapons.INFERNAL_BARRAGE, MegamanWeapons.RUSH_JET))
-            .row(gdxArrayOf(MegamanWeapons.MOON_SCYTHES, null)) // adapter 1
-            .row(gdxArrayOf(MegamanWeapons.PRECIOUS_GUARD, null)) // adapter 2
-            // Both rows of health tanks have the exit and settings buttons on purpose
-            .row(gdxArrayOf(HEALTH_TANKS[0], HEALTH_TANKS[1], ConstKeys.EXIT, ConstKeys.SETTINGS))
-            .row(gdxArrayOf(HEALTH_TANKS[2], HEALTH_TANKS[3], ConstKeys.EXIT, ConstKeys.SETTINGS))
-            .build()
+        // Both rows of health tanks have the exit and settings buttons on purpose
+        private val HEALTH_TANK_GRID_ROWS = gdxArrayOf(
+            gdxArrayOf<Any>(HEALTH_TANKS[0], HEALTH_TANKS[1], ConstKeys.EXIT, ConstKeys.SETTINGS),
+            gdxArrayOf<Any>(HEALTH_TANKS[2], HEALTH_TANKS[3], ConstKeys.EXIT, ConstKeys.SETTINGS)
+        )
 
         private const val OPTIONS_PREFIX = "options"
         private const val HEALTH_TANKS_PREFIX = "health_tanks"
@@ -115,11 +105,9 @@ class LevelPauseScreen(game: MegamanMaverickGame) :
     private val player: IPlayer
         get() = game.players.get(PlayerSlot(0))!!
 
-    // TODO: a player with no weapons sees Megaman's grid and owned weapons with 0 ammo, as before (item 060h)
-    private val gridLoadout: CharacterLoadout<*>
-        get() = player.weapons?.loadout ?: MEGAMAN_LOADOUT
     private val gridCharacter: IPlayerCharacter
-        get() = player.weapons?.character ?: MaverickCharacter.MEGAMAN
+        get() = (player as? MegaPlayer)?.character
+            ?: throw IllegalStateException("The player in slot 0 is not a MegaPlayer: $player")
     private val state: GameState
         get() = game.gameState
     private val audioMan: MegaAudioManager
@@ -273,14 +261,17 @@ class LevelPauseScreen(game: MegamanMaverickGame) :
 
         resetFillHealthTimer()
 
+        val weaponGridRows = gridCharacter.loadout.pauseGridRows
+        val gridRowCount = weaponGridRows.size + HEALTH_TANK_GRID_ROWS.size
         val builder = TableBuilder<Any>()
-        for (i in 0 until FULL_TABLE.rowCount()) {
+        for (i in 0 until gridRowCount) {
             val row = Array<Any>()
 
-            val columnCount = FULL_TABLE.columnCount(i)
+            val gridRow: Array<out Any?> =
+                if (i < weaponGridRows.size) weaponGridRows[i] else HEALTH_TANK_GRID_ROWS[i - weaponGridRows.size]
 
-            for (j in 0 until columnCount) {
-                when (val element = FULL_TABLE.get(i, j).element) {
+            for (j in 0 until gridRow.size) {
+                when (val element = gridRow[j]) {
                     is WeaponDef<*> -> {
                         if (state.ownsWeapon(gridCharacter, element)) {
                             row.add(element)
@@ -315,8 +306,9 @@ class LevelPauseScreen(game: MegamanMaverickGame) :
                             buttons.put(element.toString().lowercase(), button)
 
                             val bitsBarX = HEALTH_TANK_BITS_COLUMN_1_X + j * HEALTH_TANK_BITS_COLUMN_OFFSET
+                            val healthTankRow = i - weaponGridRows.size
                             val bitsBarY =
-                                HEALTH_TANK_BITS_ROW_1_Y + (WEAPON_ROWS + HEALTH_TANK_ROWS - i) * HEALTH_TANK_BITS_ROW_OFFSET
+                                HEALTH_TANK_BITS_ROW_1_Y + (HEALTH_TANK_ROWS - 1 - healthTankRow) * HEALTH_TANK_BITS_ROW_OFFSET
                             val bitsSupplier: () -> Int = { game.gameState.getHealthTankValue(element) }
                             val bitsBar = LevelPauseScreenBitsBar(
                                 game.assets, bitsBarX * ConstVals.PPM, bitsBarY * ConstVals.PPM, bitsSupplier
@@ -407,9 +399,8 @@ class LevelPauseScreen(game: MegamanMaverickGame) :
         )
         buttonSprites.put(ConstKeys.SETTINGS, settingsButtonSprite)
 
-        val loadout = gridLoadout
         val character = gridCharacter
-        loadout.weapons.forEach { weapon ->
+        character.loadout.weapons.forEach { weapon ->
             if (!state.ownsWeapon(character, weapon)) return@forEach
 
             val key = weapon.id
@@ -638,9 +629,10 @@ class LevelPauseScreen(game: MegamanMaverickGame) :
                     var nextNode = if (direction == Direction.UP) node.nextRow() else node.previousRow()
 
                     // If moving up or down from the EXIT button causes the EXIT button to continue to be hovered,
-                    // then force the hover to the MEGA_BUSTER weapon.
+                    // then force the hover to the first weapon of the loadout.
                     if (oldNode.element == ConstKeys.EXIT && nextNode.element == ConstKeys.EXIT) {
-                        val (row, column) = table.findPositionOf(MegamanWeapons.MEGA_BUSTER) ?: IntPair(0, 0)
+                        val firstWeapon = gridCharacter.loadout.weapons.firstOrNull()
+                        val (row, column) = firstWeapon?.let { table.findPositionOf(it) } ?: IntPair(0, 0)
                         nextNode = table.get(row, column)
                     }
 

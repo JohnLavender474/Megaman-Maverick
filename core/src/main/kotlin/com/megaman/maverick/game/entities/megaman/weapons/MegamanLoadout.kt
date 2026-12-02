@@ -116,6 +116,14 @@ val MEGAMAN_LOADOUT: CharacterLoadout<Megaman> = CharacterLoadout(
         MaverickLevels.DESERT_MAN pairTo gdxArrayOf(MegamanWeapons.NEEDLE_SPIN),
         MaverickLevels.RODENT_MAN pairTo gdxArrayOf(MegamanWeapons.RODENT_CLAWS),
         MaverickLevels.REACTOR_MAN pairTo gdxArrayOf(MegamanWeapons.REACTOR_SHOT)
+    ),
+    pauseGridRows = gdxArrayOf(
+        gdxArrayOf<WeaponDef<Megaman>?>(MegamanWeapons.MEGA_BUSTER, MegamanWeapons.REACTOR_SHOT),
+        gdxArrayOf<WeaponDef<Megaman>?>(MegamanWeapons.NEEDLE_SPIN, MegamanWeapons.RODENT_CLAWS),
+        gdxArrayOf<WeaponDef<Megaman>?>(MegamanWeapons.FRIGID_SHOT, MegamanWeapons.AXE_SWINGER),
+        gdxArrayOf<WeaponDef<Megaman>?>(MegamanWeapons.INFERNAL_BARRAGE, MegamanWeapons.RUSH_JET),
+        gdxArrayOf<WeaponDef<Megaman>?>(MegamanWeapons.MOON_SCYTHES, null),
+        gdxArrayOf<WeaponDef<Megaman>?>(MegamanWeapons.PRECIOUS_GUARD, null)
     )
 )
 

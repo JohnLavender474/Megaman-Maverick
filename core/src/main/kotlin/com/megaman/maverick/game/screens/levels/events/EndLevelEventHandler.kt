@@ -32,10 +32,7 @@ import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.megaman.components.MEGAMAN_SPRITE_SIZE
-import com.megaman.maverick.game.entities.megaman.components.getMegamanSpritePriority
-import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
-import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
+import com.megaman.maverick.game.screens.levels.PlayerBeamValues
 import com.megaman.maverick.game.players.weapons
 import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.setPlayPhase
@@ -59,7 +56,7 @@ class EndLevelEventHandler(private val game: MegamanMaverickGame) : Initializabl
         private val BEAM_REGIONS = ObjectMap<TextureAsset, TextureRegion>()
         private val BEAM_TRANS_ANIMS = ObjectMap<TextureAsset, Animation>()
 
-        private val NO_WEAPONS_BEAM_ATLAS = MEGAMAN_LOADOUT.lookOf(MegamanWeapons.MEGA_BUSTER).atlas
+        private val NO_WEAPONS_BEAM_ATLAS = PlayerBeamValues.NO_WEAPONS_BEAM_ATLAS
     }
 
     val finished: Boolean
@@ -107,8 +104,8 @@ class EndLevelEventHandler(private val game: MegamanMaverickGame) : Initializabl
             beamTransAnim = BEAM_TRANS_ANIMS.get(NO_WEAPONS_BEAM_ATLAS)
 
             val priority = DrawingPriority()
-            beamSprite = GameSprite(beamRegion, getMegamanSpritePriority(priority))
-            beamSprite.setSize(MEGAMAN_SPRITE_SIZE * ConstVals.PPM)
+            beamSprite = GameSprite(beamRegion, PlayerBeamValues.spritePriority(priority))
+            beamSprite.setSize(PlayerBeamValues.SPRITE_SIZE * ConstVals.PPM)
 
             initialized = true
         }

@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.players
 
+import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.objectMapOf
@@ -11,6 +12,7 @@ import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
+import com.megaman.maverick.game.entities.megamanx.MEGAMAN_X_LOADOUT
 import com.megaman.maverick.game.entities.protoman.Protoman
 import com.megaman.maverick.game.titles.TestGameTitle
 import com.megaman.maverick.game.weapons.WeaponDef
@@ -36,11 +38,13 @@ class CharacterLoadoutTest : DescribeSpec({
                 MegamanWeapons.MEGA_BUSTER pairTo MEGAMAN_LOADOUT.lookOf(MegamanWeapons.MEGA_BUSTER),
                 SHARED_SHOT pairTo megamanLook
             ),
-            rewards = ObjectMap()
+            rewards = ObjectMap(),
+            pauseGridRows = Array()
         )
         val protomanLoadout = CharacterLoadout<Protoman>(
             looksInSelectOrder = orderedMapOf(SHARED_SHOT pairTo protomanLook),
-            rewards = ObjectMap()
+            rewards = ObjectMap(),
+            pauseGridRows = Array()
         )
 
         it("fits the loadouts of two characters, with the look of each loadout") {
@@ -62,9 +66,27 @@ class CharacterLoadoutTest : DescribeSpec({
             shouldThrow<IllegalArgumentException> {
                 CharacterLoadout<Protoman>(
                     looksInSelectOrder = orderedMapOf(SHARED_SHOT pairTo look(TextureAsset.MEGAMAN_BUSTER)),
-                    rewards = objectMapOf(TestGameTitle.TEST_LEVEL pairTo gdxArrayOf<WeaponDef<Protoman>>(notInLoadout))
+                    rewards = objectMapOf(TestGameTitle.TEST_LEVEL pairTo gdxArrayOf<WeaponDef<Protoman>>(notInLoadout)),
+                    pauseGridRows = Array()
                 )
             }
+        }
+    }
+
+    describe("a pause grid weapon") {
+        it("must be a weapon of the loadout") {
+            val notInLoadout = WeaponDef<MegaPlayer>(id = "not_in_loadout", cooldown = 0.1f, fire = { _, _, _ -> })
+            shouldThrow<IllegalArgumentException> {
+                CharacterLoadout<Protoman>(
+                    looksInSelectOrder = orderedMapOf(SHARED_SHOT pairTo look(TextureAsset.MEGAMAN_BUSTER)),
+                    rewards = ObjectMap(),
+                    pauseGridRows = gdxArrayOf(gdxArrayOf<WeaponDef<Protoman>?>(SHARED_SHOT, notInLoadout))
+                )
+            }
+        }
+
+        it("can be empty, for a character with no weapons to show") {
+            MEGAMAN_X_LOADOUT.pauseGridRows.size shouldBe 0
         }
     }
 
