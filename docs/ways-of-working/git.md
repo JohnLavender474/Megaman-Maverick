@@ -60,7 +60,8 @@ The worktree rules are in the root `CLAUDE.md` ("Branches"). Merges are in `tick
   parent branch is `mega-refactor-<id>-fix-<slug>`, with no letter, and merges back into the parent (owner,
   2026-10-31). A bug fix is `fix/<slug>` (`bugs.md`).
 - **Branch start.** Set the branch ticket to `status:active` (and the item ticket, if this is its first branch).
-  Create the worktree from `master`, or from the parent branch when the item has one. After the first push, open
+  Create the worktree from `master`, or from the parent branch when the item has one. Add the branch name to the
+  ticket's `## Branches` list (`tickets.md`, "List each branch in its ticket"). After the first push, open
   the draft pull request (`tickets.md`).
 - **Item start: merge target.** Before the first branch of an item starts, offer the owner a choice, with a
   recommendation, and write the answer in the item ticket's goal:
