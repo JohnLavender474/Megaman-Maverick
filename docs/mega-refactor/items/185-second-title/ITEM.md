@@ -5,7 +5,7 @@
 - Objectives: `O1`, `O7`, `O8`
 - Depends on: none
 - Related: `001` (`001b` host contract), `021`, `032`, `072`, `081`, `181`
-- Branches: `mega-refactor-185a-lost-memories-launcher` (merged 2026-11-23), `mega-refactor-185b-game-builds` (merged 2026-11-23), `mega-refactor-185c-games-layout` (active, 2026-11-24)
+- Branches: `mega-refactor-185a-lost-memories-launcher` (merged 2026-11-23), `mega-refactor-185b-game-builds` (merged 2026-11-23), `mega-refactor-185c-games-layout` (active, 2026-11-24), `mega-refactor-185d-game-assets` (blocked by `185c`, #435)
 
 ## Goal
 
@@ -96,9 +96,9 @@ Order (option C in `NOTES.md`): no tree-wide move first. Add the new game as a m
 
 ## Follow-ups from `185a`
 
-- Lost Memories has no window icon and no assets folder of its own (open question 2).
+- Lost Memories has no window icon and no assets folder of its own (open question 2). Branch `185d` (#435).
 - `generateAssetList` (root `build.gradle`) runs its body in every subproject: part of step 4
-  (asset list per game).
+  (asset list per game), branch `185d` (#435).
 - `--screen` with a Maverick menu opens it in Lost Memories (no redirect): ends with the host
   contract `001b`.
 - The Graal native image setup stays in `lwjgl3` only.
