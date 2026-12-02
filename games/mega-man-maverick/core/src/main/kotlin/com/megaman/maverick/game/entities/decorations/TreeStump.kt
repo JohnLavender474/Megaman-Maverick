@@ -1,6 +1,6 @@
 package com.megaman.maverick.game.entities.decorations
 
-// TODO: this class is retired: it fails init(), and no live map uses it (docs/issues/2026-11-02-retire-gauntlet-2.md)
+// TODO: this class is retired: it fails init(), and no live map uses it (ticket #344)
 
 // import com.badlogic.gdx.graphics.g2d.TextureRegion
 // import com.maverick.game.engine.common.GameLogger

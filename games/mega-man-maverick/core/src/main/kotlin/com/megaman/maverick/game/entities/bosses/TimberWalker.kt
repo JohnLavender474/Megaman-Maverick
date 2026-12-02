@@ -307,7 +307,7 @@ class TimberWalker(services: MegaServices) :
         setState(TimberWalkerState.DEFEAT)
     }
 
-    // TODO: the Met does not jump out, cry and run away at the defeat; the wreck stays until destroy (078g TODO.md)
+    // TODO: the Met does not jump out, cry and run away at the defeat; the wreck stays until destroy (ticket #118)
     override fun onDefeated(delta: Float) {
         updateAnimation(delta)
         if (stateTimer.time < DEFEAT_EXPLOSIONS_DUR) explodeOnDefeat(delta)

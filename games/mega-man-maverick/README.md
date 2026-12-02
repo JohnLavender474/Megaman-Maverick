@@ -19,10 +19,9 @@ modules keeps its package. So the TMX object names of the Maverick maps resolve 
 
 Some Maverick-only code stays in `core`, because shared code refers to it. Examples are `MaverickLevels` (entities
 compare the current level with a Maverick level), `ScreenEnum`, and the content that `Megaman`, its weapons and the
-shared maps reach. The real list,
+shared maps reach. The list of groups,
 with the shared code that keeps each group in `core` and a recommendation for each group, is in
-`docs/mega-refactor/items/185-second-title/branches/mega-refactor-185c-games-layout/docs/NOTES.md`, "Maverick content
-left in core". A group moves to this module when its last edge from shared code is gone.
+`games/README.md`, "Status". A group moves to this module when its last edge from shared code is gone.
 
 ## Run, build, test
 

@@ -75,10 +75,10 @@ Read this file before you draw, fix or convert art (sprites, tiles, backgrounds)
       - Inspired by [<artist>](<link>) ([<work>](<link>)): the hills
     ```
 
-  - **When:** in the branch that adds the art to the game, before its merge. The brief or the contract lists the
-    credit lines. A draft in `temp/` needs no credit until it goes into the game.
-  - Keep a record of the source of each new piece of art (the files or the pack it builds on) in the branch docs,
-    so that the credit can be checked later.
+  - **When:** in the branch that adds the art to the game, before its merge. The brief lists the credit lines. A draft
+    in `temp/` needs no credit until it goes into the game.
+  - Name the source of each new piece of art (the files or the pack it builds on) in the pull request ("Fix"), so
+    that the credit can be checked later.
 
   Example (owner, 2026-11-17, after `076a`): the new Desert Man tileset builds on the Mega 8-Bit Pixel Pack by Super
   Icon Ltd, and Claude Fable 5.2 redrew and refined it. The README credits both under the Super Icon Ltd entry. The

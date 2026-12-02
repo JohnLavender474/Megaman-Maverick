@@ -84,7 +84,7 @@ class TimberWalkerLog(services: MegaServices) : AbstractProjectile(services) {
         if (shieldFixture.getEntity() != owner) breakApart()
     }
 
-    // TODO: the log breaks into one harmless frame, with no log pieces that hurt (branch 078g TODO.md)
+    // TODO: the log breaks into one harmless frame, with no log pieces that hurt (branch 078g, ticket #118)
     private fun breakApart() {
         if (broken) return
         broken = true

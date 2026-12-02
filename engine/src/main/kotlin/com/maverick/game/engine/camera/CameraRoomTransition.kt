@@ -54,7 +54,8 @@ class CameraRoomTransition(
         subjectCenter: Vector2,
         axisOnly: Boolean = false
     ) {
-        // TODO: a vertical axis-only pan needs the y branch in the players; phase 3 of the shared screen (item 047)
+        // TODO: a vertical axis-only pan needs the y branch in the players; a later phase of the shared screen
+        //  (item 047, ticket #87)
         if (axisOnly && direction != Direction.LEFT && direction != Direction.RIGHT) throw IllegalArgumentException(
             "An axis-only room transition supports only LEFT or RIGHT; direction=$direction"
         )

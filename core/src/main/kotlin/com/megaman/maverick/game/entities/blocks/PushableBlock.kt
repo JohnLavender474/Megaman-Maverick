@@ -153,11 +153,11 @@ class PushableBlock(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         entity == this && block == this.block
 
     // TODO: with 2 players, a player on the far side does not stop this move, because the velocity test in preProcess
-    //  does not see a translate (docs/issues/2026-11-02-pushable-block-ledge-sliver.md)
+    //  does not see a translate (ticket #342)
     // TODO: a gap narrower than this block, with 16 px or less on each side, cancels the slides, so the block can sink
-    //  through both ledges (docs/issues/2026-11-02-pushable-block-ledge-sliver.md)
+    //  through both ledges (ticket #342)
     // TODO: this filter runs before the one-way rules in MegaCollisionHandler, so a one-way block acts as a solid ledge
-    //  (docs/issues/2026-11-02-pushable-block-ledge-sliver.md)
+    //  (ticket #342)
     private fun slideOffLedge(ledge: IBody): Boolean {
         val across = min(body.getMaxX(), ledge.getMaxX()) - max(body.getX(), ledge.getX())
         val down = ledge.getMaxY() - body.getY()

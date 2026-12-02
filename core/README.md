@@ -32,8 +32,8 @@ flowchart TD
 - Launch code: `desktop-common` holds it.
 - Mechanisms that need no game services: they go in `engine`.
 
-Some Maverick-only content is still here, because shared code refers to it. `games/README.md`, "Status", says which
-and links to the real list. `games/README.md` also gives the layer rules and the steps to add a game.
+Some Maverick-only content is still here, because shared code refers to it. `games/README.md`, "Status", lists
+the groups. `games/README.md` also gives the layer rules and the steps to add a game.
 
 ## Tests
 

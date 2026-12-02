@@ -156,7 +156,7 @@ class HeartTank(services: MegaServices) : AbstractItem(services), ISpritesEntity
 
         // TODO: a tank that lands on an InfernoChainPlatform (a FeetRiseSinkBlock subclass) falls through it. The live
         //  tank in InfernoMan rests on a plain block, so this does not happen (see
-        //  docs/issues/2026-11-01-heart-tank-does-not-sink-in-sand.md)
+        //  ticket #315)
         body.addBlockFilter { block, _ -> block is FeetRiseSinkBlock }
 
         return component

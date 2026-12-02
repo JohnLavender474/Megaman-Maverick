@@ -34,7 +34,7 @@ class GameState(private val levelRegistry: ILevelRegistry) : Resettable {
     private var currency = Points(ConstVals.MIN_CURRENCY, ConstVals.MAX_CURRENCY, ConstVals.MIN_CURRENCY)
     private var difficultyMode = DifficultyMode.NORMAL
 
-    // TODO: one lives count is shared by all players; per-player lives (decision H in item 029) need a count for
+    // TODO: one lives count is shared by all players; per-player lives (item 029, ticket #69) need a count for
     //  each slot, and the lives calls already take the slot (item 047)
     private val lives = Points(ConstVals.MIN_LIVES, ConstVals.MAX_LIVES, ConstVals.START_LIVES)
 

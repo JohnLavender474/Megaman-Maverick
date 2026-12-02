@@ -45,4 +45,5 @@ stateDiagram-v2
   made at construction. Nothing is allocated in `update` or `draw`.
 - The title is drawn in UI coordinates, so it moves with the settings slide like the old background did.
 - The cut has a guessed swoosh behind the letters and made-up outlines (they show only while a piece is away from
-  home). See `docs/mega-refactor/items/187-intro-story-and-menu/branches/mega-refactor-187a-intro-story-art/docs/TITLE_OPTIONS.md`.
+  home). See ticket #226 (item `187`); the old options doc is kept for history at
+  [TITLE_OPTIONS.md of `187a`](https://github.com/JohnLavender474/Megaman-Maverick/blob/f7a57753b/docs/mega-refactor/items/187-intro-story-and-menu/branches/mega-refactor-187a-intro-story-art/docs/TITLE_OPTIONS.md).

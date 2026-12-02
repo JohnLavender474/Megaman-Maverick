@@ -1,6 +1,62 @@
-# Gameplay iteration
+# Gameplay and play tests
 
-Read this file before you change gameplay that the owner play-tests in rounds (a moveset, a boss, timings, damage).
+Read this file before you change gameplay that the owner play-tests in rounds (a moveset, a boss, timings, damage),
+or before you write play checks or hand over a play test.
+
+## Play test and checks
+
+- **Do not launch the game** (the run scripts, `maverick-desktop:run`, `lost-memories-desktop:run` or a JAR) during
+  a branch, also not as a short smoke launch (owner, 2026-11-06: the game windows distract the owner). To check that
+  the code compiles, use Gradle (`./gradlew maverick-desktop:jar lost-memories-desktop:jar` and the tests). To check
+  that a level or a room loads, use the review before the play test. Launch the game only when the owner asks. Put
+  this rule in each subagent brief.
+- **Review before the play test** (owner, 2026-11-06: the owner often runs only some checks, and a skipped check must
+  still be correct). Before you ask the owner to play:
+  1. The automated checks pass.
+  2. Dispatch one code-review subagent on Sonnet (Agent `model: "sonnet"`; owner accepted the recommendation,
+     2026-11-19) with the branch diff, the ticket goal, the play checks, `docs/CODE_STYLE.md` and the rule "do not
+     launch the game". Use a second agent only when one cannot hold the diff and the checks.
+  3. It reviews the diff (bugs, behavior changes that the ticket does not name, the code style) and makes sure that
+     **every** play check compiles, launches and runs as written:
+     - the command is valid: the `--level` is a `name` in the `levels` map of the title of the run script
+       (`MaverickLevels`, `LostMemoriesLevels`), the `--room` is a room of the live TMX with a player spawn in it, and
+       each other option value (for example `--weapons`) is valid;
+     - the level loads: each layer name has a builder or is skipped on purpose, each spawner `name` resolves to a
+       class under the title's `entityPackageRoots`, the required spawn properties are present with the right types,
+       object references point to objects that exist, and the rooms have painted `tiles`;
+     - the code does not throw at start: new or changed entities get through `init()` and `onSpawn()` with the spawn
+       properties of the map (the `smokeTest` suites cover only `init()`), and new code on the level start path has no
+       missing asset or bad cast;
+     - the check can show what it says: the room holds the setup that the check describes, and the result follows
+       from the code.
+  4. Fix each real finding, run the automated checks again, and review the fixed parts again. Then hand over the
+     checks and mark the pull request ready (`tickets.md`).
+- **One play test, after the implementation** (owner, 2026-10-23). The owner knows the baseline behavior: ask for a
+  baseline run only for a check whose current behavior is unclear, and say why.
+- **Order of the checks.** Experimental checks (new or changed behavior) come before control checks (existing
+  behavior did not change) (owner, 2026-10-30); a fix after an experimental check means the control checks run again.
+  Within each group, the simplest launch comes first: 1 player before 2, the default mode before `--mode coop` or
+  `--mode pvp`, no extra flags before extra flags (owner, 2026-11-20).
+- **Format of the handover.** A list, not a table. First the worktree as a `cd` command in its own inline code span
+  (for example `cd /home/johnlavender/IdeaProjects/Megaman-Maverick/.worktrees/<branch>`), then each full command in
+  its own inline code span on its own line, followed by what to look at. The pull request body has the same commands
+  with no `cd` (`tickets.md`). Example:
+  - `./run-mega-man-maverick-alpha.sh --level REFACTOR_TEST_029 --room enemy_aim`: `Met` and `SniperJoe` face
+    Megaman on both sides, aim and fire.
+- **A `--room` on every check**, also in real levels, so the owner never plays a level from its start. Several checks
+  in one level each get their own `--room`. For a boss, give the room before the boss room (the room that holds the
+  boss `Gate`; a `game_rooms` object with `event=boss` is the boss room), or the nearest room before it with a player
+  spawn, and say so. Do not name the boss room. Find the rooms in the live TMX file that `tmxMapSource` names.
+- **A boss check adds `--heartTanks all --healthTanks all`** (owner, 2026-11-10), except when the check is about
+  health or tanks. With either option the game does not write the save file.
+- **Play scripts** (owner, 2026-11-20, branch `077g`). With the handover, write one script per check in
+  `<worktree>/temp/play/`, named `play-1.sh`, `play-2.sh`, ... in the order of the checks. Each prints its check
+  number and what to look at, `cd`s to the worktree and runs the run script with the full options; extra arguments
+  pass through. When the checks change, rewrite the folder. Give the folder path in the handover.
+- Real levels stay in the checks where the behavior depends on real level content or on the level type (for example
+  a `MARIO_LEVEL` sound), and as one short sanity pass of a real stage. Test maps are in `levels.md`.
+
+## Rounds and check content
 
 - **Iterate fast; test when the design is final.** While the owner play-tests and changes a moveset or a feel (a
   boss's attacks, timings, motion), each round is: change the production code and hand it back for
@@ -9,10 +65,9 @@ Read this file before you change gameplay that the owner play-tests in rounds (a
   update broken tests or dispatch review agents in these rounds. Small changes are made directly, not through an agent.
   When the owner says the moveset is final, do one pass: tests for the final design, mutation checks, the full
   automated checks and the review before the play test. Meanwhile, keep the spec in plain words: one line per rule of
-  behavior that must stay true (and one line per existing test that a round broke), in the branch
-  `docs/TEST-DEBT.md`. The final pass turns each line into a test. The merge rules
-  do not change: a branch still merges only
-  with every check of its contract passed. (Owner, 2026-11-14, branch `077a`: waiting for test rewrites at each
+  behavior that must stay true (and one line per existing test that a round broke), in
+  `temp/<branch>/test-debt.md`. The final pass turns each line into a test. The merge rules do not change: a branch
+  still merges only with every check passed. (Owner, 2026-11-14, branch `077a`: waiting for test rewrites at each
   boss change was too slow.)
 
 - **No JAR build during a play test round.** After the play checks are handed over, a fix runs only the unit tests

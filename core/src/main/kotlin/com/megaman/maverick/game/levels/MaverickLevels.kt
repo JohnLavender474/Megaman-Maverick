@@ -389,7 +389,7 @@ object MaverickLevels {
     )
 
     // TODO: Gauntlet 2 is retired: its waves need JetMet, and CeilingCrusher has a pooled scratch object fault; restore
-    //  JetMet before this entry (docs/issues/2026-11-02-retire-gauntlet-2.md)
+    //  JetMet before this entry (ticket #344)
     // val GAUNTLET_2 = LevelDefinition(
     //     name = "GAUNTLET_2",
     //     type = MaverickLevelTypes.EXTRA_LEVEL,

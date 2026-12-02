@@ -20,8 +20,7 @@ fun isPauseRequested(
         (selectAction == SelectButtonAction.START && playerFrame.isJustPressed(MegaControllerButton.SELECT)))
 
 // TODO: a lock that a listener submits, for example MegaLevelScreen:753, starts 1 frame later, so a real START release
-//  at that moment still pauses, and only Esc leaves that pause; follow-up in item 012 (see 031f CONTRACT.md, intended
-//  change 6)
+//  at that moment still pauses, and only Esc leaves that pause; follow-up in item 012 (ticket #52)
 fun queuePause(queue: Queue<() -> Unit>, locked: () -> Boolean, pause: () -> Unit) {
     queue.addLast { if (!locked()) pause() }
 }

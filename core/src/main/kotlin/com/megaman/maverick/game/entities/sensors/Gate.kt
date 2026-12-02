@@ -242,7 +242,8 @@ class Gate(services: MegaServices) : MegaGameEntity(services), IBodyEntity, IAud
         return arrivingTouched
     }
 
-    // TODO: a vertical gate pans each player only on its axis once phase 3 adds the y branch (item 047)
+    // TODO: a vertical gate pans each player only on its axis once a later phase of the shared screen adds the y
+    //  branch (item 047, ticket #87)
     private fun pansOnItsAxis() = direction.isHorizontal() && transDirection?.isHorizontal() != false
 
     private fun trigger() {
@@ -256,7 +257,7 @@ class Gate(services: MegaServices) : MegaGameEntity(services), IBodyEntity, IAud
     private fun defineUpdatablesComponent() = UpdatablesComponent({
         if (state == GateState.OPENABLE && triggerable && everyArrivingPlayerTouched()) trigger()
         // TODO: the set is cleared per frame, not per world step; in a frame with 2 or more steps, a player who leaves
-        //  in one step and a partner who arrives in a later step both count (item 047, branch 047k, decision D7)
+        //  in one step and a partner who arrives in a later step both count (item 047, branch 047k, ticket #87)
         touchedThisFrame.clear()
 
         if (state == GateState.OPENING) {
