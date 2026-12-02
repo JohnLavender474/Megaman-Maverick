@@ -16,7 +16,6 @@ import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.extensions.*
 import com.maverick.game.engine.common.interfaces.IActivatable
-import com.maverick.game.engine.common.interfaces.Updatable
 import com.maverick.game.engine.common.objects.*
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.shapes.GameLine
@@ -30,7 +29,6 @@ import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
-import com.maverick.game.engine.drawables.sprites.setCenter
 import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.entities.body
@@ -67,13 +65,20 @@ import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.MegaUtilMethods
+import com.megaman.maverick.game.utils.OwnedArray
 import com.megaman.maverick.game.utils.extensions.*
 import com.megaman.maverick.game.utils.misc.LightSourceUtils
 import com.megaman.maverick.game.world.body.BodyComponentCreator
+import com.megaman.maverick.game.world.body.FixtureLabel
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getEntity
+import com.megaman.maverick.game.world.body.hasFixtureLabel
 import java.util.*
+import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.min
+import kotlin.math.roundToInt
 
 class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, IHazard, IDamagerEntity,
     ILaserEntity, IAudioEntity, IActivatable, IOwnable<MegaGameEntity>, IChildEntity {
@@ -81,16 +86,24 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
     companion object {
         const val TAG = "Laser"
 
+        private val WHITESPACE = Regex("\\s+")
+
         private const val DEFAULT_MAX_LENGTH = 20f
 
         private const val LIGHT_SOURCE_OFFSET = 0.5f
         private const val LIGHT_SOURCE_RADIUS = 1
         private const val LIGHT_SOURCE_RADIANCE = 1.5f
 
-        private const val LASER_SPRITE_SIZE = 4f / ConstVals.PPM
         private const val LASER_SPRITE_ON_DELAY = 0.025f
-        private const val LASER_SPRITE_UPDATERS_STEP = 2
-        private const val LASER_SPRITE_LOOP_DUR = 0.05f
+        private const val BEAM_FRAME_DUR = 0.05f
+        private const val BEAM_FRAME_WIDTH = 16
+        private const val BEAM_FRAME_HEIGHT = 9
+        private const val GLOW_FRAME_SIZE = 16
+        private const val ART_PIXEL = ConstVals.PPM.toFloat() / BEAM_FRAME_WIDTH
+        private const val GLOW_SIZE = 2f * GLOW_FRAME_SIZE / ConstVals.PPM
+        private const val BEAM_SPRITE_KEY = "beam"
+        private const val ORIGIN_SPRITE_KEY = "origin"
+        private const val END_SPRITE_KEY = "end"
 
         private const val LASER_PRECIOUS_SHARDS_DELAY = 0.25f
         private const val LASER_SHARDS_MIN_IMPULSE_X = -3f
@@ -104,7 +117,25 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
         // Avoid spawning debris if the FPS dips below this guard
         private const val FPS_GUARD = 50
 
-        private var region: TextureRegion? = null
+        private val beamFrames = Array<TextureRegion>()
+        private val originFrames = Array<TextureRegion>()
+        private val endFrames = Array<TextureRegion>()
+
+        private val beamClock = Timer(BEAM_FRAME_DUR)
+        private var beamClockFrameId = -1L
+        private var beamFrameTick = 0
+
+        private fun advanceBeamClock(delta: Float) {
+            val frameId = Gdx.graphics.frameId
+            if (frameId == beamClockFrameId) return
+            beamClockFrameId = frameId
+            beamClock.update(delta)
+            if (!beamClock.isFinished()) return
+            beamFrameTick = (beamFrameTick + 1) % (beamFrames.size * originFrames.size * endFrames.size)
+            beamClock.reset()
+        }
+
+        private fun toArtPixels(value: Float) = (value / ART_PIXEL).roundToInt()
     }
 
     override var on: Boolean
@@ -135,14 +166,11 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
     private lateinit var laserFixture: Fixture
     private lateinit var damagerFixture: Fixture
 
-    private val contacts = PriorityQueue<GamePair<Vector2, IFixture?>> { p1, p2 ->
-        val origin = getFirstLocalPoint()
-        val d1 = p1.first.dst2(origin)
-        val d2 = p2.first.dst2(origin)
-        d1.compareTo(d2)
+    private val contacts = LaserContacts {
+        getFirstLocalPoint()
     }
 
-    private val obstacles = Array<GameRectangle>()
+    private val obstacles = OwnedArray { GameRectangle() }
     private val ignoring = ObjectSet<Int>()
     private val ignoringEntities = ObjectSet<IGameEntity>()
 
@@ -157,26 +185,29 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
     private var reflectingLaser: Laser? = null
 
     private var hitShieldFixture: IFixture? = null
+    private var hitShardsBlock = false
     private var reflectionIndex = 0
 
     private val laserShardsTimer = Timer(LASER_PRECIOUS_SHARDS_DELAY)
 
-    // Instead of using the built-in updater logic in SpritesComponent,
-    // use a custom update setup in order to optimize the rendering of
-    // many small "laser" sprites.
-    private val allSprites = ObjectMap<Any, GameSprite>()
-    private val spriteUpdaters = ObjectMap<Any, Updatable>()
+    private val beamSprite = LaserBeamSprite(DrawingPriority(DrawingSection.PLAYGROUND, 10))
+    private val originSprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 10))
+    private val endSprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 11))
     private val spriteOnDelay = Timer(LASER_SPRITE_ON_DELAY)
-    private val spriteIndexLoop = Loop(0, 1)
-    private val spriteIndexLoopTimer = Timer(LASER_SPRITE_LOOP_DUR)
     private var spritesHidden = false
 
-    private val tempVec2Set = ObjectSet<Vector2>()
+    private val hitPoints = Array<Vector2>().apply { repeat(4) { add(Vector2()) } }
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
-        if (region == null) region =
-            services.assets.getTextureRegion(TextureAsset.COLORS.source, "${ConstKeys.BRIGHT}_${ConstKeys.RED}")
+        if (beamFrames.isEmpty) {
+            loadFrames(beamFrames, "beam", BEAM_FRAME_WIDTH, BEAM_FRAME_HEIGHT)
+            loadFrames(originFrames, "origin", GLOW_FRAME_SIZE, GLOW_FRAME_SIZE)
+            loadFrames(endFrames, "end", GLOW_FRAME_SIZE, GLOW_FRAME_SIZE)
+        }
+        beamSprite.setRegion(beamFrames[0])
+        originSprite.setSize(GLOW_SIZE * ConstVals.PPM)
+        endSprite.setSize(GLOW_SIZE * ConstVals.PPM)
         super.init()
         addComponent(AudioComponent())
         addComponent(SpritesComponent())
@@ -215,15 +246,14 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
                 val id = (value as RectangleMapObject).toProps().get(ConstKeys.ID, Int::class)!!
                 ignoring.add(id)
             } else if (key.toString().contains(ConstKeys.OBSTACLE)) {
-                val obstacle = (value as RectangleMapObject).getShape() as GameRectangle
-                obstacles.add(obstacle)
+                obstacles.add().set((value as RectangleMapObject).rectangle)
             }
         }
 
         lightSourceKeyString = spawnProps.getOrDefault("${ConstKeys.LIGHT}_${ConstKeys.KEYS}", "", String::class)
         lightSourceKeys.addAll(
             lightSourceKeyString
-                .replace("\\s+", "")
+                .replace(WHITESPACE, "")
                 .split(",")
                 .filter { it.isNotBlank() }
                 .map { it.toInt() }
@@ -233,14 +263,11 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
         on = spawnProps.getOrDefault(ConstKeys.ACTIVE, true, Boolean::class)
 
         burst = MegaEntityFactory.fetch(WhiteBurst::class)!!
-        burst!!.spawn(props(ConstKeys.OWNER pairTo this))
+        burst!!.spawn(props(ConstKeys.OWNER pairTo this, ConstKeys.HIDDEN pairTo true))
 
         reflectionIndex = spawnProps.getOrDefault(ConstKeys.INDEX, 0, Int::class)
 
         laserShardsTimer.reset()
-
-        spriteIndexLoop.reset()
-        spriteIndexLoopTimer.reset()
     }
 
     override fun onDestroy() {
@@ -250,25 +277,23 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
         owner = null
         parent = null
 
-        allSprites.clear()
-        spriteUpdaters.clear()
-        sprites = OrderedMap()
+        beamSprite.clearQuads()
+        sprites.clear()
 
         contacts.clear()
 
         lightSourceKeys.clear()
 
-        obstacles.forEach { GameObjectPools.free(it) }
         obstacles.clear()
 
         ignoring.clear()
         ignoringEntities.clear()
 
         hitShieldFixture = null
+        hitShardsBlock = false
 
         line.reset()
-        laserFixture.setShape(GameLine())
-        damagerFixture.setShape(GameLine())
+        (damagerFixture.rawShape as GameLine).reset()
 
         burst?.destroy()
         burst = null
@@ -281,27 +306,43 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
         val shield = shieldFixture.getEntity()
         if (shield !is PreciousBlock) return
 
+        val direction = when {
+            shieldFixture.hasProperty("${ConstKeys.REFLECT}_${ConstKeys.DIRECTION}") ->
+                shieldFixture.getProperty("${ConstKeys.REFLECT}_${ConstKeys.DIRECTION}", Direction::class)!!
+            else -> {
+                val tempRect = GameObjectPools.fetch(GameRectangle::class)
+                    .setSize(0.25f * ConstVals.PPM)
+                    .setCenter(actualEndPoint)
+                UtilMethods.getOverlapPushDirection(tempRect, shieldFixture.getShape())
+            }
+        }
+
+        spawnShards(direction, delta)
+    }
+
+    private fun beamBackDirection(): Direction {
+        val origin = getFirstLocalPoint()
+        val dx = actualEndPoint.x - origin.x
+        val dy = actualEndPoint.y - origin.y
+        return when {
+            abs(dx) >= abs(dy) -> if (dx > 0f) Direction.LEFT else Direction.RIGHT
+            else -> if (dy > 0f) Direction.DOWN else Direction.UP
+        }
+    }
+
+    private fun spawnShards(direction: Direction?, delta: Float) {
         laserShardsTimer.update(delta)
         if (laserShardsTimer.isFinished()) {
             val explosion = MegaEntityFactory.fetch(AsteroidExplosion::class)!!
             explosion.spawn(
                 props(
                     ConstKeys.OWNER pairTo this,
-                    ConstKeys.POSITION pairTo actualEndPoint
+                    ConstKeys.POSITION pairTo actualEndPoint,
+                    ConstKeys.TYPE pairTo AsteroidExplosion.Look.PRECIOUS_LASER
                 )
             )
 
             if (Gdx.graphics.framesPerSecond >= FPS_GUARD) {
-                val tempRect = GameObjectPools.fetch(GameRectangle::class)
-                    .setSize(0.25f * ConstVals.PPM)
-                    .setCenter(actualEndPoint)
-
-                val direction = when {
-                    shieldFixture.hasProperty("${ConstKeys.REFLECT}_${ConstKeys.DIRECTION}") ->
-                        shieldFixture.getProperty("${ConstKeys.REFLECT}_${ConstKeys.DIRECTION}", Direction::class)!!
-                    else -> UtilMethods.getOverlapPushDirection(tempRect, shieldFixture.getShape())
-                }
-
                 if (direction == null) return
 
                 val shardsPosition = GameObjectPools.fetch(Vector2::class)
@@ -309,13 +350,13 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
                     .add(0.25f * ConstVals.PPM, direction)
 
                 val impulse = GameObjectPools.fetch(Vector2::class)
-                    .setX(UtilMethods.getRandom(LASER_SHARDS_MIN_IMPULSE_X, LASER_SHARDS_MAX_IMPULSE_X))
+                    .setX(services.random.nextFloat(LASER_SHARDS_MIN_IMPULSE_X, LASER_SHARDS_MAX_IMPULSE_X))
                     .setY(LASER_SHARDS_IMPULSE_Y)
                     .rotateDeg(direction.rotation)
                     .scl(ConstVals.PPM.toFloat())
 
-                val size = PreciousShardSize.entries.random()
-                val color = PreciousShardColor.entries.random()
+                val size = services.random.pick(PreciousShardSize.entries)
+                val color = services.random.pick(PreciousShardColor.entries)
 
                 val preciousShard = MegaEntityFactory.fetch(PreciousShard::class)!!
                 preciousShard.spawn(
@@ -351,6 +392,22 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
         line.set(other)
     }
 
+    fun drawnDistanceTo(point: Vector2): Float {
+        val reflected = reflectingLaser?.drawnDistanceTo(point) ?: Float.MAX_VALUE
+        if (!isBeamDrawn()) return reflected
+        return min((damagerFixture.getShape() as GameLine).worldDistanceFromPoint(point), reflected)
+    }
+
+    fun drawnBeamOverlaps(area: GameRectangle): Boolean {
+        if (reflectingLaser?.drawnBeamOverlaps(area) == true) return true
+        if (!isBeamDrawn()) return false
+        val bounds = (damagerFixture.getShape() as GameLine)
+            .getBoundingRectangle(GameObjectPools.fetch(GameRectangle::class))
+        return bounds.overlaps(area)
+    }
+
+    private fun isBeamDrawn() = on && spriteOnDelay.isFinished()
+
     private fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)
         body.drawingColor = Color.GRAY
@@ -376,7 +433,7 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
             body.forEachFixture { fixture -> fixture.setActive(on) }
 
             body.set(line.getBoundingRectangle())
-            laserFixture.setShape(line)
+            if (laserFixture.rawShape !== line) laserFixture.setShape(line)
 
             contacts.clear()
         }
@@ -389,13 +446,12 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
                 damager.setFirstLocalPoint(p1)
 
                 obstacles.forEach { obstacle ->
-                    if (ShapeUtils.intersectRectangleAndLine(obstacle, line, tempVec2Set))
-                        tempVec2Set.forEach { contacts.add(it pairTo null) }
-                    tempVec2Set.clear()
+                    val count = ShapeUtils.intersectRectangleAndLine(obstacle, line, hitPoints)
+                    for (i in 0 until count) contacts.add(hitPoints[i], null)
                 }
 
                 val p2 = when {
-                    contacts.isEmpty() || contacts.peek().first.dst(p1) > line.getLength() -> {
+                    contacts.isEmpty || contacts.peek().first.dst(p1) > line.getLength() -> {
                         val (_, endPoint) = line.getWorldPoints()
                         endPoint
                     }
@@ -404,7 +460,9 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
                         if (fixture?.getType() == FixtureType.SHIELD) {
                             if (shouldHitShield(fixture)) hitShieldFixture = fixture
                             else resetReflectingLaserIfAny()
-                        }
+                        } else if (fixture?.getType() == FixtureType.BLOCK &&
+                            fixture.hasFixtureLabel(FixtureLabel.LASER_SHARDS)
+                        ) hitShardsBlock = true
                         endPoint
                     }
                 }
@@ -463,22 +521,16 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
             spriteOnDelay.update(delta)
             if (spriteOnDelay.isFinished()) {
                 spritesHidden = false
-
-                renderLaserSprites(delta)
-
-                spriteIndexLoopTimer.update(delta)
-                if (spriteIndexLoopTimer.isFinished()) {
-                    spriteIndexLoop.next()
-                    spriteIndexLoopTimer.reset()
-                }
+                advanceBeamClock(delta)
+                renderLaserSprites()
             } else if (!spritesHidden) {
                 spritesHidden = true
-                allSprites.values().forEach { it.hidden = true }
+                hideLaserSprites()
             }
         } else {
             if (!spritesHidden) {
                 spritesHidden = true
-                allSprites.values().forEach { it.hidden = true }
+                hideLaserSprites()
             }
             spriteOnDelay.reset()
             return@update
@@ -486,12 +538,16 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
 
         if (hitShieldFixture == null) {
             resetReflectingLaserIfAny()
-            laserShardsTimer.setToEnd()
+            if (hitShardsBlock) {
+                hitShardsBlock = false
+                spawnShards(beamBackDirection(), delta)
+            } else laserShardsTimer.setToEnd()
             return@update
         }
 
         val shieldFixture = hitShieldFixture!!
         hitShieldFixture = null
+        hitShardsBlock = false
 
         /*
         GameLogger.debug(
@@ -578,15 +634,7 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
                 )
             )
 
-            // Propagate obstacles to the reflected laser. Obstacles are blocks the beam must stop at
-            // that aren't laser-colliding physics blocks; they only reach the first laser (from the
-            // beamer's spawn props), so without copying them forward a reflected laser would pass
-            // straight through them. Owned copies are used so each laser frees its own rectangles in
-            // `onDestroy` without double-freeing shared references.
-            obstacles.forEach { obstacle ->
-                val obstacle = GameObjectPools.fetch(GameRectangle::class, false).set(obstacle)
-                reflectingLaser!!.obstacles.add(obstacle)
-            }
+            obstacles.forEach { obstacle -> reflectingLaser!!.obstacles.add().set(obstacle) }
         }
 
         reflectingLaser!!.setReflector(reflector, this)
@@ -628,63 +676,114 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
         }
     }
 
-    private fun buildLaserSprites(maxLength: Float) {
-        val count = (maxLength / (LASER_SPRITE_SIZE * ConstVals.PPM)).toInt()
-
-        // GameLogger.debug(TAG, "buildLaserSprites(): maxRadius=$maxLength, count=$count")
-
-        for (i in 0 until count) {
-            val key = "${ConstKeys.PIECE}_$i"
-
-            val sprite = GameSprite(region!!, DrawingPriority(DrawingSection.PLAYGROUND, 10))
-            sprite.setSize(LASER_SPRITE_SIZE * ConstVals.PPM)
-            allSprites.put(key, sprite)
-
-            spriteUpdaters.put(key) update@{ _ ->
-                val laser = damagerFixture.getShape() as GameLine
-
-                if (i * LASER_SPRITE_SIZE * ConstVals.PPM > laser.getLength()) {
-                    sprite.hidden = true
-                    return@update
-                }
-
-                sprite.hidden = !on || !spriteOnDelay.isFinished()
-
-                val p1 = GameObjectPools.fetch(Vector2::class)
-                val p2 = GameObjectPools.fetch(Vector2::class)
-                laser.calculateWorldPoints(p1, p2)
-
-                val distance = i * LASER_SPRITE_SIZE * ConstVals.PPM
-
-                val offset = GameObjectPools.fetch(Vector2::class)
-                    .set(p2)
-                    .sub(p1)
-                    .nor()
-                    .scl(distance)
-
-                val center = GameObjectPools.fetch(Vector2::class)
-                    .set(p1)
-                    .add(offset)
-
-                sprite.setCenter(center)
-            }
-        }
+    private fun loadFrames(out: Array<TextureRegion>, name: String, width: Int, height: Int) {
+        val region = services.assets.getTextureRegion(TextureAsset.HAZARDS_1.source, "$TAG/$name")
+        region.split(width, height).forEach { row -> out.add(row[0]) }
     }
 
-    private fun renderLaserSprites(delta: Float) {
+    private fun buildLaserSprites(maxLength: Float) {
+        beamSprite.ensureCapacity(ceil(maxLength / ART_PIXEL).toInt() + 1)
+    }
+
+    private fun hideLaserSprites() {
+        beamSprite.hidden = true
+        originSprite.hidden = true
+        endSprite.hidden = true
+    }
+
+    private fun renderLaserSprites() {
         sprites.clear()
 
-        val laser = damagerFixture.getShape() as GameLine
-        val laserLength = laser.getLength()
+        val start = GameObjectPools.fetch(Vector2::class)
+        val end = GameObjectPools.fetch(Vector2::class)
+        (damagerFixture.getShape() as GameLine).calculateWorldPoints(start, end)
+        val dx = end.x - start.x
+        val dy = end.y - start.y
+        if (dx == 0f && dy == 0f) return
 
-        var i = spriteIndexLoop.getCurrent()
-
-        while (i < allSprites.size && i * LASER_SPRITE_SIZE * ConstVals.PPM <= laserLength) {
-            val key = "${ConstKeys.PIECE}_$i"
-            sprites.put(key, allSprites[key])
-            spriteUpdaters[key].update(delta)
-            i += LASER_SPRITE_UPDATERS_STEP
+        val direction = when {
+            abs(dx) >= abs(dy) -> if (dx > 0f) Direction.RIGHT else Direction.LEFT
+            else -> if (dy > 0f) Direction.UP else Direction.DOWN
         }
+        renderBeamCells(start, dx, dy, direction)
+        beamSprite.hidden = false
+        sprites.put(BEAM_SPRITE_KEY, beamSprite)
+
+        if (parent == null) {
+            originSprite.setRegion(originFrames[beamFrameTick % originFrames.size])
+            setCenterOnArtGrid(originSprite, start)
+            originSprite.hidden = false
+            sprites.put(ORIGIN_SPRITE_KEY, originSprite)
+        }
+
+        endSprite.setRegion(endFrames[beamFrameTick % endFrames.size])
+        setCenterOnArtGrid(endSprite, end)
+        endSprite.hidden = false
+        sprites.put(END_SPRITE_KEY, endSprite)
+    }
+
+    private fun renderBeamCells(start: Vector2, dx: Float, dy: Float, direction: Direction) {
+        val horizontal = direction == Direction.LEFT || direction == Direction.RIGHT
+        val majorStart = if (horizontal) start.x else start.y
+        val minorStart = if (horizontal) start.y else start.x
+        val majorDelta = if (horizontal) dx else dy
+        val slope = (if (horizontal) dy else dx) / majorDelta
+        val step = if (majorDelta > 0f) 1 else -1
+        val majorOrigin = toArtPixels(majorStart)
+        val cellCount = toArtPixels(abs(majorDelta))
+
+        beamSprite.clearQuads()
+        var runStart = 0
+        var runMinor = 0
+        for (cell in 0 until cellCount) {
+            val cellCenter = (majorOrigin + step * (cell + 0.5f)) * ART_PIXEL
+            val minorCenter = minorStart + (cellCenter - majorStart) * slope
+            val minor = toArtPixels(minorCenter - BEAM_FRAME_HEIGHT * ART_PIXEL / 2f)
+            if (cell == runStart) {
+                runMinor = minor
+                continue
+            }
+            if (minor == runMinor && cell / BEAM_FRAME_WIDTH == runStart / BEAM_FRAME_WIDTH) continue
+            addBeamRun(runStart, cell, runMinor, majorOrigin, step, horizontal, direction)
+            runStart = cell
+            runMinor = minor
+        }
+        if (cellCount > 0) addBeamRun(runStart, cellCount, runMinor, majorOrigin, step, horizontal, direction)
+        beamSprite.applyQuadBounds()
+    }
+
+    private fun addBeamRun(
+        fromCell: Int,
+        toCell: Int,
+        minor: Int,
+        majorOrigin: Int,
+        step: Int,
+        horizontal: Boolean,
+        direction: Direction
+    ) {
+        val frame = beamFrames[Math.floorMod(beamFrameTick - fromCell / BEAM_FRAME_WIDTH, beamFrames.size)]
+        val texelWidth = (frame.u2 - frame.u) / BEAM_FRAME_WIDTH
+        val firstColumn = fromCell % BEAM_FRAME_WIDTH
+        val nearU = frame.u + firstColumn * texelWidth
+        val farU = frame.u + (firstColumn + toCell - fromCell) * texelWidth
+
+        val majorLow = (if (step > 0) majorOrigin + fromCell else majorOrigin - toCell) * ART_PIXEL
+        val majorHigh = majorLow + (toCell - fromCell) * ART_PIXEL
+        val minorLow = minor * ART_PIXEL
+        val minorHigh = minorLow + BEAM_FRAME_HEIGHT * ART_PIXEL
+
+        if (horizontal) beamSprite.addQuad(
+            majorLow, minorLow, majorHigh, minorHigh, nearU, farU, frame.v, frame.v2, direction
+        ) else beamSprite.addQuad(
+            minorLow, majorLow, minorHigh, majorHigh, nearU, farU, frame.v, frame.v2, direction
+        )
+    }
+
+    private fun setCenterOnArtGrid(sprite: GameSprite, center: Vector2) {
+        sprite.setPosition(
+            toArtPixels(center.x - sprite.width / 2f) * ART_PIXEL,
+            toArtPixels(center.y - sprite.height / 2f) * ART_PIXEL
+        )
     }
 
     override fun isLaserIgnoring(entity: IGameEntity): Boolean {

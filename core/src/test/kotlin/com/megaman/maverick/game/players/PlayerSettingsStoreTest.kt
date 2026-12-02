@@ -2,6 +2,7 @@ package com.megaman.maverick.game.players
 
 import com.badlogic.gdx.Input
 import com.maverick.game.engine.players.PlayerSlot
+import com.megaman.maverick.game.PreferenceFiles
 import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.controllers.SelectButtonAction
 import com.megaman.maverick.game.input.GamepadInput
@@ -21,13 +22,13 @@ class PlayerSettingsStoreTest : DescribeSpec({
     beforeEach {
         files = FakePreferencesFiles()
         files.install()
-        store = PlayerSettingsStore(PlayerSlot(0))
+        store = PlayerSettingsStore(PlayerSlot(0), PreferenceFiles.MEGAMAN_MAVERICK_PLAYER_SETTINGS)
         settings = PlayerSettings()
     }
 
     describe("files") {
         it("opens one file per slot, and the values of 2 slots do not mix") {
-            val other = PlayerSettingsStore(PlayerSlot(1))
+            val other = PlayerSettingsStore(PlayerSlot(1), PreferenceFiles.MEGAMAN_MAVERICK_PLAYER_SETTINGS)
             settings.selectButtonAction = SelectButtonAction.AIR_DASH
             val otherSettings = PlayerSettings().apply { selectButtonAction = SelectButtonAction.START }
 

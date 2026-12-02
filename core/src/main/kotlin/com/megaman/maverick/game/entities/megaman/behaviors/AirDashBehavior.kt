@@ -1,13 +1,14 @@
 package com.megaman.maverick.game.entities.megaman.behaviors
 
+import com.megaman.maverick.game.behaviors.BehaviorType
 import com.maverick.game.engine.behaviors.IBehavior
-import com.maverick.game.engine.entities.input
-import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.entities.megaman.Megaman
-import com.megaman.maverick.game.entities.megaman.constants.AButtonTask
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
-import com.megaman.maverick.game.entities.megaman.constants.MegamanWeapon
+import com.megaman.maverick.game.entities.megaman.weapons.currentWeaponPrevents
+import com.megaman.maverick.game.players.AButtonTask
 import com.megaman.maverick.game.players.AirDashParams
+import com.megaman.maverick.game.players.aButtonTask
+import com.megaman.maverick.game.players.aButtonTaskOnAirDashStart
 import com.megaman.maverick.game.players.airDashInputJustPressed
 import com.megaman.maverick.game.players.airDashInputPressed
 import com.megaman.maverick.game.players.bodyOverGround
@@ -19,23 +20,21 @@ internal fun Megaman.airDashBehavior(): IBehavior = playerAirDashBehavior(
     this,
     AirDashParams(
         blocked = {
-            (currentWeapon == MegamanWeapon.NEEDLE_SPIN && shooting) ||
-                (currentWeapon != MegamanWeapon.RUSH_JET && bodyOverGround) ||
-                (currentWeapon == MegamanWeapon.RUSH_JET &&
-                    (weaponsHandler.isDepleted(MegamanWeapon.RUSH_JET) || input.isPressed(MegaControllerButton.UP)))
+            currentWeaponPrevents(BehaviorType.AIR_DASHING) ||
+                (currentWeapon.airDash == null && bodyOverGround) ||
+                currentWeapon.airDash?.endsWhen?.invoke(this) == true
         },
         canStart = { aButtonTask == AButtonTask.AIR_DASH && airDashInputJustPressed(this) },
         held = { airDashInputPressed(this) },
         startDelay = 0f,
         minTime = MegamanValues.AIR_DASH_MIN_TIME,
         maxTime = {
-            if (currentWeapon == MegamanWeapon.RUSH_JET) MegamanValues.RUSH_JET_AIR_DASH_MAX_TIME
-            else MegamanValues.AIR_DASH_MAX_TIME
+            currentWeapon.airDash?.maxTime ?: MegamanValues.AIR_DASH_MAX_TIME
         },
         speed = {
             var speed = movementScalar *
                 if (body.isSensing(BodySense.IN_WATER)) MegamanValues.WATER_AIR_DASH_VEL else MegamanValues.AIR_DASH_VEL
-            if (currentWeapon == MegamanWeapon.RUSH_JET) speed *= MegamanValues.RUSH_JET_AIR_DASH_SCALAR
+            currentWeapon.airDash?.let { speed *= it.speedScalar }
             speed
         },
         decel = { 0f },
@@ -45,10 +44,9 @@ internal fun Megaman.airDashBehavior(): IBehavior = playerAirDashBehavior(
             else MegamanValues.AIR_DASH_END_BUMP
         },
         onStart = {
-            aButtonTask = AButtonTask.JUMP
-            airDashConsumed = true
+            aButtonTaskOnAirDashStart()
             airDashDirection = direction
         },
-        onEnd = { if (currentWeapon == MegamanWeapon.RUSH_JET) jetpackHandler.reset() }
+        onEnd = { currentWeapon.airDash?.onEnd?.invoke(this) }
     )
 )

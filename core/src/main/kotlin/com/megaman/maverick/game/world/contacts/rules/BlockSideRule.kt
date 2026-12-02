@@ -60,11 +60,15 @@ object BlockSideRule : IContactRule {
         val touched = sideFixture.getTouchedSideBlocks()
         touched.remove(blockFixture)
         val sideShape = sideFixture.getShape()
+        // TODO: the real side shape misses a block across a wrap edge, so the prune drops it (item 109, ticket #149)
         touched.removeIf {
             !it.isActive() || !it.getEntity().existenceState.liveNow || !sideShape.overlaps(it.getShape())
         }
 
-        if (blockFixture.getBody().hasBodyLabel(BodyLabel.SLOPE) || touched.notEmpty()) return
+        if (blockFixture.getBody().hasBodyLabel(BodyLabel.SLOPE) ||
+            blockFixture.getBody().hasBodyLabel(BodyLabel.CEILING) ||
+            touched.notEmpty()
+        ) return
 
         val body = sideFixture.getBody()
 

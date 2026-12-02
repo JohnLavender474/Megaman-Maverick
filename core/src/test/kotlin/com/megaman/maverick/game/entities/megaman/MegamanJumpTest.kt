@@ -18,13 +18,14 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.entities.megaman.behaviors.jumpBehavior
-import com.megaman.maverick.game.entities.megaman.constants.AButtonTask
+import com.megaman.maverick.game.players.AButtonTask
+import com.megaman.maverick.game.players.aButtonTask
 import com.megaman.maverick.game.entities.megaman.constants.MegaEnhancement
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
-import com.megaman.maverick.game.entities.megaman.constants.MegamanWeapon
+import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
 import com.megaman.maverick.game.entities.state.PostActionMomentumComponent
 import com.megaman.maverick.game.entities.state.TeleportableComponent
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.setBodySense
@@ -62,14 +63,13 @@ class MegamanJumpTest : DescribeSpec({
         overGround = true
 
         val services = testServices(engine = mockk<GameEngine>(relaxed = true))
-        services.levelState.currentLevel = LevelDefinition.DESERT_MAN
+        services.levelState.currentLevel = MaverickLevels.DESERT_MAN
 
         megaman = Megaman(services)
         megaman.existenceState = EntityExistenceState.LIVE
         megaman.weaponsHandler = mockk(relaxed = true)
-        megaman.currentWeapon = MegamanWeapon.MEGA_BUSTER
+        megaman.currentWeapon = MegamanWeapons.MEGA_BUSTER
         megaman.facing = Facing.RIGHT
-        megaman.aButtonTask = AButtonTask.JUMP
         megaman.jumpVel = MegamanValues.JUMP_VEL
         megaman.wallJumpVel = MegamanValues.WALL_JUMP_VEL
 
@@ -82,6 +82,7 @@ class MegamanJumpTest : DescribeSpec({
         behaviors = BehaviorsComponent()
         megaman.addComponent(behaviors)
         megaman.addRuleComponents()
+        megaman.aButtonTask = AButtonTask.JUMP
 
         jump = megaman.jumpBehavior()
         behaviors.addBehavior(BehaviorType.JUMPING, jump)
@@ -129,7 +130,7 @@ class MegamanJumpTest : DescribeSpec({
         }
 
         it("does not start during a needle spin") {
-            megaman.currentWeapon = MegamanWeapon.NEEDLE_SPIN
+            megaman.currentWeapon = MegamanWeapons.NEEDLE_SPIN
             megaman.shooting = true
             press(ButtonStatus.JUST_PRESSED)
             jump.evaluate(0f) shouldBe false

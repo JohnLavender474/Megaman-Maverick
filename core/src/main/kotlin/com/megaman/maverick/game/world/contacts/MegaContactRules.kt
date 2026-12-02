@@ -37,7 +37,7 @@ fun megaContactRules(
         pair(ContactRuleIds.SIDE_SIDE, SIDE, SIDE, SideSideRule, BEGIN, CONTINUE, END)
         pair(ContactRuleIds.SHIELD_SIDE, SHIELD, SIDE, ShieldSideRule, BEGIN)
         pair(ContactRuleIds.BLOCK_SIDE, BLOCK, SIDE, BlockSideRule, BEGIN, CONTINUE, END)
-        sets(ContactRuleIds.GATE, setOf(SIDE, FEET, HEAD), setOf(GATE), GateRule, BEGIN)
+        sets(ContactRuleIds.GATE, setOf(SIDE, FEET, HEAD), setOf(GATE), GateRule, BEGIN, CONTINUE)
         pair(ContactRuleIds.SIDE_ICE, SIDE, ICE, SideIceRule, BEGIN, CONTINUE, END)
         pair(ContactRuleIds.FEET_BLOCK, FEET, BLOCK, FeetBlockRule, BEGIN, CONTINUE, END)
         pair(ContactRuleIds.FEET_ICE, FEET, ICE, FeetIceRule, BEGIN, CONTINUE, END)
@@ -54,8 +54,7 @@ fun megaContactRules(
         pair(ContactRuleIds.BODY_FORCE, BODY, FORCE, BodyForceRule, BEGIN, CONTINUE, END)
         // TODO: a player in a gravity change area sets the world gravity, and the player's direction setter rotates the
         //  camera, so gravity and camera rotation are forced into sync; camera rotation should have its own mechanism
-        //  so that gravity and camera can be configured separately per entity and level (backlog candidate in the
-        //  029d branch TODO.md)
+        //  so that gravity and camera can be configured separately per entity and level (029d, ticket #69)
         pair(ContactRuleIds.BODY_GRAVITY_CHANGE, BODY, GRAVITY_CHANGE, BodyGravityChangeRule(gravity), BEGIN, CONTINUE)
         pair(ContactRuleIds.BLOCK_GRAVITY_CHANGE, BLOCK, GRAVITY_CHANGE, BlockGravityChangeRule, BEGIN, CONTINUE)
         pair(ContactRuleIds.BODY_PLAYER, BODY, PLAYER, BodyPlayerRule, BEGIN)

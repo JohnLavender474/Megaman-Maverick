@@ -3,7 +3,6 @@ package com.megaman.maverick.game.entities.decorations
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.GameLogger
-import com.maverick.game.engine.common.UtilMethods
 import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.common.extensions.swapped
 import com.maverick.game.engine.common.objects.Properties
@@ -26,6 +25,7 @@ import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getCenter
 
 class Snow(services: MegaServices) : MegaGameEntity(services), ISpritesEntity {
@@ -41,7 +41,8 @@ class Snow(services: MegaServices) : MegaGameEntity(services), ISpritesEntity {
         private var region: TextureRegion? = null
     }
 
-    private lateinit var sine: SineWave
+    private val sinePosition = Vector2()
+    private val sine = SineWave(sinePosition, 0f, 0f, 0f)
 
     private val fadeTimer = Timer(FADE_DUR)
 
@@ -85,9 +86,9 @@ class Snow(services: MegaServices) : MegaGameEntity(services), ISpritesEntity {
         val maxAmplitude = spawnProps.get("${ConstKeys.MAX}_${ConstKeys.AMPLITUDE}", Float::class)!!
 
         val speed = spawnProps.get(ConstKeys.SPEED, Float::class)!!
-        val amplitude = UtilMethods.getRandom(minAmplitude, maxAmplitude)
-        val frequency = UtilMethods.getRandom(minFrequency, maxFrequency)
-        sine = SineWave(spawn.cpy().swapped(), speed, amplitude, frequency)
+        val amplitude = services.random.nextFloat(minAmplitude, maxAmplitude)
+        val frequency = services.random.nextFloat(minFrequency, maxFrequency)
+        sine.set(GameObjectPools.fetch(Vector2::class).set(spawn).swapped(), speed, amplitude, frequency)
 
         driftEachFrame = spawnProps.getOrDefault(ConstKeys.DRIFT, 0f, Float::class)
         accumulatedDrift = 0f

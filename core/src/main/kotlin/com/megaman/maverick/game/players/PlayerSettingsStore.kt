@@ -2,11 +2,10 @@ package com.megaman.maverick.game.players
 
 import com.badlogic.gdx.Gdx
 import com.maverick.game.engine.players.PlayerSlot
-import com.megaman.maverick.game.PreferenceFiles
 import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.controllers.SelectButtonAction
 
-class PlayerSettingsStore(slot: PlayerSlot) {
+class PlayerSettingsStore(slot: PlayerSlot, fileNamePrefix: String) {
 
     companion object {
         private const val KEYBOARD_PREFIX = "KEYBOARD"
@@ -14,7 +13,7 @@ class PlayerSettingsStore(slot: PlayerSlot) {
         private const val SELECT_BUTTON_ACTION_KEY = "SELECT_BUTTON_ACTION"
     }
 
-    private val fileName = "${PreferenceFiles.MEGAMAN_MAVERICK_PLAYER_SETTINGS} - Slot ${slot.index}"
+    private val fileName = "$fileNamePrefix - Slot ${slot.index}"
 
     private fun prefs() = Gdx.app.getPreferences(fileName)
 
@@ -24,7 +23,7 @@ class PlayerSettingsStore(slot: PlayerSlot) {
 
     // TODO: a saved code that is not a number throws here, as on master, so with --loadKeyboardPrefs the game does not
     //  start until --resetBindings runs; a hand-edited duplicate or reserved key loads as written and an alias then
-    //  gives 2 buttons; follow-up in item 034 (see 031e CONTRACT.md, question 3)
+    //  gives 2 buttons; follow-up in item 034 (ticket #74)
     private fun readCode(key: String): Int? {
         val prefs = prefs()
         return if (prefs.contains(key)) prefs.getInteger(key) else null

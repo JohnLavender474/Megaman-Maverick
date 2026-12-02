@@ -9,6 +9,7 @@ import com.maverick.game.engine.world.collisions.StandardCollisionHandler
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.entities.blocks.Block
+import com.megaman.maverick.game.entities.blocks.CeilingPolygonBlock
 import com.megaman.maverick.game.entities.blocks.GroundSlope
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.world.body.*
@@ -47,8 +48,18 @@ class MegaCollisionHandler : ICollisionHandler {
             dynamicBodyFilters.any { it.invoke(staticEntity, dynamicEntity) }
         ) return true
 
-        // TODO: the slope checks here run for every static-dynamic collision in every level, with no before-and-after
-        //  measure (accepted O5-R2 gap of 068a, see docs/mega-refactor/objectives/O5-performance.md; item 009)
+        // TODO: the ceiling and slope checks here run for every static-dynamic collision in every level (an accepted
+        //  per-frame cost of 068a; 182a measures it with one --diagnostics pair; item 009, ticket #49)
+        if (staticBody.hasBodyLabel(BodyLabel.CEILING)) {
+            val ceiling = try {
+                staticEntity as CeilingPolygonBlock
+            } catch (e: ClassCastException) {
+                throw InvalidCeilingLabelException(staticEntity, e)
+            }
+            if (directionOf(dynamicEntity) == Direction.UP) ceiling.collide(dynamicBody)
+            return true
+        }
+
         if (staticBody.hasBodyLabel(BodyLabel.SLOPE)) {
             val slope = try {
                 staticEntity as GroundSlope
@@ -76,6 +87,7 @@ class MegaCollisionHandler : ICollisionHandler {
 
                     if (dynamicBody.hasFeetBlock(staticEntity as Block)) {
                         dynamicBody.setY(staticBody.getMaxY())
+                        // TODO: a body across a wrap edge on a one-way block that spans both edges gets this friction twice per step (item 109)
                         dynamicBody.physics.frictionOnSelf.x += staticBody.physics.frictionToApply.x
                         return true
                     }

@@ -23,13 +23,13 @@ import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.entities.contracts.ITeleporterEntity
 import com.megaman.maverick.game.entities.megaman.behaviors.wallSlideBehavior
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
-import com.megaman.maverick.game.entities.megaman.constants.MegamanWeapon
+import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
 import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.PlayPhaseComponent
 import com.megaman.maverick.game.entities.state.RunComponent
 import com.megaman.maverick.game.entities.state.TeleportableComponent
 import com.megaman.maverick.game.entities.state.running
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.players.playerRunButton
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.locks.MegaLockReason
@@ -103,7 +103,7 @@ class MegamanRunTest : DescribeSpec({
     fun stopped() = body.physics.velocity.x == 0f && body.physics.velocity.y == 0f
 
     fun slashOnGround() {
-        megaman.currentWeapon = MegamanWeapon.RODENT_CLAWS
+        megaman.currentWeapon = MegamanWeapons.RODENT_CLAWS
         megaman.shooting = true
         body.putProperty(ConstKeys.BODY_OVER_GROUND, { true })
     }
@@ -112,11 +112,11 @@ class MegamanRunTest : DescribeSpec({
         frame = InputFrame.RELEASED
 
         val services = testServices(engine = mockk<GameEngine>(relaxed = true))
-        services.levelState.currentLevel = LevelDefinition.DESERT_MAN
+        services.levelState.currentLevel = MaverickLevels.DESERT_MAN
 
         megaman = Megaman(services)
         megaman.weaponsHandler = mockk(relaxed = true)
-        megaman.currentWeapon = MegamanWeapon.MEGA_BUSTER
+        megaman.currentWeapon = MegamanWeapons.MEGA_BUSTER
         megaman.facing = Facing.RIGHT
 
         body = Body(BodyType.DYNAMIC)
@@ -349,7 +349,7 @@ class MegamanRunTest : DescribeSpec({
         }
 
         it("does not stop the run in the air") {
-            megaman.currentWeapon = MegamanWeapon.RODENT_CLAWS
+            megaman.currentWeapon = MegamanWeapons.RODENT_CLAWS
             megaman.shooting = true
             body.putProperty(ConstKeys.BODY_OVER_GROUND, { false })
 

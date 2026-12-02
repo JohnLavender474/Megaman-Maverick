@@ -4,8 +4,6 @@ import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.audio.AudioComponent
 import com.maverick.game.engine.common.GameLogger
-import com.maverick.game.engine.common.UtilMethods
-import com.maverick.game.engine.common.UtilMethods.getRandom
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.enums.Size
@@ -120,6 +118,19 @@ abstract class AbstractEnemy(
     override val damageNegotiator: IDamageNegotiator = SelfSizeDamageNegotiator(this)
 
     protected var movementScalar = 1f
+
+    private val defaultCullBoundsSupplier: () -> GameRectangle = { body.getBounds() }
+    private var cullBoundsSupplier = defaultCullBoundsSupplier
+    private val cullOnOutOfBounds =
+        getGameCameraCullingLogic(services.gameCamera, { cullBoundsSupplier() }, DEFAULT_CULL_TIME)
+    private val cullEventKeys = objectSetOf<Any>(
+        EventType.GAME_OVER, EventType.LEVEL_RESET, EventType.BEGIN_ROOM_TRANS, EventType.GATE_INIT_OPENING
+    )
+    private val cullOnEvents = CullableOnEvent({ cullEventKeys.contains(it.key) }, cullEventKeys)
+    private val removeCullOnEvents: () -> Unit = {
+        services.events.removeListener(cullOnEvents)
+        GameLogger.debug(TAG, "Removed CullableOnEvent from EventsManager")
+    }
     protected var dropItemOnDeath = true
     protected var onDamageInflictedTo: ((IDamageableEntity) -> Unit)? = null
 
@@ -153,13 +164,13 @@ abstract class AbstractEnemy(
                 disintegrate()
 
                 if (dropItemOnDeath && !body.isSensing(BodySense.BODY_TOUCHING_BLOCK)) {
-                    DROP_ENTITIES.shuffle()
+                    services.random.shuffle(DROP_ENTITIES)
                     DROP_ENTITIES.any { (type, chanceFunction) ->
-                        val random = getRandom(0, 100)
+                        val random = services.random.nextInt(0, 100)
                         val chance = chanceFunction.invoke(this)
                         if (random <= chance.toInt()) {
                             val position = body.getCenter()
-                            val large = getRandom(0, 100) <= LARGE_ITEM_CHANCE
+                            val large = services.random.nextInt(0, 100) <= LARGE_ITEM_CHANCE
                             val entity = MegaEntityFactory.fetch(type)!!
                             return@any entity.spawn(
                                 props(ConstKeys.LARGE pairTo large, ConstKeys.POSITION pairTo position)
@@ -215,36 +226,22 @@ abstract class AbstractEnemy(
 
         val cullWhenOutOfCamBounds = spawnProps.getOrDefault(ConstKeys.CULL_OUT_OF_BOUNDS, true, Boolean::class)
         if (cullWhenOutOfCamBounds) {
-            val cullTime = spawnProps.getOrDefault(ConstKeys.CULL_TIME, DEFAULT_CULL_TIME, Float::class)
-
-            val cullBoundsSupplier = spawnProps.getOrDefault(
-                "${ConstKeys.CULL}_${ConstKeys.BOUNDS}_${ConstKeys.SUPPLIER}",
-                { body.getBounds() }
-            ) as () -> GameRectangle
-
-            val cullOnOutOfBounds = getGameCameraCullingLogic(
-                services.gameCamera,
-                cullBoundsSupplier,
-                cullTime
-            )
-
+            cullOnOutOfBounds.timeToCull = spawnProps.getOrDefault(ConstKeys.CULL_TIME, DEFAULT_CULL_TIME, Float::class)
+            @Suppress("UNCHECKED_CAST")
+            cullBoundsSupplier = spawnProps.get(
+                "${ConstKeys.CULL}_${ConstKeys.BOUNDS}_${ConstKeys.SUPPLIER}"
+            ) as (() -> GameRectangle)? ?: defaultCullBoundsSupplier
+            cullOnOutOfBounds.reset()
             putCullable(ConstKeys.CULL_OUT_OF_BOUNDS, cullOnOutOfBounds)
         } else removeCullable(ConstKeys.CULL_OUT_OF_BOUNDS)
 
         val cullEvents = spawnProps.getOrDefault(ConstKeys.CULL_EVENTS, true, Boolean::class)
         if (cullEvents) {
-            val eventsToCullOn = objectSetOf<Any>(
-                EventType.GAME_OVER, EventType.LEVEL_RESET, EventType.BEGIN_ROOM_TRANS, EventType.GATE_INIT_OPENING
-            )
-            val cullOnEvents = CullableOnEvent({ eventsToCullOn.contains(it.key) }, eventsToCullOn)
-
+            cullOnEvents.reset()
             services.events.addListener(cullOnEvents)
             GameLogger.debug(TAG, "Added CullableOnEvent from EventsManager")
 
-            runnablesOnDestroy.put(ConstKeys.CULL_EVENTS) {
-                services.events.removeListener(cullOnEvents)
-                GameLogger.debug(TAG, "Removed CullableOnEvent from EventsManager")
-            }
+            runnablesOnDestroy.put(ConstKeys.CULL_EVENTS, removeCullOnEvents)
 
             putCullable(ConstKeys.CULL_EVENTS, cullOnEvents)
         } else removeCullable(ConstKeys.CULL_EVENTS)
@@ -345,7 +342,7 @@ abstract class AbstractEnemy(
         val position = when (targetPlayer.direction) {
             Direction.UP -> GameObjectPools.fetch(Vector2::class)
                 .set(
-                    UtilMethods.getRandom(
+                    services.random.nextFloat(
                         body.getBounds().getX(),
                         body.getBounds().getMaxX()
                     ),
@@ -353,7 +350,7 @@ abstract class AbstractEnemy(
                 )
             Direction.DOWN -> GameObjectPools.fetch(Vector2::class)
                 .set(
-                    UtilMethods.getRandom(
+                    services.random.nextFloat(
                         body.getBounds().getX(),
                         body.getBounds().getMaxX()
                     ),
@@ -362,7 +359,7 @@ abstract class AbstractEnemy(
             Direction.LEFT -> GameObjectPools.fetch(Vector2::class)
                 .set(
                     body.getBounds().getMaxX(),
-                    UtilMethods.getRandom(
+                    services.random.nextFloat(
                         body.getBounds().getY(),
                         body.getBounds().getMaxY()
                     ),
@@ -370,7 +367,7 @@ abstract class AbstractEnemy(
             Direction.RIGHT -> GameObjectPools.fetch(Vector2::class)
                 .set(
                     body.getBounds().getX(),
-                    UtilMethods.getRandom(
+                    services.random.nextFloat(
                         body.getBounds().getY(),
                         body.getBounds().getMaxY()
                     ),

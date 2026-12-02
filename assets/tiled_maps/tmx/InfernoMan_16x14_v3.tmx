@@ -155,12 +155,12 @@
   <object id="445" name="LeftHoverTarget2" x="11760" y="1376" width="32" height="32"/>
   <object id="446" name="RightHoverTarget1" x="12080" y="1312" width="32" height="32"/>
   <object id="447" name="RightHoverTarget2" x="12080" y="1376" width="32" height="32"/>
-  <object id="448" name="LeftHoverTarget3" x="11760" y="1440" width="32" height="32"/>
-  <object id="449" name="RightHoverTarget3" x="12080" y="1440" width="32" height="32"/>
+  <object id="448" name="LeftHoverTarget3" x="11760" y="1424" width="32" height="32"/>
+  <object id="449" name="RightHoverTarget3" x="12080" y="1424" width="32" height="32"/>
   <object id="450" name="LeftChargeTarget1" x="11760" y="1344" width="32" height="32"/>
-  <object id="451" name="LeftChargeTarget2" x="11760" y="1504" width="32" height="32"/>
+  <object id="451" name="LeftChargeTarget2" x="11760" y="1408" width="32" height="32"/>
   <object id="452" name="RightChargeTarget1" x="12080" y="1344" width="32" height="32"/>
-  <object id="453" name="RightChargeTarget2" x="12080" y="1504" width="32" height="32"/>
+  <object id="453" name="RightChargeTarget2" x="12080" y="1408" width="32" height="32"/>
   <object id="484" name="BlockOnSpawn" x="11872" y="1224" width="128" height="24">
    <properties>
     <property name="body_labels" value="collide_up_only"/>

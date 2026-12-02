@@ -10,7 +10,7 @@ class RunComponent : IGameComponent {
 
     // TODO: a press in a frame when the ControllerSystem does not process Mega (a pause, or Mega not spawned) does not
     //  set this value, so with both buttons held the older press wins until the next press (see
-    //  docs/issues/2026-11-01-left-right-both-held.md)
+    //  ticket #317)
     var lastPressedSide = Facing.RIGHT
 
     override fun reset() {

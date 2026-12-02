@@ -13,28 +13,28 @@ import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.megaman.constants.MegaEnhancement
 import com.megaman.maverick.game.entities.megaman.constants.MegaHealthTank
 import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
-import com.megaman.maverick.game.entities.megaman.constants.MegamanWeapon
-import com.megaman.maverick.game.levels.LevelDefMap
+import com.megaman.maverick.game.players.CharacterLoadouts
+import com.megaman.maverick.game.players.PlayerCharacter
+import com.megaman.maverick.game.weapons.WeaponDef
+import com.megaman.maverick.game.levels.ILevelRegistry
 import com.megaman.maverick.game.levels.LevelDefinition
-import com.megaman.maverick.game.levels.LevelRewards
-import com.megaman.maverick.game.levels.LevelType
 import kotlin.math.min
 
-class GameState : Resettable {
+class GameState(private val levelRegistry: ILevelRegistry) : Resettable {
 
     companion object {
         const val TAG = "GameState"
     }
 
-    private val levelsCompleted = ObjectSet<LevelDefinition>()
+    private val levelsCompleted = ObjectSet<String>()
     private val heartTanksCollected = ObjectSet<MegaHeartTank>()
     private val enhancementsAttained = ObjectSet<MegaEnhancement>()
     private val healthTanksCollected = ObjectMap<MegaHealthTank, Points>()
-    private val weaponsOwned = ObjectSet<MegamanWeapon>()
+    private val extraWeapons = ObjectMap<PlayerCharacter, ObjectSet<WeaponDef<*>>>()
     private var currency = Points(ConstVals.MIN_CURRENCY, ConstVals.MAX_CURRENCY, ConstVals.MIN_CURRENCY)
     private var difficultyMode = DifficultyMode.NORMAL
 
-    // TODO: one lives count is shared by all players; per-player lives (decision H in item 029) need a count for
+    // TODO: one lives count is shared by all players; per-player lives (item 029, ticket #69) need a count for
     //  each slot, and the lives calls already take the slot (item 047)
     private val lives = Points(ConstVals.MIN_LIVES, ConstVals.MAX_LIVES, ConstVals.START_LIVES)
 
@@ -50,45 +50,48 @@ class GameState : Resettable {
         GameLogger.debug(TAG, "removeListener(): listener=$listener, removed=$removed")
     }
 
-    fun isLevelCompleted(level: LevelDefinition) = levelsCompleted.contains(level)
+    fun isLevelCompleted(level: LevelDefinition) = levelsCompleted.contains(level.name)
 
     fun addLevelCompleted(level: LevelDefinition) {
-        val added = levelsCompleted.add(level)
+        if (levelRegistry.levels[level.name] != level)
+            throw IllegalArgumentException("The level $level is not a level of this title, so its completion cannot be saved")
+        val added = levelsCompleted.add(level.name)
         GameLogger.debug(TAG, "addLevelCompleted(): level=$level, added=$added")
         if (added) {
-            weaponsOwned.addAll(LevelRewards.weaponsFor(level))
             listeners.forEach { it.onAddLevelCompleted(level) }
         }
     }
 
     fun removeLevelCompleted(level: LevelDefinition) {
-        val removed = levelsCompleted.remove(level)
+        val removed = levelsCompleted.remove(level.name)
         GameLogger.debug(TAG, "removeLevelCompleted(): level=$level, removed=$removed")
         if (removed) {
-            LevelRewards.weaponsFor(level).forEach { weaponsOwned.remove(it) }
             listeners.forEach { it.onRemoveLevelCompleted(level) }
         }
     }
 
-    fun allRobotMasterLevelsCompleted() =
-        LevelDefMap.getDefsOfLevelType(LevelType.ROBOT_MASTER_LEVEL).all { level -> isLevelCompleted(level) }
-
-    fun getNextWilyStage(): LevelDefinition? {
-        if (!allRobotMasterLevelsCompleted()) return null
-        val wilyStages = LevelDefMap.getDefsOfLevelType(LevelType.WILY_LEVEL)
-        return wilyStages.firstOrNull { wilyStage -> !isLevelCompleted(wilyStage) }
+    fun ownsWeapon(character: PlayerCharacter, weapon: WeaponDef<*>): Boolean {
+        val loadout = CharacterLoadouts.of(character)
+        if (!loadout.contains(weapon)) return false
+        if (weapon.alwaysOwned || extraWeapons[character]?.contains(weapon) == true) return true
+        return loadout.isRewardOfAny(levelsCompleted, weapon)
     }
 
-    fun containsWeapon(weapon: MegamanWeapon) = weapon == MegamanWeapon.MEGA_BUSTER || weaponsOwned.contains(weapon)
+    fun addWeapon(character: PlayerCharacter, weapon: WeaponDef<*>) {
+        if (!CharacterLoadouts.of(character).contains(weapon))
+            throw IllegalArgumentException("The $character loadout has no weapon $weapon")
+        val owned = extraWeapons[character] ?: ObjectSet<WeaponDef<*>>().also { extraWeapons.put(character, it) }
+        val added = owned.add(weapon)
+        GameLogger.debug(TAG, "addWeapon(): character=$character, weapon=$weapon, added=$added")
+    }
 
-    fun addWeapon(weapon: MegamanWeapon) {
-        val added = weaponsOwned.add(weapon)
-        GameLogger.debug(TAG, "addWeapon(): weapon=$weapon, added=$added")
+    fun addWeaponToEachLoadout(weapon: WeaponDef<*>) = CharacterLoadouts.all.forEach { loadout ->
+        if (loadout.contains(weapon)) addWeapon(loadout.character, weapon)
     }
 
     fun clearWeapons() {
         GameLogger.debug(TAG, "clearWeapons()")
-        weaponsOwned.clear()
+        extraWeapons.clear()
     }
 
     fun containsHeartTank(heartTank: MegaHeartTank) = heartTanksCollected.contains(heartTank)
@@ -294,7 +297,7 @@ class GameState : Resettable {
         while (levelIter.hasNext()) {
             val level = levelIter.next()
             try {
-                removeLevelCompleted(level)
+                removeLevelCompleted(levelRegistry.levels[level]!!)
             } catch (e: Exception) {
                 throw Exception("Failed to remove level: ${level}. Levels completed: $levelsCompleted", e)
             }
@@ -342,7 +345,7 @@ class GameState : Resettable {
     override fun toString(): String {
         val builder = StringBuilder()
 
-        val levelDefs = levelsCompleted.sorted().joinToString(",") { it.name }
+        val levelDefs = levelRegistry.levels.keys().filter { levelsCompleted.contains(it) }.joinToString(",")
         builder.append("$levelDefs;")
 
         val heartTanks = heartTanksCollected.sorted().joinToString(",") { it.name }
@@ -368,13 +371,14 @@ class GameState : Resettable {
     fun fromString(s: String) {
         GameLogger.debug(TAG, "fromString(): s=$s")
 
-        val lines = s.split(";").map { it.replace("\\s+", "").split(",") }.toGdxArray()
+        val lines = s.split(";").map { it.replace(Regex("\\s+"), "").split(",") }.toGdxArray()
         for (i in 0 until lines.size) lines[i] = lines[i].filter { !it.isBlank() }
 
         if (lines.size >= 1 && !lines[0].isEmpty()) lines[0].forEach {
             try {
-                val level = LevelDefinition.valueOf(it.uppercase())
-                if (level.type != LevelType.EXTRA_LEVEL) addLevelCompleted(level)
+                val level = levelRegistry.levels[it.uppercase()]
+                    ?: throw IllegalArgumentException("The title has no level named $it")
+                if (!levelRegistry.isExtraLevel(level)) addLevelCompleted(level)
                 else GameLogger.log(TAG, "fromString(): do not record extra level as completed: $it")
             } catch (e: Exception) {
                 GameLogger.error(TAG, "fromString(): failed to add level: $it", e)

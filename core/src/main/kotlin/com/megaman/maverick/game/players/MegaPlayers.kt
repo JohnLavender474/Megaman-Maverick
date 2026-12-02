@@ -23,8 +23,16 @@ class MegaPlayers(capacity: Int = 1, val inputs: PlayerInputs = PlayerInputs(cap
     Players<IPlayer>(capacity) {
 
     private val settings = Array(capacity) { PlayerSettings() }
+    private val botSlots = BooleanArray(capacity)
 
     fun settings(slot: PlayerSlot) = settings[slot.index]
+
+    fun setBot(slot: PlayerSlot) {
+        botSlots[slot.index] = true
+    }
+
+    // TODO: a slot agent (BotPlayerSlotAgent) replaces this flag, and a bot death becomes free (item 178e)
+    fun isBot(slot: PlayerSlot) = botSlots[slot.index]
 
     val menuInput get() = inputs[PlayerSlot(0)]
 
@@ -38,8 +46,7 @@ class MegaPlayers(capacity: Int = 1, val inputs: PlayerInputs = PlayerInputs(cap
 
     // TODO: this is the default for every entity, and a target can flip between 2 players at almost equal distance.
     //  Targeting should not be a service-wide function, and targetPlayer should not exist on every entity: each entity
-    //  that needs a target should own its rule as a policy (see "Targeting design" in
-    //  docs/mega-refactor/items/029-player-contract/NOTES.md); item 112
+    //  that needs a target should own its rule as a policy (item 112, ticket #152)
     fun targetFor(seeker: MegaGameEntity): IPlayer {
         if (!seeker.hasBody) return firstLive() ?: firstWithBody()
         return nearestLiveTo(seeker.body.getCenter())

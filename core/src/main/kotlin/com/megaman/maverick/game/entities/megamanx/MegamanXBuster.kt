@@ -45,10 +45,14 @@ internal val MEGAMAN_X_BUSTER = BusterParams(
     runOffsetX = 0.5f,
     airOffsetY = 0.1f,
     // TODO: a crouched shot skips the air offset, which the shot took before when the feet sensor missed the ground
-    //  during a crouch (060c process log, 2026-11-14)
+    //  during a crouch (060c, ticket #100)
     crouchOffset = BusterOffset(
         MegamanXValues.SHOT_OFFSET_X + MegamanXValues.SHOT_OFFSET_X_CROUCH,
         MegamanXValues.SHOT_OFFSET_Y
     ),
-    climbOffset = BusterOffset(MegamanXValues.SHOT_OFFSET_X, MegamanXValues.SHOT_OFFSET_Y_CLIMB)
+    climbOffset = BusterOffset(MegamanXValues.SHOT_OFFSET_X, MegamanXValues.SHOT_OFFSET_Y_CLIMB),
+    slideOffset = null,
+    wallSlideOffset = null,
+    airDashOffset = null,
+    swimOffset = null
 )

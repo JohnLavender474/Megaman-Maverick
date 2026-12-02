@@ -7,9 +7,10 @@ const val SOUND_ASSET_PREFIX = "sounds/"
 
 enum class SoundAsset(
     src: String,
-    val seconds: Float,
-    val defaultAllowOverlap: Boolean = false
-) : IAsset {
+    override val seconds: Float,
+    override val defaultAllowOverlap: Boolean = false,
+    override val volume: Float = 1f
+) : ISoundAsset {
     LIFE_SOUND("1up.ogg", 1f),
     DINK_SOUND("dink.ogg", 0.05f),
     ERROR_SOUND("error.ogg", 0.3f),
@@ -54,6 +55,9 @@ enum class SoundAsset(
     CHOMP_SOUND("chomp.ogg", 1f),
     BLOOPITY_SOUND("bloopity.ogg", 1f),
     MM2_MECHA_DRAGON_SOUND("mecha_dragon.mp3", 1f),
+    REACTOR_MONKEY_ROAR_SOUND("reactor_monkey_roar.ogg", 1f),
+    TUBE_BEAM_FIRE_SOUND("tube_beam_fire.ogg", 1f),
+    FLOATING_CAN_KNOCK_OFF_SOUND("floating_can_knock_off.ogg", 1f),
     BLAST_1_SOUND("blast1.ogg", 1f),
     BLAST_2_SOUND("blast2.ogg", 1f),
     BASSY_BLAST_SOUND("bassy_blast.ogg", 1f),
@@ -87,6 +91,8 @@ enum class SoundAsset(
     DIG_SOUND("dig.ogg", 0.25f),
     JET_SOUND("jet.ogg", 1f),
     LASER_BEAM_SOUND("laser_beam.ogg", 1f),
+    LASER_LOOP_SOUND("laser_loop.ogg", 0.4f, volume = 0.5f),
+    PINK_BLOCK_EXPLODE_SOUND("pink_block_explode.ogg", 0.75f),
     SMB3_BUMP_SOUND("smb3_bump.ogg", 0.2f),
     SMB3_KICK_SOUND("smb3_kick.ogg", 0.2f),
     SMB3_JUMP_SOUND("smb3_jump.ogg", 0.7f),

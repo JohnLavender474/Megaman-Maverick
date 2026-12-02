@@ -4,12 +4,14 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.GameLogger
-import com.maverick.game.engine.common.UtilMethods.getRandom
 import com.maverick.game.engine.common.extensions.getTextureAtlas
+import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
+import com.maverick.game.engine.common.random.GameRandom
 import com.maverick.game.engine.common.time.Timer
+import com.maverick.game.engine.cullables.CullablesComponent
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
@@ -17,6 +19,7 @@ import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
 import com.maverick.game.engine.drawables.sprites.setCenter
 import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.entities.contracts.IBodyEntity
+import com.maverick.game.engine.entities.contracts.ICullableEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
@@ -29,22 +32,27 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
+import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
+import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.getCenter
 import kotlin.reflect.KClass
 
-class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity {
+class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, ICullableEntity {
 
     companion object {
         const val TAG = "FallingPiece"
 
-        private const val LIFE = 2f
+        const val DEFAULT_LIFE = 2f
+
         private const val BODY_SIZE = 0.25f
 
         private val SPEEDS_X = floatArrayOf(-5.6f, -3.75f, 2.8f, 4.7f, -6.6f, -4.7f, 3.75f, 5.6f)
         private val SPEEDS_Y = floatArrayOf(6.6f, 8.4f, 11.25f, 5.6f, 7.5f, 9.4f, 10.3f, 4.7f)
 
-        // TODO: make these region lists, and the keys of load and throwDebris, LibGDX Arrays after 060c and 139a merge (137a TODO.md backlog)
+        // TODO: make these region lists, and the keys of load and throwDebris, LibGDX Arrays after 060c and 139a merge (tickets #100, #179)
         val WOOD_CRATE_REGIONS = Array(10) { "WoodCratePiece/$it" }
         private val BLOCK_REGIONS = Array(BlockPieceColor.entries.size) { BlockPieceColor.entries[it].regionKey }
 
@@ -69,19 +77,19 @@ class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             )
         }
 
-        fun throwDebris(keys: Array<String>, position: Vector2) = keys.forEach { key ->
-            val velocity = Vector2(
-                SPEEDS_X[getRandom(0, SPEEDS_X.size - 1)] * ConstVals.PPM,
-                SPEEDS_Y[getRandom(0, SPEEDS_Y.size - 1)] * ConstVals.PPM
+        fun throwDebris(keys: Array<String>, position: Vector2, random: GameRandom) = keys.forEach { key ->
+            val velocity = GameObjectPools.fetch(Vector2::class).set(
+                SPEEDS_X[random.nextInt(0, SPEEDS_X.size - 1)] * ConstVals.PPM,
+                SPEEDS_Y[random.nextInt(0, SPEEDS_Y.size - 1)] * ConstVals.PPM
             )
-            spawn(FallingPieceDef.DEBRIS, key, position.cpy(), velocity)
+            spawn(FallingPieceDef.DEBRIS, key, GameObjectPools.fetch(Vector2::class).set(position), velocity)
         }
     }
 
     var key = ""
         private set
 
-    private val lifeTimer = Timer(LIFE)
+    private val lifeTimer = Timer()
     private val spinTimer = Timer(1f)
     private lateinit var region: TextureRegion
     private lateinit var size: FallingPieceSize
@@ -89,6 +97,9 @@ class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private var blink: Float? = null
     private var angle = 0f
     private var elapsed = 0f
+
+    private val cullOnRoomTransition = getStandardEventCullingLogic(this, objectSetOf(EventType.BEGIN_ROOM_TRANS))
+    private val cullOffScreen = getGameCameraCullingLogic(this)
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -98,6 +109,7 @@ class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         addComponent(defineBodyComponent())
         addComponent(defineSpritesComponent())
         addComponent(defineUpdatablesComponent())
+        addComponent(CullablesComponent())
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -112,7 +124,7 @@ class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         body.physics.applyFrictionX = required(spawnProps, def, ConstKeys.FRICTION_X, Boolean::class) { it.frictionX }
         val position = spawnProps.get(ConstKeys.POSITION, Vector2::class)!!
         val jitter = required(spawnProps, def, ConstKeys.JITTER, Float::class) { it.jitter } * ConstVals.PPM
-        if (jitter > 0f) body.setCenter(position.x + getRandom(-jitter, jitter), position.y + getRandom(-jitter, jitter))
+        if (jitter > 0f) body.setCenter(position.x + services.random.nextFloat(-jitter, jitter), position.y + services.random.nextFloat(-jitter, jitter))
         else body.setCenter(position)
         body.physics.velocity.set(spawnProps.get(ConstKeys.TRAJECTORY, Vector2::class)!!)
         size = required(spawnProps, def, ConstKeys.SIZE, FallingPieceSize::class) { it.size }
@@ -120,8 +132,17 @@ class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         blink = optional(spawnProps, def, ConstKeys.BLINK, Float::class) { it.blink }
         angle = 0f
         spin?.let { spinTimer.resetDuration(it.delay) }
-        lifeTimer.reset()
+        lifeTimer.resetDuration(def?.life ?: DEFAULT_LIFE)
         elapsed = 0f
+        if (def?.cullable == true) {
+            cullOnRoomTransition.reset()
+            cullOffScreen.reset()
+            putCullable(ConstKeys.CULL_EVENTS, cullOnRoomTransition)
+            putCullable(ConstKeys.CULL_OUT_OF_BOUNDS, cullOffScreen)
+        } else {
+            removeCullable(ConstKeys.CULL_EVENTS)
+            removeCullable(ConstKeys.CULL_OUT_OF_BOUNDS)
+        }
     }
 
     private fun <T : Any> optional(

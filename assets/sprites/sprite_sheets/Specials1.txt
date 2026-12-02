@@ -1,18 +1,18 @@
 Specials1.png
 size: 256, 1137
 format: RGBA8888
-filter: Nearest,Nearest
+filter: Nearest, Nearest
 repeat: none
 CapsuleTeleporter/Active
   rotate: false
-  xy: 0, 145
+  xy: 48, 145
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 CapsuleTeleporter/ActiveV2
   rotate: false
-  xy: 64, 145
+  xy: 112, 145
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
@@ -26,7 +26,7 @@ CapsuleTeleporter/Frame
   index: -1
 CapsuleTeleporter/FrameV2
   rotate: false
-  xy: 128, 145
+  xy: 176, 145
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
@@ -40,7 +40,7 @@ CapsuleTeleporter/Inactive
   index: -1
 CapsuleTeleporter/InactiveV2
   rotate: false
-  xy: 160, 145
+  xy: 208, 145
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
@@ -82,28 +82,28 @@ CartV2/move
   index: -1
 FloorButton/down
   rotate: false
-  xy: 80, 0
+  xy: 56, 0
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 FloorButton/switch
   rotate: false
-  xy: 192, 145
+  xy: 0, 209
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 FloorButton/up
   rotate: false
-  xy: 112, 0
+  xy: 88, 0
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Force
   rotate: false
-  xy: 0, 209
+  xy: 32, 209
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
@@ -138,21 +138,42 @@ GravitySwitcharoo/aura
   index: -1
 GravitySwitcharoo/deactivated
   rotate: false
-  xy: 144, 0
+  xy: 120, 0
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+GravitySwitcharoo/lab/arrow
+  rotate: false
+  xy: 192, 401
+  size: 32, 96
+  orig: 32, 96
+  offset: 0, 0
+  index: -1
+GravitySwitcharoo/lab/aura
+  rotate: false
+  xy: 0, 145
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: -1
+GravitySwitcharoo/lab/deactivated
+  rotate: false
+  xy: 152, 0
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 LightSwitch/Off
   rotate: false
-  xy: 176, 0
+  xy: 184, 0
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 LightSwitch/On
   rotate: false
-  xy: 208, 0
+  xy: 216, 0
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
@@ -180,7 +201,7 @@ PortalHopper/Wait
   index: -1
 PortalHopperV2/launch
   rotate: false
-  xy: 64, 209
+  xy: 96, 209
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
@@ -194,14 +215,14 @@ PortalHopperV2/moon
   index: -1
 PortalHopperV2/wait
   rotate: false
-  xy: 96, 209
+  xy: 128, 209
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 RailTrack/drop
   rotate: false
-  xy: 16, 0
+  xy: 8, 0
   size: 16, 16
   orig: 16, 16
   offset: 0, 0
@@ -222,7 +243,7 @@ RailTrack/middle
   index: -1
 RailTrack/platform
   rotate: false
-  xy: 160, 209
+  xy: 192, 209
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
@@ -307,15 +328,15 @@ Togglee/Right
 ToxicWater/water
   rotate: false
   xy: 0, 0
-  size: 16, 8
-  orig: 16, 8
+  size: 8, 8
+  orig: 8, 8
   offset: 0, 0
   index: -1
 ToxicWater/waves
   rotate: false
-  xy: 32, 0
-  size: 32, 16
-  orig: 32, 16
+  xy: 24, 0
+  size: 16, 16
+  orig: 16, 16
   offset: 0, 0
   index: -1
 Water_v2/surface_background
@@ -341,7 +362,7 @@ Water_v2/surface_waves_outline
   index: -1
 Water_v2/under
   rotate: false
-  xy: 64, 0
+  xy: 40, 0
   size: 16, 16
   orig: 16, 16
   offset: 0, 0

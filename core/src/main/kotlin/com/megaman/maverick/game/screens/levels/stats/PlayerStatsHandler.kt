@@ -5,8 +5,6 @@ import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.Queue
 import com.maverick.game.engine.common.GameLogger
-import com.maverick.game.engine.common.extensions.getTextureRegion
-import com.maverick.game.engine.common.extensions.toOrderedSet
 import com.maverick.game.engine.common.interfaces.Initializable
 import com.maverick.game.engine.common.interfaces.Updatable
 import com.maverick.game.engine.common.objects.pairTo
@@ -14,9 +12,6 @@ import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.time.TimeMarkedRunnable
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.drawables.IDrawable
-import com.maverick.game.engine.drawables.sprites.GameSprite
-import com.maverick.game.engine.drawables.sprites.SpritesSystem
-import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.players.PlayerSlot
@@ -24,36 +19,33 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.drawables.ui.BitsBar
 import com.megaman.maverick.game.entities.currentHealth
 import com.megaman.maverick.game.entities.maxHealth
-import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.constants.MegaHealthTank
 import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
-import com.megaman.maverick.game.entities.megaman.constants.MegamanWeapon
-import com.megaman.maverick.game.entities.protoman.Protoman
-import com.megaman.maverick.game.entities.protoman.ProtomanWeapon
+import com.megaman.maverick.game.players.CharacterLoadouts
+import com.megaman.maverick.game.players.PlayerWeaponsComponent
+import com.megaman.maverick.game.players.weapons
+import com.megaman.maverick.game.screens.levels.LevelStateHandler
+import com.megaman.maverick.game.weapons.WeaponDef
+import com.megaman.maverick.game.weapons.WeaponLook
 import com.megaman.maverick.game.entities.translateHealth
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.events.PlayerEventKeys
 
-class PlayerStatsHandler(private val game: MegamanMaverickGame) : Initializable, Updatable, IDrawable<Batch> {
+class PlayerStatsHandler(
+    private val game: MegamanMaverickGame,
+    private val levelStateHandler: LevelStateHandler
+) : Initializable, Updatable, IDrawable<Batch> {
 
     companion object {
         const val TAG = "PlayerStatsHandler"
-        private const val RUSH_JET = "rush_jet"
-        private const val PRECIOUS = "precious"
-        private const val AXE = "axe"
-        private const val NEEDLE = "needle"
-        private const val RAT = "rat"
-        private const val REACTOR = "reactor"
         private const val SPECIAL_ITEM_DUR = 0.5f
     }
 
     private val state = game.gameState
-    private val engine = game.engine
     private val assMan = game.assets
     private val eventsMan = game.events
     private val audioMan = game.audio
@@ -66,7 +58,6 @@ class PlayerStatsHandler(private val game: MegamanMaverickGame) : Initializable,
 
     private lateinit var healthBar: BitsBar
     private lateinit var weaponBarSupplier: () -> BitsBar?
-    private val protomanIcons = ObjectMap<ProtomanWeapon, GameSprite>()
 
     private var initialized = false
 
@@ -87,52 +78,29 @@ class PlayerStatsHandler(private val game: MegamanMaverickGame) : Initializable,
             { player.maxHealth })
         healthBar.init()
 
-        val weaponBars = ObjectMap<MegamanWeapon, BitsBar>()
-        MegamanWeapon.entries.forEach {
-            if (it == MegamanWeapon.MEGA_BUSTER) return@forEach
+        val weaponBars = ObjectMap<WeaponLook<*>, BitsBar>()
+        CharacterLoadouts.all.forEach { loadout ->
+            loadout.weapons.forEach weapon@{ weapon ->
+                val look = loadout.lookOf(weapon)
+                val bitSource = look.hudBitRegion ?: return@weapon
 
-            val bitSource = when (it) {
-                MegamanWeapon.MOON_SCYTHES -> ConstKeys.MOON
-                MegamanWeapon.INFERNAL_BARRAGE -> ConstKeys.FIRE
-                MegamanWeapon.FRIGID_SHOT -> ConstKeys.ICE
-                MegamanWeapon.RUSH_JET -> RUSH_JET
-                MegamanWeapon.PRECIOUS_GUARD -> PRECIOUS
-                MegamanWeapon.AXE_SWINGER -> AXE
-                MegamanWeapon.NEEDLE_SPIN -> NEEDLE
-                MegamanWeapon.RODENT_CLAWS -> RAT
-                MegamanWeapon.REACTOR_SHOT -> REACTOR
-                else -> throw IllegalStateException("No bit source for weapon $it")
+                val weaponBar = BitsBar(
+                    assMan,
+                    bitSource,
+                    ConstVals.WEAPON_BAR_X * ConstVals.PPM,
+                    ConstVals.STATS_BAR_Y * ConstVals.PPM,
+                    { player.weapons?.let { it.ammo(it.currentWeapon) } ?: 0 },
+                    { MegamanValues.MAX_WEAPON_AMMO }
+                )
+
+                weaponBar.init()
+                weaponBars.put(look, weaponBar)
             }
-
-            val weaponBar = BitsBar(
-                assMan,
-                bitSource,
-                ConstVals.WEAPON_BAR_X * ConstVals.PPM,
-                ConstVals.STATS_BAR_Y * ConstVals.PPM,
-                { (player as Megaman).ammo },
-                { MegamanValues.MAX_WEAPON_AMMO }
-            )
-
-            weaponBar.init()
-            weaponBars.put(it, weaponBar)
         }
 
         weaponBarSupplier = supplier@{
-            // TODO: only Megaman has weapons; another character (X, item 081) skips this until the loadout of item 024
-            val megaman = player
-            if (megaman !is Megaman) return@supplier null
-            val current = megaman.currentWeapon
-            if (current == MegamanWeapon.MEGA_BUSTER) null else weaponBars.get(current)
-        }
-
-        ProtomanWeapon.entries.forEach {
-            val icon = GameSprite(assMan.getTextureRegion(TextureAsset.HUD.source, it.hudRegion))
-            icon.setSize(ConstVals.STAT_BIT_WIDTH * ConstVals.PPM)
-            icon.setPosition(
-                ConstVals.HEALTH_BAR_X * ConstVals.PPM,
-                (ConstVals.STATS_BAR_Y - ConstVals.STAT_BIT_WIDTH - ConstVals.STAT_BIT_HEIGHT) * ConstVals.PPM
-            )
-            protomanIcons.put(it, icon)
+            val weapons = player.weapons ?: return@supplier null
+            weaponBars.get(weapons.currentLook)
         }
     }
 
@@ -156,13 +124,13 @@ class PlayerStatsHandler(private val game: MegamanMaverickGame) : Initializable,
             .setRunOnFirstupdate {
                 audioMan.playSound(SoundAsset.LIFE_SOUND, false)
 
-                engine.systems.forEach { if (it !is SpritesSystem) it.on = false }
+                levelStateHandler.turnOffAllSystemsButSprites()
             }
             .setRunOnJustFinished {
                 state.addHeartTank(heartTank)
 
                 // TODO: a heart tank heals only slot 0, also when slot 1 collects it; who gets the heal is a rewards
-                //  rule (item 047, open questions, "Rewards")
+                //  rule (item 047, ticket #87)
                 eventsMan.submitEvent(
                     Event(
                         EventType.ADD_PLAYER_HEALTH, props(
@@ -172,7 +140,7 @@ class PlayerStatsHandler(private val game: MegamanMaverickGame) : Initializable,
                     )
                 )
 
-                engine.systems.forEach { it.on = true }
+                levelStateHandler.turnOnAllSystems()
             }
         timerQueue.addLast(timer)
     }
@@ -191,29 +159,30 @@ class PlayerStatsHandler(private val game: MegamanMaverickGame) : Initializable,
             .setRunOnFirstupdate {
                 audioMan.playSound(SoundAsset.LIFE_SOUND, false)
 
-                engine.systems.forEach { if (it !is SpritesSystem) it.on = false }
+                levelStateHandler.turnOffAllSystemsButSprites()
             }
             .setRunOnJustFinished {
                 state.putHealthTank(healthTank, 0)
 
-                engine.systems.forEach { it.on = true }
+                levelStateHandler.turnOnAllSystems()
             }
         timerQueue.addLast(timer)
     }
 
-    fun addWeaponEnergy(megaman: Megaman, ammo: Int) {
+    fun addWeaponEnergy(weapons: PlayerWeaponsComponent<*>, ammo: Int) {
         GameLogger.debug(TAG, "addWeaponEnergy(): ammo=$ammo")
 
-        if (!MegamanWeapon.entries.any { canAddWeaponEnergyTo(megaman, it) }) {
+        val loadoutWeapons = weapons.loadout.weapons
+        if (!loadoutWeapons.any { canAddWeaponEnergyTo(weapons, it) }) {
             GameLogger.debug(TAG, "addWeaponEnergy(): no weapons to add energy to")
             return
         }
 
-        val currentWeapon = megaman.currentWeapon
+        val currentWeapon = weapons.currentWeapon
         var remainingAmmo = ammo
 
-        if (currentWeapon != MegamanWeapon.MEGA_BUSTER) {
-            remainingAmmo = addWeaponEnergyTo(megaman, currentWeapon, ammo)
+        if (!currentWeapon.infiniteAmmo) {
+            remainingAmmo = addWeaponEnergyTo(weapons, currentWeapon, ammo)
 
             GameLogger.debug(
                 TAG, "addWeaponEnergy(): " +
@@ -221,22 +190,21 @@ class PlayerStatsHandler(private val game: MegamanMaverickGame) : Initializable,
             )
         }
 
-        val weapons = MegamanWeapon.entries.toOrderedSet()
-        weapons.remove(MegamanWeapon.MEGA_BUSTER)
-        weapons.remove(megaman.currentWeapon)
+        for (i in 0 until loadoutWeapons.size) {
+            val weapon = loadoutWeapons[i]
+            if (weapon === currentWeapon || weapon.infiniteAmmo) continue
 
-        for (weapon in weapons) {
             if (remainingAmmo <= 0) {
                 GameLogger.debug(TAG, "addWeaponEnergy(): loop: remaining ammo depleted")
                 break
             }
 
-            if (!state.containsWeapon(weapon)) {
-                GameLogger.debug(TAG, "addWeaponEnergy(): loop: megaman does not have weapon $weapon")
+            if (!state.ownsWeapon(weapons.loadout.character, weapon)) {
+                GameLogger.debug(TAG, "addWeaponEnergy(): loop: the player does not have weapon $weapon")
                 continue
             }
 
-            remainingAmmo = addWeaponEnergyTo(megaman, weapon, remainingAmmo)
+            remainingAmmo = addWeaponEnergyTo(weapons, weapon, remainingAmmo)
 
             GameLogger.debug(
                 TAG, "addWeaponEnergy(): loop: added ammo to weapon $weapon: remainingAmmo=$remainingAmmo"
@@ -248,13 +216,13 @@ class PlayerStatsHandler(private val game: MegamanMaverickGame) : Initializable,
         audioMan.playSound(SoundAsset.ENERGY_FILL_SOUND, false)
     }
 
-    private fun canAddWeaponEnergyTo(megaman: Megaman, weapon: MegamanWeapon) =
-        weapon != MegamanWeapon.MEGA_BUSTER &&
-            state.containsWeapon(weapon) &&
-            megaman.weaponsHandler.getAmmo(weapon) < MegamanValues.MAX_WEAPON_AMMO
+    private fun canAddWeaponEnergyTo(weapons: PlayerWeaponsComponent<*>, weapon: WeaponDef<*>) =
+        !weapon.infiniteAmmo &&
+            state.ownsWeapon(weapons.loadout.character, weapon) &&
+            weapons.ammo(weapon) < MegamanValues.MAX_WEAPON_AMMO
 
-    private fun addWeaponEnergyTo(megaman: Megaman, weapon: MegamanWeapon, ammoToAdd: Int): Int {
-        val currentAmmo = megaman.weaponsHandler.getAmmo(weapon)
+    private fun addWeaponEnergyTo(weapons: PlayerWeaponsComponent<*>, weapon: WeaponDef<*>, ammoToAdd: Int): Int {
+        val currentAmmo = weapons.ammo(weapon)
         val maxAmmo = MegamanValues.MAX_WEAPON_AMMO
 
         GameLogger.debug(
@@ -268,10 +236,10 @@ class PlayerStatsHandler(private val game: MegamanMaverickGame) : Initializable,
             return ammoToAdd
         }
 
-        val remaining = megaman.translateAmmo(ammoToAdd, weapon)
+        val remaining = weapons.translateAmmo(weapon, ammoToAdd)
         GameLogger.debug(
             TAG, "addWeaponEnergyTo(): " +
-                "weapon energy now: ${megaman.weaponsHandler.getAmmo(weapon)}, remaining=$remaining"
+                "weapon energy now: ${weapons.ammo(weapon)}, remaining=$remaining"
         )
         return remaining
     }
@@ -291,6 +259,7 @@ class PlayerStatsHandler(private val game: MegamanMaverickGame) : Initializable,
                 healthToAddNow = value
                 addToTanks = false
             }
+
             else -> {
                 GameLogger.debug(TAG, "addHealth(): value greater than what Megaman needs, try to add to health tanks")
 
@@ -335,7 +304,7 @@ class PlayerStatsHandler(private val game: MegamanMaverickGame) : Initializable,
         timerQueue.addLast(timer)
         GameLogger.debug(TAG, "addHealth(): add timer to queue: queue.size=${timerQueue.size}")
 
-        engine.systems.forEach { if (it !is SpritesSystem) it.on = false }
+        levelStateHandler.turnOffAllSystemsButSprites()
         GameLogger.debug(TAG, "addHealth(): shut off all systems expect sprites system")
     }
 
@@ -352,14 +321,12 @@ class PlayerStatsHandler(private val game: MegamanMaverickGame) : Initializable,
 
         if (timerQueue.isEmpty) {
             GameLogger.debug(TAG, "update(): timer queue just emptied: turn on all systems")
-            engine.systems.forEach { it.on = true }
+            levelStateHandler.turnOnAllSystems()
         }
     }
 
     override fun draw(drawer: Batch) {
         healthBar.draw(drawer)
         weaponBarSupplier()?.draw(drawer)
-        // TODO: only Proto Man shows a slot icon; an icon for every player and the HUD fade come with item 153
-        (player as? Protoman)?.let { protomanIcons[it.weapon].draw(drawer) }
     }
 }

@@ -17,6 +17,8 @@ import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getRotatedBounds
+import com.megaman.maverick.game.world.wrap.seamShiftOf
+import com.megaman.maverick.game.world.wrap.wrapRegion
 
 fun IBody.defaultDoUpdate(): Boolean {
     val services = getEntity().services
@@ -33,15 +35,21 @@ fun IBody.defaultDoUpdate(): Boolean {
 }
 
 fun IBody.overlapsGameCam(): Boolean {
-    val services = getEntity().services
-    return getBounds().overlaps(services.gameCamera.getRotatedBounds())
+    val entity = getEntity()
+    val services = entity.services
+    val view = services.gameCamera.getRotatedBounds()
+    val bounds = getBounds()
+    if (bounds.overlaps(view)) return true
+    val region = services.levelState.wrapRegion(GameObjectPools.fetch(GameRectangle::class))
+    val dx = seamShiftOf(entity = entity, body = this, bounds = bounds, region = region)
+    return dx != 0f && bounds.translate(dx, 0f).overlaps(view)
 }
 
-fun IBody.getBounds(reclaim: Boolean = true) = getBounds(GameObjectPools.fetch(GameRectangle::class, reclaim))
+fun IBody.getBounds() = getBounds(GameObjectPools.fetch(GameRectangle::class))
 
-fun IBody.getPosition(reclaim: Boolean = true) = getPosition(GameObjectPools.fetch(Vector2::class, reclaim))
+fun IBody.getPosition() = getPosition(GameObjectPools.fetch(Vector2::class))
 
-fun IBody.getCenter(reclaim: Boolean = true) = getCenter(GameObjectPools.fetch(Vector2::class, reclaim))
+fun IBody.getCenter() = getCenter(GameObjectPools.fetch(Vector2::class))
 
 fun IBody.setCenterX(x: Float): IBody {
     val center = getCenter()
@@ -55,10 +63,10 @@ fun IBody.setCenterY(y: Float): IBody {
     return this
 }
 
-fun IBody.getSize(reclaim: Boolean = true) = getSize(GameObjectPools.fetch(Vector2::class, reclaim))
+fun IBody.getSize() = getSize(GameObjectPools.fetch(Vector2::class))
 
-fun IBody.getPositionPoint(position: Position, reclaim: Boolean = true) =
-    getPositionPoint(position, GameObjectPools.fetch(Vector2::class, reclaim))
+fun IBody.getPositionPoint(position: Position) =
+    getPositionPoint(position, GameObjectPools.fetch(Vector2::class))
 
 fun IBody.setEntity(entity: IBodyEntity) {
     forEachFixture { it.setEntity(entity) }

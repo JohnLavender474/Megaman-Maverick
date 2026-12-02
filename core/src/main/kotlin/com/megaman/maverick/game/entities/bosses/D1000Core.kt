@@ -9,7 +9,6 @@ import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.Animator
 import com.maverick.game.engine.animations.IAnimation
 import com.maverick.game.engine.common.GameLogger
-import com.maverick.game.engine.common.UtilMethods
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.objects.Properties
@@ -70,7 +69,7 @@ import com.megaman.maverick.game.entities.bosses.d1000.flickerOn
 
 enum class D1000EyeAttack { BURST, SPREAD, DIVE, FLANK }
 
-// TODO: the D-1000 fight (its behaviors, mechanics, tuning and anti-trap rules) was AI-generated from owner play tests; it needs more scrutiny and refinement (see the branch NOTES of 081f, section "AI-generated fight")
+// TODO: the D-1000 fight (its behaviors, mechanics, tuning and anti-trap rules) was AI-generated from owner play tests; it needs more scrutiny and refinement (ticket #121)
 class D1000Core(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, IAnimatedEntity,
     IDamageableEntity, IDamagerEntity {
 
@@ -678,7 +677,7 @@ class D1000Core(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         if (dodging || dodgeCooldown > 0f || !canDodge()) return
         val threat = findThreat() ?: return
         seenThreats.add(threat)
-        if (UtilMethods.random.nextFloat() >= tuning.dodgeChance) return
+        if (services.random.nextFloat(0f, 1f) >= tuning.dodgeChance) return
         if (!aimDodge(dodgeStep.x, dodgeStep.y) && !aimDodge(-dodgeStep.x, -dodgeStep.y)) return
         GameLogger.debug(TAG, "updateDodge(): threat=$threat, target=$dodgeTarget")
         dodging = true

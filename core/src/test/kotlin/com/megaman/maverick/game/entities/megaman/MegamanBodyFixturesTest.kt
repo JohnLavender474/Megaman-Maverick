@@ -22,13 +22,15 @@ import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.bosses.GutsTank
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.megaman.constants.AButtonTask
+import com.megaman.maverick.game.players.AButtonTask
+import com.megaman.maverick.game.players.PlayerAButtonComponent
+import com.megaman.maverick.game.players.aButtonTask
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
-import com.megaman.maverick.game.entities.megaman.constants.MegamanWeapon
+import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
 import com.megaman.maverick.game.entities.state.FreezeComponent
 import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.PlayPhaseComponent
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.body.BodyLabel
@@ -125,7 +127,7 @@ class MegamanBodyFixturesTest : DescribeSpec({
 
         it("places the axe shield from the slip slide speed before the out-of-play velocity zero") {
             val rig = rig()
-            rig.megaman.currentWeapon = MegamanWeapon.AXE_SWINGER
+            rig.megaman.currentWeapon = MegamanWeapons.AXE_SWINGER
             rig.megaman.getComponent(PlayPhaseComponent::class)!!.phase = PlayPhase.PRE_PLAY
             rig.body.setBodySense(BodySense.FEET_ON_GROUND, true)
             rig.body.physics.velocity.set(3f * ConstVals.PPM, 0f)
@@ -200,7 +202,7 @@ class MegamanBodyFixturesTest : DescribeSpec({
             hit.invoke(block(), 0f)
             audio.playSoundRequests.size shouldBe 0
 
-            rig.megaman.services.levelState.currentLevel = LevelDefinition.SMB3_1
+            rig.megaman.services.levelState.currentLevel = MaverickLevels.SMB3_1
             hit.invoke(block(), 0f)
             audio.playSoundRequests.map { it.source } shouldBe listOf(SoundAsset.SMB3_BUMP_SOUND)
 
@@ -264,12 +266,13 @@ private class Rig(val megaman: Megaman, val body: Body, val behaviors: Behaviors
 
 private fun rig(): Rig {
     val services = testServices(engine = mockk<GameEngine>(relaxed = true))
-    services.levelState.currentLevel = LevelDefinition.DESERT_MAN
+    services.levelState.currentLevel = MaverickLevels.DESERT_MAN
 
     val megaman = Megaman(services)
     megaman.weaponsHandler = mockk(relaxed = true)
-    megaman.currentWeapon = MegamanWeapon.MEGA_BUSTER
+    megaman.currentWeapon = MegamanWeapons.MEGA_BUSTER
     megaman.facing = Facing.RIGHT
+    megaman.addComponent(PlayerAButtonComponent())
     megaman.aButtonTask = AButtonTask.JUMP
 
     val behaviors = BehaviorsComponent()
@@ -390,15 +393,15 @@ private fun snapshotAll(): String {
             water(ProcessState.END)
         })
         out.append(scenario(direction, "needle spin") {
-            megaman.currentWeapon = MegamanWeapon.NEEDLE_SPIN
+            megaman.currentWeapon = MegamanWeapons.NEEDLE_SPIN
             megaman.shooting = true
         })
         out.append(scenario(direction, "axe, facing left") {
-            megaman.currentWeapon = MegamanWeapon.AXE_SWINGER
+            megaman.currentWeapon = MegamanWeapons.AXE_SWINGER
             megaman.facing = Facing.LEFT
         })
         out.append(scenario(direction, "axe, climbing") {
-            megaman.currentWeapon = MegamanWeapon.AXE_SWINGER
+            megaman.currentWeapon = MegamanWeapons.AXE_SWINGER
             activate(BehaviorType.CLIMBING)
         })
         out.append(scenario(direction, "side touching block right") {

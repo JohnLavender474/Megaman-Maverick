@@ -23,13 +23,22 @@ Special thanks to these creators for helping make this dream project become a re
 
 ## RUNNING THE GAME
 
-Currently, there is no "official" release of this game since it is still under active development. However, see the
-section below on how to run the game using the source code.
+### DOWNLOAD A RELEASE
+
+Releases are on [itch.io](https://oldlavygenes474.itch.io/mega-man-maverick). There is a zip file for Windows and a zip
+file for Linux. Each zip file contains a Java runtime, so you do not need to install Java.
+
+1. Download the zip file for your platform.
+2. Extract the zip file to a folder.
+3. Run the executable in the extracted folder. Do not move the executable out of this folder, because it needs the other
+   files in the folder.
+
+The game is still in active development, so new releases come out regularly.
 
 ### BUILDING THE GAME FROM SOURCE
 
-Since the game runs using gradle and JRE, you can build a JAR of the game yourself. Keep in mind that in order to run
-the generated JAR, you will need Java 17+ installed on your local machine.
+Since the game runs using gradle and JRE, you can build a JAR of the game yourself. To build from source and to run the
+generated JAR, you need Java 17+ on your local machine. Gradle runs on JDK 17 or 21, not on JDK 25.
 
 #### Pre-requisites:
 
@@ -52,14 +61,46 @@ the generated JAR, you will need Java 17+ installed on your local machine.
    git clone https://github.com/JohnLavender474/Megaman-Maverick.git
    ```
 2. From the root directory of the game project, run one of the following:
-   1. Mac/Linux (edit the shell script to change settings):
+   1. Mac/Linux:
       ```bash
-      build-run-desktop-debug.sh
+      ./run-mega-man-maverick-alpha.sh
       ```
+      The other Maverick run scripts are `./run-mega-man-maverick-debug.sh` (debug text, debug window and
+      diagnostics), `./run-mega-man-maverick-test.sh` (starts the test level) and
+      `./run-mega-man-maverick-test-coop.sh` (2 players). The scripts pass extra arguments to the game, for example
+      `./run-mega-man-maverick-alpha.sh --level DESERT_MAN`.
    2. Windows (will have to pass program args if you want to change any settings):
       ```bash
-      ./gradlew lwjgl:run
+      ./gradlew maverick-desktop:run
       ```
+3. To build a runnable JAR, run `./gradlew maverick-desktop:jar`. The output is
+   `games/mega-man-maverick/desktop/build/libs/Megaman-Maverick-<version>.jar`.
+4. To build a release zip with a Java runtime, run `./build-mega-man-maverick-linux.sh`,
+   `./build-mega-man-maverick-windows.sh` or `./build-mega-man-maverick-mac.sh`. The output goes to
+   `game-builds/mega-man-maverick/`.
+
+### Games in this repo
+
+The repo holds two games on the same engine (`engine/`) and the same shared code (`core/`). Each game has its own
+folder in `games/`:
+
+- `games/mega-man-maverick/`: Mega Man Maverick.
+- `games/mega-man-x-lost-memories/`: Mega Man X: Lost Memories (work in progress).
+
+[`games/README.md`](games/README.md) explains the layers, what each game supplies, and how to add a game.
+
+### Mega Man X: Lost Memories
+
+"Mega Man X: Lost Memories" is played as X. Today it has a splash screen, a title menu, a level picker and 3 levels:
+the X6 intro and 2 mock levels with temporary content. See
+[`games/mega-man-x-lost-memories/README.md`](games/mega-man-x-lost-memories/README.md).
+
+- Run it with `./run-mega-man-x-lost-memories-alpha.sh` or `./run-mega-man-x-lost-memories-debug.sh`
+  (Windows: `./gradlew lost-memories-desktop:run`).
+- Build a runnable JAR with `./gradlew lost-memories-desktop:jar`. The output is
+  `games/mega-man-x-lost-memories/desktop/build/libs/Mega-Man-X-Lost-Memories-<version>.jar`.
+- Build a release zip with `./build-mega-man-x-lost-memories-linux.sh`, `-windows.sh` or `-mac.sh`. The output goes
+  to `game-builds/mega-man-x-lost-memories/`.
 - See the [GDX Liftoff](#GDX-Liftoff) section for more gradle commands and details.
 
 ---
@@ -77,11 +118,20 @@ value is the "in-game" action:
 - J: B
 - K: A
 - ENTER: START
+- L: SELECT
 
-These can be remapped through the keyboard settings screen accessed from the main menu. Use the keys for "UP" and "DOWN"
-(by default the "W" and "S" keys respectively) to navigate to the game button you wish to remap and press the key for
-"START" (by default the "ENTER" key). You will be prompted to press any key on the keyboard to assign that key's code
-to the in-game button action.
+Some keys always do the same action and cannot be remapped: the arrow keys are the D-pad, ENTER and NUMPAD ENTER are
+START, and ESC is BACK.
+
+These can be remapped through the keyboard settings screen. To open it, select "SETTINGS" in the main menu or in the
+pause menu, then select "KEYBOARD SETTINGS". Use the keys for "UP" and "DOWN" (by default the "W" and "S" keys
+respectively) to navigate to the game button you wish to remap and press the key for "START" (by default the "ENTER"
+key). You will be prompted to press any key on the keyboard to assign that key's code to the in-game button action.
+
+The same screen also has these options:
+- SELECT ACTION: sets the action of the SELECT button (by default, the next weapon).
+- LOAD SAVED SETTINGS: loads the mappings that you saved before.
+- RESET TO DEFAULTS: sets the default mappings again.
 
 <img src="img/KeyboardSettings.png" width="600px"/>
 <img src="img/PressToReassignKey.png" width="600px"/>
@@ -93,14 +143,21 @@ to work even when a controller is connected. The game has been tested with the f
 - NES-style USB controller
 
 When a controller is connected, default mappings are assigned. Most likely, you will want to configure these mappings.
-In the "Controller Settings" screen, you can reassign the mappings for the controller similarly to how the same is done
-for the keyboard mappings.
+In the "CONTROLLER SETTINGS" screen (in "SETTINGS"), you can reassign the mappings for the controller similarly to how
+the same is done for the keyboard mappings. This screen opens only when a controller is connected.
+
+### GAME MODES
+
+- When you start a new game, you select the difficulty: NORMAL or HARD.
+- After you complete a level, you can save the game. Select "LOAD SAVE FILE" in the main menu to continue a saved game.
+- The "EXTRAS" menu has more levels, for example a stage where you play as X.
 
 ---
 
 ## THE STORY
 
-The story is still in progress and nothing has been finalized yet.
+The game takes place late in Megaman's life, as Dr. Light has begun development of the parts that will eventually be
+used to build X. Megaman in this game has the ability to air dash and wall jump.
 
 ---
 
@@ -121,6 +178,20 @@ comprehensive listing of the credits for the artwork used in this game.
 #### Megaman
 
 - Megaman spritesheet - [SamuelX4](https://www.deviantart.com/samuelx4) and [oldlavygenes](https://www.deviantart.com/oldlavygenes474)
+- Charged shot, its explosion and its residual: diagonal frames
+  - Original by [SamuelX4](https://www.deviantart.com/samuelx4) and [oldlavygenes](https://www.deviantart.com/oldlavygenes474) (the straight charged shot frames)
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Needle: turned frames
+  - Original by [SamuelX4](https://www.deviantart.com/samuelx4) and [oldlavygenes](https://www.deviantart.com/oldlavygenes474) (the straight needle frames)
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Axe Swinger: run while the axe is held
+  - Original by [SamuelX4](https://www.deviantart.com/samuelx4) and [oldlavygenes](https://www.deviantart.com/oldlavygenes474) (the run and axe throw frames)
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+
+#### Proto Man
+
+- Hansungkee, from Mister Mike, Red Flash, Molly, Warner Movie, Team MM8BDM, Rockman 7 FC Team, Medaru Daka,
+  Team Megaman Maker, Sprites Inc, Yiey20, Aburtos
 
 #### Robot Masters
 
@@ -142,19 +213,32 @@ comprehensive listing of the credits for the artwork used in this game.
 - Reactor Man
   - Original by [Balloon Cart](https://balloon-cart.itch.io/reactor-man-asset-pack)
   - Updated by [SamuelX4](https://www.deviantart.com/samuelx4)
-- Glacier Man - [Balloon Cart](https://balloon-cart.itch.io/glacier-man-asset-pack)
-- Desert Man - [rcrdcat](https://www.deviantart.com/rcrdcat/art/Desert-Man-Spritesheet-Mugshot-332165249)
+- Glacier Man
+  - Original by [Balloon Cart](https://balloon-cart.itch.io/glacier-man-asset-pack)
+  - New frames (throws, ground pound, forming icicles, freeze-and-shatter death) by Claude Fable 5.2, an AI model by Anthropic, directed by the developer
+- Desert Man
+  - Original by [rcrdcat](https://www.deviantart.com/rcrdcat/art/Desert-Man-Spritesheet-Mugshot-332165249)
+  - New frames (tornado spin) by Claude Fable 5.2, an AI model by Anthropic, directed by the developer
 
 #### Other Bosses
 
 - Final Boss (Wily) - [kwad_rat](https://www.fiverr.com/kwad_rat)
 - Maverick Robot (Intro Boss) - [Ansimuz](https://ansimuz.itch.io/mega-bot)
-- Inferno Dragon - [Ansimuz](https://ansimuz.itch.io/mega-bot)
-- Moon Head - [oldlavygenes](https://www.deviantart.com/oldlavygenes474/art/MoonHead-Miniboss-Megaman-Maverick-1090151707)
-- Reactor Monkey - [Balloon Cart](https://balloon-cart.itch.io/reactor-man-asset-pack)
-- Bospider - [Bean and Shawn](https://www.spriters-resource.com/game_boy_gbc/mmxtreme/sheet/480/?source=genre)
-- Elec Devil = [boberatu](https://www.deviantart.com/boberatu/art/Elec-Devil-276493565)
-- Guts Tank - [Mister Mike](https://www.spriters-resource.com/nes/mm2/sheet/2317/) (currently not used)
+- Inferno Dragon and its fireball
+  - Original by [Ansimuz](https://ansimuz.itch.io/mega-bot)
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Moon Head
+  - Original by [oldlavygenes](https://www.deviantart.com/oldlavygenes474/art/MoonHead-Miniboss-Megaman-Maverick-1090151707)
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Reactor Monkey
+  - Original by [Balloon Cart](https://balloon-cart.itch.io) ([Reactor Man](https://balloon-cart.itch.io/reactor-man-asset-pack))
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer: the calm and enraged ball explosions
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer, on the Floating Can sprite by Capcom: the crying tumble of a Floating Can that the ball knocks off the screen, and its hit flash
+- Elec Devil
+  - Original by [boberatu](https://www.deviantart.com/boberatu/art/Elec-Devil-276493565)
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Guts Tank - [Mister Mike](https://www.spriters-resource.com/nes/mm2/sheet/2317/)
 - Penpen Maker - [Mister Mike](https://www.spriters-resource.com/nes/mm3/sheet/77911/) (currently not used)
 - Sphinx - [Mister Mike](https://www.spriters-resource.com/custom_edited/megamancustoms/sheet/108177/) (currently not used)
 
@@ -217,6 +301,20 @@ comprehensive listing of the credits for the artwork used in this game.
     - Nutt Glider
 - Mister Mike
   - [Sniper Joe Expanded](https://www.spriters-resource.com/custom_edited/megamancustoms/sheet/159822/)
+- Met and Snow Met: helmet, stunned with stars, helmet landing, worried run, helmet pickup, crying, no helmet, jump and helmet pieces
+  - Original by Capcom, sourced from https://www.spriters-resource.com/
+  - Updated by Claude Opus 5.5, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Bulb Blaster (Wily Stage 1 skin)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by the earlier Bulb Blaster sprite of this game (the frame layout and the wing flap)
+- Wily Stage 1 skins of Uzi Joe and its shot, Duo-Ball Cannon, Spike Copter, Dragon Fly, Shield Attacker, Wanaan Launcher and its Wanaan, and Laser Beamer
+  - Recolored by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Original sprites by the artists credited above for each enemy
+- Wily Stage 3 (lab) skins of Bat, Ice Fox and its Ice Bomb, Shield Attacker, Uzi Joe and its shot, Astro Assaulter and its Moon Flag and laser, Bunby Tank and its rocket, and Wanaan Launcher and its Wanaan
+  - Recolored by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Original sprites by the artists credited in this section for each enemy
+  - Lab skins of the Inferno Oven, Rising Lava River and Floating Ember hazards redrawn by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer, on the original hazard sprites of this game
+  - Lab skins of the Gravity Switcharoo and its Gravity Switch Aura redrawn by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer, on the original Gravity Switcharoo sprites of this game
 - All other enemy sprites made by Capcom and sourced from https://www.spriters-resource.com/
 
 #### Blocks / Platforms
@@ -238,6 +336,8 @@ List of creators and the stages in which their artwork is used. Some stages cont
 
 - [Balloon Cart](https://balloon-cart.itch.io)
   - [Reactor Man](https://balloon-cart.itch.io/reactor-man-asset-pack)
+    - Original by [Balloon Cart](https://balloon-cart.itch.io) ([Reactor Man](https://balloon-cart.itch.io/reactor-man-asset-pack))
+    - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - [Glacier Man](https://balloon-cart.itch.io/glacier-man-asset-pack)
 - [Ansimuz](https://ansimuz.itch.io)
   - [Intro Stage](https://ansimuz.itch.io/mega-bot) 
@@ -246,6 +346,13 @@ List of creators and the stages in which their artwork is used. Some stages cont
   - [Timber Woman](https://ansimuz.itch.io/mega-bot)
 - [Super Icon Ltd](https://assetstore.unity.com/publishers/5990) 
   - [Mega 8-Bit Pixel Pack](https://assetstore.unity.com/packages/2d/environments/mega-8-bit-pixel-pack-60158)
+  - Desert Man
+    - Original by [Super Icon Ltd](https://assetstore.unity.com/publishers/5990) ([Mega 8-Bit Pixel Pack](https://assetstore.unity.com/packages/2d/environments/mega-8-bit-pixel-pack-60158))
+    - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- [SamuelX4](https://www.deviantart.com/samuelx4)
+  - Moon Man
+    - Original by [SamuelX4](https://www.deviantart.com/samuelx4)
+    - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - [Gektorne](https://gektorne.itch.io/)
   - [Wily Stage 2](https://gektorne.itch.io/8bit-tileset-for-action-platformer)
 - [Anokolisa](https://anokolisa.itch.io)
@@ -264,11 +371,34 @@ List of creators and the stages in which their artwork is used. Some stages cont
   - [Megaman 9 - Magma Man](https://www.spriters-resource.com/wii/mm9/sheet/197901/)
 - Megaman Maker
   - [Crystal Cave Background](https://wiki.megamanmaker.com/index.php/File:SprBGCrystal5_0.png)
+- Desert Man Backgrounds (`SunriseHills`, `DesertSunSky`, `SunsetHills`)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by [Super Icon Ltd](https://assetstore.unity.com/publishers/5990) ([Mega 8-Bit Pixel Pack](https://assetstore.unity.com/packages/2d/environments/mega-8-bit-pixel-pack-60158)): the hills
+  - Inspired by Capcom: the sunset
+- Moon Man Backgrounds (`Space`, `MoonNebula`, `MoonSky`, `MoonComets`, `MoonRidge`)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Wily Stage 1 (tileset, backgrounds and the generator)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by AxeW1eld3r ([Megaman 10 - Endless Attack](https://www.spriters-resource.com/wii/mm10/sheet/166546/)): the tile layout of the cliffside, the pit, the sand and the corridors
+  - Inspired by [Balloon Cart](https://balloon-cart.itch.io) ([Reactor Man](https://balloon-cart.itch.io/reactor-man-asset-pack)): the corridor ceiling pipes and the coolant pipes
+- Wily Stage 3 (tileset, backgrounds and the lab conveyor belt)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Reactor Man (backgrounds, toxic water and waterfall, laser tubes, steam vents and sparks, the `TubeBeamerV2` beamer, its beam and the beam impact)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by [Balloon Cart](https://balloon-cart.itch.io) ([Reactor Man](https://balloon-cart.itch.io/reactor-man-asset-pack)): the pipes, tanks and louvers of the area backgrounds, and the white tubes that the beamer sits on
+- Precious Woman (tileset, backgrounds, the moving `PreciousBlock`, the breakable `PinkBlock` and its debris, `LaserBeamer` and the laser beam)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Made NES-conformant (pixel size and palette) by Claude Fable 5.2 and Claude Opus 5.5, AI models by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Tileset refined by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by [mrgranade](https://www.fiverr.com/mrgranade): the old stage tiles
+  - Inspired by Capcom: the old stage tiles
+- Precious Woman laser jewel explosion (where a laser beam hits a `PreciousBlock`)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by [oldlavygenes](https://www.deviantart.com/oldlavygenes474): the old asteroid explosion
 
 ### Music
 
 - [Famitard](https://www.youtube.com/@FamiTard)
-  - Main Menu - [MMX3 Intro Stage 8-Bit](https://youtu.be/jEPimSadiRE)
   - Reactor Man Stage - [Original Composition 1 8-Bit](https://youtu.be/UwyhXokv8zw?si=arpFaqewqTtV1PXJ)
   - Rodent Man Stage - [Original Composition 2 8-Bit](https://youtu.be/x8RDDcdzs-4)
   - Moon Man Stage - [MMX5 Dark Necrobat 8-Bit](https://youtu.be/RosxPCxVOyk)
@@ -277,6 +407,7 @@ List of creators and the stages in which their artwork is used. Some stages cont
   - Wily Stage 3 - [MMX6 Gate Laboratory 8-Bit](https://youtu.be/Zdtp6f57E_c?list=RDZdtp6f57E_c)
   - X6 Intro Stage - [MMX6 Intro Stage 8-Bit](https://youtu.be/EZrqRIRTA2I)
   - X6 D-1000 - [MMX6 D-1000 8-Bit](https://www.youtube.com/watch?v=KivGaSyTalc)
+  - Gauntlet 1 - [MMX5 Volt Kraken 8-Bit](https://www.youtube.com/watch?v=xi7Odov_rek)
 - [vinnyz29](https://soundcloud.com/mega-vinnyz279)
   - Main Menu
   - Intro Stage 
@@ -311,6 +442,10 @@ List of creators and the stages in which their artwork is used. Some stages cont
 - Megaman 6 sounds: https://www.sounds-resource.com/nes/megaman6/sound/3619/
 - Megaman 9 sounds: https://www.sounds-resource.com/xbox_360/megaman9/sound/33185/
 - Megaman 10 sounds: https://www.sounds-resource.com/xbox_360/megaman10/sound/33186/
+- `laser_loop.ogg` and `pink_block_explode.ogg`: synthesized NES-style by Claude Opus 5.5, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- `reactor_monkey_roar.ogg`: synthesized NES-style by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- `tube_beam_fire.ogg`: synthesized NES-style by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- `floating_can_knock_off.ogg`: synthesized NES-style by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 
 Sounds belong to Capcom (Megaman-ripped sound effects) and Nintendo (Mario-ripped sound effects)
 
@@ -336,16 +471,26 @@ Works by Metallic Warrior:
 
 <img src="./img/permissions/metallic_warrior.png" width="300">
 
+Works by Wyatt:
+
+<img src="./img/permissions/Wyatt.png" width="300">
+
 ---
 
 ## GDX Liftoff
 
-This project was generated with a template including simple application launchers and an `ApplicationAdapter` extension that draws libGDX logo.
+This project was first generated with the GDX Liftoff template.
 
-### Platforms
+### Modules
 
-- `core`: Main module with the application logic shared by all platforms.
-- `lwjgl3`: Primary desktop platform using LWJGL3; was called 'desktop' in older docs.
+- `engine`: The "Maverick Engine", a custom ECS engine for Mega Man-like games.
+- `core`: The shared game layer of all games (host game, level screen, base classes, shared entities). Depends on
+  `engine`.
+- `desktop-common`: The shared desktop launcher (LWJGL3 window, launch flags).
+- `maverick-core` (`games/mega-man-maverick/core`): The Maverick-only content. Depends on `core`.
+- `maverick-desktop` (`games/mega-man-maverick/desktop`): The Maverick desktop launcher; was called `lwjgl3`, and
+  'desktop' before that.
+- `lost-memories-core` and `lost-memories-desktop` (`games/mega-man-x-lost-memories/`): Mega Man X: Lost Memories.
 
 ### Gradle
 
@@ -363,9 +508,14 @@ Useful Gradle tasks and flags:
 - `clean`: removes `build` folders, which store compiled classes and built archives.
 - `eclipse`: generates Eclipse project data.
 - `idea`: generates IntelliJ project data.
-- `lwjgl3:jar`: builds application's runnable jar, which can be found at `lwjgl3/build/libs`.
-- `lwjgl3:run`: starts the application.
-- `test`: runs unit tests (if any).
+- `maverick-desktop:jar`: builds the Maverick runnable jar, which can be found at
+  `games/mega-man-maverick/desktop/build/libs`.
+- `maverick-desktop:run`: starts Mega Man Maverick.
+- `lost-memories-desktop:jar` and `lost-memories-desktop:run`: the same for Mega Man X: Lost Memories.
+- `test`: runs the unit tests of every module (`engine:test`, `core:test`, `maverick-core:test`,
+  `lost-memories-core:test`).
+- `core:smokeTest`, `maverick-core:smokeTest`, `lost-memories-core:smokeTest`: build every entity class of the module
+  headless and check its sprite regions.
 
 Note that most tasks that are not specific to a single project can be run with `name:` prefix, where the `name` should 
 be replaced with the ID of a specific project. For example, `core:clean` removes `build` folder only from the `core` 

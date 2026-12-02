@@ -10,13 +10,11 @@ import com.maverick.game.engine.behaviors.BehaviorsComponent
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
-import com.maverick.game.engine.common.enums.ProcessState
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.extensions.orderedMapOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
-import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameCircle
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.time.Timer
@@ -50,11 +48,15 @@ import com.megaman.maverick.game.entities.contracts.ITeleporterEntity
 import com.megaman.maverick.game.entities.enemies.SpringHead
 import com.megaman.maverick.game.entities.megaman.behaviors.*
 import com.megaman.maverick.game.entities.megaman.components.*
-import com.megaman.maverick.game.entities.megaman.constants.AButtonTask
 import com.megaman.maverick.game.entities.megaman.constants.MegaChargeStatus
 import com.megaman.maverick.game.entities.megaman.constants.MegaEnhancement
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
-import com.megaman.maverick.game.entities.megaman.constants.MegamanWeapon
+import com.megaman.maverick.game.entities.megaman.weapons.AxeThrowPreview
+import com.megaman.maverick.game.entities.megaman.weapons.AxeThrowWindup
+import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
+import com.megaman.maverick.game.weapons.BusterCharge
+import com.megaman.maverick.game.weapons.WeaponDef
+import com.megaman.maverick.game.weapons.WeaponWindup
 import com.megaman.maverick.game.entities.megaman.handlers.MegamanJetpackHandler
 import com.megaman.maverick.game.entities.megaman.handlers.MegamanWeaponsHandler
 import com.megaman.maverick.game.entities.megaman.sprites.MegamanAnimations
@@ -63,13 +65,12 @@ import com.megaman.maverick.game.entities.state.*
 import com.megaman.maverick.game.entities.utils.standardOnTeleportEnd
 import com.megaman.maverick.game.entities.utils.standardOnTeleportStart
 import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.levels.LevelDefinition
-import com.megaman.maverick.game.levels.LevelRewards
-import com.megaman.maverick.game.levels.LevelType
+import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
+import com.megaman.maverick.game.players.PlayerCharacter
+import com.megaman.maverick.game.players.PlayerWeaponsComponent
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.players.*
-import com.megaman.maverick.game.utils.extensions.startSmoothFollow
 import com.megaman.maverick.game.utils.extensions.stopSmoothFollow
 import com.megaman.maverick.game.utils.misc.FacingUtils
 import com.megaman.maverick.game.world.body.*
@@ -90,7 +91,6 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
     internal val shootAnimTimer = Timer(MegamanValues.SHOOT_ANIM_TIME).setToEnd()
     internal val wallJumpTimer = Timer(MegamanValues.WALL_JUMP_IMPETUS_TIME).setToEnd()
 
-    internal var airDashConsumed = false
     internal var airDashDirection: Direction? = null
 
     var currentAnimKey: String? = null
@@ -99,52 +99,19 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
     internal lateinit var weaponsHandler: MegamanWeaponsHandler
     internal lateinit var jetpackHandler: MegamanJetpackHandler
 
-    var shooting: Boolean
+    override val character = PlayerCharacter.MEGAMAN
+
+    override var shooting: Boolean
         get() = !shootAnimTimer.isFinished()
         set(value) {
             if (value) shootAnimTimer.reset() else shootAnimTimer.setToEnd()
-        }
-    val ammo: Int
-        get() = when (currentWeapon) {
-            MegamanWeapon.MEGA_BUSTER -> Int.MAX_VALUE
-            else -> weaponsHandler.getAmmo(currentWeapon)
         }
 
     override var direction: Direction
         get() = body.direction
         set(value) {
             GameLogger.debug(TAG, "direction-set(): value=$value")
-
-            if (value != body.direction) {
-                GameLogger.debug(TAG, "direction-set(): value not same as field")
-
-                // TODO: the camera rotation belongs to WorldGravity, not to each player; with more players, each
-                //  player's setter would ask for the rotation (see the 029d scope, "Gravity direction")
-
-                body.direction = value
-
-                services.cameraController.startSmoothFollow()
-
-                val camDir = if (value.isVertical()) value else value.getOpposite()
-                if (services.gameCamera.direction != camDir) {
-                    services.events.submitEvent(
-                        Event(
-                            EventType.START_GAME_CAM_ROTATION,
-                            props(ConstKeys.DIRECTION pairTo camDir)
-                        )
-                    )
-
-                    lock(MegaLockGroup.MOVEMENT, MegaLockReason.CAMERA_ROTATION)
-
-                    // the jetpacking behavior must be reset before the physics values are set below since
-                    // ending that behavior turns gravity back on
-                    resetBehavior(BehaviorType.JETPACKING)
-
-                    body.physics.gravityOn = false
-                    body.physics.velocity.setZero()
-                }
-            } else GameLogger.debug(TAG, "direction-set(): value same as field")
-
+            turnBodyAndCamera(value, onCameraTurnStart = { resetBehavior(BehaviorType.JETPACKING) })
             playerGravity.applyDirection(value)
             val sign = value.upSign()
             jumpVel = MegamanValues.JUMP_VEL * sign
@@ -152,10 +119,8 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
             swimVel = MegamanValues.SWIM_VEL_Y * sign
         }
 
-    lateinit var aButtonTask: AButtonTask
-
-    private var weapon: MegamanWeapon? = null
-    var currentWeapon: MegamanWeapon
+    private var weapon: WeaponDef<Megaman>? = null
+    var currentWeapon: WeaponDef<Megaman>
         get() = weapon!!
         set(value) {
             weaponsHandler.onChangeWeapon(value, weapon)
@@ -182,14 +147,30 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
 
     override var gravityScalar = 1f
 
+    internal val busterCharge = BusterCharge(
+        fullTime = MegamanValues.TIME_TO_FULLY_CHARGED,
+        halfTime = MegamanValues.TIME_TO_HALFWAY_CHARGED,
+        speedScalar = {
+            when {
+                services.gameState.containsEnhancement(MegaEnhancement.FASTER_BUSTER_CHARGING) -> MegaEnhancement.FASTER_BUSTER_CHARGING_SCALAR
+                else -> 1f
+            }
+        },
+        onHalfCharged = { requestToPlaySound(SoundAsset.MEGA_BUSTER_CHARGING_SOUND, loop = false) },
+        onFullyCharged = {},
+        onCleared = { stopSound(SoundAsset.MEGA_BUSTER_CHARGING_SOUND) }
+    )
+    internal val axeWindup = AxeThrowWindup(MegamanValues.AXE_HOLD_TIME)
+    internal val axeThrowPreview = AxeThrowPreview()
+
     internal var jumpVel = 0f
     internal var wallJumpVel = 0f
     internal val runParams = defineRunParams()
     internal val runBlocked: () -> Boolean = {
-        currentWeapon == MegamanWeapon.RODENT_CLAWS && shooting && bodyOverGround
+        currentWeapon.stopsRunWhileFiring && shooting && bodyOverGround
     }
     internal val onRunBlocked: (Facing) -> Unit = { runFacing ->
-        if (currentWeapon == MegamanWeapon.RODENT_CLAWS && shooting) facing = runFacing
+        if (currentWeapon.stopsRunWhileFiring && shooting) facing = runFacing
     }
 
     internal val playerGravity = PlayerGravityComponent(
@@ -216,22 +197,17 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
 
         addComponent(SandReactionComponent(SandReaction.SINK))
         addComponent(playerGravity)
-        addComponent(defineWeaponChargeComponent())
         addComponent(defineBubbleEmitterComponent())
         addComponent(defineTrailSpriteComponent())
 
         weaponsHandler = MegamanWeaponsHandler(this)
         jetpackHandler = MegamanJetpackHandler(this)
 
-        currentWeapon = MegamanWeapon.MEGA_BUSTER
-        aButtonTask = AButtonTask.JUMP
+        currentWeapon = MegamanWeapons.MEGA_BUSTER
+        addComponent(defineWeaponsComponent())
 
-        addComponent(GravityDeviceComponent {
-            aButtonTask = when {
-                body.isSensing(BodySense.FEET_ON_GROUND) -> AButtonTask.JUMP
-                else -> AButtonTask.AIR_DASH
-            }
-        })
+        addComponent(PlayerAButtonComponent())
+        addComponent(GravityDeviceComponent { aButtonTaskOnGravitySwitch() })
         addComponent(PlayerLightComponent {
             when {
                 charging -> if (fullyCharged) PlayerLight.FULL_CHARGE else PlayerLight.HALF_CHARGE
@@ -241,16 +217,24 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
         })
     }
 
+    private fun defineWeaponsComponent() = PlayerWeaponsComponent(
+        loadout = MEGAMAN_LOADOUT,
+        currentWeaponSupplier = { currentWeapon },
+        selectWeapon = { currentWeapon = it },
+        ammoOf = { weaponsHandler.getAmmo(it) },
+        translateAmmoOf = { weapon, delta -> translateAmmo(delta, weapon) }
+    )
+
     override fun teleportableComponent() = TeleportableComponent(
         onStart = { _: ITeleporterEntity ->
-            stopCharging()
+            stopWindup()
             standardOnTeleportStart(this)
             if (isBehaviorActive(BehaviorType.AIR_DASHING)) resetBehavior(BehaviorType.AIR_DASHING)
             lock(MegaLockGroup.DAMAGE, MegaLockReason.TELEPORT)
         },
         onContinue = { standardOnTeleportStart(this) },
         onEnd = {
-            stopCharging()
+            stopWindup()
             standardOnTeleportEnd(this)
             aButtonTask = AButtonTask.AIR_DASH
             unlock(MegaLockGroup.DAMAGE, MegaLockReason.TELEPORT)
@@ -258,15 +242,11 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
         }
     )
 
-    override fun onLevelCompleted(level: LevelDefinition) {
-        services.levelState.weaponsAttained = LevelRewards.weaponsFor(level)
-    }
-
     override fun onPlayerSpawn(spawnProps: Properties) {
-        aButtonTask = AButtonTask.JUMP
+        resetAButtonTask()
 
         weaponsHandler.setAllToMaxAmmo()
-        currentWeapon = MegamanWeapon.MEGA_BUSTER
+        currentWeapon = MegamanWeapons.MEGA_BUSTER
 
         canMakeLandSound = false
 
@@ -278,7 +258,6 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
         wallJumpTimer.reset()
 
         wallSlideNotAllowedTimer.reset()
-        airDashConsumed = false
     }
 
     override fun onPlayerDestroy() {
@@ -290,7 +269,7 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
     override fun onHealthDepleted() {
         super.onHealthDepleted()
 
-        if (services.levelState.currentLevel!!.type == LevelType.MARIO_LEVEL)
+        if (services.levelState.isInMarioLevel)
             services.audio.playSound(SoundAsset.SMB3_PLAYER_DOWN_SOUND, false)
     }
 
@@ -316,13 +295,14 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
         updatablesComponent.add { delta ->
             killPlayerIfOutsideLevel()
 
-            if (!weaponsHandler.isChargeable(currentWeapon)) stopCharging()
+            stopWindupNotOfCurrentWeapon()
             weaponsHandler.update(delta)
 
             jetpackHandler.update(delta)
 
             require(StunComponent::class).update(delta, body.isSensing(BodySense.FEET_ON_GROUND))
             clearChargeWhenHurt()
+            axeThrowPreview.update(this)
 
             damageRecovery.update(delta, damaged, damageTimer.isJustFinished())
 
@@ -357,7 +337,7 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
                 clampX = MegamanValues.CLAMP_X,
                 clampY = MegamanValues.CLAMP_Y,
                 onBounce = { wallSlideNotAllowedTimer.reset() },
-                onFeetBounce = { if (!body.isSensing(BodySense.IN_WATER)) aButtonTask = AButtonTask.AIR_DASH },
+                onFeetBounce = { setAirDashTaskOutOfWater() },
                 onFeetBlockBegin = { makesSound ->
                     aButtonTask = AButtonTask.JUMP
                     if (makesSound && canMakeLandSound) {
@@ -367,16 +347,11 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
                 },
                 onFeetBlockContinue = { aButtonTask = AButtonTask.JUMP },
                 onFeetBlockEnd = {
-                    if (!bodyOverGround) {
-                        aButtonTask = when {
-                            body.isSensing(BodySense.IN_WATER) -> AButtonTask.SWIM
-                            else -> AButtonTask.AIR_DASH
-                        }
-                    }
+                    if (!bodyOverGround) aButtonTask = offGroundAButtonTask()
                     if (!body.hasAnyFeetBlock()) canMakeLandSound = true
                 },
                 onHeadHitBlock = {
-                    if (services.levelState.currentLevel!!.type == LevelType.MARIO_LEVEL) {
+                    if (services.levelState.isInMarioLevel) {
                         val shouldMakeBumpSound = when (direction) {
                             Direction.UP -> body.physics.velocity.y >= 0f
                             Direction.DOWN -> body.physics.velocity.y <= 0f
@@ -390,15 +365,7 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
                     val owner = blockFixture.getEntity().getProperty(ConstKeys.OWNER) as IGameEntity?
                     owner !is GutsTank
                 },
-                onWater = { state ->
-                    when (state) {
-                        ProcessState.BEGIN, ProcessState.CONTINUE -> if (
-                            !body.isSensing(BodySense.FEET_ON_GROUND) && !isBehaviorActive(BehaviorType.WALL_SLIDING)
-                        ) aButtonTask = AButtonTask.SWIM
-
-                        ProcessState.END -> aButtonTask = AButtonTask.AIR_DASH
-                    }
-                },
+                onWater = { state -> aButtonTaskOnWater(state) },
                 onPreStep = { weaponPreStep() }
             )
         )
@@ -425,11 +392,11 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
         debugShapes.add { if (axeShieldFixture.isActive()) axeShieldFixture else null }
 
         weaponPreStep = {
-            val needleSpinning = currentWeapon == MegamanWeapon.NEEDLE_SPIN && shooting
+            val needleSpinning = currentWeapon.spinFixturesWhileFiring && shooting
             needleSpinDamagerFixture.setActive(needleSpinning)
             needleSpinShieldFixture.setActive(needleSpinning)
 
-            axeShieldFixture.setActive(currentWeapon == MegamanWeapon.AXE_SWINGER)
+            axeShieldFixture.setActive(currentWeapon.axeShield)
             val axeShieldWidth = if (isBehaviorActive(BehaviorType.CLIMBING)) 0.75f else 0.5f
             (axeShieldFixture.rawShape as GameRectangle).setWidth(axeShieldWidth * ConstVals.PPM)
             val axeShieldOffsetX = when {
@@ -503,20 +470,19 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
 
         val attack = ButtonActuator(
             onPressContinued = { delta ->
-                if (!inPlay || stunned || damaged || teleporting || currentWeapon == MegamanWeapon.RUSH_JET ||
-                    (!charging && !weaponsHandler.canFireWeapon(currentWeapon, MegaChargeStatus.HALF_CHARGED)) ||
-                    (charging && !weaponsHandler.canFireWeapon(currentWeapon, MegaChargeStatus.FULLY_CHARGED))
+                val windup = windupOf(currentWeapon)
+                if (windup === axeWindup && (services.levelState.roomTransition || services.gameCamera.rotating))
+                    return@ButtonActuator
+
+                if (!inPlay || stunned || damaged || teleporting || currentWeapon.stopsChargeOnHold ||
+                    !canFireAfterWindupOf(windup)
                 ) {
-                    stopCharging()
+                    stopWindup()
                     return@ButtonActuator
                 }
 
-                val scalar = when {
-                    services.gameState.containsEnhancement(MegaEnhancement.FASTER_BUSTER_CHARGING) -> MegaEnhancement.FASTER_BUSTER_CHARGING_SCALAR
-                    else -> 1f
-                }
-
-                require(WeaponChargeComponent::class).update(delta * scalar)
+                if (windup == null) return@ButtonActuator
+                windups.hold(windup, delta)
             },
             onJustReleased = {
                 if (stunned || damaged || services.gameCamera.rotating || teleporting || !inPlay ||
@@ -531,7 +497,7 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
                             "canFireWeapon=${weaponsHandler.canFireWeapon(currentWeapon, chargeStatus)}"
                     )
 
-                    stopCharging()
+                    stopWindup()
 
                     return@ButtonActuator
                 }
@@ -540,7 +506,7 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
 
                 shoot()
 
-                stopCharging()
+                stopWindup()
             }
         )
 
@@ -581,6 +547,7 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
         defineJetpackFlameSprite(component)
         defineDamagedBurstSprite(component)
         defineDesertTornatoSprite(component)
+        defineAxeThrowPreviewSprites(component)
         return component
     }
 
@@ -609,6 +576,7 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
             keySupplier = megamanAnimKeySupplier,
             animations = animations,
             onChangeKey = { _, currentKey, nextKey -> onChangeAnimationKey(currentKey, nextKey, animations) },
+            shouldUpdateAnimationPredicate = { key, animation, _ -> shouldUpdateAnimation(key, animation) },
             postProcessKey = { _, currentKey, nextKey -> postProcessAnimationKey(currentKey, nextKey) },
             shouldEqualKeysTriggerChange = this::shouldEqualAnimKeysTriggerChange
         )
@@ -632,7 +600,19 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
         return AnimationsComponent(animators, sprites)
     }
 
-    fun translateAmmo(ammo: Int, weapon: MegamanWeapon = currentWeapon): Int {
+    internal fun windupOf(weapon: WeaponDef<Megaman>): WeaponWindup? = when (weapon) {
+        MegamanWeapons.MEGA_BUSTER -> busterCharge
+        MegamanWeapons.AXE_SWINGER -> axeWindup
+        else -> null
+    }
+
+    private fun canFireAfterWindupOf(windup: WeaponWindup?) = when {
+        windup === axeWindup -> weaponsHandler.canFireWeapon(currentWeapon, MegaChargeStatus.NOT_CHARGED)
+        !charging -> weaponsHandler.canFireWeapon(currentWeapon, MegaChargeStatus.HALF_CHARGED)
+        else -> weaponsHandler.canFireWeapon(currentWeapon, MegaChargeStatus.FULLY_CHARGED)
+    }
+
+    fun translateAmmo(ammo: Int, weapon: WeaponDef<Megaman> = currentWeapon): Int {
         val remaining = weaponsHandler.translateAmmo(weapon, ammo)
         GameLogger.debug(TAG, "translateAmmo(): weapon=$weapon, ammo=$ammo, remaining=$remaining")
         return remaining

@@ -4,22 +4,18 @@ import com.badlogic.gdx.maps.MapLayer
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
-import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.extensions.getTextureRegion
-import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.objects.Properties
-import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.screens.levels.tiledmap.builders.ITiledMapLayerBuilder
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.assets.TEXTURE_ASSET_PREFIX
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.drawables.backgrounds.*
-import com.megaman.maverick.game.utils.GameObjectPools
+import com.megaman.maverick.game.drawables.backgrounds.AnimatedBackground
+import com.megaman.maverick.game.drawables.backgrounds.Background
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.toProps
 
@@ -30,185 +26,7 @@ class BackgroundLayerBuilder(private val params: MegaMapLayerBuildersParams) : I
         const val ANIMATED_BACKGROUND = "AnimatedBackground"
     }
 
-    private val presetBKGMap: ObjectMap<String, (RectangleMapObject) -> Background> = objectMapOf(
-        "UndergroundPipes" pairTo { UndergroundPipes(params.game, it) },
-        "DesertCanyon" pairTo { DesertCanyon(params.game, it) },
-        "DesertNoSunSky" pairTo { DesertNoSunSky(params.game, it) },
-        "DesertSunSky" pairTo { DesertSunSky(params.game, it) },
-        "Space" pairTo { Space(params.game, it) },
-        "EarthBackdrop" pairTo { EarthBackdrop(params.game, it) },
-        "Moon" pairTo { Moon(params.game, it) },
-        "WindyClouds" pairTo {
-            WindyClouds(
-                params.game,
-                it.rectangle.getPosition(GameObjectPools.fetch(Vector2::class)),
-                it.rectangle.width,
-                it.rectangle.height
-            )
-        },
-        "AnimatedStars" pairTo {
-            AnimatedStars(
-                params.game,
-                it.rectangle.getPosition(GameObjectPools.fetch(Vector2::class))
-            )
-        },
-        "ScrollingStars" pairTo {
-            ScrollingStars(
-                params.game,
-                it.rectangle.getPosition(GameObjectPools.fetch(Vector2::class))
-            )
-        },
-        "CrystalBKG" pairTo {
-            Background(
-                game = params.game,
-                key = it.name,
-                startX = it.rectangle.x,
-                startY = it.rectangle.y,
-                model = params.game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_6.source, "CrystalBKG"),
-                modelWidth = it.rectangle.width,
-                modelHeight = it.rectangle.height,
-                rows = it.properties.get(ConstKeys.ROWS) as Int,
-                columns = it.properties.get(ConstKeys.COLUMNS) as Int,
-                priority = DrawingPriority(DrawingSection.BACKGROUND, 1)
-            )
-        },
-        "InfernoBKG" pairTo {
-            AnimatedBackground(
-                game = params.game,
-                key = it.name,
-                startX = it.rectangle.x,
-                startY = it.rectangle.y,
-                model = params.game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_6.source, "InfernoBKG_v2"),
-                modelWidth = it.rectangle.width,
-                modelHeight = it.rectangle.height,
-                rows = it.properties.get(ConstKeys.ROWS) as Int,
-                columns = it.properties.get(ConstKeys.COLUMNS) as Int,
-                animRows = 2,
-                animColumns = 1,
-                duration = 0.2f,
-                priority = DrawingPriority(DrawingSection.BACKGROUND, 1),
-            )
-        },
-        "ForestBKG" pairTo {
-            Background(
-                game = params.game,
-                it.name,
-                it.rectangle.x,
-                it.rectangle.y,
-                params.game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_3.source, "ForestBKG"),
-                it.rectangle.width,
-                it.rectangle.height,
-                it.properties.get(ConstKeys.ROWS) as Int,
-                it.properties.get(ConstKeys.COLUMNS) as Int,
-                DrawingPriority(DrawingSection.BACKGROUND, 1)
-            )
-        },
-        "ForestBKG_v2" pairTo {
-            Background(
-                game = params.game,
-                key = it.name,
-                startX = it.rectangle.x,
-                startY = it.rectangle.y,
-                model = params.game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_3.source, "ForestBKG_v2"),
-                modelWidth = it.rectangle.width,
-                modelHeight = it.rectangle.height,
-                rows = it.properties.get(ConstKeys.ROWS) as Int,
-                columns = it.properties.get(ConstKeys.COLUMNS) as Int,
-                priority = DrawingPriority(DrawingSection.BACKGROUND, 1),
-                parallaxX = 0.075f,
-                parallaxY = 0f
-            )
-        },
-        "GlacierBKG" pairTo {
-            AnimatedBackground(
-                game = params.game,
-                it.name,
-                startX = it.rectangle.x,
-                startY = it.rectangle.y,
-                model = params.game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_4.source, "GlacierBKG_v2"),
-                modelWidth = (300f / 32f) * 2f * ConstVals.PPM,
-                modelHeight = (225f / 32f) * 2f * ConstVals.PPM,
-                rows = 1,
-                columns = 30,
-                animRows = 2,
-                animColumns = 2,
-                duration = 0.2f,
-                priority = DrawingPriority(DrawingSection.BACKGROUND, 1),
-                initPos = Vector2(it.rectangle.getCenter().x, it.rectangle.getCenter().y - 2f * ConstVals.PPM),
-                parallaxX = 0.075f,
-                parallaxY = 0f
-            )
-        },
-        "GlacierCloudsBKG" pairTo {
-            Background(
-                game = params.game,
-                it.name,
-                startX = it.rectangle.x,
-                startY = it.rectangle.y + ConstVals.PPM,
-                model = params.game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_5.source, "GlacierCloudsBKG"),
-                modelWidth = (300f / 32f) * 2f * ConstVals.PPM,
-                modelHeight = (225f / 32f) * 2f * ConstVals.PPM,
-                rows = 1,
-                columns = 30,
-                priority = DrawingPriority(DrawingSection.BACKGROUND, 0),
-                initPos = Vector2(it.rectangle.getCenter().x, it.rectangle.getCenter().y),
-                parallaxX = 0.05f,
-                parallaxY = 0f
-            )
-        },
-        "BKG12" pairTo {
-            Background(
-                game = params.game,
-                it.name,
-                startX = it.rectangle.x,
-                startY = it.rectangle.y,
-                model = params.game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_2.source, "BKG12"),
-                modelWidth = it.rectangle.width,
-                modelHeight = it.rectangle.height,
-                rows = 10,
-                columns = 50,
-                priority = DrawingPriority(DrawingSection.BACKGROUND, 0),
-                initPos = Vector2(
-                    it.rectangle.getCenter().x + 5f * ConstVals.PPM,
-                    it.rectangle.getCenter().y + 5f * ConstVals.PPM
-                ),
-                parallaxX = 0.1f,
-                parallaxY = 0f
-            )
-        },
-        "SunriseHills" pairTo {
-            Background(
-                game = params.game,
-                it.name,
-                startX = it.rectangle.x,
-                startY = it.rectangle.y,
-                model = params.game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_6.source, "SunriseHills"),
-                modelWidth = 16f * ConstVals.PPM,
-                modelHeight = 32f * ConstVals.PPM,
-                rows = 1,
-                columns = 50,
-                priority = DrawingPriority(DrawingSection.BACKGROUND, 2),
-                parallaxX = 0.1f,
-                parallaxY = 0f
-            )
-        },
-        "SunsetHills" pairTo {
-            Background(
-                game = params.game,
-                it.name,
-                startX = it.rectangle.x,
-                startY = it.rectangle.y,
-                model = params.game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_6.source, "SunsetHills"),
-                modelWidth = 16f * ConstVals.PPM,
-                modelHeight = 32f * ConstVals.PPM,
-                rows = 1,
-                columns = 50,
-                priority = DrawingPriority(DrawingSection.BACKGROUND, 1),
-                parallaxX = 0.1f,
-                parallaxY = 0f
-            )
-        },
-    )
+    private val presetBKGMap = params.game.params.title.presetBackgrounds
 
     override fun build(layer: MapLayer, returnProps: Properties) {
         val backgrounds = Array<Background>()
@@ -220,7 +38,7 @@ class BackgroundLayerBuilder(private val params: MegaMapLayerBuildersParams) : I
             if (o.name != null && presetBKGMap.containsKey(o.name)) {
                 GameLogger.debug(TAG, "build(): building preset background ${o.name}")
                 val supplier = presetBKGMap[o.name]!!
-                val background = supplier.invoke(o)
+                val background = supplier.invoke(params.game, o)
                 backgrounds.add(background)
                 continue
             }
@@ -255,8 +73,9 @@ class BackgroundLayerBuilder(private val params: MegaMapLayerBuildersParams) : I
             )
             val priority = props.getOrDefault(ConstKeys.PRIORITY, 0, Int::class)
 
-            val background = if (o.name == ANIMATED_BACKGROUND) {
-                val animRows = props.get("${ConstKeys.ANIMATION}_${ConstKeys.ROWS}", Int::class)!!
+            val animRowsKey = "${ConstKeys.ANIMATION}_${ConstKeys.ROWS}"
+            val background = if (o.name == ANIMATED_BACKGROUND || props.containsKey(animRowsKey)) {
+                val animRows = props.get(animRowsKey, Int::class)!!
                 val animColumns = props.get("${ConstKeys.ANIMATION}_${ConstKeys.COLUMNS}", Int::class)!!
                 val duration = props.get(ConstKeys.DURATION, Float::class)!!
                 AnimatedBackground(

@@ -3,7 +3,6 @@ package com.megaman.maverick.game.entities.bosses.d1000
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.GameLogger
-import com.maverick.game.engine.common.UtilMethods
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
@@ -14,6 +13,7 @@ import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.decorations.D1000BombMarker
 import com.megaman.maverick.game.entities.hazards.D1000Pillar
 import com.megaman.maverick.game.entities.projectiles.D1000Bomb
+import com.megaman.maverick.game.world.body.getCenter
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -23,7 +23,7 @@ import com.megaman.maverick.game.entities.bosses.D1000State
 
 enum class D1000GuidePhase { SIGNAL, FLIGHT, LOCK }
 
-// TODO: the D-1000 fight (its behaviors, mechanics, tuning and anti-trap rules) was AI-generated from owner play tests; it needs more scrutiny and refinement (see the branch NOTES of 081f, section "AI-generated fight")
+// TODO: the D-1000 fight (its behaviors, mechanics, tuning and anti-trap rules) was AI-generated from owner play tests; it needs more scrutiny and refinement (ticket #121)
 internal class D1000Volley(private val boss: D1000) : D1000Move {
 
     companion object {
@@ -107,7 +107,7 @@ internal class D1000Volley(private val boss: D1000) : D1000Move {
                 goTo(Step.RISE)
             } else {
                 boss.setAnim("throw")
-                val script = UtilMethods.getRandom(0, D1000Orbs.scriptCount(pattern) - 1)
+                val script = boss.services.random.nextInt(0, D1000Orbs.scriptCount(pattern) - 1)
                 D1000Orbs.roles(pattern, script, D1000Orbs.count(pattern, boss.tuning), roles)
                 beginGuide()
             }
@@ -151,7 +151,7 @@ internal class D1000Volley(private val boss: D1000) : D1000Move {
         }
         wallX = D1000Orbs.wallX(boss.arena, boss.playerX())
         railX = wallX + if (wallX > boss.origin.x) -D1000Orbs.WALL_EYE_GAP else D1000Orbs.WALL_EYE_GAP
-        val script = UtilMethods.getRandom(0, D1000Orbs.scriptCount(pattern) - 1)
+        val script = boss.services.random.nextInt(0, D1000Orbs.scriptCount(pattern) - 1)
         D1000Orbs.roles(pattern, script, D1000Orbs.count(pattern, boss.tuning), roles)
         beginGuide()
     }
@@ -260,7 +260,7 @@ internal class D1000Volley(private val boss: D1000) : D1000Move {
     private fun playerSpeedY() = boss.targetPlayer.body.physics.velocity.y
 
     private fun huntHeight() =
-        D1000Orbs.aimHeight(boss.targetPlayer.body.getCenter(Vector2()).y, playerSpeedY(), boss.tuning, low, high)
+        D1000Orbs.aimHeight(boss.targetPlayer.body.getCenter().y, playerSpeedY(), boss.tuning, low, high)
 
     private fun pickLane(role: D1000Role): Float {
         if (horizontal) return when (role) {
@@ -284,7 +284,7 @@ internal class D1000Volley(private val boss: D1000) : D1000Move {
 
             D1000Role.FEINT -> {
                 repeat(D1000Orbs.FEINT_TRIES) {
-                    val lane = D1000Orbs.feintLane(arena, playerX, thrown, thrownCount, bodyLow(), bodyHigh())
+                    val lane = D1000Orbs.feintLane(arena, playerX, thrown, thrownCount, bodyLow(), bodyHigh(), boss.services.random)
                     if (lane.isNaN()) return huntLane()
                     if (releaseAllowed(lane, delayTo(lane))) return lane
                 }
@@ -385,7 +385,7 @@ internal class D1000Volley(private val boss: D1000) : D1000Move {
             D1000Orbs.roles(pattern, 0, D1000Orbs.count(pattern, boss.tuning), forecastRoles)
         }
         val flight = D1000Bomb.flightTime(throwY, boss.floor)
-        var x = D1000Orbs.clampLane(boss.arena, boss.core?.body?.getCenter(Vector2())?.x ?: origin.x)
+        var x = D1000Orbs.clampLane(boss.arena, boss.core?.body?.getCenter()?.x ?: origin.x)
         var t = startIn + move
         var sweep = 0
         for (i in 0 until forecastRoles.size) {

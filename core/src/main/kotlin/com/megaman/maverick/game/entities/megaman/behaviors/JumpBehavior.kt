@@ -7,19 +7,19 @@ import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.entities.megaman.Megaman
-import com.megaman.maverick.game.entities.megaman.constants.AButtonTask
 import com.megaman.maverick.game.entities.megaman.constants.MegaEnhancement
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
-import com.megaman.maverick.game.entities.megaman.constants.MegamanWeapon
-import com.megaman.maverick.game.levels.LevelType
+import com.megaman.maverick.game.entities.megaman.weapons.currentWeaponPrevents
+import com.megaman.maverick.game.players.AButtonTask
 import com.megaman.maverick.game.players.JumpParams
+import com.megaman.maverick.game.players.aButtonTask
 import com.megaman.maverick.game.players.playerJumpBehavior
 
 internal fun Megaman.jumpBehavior(): IBehavior = playerJumpBehavior(
     this,
     JumpParams(
         canStart = { aButtonTask == AButtonTask.JUMP },
-        blocked = { currentWeapon == MegamanWeapon.NEEDLE_SPIN && shooting },
+        blocked = { currentWeaponPrevents(BehaviorType.JUMPING) },
         jumpSpeed = {
             when {
                 services.gameState.containsEnhancement(MegaEnhancement.JUMP_BOOST) ->
@@ -36,7 +36,7 @@ internal fun Megaman.jumpBehavior(): IBehavior = playerJumpBehavior(
         downBlocksGroundJump = true,
         endKeepsFall = false,
         onJump = {
-            if (services.levelState.currentLevel!!.type == LevelType.MARIO_LEVEL)
+            if (services.levelState.isInMarioLevel)
                 requestToPlaySound(SoundAsset.SMB3_JUMP_SOUND, false)
             canMakeLandSound = true
         }

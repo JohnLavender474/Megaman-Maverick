@@ -11,15 +11,20 @@ import com.maverick.game.engine.camera.CameraView
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
+import com.maverick.game.engine.common.random.SeededRandom
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
+import com.maverick.game.engine.entities.IGameEntity
+import com.maverick.game.engine.cullables.CullablesSystem
+import com.maverick.game.engine.cullables.GameEntityCuller
+import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.systems.GameSystem
 import com.maverick.game.engine.updatables.UpdatablesSystem
 import com.maverick.game.engine.world.WorldSystem
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
-import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.maverick.game.engine.world.contacts.ContactRuleDispatcher
+import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
@@ -28,6 +33,7 @@ import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
@@ -43,7 +49,9 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs
 import io.mockk.every
 import io.mockk.mockk
+import java.util.Random
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 private const val PPM = ConstVals.PPM.toFloat()
 private const val DT = 1f / 60f
@@ -55,6 +63,7 @@ class FallingPieceTest : DescribeSpec({
 
     lateinit var engine: GameEngine
     lateinit var services: MegaServices
+    lateinit var camera: OrthographicCamera
 
     beforeEach {
         val players = MegaPlayers(2)
@@ -71,8 +80,13 @@ class FallingPieceTest : DescribeSpec({
         engine = GameEngine(Array<GameSystem>().apply {
             add(world)
             add(UpdatablesSystem())
+            add(CullablesSystem(object : GameEntityCuller {
+                override fun cull(entity: IGameEntity) {
+                    entity.destroy()
+                }
+            }))
         })
-        val camera = OrthographicCamera().apply {
+        camera = OrthographicCamera().apply {
             viewportWidth = 400f * PPM
             viewportHeight = 400f * PPM
         }
@@ -127,12 +141,14 @@ class FallingPieceTest : DescribeSpec({
         FallingPieceDef.DEBRIS -> DEBRIS_KEY
         FallingPieceDef.BLOCK -> BlockPieceColor.GOLD.regionKey
         FallingPieceDef.WOOD_CRATE -> FallingPiece.WOOD_CRATE_REGIONS[3]
+        FallingPieceDef.MOON_HEAD_LARGE, FallingPieceDef.MOON_HEAD_SMALL -> DEBRIS_KEY
     }
 
     fun expectedSize(def: FallingPieceDef) = when (def) {
         FallingPieceDef.DEBRIS -> REGION_WIDTH * 2f to REGION_HEIGHT * 2f
         FallingPieceDef.BLOCK -> PPM to PPM
         FallingPieceDef.WOOD_CRATE -> 6f to 6f
+        FallingPieceDef.MOON_HEAD_LARGE, FallingPieceDef.MOON_HEAD_SMALL -> REGION_WIDTH * 2f to REGION_HEIGHT * 2f
     }
 
     fun expectStartOf(piece: FallingPiece, def: FallingPieceDef) {
@@ -157,9 +173,9 @@ class FallingPieceTest : DescribeSpec({
                 expectStartOf(spawn(def, keyOf(def)), def)
             }
 
-            it("is gone after 2 s and not before, as $def") {
+            it("is gone after its life of ${def.life} s and not before, as $def") {
                 val piece = spawn(def, keyOf(def))
-                repeat(118) { step(piece) }
+                repeat((def.life / DT).roundToInt() - 2) { step(piece) }
                 piece.existenceState.liveAfterUpdate shouldBe true
                 repeat(5) { step(piece) }
                 piece.existenceState.liveNow shouldBe false
@@ -354,12 +370,60 @@ class FallingPieceTest : DescribeSpec({
             }
         }
 
+        val moonDefs = listOf(FallingPieceDef.MOON_HEAD_LARGE, FallingPieceDef.MOON_HEAD_SMALL)
+        val otherDefs = FallingPieceDef.entries - moonDefs.toSet()
+
+        moonDefs.forEach { def ->
+            it("blinks $def on odd 0.05 s steps") {
+                val piece = spawn(def, keyOf(def))
+                var elapsed = 0f
+                val seen = mutableSetOf<Boolean>()
+                repeat(100) {
+                    step(piece)
+                    elapsed += DT
+                    piece.sprite().hidden shouldBe ((elapsed / 0.05f).toInt() % 2 == 1)
+                    seen.add(piece.sprite().hidden)
+                }
+                seen shouldBe setOf(true, false)
+            }
+
+            it("destroys $def at BEGIN_ROOM_TRANS") {
+                val piece = spawn(def, keyOf(def))
+                step(piece)
+                piece.existenceState.liveAfterUpdate shouldBe true
+                services.events.submitEvent(Event(EventType.BEGIN_ROOM_TRANS))
+                services.events.run()
+                step(piece)
+                piece.existenceState.liveAfterUpdate shouldBe false
+            }
+
+            it("destroys $def after 1 s with its body out of the camera, and not before") {
+                val piece = spawn(def, keyOf(def))
+                camera.position.set(1000f * PPM, 0f, 0f)
+                repeat((0.9f / DT).roundToInt()) { step(piece) }
+                piece.existenceState.liveAfterUpdate shouldBe true
+                repeat((0.2f / DT).roundToInt()) { step(piece) }
+                piece.existenceState.liveNow shouldBe false
+            }
+        }
+
+        otherDefs.forEach { def ->
+            it("does not cull $def at BEGIN_ROOM_TRANS or out of the camera") {
+                val piece = spawn(def, keyOf(def))
+                camera.position.set(1000f * PPM, 0f, 0f)
+                services.events.submitEvent(Event(EventType.BEGIN_ROOM_TRANS))
+                services.events.run()
+                repeat((1.5f / DT).roundToInt()) { step(piece) }
+                piece.existenceState.liveAfterUpdate shouldBe true
+            }
+        }
+
         it("throws X6 debris with a speed from the X6 tables for each key") {
             val xs = setOf(-5.6f, -3.75f, 2.8f, 4.7f, -6.6f, -4.7f, 3.75f, 5.6f).map { it * PPM }
             val ys = setOf(6.6f, 8.4f, 11.25f, 5.6f, 7.5f, 9.4f, 10.3f, 4.7f).map { it * PPM }
             val before = mutableSetOf<MegaGameEntity>()
             MegaGameEntities.getOfType(EntityType.DECORATION).forEach { before.add(it) }
-            FallingPiece.throwDebris(arrayOf(DEBRIS_KEY, DEBRIS_KEY, DEBRIS_KEY), Vector2(5f * PPM, 5f * PPM))
+            FallingPiece.throwDebris(arrayOf(DEBRIS_KEY, DEBRIS_KEY, DEBRIS_KEY), Vector2(5f * PPM, 5f * PPM), SeededRandom(Random(1L)))
             engine.update(0f)
             val thrown = mutableListOf<FallingPiece>()
             MegaGameEntities.getOfType(EntityType.DECORATION).forEach { if (it !in before) thrown.add(it as FallingPiece) }

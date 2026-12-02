@@ -1,0 +1,67 @@
+plugins {
+  id "application"
+}
+apply plugin: 'org.jetbrains.kotlin.jvm'
+
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+ext.appName = 'Mega-Man-X-Lost-Memories'
+
+// TODO: use the merged asset folder of the game (shared + own), not the root assets/ (item 185d, #435)
+sourceSets.main.resources.srcDirs += [ rootProject.file('assets').path ]
+mainClassName = 'com.megaman.lostmemories.desktop.LostMemoriesLauncher'
+application.setMainClass(mainClassName)
+eclipse.project.name = appName + '-desktop'
+java.sourceCompatibility = 17
+java.targetCompatibility = 17
+if (JavaVersion.current().isJava9Compatible()) {
+        compileJava.options.release.set(17)
+}
+kotlin.compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
+
+dependencies {
+  implementation project(':desktop-common')
+  implementation project(':lost-memories-core')
+}
+
+def os = System.properties['os.name'].toLowerCase()
+
+run {
+  // TODO: run from the merged asset folder of the game (item 185d, #435)
+  workingDir = rootProject.file('assets').path
+  setIgnoreExitValue(true)
+
+  if (os.contains('mac')) jvmArgs += "-XstartOnFirstThread"
+}
+
+jar {
+  archiveFileName.set("${appName}-${lostMemoriesVersion}.jar")
+  duplicatesStrategy(DuplicatesStrategy.EXCLUDE)
+  dependsOn configurations.runtimeClasspath
+  from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
+  exclude(
+    'META-INF/INDEX.LIST',
+    'META-INF/*.SF',
+    'META-INF/*.DSA',
+    'META-INF/*.RSA',
+    'music/**',
+    'sprites/**',
+    'tiled_maps/**',
+    'sounds/**',
+    'temp/**',
+    'diagrams/**'
+  )
+  dependencies {
+    exclude('META-INF/INDEX.LIST', 'META-INF/maven/**')
+  }
+  manifest {
+    attributes 'Main-Class': project.mainClassName
+  }
+  doLast {
+    file(archiveFile).setExecutable(true, false)
+  }
+}
+
+tasks.register('dist') {
+  dependsOn 'jar'
+}

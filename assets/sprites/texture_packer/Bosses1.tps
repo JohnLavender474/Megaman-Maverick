@@ -256,7 +256,7 @@
             </struct>
             <key type="filename">../frames/Bosses1/GlacierMan/brake_flash.png</key>
             <key type="filename">../frames/Bosses1/GlacierMan/fall_flash.png</key>
-            <key type="filename">../frames/Bosses1/GlacierMan/ice_blast_attack.png</key>
+            <key type="filename">../frames/Bosses1/GlacierMan/throw_flash.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
                 <point_f>0.5,0.5</point_f>
@@ -408,70 +408,6 @@
                 <rect>48,96,96,192</rect>
                 <key>scale9Paddings</key>
                 <rect>48,96,96,192</rect>
-                <key>scale9FromFile</key>
-                <false/>
-            </struct>
-            <key type="filename">../frames/Bosses1/MechaDragon/charging.png</key>
-            <key type="filename">../frames/Bosses1/MechaDragon/fire2.png</key>
-            <key type="filename">../frames/Bosses1/MechaDragon/turning.png</key>
-            <struct type="IndividualSpriteSettings">
-                <key>pivotPoint</key>
-                <point_f>0.5,0.5</point_f>
-                <key>spriteScale</key>
-                <double>1</double>
-                <key>scale9Enabled</key>
-                <false/>
-                <key>scale9Borders</key>
-                <rect>64,96,128,192</rect>
-                <key>scale9Paddings</key>
-                <rect>64,96,128,192</rect>
-                <key>scale9FromFile</key>
-                <false/>
-            </struct>
-            <key type="filename">../frames/Bosses1/MechaDragon/defeated.png</key>
-            <key type="filename">../frames/Bosses1/MechaDragon/fly.png</key>
-            <struct type="IndividualSpriteSettings">
-                <key>pivotPoint</key>
-                <point_f>0.5,0.5</point_f>
-                <key>spriteScale</key>
-                <double>1</double>
-                <key>scale9Enabled</key>
-                <false/>
-                <key>scale9Borders</key>
-                <rect>100,150,200,300</rect>
-                <key>scale9Paddings</key>
-                <rect>100,150,200,300</rect>
-                <key>scale9FromFile</key>
-                <false/>
-            </struct>
-            <key type="filename">../frames/Bosses1/MechaDragon/fire1.png</key>
-            <struct type="IndividualSpriteSettings">
-                <key>pivotPoint</key>
-                <point_f>0.5,0.5</point_f>
-                <key>spriteScale</key>
-                <double>1</double>
-                <key>scale9Enabled</key>
-                <false/>
-                <key>scale9Borders</key>
-                <rect>128,128,256,256</rect>
-                <key>scale9Paddings</key>
-                <rect>128,128,256,256</rect>
-                <key>scale9FromFile</key>
-                <false/>
-            </struct>
-            <key type="filename">../frames/Bosses1/MechaDragon/frozen.png</key>
-            <key type="filename">../frames/Bosses1/MechaDragon/init.png</key>
-            <struct type="IndividualSpriteSettings">
-                <key>pivotPoint</key>
-                <point_f>0.5,0.5</point_f>
-                <key>spriteScale</key>
-                <double>1</double>
-                <key>scale9Enabled</key>
-                <false/>
-                <key>scale9Borders</key>
-                <rect>32,32,64,64</rect>
-                <key>scale9Paddings</key>
-                <rect>32,32,64,64</rect>
                 <key>scale9FromFile</key>
                 <false/>
             </struct>

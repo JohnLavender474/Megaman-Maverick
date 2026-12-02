@@ -10,8 +10,10 @@ data class LaunchOptions(
     val healthTanks: String? = null,
     val autoPerf: Boolean = true,
     val players: String? = null,
+    val bot: String? = null,
     val mode: String? = null,
     val viewEdges: String? = null,
     val saveFile: String? = null,
-    val difficulty: String? = null
+    val difficulty: String? = null,
+    val randSeed: String? = null
 )

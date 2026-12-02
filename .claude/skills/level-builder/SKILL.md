@@ -50,6 +50,36 @@ these layers it only drops single-tile placeholder markers whose `name` is `TODO
 enemies/hazards (properties, targets, facing, hard-mode flags, etc.) is done by the
 **user** in Tiled. Keep this boundary; do not invent enemy properties.
 
+One exception: `add-boss-room` writes the properties that wire a boss fight, and no others. On the
+boss marker in `children` it writes `boss_key` and, with `--mini`, `mini=true`; on the room it writes
+`event=boss` and the `object` reference to the marker. All other boss properties (for example arena
+references such as `left_wall`, or `end=false` for a mid boss) are set by the user in Tiled.
+
+## Gates and boss rooms
+
+Use `add-gate` and `add-boss-room` for every `Gate` and boss room. Do not write gates with a script.
+See `--help` of each command for the arguments.
+
+- `add-gate`: one `Gate` in `sensors`, centered on the shared edge of 2 rooms (2x3 tiles for
+  `--from left|right`, 3x2 tiles for `--from up|down`). It checks the rooms and the key rules below.
+- `add-boss-room`: `event=boss` and `object` on a room, a boss marker in `children` with the next
+  free `boss_key`, and with `--entry-from` / `--exit-to` the entry gate (no key) and the exit gate
+  (with the key).
+
+The gate rules (each one broke a gate in `RefactorTest078.tmx`):
+
+1. `room` names the room that the gate leads to, not the room that the gate is in.
+2. `direction` is the side that the player comes from (default `left`). `Gate` puts its touch
+   fixture on that side of its body. With the wrong side, the fixture is inside the wall block and the
+   player cannot touch it.
+3. Only the exit gate of a boss room has `boss_key`. A gate with `boss_key` stays locked until the
+   fight sends `UNLOCK_GATE` after the boss is defeated, so a key on the entry gate locks the player
+   out of the fight.
+
+Add the wall block through the gate first (`add-block`, as block 231 under gate 196 in
+`ReactorMan_v3.tmx`); `add-gate` warns when no block covers the gate. The other gate properties
+(`type`, `trigger`, `reset`, `close`, `trans_direction`) are set by hand when a level needs them.
+
 ## TODO Layer
 
 Use `add-marker --layer TODO` to flag anything needing follow-up. Keep each marker
@@ -83,6 +113,12 @@ a tile on every cell that a block covers. The CLI cannot paint tiles; add the la
 script or by hand, and raise `nextlayerid`. Use a tile from a tileset the map already has, for
 example tile 175 of `Tileset1.tsx`, the most common floor tile in `Test1.tmx`. See the `tiles`
 layer of `Test1.tmx` for the format.
+
+Tile 175 is for plain rectangle blocks only. The tiles must agree with the goal
+(`docs/ways-of-working/levels.md`): a block that is not a rectangle (a polygon, a slope) gets tiles
+whose art follows its edges, and a room for a stage look uses that stage's tileset and tile ids.
+If no tile fits a shape, ask the user before you build. Render the tiles with the block outlines
+over them to a PNG and look at it before you hand off.
 
 #### Room barriers, block count and wall faces
 
@@ -171,6 +207,11 @@ in its box, as for any other block. See
 `RefactorTest068.tmx` for examples of each case.
 
 ### Iteration 3 — Player spawns
+Only spawn `0` may sit near the world origin (bottom less than 8 tiles above the map bottom and
+less than 16 tiles from its left edge). Another spawn there overlaps the camera at level start and
+takes the place of the `--room` spawn (`docs/ways-of-working/levels.md`, "Only spawn `0` near
+the world origin"). Leave empty rows at the bottom of the map, or move that room.
+
 Add the stage-start spawn `0` and any respawn points `1..n` with `add-spawn`, each a
 single tile placed directly above a plain block (never a conveyor or other special
 floor). Slot 1 spawns 1 tile to the right of each spawn with no `player_2` property, so

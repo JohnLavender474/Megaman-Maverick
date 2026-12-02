@@ -7,7 +7,6 @@ import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.Animator
 import com.maverick.game.engine.animations.IAnimation
 import com.maverick.game.engine.common.GameLogger
-import com.maverick.game.engine.common.UtilMethods
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.enums.Size
 import com.maverick.game.engine.common.extensions.gdxArrayOf
@@ -60,6 +59,7 @@ import com.megaman.maverick.game.entities.projectiles.D1000Bomb
 import com.megaman.maverick.game.entities.state.BossPhase
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.events.PlayerEventKeys
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.misc.StunType
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
@@ -94,7 +94,7 @@ import com.megaman.maverick.game.entities.bosses.d1000.D1000Ceiling
 
 internal enum class D1000State { ENTRY, THINK, WALK, CROUCH, BOMB, SUMMON, RAM, STUN, CEILING, ENRAGE }
 
-// TODO: the D-1000 fight (its behaviors, mechanics, tuning and anti-trap rules) was AI-generated from owner play tests; it needs more scrutiny and refinement (see the branch NOTES of 081f, section "AI-generated fight")
+// TODO: the D-1000 fight (its behaviors, mechanics, tuning and anti-trap rules) was AI-generated from owner play tests; it needs more scrutiny and refinement (ticket #121)
 class D1000(services: MegaServices) :
     AbstractBoss(services, dmgDuration = DAMAGE_DURATION, defeatDur = D1000Defeat.DEFEAT_DUR, size = Size.LARGE), IAnimatedEntity,
     IFaceable {
@@ -779,7 +779,7 @@ class D1000(services: MegaServices) :
         }
         facePlayer()
         // TODO: a SUMMON follow-up (RAM) shows its lamp color only when it starts, because SUMMON ends at the core
-        //  signal, which the body cannot see ahead (see the 081f NOTES.md "Telegraphs", row "Combo follow-ups")
+        //  signal, which the body cannot see ahead (ticket #121)
         if (coreSignaled || core == null) finishAction(D1000State.WALK)
     }
 
@@ -876,7 +876,7 @@ class D1000(services: MegaServices) :
     }
 
     private fun choosePlan(startIn: Float): D1000Plan? {
-        val base = context(UtilMethods.getRandom(0, D1000Director.ROLLS - 1))
+        val base = context(services.random.nextInt(0, D1000Director.ROLLS - 1))
         beginGuard()
         val liveOk = liveEscape()
         guard.refused.clear()
@@ -1042,7 +1042,7 @@ class D1000(services: MegaServices) :
                 if (side == 0) forecast(D1000Action.SPREAD, startIn) else {
                     guard.addFootprint(boxes, 0f, 0f, D1000Escape.HORIZON, true)
                     core?.let { eye ->
-                        val point = D1000Core.flankPoint(arena, player, side, Vector2())
+                        val point = D1000Core.flankPoint(arena, player, side, GameObjectPools.fetch(Vector2::class))
                         val arrive = startIn + eye.body.getCenter().dst(point) / D1000Core.FLANK_SPEED
                         for (i in 0 until tuning.flankShots) addAimedShot(
                             point.x, point.y, D1000Core.SHOT_SPEED, arrive + tuning.flankPause + i * D1000Core.FLANK_SHOT_GAP

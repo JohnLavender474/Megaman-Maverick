@@ -10,9 +10,6 @@ import com.megaman.maverick.game.damage.IDamageNegotiator
 import com.megaman.maverick.game.damage.dmgNeg
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.blocks.PropellerPlatform
-import com.megaman.maverick.game.entities.blocks.RocketPlatform
-import com.megaman.maverick.game.entities.bosses.BigAssMaverickRobot
-import com.megaman.maverick.game.entities.bosses.BigAssMaverickRobotHand
 import com.megaman.maverick.game.entities.bosses.D1000
 import com.megaman.maverick.game.entities.bosses.D1000Core
 import com.megaman.maverick.game.entities.contracts.IHazard
@@ -22,12 +19,11 @@ import com.megaman.maverick.game.entities.enemies.HoverGunner
 import com.megaman.maverick.game.entities.enemies.Junkroid
 import com.megaman.maverick.game.entities.enemies.MetaDridler
 import com.megaman.maverick.game.entities.enemies.MetaWheelF
-import com.megaman.maverick.game.entities.explosions.BigAssMaverickRobotOrbExplosion
 import com.megaman.maverick.game.entities.hazards.D1000CeilingDebris
 import com.megaman.maverick.game.entities.hazards.Laser
-import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
 import com.megaman.maverick.game.entities.projectiles.D1000Bomb
 import com.megaman.maverick.game.entities.projectiles.EnemyShot
+import com.megaman.maverick.game.entities.projectiles.Needle
 import com.megaman.maverick.game.entities.state.tags
 import com.megaman.maverick.game.entities.utils.hardMode
 
@@ -38,13 +34,7 @@ class PlayerDamageNegotiator(private val player: MegaGameEntity) : IDamageNegoti
     private val services = player.services
 
     private val custom = objectMapOf(
-        BigAssMaverickRobotHand.TAG pairTo dmgNeg(1),
-        BigAssMaverickRobot.TAG pairTo dmgNeg(1),
-        BigAssMaverickRobotOrbExplosion.TAG pairTo dmgNeg(1),
-        BigAssMaverickRobotOrb.TAG pairTo dmgNeg {
-            val owner = (it as BigAssMaverickRobotOrb).owner
-            if (owner is BigAssMaverickRobot || owner is BigAssMaverickRobotHand) 1 else 3
-        },
+        Needle.TAG pairTo dmgNeg(3),
         D1000.TAG pairTo dmgNeg(2),
         D1000Core.TAG pairTo dmgNeg(2),
         EnemyShot.TAG pairTo dmgNeg { (it as EnemyShot).kind.damage },
@@ -55,9 +45,8 @@ class PlayerDamageNegotiator(private val player: MegaGameEntity) : IDamageNegoti
         D1000Bomb.TAG pairTo dmgNeg(2),
         D1000CeilingDebris.TAG pairTo dmgNeg(D1000CeilingDebris.DAMAGE),
         PropellerPlatform.TAG pairTo dmgNeg(1),
-        RocketPlatform.TAG pairTo dmgNeg(1),
         Laser.TAG pairTo dmgNeg { if (services.gameState.hardMode) 15 else 8 },
-    )
+    ).also { services.titleEntityRules.addPlayerDamage(services, ::fallbackDamage, it) }
     private val entityTypes = objectSetOf(EntityType.ENEMY, EntityType.EXPLOSION)
 
     override fun get(damager: IDamagerEntity): Int {
@@ -65,17 +54,18 @@ class PlayerDamageNegotiator(private val player: MegaGameEntity) : IDamageNegoti
         if (entity is IOwnable<*> && entity.owner == player) return 0
 
         val tag = customTagOf(entity)
-        return when {
-            tag != null -> custom[tag].get(damager)
-            entity is ISizable -> when (entity.size) {
-                Size.LARGE -> 4
-                Size.MEDIUM -> 3
-                Size.SMALL -> 2
-            }
-            entity is IHazard -> entity.getDamageToMegaman()
-            entityTypes.contains(entity.getType()) -> 3
-            else -> 0
+        return if (tag != null) custom[tag].get(damager) else fallbackDamage(entity)
+    }
+
+    private fun fallbackDamage(entity: MegaGameEntity) = when {
+        entity is ISizable -> when (entity.size) {
+            Size.LARGE -> 4
+            Size.MEDIUM -> 3
+            Size.SMALL -> 2
         }
+        entity is IHazard -> entity.getDamageToMegaman()
+        entityTypes.contains(entity.getType()) -> 3
+        else -> 0
     }
 
     private fun customTagOf(entity: MegaGameEntity): String? {

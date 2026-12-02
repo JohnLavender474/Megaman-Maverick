@@ -21,6 +21,7 @@ import com.megaman.maverick.game.entities.blocks.CameraEdgeBlock
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
+import com.megaman.maverick.game.world.wrap.isWrapRoom
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -62,7 +63,7 @@ fun findSideExits(room: RectangleMapObject, rooms: Array<RectangleMapObject>, ou
 }
 
 // TODO: only side exits hold the players; a top or bottom room edge (a ladder, a jump or a fall into another room)
-//  still lets one player leave alone; phase 3 of the shared screen (item 047, "Decisions", 2026-11-06)
+//  still lets one player leave alone; a later phase of the shared screen (item 047, ticket #87)
 class CameraRoomExits(
     private val players: MegaPlayers,
     private val roomBounds: CameraRoomBounds,
@@ -84,7 +85,8 @@ class CameraRoomExits(
 
     override fun update(camera: Camera, delta: Float): Boolean {
         val current = roomBounds.currentGameRoom
-        if (!enabled() || current == null || liveCount() < 2) {
+        // TODO: a wrap room has no room transitions and no exit walls; revisit in item 111
+        if (!enabled() || current == null || current.isWrapRoom() || liveCount() < 2) {
             removeBlocks()
             return false
         }
@@ -105,7 +107,9 @@ class CameraRoomExits(
             if (everyoneAt(exit)) {
                 removeBlocks()
                 room = null
-                roomBounds.transitionToRoom(camera, exit.next!!.name, exit.side)
+                // TODO: a held player is not at the exit but also keeps its own height; this happens only with 3 or
+                //  more players (item 047, branch 047i)
+                roomBounds.transitionToRoom(camera, exit.next!!.name, exit.side, axisOnly = true)
                 return false
             }
 
@@ -145,7 +149,7 @@ class CameraRoomExits(
     }
 
     // TODO: an exit that a gate covers gets no wall, so the gate keeps its own trigger, which any one player starts;
-    //  gates with 2 players are phase 4 of the shared screen (item 047, "Decisions", 2026-11-06)
+    //  gates with 2 players are a later phase of the shared screen (item 047, ticket #87)
     private fun coveredByGate(exit: SideExit): Boolean {
         val thickness = ConstVals.PPM.toFloat()
         for (i in 0 until gates.size) {

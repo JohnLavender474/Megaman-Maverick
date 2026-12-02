@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.screens.menus.level
 
+import com.badlogic.gdx.math.Vector3
 import com.badlogic.gdx.assets.AssetManager
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.TextureRegion
@@ -33,12 +34,15 @@ import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
 import com.megaman.maverick.game.entities.currentHealth
 import com.megaman.maverick.game.entities.maxHealth
-import com.megaman.maverick.game.entities.megaman.Megaman
+import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
+import com.megaman.maverick.game.players.CharacterLoadout
+import com.megaman.maverick.game.players.CharacterLoadouts
+import com.megaman.maverick.game.players.weapons
 import com.megaman.maverick.game.entities.megaman.constants.MegaHealthTank
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
-import com.megaman.maverick.game.entities.megaman.constants.MegamanWeapon
+import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
+import com.megaman.maverick.game.weapons.WeaponDef
 import com.megaman.maverick.game.entities.translateHealth
-import com.megaman.maverick.game.screens.ScreenEnum
 import com.megaman.maverick.game.screens.menus.MegaMenuScreen
 import com.megaman.maverick.game.screens.utils.Fade
 import com.megaman.maverick.game.screens.utils.Fade.FadeType
@@ -62,20 +66,20 @@ class LevelPauseScreen(game: MegamanMaverickGame) :
             MegaHealthTank.A, MegaHealthTank.C, MegaHealthTank.B, MegaHealthTank.D
         )
 
+        // TODO: one layout for every character, Megaman's; a layout per loadout comes with a second loadout (item 060h)
         private val FULL_TABLE = TableBuilder<Any>()
-            .row(gdxArrayOf(MegamanWeapon.MEGA_BUSTER, MegamanWeapon.REACTOR_SHOT))
-            .row(gdxArrayOf(MegamanWeapon.NEEDLE_SPIN, MegamanWeapon.RODENT_CLAWS))
-            .row(gdxArrayOf(MegamanWeapon.FRIGID_SHOT, MegamanWeapon.AXE_SWINGER))
-            .row(gdxArrayOf(MegamanWeapon.INFERNAL_BARRAGE, MegamanWeapon.RUSH_JET))
-            .row(gdxArrayOf(MegamanWeapon.MOON_SCYTHES, null)) // adapter 1
-            .row(gdxArrayOf(MegamanWeapon.PRECIOUS_GUARD, null)) // adapter 2
+            .row(gdxArrayOf(MegamanWeapons.MEGA_BUSTER, MegamanWeapons.REACTOR_SHOT))
+            .row(gdxArrayOf(MegamanWeapons.NEEDLE_SPIN, MegamanWeapons.RODENT_CLAWS))
+            .row(gdxArrayOf(MegamanWeapons.FRIGID_SHOT, MegamanWeapons.AXE_SWINGER))
+            .row(gdxArrayOf(MegamanWeapons.INFERNAL_BARRAGE, MegamanWeapons.RUSH_JET))
+            .row(gdxArrayOf(MegamanWeapons.MOON_SCYTHES, null)) // adapter 1
+            .row(gdxArrayOf(MegamanWeapons.PRECIOUS_GUARD, null)) // adapter 2
             // Both rows of health tanks have the exit and settings buttons on purpose
             .row(gdxArrayOf(HEALTH_TANKS[0], HEALTH_TANKS[1], ConstKeys.EXIT, ConstKeys.SETTINGS))
             .row(gdxArrayOf(HEALTH_TANKS[2], HEALTH_TANKS[3], ConstKeys.EXIT, ConstKeys.SETTINGS))
             .build()
 
         private const val OPTIONS_PREFIX = "options"
-        private const val WEAPONS_PREFIX = "weapons"
         private const val HEALTH_TANKS_PREFIX = "health_tanks"
 
         private const val SELECTED_SUFFIX = "_selected"
@@ -109,6 +113,10 @@ class LevelPauseScreen(game: MegamanMaverickGame) :
     //  policy (item 047)
     private val player: IPlayer
         get() = game.players.get(PlayerSlot(0))!!
+
+    // TODO: a player with no weapons sees Megaman's grid and owned weapons with 0 ammo, as before (item 060h)
+    private val gridLoadout: CharacterLoadout<*>
+        get() = player.weapons?.loadout ?: MEGAMAN_LOADOUT
     private val state: GameState
         get() = game.gameState
     private val audioMan: MegaAudioManager
@@ -129,8 +137,8 @@ class LevelPauseScreen(game: MegamanMaverickGame) :
 
     private val settingsScreenSlide = ScreenSlide(
         game.getUiCamera(),
-        getDefaultCameraPosition(false),
-        getDefaultCameraPosition(false).add(GameSettingsPanel.SLIDE_TRAJ),
+        getDefaultCameraPosition(Vector3()),
+        getDefaultCameraPosition(Vector3()).add(GameSettingsPanel.SLIDE_TRAJ),
         GameSettingsPanel.SLIDE_DUR,
         true
     )
@@ -204,18 +212,18 @@ class LevelPauseScreen(game: MegamanMaverickGame) :
             levelPauseScreenAtlas.findRegion("$OPTIONS_PREFIX/gear${SELECTED_SUFFIX}")
         )
 
-        MegamanWeapon.entries.forEach { weapon ->
-            val key = weapon.name.lowercase()
+        // TODO: the regions are keyed by weapon id, so a shared def with a look per character needs a (character, def) key (item 060h)
+        CharacterLoadouts.all.forEach { loadout ->
+            loadout.weapons.forEach { weapon ->
+                val key = weapon.id
+                val region = loadout.lookOf(weapon).pauseRegion
 
-            if (levelPauseScreenAtlas.containsRegion("$WEAPONS_PREFIX/$key")) {
-                buttonRegions.put(
-                    key,
-                    levelPauseScreenAtlas.findRegion("$WEAPONS_PREFIX/$key")
-                )
-                buttonRegions.put(
-                    "$key$SELECTED_SUFFIX",
-                    levelPauseScreenAtlas.findRegion("$WEAPONS_PREFIX/$key$SELECTED_SUFFIX")
-                )
+                if (levelPauseScreenAtlas.containsRegion(region)) {
+                    buttonRegions.put(key, levelPauseScreenAtlas.findRegion(region))
+                    buttonRegions.put(
+                        "$key$SELECTED_SUFFIX", levelPauseScreenAtlas.findRegion("$region$SELECTED_SUFFIX")
+                    )
+                }
             }
         }
 
@@ -268,26 +276,23 @@ class LevelPauseScreen(game: MegamanMaverickGame) :
 
             for (j in 0 until columnCount) {
                 when (val element = FULL_TABLE.get(i, j).element) {
-                    is MegamanWeapon -> {
-                        if (state.containsWeapon(element)) {
+                    is WeaponDef<*> -> {
+                        if (state.ownsWeapon(gridLoadout.character, element)) {
                             row.add(element)
 
                             val button = createWeaponButton(element)
+                            // TODO: the button is keyed by weapon id; a shared def needs a (character, def) key (item 060h)
                             buttons.put(element.toString().lowercase(), button)
 
                             val bitsBarX = WEAPON_BITS_COLUMN_1_X + j * WEAPON_BITS_COLUMN_OFFSET
                             val bitsBarY = WEAPON_BITS_ROWS_1_Y + (WEAPON_ROWS - i - 1) * WEAPON_BITS_ROW_OFFSET
-                            val bitsSupplier: () -> Int = when (element) {
-                                MegamanWeapon.MEGA_BUSTER -> {
+                            val bitsSupplier: () -> Int = when {
+                                element.infiniteAmmo -> {
                                     { player.currentHealth }
                                 }
 
                                 else -> {
-                                    // TODO: only Megaman has weapons; another character (X, item 081) skips this until the loadout of item 024
-                                    {
-                                        val megaman = player
-                                        if (megaman is Megaman) megaman.weaponsHandler.getAmmo(element) else 0
-                                    }
+                                    { player.weapons?.ammo(element) ?: 0 }
                                 }
                             }
                             val bitsBar = LevelPauseScreenBitsBar(
@@ -323,10 +328,8 @@ class LevelPauseScreen(game: MegamanMaverickGame) :
                             override fun onSelect(delta: Float): Boolean {
                                 GameLogger.debug(TAG, "exit button: onSelect()")
 
-                                // the player can always exit an extra level or a test level
-                                if (game.levelState.isInExtraLevel || game.levelState.isInTestLevel ||
-                                    game.gameState.isLevelCompleted(game.levelState.currentLevel!!)
-                                ) {
+                                val level = game.levelState.currentLevel!!
+                                if (game.params.title.canAlwaysExit(level) || game.gameState.isLevelCompleted(level)) {
                                     game.audio.playSound(SoundAsset.SELECT_PING_SOUND, false)
                                     game.audio.fadeOutMusic(EXIT_DUR)
                                     exiting = true
@@ -399,10 +402,11 @@ class LevelPauseScreen(game: MegamanMaverickGame) :
         )
         buttonSprites.put(ConstKeys.SETTINGS, settingsButtonSprite)
 
-        MegamanWeapon.entries.forEach { weapon ->
-            if (!state.containsWeapon(weapon)) return@forEach
+        val loadout = gridLoadout
+        loadout.weapons.forEach { weapon ->
+            if (!state.ownsWeapon(loadout.character, weapon)) return@forEach
 
-            val key = weapon.name.lowercase()
+            val key = weapon.id
             try {
                 val buttonSprite = GameSprite(buttonRegions[key])
                 buttonSprite.setBounds(
@@ -452,7 +456,7 @@ class LevelPauseScreen(game: MegamanMaverickGame) :
         if (exiting) {
             fadeout.update(delta)
             if (fadeout.isJustFinished()) game.runQueue.addLast {
-                game.setCurrentScreen(ScreenEnum.SAVE_GAME_SCREEN.name)
+                game.setCurrentScreen(game.params.title.screenOnLevelExit)
             }
             return
         }
@@ -566,13 +570,11 @@ class LevelPauseScreen(game: MegamanMaverickGame) :
 
     private fun resetFillHealthTimer() = fillHealthTimer.clearRunnables().resetDuration(0f).setToEnd(false)
 
-    private fun createWeaponButton(weapon: MegamanWeapon) = object : IMenuButton {
+    private fun createWeaponButton(weapon: WeaponDef<*>) = object : IMenuButton {
 
         override fun onSelect(delta: Float): Boolean {
             GameLogger.debug(TAG, "createWeaponButton(): onSelect(): weapon=$weapon")
-            // TODO: only Megaman has weapons; another character (X, item 081) skips this until the loadout of item 024
-            val megaman = player
-            if (megaman is Megaman) megaman.currentWeapon = weapon
+            player.weapons?.select(weapon)
             return true
         }
 
@@ -632,13 +634,13 @@ class LevelPauseScreen(game: MegamanMaverickGame) :
                     // If moving up or down from the EXIT button causes the EXIT button to continue to be hovered,
                     // then force the hover to the MEGA_BUSTER weapon.
                     if (oldNode.element == ConstKeys.EXIT && nextNode.element == ConstKeys.EXIT) {
-                        val (row, column) = table.findPositionOf(MegamanWeapon.MEGA_BUSTER) ?: IntPair(0, 0)
+                        val (row, column) = table.findPositionOf(MegamanWeapons.MEGA_BUSTER) ?: IntPair(0, 0)
                         nextNode = table.get(row, column)
                     }
 
                     // Moving from a weapon to the exit button should be intercepted and changed if there are any
                     // health tanks. In this case, find the first available health tank and move the selection there.
-                    if (oldNode.element is MegamanWeapon &&
+                    if (oldNode.element is WeaponDef<*> &&
                         nextNode.element == ConstKeys.EXIT &&
                         state.hasAnyHealthTanks()
                     ) {

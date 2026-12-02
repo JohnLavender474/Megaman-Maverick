@@ -1,0 +1,318 @@
+package com.megaman.maverick.game.entities.enemies
+
+import com.badlogic.gdx.graphics.Color
+import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.ObjectMap
+import com.maverick.game.engine.animations.AnimationsComponentBuilder
+import com.maverick.game.engine.animations.AnimatorBuilder
+import com.maverick.game.engine.common.GameLogger
+import com.maverick.game.engine.common.enums.Facing
+import com.maverick.game.engine.common.enums.Size
+import com.maverick.game.engine.common.extensions.gdxArrayOf
+import com.maverick.game.engine.common.extensions.getTextureAtlas
+import com.maverick.game.engine.common.extensions.orderedMapOf
+import com.maverick.game.engine.common.interfaces.IFaceable
+import com.maverick.game.engine.common.objects.Matrix
+import com.maverick.game.engine.common.objects.Properties
+import com.maverick.game.engine.common.objects.pairTo
+import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.common.time.Timer
+import com.maverick.game.engine.cullables.ICullable
+import com.maverick.game.engine.damage.IDamagerEntity
+import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
+import com.maverick.game.engine.drawables.shapes.IDrawableShape
+import com.maverick.game.engine.drawables.sorting.DrawingPriority
+import com.maverick.game.engine.drawables.sorting.DrawingSection
+import com.maverick.game.engine.drawables.sprites.GameSprite
+import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
+import com.maverick.game.engine.drawables.sprites.setCenter
+import com.maverick.game.engine.drawables.sprites.setSize
+import com.maverick.game.engine.entities.body
+import com.maverick.game.engine.entities.contracts.IAnimatedEntity
+import com.maverick.game.engine.updatables.UpdatablesComponent
+import com.maverick.game.engine.world.body.Body
+import com.maverick.game.engine.world.body.BodyComponent
+import com.maverick.game.engine.world.body.BodyType
+import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.ConstVals
+import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.animations.AnimationDef
+import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.entities.contracts.AbstractEnemy
+import com.megaman.maverick.game.entities.contracts.IFreezableEntity
+import com.megaman.maverick.game.entities.contracts.IOwnable
+import com.megaman.maverick.game.entities.contracts.targetPlayer
+import com.megaman.maverick.game.entities.projectiles.Axe
+import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
+import com.megaman.maverick.game.entities.utils.moveTowards
+import com.megaman.maverick.game.utils.AnimationUtils
+import com.megaman.maverick.game.utils.extensions.getRandomPositionInBounds
+import com.megaman.maverick.game.utils.extensions.overlaps
+import com.megaman.maverick.game.utils.misc.FacingUtils
+import com.megaman.maverick.game.world.body.*
+
+class Beezee(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), IAnimatedEntity, IFaceable,
+    IOwnable<CannoHoney>, ICullable, IFreezableEntity {
+
+    companion object {
+        const val TAG = "Beezee"
+
+        private const val CULL_TIME = 0.1f
+
+        private const val HOVER_SPEED = 8f
+        private const val HOVER_SIZE = 5f
+        private const val MIN_HOVER_DUR = 0.1f
+        private const val MAX_HOVER_DUR = 0.5f
+        private const val HOVER_LERP_SCALAR = 10f
+
+        private const val ATTACK_SPEED = 10f
+        private const val ATTACK_MIN_DELAY = 0.75f
+        private const val ATTACK_MAX_DELAY = 1.25f
+
+        private const val SPLIT_PARENT_BOUNDS_ROWS = 2
+        private const val SPLIT_PARENT_BOUNDS_COLS = 2
+
+        private val DAMAGERS = gdxArrayOf(Axe::class)
+
+        private val animDefs = orderedMapOf(
+            "frozen" pairTo AnimationDef(),
+            "hover" pairTo AnimationDef(3, 1, 0.1f, true),
+            "attack" pairTo AnimationDef(3, 1, 0.05f, true)
+        )
+        private var regions = ObjectMap<String, TextureRegion>()
+    }
+
+    private enum class BeezeeState { HOVER, ATTACK }
+
+    override var owner: CannoHoney? = null
+
+    override lateinit var facing: Facing
+
+    override var frozen: Boolean
+        get() = frozenHandler.isFrozen()
+        set(value) {
+            frozenHandler.setFrozen(value)
+        }
+
+    private val frozenHandler = FreezableEntityHandler(
+        this,
+        onJustFinished = { setToAttack() }
+    )
+
+    private lateinit var state: BeezeeState
+
+    private val hoverTimer = Timer()
+    private val hoverTarget = Vector2()
+    private val hoverArea = GameRectangle().setSize(HOVER_SIZE * ConstVals.PPM)
+
+    private val attackTrajectory = Vector2()
+    private val attackDelay = Timer()
+
+    private val cullTimer = Timer(CULL_TIME)
+
+    private val reusableBoundsMatrix = Matrix<GameRectangle>()
+    private val reusableBoundsArray = Array<GameRectangle>()
+
+    override fun init(vararg params: Any) {
+        GameLogger.debug(TAG, "init(): hashCode=${hashCode()}")
+        if (regions.isEmpty) {
+            val atlas = services.assets.getTextureAtlas(TextureAsset.ENEMIES_1.source)
+            AnimationUtils.loadRegions(TAG, atlas, animDefs.keys(), regions)
+        }
+        super.init()
+        addComponent(defineAnimationsComponent())
+    }
+
+    override fun onSpawn(spawnProps: Properties) {
+        spawnProps.put(ConstKeys.CULL_OUT_OF_BOUNDS, false)
+        GameLogger.debug(TAG, "onSpawn(): hashCode=${hashCode()}, spawnProps=$spawnProps")
+        super.onSpawn(spawnProps)
+
+        val spawn = spawnProps.get(ConstKeys.POSITION, Vector2::class)!!
+        body.setCenter(spawn)
+
+        state = BeezeeState.HOVER
+        resetHoverTimer()
+
+        val attackDelayDur = services.random.nextFloat(ATTACK_MIN_DELAY, ATTACK_MAX_DELAY)
+        attackDelay.resetDuration(attackDelayDur)
+
+        cullTimer.reset()
+        facing = services.random.pickOf(Facing.LEFT, Facing.RIGHT)
+        frozen = false
+
+        val owner = spawnProps.get(ConstKeys.OWNER, CannoHoney::class)
+        if (owner == null || !owner.existenceState.liveAfterUpdate) setToAttack() else this.owner = owner
+    }
+
+    override fun onDestroy() {
+        GameLogger.debug(TAG, "onDestroy(): hashCode=${hashCode()}")
+        super.onDestroy()
+        owner = null
+        frozen = false
+    }
+
+    override fun canBeDamagedBy(damager: IDamagerEntity) =
+        DAMAGERS.contains(damager::class) || super.canBeDamagedBy(damager)
+
+    override fun shouldBeCulled(delta: Float) = cullTimer.isFinished()
+
+    override fun defineUpdatablesComponent(updatablesComponent: UpdatablesComponent) {
+        super.defineUpdatablesComponent(updatablesComponent)
+        updatablesComponent.add update@{ delta ->
+            if (state == BeezeeState.ATTACK &&
+                !services.gameCamera.overlaps(body.getBounds())
+            ) cullTimer.update(delta)
+            else cullTimer.reset()
+
+            if (owner == null && state != BeezeeState.ATTACK) setToAttack()
+            owner?.let { hoverArea.setCenter(it.body.getCenter()) }
+
+            frozenHandler.update(delta)
+            if (frozen) {
+                body.physics.velocity.setZero()
+                return@update
+            }
+
+            when (state) {
+                BeezeeState.HOVER -> {
+                    hoverTimer.update(delta)
+
+                    if (!hoverTimer.isFinished()) {
+                        body.physics.velocity.setZero()
+                        return@update
+                    }
+
+                    if (hoverTimer.isJustFinished()) {
+                        val target = findHoverTarget()
+                        GameLogger.debug(TAG, "update(): HOVER: find hover target: $target")
+                        hoverTarget.set(target)
+                    }
+
+                    moveTowards(hoverTarget, HOVER_SPEED * ConstVals.PPM, true, HOVER_LERP_SCALAR)
+
+                    facing = if (body.physics.velocity.x < 0f) Facing.LEFT else Facing.RIGHT
+
+                    if (body.getBounds().contains(hoverTarget)) {
+                        GameLogger.debug(TAG, "update(): HOVER: reached hover target: $hoverTimer")
+                        body.physics.velocity.setZero()
+                        FacingUtils.setFacingOf(this)
+                        resetHoverTimer()
+                    }
+                }
+
+                BeezeeState.ATTACK -> {
+                    attackDelay.update(delta)
+
+                    if (!attackDelay.isFinished()) {
+                        body.physics.velocity.setZero()
+                        FacingUtils.setFacingOf(this)
+                        return@update
+                    }
+
+                    if (attackDelay.isJustFinished()) {
+                        GameLogger.debug(
+                            TAG, "update(): hashCode=${hashCode()}: " +
+                                "ATTACK: attack delay just finished"
+                        )
+
+                        attackTrajectory.set(
+                            targetPlayer.body.getCenter()
+                                .sub(body.getCenter())
+                                .nor()
+                                .scl(ATTACK_SPEED * ConstVals.PPM)
+                        )
+                    }
+
+                    body.physics.velocity.set(attackTrajectory)
+
+                    facing = if (body.physics.velocity.x < 0f) Facing.LEFT else Facing.RIGHT
+                }
+            }
+        }
+    }
+
+    override fun defineBodyComponent(): BodyComponent {
+        val body = Body(BodyType.ABSTRACT)
+        body.setSize(0.5f * ConstVals.PPM)
+        body.physics.applyFrictionX = false
+        body.physics.applyFrictionY = false
+
+        val debugShapes = Array<() -> IDrawableShape?>()
+        debugShapes.add { body.getBounds() }
+
+        body.preProcess.put(ConstKeys.DEFAULT) {
+            body.drawingColor = if (owner == null) Color.RED else Color.BLUE
+        }
+
+        addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
+
+        return BodyComponentCreator.create(
+            this,
+            body,
+            BodyFixtureDef.of(FixtureType.BODY, FixtureType.DAMAGER, FixtureType.DAMAGEABLE)
+        )
+    }
+
+    override fun defineSpritesComponent() = SpritesComponentBuilder()
+        .sprite(
+            TAG, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 5))
+                .also { sprite -> sprite.setSize(1.5f * ConstVals.PPM) }
+        )
+        .preProcess { _, sprite ->
+            sprite.hidden = damageBlink
+            sprite.setCenter(body.getCenter())
+            sprite.setFlip(isFacing(Facing.RIGHT), false)
+        }
+        .build()
+
+    private fun defineAnimationsComponent() = AnimationsComponentBuilder(this)
+        .key(TAG)
+        .animator(
+            AnimatorBuilder()
+                .setKeySupplier { if (frozen) "frozen" else state.name.lowercase() }
+                .applyToAnimations { animations ->
+                    AnimationUtils.loadAnimationDefs(animDefs, animations, regions)
+                }
+                .build()
+        )
+        .build()
+
+    private fun resetHoverTimer() {
+        GameLogger.debug(TAG, "resetHoverTimer(): hashCode=${hashCode()}")
+        val duration = services.random.nextFloat(MIN_HOVER_DUR, MAX_HOVER_DUR)
+        hoverTimer.resetDuration(duration)
+    }
+
+    private fun findHoverTarget(): Vector2 {
+        GameLogger.debug(TAG, "findHoverTarget()")
+
+        reusableBoundsArray.clear()
+        reusableBoundsMatrix.clear()
+
+        val sections = hoverArea
+            .splitIntoCells(
+                SPLIT_PARENT_BOUNDS_ROWS,
+                SPLIT_PARENT_BOUNDS_COLS,
+                reusableBoundsMatrix
+            )
+            .flatten(reusableBoundsArray)
+        services.random.shuffle(sections)
+        val target = sections[0].getRandomPositionInBounds(services.random)
+
+        reusableBoundsArray.clear()
+        reusableBoundsMatrix.clear()
+
+        GameLogger.debug(TAG, "findHoverTarget(): set hover target: $target")
+
+        return target
+    }
+
+    internal fun setToAttack() {
+        GameLogger.debug(TAG, "setToAttack(): hashCode=${hashCode()}")
+        state = BeezeeState.ATTACK
+        owner = null
+    }
+}

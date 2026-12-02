@@ -2,7 +2,7 @@
 
 This package holds the parts of the `INTRO_STAGE` boss fight. The entities stay one level up, in `bosses/`, because the boss spawner resolves a Tiled name through the `bosses` package: `BigAssMaverickRobot` is the head (the conductor), `BigAssMaverickRobotHand` is one hand, and `BigAssMaverickRobotBody` is the body that stays drawn after the death. The orb (`projectiles/BigAssMaverickRobotOrb`) and the shock wave pillar (`explosions/BigAssMaverickRobotOrbExplosion`) are in their own packages.
 
-The design record (the state tables, the tuning rows, the owner decisions) is in `docs/mega-refactor/items/077-robot-master-attacks/branches/mega-refactor-077a-intro-boss/docs/NOTES.md`.
+The work is ticket #117 (item `077`, branch `077a`). The old branch notes (the state tables, the tuning rows, the owner decisions) are kept for history at [NOTES.md of `077a`](https://github.com/JohnLavender474/Megaman-Maverick/blob/f7a57753b/docs/mega-refactor/items/077-robot-master-attacks/branches/mega-refactor-077a-intro-boss/docs/NOTES.md).
 
 ## Why this shape
 
@@ -46,7 +46,7 @@ flowchart TD
 | `BigAssMaverickRobotMotion` | The mode and its clock; `slot` gives the moving target point of a hand; `spring` is the eased motion |
 | `HandState`, `HandAttack` | The hand states, with the damager and platform flags of each state, and the attack kinds |
 | `HandChoreography` | A pure function: attacker state, time in state, punch direction, rider, phase scale to the partner offset |
-| `OrbAim` | A pure function: aim kind, player center and velocity, arena to the aim point |
+| `OrbAim` | A pure function: aim kind, player center and velocity, lead time, arena to the aim point; `ElecDevil` uses it too |
 | `SlamAim` | A pure function: fist position, target, arena to the dive direction (down, the 2 down diagonals, left, right), the start point, the stop point and the hit point on the floor or a wall |
 | `ClapAim` | A pure function: target, arena, fist size to the meet point of the pincer clap and the start and stop point of each fist |
 | `ArenaPerimeter` | The open perimeter of the arena as one path (left wall top to bottom, floor, right wall bottom to top); a pure function maps a path offset to a point and a side |
@@ -76,4 +76,6 @@ flowchart TD
 - A tuning value is a field read. Do not add an `if (hard)` or a phase branch; add a field to the rows.
 - A running attack ends with the tuning row of its order; the next order reads the new row.
 - A mode changes only at a cycle end.
+- Defeat during an attack sends both hands to `DEFEATED` at once.
+- With 2 players, the boss picks the target player of a punch, slam or clap in turn by slot order, then the free hand nearest to that player; each orb of a volley takes the next live player in slot order.
 - The tests drive the public flow through `BossRig` (`core/src/test/.../entities/bosses/`).

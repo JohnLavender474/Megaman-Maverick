@@ -4,6 +4,7 @@ import com.badlogic.gdx.controllers.Controller
 import com.badlogic.gdx.controllers.ControllerMapping
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.players.PlayerSlot
+import com.megaman.maverick.game.PreferenceFiles
 import com.megaman.maverick.game.controllers.ControllerUtils
 import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.players.FakePreferencesFiles
@@ -77,7 +78,7 @@ class GamepadInputTest : DescribeSpec({
     beforeEach {
         files = FakePreferencesFiles()
         files.install()
-        store = PlayerSettingsStore(PlayerSlot(0))
+        store = PlayerSettingsStore(PlayerSlot(0), PreferenceFiles.MEGAMAN_MAVERICK_PLAYER_SETTINGS)
         mockkObject(ControllerUtils)
         mockkStatic("com.megaman.maverick.game.controllers.ControllerMappingExtensionsKt")
     }
