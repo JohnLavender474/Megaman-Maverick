@@ -20,7 +20,10 @@ import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.MegaGameEntities
+import com.megaman.maverick.game.entities.explosions.Disintegration
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.EnemyDeathOutcome
 import com.megaman.maverick.game.testServices
@@ -96,6 +99,17 @@ class CartV2EnemyKillTest : DescribeSpec({
 
             enemy.isHealthDepleted() shouldBe true
             enemy.outcome shouldBe EnemyDeathOutcome.DISINTEGRATE
+        }
+
+        it("leaves a disintegration and no item when it is destroyed after a cart kill") {
+            hitByBody(velocityX = 4f * PPM)
+
+            enemy.destroy()
+            engine.update(STEP)
+            engine.update(STEP)
+
+            MegaGameEntities.getOfTag(Disintegration.TAG).size shouldBe 1
+            MegaGameEntities.getOfType(EntityType.ITEM).size shouldBe 0
         }
 
         it("dies the same way when the cart hits the enemy's side fixture") {

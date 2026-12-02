@@ -21,6 +21,7 @@ import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
 import com.maverick.game.engine.drawables.sprites.setPosition
 import com.maverick.game.engine.drawables.sprites.setSize
+import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
@@ -113,6 +114,12 @@ class CartV2(services: MegaServices) : Block(services), ISpritesEntity, IAnimate
         body.physics.velocity.x *= -1
     }
 
+    private fun killEnemyIfMoving(entity: IGameEntity) {
+        if (!moving || entity !is AbstractEnemy) return
+        entity.recordKiller(this)
+        entity.depleteHealth()
+    }
+
     private fun shouldMove() = players.anyLive { body.getBounds().overlaps(it.feetFixture.getShape()) }
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
@@ -148,19 +155,8 @@ class CartV2(services: MegaServices) : Block(services), ISpritesEntity, IAnimate
         leftFixture.setEntity(this)
         leftFixture.bodyAttachmentPosition = Position.CENTER_LEFT
         leftFixture.putProperty(ConstKeys.SIDE, ConstKeys.LEFT)
-        leftFixture.setReceiver(Receivers.HIT_BY_BODY) { entity, _ ->
-            if (moving && entity is AbstractEnemy) {
-                entity.recordKiller(this)
-                entity.depleteHealth()
-            }
-        }
-        leftFixture.setReceiver(Receivers.HIT_BY_SIDE) { fixture, _ ->
-            val entity = fixture.getEntity()
-            if (moving && entity is AbstractEnemy) {
-                entity.recordKiller(this)
-                entity.depleteHealth()
-            }
-        }
+        leftFixture.setReceiver(Receivers.HIT_BY_BODY) { entity, _ -> killEnemyIfMoving(entity) }
+        leftFixture.setReceiver(Receivers.HIT_BY_SIDE) { fixture, _ -> killEnemyIfMoving(fixture.getEntity()) }
         body.addFixture(leftFixture)
         leftFixture.drawingColor = Color.YELLOW
         debugShapeSuppliers.add { leftFixture }
@@ -170,19 +166,8 @@ class CartV2(services: MegaServices) : Block(services), ISpritesEntity, IAnimate
         rightFixture.setEntity(this)
         rightFixture.bodyAttachmentPosition = Position.CENTER_RIGHT
         rightFixture.putProperty(ConstKeys.SIDE, ConstKeys.RIGHT)
-        rightFixture.setReceiver(Receivers.HIT_BY_BODY) { entity, _ ->
-            if (moving && entity is AbstractEnemy) {
-                entity.recordKiller(this)
-                entity.depleteHealth()
-            }
-        }
-        rightFixture.setReceiver(Receivers.HIT_BY_SIDE) { fixture, _ ->
-            val entity = fixture.getEntity()
-            if (moving && entity is AbstractEnemy) {
-                entity.recordKiller(this)
-                entity.depleteHealth()
-            }
-        }
+        rightFixture.setReceiver(Receivers.HIT_BY_BODY) { entity, _ -> killEnemyIfMoving(entity) }
+        rightFixture.setReceiver(Receivers.HIT_BY_SIDE) { fixture, _ -> killEnemyIfMoving(fixture.getEntity()) }
         body.addFixture(rightFixture)
         rightFixture.drawingColor = Color.YELLOW
         debugShapeSuppliers.add { rightFixture }
