@@ -9,9 +9,10 @@ The research and the decisions are in ticket #225 (item `185`).
 ## Status
 
 The host contract (item `001b`) is not done: the host class is still `MegamanMaverickGame` for every title.
-`MaverickTitle` and the Maverick screens are in `games/mega-man-maverick/core`. `MaverickLevels` is still in `core`,
-because shared entities compare the current level with Maverick levels (`games/README.md`,
-"Status"). A title owns its levels, its screens and its screen exits, so a second title changes no
+`MaverickTitle`, `MaverickLevelRegistry` and the Maverick screens are in `games/mega-man-maverick/core`.
+`MaverickLevels` is still in `core`, because `MegamanLoadout` maps Maverick levels to reward weapons (`games/README.md`,
+"Status"). Shared code reads a level's traits from `LevelDefinition` fields (for example `hasLowGravity`), never by a
+comparison with a level of one title. A title owns its levels, its screens and its screen exits, so a second title changes no
 Maverick code. `games/README.md` says how to add a title.
 
 ## The parts
@@ -24,7 +25,7 @@ flowchart TD
     Title -- "extends" --> Registry["ILevelRegistry<br/>levels by name, level type hooks"]
     LevelState["LevelState"] -- "isInExtraLevel, isInTestLevel, isInMarioLevel" --> Registry
     GameState["GameState"] -- "save order, load by name" --> Registry
-    Registry --> Def["LevelDefinition<br/>data: name, type, map, exit screen"]
+    Registry --> Def["LevelDefinition<br/>data: name, type, map, exit screen, level traits"]
     Title --> Maverick["MaverickTitle<br/>MaverickLevels, ScreenEnum keys"]
     Title --> Other["another title<br/>its own levels and screens"]
 ```

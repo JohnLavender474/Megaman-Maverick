@@ -35,7 +35,6 @@ import com.megaman.maverick.game.entities.megaman.constants.MegaChargeStatus
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.megaman.handlers.MegamanWeaponsHandler
 import com.megaman.maverick.game.entities.projectiles.*
-import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.players.bodyOverGround
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.MegaUtilMethods
@@ -214,8 +213,8 @@ internal fun fireInfernalBarrage(megaman: Megaman, state: WeaponState, stat: Meg
         services.audio.playSound(SoundAsset.WHOOSH_SOUND, loop = false)
 
         return
-    } else if (services.levelState.currentLevel!! == MaverickLevels.MOON_MAN) {
-        GameLogger.debug(TAG, "fireInfernalBarrage(): in Moon Man's stage")
+    } else if (services.levelState.currentLevel!!.isAirless) {
+        GameLogger.debug(TAG, "fireInfernalBarrage(): the level is airless")
 
         val explosion = MegaEntityFactory.fetch(MagmaExplosion::class)!!
         explosion.spawn(

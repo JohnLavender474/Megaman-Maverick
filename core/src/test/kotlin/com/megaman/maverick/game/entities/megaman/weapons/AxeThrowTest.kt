@@ -6,7 +6,7 @@ import com.maverick.game.engine.common.enums.Facing
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.entities.megaman.MegamanMovesRig
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
-import com.megaman.maverick.game.levels.MaverickLevels
+import com.megaman.maverick.game.titles.TestGameTitle
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.setBodySense
 import io.kotest.assertions.withClue
@@ -148,8 +148,8 @@ class AxeThrowTest : DescribeSpec({
             impulse.shouldBeNear(oldImpulse(Direction.UP, Facing.RIGHT).scl(MegamanValues.AXE_SLOW_SCALAR))
         }
 
-        it("is slowed in the Moon Man level") {
-            rig.services.levelState.currentLevel = MaverickLevels.MOON_MAN
+        it("is slowed in a level with low gravity") {
+            rig.services.levelState.currentLevel = TestGameTitle.TEST_LEVEL.copy(hasLowGravity = true)
             val impulse = Vector2()
 
             AxeThrow.launch(rig.megaman, MIDPOINT_HOLD, Vector2(), impulse)

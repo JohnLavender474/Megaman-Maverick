@@ -30,9 +30,9 @@ import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
 import com.megaman.maverick.game.entities.state.FreezeComponent
 import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.PlayPhaseComponent
-import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.titles.TestGameTitle
 import com.megaman.maverick.game.world.body.BodyLabel
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.addBodyLabel
@@ -202,7 +202,7 @@ class MegamanBodyFixturesTest : DescribeSpec({
             hit.invoke(block(), 0f)
             audio.playSoundRequests.size shouldBe 0
 
-            rig.megaman.services.levelState.currentLevel = MaverickLevels.SMB3_1
+            rig.megaman.services.levelState.currentLevel = TestGameTitle.MARIO_LEVEL
             hit.invoke(block(), 0f)
             audio.playSoundRequests.map { it.source } shouldBe listOf(SoundAsset.SMB3_BUMP_SOUND)
 
@@ -266,7 +266,7 @@ private class Rig(val megaman: Megaman, val body: Body, val behaviors: Behaviors
 
 private fun rig(): Rig {
     val services = testServices(engine = mockk<GameEngine>(relaxed = true))
-    services.levelState.currentLevel = MaverickLevels.DESERT_MAN
+    services.levelState.currentLevel = TestGameTitle.TEST_LEVEL
 
     val megaman = Megaman(services)
     megaman.weaponsHandler = mockk(relaxed = true)

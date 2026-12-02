@@ -9,11 +9,10 @@ import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.megaman.handlers.MegamanWeaponsHandler
 import com.megaman.maverick.game.entities.megaman.sprites.MegamanAnimations
 import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
-import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.players.PlayerCharacter
-import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.titles.TestGameTitle
 import com.megaman.maverick.game.weapons.BusterCharge
 import com.megaman.maverick.game.weapons.TrailWhileFiring
 import io.kotest.core.spec.style.DescribeSpec
@@ -72,7 +71,7 @@ class MegamanWeaponsTest : DescribeSpec({
     lateinit var handler: MegamanWeaponsHandler
 
     fun newHandler(): MegamanWeaponsHandler {
-        val state = GameState(MaverickLevelRegistry)
+        val state = GameState(TestGameTitle)
         MEGAMAN_LOADOUT.weapons.forEach { state.addWeapon(PlayerCharacter.MEGAMAN, it) }
         val megaman = mockk<Megaman>(relaxed = true)
         every { megaman.services } returns testServices(gameState = state)
@@ -143,7 +142,7 @@ class MegamanWeaponsTest : DescribeSpec({
 
         it("gives a buster charge only to the buster, an axe windup only to the axe, and a windup to no other weapon") {
             val services = testServices()
-            services.levelState.currentLevel = MaverickLevels.DESERT_MAN
+            services.levelState.currentLevel = TestGameTitle.TEST_LEVEL
             val megaman = Megaman(services)
             MEGAMAN_LOADOUT.weapons.filter { megaman.windupOf(it) is BusterCharge } shouldBe
                 listOf(MegamanWeapons.MEGA_BUSTER)

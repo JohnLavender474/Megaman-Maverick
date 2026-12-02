@@ -16,7 +16,6 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.MegamanMaverickGame.RunType
-import com.megaman.maverick.game.PreferenceFiles
 import com.megaman.maverick.game.assets.IMusicAsset
 import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.damage.DamageNegotiation
@@ -115,9 +114,9 @@ import kotlin.reflect.KClass
 
 object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
 
-    override val saveFileName = PreferenceFiles.MEGAMAN_MAVERICK_SAVE_FILE
+    override val saveFileName = "Megaman Maverick - Save File"
 
-    override val playerSettingsFileName = PreferenceFiles.MEGAMAN_MAVERICK_PLAYER_SETTINGS
+    override val playerSettingsFileName = "Megaman Maverick - Player Settings"
 
     override val entityPackageRoots: Array<String> = gdxArrayOf(EntityClassResolver.CORE_PACKAGE_ROOT)
 

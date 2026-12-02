@@ -56,7 +56,7 @@ class GauntletMaster(services: MegaServices) : MegaGameEntity(services), IEventL
         // An enemy farther than this outside the room bounds is destroyed so that the gauntlet cannot soft-lock
         private const val OUT_OF_ROOM_MARGIN = 2f
 
-        private val WAVE_KEY_REGEX = Regex("${ConstKeys.WAVE}_(\\d+)_(\\d+)")
+        internal val WAVE_KEY_REGEX = Regex("${ConstKeys.WAVE}_(\\d+)_(\\d+)")
     }
 
     private enum class GauntletState { INACTIVE, STARTING, WAVE_ACTIVE, WAVE_DELAY, CLEARED }

@@ -2,17 +2,17 @@ package com.megaman.maverick.game.players
 
 import com.badlogic.gdx.Input
 import com.maverick.game.engine.players.PlayerSlot
-import com.megaman.maverick.game.PreferenceFiles
 import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.controllers.SelectButtonAction
 import com.megaman.maverick.game.input.GamepadInput
+import com.megaman.maverick.game.titles.TestGameTitle
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 
 class PlayerSettingsStoreTest : DescribeSpec({
 
-    val slot0File = "Megaman Maverick - Player Settings - Slot 0"
-    val slot1File = "Megaman Maverick - Player Settings - Slot 1"
+    val slot0File = "${TestGameTitle.playerSettingsFileName} - Slot 0"
+    val slot1File = "${TestGameTitle.playerSettingsFileName} - Slot 1"
     val selectKey = "SELECT_BUTTON_ACTION"
 
     lateinit var files: FakePreferencesFiles
@@ -22,13 +22,13 @@ class PlayerSettingsStoreTest : DescribeSpec({
     beforeEach {
         files = FakePreferencesFiles()
         files.install()
-        store = PlayerSettingsStore(PlayerSlot(0), PreferenceFiles.MEGAMAN_MAVERICK_PLAYER_SETTINGS)
+        store = PlayerSettingsStore(PlayerSlot(0), TestGameTitle.playerSettingsFileName)
         settings = PlayerSettings()
     }
 
     describe("files") {
         it("opens one file per slot, and the values of 2 slots do not mix") {
-            val other = PlayerSettingsStore(PlayerSlot(1), PreferenceFiles.MEGAMAN_MAVERICK_PLAYER_SETTINGS)
+            val other = PlayerSettingsStore(PlayerSlot(1), TestGameTitle.playerSettingsFileName)
             settings.selectButtonAction = SelectButtonAction.AIR_DASH
             val otherSettings = PlayerSettings().apply { selectButtonAction = SelectButtonAction.START }
 
