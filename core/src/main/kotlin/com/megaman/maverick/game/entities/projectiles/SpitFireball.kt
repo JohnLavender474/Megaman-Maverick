@@ -43,7 +43,6 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.contracts.IFireEntity
 import com.megaman.maverick.game.entities.explosions.MagmaExplosion
-import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.GameObjectPools

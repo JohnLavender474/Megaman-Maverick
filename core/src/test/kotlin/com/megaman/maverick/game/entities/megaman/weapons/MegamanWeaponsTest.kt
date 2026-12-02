@@ -5,7 +5,7 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.weapons.MegaChargeStatus
-import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
+import com.megaman.maverick.game.players.PlayerValues
 import com.megaman.maverick.game.entities.megaman.handlers.MegamanWeaponsHandler
 import com.megaman.maverick.game.entities.megaman.sprites.MegamanAnimations
 import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
@@ -121,7 +121,7 @@ class MegamanWeaponsTest : DescribeSpec({
         it("is the normal cost of each weapon at every charge level") {
             MEGAMAN_LOADOUT.weapons.forEachIndexed { i, weapon ->
                 val cost = NORMAL_COSTS[i]
-                handler.translateAmmo(weapon, cost - MegamanValues.MAX_WEAPON_AMMO)
+                handler.translateAmmo(weapon, cost - PlayerValues.MAX_WEAPON_AMMO)
                 MegaChargeStatus.entries.forEach { stat ->
                     handler.canFireWeapon(weapon, stat) shouldBe true
                 }
@@ -135,8 +135,8 @@ class MegamanWeaponsTest : DescribeSpec({
         }
 
         it("lets the buster fire with no ammo, and reads its ammo as full") {
-            handler.translateAmmo(MegamanWeapons.MEGA_BUSTER, -MegamanValues.MAX_WEAPON_AMMO)
-            handler.getAmmo(MegamanWeapons.MEGA_BUSTER) shouldBe MegamanValues.MAX_WEAPON_AMMO
+            handler.translateAmmo(MegamanWeapons.MEGA_BUSTER, -PlayerValues.MAX_WEAPON_AMMO)
+            handler.getAmmo(MegamanWeapons.MEGA_BUSTER) shouldBe PlayerValues.MAX_WEAPON_AMMO
             MegaChargeStatus.entries.forEach { handler.canFireWeapon(MegamanWeapons.MEGA_BUSTER, it) shouldBe true }
         }
 

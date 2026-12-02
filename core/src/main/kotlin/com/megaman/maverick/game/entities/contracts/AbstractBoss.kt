@@ -33,7 +33,6 @@ import com.megaman.maverick.game.damage.dmgNeg
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.explosions.*
-import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.state.MegaEnhancement
 import com.megaman.maverick.game.entities.projectiles.*
 import com.megaman.maverick.game.entities.players.PlayerSabreSlash

@@ -9,7 +9,7 @@ import com.maverick.game.engine.common.interfaces.Updatable
 import com.maverick.game.engine.common.time.Timer
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.weapons.MegaChargeStatus
-import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
+import com.megaman.maverick.game.players.PlayerValues
 
 open class WeaponState(cooldown: Float) : Updatable {
 
@@ -18,7 +18,7 @@ open class WeaponState(cooldown: Float) : Updatable {
     }
 
     val cooldown = Timer(cooldown)
-    var ammo = MegamanValues.MAX_WEAPON_AMMO
+    var ammo = PlayerValues.MAX_WEAPON_AMMO
     val spawned = OrderedMap<MegaChargeStatus, OrderedSet<MegaGameEntity>>()
 
     init {

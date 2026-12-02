@@ -15,7 +15,7 @@ import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.components.GROUND_SLIDE_SPRITE_OFFSET_Y
 import com.megaman.maverick.game.weapons.MegaChargeStatus
-import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
+import com.megaman.maverick.game.players.PlayerValues
 import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
 import com.megaman.maverick.game.entities.state.frozen
 import com.megaman.maverick.game.entities.state.inPlay
@@ -209,9 +209,9 @@ class MegamanWeaponsHandler(private val megaman: Megaman) : Updatable, Resettabl
         state.ammo += delta
 
         when {
-            state.ammo > MegamanValues.MAX_WEAPON_AMMO -> {
-                val diff = state.ammo - MegamanValues.MAX_WEAPON_AMMO
-                state.ammo = MegamanValues.MAX_WEAPON_AMMO
+            state.ammo > PlayerValues.MAX_WEAPON_AMMO -> {
+                val diff = state.ammo - PlayerValues.MAX_WEAPON_AMMO
+                state.ammo = PlayerValues.MAX_WEAPON_AMMO
                 return diff
             }
 
@@ -227,16 +227,16 @@ class MegamanWeaponsHandler(private val megaman: Megaman) : Updatable, Resettabl
     fun setAllToMaxAmmo() = states.keys().forEach { setToMaxAmmo(it) }
 
     fun setToMaxAmmo(weapon: WeaponDef<Megaman>) {
-        states[weapon]?.ammo = MegamanValues.MAX_WEAPON_AMMO
+        states[weapon]?.ammo = PlayerValues.MAX_WEAPON_AMMO
     }
 
     fun getAmmo(weapon: WeaponDef<Megaman>) = when {
         !hasWeapon(weapon) -> 0
-        weapon.infiniteAmmo -> MegamanValues.MAX_WEAPON_AMMO
+        weapon.infiniteAmmo -> PlayerValues.MAX_WEAPON_AMMO
         else -> states[weapon].ammo
     }
 
-    fun isAtMaxAmmo(weapon: WeaponDef<Megaman>) = getAmmo(weapon) >= MegamanValues.MAX_WEAPON_AMMO
+    fun isAtMaxAmmo(weapon: WeaponDef<Megaman>) = getAmmo(weapon) >= PlayerValues.MAX_WEAPON_AMMO
 
     fun isDepleted(weapon: WeaponDef<Megaman>) = getAmmo(weapon) == 0
 

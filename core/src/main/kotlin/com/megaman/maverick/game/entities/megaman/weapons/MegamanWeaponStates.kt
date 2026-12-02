@@ -10,6 +10,7 @@ import com.megaman.maverick.game.entities.focus
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.weapons.MegaChargeStatus
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
+import com.megaman.maverick.game.players.PlayerValues
 import com.megaman.maverick.game.entities.projectiles.MoonScythe
 import com.megaman.maverick.game.entities.projectiles.PreciousGemCluster
 import com.megaman.maverick.game.weapons.WeaponState
@@ -122,7 +123,7 @@ class RodentClawsState(cooldown: Float) : WeaponState(cooldown) {
         super.update(delta)
         resetTimer.update(delta)
         refillDelay.update(delta)
-        if (refillDelay.isFinished() && ammo < MegamanValues.MAX_WEAPON_AMMO) {
+        if (refillDelay.isFinished() && ammo < PlayerValues.MAX_WEAPON_AMMO) {
             refillTimer.update(delta)
             if (refillTimer.isFinished()) {
                 ammo += 1

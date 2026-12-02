@@ -6,7 +6,7 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.state.MegaHeartTank
-import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
+import com.megaman.maverick.game.players.PlayerValues
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.titles.TestGameTitle
@@ -27,7 +27,7 @@ class MegamanHeartTankTest : DescribeSpec({
 
         megaman = Megaman(services)
         megaman.addComponent(PointsComponent().apply {
-            putPoints(ConstKeys.HEALTH, ConstVals.MIN_HEALTH, MegamanValues.START_HEALTH, MegamanValues.START_HEALTH)
+            putPoints(ConstKeys.HEALTH, ConstVals.MIN_HEALTH, PlayerValues.START_HEALTH, PlayerValues.START_HEALTH)
         })
         state.addListener(megaman.definePlayerProgressComponent())
     }
@@ -38,16 +38,16 @@ class MegamanHeartTankTest : DescribeSpec({
         it("is START_HEALTH plus HEALTH_BUMP for each heart tank") {
             state.addHeartTank(MegaHeartTank.A)
             state.addHeartTank(MegaHeartTank.D)
-            megaman.getMaxHealth() shouldBe MegamanValues.START_HEALTH + 2 * MegaHeartTank.HEALTH_BUMP
+            megaman.getMaxHealth() shouldBe PlayerValues.START_HEALTH + 2 * MegaHeartTank.HEALTH_BUMP
 
             state.removeHeartTank(MegaHeartTank.A)
-            megaman.getMaxHealth() shouldBe MegamanValues.START_HEALTH + MegaHeartTank.HEALTH_BUMP
+            megaman.getMaxHealth() shouldBe PlayerValues.START_HEALTH + MegaHeartTank.HEALTH_BUMP
         }
 
         it("does not change when a tank that is already owned is added again") {
             state.addHeartTank(MegaHeartTank.B)
             state.addHeartTank(MegaHeartTank.B)
-            megaman.getMaxHealth() shouldBe MegamanValues.START_HEALTH + MegaHeartTank.HEALTH_BUMP
+            megaman.getMaxHealth() shouldBe PlayerValues.START_HEALTH + MegaHeartTank.HEALTH_BUMP
         }
 
         it("is MAX_HEALTH with every heart tank") {
@@ -58,7 +58,7 @@ class MegamanHeartTankTest : DescribeSpec({
         it("goes back to START_HEALTH on reset") {
             MegaHeartTank.entries.forEach { state.addHeartTank(it) }
             state.reset()
-            megaman.getMaxHealth() shouldBe MegamanValues.START_HEALTH
+            megaman.getMaxHealth() shouldBe PlayerValues.START_HEALTH
         }
     }
 })

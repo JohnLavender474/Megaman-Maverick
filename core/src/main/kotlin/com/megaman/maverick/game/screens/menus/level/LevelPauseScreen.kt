@@ -39,7 +39,7 @@ import com.megaman.maverick.game.players.CharacterLoadout
 import com.megaman.maverick.game.players.CharacterLoadouts
 import com.megaman.maverick.game.players.weapons
 import com.megaman.maverick.game.state.MegaHealthTank
-import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
+import com.megaman.maverick.game.players.PlayerValues
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
 import com.megaman.maverick.game.weapons.WeaponDef
 import com.megaman.maverick.game.entities.translateHealth
@@ -690,7 +690,7 @@ private class LevelPauseScreenBitsBar(
         if (initialized) return
         initialized = true
 
-        for (i in 0 until MegamanValues.MAX_WEAPON_AMMO) {
+        for (i in 0 until PlayerValues.MAX_WEAPON_AMMO) {
             val bit = GameSprite(
                 assMan.getTextureRegion(
                     TextureAsset.BITS.source, "${ConstKeys.STANDARD}_${ConstKeys.ROTATED}"

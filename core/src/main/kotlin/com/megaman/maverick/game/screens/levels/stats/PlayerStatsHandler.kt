@@ -24,7 +24,7 @@ import com.megaman.maverick.game.entities.currentHealth
 import com.megaman.maverick.game.entities.maxHealth
 import com.megaman.maverick.game.state.MegaHealthTank
 import com.megaman.maverick.game.state.MegaHeartTank
-import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
+import com.megaman.maverick.game.players.PlayerValues
 import com.megaman.maverick.game.players.CharacterLoadouts
 import com.megaman.maverick.game.players.PlayerWeaponsComponent
 import com.megaman.maverick.game.players.weapons
@@ -90,7 +90,7 @@ class PlayerStatsHandler(
                     ConstVals.WEAPON_BAR_X * ConstVals.PPM,
                     ConstVals.STATS_BAR_Y * ConstVals.PPM,
                     { player.weapons?.let { it.ammo(it.currentWeapon) } ?: 0 },
-                    { MegamanValues.MAX_WEAPON_AMMO }
+                    { PlayerValues.MAX_WEAPON_AMMO }
                 )
 
                 weaponBar.init()
@@ -219,11 +219,11 @@ class PlayerStatsHandler(
     private fun canAddWeaponEnergyTo(weapons: PlayerWeaponsComponent<*>, weapon: WeaponDef<*>) =
         !weapon.infiniteAmmo &&
             state.ownsWeapon(weapons.loadout.character, weapon) &&
-            weapons.ammo(weapon) < MegamanValues.MAX_WEAPON_AMMO
+            weapons.ammo(weapon) < PlayerValues.MAX_WEAPON_AMMO
 
     private fun addWeaponEnergyTo(weapons: PlayerWeaponsComponent<*>, weapon: WeaponDef<*>, ammoToAdd: Int): Int {
         val currentAmmo = weapons.ammo(weapon)
-        val maxAmmo = MegamanValues.MAX_WEAPON_AMMO
+        val maxAmmo = PlayerValues.MAX_WEAPON_AMMO
 
         GameLogger.debug(
             TAG,

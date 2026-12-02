@@ -50,7 +50,7 @@ import com.megaman.maverick.game.world.body.addBodyLabel
 import com.megaman.maverick.game.world.body.receiver
 import com.maverick.game.engine.components.require
 import com.maverick.game.engine.drawables.sprites.GameSprite
-import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
+import com.megaman.maverick.game.players.PlayerValues
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
@@ -490,7 +490,7 @@ class MegamanXTest : DescribeSpec({
         }
 
         it("flashes in the damage recovery") {
-            x.damageRecovery.update(MegamanValues.DAMAGE_FLASH_DURATION, false, true)
+            x.damageRecovery.update(PlayerValues.DAMAGE_FLASH_DURATION, false, true)
             drawn().color.a shouldBe 0f
         }
     }

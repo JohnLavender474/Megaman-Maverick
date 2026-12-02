@@ -18,7 +18,7 @@ import com.megaman.maverick.game.entities.currentHealth
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.state.MegaHealthTank
 import com.megaman.maverick.game.state.MegaHeartTank
-import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
+import com.megaman.maverick.game.players.PlayerValues
 import com.megaman.maverick.game.entities.translateHealth
 import com.megaman.maverick.game.screens.levels.stats.PlayerStatsHandler
 import com.megaman.maverick.game.state.GameState
@@ -52,7 +52,7 @@ private class PauseRig {
         megaman = Megaman(services)
         services.players.register(PlayerSlot(0), megaman)
         megaman.addComponent(PointsComponent().apply {
-            putPoints(ConstKeys.HEALTH, ConstVals.MIN_HEALTH, MegamanValues.START_HEALTH, MegamanValues.START_HEALTH)
+            putPoints(ConstKeys.HEALTH, ConstVals.MIN_HEALTH, PlayerValues.START_HEALTH, PlayerValues.START_HEALTH)
         })
         state.addListener(megaman.definePlayerProgressComponent())
 
@@ -199,7 +199,7 @@ class PauseRestoresSystemsTest : DescribeSpec({
             rig.handler.pause()
             rig.runStatsUntilFinished()
 
-            rig.megaman.currentHealth shouldBe MegamanValues.START_HEALTH - 6
+            rig.megaman.currentHealth shouldBe PlayerValues.START_HEALTH - 6
             rig.onValues() shouldBe rig.allOffButSprites()
 
             rig.handler.resume()

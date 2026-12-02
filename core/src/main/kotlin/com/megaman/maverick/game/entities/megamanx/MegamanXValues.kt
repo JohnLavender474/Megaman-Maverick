@@ -84,4 +84,8 @@ object MegamanXValues {
     val SABRE_AIR_FRAME_TIMES = floatArrayOf(0.05f, 0.0333f, 0.05f, 0.0333f, 0.0333f, 0.0167f, 0.0167f, 0.0333f)
     val SABRE_WALL_FRAME_TIMES = floatArrayOf(0.0667f, 0.0167f, 0.0167f, 0.05f, 0.0167f, 0.0333f, 0.0333f)
     const val SABRE_FLOOR_JUMP_CANCEL_TIME = 0.1167f
+
+    const val STUN_DUR = 0.25f
+    const val STUN_IMPULSE_X = 2.5f
+    const val STUN_IMPULSE_Y = 2f
 }
