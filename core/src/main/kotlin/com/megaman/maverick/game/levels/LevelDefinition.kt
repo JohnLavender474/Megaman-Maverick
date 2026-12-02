@@ -3,15 +3,15 @@ package com.megaman.maverick.game.levels
 import com.badlogic.gdx.maps.tiled.TiledMap
 import com.badlogic.gdx.utils.OrderedMap
 import com.megaman.maverick.game.assets.IAsset
-import com.megaman.maverick.game.assets.MusicAsset
+import com.megaman.maverick.game.assets.IMusicAsset
 import com.megaman.maverick.game.players.IPlayerCharacter
 
 data class LevelDefinition(
-    val name: String,
+    override val name: String,
     val type: String,
     val tmxMapSource: String,
     val screenOnCompletion: (LevelState) -> String,
-    val music: MusicAsset? = null,
+    val music: IMusicAsset? = null,
     val mugshotAtlas: String? = null,
     val mugshotRegion: String? = null,
     val levelOverride: LevelOverride? = null,

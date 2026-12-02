@@ -39,7 +39,7 @@ fun entityInitSmokeSpec(scan: EntityClassScan): DescribeSpec.() -> Unit = {
     check(!LevelStartHarness.createdInThisJvm) {
         "A level-start harness ran before this spec: the entity region caches hold its regions (see SmokeSpecOrder.kt)"
     }
-    val harness = HeadlessHarness()
+    val harness = HeadlessHarness(scan.titleAssets)
     val classes = scan.concreteEntityClasses()
     val knownFailures = knownFailures()
     val expectedTags = expectedTags()

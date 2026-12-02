@@ -14,6 +14,7 @@ import com.maverick.game.engine.common.random.GameRandom
 import com.maverick.game.engine.common.random.SeededRandom
 import com.maverick.game.engine.events.EventsManager
 import com.maverick.game.engine.groups.GroupsSystem
+import com.megaman.maverick.game.assets.GameAssets
 import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.entities.EntityClassResolver
 import com.megaman.maverick.game.levels.LevelState
@@ -34,6 +35,7 @@ fun testServices(
     engine: GameEngine = mockk(relaxed = true),
     events: EventsManager = EventsManager(),
     assets: AssetManager = mockk(relaxed = true),
+    gameAssets: GameAssets = GameAssets(TestGameTitle.assets),
     audio: MegaAudioManager = mockk(relaxed = true),
     gameState: GameState = GameState(TestGameTitle),
     players: MegaPlayers = MegaPlayers(),
@@ -55,6 +57,7 @@ fun testServices(
     engine,
     events,
     assets,
+    gameAssets,
     audio,
     gameState,
     players,

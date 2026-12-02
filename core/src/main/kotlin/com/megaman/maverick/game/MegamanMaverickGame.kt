@@ -76,12 +76,9 @@ import com.maverick.game.engine.world.WorldWrap
 import com.maverick.game.engine.world.body.IFixture
 import com.maverick.game.engine.world.contacts.ContactRuleDispatcher
 import com.megaman.maverick.game.MegamanMaverickGame.RunType
-import com.megaman.maverick.game.assets.IAsset
+import com.megaman.maverick.game.assets.GameAssets
 import com.megaman.maverick.game.assets.IMusicAsset
 import com.megaman.maverick.game.assets.ISoundAsset
-import com.megaman.maverick.game.assets.MusicAsset
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.controllers.ScreenController
@@ -197,6 +194,7 @@ class MegamanMaverickGame(
     )
 
     val levelState = LevelState(params.title)
+    val gameAssets = GameAssets(params.title.assets)
     val clock = GameClock()
     val cameraRotation = CameraRotation {
         cameraController.stopSmoothFollow()
@@ -436,7 +434,10 @@ class MegamanMaverickGame(
     private fun postCreate() {
         val sounds = OrderedMap<ISoundAsset, Sound>()
         val music = OrderedMap<IMusicAsset, Music>()
-        audio = MegaAudioManager(assets.getSounds(sounds), assets.getMusics(music))
+        audio = MegaAudioManager(
+            assets.getSounds(gameAssets.sounds, sounds),
+            assets.getMusics(gameAssets.music, music)
+        )
         audio.musicVolume = params.musicVolume
         audio.soundVolume = params.soundVolume
 
@@ -444,6 +445,7 @@ class MegamanMaverickGame(
             engine,
             events,
             assets,
+            gameAssets,
             audio,
             gameState,
             players,
@@ -914,12 +916,7 @@ class MegamanMaverickGame(
 
 
     private fun queueAssets() {
-        val queuedAssets = Array<IAsset>()
-        queuedAssets.addAll(MusicAsset.valuesAsIAssetArray())
-        queuedAssets.addAll(SoundAsset.valuesAsIAssetArray())
-        queuedAssets.addAll(TextureAsset.valuesAsIAssetArray())
-        // TODO: a title adds its own sounds, music and atlases here (and to getSounds and getMusics), in place of every
-        //  enum value; Lost Memories has none yet (item 185d, #435)
+        val queuedAssets = gameAssets.all()
 
         assets.setLoader(TiledMap::class.java, TmxMapLoader(InternalFileHandleResolver()))
         params.title.levels.values().forEach { queuedAssets.add(it) }

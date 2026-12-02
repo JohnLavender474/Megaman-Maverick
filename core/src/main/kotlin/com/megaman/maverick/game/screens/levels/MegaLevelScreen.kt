@@ -58,7 +58,7 @@ import com.megaman.maverick.game.ConstFuncs
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.MusicAsset
+import com.megaman.maverick.game.assets.IMusicAsset
 import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.drawables.backgrounds.Background
 import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
@@ -188,7 +188,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
     val audioMan: MegaAudioManager
         get() = game.audio
 
-    var music: MusicAsset? = null
+    var music: IMusicAsset? = null
 
     lateinit var screenOnCompletion: (LevelState) -> String
 

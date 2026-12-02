@@ -34,7 +34,7 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
+import com.megaman.maverick.game.assets.ISoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.IHazard
@@ -83,7 +83,7 @@ class Explosion(services: MegaServices) : MegaGameEntity(services), IHazard, IOw
         damager = spawnProps.getOrDefault(ConstKeys.DAMAGER, true, Boolean::class)
 
         if (spawnProps.containsKey(ConstKeys.SOUND) && overlapsGameCamera()) {
-            val sound = spawnProps.get(ConstKeys.SOUND, SoundAsset::class)!!
+            val sound = spawnProps.get(ConstKeys.SOUND, ISoundAsset::class)!!
             requestToPlaySound(sound, false)
         }
     }

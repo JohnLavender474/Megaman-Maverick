@@ -9,6 +9,7 @@ import com.maverick.game.engine.common.extensions.orderedMapOf
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.drawables.sprites.containsRegion
 import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.assets.ITextureAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.components.RUN_AXE_HOLD_KEY
@@ -25,7 +26,7 @@ private const val GET_WEAPON_REGION_PREFIX = "megaman"
 
 private fun weaponWithLook(
     weapon: WeaponDef<Megaman>,
-    atlas: TextureAsset,
+    atlas: ITextureAsset,
     shootKey: ((Megaman, String) -> String)? = null,
     airDashKey: String = "airdash",
     jumpDownChargeKeys: Boolean = false,

@@ -1,7 +1,7 @@
 package com.megaman.maverick.game.fights
 
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.MusicAsset
+import com.megaman.maverick.game.assets.IMusicAsset
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.screens.levels.stats.BossHealthHandler
 
@@ -17,7 +17,7 @@ class FightDirector {
         plan: FightPlan,
         services: MegaServices,
         bar: BossHealthHandler,
-        levelMusic: () -> MusicAsset?
+        levelMusic: () -> IMusicAsset?
     ) {
         fight = Fight(boss, plan, services, bar, levelMusic)
     }

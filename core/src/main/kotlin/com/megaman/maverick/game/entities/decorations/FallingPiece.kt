@@ -28,6 +28,7 @@ import com.maverick.game.engine.world.body.BodyType
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.ITextureAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
@@ -58,7 +59,7 @@ class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
         private val regions = ObjectMap<String, TextureRegion>()
 
-        fun load(services: MegaServices, keys: Array<String>, asset: TextureAsset = TextureAsset.ENEMIES_2) {
+        fun load(services: MegaServices, keys: Array<String>, asset: ITextureAsset = TextureAsset.ENEMIES_2) {
             val atlas = services.assets.getTextureAtlas(asset.source)
             keys.forEach { key ->
                 if (!regions.containsKey(key))

@@ -13,6 +13,7 @@ import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.math.Vector3
+import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Position
@@ -30,8 +31,6 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.assets.IMusicAsset
 import com.megaman.maverick.game.assets.ISoundAsset
-import com.megaman.maverick.game.assets.MusicAsset
-import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.utils.GameObjectPools
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -125,13 +124,19 @@ fun Camera.setToDefaultPosition() {
     position.set(v)
 }
 
-fun AssetManager.getSounds(out: OrderedMap<ISoundAsset, Sound>): OrderedMap<ISoundAsset, Sound> {
-    for (ass in SoundAsset.entries) out.put(ass, getSound(ass.source))
+fun AssetManager.getSounds(
+    sounds: Array<ISoundAsset>,
+    out: OrderedMap<ISoundAsset, Sound>
+): OrderedMap<ISoundAsset, Sound> {
+    for (index in 0 until sounds.size) out.put(sounds[index], getSound(sounds[index].source))
     return out
 }
 
-fun AssetManager.getMusics(out: OrderedMap<IMusicAsset, Music>): OrderedMap<IMusicAsset, Music> {
-    for (ass in MusicAsset.entries) out.put(ass, getMusic(ass.source))
+fun AssetManager.getMusics(
+    music: Array<IMusicAsset>,
+    out: OrderedMap<IMusicAsset, Music>
+): OrderedMap<IMusicAsset, Music> {
+    for (index in 0 until music.size) out.put(music[index], getMusic(music[index].source))
     return out
 }
 

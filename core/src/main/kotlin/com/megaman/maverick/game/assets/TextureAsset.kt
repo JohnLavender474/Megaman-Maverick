@@ -1,11 +1,10 @@
 package com.megaman.maverick.game.assets
 
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.utils.Array
 
 const val TEXTURE_ASSET_PREFIX = "sprites/sprite_sheets/"
 
-enum class TextureAsset(src: String) : IAsset {
+enum class TextureAsset(src: String) : ITextureAsset {
     COLORS("Colors.txt"),
     ENEMIES_1("Enemies1.txt"),
     ENEMIES_2("Enemies2.txt"),
@@ -91,14 +90,6 @@ enum class TextureAsset(src: String) : IAsset {
     SMB3_BLOCKS("SMB3_Blocks.txt"),
     SMB3_ITEMS("SMB3_Items.txt"),
     SMB3_SPECIALS("SMB3_Specials.txt");
-
-    companion object {
-        fun valuesAsIAssetArray(): Array<IAsset> {
-            val assets = Array<IAsset>()
-            TextureAsset.entries.forEach { assets.add(it) }
-            return assets
-        }
-    }
 
     override val source = TEXTURE_ASSET_PREFIX + src
     override val assClass = TextureAtlas::class.java

@@ -1,7 +1,6 @@
 package com.megaman.maverick.game.assets
 
 import com.badlogic.gdx.audio.Sound
-import com.badlogic.gdx.utils.Array
 
 const val SOUND_ASSET_PREFIX = "sounds/"
 
@@ -101,14 +100,6 @@ enum class SoundAsset(
     SMB3_PIPE_SOUND("smb3_pipe.ogg", 0.75f),
     SMB3_COIN_SOUND("smb3_coin.ogg", 0.9f),
     SMB3_BEANSTALK_SOUND("smb3_beanstalk.ogg", 1.10f),;
-
-    companion object {
-        fun valuesAsIAssetArray(): Array<IAsset> {
-            val assets = Array<IAsset>()
-            SoundAsset.entries.forEach { assets.add(it) }
-            return assets
-        }
-    }
 
     override val source = SOUND_ASSET_PREFIX + src
     override val assClass = Sound::class.java

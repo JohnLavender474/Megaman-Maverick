@@ -22,6 +22,7 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.assets.IMusicAsset
 import com.megaman.maverick.game.assets.MusicAsset
+import com.megaman.maverick.game.assets.TitleAssets
 import com.megaman.maverick.game.damage.DamageNegotiation
 import com.megaman.maverick.game.drawables.backgrounds.Background
 import com.megaman.maverick.game.entities.EntityClassResolver
@@ -51,6 +52,8 @@ object LostMemoriesTitle : IGameTitle {
         gdxArrayOf(ENTITY_PACKAGE_ROOT, EntityClassResolver.CORE_PACKAGE_ROOT)
 
     override val itemDefs: Array<ItemDef> = LostMemoriesItems.ALL
+
+    override val assets = TitleAssets()
 
     override val playerCharacters: Array<IPlayerCharacter> = gdxArrayOf(MegamanXCharacter)
 

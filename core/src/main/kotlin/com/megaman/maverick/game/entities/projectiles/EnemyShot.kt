@@ -32,6 +32,8 @@ import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.ISoundAsset
+import com.megaman.maverick.game.assets.ITextureAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
@@ -53,12 +55,12 @@ import com.megaman.maverick.game.world.body.getCenter
 class EnemyShot(services: MegaServices) : AbstractProjectile(services, size = Size.SMALL), IAnimatedEntity,
     IDamageableEntity {
 
-    sealed class Art(val atlas: TextureAsset, val region: String) {
+    sealed class Art(val atlas: ITextureAsset, val region: String) {
 
-        class Ticks(atlas: TextureAsset, region: String, val def: TickFrameDef) : Art(atlas, region)
+        class Ticks(atlas: ITextureAsset, region: String, val def: TickFrameDef) : Art(atlas, region)
 
         class Grid(
-            atlas: TextureAsset,
+            atlas: ITextureAsset,
             region: String,
             val rows: Int,
             val columns: Int,
@@ -85,7 +87,7 @@ class EnemyShot(services: MegaServices) : AbstractProjectile(services, size = Si
         val diesOnHit: Boolean,
         val diesOnShield: Boolean,
         val death: Death,
-        val deathSound: SoundAsset?,
+        val deathSound: ISoundAsset?,
         val gravity: Float = 0f
     ) {
         CORE(

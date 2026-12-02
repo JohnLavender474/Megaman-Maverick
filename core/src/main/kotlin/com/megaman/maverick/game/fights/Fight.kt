@@ -4,7 +4,7 @@ import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.players.forEach
 import com.maverick.game.engine.state.Routine
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.MusicAsset
+import com.megaman.maverick.game.assets.IMusicAsset
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.screens.levels.stats.BossHealthHandler
 
@@ -13,7 +13,7 @@ class Fight(
     private val plan: FightPlan,
     val services: MegaServices,
     val bar: BossHealthHandler,
-    val levelMusic: () -> MusicAsset?
+    val levelMusic: () -> IMusicAsset?
 ) {
 
     private enum class Phase { INTRO, WAIT, OUTRO, CLOSED }

@@ -1,12 +1,12 @@
 package com.megaman.maverick.game.weapons
 
-import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.assets.ITextureAsset
 import com.megaman.maverick.game.players.MegaPlayer
 
 enum class TrailWhileFiring { SHOOT_KEY, PLAIN_KEY, NONE }
 
 class WeaponLook<in O : MegaPlayer>(
-    val atlas: TextureAsset,
+    val atlas: ITextureAsset,
     val pauseRegion: String,
     val getWeaponRegion: String,
     val shootKey: ((O, String) -> String)? = null,

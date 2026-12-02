@@ -1,6 +1,8 @@
 package com.megaman.maverick.game.levels
 
 import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.assets.GameAssets
+import com.megaman.maverick.game.assets.TEXTURE_ASSET_PREFIX
 import com.megaman.maverick.game.entities.EntityClassResolver
 import com.megaman.maverick.game.entities.EntityKey
 import com.megaman.maverick.game.entities.EntityType
@@ -123,6 +125,27 @@ private fun layerNames(map: TmxMap, problems: MutableList<String>): List<Pair<Tm
     return names
 }
 
+private fun assetNameProblems(map: TmxMap, level: LevelDefinition, gameAssets: GameAssets): List<String> {
+    val problems = ArrayList<String>()
+    fun check(source: String, lookUp: () -> Unit) {
+        runCatching(lookUp).exceptionOrNull()?.let { problems.add("$source: ${it.message}") }
+    }
+    level.mugshotAtlas?.let { atlas -> check("level ${level.name}, mugshotAtlas") { gameAssets.texture(atlas) } }
+    map.layers.flatMap { it.second }.forEach { mapObject ->
+        mapObject.properties.forEach { (key, property) ->
+            if (property.type != null) return@forEach
+            val source = "$mapObject, property $key"
+            when (key) {
+                ConstKeys.MUSIC -> check(source) { gameAssets.music(property.value) }
+                ConstKeys.SOUND -> check(source) { gameAssets.sound(property.value) }
+                ConstKeys.ATLAS -> if (gameAssets.textures.none { it.source == TEXTURE_ASSET_PREFIX + property.value })
+                    problems.add("$source: no texture asset of the shared list or the title's list has the file ${property.value}")
+            }
+        }
+    }
+    return problems
+}
+
 fun knownUnresolvedTmxObjects(resource: String): Set<String> {
     val file = requireNotNull(TmxMap::class.java.getResource(resource)) { resource }
     return file.readText().lines().map { it.substringBefore('#').trim() }.filter { it.isNotEmpty() }.toSet()
@@ -136,6 +159,7 @@ fun tmxEntityNamesSpec(
 ): DescribeSpec.() -> Unit = {
 
     val resolver = EntityClassResolver(title.entityPackageRoots, title.itemDefs)
+    val gameAssets = GameAssets(title.assets)
 
     fun resolveProblem(entityName: TmxEntityName): Pair<EntityKey<out MegaGameEntity>?, String?> = try {
         resolver.resolveKey(entityName.entityType, entityName.name) to null
@@ -166,6 +190,11 @@ fun tmxEntityNamesSpec(
                 bossNames(map, problems).forEach { resolveProblem(it).second?.let(problems::add) }
                 knownOfMap.forEach { problems.add("$it is on the known-unresolved list but resolves: remove the line") }
                 withClue("Unresolved names in ${map.file.path}:\n${problems.joinToString("\n")}") { problems.size shouldBe 0 }
+            }
+
+            it("${level.name} (${level.tmxMapSource}) names only assets of the shared list and the title's list") {
+                val problems = assetNameProblems(TmxMap(File(tmxDir, level.tmxMapSource)), level, gameAssets)
+                withClue("Unknown asset names:\n${problems.joinToString("\n")}") { problems.shouldBeEmpty() }
             }
         }
     }

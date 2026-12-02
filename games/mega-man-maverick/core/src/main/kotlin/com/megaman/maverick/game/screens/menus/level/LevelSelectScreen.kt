@@ -299,7 +299,7 @@ class LevelSelectScreen(game: MegamanMaverickGame) : MegaMenuScreen(game, Positi
 
     private fun putBossMugshot(position: Position, levelDef: LevelDefinition) {
         val mugshotRegion = game.assets.getTextureRegion(
-            TextureAsset.valueOf(levelDef.mugshotAtlas!!.uppercase()).source,
+            game.gameAssets.texture(levelDef.mugshotAtlas!!).source,
             levelDef.mugshotRegion!!
         )
         val faceSupplier: () -> TextureRegion = {
