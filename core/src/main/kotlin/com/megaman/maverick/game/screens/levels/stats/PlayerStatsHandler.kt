@@ -22,8 +22,8 @@ import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.drawables.ui.BitsBar
 import com.megaman.maverick.game.entities.currentHealth
 import com.megaman.maverick.game.entities.maxHealth
-import com.megaman.maverick.game.entities.megaman.constants.MegaHealthTank
-import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
+import com.megaman.maverick.game.state.MegaHealthTank
+import com.megaman.maverick.game.state.MegaHeartTank
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.players.CharacterLoadouts
 import com.megaman.maverick.game.players.PlayerWeaponsComponent

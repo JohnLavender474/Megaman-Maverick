@@ -10,9 +10,9 @@ import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.points.Points
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.difficulty.DifficultyMode
-import com.megaman.maverick.game.entities.megaman.constants.MegaEnhancement
-import com.megaman.maverick.game.entities.megaman.constants.MegaHealthTank
-import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
+import com.megaman.maverick.game.state.MegaEnhancement
+import com.megaman.maverick.game.state.MegaHealthTank
+import com.megaman.maverick.game.state.MegaHeartTank
 import com.megaman.maverick.game.players.CharacterLoadouts
 import com.megaman.maverick.game.players.PlayerCharacter
 import com.megaman.maverick.game.weapons.WeaponDef

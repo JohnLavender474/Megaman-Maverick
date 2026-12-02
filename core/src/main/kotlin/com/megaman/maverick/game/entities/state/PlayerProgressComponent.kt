@@ -1,7 +1,7 @@
 package com.megaman.maverick.game.entities.state
 
 import com.maverick.game.engine.components.IGameComponent
-import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
+import com.megaman.maverick.game.state.MegaHeartTank
 import com.megaman.maverick.game.state.IGameStateListener
 
 class PlayerProgressComponent(

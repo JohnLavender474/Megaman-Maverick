@@ -25,7 +25,7 @@ import com.maverick.game.engine.drawables.sprites.setPosition
 import com.maverick.game.engine.drawables.sprites.splitAndFlatten
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.megaman.constants.MegaChargeStatus
+import com.megaman.maverick.game.weapons.MegaChargeStatus
 import com.megaman.maverick.game.entities.state.*
 import com.megaman.maverick.game.players.bodyOverGround
 import com.megaman.maverick.game.utils.misc.DirectionPositionMapper

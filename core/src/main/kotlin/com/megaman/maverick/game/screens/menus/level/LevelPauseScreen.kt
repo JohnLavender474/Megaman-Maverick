@@ -38,7 +38,7 @@ import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
 import com.megaman.maverick.game.players.CharacterLoadout
 import com.megaman.maverick.game.players.CharacterLoadouts
 import com.megaman.maverick.game.players.weapons
-import com.megaman.maverick.game.entities.megaman.constants.MegaHealthTank
+import com.megaman.maverick.game.state.MegaHealthTank
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
 import com.megaman.maverick.game.weapons.WeaponDef

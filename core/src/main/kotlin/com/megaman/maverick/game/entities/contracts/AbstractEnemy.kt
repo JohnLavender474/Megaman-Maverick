@@ -44,7 +44,7 @@ import com.megaman.maverick.game.entities.decorations.Whack
 import com.megaman.maverick.game.entities.explosions.Disintegration
 import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.healthRatio
-import com.megaman.maverick.game.entities.megaman.constants.MegaEnhancement
+import com.megaman.maverick.game.state.MegaEnhancement
 import com.megaman.maverick.game.entities.shooting
 import com.megaman.maverick.game.entities.state.SandReactionComponent
 import com.megaman.maverick.game.entities.state.sandReaction

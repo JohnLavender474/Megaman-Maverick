@@ -2,7 +2,7 @@ package com.megaman.maverick.game.weapons
 
 import com.maverick.game.engine.common.time.TimeMarkedRunnable
 import com.maverick.game.engine.common.time.Timer
-import com.megaman.maverick.game.entities.megaman.constants.MegaChargeStatus
+import com.megaman.maverick.game.weapons.MegaChargeStatus
 
 class BusterCharge(
     private val fullTime: Float,

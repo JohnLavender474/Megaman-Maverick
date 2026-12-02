@@ -8,8 +8,8 @@ import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.items.Life
 import com.megaman.maverick.game.entities.items.WeaponEnergyBulb
-import com.megaman.maverick.game.entities.megaman.constants.MegaHealthTank
-import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
+import com.megaman.maverick.game.state.MegaHealthTank
+import com.megaman.maverick.game.state.MegaHeartTank
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
 import com.megaman.maverick.game.players.PlayerCharacter
 import com.megaman.maverick.game.screens.CoreScreenKeys

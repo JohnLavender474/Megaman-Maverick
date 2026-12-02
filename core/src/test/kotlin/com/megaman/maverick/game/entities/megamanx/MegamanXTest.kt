@@ -33,8 +33,8 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.enemies.MetaWheelF
-import com.megaman.maverick.game.entities.megaman.constants.MegaChargeStatus
-import com.megaman.maverick.game.entities.megaman.constants.MegaEnhancement
+import com.megaman.maverick.game.weapons.MegaChargeStatus
+import com.megaman.maverick.game.state.MegaEnhancement
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.ChargedShot
 import com.megaman.maverick.game.entities.state.*

@@ -43,7 +43,7 @@ import com.megaman.maverick.game.entities.megaman.components.onChangeAnimationKe
 import com.megaman.maverick.game.entities.megaman.components.setAxeThrowAnimationToThrowFrame
 import com.megaman.maverick.game.entities.megaman.components.shouldUpdateAnimation
 import com.megaman.maverick.game.entities.megaman.components.stopWindupNotOfCurrentWeapon
-import com.megaman.maverick.game.entities.megaman.constants.MegaChargeStatus
+import com.megaman.maverick.game.weapons.MegaChargeStatus
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.megaman.handlers.MegamanWeaponsHandler
 import com.megaman.maverick.game.entities.megaman.sprites.amendKey

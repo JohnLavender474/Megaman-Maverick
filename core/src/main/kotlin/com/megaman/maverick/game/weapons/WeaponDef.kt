@@ -2,7 +2,7 @@ package com.megaman.maverick.game.weapons
 
 import com.badlogic.gdx.utils.ObjectSet
 import com.megaman.maverick.game.behaviors.BehaviorType
-import com.megaman.maverick.game.entities.megaman.constants.MegaChargeStatus
+import com.megaman.maverick.game.weapons.MegaChargeStatus
 import com.megaman.maverick.game.players.MegaPlayer
 
 class WeaponAirDash<in O : MegaPlayer>(

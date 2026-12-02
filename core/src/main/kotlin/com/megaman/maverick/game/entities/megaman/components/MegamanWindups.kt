@@ -1,7 +1,7 @@
 package com.megaman.maverick.game.entities.megaman.components
 
 import com.megaman.maverick.game.entities.megaman.Megaman
-import com.megaman.maverick.game.entities.megaman.constants.MegaChargeStatus
+import com.megaman.maverick.game.weapons.MegaChargeStatus
 import com.megaman.maverick.game.entities.state.stunned
 import com.megaman.maverick.game.players.stopWindup
 import com.megaman.maverick.game.players.windups

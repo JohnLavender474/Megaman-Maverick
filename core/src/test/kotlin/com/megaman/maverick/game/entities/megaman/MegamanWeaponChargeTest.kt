@@ -21,8 +21,8 @@ import com.megaman.maverick.game.entities.megaman.components.clearChargeWhenHurt
 import com.megaman.maverick.game.entities.megaman.components.fullyCharged
 import com.megaman.maverick.game.entities.megaman.components.halfCharged
 import com.megaman.maverick.game.entities.megaman.components.stopWindupNotOfCurrentWeapon
-import com.megaman.maverick.game.entities.megaman.constants.MegaChargeStatus
-import com.megaman.maverick.game.entities.megaman.constants.MegaEnhancement
+import com.megaman.maverick.game.weapons.MegaChargeStatus
+import com.megaman.maverick.game.state.MegaEnhancement
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
 import com.megaman.maverick.game.entities.megaman.handlers.MegamanWeaponsHandler

@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.megaman.constants
+package com.megaman.maverick.game.weapons
 
 import com.maverick.game.engine.world.body.*;
 import com.maverick.game.engine.world.collisions.*;

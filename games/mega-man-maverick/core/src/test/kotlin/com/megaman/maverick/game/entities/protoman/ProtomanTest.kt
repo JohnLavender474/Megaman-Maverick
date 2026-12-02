@@ -87,7 +87,7 @@ import com.maverick.game.engine.camera.CameraFollow
 import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.locks.isLocked
 import com.badlogic.gdx.utils.ObjectSet
-import com.megaman.maverick.game.entities.megaman.constants.MegaChargeStatus
+import com.megaman.maverick.game.weapons.MegaChargeStatus
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.maverick.game.engine.common.extensions.objectMapOf
