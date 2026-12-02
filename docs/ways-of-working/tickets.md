@@ -196,9 +196,10 @@ gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=tr
    while the branch has unpushed fixes. The approval covers only the branch that the owner tested. Merge one branch
    at a time.
 2. **Compare with the target.** If the target changed since the branch last took it in, run
-   `git diff --stat <branch>...master`. If the new changes touch the same files or systems as the branch (the same
-   classes, the build files, tests that the branch affects), merge `master` into the branch in its worktree, run the
-   automated checks again, and tell the owner the result. Otherwise skip that merge; CI on `master` catches problems.
+   `git diff --stat <branch>...master`. `master` is protected (owner, 2026-12-02): a pull request merges only when
+   it is up to date with `master` and the CI checks `gradle`, `utils-pytest` and `utils-node` pass. So merge `master`
+   into the branch in its worktree, push, and wait for CI. If the new changes touch the same files or systems as the
+   branch, also run the automated checks locally and tell the owner the result.
 3. **Conflicts and risks.** Before the merge, look at the other active branches again (`git.md`, "Parallel branches").
    - Simple conflicts (the right result is clear from the two sides and keeps the behavior of both: imports,
      independent hunks next to each other, a list that both sides added to, docs): resolve them, and run the automated
@@ -209,7 +210,7 @@ gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=tr
      this merge or depends on behavior that it changes.
 4. **Squash merge** (owner, 2026-11-30): every pull request merges as one squash commit, also when the owner merges
    it on the GitHub page ("Squash and merge"). The one exception is the merge of an item's parent branch into
-   `master`, which uses a merge commit (`git.md`, "Parent branches"). Merge with the pull request's squash merge, not
+   `master`, which uses a merge commit (`git.md`, "Parent branches"). Rebase merge is off. Merge with the pull request's squash merge, not
    a local `git merge --squash`, so that GitHub records the pull request as merged and closes its ticket:
    `gh api $R/pulls/<n>/merge -X PUT -f merge_method=squash -f commit_title='<branch goal> (#<n>)' -f commit_message=@msg.txt`.
    The commit message lists the main changes.
@@ -222,8 +223,8 @@ gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=tr
    exist on `master` after a squash.
 7. **Tickets:** check that the branch ticket is closed. If the item needs no more branches, close the item ticket as
    completed and remove its status label.
-8. **Clean up:** `git worktree remove .worktrees/<branch>`, then `git branch -D <branch>` and
-   `git push origin --delete <branch>` (after a squash, git does not see the branch as merged, so `-d` refuses). If
+8. **Clean up:** `git worktree remove .worktrees/<branch>`, then `git branch -D <branch>` (after a squash, git does
+   not see the branch as merged, so `-d` refuses). GitHub deletes the remote branch at the merge. If
    an empty folder stays behind (Gradle can leave an empty `.gradle` folder), remove it with
    `rmdir .worktrees/<branch>/.gradle .worktrees/<branch>`; `rmdir` removes only empty folders.
 
