@@ -19,6 +19,7 @@ import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.time.TimeMarkedRunnable
 import com.maverick.game.engine.common.time.Timer
+import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
@@ -36,6 +37,7 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.damage.DamageNegotiation
 import com.megaman.maverick.game.damage.IDamageNegotiator
 import com.megaman.maverick.game.damage.SelfSizeDamageNegotiator
 import com.megaman.maverick.game.damage.dmgNeg
@@ -48,7 +50,6 @@ import com.megaman.maverick.game.entities.players.PlayerSabreSlash
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.ChargedShot
 import com.megaman.maverick.game.entities.projectiles.EnemyShot
-import com.megaman.maverick.game.entities.projectiles.ProtoBuster
 import com.megaman.maverick.game.entities.utils.TickFrameDef
 import com.megaman.maverick.game.entities.utils.TickFrames
 import com.megaman.maverick.game.entities.utils.hardMode
@@ -59,6 +60,7 @@ import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.getCenter
 import com.megaman.maverick.game.world.body.isSensing
+import kotlin.reflect.KClass
 import kotlin.math.abs
 
 class Junkroid(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM), IAnimatedEntity, IFaceable {
@@ -110,15 +112,14 @@ class Junkroid(services: MegaServices) : AbstractEnemy(services, size = Size.MED
     override lateinit var facing: Facing
     override val damageNegotiator: IDamageNegotiator = SelfSizeDamageNegotiator(
         this,
-        objectMapOf(
+        objectMapOf<KClass<out IDamagerEntity>, DamageNegotiation?>(
             Bullet::class pairTo dmgNeg(8),
-            ProtoBuster::class pairTo dmgNeg(15),
             ChargedShot::class pairTo dmgNeg { if ((it as ChargedShot).fullyCharged) 30 else 15 },
             PlayerSabreSlash::class pairTo dmgNeg {
                 it as PlayerSabreSlash
                 if (it.fullStrength) 23 else 16
             }
-        )
+        ).also { services.titleEntityRules.addEnemyDamage(this, it) }
     )
 
     private val animations = ObjectMap<String, IAnimation>()

@@ -21,6 +21,8 @@ interface ITitleEntityRules {
 
     fun addBossDamage(out: ObjectMap<KClass<out IDamagerEntity>, DamageNegotiation>)
 
+    fun addEnemyDamage(enemy: AbstractEnemy, out: ObjectMap<KClass<out IDamagerEntity>, DamageNegotiation?>)
+
     fun addSizeDamage(size: Size, out: ObjectMap<KClass<out IDamagerEntity>, DamageNegotiation>)
 
     fun addEnemyItemDrops(out: Array<GamePair<KClass<out MegaGameEntity>, (AbstractEnemy) -> Number>>)

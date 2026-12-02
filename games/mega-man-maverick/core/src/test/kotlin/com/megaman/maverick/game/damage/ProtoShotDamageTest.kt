@@ -1,23 +1,28 @@
 package com.megaman.maverick.game.damage
 
+import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.enums.Size
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.megaman.maverick.game.ConstVals
+import com.megaman.maverick.game.entities.contracts.AbstractEnemy
+import com.megaman.maverick.game.entities.enemies.HoverGunner
+import com.megaman.maverick.game.entities.enemies.Junkroid
 import com.megaman.maverick.game.entities.megamanx.MegamanXSabreMoves
 import com.megaman.maverick.game.entities.players.PlayerSabreSlash
 import com.megaman.maverick.game.entities.protoman.ProtomanSabreMoves
 import com.megaman.maverick.game.entities.projectiles.ProtoBuster
 import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.titles.TestGameTitle
+import com.megaman.maverick.game.titles.MaverickTitle
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.unmockkAll
+import kotlin.reflect.KClass
 
 class ProtoShotDamageTest : DescribeSpec({
 
     afterEach { unmockkAll() }
 
-    val table = SizeDamageTable(TestGameTitle)
+    val table = SizeDamageTable(MaverickTitle)
 
     fun halfChargeDamage(damager: IDamagerEntity) {
         table.get(Size.LARGE, damager) shouldBe 3
@@ -35,6 +40,24 @@ class ProtoShotDamageTest : DescribeSpec({
             table.get(Size.LARGE, slash) shouldBe 12
             table.get(Size.MEDIUM, slash) shouldBe 15
             table.get(Size.SMALL, slash) shouldBe ConstVals.MAX_HEALTH
+        }
+    }
+
+    describe("an X6 enemy with its own damage table") {
+        val services = testServices(titleEntityRules = MaverickTitle)
+
+        fun protoBusterDamageOn(enemy: AbstractEnemy): Int {
+            val out = ObjectMap<KClass<out IDamagerEntity>, DamageNegotiation?>()
+            MaverickTitle.addEnemyDamage(enemy, out)
+            return out[ProtoBuster::class]!!.get(ProtoBuster(services))
+        }
+
+        it("takes the Maverick ProtoBuster damage on a Junkroid") {
+            protoBusterDamageOn(Junkroid(services)) shouldBe 15
+        }
+
+        it("takes the Maverick ProtoBuster damage on a HoverGunner") {
+            protoBusterDamageOn(HoverGunner(services)) shouldBe 30
         }
     }
 

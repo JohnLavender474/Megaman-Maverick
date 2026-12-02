@@ -109,6 +109,11 @@ object TestGameTitle : IGameTitle {
 
     override fun addBossDamage(out: ObjectMap<KClass<out IDamagerEntity>, DamageNegotiation>) = Unit
 
+    override fun addEnemyDamage(
+        enemy: AbstractEnemy,
+        out: ObjectMap<KClass<out IDamagerEntity>, DamageNegotiation?>
+    ) = Unit
+
     override fun addSizeDamage(size: Size, out: ObjectMap<KClass<out IDamagerEntity>, DamageNegotiation>) = Unit
 
     override fun addEnemyItemDrops(out: Array<GamePair<KClass<out MegaGameEntity>, (AbstractEnemy) -> Number>>) {

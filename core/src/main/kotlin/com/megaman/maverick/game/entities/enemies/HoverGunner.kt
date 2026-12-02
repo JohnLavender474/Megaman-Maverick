@@ -38,6 +38,7 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.damage.DamageNegotiation
 import com.megaman.maverick.game.damage.IDamageNegotiator
 import com.megaman.maverick.game.damage.SelfSizeDamageNegotiator
 import com.megaman.maverick.game.damage.dmgNeg
@@ -52,7 +53,6 @@ import com.megaman.maverick.game.entities.players.PlayerSabreSlash
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.ChargedShot
 import com.megaman.maverick.game.entities.projectiles.EnemyShot
-import com.megaman.maverick.game.entities.projectiles.ProtoBuster
 import com.megaman.maverick.game.entities.utils.TickFrameDef
 import com.megaman.maverick.game.entities.utils.TickFrames
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
@@ -61,6 +61,7 @@ import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
+import kotlin.reflect.KClass
 import kotlin.math.abs
 
 class HoverGunner(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), IAnimatedEntity, IFaceable {
@@ -169,15 +170,14 @@ class HoverGunner(services: MegaServices) : AbstractEnemy(services, size = Size.
     override lateinit var facing: Facing
     override val damageNegotiator: IDamageNegotiator = SelfSizeDamageNegotiator(
         this,
-        objectMapOf(
+        objectMapOf<KClass<out IDamagerEntity>, DamageNegotiation?>(
             Bullet::class pairTo dmgNeg(18),
-            ProtoBuster::class pairTo dmgNeg(30),
             ChargedShot::class pairTo dmgNeg(30),
             PlayerSabreSlash::class pairTo dmgNeg {
                 it as PlayerSabreSlash
                 if (it.fullStrength) 30 else 20
             }
-        )
+        ).also { services.titleEntityRules.addEnemyDamage(this, it) }
     )
 
     private val animations = ObjectMap<String, IAnimation>()

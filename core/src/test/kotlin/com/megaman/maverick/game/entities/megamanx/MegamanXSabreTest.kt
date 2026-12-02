@@ -36,7 +36,6 @@ import com.megaman.maverick.game.entities.blocks.SabreBlock
 import com.megaman.maverick.game.entities.bosses.D1000
 import com.megaman.maverick.game.entities.contracts.AbstractHealthEntity
 import com.megaman.maverick.game.entities.enemies.Junkroid
-import com.megaman.maverick.game.entities.projectiles.ProtoBuster
 import com.megaman.maverick.game.entities.enemies.HoverGunner
 import com.megaman.maverick.game.entities.enemies.MetaWheelF
 import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
@@ -702,11 +701,10 @@ class MegamanXSabreTest : DescribeSpec({
             damageOf(junkroid, Bullet(services)) shouldBe 8
         }
 
-        it("keeps the HoverGunner's own slash and ProtoBuster damage") {
+        it("keeps the HoverGunner's own slash damage") {
             val gunner = spawnTarget(HoverGunner(services))
 
             damageOf(gunner, slash()) shouldBe 30
-            damageOf(gunner, ProtoBuster(services)) shouldBe 30
         }
     }
 })
