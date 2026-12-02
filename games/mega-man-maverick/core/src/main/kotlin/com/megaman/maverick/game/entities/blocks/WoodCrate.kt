@@ -58,7 +58,8 @@ import com.megaman.maverick.game.utils.extensions.getRandomPositionInBounds
 import com.megaman.maverick.game.world.body.*
 import kotlin.reflect.KClass
 
-class WoodCrate(services: MegaServices) : Block(services), IFireableEntity, ISpritesEntity, IAudioEntity {
+class WoodCrate(services: MegaServices) : Block(services), IFireableEntity, ISpritesEntity, IAudioEntity,
+    IStopsShotBounce, ISilentSplash {
 
     companion object {
         const val TAG = "WoodCrate"

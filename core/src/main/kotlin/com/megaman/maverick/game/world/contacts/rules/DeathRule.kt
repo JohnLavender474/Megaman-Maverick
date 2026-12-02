@@ -1,12 +1,11 @@
 package com.megaman.maverick.game.world.contacts.rules
 
 import com.maverick.game.engine.damage.IDamageableEntity
-import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.world.body.IFixture
 import com.maverick.game.engine.world.contacts.IContactRule
 import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.entities.contracts.IDestroyedByDeathFixture
 import com.megaman.maverick.game.entities.contracts.IProjectileEntity
-import com.megaman.maverick.game.entities.items.HeartTank
 import com.megaman.maverick.game.world.body.*
 
 object DeathRule : IContactRule {
@@ -27,9 +26,7 @@ object DeathRule : IContactRule {
         when {
             entity is IDamageableEntity && (instant || !entity.invincible) -> otherFixture.depleteHealth()
             entity is IProjectileEntity -> entity.explodeAndDie()
-            deathShouldDestroy(entity) -> entity.destroy()
+            entity is IDestroyedByDeathFixture -> entity.destroy()
         }
     }
-
-    private fun deathShouldDestroy(entity: IGameEntity) = entity is HeartTank
 }

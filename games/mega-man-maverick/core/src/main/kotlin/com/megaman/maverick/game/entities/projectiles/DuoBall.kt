@@ -31,9 +31,8 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.bosses.GutsTank
-import com.megaman.maverick.game.entities.bosses.GutsTankFist
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
+import com.megaman.maverick.game.entities.contracts.IShieldPassThrough
 import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.world.body.*
 
@@ -73,7 +72,8 @@ class DuoBall(services: MegaServices) : AbstractProjectile(services), IAnimatedE
     override fun hitShield(shieldFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
         if (owner == shieldFixture.getEntity()) return
 
-        if (shieldFixture.getEntity() is GutsTankFist && owner is GutsTank) return
+        val shield = shieldFixture.getEntity()
+        if (shield is IShieldPassThrough && shield.letsShotThroughShield(this)) return
 
         bounced++
         if (bounced > BOUNCE_MAX) {

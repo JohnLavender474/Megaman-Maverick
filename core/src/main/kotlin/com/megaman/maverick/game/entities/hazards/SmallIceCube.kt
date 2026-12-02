@@ -49,7 +49,7 @@ import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.*
 
-class SmallIceCube(services: MegaServices) : AbstractProjectile(services), IFreezerEntity {
+class SmallIceCube(services: MegaServices) : AbstractProjectile(services), IFreezerEntity, IPassesThroughAbstractBlocks {
 
     companion object {
         const val TAG = "SmallIceCube"
@@ -161,7 +161,7 @@ class SmallIceCube(services: MegaServices) : AbstractProjectile(services), IFree
 
     override fun shatterAndDie() {
         GameLogger.debug(TAG, "shatterAndDie()")
-        IceShard.spawn5(body.getCenter(), TAG)
+        IceShard.spawn5(body.getCenter(), IceShard.Style.SMALL_CUBE)
         if (owner.asPlayer != null) {
             val explosion = MegaEntityFactory.fetch(IceBombExplosion::class)!!
             explosion.spawn(props(ConstKeys.OWNER pairTo owner, ConstKeys.POSITION pairTo body.getCenter()))

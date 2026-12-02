@@ -41,7 +41,7 @@ One-time scripts (generators, remaps) also go in `temp/`: see `docs/ways-of-work
 
 Where new code goes: a mechanism with no game services goes in `engine`; code that 2 or more games use goes in `core`; content of one game goes in its `games/<game>/core`; launch code goes in `desktop-common`. A game module never depends on another game module.
 
-A game title (`IGameTitle`, `core/.../titles/`) gives a game its save and settings files, its levels (a map of `LevelDefinition` data by name, and hooks that read each level `type`), its screens (`screenFactories`), its screen exits (game complete, after game over, pause exit, settings back), its default start, its entity package roots, its preset backgrounds, its boss fight music and its damage entries (`addPlayerDamage`, `addBossDamage`). See `core/.../titles/README.md`. `MaverickTitle` is in `maverick-core`, `LostMemoriesTitle` in `lost-memories-core`.
+A game title (`IGameTitle`, `core/.../titles/`) gives a game its save and settings files, its levels (a map of `LevelDefinition` data by name, and hooks that read each level `type`), its screens (`screenFactories`), its screen exits (game complete, after game over, pause exit, settings back), its default start, its entity package roots, its preset backgrounds, its boss fight music, its damage entries (`addPlayerDamage`, `addBossDamage`, `addSizeDamage`) and its enemy item drops (`addEnemyItemDrops`). See `core/.../titles/README.md`. `MaverickTitle` is in `maverick-core`, `LostMemoriesTitle` in `lost-memories-core`.
 
 Versions are in `gradle.properties` (`projectVersion` for Maverick, `lostMemoriesVersion`, `kotlinVersion`, `gdxVersion`). The JVM target is 17.
 

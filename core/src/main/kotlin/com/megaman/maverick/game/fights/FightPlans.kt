@@ -8,7 +8,6 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.assets.IMusicAsset
 import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.entities.bosses.D1000
-import com.megaman.maverick.game.entities.bosses.GutsTank
 
 object FightPlans {
 
@@ -20,7 +19,6 @@ object FightPlans {
     ): FightPlan {
         val music = when (bossName) {
             D1000.TAG -> MusicAsset.MMX6_D1000_MUSIC
-            GutsTank.TAG -> MusicAsset.MMX6_SIGMA_2_BATTLE_INTRO_MUSIC
             else -> {
                 val finalMusic = titleFinalBossFightMusic.get(bossName)
                 if (finalMusic != null) return finalBossPlan(finalMusic)

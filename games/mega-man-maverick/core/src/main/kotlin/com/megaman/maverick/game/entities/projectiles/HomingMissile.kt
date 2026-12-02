@@ -38,7 +38,6 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.damage.StandardDamageNegotiator
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.contracts.IHealthEntity
@@ -166,7 +165,7 @@ class HomingMissile(services: MegaServices) : AbstractProjectile(services), IHea
     override fun takeDamageFrom(damager: IDamagerEntity): Boolean {
         GameLogger.debug(TAG, "takeDamageFrom(): damager=$damager")
 
-        val damage = StandardDamageNegotiator.get(Size.SMALL, damager)
+        val damage = services.sizeDamage.get(Size.SMALL, damager)
         translateHealth(-damage)
 
         damageTimer.reset()

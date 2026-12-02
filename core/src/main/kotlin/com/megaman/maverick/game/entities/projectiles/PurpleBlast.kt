@@ -36,12 +36,13 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
+import com.megaman.maverick.game.entities.contracts.IExplodesMet
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 
-class PurpleBlast(services: MegaServices) : AbstractProjectile(services), IAnimatedEntity, IFaceable {
+class PurpleBlast(services: MegaServices) : AbstractProjectile(services), IAnimatedEntity, IFaceable, IExplodesMet {
 
     companion object {
         const val TAG = "PurpleBlast"

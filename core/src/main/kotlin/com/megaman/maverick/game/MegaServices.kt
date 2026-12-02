@@ -1,17 +1,22 @@
 package com.megaman.maverick.game
 
 import com.badlogic.gdx.assets.AssetManager
+import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.OrderedMap
 import com.badlogic.gdx.utils.Queue
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.camera.CameraController
 import com.maverick.game.engine.camera.ICameraView
 import com.maverick.game.engine.common.interfaces.Updatable
+import com.maverick.game.engine.common.objects.GamePair
 import com.maverick.game.engine.common.random.GameRandom
 import com.maverick.game.engine.events.EventsManager
 import com.maverick.game.engine.groups.GroupsSystem
 import com.megaman.maverick.game.audio.MegaAudioManager
+import com.megaman.maverick.game.damage.SizeDamageTable
 import com.megaman.maverick.game.entities.EntityClassResolver
+import com.megaman.maverick.game.entities.contracts.AbstractEnemy
+import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.levels.LevelState
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
@@ -20,6 +25,7 @@ import com.megaman.maverick.game.state.GameSettings
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.state.SessionRules
 import com.megaman.maverick.game.titles.ITitleEntityRules
+import kotlin.reflect.KClass
 
 class MegaServices(
     val engine: GameEngine,
@@ -41,4 +47,10 @@ class MegaServices(
     val random: GameRandom,
     val entityClassResolver: EntityClassResolver,
     val titleEntityRules: ITitleEntityRules
-)
+) {
+
+    val sizeDamage = SizeDamageTable(titleEntityRules)
+
+    val enemyItemDrops = Array<GamePair<KClass<out MegaGameEntity>, (AbstractEnemy) -> Number>>()
+        .also { titleEntityRules.addEnemyItemDrops(it) }
+}

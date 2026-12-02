@@ -11,7 +11,6 @@ import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.extensions.getTextureAtlas
-import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.extensions.orderedMapOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
@@ -45,7 +44,6 @@ import com.megaman.maverick.game.controllers.SelectButtonAction
 import com.megaman.maverick.game.entities.bosses.GutsTank
 import com.megaman.maverick.game.entities.contracts.IScalableGravityEntity
 import com.megaman.maverick.game.entities.contracts.ITeleporterEntity
-import com.megaman.maverick.game.entities.enemies.SpringHead
 import com.megaman.maverick.game.entities.megaman.behaviors.*
 import com.megaman.maverick.game.entities.megaman.components.*
 import com.megaman.maverick.game.entities.megaman.constants.MegaChargeStatus
@@ -430,8 +428,7 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
 
     override fun defineKnockbackComponent() = KnockbackComponent(
         MegamanValues.DMG_X * ConstVals.PPM,
-        MegamanValues.DMG_Y * ConstVals.PPM,
-        objectSetOf(SpringHead::class)
+        MegamanValues.DMG_Y * ConstVals.PPM
     )
 
     override fun defineStunComponent() = StunComponent(

@@ -355,7 +355,7 @@ class Cactus(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity,
             GameLogger.debug(TAG, "onChangeState(): spawn needles")
             spawnNeedles()
         } else if (previous == CactusState.FROZEN) {
-            IceShard.spawn5(body.getCenter(), SmallIceCube.TAG)
+            IceShard.spawn5(body.getCenter(), IceShard.Style.SMALL_CUBE)
             damageTimer.reset()
         }
     }

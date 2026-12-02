@@ -17,7 +17,6 @@ import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.enums.ProcessState
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.getTextureAtlas
-import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.extensions.orderedMapOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
@@ -47,7 +46,6 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.entities.blocks.Block
-import com.megaman.maverick.game.entities.enemies.SpringHead
 import com.megaman.maverick.game.entities.megaman.constants.MegaChargeStatus
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.state.*
@@ -331,8 +329,7 @@ class MegamanX(services: MegaServices) : MegaPlayer(services), ISpritesEntity, I
 
     override fun defineKnockbackComponent() = KnockbackComponent(
         MegamanXValues.KNOCKBACK_X * ConstVals.PPM,
-        MegamanXValues.KNOCKBACK_Y * ConstVals.PPM,
-        objectSetOf(SpringHead::class)
+        MegamanXValues.KNOCKBACK_Y * ConstVals.PPM
     )
 
     override fun defineStunComponent() = StunComponent(
