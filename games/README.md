@@ -72,19 +72,22 @@ into `engine` piece by piece, when its services and its closed enums open per ga
 - `maverick-core` uses the packages of `core` (`com.megaman.maverick.game.*`). A class moved between the two modules
   keeps its package, so a TMX object name still resolves.
 - Some Maverick-only content is still in `core`, because shared code refers to it. A group moves to `maverick-core`
-  when its last edge from shared code is gone. The groups (state of branch `185c`, 2026-11-24):
+  when its last edge from shared code is gone. The groups (state of branch `194c`, 2026-12-02):
 
   | Edge: the shared code that keeps it | Examples | Recommendation |
   |---|---|---|
-  | TMX object names in the shared maps, and what these classes reach (`AbstractBlock`, `HealthBulb`, `Bullet`, `ChargedShot`, the `D1000` parts) | `Block`, `Gate`, `D1000Core`, `SpringHead` | Keep: genre parts of two titles |
-  | Lost Memories mock entities and screens | `GutsTank`, `WoodCrate` | Keep: shared by design |
-  | `MegaPlayer`, `Megaman`, the Megaman weapons, `Protoman` | `PreciousWoman`, `RodentMan`, `IceBlock` | Design choice: a weapon definition per title, or `Megaman` as Maverick content |
-  | `AbstractEnemy` (drops, effects) | `Life`, `WeaponEnergyBulb`, `ReactorMan` | Keep the drops |
-  | `PlayerDamageNegotiator`, `StandardDamageNegotiator` | `Laser`, `Needle`, `LampeonBullet` | Keep; a cut of the static `StandardDamageNegotiator.get` needs a registry or a services parameter |
+  | TMX object names in the shared maps, and what these classes reach (`AbstractBlock`, `HealthBulb`, `Bullet`, `ChargedShot`, the `D1000` parts) | `Block`, `Gate`, `D1000Core` | Keep: genre parts of two titles |
+  | Lost Memories mock entities and screens | `GutsTank` | Keep: shared by design |
+  | `MegaPlayer`, `Megaman`, the Megaman weapons, `Protoman` | `PreciousWoman`, `RodentMan`, `SmallIceCube` | Item `194b` (#453): `Megaman` becomes Maverick content behind a roster hook |
+  | Items (`AbstractEnemy` drops, `HeartTank`, the energy items) | `Life`, `WeaponEnergyBulb` | Item `194e` (#462): one `Item` class with an `ItemDef` per game |
   | Contact rules, collisions, the host, the level screen, `AbstractBoss` | `PushableBlock`, `Cart`, `CameraEdgeBlock`, `Explosion` | Keep: genre parts |
   | `MaverickLevels`, `MaverickLevelTypes`, `MaverickLevelRegistry`, `ScreenEnum`, `RobotMasterLevelOnCompletion` | `Megaman`, `AbstractItem` and `HeartTank` compare the current level with `MOON_MAN` or `DESERT_MAN`; `MegamanLoadout` maps levels to weapons | A level property (for example a gravity scale on `LevelDefinition`) in place of the comparisons, then move the levels |
 
-  The next step with a real gain is the design choice on `Megaman` and its weapons. Old branch notes, for history:
+  Item `194c` (#452) cut the damage tables, the enemy drops, `DeathRule`, `FightPlans` and the class checks in shared
+  hubs: the title adds its entries (`ITitleEntityRules`) or the Maverick class has a marker interface. The
+  Maverick-only entities that no shared code named any more moved to `maverick-core`.
+
+  Old branch notes, for history:
   [NOTES.md of `185c`](https://github.com/JohnLavender474/Megaman-Maverick/blob/f7a57753b/docs/mega-refactor/items/185-second-title/branches/mega-refactor-185c-games-layout/docs/NOTES.md).
 - The host class is still `MegamanMaverickGame` for every game (item `001b`).
 

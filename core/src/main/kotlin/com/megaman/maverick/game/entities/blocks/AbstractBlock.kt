@@ -30,11 +30,13 @@ open class AbstractBlock(services: MegaServices) : Block(services) {
             { entity, _ -> entity is IPassesThroughAbstractBlocks }
     }
 
+    private val blockFilters = ObjectSet<String>()
+
     override fun onSpawn(spawnProps: Properties) {
         spawnProps.put(ConstKeys.FRICTION_X, 0f)
         spawnProps.put(ConstKeys.FRICTION_Y, 0f)
         spawnProps.put(ConstKeys.FIXTURE_LABELS, FIXTURE_LABELS)
-        val blockFilters = ObjectSet<String>()
+        blockFilters.clear()
         (spawnProps.get(ConstKeys.BLOCK_FILTERS) as? String)
             ?.split(",")
             ?.map { it.trim() }

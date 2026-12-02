@@ -153,19 +153,19 @@ abstract class AbstractEnemy(
                 if (dropItemOnDeath && !body.isSensing(BodySense.BODY_TOUCHING_BLOCK)) {
                     val drops = services.enemyItemDrops
                     services.random.shuffle(drops)
-                    drops.any { (type, chanceFunction) ->
+                    for (i in 0 until drops.size) {
+                        val (type, chanceFunction) = drops[i]
                         val random = services.random.nextInt(0, 100)
                         val chance = chanceFunction.invoke(this)
                         if (random <= chance.toInt()) {
                             val position = body.getCenter()
                             val large = services.random.nextInt(0, 100) <= LARGE_ITEM_CHANCE
                             val entity = MegaEntityFactory.fetch(type)!!
-                            return@any entity.spawn(
-                                props(ConstKeys.LARGE pairTo large, ConstKeys.POSITION pairTo position)
-                            )
+                            if (entity.spawn(
+                                    props(ConstKeys.LARGE pairTo large, ConstKeys.POSITION pairTo position)
+                                )
+                            ) break
                         }
-
-                        return@any false
                     }
                 }
             }
