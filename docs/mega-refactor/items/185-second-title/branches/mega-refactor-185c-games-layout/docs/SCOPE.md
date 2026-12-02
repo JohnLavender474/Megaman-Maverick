@@ -1,72 +1,124 @@
 # Scope: mega-refactor-185c-games-layout
 
-What this branch changes and why, and its contract. Write this file after the scan and before
-`BRIEF.src.html`. This is Claude's record. The owner approves the brief, not this file. If the scope
-changes later, update this file and the brief, and ask the owner again.
-
-- Status: draft
-- Approved: <date, or "no">
+- Status: approved
+- Approved: 2026-11-24 (owner request plus `/go-with-recs`; no HTML brief, as `185a`)
 
 ## Goal
 
+Reach the layout `engine/`, `core/`, `games/mega-man-maverick/`, `games/mega-man-x-lost-memories/`, and make
+"Mega Man X: Lost Memories" a fully playable mock game: splash screen, title menu, level picker, 3 levels (the X6
+intro unchanged, plus 2 mock levels with temporary enemies, hazards, gimmicks and bosses). Mega Man Maverick keeps
+all its behavior. The docs agree with the code, and a doc says how to add a third game.
+
 ## Item
 
-The item (`ITEMS.md` ID) and the parts of its `ITEM.md` that this branch takes, copied here in full.
+Item `185`, `ITEM.md` "Order" steps 2 to 4, the parts of step 5 that the mock game needs, and step 6 (decisions of
+2026-11-24 in `ITEM.md`).
 
 ## Current state
 
-What the scan found: the classes, call sites, events and data involved, how they connect, and
-their problems. Use `file_path:line` references.
+Research of 2026-11-24 in the item `NOTES.md` ("Research of 2026-11-24"). In short:
+
+- Screens: keys are `String`; `IGameTitle.registerScreens` runs after the 17 Maverick `screens.put` lines
+  (`MegamanMaverickGame.kt:500-520`).
+- Levels: closed `enum LevelDefinition`, typed into `startLevel`, `LevelState`, `GameState`, launch options and the
+  asset queue. Level exits return `ScreenEnum` or hard-code Maverick screens; LM patches them with `redirectScreen`.
+- Spawn names: one package prefix (`EntityType.kt:19-24`), 5 resolve sites.
+- Fight plans: closed `when` that throws (`FightPlans.kt:31-41`).
+- Audio: maps keyed by `SoundAsset`/`MusicAsset` (`MegaAudioManager.kt:17`).
+- Tests: smoke and constructor tests scan only the `core` entities package.
+- X6 intro: a Maverick extra level (`LevelDefinition.kt:294`, listed by `ExtrasScreen`), so its content is shared.
 
 ## In scope
 
+1. Level registry per title (`ILevelDef`, `IGameTitle.levels`); `LevelDefinition` implements it.
+2. Level exits as screen keys (`String`) with title hooks; Maverick screens registered by `MaverickTitle`.
+3. Launch options resolve `--level` and `--screen` against the title.
+4. Spawn names resolve against package roots per title.
+5. Fight plans: a title can add plans for its bosses.
+6. Audio keyed by `IAsset`; a title can add assets to the startup queue.
+7. Smoke and constructor tests scan each game module.
+8. Lost Memories: title menu, level picker, 2 mock levels and their mock entities, 3 levels in its registry.
+9. Step 6: Maverick-only code moves to `games/mega-man-maverick/` (`core` and `desktop` modules); `lwjgl3` becomes
+   `games/mega-man-maverick/desktop`. What shared code still references stays in `core`, with a list in `NOTES.md`.
+10. Docs: root `CLAUDE.md`, `README.md`, a `games/README.md` that explains the multi-game setup and how to add a game.
+
 ## Out of scope
+
+- New art. The mock content reuses existing sprites and tilesets (`art.md`: art has its own items).
+- The host contract `001b` (the game class stays `MegamanMaverickGame` for both titles).
+- Moving X content out of `core` (Maverick lists `X6_INTRO`).
+- A re-pack of the mixed atlases.
 
 ## Affected areas and risks
 
-The files and systems this branch touches, and what could break.
+- `MegamanMaverickGame`, `MegaLevelScreen`, `GameState`, `LevelState`, launch options, the audio manager, the
+  layer builders, the entity factory, the Gradle build, CI, run and build scripts.
+- Risk: a Maverick screen flow changes (next screen after a level, game over, pause exit).
+- Risk: a class moved to the Maverick module stops resolving from TMX, or loses smoke coverage.
+- Risk: merges of other active branches after the move (renamed paths).
 
 ## Overlap with other branches
 
-## Objective check
+See `NOTES.md`.
 
-The always-on rules in `objectives/README.md` and the rules of the linked objectives that this branch
-can affect. Effect: `helps`, `no effect`, `waiting` or `conflict`. A conflict goes to the owner before
-approval.
+## Objective check
 
 | Rule | Effect | Note |
 |------|--------|------|
+| `O1-R5` a new API has a production caller | helps | Each new title hook has the LM or Maverick title as caller |
+| `O7-R1` content from data / names | helps | Spawn names per title |
+| `O8` characters and modes | helps | A title chooses its levels and characters |
+| `O2-R2` random calls through the engine | no effect | Mock entities use the engine random |
 
 ## Open questions
 
-## Steps
-
-Only for a small branch (see "Planning" in `docs/mega-refactor/CLAUDE.md`). Other branches use `PLAN.md`.
+None. Decisions in `NOTES.md`.
 
 # Contract
 
-The behavior that this branch changes on purpose, the behavior that it must not change, and how to
-check them. Do the checks before the branch merges, and write the result in the branch process log.
-
 ## Automated checks
 
-- [ ] `./gradlew engine:test` passes.
-- [ ] `./gradlew core:test` passes.
-- [ ] `./gradlew core:smokeTest` passes.
-- [ ] `./gradlew lwjgl3:jar` builds.
-- [ ] The review before the play test (see `docs/mega-refactor/CLAUDE.md`) finds that every
-  manual check compiles, launches and runs as written. No game launch.
+- [ ] `./gradlew engine:test core:test core:smokeTest maverick-core:test maverick-core:smokeTest lost-memories-core:test lost-memories-core:smokeTest maverick-desktop:jar lost-memories-desktop:jar detektMain core:verifyRandomRule` passes.
+- [ ] The smoke and constructor tests cover the entities of each game module.
+- [ ] The review before the play test finds that every manual check compiles, launches and runs as written. No game
+  launch.
 
 ## Manual playthrough
 
-| Level | What to check |
-|-------|---------------|
+Run from the worktree. Experimental checks (Lost Memories) first, then control checks (Maverick).
+
+1. `./run-mega-man-x-lost-memories-alpha.sh`: splash, then the title menu (START, KEYBOARD SETTINGS, CONTROLLER
+   SETTINGS, EXIT), then START opens the level picker with INTRO STAGE, RUINED HIGHWAY, FACTORY. Settings BACK
+   returns to the title menu.
+2. `./run-mega-man-x-lost-memories-alpha.sh --level LM_MOCK_1 --room collapse`: X in the Ruined Highway: a walker,
+   flyers, a flame jet, falling platforms over the pit.
+3. `./run-mega-man-x-lost-memories-alpha.sh --level LM_MOCK_1 --room gate_hall --heartTanks all --healthTanks all`:
+   boss gate, `MockBossA` intro and fight with music; after the defeat, the level picker shows RUINED HIGHWAY as
+   CLEAR.
+4. `./run-mega-man-x-lost-memories-alpha.sh --level LM_MOCK_2 --room shaft`: Factory: bounce pads up the shaft, a
+   turret; the next room `gates` holds hoppers, electric gates and turrets.
+5. `./run-mega-man-x-lost-memories-alpha.sh --level LM_MOCK_2 --room pre_boss --heartTanks all --healthTanks all`:
+   `MockBossB` fight; after the defeat, back to the level picker.
+6. `./run-mega-man-x-lost-memories-alpha.sh --level X6_INTRO --room room2`: the X6 intro and the D-1000 fight as
+   today; at the end, back to the level picker.
+7. `./run-mega-man-x-lost-memories-alpha.sh --level LM_MOCK_1 --room start`: pause, EXIT: back to the level picker. Die until
+   game over: the level picker, never a Maverick screen.
+8. `./run-mega-man-maverick-alpha.sh`: logo, main menu, save, difficulty, level select, a robot master stage
+   intro, as today.
+9. `./run-mega-man-maverick-alpha.sh --level DESERT_MAN --room room6`: sand, enemies, decorations and
+   backgrounds as today.
+10. `./run-mega-man-maverick-alpha.sh --level REACTOR_MAN --room room14 --heartTanks all --healthTanks all`: the boss gate;
+    the boss takes damage from the buster and from weapons as today; after the defeat, the get-weapon screen.
+11. `./run-mega-man-maverick-alpha.sh --screen EXTRAS_SCREEN`: the X6 intro from the extras screen; pause, EXIT:
+    the save screen, then EXTRAS MENU, as today.
 
 ## Behaviors to check
 
-Behaviors that are not tied to one level, for example the pause menu, death and respawn, game
-over, or the save state.
+- Pause menu exit, game over and the ending in each title go to that title's screens.
+- The save file of each title holds only its own levels.
 
 ## Intended changes
 
-Gameplay changes that this branch makes on purpose. Leave empty if there are none.
+- Lost Memories gets a title menu, a level picker and 2 mock levels; the X6 intro ends at its level picker.
+- No intended change to Maverick.

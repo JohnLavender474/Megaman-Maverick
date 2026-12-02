@@ -13,7 +13,6 @@ import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
-import com.megaman.maverick.game.screens.ScreenEnum
 import com.megaman.maverick.game.utils.extensions.setToDefaultPosition
 
 class GameOverScreen(private val game: MegamanMaverickGame): BaseScreen(), Initializable {
@@ -83,7 +82,7 @@ class GameOverScreen(private val game: MegamanMaverickGame): BaseScreen(), Initi
         }
 
         if (game.players.menuInput.isJustReleased(MegaControllerButton.START))
-            game.setCurrentScreen(ScreenEnum.SAVE_GAME_SCREEN.name)
+            game.setCurrentScreen(game.params.title.screenAfterGameOver)
     }
 
     override fun draw(drawer: Batch) {

@@ -95,7 +95,7 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
 
             val clazz: KClass<out MegaGameEntity>
             try {
-                clazz = MegaEntityFactory.getEntityClass(entityType, name)
+                clazz = game.services.entityClassResolver.resolve(entityType, name)
             } catch (e: Exception) {
                 GameLogger.error(
                     TAG, "Failed to create spawner for entity: name=${name}, layer.name=${layer.name}", e

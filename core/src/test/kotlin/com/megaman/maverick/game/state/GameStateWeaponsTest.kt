@@ -1,12 +1,13 @@
 package com.megaman.maverick.game.state
 
+import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevelRegistry
+import com.megaman.maverick.game.levels.MaverickLevels
+import com.megaman.maverick.game.players.PlayerCharacter
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
-import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
-import com.megaman.maverick.game.players.PlayerCharacter
 
 class GameStateWeaponsTest : DescribeSpec({
 
@@ -14,7 +15,7 @@ class GameStateWeaponsTest : DescribeSpec({
 
     fun owned() = MEGAMAN_LOADOUT.weapons.filter { state.ownsWeapon(PlayerCharacter.MEGAMAN, it) }.toSet()
 
-    beforeEach { state = GameState() }
+    beforeEach { state = GameState(MaverickLevelRegistry) }
 
     describe("owned weapons") {
         it("are only the buster in a new state") {
@@ -22,31 +23,31 @@ class GameStateWeaponsTest : DescribeSpec({
         }
 
         it("get the reward weapons when a level is completed, and lose them when it is removed") {
-            state.addLevelCompleted(LevelDefinition.MOON_MAN)
+            state.addLevelCompleted(MaverickLevels.MOON_MAN)
             owned() shouldBe setOf(MegamanWeapons.MEGA_BUSTER, MegamanWeapons.MOON_SCYTHES, MegamanWeapons.RUSH_JET)
 
-            state.removeLevelCompleted(LevelDefinition.MOON_MAN)
+            state.removeLevelCompleted(MaverickLevels.MOON_MAN)
             owned() shouldBe setOf(MegamanWeapons.MEGA_BUSTER)
         }
 
         it("give each robot master level its reward") {
-            val rewards = LevelDefinition.entries.associateWith { MEGAMAN_LOADOUT.rewardsFor(it).toList() }
+            val rewards = MaverickLevels.all.values().associateWith { MEGAMAN_LOADOUT.rewardsFor(it).toList() }
                 .filterValues { it.isNotEmpty() }
             rewards shouldBe mapOf(
-                LevelDefinition.MOON_MAN to listOf(MegamanWeapons.MOON_SCYTHES, MegamanWeapons.RUSH_JET),
-                LevelDefinition.PRECIOUS_WOMAN to listOf(MegamanWeapons.PRECIOUS_GUARD),
-                LevelDefinition.INFERNO_MAN to listOf(MegamanWeapons.INFERNAL_BARRAGE),
-                LevelDefinition.GLACIER_MAN to listOf(MegamanWeapons.FRIGID_SHOT),
-                LevelDefinition.TIMBER_WOMAN to listOf(MegamanWeapons.AXE_SWINGER),
-                LevelDefinition.DESERT_MAN to listOf(MegamanWeapons.NEEDLE_SPIN),
-                LevelDefinition.RODENT_MAN to listOf(MegamanWeapons.RODENT_CLAWS),
-                LevelDefinition.REACTOR_MAN to listOf(MegamanWeapons.REACTOR_SHOT)
+                MaverickLevels.MOON_MAN to listOf(MegamanWeapons.MOON_SCYTHES, MegamanWeapons.RUSH_JET),
+                MaverickLevels.PRECIOUS_WOMAN to listOf(MegamanWeapons.PRECIOUS_GUARD),
+                MaverickLevels.INFERNO_MAN to listOf(MegamanWeapons.INFERNAL_BARRAGE),
+                MaverickLevels.GLACIER_MAN to listOf(MegamanWeapons.FRIGID_SHOT),
+                MaverickLevels.TIMBER_WOMAN to listOf(MegamanWeapons.AXE_SWINGER),
+                MaverickLevels.DESERT_MAN to listOf(MegamanWeapons.NEEDLE_SPIN),
+                MaverickLevels.RODENT_MAN to listOf(MegamanWeapons.RODENT_CLAWS),
+                MaverickLevels.REACTOR_MAN to listOf(MegamanWeapons.REACTOR_SHOT)
             )
         }
 
         it("keep the weapons that a level override added when reset removes the levels") {
             state.addWeapon(PlayerCharacter.MEGAMAN, MegamanWeapons.FRIGID_SHOT)
-            state.addLevelCompleted(LevelDefinition.DESERT_MAN)
+            state.addLevelCompleted(MaverickLevels.DESERT_MAN)
 
             state.reset()
 
@@ -55,7 +56,7 @@ class GameStateWeaponsTest : DescribeSpec({
 
         it("keep only the buster and the level rewards after clearWeapons") {
             state.addWeapon(PlayerCharacter.MEGAMAN, MegamanWeapons.FRIGID_SHOT)
-            state.addLevelCompleted(LevelDefinition.DESERT_MAN)
+            state.addLevelCompleted(MaverickLevels.DESERT_MAN)
 
             state.clearWeapons()
 
@@ -64,7 +65,7 @@ class GameStateWeaponsTest : DescribeSpec({
         }
 
         it("give a completed level's reward only to the character whose loadout has it") {
-            state.addLevelCompleted(LevelDefinition.DESERT_MAN)
+            state.addLevelCompleted(MaverickLevels.DESERT_MAN)
 
             state.ownsWeapon(PlayerCharacter.MEGAMAN, MegamanWeapons.NEEDLE_SPIN) shouldBe true
             state.ownsWeapon(PlayerCharacter.X, MegamanWeapons.NEEDLE_SPIN) shouldBe false
@@ -90,12 +91,12 @@ class GameStateWeaponsTest : DescribeSpec({
         }
 
         it("come back from the save string through the levels completed, and are not in it") {
-            state.addLevelCompleted(LevelDefinition.GLACIER_MAN)
+            state.addLevelCompleted(MaverickLevels.GLACIER_MAN)
             state.addWeapon(PlayerCharacter.MEGAMAN, MegamanWeapons.AXE_SWINGER)
             val saved = state.toString()
             saved shouldBe "GLACIER_MAN;;;;0;NORMAL"
 
-            val loaded = GameState()
+            val loaded = GameState(MaverickLevelRegistry)
             loaded.fromString(saved)
 
             MEGAMAN_LOADOUT.weapons.filter { loaded.ownsWeapon(PlayerCharacter.MEGAMAN, it) }.toSet() shouldBe

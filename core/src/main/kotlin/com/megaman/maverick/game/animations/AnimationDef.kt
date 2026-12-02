@@ -4,11 +4,11 @@ import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.extensions.gdxFilledArrayOf
 
 data class AnimationDef(
-    internal val rows: Int,
-    internal val cols: Int,
-    internal val durations: Array<Float>,
-    internal val loop: Boolean = true,
-    internal val reverse: Boolean = false
+    val rows: Int,
+    val cols: Int,
+    val durations: Array<Float>,
+    val loop: Boolean = true,
+    val reverse: Boolean = false
 ) {
 
     constructor(

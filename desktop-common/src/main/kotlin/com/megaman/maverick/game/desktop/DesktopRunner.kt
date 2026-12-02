@@ -16,11 +16,15 @@ import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.state.Performance
 import com.megaman.maverick.game.MegamanMaverickGame.RunType
 import com.megaman.maverick.game.MegamanMaverickGameParams
-import com.megaman.maverick.game.levels.LevelDefinition
 import com.megaman.maverick.game.titles.IGameTitle
 import kotlin.system.exitProcess
 
-class DesktopGame(val windowTitle: String, val windowIconPath: String, val title: IGameTitle)
+class DesktopGame(
+    val windowTitle: String,
+    val windowIconPath: String,
+    val title: IGameTitle,
+    val testRunLevel: String? = null
+)
 
 // Please note that on macOS your application needs to be started with the -XstartOnFirstThread JVM argument
 object DesktopRunner {
@@ -77,8 +81,9 @@ object DesktopRunner {
         val runType = parseEnumOption<RunType>("--runType", appArgs.runType, errors)
         val performance = parseEnumOption<Performance>("--performance", appArgs.performance, errors)
 
-        val level =
-            if (runType == RunType.TEST && appArgs.level.isNullOrBlank()) LevelDefinition.TEST_1.name else appArgs.level
+        val testRun = runType == RunType.TEST && appArgs.level.isNullOrBlank()
+        if (testRun && game.testRunLevel == null) errors.add("--runType test: this game has no test level")
+        val level = if (testRun) game.testRunLevel else appArgs.level
         val launchOptions = LaunchOptions(
             screen = appArgs.screen,
             level = level,
@@ -96,7 +101,7 @@ object DesktopRunner {
             difficulty = appArgs.difficulty,
             randSeed = appArgs.randSeed ?: System.currentTimeMillis().toString()
         )
-        errors.addAll(resolveLaunchOptions(launchOptions).errors)
+        errors.addAll(resolveLaunchOptions(launchOptions, game.title).errors)
 
         if (errors.isNotEmpty() || runType == null || performance == null) {
             errors.forEach { System.err.println("[Application] $it") }

@@ -1,0 +1,10 @@
+blocks.MockFallingPlatform: MockFallingPlatform,Block
+bosses.MockBossA: MockBossA
+bosses.MockBossB: MockBossB
+enemies.MockFlyer: MockFlyer
+enemies.MockHopper: MockHopper
+enemies.MockTurret: MockTurret
+enemies.MockWalker: MockWalker
+hazards.MockElectricGate: MockElectricGate
+hazards.MockFlameJet: MockFlameJet
+special.MockBouncePad: MockBouncePad

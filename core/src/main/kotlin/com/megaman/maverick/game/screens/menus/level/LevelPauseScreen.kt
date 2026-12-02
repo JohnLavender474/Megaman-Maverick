@@ -43,7 +43,6 @@ import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
 import com.megaman.maverick.game.weapons.WeaponDef
 import com.megaman.maverick.game.entities.translateHealth
-import com.megaman.maverick.game.screens.ScreenEnum
 import com.megaman.maverick.game.screens.menus.MegaMenuScreen
 import com.megaman.maverick.game.screens.utils.Fade
 import com.megaman.maverick.game.screens.utils.Fade.FadeType
@@ -329,10 +328,8 @@ class LevelPauseScreen(game: MegamanMaverickGame) :
                             override fun onSelect(delta: Float): Boolean {
                                 GameLogger.debug(TAG, "exit button: onSelect()")
 
-                                // the player can always exit an extra level or a test level
-                                if (game.levelState.isInExtraLevel || game.levelState.isInTestLevel ||
-                                    game.gameState.isLevelCompleted(game.levelState.currentLevel!!)
-                                ) {
+                                val level = game.levelState.currentLevel!!
+                                if (game.params.title.canAlwaysExit(level) || game.gameState.isLevelCompleted(level)) {
                                     game.audio.playSound(SoundAsset.SELECT_PING_SOUND, false)
                                     game.audio.fadeOutMusic(EXIT_DUR)
                                     exiting = true
@@ -459,7 +456,7 @@ class LevelPauseScreen(game: MegamanMaverickGame) :
         if (exiting) {
             fadeout.update(delta)
             if (fadeout.isJustFinished()) game.runQueue.addLast {
-                game.setCurrentScreen(ScreenEnum.SAVE_GAME_SCREEN.name)
+                game.setCurrentScreen(game.params.title.screenOnLevelExit)
             }
             return
         }
