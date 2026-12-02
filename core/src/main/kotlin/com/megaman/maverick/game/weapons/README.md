@@ -53,7 +53,7 @@ val SPARK_SHOT = WeaponDef<MegaPlayer>(id = "spark_shot", cooldown = 0.25f, fire
 val SOME_LOADOUT = CharacterLoadout<SomePlayer>(
     character = PlayerCharacter.SOME_PLAYER,
     looksInSelectOrder = orderedMapOf(SPARK_SHOT pairTo sparkShotLookOfSomePlayer),
-    rewards = objectMapOf(LevelDefinition.SOME_LEVEL pairTo gdxArrayOf(SPARK_SHOT))
+    rewards = objectMapOf(SomeLevels.SOME_LEVEL pairTo gdxArrayOf(SPARK_SHOT))
 )
 ```
 

@@ -4,7 +4,7 @@ Read this file before you change gameplay that the owner play-tests in rounds (a
 
 - **Iterate fast; test when the design is final.** While the owner play-tests and changes a moveset or a feel (a
   boss's attacks, timings, motion), each round is: change the production code and hand it back for
-  play. Do not run Gradle (not even `lwjgl3:jar`): the run scripts (`./gradlew lwjgl3:run`) compile the change when
+  play. Do not run Gradle (not even `maverick-desktop:jar`): the run scripts (`./gradlew maverick-desktop:run`) compile the change when
   the owner launches, so a build of your own only adds a wait. Do not write new unit tests, run mutation checks,
   update broken tests or dispatch review agents in these rounds. Small changes are made directly, not through an agent.
   When the owner says the moveset is final, do one pass: tests for the final design, mutation checks, the full
@@ -16,7 +16,8 @@ Read this file before you change gameplay that the owner play-tests in rounds (a
   boss change was too slow.)
 
 - **No JAR build during a play test round.** After the play checks are handed over, a fix runs only the unit tests
-  (`engine:test`, `core:test`), and only when the owner says no game runs from the worktree. Do not run `lwjgl3:jar`:
+  (`engine:test`, `core:test`, and the `test` of the game module), and only when the owner says no game runs from the
+  worktree. Do not run a jar task (`maverick-desktop:jar`, `lost-memories-desktop:jar`):
   the owner's next launch compiles the change. The full automated checks run once, when the round closes. (Owner,
   2026-11-14, branch `024a`: the play test already covers the JAR build.)
 

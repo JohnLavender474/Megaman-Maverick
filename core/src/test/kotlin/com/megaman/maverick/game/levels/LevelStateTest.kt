@@ -4,6 +4,9 @@ import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.megaman.maverick.game.MegamanMaverickGame
+import com.megaman.maverick.game.MegamanMaverickGameParams
+import com.megaman.maverick.game.levels.MaverickLevelRegistry
+import com.megaman.maverick.game.titles.TestGameTitle
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.nulls.shouldBeNull
@@ -14,7 +17,7 @@ class LevelStateTest : DescribeSpec({
 
     describe("LevelState") {
         it("starts with the values that the game gave for a missing key") {
-            val state = LevelState()
+            val state = LevelState(MaverickLevelRegistry)
             state.currentLevel.shouldBeNull()
             state.roomsSupplier.shouldBeNull()
             state.currentRoomSupplier.shouldBeNull()
@@ -30,7 +33,7 @@ class LevelStateTest : DescribeSpec({
         }
 
         it("keeps the beam center object that was set, not a copy") {
-            val state = LevelState()
+            val state = LevelState(MaverickLevelRegistry)
             val center = Vector2(1f, 2f)
             state.megamanBeamCenter = center
             center.set(3f, 4f)
@@ -39,7 +42,7 @@ class LevelStateTest : DescribeSpec({
     }
 
     describe("the LevelState reads before the first write") {
-        val state = LevelState()
+        val state = LevelState(MaverickLevelRegistry)
 
         it("currentLevel and tiledMapLoadResult throw when read with !!") {
             shouldThrow<NullPointerException> { state.currentLevel!! }
@@ -59,7 +62,7 @@ class LevelStateTest : DescribeSpec({
 
     describe("the LevelState reads after a write") {
         it("call the room suppliers at each read and do not copy the rooms") {
-            val state = LevelState()
+            val state = LevelState(MaverickLevelRegistry)
             val rooms = Array<RectangleMapObject>()
             var current: RectangleMapObject? = null
             state.roomsSupplier = { rooms }
@@ -77,14 +80,14 @@ class LevelStateTest : DescribeSpec({
         }
 
         it("keep the level values when a new level is set") {
-            val state = LevelState()
+            val state = LevelState(MaverickLevelRegistry)
             val rooms = Array<RectangleMapObject>().apply { add(RectangleMapObject()) }
-            state.currentLevel = LevelDefinition.TEST_1
+            state.currentLevel = MaverickLevels.TEST_1
             state.roomsSupplier = { rooms }
 
-            state.currentLevel = LevelDefinition.GAUNTLET_1
+            state.currentLevel = MaverickLevels.GAUNTLET_1
 
-            state.currentLevel shouldBe LevelDefinition.GAUNTLET_1
+            state.currentLevel shouldBe MaverickLevels.GAUNTLET_1
             state.isInExtraLevel shouldBe true
             state.getRooms(Array()).size shouldBe 1
         }
@@ -92,7 +95,7 @@ class LevelStateTest : DescribeSpec({
 
     describe("the game") {
         it("holds one LevelState for the session") {
-            val game = MegamanMaverickGame()
+            val game = MegamanMaverickGame(MegamanMaverickGameParams().apply { title = TestGameTitle })
             game.levelState shouldBeSameInstanceAs game.levelState
         }
     }

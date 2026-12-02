@@ -2,7 +2,7 @@ package com.megaman.maverick.game.fights
 
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.state.Step
-import com.megaman.maverick.game.assets.MusicAsset
+import com.megaman.maverick.game.assets.IMusicAsset
 
 sealed interface FightRule {
 
@@ -20,7 +20,7 @@ class FightPlan(
     val intro: Array<Step<Fight>>,
     val win: FightRule,
     val outro: Array<Step<Fight>>,
-    val music: MusicAsset?,
+    val music: IMusicAsset?,
     val gateKey: String?
 ) {
 

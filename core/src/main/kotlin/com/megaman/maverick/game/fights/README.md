@@ -10,7 +10,7 @@ The examples in this file are hypothetical. They show the design, not the curren
 
 ## Status
 
-Every boss fight runs in this package. `FightPlans.find` is the one list of bosses that can fight. Each boss room needs a boss that it finds: for any other boss it throws `MissingFightPlanException` when the player enters the room.
+Every boss fight runs in this package. `FightPlans.find` holds the list of core bosses that can fight. A game title adds its own bosses through `IGameTitle.stageBossFightMusic`: each boss tag in that map gets the stage plans (standard, mid-level or mini, chosen by the map props, as for a core boss) with the music of the map. Each boss room needs a boss that one of the two finds: for any other boss it throws `MissingFightPlanException` when the player enters the room.
 
 The boss hooks (`isReady`, `preReady`, `onReady`, `onEndBossSpawnEvent`) are still on `AbstractBoss`. Item `048` step 6 moves them into `BossComponent`.
 
@@ -154,6 +154,8 @@ A fight closes in the same tick as its last step, before `events.run` delivers w
 ## How to change this package
 
 **Move a boss.** Add it to `FightPlans.find` with a preset. Remove its forced map props from its `onSpawn`, and give the values to the plan. A plan with no music leaves the music to the map and the boss.
+
+**Add a boss of a title.** Put its `TAG` and its fight music in the `stageBossFightMusic` of the title. A boss that needs another plan than the stage plans goes in `FightPlans.find`.
 
 **Add a step.** Add an object to `FightSteps.kt` and put it in a plan. If it changes shared state, use a lease. A step must have a production caller when you add it.
 

@@ -16,18 +16,17 @@ import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
 import com.megaman.maverick.game.players.CharacterLoadouts
 import com.megaman.maverick.game.players.PlayerCharacter
 import com.megaman.maverick.game.weapons.WeaponDef
-import com.megaman.maverick.game.levels.LevelDefMap
+import com.megaman.maverick.game.levels.ILevelRegistry
 import com.megaman.maverick.game.levels.LevelDefinition
-import com.megaman.maverick.game.levels.LevelType
 import kotlin.math.min
 
-class GameState : Resettable {
+class GameState(private val levelRegistry: ILevelRegistry) : Resettable {
 
     companion object {
         const val TAG = "GameState"
     }
 
-    private val levelsCompleted = ObjectSet<LevelDefinition>()
+    private val levelsCompleted = ObjectSet<String>()
     private val heartTanksCollected = ObjectSet<MegaHeartTank>()
     private val enhancementsAttained = ObjectSet<MegaEnhancement>()
     private val healthTanksCollected = ObjectMap<MegaHealthTank, Points>()
@@ -51,10 +50,12 @@ class GameState : Resettable {
         GameLogger.debug(TAG, "removeListener(): listener=$listener, removed=$removed")
     }
 
-    fun isLevelCompleted(level: LevelDefinition) = levelsCompleted.contains(level)
+    fun isLevelCompleted(level: LevelDefinition) = levelsCompleted.contains(level.name)
 
     fun addLevelCompleted(level: LevelDefinition) {
-        val added = levelsCompleted.add(level)
+        if (levelRegistry.levels[level.name] != level)
+            throw IllegalArgumentException("The level $level is not a level of this title, so its completion cannot be saved")
+        val added = levelsCompleted.add(level.name)
         GameLogger.debug(TAG, "addLevelCompleted(): level=$level, added=$added")
         if (added) {
             listeners.forEach { it.onAddLevelCompleted(level) }
@@ -62,20 +63,11 @@ class GameState : Resettable {
     }
 
     fun removeLevelCompleted(level: LevelDefinition) {
-        val removed = levelsCompleted.remove(level)
+        val removed = levelsCompleted.remove(level.name)
         GameLogger.debug(TAG, "removeLevelCompleted(): level=$level, removed=$removed")
         if (removed) {
             listeners.forEach { it.onRemoveLevelCompleted(level) }
         }
-    }
-
-    fun allRobotMasterLevelsCompleted() =
-        LevelDefMap.getDefsOfLevelType(LevelType.ROBOT_MASTER_LEVEL).all { level -> isLevelCompleted(level) }
-
-    fun getNextWilyStage(): LevelDefinition? {
-        if (!allRobotMasterLevelsCompleted()) return null
-        val wilyStages = LevelDefMap.getDefsOfLevelType(LevelType.WILY_LEVEL)
-        return wilyStages.firstOrNull { wilyStage -> !isLevelCompleted(wilyStage) }
     }
 
     fun ownsWeapon(character: PlayerCharacter, weapon: WeaponDef<*>): Boolean {
@@ -305,7 +297,7 @@ class GameState : Resettable {
         while (levelIter.hasNext()) {
             val level = levelIter.next()
             try {
-                removeLevelCompleted(level)
+                removeLevelCompleted(levelRegistry.levels[level]!!)
             } catch (e: Exception) {
                 throw Exception("Failed to remove level: ${level}. Levels completed: $levelsCompleted", e)
             }
@@ -353,7 +345,7 @@ class GameState : Resettable {
     override fun toString(): String {
         val builder = StringBuilder()
 
-        val levelDefs = levelsCompleted.sorted().joinToString(",") { it.name }
+        val levelDefs = levelRegistry.levels.keys().filter { levelsCompleted.contains(it) }.joinToString(",")
         builder.append("$levelDefs;")
 
         val heartTanks = heartTanksCollected.sorted().joinToString(",") { it.name }
@@ -384,8 +376,9 @@ class GameState : Resettable {
 
         if (lines.size >= 1 && !lines[0].isEmpty()) lines[0].forEach {
             try {
-                val level = LevelDefinition.valueOf(it.uppercase())
-                if (level.type != LevelType.EXTRA_LEVEL) addLevelCompleted(level)
+                val level = levelRegistry.levels[it.uppercase()]
+                    ?: throw IllegalArgumentException("The title has no level named $it")
+                if (!levelRegistry.isExtraLevel(level)) addLevelCompleted(level)
                 else GameLogger.log(TAG, "fromString(): do not record extra level as completed: $it")
             } catch (e: Exception) {
                 GameLogger.error(TAG, "fromString(): failed to add level: $it", e)

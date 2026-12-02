@@ -10,11 +10,11 @@ import com.maverick.game.engine.audio.IAudioManager
 import com.maverick.game.engine.audio.SoundRequest
 import com.maverick.game.engine.common.interfaces.Updatable
 import com.maverick.game.engine.common.time.Timer
-import com.megaman.maverick.game.assets.MusicAsset
-import com.megaman.maverick.game.assets.SoundAsset
+import com.megaman.maverick.game.assets.IMusicAsset
+import com.megaman.maverick.game.assets.ISoundAsset
 
 class MegaAudioManager(
-    private val sounds: OrderedMap<SoundAsset, Sound>, private val music: OrderedMap<MusicAsset, Music>
+    private val sounds: OrderedMap<ISoundAsset, Sound>, private val music: OrderedMap<IMusicAsset, Music>
 ) : Updatable, IAudioManager {
 
     companion object {
@@ -45,10 +45,10 @@ class MegaAudioManager(
         }
 
     private val soundQueue = OrderedSet<SoundRequest>()
-    private val playingSoundsMap = ObjectMap<SoundAsset, Array<SoundEntry>>()
+    private val playingSoundsMap = ObjectMap<ISoundAsset, Array<SoundEntry>>()
 
     private var currentMusic: Music? = null
-    private var currentMusicAss: MusicAsset? = null
+    private var currentMusicAss: IMusicAsset? = null
     private var fadeOutMusicTimer: Timer? = null
     private var musicPaused = false
 
@@ -59,7 +59,7 @@ class MegaAudioManager(
 
     override fun update(delta: Float) {
         soundQueue.forEach { request ->
-            val source = request.source as SoundAsset
+            val source = request.source as ISoundAsset
             val sound = sounds.get(source)
 
             val allowOverlap = request.allowOverlap ?: source.defaultAllowOverlap
@@ -125,7 +125,7 @@ class MegaAudioManager(
 
         if (currentMusic?.isPlaying == true) currentMusic?.stop()
 
-        key as MusicAsset
+        key as IMusicAsset
 
         currentMusic = music.get(key)
         currentMusicAss = key
@@ -170,13 +170,13 @@ class MegaAudioManager(
     fun playSound(soundRequest: SoundRequest) = soundQueue.add(soundRequest)
 
     override fun stopSound(key: Any?) {
-        val ass = key as SoundAsset
+        val ass = key as ISoundAsset
         val sound = sounds.get(ass)
         playingSoundsMap.get(ass)?.forEach { e -> sound.stop(e.id) }
         playingSoundsMap.remove(ass)
     }
 
-    override fun pauseSound(key: Any?) = sounds.get(key as SoundAsset).pause()
+    override fun pauseSound(key: Any?) = sounds.get(key as ISoundAsset).pause()
 
     fun stopAllLoopingSounds() {
         val mapIter = playingSoundsMap.iterator()
@@ -202,7 +202,7 @@ class MegaAudioManager(
 
     fun resumeAllSound() = sounds.values().forEach { it.resume() }
 
-    fun isSoundPlaying(sound: SoundAsset) = (playingSoundsMap.get(sound)?.size ?: 0) > 0
+    fun isSoundPlaying(sound: ISoundAsset) = (playingSoundsMap.get(sound)?.size ?: 0) > 0
 
     fun fadeOutMusic(time: Float, onFinished: (() -> Unit)? = null) {
         fadeOutMusicTimer = Timer(time)
