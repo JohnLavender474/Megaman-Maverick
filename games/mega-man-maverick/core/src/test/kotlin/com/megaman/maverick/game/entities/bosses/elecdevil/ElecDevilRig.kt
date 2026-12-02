@@ -15,7 +15,7 @@ import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.world.body.BodyComponent
 import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.assets.SoundAsset
+import com.megaman.maverick.game.assets.ISoundAsset
 import com.megaman.maverick.game.entities.bosses.BOSS_RIG_PPM
 import com.megaman.maverick.game.entities.bosses.BossRig
 import com.megaman.maverick.game.entities.bosses.ElecDevil
@@ -129,7 +129,7 @@ class ElecDevilRig {
         boss.healthPhase shouldBe 2
     }
 
-    fun sounds(sound: SoundAsset) =
+    fun sounds(sound: ISoundAsset) =
         boss.getComponent(AudioComponent::class)!!.playSoundRequests.count { it.source == sound }
 
     fun center(entity: IGameEntity): Vector2 =

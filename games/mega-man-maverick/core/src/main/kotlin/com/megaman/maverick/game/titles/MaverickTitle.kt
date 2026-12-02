@@ -18,6 +18,8 @@ import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.MegamanMaverickGame.RunType
 import com.megaman.maverick.game.assets.IMusicAsset
 import com.megaman.maverick.game.assets.MaverickMusicAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.assets.TitleAssets
 import com.megaman.maverick.game.damage.DamageNegotiation
 import com.megaman.maverick.game.damage.dmgNeg
@@ -128,7 +130,11 @@ object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
 
     override val itemDefs: Array<ItemDef> = MaverickItems.ALL
 
-    override val assets = TitleAssets()
+    override val assets = TitleAssets(
+        textures = gdxArrayOf(*MaverickTextureAsset.entries.toTypedArray()),
+        sounds = gdxArrayOf(*MaverickSoundAsset.entries.toTypedArray()),
+        music = gdxArrayOf(*MaverickMusicAsset.entries.toTypedArray())
+    )
 
     override val playerCharacters: Array<IPlayerCharacter> =
         gdxArrayOf(MaverickCharacter.MEGAMAN, MegamanXCharacter, MaverickCharacter.PROTOMAN)

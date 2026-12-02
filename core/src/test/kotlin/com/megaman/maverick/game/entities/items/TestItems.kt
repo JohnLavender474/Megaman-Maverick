@@ -3,8 +3,8 @@ package com.megaman.maverick.game.entities.items
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.titles.TestTitleTextureAsset
 
 object TestItems {
 
@@ -16,7 +16,7 @@ object TestItems {
 
     private fun energyItem(name: String, eventType: EventType) = ItemDef(
         name = name,
-        atlas = TextureAsset.ITEMS_1,
+        atlas = TestTitleTextureAsset.ITEMS_1,
         large = ItemForm("$name/large", AnimationDef(2, 2, 0.15f, true), bodyWidth = 1f, bodyHeight = 0.75f),
         small = ItemForm("$name/small", AnimationDef(2, 2, 0.15f, true), bodyWidth = 0.5f, bodyHeight = 0.5f),
         spriteSize = 2f,
@@ -32,7 +32,7 @@ object TestItems {
 
     val LIFE = ItemDef(
         name = "Life",
-        atlas = TextureAsset.ITEMS_1,
+        atlas = TestTitleTextureAsset.ITEMS_1,
         large = ItemForm("Life", AnimationDef(2, 1, 0.1f, true), bodyWidth = 1f, bodyHeight = 1f),
         spriteSize = 2f,
         onPlayerContact = ItemContacts.addLife

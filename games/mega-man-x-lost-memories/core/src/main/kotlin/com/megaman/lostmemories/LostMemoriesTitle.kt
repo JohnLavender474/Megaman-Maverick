@@ -13,6 +13,7 @@ import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.screens.IScreen
 import com.megaman.lostmemories.assets.LostMemoriesMusicAsset
+import com.megaman.lostmemories.assets.LostMemoriesTextureAsset
 import com.megaman.lostmemories.entities.bosses.MockBossA
 import com.megaman.lostmemories.entities.bosses.MockBossB
 import com.megaman.lostmemories.entities.items.LostMemoriesItems
@@ -54,7 +55,10 @@ object LostMemoriesTitle : IGameTitle {
 
     override val itemDefs: Array<ItemDef> = LostMemoriesItems.ALL
 
-    override val assets = TitleAssets()
+    override val assets = TitleAssets(
+        textures = gdxArrayOf(*LostMemoriesTextureAsset.entries.toTypedArray()),
+        music = gdxArrayOf(*LostMemoriesMusicAsset.entries.toTypedArray())
+    )
 
     override val playerCharacters: Array<IPlayerCharacter> = gdxArrayOf(MegamanXCharacter)
 

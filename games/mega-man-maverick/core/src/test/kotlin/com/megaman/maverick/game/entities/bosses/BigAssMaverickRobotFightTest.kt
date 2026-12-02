@@ -16,8 +16,8 @@ import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.assets.ISoundAsset
 import com.megaman.maverick.game.assets.MaverickSoundAsset
-import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.blocks.Block
@@ -79,7 +79,7 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
     fun damager(hand: BigAssMaverickRobotHand): IFixture =
         hand.getComponent(BodyComponent::class)!!.body.fixtures[FixtureType.DAMAGER].first()
 
-    fun soundsOf(entity: IGameEntity, sound: SoundAsset) =
+    fun soundsOf(entity: IGameEntity, sound: ISoundAsset) =
         entity.getComponent(AudioComponent::class)!!.playSoundRequests.count { it.source == sound }
 
     fun place(x: Float, y: Float) = rig.playerBody.setBottomCenterToPoint(Vector2(x * T, y * T))

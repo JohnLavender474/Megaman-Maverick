@@ -11,7 +11,6 @@ import com.maverick.game.engine.state.Step
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.assets.IMusicAsset
 import com.megaman.maverick.game.assets.MaverickMusicAsset
-import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.screens.levels.stats.BossHealthHandler
@@ -212,14 +211,14 @@ class FightTest : DescribeSpec({
     describe("FightPlans") {
         it("gives a boss of the title the stage plans with the music of the title") {
             val titleMusic = ObjectMap<String, IMusicAsset>()
-            titleMusic.put("TitleBoss", MusicAsset.MMX5_BOSS_FIGHT_MUSIC)
+            titleMusic.put("TitleBoss", MaverickMusicAsset.MMX7_BOSS_FIGHT_MUSIC)
             val spawnProps = Properties()
             val plan = FightPlans.find("TitleBoss", Properties(), titleMusic, ObjectMap())
             FightPlans.resolve(plan, spawnProps)
 
             plan.outro.last() shouldBe LevelVictory
             plan.intro.contains(FillBossHealthBar, true) shouldBe true
-            spawnProps.get(ConstKeys.MUSIC) shouldBe MusicAsset.MMX5_BOSS_FIGHT_MUSIC
+            spawnProps.get(ConstKeys.MUSIC) shouldBe MaverickMusicAsset.MMX7_BOSS_FIGHT_MUSIC
             FightPlans.find("TitleBoss", Properties().also { it.put(ConstKeys.END, false) }, titleMusic, ObjectMap()).outro.last() shouldBe
                 AwaitBossGone
             shouldThrow<MissingFightPlanException> {

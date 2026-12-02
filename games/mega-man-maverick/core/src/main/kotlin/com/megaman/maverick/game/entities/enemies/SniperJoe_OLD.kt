@@ -39,6 +39,7 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.ISoundAsset
 import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
@@ -527,7 +528,7 @@ class SniperJoe_OLD(services: MegaServices) : AbstractEnemy(services, size = Siz
             ConstKeys.DIRECTION pairTo direction
         )
 
-        val sound: SoundAsset
+        val sound: ISoundAsset
         val entity: GameEntity = when (type) {
             SNOW_TYPE -> {
                 trajectory.x = SNOWBALL_X * ConstVals.PPM * facing.value

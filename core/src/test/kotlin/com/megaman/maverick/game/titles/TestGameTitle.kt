@@ -64,7 +64,7 @@ object TestGameTitle : IGameTitle {
 
     override val itemDefs: Array<ItemDef> = TestItems.ALL
 
-    override val assets = TitleAssets()
+    override val assets = TitleAssets(textures = gdxArrayOf(TestTitleTextureAsset.ITEMS_1))
 
     override val playerCharacters: Array<IPlayerCharacter> = gdxArrayOf(MegamanXCharacter)
 

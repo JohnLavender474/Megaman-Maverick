@@ -6,7 +6,6 @@ import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.audio.SoundRequest
 import com.megaman.maverick.game.assets.IMusicAsset
 import com.megaman.maverick.game.assets.ISoundAsset
-import com.megaman.maverick.game.assets.SoundAsset
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
@@ -15,9 +14,18 @@ import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
 
+private object LoopSoundAsset : ISoundAsset {
+    override val name = "LOOP_SOUND"
+    override val source = "sounds/laser_loop.ogg"
+    override val assClass = Sound::class.java
+    override val seconds = 0.4f
+    override val defaultAllowOverlap = false
+    override val volume = 0.5f
+}
+
 class MegaAudioManagerHandleTest : DescribeSpec({
 
-    val loopAsset = SoundAsset.LASER_LOOP_SOUND
+    val loopAsset = LoopSoundAsset
     val loopId = 7L
 
     lateinit var sound: Sound
