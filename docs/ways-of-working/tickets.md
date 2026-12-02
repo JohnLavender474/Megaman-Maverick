@@ -91,6 +91,10 @@ Two more labels can go on any kind of ticket (owner, 2026-11-30):
 - **A branch ticket is a sub-issue of its item ticket.** Create it when the branch starts, or earlier when the
   branch is planned ahead (`status:planned` or `status:blocked`). A merged branch closes its ticket; the item ticket
   closes as completed when its last branch merges and the item needs no more.
+- **List each branch in its ticket** (owner, 2026-12-02). When you create a branch, add its name to the description of
+  the ticket it works on (the branch ticket, or the bug or other ticket), in a last line `Branches: <name>, ...`. Do
+  this before the first push, so that a branch with no pull request yet is still found from its ticket. When a branch
+  is dropped or deleted unmerged, remove it from the line.
 - **Dropped:** close the branch or item ticket as not planned with `status:dropped`, close its pull request, and give
   the reason in a ticket comment. Move unfinished work of a dropped branch into the item ticket's goal, or into a new
   ticket.
