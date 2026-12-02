@@ -35,9 +35,12 @@ flowchart TD
 | `playerSettingsFileName` | `create()`, as the prefix of each slot's settings file |
 | `levels` | the launch check (`--level`), the asset queue, the save load and the save order |
 | `isExtraLevel`, `isTestLevel`, `usesMarioRules` | through `LevelState` and `GameState`, each time a reader asks |
+| `canAlwaysExit` | the pause screen, on EXIT: a level that is not completed can be exited only when this is true |
 | `entityPackageRoots` | `postCreate()`, for the `EntityClassResolver` of `MegaServices`: a map object name resolves to the first root that has `<root>.<packageSuffix>.<name>` |
-| `stageBossFightMusic` | the level screen, on `ENTER_BOSS_ROOM`: `FightPlans.find` gives each boss tag of the map the stage plans with that music |
+| `registerEntityFactories` | `postCreate()`, after `MegaEntityFactory.init`: the entries of the deprecated `EntityFactories` |
+| `stageBossFightMusic`, `finalBossFightMusic` | the level screen, on `ENTER_BOSS_ROOM`: `FightPlans.find` gives a tag in `finalBossFightMusic` the final boss plan, and a tag in `stageBossFightMusic` a stage plan with that music; a tag in neither map, and not named in `FightPlans`, throws `MissingFightPlanException` |
 | `presetBackgrounds` | the background layer builder, at each level load: a background object whose name is a key builds the title's preset; any other object builds a plain `Background` or `AnimatedBackground` from its props |
+| `addPlayerDamage` | each player (`PlayerDamageNegotiator`), at construction: the title adds its damage entries to the core table |
 | `addBossDamage` | each `AbstractBoss`, at construction: the title adds its damagers to the core table (the damagers of X); a damager in no table does 0 |
 | `screenFactories` | `postCreate()`, after the core screens: one screen per key, in map order |
 | `launchScreensThatNeedALevel` | the launch check: `--screen` with one of these keys needs `--level` |

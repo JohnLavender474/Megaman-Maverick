@@ -53,7 +53,9 @@ check them. Do the checks before the branch merges, and write the result in the 
 - [ ] `./gradlew engine:test` passes.
 - [ ] `./gradlew core:test` passes.
 - [ ] `./gradlew core:smokeTest` passes.
-- [ ] `./gradlew lwjgl3:jar` builds.
+- [ ] `./gradlew maverick-core:test maverick-core:smokeTest lost-memories-core:test lost-memories-core:smokeTest`
+  passes.
+- [ ] `./gradlew maverick-desktop:jar lost-memories-desktop:jar` builds.
 - [ ] The review before the play test (see `docs/mega-refactor/CLAUDE.md`) finds that every
   manual check compiles, launches and runs as written. No game launch.
 

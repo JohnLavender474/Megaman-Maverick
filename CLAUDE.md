@@ -38,9 +38,11 @@ One-time scripts (generators, remaps) also go in `temp/`: see `docs/ways-of-work
 | `lost-memories-core` | `games/mega-man-x-lost-memories/core/` | Game logic of the second title, "Mega Man X: Lost Memories" (package `com.megaman.lostmemories`): splash, title menu, level picker, 3 levels (the X6 intro and 2 mock levels) and the mock entities. |
 | `lost-memories-desktop` | `games/mega-man-x-lost-memories/desktop/` | Desktop launcher of Lost Memories (`LostMemoriesLauncher.kt`). |
 
-`games/README.md` explains the multi-game setup: what goes in which layer, what a title supplies, and how to add a game. All games run from the root `assets/`.
+`games/README.md` explains the multi-game setup: what goes in which layer, what a title supplies, and the steps to add a game. `engine/README.md` and `core/README.md` give the purpose and the boundary of each shared module. All games run from the root `assets/`.
 
-A game title (`IGameTitle`, `core/.../titles/`) gives a game its save and settings files, its levels (a map of `LevelDefinition` data by name, and hooks that read each level `type`), its screens (`screenFactories`), its screen exits (game complete, after game over, pause exit, settings back), its default start, its entity package roots, its boss fight music and its damage entries (`addPlayerDamage`, `addBossDamage`). See `core/.../titles/README.md`. `MaverickTitle` is in `maverick-core`, `LostMemoriesTitle` in `lost-memories-core`.
+Where new code goes: a mechanism with no game services goes in `engine`; code that 2 or more games use goes in `core`; content of one game goes in its `games/<game>/core`; launch code goes in `desktop-common`. A game module never depends on another game module.
+
+A game title (`IGameTitle`, `core/.../titles/`) gives a game its save and settings files, its levels (a map of `LevelDefinition` data by name, and hooks that read each level `type`), its screens (`screenFactories`), its screen exits (game complete, after game over, pause exit, settings back), its default start, its entity package roots, its preset backgrounds, its boss fight music and its damage entries (`addPlayerDamage`, `addBossDamage`). See `core/.../titles/README.md`. `MaverickTitle` is in `maverick-core`, `LostMemoriesTitle` in `lost-memories-core`.
 
 Versions are in `gradle.properties` (`projectVersion` for Maverick, `lostMemoriesVersion`, `kotlinVersion`, `gdxVersion`). The JVM target is 17.
 

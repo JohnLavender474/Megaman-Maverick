@@ -82,3 +82,14 @@ Add one dated entry for each work session. Put the newest entry at the bottom.
 - Automated checks (full contract list): pass. Tests: `engine` 789, `core` 2275 + 164 smoke, `maverick-core` 1145 +
   321 smoke, `lost-memories-core` 1 + 12 smoke.
 - Second merge of `master` (2 commits, `077k` #428): no conflict; `maverick-core:test` and `core:smokeTest` pass.
+
+## 2026-12-02 (doc pass: module purposes and "add a game")
+
+- Docs checked against `settings.gradle`, the module `build.gradle` files, the run and bundle scripts, `ci.yml` and
+  `IGameTitle`. No code or build change.
+- New `engine/README.md` and `core/README.md`: purpose, what belongs, what does not, dependents.
+- `games/README.md`: a "where new code goes" diagram, the `presetBackgrounds` member and step, the fight music step
+  (`FightPlans` names only its own X6 bosses now), the docs step. Root `CLAUDE.md`: placement rule and README links.
+- `titles/README.md`: rows for `canAlwaysExit`, `registerEntityFactories`, `finalBossFightMusic`, `addPlayerDamage`.
+- Stale `lwjgl3` task names replaced in `docs/mega-refactor/CLAUDE.md`, the branch `SCOPE.md` template and
+  `docs/ways-of-working/gameplay.md`. Not changed: rule `O6-R1` (objective text) and old branch docs (history).

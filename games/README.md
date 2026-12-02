@@ -50,6 +50,20 @@ Rules:
   in a title.
 - A game module never depends on another game module.
 
+Where new code goes:
+
+```mermaid
+flowchart TD
+    Start["new code"] --> Q1{"Does it need MegaServices,<br/>the asset enums or game content?"}
+    Q1 -- no --> Engine["engine"]
+    Q1 -- yes --> Q2{"Do 2 or more games use it?"}
+    Q2 -- yes --> Core["core"]
+    Q2 -- no --> Game["games/&lt;game&gt;/core"]
+```
+
+Launch code (window, JVM flags, launch options) goes in `desktop-common`. A game's `desktop` module holds only its
+`main`.
+
 The 3 layers stay. `engine` and `core` do not merge: the module split is the compile-time guard that keeps game
 services out of the engine, `engine:test` stays fast, and a web build needs a platform-neutral engine. `core` sinks
 into `engine` piece by piece, when its services and its closed enums open per game.
@@ -59,7 +73,7 @@ into `engine` piece by piece, when its services and its closed enums open per ga
 - `maverick-core` uses the packages of `core` (`com.megaman.maverick.game.*`). A class moved between the two modules
   keeps its package, so a TMX object name still resolves.
 - Some Maverick-only content is still in `core`, because shared code refers to it (for example `MaverickLevels`,
-  `ScreenEnum` and the bosses in `FightPlans`). The branch notes hold the real list, with the edge that keeps each
+  `ScreenEnum`, and the content that `Megaman`, its weapons and the shared maps reach). The branch notes hold the real list, with the edge that keeps each
   group and a recommendation:
   `docs/mega-refactor/items/185-second-title/branches/mega-refactor-185c-games-layout/docs/NOTES.md`, "Maverick content
   left in core".
@@ -83,6 +97,7 @@ real list of members; `core/.../titles/README.md` says when the host reads each 
 | Screen exits | `screenAfterGameOver` | The screen after the game over screen |
 | Screen exits | `screenOnLevelExit` | The screen after the pause menu exit |
 | Screen exits | `screenOnSettingsBack` | The screen after BACK in the keyboard and controller settings |
+| Levels | `presetBackgrounds` | The background builders by object name (a background object with another name builds a plain `Background` or `AnimatedBackground` from its props) |
 | Entities | `entityPackageRoots` | The package roots, in order, where a map object name resolves (`EntityClassResolver`) |
 | Entities | `registerEntityFactories` | The entries of the deprecated `EntityFactories` (`Unit` for a new game) |
 | Entities (`ITitleEntityRules`) | `addPlayerDamage` | The damage that the title's entities do to a player |
@@ -173,12 +188,14 @@ for each file: copy its file and change the names.
    `levelsByName(...)` and return the map from `levels`. Give the hooks `isExtraLevel`, `isTestLevel`,
    `usesMarioRules` and `canAlwaysExit` from the `type`. For a level that another game also has, call its builder in
    `SharedLevels` (for example `SharedLevels.x6Intro(type, screenOnCompletion)`). Set `characters` for a level that
-   does not use `Megaman`.
+   does not use `Megaman`. Put a builder in `presetBackgrounds` for each background object name that needs one
+   (an empty map when the maps use only plain backgrounds).
 10. **Screens.** Put each screen in `screenFactories` with a key that is not a `CoreScreenKeys` key (a clash throws
     at start). Set the 4 screen exits and `openDefaultStart`. Core code reaches a title screen only through these
     exits.
-11. **Fight music.** Put the tag of each boss of the game in `stageBossFightMusic` or `finalBossFightMusic`. A boss
-    tag that is in no map and not in `FightPlans` throws `MissingFightPlanException` when a player enters its boss room (`ENTER_BOSS_ROOM`).
+11. **Fight music.** Put the tag of each boss of the game in `stageBossFightMusic` or `finalBossFightMusic`. When a
+    player enters a boss room (`ENTER_BOSS_ROOM`), a boss tag that is in neither map, and that `FightPlans` does not
+    name itself, throws `MissingFightPlanException`.
 12. **Damage tables.** Add the damage of the game's entities to a player in `addPlayerDamage`, and the damage of
     its damagers to a boss in `addBossDamage`. Leave each one empty when the game has no entries.
 13. **Tests.** In `example-core`, add `src/test/kotlin/.../entities/ExampleEntityClassScan.kt` with an
@@ -195,7 +212,8 @@ for each file: copy its file and change the names.
 16. **CI.** Add `example-core:test example-core:smokeTest example-desktop:jar` to the Gradle step of
     `.github/workflows/ci.yml`, and `games/mega-man-example/core/build/reports/tests/` to the report paths.
 17. **Docs.** Add `games/mega-man-example/README.md` (what the game is, its screen flow, its modules, how to run
-    it), and a row for each module in the "Modules" table of the root `CLAUDE.md`.
+    it), a row for each module in the "Modules" table of the root `CLAUDE.md`, the run and jar commands in its
+    "Build, run, test" section, and the game in "Games in this repo" of the root `README.md`.
 
 A shared class that the new game needs and that is in `maverick-core` moves to `core` (rule: code that 2 games use
 goes in `core`). Keep its package, so that the TMX names of Maverick still resolve.

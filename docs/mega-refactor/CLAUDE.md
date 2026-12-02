@@ -294,9 +294,10 @@ approval, but write the reason in the process log.
   docs line) may go into the current branch, with no new scope approval. It must not change
   gameplay. Write each one in the branch process log. Anything larger, or anything that changes
   gameplay, is a backlog candidate or a bug candidate as above.
-- **Do not launch the game** (the run scripts, `lwjgl3:run` or the JAR) during a branch, also not
-  as a short smoke launch (owner decision, 2026-11-06). The game windows distract the owner from
-  other work. To check that the code compiles, use Gradle (`./gradlew lwjgl3:jar` and the tests).
+- **Do not launch the game** (the run scripts, `maverick-desktop:run`, `lost-memories-desktop:run`
+  or a JAR) during a branch, also not as a short smoke launch (owner decision, 2026-11-06). The
+  game windows distract the owner from other work. To check that the code compiles, use Gradle
+  (`./gradlew maverick-desktop:jar lost-memories-desktop:jar` and the tests).
   To check that a level or a room loads, use the review before the play test. Launch the game only
   when the owner asks for it. This rule also applies to subagents: put it in their briefs.
 - A branch may use a **temporary contract test suite** to prove that a rewrite keeps the old
