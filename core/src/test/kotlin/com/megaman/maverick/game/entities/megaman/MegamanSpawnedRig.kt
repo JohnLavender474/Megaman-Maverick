@@ -34,7 +34,7 @@ import com.megaman.maverick.game.entities.enemies.MetaWheelF
 import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.PlayPhaseComponent
 import com.megaman.maverick.game.entities.state.TagsComponent
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.players.updateAButtonTask
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.body.BodySense
@@ -66,7 +66,7 @@ class MegamanSpawnedRig {
         val atlas = mockk<TextureAtlas>()
         every { atlas.findRegion(any()) } returns AtlasRegion(mockk<Texture>(relaxed = true), 0, 0, 64, 64)
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
-        services.levelState.currentLevel = LevelDefinition.DESERT_MAN
+        services.levelState.currentLevel = MaverickLevels.DESERT_MAN
 
         megaman = Megaman(services)
         megaman.init()

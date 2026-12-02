@@ -13,7 +13,7 @@ class BossSpawnEventHandler(private val game: MegamanMaverickGame) {
     }
 
     fun init(bossName: String, bossSpawnProps: Properties): AbstractBoss {
-        val boss = MegaEntityFactory.fetch(EntityType.BOSS.getFullyQualifiedName(bossName), AbstractBoss::class)!!
+        val boss = MegaEntityFactory.fetch(game.services.entityClassResolver.resolve(EntityType.BOSS, bossName))!! as AbstractBoss
 
         boss.spawn(bossSpawnProps)
 

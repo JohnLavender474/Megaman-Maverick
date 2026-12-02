@@ -6,14 +6,20 @@ import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.megaman.constants.MegaEnhancement
 import com.megaman.maverick.game.entities.megaman.constants.MegaHealthTank
 import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
-import com.megaman.maverick.game.levels.LevelDefinition
-import com.megaman.maverick.game.levels.LevelType
+import com.megaman.maverick.game.levels.MaverickLevelRegistry
+import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.state.GameState
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 
 class SaveFileJsonTest : DescribeSpec({
+
+    fun newState() = GameState(MaverickLevelRegistry)
+
+    fun saveOf(state: GameState, savedAt: String) = SaveFile.of(state, MaverickLevelRegistry, savedAt)
+
+    fun read(text: String) = SaveFileJson.read(text, MaverickLevelRegistry)
 
     fun saveText(
         version: String = "1",
@@ -40,21 +46,21 @@ class SaveFileJsonTest : DescribeSpec({
     """.trimIndent()
 
     fun readUsed(text: String): SaveFile {
-        val content = SaveFileJson.read(text)
+        val content = read(text)
         content.shouldBeInstanceOf<SaveSlotContent.Used>()
         return content.save
     }
 
     describe("write") {
         it("writes version 1, the time and the names in enum order") {
-            val state = GameState().apply {
-                addLevelCompleted(LevelDefinition.MOON_MAN)
-                addLevelCompleted(LevelDefinition.INTRO_STAGE)
+            val state = newState().apply {
+                addLevelCompleted(MaverickLevels.MOON_MAN)
+                addLevelCompleted(MaverickLevels.INTRO_STAGE)
                 addHeartTank(MegaHeartTank.C)
                 addHeartTank(MegaHeartTank.A)
             }
 
-            val root = JsonReader().parse(SaveFileJson.write(SaveFile.of(state, savedAt = "2026-11-26T12:00:00Z")))
+            val root = JsonReader().parse(SaveFileJson.write(saveOf(state, savedAt = "2026-11-26T12:00:00Z")))
 
             root.getLong("version") shouldBe 1L
             root.getString("savedAt") shouldBe "2026-11-26T12:00:00Z"
@@ -65,7 +71,7 @@ class SaveFileJsonTest : DescribeSpec({
         }
 
         it("gives the same text for the same state") {
-            val save = SaveFile.of(GameState().apply { addHeartTank(MegaHeartTank.B) }, savedAt = "t")
+            val save = saveOf(newState().apply { addHeartTank(MegaHeartTank.B) }, savedAt = "t")
 
             SaveFileJson.write(save) shouldBe SaveFileJson.write(save)
         }
@@ -74,8 +80,8 @@ class SaveFileJsonTest : DescribeSpec({
     describe("round trip") {
         DifficultyMode.entries.forEach { difficulty ->
             it("gives back every level, tank and enhancement and the difficulty $difficulty") {
-                val levels = LevelDefinition.entries.filter { it.type != LevelType.EXTRA_LEVEL }
-                val state = GameState().apply {
+                val levels = MaverickLevelRegistry.levels.values().filter { !MaverickLevelRegistry.isExtraLevel(it) }
+                val state = newState().apply {
                     levels.forEach { addLevelCompleted(it) }
                     MegaHeartTank.entries.forEach { addHeartTank(it) }
                     MegaHealthTank.entries.forEach { putHealthTank(it, ConstVals.MAX_HEALTH) }
@@ -84,10 +90,10 @@ class SaveFileJsonTest : DescribeSpec({
                     setDifficultyMode(difficulty)
                 }
 
-                val loaded = GameState()
-                readUsed(SaveFileJson.write(SaveFile.of(state, savedAt = "t"))).applyTo(loaded)
+                val loaded = newState()
+                readUsed(SaveFileJson.write(saveOf(state, savedAt = "t"))).applyTo(loaded)
 
-                LevelDefinition.entries.filter { loaded.isLevelCompleted(it) } shouldBe levels
+                MaverickLevelRegistry.levels.values().filter { loaded.isLevelCompleted(it) } shouldBe levels
                 MegaHeartTank.entries.filter { loaded.containsHeartTank(it) } shouldBe MegaHeartTank.entries.toList()
                 MegaHealthTank.entries.filter { loaded.containsHealthTank(it) } shouldBe MegaHealthTank.entries.toList()
                 MegaHealthTank.entries.map { loaded.getHealthTankValue(it) } shouldBe MegaHealthTank.entries.map { 0 }
@@ -99,7 +105,7 @@ class SaveFileJsonTest : DescribeSpec({
         }
 
         it("gives back an empty state as empty lists, no currency and NORMAL") {
-            val save = readUsed(SaveFileJson.write(SaveFile.of(GameState(), savedAt = "2026-11-26T12:00:00Z")))
+            val save = readUsed(SaveFileJson.write(saveOf(newState(), savedAt = "2026-11-26T12:00:00Z")))
 
             save.savedAt shouldBe "2026-11-26T12:00:00Z"
             save.levelsCompleted.size shouldBe 0
@@ -115,7 +121,7 @@ class SaveFileJsonTest : DescribeSpec({
         it("skips a name that the game does not know and keeps the others") {
             val save = readUsed(saveText(levels = "[\"MOON_MAN\", \"NOT_A_LEVEL\"]", heartTanks = "[\"Z\", \"A\"]"))
 
-            save.levelsCompleted.toList() shouldBe listOf(LevelDefinition.MOON_MAN)
+            save.levelsCompleted.toList() shouldBe listOf(MaverickLevels.MOON_MAN)
             save.heartTanks.toList() shouldBe listOf(MegaHeartTank.A)
         }
 
@@ -131,7 +137,7 @@ class SaveFileJsonTest : DescribeSpec({
         it("keeps a name that is written twice only once") {
             val save = readUsed(saveText(levels = "[\"MOON_MAN\", \"MOON_MAN\"]", heartTanks = "[\"B\", \"B\"]"))
 
-            save.levelsCompleted.toList() shouldBe listOf(LevelDefinition.MOON_MAN)
+            save.levelsCompleted.toList() shouldBe listOf(MaverickLevels.MOON_MAN)
             save.heartTanks.toList() shouldBe listOf(MegaHeartTank.B)
         }
 
@@ -142,47 +148,47 @@ class SaveFileJsonTest : DescribeSpec({
         it("does not record an extra level as completed") {
             val save = readUsed(saveText(levels = "[\"GAUNTLET_1\", \"MOON_MAN\"]"))
 
-            save.levelsCompleted.toList() shouldBe listOf(LevelDefinition.MOON_MAN)
+            save.levelsCompleted.toList() shouldBe listOf(MaverickLevels.MOON_MAN)
         }
     }
 
     describe("versions") {
         it("refuses a newer version") {
-            val content = SaveFileJson.read(saveText(version = "7"))
+            val content = read(saveText(version = "7"))
 
             content.shouldBeInstanceOf<SaveSlotContent.NewerVersion>()
             content.version shouldBe 7L
         }
 
         it("reads a version that is not a whole number, or below 1, as unreadable") {
-            SaveFileJson.read(saveText(version = "\"1\"")).shouldBeInstanceOf<SaveSlotContent.Unreadable>()
-            SaveFileJson.read(saveText(version = "1.5")).shouldBeInstanceOf<SaveSlotContent.Unreadable>()
-            SaveFileJson.read(saveText(version = "0")).shouldBeInstanceOf<SaveSlotContent.Unreadable>()
+            read(saveText(version = "\"1\"")).shouldBeInstanceOf<SaveSlotContent.Unreadable>()
+            read(saveText(version = "1.5")).shouldBeInstanceOf<SaveSlotContent.Unreadable>()
+            read(saveText(version = "0")).shouldBeInstanceOf<SaveSlotContent.Unreadable>()
         }
     }
 
     describe("damaged files") {
         it("reads text that is not a JSON object as unreadable") {
-            SaveFileJson.read("").shouldBeInstanceOf<SaveSlotContent.Unreadable>()
-            SaveFileJson.read("{ \"version\": ").shouldBeInstanceOf<SaveSlotContent.Unreadable>()
-            SaveFileJson.read("[1, 2]").shouldBeInstanceOf<SaveSlotContent.Unreadable>()
+            read("").shouldBeInstanceOf<SaveSlotContent.Unreadable>()
+            read("{ \"version\": ").shouldBeInstanceOf<SaveSlotContent.Unreadable>()
+            read("[1, 2]").shouldBeInstanceOf<SaveSlotContent.Unreadable>()
         }
 
         it("reads a missing or wrongly typed field as unreadable") {
-            SaveFileJson.read("{ \"version\": 1, \"savedAt\": \"t\" }")
+            read("{ \"version\": 1, \"savedAt\": \"t\" }")
                 .shouldBeInstanceOf<SaveSlotContent.Unreadable>()
-            SaveFileJson.read(saveText(levels = "\"MOON_MAN\"")).shouldBeInstanceOf<SaveSlotContent.Unreadable>()
-            SaveFileJson.read(saveText(levels = "[1]")).shouldBeInstanceOf<SaveSlotContent.Unreadable>()
-            SaveFileJson.read(saveText(currency = "\"lots\"")).shouldBeInstanceOf<SaveSlotContent.Unreadable>()
-            SaveFileJson.read(saveText(currency = "1.5")).shouldBeInstanceOf<SaveSlotContent.Unreadable>()
-            SaveFileJson.read(saveText(difficulty = "1")).shouldBeInstanceOf<SaveSlotContent.Unreadable>()
-            SaveFileJson.read(saveText(savedAt = "12")).shouldBeInstanceOf<SaveSlotContent.Unreadable>()
-            SaveFileJson.read(saveText(heartTanks = "{}")).shouldBeInstanceOf<SaveSlotContent.Unreadable>()
+            read(saveText(levels = "\"MOON_MAN\"")).shouldBeInstanceOf<SaveSlotContent.Unreadable>()
+            read(saveText(levels = "[1]")).shouldBeInstanceOf<SaveSlotContent.Unreadable>()
+            read(saveText(currency = "\"lots\"")).shouldBeInstanceOf<SaveSlotContent.Unreadable>()
+            read(saveText(currency = "1.5")).shouldBeInstanceOf<SaveSlotContent.Unreadable>()
+            read(saveText(difficulty = "1")).shouldBeInstanceOf<SaveSlotContent.Unreadable>()
+            read(saveText(savedAt = "12")).shouldBeInstanceOf<SaveSlotContent.Unreadable>()
+            read(saveText(heartTanks = "{}")).shouldBeInstanceOf<SaveSlotContent.Unreadable>()
         }
 
         it("reads an object with no version as unreadable") {
-            SaveFileJson.read("{}").shouldBeInstanceOf<SaveSlotContent.Unreadable>()
-            SaveFileJson.read(saveText().replace("\"version\": 1,", ""))
+            read("{}").shouldBeInstanceOf<SaveSlotContent.Unreadable>()
+            read(saveText().replace("\"version\": 1,", ""))
                 .shouldBeInstanceOf<SaveSlotContent.Unreadable>()
         }
     }

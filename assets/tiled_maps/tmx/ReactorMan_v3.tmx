@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="500" height="200" tilewidth="32" tileheight="32" infinite="0" nextlayerid="19" nextobjectid="799">
+<map version="1.11" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="500" height="200" tilewidth="32" tileheight="32" infinite="0" nextlayerid="19" nextobjectid="799">
  <tileset firstgid="1" source="../tsx/reactor_man_tileset.tsx"/>
  <layer id="18" name="tiles_cover" width="500" height="200">
   <data encoding="csv">
@@ -723,8 +723,8 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11,31,58,58,58,58,58,58,58,58,58,58,33,34,448,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,50,51,142,0,322,0,0,0,0,326,0,0,0,46,47,31,32,58,58,58,58,58,58,58,33,57,1610612882,1610612882,56,20,20,20,57,1610612882,56,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,57,56,20,20,20,20,20,20,20,20,20,20,20,57,10,11,24,25,25,25,25,76,26,0,0,0,0,0,0,56,9,57,2684354588,59,60,42,43,0,0,29,35,0,0,0,1610613179,56,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11,24,25,25,25,25,25,25,25,25,25,25,25,26,448,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,59,60,138,0,326,0,0,0,0,326,0,77,0,455,147,31,32,58,58,58,58,58,58,58,33,57,1610612880,1610612880,56,20,20,20,57,1610612880,56,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,57,56,20,20,20,20,20,20,20,20,20,20,20,57,10,11,0,322,0,322,0,0,0,0,0,0,0,0,0,56,9,57,2684354588,63,64,42,43,1610612779,1610612779,42,43,0,0,0,1610613179,56,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11,18,1,2,0,0,0,0,0,0,0,0,0,0,448,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,63,64,138,0,326,0,0,0,0,326,0,78,0,0,138,31,32,58,58,58,58,58,58,58,33,57,1610612880,1610612880,56,20,20,20,57,1610612880,56,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,57,24,25,25,25,25,25,25,25,25,25,25,25,26,10,11,0,326,0,326,0,0,0,0,0,0,0,0,0,56,9,57,2684354588,63,64,42,43,1610612778,1610612778,42,43,0,0,0,1610613179,56,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11,24,25,26,0,0,0,0,0,0,0,0,0,0,448,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,63,64,138,0,326,0,0,0,0,370,0,71,0,0,138,31,32,58,58,58,58,58,58,58,33,57,1610612880,1610612880,56,20,20,20,57,1610612880,24,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,26,0,0,0,0,0,0,0,0,0,0,0,0,0,10,11,0,326,0,326,0,0,0,0,0,0,0,0,0,56,9,57,2684354588,65,66,29,35,0,0,42,43,0,0,0,1610613180,56,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11,0,0,0,0,0,0,0,0,0,0,0,0,0,453,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,65,66,29,35,326,0,0,0,144,144,144,144,144,144,145,24,25,25,25,25,25,25,25,25,25,26,0,0,24,25,25,25,26,1610612880,0,0,0,256,260,330,334,334,334,358,362,346,292,292,0,0,0,0,0,256,260,0,0,0,0,0,0,0,0,0,0,0,0,10,11,0,326,0,326,0,0,0,0,0,0,0,0,0,56,9,57,2684355003,0,322,0,0,0,0,44,45,0,0,0,1610613179,56,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11,24,25,26,0,0,0,0,0,0,0,0,0,0,448,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,63,64,138,0,326,0,0,0,0,370,0,71,0,0,138,31,32,58,58,58,58,58,58,58,33,57,1610612880,1610612880,56,20,20,20,57,1610612880,24,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,26,260,0,0,0,0,0,0,0,0,0,0,0,0,10,11,0,326,0,326,0,0,0,0,0,0,0,0,0,56,9,57,2684354588,65,66,29,35,0,0,42,43,0,0,0,1610613180,56,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11,0,0,0,0,0,0,0,0,0,0,0,0,0,453,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,65,66,29,35,326,0,0,0,144,144,144,144,144,144,145,24,25,25,25,25,25,25,25,25,25,26,0,0,24,25,25,25,26,1610612880,0,0,0,256,260,330,334,334,334,358,362,346,256,260,0,0,0,0,0,52,262,0,0,0,0,0,0,0,0,0,0,0,0,10,11,0,326,0,326,0,0,0,0,0,0,0,0,0,56,9,57,2684355003,0,322,0,0,0,0,44,45,0,0,0,1610613179,56,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11,330,334,334,334,334,334,334,334,334,334,346,18,1,2,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,46,47,142,0,326,0,0,0,2684354672,2684354674,0,0,0,0,142,18,2,0,322,0,256,260,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,52,262,0,0,0,0,0,0,0,52,262,0,0,0,0,0,52,262,330,334,358,362,358,362,334,334,422,334,334,346,10,11,0,326,0,326,0,0,0,0,0,0,0,0,0,56,9,57,2684355003,0,326,0,0,0,0,0,0,0,0,0,1610613179,56,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11,378,386,386,386,386,386,386,386,386,386,398,31,20,34,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,50,51,138,0,326,0,0,0,0,322,0,0,0,0,138,31,34,0,326,0,52,262,330,334,334,334,334,334,334,334,334,334,334,334,334,334,346,52,262,0,0,0,0,0,0,0,52,262,330,334,334,334,346,52,262,0,0,0,0,0,0,0,0,326,0,0,0,10,11,0,326,0,326,0,0,0,0,0,0,0,0,0,56,9,57,2684355003,0,326,0,0,0,0,0,0,0,0,0,1610613179,56,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11,0,0,0,29,30,30,30,30,30,30,35,31,20,34,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,50,51,138,0,326,0,0,0,0,326,0,0,0,0,138,31,34,0,326,0,52,262,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,52,262,0,0,0,0,0,0,0,52,262,0,0,0,0,0,52,262,0,0,0,0,0,0,0,0,326,0,0,0,10,11,0,326,0,326,0,0,0,0,0,0,0,0,0,56,23,57,2684355009,0,326,0,0,0,0,0,0,0,0,0,1610613179,56,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -1065,11 +1065,11 @@
   </object>
   <object id="755" name="ReactorShaftBKG" x="7808" y="2944" width="512" height="448">
    <properties>
-    <property name="atlas" value="Backgrounds11.txt"/>
     <property name="animation_columns" type="int" value="2"/>
     <property name="animation_rows" type="int" value="2"/>
-    <property name="duration" type="float" value="0.2"/>
+    <property name="atlas" value="Backgrounds11.txt"/>
     <property name="columns" type="int" value="5"/>
+    <property name="duration" type="float" value="0.2"/>
     <property name="offset_x" type="float" value="-120"/>
     <property name="offset_y" type="float" value="-32.5"/>
     <property name="parallax_x" type="float" value="0.5"/>
@@ -1080,11 +1080,11 @@
   </object>
   <object id="756" name="ReactorCoreBKG" x="11520" y="2336" width="512" height="448">
    <properties>
-    <property name="atlas" value="Backgrounds11.txt"/>
     <property name="animation_columns" type="int" value="2"/>
     <property name="animation_rows" type="int" value="2"/>
-    <property name="duration" type="float" value="0.2"/>
+    <property name="atlas" value="Backgrounds11.txt"/>
     <property name="columns" type="int" value="3"/>
+    <property name="duration" type="float" value="0.2"/>
     <property name="offset_x" type="float" value="-168"/>
     <property name="offset_y" type="float" value="-53"/>
     <property name="parallax_x" type="float" value="0.5"/>
@@ -1552,96 +1552,96 @@
   <object id="173" name="DrippingToxicGoop" x="7488" y="4856" width="64" height="40"/>
   <object id="238" name="TubeBeamerV2" x="6528" y="3840" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="right"/>
     <property name="ignore" type="object" value="235"/>
+    <property name="obstacle1" type="object" value="251"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="room8"/>
     <property name="spawn_type" value="spawn_room"/>
-    <property name="obstacle1" type="object" value="251"/>
    </properties>
   </object>
   <object id="239" name="TubeBeamerV2" x="6496" y="3712" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="right"/>
     <property name="ignore" type="object" value="236"/>
+    <property name="obstacle1" type="object" value="237"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="room8"/>
     <property name="spawn_type" value="spawn_room"/>
-    <property name="obstacle1" type="object" value="237"/>
    </properties>
   </object>
   <object id="264" name="AcidGoopSupplier" x="6680" y="3032" width="16" height="8"/>
   <object id="302" name="AcidGoopSupplier" x="7320" y="2552" width="16" height="8"/>
   <object id="303" name="TubeBeamerV2" x="6624" y="3040" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="258"/>
+    <property name="obstacle1" type="object" value="257"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="room9"/>
     <property name="spawn_type" value="spawn_room"/>
-    <property name="obstacle1" type="object" value="257"/>
    </properties>
   </object>
   <object id="304" name="TubeBeamerV2" x="6496" y="3136" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="260"/>
+    <property name="obstacle1" type="object" value="245"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="room9"/>
     <property name="spawn_type" value="spawn_room"/>
-    <property name="obstacle1" type="object" value="245"/>
    </properties>
   </object>
   <object id="318" name="TubeBeamerV2" x="7712" y="2880" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="right"/>
     <property name="ignore" type="object" value="287"/>
+    <property name="obstacle1" type="object" value="289"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="room10"/>
     <property name="spawn_type" value="spawn_room"/>
-    <property name="obstacle1" type="object" value="289"/>
    </properties>
   </object>
   <object id="320" name="TubeBeamerV2" x="7392" y="2720" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="282"/>
+    <property name="obstacle1" type="object" value="270"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="room10"/>
     <property name="spawn_type" value="spawn_room"/>
-    <property name="obstacle1" type="object" value="270"/>
    </properties>
   </object>
   <object id="321" name="TubeBeamerV2" x="7904" y="2880" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="left"/>
     <property name="ignore" type="object" value="289"/>
+    <property name="obstacle1" type="object" value="287"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="room10"/>
     <property name="spawn_type" value="spawn_room"/>
-    <property name="obstacle1" type="object" value="287"/>
    </properties>
   </object>
   <object id="322" name="TubeBeamerV2" x="8032" y="2752" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="left"/>
     <property name="ignore" type="object" value="292"/>
+    <property name="obstacle1" type="object" value="313"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="room10"/>
     <property name="spawn_type" value="spawn_room"/>
-    <property name="obstacle1" type="object" value="313"/>
    </properties>
   </object>
   <object id="336" name="DrippingToxicGoop" x="6656" y="3224" width="96" height="40"/>
   <object id="339" name="DrippingToxicGoop" x="7264" y="2872" width="96" height="40"/>
   <object id="348" name="TubeBeamerV2" x="7712" y="2656" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="284"/>
+    <property name="obstacle1" type="object" value="287"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="room10"/>
     <property name="spawn_type" value="spawn_room"/>
-    <property name="obstacle1" type="object" value="287"/>
    </properties>
   </object>
   <object id="538" name="AcidGoopSupplier" x="9208" y="3512" width="16" height="8"/>
@@ -1652,122 +1652,122 @@
   <object id="544" name="DrippingToxicGoop" x="9696" y="3736" width="64" height="40"/>
   <object id="545" name="TubeBeamerV2" x="7936" y="3232" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="right"/>
     <property name="ignore" type="object" value="511"/>
+    <property name="obstacle1" type="object" value="500"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="room11"/>
     <property name="spawn_type" value="spawn_room"/>
-    <property name="obstacle1" type="object" value="500"/>
    </properties>
   </object>
   <object id="546" name="TubeBeamerV2" x="8192" y="3328" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="left"/>
     <property name="ignore" type="object" value="509"/>
+    <property name="obstacle1" type="object" value="501"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="room11"/>
     <property name="spawn_type" value="spawn_room"/>
-    <property name="obstacle1" type="object" value="501"/>
    </properties>
   </object>
   <object id="547" name="TubeBeamerV2" x="8032" y="3488" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="left"/>
     <property name="ignore" type="object" value="503"/>
+    <property name="obstacle1" type="object" value="502"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="room11"/>
     <property name="spawn_type" value="spawn_room"/>
-    <property name="obstacle1" type="object" value="502"/>
    </properties>
   </object>
   <object id="548" name="TubeBeamerV2" x="8064" y="3552" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="505"/>
+    <property name="obstacle1" type="object" value="497"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="room11"/>
     <property name="spawn_type" value="spawn_room"/>
-    <property name="obstacle1" type="object" value="497"/>
    </properties>
   </object>
   <object id="549" name="TubeBeamerV2" x="8160" y="3648" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="left"/>
     <property name="ignore" type="object" value="508"/>
+    <property name="obstacle1" type="object" value="506"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="room11"/>
     <property name="spawn_type" value="spawn_room"/>
-    <property name="obstacle1" type="object" value="506"/>
    </properties>
   </object>
   <object id="552" name="TubeBeamerV2" x="8864" y="3520" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="524"/>
+    <property name="obstacle1" type="object" value="518"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="room12"/>
     <property name="spawn_type" value="spawn_room"/>
-    <property name="obstacle1" type="object" value="518"/>
    </properties>
   </object>
   <object id="553" name="TubeBeamerV2" x="8672" y="3488" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="512"/>
+    <property name="obstacle1" type="object" value="516"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="room12"/>
     <property name="spawn_type" value="spawn_room"/>
-    <property name="obstacle1" type="object" value="516"/>
    </properties>
   </object>
   <object id="554" name="TubeBeamerV2" x="8640" y="3488" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="512"/>
+    <property name="obstacle1" type="object" value="516"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="room12"/>
     <property name="spawn_type" value="spawn_room"/>
-    <property name="obstacle1" type="object" value="516"/>
    </properties>
   </object>
   <object id="555" name="TubeBeamerV2" x="8960" y="3648" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="left"/>
     <property name="ignore" type="object" value="519"/>
+    <property name="obstacle1" type="object" value="517"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="room12"/>
     <property name="spawn_type" value="spawn_room"/>
-    <property name="obstacle1" type="object" value="517"/>
    </properties>
   </object>
   <object id="590" name="TubeBeamerV2" x="10848" y="3136" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="left"/>
     <property name="ignore" type="object" value="588"/>
+    <property name="obstacle1" type="object" value="602"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="room13"/>
     <property name="spawn_type" value="spawn_room"/>
-    <property name="obstacle1" type="object" value="602"/>
    </properties>
   </object>
   <object id="669" name="TubeBeamerV2" x="10624" y="2912" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="right"/>
     <property name="ignore" type="object" value="662"/>
+    <property name="obstacle1" type="object" value="563"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="room13"/>
     <property name="spawn_type" value="spawn_room"/>
-    <property name="obstacle1" type="object" value="563"/>
    </properties>
   </object>
   <object id="671" name="TubeBeamerV2" x="10848" y="2656" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="direction" value="left"/>
     <property name="ignore" type="object" value="664"/>
+    <property name="obstacle1" type="object" value="575"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="room13"/>
     <property name="spawn_type" value="spawn_room"/>
-    <property name="obstacle1" type="object" value="575"/>
    </properties>
   </object>
   <object id="702" name="AcidGoopSupplier" x="6296" y="4696" width="16" height="8"/>
@@ -1775,140 +1775,140 @@
   <object id="704" name="DrippingToxicGoop" x="6112" y="4920" width="64" height="40"/>
   <object id="680" name="TubeBeamerV2" x="11552" y="2368" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="can_beam" type="bool" value="false"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="620"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="boss_room"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
   <object id="681" name="TubeBeamerV2" x="11584" y="2368" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="can_beam" type="bool" value="false"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="620"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="boss_room"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
   <object id="682" name="TubeBeamerV2" x="11968" y="2368" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="can_beam" type="bool" value="false"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="620"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="boss_room"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
   <object id="683" name="TubeBeamerV2" x="11616" y="2368" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="can_beam" type="bool" value="false"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="620"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="boss_room"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
   <object id="684" name="TubeBeamerV2" x="11648" y="2368" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="can_beam" type="bool" value="false"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="620"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="boss_room"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
   <object id="685" name="TubeBeamerV2" x="11680" y="2368" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="can_beam" type="bool" value="false"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="620"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="boss_room"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
   <object id="686" name="TubeBeamerV2" x="11712" y="2368" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="can_beam" type="bool" value="false"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="620"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="boss_room"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
   <object id="687" name="TubeBeamerV2" x="11744" y="2368" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="can_beam" type="bool" value="false"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="620"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="boss_room"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
   <object id="688" name="TubeBeamerV2" x="11776" y="2368" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="can_beam" type="bool" value="false"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="620"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="boss_room"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
   <object id="689" name="TubeBeamerV2" x="11808" y="2368" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="can_beam" type="bool" value="false"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="620"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="boss_room"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
   <object id="690" name="TubeBeamerV2" x="11840" y="2368" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="can_beam" type="bool" value="false"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="620"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="boss_room"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
   <object id="691" name="TubeBeamerV2" x="11872" y="2368" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="can_beam" type="bool" value="false"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="620"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="boss_room"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
   <object id="692" name="TubeBeamerV2" x="11904" y="2368" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="can_beam" type="bool" value="false"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="620"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="boss_room"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
   <object id="693" name="TubeBeamerV2" x="11936" y="2368" width="32" height="32">
    <properties>
-    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="can_beam" type="bool" value="false"/>
     <property name="direction" value="down"/>
     <property name="ignore" type="object" value="620"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="boss_room"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>

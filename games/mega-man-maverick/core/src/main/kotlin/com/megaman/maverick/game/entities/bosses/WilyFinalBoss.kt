@@ -1,0 +1,3382 @@
+package com.megaman.maverick.game.entities.bosses
+
+import com.badlogic.gdx.graphics.Color
+import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.maps.objects.RectangleMapObject
+import com.badlogic.gdx.math.MathUtils
+import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.ObjectMap
+import com.badlogic.gdx.utils.OrderedMap
+import com.badlogic.gdx.utils.Queue
+import com.maverick.game.engine.animations.Animation
+import com.maverick.game.engine.animations.AnimationsComponentBuilder
+import com.maverick.game.engine.animations.Animator
+import com.maverick.game.engine.animations.AnimatorBuilder
+import com.maverick.game.engine.common.GameLogger
+import com.maverick.game.engine.common.UtilMethods
+import com.maverick.game.engine.common.enums.Facing
+import com.maverick.game.engine.common.enums.Position
+import com.maverick.game.engine.common.extensions.*
+import com.maverick.game.engine.common.interfaces.IFaceable
+import com.maverick.game.engine.common.interfaces.Initializable
+import com.maverick.game.engine.common.interfaces.Resettable
+import com.maverick.game.engine.common.interfaces.Updatable
+import com.maverick.game.engine.common.objects.Matrix
+import com.maverick.game.engine.common.objects.Properties
+import com.maverick.game.engine.common.objects.pairTo
+import com.maverick.game.engine.common.objects.props
+import com.maverick.game.engine.common.shapes.GameCircle
+import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.common.time.TimeMarkedRunnable
+import com.maverick.game.engine.common.time.Timer
+import com.maverick.game.engine.damage.IDamagerEntity
+import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
+import com.maverick.game.engine.drawables.shapes.IDrawableShape
+import com.maverick.game.engine.drawables.sorting.DrawingPriority
+import com.maverick.game.engine.drawables.sorting.DrawingSection
+import com.maverick.game.engine.drawables.sprites.GameSprite
+import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
+import com.maverick.game.engine.drawables.sprites.containsRegion
+import com.maverick.game.engine.drawables.sprites.setCenter
+import com.maverick.game.engine.entities.body
+import com.maverick.game.engine.entities.contracts.IAnimatedEntity
+import com.maverick.game.engine.entities.facing
+import com.maverick.game.engine.events.Event
+import com.maverick.game.engine.locks.lock
+import com.maverick.game.engine.players.all
+import com.maverick.game.engine.players.forEach
+import com.maverick.game.engine.state.EnumStateMachineBuilder
+import com.maverick.game.engine.state.StateMachine
+import com.maverick.game.engine.updatables.UpdatablesComponent
+import com.maverick.game.engine.world.body.Body
+import com.maverick.game.engine.world.body.BodyComponent
+import com.maverick.game.engine.world.body.BodyType
+import com.maverick.game.engine.world.body.Fixture
+import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.ConstVals
+import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.animations.AnimationDef
+import com.megaman.maverick.game.assets.SoundAsset
+import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.FLY_IN_SLOW_DOWN_DISTANCE
+import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.MAX_FLY_BYS
+import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.OFF_SCREEN_BUFFER
+import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.STATE_QUEUE_MAX_SIZE
+import com.megaman.maverick.game.entities.contracts.AbstractBoss
+import com.megaman.maverick.game.entities.contracts.IFreezableEntity
+import com.megaman.maverick.game.entities.contracts.targetPlayer
+import com.megaman.maverick.game.entities.damaged
+import com.megaman.maverick.game.entities.decorations.WarningSign
+import com.megaman.maverick.game.entities.explosions.Explosion
+import com.megaman.maverick.game.entities.explosions.GroundExplosion
+import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacle
+import com.megaman.maverick.game.entities.hazards.WilyDeathPlaneLazor
+import com.megaman.maverick.game.entities.hazards.WilyFakeCapsule
+import com.megaman.maverick.game.entities.hazards.WilyPlaneBody
+import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
+import com.megaman.maverick.game.entities.projectiles.Bullet
+import com.megaman.maverick.game.entities.projectiles.HomingMissile
+import com.megaman.maverick.game.entities.projectiles.WilyPlaneBomb
+import com.megaman.maverick.game.entities.special.DrWily
+import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
+import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
+import com.megaman.maverick.game.entities.utils.hardMode
+import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.locks.MegaLockGroup
+import com.megaman.maverick.game.locks.MegaLockReason
+import com.megaman.maverick.game.utils.AnimationUtils
+import com.megaman.maverick.game.utils.GameObjectPools
+import com.megaman.maverick.game.utils.MegaUtilMethods
+import com.megaman.maverick.game.utils.extensions.getBoundingRectangle
+import com.megaman.maverick.game.utils.extensions.getCenter
+import com.megaman.maverick.game.utils.extensions.getPositionPoint
+import com.megaman.maverick.game.utils.extensions.getRotatedBounds
+import com.megaman.maverick.game.world.body.*
+import com.megaman.maverick.game.world.body.getCenter
+import kotlin.math.abs
+import kotlin.math.min
+
+class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedEntity, IFreezableEntity {
+
+    companion object {
+        const val TAG = "WilyFinalBoss"
+
+        private const val WILY_DEATH_PLANE_LAZOR_RESIDUAL = "WilyDeathPlaneLazorResidual"
+
+        private const val WILY_DEATH_PLANE_SPRITE_WIDTH = 16f
+        private const val WILY_DEATH_PLANE_SPRITE_HEIGHT = 16f
+
+        private const val WILY_PHASE_2_SPRITE_WIDTH = 8f
+        private const val WILY_PHASE_2_SPRITE_HEIGHT = 8f
+
+        private const val FREEZE_DUR = 0.75f
+
+        private val regions = ObjectMap<String, TextureRegion>()
+        private val animDefs = orderedMapOf(
+            "phase_1/fly_by" pairTo AnimationDef(),
+            "phase_1/hover" pairTo AnimationDef(),
+            "phase_1/open_hatch" pairTo AnimationDef(),
+            "phase_1/shoot_missiles" pairTo AnimationDef(
+                rows = 3,
+                cols = 3,
+                durations = gdxFilledArrayOf(9, 0.1f).also { it[4] = 1f },
+                loop = false
+            ),
+            "phase_1/swoop" pairTo AnimationDef(
+                rows = 5,
+                cols = 2,
+                durations = gdxFilledArrayOf(10, 0.05f).also { it[0] = 0.25f },
+                loop = false
+            ),
+            "phase_1/tilt" pairTo AnimationDef(),
+            "phase_1/fly_out" pairTo AnimationDef(2, 1, 0.05f, false),
+            "phase_1/open_mouth" pairTo AnimationDef(
+                rows = 5,
+                cols = 1,
+                durations = gdxFilledArrayOf(5, 0.05f).also { it[2] = 0.25f },
+                loop = false
+            ),
+            "phase_2/hover" pairTo AnimationDef(3, 1, gdxArrayOf(0.5f, 0.1f, 0.1f), true),
+            "phase_2/angry" pairTo AnimationDef(3, 1, 0.1f, true),
+            "phase_2/laugh" pairTo AnimationDef(2, 1, 0.1f, true),
+            "phase_2/scared" pairTo AnimationDef(2, 1, 0.1f, true),
+            "phase_2/orb_glow" pairTo AnimationDef(2, 1, 0.05f, true),
+            "phase_2/frozen" pairTo AnimationDef(),
+            "phase_3/hover" pairTo AnimationDef(3, 1, gdxArrayOf(0.5f, 0.1f, 0.1f), true),
+            "phase_3/angry" pairTo AnimationDef(3, 1, 0.1f, true),
+            "phase_3/laugh" pairTo AnimationDef(2, 1, 0.1f, true),
+            "phase_3/scared" pairTo AnimationDef(2, 1, 0.1f, true),
+            "phase_3/orb_glow" pairTo AnimationDef(2, 1, 0.05f, true),
+            "phase_3/frozen" pairTo AnimationDef(),
+        )
+    }
+
+    private enum class WilyFinalBossPhase { PHASE_1, PHASE_2, PHASE_3 }
+
+    private enum class WilyPhase1State {
+        SWOOP, HOVER, FLY_IN, FLY_BY, FLY_OUT, FIRE_LAZORS, SHOOT_MISSILES, DROP_BOMB
+    }
+
+    private enum class WilyPhase2State { HOVER, PREPARE, LUNGE, DIVE, PIN, CHARGE, LOW_SWAY }
+
+    private enum class WilyPhase3State { WAIT, APPEAR, ATTACK, VANISH }
+
+    private enum class WilyPhaseTransState { INIT, FLY_UP, PAUSE, POST_PAUSE, END }
+
+    override var damageNegotiator = object : BossDamageNegotiator() {
+
+        override fun get(damager: IDamagerEntity): Int {
+            if (damager is Bullet) return 1
+            val actualDamage = super.get(damager)
+            return if (actualDamage == 1) 2 else actualDamage
+        }
+    }
+
+    override var frozen: Boolean
+        get() = freezeHandler.isFrozen()
+        set(value) {
+            freezeHandler.setFrozen(value)
+        }
+
+    private val freezeHandler = FreezableEntityHandler(
+        entity = this,
+        forceSound = true,
+        duration = FREEZE_DUR,
+        noDamageOnFrozen = false,
+        onJustFinished = { damageTimer.reset() }
+    )
+
+    private lateinit var currentPhase: WilyFinalBossPhase
+    private val stateMachines = OrderedMap<WilyFinalBossPhase, StateMachine<*>>()
+    private val delayBetweenStates = Timer()
+
+    private val phaseTransitionHandler = PhaseTransitionHandler()
+
+    private val phase1Handler = Phase1Handler()
+    private val phase2Handler = Phase2Handler()
+    private val phase3Handler = Phase3Handler()
+
+    private var initSequence = false
+
+    private val room = GameRectangle()
+    private val spawnCenter = Vector2()
+
+    private var cachedSpawnProps: Properties? = null
+
+    private val wilyUpperTarget = Vector2()
+    private val wilyLowerTarget = Vector2()
+
+    private var lowSwayTargetY = 0f
+
+    override fun init(vararg params: Any) {
+        GameLogger.debug(TAG, "init()")
+        if (regions.isEmpty) {
+            val bossAtlas = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source)
+            animDefs.keys().forEach {
+                regions.put(it, bossAtlas.findRegion(it))
+
+                val frozenKey = "${it}_frozen"
+                if (bossAtlas.containsRegion(frozenKey)) {
+                    animDefs.put(frozenKey, animDefs[it].copy())
+                    regions.put(frozenKey, bossAtlas.findRegion(frozenKey))
+                }
+            }
+
+            val decorationsAtlas = services.assets.getTextureAtlas(TextureAsset.DECORATIONS_1.source)
+            regions.put(WILY_DEATH_PLANE_LAZOR_RESIDUAL, decorationsAtlas.findRegion(WILY_DEATH_PLANE_LAZOR_RESIDUAL))
+        }
+        super.init()
+        buildStateMachines()
+        addComponent(defineAnimationsComponent())
+    }
+
+    override fun onSpawn(spawnProps: Properties) {
+        spawnProps.put(ConstKeys.ORB, false)
+        GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
+
+        super.onSpawn(spawnProps)
+
+        frozen = false
+
+        resetBody()
+        phase1Handler.buildBody(body)
+
+        phase1Handler.init(spawnProps)
+
+        val spawn = spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!.getCenter()
+        body.setCenter(spawn)
+        spawnCenter.set(spawn)
+
+        cachedSpawnProps = spawnProps
+
+        val room = spawnProps.get(ConstKeys.ROOM, RectangleMapObject::class)!!.rectangle
+        this.room.set(room)
+
+        currentPhase = WilyFinalBossPhase.PHASE_1
+        stateMachines.values().forEach { it.reset() }
+
+        phaseTransitionHandler.reset()
+        val planeBodyTarget = spawnProps
+            .get("skull_head_target", RectangleMapObject::class)!!
+            .rectangle.getCenter()
+        phaseTransitionHandler.planeBodyTarget.set(planeBodyTarget)
+
+        initSequence = true
+
+        delayBetweenStates.setToEnd()
+
+        wilyUpperTarget.set(
+            spawnProps
+                .get("wily_upper_target", RectangleMapObject::class)!!
+                .rectangle.getCenter()
+        )
+        wilyLowerTarget.set(
+            spawnProps
+                .get("wily_lower_target", RectangleMapObject::class)!!
+                .rectangle.getCenter()
+        )
+
+        lowSwayTargetY = spawnProps
+            .get("low_sway_target_y", RectangleMapObject::class)!!
+            .rectangle.getCenter().y
+    }
+
+    override fun onDefeatEnd() {
+        super.onDefeatEnd()
+        if (!targetPlayer.existenceState.liveAfterUpdate) return
+
+        val wily = MegaEntityFactory.fetch(DrWily::class)!!
+        val facing = if (targetPlayer.body.getX() >= body.getX()) Facing.RIGHT else Facing.LEFT
+        wily.spawn(
+            props(
+                ConstKeys.POSITION pairTo body.getCenter(),
+                ConstKeys.TARGET pairTo wilyLowerTarget,
+                ConstKeys.MAX_Y pairTo wilyUpperTarget.y,
+                ConstKeys.FACING pairTo facing
+            )
+        )
+
+        players.forEach {
+            it.lock(MegaLockGroup.DAMAGE, MegaLockReason.WILY_FINAL_BOSS)
+            (it as? IFaceable)?.facing =
+                if (body.getCenter().x > it.body.getX()) Facing.RIGHT else Facing.LEFT
+        }
+
+        services.events.submitEvent(Event(EventType.TURN_CONTROLLER_OFF))
+    }
+
+    override fun onDestroy() {
+        GameLogger.debug(TAG, "onDestroy()")
+
+        super.onDestroy()
+
+        resetBody()
+
+        phase1Handler.reset()
+        phase2Handler.reset()
+        phase3Handler.reset()
+
+        frozen = false
+    }
+
+    override fun onEndBossSpawnEvent() {
+        GameLogger.debug(TAG, "onEndBossSpawnEvent()")
+        super.onEndBossSpawnEvent()
+        phaseTransitionHandler.active = false
+    }
+
+    override fun playBossMusic() = services.audio.getCurrentMusicAsset() == null
+
+    override fun canBeDamagedBy(damager: IDamagerEntity): Boolean {
+        if (phaseTransitionHandler.active) return false
+        if (!super.canBeDamagedBy(damager)) return false
+        return damager !is Explosion
+    }
+
+    override fun shouldTriggerDefeat(health: Int) =
+        super.shouldTriggerDefeat(health) && !phaseTransitionHandler.active
+
+    override fun triggerDefeat() {
+        GameLogger.debug(TAG, "triggerDefeat(): currentPhase=$currentPhase")
+
+        frozen = false
+
+        phase1Handler.reset()
+        phase2Handler.reset()
+        phase3Handler.reset()
+
+        when (currentPhase) {
+            WilyFinalBossPhase.PHASE_3 -> super.triggerDefeat()
+            else -> phaseTransitionHandler.start()
+        }
+    }
+
+    override fun onDefeated(delta: Float) {
+        GameLogger.debug(TAG, "onDefeated()")
+        super.onDefeated(delta)
+    }
+
+    override fun spawnDefeatExplosion() {
+        val position = services.random.pick(Position.entries)
+
+        val explosion = MegaEntityFactory.fetch(Explosion::class)!!
+        explosion.spawn(
+            props(
+                ConstKeys.POSITION pairTo body.getCenter().add(
+                    (position.x - 1) * 2f * ConstVals.PPM, (position.y - 1) * 2f * ConstVals.PPM
+                ),
+                ConstKeys.DAMAGER pairTo false,
+            )
+        )
+
+        services.audio.playSound(SoundAsset.EXPLOSION_2_SOUND, false)
+    }
+
+    override fun isReady(delta: Float) = !initSequence
+
+    override fun defineUpdatablesComponent(updatablesComponent: UpdatablesComponent) {
+        super.defineUpdatablesComponent(updatablesComponent)
+        updatablesComponent.add { delta ->
+            if (defeated) {
+                body.physics.velocity.setZero()
+                explodeOnDefeat(delta)
+                return@add
+            }
+
+            if (phaseTransitionHandler.active) {
+                phaseTransitionHandler.update(delta)
+                return@add
+            }
+
+            freezeHandler.update(delta)
+
+            if (frozen) {
+                body.physics.velocity.setZero()
+
+                when (currentPhase) {
+                    WilyFinalBossPhase.PHASE_1 -> {
+                        phase1Handler.leftLazor?.on = false
+                        phase1Handler.rightLazor?.on = false
+                    }
+
+                    WilyFinalBossPhase.PHASE_2 -> {
+                        phase2Handler.leftTentacle?.on = false
+                        phase2Handler.rightTentacle?.on = false
+                    }
+
+                    else -> {}
+                }
+
+                return@add
+            }
+
+            if (currentPhase == WilyFinalBossPhase.PHASE_1) {
+                val state = (stateMachines.get(currentPhase) as StateMachine<WilyPhase1State>).getCurrentElement()
+                phase1Handler.updateWarningSigns(state)
+            }
+
+            if (currentPhase == WilyFinalBossPhase.PHASE_2) {
+                phase2Handler.leftTentacle?.on = true
+                phase2Handler.rightTentacle?.on = true
+            }
+
+            delayBetweenStates.update(delta)
+
+            if (!delayBetweenStates.isFinished()) {
+                body.physics.velocity.setZero()
+                return@add
+            }
+
+            val currentStateMachine = stateMachines.get(currentPhase)
+            when (currentPhase) {
+                WilyFinalBossPhase.PHASE_1 -> {
+                    val phase1StateMachine =
+                        currentStateMachine as StateMachine<WilyPhase1State>
+
+                    val state = phase1StateMachine.getCurrentElement()
+
+                    when (state) {
+                        WilyPhase1State.SWOOP -> {
+                            // TODO: players.all also visits a player who is dead or waits to respawn; such a
+                            //  player never lands, so the boss would never start; skipping players who are not
+                            //  present is a co-op rule for item 047
+                            if (initSequence && !players.all { it.body.isSensing(BodySense.FEET_ON_GROUND) }) return@add
+
+                            if (phase1Handler.swoopIn(delta)) {
+                                GameLogger.debug(TAG, "update(): phase 1 - swoop: go to next state")
+                                phase1StateMachine.next()
+                            }
+                        }
+
+                        WilyPhase1State.FLY_IN -> {
+                            if (delayBetweenStates.isJustFinished()) requestToPlaySound(SoundAsset.JET_SOUND, false)
+                            if (phase1Handler.flyInToTarget(delta)) phase1StateMachine.next()
+                        }
+
+                        WilyPhase1State.FLY_BY -> {
+                            if (delayBetweenStates.isJustFinished()) requestToPlaySound(SoundAsset.JET_SOUND, false)
+                            if (phase1Handler.updateFlyBy(delta)) phase1StateMachine.next()
+                        }
+
+                        WilyPhase1State.HOVER -> if (phase1Handler.hover(delta)) phase1StateMachine.next()
+                        WilyPhase1State.FIRE_LAZORS -> {
+                            if (phase1Handler.updateLazors(delta)) {
+                                GameLogger.debug(TAG, "update(): phase 1 - fire lazors: go to next state")
+                                phase1StateMachine.next()
+                            }
+                        }
+
+                        WilyPhase1State.SHOOT_MISSILES -> {
+                            body.physics.velocity.setZero()
+
+                            val timer = phase1Handler.stateTimers[WilyPhase1State.SHOOT_MISSILES]
+                            timer.update(delta)
+
+                            if (timer.isFinished()) {
+                                GameLogger.debug(TAG, "update(): phase 1 - shoot missiles: go to next state")
+                                phase1StateMachine.next()
+                            }
+                        }
+
+                        WilyPhase1State.FLY_OUT -> {
+                            val timer = phase1Handler.stateTimers[WilyPhase1State.FLY_OUT]
+                            timer.update(delta)
+
+                            if (timer.isFinished()) {
+                                GameLogger.debug(TAG, "update(): phase 1 - fly out: go to next state")
+                                phase1StateMachine.next()
+                            }
+                        }
+
+                        WilyPhase1State.DROP_BOMB -> {
+                            if (delayBetweenStates.isJustFinished()) requestToPlaySound(SoundAsset.JET_SOUND, false)
+                            if (phase1Handler.updateDropBomb(delta)) {
+                                GameLogger.debug(TAG, "update(): phase 1 - drop bomb: go to next state")
+                                phase1StateMachine.next()
+                            }
+                        }
+                    }
+                }
+
+                WilyFinalBossPhase.PHASE_2 -> phase2Handler.update(delta)
+                WilyFinalBossPhase.PHASE_3 -> phase3Handler.update(delta)
+            }
+        }
+    }
+
+    override fun defineBodyComponent(): BodyComponent {
+        val body = Body(BodyType.ABSTRACT)
+        body.physics.collisionOn = false
+        body.physics.receiveFrictionX = false
+        body.physics.receiveFrictionY = false
+        return BodyComponentCreator.create(this, body)
+    }
+
+    private fun resetBody() {
+        GameLogger.debug(TAG, "resetBody()")
+        body.fixtures.clear()
+        body.preProcess.clear()
+        body.postProcess.clear()
+    }
+
+    override fun defineSpritesComponent() = SpritesComponentBuilder()
+        .sprite(
+            TAG, GameSprite(DrawingPriority(DrawingSection.BACKGROUND, 0))
+                .also { sprite ->
+                    sprite.setSize(
+                        WILY_DEATH_PLANE_SPRITE_WIDTH * ConstVals.PPM,
+                        WILY_DEATH_PLANE_SPRITE_HEIGHT * ConstVals.PPM
+                    )
+                }
+        )
+        .preProcess { _, sprite ->
+            val center = body.getCenter().add(0f, 0.5f * ConstVals.PPM)
+
+            if (currentPhase == WilyFinalBossPhase.PHASE_2 || currentPhase == WilyFinalBossPhase.PHASE_3) sprite.setSize(
+                WILY_PHASE_2_SPRITE_WIDTH * ConstVals.PPM,
+                WILY_PHASE_2_SPRITE_HEIGHT * ConstVals.PPM
+            ) else sprite.setSize(
+                WILY_DEATH_PLANE_SPRITE_WIDTH * ConstVals.PPM,
+                WILY_DEATH_PLANE_SPRITE_HEIGHT * ConstVals.PPM
+            )
+
+            sprite.setCenter(center)
+
+            if (phaseTransitionHandler.active) {
+                sprite.setFlip(false, false)
+                sprite.priority.section = DrawingSection.PLAYGROUND
+                sprite.priority.value = 3
+                sprite.hidden = when (phaseTransitionHandler.state) {
+                    WilyPhaseTransState.FLY_UP -> damageBlink || body.getY() > room.getMaxY()
+                    WilyPhaseTransState.PAUSE -> true
+                    else -> damageBlink
+                }
+                return@preProcess
+            } else when (currentPhase) {
+                WilyFinalBossPhase.PHASE_1 -> {
+                    val phase1StateMachine =
+                        stateMachines.get(currentPhase) as StateMachine<WilyPhase1State>
+                    val state = phase1StateMachine.getCurrentElement()
+
+                    sprite.hidden = damageBlink || phase1Handler.stateTimers[state]?.isFinished() == true
+
+                    if (!sprite.hidden && state == WilyPhase1State.SWOOP)
+                        sprite.hidden = !delayBetweenStates.isFinished() ||
+                            !phase1Handler.swoopEntryDelayTimer.isFinished()
+
+                    if (!sprite.hidden && state == WilyPhase1State.FLY_IN)
+                        sprite.hidden = !delayBetweenStates.isFinished()
+
+                    sprite.priority.section = when (state) {
+                        WilyPhase1State.SWOOP -> when {
+                            phase1Handler.stateTimers[state].getRatio() < 0.8f -> DrawingSection.PLAYGROUND
+                            else -> DrawingSection.FOREGROUND
+                        }
+
+                        WilyPhase1State.FLY_OUT -> DrawingSection.FOREGROUND
+                        else -> DrawingSection.PLAYGROUND
+                    }
+
+                    sprite.priority.value = when (state) {
+                        WilyPhase1State.SWOOP -> when {
+                            phase1Handler.stateTimers[state].getRatio() < 0.8f -> -1
+                            else -> 3
+                        }
+
+                        else -> 3
+                    }
+
+                    val flipX = when (state) {
+                        WilyPhase1State.FLY_BY, WilyPhase1State.DROP_BOMB -> phase1Handler.flyByMovingRight
+                        WilyPhase1State.FLY_IN -> phase1Handler.currentFlyInCol == 0
+                        else -> false
+                    }
+                    sprite.setFlip(flipX, false)
+
+                    sprite.setAlpha(1f)
+                }
+
+                WilyFinalBossPhase.PHASE_2 -> {
+                    sprite.priority.section = DrawingSection.PLAYGROUND
+                    sprite.priority.value = 3
+
+                    sprite.setFlip(false, false)
+
+                    sprite.hidden = damageBlink
+                    sprite.setAlpha(1f)
+                }
+
+                WilyFinalBossPhase.PHASE_3 -> {
+                    sprite.priority.section = DrawingSection.PLAYGROUND
+                    sprite.priority.value = 3
+
+                    sprite.setFlip(false, false)
+
+                    sprite.hidden = damageBlink
+
+                    val alpha = phase3Handler.getSpriteAlpha()
+                    sprite.setAlpha(alpha)
+                }
+            }
+        }
+        .sprite(
+            WILY_DEATH_PLANE_LAZOR_RESIDUAL,
+            GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 5))
+                .also { sprite ->
+                    sprite.setSize(
+                        WILY_DEATH_PLANE_SPRITE_WIDTH * ConstVals.PPM,
+                        WILY_DEATH_PLANE_SPRITE_HEIGHT * ConstVals.PPM
+                    )
+                }
+        )
+        .preProcess { _, sprite ->
+            val center = body.getCenter().add(0f, 0.5f * ConstVals.PPM)
+            sprite.setCenter(center)
+
+            val visible = when {
+                frozen || phaseTransitionHandler.active -> false
+                else -> when (currentPhase) {
+                    WilyFinalBossPhase.PHASE_1 -> {
+                        val phase1StateMachine =
+                            stateMachines.get(currentPhase) as StateMachine<WilyPhase1State>
+                        val state = phase1StateMachine.getCurrentElement()
+                        state == WilyPhase1State.FIRE_LAZORS && !phase1Handler.lazorCompletionStarted
+                    }
+
+                    else -> false
+                }
+            }
+            sprite.hidden = !visible
+        }
+        .sprite(
+            "phase_2/orb_glow", GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 6))
+                .also {
+                    it.setSize(
+                        WILY_PHASE_2_SPRITE_WIDTH * ConstVals.PPM,
+                        WILY_PHASE_2_SPRITE_HEIGHT * ConstVals.PPM
+                    )
+                }
+        )
+        .preProcess { _, sprite ->
+            val center = body.getCenter().add(0f, 0.5f * ConstVals.PPM)
+            sprite.setCenter(center)
+            sprite.hidden = frozen || phaseTransitionHandler.active ||
+                currentPhase != WilyFinalBossPhase.PHASE_2 ||
+                phase2Handler.getCannonTimeRatio() < 0.8f
+        }
+        .sprite(
+            "phase_3/orb_glow", GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 6))
+                .also {
+                    it.setSize(
+                        WILY_PHASE_2_SPRITE_WIDTH * ConstVals.PPM,
+                        WILY_PHASE_2_SPRITE_HEIGHT * ConstVals.PPM
+                    )
+                }
+        )
+        .preProcess { _, sprite ->
+            val center = body.getCenter().add(0f, 0.5f * ConstVals.PPM)
+            sprite.setCenter(center)
+            sprite.hidden = defeated || frozen || phaseTransitionHandler.active ||
+                currentPhase != WilyFinalBossPhase.PHASE_3 ||
+                phase3Handler.cannonOrbPhase != CannonOrbPhase.IDLE ||
+                stateMachines.get(WilyFinalBossPhase.PHASE_3).getCurrentElement() != WilyPhase3State.ATTACK
+        }
+        .build()
+
+    private fun defineAnimationsComponent() = AnimationsComponentBuilder(this)
+        .key(TAG)
+        .animator(
+            AnimatorBuilder()
+                .setKeySupplier keySupplier@{
+                    val prefix = currentPhase.name.lowercase()
+
+                    val suffix = when (currentPhase) {
+                        WilyFinalBossPhase.PHASE_1 -> {
+                            var temp = when {
+                                phaseTransitionHandler.active -> "hover"
+
+                                else -> when (
+                                    val state = stateMachines.get(WilyFinalBossPhase.PHASE_1).getCurrentElement()
+                                ) {
+                                    WilyPhase1State.FLY_BY ->
+                                        if (!delayBetweenStates.isFinished()) "tilt" else "fly_by"
+
+                                    WilyPhase1State.FLY_IN ->
+                                        if (phase1Handler.flyInDecelerating) "tilt" else "fly_by"
+
+                                    WilyPhase1State.FIRE_LAZORS ->
+                                        if (phase1Handler.shootBulletsTimer.isFinished()) "hover" else "open_mouth"
+
+                                    WilyPhase1State.DROP_BOMB ->
+                                        if (phase1Handler.dropBombHatchOpen) "open_hatch" else "fly_by"
+
+                                    else -> (state as Enum<*>).name.lowercase()
+                                }
+                            }
+
+                            if (frozen) temp += "_frozen"
+
+                            temp
+                        }
+
+                        WilyFinalBossPhase.PHASE_2 -> when {
+                            frozen -> "frozen"
+                            getCurrentHealth() == 0 -> "scared"
+                            !damageTimer.isFinished() -> when {
+                                damageTimer.getRatio() < 0.5f -> "scared"
+                                else -> "angry"
+                            }
+
+                            targetPlayer.damaged -> "laugh"
+                            else -> "hover"
+                        }
+
+                        WilyFinalBossPhase.PHASE_3 -> when {
+                            frozen -> "frozen"
+                            getCurrentHealth() == 0 -> "scared"
+                            !damageTimer.isFinished() -> when {
+                                damageTimer.getRatio() < 0.5f -> "scared"
+                                else -> "angry"
+                            }
+
+                            targetPlayer.damaged -> "laugh"
+                            else -> "hover"
+                        }
+                    }
+
+                    return@keySupplier "${prefix}/${suffix}"
+                }
+                .shouldAnimate shouldAnimate@{
+                    if (phaseTransitionHandler.active) return@shouldAnimate true
+
+                    return@shouldAnimate when (currentPhase) {
+                        WilyFinalBossPhase.PHASE_1 -> {
+                            val state =
+                                stateMachines.get(currentPhase).getCurrentElement() as WilyPhase1State
+
+                            if (state == WilyPhase1State.SWOOP)
+                                return@shouldAnimate delayBetweenStates.isFinished() &&
+                                    phase1Handler.swoopEntryDelayTimer.isFinished()
+
+                            return@shouldAnimate true
+                        }
+
+                        else -> true
+                    }
+                }
+                .shouldUpdateAnimation { key, _, _ -> !key.contains("_frozen") }
+                .setOnChangeKeyListener { animator, curr, next ->
+                    if (next?.contains("_frozen") == true) {
+                        try {
+                            val time = animator.animations[curr].getCurrentTime()
+                            animator.animations[next].setCurrentTime(time)
+                        } catch (e: Exception) {
+                            GameLogger.error(TAG, "defineAnimationsComponent(): setOnChangeKeyListener: error=$e")
+                        }
+                    }
+                }
+                .applyToAnimations { animations ->
+                    AnimationUtils.loadAnimationDefs(animDefs, animations, regions)
+                }
+                .build()
+        )
+        .key(WILY_DEATH_PLANE_LAZOR_RESIDUAL)
+        .animator(Animator(Animation(regions[WILY_DEATH_PLANE_LAZOR_RESIDUAL], 2, 1, 0.1f, true)))
+        .key("phase_2/orb_glow")
+        .animator(
+            Animator(
+                animDefs["phase_2/orb_glow"].let {
+                    Animation(regions["phase_2/orb_glow"], it.rows, it.cols, it.durations, it.loop)
+                }
+            )
+        )
+        .key("phase_3/orb_glow")
+        .animator(
+            Animator(
+                animDefs["phase_3/orb_glow"].let {
+                    Animation(regions["phase_3/orb_glow"], it.rows, it.cols, it.durations, it.loop)
+                }
+            )
+        )
+        .build()
+
+    private fun startNextPhase() {
+        val oldPhase = currentPhase
+        currentPhase = WilyFinalBossPhase.entries[currentPhase.ordinal + 1]
+        GameLogger.debug(TAG, "goToNextPhase(): oldPhase=$oldPhase, currentPhase=$currentPhase")
+
+        resetBody()
+
+        when (currentPhase) {
+            WilyFinalBossPhase.PHASE_2 -> {
+                phase2Handler.init()
+                phase2Handler.buildBody(body)
+                phase2Handler.updateAnchors()
+            }
+
+            WilyFinalBossPhase.PHASE_3 -> {
+                phase3Handler.init(cachedSpawnProps!!)
+                phase3Handler.buildBody(body)
+            }
+
+            else -> throw IllegalStateException("Should not transition to phase 1 in 'startNextPhase()'")
+        }
+    }
+
+    object Phase1ConstVals {
+        const val MAX_ATTACK_CHANCE = 0.8f
+
+        const val INIT_SWOOP_CHANCE = 0.2f
+        const val INIT_MISSILES_CHANCE = 0.4f
+        const val INIT_LAZOR_CHANCE = 0.35f
+        const val INIT_DROP_BOMB_CHANCE = 0.2f
+
+        const val SWOOP_CHANCE_INCR = 0.2f
+        const val LAZOR_CHANCE_INCR = 0.3f
+        const val MISSILES_CHANCE_INCR = 0.3f
+        const val DROP_BOMB_CHANCE_INCR = 0.2f
+
+        const val FLY_IN_SPEED = 18f
+        const val FLY_IN_SPEED_HARD = 24f
+        const val FLY_IN_SLOW_DOWN_DISTANCE = 1.5f
+
+        const val MAX_FLY_BYS = 2
+        const val FLY_BY_SPEED = 20f
+        const val FLY_BY_SPEED_HARD = 24f
+        const val FLY_BY_CHANCE = 0.35f
+        const val FLY_BY_AFTER_SWOOP_REPEAT_CHANCE = 0.15f
+        const val OFF_SCREEN_BUFFER = 4f
+
+        const val STATE_QUEUE_MAX_SIZE = 3
+
+        const val SWOOP_ENTRY_DELAY = 0.75f
+        const val SWOOP_STATE_DUR = 0.75f
+        const val HOVER_STATE_DUR = 0.75f
+        const val HOVER_STATE_DUR_HARD = 0.5f
+        const val FLY_BY_STATE_DUR = 0.5f
+        const val FLY_OUT_STATE_DUR = 0.1f
+        const val SHOOT_MISSILES_STATE_DUR = 2f
+        const val SHOOT_MISSILES_STATE_DUR_HARD = 1.5f
+
+        const val FLY_IN_STATE_DELAY = 1.0f
+        const val FLY_IN_STATE_DELAY_HARD = 0.75f
+        const val FLY_BY_FROM_OUT_SWOOP_STATE_DELAY = 1f
+        const val FLY_BY_FROM_OUT_SWOOP_STATE_DELAY_HARD = 0.75f
+        const val SHOOT_MISSILES_STATE_DELAY = 0.4f
+        const val SHOOT_MISSILES_STATE_DELAY_HARD = 0.25f
+        const val DROP_BOMB_STATE_DELAY = 0.75f
+        const val DROP_BOMB_STATE_DELAY_HARD = 0.5f
+        const val BOMB_RUN_DELAY = 0.75f
+
+        const val LAZOR_MAX_PASSES = 3
+        const val LAZOR_CENTER_EPSILON = 0.15f
+        const val LAZOR_VERTICAL_BOB = 0.6f
+        const val LAZOR_ANGULAR_SPEED = MathUtils.PI2 / 10f
+        const val LAZOR_BOB_ANGULAR_SPEED_MULT = 4f
+        const val LAZOR_START_PAUSE_TIME = 1f
+        const val LAZOR_END_PAUSE_TIME = 0.5f
+        const val LAZOR_NEAR_CENTER_SIN_THRESHOLD = 0.3f
+        const val LAZOR_WARM_UP_START = 0.25f
+        const val LAZOR_WARM_UP_RATE = 0.5f
+
+        const val SHOOT_BULLETS_DELAY = 1f
+        const val SHOOT_BULLETS_DELAY_HARD = 0.75f
+        const val SHOOT_BULLETS_DUR = 0.5f
+        const val BULLET_SPEED = 10f
+        val BULLET_TRAJECTORIES_1 = gdxArrayOf(
+            Vector2(-1f, -1f),
+            Vector2(-0.75f, -1f),
+            Vector2(0.75f, -1f),
+            Vector2(1f, -1f)
+        )
+        val BULLET_TRAJECTORIES_2 = gdxArrayOf(
+            Vector2(-1f, -1f),
+            Vector2(0f, -1f),
+            Vector2(1f, -1f)
+        )
+        val BULLET_TRAJECTORIES_1_HARD = gdxArrayOf(
+            Vector2(-0.75f, -1f),
+            Vector2(-0.5f, -1f),
+            Vector2(-0.05f, -1f),
+            Vector2(0.05f, -1f),
+            Vector2(0.5f, -1f),
+            Vector2(0.75f, -1f)
+        )
+        val BULLET_TRAJECTORIES_2_HARD = gdxArrayOf(
+            Vector2(-1f, -1f),
+            Vector2(-0.75f, -1f),
+            Vector2(-0.5f, -1f),
+            Vector2(0.5f, -1f),
+            Vector2(0.75f, -1f),
+            Vector2(1f, -1f)
+        )
+
+        val MISSILE_ANGLES = gdxArrayOf(225f, 180f, 180f, 135f)
+        const val TIME_BEFORE_FIRST_RECALC = 0.75f
+
+        const val FLY_IN_ALT_ROW_CHANCE = 0.67f
+
+        const val GROUND_WARNING_SIGN_START_INDEX = 1
+        const val GROUND_WARNING_SIGN_END_INDEX = 11
+        const val GROUND_WARNING_SIGNS_TO_BLOW = 4
+        const val GROUND_WARNING_SIGNS_TO_BLOW_HARD = 5
+        val WARNING_SIGN_KEYS = Array<String>()
+            .also { keys ->
+                Position.getDiagonalPositions().forEach {
+                    keys.add("${it.name.lowercase()}_warning_sign")
+                }
+            }
+            .also { keys ->
+                for (i in GROUND_WARNING_SIGN_START_INDEX..GROUND_WARNING_SIGN_END_INDEX) keys
+                    .add("ground_warning_sign_$i")
+            }
+            .also { keys ->
+                keys.add("bomb_left_warning_sign")
+                keys.add("bomb_right_warning_sign")
+            }
+    }
+
+    private inner class Phase1Handler : PhaseHandler {
+
+        val attackChances = orderedMapOf(
+            WilyPhase1State.SWOOP pairTo Phase1ConstVals.INIT_SWOOP_CHANCE,
+            WilyPhase1State.SHOOT_MISSILES pairTo Phase1ConstVals.INIT_MISSILES_CHANCE,
+            WilyPhase1State.FIRE_LAZORS pairTo Phase1ConstVals.INIT_LAZOR_CHANCE,
+            WilyPhase1State.DROP_BOMB pairTo Phase1ConstVals.INIT_DROP_BOMB_CHANCE,
+        )
+
+        var hoverPatternIndex = 0
+
+        val flyInStartPositions = Matrix<Vector2>(2, 2)
+        val flyInTargetPositions = Matrix<Vector2>(2, 2)
+        var currentFlyInCol = 0
+        var currentFlyInRow = 1
+        var flyInDecelerating = false
+
+        var flyByCount = 0
+        var flyByDone = false
+        var flyByMovingRight = false
+        var flyByRenderOnlyOneWarning = false
+        var currentFlyByStartCol = 0
+        var currentFlyByStartRow = 0
+
+        var swoopExplosionIndices = gdxArrayOf<Int>()
+        private val swoopSignIndices = Array<Int>()
+        private val swoopSignPicks = Array<Int>()
+        var lastSwoopFollowedByFlyBy = false
+        val swoopEntryDelayTimer = Timer(Phase1ConstVals.SWOOP_ENTRY_DELAY)
+            .setRunOnJustFinished {
+                MegaUtilMethods.delayRun(services, 0.1f) {
+                    requestToPlaySound(SoundAsset.JET_SOUND, false)
+                }
+            }
+
+        val bombStartLeft = Vector2()
+        val bombStartRight = Vector2()
+        var dropBombHatchOpen = false
+        var bombDropIndex = 0
+        val bombXTriggers = Array<Float>()
+        val bombDelay = Timer(Phase1ConstVals.BOMB_RUN_DELAY)
+
+        val lazorLeftBound = Vector2()
+        val lazorRightBound = Vector2()
+        var lazorLeft = true
+        var lazorPasses = 0
+        var lazorTheta = 0f
+        val lazorAnchor = Vector2()
+        var lazorDirectionSign = 1f
+        var lazorNearCenter = false
+        var lazorMovingRight = false
+        var lazorCompletionStarted = false
+        var lazorWarmUpScalar = Phase1ConstVals.LAZOR_WARM_UP_START
+        val lazorStartPauseTimer = Timer(Phase1ConstVals.LAZOR_START_PAUSE_TIME)
+        val lazorEndPauseTimer = Timer(Phase1ConstVals.LAZOR_END_PAUSE_TIME)
+        var leftLazor: WilyDeathPlaneLazor? = null
+        var rightLazor: WilyDeathPlaneLazor? = null
+
+        var bulletTraj1 = true
+        val shootBulletsDelay = Timer()
+        val shootBulletsTimer = Timer(Phase1ConstVals.SHOOT_BULLETS_DUR)
+            .setToEnd()
+            .addRunnable(TimeMarkedRunnable(0.15f) { shootBullets() })
+
+        val warningSigns = OrderedMap<String, WarningSign>()
+
+        val stateQueue = Queue<WilyPhase1State>()
+        val stateTimers = orderedMapOf(
+            WilyPhase1State.SWOOP pairTo Timer(Phase1ConstVals.SWOOP_STATE_DUR),
+            WilyPhase1State.HOVER pairTo Timer(Phase1ConstVals.HOVER_STATE_DUR),
+            WilyPhase1State.FLY_BY pairTo Timer(Phase1ConstVals.FLY_BY_STATE_DUR),
+            WilyPhase1State.FLY_OUT pairTo Timer(Phase1ConstVals.FLY_OUT_STATE_DUR),
+            WilyPhase1State.SHOOT_MISSILES pairTo Timer(Phase1ConstVals.SHOOT_MISSILES_STATE_DUR)
+                .addRunnable(TimeMarkedRunnable(0.45f) {
+                    shootMissiles(currentFlyInRow == 0)
+                })
+        )
+
+        override fun init(vararg params: Any) {
+            GameLogger.debug(TAG, "Phase1Handler: init(): params=$params")
+
+            leftLazor = MegaEntityFactory.fetch(WilyDeathPlaneLazor::class)!!
+            rightLazor = MegaEntityFactory.fetch(WilyDeathPlaneLazor::class)!!
+
+            leftLazor!!.spawn(props(ConstKeys.OWNER pairTo this@WilyFinalBoss))
+            rightLazor!!.spawn(props(ConstKeys.OWNER pairTo this@WilyFinalBoss))
+
+            val spawnProps = params[0] as Properties
+
+            Phase1ConstVals.WARNING_SIGN_KEYS.forEach { key ->
+                val center = spawnProps.get(key, RectangleMapObject::class)!!.rectangle.getCenter()
+                val warningSign = MegaEntityFactory.fetch(WarningSign::class)!!
+                warningSign.spawn(props(ConstKeys.CENTER pairTo center))
+                warningSigns.put(key, warningSign)
+            }
+
+            val colRowOrder = gdxArrayOf(0 to 1, 1 to 1, 1 to 0, 0 to 0)
+            for (i in 1..4) {
+                val (col, row) = colRowOrder[i - 1]
+
+                val flyInStart = Vector2(
+                    spawnProps.get("fly_in_start_$i", RectangleMapObject::class)!!.rectangle.getCenter()
+                )
+                flyInStartPositions[col, row] = flyInStart
+
+                val flyInTarget = Vector2(
+                    spawnProps.get("fly_in_target_$i", RectangleMapObject::class)!!.rectangle.getCenter()
+                )
+                flyInTargetPositions[col, row] = flyInTarget
+            }
+
+            lazorLeftBound.set(
+                spawnProps.get("lazor_left_bound", RectangleMapObject::class)!!.rectangle.getCenter()
+            )
+            lazorRightBound.set(
+                spawnProps.get("lazor_right_bound", RectangleMapObject::class)!!.rectangle.getCenter()
+            )
+
+            bombStartLeft.set(
+                spawnProps.get("bomb_start_left", RectangleMapObject::class)!!.rectangle.getCenter()
+            )
+            bombStartRight.set(
+                spawnProps.get("bomb_start_right", RectangleMapObject::class)!!.rectangle.getCenter()
+            )
+
+            for (i in 1..3) bombXTriggers.add(
+                spawnProps.get("bomb_pos_$i", RectangleMapObject::class)!!.rectangle.getCenter().x
+            )
+        }
+
+        override fun buildBody(body: Body) {
+            GameLogger.debug(TAG, "Phase1Handler: buildBody()")
+
+            body.setSize(8f * ConstVals.PPM, 4f * ConstVals.PPM)
+
+            val debugShapes = Array<() -> IDrawableShape?>()
+            addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
+
+            val headDamageable = Fixture(body, FixtureType.DAMAGEABLE, GameCircle())
+            body.addFixture(headDamageable)
+            headDamageable.drawingColor = Color.PURPLE
+            debugShapes.add { headDamageable }
+
+            val headBody = Fixture(body, FixtureType.BODY, GameCircle())
+            body.addFixture(headBody)
+            debugShapes.add { headBody }
+
+            val headFrozenShield = Fixture(body, FixtureType.SHIELD, GameCircle())
+            body.addFixture(headFrozenShield)
+
+            val flyByUnderbellyDamager =
+                Fixture(body, FixtureType.DAMAGER, GameRectangle().setSize(6f * ConstVals.PPM, 1f * ConstVals.PPM))
+            flyByUnderbellyDamager.attachedToBody = false
+            body.addFixture(flyByUnderbellyDamager)
+            debugShapes.add add@{
+                flyByUnderbellyDamager.drawingColor = if (flyByUnderbellyDamager.isActive()) Color.RED else Color.GRAY
+                return@add flyByUnderbellyDamager
+            }
+
+            val flyByBodyShield = Fixture(body, FixtureType.SHIELD, GameRectangle().setSize(4f * ConstVals.PPM))
+            flyByBodyShield.attachedToBody = false
+            body.addFixture(flyByBodyShield)
+            debugShapes.add add@{
+                flyByBodyShield.drawingColor = if (flyByBodyShield.isActive()) Color.BLUE else Color.GRAY
+                return@add flyByBodyShield
+            }
+
+            val bodyDamager = Fixture(body, FixtureType.DAMAGER, GameRectangle(body))
+            body.addFixture(bodyDamager)
+            /*
+            debugShapes.add add@{
+                bodyDamager.drawingColor = if (bodyDamager.isActive()) Color.RED else Color.GRAY
+                return@add bodyDamager
+            }
+             */
+
+            val leftThrusterDamager =
+                Fixture(body, FixtureType.DAMAGER, GameRectangle().setSize(2f * ConstVals.PPM, 3f * ConstVals.PPM))
+            leftThrusterDamager.attachedToBody = false
+            body.addFixture(leftThrusterDamager)
+            /*
+            debugShapes.add add@{
+                leftThrusterDamager.drawingColor = if (leftThrusterDamager.isActive()) Color.RED else Color.GRAY
+                return@add leftThrusterDamager
+            }
+             */
+
+            val leftThrusterShield =
+                Fixture(body, FixtureType.SHIELD, GameRectangle().setSize(2f * ConstVals.PPM, 3f * ConstVals.PPM))
+            leftThrusterShield.attachedToBody = false
+            body.addFixture(leftThrusterShield)
+            debugShapes.add add@{
+                leftThrusterShield.drawingColor = if (leftThrusterShield.isActive()) Color.RED else Color.GRAY
+                return@add leftThrusterShield
+            }
+
+            val rightThrusterDamager =
+                Fixture(body, FixtureType.DAMAGER, GameRectangle().setSize(2f * ConstVals.PPM, 3f * ConstVals.PPM))
+            rightThrusterDamager.attachedToBody = false
+            body.addFixture(rightThrusterDamager)
+            /*
+            debugShapes.add add@{
+                rightThrusterDamager.drawingColor = if (rightThrusterDamager.isActive()) Color.RED else Color.GRAY
+                return@add rightThrusterDamager
+            }
+             */
+
+            val rightThrusterShield =
+                Fixture(body, FixtureType.SHIELD, GameRectangle().setSize(2f * ConstVals.PPM, 3f * ConstVals.PPM))
+            rightThrusterShield.attachedToBody = false
+            body.addFixture(rightThrusterShield)
+            debugShapes.add add@{
+                rightThrusterShield.drawingColor = if (rightThrusterShield.isActive()) Color.RED else Color.GRAY
+                return@add rightThrusterShield
+            }
+
+            val flyByTailDamager = Fixture(
+                body,
+                FixtureType.DAMAGER,
+                GameRectangle().setSize(2f * ConstVals.PPM, 4f * ConstVals.PPM)
+            )
+            flyByTailDamager.offsetFromBodyAttachment.y = 2f * ConstVals.PPM
+            body.addFixture(flyByTailDamager)
+            /*
+            debugShapes.add add@{
+                flyByTailDamager.drawingColor = if (flyByTailDamager.isActive()) Color.RED else Color.GRAY
+                return@add flyByTailDamager
+            }
+             */
+
+            val leftWingHoverDamager =
+                Fixture(body, FixtureType.DAMAGER, GameRectangle().setSize(3f * ConstVals.PPM, 1.5f * ConstVals.PPM))
+            leftWingHoverDamager.offsetFromBodyAttachment.set(-6f * ConstVals.PPM, 0f)
+            body.addFixture(leftWingHoverDamager)
+            /*
+            debugShapes.add add@{
+                leftWingHoverDamager.drawingColor = if (leftWingHoverDamager.isActive()) Color.RED else Color.GRAY
+                return@add leftWingHoverDamager
+            }
+             */
+
+            val leftWingHoverShield =
+                Fixture(body, FixtureType.SHIELD, GameRectangle().setSize(3f * ConstVals.PPM, 1.5f * ConstVals.PPM))
+            leftWingHoverShield.offsetFromBodyAttachment.set(-6f * ConstVals.PPM, 0f)
+            body.addFixture(leftWingHoverShield)
+            debugShapes.add add@{
+                leftWingHoverShield.drawingColor = if (leftWingHoverShield.isActive()) Color.BLUE else Color.GRAY
+                return@add leftWingHoverShield
+            }
+
+            val rightWingHoverDamager =
+                Fixture(body, FixtureType.DAMAGER, GameRectangle().setSize(3f * ConstVals.PPM, 1.5f * ConstVals.PPM))
+            rightWingHoverDamager.offsetFromBodyAttachment.set(6f * ConstVals.PPM, 0f)
+            body.addFixture(rightWingHoverDamager)
+            /*
+            debugShapes.add add@{
+                rightWingHoverDamager.drawingColor = if (rightWingHoverDamager.isActive()) Color.RED else Color.GRAY
+                return@add rightWingHoverDamager
+            }
+             */
+
+            val rightWingHoverShield =
+                Fixture(body, FixtureType.SHIELD, GameRectangle().setSize(3f * ConstVals.PPM, 1.5f * ConstVals.PPM))
+            rightWingHoverShield.offsetFromBodyAttachment.set(-6f * ConstVals.PPM, 0f)
+            body.addFixture(rightWingHoverShield)
+            debugShapes.add add@{
+                rightWingHoverShield.drawingColor = if (rightWingHoverShield.isActive()) Color.BLUE else Color.GRAY
+                return@add rightWingHoverShield
+            }
+
+            body.preProcess.put(ConstKeys.DEFAULT) {
+                val state =
+                    stateMachines.get(WilyFinalBossPhase.PHASE_1).getCurrentElement() as WilyPhase1State
+
+                if (state == WilyPhase1State.FLY_OUT ||
+                    (state == WilyPhase1State.SWOOP &&
+                        phase1Handler.stateTimers[state].time !in 0.45f..0.65f)
+                ) {
+                    body.forEachFixture { it.setActive(false) }
+                    return@put
+                } else body.forEachFixture { it.setActive(true) }
+
+                if ((state == WilyPhase1State.FLY_BY && delayBetweenStates.isFinished()) ||
+                    (state == WilyPhase1State.FLY_IN && !phase1Handler.flyInDecelerating) ||
+                    state == WilyPhase1State.DROP_BOMB
+                ) {
+                    bodyDamager.offsetFromBodyAttachment.setZero()
+
+                    flyByTailDamager.setActive(true)
+                    flyByTailDamager.offsetFromBodyAttachment.x = 4f * ConstVals.PPM
+                    if (body.physics.velocity.x >= 0f) flyByTailDamager.offsetFromBodyAttachment.x *= -1f
+
+                    flyByUnderbellyDamager.setActive(true)
+                    (flyByUnderbellyDamager.rawShape as GameRectangle)
+                        .setTopCenterToPoint(body.getPositionPoint(Position.BOTTOM_CENTER))
+                } else {
+                    bodyDamager.offsetFromBodyAttachment.y = -0.25f * ConstVals.PPM
+                    flyByTailDamager.setActive(false)
+                    flyByUnderbellyDamager.setActive(false)
+                }
+
+                val hovering = phaseTransitionHandler.active ||
+                    (state == WilyPhase1State.FLY_IN && phase1Handler.flyInDecelerating) ||
+                    state.equalsAny(
+                        WilyPhase1State.HOVER,
+                        WilyPhase1State.SWOOP,
+                        WilyPhase1State.FIRE_LAZORS,
+                        WilyPhase1State.SHOOT_MISSILES,
+                    )
+
+                if (hovering) {
+                    (headDamageable.rawShape as GameCircle).setRadius(2.5f * ConstVals.PPM)
+                    headDamageable.offsetFromBodyAttachment.setZero()
+
+                    (headBody.rawShape as GameCircle).setRadius(2.5f * ConstVals.PPM)
+                    headBody.offsetFromBodyAttachment.setZero()
+
+                    flyByBodyShield.setActive(false)
+                } else {
+                    (headDamageable.rawShape as GameCircle).setRadius(3f * ConstVals.PPM)
+                    headDamageable.offsetFromBodyAttachment.x = 2f * ConstVals.PPM
+
+                    val left = body.physics.velocity.x < 0f
+                    if (left) headDamageable.offsetFromBodyAttachment.x *= -1f
+                    headDamageable.offsetFromBodyAttachment.y = -0.25f * ConstVals.PPM
+
+                    (headBody.rawShape as GameCircle).setRadius(3f * ConstVals.PPM)
+                    headBody.offsetFromBodyAttachment.set(headDamageable.offsetFromBodyAttachment)
+
+                    flyByBodyShield.setActive(true)
+                    (flyByBodyShield.rawShape as GameRectangle).let {
+                        val position = if (left) Position.CENTER_LEFT else Position.CENTER_RIGHT
+                        val point = (headDamageable.rawShape as GameCircle)
+                            .getBoundingRectangle()
+                            .getPositionPoint(position.opposite())
+                        it.positionOnPoint(point, position)
+                    }
+                }
+
+                headFrozenShield.setActive(frozen)
+                if (frozen) (headFrozenShield.rawShape as GameCircle).set(headBody.getShape() as GameCircle)
+
+                leftWingHoverDamager.setActive(hovering)
+                leftWingHoverShield.setActive(hovering)
+                rightWingHoverDamager.setActive(hovering)
+                rightWingHoverShield.setActive(hovering)
+
+                if (hovering) {
+                    leftThrusterDamager.setActive(true)
+                    (leftThrusterDamager.rawShape as GameRectangle)
+                        .setCenterX(body.getMaxX())
+                        .setMaxY(body.getMaxY() - 1f * ConstVals.PPM)
+                    (leftThrusterShield.rawShape as GameRectangle)
+                        .setCenterX(body.getMaxX())
+                        .setMaxY(body.getMaxY() - 1f * ConstVals.PPM)
+
+                    rightThrusterDamager.setActive(true)
+                    (rightThrusterDamager.rawShape as GameRectangle)
+                        .setCenterX(body.getMaxX())
+                        .setMaxY(body.getMaxY() - 1f * ConstVals.PPM)
+                    (rightThrusterShield.rawShape as GameRectangle)
+                        .setCenterX(body.getMaxX())
+                        .setMaxY(body.getMaxY() - 1f * ConstVals.PPM)
+                } else {
+                    leftThrusterDamager.setActive(false)
+                    leftThrusterShield.setActive(false)
+                    rightThrusterDamager.setActive(false)
+                    rightThrusterShield.setActive(false)
+                }
+            }
+
+            BodyComponentCreator.amend(this@WilyFinalBoss, bodyComponent)
+        }
+
+        fun buildStateMachine() = EnumStateMachineBuilder
+            .create<WilyPhase1State>()
+            .initialState(WilyPhase1State.SWOOP)
+            .onChangeState(::onChangeState)
+            // swoop
+            .transition(WilyPhase1State.SWOOP, WilyPhase1State.FLY_BY) { shouldFlyByAfterSwoop() }
+            .transition(WilyPhase1State.SWOOP, WilyPhase1State.FLY_IN) { true }
+            // fly in
+            .transition(WilyPhase1State.FLY_IN, WilyPhase1State.HOVER) { true }
+            // fly by
+            .transition(WilyPhase1State.FLY_BY, WilyPhase1State.SWOOP) { shouldSwoop() }
+            .transition(WilyPhase1State.FLY_BY, WilyPhase1State.FLY_IN) { true }
+            // hover
+            .transition(WilyPhase1State.HOVER, WilyPhase1State.FIRE_LAZORS) { shouldFireLazors() }
+            .transition(WilyPhase1State.HOVER, WilyPhase1State.SHOOT_MISSILES) { shouldShootMissiles() }
+            .transition(WilyPhase1State.HOVER, WilyPhase1State.FLY_OUT) { shouldFlyOut() }
+            .transition(WilyPhase1State.HOVER, WilyPhase1State.FLY_BY) { true }
+            // shoot missiles
+            .transition(WilyPhase1State.SHOOT_MISSILES, WilyPhase1State.FLY_BY) { true }
+            // drop bomb
+            .transition(WilyPhase1State.DROP_BOMB, WilyPhase1State.FLY_IN) { true }
+            // fire lazors
+            .transition(WilyPhase1State.FIRE_LAZORS, WilyPhase1State.FLY_OUT) { true }
+            // fly out
+            .transition(WilyPhase1State.FLY_OUT, WilyPhase1State.DROP_BOMB) { shouldDropBomb() }
+            .transition(WilyPhase1State.FLY_OUT, WilyPhase1State.SWOOP) { shouldSwoop() }
+            .transition(WilyPhase1State.FLY_OUT, WilyPhase1State.FLY_BY) { shouldFlyBy() }
+            .transition(WilyPhase1State.FLY_OUT, WilyPhase1State.FLY_IN) { true }
+            // build
+            .build()
+
+        private fun getStateDelay(current: WilyPhase1State, previous: WilyPhase1State): Float {
+            val hardMode = services.gameState.hardMode
+
+            if (previous == WilyPhase1State.DROP_BOMB) return 1f
+
+            if (current == WilyPhase1State.FLY_IN)
+                return if (hardMode) Phase1ConstVals.FLY_IN_STATE_DELAY_HARD else Phase1ConstVals.FLY_IN_STATE_DELAY
+
+            if (current == WilyPhase1State.FLY_BY) return when {
+                previous.equalsAny(WilyPhase1State.FLY_OUT, WilyPhase1State.SWOOP) ->
+                    if (hardMode) Phase1ConstVals.FLY_BY_FROM_OUT_SWOOP_STATE_DELAY_HARD
+                    else Phase1ConstVals.FLY_BY_FROM_OUT_SWOOP_STATE_DELAY
+
+                previous.equalsAny(WilyPhase1State.HOVER, WilyPhase1State.SHOOT_MISSILES) -> 0.1f
+                else -> 0.25f
+            }
+
+            if (current == WilyPhase1State.SWOOP && initSequence) return 0.25f
+
+            if (current == WilyPhase1State.SHOOT_MISSILES)
+                return if (hardMode) Phase1ConstVals.SHOOT_MISSILES_STATE_DELAY_HARD
+                else Phase1ConstVals.SHOOT_MISSILES_STATE_DELAY
+
+            if (current == WilyPhase1State.DROP_BOMB)
+                return if (hardMode) Phase1ConstVals.DROP_BOMB_STATE_DELAY_HARD
+                else Phase1ConstVals.DROP_BOMB_STATE_DELAY
+
+            if (current == WilyPhase1State.SWOOP)
+                return 0.1f
+
+            return 0f
+        }
+
+        fun onChangeState(current: WilyPhase1State, previous: WilyPhase1State) {
+            GameLogger.debug(TAG, "Phase1Handler: onChangeState(): current=$current, previous=$previous")
+
+            delayBetweenStates.resetDuration(getStateDelay(current, previous))
+
+            if (stateTimers.containsKey(previous)) stateTimers[previous].reset()
+
+            if (stateQueue.isEmpty) stateQueue.addFirst(current)
+            stateQueue.addLast(current)
+            if (stateQueue.size > STATE_QUEUE_MAX_SIZE) stateQueue.removeFirst()
+
+            when (current) {
+                WilyPhase1State.SWOOP -> {
+                    resetChance(WilyPhase1State.SWOOP, Phase1ConstVals.INIT_SWOOP_CHANCE)
+
+                    swoopExplosionIndices.clear()
+                    val signsToBlow = if (services.gameState.hardMode) Phase1ConstVals.GROUND_WARNING_SIGNS_TO_BLOW_HARD
+                    else Phase1ConstVals.GROUND_WARNING_SIGNS_TO_BLOW
+                    swoopSignIndices.clear()
+                    (Phase1ConstVals.GROUND_WARNING_SIGN_START_INDEX..Phase1ConstVals.GROUND_WARNING_SIGN_END_INDEX)
+                        .forEach { swoopSignIndices.add(it) }
+                    swoopExplosionIndices.addAll(swoopSignIndices.getRandomElements(services.random, signsToBlow, swoopSignPicks))
+
+                    val position = flyInTargetPositions[0, 1]!!
+                    body.setCenter(position)
+
+                    swoopEntryDelayTimer.reset()
+                }
+
+                WilyPhase1State.FLY_BY -> {
+                    flyByCount = 0
+                    flyByDone = false
+
+                    incrementChance(WilyPhase1State.SHOOT_MISSILES, Phase1ConstVals.MISSILES_CHANCE_INCR)
+                    incrementChance(WilyPhase1State.FIRE_LAZORS, Phase1ConstVals.LAZOR_CHANCE_INCR)
+                    incrementChance(WilyPhase1State.DROP_BOMB, Phase1ConstVals.DROP_BOMB_CHANCE_INCR)
+
+                    stateTimers[WilyPhase1State.FLY_BY].reset()
+
+                    if (previous.equalsAny(WilyPhase1State.HOVER, WilyPhase1State.SHOOT_MISSILES))
+                        beginFlyByFromHover()
+                    else {
+                        currentFlyByStartCol = 1 - currentFlyByStartCol
+                        currentFlyByStartRow = services.random.nextInt(0, 1)
+                        beginNextFlyBy()
+                    }
+                }
+
+                WilyPhase1State.FLY_IN -> {
+                    if (initSequence) {
+                        currentFlyInCol = 0
+                        currentFlyInRow = 1
+                    } else {
+                        currentFlyInCol = services.random.nextInt(0, 1)
+                        currentFlyInRow = when {
+                            services.random.nextFloat(0f, 1f) <=
+                                Phase1ConstVals.FLY_IN_ALT_ROW_CHANCE -> 1 - currentFlyInRow
+
+                            else -> currentFlyInRow
+                        }
+                    }
+                    body.setCenter(flyInStartPositions[currentFlyInCol, currentFlyInRow]!!)
+                }
+
+                WilyPhase1State.HOVER -> {
+                    stateTimers[WilyPhase1State.HOVER]!!.resetDuration(
+                        if (services.gameState.hardMode) Phase1ConstVals.HOVER_STATE_DUR_HARD else Phase1ConstVals.HOVER_STATE_DUR
+                    )
+                    if (initSequence) {
+                        GameLogger.debug(TAG, "onChangeState(): end init sequence")
+                        initSequence = false
+                    }
+                }
+
+                WilyPhase1State.FIRE_LAZORS -> {
+                    resetChance(WilyPhase1State.FIRE_LAZORS, Phase1ConstVals.INIT_LAZOR_CHANCE)
+                    incrementChance(WilyPhase1State.SHOOT_MISSILES, Phase1ConstVals.MISSILES_CHANCE_INCR)
+                    incrementChance(WilyPhase1State.DROP_BOMB, Phase1ConstVals.DROP_BOMB_CHANCE_INCR)
+                    startLazors()
+                }
+
+                WilyPhase1State.FLY_OUT -> {
+                    body.physics.velocity.setZero()
+                    requestToPlaySound(SoundAsset.JET_SOUND, false)
+                    incrementChance(WilyPhase1State.FIRE_LAZORS, Phase1ConstVals.LAZOR_CHANCE_INCR)
+                    incrementChance(WilyPhase1State.SHOOT_MISSILES, Phase1ConstVals.MISSILES_CHANCE_INCR)
+                    incrementChance(WilyPhase1State.DROP_BOMB, Phase1ConstVals.DROP_BOMB_CHANCE_INCR)
+                }
+
+                WilyPhase1State.SHOOT_MISSILES -> {
+                    stateTimers[WilyPhase1State.SHOOT_MISSILES]!!.resetDuration(
+                        if (services.gameState.hardMode) Phase1ConstVals.SHOOT_MISSILES_STATE_DUR_HARD
+                        else Phase1ConstVals.SHOOT_MISSILES_STATE_DUR
+                    )
+                    resetChance(WilyPhase1State.SHOOT_MISSILES, Phase1ConstVals.INIT_MISSILES_CHANCE)
+                    incrementChance(WilyPhase1State.FIRE_LAZORS, Phase1ConstVals.LAZOR_CHANCE_INCR)
+                    incrementChance(WilyPhase1State.DROP_BOMB, Phase1ConstVals.DROP_BOMB_CHANCE_INCR)
+                }
+
+                WilyPhase1State.DROP_BOMB -> {
+                    resetChance(WilyPhase1State.DROP_BOMB, Phase1ConstVals.INIT_DROP_BOMB_CHANCE)
+                    incrementChance(WilyPhase1State.SHOOT_MISSILES, Phase1ConstVals.MISSILES_CHANCE_INCR)
+                    incrementChance(WilyPhase1State.FIRE_LAZORS, Phase1ConstVals.LAZOR_CHANCE_INCR)
+                    beginDropBomb()
+                }
+            }
+
+            when (previous) {
+                WilyPhase1State.HOVER -> hoverPatternIndex++
+                WilyPhase1State.FIRE_LAZORS -> {
+                    leftLazor?.on = false
+                    rightLazor?.on = false
+                }
+
+                else -> {}
+            }
+
+            updateSwoopChance(current, previous)
+        }
+
+        private fun updateSwoopChance(current: WilyPhase1State, previous: WilyPhase1State) {
+            // Increment when FLY_OUT skipped swoop in favour of FLY_BY
+            if (current == WilyPhase1State.FLY_BY && previous == WilyPhase1State.FLY_OUT) {
+                incrementChance(WilyPhase1State.SWOOP, Phase1ConstVals.SWOOP_CHANCE_INCR)
+                return
+            }
+
+            // Increment when FLY_BY or FLY_OUT skipped swoop in favour of FLY_IN
+            if (current == WilyPhase1State.FLY_IN &&
+                previous.equalsAny(WilyPhase1State.FLY_BY, WilyPhase1State.FLY_OUT)
+            ) incrementChance(WilyPhase1State.SWOOP, Phase1ConstVals.SWOOP_CHANCE_INCR)
+
+            // Track whether the last swoop was followed by a fly-by
+            if (previous == WilyPhase1State.SWOOP) lastSwoopFollowedByFlyBy = current == WilyPhase1State.FLY_BY
+        }
+
+        fun shouldSwoop() =
+            !stateQueue.contains(WilyPhase1State.SWOOP) && rollChance(WilyPhase1State.SWOOP)
+
+        fun shouldFlyBy() = !initSequence && services.random.nextBoolean()
+
+        fun shouldFlyByAfterSwoop(): Boolean {
+            if (initSequence) return false
+
+            val chance = when {
+                lastSwoopFollowedByFlyBy -> Phase1ConstVals.FLY_BY_AFTER_SWOOP_REPEAT_CHANCE
+                else -> Phase1ConstVals.FLY_BY_CHANCE
+            }
+
+            return services.random.nextFloat(0f, 1f) <= chance
+        }
+
+        fun shouldFlyOut() =
+            currentFlyInRow == 1 &&
+                services.random.nextBoolean() &&
+                !stateQueue.contains(WilyPhase1State.FLY_OUT)
+
+        fun shouldShootMissiles() = hoverPatternIndex % 2 == 1 &&
+            !stateQueue.contains(WilyPhase1State.SHOOT_MISSILES) && rollChance(WilyPhase1State.SHOOT_MISSILES)
+
+        fun shouldFireLazors() =
+            hoverPatternIndex % 2 == 1 && rollChance(WilyPhase1State.FIRE_LAZORS) &&
+                stateQueue.size >= STATE_QUEUE_MAX_SIZE && // Do not trigger lazor too soon after boss spawns
+                !stateQueue.contains(WilyPhase1State.FIRE_LAZORS) && currentFlyInRow == 1
+
+        fun shouldDropBomb() =
+            stateQueue.size >= STATE_QUEUE_MAX_SIZE &&
+                !stateQueue.contains(WilyPhase1State.DROP_BOMB) &&
+                rollChance(WilyPhase1State.DROP_BOMB) &&
+                currentFlyInRow == 1
+
+        fun resetChance(state: WilyPhase1State, value: Float) {
+            attackChances.put(state, value)
+        }
+
+        fun incrementChance(state: WilyPhase1State, amount: Float) {
+            attackChances.put(state, min(Phase1ConstVals.MAX_ATTACK_CHANCE, attackChances[state]!! + amount))
+        }
+
+        fun rollChance(state: WilyPhase1State) = services.random.nextFloat(0f, 1f) <= attackChances[state]!!
+
+        private fun getGridSignKey(col: Int, row: Int) = when {
+            col == 0 && row == 0 -> "bottom_left_warning_sign"
+            col == 1 && row == 0 -> "bottom_right_warning_sign"
+            col == 0 && row == 1 -> "top_left_warning_sign"
+            else -> "top_right_warning_sign"
+        }
+
+        fun updateWarningSigns(state: WilyPhase1State) {
+            warningSigns.values().forEach { it.on = false }
+
+            if (initSequence) return
+
+            when (state) {
+                WilyPhase1State.FLY_IN ->
+                    warningSigns[getGridSignKey(currentFlyInCol, currentFlyInRow)]?.on = true
+
+                WilyPhase1State.FLY_BY ->
+                    if (flyByRenderOnlyOneWarning) {
+                        val destCol = if (flyByMovingRight) 1 else 0
+                        warningSigns[getGridSignKey(destCol, currentFlyByStartRow)]?.on = true
+                    } else for (col in 0..1) warningSigns[getGridSignKey(col, currentFlyByStartRow)]?.on = true
+
+                WilyPhase1State.DROP_BOMB -> if (delayBetweenStates.isFinished()) {
+                    warningSigns["bomb_left_warning_sign"]?.on = true
+                    warningSigns["bomb_right_warning_sign"]?.on = true
+                    warningSigns["ground_warning_sign_1"]?.on = true
+                    warningSigns["ground_warning_sign_6"]?.on = true
+                    warningSigns["ground_warning_sign_11"]?.on = true
+                }
+
+                WilyPhase1State.SWOOP ->
+                    swoopExplosionIndices.forEach { i -> warningSigns["ground_warning_sign_$i"]?.on = true }
+
+                else -> {}
+            }
+        }
+
+        fun hover(delta: Float): Boolean {
+            body.physics.velocity.setZero()
+            val timer = stateTimers[WilyPhase1State.HOVER]
+            timer.update(delta)
+            return timer.isFinished()
+        }
+
+        fun swoopIn(delta: Float): Boolean {
+            body.physics.velocity.setZero()
+
+            swoopEntryDelayTimer.update(delta)
+            if (!swoopEntryDelayTimer.isFinished()) return false
+
+            val timer = stateTimers[WilyPhase1State.SWOOP]
+            if (!initSequence && timer.isAtBeginning()) loadSwoopExplosions()
+            timer.update(delta)
+
+            return timer.isFinished()
+        }
+
+        fun flyInToTarget(delta: Float): Boolean {
+            val center = body.getCenter()
+
+            val target = flyInTargetPositions[currentFlyInCol, currentFlyInRow]!!
+
+            if (center.epsilonEquals(target, 0.1f * ConstVals.PPM)) {
+                body.setCenter(target)
+                body.physics.velocity.setZero()
+                return true
+            }
+
+            val toTarget = target.cpy().sub(center)
+            val distance = toTarget.len()
+
+            val slowDownThreshold = FLY_IN_SLOW_DOWN_DISTANCE * ConstVals.PPM
+
+            flyInDecelerating = distance <= slowDownThreshold
+
+            val flyInSpeed =
+                if (services.gameState.hardMode) Phase1ConstVals.FLY_IN_SPEED_HARD else Phase1ConstVals.FLY_IN_SPEED
+            val speed = when {
+                flyInDecelerating -> minOf(
+                    flyInSpeed * ConstVals.PPM * (distance / slowDownThreshold),
+                    distance / delta
+                )
+
+                else -> flyInSpeed * ConstVals.PPM
+            }
+            body.physics.velocity.set(toTarget.nor().scl(speed))
+
+            return false
+        }
+
+        private fun applyFlyByVelocity() {
+            val flyBySpeed =
+                if (services.gameState.hardMode) Phase1ConstVals.FLY_BY_SPEED_HARD else Phase1ConstVals.FLY_BY_SPEED
+            body.physics.velocity.x = if (flyByMovingRight) flyBySpeed * ConstVals.PPM else -flyBySpeed * ConstVals.PPM
+            body.physics.velocity.y = 0f
+        }
+
+        fun beginFlyByFromHover() {
+            flyByRenderOnlyOneWarning = true
+            currentFlyByStartCol = currentFlyInCol
+            currentFlyByStartRow = currentFlyInRow
+            flyByMovingRight = currentFlyByStartCol == 0
+            applyFlyByVelocity()
+            GameLogger.debug(
+                TAG,
+                "Phase1Handler: beginFlyByFromHover(): " +
+                    "col=$currentFlyByStartCol, row=$currentFlyByStartRow, movingRight=$flyByMovingRight"
+            )
+        }
+
+        fun beginNextFlyBy() {
+            flyByRenderOnlyOneWarning = false
+            flyByMovingRight = currentFlyByStartCol == 0
+            body.setCenter(flyInStartPositions[currentFlyByStartCol, currentFlyByStartRow]!!)
+            applyFlyByVelocity()
+            GameLogger.debug(
+                TAG, "Phase1Handler: beginNextFlyBy(): flyByCount=$flyByCount, " +
+                    "col=$currentFlyByStartCol, row=$currentFlyByStartRow, movingRight=$flyByMovingRight"
+            )
+            if (flyByCount != 0) requestToPlaySound(SoundAsset.JET_SOUND, false)
+        }
+
+        fun beginDropBomb() {
+            currentFlyByStartCol = services.random.nextInt(0, 1)
+            currentFlyByStartRow = 1
+
+            dropBombHatchOpen = false
+            bombDropIndex = if (currentFlyByStartCol == 1) 2 else 0
+
+            flyByMovingRight = currentFlyByStartCol == 0
+
+            val startPos = if (flyByMovingRight) bombStartLeft else bombStartRight
+            body.setCenter(startPos)
+
+            GameLogger.debug(
+                TAG, "Phase1Handler: beginDropBomb(): " +
+                    "col=$currentFlyByStartCol, movingRight=$flyByMovingRight"
+            )
+        }
+
+        fun updateFlyBy(delta: Float): Boolean {
+            if (flyByDone) {
+                val timer = stateTimers[WilyPhase1State.FLY_BY]
+                timer.update(delta)
+                return timer.isFinished()
+            }
+
+            applyFlyByVelocity()
+
+            val camBounds = services.gameCamera.getRotatedBounds()
+            val offScreen = when {
+                flyByMovingRight -> body.getX() > camBounds.getMaxX() + OFF_SCREEN_BUFFER * ConstVals.PPM
+                else -> body.getMaxX() < camBounds.getX() - OFF_SCREEN_BUFFER * ConstVals.PPM
+            }
+
+            if (!offScreen) return false
+
+            flyByCount++
+
+            GameLogger.debug(TAG, "Phase1Handler: updateFlyBy(): fly-by complete, flyByCount=$flyByCount")
+
+            if (flyByCount >= MAX_FLY_BYS) {
+                body.physics.velocity.setZero()
+                flyByDone = true
+                return false
+            }
+
+            currentFlyByStartRow = 1 - currentFlyByStartRow
+            currentFlyByStartCol = 1 - currentFlyByStartCol
+
+            beginNextFlyBy()
+
+            return false
+        }
+
+        fun updateDropBomb(delta: Float): Boolean {
+            bombDelay.update(delta)
+            if (!bombDelay.isFinished()) {
+                body.physics.velocity.setZero()
+                return false
+            }
+
+            applyFlyByVelocity()
+
+            if (bombDropIndex in 0 until bombXTriggers.size) {
+                val nextX = bombXTriggers[bombDropIndex]
+                val crossed = when {
+                    flyByMovingRight -> body.getCenter().x >= nextX + ConstVals.PPM
+                    else -> body.getCenter().x <= nextX - ConstVals.PPM
+                }
+                if (crossed) {
+                    dropBombHatchOpen = true
+
+                    val position = GameObjectPools.fetch(Vector2::class)
+                        .set(body.getPositionPoint(Position.BOTTOM_CENTER))
+                        .add(0.75f * ConstVals.PPM * if (flyByMovingRight) -1f else 1f, -1f * ConstVals.PPM)
+                    dropBomb(position)
+
+                    if (flyByMovingRight) bombDropIndex++ else bombDropIndex--
+                }
+            }
+
+            val camBounds = services.gameCamera.getRotatedBounds()
+            return when {
+                flyByMovingRight -> body.getX() > camBounds.getMaxX() + OFF_SCREEN_BUFFER * ConstVals.PPM
+                else -> body.getMaxX() < camBounds.getX() - OFF_SCREEN_BUFFER * ConstVals.PPM
+            }
+        }
+
+        fun dropBomb(position: Vector2) {
+            GameLogger.debug(TAG, "Phase1Handler: dropBomb()")
+
+            val bomb = MegaEntityFactory.fetch(WilyPlaneBomb::class)!!
+            bomb.spawn(
+                props(
+                    ConstKeys.POSITION pairTo position,
+                    ConstKeys.OWNER pairTo this@WilyFinalBoss,
+                )
+            )
+
+            requestToPlaySound(SoundAsset.POUND_SOUND, false)
+        }
+
+        private fun startLazors() {
+            GameLogger.debug(TAG, "Phase1Handler: startLazors()")
+
+            lazorPasses = 0
+            lazorTheta = 0f
+            lazorNearCenter = false
+            lazorMovingRight = false
+            lazorCompletionStarted = false
+            lazorWarmUpScalar = Phase1ConstVals.LAZOR_WARM_UP_START
+
+            val centerX = (lazorLeftBound.x + lazorRightBound.x) / 2f
+            lazorAnchor.set(centerX, body.getCenter().y)
+
+            lazorDirectionSign = if (lazorLeft) -1f else 1f
+            lazorLeft = !lazorLeft
+
+            lazorStartPauseTimer.reset()
+            lazorEndPauseTimer.reset()
+
+            shootBulletsDelay.resetDuration(
+                if (services.gameState.hardMode) Phase1ConstVals.SHOOT_BULLETS_DELAY_HARD
+                else Phase1ConstVals.SHOOT_BULLETS_DELAY
+            )
+            shootBulletsTimer.setToEnd()
+
+            bulletTraj1 = true
+        }
+
+        fun updateLazors(delta: Float): Boolean {
+            // If we've already completed the passes and are now pausing at end
+            if (lazorCompletionStarted) {
+                leftLazor?.on = false
+                rightLazor?.on = false
+
+                lazorEndPauseTimer.update(delta)
+                body.physics.velocity.setZero()
+                return lazorEndPauseTimer.isFinished()
+            }
+
+            // Short pause before the sine wave begins
+            lazorStartPauseTimer.update(delta)
+            if (!lazorStartPauseTimer.isFinished()) {
+                body.setCenter(lazorAnchor)
+                body.physics.velocity.setZero()
+                return false
+            }
+
+            if (lazorStartPauseTimer.isJustFinished()) requestToPlaySound(SoundAsset.LASER_BEAM_SOUND, false)
+
+            // Ramp up horizontal amplitude from Phase1ConstVals.LAZOR_WARM_UP_START to 1
+            lazorWarmUpScalar = minOf(1f, lazorWarmUpScalar + Phase1ConstVals.LAZOR_WARM_UP_RATE * delta)
+
+            // Continue sine movement
+            lazorTheta += Phase1ConstVals.LAZOR_ANGULAR_SPEED * delta
+
+            val halfSpan = (lazorRightBound.x - lazorLeftBound.x) / 2f
+            val centerX = (lazorLeftBound.x + lazorRightBound.x) / 2f
+
+            // Both x and y use sin so at theta=0 the position is exactly (centerX, lazorAnchor.y)
+            val x = centerX + lazorDirectionSign * halfSpan * lazorWarmUpScalar * MathUtils.sin(lazorTheta)
+            val y = lazorAnchor.y + Phase1ConstVals.LAZOR_VERTICAL_BOB * ConstVals.PPM *
+                MathUtils.sin(lazorTheta * Phase1ConstVals.LAZOR_BOB_ANGULAR_SPEED_MULT)
+
+            body.setCenter(x, y)
+            body.physics.velocity.setZero()
+
+            // Track near-center and direction of travel for the tilt animation
+            val sinTheta = MathUtils.sin(lazorTheta)
+            lazorNearCenter = abs(sinTheta) < Phase1ConstVals.LAZOR_NEAR_CENTER_SIN_THRESHOLD
+            val cosTheta = MathUtils.cos(lazorTheta)
+            lazorMovingRight = lazorDirectionSign * cosTheta > 0f
+
+            lazorPasses = (lazorTheta / MathUtils.PI).toInt()
+
+            val nearCenter = MathUtils.isEqual(x, centerX, Phase1ConstVals.LAZOR_CENTER_EPSILON * ConstVals.PPM)
+            if (lazorPasses >= Phase1ConstVals.LAZOR_MAX_PASSES && nearCenter) {
+                body.physics.velocity.setZero()
+                lazorCompletionStarted = true
+                lazorEndPauseTimer.reset()
+            }
+
+            leftLazor?.on = true
+            rightLazor?.on = true
+
+            leftLazor?.body?.setTopCenterToPoint(x - 4f * ConstVals.PPM, y - 2f * ConstVals.PPM)
+            rightLazor?.body?.setTopCenterToPoint(x + 4f * ConstVals.PPM, y - 2f * ConstVals.PPM)
+
+            shootBulletsDelay.update(delta)
+            if (shootBulletsDelay.isJustFinished()) shootBulletsTimer.reset()
+            if (shootBulletsDelay.isFinished()) {
+                shootBulletsTimer.update(delta)
+                if (shootBulletsTimer.isFinished()) shootBulletsDelay.reset()
+            }
+
+            return false
+        }
+
+        fun shootBullets() {
+            GameLogger.debug(TAG, "Phase1Handler: shootBullets()")
+
+            val center = body.getCenter().sub(0f, 1.75f * ConstVals.PPM)
+
+            val trajectories = when {
+                services.gameState.hardMode -> when {
+                    bulletTraj1 -> Phase1ConstVals.BULLET_TRAJECTORIES_1_HARD
+                    else -> Phase1ConstVals.BULLET_TRAJECTORIES_2_HARD
+                }
+
+                bulletTraj1 -> Phase1ConstVals.BULLET_TRAJECTORIES_1
+                else -> Phase1ConstVals.BULLET_TRAJECTORIES_2
+            }
+
+            trajectories.forEach {
+                val trajectory = GameObjectPools.fetch(Vector2::class)
+                    .set(it)
+                    .scl(Phase1ConstVals.BULLET_SPEED * ConstVals.PPM)
+
+                val bullet = MegaEntityFactory.fetch(Bullet::class)!!
+                bullet.spawn(
+                    props(
+                        ConstKeys.COLLIDE pairTo false,
+                        ConstKeys.POSITION pairTo center,
+                        ConstKeys.TYPE pairTo Bullet.LAZOR,
+                        ConstKeys.TRAJECTORY pairTo trajectory,
+                        ConstKeys.OWNER pairTo this@WilyFinalBoss,
+                    )
+                )
+            }
+
+            bulletTraj1 = !bulletTraj1
+
+            requestToPlaySound(SoundAsset.SOLAR_BLAZE_SOUND, false)
+        }
+
+        fun shootMissiles(up: Boolean) {
+            for (i in 0 until Phase1ConstVals.MISSILE_ANGLES.size) {
+                val bodyCenter = body.getCenter()
+
+                val offsetY = if (up) -1.5f else -2f
+                val position = when (i) {
+                    0 -> bodyCenter.add(-1f * ConstVals.PPM, offsetY * ConstVals.PPM)
+                    1 -> bodyCenter.add(-0.5f * ConstVals.PPM, offsetY * ConstVals.PPM)
+                    2 -> bodyCenter.add(0.5f * ConstVals.PPM, offsetY * ConstVals.PPM)
+                    3 -> bodyCenter.add(1f * ConstVals.PPM, offsetY * ConstVals.PPM)
+                    else -> throw IllegalStateException("Index not supported: $i")
+                }
+
+                var angle = Phase1ConstVals.MISSILE_ANGLES[if (up) 3 - i else i].toInt()
+                if (up) angle = (angle + 180) % 360
+
+                var initDelay = Phase1ConstVals.TIME_BEFORE_FIRST_RECALC
+                if (i == 0 || i == 3) initDelay *= 0.75f
+
+                val missile = MegaEntityFactory.fetch(HomingMissile::class)!!
+                missile.spawn(
+                    props(
+                        ConstKeys.ANGLE pairTo angle,
+                        ConstKeys.POSITION pairTo position,
+                        ConstKeys.OWNER pairTo this@WilyFinalBoss,
+                        "${ConstKeys.INIT}_${ConstKeys.DELAY}" pairTo initDelay
+                    )
+                )
+            }
+
+            requestToPlaySound(SoundAsset.BLAST_2_SOUND, false)
+        }
+
+        fun loadSwoopExplosions() {
+            for (i in swoopExplosionIndices) {
+                val key = "ground_warning_sign_$i"
+
+                val warningSign = warningSigns.get(key)
+
+                val bottomCenter = Vector2(warningSign.center.x, warningSign.center.y - 0.5f * ConstVals.PPM)
+
+                val delay = services.random.nextFloat(0.5f, 0.75f)
+
+                MegaUtilMethods.delayRun(services, delay) {
+                    val explosion = MegaEntityFactory.fetch(GroundExplosion::class)!!
+                    explosion.spawn(
+                        props(
+                            ConstKeys.POSITION pairTo bottomCenter,
+                            ConstKeys.OWNER pairTo this@WilyFinalBoss
+                        )
+                    )
+                }
+
+                MegaUtilMethods.delayRun(services, delay) { requestToPlaySound(SoundAsset.ASTEROID_EXPLODE_SOUND, false) }
+            }
+        }
+
+        override fun reset() {
+            GameLogger.debug(TAG, "Phase1Handler: reset()")
+
+            flyInStartPositions.clear()
+            flyInTargetPositions.clear()
+
+            stateTimers.values().forEach { it.reset() }
+
+            stateQueue.clear()
+
+            currentFlyInCol = 0
+            currentFlyInRow = 1
+
+            swoopEntryDelayTimer.reset()
+
+            flyByCount = 0
+            flyByDone = false
+            flyByMovingRight = false
+            flyByRenderOnlyOneWarning = false
+
+            currentFlyByStartCol = 0
+            currentFlyByStartRow = 0
+
+            attackChances.put(WilyPhase1State.SWOOP, Phase1ConstVals.INIT_SWOOP_CHANCE)
+            attackChances.put(WilyPhase1State.SHOOT_MISSILES, Phase1ConstVals.INIT_MISSILES_CHANCE)
+            attackChances.put(WilyPhase1State.FIRE_LAZORS, Phase1ConstVals.INIT_LAZOR_CHANCE)
+            attackChances.put(WilyPhase1State.DROP_BOMB, Phase1ConstVals.INIT_DROP_BOMB_CHANCE)
+
+            dropBombHatchOpen = false
+            bombDropIndex = 0
+            bombXTriggers.clear()
+
+            leftLazor?.destroy()
+            leftLazor = null
+            rightLazor?.destroy()
+            rightLazor = null
+
+            lazorLeft = true
+
+            warningSigns.values().forEach { it.destroy() }
+            warningSigns.clear()
+
+            shootBulletsDelay.reset()
+            shootBulletsTimer.setToEnd()
+        }
+    }
+
+    private object Phase2ConstVals {
+        const val TENTACLE_OFFSET_X = 1.5f
+        const val TENTACLE_OFFSET_Y = -1.5f
+        const val TENTACLE_IDLE_OFFSET_X = 0f
+        const val TENTACLE_IDLE_OFFSET_Y = -2f
+
+        const val HOVER_DURATION = 3.25f
+        const val HOVER_DURATOIN_HARD = 2.5f
+
+        const val PREPARE_DURATION = 1.5f
+        const val PREPARE_DURATION_HARD = 1f
+
+        // Sine-based lateral body oscillation (similar to lazor phase)
+        const val SWAY_AMPLITUDE = 4f
+        const val SWAY_ANGULAR_SPEED = MathUtils.PI2 / 8f
+        const val VERTICAL_BOB_AMPLITUDE = 1f
+        const val VERTICAL_BOB_SPEED_MULT = 4f
+
+        // Capsule dive / pin (special attacks)
+        const val ATTACKS_PER_SPECIAL = 2
+
+        const val DIVE_SPEED = 10f
+        const val DIVE_ASCEND_SPEED = 8f
+        const val DIVE_TARGET_OFFSET_Y = 2f
+        const val DIVE_HOLD_DURATION = 0.75f
+        const val DIVE_LUNGE_REACH = 3f
+        const val DIVE_PINCER_SPREAD = 1f
+        const val DIVE_CHECK_X_OFFSET = 5f
+
+        // Cannon orb firing
+        const val CANNON_OFFSET_X = 3f
+        const val CANNON_OFFSET_Y = 0f
+        const val CANNON_FIRE_INTERVAL = 5f
+        const val CANNON_FIRE_INTERVAL_HARD = 4f
+        const val ORB_FLYOUT_OFFSET_X = 3f
+        const val ORB_FLYOUT_OFFSET_Y = -2f
+        const val ORB_FLYOUT_SPEED = 12f
+        const val ORB_PAUSE_DURATION = 0.75f
+        const val ORB_LAUNCH_SPEED = 10f
+        const val ORB_LAUNCH_SPEED_HARD = 12f
+
+        const val CHARGE_CHANCE = 0.15f
+        const val CHARGE_SPEED = 6f
+        const val CHARGE_SPEED_HARD = 8f
+        const val CHARGE_RETURN_SPEED = 8f
+        const val CHARGE_HOLD_DURATION = 0.5f
+        const val CHARGE_TARGET_ROOM_BUFFER = 2f
+
+        const val LOW_SWAY_CHANCE = 0.15f
+        const val LOW_SWAY_DURATION = 2f
+        const val LOW_SWAY_SPEED_MULT = 1.25f
+        const val LOW_SWAY_SPEED_MULT_HARD = 1.75f
+        const val LOW_SWAY_DESCEND_SPEED =10f
+        const val LOW_SWAY_ASCEND_SPEED = 8f
+    }
+
+    private enum class CannonOrbPhase { IDLE, FLYING_OUT, PAUSING }
+
+    private enum class DivePhase { DESCEND, HOLD, ASCEND }
+
+    private enum class ChargePhase { APPROACH, HOLD, RETURN }
+
+    private enum class LowSwayPhase { DESCEND, SWEEP, ASCEND }
+
+    private inner class Phase2Handler : PhaseHandler, Updatable {
+
+        var leftTentacle: WilyCapsuleTentacle? = null
+        var rightTentacle: WilyCapsuleTentacle? = null
+
+        private var orbLaunchSpeed = 0f
+
+        private val prepareTimer = Timer()
+
+        private val hoverTimer = Timer()
+        private val cannonTimer = Timer(Phase2ConstVals.CANNON_FIRE_INTERVAL)
+        private val orbPauseTimer = Timer(Phase2ConstVals.ORB_PAUSE_DURATION)
+        private val diveHoldTimer = Timer(Phase2ConstVals.DIVE_HOLD_DURATION)
+
+        private var attackCount = 0
+
+        private var lungeLeft = true
+        private var lungeLaunched = false
+
+        private var divePhase = DivePhase.DESCEND
+        private var diveReturnY = 0f
+        private var diveTargetY = 0f
+        private var diveLaunchedTentacles = false
+
+        private var pinLeft = false
+        private var pinLaunched = false
+
+        // Cannon orb state
+        private var cannonOrbPhase = CannonOrbPhase.IDLE
+        private var leftOrb: BigAssMaverickRobotOrb? = null
+        private var rightOrb: BigAssMaverickRobotOrb? = null
+        private val leftOrbTarget = Vector2()
+        private val rightOrbTarget = Vector2()
+
+        // Sway state
+        private var swayTheta = 0f
+        private var swayAnchor: Vector2? = null
+        private val swayAnchorPosition = Vector2()
+
+        // Charge state
+        private var chargePhase = ChargePhase.APPROACH
+        private val chargeTarget = Vector2()
+        private val returnAnchor = Vector2()
+        private val chargeHoldTimer = Timer(Phase2ConstVals.CHARGE_HOLD_DURATION)
+
+        // Low-sway state
+        private var lowSwayPhase = LowSwayPhase.DESCEND
+        private var lowSwayReturnY = 0f
+        private val lowSwaySweepTimer = Timer(Phase2ConstVals.LOW_SWAY_DURATION)
+
+        fun buildStateMachine() = EnumStateMachineBuilder
+            .create<WilyPhase2State>()
+            .initialState(WilyPhase2State.HOVER)
+            .transition(WilyPhase2State.HOVER, WilyPhase2State.PREPARE) { true }
+            .transition(WilyPhase2State.PREPARE, WilyPhase2State.CHARGE) { shouldCharge() }
+            .transition(WilyPhase2State.PREPARE, WilyPhase2State.LOW_SWAY) { shouldLowSway() }
+            .transition(WilyPhase2State.PREPARE, WilyPhase2State.DIVE) { shouldDive() }
+            .transition(WilyPhase2State.PREPARE, WilyPhase2State.PIN) { shouldPin() }
+            .transition(WilyPhase2State.PREPARE, WilyPhase2State.LUNGE) { true }
+            .transition(WilyPhase2State.LUNGE, WilyPhase2State.HOVER) { true }
+            .transition(WilyPhase2State.DIVE, WilyPhase2State.HOVER) { true }
+            .transition(WilyPhase2State.PIN, WilyPhase2State.HOVER) { true }
+            .transition(WilyPhase2State.CHARGE, WilyPhase2State.HOVER) { true }
+            .transition(WilyPhase2State.LOW_SWAY, WilyPhase2State.HOVER) { true }
+            .onChangeState(this::onChangeState)
+            .build()
+
+        private fun shouldDive(): Boolean {
+            if (!services.random.nextBoolean()) return false
+            if (targetPlayer.body.getMaxY() >= body.getY()) return false
+
+            val minX = targetPlayer.body.getX() - Phase2ConstVals.DIVE_CHECK_X_OFFSET * ConstVals.PPM
+            val maxX = targetPlayer.body.getMaxX() + Phase2ConstVals.DIVE_CHECK_X_OFFSET * ConstVals.PPM
+            return body.getCenter().x.isBetween(minX, maxX)
+        }
+
+        private fun shouldPin() = attackCount % Phase2ConstVals.ATTACKS_PER_SPECIAL == 0
+
+        private fun shouldCharge() = services.random.nextFloat(0f, 1f) < Phase2ConstVals.CHARGE_CHANCE
+
+        private fun shouldLowSway() = services.random.nextFloat(0f, 1f) < Phase2ConstVals.LOW_SWAY_CHANCE
+
+        private fun onChangeState(current: WilyPhase2State, previous: WilyPhase2State) {
+            GameLogger.debug(TAG, "Phase2Handler: current=$current, previous=$previous")
+
+            when (current) {
+                WilyPhase2State.HOVER -> hoverTimer.reset()
+                WilyPhase2State.PREPARE -> prepareTimer.reset()
+                WilyPhase2State.LUNGE -> {
+                    lungeLaunched = false
+                    lungeLeft = !lungeLeft
+                    attackCount++
+                }
+
+                WilyPhase2State.DIVE -> {
+                    divePhase = DivePhase.DESCEND
+                    diveReturnY = swayAnchor!!.y
+                    diveTargetY = targetPlayer.body.getCenter().y + Phase2ConstVals.DIVE_TARGET_OFFSET_Y * ConstVals.PPM
+                    diveLaunchedTentacles = false
+                }
+
+                WilyPhase2State.PIN -> {
+                    pinLaunched = false
+                    pinLeft = !pinLeft
+                }
+
+                WilyPhase2State.CHARGE -> {
+                    chargePhase = ChargePhase.APPROACH
+                    returnAnchor.set(swayAnchor!!)
+
+                    chargeTarget.set(targetPlayer.body.getCenter())
+                    clampChargeTarget(chargeTarget)
+
+                    // Tentacles keep their normal idle hang, but chomp while charging.
+                    leftTentacle?.chomping = true
+                    rightTentacle?.chomping = true
+                }
+
+                WilyPhase2State.LOW_SWAY -> {
+                    lowSwayPhase = LowSwayPhase.DESCEND
+                    lowSwayReturnY = swayAnchor!!.y
+                }
+            }
+        }
+
+        override fun init(vararg params: Any) {
+            GameLogger.debug(TAG, "Phase2Handler: init()")
+
+            hoverTimer.resetDuration(
+                if (services.gameState.hardMode) Phase2ConstVals.HOVER_DURATOIN_HARD
+                else Phase2ConstVals.HOVER_DURATION
+            )
+            cannonTimer.resetDuration(
+                if (services.gameState.hardMode) Phase2ConstVals.CANNON_FIRE_INTERVAL_HARD
+                else Phase2ConstVals.CANNON_FIRE_INTERVAL
+            )
+            prepareTimer.resetDuration(
+                if (services.gameState.hardMode) Phase2ConstVals.PREPARE_DURATION_HARD
+                else Phase2ConstVals.PREPARE_DURATION
+            )
+
+            orbLaunchSpeed =
+                if (services.gameState.hardMode) Phase2ConstVals.ORB_LAUNCH_SPEED_HARD else Phase2ConstVals.ORB_LAUNCH_SPEED
+
+            lungeLeft = true
+            lungeLaunched = false
+
+            attackCount = 0
+
+            divePhase = DivePhase.DESCEND
+            diveReturnY = 0f
+            diveTargetY = 0f
+            diveLaunchedTentacles = false
+
+            chargePhase = ChargePhase.APPROACH
+            chargeTarget.setZero()
+            returnAnchor.setZero()
+            chargeHoldTimer.reset()
+
+            lowSwayPhase = LowSwayPhase.DESCEND
+            lowSwayReturnY = 0f
+            lowSwaySweepTimer.reset()
+
+            pinLeft = false
+            pinLaunched = false
+
+            cannonOrbPhase = CannonOrbPhase.IDLE
+            leftOrb = null
+            rightOrb = null
+
+            swayTheta = 0f
+
+            swayAnchor = null
+
+            val center = body.getCenter()
+
+            val idleOffset = GameObjectPools.fetch(Vector2::class)
+                .set(Phase2ConstVals.TENTACLE_IDLE_OFFSET_X, Phase2ConstVals.TENTACLE_IDLE_OFFSET_Y)
+                .scl(ConstVals.PPM.toFloat())
+
+            val leftBounds = GameRectangle().setCenter(
+                center.x - Phase2ConstVals.TENTACLE_OFFSET_X * ConstVals.PPM,
+                center.y + Phase2ConstVals.TENTACLE_OFFSET_Y * ConstVals.PPM
+            )
+            leftTentacle = MegaEntityFactory.fetch(WilyCapsuleTentacle::class)!!
+            leftTentacle!!.spawn(
+                props(
+                    ConstKeys.BOUNDS pairTo leftBounds,
+                    ConstKeys.OFFSET pairTo idleOffset
+                )
+            )
+
+            val rightBounds = GameRectangle().setCenter(
+                center.x + Phase2ConstVals.TENTACLE_OFFSET_X * ConstVals.PPM,
+                center.y + Phase2ConstVals.TENTACLE_OFFSET_Y * ConstVals.PPM
+            )
+            rightTentacle = MegaEntityFactory.fetch(WilyCapsuleTentacle::class)!!
+            rightTentacle!!.spawn(
+                props(
+                    ConstKeys.BOUNDS pairTo rightBounds,
+                    ConstKeys.OFFSET pairTo idleOffset
+                )
+            )
+        }
+
+        override fun buildBody(body: Body) {
+            GameLogger.debug(TAG, "Phase2Handler: buildBody(): fixtures.size=${body.fixtures.size}")
+
+            val center = body.getCenter()
+            body.setSize(3f * ConstVals.PPM, 4f * ConstVals.PPM)
+            body.setCenter(center)
+
+            val debugShapes = Array<() -> IDrawableShape?>()
+            addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
+            debugShapes.add { body.getBounds() }
+
+            val damageable = Fixture(
+                body, FixtureType.DAMAGEABLE,
+                GameRectangle().setSize(3f * ConstVals.PPM, 2.5f * ConstVals.PPM)
+            )
+            damageable.offsetFromBodyAttachment.y = -0.25f * ConstVals.PPM
+            body.addFixture(damageable)
+            damageable.drawingColor = Color.PURPLE
+            debugShapes.add { damageable }
+
+            val bodyFixture = Fixture(
+                body, FixtureType.BODY,
+                GameRectangle().setSize(3f * ConstVals.PPM, 2.5f * ConstVals.PPM)
+            )
+            bodyFixture.offsetFromBodyAttachment.y = -0.25f * ConstVals.PPM
+            body.addFixture(bodyFixture)
+            debugShapes.add { bodyFixture }
+
+            val damager = Fixture(body, FixtureType.DAMAGER, GameRectangle(body))
+            body.addFixture(damager)
+
+            val topDamagerFixture1 = Fixture(
+                body,
+                FixtureType.DAMAGER,
+                GameRectangle().setSize(6f * ConstVals.PPM, 2f * ConstVals.PPM)
+            )
+            topDamagerFixture1.offsetFromBodyAttachment.y = 1.5f * ConstVals.PPM
+            body.addFixture(topDamagerFixture1)
+            debugShapes.add { topDamagerFixture1 }
+
+            val topDamagerFixture2 = Fixture(
+                body,
+                FixtureType.DAMAGER,
+                GameRectangle().setSize(4f * ConstVals.PPM, 0.5f * ConstVals.PPM)
+            )
+            topDamagerFixture2.offsetFromBodyAttachment.y = 3f * ConstVals.PPM
+            body.addFixture(topDamagerFixture2)
+            debugShapes.add { topDamagerFixture2 }
+
+            val topBodyFixture = Fixture(
+                body,
+                FixtureType.BODY,
+                GameRectangle().setSize(6f * ConstVals.PPM, 2f * ConstVals.PPM)
+            )
+            topBodyFixture.offsetFromBodyAttachment.y = 1.5f * ConstVals.PPM
+            body.addFixture(topBodyFixture)
+            debugShapes.add { topBodyFixture }
+
+            val leftCannonDamager = Fixture(body, FixtureType.DAMAGER, GameCircle().setRadius(1f * ConstVals.PPM))
+            leftCannonDamager.offsetFromBodyAttachment.set(-2f, 0.5f).scl(ConstVals.PPM.toFloat())
+            body.addFixture(leftCannonDamager)
+            debugShapes.add { leftCannonDamager }
+
+            val rightCannonDamager = Fixture(body, FixtureType.DAMAGER, GameCircle().setRadius(1f * ConstVals.PPM))
+            rightCannonDamager.offsetFromBodyAttachment.set(2f, 0.5f).scl(ConstVals.PPM.toFloat())
+            body.addFixture(rightCannonDamager)
+            debugShapes.add { rightCannonDamager }
+
+            BodyComponentCreator.amend(this@WilyFinalBoss, bodyComponent)
+        }
+
+        fun getCannonTimeRatio() = cannonTimer.getRatio()
+
+        fun updateAnchors() {
+            val center = body.getCenter()
+            leftTentacle?.setAnchor(
+                GameObjectPools.fetch(Vector2::class)
+                    .set(-Phase2ConstVals.TENTACLE_OFFSET_X, Phase2ConstVals.TENTACLE_OFFSET_Y)
+                    .scl(ConstVals.PPM.toFloat())
+                    .add(center)
+            )
+            rightTentacle?.setAnchor(
+                GameObjectPools.fetch(Vector2::class)
+                    .set(Phase2ConstVals.TENTACLE_OFFSET_X, Phase2ConstVals.TENTACLE_OFFSET_Y)
+                    .scl(ConstVals.PPM.toFloat())
+                    .add(center)
+            )
+        }
+
+        override fun update(delta: Float) {
+            // Sine-based lateral sway (like lazor phase)
+            if (swayAnchor == null)
+                swayAnchor = swayAnchorPosition.set(body.getCenter())
+
+            val phase2StateMachine =
+                stateMachines.get(WilyFinalBossPhase.PHASE_2) as StateMachine<WilyPhase2State>
+            val currentState = phase2StateMachine.getCurrentElement()
+
+            // Freeze sway during PREPARE/DIVE/CHARGE; boost it during LOW_SWAY's sweep; else normal
+            when (currentState) {
+                WilyPhase2State.PREPARE, WilyPhase2State.DIVE, WilyPhase2State.CHARGE -> {}
+                WilyPhase2State.LOW_SWAY -> {
+                    val multiplier = when {
+                        services.gameState.hardMode -> Phase2ConstVals.LOW_SWAY_SPEED_MULT_HARD
+                        else -> Phase2ConstVals.LOW_SWAY_SPEED_MULT
+                    }
+                    swayTheta += Phase2ConstVals.SWAY_ANGULAR_SPEED *
+                        (if (lowSwayPhase == LowSwayPhase.SWEEP) multiplier else 1f) * delta
+                }
+                else -> swayTheta += Phase2ConstVals.SWAY_ANGULAR_SPEED * delta
+            }
+
+            val swayX = swayAnchor!!.x +
+                Phase2ConstVals.SWAY_AMPLITUDE * ConstVals.PPM * MathUtils.sin(swayTheta)
+            val swayY = swayAnchor!!.y +
+                Phase2ConstVals.VERTICAL_BOB_AMPLITUDE * ConstVals.PPM *
+                MathUtils.sin(swayTheta * Phase2ConstVals.VERTICAL_BOB_SPEED_MULT)
+
+            body.setCenter(swayX, swayY)
+            body.physics.velocity.setZero()
+
+            updateAnchors()
+
+            updateCannonOrbs(delta)
+
+            when (currentState) {
+                WilyPhase2State.HOVER -> {
+                    hoverTimer.update(delta)
+                    if (hoverTimer.isFinished()) phase2StateMachine.next()
+                }
+
+                WilyPhase2State.PREPARE -> {
+                    prepareTimer.update(delta)
+                    if (prepareTimer.isFinished()) phase2StateMachine.next()
+                }
+
+                WilyPhase2State.LUNGE -> {
+                    val attacker = if (lungeLeft) leftTentacle else rightTentacle
+                    if (!lungeLaunched) {
+                        attacker?.lunge()
+                        lungeLaunched = true
+                    } else if (attacker?.isIdle() == true) phase2StateMachine.next()
+                }
+
+                WilyPhase2State.DIVE -> {
+                    when (divePhase) {
+                        DivePhase.DESCEND -> {
+                            if (swayAnchor!!.y <= diveTargetY) {
+                                swayAnchor!!.y = diveTargetY
+                                divePhase = DivePhase.HOLD
+                                diveHoldTimer.reset()
+                            } else swayAnchor!!.y -= Phase2ConstVals.DIVE_SPEED * ConstVals.PPM * delta
+
+                            if (!diveLaunchedTentacles) {
+                                val center = body.getCenter()
+                                val megaX = targetPlayer.body.getCenter().x
+                                val reachY =
+                                    (Phase2ConstVals.TENTACLE_OFFSET_Y - Phase2ConstVals.DIVE_LUNGE_REACH) * ConstVals.PPM
+                                leftTentacle?.lunge(
+                                    target = GameObjectPools.fetch(Vector2::class).set(
+                                        megaX - Phase2ConstVals.DIVE_PINCER_SPREAD * ConstVals.PPM,
+                                        center.y + reachY
+                                    ),
+                                    lungeType = WilyCapsuleTentacle.LungeType.SIMPLE
+                                )
+                                rightTentacle?.lunge(
+                                    target = GameObjectPools.fetch(Vector2::class).set(
+                                        megaX + Phase2ConstVals.DIVE_PINCER_SPREAD * ConstVals.PPM,
+                                        center.y + reachY
+                                    ),
+                                    lungeType = WilyCapsuleTentacle.LungeType.SIMPLE
+                                )
+                                diveLaunchedTentacles = true
+                            }
+                        }
+
+                        DivePhase.HOLD -> {
+                            diveHoldTimer.update(delta)
+                            if (diveHoldTimer.isFinished()) divePhase = DivePhase.ASCEND
+                        }
+
+                        DivePhase.ASCEND -> {
+                            if (swayAnchor!!.y >= diveReturnY) {
+                                swayAnchor!!.y = diveReturnY
+                                phase2StateMachine.next()
+                            } else swayAnchor!!.y += Phase2ConstVals.DIVE_ASCEND_SPEED * ConstVals.PPM * delta
+                        }
+                    }
+                }
+
+                WilyPhase2State.PIN -> {
+                    val pinner = if (pinLeft) leftTentacle else rightTentacle
+                    val lunger = if (pinLeft) rightTentacle else leftTentacle
+                    if (!pinLaunched) {
+                        pinner?.pin()
+                        lunger?.lunge()
+                        pinLaunched = true
+                    } else if (pinner?.isIdle() == true) phase2StateMachine.next()
+                }
+
+                WilyPhase2State.CHARGE -> {
+                    when (chargePhase) {
+                        ChargePhase.APPROACH -> {
+                            val speed = when {
+                                services.gameState.hardMode -> Phase2ConstVals.CHARGE_SPEED_HARD
+                                else -> Phase2ConstVals.CHARGE_SPEED
+                            }
+                            if (stepAnchorToward(chargeTarget, speed, delta)) {
+                                chargePhase = ChargePhase.HOLD
+                                chargeHoldTimer.reset()
+                            }
+                        }
+
+                        ChargePhase.HOLD -> {
+                            chargeHoldTimer.update(delta)
+                            if (chargeHoldTimer.isFinished()) chargePhase = ChargePhase.RETURN
+                        }
+
+                        ChargePhase.RETURN -> {
+                            if (stepAnchorToward(returnAnchor, Phase2ConstVals.CHARGE_RETURN_SPEED, delta)) {
+                                leftTentacle?.chomping = false
+                                rightTentacle?.chomping = false
+                                phase2StateMachine.next()
+                            }
+                        }
+                    }
+                }
+
+                WilyPhase2State.LOW_SWAY -> {
+                    when (lowSwayPhase) {
+                        LowSwayPhase.DESCEND -> {
+                            val step = Phase2ConstVals.LOW_SWAY_DESCEND_SPEED * ConstVals.PPM * delta
+                            if (swayAnchor!!.y - step <= lowSwayTargetY) {
+                                swayAnchor!!.y = lowSwayTargetY
+                                lowSwayPhase = LowSwayPhase.SWEEP
+                                lowSwaySweepTimer.reset()
+                            } else swayAnchor!!.y -= step
+                        }
+
+                        LowSwayPhase.SWEEP -> {
+                            lowSwaySweepTimer.update(delta)
+                            if (lowSwaySweepTimer.isFinished()) lowSwayPhase = LowSwayPhase.ASCEND
+                        }
+
+                        LowSwayPhase.ASCEND -> {
+                            val step = Phase2ConstVals.LOW_SWAY_ASCEND_SPEED * ConstVals.PPM * delta
+                            if (swayAnchor!!.y + step >= lowSwayReturnY) {
+                                swayAnchor!!.y = lowSwayReturnY
+                                phase2StateMachine.next()
+                            } else swayAnchor!!.y += step
+                        }
+                    }
+                }
+            }
+        }
+
+        private fun clampChargeTarget(out: Vector2): Vector2 {
+            val buffer = Phase2ConstVals.CHARGE_TARGET_ROOM_BUFFER * ConstVals.PPM
+            out.x = out.x.coerceIn(room.getX() + buffer, room.getMaxX() - buffer)
+            out.y = out.y.coerceIn(room.getY() + buffer, room.getMaxY() - buffer)
+            return out
+        }
+
+        private fun stepAnchorToward(target: Vector2, speed: Float, delta: Float): Boolean {
+            val anchor = swayAnchor!!
+            val dx = target.x - anchor.x
+            val dy = target.y - anchor.y
+            val dist = kotlin.math.sqrt((dx * dx + dy * dy).toDouble()).toFloat()
+            val step = speed * ConstVals.PPM * delta
+            if (dist <= step) {
+                anchor.set(target)
+                return true
+            }
+            anchor.x += dx / dist * step
+            anchor.y += dy / dist * step
+            return false
+        }
+
+        private fun updateCannonOrbs(delta: Float) {
+            if (leftOrb != null && !leftOrb!!.existenceState.liveNow) leftOrb = null
+            if (rightOrb != null && !rightOrb!!.existenceState.liveNow) rightOrb = null
+
+            when (cannonOrbPhase) {
+                CannonOrbPhase.IDLE -> {
+                    cannonTimer.update(delta)
+                    if (cannonTimer.isFinished()) {
+                        cannonTimer.reset()
+                        spawnCannonOrbs()
+                        cannonOrbPhase = CannonOrbPhase.FLYING_OUT
+                    }
+                }
+
+                CannonOrbPhase.FLYING_OUT -> {
+                    var allReached = true
+
+                    leftOrb?.let { orb ->
+                        if (moveOrbToward(orb, leftOrbTarget, delta))
+                            orb.body.physics.velocity.setZero()
+                        else allReached = false
+                    }
+
+                    rightOrb?.let { orb ->
+                        if (moveOrbToward(orb, rightOrbTarget, delta))
+                            orb.body.physics.velocity.setZero()
+                        else allReached = false
+                    }
+
+                    if (allReached) {
+                        orbPauseTimer.reset()
+                        cannonOrbPhase = CannonOrbPhase.PAUSING
+                    }
+                }
+
+                CannonOrbPhase.PAUSING -> {
+                    orbPauseTimer.update(delta)
+                    if (orbPauseTimer.isFinished()) {
+                        launchOrbs()
+                        cannonOrbPhase = CannonOrbPhase.IDLE
+                    }
+                }
+            }
+        }
+
+        private fun spawnCannonOrbs() {
+            val center = body.getCenter()
+
+            val leftCannonPos = GameObjectPools.fetch(Vector2::class).set(
+                center.x - Phase2ConstVals.CANNON_OFFSET_X * ConstVals.PPM,
+                center.y + Phase2ConstVals.CANNON_OFFSET_Y * ConstVals.PPM
+            )
+            val rightCannonPos = GameObjectPools.fetch(Vector2::class).set(
+                center.x + Phase2ConstVals.CANNON_OFFSET_X * ConstVals.PPM,
+                center.y + Phase2ConstVals.CANNON_OFFSET_Y * ConstVals.PPM
+            )
+
+            // Compute flyout targets: outward and downward from each cannon
+            leftOrbTarget.set(
+                leftCannonPos.x - Phase2ConstVals.ORB_FLYOUT_OFFSET_X * ConstVals.PPM,
+                leftCannonPos.y + Phase2ConstVals.ORB_FLYOUT_OFFSET_Y * ConstVals.PPM
+            )
+            rightOrbTarget.set(
+                rightCannonPos.x + Phase2ConstVals.ORB_FLYOUT_OFFSET_X * ConstVals.PPM,
+                rightCannonPos.y + Phase2ConstVals.ORB_FLYOUT_OFFSET_Y * ConstVals.PPM
+            )
+
+            leftOrb = MegaEntityFactory.fetch(BigAssMaverickRobotOrb::class)!!.also { orb ->
+                orb.spawn(
+                    props(
+                        ConstKeys.POSITION pairTo leftCannonPos,
+                        ConstKeys.OWNER pairTo this@WilyFinalBoss,
+                        ConstKeys.CULL_OUT_OF_BOUNDS pairTo false
+                    )
+                )
+            }
+
+            rightOrb = MegaEntityFactory.fetch(BigAssMaverickRobotOrb::class)!!.also { orb ->
+                orb.spawn(
+                    props(
+                        ConstKeys.POSITION pairTo rightCannonPos,
+                        ConstKeys.OWNER pairTo this@WilyFinalBoss,
+                        ConstKeys.CULL_OUT_OF_BOUNDS pairTo false
+                    )
+                )
+            }
+
+            requestToPlaySound(SoundAsset.BLAST_1_SOUND, false)
+        }
+
+        private fun moveOrbToward(orb: BigAssMaverickRobotOrb, target: Vector2, delta: Float): Boolean {
+            val center = orb.body.getCenter()
+            val dx = target.x - center.x
+            val dy = target.y - center.y
+            val dist = kotlin.math.sqrt((dx * dx + dy * dy).toDouble()).toFloat()
+            val step = Phase2ConstVals.ORB_FLYOUT_SPEED * ConstVals.PPM * delta
+
+            if (dist <= step) {
+                orb.body.setCenter(target)
+                orb.body.physics.velocity.setZero()
+                return true
+            }
+
+            orb.body.physics.velocity.set(
+                dx / dist * Phase2ConstVals.ORB_FLYOUT_SPEED * ConstVals.PPM,
+                dy / dist * Phase2ConstVals.ORB_FLYOUT_SPEED * ConstVals.PPM
+            )
+            return false
+        }
+
+        private fun launchOrbs() {
+            val megamanCenter = targetPlayer.body.getCenter()
+
+            leftOrb?.let { orb ->
+                val center = orb.body.getCenter()
+                val dx = megamanCenter.x - center.x
+                val dy = megamanCenter.y - center.y
+                val dist = kotlin.math.sqrt((dx * dx + dy * dy).toDouble()).toFloat()
+                if (dist > 0.0001f) {
+                    orb.body.physics.velocity.set(
+                        dx / dist * orbLaunchSpeed * ConstVals.PPM,
+                        dy / dist * orbLaunchSpeed * ConstVals.PPM
+                    )
+                }
+                leftOrb?.putCullable(
+                    ConstKeys.CULL_OUT_OF_BOUNDS,
+                    getGameCameraCullingLogic(leftOrb!!, 1f)
+                )
+                leftOrb = null
+            }
+
+            rightOrb?.let { orb ->
+                val center = orb.body.getCenter()
+                val dx = megamanCenter.x - center.x
+                val dy = megamanCenter.y - center.y
+                val dist = kotlin.math.sqrt((dx * dx + dy * dy).toDouble()).toFloat()
+                if (dist > 0.0001f) {
+                    orb.body.physics.velocity.set(
+                        dx / dist * orbLaunchSpeed * ConstVals.PPM,
+                        dy / dist * orbLaunchSpeed * ConstVals.PPM
+                    )
+                }
+                rightOrb?.putCullable(
+                    ConstKeys.CULL_OUT_OF_BOUNDS,
+                    getGameCameraCullingLogic(rightOrb!!, 1f)
+                )
+                rightOrb = null
+            }
+
+            requestToPlaySound(SoundAsset.BLAST_2_SOUND, false)
+        }
+
+        override fun reset() {
+            GameLogger.debug(TAG, "Phase2Handler: reset()")
+
+            swayTheta = 0f
+            swayAnchor = null
+
+            attackCount = 0
+
+            divePhase = DivePhase.DESCEND
+            diveReturnY = 0f
+            diveTargetY = 0f
+            diveLaunchedTentacles = false
+            diveHoldTimer.reset()
+
+            chargePhase = ChargePhase.APPROACH
+            chargeTarget.setZero()
+            returnAnchor.setZero()
+            chargeHoldTimer.reset()
+
+            lowSwayPhase = LowSwayPhase.DESCEND
+            lowSwayReturnY = 0f
+            lowSwaySweepTimer.reset()
+
+            leftTentacle?.explodeAndDestroy()
+            leftTentacle = null
+
+            rightTentacle?.explodeAndDestroy()
+            rightTentacle = null
+
+            cannonOrbPhase = CannonOrbPhase.IDLE
+            leftOrb?.destroy()
+            leftOrb = null
+            rightOrb?.destroy()
+            rightOrb = null
+        }
+    }
+
+    private object Phase3ConstVals {
+        const val FAKE_CAPSULE_COUNT = 1
+        const val WAIT_DUR = 1f
+        const val WAIT_DUR_HARD = 0.75f
+        const val FADE_DUR = 1.5f
+        const val FADE_DUR_HARD = 1f
+        const val BLINK_DELAY = 0.1f
+        const val ATTACK_DUR = 2f
+        const val ATTACK_DUR_HARD = 1.5f
+        const val CANNON_WAIT_DUR = 1f
+        const val CANNON_WAIT_DUR_HARD = 0.75f
+        const val CANNON_BOTTOM_OFFSET_Y = 2f
+        const val ORB_FLYOUT_BOTTOM_Y = -4f
+    }
+
+    private inner class Phase3Handler : PhaseHandler {
+
+        val introPositions = Array<Vector2>()
+        var intro = true
+            private set
+
+        val spawnPositions = Array<Vector2>()
+
+        val fakeCapsules = Array<WilyFakeCapsule>()
+
+        private val fadeTimer = Timer()
+
+        private val waitTimer = Timer()
+        private val attackTimer = Timer()
+        private val cannonTimer = Timer()
+        private val orbPauseTimer = Timer(Phase2ConstVals.ORB_PAUSE_DURATION)
+
+        private val blinkTimer = Timer(Phase3ConstVals.BLINK_DELAY)
+        var blink = false
+            private set
+
+        var cannonOrbPhase = CannonOrbPhase.IDLE
+            private set
+
+        private var leftOrb: BigAssMaverickRobotOrb? = null
+        private var rightOrb: BigAssMaverickRobotOrb? = null
+        private var bottomOrb: BigAssMaverickRobotOrb? = null
+
+        private val leftOrbTarget = Vector2()
+        private val rightOrbTarget = Vector2()
+        private val bottomOrbTarget = Vector2()
+
+        private var hasFiredMissiles = false
+            set(value) {
+                field = value
+                fakeCapsules.forEach { it.hasFiredMissiles = value }
+            }
+
+        private val tempVec2Arr = Array<Vector2>()
+
+        private var orbLaunchSpeed = 0f
+
+        fun buildStateMachine() = EnumStateMachineBuilder
+            .create<WilyPhase3State>()
+            .initialState(WilyPhase3State.WAIT)
+            .transition(WilyPhase3State.WAIT, WilyPhase3State.APPEAR) { true }
+            .transition(WilyPhase3State.APPEAR, WilyPhase3State.VANISH) { intro }
+            .transition(WilyPhase3State.APPEAR, WilyPhase3State.ATTACK) { true }
+            .transition(WilyPhase3State.ATTACK, WilyPhase3State.VANISH) { true }
+            .transition(WilyPhase3State.VANISH, WilyPhase3State.WAIT) { true }
+            .onChangeState(this::onChangeState)
+            .build()
+
+        fun getSpriteAlpha(): Float {
+            if (blink) return 0f
+
+            val sm = stateMachines.get(WilyFinalBossPhase.PHASE_3) as StateMachine<WilyPhase3State>
+            val rawAlpha = when (sm.getCurrentElement()) {
+                WilyPhase3State.WAIT -> 0f
+                WilyPhase3State.ATTACK -> 1f
+                WilyPhase3State.APPEAR -> fadeTimer.getRatio()
+                WilyPhase3State.VANISH -> 1f - fadeTimer.getRatio()
+            }
+            val roundedAlpha = (rawAlpha / 0.05f).toInt() * 0.05f
+            return roundedAlpha
+        }
+
+        private fun onChangeState(current: WilyPhase3State, previous: WilyPhase3State) {
+            GameLogger.debug(TAG, "Phase3Handler: onChangeState(): current=$current, previous=$previous")
+            when (current) {
+                WilyPhase3State.WAIT -> {
+                    fakeCapsules.forEach { it.body.setCenter(Vector2.Zero) }
+                    waitTimer.reset()
+                }
+
+                WilyPhase3State.APPEAR -> {
+                    hasFiredMissiles = false
+
+                    val spawns = when {
+                        intro -> introPositions
+                        else -> spawnPositions.getRandomElements(
+                            services.random,
+                            Phase3ConstVals.FAKE_CAPSULE_COUNT + 1,
+                            tempVec2Arr
+                        )
+                    }
+
+                    body.setCenter(spawns.first())
+
+                    for (i in 1 until spawns.size) {
+                        val spawn = spawns[i]
+                        val fakeCapsule = fakeCapsules[i - 1]
+                        fakeCapsule.body.setCenter(spawn)
+                    }
+
+                    fadeTimer.resetDuration(Phase3ConstVals.FADE_DUR)
+                }
+
+                WilyPhase3State.ATTACK -> {
+                    fakeCapsules.forEach { it.on = true }
+
+                    attackTimer.reset()
+
+                    cannonTimer.reset()
+                    cannonOrbPhase = CannonOrbPhase.IDLE
+                }
+
+                WilyPhase3State.VANISH -> {
+                    fadeTimer.resetDuration(Phase3ConstVals.FADE_DUR)
+                    fakeCapsules.forEach { it.on = false }
+                    intro = false
+                }
+            }
+        }
+
+        override fun init(vararg params: Any) {
+            GameLogger.debug(TAG, "Phase3Handler: init()")
+
+            intro = true
+
+            val spawnProps = params[0] as Properties
+            spawnProps.forEach { key, value ->
+                if (key.toString().contains("phase3_intro")) {
+                    val rect = (value as RectangleMapObject).rectangle
+                    introPositions.add(Vector2(rect.getCenter()))
+                } else if (key.toString().contains("phase3_spawn")) {
+                    val rect = (value as RectangleMapObject).rectangle
+                    spawnPositions.add(Vector2(rect.getCenter()))
+                }
+            }
+
+            (0 until Phase3ConstVals.FAKE_CAPSULE_COUNT).forEach { _ ->
+                val fakeCapsule = MegaEntityFactory.fetch(WilyFakeCapsule::class)!!
+                fakeCapsule.spawn(
+                    props(
+                        ConstKeys.POSITION pairTo Vector2.Zero,
+                        ConstKeys.OWNER pairTo this@WilyFinalBoss
+                    )
+                )
+                fakeCapsules.add(fakeCapsule)
+            }
+
+            blink = false
+
+            val fadeDur = if (services.gameState.hardMode) Phase3ConstVals.FADE_DUR_HARD else Phase3ConstVals.FADE_DUR
+            fadeTimer.resetDuration(fadeDur)
+
+            orbLaunchSpeed =
+                if (services.gameState.hardMode) Phase2ConstVals.ORB_LAUNCH_SPEED_HARD else Phase2ConstVals.ORB_LAUNCH_SPEED
+
+            waitTimer.resetDuration(if (services.gameState.hardMode) Phase3ConstVals.WAIT_DUR_HARD else Phase3ConstVals.WAIT_DUR)
+            attackTimer.resetDuration(if (services.gameState.hardMode) Phase3ConstVals.ATTACK_DUR_HARD else Phase3ConstVals.ATTACK_DUR)
+            cannonTimer.resetDuration(if (services.gameState.hardMode) Phase3ConstVals.CANNON_WAIT_DUR_HARD else Phase3ConstVals.CANNON_WAIT_DUR)
+        }
+
+        override fun buildBody(body: Body) {
+            GameLogger.debug(TAG, "Phase3Handler: buildBody()")
+
+            val center = body.getCenter()
+            body.setSize(3f * ConstVals.PPM, 4f * ConstVals.PPM)
+            body.setCenter(center)
+
+            val debugShapes = Array<() -> IDrawableShape?>()
+            addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
+            debugShapes.add { body.getBounds() }
+
+            val damageable = Fixture(
+                body, FixtureType.DAMAGEABLE,
+                GameRectangle().setSize(3f * ConstVals.PPM, 2.5f * ConstVals.PPM)
+            )
+            damageable.offsetFromBodyAttachment.y = -0.25f * ConstVals.PPM
+            body.addFixture(damageable)
+            damageable.drawingColor = Color.PURPLE
+            debugShapes.add { damageable }
+
+            val bodyFixture = Fixture(
+                body, FixtureType.BODY,
+                GameRectangle().setSize(3f * ConstVals.PPM, 2.5f * ConstVals.PPM)
+            )
+            bodyFixture.offsetFromBodyAttachment.y = -0.25f * ConstVals.PPM
+            body.addFixture(bodyFixture)
+            debugShapes.add { bodyFixture }
+
+            val damagerFixture = Fixture(body, FixtureType.DAMAGER, GameRectangle(body))
+            body.addFixture(damagerFixture)
+
+            val topBodyFixture = Fixture(
+                body,
+                FixtureType.DAMAGER,
+                GameRectangle().setSize(6f * ConstVals.PPM, 2f * ConstVals.PPM)
+            )
+            topBodyFixture.offsetFromBodyAttachment.y = 1.5f * ConstVals.PPM
+            body.addFixture(topBodyFixture)
+            debugShapes.add { topBodyFixture }
+
+            val topDamagerFixture1 = Fixture(
+                body,
+                FixtureType.DAMAGER,
+                GameRectangle().setSize(6f * ConstVals.PPM, 2f * ConstVals.PPM)
+            )
+            topDamagerFixture1.offsetFromBodyAttachment.y = 1.5f * ConstVals.PPM
+            body.addFixture(topDamagerFixture1)
+            debugShapes.add { topDamagerFixture1 }
+
+            val topDamagerFixture2 = Fixture(
+                body,
+                FixtureType.DAMAGER,
+                GameRectangle().setSize(4f * ConstVals.PPM, 0.5f * ConstVals.PPM)
+            )
+            topDamagerFixture2.offsetFromBodyAttachment.y = 3f * ConstVals.PPM
+            body.addFixture(topDamagerFixture2)
+            debugShapes.add { topDamagerFixture2 }
+
+            val leftCannonDamager = Fixture(body, FixtureType.DAMAGER, GameCircle().setRadius(1f * ConstVals.PPM))
+            leftCannonDamager.offsetFromBodyAttachment.set(-2f, 0.5f).scl(ConstVals.PPM.toFloat())
+            body.addFixture(leftCannonDamager)
+            debugShapes.add { leftCannonDamager }
+
+            val rightCannonDamager = Fixture(body, FixtureType.DAMAGER, GameCircle().setRadius(1f * ConstVals.PPM))
+            rightCannonDamager.offsetFromBodyAttachment.set(2f, 0.5f).scl(ConstVals.PPM.toFloat())
+            body.addFixture(rightCannonDamager)
+            debugShapes.add { rightCannonDamager }
+
+            body.preProcess.put(ConstKeys.DEFAULT) {
+                val sm = stateMachines.get(WilyFinalBossPhase.PHASE_3) as StateMachine<WilyPhase3State>
+                val state = sm.getCurrentElement()
+                body.forEachFixture { fixture ->
+                    if (fixture.getType().equalsAny(FixtureType.DAMAGER, FixtureType.DAMAGEABLE))
+                        fixture.setActive(state == WilyPhase3State.ATTACK)
+                    else fixture.setActive(state != WilyPhase3State.WAIT)
+                }
+            }
+
+            BodyComponentCreator.amend(this@WilyFinalBoss, bodyComponent)
+        }
+
+        fun update(delta: Float) {
+            if (leftOrb != null && !leftOrb!!.existenceState.liveAfterUpdate) leftOrb = null
+            if (rightOrb != null && !rightOrb!!.existenceState.liveAfterUpdate) rightOrb = null
+            if (bottomOrb != null && !bottomOrb!!.existenceState.liveAfterUpdate) bottomOrb = null
+
+            val phase3StateMachine =
+                stateMachines.get(WilyFinalBossPhase.PHASE_3) as StateMachine<WilyPhase3State>
+            val currentState = phase3StateMachine.getCurrentElement()
+
+            when (currentState) {
+                WilyPhase3State.WAIT -> {
+                    waitTimer.update(delta)
+                    if (waitTimer.isFinished()) phase3StateMachine.next()
+                }
+
+                WilyPhase3State.APPEAR -> {
+                    blinkTimer.update(delta)
+                    if (blinkTimer.isFinished()) {
+                        blink = !blink
+                        blinkTimer.reset()
+                    }
+
+                    fadeTimer.update(delta)
+                    fakeCapsules.forEach { it.spriteAlpha = getSpriteAlpha() }
+
+                    if (fadeTimer.isFinished()) {
+                        blink = false
+                        phase3StateMachine.next()
+                    }
+                }
+
+                WilyPhase3State.ATTACK -> {
+                    updateCannonOrbs(delta)
+
+                    fakeCapsules.forEach { it.spriteAlpha = getSpriteAlpha() }
+
+                    if (!hasFiredMissiles) {
+                        fakeCapsules.forEach { it.shootMissiles() }
+                        hasFiredMissiles = true
+                    }
+
+                    attackTimer.update(delta)
+                    if (attackTimer.isFinished() &&
+                        leftOrb == null &&
+                        rightOrb == null &&
+                        bottomOrb == null
+                    ) phase3StateMachine.next()
+                }
+
+                WilyPhase3State.VANISH -> {
+                    blinkTimer.update(delta)
+                    if (blinkTimer.isFinished()) {
+                        blink = !blink
+                        blinkTimer.reset()
+                    }
+
+                    fadeTimer.update(delta)
+                    fakeCapsules.forEach { it.spriteAlpha = getSpriteAlpha() }
+
+                    if (fadeTimer.isFinished()) {
+                        blink = false
+                        phase3StateMachine.next()
+                    }
+                }
+            }
+        }
+
+        private fun updateCannonOrbs(delta: Float) {
+            when (cannonOrbPhase) {
+                CannonOrbPhase.IDLE -> {
+                    cannonTimer.update(delta)
+                    if (cannonTimer.isFinished()) {
+                        cannonTimer.reset()
+                        spawnCannonOrbs()
+                        cannonOrbPhase = CannonOrbPhase.FLYING_OUT
+                    }
+                }
+
+                CannonOrbPhase.FLYING_OUT -> {
+                    var allReached = true
+
+                    leftOrb?.let { orb ->
+                        if (moveOrbToward(orb, leftOrbTarget, delta)) orb.body.physics.velocity.setZero()
+                        else allReached = false
+                    }
+                    rightOrb?.let { orb ->
+                        if (moveOrbToward(orb, rightOrbTarget, delta)) orb.body.physics.velocity.setZero()
+                        else allReached = false
+                    }
+                    bottomOrb?.let { orb ->
+                        if (moveOrbToward(orb, bottomOrbTarget, delta)) orb.body.physics.velocity.setZero()
+                        else allReached = false
+                    }
+
+                    if (allReached) {
+                        orbPauseTimer.reset()
+                        cannonOrbPhase = CannonOrbPhase.PAUSING
+                    }
+                }
+
+                CannonOrbPhase.PAUSING -> {
+                    orbPauseTimer.update(delta)
+                    if (orbPauseTimer.isJustFinished()) launchOrbs()
+                }
+            }
+        }
+
+        private fun spawnCannonOrbs() {
+            val center = body.getCenter()
+
+            val leftCannonPos = GameObjectPools.fetch(Vector2::class).set(
+                center.x - Phase2ConstVals.CANNON_OFFSET_X * ConstVals.PPM,
+                center.y + Phase2ConstVals.CANNON_OFFSET_Y * ConstVals.PPM
+            )
+            val rightCannonPos = GameObjectPools.fetch(Vector2::class).set(
+                center.x + Phase2ConstVals.CANNON_OFFSET_X * ConstVals.PPM,
+                center.y + Phase2ConstVals.CANNON_OFFSET_Y * ConstVals.PPM
+            )
+            val bottomCannonPos = GameObjectPools.fetch(Vector2::class).set(
+                center.x,
+                center.y - Phase3ConstVals.CANNON_BOTTOM_OFFSET_Y * ConstVals.PPM
+            )
+
+            leftOrbTarget.set(
+                leftCannonPos.x - Phase2ConstVals.ORB_FLYOUT_OFFSET_X * ConstVals.PPM,
+                leftCannonPos.y + Phase2ConstVals.ORB_FLYOUT_OFFSET_Y * ConstVals.PPM
+            )
+            rightOrbTarget.set(
+                rightCannonPos.x + Phase2ConstVals.ORB_FLYOUT_OFFSET_X * ConstVals.PPM,
+                rightCannonPos.y + Phase2ConstVals.ORB_FLYOUT_OFFSET_Y * ConstVals.PPM
+            )
+            bottomOrbTarget.set(
+                bottomCannonPos.x,
+                bottomCannonPos.y + Phase3ConstVals.ORB_FLYOUT_BOTTOM_Y * ConstVals.PPM
+            )
+
+            leftOrb = MegaEntityFactory.fetch(BigAssMaverickRobotOrb::class)!!.also { orb ->
+                orb.spawn(
+                    props(
+                        ConstKeys.POSITION pairTo leftCannonPos,
+                        ConstKeys.OWNER pairTo this@WilyFinalBoss,
+                        ConstKeys.CULL_OUT_OF_BOUNDS pairTo false
+                    )
+                )
+            }
+            rightOrb = MegaEntityFactory.fetch(BigAssMaverickRobotOrb::class)!!.also { orb ->
+                orb.spawn(
+                    props(
+                        ConstKeys.POSITION pairTo rightCannonPos,
+                        ConstKeys.OWNER pairTo this@WilyFinalBoss,
+                        ConstKeys.CULL_OUT_OF_BOUNDS pairTo false
+                    )
+                )
+            }
+            bottomOrb = MegaEntityFactory.fetch(BigAssMaverickRobotOrb::class)!!.also { orb ->
+                orb.spawn(
+                    props(
+                        ConstKeys.POSITION pairTo bottomCannonPos,
+                        ConstKeys.OWNER pairTo this@WilyFinalBoss,
+                        ConstKeys.CULL_OUT_OF_BOUNDS pairTo false
+                    )
+                )
+            }
+
+            requestToPlaySound(SoundAsset.BLAST_1_SOUND, false)
+        }
+
+        private fun moveOrbToward(orb: BigAssMaverickRobotOrb, target: Vector2, delta: Float): Boolean {
+            val center = orb.body.getCenter()
+            val dx = target.x - center.x
+            val dy = target.y - center.y
+            val dist = kotlin.math.sqrt((dx * dx + dy * dy).toDouble()).toFloat()
+            val step = Phase2ConstVals.ORB_FLYOUT_SPEED * ConstVals.PPM * delta
+
+            if (dist <= step) {
+                orb.body.setCenter(target)
+                orb.body.physics.velocity.setZero()
+                return true
+            }
+
+            orb.body.physics.velocity.set(
+                dx / dist * Phase2ConstVals.ORB_FLYOUT_SPEED * ConstVals.PPM,
+                dy / dist * Phase2ConstVals.ORB_FLYOUT_SPEED * ConstVals.PPM
+            )
+            return false
+        }
+
+        private fun launchOrbs() {
+            val megamanCenter = targetPlayer.body.getCenter()
+
+            listOf(leftOrb, rightOrb, bottomOrb).forEach { orb ->
+                orb?.let {
+                    val center = it.body.getCenter()
+                    val dx = megamanCenter.x - center.x
+                    val dy = megamanCenter.y - center.y
+                    val dist = kotlin.math.sqrt((dx * dx + dy * dy).toDouble()).toFloat()
+                    if (dist > 0.0001f) {
+                        it.body.physics.velocity.set(
+                            dx / dist * orbLaunchSpeed * ConstVals.PPM,
+                            dy / dist * orbLaunchSpeed * ConstVals.PPM
+                        )
+                    }
+                    it.putCullable(ConstKeys.CULL_OUT_OF_BOUNDS, getGameCameraCullingLogic(it, 1f))
+                }
+            }
+
+            leftOrb = null
+            rightOrb = null
+            bottomOrb = null
+
+            requestToPlaySound(SoundAsset.BLAST_2_SOUND, false)
+        }
+
+        fun destroyFakeCapsules() {
+            fakeCapsules.forEach { it.explodeAndDestroy() }
+            fakeCapsules.clear()
+        }
+
+        override fun reset() {
+            GameLogger.debug(TAG, "Phase3Handler: reset()")
+
+            introPositions.clear()
+
+            spawnPositions.clear()
+
+            destroyFakeCapsules()
+
+            cannonOrbPhase = CannonOrbPhase.IDLE
+            leftOrb?.destroy()
+            leftOrb = null
+            rightOrb?.destroy()
+            rightOrb = null
+            bottomOrb?.destroy()
+            bottomOrb = null
+
+            blink = false
+        }
+    }
+
+    object PhaseTransitionConstVals {
+        const val EXPLODE_DUR = 3f
+        const val FLY_UP_SPEED = 16f
+        const val PAUSE_DUR = 1f
+        const val DROP_DOWN_SPEED = 8f
+        const val PHASE_3_POST_PAUSE_DUR = 1f
+    }
+
+    private inner class PhaseTransitionHandler : Updatable, Resettable {
+
+        var active = false
+        var state = WilyPhaseTransState.INIT
+
+        val explodeTimer = Timer(PhaseTransitionConstVals.EXPLODE_DUR)
+        val pauseTimer = Timer(PhaseTransitionConstVals.PAUSE_DUR)
+        val phase3PostPauseTimer = Timer(PhaseTransitionConstVals.PHASE_3_POST_PAUSE_DUR)
+
+        val planeBodyTarget = Vector2()
+
+        fun start() {
+            GameLogger.debug(TAG, "PhaseTransitionHandler: start()")
+            active = true
+            explodeTimer.reset()
+            body.physics.velocity.setZero()
+            state = WilyPhaseTransState.INIT
+        }
+
+        override fun update(delta: Float) {
+            when (state) {
+                WilyPhaseTransState.INIT -> {
+                    body.physics.velocity.setZero()
+
+                    // Reset the damage timer to activate the default sprite blink for when the entity is damaged
+                    if (damageTimer.isFinished()) damageTimer.reset()
+
+                    explodeOnDefeat(delta)
+                    explodeTimer.update(delta)
+                    if (explodeTimer.isFinished()) {
+                        GameLogger.debug(TAG, "PhaseTransitionHandler: EXPLODING -> FLY_UP")
+                        state = WilyPhaseTransState.FLY_UP
+                    }
+                }
+
+                WilyPhaseTransState.FLY_UP -> {
+                    body.physics.velocity.set(0f, PhaseTransitionConstVals.FLY_UP_SPEED * ConstVals.PPM)
+
+                    // Reset the damage timer to activate the default sprite blink for when the entity is damaged
+                    if (damageTimer.isFinished()) damageTimer.reset()
+
+                    explodeOnDefeat(delta)
+                    if (body.getY() - 10f * ConstVals.PPM > room.getMaxY()) {
+                        GameLogger.debug(TAG, "PhaseTransitionHandler: FLY_UP -> PAUSE")
+
+                        body.setCenter(spawnCenter.x, room.getMaxY() + body.getHeight())
+                        body.physics.velocity.setZero()
+
+                        state = WilyPhaseTransState.PAUSE
+                        pauseTimer.reset()
+
+                        if (currentPhase == WilyFinalBossPhase.PHASE_1) spawnPlaneBody()
+                    }
+                }
+
+                WilyPhaseTransState.PAUSE -> {
+                    damageTimer.setToEnd()
+
+                    pauseTimer.update(delta)
+                    if (pauseTimer.isFinished()) {
+                        GameLogger.debug(TAG, "PhaseTransitionHandler: PAUSE -> DROP_DOWN")
+                        body.setCenter(spawnCenter.x, room.getMaxY() + body.getHeight())
+                        state = WilyPhaseTransState.POST_PAUSE
+                        // Go ahead and start the next phase before dropping down so that the animations
+                        // are updated to use the next phase
+                        startNextPhase()
+                    }
+                }
+
+                WilyPhaseTransState.POST_PAUSE -> {
+                    if (currentPhase == WilyFinalBossPhase.PHASE_2) {
+                        phase2Handler.updateAnchors()
+
+                        body.physics.velocity.set(0f, -PhaseTransitionConstVals.DROP_DOWN_SPEED * ConstVals.PPM)
+
+                        if (body.getCenter().y <= spawnCenter.y + 1.5f * ConstVals.PPM) {
+                            GameLogger.debug(TAG, "PhaseTransitionHandler: DROP_DOWN complete, starting next phase")
+
+                            body.setCenter(spawnCenter.x, spawnCenter.y + 1.5f * ConstVals.PPM)
+                            body.physics.velocity.setZero()
+
+                            state = WilyPhaseTransState.END
+                        }
+                    } else {
+                        phase3PostPauseTimer.update(delta)
+                        if (phase3PostPauseTimer.isFinished()) state = WilyPhaseTransState.END
+                    }
+                }
+
+                WilyPhaseTransState.END -> {
+                    active = false
+                    setHealthToMax()
+                }
+            }
+        }
+
+        private fun spawnPlaneBody() {
+            GameLogger.debug(TAG, "spawnPlaneBody()")
+            val planeBody = MegaEntityFactory.fetch(WilyPlaneBody::class)!!
+            planeBody.spawn(
+                props(
+                    ConstKeys.TARGET pairTo planeBodyTarget,
+                    ConstKeys.POSITION pairTo body.getCenter(),
+                )
+            )
+        }
+
+        override fun reset() {
+            GameLogger.debug(TAG, "PhaseTransitionHandler: reset()")
+            state = WilyPhaseTransState.INIT
+            active = false
+            explodeTimer.reset()
+            pauseTimer.reset()
+            phase3PostPauseTimer.reset()
+        }
+    }
+
+    private interface PhaseHandler : Initializable, Resettable {
+
+        fun buildBody(body: Body)
+    }
+
+    private fun buildStateMachines() {
+        stateMachines.put(WilyFinalBossPhase.PHASE_1, phase1Handler.buildStateMachine())
+        stateMachines.put(WilyFinalBossPhase.PHASE_2, phase2Handler.buildStateMachine())
+        stateMachines.put(WilyFinalBossPhase.PHASE_3, phase3Handler.buildStateMachine())
+    }
+}

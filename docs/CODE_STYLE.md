@@ -1,11 +1,10 @@
 # Code style
 
 The rules for how Kotlin code in `engine/` and `core/` looks and is shaped. Read this file before you write or
-review code. The review before a play test (`docs/mega-refactor/CLAUDE.md`) checks the diff against it.
+review code. The review before a play test (`docs/ways-of-working/gameplay.md`) checks the diff against it.
 
 Game conventions (entity `TAG`s, tags, texture regions, `props`, `ConstVals.PPM`, fixtures, logging) stay in the repo
-`CLAUDE.md`, under "Conventions". Rules for refactor branches (an API needs a caller, a `TODO` for a deferred decision,
-separate concerns) are in `docs/mega-refactor/CLAUDE.md`, under "During the branch".
+`CLAUDE.md`, under "Conventions".
 
 Old code does not follow every rule. Apply the rules to new and changed code; do not reformat untouched code only for
 them.
@@ -39,12 +38,30 @@ them.
 - **One shape for every case.** When a value can have one or many entries for some owners, make it a collection for
   all of them, so that one rule handles each case (a list of 1 move, not a single move next to a list of moves).
 
+## Design
+
+- **Code only with a production caller.** A test alone is not a caller. Do not add a type, function, helper,
+  overload or field because a design or a later branch may need it. Until a real caller exists, leave a `TODO` at
+  the place where it will be needed (see "Comments"). In the brief and the plan, list each new API with its first
+  caller; drop any API that has none. (Lesson of `029a`: `ComponentKey` and `nearestTo` were added with no caller
+  and later removed.)
+- **One interface with one implementation:** avoid it, but it is not forbidden. Use the concrete type by default,
+  and say in the brief or the review when an interface has one implementation. It is a good choice when it narrows a
+  dependency: the caller needs one small part of a larger type, and the interface names only that part (owner,
+  2026-11-24, `178b`: the pathfinding search applies its result through a one-method interface, not through the whole
+  `PathfindingComponent`). Name the interface for its job, not after the class that implements it.
+- **Keep concerns separate.** Put new state and new API on the type that owns the concern, not on the type that is
+  easiest to reach. For example, the body (`Body`, `IBody`) is the physics and world state of an entity; draw state
+  (a draw offset, a link to the body whose offset a sprite uses) goes on the draw side (`SpritesComponent`,
+  `GameSprite`, the sprites system), not on the body (owner, 2026-11-09, `134b`). When a design puts state of one
+  concern on a type of another concern, ask the owner in the brief.
+
 ## Calls
 
 - **Named arguments for a `null` or a literal boolean**, where the meaning is not clear from the call.
 
   ```kotlin
-  playerChargeComponent(this, halfTime = null, fullTime = TIME_TO_FULL_CHARGE)   // not (this, null, ...)
+  spawnShot(target = null, charged = false)   // not spawnShot(null, false)
   requestToPlaySound(SoundAsset.WHIP, loop = false)
   ```
 
@@ -142,8 +159,10 @@ them.
 ## Comments
 
 - **No comments in code**, except a `TODO` at the code for an edge case that a change knowingly accepts, or for a
-  deferred decision. The `TODO` says what the case is, when it happens, and where the follow-up is tracked, in one
-  line where possible.
+  deferred decision. The `TODO` says what the case is, when it happens, and the ticket or item that tracks the
+  follow-up, in one line where possible. A deferred decision (a type to widen for a later caller, a value to move to
+  its own home, a gap that another item closes) gets one `TODO` at each place that the later work must change,
+  without being asked (owner, 2026-11-10).
 
   ```kotlin
   // TODO: widen the player type when an enemy clone calls this (item 121)
@@ -228,4 +247,11 @@ them.
 - **Drive the public flow.** Spawn for real, hit through the public damage path, and read results through public
   state. No reflection (`getDeclaredField`, `isAccessible`) and no other access to private state. If a value cannot be
   reached through a flow, ask the owner before you widen a visibility.
+- **A temporary contract test suite** can prove that a rewrite keeps the old behavior. Put a frozen copy of the old
+  code (for example the old `WorldSystem`) in the test sources, run the old and the new code on the same seeded
+  inputs, and assert that their outputs are equal (for example the ordered contacts and the body positions after
+  each step). Name the suite and its copy so that they are clearly temporary, and list them in the plan. Delete both
+  in the last commit before the merge: they do not go to `master`. Also write a permanent suite against the new code
+  for the rules that must stay true (for example a stable contact order). The frozen copy is test code, so "code only
+  with a production caller" does not apply to it.
 - More rules for the `core` tests (heap, natives, the test services) are in `core/src/test/CLAUDE.md`.

@@ -2,6 +2,8 @@ package com.megaman.maverick.game.state.saves
 
 import com.badlogic.gdx.files.FileHandle
 import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevelRegistry
+import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.state.GameState
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
@@ -27,10 +29,10 @@ class FileSaveStorageTest : DescribeSpec({
 
     fun fileNames() = folder.list()?.sorted() ?: emptyList()
 
-    fun slots() = SaveSlots(storage)
+    fun slots() = SaveSlots(storage, MaverickLevelRegistry)
 
     fun saveOf(level: LevelDefinition, savedAt: String) =
-        SaveFile.of(GameState().apply { addLevelCompleted(level) }, savedAt = savedAt)
+        SaveFile.of(GameState(MaverickLevelRegistry).apply { addLevelCompleted(level) }, MaverickLevelRegistry, savedAt)
 
     describe("read") {
         it("gives null when the file does not exist") {
@@ -104,20 +106,20 @@ class FileSaveStorageTest : DescribeSpec({
 
     describe("with save slots") {
         it("loads the backup save when the slot file is missing") {
-            slots().write(1, saveOf(LevelDefinition.MOON_MAN, savedAt = "first"))
-            slots().write(1, saveOf(LevelDefinition.DESERT_MAN, savedAt = "second"))
+            slots().write(1, saveOf(MaverickLevels.MOON_MAN, savedAt = "first"))
+            slots().write(1, saveOf(MaverickLevels.DESERT_MAN, savedAt = "second"))
             File(folder, "slot-1.json").delete()
 
             val content = slots().read(1)
 
             content.shouldBeInstanceOf<SaveSlotContent.Used>()
             content.save.savedAt shouldBe "first"
-            content.save.levelsCompleted.toList() shouldBe listOf(LevelDefinition.MOON_MAN)
+            content.save.levelsCompleted.toList() shouldBe listOf(MaverickLevels.MOON_MAN)
         }
 
         it("reads a damaged slot file as unreadable and does not fall back to the backup") {
-            slots().write(1, saveOf(LevelDefinition.MOON_MAN, savedAt = "first"))
-            slots().write(1, saveOf(LevelDefinition.DESERT_MAN, savedAt = "second"))
+            slots().write(1, saveOf(MaverickLevels.MOON_MAN, savedAt = "first"))
+            slots().write(1, saveOf(MaverickLevels.DESERT_MAN, savedAt = "second"))
             val backupText = File(folder, "slot-1.json.bak").readText()
             File(folder, "slot-1.json").writeText("{ \"version\": ")
 
@@ -129,7 +131,7 @@ class FileSaveStorageTest : DescribeSpec({
             folder.mkdirs()
             File(folder, "slot-4.json").writeText("not json {")
 
-            slots().write(4, saveOf(LevelDefinition.MOON_MAN, savedAt = "t")) shouldBe true
+            slots().write(4, saveOf(MaverickLevels.MOON_MAN, savedAt = "t")) shouldBe true
 
             fileNames() shouldBe listOf("slot-4.json", "slot-4.json.bak")
             File(folder, "slot-4.json.bak").readText() shouldBe "not json {"
@@ -141,7 +143,7 @@ class FileSaveStorageTest : DescribeSpec({
             folder.mkdirs()
             File(folder, "slot-2.json").writeText(newer)
 
-            slots().write(2, saveOf(LevelDefinition.MOON_MAN, savedAt = "t")) shouldBe false
+            slots().write(2, saveOf(MaverickLevels.MOON_MAN, savedAt = "t")) shouldBe false
 
             fileNames() shouldBe listOf("slot-2.json")
             File(folder, "slot-2.json").readText() shouldBe newer

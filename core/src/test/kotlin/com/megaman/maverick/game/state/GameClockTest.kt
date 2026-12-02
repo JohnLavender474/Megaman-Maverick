@@ -1,6 +1,8 @@
 package com.megaman.maverick.game.state
 
 import com.megaman.maverick.game.MegamanMaverickGame
+import com.megaman.maverick.game.MegamanMaverickGameParams
+import com.megaman.maverick.game.titles.TestGameTitle
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 
@@ -14,7 +16,7 @@ class GameClockTest : DescribeSpec({
 
     describe("the pause and resume actions of the game") {
         it("set and clear the pause flag of the game clock") {
-            val game = MegamanMaverickGame()
+            val game = MegamanMaverickGame(MegamanMaverickGameParams().apply { title = TestGameTitle })
             game.clock.paused shouldBe false
 
             game.pause()

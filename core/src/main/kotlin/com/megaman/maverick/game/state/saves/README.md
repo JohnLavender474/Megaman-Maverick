@@ -1,7 +1,7 @@
 # Saves
 
 The player's progress (`GameState`) is saved in a fixed number of JSON save slots. The research and the decisions are
-in `docs/mega-refactor/items/007-json-save-slots/`.
+in ticket #47 (item `007`).
 
 ## Status
 
@@ -24,6 +24,7 @@ flowchart TD
 
 - `SaveStorage` knows only names and text. The game picks the backend from the platform when it starts, and the
   game title gives the folder.
+- The title's level registry (`ILevelRegistry`) gives the order of the saved levels and finds a saved level by name.
 - `SaveSlots` maps a slot number to a file name and gives a typed `SaveSlotContent`: empty, used, newer version or
   unreadable.
 - `SaveFileJson` holds the schema and its `version`. `SaveFile` is the data of one slot, copied from and into
@@ -33,8 +34,8 @@ flowchart TD
 
 - A file with a `version` newer than `SaveFileJson.VERSION` is never loaded and never overwritten.
 - A change to the schema raises `VERSION` and adds a read of the old version, so that saves stay loadable (`O9-R2`).
-- A name that the game does not know (a removed level, tank or enhancement) is logged and skipped; it does not stop
-  the load.
+- A name that the game does not know (a level that the title does not have, a removed tank or enhancement) is logged
+  and skipped; it does not stop the load. An extra level of the title is not recorded as completed.
 - The file backend never writes a slot file in place: it writes `.tmp`, keeps the old file as `.bak`, and then
   renames.
 - Tests use an in-memory `SaveStorage` (`core/src/test/.../state/saves/`).

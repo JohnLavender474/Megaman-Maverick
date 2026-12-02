@@ -25,10 +25,9 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.EntityType
+import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
-import com.megaman.maverick.game.entities.factories.EntityFactories
-import com.megaman.maverick.game.entities.factories.impl.DecorationsFactory
+import com.megaman.maverick.game.entities.decorations.MuzzleFlash
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
@@ -64,7 +63,7 @@ class TeardropBlast(services: MegaServices) : AbstractProjectile(services), IAni
 
     override fun explodeAndDie(vararg params: Any?) {
         destroy()
-        val muzzleFlash = EntityFactories.fetch(EntityType.DECORATION, DecorationsFactory.MUZZLE_FLASH)!!
+        val muzzleFlash = MegaEntityFactory.fetch(MuzzleFlash::class)!!
         muzzleFlash.spawn(props(ConstKeys.POSITION pairTo body.getCenter()))
     }
 

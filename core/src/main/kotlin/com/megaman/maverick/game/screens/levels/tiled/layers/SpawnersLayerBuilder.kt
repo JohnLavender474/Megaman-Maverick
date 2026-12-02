@@ -5,7 +5,6 @@ import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.Disposable
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.common.GameLogger
-import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.screens.levels.tiledmap.builders.ITiledMapLayerBuilder
 import com.megaman.maverick.game.ConstKeys
@@ -96,7 +95,7 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
 
             val clazz: KClass<out MegaGameEntity>
             try {
-                clazz = MegaEntityFactory.getEntityClass(entityType, name)
+                clazz = game.services.entityClassResolver.resolve(entityType, name)
             } catch (e: Exception) {
                 GameLogger.error(
                     TAG, "Failed to create spawner for entity: name=${name}, layer.name=${layer.name}", e
@@ -152,13 +151,7 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
 
                             return@predicate shouldSpawn
                         },
-                        eventKeyMask = objectSetOf(
-                            EventType.LEVEL_RESET,
-                            EventType.PLAYER_READY,
-                            EventType.END_ROOM_TRANS,
-                            EventType.BEGIN_ROOM_TRANS,
-                            EventType.SET_TO_ROOM_NO_TRANS
-                        ),
+                        eventKeyMask = eventsToAccept,
                         respawnable = respawnable,
                         spawnSupplier = spawnSupplier,
                         shouldTest = shouldTestSpawnerPredicate

@@ -10,7 +10,6 @@ import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.constants.MegaEnhancement
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.megaman.weapons.currentWeaponPrevents
-import com.megaman.maverick.game.levels.LevelType
 import com.megaman.maverick.game.players.AButtonTask
 import com.megaman.maverick.game.players.JumpParams
 import com.megaman.maverick.game.players.aButtonTask
@@ -37,7 +36,7 @@ internal fun Megaman.jumpBehavior(): IBehavior = playerJumpBehavior(
         downBlocksGroundJump = true,
         endKeepsFall = false,
         onJump = {
-            if (services.levelState.currentLevel!!.type == LevelType.MARIO_LEVEL)
+            if (services.levelState.isInMarioLevel)
                 requestToPlaySound(SoundAsset.SMB3_JUMP_SOUND, false)
             canMakeLandSound = true
         }
