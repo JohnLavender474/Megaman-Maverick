@@ -3,8 +3,7 @@
 This repo builds more than one game on the same engine and the same shared code. Each game is a folder in `games/`
 with a `core` module (its content) and a `desktop` module (its launcher).
 
-The research and the decisions are in `docs/mega-refactor/items/185-second-title/` (`ITEM.md` "Decisions", and
-`NOTES.md` "Research of 2026-11-24").
+The research and the decisions are in ticket #225 (item `185`).
 
 ## Layers
 
@@ -72,11 +71,21 @@ into `engine` piece by piece, when its services and its closed enums open per ga
 
 - `maverick-core` uses the packages of `core` (`com.megaman.maverick.game.*`). A class moved between the two modules
   keeps its package, so a TMX object name still resolves.
-- Some Maverick-only content is still in `core`, because shared code refers to it (for example `MaverickLevels`,
-  `ScreenEnum`, and the content that `Megaman`, its weapons and the shared maps reach). The branch notes hold the real list, with the edge that keeps each
-  group and a recommendation:
-  `docs/mega-refactor/items/185-second-title/branches/mega-refactor-185c-games-layout/docs/NOTES.md`, "Maverick content
-  left in core".
+- Some Maverick-only content is still in `core`, because shared code refers to it. A group moves to `maverick-core`
+  when its last edge from shared code is gone. The groups (state of branch `185c`, 2026-11-24):
+
+  | Edge: the shared code that keeps it | Examples | Recommendation |
+  |---|---|---|
+  | TMX object names in the shared maps, and what these classes reach (`AbstractBlock`, `HealthBulb`, `Bullet`, `ChargedShot`, the `D1000` parts) | `Block`, `Gate`, `D1000Core`, `SpringHead` | Keep: genre parts of two titles |
+  | Lost Memories mock entities and screens | `GutsTank`, `WoodCrate` | Keep: shared by design |
+  | `MegaPlayer`, `Megaman`, the Megaman weapons, `Protoman` | `PreciousWoman`, `RodentMan`, `IceBlock` | Design choice: a weapon definition per title, or `Megaman` as Maverick content |
+  | `AbstractEnemy` (drops, effects) | `Life`, `WeaponEnergyBulb`, `ReactorMan` | Keep the drops |
+  | `PlayerDamageNegotiator`, `StandardDamageNegotiator` | `Laser`, `Needle`, `LampeonBullet` | Keep; a cut of the static `StandardDamageNegotiator.get` needs a registry or a services parameter |
+  | Contact rules, collisions, the host, the level screen, `AbstractBoss` | `PushableBlock`, `Cart`, `CameraEdgeBlock`, `Explosion` | Keep: genre parts |
+  | `MaverickLevels`, `MaverickLevelTypes`, `MaverickLevelRegistry`, `ScreenEnum`, `RobotMasterLevelOnCompletion` | `Megaman`, `AbstractItem` and `HeartTank` compare the current level with `MOON_MAN` or `DESERT_MAN`; `MegamanLoadout` maps levels to weapons | A level property (for example a gravity scale on `LevelDefinition`) in place of the comparisons, then move the levels |
+
+  The next step with a real gain is the design choice on `Megaman` and its weapons. Old branch notes, for history:
+  [NOTES.md of `185c`](https://github.com/JohnLavender474/Megaman-Maverick/blob/f7a57753b/docs/mega-refactor/items/185-second-title/branches/mega-refactor-185c-games-layout/docs/NOTES.md).
 - The host class is still `MegamanMaverickGame` for every game (item `001b`).
 
 ## What a title supplies
@@ -147,7 +156,7 @@ CI (`.github/workflows/ci.yml`) runs the tests, the smoke tests and the jar task
 - `LevelDefinition.music` is a `MusicAsset`. Fight music in a title is an `IMusicAsset`.
 - Some atlases mix the content of more than one game (for example `Enemies1` and `Projectiles1`). Each bundle holds
   the whole root `assets/`. A real asset split, and whether a game can ship the mixed atlases until a re-pack, is
-  open question 2 of item `185` (`docs/mega-refactor/items/185-second-title/ITEM.md`). Branch `185d` (#435) does the split.
+  open in ticket #225 (item `185`). Branch `185d` (#435) does the split.
 
 ## Add a new game
 

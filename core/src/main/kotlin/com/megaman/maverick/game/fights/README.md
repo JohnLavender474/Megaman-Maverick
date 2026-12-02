@@ -4,7 +4,7 @@ This package runs a boss fight. A fight is a value that you compose from small p
 
 In the old flow, one boolean (`mini`) decides many behaviors, and the level screen holds the fight logic. So a new kind of fight needs a screen edit and a new hook on `AbstractBoss`. In this package, a plan lists what a fight does. To change a fight, you change its plan.
 
-The research and the full design are in `docs/mega-refactor/items/118-boss-fight-routines/`.
+The research and the full design are in ticket #158 (item `118`).
 
 The examples in this file are hypothetical. They show the design, not the current steps. The real plans and steps are in `FightPlans.kt` and `FightSteps.kt`.
 
@@ -12,7 +12,7 @@ The examples in this file are hypothetical. They show the design, not the curren
 
 Every boss fight runs in this package. `FightPlans.find` holds the list of core bosses that can fight. A game title adds its own bosses through `IGameTitle.stageBossFightMusic`: each boss tag in that map gets the stage plans (standard, mid-level or mini, chosen by the map props, as for a core boss) with the music of the map. Each boss room needs a boss that one of the two finds: for any other boss it throws `MissingFightPlanException` when the player enters the room.
 
-The boss hooks (`isReady`, `preReady`, `onReady`, `onEndBossSpawnEvent`) are still on `AbstractBoss`. Item `048` step 6 moves them into `BossComponent`.
+The boss hooks (`isReady`, `preReady`, `onReady`, `onEndBossSpawnEvent`) are still on `AbstractBoss`. Item `048` (#88) moves them into `BossComponent`.
 
 ## The parts
 
@@ -167,5 +167,5 @@ A fight closes in the same tick as its last step, before `events.run` delivers w
 - A step has no loop and no branch in the type. A loop is a state machine in a step, and a branch is a plain `if` in a step. This stops a plan from turning into a scripting language.
 - A step changes shared state only through a lease.
 - `FightPlans.resolve` is the one source for fight facts. It runs before the spawn, because `spawn` only queues and `onSpawn` runs later.
-- Add a type or a field only with a production caller. Item `118` lists the parts that wait.
-- A fight starts only when no fight is open. No code enforces this. It is true because a gate or a block that spawns at the room entry shuts each fight room, and the way on opens only on the exit event of the fight, after the plan released its leases. A plan with no exit event closes when its boss is gone, so its room must lead to no other fight. A fight room with no such shut, or a new way to start a fight, must keep this rule, or cancel the open fight first. The `118` `ITEM.md` has the decision.
+- Add a type or a field only with a production caller. Ticket #158 lists the parts that wait.
+- A fight starts only when no fight is open. No code enforces this. It is true because a gate or a block that spawns at the room entry shuts each fight room, and the way on opens only on the exit event of the fight, after the plan released its leases. A plan with no exit event closes when its boss is gone, so its room must lead to no other fight. A fight room with no such shut, or a new way to start a fight, must keep this rule, or cancel the open fight first. Ticket #158 has the decision.

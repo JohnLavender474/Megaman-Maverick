@@ -4,14 +4,14 @@ This package lets more than one game run on the same host class, `MegamanMaveric
 that supplies what differs between the games. The host reads it from `MegamanMaverickGameParams.title`, and each
 launcher sets it.
 
-The research and the decisions are in `docs/mega-refactor/items/185-second-title/`.
+The research and the decisions are in ticket #225 (item `185`).
 
 ## Status
 
 The host contract (item `001b`) is not done: the host class is still `MegamanMaverickGame` for every title.
 `MaverickTitle` and the Maverick screens are in `games/mega-man-maverick/core`. `MaverickLevels` is still in `core`,
-because shared entities compare the current level with Maverick levels (branch `185c` `docs/NOTES.md`, "Maverick
-content left in core"). A title owns its levels, its screens and its screen exits, so a second title changes no
+because shared entities compare the current level with Maverick levels (`games/README.md`,
+"Status"). A title owns its levels, its screens and its screen exits, so a second title changes no
 Maverick code. `games/README.md` says how to add a title.
 
 ## The parts

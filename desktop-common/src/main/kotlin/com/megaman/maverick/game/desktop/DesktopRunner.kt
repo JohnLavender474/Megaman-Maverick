@@ -174,7 +174,7 @@ object DesktopRunner {
         params.writeLogsToFile = appArgs.writeLogsToFile
         params.fixedStepScalar = appArgs.fixedStepScalar
         // TODO: the screenshot trigger is hard-coded to the `P` key; it moves to a system key or a binding with the
-        //  input work of item 031 (see its NOTES.md, "Owner's answers on bindings")
+        //  input work of item 031 (ticket #71)
         if (appArgs.allowScreenshots) params.screenshotTrigger = { Gdx.input.isKeyJustPressed(Input.Keys.P) }
         params.interpolation = appArgs.interpolation ?: DEFAULT_INTERPOLATION
         // TODO: the interpolation dev key is hard-coded to the `I` key, in the same way as the screenshot key `P` (item 134)

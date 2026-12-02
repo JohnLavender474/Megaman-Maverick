@@ -11,7 +11,7 @@ sealed interface FightRule {
     object AllDefeated : FightRule {
 
         // TODO: a fight holds 1 boss, so this rule reads only that boss; a fight with more than one boss at once needs
-        //  `Fight.cast` (item 118, ITEM.md, "Possible later, with no caller yet")
+        //  `Fight.cast` (item 118, ticket #158)
         override fun isMet(fight: Fight) = fight.boss.defeated
     }
 }

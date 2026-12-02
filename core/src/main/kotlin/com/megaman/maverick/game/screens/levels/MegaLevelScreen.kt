@@ -352,8 +352,8 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         )
 
         // TODO: the view edge rules are off in a turned room and in a room with a camera zone or scroll, because a
-        //  section can move the view into a player; phase 5 of the shared screen sets the rule there (item 047,
-        //  "Decisions", 2026-11-06)
+        //  section can move the view into a player; a later phase of the shared screen sets the rule there (item 047,
+        //  ticket #87)
         val viewEdgesOn = {
             anyInPlay && !roomTransition.transitioning && !game.cameraView.rotating &&
                 game.cameraRotation.direction == Direction.UP && !roomHasCameraSection()
@@ -392,7 +392,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
             PlayersFocus(game.players, game.cameraView, game.services.rules.viewEdges, viewEdgesOn) { edges.isHeld(it) }
         }
         // TODO: the room exits hold the players only in an upright room; in a turned room a side exit is not a left or
-        //  right room edge (item 047, "Decisions", 2026-11-06)
+        //  right room edge (item 047, ticket #87)
         val roomExits = viewEdges?.let { edges ->
             CameraRoomExits(game.players, roomBounds, {
                 anyInPlay && !roomTransition.transitioning && !game.cameraView.rotating &&

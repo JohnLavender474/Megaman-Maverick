@@ -99,7 +99,7 @@ private class WorldSnapshot(val cells: BodyCellsSnapshot) {
 
 // TODO: a search that is cancelled before it starts, or that the executor rejects, never runs `call`, so its snapshot
 //  stays in use and the pool grows by one; the cached thread pool starts each task at once and the timeout is 500 ms,
-//  so this does not happen today (docs/issues/2026-11-09-per-frame-allocations-hot-paths.md, short contract)
+//  so this does not happen today (ticket #355)
 private class SnapshotPathfinder(private val pathfinder: IPathfinder, private val snapshot: WorldSnapshot) : IPathfinder {
 
     override fun call(): PathfinderResult = try {

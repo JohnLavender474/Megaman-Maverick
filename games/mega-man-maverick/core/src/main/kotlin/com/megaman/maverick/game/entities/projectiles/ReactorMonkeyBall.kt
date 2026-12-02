@@ -158,7 +158,7 @@ class ReactorMonkeyBall(services: MegaServices) : AbstractProjectile(services) {
     }
 
     // TODO: no weapon knocks the ball back now (the charged shot did, too strong); a special weapon may call
-    //  returnToThrower later (item 077, ITEM.md "Notes for active branches")
+    //  returnToThrower later (item 077, ticket #117)
     private fun canBeReturned() = thrown && collide && !exploding && !returned && owner is IBodyEntity
 
     private fun returnToThrower(shooter: IGameEntity) {

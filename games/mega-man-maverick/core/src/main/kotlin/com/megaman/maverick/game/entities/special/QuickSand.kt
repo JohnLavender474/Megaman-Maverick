@@ -194,7 +194,7 @@ class QuickSand(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         debugShapes.add { sandFixture }
 
         // TODO: an enemy's consumer fixture can sense a private floor, because only the floor's own fixture filter
-        //  and the player's feet consumer test it (docs/issues/2026-11-01-two-players-stuck-in-quicksand.md)
+        //  and the player's feet consumer test it (ticket #327)
         sinkerArea = Fixture(body, FixtureType.CONSUMER, GameRectangle(), active = false, attachedToBody = false)
         sinkerArea.setReceiver(Receivers.FILTER) { it.getType() == FixtureType.FEET }
         sinkerArea.setReceiver(Receivers.CONSUMER) { state, other ->

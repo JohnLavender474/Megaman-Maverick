@@ -78,8 +78,8 @@ class SpritesSystem(
     }
 
     // TODO: a body that code moves once per frame outside the world steps (for example D1000) has a step move of 0,
-    //  so it is drawn at the frame time, up to 1 step ahead of the camera and the stepped bodies (item 134, the
-    //  riders and frame-moved bodies item from the 134b docs/TODO.md)
+    //  so it is drawn at the frame time, up to 1 step ahead of the camera and the stepped bodies (item 134,
+    //  ticket #174)
     private fun getDrawOffset(entity: IGameEntity, component: SpritesComponent): Vector2 {
         val offsets = drawOffsets ?: return drawOffset.setZero()
         val body = component.drawOffsetBody?.invoke()

@@ -8,7 +8,7 @@ import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.megaman.maverick.game.MegaServices
 import kotlin.math.min
 
-// TODO: Tiled tile animations run on wall time (AnimatedTiledMapTile) and go on in a pause, entity animations run on game time, so the two cannot be in sync; one level animation clock would drive both (backlog candidate in the 078d branch docs/TODO.md)
+// TODO: Tiled tile animations run on wall time (AnimatedTiledMapTile) and go on in a pause, entity animations run on game time, so the two cannot be in sync; one level animation clock would drive both (078d, ticket #118)
 object ToxicLiquidClock : Updatable {
 
     const val FRAMES = 4

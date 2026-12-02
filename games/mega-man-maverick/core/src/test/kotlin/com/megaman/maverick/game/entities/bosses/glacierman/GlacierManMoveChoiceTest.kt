@@ -443,7 +443,7 @@ class GlacierManMoveChoiceTest : DescribeSpec({
         }
     }
 
-    describe("the allocation rule (O5-R1)") {
+    describe("the allocation rule") {
         it("canIceBlast, shoot and cellPoint make no math object or collection per call") {
             val source = File("src/main/kotlin/com/megaman/maverick/game/entities/bosses/GlacierMan.kt").readText()
             listOf("canIceBlast", "shoot", "cellPoint").forEach { name ->
