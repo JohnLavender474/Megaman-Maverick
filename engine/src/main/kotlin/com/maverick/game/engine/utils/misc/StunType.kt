@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.utils.misc
+package com.maverick.game.engine.utils.misc
 
 enum class StunType {
     STUN_BOUNCE_IF_ON_SURFACE,

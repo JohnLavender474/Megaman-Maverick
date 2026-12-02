@@ -1,10 +1,10 @@
-package com.megaman.maverick.game.world.contacts.rules
+package com.maverick.game.engine.world.contacts.rules
 
 import com.maverick.game.engine.common.enums.ProcessState
 import com.maverick.game.engine.world.body.IFixture
 import com.maverick.game.engine.world.contacts.IContactRule
-import com.megaman.maverick.game.entities.blocks.Block
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.entities.blocks.Block
+import com.maverick.game.engine.world.body.*
 
 object FeetBlockRule : IContactRule {
 

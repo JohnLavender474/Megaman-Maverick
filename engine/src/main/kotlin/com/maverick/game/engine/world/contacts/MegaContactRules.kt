@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.world.contacts
+package com.maverick.game.engine.world.contacts
 
 import com.maverick.game.engine.common.enums.ProcessState.BEGIN
 import com.maverick.game.engine.common.enums.ProcessState.CONTINUE
@@ -9,13 +9,13 @@ import com.maverick.game.engine.world.body.FixtureTypeSet
 import com.maverick.game.engine.world.body.IFixture
 import com.maverick.game.engine.world.contacts.ContactRuleTable
 import com.maverick.game.engine.world.contacts.ContactRulesBuilder
-import com.megaman.maverick.game.entities.state.inPlay
-import com.megaman.maverick.game.players.MegaPlayers
-import com.megaman.maverick.game.players.WorldGravity
-import com.megaman.maverick.game.state.SessionRules
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.FixtureType.*
-import com.megaman.maverick.game.world.contacts.rules.*
+import com.maverick.game.engine.entities.state.inPlay
+import com.maverick.game.engine.players.MegaPlayers
+import com.maverick.game.engine.players.WorldGravity
+import com.maverick.game.engine.state.SessionRules
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.FixtureType.*
+import com.maverick.game.engine.world.contacts.rules.*
 
 fun megaContactRules(
     players: MegaPlayers,

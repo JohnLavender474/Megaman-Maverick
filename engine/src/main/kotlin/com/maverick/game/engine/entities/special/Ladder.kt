@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.special
+package com.maverick.game.engine.entities.special
 
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.maverick.game.engine.common.GameLogger
@@ -13,15 +13,15 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.blocks.LadderTop
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.utils.extensions.toGameRectangle
-import com.megaman.maverick.game.world.body.BodyComponentCreator
-import com.megaman.maverick.game.world.body.FixtureType
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.blocks.LadderTop
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.utils.extensions.toGameRectangle
+import com.maverick.game.engine.world.body.BodyComponentCreator
+import com.maverick.game.engine.world.body.FixtureType
 
 class Ladder(services: MegaServices) : MegaGameEntity(services), IBodyEntity {
 

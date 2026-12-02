@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.other
+package com.maverick.game.engine.screens.other
 
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.utils.OrderedMap
@@ -7,13 +7,13 @@ import com.maverick.game.engine.common.interfaces.Initializable
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.screens.BaseScreen
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.MusicAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
-import com.megaman.maverick.game.utils.extensions.setToDefaultPosition
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.assets.MusicAsset
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.maverick.game.engine.drawables.fonts.MegaFontHandle
+import com.maverick.game.engine.utils.extensions.setToDefaultPosition
 
 class GameOverScreen(private val game: MegamanMaverickGame): BaseScreen(), Initializable {
 

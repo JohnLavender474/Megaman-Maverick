@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.levels.spawns
+package com.maverick.game.engine.screens.levels.spawns
 
 object SpawnType {
     const val SPAWN_NOW = "spawn_now"

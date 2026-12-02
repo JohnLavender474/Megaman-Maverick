@@ -5,10 +5,10 @@ import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.objects.pairTo
 import com.megaman.lostmemories.assets.LostMemoriesMusicAsset
-import com.megaman.maverick.game.levels.LevelDefinition
-import com.megaman.maverick.game.levels.SharedLevels
-import com.megaman.maverick.game.levels.levelsByName
-import com.megaman.maverick.game.entities.megamanx.MegamanXCharacter
+import com.maverick.game.engine.levels.LevelDefinition
+import com.maverick.game.engine.levels.SharedLevels
+import com.maverick.game.engine.levels.levelsByName
+import com.maverick.game.engine.entities.megamanx.MegamanXCharacter
 
 object LostMemoriesLevels {
 

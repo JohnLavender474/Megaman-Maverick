@@ -32,21 +32,23 @@ import com.maverick.game.engine.entities.GameEntity
 import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.*
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.MegaGameEntities
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.bosses.MoonHead
-import com.megaman.maverick.game.entities.contracts.AbstractProjectile
-import com.megaman.maverick.game.entities.contracts.IOwnable
-import com.megaman.maverick.game.entities.contracts.IProjectileEntity
+import com.maverick.game.engine.entities.contracts.AbstractProjectile
+import com.maverick.game.engine.entities.contracts.IOwnable
+import com.maverick.game.engine.entities.contracts.IProjectileEntity
 import com.megaman.maverick.game.entities.enemies.MoonEyeStone
 import com.megaman.maverick.game.entities.explosions.AsteroidExplosion
-import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.world.body.*
 import kotlin.reflect.KClass
+import com.maverick.game.engine.entities.projectiles.Bullet
+import com.maverick.game.engine.entities.projectiles.ChargedShot
 
 class Asteroid(services: MegaServices) : AbstractProjectile(services), IOwnable<IGameEntity> {
 

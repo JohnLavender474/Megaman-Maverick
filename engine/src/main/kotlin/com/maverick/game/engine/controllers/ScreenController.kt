@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.controllers
+package com.maverick.game.engine.controllers
 
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.OrthographicCamera
@@ -20,10 +20,10 @@ import com.maverick.game.engine.common.interfaces.Resizable
 import com.maverick.game.engine.common.interfaces.Updatable
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.setSize
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.TextureAsset
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.assets.TextureAsset
 
 class ScreenController(private val game: MegamanMaverickGame) : Updatable, Resizable {
 

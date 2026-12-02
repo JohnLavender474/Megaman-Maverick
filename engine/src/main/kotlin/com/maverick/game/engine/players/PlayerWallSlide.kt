@@ -1,14 +1,14 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.maverick.game.engine.behaviors.FunctionalBehaviorImpl
 import com.maverick.game.engine.behaviors.IBehavior
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.entities.isBehaviorActive
-import com.megaman.maverick.game.behaviors.BehaviorType
-import com.megaman.maverick.game.entities.state.inPlay
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.isSensing
+import com.maverick.game.engine.behaviors.BehaviorType
+import com.maverick.game.engine.entities.state.inPlay
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.isSensing
 
 private const val TAG = "PlayerWallSlide"
 

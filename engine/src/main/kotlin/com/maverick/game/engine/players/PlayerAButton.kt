@@ -1,13 +1,13 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.maverick.game.engine.common.enums.ProcessState
 import com.maverick.game.engine.components.IGameComponent
 import com.maverick.game.engine.components.require
 import com.maverick.game.engine.entities.isAnyBehaviorActive
 import com.maverick.game.engine.entities.isBehaviorActive
-import com.megaman.maverick.game.behaviors.BehaviorType
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.isSensing
+import com.maverick.game.engine.behaviors.BehaviorType
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.isSensing
 
 enum class AButtonTask {
     JUMP,

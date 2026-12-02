@@ -1,3 +1,3 @@
-package com.megaman.maverick.game.entities.contracts
+package com.maverick.game.engine.entities.contracts
 
 interface IExplodesMet

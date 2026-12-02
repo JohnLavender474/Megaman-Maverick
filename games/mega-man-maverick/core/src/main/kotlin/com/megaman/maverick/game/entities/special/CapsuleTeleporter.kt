@@ -40,26 +40,26 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
 import com.megaman.maverick.game.assets.MaverickSoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.blocks.Block
-import com.megaman.maverick.game.entities.contracts.ITeleporterEntity
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.factories.EntityFactories
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.blocks.Block
+import com.maverick.game.engine.entities.contracts.ITeleporterEntity
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.factories.EntityFactories
 import com.megaman.maverick.game.entities.factories.impl.BlocksFactory
 import com.megaman.maverick.game.entities.megaman.Megaman
-import com.megaman.maverick.game.entities.state.TeleportableComponent
-import com.megaman.maverick.game.entities.state.beginTeleport
-import com.megaman.maverick.game.entities.state.endTeleport
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.players.asPlayer
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.entities.state.TeleportableComponent
+import com.maverick.game.engine.entities.state.beginTeleport
+import com.maverick.game.engine.entities.state.endTeleport
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.players.asPlayer
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.utils.extensions.getPositionPoint
+import com.maverick.game.engine.world.body.*
 
 class CapsuleTeleporter(services: MegaServices) : MegaGameEntity(services), ITeleporterEntity, IBodyEntity,
     ISpritesEntity, IAnimatedEntity, IAudioEntity, IEventListener {

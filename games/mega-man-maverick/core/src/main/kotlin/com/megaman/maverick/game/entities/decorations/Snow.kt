@@ -17,16 +17,16 @@ import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.motion.SineWave
 import com.maverick.game.engine.updatables.UpdatablesComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaGameEntities
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.contracts.targetPlayer
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.utils.extensions.getCenter
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.MegaGameEntities
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.contracts.targetPlayer
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.utils.extensions.getCenter
 
 class Snow(services: MegaServices) : MegaGameEntity(services), ISpritesEntity {
 

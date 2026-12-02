@@ -1,9 +1,9 @@
-package com.megaman.maverick.game.entities.state
+package com.maverick.game.engine.entities.state
 
-import com.megaman.maverick.game.state.MegaEnhancement
-import com.megaman.maverick.game.state.MegaHealthTank
-import com.megaman.maverick.game.state.MegaHeartTank
-import com.megaman.maverick.game.titles.TestGameTitle
+import com.maverick.game.engine.state.MegaEnhancement
+import com.maverick.game.engine.state.MegaHealthTank
+import com.maverick.game.engine.state.MegaHeartTank
+import com.maverick.game.engine.titles.TestGameTitle
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 

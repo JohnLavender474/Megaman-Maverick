@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.smoketests
+package com.maverick.game.engine.smoketests
 
 import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas

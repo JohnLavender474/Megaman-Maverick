@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.audio
+package com.maverick.game.engine.audio
 
 import com.badlogic.gdx.audio.Music
 import com.badlogic.gdx.audio.Sound
@@ -10,8 +10,8 @@ import com.maverick.game.engine.audio.IAudioManager
 import com.maverick.game.engine.audio.SoundRequest
 import com.maverick.game.engine.common.interfaces.Updatable
 import com.maverick.game.engine.common.time.Timer
-import com.megaman.maverick.game.assets.IMusicAsset
-import com.megaman.maverick.game.assets.ISoundAsset
+import com.maverick.game.engine.assets.IMusicAsset
+import com.maverick.game.engine.assets.ISoundAsset
 import kotlin.math.max
 import kotlin.math.min
 

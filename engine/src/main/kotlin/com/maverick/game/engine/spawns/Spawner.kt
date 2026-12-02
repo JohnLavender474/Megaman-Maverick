@@ -1,6 +1,6 @@
-package com.megaman.maverick.game.spawns
+package com.maverick.game.engine.spawns
 
-import com.megaman.maverick.game.ConstKeys
+import com.maverick.game.engine.ConstKeys
 
 /**
  * Base class for spawners. [test] returns true only when a new spawn was made in that call, so that [SpawnsManager]

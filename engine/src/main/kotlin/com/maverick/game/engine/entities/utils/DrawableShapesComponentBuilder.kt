@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.utils
+package com.maverick.game.engine.entities.utils
 
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent

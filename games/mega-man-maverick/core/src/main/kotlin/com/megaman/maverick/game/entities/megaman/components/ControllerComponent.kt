@@ -5,7 +5,7 @@ import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.Megaman.Companion.TAG
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
-import com.megaman.maverick.game.entities.movement.RunParams
+import com.maverick.game.engine.entities.movement.RunParams
 
 const val MEGAMAN_CONTROLLER_COMPONENT_TAG = "MegamanControllerComponent"
 

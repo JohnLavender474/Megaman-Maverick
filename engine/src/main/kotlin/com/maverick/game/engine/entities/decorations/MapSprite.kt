@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.decorations
+package com.maverick.game.engine.entities.decorations
 
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureRegion
@@ -11,12 +11,12 @@ import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TEXTURE_ASSET_PREFIX
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.state.mapObjectId
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.TEXTURE_ASSET_PREFIX
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.state.mapObjectId
 
 // TODO: a map sprite appears 1 frame after its rect enters the view, because the spawner tests the camera of the
 //  frame before (MegaLevelScreen: spawns update before the camera moves) (item 138, ticket #178)

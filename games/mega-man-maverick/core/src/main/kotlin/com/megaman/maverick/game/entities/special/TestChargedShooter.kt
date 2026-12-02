@@ -8,18 +8,18 @@ import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.updatables.UpdatablesComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.contracts.targetPlayer
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
-import com.megaman.maverick.game.entities.projectiles.ChargedShot
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.utils.extensions.getRotatedBounds
+import com.maverick.game.engine.entities.projectiles.ChargedShot
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.utils.extensions.getRotatedBounds
 
 class TestChargedShooter(services: MegaServices) : MegaGameEntity(services) {
 

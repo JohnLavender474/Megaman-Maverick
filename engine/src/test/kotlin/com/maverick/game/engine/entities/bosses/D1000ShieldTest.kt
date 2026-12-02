@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.bosses
+package com.maverick.game.engine.entities.bosses
 
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
@@ -8,21 +8,21 @@ import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.projectiles.Bullet
-import com.megaman.maverick.game.world.body.FixtureLabel
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.hasFixtureLabel
-import com.megaman.maverick.game.world.contacts.rules.ProjectileRule
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.projectiles.Bullet
+import com.maverick.game.engine.world.body.FixtureLabel
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.hasFixtureLabel
+import com.maverick.game.engine.world.contacts.rules.ProjectileRule
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.unmockkAll
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Tier
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Distance
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Action
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Director
+import com.maverick.game.engine.entities.bosses.d1000.D1000Tier
+import com.maverick.game.engine.entities.bosses.d1000.D1000Distance
+import com.maverick.game.engine.entities.bosses.d1000.D1000Action
+import com.maverick.game.engine.entities.bosses.d1000.D1000Director
 
 private const val WAIT = 15f
 

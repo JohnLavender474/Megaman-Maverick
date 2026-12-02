@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.world.contacts.rules
+package com.maverick.game.engine.world.contacts.rules
 
 import com.badlogic.gdx.math.Intersector
 import com.badlogic.gdx.math.Rectangle
@@ -6,17 +6,17 @@ import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.world.body.IFixture
 import com.maverick.game.engine.world.contacts.IContactRule
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.blocks.Block
-import com.megaman.maverick.game.entities.contracts.IProjectileEntity
-import com.megaman.maverick.game.entities.decorations.Splash
-import com.megaman.maverick.game.entities.decorations.Splash.SplashType
-import com.megaman.maverick.game.state.SessionRules
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.utils.extensions.toGdxRectangle
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.blocks.Block
+import com.maverick.game.engine.entities.contracts.IProjectileEntity
+import com.maverick.game.engine.entities.decorations.Splash
+import com.maverick.game.engine.entities.decorations.Splash.SplashType
+import com.maverick.game.engine.state.SessionRules
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.utils.extensions.toGdxRectangle
+import com.maverick.game.engine.world.body.*
 
 class ProjectileRule(private val rules: SessionRules) : IContactRule {
 

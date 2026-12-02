@@ -16,18 +16,18 @@ import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IDrawableShapesEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.contracts.targetPlayer
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.special.TestTentacle.Companion.CIRCLE_UPDATE_INTERVAL
 import com.megaman.maverick.game.entities.special.TestTentacle.Companion.IDLE_DURATION
 import com.megaman.maverick.game.entities.special.TestTentacle.Companion.LUNGE_PAUSE_DURATION
 import com.megaman.maverick.game.entities.special.TestTentacle.Companion.LUNGE_SPEED
 import com.megaman.maverick.game.entities.special.TestTentacle.Companion.RETURN_SPEED
-import com.megaman.maverick.game.utils.extensions.getCenter
+import com.maverick.game.engine.utils.extensions.getCenter
 import kotlin.math.sqrt
 
 /**

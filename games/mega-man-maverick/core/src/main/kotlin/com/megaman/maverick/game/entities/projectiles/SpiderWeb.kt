@@ -36,25 +36,25 @@ import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.AbstractProjectile
-import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
-import com.megaman.maverick.game.entities.factories.EntityFactories
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.AbstractProjectile
+import com.maverick.game.engine.entities.contracts.overlapsGameCamera
+import com.maverick.game.engine.entities.factories.EntityFactories
 import com.megaman.maverick.game.entities.factories.impl.ExplosionsFactory
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.locks.MegaLockGroup
-import com.megaman.maverick.game.locks.MegaLockReason
-import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.world.body.BodyComponentCreator
-import com.megaman.maverick.game.world.body.getBounds
-import com.megaman.maverick.game.world.body.getCenter
-import com.megaman.maverick.game.world.body.getSize
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.locks.MegaLockGroup
+import com.maverick.game.engine.locks.MegaLockReason
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.world.body.BodyComponentCreator
+import com.maverick.game.engine.world.body.getBounds
+import com.maverick.game.engine.world.body.getCenter
+import com.maverick.game.engine.world.body.getSize
 
 class SpiderWeb(services: MegaServices) : AbstractProjectile(services), IAnimatedEntity, IEventListener {
 

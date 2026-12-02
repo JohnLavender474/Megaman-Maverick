@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.state
+package com.maverick.game.engine.state
 
 enum class Performance(val fps: Int, val fixedStep: Float) {
     VERY_LOW(30, 1f / 75f),

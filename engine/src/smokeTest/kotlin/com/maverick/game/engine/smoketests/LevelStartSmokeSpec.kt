@@ -1,9 +1,9 @@
-package com.megaman.maverick.game.smoketests
+package com.maverick.game.engine.smoketests
 
-import com.megaman.maverick.game.levels.LevelDefinition
-import com.megaman.maverick.game.levels.TmxMap
-import com.megaman.maverick.game.screens.levels.tiled.layers.SpawnersLayerBuilder
-import com.megaman.maverick.game.titles.IGameTitle
+import com.maverick.game.engine.levels.LevelDefinition
+import com.maverick.game.engine.levels.TmxMap
+import com.maverick.game.engine.screens.levels.tiled.layers.SpawnersLayerBuilder
+import com.maverick.game.engine.titles.IGameTitle
 import io.kotest.core.spec.style.DescribeSpec
 import java.io.File
 

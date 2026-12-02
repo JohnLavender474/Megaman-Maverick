@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.maverick.game.engine.common.enums.Direction
 import io.kotest.core.spec.style.DescribeSpec

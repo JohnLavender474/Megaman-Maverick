@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.world.wrap
+package com.maverick.game.engine.world.wrap
 
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.utils.Array
@@ -6,9 +6,9 @@ import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.world.WorldWrap
 import com.maverick.game.engine.world.body.IBody
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.levels.LevelState
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.levels.LevelState
 
 fun RectangleMapObject.isWrapRoom(): Boolean = properties.get(ConstKeys.WRAP, false, Boolean::class.java)
 

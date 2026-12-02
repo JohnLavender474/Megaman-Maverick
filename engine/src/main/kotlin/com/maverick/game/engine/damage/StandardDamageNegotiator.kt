@@ -1,9 +1,9 @@
-package com.megaman.maverick.game.damage
+package com.maverick.game.engine.damage
 
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.interfaces.ISizable
 import com.maverick.game.engine.damage.IDamagerEntity
-import com.megaman.maverick.game.MegaServices
+import com.maverick.game.engine.MegaServices
 import kotlin.reflect.KClass
 
 class StandardDamageNegotiator(

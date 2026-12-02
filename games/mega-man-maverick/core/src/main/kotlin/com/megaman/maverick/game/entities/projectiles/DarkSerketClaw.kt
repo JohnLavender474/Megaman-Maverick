@@ -31,18 +31,18 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.damage.StandardDamageNegotiator
-import com.megaman.maverick.game.entities.MegaGameEntities
-import com.megaman.maverick.game.entities.contracts.AbstractHealthEntity
-import com.megaman.maverick.game.entities.contracts.ILightSource
-import com.megaman.maverick.game.entities.contracts.IProjectileEntity
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.damage.StandardDamageNegotiator
+import com.maverick.game.engine.entities.MegaGameEntities
+import com.maverick.game.engine.entities.contracts.AbstractHealthEntity
+import com.maverick.game.engine.entities.contracts.ILightSource
+import com.maverick.game.engine.entities.contracts.IProjectileEntity
 import com.megaman.maverick.game.entities.special.DarknessV2
-import com.megaman.maverick.game.utils.misc.LightSourceUtils
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.utils.misc.LightSourceUtils
+import com.maverick.game.engine.world.body.*
 
 class DarkSerketClaw(services: MegaServices) : AbstractHealthEntity(services), IProjectileEntity, ISpritesEntity,
     IAnimatedEntity, IFaceable, ILightSource {

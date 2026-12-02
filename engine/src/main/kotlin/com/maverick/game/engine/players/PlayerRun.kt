@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.GameLogger
@@ -8,15 +8,15 @@ import com.maverick.game.engine.controller.buttons.ButtonActuator
 import com.maverick.game.engine.entities.input
 import com.maverick.game.engine.entities.isAnyBehaviorActive
 import com.maverick.game.engine.entities.isBehaviorActive
-import com.megaman.maverick.game.behaviors.BehaviorType
-import com.megaman.maverick.game.entities.movement.RunParams
-import com.megaman.maverick.game.entities.movement.runStep
-import com.megaman.maverick.game.entities.state.RunComponent
-import com.megaman.maverick.game.entities.state.inPlay
-import com.megaman.maverick.game.entities.state.running
-import com.megaman.maverick.game.entities.state.shouldPreserveMomentum
-import com.megaman.maverick.game.entities.state.stopMomentum
-import com.megaman.maverick.game.entities.state.teleporting
+import com.maverick.game.engine.behaviors.BehaviorType
+import com.maverick.game.engine.entities.movement.RunParams
+import com.maverick.game.engine.entities.movement.runStep
+import com.maverick.game.engine.entities.state.RunComponent
+import com.maverick.game.engine.entities.state.inPlay
+import com.maverick.game.engine.entities.state.running
+import com.maverick.game.engine.entities.state.shouldPreserveMomentum
+import com.maverick.game.engine.entities.state.stopMomentum
+import com.maverick.game.engine.entities.state.teleporting
 
 private const val TAG = "PlayerRun"
 

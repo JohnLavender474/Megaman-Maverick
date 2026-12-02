@@ -1,6 +1,6 @@
-package com.megaman.maverick.game.spawns
+package com.maverick.game.engine.spawns
 
 import com.maverick.game.engine.common.objects.Properties
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
 
 data class Spawn(val entity: MegaGameEntity, val properties: Properties)

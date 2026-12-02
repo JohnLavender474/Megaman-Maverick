@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.bosses.d1000
+package com.maverick.game.engine.entities.bosses.d1000
 
 import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet

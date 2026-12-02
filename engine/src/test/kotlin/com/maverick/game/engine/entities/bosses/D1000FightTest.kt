@@ -1,23 +1,23 @@
-package com.megaman.maverick.game.entities.bosses
+package com.maverick.game.engine.entities.bosses
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.hazards.D1000Pillar
-import com.megaman.maverick.game.entities.projectiles.D1000Bomb
-import com.megaman.maverick.game.entities.projectiles.EnemyShot
-import com.megaman.maverick.game.entities.state.BossPhase
-import com.megaman.maverick.game.entities.utils.TickFrames
-import com.megaman.maverick.game.players.PlayerDamageNegotiator
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.hazards.D1000Pillar
+import com.maverick.game.engine.entities.projectiles.D1000Bomb
+import com.maverick.game.engine.entities.projectiles.EnemyShot
+import com.maverick.game.engine.entities.state.BossPhase
+import com.maverick.game.engine.entities.utils.TickFrames
+import com.maverick.game.engine.players.PlayerDamageNegotiator
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
 import io.mockk.unmockkAll
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Frames
+import com.maverick.game.engine.entities.bosses.d1000.D1000Frames
 
 private const val TOLERANCE = 0.01f
 

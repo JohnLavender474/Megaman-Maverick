@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.world.collisions
+package com.maverick.game.engine.world.collisions
 
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.interfaces.IDirectional
@@ -6,13 +6,13 @@ import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.IBody
 import com.maverick.game.engine.world.collisions.ICollisionHandler
 import com.maverick.game.engine.world.collisions.StandardCollisionHandler
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.entities.blocks.Block
-import com.megaman.maverick.game.entities.blocks.CeilingPolygonBlock
-import com.megaman.maverick.game.entities.blocks.GroundSlope
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.entities.blocks.Block
+import com.maverick.game.engine.entities.blocks.CeilingPolygonBlock
+import com.maverick.game.engine.entities.blocks.GroundSlope
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.world.body.*
 import kotlin.math.abs
 
 class MegaCollisionHandler : ICollisionHandler {

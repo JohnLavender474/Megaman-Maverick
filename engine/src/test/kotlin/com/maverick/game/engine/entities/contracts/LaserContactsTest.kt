@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.contracts
+package com.maverick.game.engine.entities.contracts
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.world.body.IFixture

@@ -1,9 +1,9 @@
-package com.megaman.maverick.game.entities.utils
+package com.maverick.game.engine.entities.utils
 
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.world.body.BodyLabel
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.world.body.BodyLabel
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe

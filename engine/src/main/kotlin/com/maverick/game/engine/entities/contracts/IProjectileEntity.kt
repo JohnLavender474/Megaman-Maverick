@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.contracts
+package com.maverick.game.engine.entities.contracts
 
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.audio.AudioComponent
@@ -20,14 +20,14 @@ import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.entities.contracts.ICullableEntity
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.explosions.Explosion
-import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.world.body.getCenter
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.explosions.Explosion
+import com.maverick.game.engine.entities.utils.getGameCameraCullingLogic
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.world.body.getCenter
 
 const val PROJECTILE_DEFAULT_CULL_TIME = 0.05f
 

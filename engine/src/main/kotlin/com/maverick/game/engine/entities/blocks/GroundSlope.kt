@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.blocks
+package com.maverick.game.engine.entities.blocks
 
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.math.MathUtils
@@ -10,13 +10,13 @@ import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.shapes.GamePolygon
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.world.body.BodyLabel
-import com.megaman.maverick.game.world.body.addBodyLabel
-import com.megaman.maverick.game.world.body.getBody
-import com.megaman.maverick.game.world.body.getEntity
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.world.body.BodyLabel
+import com.maverick.game.engine.world.body.addBodyLabel
+import com.maverick.game.engine.world.body.getBody
+import com.maverick.game.engine.world.body.getEntity
 import kotlin.math.abs
 import kotlin.math.min
 

@@ -42,24 +42,24 @@ package com.megaman.maverick.game.entities.special
 // import com.maverick.game.engine.world.body.Body
 // import com.maverick.game.engine.world.body.BodyComponent
 // import com.maverick.game.engine.world.body.BodyType
-// import com.megaman.maverick.game.ConstKeys
-// import com.megaman.maverick.game.ConstVals
-// import com.megaman.maverick.game.MegamanMaverickGame
-// import com.megaman.maverick.game.assets.SoundAsset
-// import com.megaman.maverick.game.assets.TextureAsset
-// import com.megaman.maverick.game.entities.MegaEntityFactory
-// import com.megaman.maverick.game.entities.MegaGameEntities
-// import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-// import com.megaman.maverick.game.entities.contracts.megaman
-// import com.megaman.maverick.game.entities.decorations.GravitySwitchAura
-// import com.megaman.maverick.game.players.bodyOverGround
-// import com.megaman.maverick.game.players.AButtonTask
-// import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
-// import com.megaman.maverick.game.events.EventType
-// import com.megaman.maverick.game.screens.levels.spawns.SpawnType
-// import com.megaman.maverick.game.utils.extensions.getCenter
-// import com.megaman.maverick.game.world.body.BodyComponentCreator
-// import com.megaman.maverick.game.world.body.getBounds
+// import com.maverick.game.engine.ConstKeys
+// import com.maverick.game.engine.ConstVals
+// import com.maverick.game.engine.MegamanMaverickGame
+// import com.maverick.game.engine.assets.SoundAsset
+// import com.maverick.game.engine.assets.TextureAsset
+// import com.maverick.game.engine.entities.MegaEntityFactory
+// import com.maverick.game.engine.entities.MegaGameEntities
+// import com.maverick.game.engine.entities.contracts.MegaGameEntity
+// import com.maverick.game.engine.entities.contracts.megaman
+// import com.maverick.game.engine.entities.decorations.GravitySwitchAura
+// import com.maverick.game.engine.players.bodyOverGround
+// import com.maverick.game.engine.players.AButtonTask
+// import com.maverick.game.engine.entities.utils.getStandardEventCullingLogic
+// import com.maverick.game.engine.events.EventType
+// import com.maverick.game.engine.screens.levels.spawns.SpawnType
+// import com.maverick.game.engine.utils.extensions.getCenter
+// import com.maverick.game.engine.world.body.BodyComponentCreator
+// import com.maverick.game.engine.world.body.getBounds
 //
 // class GravityCapsule(game: MegamanMaverickGame) : Switch(game), IBodyEntity, ISpritesEntity, IAnimatedEntity,
 //     ICullableEntity, IAudioEntity, IDirectional {

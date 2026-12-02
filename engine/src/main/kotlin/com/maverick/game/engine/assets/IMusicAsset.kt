@@ -1,6 +1,6 @@
-package com.megaman.maverick.game.assets
+package com.maverick.game.engine.assets
 
-import com.megaman.maverick.game.audio.MegaAudioManager
+import com.maverick.game.engine.audio.MegaAudioManager
 
 interface IMusicAsset : IAsset {
     val loop: Boolean

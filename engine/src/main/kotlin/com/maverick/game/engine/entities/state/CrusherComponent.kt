@@ -1,15 +1,15 @@
-package com.megaman.maverick.game.entities.state
+package com.maverick.game.engine.entities.state
 
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.shapes.IGameShape2D
 import com.maverick.game.engine.components.IGameComponent
 import com.maverick.game.engine.entities.IGameEntity
-import com.megaman.maverick.game.entities.depleteHealth
-import com.megaman.maverick.game.entities.feetFixture
-import com.megaman.maverick.game.entities.headFixture
-import com.megaman.maverick.game.entities.leftSideFixture
-import com.megaman.maverick.game.entities.rightSideFixture
+import com.maverick.game.engine.entities.depleteHealth
+import com.maverick.game.engine.entities.feetFixture
+import com.maverick.game.engine.entities.headFixture
+import com.maverick.game.engine.entities.leftSideFixture
+import com.maverick.game.engine.entities.rightSideFixture
 
 class CrusherComponent(
     private val bounds: () -> GameRectangle,

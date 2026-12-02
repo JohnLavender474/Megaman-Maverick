@@ -2,7 +2,7 @@ package com.megaman.lostmemories.entities
 
 import com.megaman.lostmemories.LostMemoriesTitle
 import com.megaman.lostmemories.entities.items.LostMemoriesItems
-import com.megaman.maverick.game.entities.EntityClassScan
+import com.maverick.game.engine.entities.EntityClassScan
 
 val LOST_MEMORIES_ENTITY_CLASS_SCAN = EntityClassScan(
     anchor = LostMemoriesTitle::class.java,

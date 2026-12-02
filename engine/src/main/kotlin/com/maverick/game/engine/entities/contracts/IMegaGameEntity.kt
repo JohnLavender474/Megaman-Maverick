@@ -1,11 +1,11 @@
-package com.megaman.maverick.game.entities.contracts
+package com.maverick.game.engine.entities.contracts
 
 import com.maverick.game.engine.common.interfaces.ITypable
 import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.entities.contracts.IBodyEntity
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.utils.extensions.getRotatedBounds
-import com.megaman.maverick.game.world.body.getBounds
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.utils.extensions.getRotatedBounds
+import com.maverick.game.engine.world.body.getBounds
 
 interface IMegaGameEntity : IGameEntity, ITypable<EntityType>
 

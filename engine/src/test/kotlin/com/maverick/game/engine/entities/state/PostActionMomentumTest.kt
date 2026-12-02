@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.state
+package com.maverick.game.engine.entities.state
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.enums.Direction
@@ -8,8 +8,8 @@ import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.setBodySense
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.setBodySense
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.mockk

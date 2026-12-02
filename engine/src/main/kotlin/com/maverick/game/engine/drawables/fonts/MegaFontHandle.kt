@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.drawables.fonts
+package com.maverick.game.engine.drawables.fonts
 
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.Batch
@@ -11,8 +11,8 @@ import com.maverick.game.engine.drawables.shapes.IDrawableShape
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sorting.IComparableDrawable
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.utils.MegaUtilMethods.getDefaultFontSize
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.utils.MegaUtilMethods.getDefaultFontSize
 
 class MegaFontHandle : IComparableDrawable<Batch>, IPositional, IDrawableShape {
 

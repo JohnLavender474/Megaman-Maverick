@@ -1,16 +1,16 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.assets.ISoundAsset
-import com.megaman.maverick.game.assets.ITextureAsset
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.players.PlayerSabreSlash
-import com.megaman.maverick.game.entities.state.running
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.assets.ISoundAsset
+import com.maverick.game.engine.assets.ITextureAsset
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.players.PlayerSabreSlash
+import com.maverick.game.engine.entities.state.running
 
 enum class SabreState { FLOOR, AIR, WALL }
 

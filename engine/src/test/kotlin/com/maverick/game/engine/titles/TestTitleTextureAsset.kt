@@ -1,8 +1,8 @@
-package com.megaman.maverick.game.titles
+package com.maverick.game.engine.titles
 
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.megaman.maverick.game.assets.ITextureAsset
-import com.megaman.maverick.game.assets.TEXTURE_ASSET_PREFIX
+import com.maverick.game.engine.assets.ITextureAsset
+import com.maverick.game.engine.assets.TEXTURE_ASSET_PREFIX
 
 enum class TestTitleTextureAsset(src: String) : ITextureAsset {
     ITEMS_1("Items1.txt");

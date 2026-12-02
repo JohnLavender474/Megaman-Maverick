@@ -1,10 +1,10 @@
-package com.megaman.maverick.game.entities.state
+package com.maverick.game.engine.entities.state
 
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.entities.contracts.IBodyEntity
-import com.megaman.maverick.game.entities.contracts.IDamagerWithoutKnockback
-import com.megaman.maverick.game.world.body.getBounds
+import com.maverick.game.engine.entities.contracts.IDamagerWithoutKnockback
+import com.maverick.game.engine.world.body.getBounds
 
 fun IBodyEntity.knockBackFrom(damager: IDamagerEntity) {
     val knockback = getComponent(KnockbackComponent::class) ?: return

@@ -1,21 +1,21 @@
-package com.megaman.maverick.game.entities.bosses
+package com.maverick.game.engine.entities.bosses
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.world.body.BodyComponent
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.decorations.D1000BombMarker
-import com.megaman.maverick.game.entities.projectiles.D1000Bomb
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.decorations.D1000BombMarker
+import com.maverick.game.engine.entities.projectiles.D1000Bomb
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.unmockkAll
 import kotlin.math.abs
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Tell
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Moves
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Tier
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Action
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Director
+import com.maverick.game.engine.entities.bosses.d1000.D1000Tell
+import com.maverick.game.engine.entities.bosses.d1000.D1000Moves
+import com.maverick.game.engine.entities.bosses.d1000.D1000Tier
+import com.maverick.game.engine.entities.bosses.d1000.D1000Action
+import com.maverick.game.engine.entities.bosses.d1000.D1000Director
 
 private const val TOLERANCE = 0.01f
 private const val WALK_HEIGHT = 91

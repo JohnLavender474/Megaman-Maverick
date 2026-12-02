@@ -1,10 +1,10 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.badlogic.gdx.Input
-import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.controllers.SelectButtonAction
-import com.megaman.maverick.game.input.GamepadInput
-import com.megaman.maverick.game.input.KeyboardInput
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.maverick.game.engine.controllers.SelectButtonAction
+import com.maverick.game.engine.input.GamepadInput
+import com.maverick.game.engine.input.KeyboardInput
 
 enum class KeyCapture { ACCEPT, KEEP, REFUSE }
 

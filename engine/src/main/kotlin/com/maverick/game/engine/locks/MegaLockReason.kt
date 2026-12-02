@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.locks
+package com.maverick.game.engine.locks
 
 import com.maverick.game.engine.locks.LockReason
 

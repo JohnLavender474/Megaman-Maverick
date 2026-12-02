@@ -4,7 +4,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.maverick.game.engine.animations.Animation
 import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.megaman.lostmemories.assets.LostMemoriesTextureAsset
-import com.megaman.maverick.game.MegaServices
+import com.maverick.game.engine.MegaServices
 
 class MockElectricGate(services: MegaServices) : AbstractMockTimedHazard(services) {
 

@@ -1,13 +1,13 @@
-package com.megaman.maverick.game.entities.bosses.d1000
+package com.maverick.game.engine.entities.bosses.d1000
 
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.MathUtils
 import com.maverick.game.engine.drawables.sprites.GameSprite
-import com.megaman.maverick.game.entities.utils.TickFrameDef
-import com.megaman.maverick.game.entities.utils.TickFrames
+import com.maverick.game.engine.entities.utils.TickFrameDef
+import com.maverick.game.engine.entities.utils.TickFrames
 import kotlin.math.min
-import com.megaman.maverick.game.entities.bosses.D1000
+import com.maverick.game.engine.entities.bosses.D1000
 
 enum class D1000Tell(val red: Float, val green: Float, val blue: Float) {
     OFF(0.45f, 0.2f, 0.18f),

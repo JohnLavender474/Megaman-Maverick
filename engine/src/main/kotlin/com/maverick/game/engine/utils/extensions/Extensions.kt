@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.utils.extensions
+package com.maverick.game.engine.utils.extensions
 
 import com.badlogic.gdx.assets.AssetManager
 import com.badlogic.gdx.audio.Music
@@ -27,11 +27,11 @@ import com.maverick.game.engine.common.shapes.GamePolygon
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.shapes.IGameShape2D
 import com.maverick.game.engine.common.shapes.toGameLines
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.assets.IMusicAsset
-import com.megaman.maverick.game.assets.ISoundAsset
-import com.megaman.maverick.game.utils.GameObjectPools
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.assets.IMusicAsset
+import com.maverick.game.engine.assets.ISoundAsset
+import com.maverick.game.engine.utils.GameObjectPools
 import kotlin.math.abs
 import kotlin.math.roundToInt
 

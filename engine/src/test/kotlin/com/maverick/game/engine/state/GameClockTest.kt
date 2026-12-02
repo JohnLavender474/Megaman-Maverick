@@ -1,8 +1,8 @@
-package com.megaman.maverick.game.state
+package com.maverick.game.engine.state
 
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.MegamanMaverickGameParams
-import com.megaman.maverick.game.titles.TestGameTitle
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.MegamanMaverickGameParams
+import com.maverick.game.engine.titles.TestGameTitle
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 

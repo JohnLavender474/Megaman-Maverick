@@ -1,8 +1,8 @@
-package com.megaman.maverick.game.entities.contracts
+package com.maverick.game.engine.entities.contracts
 
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.entities.decorations.Splash.SplashType
+import com.maverick.game.engine.entities.decorations.Splash.SplashType
 
 interface IWater : IBodyEntity {
 

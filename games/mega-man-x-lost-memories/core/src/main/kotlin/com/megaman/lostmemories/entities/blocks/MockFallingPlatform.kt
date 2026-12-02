@@ -18,15 +18,15 @@ import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.blocks.Block
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.players.asPlayer
-import com.megaman.maverick.game.world.body.getEntity
-import com.megaman.maverick.game.world.body.getPositionPoint
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.entities.blocks.Block
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.players.asPlayer
+import com.maverick.game.engine.world.body.getEntity
+import com.maverick.game.engine.world.body.getPositionPoint
 import kotlin.math.max
 
 class MockFallingPlatform(services: MegaServices) : Block(services), ISpritesEntity, IEventListener {

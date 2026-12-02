@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.events
+package com.maverick.game.engine.events
 
 import com.maverick.game.engine.common.objects.PropertyKey
 

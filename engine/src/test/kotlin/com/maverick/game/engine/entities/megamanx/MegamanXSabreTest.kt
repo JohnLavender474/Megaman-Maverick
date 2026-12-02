@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.megamanx
+package com.maverick.game.engine.entities.megamanx
 
 import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
@@ -26,29 +26,29 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.Fixture
 import com.maverick.game.engine.world.container.SimpleGridWorldContainer
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.behaviors.BehaviorType
-import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.blocks.SabreBlock
-import com.megaman.maverick.game.entities.bosses.D1000
-import com.megaman.maverick.game.entities.contracts.AbstractHealthEntity
-import com.megaman.maverick.game.entities.enemies.Junkroid
-import com.megaman.maverick.game.entities.enemies.HoverGunner
-import com.megaman.maverick.game.entities.enemies.MetaWheelF
-import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
-import com.megaman.maverick.game.weapons.MegaChargeStatus
-import com.megaman.maverick.game.entities.projectiles.Bullet
-import com.megaman.maverick.game.entities.projectiles.ChargedShot
-import com.megaman.maverick.game.entities.state.*
-import com.megaman.maverick.game.locks.MegaLockGroup
-import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.titles.TestGameTitle
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.setBodySense
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.behaviors.BehaviorType
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.blocks.SabreBlock
+import com.maverick.game.engine.entities.bosses.D1000
+import com.maverick.game.engine.entities.contracts.AbstractHealthEntity
+import com.maverick.game.engine.entities.enemies.Junkroid
+import com.maverick.game.engine.entities.enemies.HoverGunner
+import com.maverick.game.engine.entities.enemies.MetaWheelF
+import com.maverick.game.engine.entities.explosions.ChargedShotExplosion
+import com.maverick.game.engine.weapons.MegaChargeStatus
+import com.maverick.game.engine.entities.projectiles.Bullet
+import com.maverick.game.engine.entities.projectiles.ChargedShot
+import com.maverick.game.engine.entities.state.*
+import com.maverick.game.engine.locks.MegaLockGroup
+import com.maverick.game.engine.testServices
+import com.maverick.game.engine.titles.TestGameTitle
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.setBodySense
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
@@ -58,8 +58,8 @@ import io.mockk.unmockkAll
 import io.mockk.verify
 import java.io.File
 import javax.imageio.ImageIO
-import com.megaman.maverick.game.players.SabreState
-import com.megaman.maverick.game.entities.players.PlayerSabreSlash
+import com.maverick.game.engine.players.SabreState
+import com.maverick.game.engine.entities.players.PlayerSabreSlash
 
 private const val DELTA = 0.01f
 private const val TOLERANCE = 0.001f

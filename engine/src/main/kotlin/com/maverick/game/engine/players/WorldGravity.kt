@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.interfaces.IDirectional

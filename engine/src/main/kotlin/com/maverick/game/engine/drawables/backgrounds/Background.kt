@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.drawables.backgrounds
+package com.maverick.game.engine.drawables.backgrounds
 
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.OrthographicCamera
@@ -22,10 +22,10 @@ import com.maverick.game.engine.drawables.sprites.SpriteMatrix
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.screens.viewports.PixelPerfectFitViewport
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.events.EventType
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.events.EventType
 
 open class Background(
     val game: MegamanMaverickGame,

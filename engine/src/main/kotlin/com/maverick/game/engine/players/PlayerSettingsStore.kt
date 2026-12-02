@@ -1,9 +1,9 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.badlogic.gdx.Gdx
 import com.maverick.game.engine.players.PlayerSlot
-import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.controllers.SelectButtonAction
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.maverick.game.engine.controllers.SelectButtonAction
 
 class PlayerSettingsStore(slot: PlayerSlot, fileNamePrefix: String) {
 

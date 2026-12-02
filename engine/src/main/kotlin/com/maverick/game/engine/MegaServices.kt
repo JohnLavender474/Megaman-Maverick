@@ -1,4 +1,4 @@
-package com.megaman.maverick.game
+package com.maverick.game.engine
 
 import com.badlogic.gdx.assets.AssetManager
 import com.badlogic.gdx.utils.Array
@@ -12,20 +12,20 @@ import com.maverick.game.engine.common.objects.GamePair
 import com.maverick.game.engine.common.random.GameRandom
 import com.maverick.game.engine.events.EventsManager
 import com.maverick.game.engine.groups.GroupsSystem
-import com.megaman.maverick.game.assets.GameAssets
-import com.megaman.maverick.game.audio.MegaAudioManager
-import com.megaman.maverick.game.damage.SizeDamageTable
-import com.megaman.maverick.game.entities.EntityClassResolver
-import com.megaman.maverick.game.entities.contracts.AbstractEnemy
-import com.megaman.maverick.game.entities.items.ItemDef
-import com.megaman.maverick.game.levels.LevelState
-import com.megaman.maverick.game.players.MegaPlayers
-import com.megaman.maverick.game.players.WorldGravity
-import com.megaman.maverick.game.state.GameClock
-import com.megaman.maverick.game.state.GameSettings
-import com.megaman.maverick.game.state.GameState
-import com.megaman.maverick.game.state.SessionRules
-import com.megaman.maverick.game.titles.ITitleEntityRules
+import com.maverick.game.engine.assets.GameAssets
+import com.maverick.game.engine.audio.MegaAudioManager
+import com.maverick.game.engine.damage.SizeDamageTable
+import com.maverick.game.engine.entities.EntityClassResolver
+import com.maverick.game.engine.entities.contracts.AbstractEnemy
+import com.maverick.game.engine.entities.items.ItemDef
+import com.maverick.game.engine.levels.LevelState
+import com.maverick.game.engine.players.MegaPlayers
+import com.maverick.game.engine.players.WorldGravity
+import com.maverick.game.engine.state.GameClock
+import com.maverick.game.engine.state.GameSettings
+import com.maverick.game.engine.state.GameState
+import com.maverick.game.engine.state.SessionRules
+import com.maverick.game.engine.titles.ITitleEntityRules
 
 class MegaServices(
     val engine: GameEngine,

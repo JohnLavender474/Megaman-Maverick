@@ -1,15 +1,15 @@
-package com.megaman.maverick.game.titles
+package com.maverick.game.engine.titles
 
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.enums.Size
 import com.maverick.game.engine.common.objects.GamePair
 import com.maverick.game.engine.damage.IDamagerEntity
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.damage.DamageNegotiation
-import com.megaman.maverick.game.entities.contracts.AbstractEnemy
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.items.ItemDef
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.damage.DamageNegotiation
+import com.maverick.game.engine.entities.contracts.AbstractEnemy
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.items.ItemDef
 import kotlin.reflect.KClass
 
 interface ITitleEntityRules {

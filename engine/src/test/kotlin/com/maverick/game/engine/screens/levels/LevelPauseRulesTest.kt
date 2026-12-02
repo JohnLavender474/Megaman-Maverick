@@ -1,12 +1,12 @@
-package com.megaman.maverick.game.screens.levels
+package com.maverick.game.engine.screens.levels
 
 import com.badlogic.gdx.utils.Queue
 import com.maverick.game.engine.controller.buttons.ButtonStatus
 import com.maverick.game.engine.input.InputFrame
 import com.maverick.game.engine.input.InputFrameBuilder
-import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.controllers.SelectButtonAction
-import com.megaman.maverick.game.input.SystemButton
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.maverick.game.engine.controllers.SelectButtonAction
+import com.maverick.game.engine.input.SystemButton
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 

@@ -1,11 +1,11 @@
-package com.megaman.maverick.game.utils
+package com.maverick.game.engine.utils
 
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.animations.Animation
 import com.maverick.game.engine.animations.IAnimation
-import com.megaman.maverick.game.animations.AnimationDef
+import com.maverick.game.engine.animations.AnimationDef
 
 object AnimationUtils {
 

@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.levels.tiled.layers
+package com.maverick.game.engine.screens.levels.tiled.layers
 
 import com.badlogic.gdx.maps.MapLayers
 import com.badlogic.gdx.utils.ObjectMap
@@ -10,9 +10,9 @@ import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.screens.levels.tiledmap.builders.ITiledMapLayerBuilder
 import com.maverick.game.engine.screens.levels.tiledmap.builders.ITiledMapLayerBuilders
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.entities.EntityType
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.entities.EntityType
 
 data class MegaMapLayerBuildersParams(
     val game: MegamanMaverickGame,

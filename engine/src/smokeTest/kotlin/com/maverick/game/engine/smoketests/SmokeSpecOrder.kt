@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.smoketests
+package com.maverick.game.engine.smoketests
 
 import io.kotest.core.config.AbstractProjectConfig
 import io.kotest.core.spec.SpecExecutionOrder

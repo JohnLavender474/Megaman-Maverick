@@ -1,9 +1,9 @@
-package com.megaman.maverick.game.screens.levels.camera
+package com.maverick.game.engine.screens.levels.camera
 
 import com.maverick.game.engine.camera.CameraRoomBounds
 import com.badlogic.gdx.graphics.Camera
 import com.maverick.game.engine.camera.ICameraPart
-import com.megaman.maverick.game.world.wrap.isWrapRoom
+import com.maverick.game.engine.world.wrap.isWrapRoom
 
 class CameraRoomScan(private val roomBounds: CameraRoomBounds) : ICameraPart {
 

@@ -1,8 +1,8 @@
-package com.megaman.maverick.game.entities.factories
+package com.maverick.game.engine.entities.factories
 
 import com.maverick.game.engine.common.objects.Pool
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
 
 object GameEntityPoolCreator {
 

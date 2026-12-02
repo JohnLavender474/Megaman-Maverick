@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.levels.spawns
+package com.maverick.game.engine.screens.levels.spawns
 
 import com.badlogic.gdx.graphics.Camera
 import com.badlogic.gdx.maps.objects.RectangleMapObject
@@ -7,9 +7,9 @@ import com.maverick.game.engine.common.extensions.toGameRectangle
 import com.maverick.game.engine.common.interfaces.Resettable
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.shapes.GameRectangle
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.utils.extensions.toGameRectangle
-import com.megaman.maverick.game.utils.extensions.toProps
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.utils.extensions.toGameRectangle
+import com.maverick.game.engine.utils.extensions.toProps
 
 class PlayerCheckpointManager(
     private val camera: Camera,

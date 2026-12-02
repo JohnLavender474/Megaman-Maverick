@@ -1,10 +1,10 @@
 package com.megaman.maverick.game.entities.megaman.components
 
 import com.megaman.maverick.game.entities.megaman.Megaman
-import com.megaman.maverick.game.weapons.MegaChargeStatus
-import com.megaman.maverick.game.entities.state.stunned
-import com.megaman.maverick.game.players.stopWindup
-import com.megaman.maverick.game.players.windups
+import com.maverick.game.engine.weapons.MegaChargeStatus
+import com.maverick.game.engine.entities.state.stunned
+import com.maverick.game.engine.players.stopWindup
+import com.maverick.game.engine.players.windups
 
 internal val Megaman.chargeStatus: MegaChargeStatus
     get() = when {

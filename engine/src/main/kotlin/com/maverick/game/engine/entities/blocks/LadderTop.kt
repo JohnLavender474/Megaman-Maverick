@@ -1,12 +1,12 @@
-package com.megaman.maverick.game.entities.blocks
+package com.maverick.game.engine.entities.blocks
 
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.Properties
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.world.body.BodyLabel
-import com.megaman.maverick.game.world.body.FixtureLabel
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.world.body.BodyLabel
+import com.maverick.game.engine.world.body.FixtureLabel
 
 class LadderTop(services: MegaServices) : Block(services) {
 

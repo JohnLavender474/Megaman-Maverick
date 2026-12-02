@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.utils
+package com.maverick.game.engine.entities.utils
 
 import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
@@ -10,15 +10,15 @@ import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyType
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.contracts.IProjectileEntity
-import com.megaman.maverick.game.entities.projectiles.Bullet
-import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.Receivers
-import com.megaman.maverick.game.world.body.receiver
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.contracts.IProjectileEntity
+import com.maverick.game.engine.entities.projectiles.Bullet
+import com.maverick.game.engine.testServices
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.Receivers
+import com.maverick.game.engine.world.body.receiver
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe

@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.decorations
+package com.maverick.game.engine.entities.decorations
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.MathUtils
@@ -22,23 +22,23 @@ import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.contracts.AbstractBoss
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.hazards.D1000CeilingDebris
-import com.megaman.maverick.game.entities.hazards.D1000DebrisDrop
-import com.megaman.maverick.game.entities.utils.TickFrames
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.contracts.AbstractBoss
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.hazards.D1000CeilingDebris
+import com.maverick.game.engine.entities.hazards.D1000DebrisDrop
+import com.maverick.game.engine.entities.utils.TickFrames
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Frames
-import com.megaman.maverick.game.entities.bosses.d1000.flickerOn
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Ceiling
+import com.maverick.game.engine.entities.bosses.d1000.D1000Frames
+import com.maverick.game.engine.entities.bosses.d1000.flickerOn
+import com.maverick.game.engine.entities.bosses.d1000.D1000Ceiling
 
 class D1000DebrisWarning(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, IAnimatedEntity {
 

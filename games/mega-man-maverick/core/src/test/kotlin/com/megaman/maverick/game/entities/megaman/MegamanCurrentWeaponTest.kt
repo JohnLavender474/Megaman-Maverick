@@ -2,9 +2,9 @@ package com.megaman.maverick.game.entities.megaman
 
 import com.maverick.game.engine.GameEngine
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
-import com.megaman.maverick.game.weapons.WeaponDef
+import com.maverick.game.engine.weapons.WeaponDef
 import com.megaman.maverick.game.entities.megaman.handlers.MegamanWeaponsHandler
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.testServices
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every

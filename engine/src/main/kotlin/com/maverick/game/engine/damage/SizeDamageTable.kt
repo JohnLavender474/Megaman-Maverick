@@ -1,17 +1,17 @@
-package com.megaman.maverick.game.damage
+package com.maverick.game.engine.damage
 
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.enums.Size
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.damage.IDamagerEntity
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
-import com.megaman.maverick.game.entities.explosions.Explosion
-import com.megaman.maverick.game.entities.players.PlayerSabreSlash
-import com.megaman.maverick.game.entities.projectiles.Bullet
-import com.megaman.maverick.game.entities.projectiles.ChargedShot
-import com.megaman.maverick.game.titles.ITitleEntityRules
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.entities.explosions.ChargedShotExplosion
+import com.maverick.game.engine.entities.explosions.Explosion
+import com.maverick.game.engine.entities.players.PlayerSabreSlash
+import com.maverick.game.engine.entities.projectiles.Bullet
+import com.maverick.game.engine.entities.projectiles.ChargedShot
+import com.maverick.game.engine.titles.ITitleEntityRules
 import kotlin.reflect.KClass
 
 class SizeDamageTable(titleEntityRules: ITitleEntityRules) {

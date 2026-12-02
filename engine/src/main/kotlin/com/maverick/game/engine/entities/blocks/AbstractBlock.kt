@@ -1,20 +1,20 @@
-package com.megaman.maverick.game.entities.blocks
+package com.maverick.game.engine.entities.blocks
 
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.entities.IGameEntity
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.contracts.IPassesThroughAbstractBlocks
-import com.megaman.maverick.game.entities.state.TagsComponent
-import com.megaman.maverick.game.players.asPlayer
-import com.megaman.maverick.game.world.body.FixtureLabel
-import com.megaman.maverick.game.world.body.Receivers
-import com.megaman.maverick.game.world.body.addBlockFilter
-import com.megaman.maverick.game.world.body.getEntity
-import com.megaman.maverick.game.world.body.setReceiver
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.contracts.IPassesThroughAbstractBlocks
+import com.maverick.game.engine.entities.state.TagsComponent
+import com.maverick.game.engine.players.asPlayer
+import com.maverick.game.engine.world.body.FixtureLabel
+import com.maverick.game.engine.world.body.Receivers
+import com.maverick.game.engine.world.body.addBlockFilter
+import com.maverick.game.engine.world.body.getEntity
+import com.maverick.game.engine.world.body.setReceiver
 
 open class AbstractBlock(services: MegaServices) : Block(services) {
 

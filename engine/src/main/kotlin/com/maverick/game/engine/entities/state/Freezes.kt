@@ -1,9 +1,9 @@
-package com.megaman.maverick.game.entities.state
+package com.maverick.game.engine.entities.state
 
 import com.maverick.game.engine.components.require
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.entities.IGameEntity
-import com.megaman.maverick.game.entities.contracts.IFreezerEntity
+import com.maverick.game.engine.entities.contracts.IFreezerEntity
 
 val IGameEntity.frozen: Boolean
     get() = getComponent(FreezeComponent::class)?.frozen == true

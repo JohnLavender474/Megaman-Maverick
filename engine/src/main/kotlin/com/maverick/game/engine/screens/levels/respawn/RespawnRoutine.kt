@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.levels.respawn
+package com.maverick.game.engine.screens.levels.respawn
 
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.state.Routine

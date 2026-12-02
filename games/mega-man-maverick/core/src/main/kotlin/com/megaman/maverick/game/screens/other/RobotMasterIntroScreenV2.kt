@@ -21,19 +21,20 @@ import com.maverick.game.engine.drawables.sprites.setCenter
 import com.maverick.game.engine.drawables.sprites.setPosition
 import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.screens.BaseScreen
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegamanMaverickGame
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegamanMaverickGame
 import com.megaman.maverick.game.assets.MaverickMusicAsset
 import com.megaman.maverick.game.assets.MaverickTextureAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.drawables.fonts.MegaFontHandle
 import com.megaman.maverick.game.entities.bosses.*
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.maverick.game.engine.entities.bosses.*
+import com.maverick.game.engine.levels.LevelDefinition
 import com.megaman.maverick.game.levels.MaverickLevels
-import com.megaman.maverick.game.utils.extensions.getDefaultCameraPosition
-import com.megaman.maverick.game.utils.extensions.toGameRectangle
-import com.megaman.maverick.game.utils.interfaces.IShapeDebuggable
+import com.maverick.game.engine.utils.extensions.getDefaultCameraPosition
+import com.maverick.game.engine.utils.extensions.toGameRectangle
+import com.maverick.game.engine.utils.interfaces.IShapeDebuggable
 import java.util.*
 
 class RobotMasterIntroScreenV2(private val game: MegamanMaverickGame) : BaseScreen(), Initializable, IShapeDebuggable {

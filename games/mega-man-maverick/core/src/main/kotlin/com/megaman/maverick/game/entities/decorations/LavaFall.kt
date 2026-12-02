@@ -24,16 +24,16 @@ import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.entities.contracts.ICullableEntity
 import com.maverick.game.engine.entities.contracts.IDrawableShapesEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.utils.getGameCameraCullingLogic
 import com.megaman.maverick.game.levels.LevelUtils
-import com.megaman.maverick.game.utils.extensions.splitIntoGameRectanglesBasedOnCenter
-import com.megaman.maverick.game.utils.extensions.toGdxRectangle
+import com.maverick.game.engine.utils.extensions.splitIntoGameRectanglesBasedOnCenter
+import com.maverick.game.engine.utils.extensions.toGdxRectangle
 
 class LavaFall(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, IAnimatedEntity,
     ICullableEntity, IDrawableShapesEntity {

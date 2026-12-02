@@ -1,10 +1,10 @@
-package com.megaman.maverick.game.levels
+package com.maverick.game.engine.levels
 
 import com.badlogic.gdx.utils.ObjectSet
-import com.megaman.maverick.game.state.MegaEnhancement
-import com.megaman.maverick.game.state.MegaHealthTank
-import com.megaman.maverick.game.state.MegaHeartTank
-import com.megaman.maverick.game.weapons.WeaponDef
+import com.maverick.game.engine.state.MegaEnhancement
+import com.maverick.game.engine.state.MegaHealthTank
+import com.maverick.game.engine.state.MegaHeartTank
+import com.maverick.game.engine.weapons.WeaponDef
 
 /**
  * The items that the player has when a level starts. When applied, this replaces the player's current progress

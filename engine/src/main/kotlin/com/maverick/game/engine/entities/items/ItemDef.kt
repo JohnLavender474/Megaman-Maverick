@@ -1,12 +1,12 @@
-package com.megaman.maverick.game.entities.items
+package com.maverick.game.engine.entities.items
 
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.players.IPlayer
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.ITextureAsset
-import com.megaman.maverick.game.entities.EntityKey
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.animations.AnimationDef
+import com.maverick.game.engine.assets.ITextureAsset
+import com.maverick.game.engine.entities.EntityKey
 
 class ItemForm(val region: String, val animation: AnimationDef, val bodyWidth: Float, val bodyHeight: Float)
 

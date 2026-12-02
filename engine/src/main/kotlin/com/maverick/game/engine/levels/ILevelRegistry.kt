@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.levels
+package com.maverick.game.engine.levels
 
 import com.badlogic.gdx.utils.OrderedMap
 

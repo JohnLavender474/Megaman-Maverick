@@ -2,7 +2,7 @@ package com.megaman.maverick.game.entities.projectiles
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.megaman.maverick.game.assets.MaverickTextureAsset
-import com.megaman.maverick.game.entities.players.PlayerSabreSlash
+import com.maverick.game.engine.entities.players.PlayerSabreSlash
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Size
@@ -30,19 +30,21 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.damage.CustomMapDamageNegotiator
-import com.megaman.maverick.game.damage.dmgNeg
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.contracts.AbstractHealthEntity
-import com.megaman.maverick.game.entities.contracts.IProjectileEntity
-import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
-import com.megaman.maverick.game.entities.explosions.Disintegration
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.damage.CustomMapDamageNegotiator
+import com.maverick.game.engine.damage.dmgNeg
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.contracts.AbstractHealthEntity
+import com.maverick.game.engine.entities.contracts.IProjectileEntity
+import com.maverick.game.engine.entities.explosions.ChargedShotExplosion
+import com.maverick.game.engine.entities.explosions.Disintegration
 import com.megaman.maverick.game.entities.hazards.DeadlyLeaf
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.world.body.*
+import com.maverick.game.engine.entities.projectiles.Bullet
+import com.maverick.game.engine.entities.projectiles.ChargedShot
 
 class GroundPebble(services: MegaServices) : AbstractHealthEntity(services, dmgDuration = DAMAGE_DUR), IProjectileEntity,
     IBodyEntity, ISpritesEntity {

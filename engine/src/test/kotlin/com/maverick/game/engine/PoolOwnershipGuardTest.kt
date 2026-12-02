@@ -1,4 +1,4 @@
-package com.megaman.maverick.game
+package com.maverick.game.engine
 
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec

@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.sensors
+package com.maverick.game.engine.entities.sensors
 
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.common.GameLogger
@@ -9,13 +9,13 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.state.TagsComponent
-import com.megaman.maverick.game.world.body.BodyComponentCreator
-import com.megaman.maverick.game.world.body.FixtureType
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.state.TagsComponent
+import com.maverick.game.engine.world.body.BodyComponentCreator
+import com.maverick.game.engine.world.body.FixtureType
 
 // This entity adds a DEATH fixture to the world system. This entity should be used if other entities
 // besides Mega Man can make contact with this entity. If it is guaranteed that ONLY Mega Man will make

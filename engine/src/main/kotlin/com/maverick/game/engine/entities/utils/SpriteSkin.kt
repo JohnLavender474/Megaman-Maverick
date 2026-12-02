@@ -1,8 +1,8 @@
-package com.megaman.maverick.game.entities.utils
+package com.maverick.game.engine.entities.utils
 
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.common.objects.Properties
-import com.megaman.maverick.game.ConstKeys
+import com.maverick.game.engine.ConstKeys
 
 enum class SpriteSkin {
     DEFAULT,

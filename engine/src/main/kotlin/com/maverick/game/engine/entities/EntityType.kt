@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities
+package com.maverick.game.engine.entities
 
 enum class EntityType(val packageSuffix: String) {
     BLOCK("blocks"),

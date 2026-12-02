@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.contracts
+package com.maverick.game.engine.entities.contracts
 
 import com.maverick.game.engine.common.enums.Size
 import com.maverick.game.engine.common.interfaces.ISizable
@@ -7,8 +7,8 @@ import com.maverick.game.engine.damage.IDamageableEntity
 import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.events.IEventListener
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
 
 abstract class AbstractProjectile(services: MegaServices, override var size: Size = Size.MEDIUM) :
     MegaGameEntity(services), IProjectileEntity, ISpritesEntity, IBossListener, ISizable {

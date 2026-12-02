@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.bosses.d1000
+package com.maverick.game.engine.entities.bosses.d1000
 
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.enums.Facing
@@ -6,22 +6,22 @@ import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.world.body.IBody
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.entities.MegaGameEntities
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.decorations.D1000DebrisWarning
-import com.megaman.maverick.game.entities.hazards.D1000CeilingDebris
-import com.megaman.maverick.game.entities.hazards.D1000Pillar
-import com.megaman.maverick.game.entities.hazards.D1000Shockwave
-import com.megaman.maverick.game.entities.projectiles.D1000Bomb
-import com.megaman.maverick.game.entities.projectiles.EnemyShot
-import com.megaman.maverick.game.world.body.getCenter
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.entities.MegaGameEntities
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.decorations.D1000DebrisWarning
+import com.maverick.game.engine.entities.hazards.D1000CeilingDebris
+import com.maverick.game.engine.entities.hazards.D1000Pillar
+import com.maverick.game.engine.entities.hazards.D1000Shockwave
+import com.maverick.game.engine.entities.projectiles.D1000Bomb
+import com.maverick.game.engine.entities.projectiles.EnemyShot
+import com.maverick.game.engine.world.body.getCenter
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
-import com.megaman.maverick.game.entities.bosses.D1000
-import com.megaman.maverick.game.entities.bosses.D1000Core
+import com.maverick.game.engine.entities.bosses.D1000
+import com.maverick.game.engine.entities.bosses.D1000Core
 
 // TODO: the D-1000 fight (its behaviors, mechanics, tuning and anti-trap rules) was AI-generated from owner play tests; it needs more scrutiny and refinement (ticket #121)
 class D1000TrapGuard(private val boss: D1000) {

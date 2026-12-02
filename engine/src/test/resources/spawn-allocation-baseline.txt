@@ -1,5 +1,5 @@
 # Entity files whose onSpawn, onDestroy or onEvent body still makes objects (SpawnAllocationGuardTest).
-# Each line: the path under src/main/kotlin/com/megaman/maverick/game/entities and the count. Lower a count or remove the line when you fix a file; never add one.
+# Each line: the path under the entities folder of a source root of SpawnAllocationGuardTest and the count. Lower a count or remove the line when you fix a file; never add one.
 blocks/Block.kt 1
 blocks/ConveyorBelt.kt 4
 blocks/GearTrolley.kt 3

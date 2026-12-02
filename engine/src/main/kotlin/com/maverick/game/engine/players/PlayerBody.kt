@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.math.Vector2
@@ -14,19 +14,19 @@ import com.maverick.game.engine.entities.isAnyBehaviorActive
 import com.maverick.game.engine.entities.isBehaviorActive
 import com.maverick.game.engine.entities.resetBehavior
 import com.maverick.game.engine.world.body.*
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.behaviors.BehaviorType
-import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.entities.blocks.Block
-import com.megaman.maverick.game.entities.contracts.IScalableGravityEntity
-import com.megaman.maverick.game.entities.state.frozen
-import com.megaman.maverick.game.entities.state.inPlay
-import com.megaman.maverick.game.entities.state.preserveMomentum
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.behaviors.BehaviorType
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.maverick.game.engine.entities.blocks.Block
+import com.maverick.game.engine.entities.contracts.IScalableGravityEntity
+import com.maverick.game.engine.entities.state.frozen
+import com.maverick.game.engine.entities.state.inPlay
+import com.maverick.game.engine.entities.state.preserveMomentum
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.utils.extensions.getPositionPoint
+import com.maverick.game.engine.utils.misc.DirectionPositionMapper
+import com.maverick.game.engine.world.body.*
 import kotlin.math.abs
 
 val PLAYER_BEHAVIORS_TO_END_ON_BOUNCE = gdxArrayOf(

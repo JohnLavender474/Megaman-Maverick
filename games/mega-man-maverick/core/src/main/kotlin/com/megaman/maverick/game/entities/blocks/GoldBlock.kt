@@ -5,11 +5,11 @@ import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.updatables.UpdatablesComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.contracts.ILightSource
-import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.utils.misc.LightSourceUtils
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.contracts.ILightSource
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.utils.misc.LightSourceUtils
 
 class GoldBlock(services: MegaServices) : AnimatedBlock(services), ILightSource {
 

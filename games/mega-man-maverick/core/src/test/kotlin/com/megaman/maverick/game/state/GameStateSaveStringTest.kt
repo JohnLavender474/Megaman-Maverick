@@ -1,10 +1,14 @@
 package com.megaman.maverick.game.state
 
-import com.megaman.maverick.game.difficulty.DifficultyMode
+import com.maverick.game.engine.difficulty.DifficultyMode
 import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.levels.MaverickLevels
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
+import com.maverick.game.engine.state.GameState
+import com.maverick.game.engine.state.MegaEnhancement
+import com.maverick.game.engine.state.MegaHealthTank
+import com.maverick.game.engine.state.MegaHeartTank
 
 class GameStateSaveStringTest : DescribeSpec({
 

@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.utils
+package com.maverick.game.engine.screens.utils
 
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.TextureRegion
@@ -7,7 +7,7 @@ import com.maverick.game.engine.common.interfaces.*
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.drawables.IDrawable
 import com.maverick.game.engine.drawables.sprites.GameSprite
-import com.megaman.maverick.game.screens.utils.Fade.FadeType
+import com.maverick.game.engine.screens.utils.Fade.FadeType
 
 /**
  * @param steps optional number of discrete alpha steps. If null, alpha follows the timer ratio

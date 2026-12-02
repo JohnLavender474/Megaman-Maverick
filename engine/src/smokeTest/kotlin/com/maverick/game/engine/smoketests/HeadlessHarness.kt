@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.smoketests
+package com.maverick.game.engine.smoketests
 
 import com.badlogic.gdx.ApplicationAdapter
 import com.badlogic.gdx.Gdx
@@ -13,10 +13,10 @@ import com.badlogic.gdx.files.FileHandle
 import com.badlogic.gdx.graphics.GL20
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.utils.Array
-import com.megaman.maverick.game.assets.GameAssets
-import com.megaman.maverick.game.assets.TitleAssets
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.assets.GameAssets
+import com.maverick.game.engine.assets.TitleAssets
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.testServices
 import io.mockk.mockk
 
 class HeadlessHarness(titleAssets: TitleAssets) {

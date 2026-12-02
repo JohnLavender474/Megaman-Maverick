@@ -1,6 +1,6 @@
-package com.megaman.maverick.game.entities.utils
+package com.maverick.game.engine.entities.utils
 
-import com.megaman.maverick.game.pathfinding.BlockCells
+import com.maverick.game.engine.pathfinding.BlockCells
 import com.maverick.game.engine.pathfinding.heuristics.EuclideanHeuristic
 import com.maverick.game.engine.pathfinding.heuristics.IHeuristic
 import com.maverick.game.engine.world.pathfinding.IBodyCells

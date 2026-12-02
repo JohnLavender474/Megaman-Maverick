@@ -5,9 +5,9 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.extensions.gdxArrayOf
-import com.megaman.maverick.game.entities.MegaGameEntities
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.utils.GameObjectPools
+import com.maverick.game.engine.entities.MegaGameEntities
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.utils.GameObjectPools
 import io.kotest.core.config.AbstractProjectConfig
 import io.kotest.core.extensions.Extension
 import io.kotest.core.listeners.AfterEachListener

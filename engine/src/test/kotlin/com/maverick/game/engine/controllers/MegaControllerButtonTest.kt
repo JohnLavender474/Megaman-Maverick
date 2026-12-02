@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.controllers
+package com.maverick.game.engine.controllers
 
 import com.maverick.game.engine.input.checkInputButtons
 import io.kotest.core.spec.style.DescribeSpec

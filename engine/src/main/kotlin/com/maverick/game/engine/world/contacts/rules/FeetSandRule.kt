@@ -1,19 +1,19 @@
-package com.megaman.maverick.game.world.contacts.rules
+package com.maverick.game.engine.world.contacts.rules
 
 import com.maverick.game.engine.common.enums.Position
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.world.body.IFixture
 import com.maverick.game.engine.world.contacts.IContactRule
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.decorations.Splash
-import com.megaman.maverick.game.entities.decorations.Splash.SplashType
-import com.megaman.maverick.game.utils.extensions.getBoundingRectangle
-import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.world.body.*
-import com.megaman.maverick.game.world.contacts.ContactValues.SAND_FRICTION
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.decorations.Splash
+import com.maverick.game.engine.entities.decorations.Splash.SplashType
+import com.maverick.game.engine.utils.extensions.getBoundingRectangle
+import com.maverick.game.engine.utils.extensions.getPositionPoint
+import com.maverick.game.engine.world.body.*
+import com.maverick.game.engine.world.contacts.ContactValues.SAND_FRICTION
 
 class FeetSandRule(private val splashesOn: () -> Boolean) : IContactRule {
 

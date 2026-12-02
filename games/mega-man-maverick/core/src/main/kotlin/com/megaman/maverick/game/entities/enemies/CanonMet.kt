@@ -9,8 +9,8 @@ import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.world.body.BodyComponent
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.contracts.AbstractEnemy
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.contracts.AbstractEnemy
 
 class CanonMet(services: MegaServices): AbstractEnemy(services), IAnimatedEntity, IFaceable {
 

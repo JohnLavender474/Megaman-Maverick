@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.levels.camera
+package com.maverick.game.engine.screens.levels.camera
 
 import com.badlogic.gdx.math.MathUtils
 import com.maverick.game.engine.common.shapes.GameRectangle
@@ -9,13 +9,13 @@ import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.IBody
 import com.maverick.game.engine.world.body.IFixture
 import com.maverick.game.engine.world.container.IWorldContainer
-import com.megaman.maverick.game.players.playerAllowsDamageFrom
-import com.megaman.maverick.game.state.SessionRules
-import com.megaman.maverick.game.world.body.BodyLabel
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.getBlockFilters
-import com.megaman.maverick.game.world.body.getEntity
-import com.megaman.maverick.game.world.body.hasBodyLabel
+import com.maverick.game.engine.players.playerAllowsDamageFrom
+import com.maverick.game.engine.state.SessionRules
+import com.maverick.game.engine.world.body.BodyLabel
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.getBlockFilters
+import com.maverick.game.engine.world.body.getEntity
+import com.maverick.game.engine.world.body.hasBodyLabel
 
 class WarpSpotTest(
     private val ppm: Float,

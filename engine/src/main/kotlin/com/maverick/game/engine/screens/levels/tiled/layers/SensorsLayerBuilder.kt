@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.levels.tiled.layers
+package com.maverick.game.engine.screens.levels.tiled.layers
 
 import com.badlogic.gdx.maps.MapLayer
 import com.badlogic.gdx.maps.objects.RectangleMapObject
@@ -6,12 +6,12 @@ import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.screens.levels.tiledmap.builders.ITiledMapLayerBuilder
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.screens.levels.tiled.layers.SpawnersLayerBuilder.Companion.TAG
-import com.megaman.maverick.game.utils.extensions.toProps
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.screens.levels.tiled.layers.SpawnersLayerBuilder.Companion.TAG
+import com.maverick.game.engine.utils.extensions.toProps
 import kotlin.reflect.KClass
 
 class SensorsLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITiledMapLayerBuilder {

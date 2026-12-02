@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.levels.tiled.layers
+package com.maverick.game.engine.screens.levels.tiled.layers
 
 import com.badlogic.gdx.maps.MapLayer
 import com.badlogic.gdx.maps.MapProperties
@@ -11,10 +11,10 @@ import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.screens.levels.tiledmap.builders.ITiledMapLayerBuilder
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.screens.levels.camera.CameraScrollSection
-import com.megaman.maverick.game.screens.levels.camera.CameraZone
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.screens.levels.camera.CameraScrollSection
+import com.maverick.game.engine.screens.levels.camera.CameraZone
 
 /**
  * Reads the `camera_sections` layer. Objects with `type=zone` become a `CameraZone`, objects with `type=scroll` become a

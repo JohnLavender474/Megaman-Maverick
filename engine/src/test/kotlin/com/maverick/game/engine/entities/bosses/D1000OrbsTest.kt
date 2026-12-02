@@ -1,11 +1,11 @@
-package com.megaman.maverick.game.entities.bosses
+package com.maverick.game.engine.entities.bosses
 
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.random.SeededRandom
 import com.maverick.game.engine.common.shapes.GameRectangle
-import com.megaman.maverick.game.entities.bosses.d1000.D1000BombPattern
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Orbs
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Role
+import com.maverick.game.engine.entities.bosses.d1000.D1000BombPattern
+import com.maverick.game.engine.entities.bosses.d1000.D1000Orbs
+import com.maverick.game.engine.entities.bosses.d1000.D1000Role
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
@@ -74,7 +74,7 @@ class D1000OrbsTest : DescribeSpec({
         }
 
         it("a wall height hunts X's lead height and a cut goes 2.5 tiles above or below, inside the band") {
-            val tuning = com.megaman.maverick.game.entities.bosses.d1000.D1000Tuning.NORMAL
+            val tuning = com.maverick.game.engine.entities.bosses.d1000.D1000Tuning.NORMAL
             val low = 3f * PPM
             val high = 8f * PPM
             D1000Orbs.aimHeight(5f * PPM, 2f * PPM, tuning, low, high) shouldBe (5f * PPM + 2f * PPM * tuning.leadTime plusOrMinus 0.01f)

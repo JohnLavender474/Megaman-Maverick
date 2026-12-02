@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.items
+package com.maverick.game.engine.entities.items
 
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.math.Vector2
@@ -42,35 +42,35 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaGameEntities
-import com.megaman.maverick.game.entities.contracts.IKeyedDarkness
-import com.megaman.maverick.game.entities.contracts.ILightSource
-import com.megaman.maverick.game.entities.contracts.IScalableGravityEntity
-import com.megaman.maverick.game.entities.contracts.ItemEntity
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.special.CartV2
-import com.megaman.maverick.game.entities.state.TagsComponent
-import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
-import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
-import com.megaman.maverick.game.utils.misc.LightSourceUtils
-import com.megaman.maverick.game.world.body.BodyComponentCreator
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.Receivers
-import com.megaman.maverick.game.world.body.addBlockFilter
-import com.megaman.maverick.game.world.body.getBounds
-import com.megaman.maverick.game.world.body.getEntity
-import com.megaman.maverick.game.world.body.isSensing
-import com.megaman.maverick.game.world.body.isSensingAny
-import com.megaman.maverick.game.world.body.setReceiver
-import com.megaman.maverick.game.world.body.getCenter as getBodyCenter
-import com.megaman.maverick.game.world.body.getPositionPoint as getBodyPositionPoint
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.MegaGameEntities
+import com.maverick.game.engine.entities.contracts.IKeyedDarkness
+import com.maverick.game.engine.entities.contracts.ILightSource
+import com.maverick.game.engine.entities.contracts.IScalableGravityEntity
+import com.maverick.game.engine.entities.contracts.ItemEntity
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.special.CartV2
+import com.maverick.game.engine.entities.state.TagsComponent
+import com.maverick.game.engine.entities.utils.getGameCameraCullingLogic
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.utils.extensions.getPositionPoint
+import com.maverick.game.engine.utils.misc.DirectionPositionMapper
+import com.maverick.game.engine.utils.misc.LightSourceUtils
+import com.maverick.game.engine.world.body.BodyComponentCreator
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.Receivers
+import com.maverick.game.engine.world.body.addBlockFilter
+import com.maverick.game.engine.world.body.getBounds
+import com.maverick.game.engine.world.body.getEntity
+import com.maverick.game.engine.world.body.isSensing
+import com.maverick.game.engine.world.body.isSensingAny
+import com.maverick.game.engine.world.body.setReceiver
+import com.maverick.game.engine.world.body.getCenter as getBodyCenter
+import com.maverick.game.engine.world.body.getPositionPoint as getBodyPositionPoint
 
 class Item(services: MegaServices, val def: ItemDef) : MegaGameEntity(services), ItemEntity, IBodyEntity,
     ISpritesEntity, IAnimatedEntity, IAudioEntity, ILightSource, IScalableGravityEntity, ICullableEntity, IDirectional {

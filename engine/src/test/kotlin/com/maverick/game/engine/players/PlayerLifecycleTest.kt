@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.badlogic.gdx.maps.tiled.TiledMap
 import com.badlogic.gdx.math.Vector2
@@ -20,18 +20,18 @@ import com.maverick.game.engine.locks.isLocked
 import com.maverick.game.engine.locks.lock
 import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.screens.levels.tiledmap.TiledMapLoadResult
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.behaviors.BehaviorType
-import com.megaman.maverick.game.entities.MegaGameEntities
-import com.megaman.maverick.game.entities.state.PostActionMomentumComponent
-import com.megaman.maverick.game.entities.state.RoomTransitionCarryComponent
-import com.megaman.maverick.game.entities.state.TeleportableComponent
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.events.RoomTransitionEventKeys
-import com.megaman.maverick.game.events.PlayerEventKeys
-import com.megaman.maverick.game.locks.MegaLockGroup
-import com.megaman.maverick.game.locks.MegaLockReason
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.behaviors.BehaviorType
+import com.maverick.game.engine.entities.MegaGameEntities
+import com.maverick.game.engine.entities.state.PostActionMomentumComponent
+import com.maverick.game.engine.entities.state.RoomTransitionCarryComponent
+import com.maverick.game.engine.entities.state.TeleportableComponent
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.events.RoomTransitionEventKeys
+import com.maverick.game.engine.events.PlayerEventKeys
+import com.maverick.game.engine.locks.MegaLockGroup
+import com.maverick.game.engine.locks.MegaLockReason
+import com.maverick.game.engine.testServices
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every

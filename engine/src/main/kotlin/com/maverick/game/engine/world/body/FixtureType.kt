@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.world.body
+package com.maverick.game.engine.world.body
 
 import com.maverick.game.engine.world.body.IFixtureType
 

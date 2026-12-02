@@ -1,14 +1,14 @@
-package com.megaman.maverick.game.pathfinding
+package com.maverick.game.engine.pathfinding
 
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.pathfinding.PathfinderResult
 import com.maverick.game.engine.world.body.Body
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.utils.extensions.toWorldCoordinate
-import com.megaman.maverick.game.world.body.getBounds
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.utils.extensions.toWorldCoordinate
+import com.maverick.game.engine.world.body.getBounds
 
 object MegaPathfinderResultConsumer {
 

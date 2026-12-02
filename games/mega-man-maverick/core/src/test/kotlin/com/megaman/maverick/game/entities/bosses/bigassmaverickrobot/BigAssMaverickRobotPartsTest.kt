@@ -3,7 +3,7 @@ package com.megaman.maverick.game.entities.bosses.bigassmaverickrobot
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.shapes.GameRectangle
-import com.megaman.maverick.game.ConstVals
+import com.maverick.game.engine.ConstVals
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus

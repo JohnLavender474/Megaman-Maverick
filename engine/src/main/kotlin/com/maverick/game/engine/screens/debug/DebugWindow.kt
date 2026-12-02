@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.debug
+package com.maverick.game.engine.screens.debug
 
 import com.badlogic.gdx.utils.Disposable
 import com.badlogic.gdx.utils.Queue

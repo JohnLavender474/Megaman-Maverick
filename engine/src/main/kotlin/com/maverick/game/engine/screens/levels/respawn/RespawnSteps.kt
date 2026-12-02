@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.levels.respawn
+package com.maverick.game.engine.screens.levels.respawn
 
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
@@ -8,14 +8,14 @@ import com.maverick.game.engine.locks.lock
 import com.maverick.game.engine.locks.unlock
 import com.maverick.game.engine.players.forEach
 import com.maverick.game.engine.state.Step
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.entities.state.PlayPhase
-import com.megaman.maverick.game.entities.state.setPlayPhase
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.events.PlayerEventKeys
-import com.megaman.maverick.game.locks.MegaLockGroup
-import com.megaman.maverick.game.locks.MegaLockReason
-import com.megaman.maverick.game.screens.CoreScreenKeys
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.entities.state.PlayPhase
+import com.maverick.game.engine.entities.state.setPlayPhase
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.events.PlayerEventKeys
+import com.maverick.game.engine.locks.MegaLockGroup
+import com.maverick.game.engine.locks.MegaLockReason
+import com.maverick.game.engine.screens.CoreScreenKeys
 
 fun defeat(context: RespawnContext) {
     val game = context.game

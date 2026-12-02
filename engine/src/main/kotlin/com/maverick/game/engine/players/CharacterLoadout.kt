@@ -1,12 +1,12 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
 import com.badlogic.gdx.utils.OrderedMap
-import com.megaman.maverick.game.levels.LevelDefinition
-import com.megaman.maverick.game.weapons.WeaponDef
-import com.megaman.maverick.game.weapons.WeaponLook
+import com.maverick.game.engine.levels.LevelDefinition
+import com.maverick.game.engine.weapons.WeaponDef
+import com.maverick.game.engine.weapons.WeaponLook
 
 class CharacterLoadout<O : MegaPlayer>(
     looksInSelectOrder: OrderedMap<WeaponDef<O>, WeaponLook<O>>,

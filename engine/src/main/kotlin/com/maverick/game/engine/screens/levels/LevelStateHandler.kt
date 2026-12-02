@@ -1,10 +1,10 @@
-package com.megaman.maverick.game.screens.levels
+package com.maverick.game.engine.screens.levels
 
 import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.drawables.sprites.SpritesSystem
 import com.maverick.game.engine.systems.GameSystem
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.SoundAsset
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.assets.SoundAsset
 
 class LevelStateHandler(private val game: MegamanMaverickGame) {
 

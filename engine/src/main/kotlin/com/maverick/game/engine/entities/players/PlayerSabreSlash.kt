@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.players
+package com.maverick.game.engine.entities.players
 
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureRegion
@@ -25,19 +25,19 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.IOwnable
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.players.MegaPlayer
-import com.megaman.maverick.game.players.PlayerSabre
-import com.megaman.maverick.game.players.SabreMove
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.world.body.BodyComponentCreator
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.getCenter
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.IOwnable
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.players.MegaPlayer
+import com.maverick.game.engine.players.PlayerSabre
+import com.maverick.game.engine.players.SabreMove
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.world.body.BodyComponentCreator
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.getCenter
 import kotlin.math.abs
 
 // TODO: each target gives the slash one static damage per move strength (full or half); a more dynamic rule (by move

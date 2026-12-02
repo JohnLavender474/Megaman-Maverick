@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.decorations
+package com.maverick.game.engine.entities.decorations
 
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.ObjectMap
@@ -14,13 +14,13 @@ import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.utils.TickFrames
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Frames
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.utils.TickFrames
+import com.maverick.game.engine.entities.bosses.d1000.D1000Frames
 
 class D1000BombMarker(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, IAnimatedEntity {
 

@@ -1,8 +1,8 @@
-package com.megaman.maverick.game.entities.megamanx
+package com.maverick.game.engine.entities.megamanx
 
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.players.CharacterLoadout
-import com.megaman.maverick.game.players.IPlayerCharacter
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.players.CharacterLoadout
+import com.maverick.game.engine.players.IPlayerCharacter
 
 object MegamanXCharacter : IPlayerCharacter {
 

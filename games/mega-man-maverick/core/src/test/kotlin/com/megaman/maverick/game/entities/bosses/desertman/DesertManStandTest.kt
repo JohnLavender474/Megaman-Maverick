@@ -1,10 +1,10 @@
 package com.megaman.maverick.game.entities.bosses.desertman
 
-import com.megaman.maverick.game.assets.SoundAsset
+import com.maverick.game.engine.assets.SoundAsset
 import com.megaman.maverick.game.entities.bosses.DesertMan.DesertManState
-import com.megaman.maverick.game.entities.factories.EntityFactories
-import com.megaman.maverick.game.entities.state.BossPhase
-import com.megaman.maverick.game.events.EventType
+import com.maverick.game.engine.entities.factories.EntityFactories
+import com.maverick.game.engine.entities.state.BossPhase
+import com.maverick.game.engine.events.EventType
 import com.megaman.maverick.game.titles.MaverickTitle
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec

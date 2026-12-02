@@ -1,9 +1,9 @@
-package com.megaman.maverick.game.utils.extensions
+package com.maverick.game.engine.utils.extensions
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.extensions.midPoint
 import com.maverick.game.engine.common.objects.IntPair
-import com.megaman.maverick.game.utils.GameObjectPools
+import com.maverick.game.engine.utils.GameObjectPools
 
 fun Vector2.toIntPair() = GameObjectPools.fetch(IntPair::class).set(x.toInt(), y.toInt())
 

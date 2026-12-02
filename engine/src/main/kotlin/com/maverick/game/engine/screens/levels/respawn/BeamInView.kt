@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.levels.respawn
+package com.maverick.game.engine.screens.levels.respawn
 
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.maverick.game.engine.common.GameLogger
@@ -14,14 +14,14 @@ import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.players.PlayerSlot
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
-import com.megaman.maverick.game.screens.utils.Fade
-import com.megaman.maverick.game.screens.utils.Fade.FadeType
-import com.megaman.maverick.game.utils.extensions.toGameRectangle
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.drawables.fonts.MegaFontHandle
+import com.maverick.game.engine.screens.utils.Fade
+import com.maverick.game.engine.screens.utils.Fade.FadeType
+import com.maverick.game.engine.utils.extensions.toGameRectangle
 
 class BeamInView(private val game: MegamanMaverickGame) : Initializable, Updatable, Resettable, IDrawable<Batch> {
 

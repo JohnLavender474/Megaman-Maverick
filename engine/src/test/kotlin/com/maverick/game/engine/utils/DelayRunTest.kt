@@ -1,7 +1,7 @@
-package com.megaman.maverick.game.utils
+package com.maverick.game.engine.utils
 
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.testServices
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe

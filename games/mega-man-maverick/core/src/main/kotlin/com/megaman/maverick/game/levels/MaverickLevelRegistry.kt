@@ -1,6 +1,8 @@
 package com.megaman.maverick.game.levels
 
 import com.badlogic.gdx.utils.OrderedMap
+import com.maverick.game.engine.levels.ILevelRegistry
+import com.maverick.game.engine.levels.LevelDefinition
 
 object MaverickLevelRegistry : ILevelRegistry {
 

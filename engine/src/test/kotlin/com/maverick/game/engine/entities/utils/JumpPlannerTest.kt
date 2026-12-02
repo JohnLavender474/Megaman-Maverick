@@ -1,12 +1,12 @@
-package com.megaman.maverick.game.entities.utils
+package com.maverick.game.engine.entities.utils
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.shapes.GameRectangle
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.world.body.BodyLabel
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.world.body.BodyLabel
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe

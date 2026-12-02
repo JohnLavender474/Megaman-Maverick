@@ -1,10 +1,10 @@
-package com.megaman.maverick.game.world.wrap
+package com.maverick.game.engine.world.wrap
 
 import com.maverick.game.engine.world.WorldWrap
-import com.megaman.maverick.game.entities.projectiles.Bullet
-import com.megaman.maverick.game.players.nonPlayer
-import com.megaman.maverick.game.players.registeredPlayer
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.entities.projectiles.Bullet
+import com.maverick.game.engine.players.nonPlayer
+import com.maverick.game.engine.players.registeredPlayer
+import com.maverick.game.engine.testServices
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 

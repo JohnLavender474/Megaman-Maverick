@@ -1,12 +1,12 @@
-package com.megaman.maverick.game.entities.bosses
+package com.maverick.game.engine.entities.bosses
 
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Tier
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Distance
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Action
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Context
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Director
+import com.maverick.game.engine.entities.bosses.d1000.D1000Tier
+import com.maverick.game.engine.entities.bosses.d1000.D1000Distance
+import com.maverick.game.engine.entities.bosses.d1000.D1000Action
+import com.maverick.game.engine.entities.bosses.d1000.D1000Context
+import com.maverick.game.engine.entities.bosses.d1000.D1000Director
 
 fun d1000Context(
     r: Int = 0,

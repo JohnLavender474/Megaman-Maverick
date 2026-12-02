@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.behaviors.FunctionalBehaviorImpl
@@ -8,17 +8,17 @@ import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.entities.input
 import com.maverick.game.engine.entities.isAnyBehaviorActive
 import com.maverick.game.engine.entities.isBehaviorActive
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.behaviors.BehaviorType
-import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.entities.state.inPlay
-import com.megaman.maverick.game.entities.state.stopMomentum
-import com.megaman.maverick.game.entities.state.teleporting
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.isSensing
-import com.megaman.maverick.game.world.body.isSensingAll
-import com.megaman.maverick.game.world.body.isSensingAny
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.behaviors.BehaviorType
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.maverick.game.engine.entities.state.inPlay
+import com.maverick.game.engine.entities.state.stopMomentum
+import com.maverick.game.engine.entities.state.teleporting
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.isSensing
+import com.maverick.game.engine.world.body.isSensingAll
+import com.maverick.game.engine.world.body.isSensingAny
 
 private const val TAG = "PlayerJump"
 

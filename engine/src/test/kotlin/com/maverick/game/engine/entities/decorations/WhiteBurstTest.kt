@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.decorations
+package com.maverick.game.engine.entities.decorations
 
 import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
@@ -12,9 +12,9 @@ import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.components.require
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.world.body.FixtureType
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.testServices
+import com.maverick.game.engine.world.body.FixtureType
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every

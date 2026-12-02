@@ -1,18 +1,18 @@
-package com.megaman.maverick.game.world.contacts.rules
+package com.maverick.game.engine.world.contacts.rules
 
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Position
 import com.maverick.game.engine.common.interfaces.IDirectional
 import com.maverick.game.engine.world.body.IFixture
 import com.maverick.game.engine.world.contacts.IContactRule
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.contracts.IScalableGravityEntity
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.players.WorldGravity
-import com.megaman.maverick.game.players.asPlayer
-import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.contracts.IScalableGravityEntity
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.players.WorldGravity
+import com.maverick.game.engine.players.asPlayer
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.utils.extensions.getPositionPoint
+import com.maverick.game.engine.world.body.*
 
 class BodyGravityChangeRule(private val gravity: WorldGravity) : IContactRule {
 

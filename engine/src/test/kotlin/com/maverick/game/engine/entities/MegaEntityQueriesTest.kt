@@ -1,6 +1,6 @@
-package com.megaman.maverick.game.entities
+package com.maverick.game.engine.entities
 
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.testServices
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.common.objects.Properties
@@ -9,16 +9,16 @@ import com.maverick.game.engine.damage.IDamageableEntity
 import com.maverick.game.engine.entities.GameEntity
 import com.maverick.game.engine.points.Points
 import com.maverick.game.engine.points.PointsComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.contracts.IHealthEntity
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.state.CameraSubjectComponent
-import com.megaman.maverick.game.players.GravityDeviceComponent
-import com.megaman.maverick.game.players.PlayerLight
-import com.megaman.maverick.game.players.PlayerLightComponent
-import com.megaman.maverick.game.players.lightOrNull
-import com.megaman.maverick.game.players.onGravityDeviceSwitch
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.contracts.IHealthEntity
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.state.CameraSubjectComponent
+import com.maverick.game.engine.players.GravityDeviceComponent
+import com.maverick.game.engine.players.PlayerLight
+import com.maverick.game.engine.players.PlayerLightComponent
+import com.maverick.game.engine.players.lightOrNull
+import com.maverick.game.engine.players.onGravityDeviceSwitch
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
@@ -36,7 +36,7 @@ private class PartsEntity(services: MegaServices) : MegaGameEntity(services), ID
     override fun getType() = EntityType.ENEMY
 }
 
-class EntityQueriesTest : DescribeSpec({
+class MegaEntityQueriesTest : DescribeSpec({
 
     describe("core entity queries on an entity without the parts") {
         it("fail at the read for needed parts") {

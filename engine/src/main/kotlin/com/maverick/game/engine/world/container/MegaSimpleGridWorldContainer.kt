@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.world.container
+package com.maverick.game.engine.world.container
 
 class MegaWorldContainer {
 }

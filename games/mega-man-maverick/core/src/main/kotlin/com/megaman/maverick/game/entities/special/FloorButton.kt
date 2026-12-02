@@ -42,21 +42,21 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
 import com.megaman.maverick.game.assets.MaverickSoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
+import com.maverick.game.engine.assets.TextureAsset
 import com.megaman.maverick.game.entities.blocks.PushableBlock
-import com.megaman.maverick.game.entities.feetFixture
-import com.megaman.maverick.game.entities.headFixture
-import com.megaman.maverick.game.entities.leftSideFixture
-import com.megaman.maverick.game.entities.rightSideFixture
-import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.screens.levels.spawns.SpawnType
-import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.entities.feetFixture
+import com.maverick.game.engine.entities.headFixture
+import com.maverick.game.engine.entities.leftSideFixture
+import com.maverick.game.engine.entities.rightSideFixture
+import com.maverick.game.engine.entities.utils.getStandardEventCullingLogic
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.screens.levels.spawns.SpawnType
+import com.maverick.game.engine.utils.extensions.getPositionPoint
+import com.maverick.game.engine.world.body.*
 
 class FloorButton(services: MegaServices) : Switch(services), IBodyEntity, ISpritesEntity, IAnimatedEntity,
     ICullableEntity, IAudioEntity {

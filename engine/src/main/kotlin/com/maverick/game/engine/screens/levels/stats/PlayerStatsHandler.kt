@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.levels.stats
+package com.maverick.game.engine.screens.levels.stats
 
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.utils.Array
@@ -15,24 +15,24 @@ import com.maverick.game.engine.drawables.IDrawable
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.players.PlayerSlot
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.drawables.ui.BitsBar
-import com.megaman.maverick.game.entities.currentHealth
-import com.megaman.maverick.game.entities.maxHealth
-import com.megaman.maverick.game.state.MegaHealthTank
-import com.megaman.maverick.game.state.MegaHeartTank
-import com.megaman.maverick.game.players.PlayerValues
-import com.megaman.maverick.game.players.PlayerWeaponsComponent
-import com.megaman.maverick.game.players.weapons
-import com.megaman.maverick.game.screens.levels.LevelStateHandler
-import com.megaman.maverick.game.weapons.WeaponDef
-import com.megaman.maverick.game.weapons.WeaponLook
-import com.megaman.maverick.game.entities.translateHealth
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.events.PlayerEventKeys
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.drawables.ui.BitsBar
+import com.maverick.game.engine.entities.currentHealth
+import com.maverick.game.engine.entities.maxHealth
+import com.maverick.game.engine.state.MegaHealthTank
+import com.maverick.game.engine.state.MegaHeartTank
+import com.maverick.game.engine.players.PlayerValues
+import com.maverick.game.engine.players.PlayerWeaponsComponent
+import com.maverick.game.engine.players.weapons
+import com.maverick.game.engine.screens.levels.LevelStateHandler
+import com.maverick.game.engine.weapons.WeaponDef
+import com.maverick.game.engine.weapons.WeaponLook
+import com.maverick.game.engine.entities.translateHealth
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.events.PlayerEventKeys
 
 class PlayerStatsHandler(
     private val game: MegamanMaverickGame,

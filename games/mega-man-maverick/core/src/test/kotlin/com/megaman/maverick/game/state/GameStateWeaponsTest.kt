@@ -2,7 +2,7 @@ package com.megaman.maverick.game.state
 
 import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
-import com.megaman.maverick.game.entities.megamanx.MegamanXCharacter
+import com.maverick.game.engine.entities.megamanx.MegamanXCharacter
 import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.players.MaverickCharacter
@@ -10,6 +10,7 @@ import com.megaman.maverick.game.titles.MaverickTitle
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
+import com.maverick.game.engine.state.GameState
 
 class GameStateWeaponsTest : DescribeSpec({
 

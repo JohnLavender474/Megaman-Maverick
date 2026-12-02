@@ -1,12 +1,12 @@
-package com.megaman.maverick.game.entities.enemies
+package com.maverick.game.engine.entities.enemies
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.entities.body
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.decorations.FallingPiece
-import com.megaman.maverick.game.entities.hazards.MetHelmet
-import com.megaman.maverick.game.world.body.FixtureType
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.decorations.FallingPiece
+import com.maverick.game.engine.entities.hazards.MetHelmet
+import com.maverick.game.engine.world.body.FixtureType
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldNotContain

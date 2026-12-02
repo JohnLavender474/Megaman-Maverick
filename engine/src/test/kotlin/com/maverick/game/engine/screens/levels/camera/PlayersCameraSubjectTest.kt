@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.levels.camera
+package com.maverick.game.engine.screens.levels.camera
 
 import com.maverick.game.engine.camera.CameraSubject
 import com.maverick.game.engine.camera.CameraDrawOffset
@@ -17,10 +17,10 @@ import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.world.IDrawOffsets
 import com.maverick.game.engine.world.body.IBody
-import com.megaman.maverick.game.entities.state.CameraSubjectComponent
-import com.megaman.maverick.game.players.MegaPlayers
-import com.megaman.maverick.game.players.TestHealthPlayer
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.entities.state.CameraSubjectComponent
+import com.maverick.game.engine.players.MegaPlayers
+import com.maverick.game.engine.players.TestHealthPlayer
+import com.maverick.game.engine.testServices
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs

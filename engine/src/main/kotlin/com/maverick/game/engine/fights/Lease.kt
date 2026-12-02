@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.fights
+package com.maverick.game.engine.fights
 
 fun interface Lease {
 

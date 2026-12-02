@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens
+package com.maverick.game.engine.screens
 
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.extensions.gdxArrayOf

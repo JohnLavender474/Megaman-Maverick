@@ -1,8 +1,8 @@
-package com.megaman.maverick.game.utils
+package com.maverick.game.engine.utils
 
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.props
-import com.megaman.maverick.game.entities.EntityType
+import com.maverick.game.engine.entities.EntityType
 
 object StringTo_EntityType_EntityName_Props_Parser {
 

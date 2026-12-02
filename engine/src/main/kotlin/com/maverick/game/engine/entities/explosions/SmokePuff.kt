@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.explosions
+package com.maverick.game.engine.entities.explosions
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Vector2
@@ -30,15 +30,15 @@ import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.*
-import com.megaman.maverick.game.players.asPlayer
-import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.*
+import com.maverick.game.engine.players.asPlayer
+import com.maverick.game.engine.utils.misc.DirectionPositionMapper
+import com.maverick.game.engine.world.body.*
 
 class SmokePuff(services: MegaServices) : MegaGameEntity(services), IHazard, IDamagerEntity, IOwnable<IGameEntity>,
     IBodyEntity, ISpritesEntity, IDirectional {

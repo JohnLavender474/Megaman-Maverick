@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.levels
+package com.maverick.game.engine.screens.levels
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.camera.CameraRoomTransition
@@ -10,21 +10,21 @@ import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.players.forEach
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.MegaGameEntities
-import com.megaman.maverick.game.entities.contracts.IOwnable
-import com.megaman.maverick.game.entities.decorations.GravitySwitchAura
-import com.megaman.maverick.game.entities.state.running
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.events.RoomTransitionEventKeys
-import com.megaman.maverick.game.players.asPlayer
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.MegaGameEntities
+import com.maverick.game.engine.entities.contracts.IOwnable
+import com.maverick.game.engine.entities.decorations.GravitySwitchAura
+import com.maverick.game.engine.entities.state.running
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.events.RoomTransitionEventKeys
+import com.maverick.game.engine.players.asPlayer
 import com.maverick.game.engine.camera.CameraRoomBounds
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.world.body.getCenter
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.world.body.getCenter
 
 class LevelRoomHandler(
     private val services: MegaServices,

@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.levels.tiled.layers
+package com.maverick.game.engine.screens.levels.tiled.layers
 
 import com.badlogic.gdx.maps.MapLayer
 import com.badlogic.gdx.maps.objects.RectangleMapObject
@@ -11,13 +11,13 @@ import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.screens.levels.tiledmap.builders.ITiledMapLayerBuilder
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.assets.TEXTURE_ASSET_PREFIX
-import com.megaman.maverick.game.drawables.backgrounds.AnimatedBackground
-import com.megaman.maverick.game.drawables.backgrounds.Background
-import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.utils.extensions.toProps
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.assets.TEXTURE_ASSET_PREFIX
+import com.maverick.game.engine.drawables.backgrounds.AnimatedBackground
+import com.maverick.game.engine.drawables.backgrounds.Background
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.utils.extensions.toProps
 
 class BackgroundLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITiledMapLayerBuilder {
 

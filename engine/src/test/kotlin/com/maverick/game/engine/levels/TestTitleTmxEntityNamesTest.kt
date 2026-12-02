@@ -1,6 +1,6 @@
-package com.megaman.maverick.game.levels
+package com.maverick.game.engine.levels
 
-import com.megaman.maverick.game.titles.TestGameTitle
+import com.maverick.game.engine.titles.TestGameTitle
 import io.kotest.core.spec.style.DescribeSpec
 import java.io.File
 

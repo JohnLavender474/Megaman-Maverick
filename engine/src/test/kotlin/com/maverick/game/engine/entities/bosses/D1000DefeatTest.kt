@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.bosses
+package com.maverick.game.engine.entities.bosses
 
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
@@ -10,19 +10,19 @@ import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.decorations.FallingPiece
-import com.megaman.maverick.game.world.body.getBounds
-import com.megaman.maverick.game.entities.decorations.D1000RubblePile
-import com.megaman.maverick.game.entities.explosions.Explosion
-import com.megaman.maverick.game.entities.explosions.SmokePuff
-import com.megaman.maverick.game.entities.projectiles.D1000Bomb
-import com.megaman.maverick.game.entities.hazards.D1000CeilingDebris
-import com.megaman.maverick.game.entities.projectiles.EnemyShot
-import com.megaman.maverick.game.entities.state.BossPhase
-import com.megaman.maverick.game.entities.utils.TickFrames
-import com.megaman.maverick.game.world.body.FixtureType
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.decorations.FallingPiece
+import com.maverick.game.engine.world.body.getBounds
+import com.maverick.game.engine.entities.decorations.D1000RubblePile
+import com.maverick.game.engine.entities.explosions.Explosion
+import com.maverick.game.engine.entities.explosions.SmokePuff
+import com.maverick.game.engine.entities.projectiles.D1000Bomb
+import com.maverick.game.engine.entities.hazards.D1000CeilingDebris
+import com.maverick.game.engine.entities.projectiles.EnemyShot
+import com.maverick.game.engine.entities.state.BossPhase
+import com.maverick.game.engine.entities.utils.TickFrames
+import com.maverick.game.engine.world.body.FixtureType
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
@@ -31,11 +31,11 @@ import io.mockk.unmockkAll
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.math.abs
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Tier
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Action
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Director
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Frames
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Defeat
+import com.maverick.game.engine.entities.bosses.d1000.D1000Tier
+import com.maverick.game.engine.entities.bosses.d1000.D1000Action
+import com.maverick.game.engine.entities.bosses.d1000.D1000Director
+import com.maverick.game.engine.entities.bosses.d1000.D1000Frames
+import com.maverick.game.engine.entities.bosses.d1000.D1000Defeat
 
 private const val FRAMES_DIR = "../assets/sprites/frames/Bosses3"
 private const val IRIS = 0xF83800

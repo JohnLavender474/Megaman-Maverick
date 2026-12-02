@@ -1,11 +1,11 @@
-package com.megaman.maverick.game.entities.enemies
+package com.maverick.game.engine.entities.enemies
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.body
-import com.megaman.maverick.game.entities.decorations.FallingPiece
-import com.megaman.maverick.game.entities.hazards.MetHelmet
-import com.megaman.maverick.game.world.body.FixtureType
+import com.maverick.game.engine.entities.decorations.FallingPiece
+import com.maverick.game.engine.entities.hazards.MetHelmet
+import com.maverick.game.engine.world.body.FixtureType
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.booleans.shouldBeTrue
@@ -286,7 +286,7 @@ class MetChargedHitTest : DescribeSpec({
 
         listOf(false to 15, true to 0).forEach { (full, health) ->
             it("a run_only Met takes the charged-shot damage and is never stunned (full=$full)") {
-                val met = rig.met(0f, 1f, Met.RUN_ONLY to true, com.megaman.maverick.game.ConstKeys.RIGHT to true)
+                val met = rig.met(0f, 1f, Met.RUN_ONLY to true, com.maverick.game.engine.ConstKeys.RIGHT to true)
                 rig.ticks(0.2f)
                 val keys = com.badlogic.gdx.utils.Array<String>()
                 rig.shootAt(met, full, fromLeft = false)

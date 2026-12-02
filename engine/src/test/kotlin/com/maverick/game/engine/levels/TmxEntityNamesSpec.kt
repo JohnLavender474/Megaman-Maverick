@@ -1,15 +1,15 @@
-package com.megaman.maverick.game.levels
+package com.maverick.game.engine.levels
 
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.assets.GameAssets
-import com.megaman.maverick.game.assets.TEXTURE_ASSET_PREFIX
-import com.megaman.maverick.game.entities.EntityClassResolver
-import com.megaman.maverick.game.entities.EntityKey
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.blocks.Block
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.screens.levels.tiled.layers.MegaMapLayerBuilders
-import com.megaman.maverick.game.titles.IGameTitle
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.assets.GameAssets
+import com.maverick.game.engine.assets.TEXTURE_ASSET_PREFIX
+import com.maverick.game.engine.entities.EntityClassResolver
+import com.maverick.game.engine.entities.EntityKey
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.blocks.Block
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.screens.levels.tiled.layers.MegaMapLayerBuilders
+import com.maverick.game.engine.titles.IGameTitle
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldBeEmpty

@@ -27,18 +27,19 @@ import com.maverick.game.engine.entities.contracts.IDrawableShapesEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.utils.VelocityAlteration
-import com.megaman.maverick.game.utils.VelocityAlterationType
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.Receivers
-import com.megaman.maverick.game.world.body.getBody
-import com.megaman.maverick.game.world.body.setEntity
-import com.megaman.maverick.game.world.body.setReceiver
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.animations.AnimationDef
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.utils.VelocityAlteration
+import com.maverick.game.engine.utils.VelocityAlterationType
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.Receivers
+import com.maverick.game.engine.world.body.getBody
+import com.maverick.game.engine.world.body.setEntity
+import com.maverick.game.engine.world.body.setReceiver
+import com.maverick.game.engine.entities.blocks.Block
 
 class ConveyorBelt(services: MegaServices) : Block(services), ISpritesEntity, IAnimatedEntity, IDrawableShapesEntity,
     IDirectional {

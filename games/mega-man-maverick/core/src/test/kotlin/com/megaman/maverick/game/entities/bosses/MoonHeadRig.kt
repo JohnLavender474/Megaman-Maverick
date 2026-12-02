@@ -20,15 +20,17 @@ import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.difficulty.DifficultyMode
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.projectiles.Asteroid
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.setBodySense
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.setBodySense
 import io.mockk.every
 import io.mockk.mockk
 import java.util.Random
+import com.maverick.game.engine.entities.bosses.BOSS_RIG_PPM
+import com.maverick.game.engine.entities.bosses.BossRig
 
 private const val T = BOSS_RIG_PPM
 

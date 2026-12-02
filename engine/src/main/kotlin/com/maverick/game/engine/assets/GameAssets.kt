@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.assets
+package com.maverick.game.engine.assets
 
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap

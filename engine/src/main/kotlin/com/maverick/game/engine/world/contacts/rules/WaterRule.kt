@@ -1,12 +1,12 @@
-package com.megaman.maverick.game.world.contacts.rules
+package com.maverick.game.engine.world.contacts.rules
 
 import com.maverick.game.engine.common.enums.ProcessState
 import com.maverick.game.engine.world.body.IFixture
 import com.maverick.game.engine.world.contacts.IContactRule
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.contracts.IWater
-import com.megaman.maverick.game.entities.decorations.Splash
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.contracts.IWater
+import com.maverick.game.engine.entities.decorations.Splash
+import com.maverick.game.engine.world.body.*
 
 object WaterRule : IContactRule {
 

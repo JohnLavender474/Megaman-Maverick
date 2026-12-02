@@ -8,17 +8,17 @@ import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.world.body.BodyComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.decorations.FallingPiece
-import com.megaman.maverick.game.entities.decorations.FallingPieceDef
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.decorations.FallingPiece
+import com.maverick.game.engine.entities.decorations.FallingPieceDef
 import com.megaman.maverick.game.entities.explosions.AsteroidExplosion
-import com.megaman.maverick.game.entities.explosions.Explosion
+import com.maverick.game.engine.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.projectiles.Asteroid
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.events.PlayerEventKeys
-import com.megaman.maverick.game.utils.misc.StunType
-import com.megaman.maverick.game.world.body.FixtureType
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.events.PlayerEventKeys
+import com.maverick.game.engine.utils.misc.StunType
+import com.maverick.game.engine.world.body.FixtureType
 import io.kotest.assertions.throwables.shouldNotThrowAny
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
@@ -30,6 +30,7 @@ import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeSameInstanceAs
 import kotlin.math.abs
+import com.maverick.game.engine.entities.bosses.BOSS_RIG_PPM
 
 private const val T = BOSS_RIG_PPM
 private const val STEP = 1f / 150f

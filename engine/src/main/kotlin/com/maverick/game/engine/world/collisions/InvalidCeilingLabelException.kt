@@ -1,8 +1,8 @@
-package com.megaman.maverick.game.world.collisions
+package com.maverick.game.engine.world.collisions
 
 import com.maverick.game.engine.entities.IGameEntity
-import com.megaman.maverick.game.entities.blocks.CeilingPolygonBlock
-import com.megaman.maverick.game.entities.state.mapObjectId
+import com.maverick.game.engine.entities.blocks.CeilingPolygonBlock
+import com.maverick.game.engine.entities.state.mapObjectId
 
 class InvalidCeilingLabelException(val entity: IGameEntity, cause: Throwable? = null) : RuntimeException(
     "Body has BodyLabel.CEILING, but its entity is not a ${CeilingPolygonBlock.TAG}: " +

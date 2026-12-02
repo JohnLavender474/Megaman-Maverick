@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.bosses.d1000
+package com.maverick.game.engine.entities.bosses.d1000
 
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
@@ -7,19 +7,19 @@ import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.entities.body
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.contracts.targetPlayer
-import com.megaman.maverick.game.entities.decorations.D1000BombMarker
-import com.megaman.maverick.game.entities.hazards.D1000Pillar
-import com.megaman.maverick.game.entities.projectiles.D1000Bomb
-import com.megaman.maverick.game.world.body.getCenter
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.contracts.targetPlayer
+import com.maverick.game.engine.entities.decorations.D1000BombMarker
+import com.maverick.game.engine.entities.hazards.D1000Pillar
+import com.maverick.game.engine.entities.projectiles.D1000Bomb
+import com.maverick.game.engine.world.body.getCenter
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
-import com.megaman.maverick.game.entities.bosses.D1000
-import com.megaman.maverick.game.entities.bosses.D1000Core
-import com.megaman.maverick.game.entities.bosses.D1000State
+import com.maverick.game.engine.entities.bosses.D1000
+import com.maverick.game.engine.entities.bosses.D1000Core
+import com.maverick.game.engine.entities.bosses.D1000State
 
 enum class D1000GuidePhase { SIGNAL, FLIGHT, LOCK }
 

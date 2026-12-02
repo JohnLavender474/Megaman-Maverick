@@ -1,9 +1,9 @@
-package com.megaman.maverick.game.input
+package com.maverick.game.engine.input
 
 import com.maverick.game.engine.controller.buttons.ButtonStatus
 import com.maverick.game.engine.input.InputFrame
 import com.maverick.game.engine.players.PlayerSlot
-import com.megaman.maverick.game.controllers.MegaControllerButton
+import com.maverick.game.engine.controllers.MegaControllerButton
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 

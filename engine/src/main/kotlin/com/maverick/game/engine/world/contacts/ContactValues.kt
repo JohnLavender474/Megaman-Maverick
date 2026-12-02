@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.world.contacts
+package com.maverick.game.engine.world.contacts
 
 object ContactValues {
     const val ICE_FRICTION = 0.025f

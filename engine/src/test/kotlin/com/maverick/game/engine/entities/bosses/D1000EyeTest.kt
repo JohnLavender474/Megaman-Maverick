@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.bosses
+package com.maverick.game.engine.entities.bosses
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.animations.AnimationsComponent
@@ -6,14 +6,14 @@ import com.maverick.game.engine.animations.Animator
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.world.body.BodyComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.entities.utils.TickFrames
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.players.PlayerSabreSlash
-import com.megaman.maverick.game.entities.projectiles.Bullet
-import com.megaman.maverick.game.entities.projectiles.EnemyShot
-import com.megaman.maverick.game.entities.state.BossPhase
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.entities.utils.TickFrames
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.players.PlayerSabreSlash
+import com.maverick.game.engine.entities.projectiles.Bullet
+import com.maverick.game.engine.entities.projectiles.EnemyShot
+import com.maverick.game.engine.entities.state.BossPhase
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.assertions.withClue
 import io.kotest.matchers.floats.plusOrMinus
@@ -21,10 +21,10 @@ import io.kotest.matchers.shouldBe
 import io.mockk.unmockkAll
 import java.util.Random
 import kotlin.math.abs
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Tier
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Action
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Director
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Frames
+import com.maverick.game.engine.entities.bosses.d1000.D1000Tier
+import com.maverick.game.engine.entities.bosses.d1000.D1000Action
+import com.maverick.game.engine.entities.bosses.d1000.D1000Director
+import com.maverick.game.engine.entities.bosses.d1000.D1000Frames
 
 private const val HOME_TILES_X = 10.75f + 3.25f
 private const val HOME_TILES_Y = 8f

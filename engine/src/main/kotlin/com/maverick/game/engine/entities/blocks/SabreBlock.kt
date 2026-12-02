@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.blocks
+package com.maverick.game.engine.entities.blocks
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Vector2
@@ -22,21 +22,21 @@ import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.damage.SelfSizeDamageNegotiator
-import com.megaman.maverick.game.damage.dmgNeg
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.decorations.FallingPiece
-import com.megaman.maverick.game.entities.explosions.Explosion
-import com.megaman.maverick.game.entities.players.PlayerSabreSlash
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.getBounds
-import com.megaman.maverick.game.world.body.getCenter
-import com.megaman.maverick.game.world.body.setEntity
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.damage.SelfSizeDamageNegotiator
+import com.maverick.game.engine.damage.dmgNeg
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.decorations.FallingPiece
+import com.maverick.game.engine.entities.explosions.Explosion
+import com.maverick.game.engine.entities.players.PlayerSabreSlash
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.getBounds
+import com.maverick.game.engine.world.body.getCenter
+import com.maverick.game.engine.world.body.setEntity
 
 class SabreBlock(services: MegaServices) : Block(services), ISpritesEntity, IDamageableEntity, ISizable {
 

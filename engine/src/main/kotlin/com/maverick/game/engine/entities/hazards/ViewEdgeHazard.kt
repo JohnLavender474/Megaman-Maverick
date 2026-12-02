@@ -1,11 +1,11 @@
-package com.megaman.maverick.game.entities.hazards
+package com.maverick.game.engine.entities.hazards
 
 import com.maverick.game.engine.damage.IDamagerEntity
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.AbstractBoss
-import com.megaman.maverick.game.entities.contracts.IHazard
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.AbstractBoss
+import com.maverick.game.engine.entities.contracts.IHazard
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
 
 class ViewEdgeHazard(services: MegaServices) : MegaGameEntity(services), IHazard, IDamagerEntity {
 

@@ -1,10 +1,10 @@
-package com.megaman.maverick.game.screens.levels.events
+package com.maverick.game.engine.screens.levels.events
 
 import com.maverick.game.engine.common.objects.Properties
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.contracts.AbstractBoss
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.contracts.AbstractBoss
 
 class BossSpawnEventHandler(private val game: MegamanMaverickGame) {
 

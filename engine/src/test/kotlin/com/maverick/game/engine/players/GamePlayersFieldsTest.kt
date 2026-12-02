@@ -1,18 +1,18 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.interfaces.IDirectional
 import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.players.PlayerSlot
-import com.megaman.maverick.game.MAX_PLAYERS
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.MegamanMaverickGameParams
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.titles.TestGameTitle
+import com.maverick.game.engine.MAX_PLAYERS
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.MegamanMaverickGameParams
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.testServices
+import com.maverick.game.engine.titles.TestGameTitle
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs

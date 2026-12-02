@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.megamanx
+package com.maverick.game.engine.entities.megamanx
 
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.extensions.gdxArrayOf
@@ -6,13 +6,13 @@ import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.entities.isAnyBehaviorActive
 import com.maverick.game.engine.entities.isBehaviorActive
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.behaviors.BehaviorType
-import com.megaman.maverick.game.players.SabreMove
-import com.megaman.maverick.game.players.SabreParams
-import com.megaman.maverick.game.players.SabreState
-import com.megaman.maverick.game.players.bodyOverGround
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.behaviors.BehaviorType
+import com.maverick.game.engine.players.SabreMove
+import com.maverick.game.engine.players.SabreParams
+import com.maverick.game.engine.players.SabreState
+import com.maverick.game.engine.players.bodyOverGround
 
 internal object MegamanXSabreMoves {
 

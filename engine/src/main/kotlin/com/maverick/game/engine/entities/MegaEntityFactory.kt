@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities
+package com.maverick.game.engine.entities
 
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.OrderedMap
@@ -7,11 +7,11 @@ import com.maverick.game.engine.common.interfaces.ArgsInitializable
 import com.maverick.game.engine.common.interfaces.Resettable
 import com.maverick.game.engine.common.objects.Pool
 import com.maverick.game.engine.common.objects.pairTo
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.blocks.Block
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.factories.GameEntityPoolCreator
-import com.megaman.maverick.game.entities.projectiles.Bullet
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.blocks.Block
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.factories.GameEntityPoolCreator
+import com.maverick.game.engine.entities.projectiles.Bullet
 import kotlin.reflect.KClass
 
 object MegaEntityFactory : ArgsInitializable<MegaServices>, Resettable {

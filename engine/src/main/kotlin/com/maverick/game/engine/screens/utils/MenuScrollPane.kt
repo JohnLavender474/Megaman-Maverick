@@ -1,12 +1,12 @@
-package com.megaman.maverick.game.screens.utils
+package com.maverick.game.engine.screens.utils
 
 import com.badlogic.gdx.assets.AssetManager
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.enums.Direction
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.drawables.fonts.MegaFontHandle
 
 /**
  * A vertical list of menu buttons that shows a maximum of [maxVisibleRows] rows at the same time. When the selected

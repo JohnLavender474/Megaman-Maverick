@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.utils.misc
+package com.maverick.game.engine.utils.misc
 
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Direction
@@ -9,11 +9,11 @@ import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.entities.direction
 import com.maverick.game.engine.entities.facing
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.contracts.targetPlayer
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.getBounds
-import com.megaman.maverick.game.world.body.isSensing
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.contracts.targetPlayer
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.getBounds
+import com.maverick.game.engine.world.body.isSensing
 
 object FacingUtils {
 

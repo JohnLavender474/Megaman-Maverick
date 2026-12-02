@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.objects.pairTo
@@ -6,11 +6,11 @@ import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.components.IGameComponent
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.locks.lock
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.locks.MegaLockGroup
-import com.megaman.maverick.game.locks.MegaLockReason
-import com.megaman.maverick.game.utils.extensions.startSmoothFollow
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.locks.MegaLockGroup
+import com.maverick.game.engine.locks.MegaLockReason
+import com.maverick.game.engine.utils.extensions.startSmoothFollow
 
 fun Direction.upSign() = when (this) {
     Direction.UP, Direction.RIGHT -> 1f

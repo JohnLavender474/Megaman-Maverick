@@ -1,12 +1,12 @@
-package com.megaman.maverick.game.screens.menus
+package com.maverick.game.engine.screens.menus
 
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.screens.menus.IMenuButton
 import com.maverick.game.engine.screens.menus.StandardMenuScreen
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.input.SystemButton
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.maverick.game.engine.input.SystemButton
 
 abstract class MegaMenuScreen(
     protected val game: MegamanMaverickGame,

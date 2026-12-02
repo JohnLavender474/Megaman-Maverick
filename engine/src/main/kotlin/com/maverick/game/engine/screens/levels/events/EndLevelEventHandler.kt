@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.levels.events
+package com.maverick.game.engine.screens.levels.events
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Vector2
@@ -26,22 +26,22 @@ import com.maverick.game.engine.locks.lock
 import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.players.forEach
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.ITextureAsset
-import com.megaman.maverick.game.assets.MusicAsset
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.screens.levels.PlayerBeamValues
-import com.megaman.maverick.game.players.weapons
-import com.megaman.maverick.game.entities.state.PlayPhase
-import com.megaman.maverick.game.entities.state.setPlayPhase
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.locks.MegaLockGroup
-import com.megaman.maverick.game.locks.MegaLockReason
-import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
-import com.megaman.maverick.game.world.body.getPositionPoint
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.assets.ITextureAsset
+import com.maverick.game.engine.assets.MusicAsset
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.screens.levels.PlayerBeamValues
+import com.maverick.game.engine.players.weapons
+import com.maverick.game.engine.entities.state.PlayPhase
+import com.maverick.game.engine.entities.state.setPlayPhase
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.locks.MegaLockGroup
+import com.maverick.game.engine.locks.MegaLockReason
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.utils.misc.DirectionPositionMapper
+import com.maverick.game.engine.world.body.getPositionPoint
 
 class EndLevelEventHandler(private val game: MegamanMaverickGame) : Initializable, Updatable, Resettable {
 

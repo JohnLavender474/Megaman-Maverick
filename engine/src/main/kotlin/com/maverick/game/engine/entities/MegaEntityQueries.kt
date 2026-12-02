@@ -1,14 +1,14 @@
-package com.megaman.maverick.game.entities
+package com.maverick.game.engine.entities
 
 import com.maverick.game.engine.damage.IDamageableEntity
 import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.contracts.AbstractHealthEntity
-import com.megaman.maverick.game.entities.contracts.IHealthEntity
-import com.megaman.maverick.game.players.MegaPlayer
-import com.megaman.maverick.game.entities.state.CameraSubjectComponent
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.contracts.AbstractHealthEntity
+import com.maverick.game.engine.entities.contracts.IHealthEntity
+import com.maverick.game.engine.players.MegaPlayer
+import com.maverick.game.engine.entities.state.CameraSubjectComponent
 import com.maverick.game.engine.camera.IFocusable
 import com.maverick.game.engine.camera.IRoomSubject
 

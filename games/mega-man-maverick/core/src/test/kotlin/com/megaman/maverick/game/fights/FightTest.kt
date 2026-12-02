@@ -8,13 +8,13 @@ import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.state.Step
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.assets.IMusicAsset
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.assets.IMusicAsset
 import com.megaman.maverick.game.assets.MaverickMusicAsset
-import com.megaman.maverick.game.entities.contracts.AbstractBoss
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.screens.levels.stats.BossHealthHandler
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.entities.contracts.AbstractBoss
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.screens.levels.stats.BossHealthHandler
+import com.maverick.game.engine.testServices
 import com.megaman.maverick.game.titles.MaverickTitle
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
@@ -25,6 +25,27 @@ import io.kotest.matchers.string.shouldContain
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import com.maverick.game.engine.fights.AwaitBossDefeatEnd
+import com.maverick.game.engine.fights.AwaitBossGone
+import com.maverick.game.engine.fights.AwaitBossReady
+import com.maverick.game.engine.fights.BossDefeatLock
+import com.maverick.game.engine.fights.ControllerOn
+import com.maverick.game.engine.fights.EndBossSpawn
+import com.maverick.game.engine.fights.Fight
+import com.maverick.game.engine.fights.FightDirector
+import com.maverick.game.engine.fights.FightLease
+import com.maverick.game.engine.fights.FightPlan
+import com.maverick.game.engine.fights.FightPlans
+import com.maverick.game.engine.fights.FightRule
+import com.maverick.game.engine.fights.FillBossHealthBar
+import com.maverick.game.engine.fights.HideBossHealthBar
+import com.maverick.game.engine.fights.HoldWorld
+import com.maverick.game.engine.fights.LevelVictory
+import com.maverick.game.engine.fights.MissingFightPlanException
+import com.maverick.game.engine.fights.NotifyListenersOfBossDefeat
+import com.maverick.game.engine.fights.ReleaseWorld
+import com.maverick.game.engine.fights.StartBossFight
+import com.maverick.game.engine.fights.UnlockGate
 
 private const val DELTA = 0.1f
 

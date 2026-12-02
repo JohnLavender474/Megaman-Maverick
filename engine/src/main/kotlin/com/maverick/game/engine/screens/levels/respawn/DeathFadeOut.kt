@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.levels.respawn
+package com.maverick.game.engine.screens.levels.respawn
 
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.maverick.game.engine.common.GameLogger
@@ -10,12 +10,12 @@ import com.maverick.game.engine.common.interfaces.Updatable
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.drawables.IDrawable
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.screens.utils.Fade
-import com.megaman.maverick.game.screens.utils.Fade.FadeType
-import com.megaman.maverick.game.utils.extensions.toGameRectangle
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.screens.utils.Fade
+import com.maverick.game.engine.screens.utils.Fade.FadeType
+import com.maverick.game.engine.utils.extensions.toGameRectangle
 
 class DeathFadeOut(private val game: MegamanMaverickGame) : Initializable, Updatable, Resettable, IDrawable<Batch> {
 

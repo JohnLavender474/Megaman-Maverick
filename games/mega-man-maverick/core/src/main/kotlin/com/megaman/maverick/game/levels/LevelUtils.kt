@@ -1,6 +1,6 @@
 package com.megaman.maverick.game.levels
 
-import com.megaman.maverick.game.state.GameState
+import com.maverick.game.engine.state.GameState
 
 object LevelUtils {
 

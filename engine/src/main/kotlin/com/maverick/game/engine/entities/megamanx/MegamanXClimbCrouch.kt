@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.megamanx
+package com.maverick.game.engine.entities.megamanx
 
 import com.maverick.game.engine.behaviors.AbstractBehaviorImpl
 import com.maverick.game.engine.behaviors.IBehavior
@@ -7,21 +7,21 @@ import com.maverick.game.engine.entities.input
 import com.maverick.game.engine.entities.isAnyBehaviorActive
 import com.maverick.game.engine.locks.lock
 import com.maverick.game.engine.locks.unlock
-import com.megaman.maverick.game.behaviors.BehaviorType
-import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.entities.state.inPlay
-import com.megaman.maverick.game.entities.state.running
-import com.megaman.maverick.game.entities.state.teleporting
-import com.megaman.maverick.game.locks.MegaLockGroup
-import com.megaman.maverick.game.locks.MegaLockReason
-import com.megaman.maverick.game.players.ClimbEntry
-import com.megaman.maverick.game.players.ClimbParams
-import com.megaman.maverick.game.players.bodyOverGround
-import com.megaman.maverick.game.players.playerCanMove
-import com.megaman.maverick.game.players.playerClimbBehavior
-import com.megaman.maverick.game.players.setSideSpeed
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.isSensing
+import com.maverick.game.engine.behaviors.BehaviorType
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.maverick.game.engine.entities.state.inPlay
+import com.maverick.game.engine.entities.state.running
+import com.maverick.game.engine.entities.state.teleporting
+import com.maverick.game.engine.locks.MegaLockGroup
+import com.maverick.game.engine.locks.MegaLockReason
+import com.maverick.game.engine.players.ClimbEntry
+import com.maverick.game.engine.players.ClimbParams
+import com.maverick.game.engine.players.bodyOverGround
+import com.maverick.game.engine.players.playerCanMove
+import com.maverick.game.engine.players.playerClimbBehavior
+import com.maverick.game.engine.players.setSideSpeed
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.isSensing
 
 internal enum class LadderPose { CLIMB_DOWN, CLIMB_OVER }
 

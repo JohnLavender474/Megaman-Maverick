@@ -1,15 +1,15 @@
-package com.megaman.maverick.game.smoketests
+package com.maverick.game.engine.smoketests
 
 import com.maverick.game.engine.common.extensions.getTextureAtlas
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.CORE_ENTITY_CLASS_SCAN
-import com.megaman.maverick.game.entities.ClassKey
-import com.megaman.maverick.game.entities.EntityKey
-import com.megaman.maverick.game.entities.EntityClassScan
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.contracts.AbstractBoss
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.state.TagsComponent
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.entities.CORE_ENTITY_CLASS_SCAN
+import com.maverick.game.engine.entities.ClassKey
+import com.maverick.game.engine.entities.EntityKey
+import com.maverick.game.engine.entities.EntityClassScan
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.contracts.AbstractBoss
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.state.TagsComponent
 import io.kotest.assertions.fail
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.Order

@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.levels.camera
+package com.maverick.game.engine.screens.levels.camera
 
 import com.maverick.game.engine.camera.CameraRoomBounds
 import com.maverick.game.engine.camera.IRoomSubject
@@ -18,13 +18,13 @@ import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.players.playerSlot
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.blocks.CameraEdgeBlock
-import com.megaman.maverick.game.entities.state.CameraSubjectComponent
-import com.megaman.maverick.game.players.MegaPlayers
-import com.megaman.maverick.game.players.TestHealthPlayer
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.blocks.CameraEdgeBlock
+import com.maverick.game.engine.entities.state.CameraSubjectComponent
+import com.maverick.game.engine.players.MegaPlayers
+import com.maverick.game.engine.players.TestHealthPlayer
+import com.maverick.game.engine.testServices
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.clearMocks

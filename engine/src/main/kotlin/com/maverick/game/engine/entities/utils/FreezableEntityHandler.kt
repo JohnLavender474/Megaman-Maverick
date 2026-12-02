@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.utils
+package com.maverick.game.engine.entities.utils
 
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.interfaces.Updatable
@@ -7,13 +7,13 @@ import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.entities.contracts.IBodyEntity
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.entities.blocks.ShieldEntity
-import com.megaman.maverick.game.entities.contracts.*
-import com.megaman.maverick.game.entities.explosions.IceShard
-import com.megaman.maverick.game.world.body.getBounds
-import com.megaman.maverick.game.world.body.getCenter
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.entities.blocks.ShieldEntity
+import com.maverick.game.engine.entities.contracts.*
+import com.maverick.game.engine.entities.explosions.IceShard
+import com.maverick.game.engine.world.body.getBounds
+import com.maverick.game.engine.world.body.getCenter
 
 class FreezableEntityHandler<T>(
     private val entity: T,

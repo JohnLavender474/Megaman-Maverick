@@ -1,6 +1,6 @@
-package com.megaman.maverick.game.entities.state
+package com.maverick.game.engine.entities.state
 
-import com.megaman.maverick.game.weapons.WeaponWindup
+import com.maverick.game.engine.weapons.WeaponWindup
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 

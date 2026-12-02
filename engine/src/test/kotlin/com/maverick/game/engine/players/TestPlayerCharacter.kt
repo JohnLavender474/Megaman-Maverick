@@ -1,9 +1,9 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.OrderedMap
-import com.megaman.maverick.game.MegaServices
+import com.maverick.game.engine.MegaServices
 
 class TestPlayerCharacter(override val name: String) : IPlayerCharacter {
 

@@ -1,8 +1,8 @@
-package com.megaman.maverick.game.state
+package com.maverick.game.engine.state
 
-import com.megaman.maverick.game.state.MegaEnhancement.Companion.BOSS_DAMAGE_INCREASE_SCALAR
-import com.megaman.maverick.game.state.MegaEnhancement.Companion.ENEMY_DAMAGE_INCREASE_SCALAR
-import com.megaman.maverick.game.state.MegaEnhancement.Companion.MEGAMAN_DAMAGE_INCREASE_SCALAR
+import com.maverick.game.engine.state.MegaEnhancement.Companion.BOSS_DAMAGE_INCREASE_SCALAR
+import com.maverick.game.engine.state.MegaEnhancement.Companion.ENEMY_DAMAGE_INCREASE_SCALAR
+import com.maverick.game.engine.state.MegaEnhancement.Companion.MEGAMAN_DAMAGE_INCREASE_SCALAR
 import kotlin.math.ceil
 
 

@@ -1,8 +1,8 @@
 package com.megaman.lostmemories.assets
 
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.megaman.maverick.game.assets.ITextureAsset
-import com.megaman.maverick.game.assets.TEXTURE_ASSET_PREFIX
+import com.maverick.game.engine.assets.ITextureAsset
+import com.maverick.game.engine.assets.TEXTURE_ASSET_PREFIX
 
 enum class LostMemoriesTextureAsset(src: String) : ITextureAsset {
     HAZARDS_1("Hazards1.txt"),

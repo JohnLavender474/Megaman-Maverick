@@ -4,19 +4,19 @@ import com.maverick.game.engine.common.enums.Speed
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.entities.isBehaviorActive
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.behaviors.BehaviorType
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.decorations.UnderWaterBubble
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.behaviors.BehaviorType
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.decorations.UnderWaterBubble
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
-import com.megaman.maverick.game.weapons.TrailWhileFiring
+import com.maverick.game.engine.weapons.TrailWhileFiring
 import com.megaman.maverick.game.entities.megaman.sprites.MegamanTrailSpriteV2
-import com.megaman.maverick.game.entities.state.BubbleEmitterComponent
-import com.megaman.maverick.game.entities.state.TrailSpriteComponent
-import com.megaman.maverick.game.entities.utils.isHeadUnderWater
-import com.megaman.maverick.game.world.body.getCenter
+import com.maverick.game.engine.entities.state.BubbleEmitterComponent
+import com.maverick.game.engine.entities.state.TrailSpriteComponent
+import com.maverick.game.engine.entities.utils.isHeadUnderWater
+import com.maverick.game.engine.world.body.getCenter
 import com.megaman.maverick.game.entities.megaman.weapons.currentLook
 
 internal fun Megaman.defineBubbleEmitterComponent() = BubbleEmitterComponent(

@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.input
+package com.maverick.game.engine.input
 
 import com.maverick.game.engine.input.InputFrame
 import com.maverick.game.engine.players.PlayerSlot

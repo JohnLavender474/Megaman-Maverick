@@ -7,13 +7,13 @@ import com.maverick.game.engine.controller.buttons.ButtonStatus
 import com.maverick.game.engine.entities.input
 import com.maverick.game.engine.entities.isAnyBehaviorActive
 import com.maverick.game.engine.entities.isBehaviorActive
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.behaviors.BehaviorType
-import com.megaman.maverick.game.controllers.MegaControllerButton
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.behaviors.BehaviorType
+import com.maverick.game.engine.controllers.MegaControllerButton
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.constants.*
-import com.megaman.maverick.game.entities.state.inPlay
-import com.megaman.maverick.game.entities.state.teleporting
+import com.maverick.game.engine.entities.state.inPlay
+import com.maverick.game.engine.entities.state.teleporting
 
 internal fun Megaman.jetpackBehavior(): IBehavior {
     return object : AbstractBehaviorImpl() {

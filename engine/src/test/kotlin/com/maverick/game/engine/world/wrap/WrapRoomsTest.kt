@@ -1,12 +1,12 @@
-package com.megaman.maverick.game.world.wrap
+package com.maverick.game.engine.world.wrap
 
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.shapes.GameRectangle
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.levels.LevelState
-import com.megaman.maverick.game.titles.TestGameTitle
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.levels.LevelState
+import com.maverick.game.engine.titles.TestGameTitle
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.nulls.shouldBeNull

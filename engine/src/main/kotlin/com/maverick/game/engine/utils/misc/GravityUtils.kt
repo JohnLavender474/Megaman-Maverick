@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.utils.misc
+package com.maverick.game.engine.utils.misc
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.enums.Direction

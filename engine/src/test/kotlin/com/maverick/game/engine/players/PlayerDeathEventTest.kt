@@ -1,15 +1,15 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.players.PlayerSlot
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.entities.state.PlayPhase
-import com.megaman.maverick.game.entities.state.setPlayPhase
-import com.megaman.maverick.game.events.PlayerEventKeys
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.entities.state.PlayPhase
+import com.maverick.game.engine.entities.state.setPlayPhase
+import com.maverick.game.engine.events.PlayerEventKeys
+import com.maverick.game.engine.testServices
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 

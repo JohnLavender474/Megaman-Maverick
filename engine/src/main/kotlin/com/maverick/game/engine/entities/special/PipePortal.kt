@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.special
+package com.maverick.game.engine.entities.special
 
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.audio.AudioComponent
@@ -22,28 +22,28 @@ import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.ITeleporterEntity
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.feetFixture
-import com.megaman.maverick.game.entities.headFixture
-import com.megaman.maverick.game.entities.leftSideFixture
-import com.megaman.maverick.game.entities.rightSideFixture
-import com.megaman.maverick.game.entities.state.TeleportableComponent
-import com.megaman.maverick.game.entities.state.beginTeleport
-import com.megaman.maverick.game.entities.state.endTeleport
-import com.megaman.maverick.game.entities.state.teleporter
-import com.megaman.maverick.game.entities.utils.DrawableShapesComponentBuilder
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.players.asPlayer
-import com.megaman.maverick.game.utils.extensions.startSmoothFollow
-import com.megaman.maverick.game.utils.extensions.stopSmoothFollow
-import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.ITeleporterEntity
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.feetFixture
+import com.maverick.game.engine.entities.headFixture
+import com.maverick.game.engine.entities.leftSideFixture
+import com.maverick.game.engine.entities.rightSideFixture
+import com.maverick.game.engine.entities.state.TeleportableComponent
+import com.maverick.game.engine.entities.state.beginTeleport
+import com.maverick.game.engine.entities.state.endTeleport
+import com.maverick.game.engine.entities.state.teleporter
+import com.maverick.game.engine.entities.utils.DrawableShapesComponentBuilder
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.players.asPlayer
+import com.maverick.game.engine.utils.extensions.startSmoothFollow
+import com.maverick.game.engine.utils.extensions.stopSmoothFollow
+import com.maverick.game.engine.utils.misc.DirectionPositionMapper
+import com.maverick.game.engine.world.body.*
 
 class PipePortal(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ITeleporterEntity, IAudioEntity,
     IEventListener, IDirectional {

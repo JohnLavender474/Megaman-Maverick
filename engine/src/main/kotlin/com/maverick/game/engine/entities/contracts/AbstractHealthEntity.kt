@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.contracts
+package com.maverick.game.engine.entities.contracts
 
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
@@ -9,11 +9,11 @@ import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.points.Points
 import com.maverick.game.engine.points.PointsComponent
 import com.maverick.game.engine.updatables.UpdatablesComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.damage.DamageNegotiation
-import com.megaman.maverick.game.damage.IDamageNegotiator
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.damage.DamageNegotiation
+import com.maverick.game.engine.damage.IDamageNegotiator
 import kotlin.reflect.KClass
 
 abstract class AbstractHealthEntity(

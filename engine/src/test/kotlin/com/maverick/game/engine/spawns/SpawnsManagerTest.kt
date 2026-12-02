@@ -1,8 +1,8 @@
-package com.megaman.maverick.game.spawns
+package com.maverick.game.engine.spawns
 
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.objects.Properties
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.mockk

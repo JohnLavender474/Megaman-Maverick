@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.levels.camera
+package com.maverick.game.engine.screens.levels.camera
 
 import com.badlogic.gdx.maps.MapLayer
 import com.badlogic.gdx.maps.objects.RectangleMapObject
@@ -12,9 +12,9 @@ import com.maverick.game.engine.camera.IFocusable
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.shapes.GameRectangle
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.screens.levels.tiled.layers.CameraSectionsLayerBuilder
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.screens.levels.tiled.layers.CameraSectionsLayerBuilder
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 

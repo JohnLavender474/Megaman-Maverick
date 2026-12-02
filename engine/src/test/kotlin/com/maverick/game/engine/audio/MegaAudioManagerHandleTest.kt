@@ -1,11 +1,11 @@
-package com.megaman.maverick.game.audio
+package com.maverick.game.engine.audio
 
 import com.badlogic.gdx.audio.Music
 import com.badlogic.gdx.audio.Sound
 import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.audio.SoundRequest
-import com.megaman.maverick.game.assets.IMusicAsset
-import com.megaman.maverick.game.assets.ISoundAsset
+import com.maverick.game.engine.assets.IMusicAsset
+import com.maverick.game.engine.assets.ISoundAsset
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe

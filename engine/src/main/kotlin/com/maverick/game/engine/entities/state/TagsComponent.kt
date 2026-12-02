@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.state
+package com.maverick.game.engine.entities.state
 
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectSet

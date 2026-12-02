@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.enums.Position
@@ -6,10 +6,10 @@ import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.locks.clearLocks
-import com.megaman.maverick.game.difficulty.DifficultyMode
-import com.megaman.maverick.game.state.MegaEnhancement
-import com.megaman.maverick.game.events.PlayerEventKeys
-import com.megaman.maverick.game.utils.extensions.stopSmoothFollow
+import com.maverick.game.engine.difficulty.DifficultyMode
+import com.maverick.game.engine.state.MegaEnhancement
+import com.maverick.game.engine.events.PlayerEventKeys
+import com.maverick.game.engine.utils.extensions.stopSmoothFollow
 import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.audio.AudioComponent
 import com.maverick.game.engine.behaviors.BehaviorsComponent
@@ -36,26 +36,26 @@ import com.maverick.game.engine.locks.unlock
 import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.points.PointsComponent
 import com.maverick.game.engine.world.body.BodyComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.behaviors.BehaviorType
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.AbstractHealthEntity
-import com.megaman.maverick.game.entities.explosions.ExplosionOrb
-import com.megaman.maverick.game.entities.explosions.IceShard
-import com.megaman.maverick.game.state.MegaHeartTank
-import com.megaman.maverick.game.entities.state.*
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.events.RoomTransitionEventKeys
-import com.megaman.maverick.game.locks.MegaLockGroup
-import com.megaman.maverick.game.locks.MegaLockReason
-import com.megaman.maverick.game.locks.behaviorsLockHook
-import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
-import com.megaman.maverick.game.world.body.getBounds
-import com.megaman.maverick.game.world.body.getCenter
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.behaviors.BehaviorType
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.AbstractHealthEntity
+import com.maverick.game.engine.entities.explosions.ExplosionOrb
+import com.maverick.game.engine.entities.explosions.IceShard
+import com.maverick.game.engine.state.MegaHeartTank
+import com.maverick.game.engine.entities.state.*
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.events.RoomTransitionEventKeys
+import com.maverick.game.engine.locks.MegaLockGroup
+import com.maverick.game.engine.locks.MegaLockReason
+import com.maverick.game.engine.locks.behaviorsLockHook
+import com.maverick.game.engine.utils.extensions.getPositionPoint
+import com.maverick.game.engine.utils.misc.DirectionPositionMapper
+import com.maverick.game.engine.world.body.getBounds
+import com.maverick.game.engine.world.body.getCenter
 
 abstract class MegaPlayer(services: MegaServices) : AbstractHealthEntity(services), IPlayer, IBodyEntity, IFaceable,
     IDirectional, IEventListener, IAudioEntity {

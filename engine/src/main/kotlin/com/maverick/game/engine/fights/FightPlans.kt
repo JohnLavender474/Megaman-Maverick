@@ -1,13 +1,13 @@
-package com.megaman.maverick.game.fights
+package com.maverick.game.engine.fights
 
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.state.Step
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.assets.IMusicAsset
-import com.megaman.maverick.game.assets.MusicAsset
-import com.megaman.maverick.game.entities.bosses.D1000
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.assets.IMusicAsset
+import com.maverick.game.engine.assets.MusicAsset
+import com.maverick.game.engine.entities.bosses.D1000
 
 object FightPlans {
 

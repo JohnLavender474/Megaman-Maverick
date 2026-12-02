@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.maverick.game.engine.common.enums.Size
 import com.maverick.game.engine.common.extensions.objectMapOf
@@ -6,22 +6,22 @@ import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.interfaces.ISizable
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.damage.IDamagerEntity
-import com.megaman.maverick.game.damage.IDamageNegotiator
-import com.megaman.maverick.game.damage.dmgNeg
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.bosses.D1000
-import com.megaman.maverick.game.entities.bosses.D1000Core
-import com.megaman.maverick.game.entities.contracts.IHazard
-import com.megaman.maverick.game.entities.contracts.IOwnable
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.enemies.HoverGunner
-import com.megaman.maverick.game.entities.enemies.Junkroid
-import com.megaman.maverick.game.entities.enemies.MetaDridler
-import com.megaman.maverick.game.entities.enemies.MetaWheelF
-import com.megaman.maverick.game.entities.hazards.D1000CeilingDebris
-import com.megaman.maverick.game.entities.projectiles.D1000Bomb
-import com.megaman.maverick.game.entities.projectiles.EnemyShot
-import com.megaman.maverick.game.entities.state.tags
+import com.maverick.game.engine.damage.IDamageNegotiator
+import com.maverick.game.engine.damage.dmgNeg
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.bosses.D1000
+import com.maverick.game.engine.entities.bosses.D1000Core
+import com.maverick.game.engine.entities.contracts.IHazard
+import com.maverick.game.engine.entities.contracts.IOwnable
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.enemies.HoverGunner
+import com.maverick.game.engine.entities.enemies.Junkroid
+import com.maverick.game.engine.entities.enemies.MetaDridler
+import com.maverick.game.engine.entities.enemies.MetaWheelF
+import com.maverick.game.engine.entities.hazards.D1000CeilingDebris
+import com.maverick.game.engine.entities.projectiles.D1000Bomb
+import com.maverick.game.engine.entities.projectiles.EnemyShot
+import com.maverick.game.engine.entities.state.tags
 
 // TODO: a player class cannot give its own entries yet; item 081 branch 081b adds an overrides parameter, with X as
 //  its first caller

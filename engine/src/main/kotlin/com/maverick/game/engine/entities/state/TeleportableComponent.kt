@@ -1,7 +1,7 @@
-package com.megaman.maverick.game.entities.state
+package com.maverick.game.engine.entities.state
 
 import com.maverick.game.engine.components.IGameComponent
-import com.megaman.maverick.game.entities.contracts.ITeleporterEntity
+import com.maverick.game.engine.entities.contracts.ITeleporterEntity
 
 class TeleportableComponent(
     var teleporter: ITeleporterEntity? = null,

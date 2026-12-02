@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.levels.camera
+package com.maverick.game.engine.screens.levels.camera
 
 import com.badlogic.gdx.graphics.Camera
 import com.badlogic.gdx.graphics.Color
@@ -20,19 +20,19 @@ import com.maverick.game.engine.locks.lock
 import com.maverick.game.engine.locks.unlock
 import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.players.forEach
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.blocks.CameraEdgeBlock
-import com.megaman.maverick.game.entities.depleteHealth
-import com.megaman.maverick.game.entities.hazards.ViewEdgeHazard
-import com.megaman.maverick.game.locks.MegaLockGroup
-import com.megaman.maverick.game.locks.MegaLockReason
-import com.megaman.maverick.game.players.MegaPlayers
-import com.megaman.maverick.game.state.ViewEdgeRule
-import com.megaman.maverick.game.state.ViewEdgeRules
-import com.megaman.maverick.game.world.body.getBounds
-import com.megaman.maverick.game.world.body.getCenter
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.blocks.CameraEdgeBlock
+import com.maverick.game.engine.entities.depleteHealth
+import com.maverick.game.engine.entities.hazards.ViewEdgeHazard
+import com.maverick.game.engine.locks.MegaLockGroup
+import com.maverick.game.engine.locks.MegaLockReason
+import com.maverick.game.engine.players.MegaPlayers
+import com.maverick.game.engine.state.ViewEdgeRule
+import com.maverick.game.engine.state.ViewEdgeRules
+import com.maverick.game.engine.world.body.getBounds
+import com.maverick.game.engine.world.body.getCenter
 
 fun viewEdgeInsideRoom(viewCenter: Vector3, viewWidth: Float, viewHeight: Float, room: Rectangle, edge: Direction):
     Float? {

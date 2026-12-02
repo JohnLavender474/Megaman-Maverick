@@ -1,8 +1,8 @@
-package com.megaman.maverick.game.entities.contracts
+package com.maverick.game.engine.entities.contracts
 
 import com.maverick.game.engine.entities.contracts.IPointsEntity
 import com.maverick.game.engine.points.Points
-import com.megaman.maverick.game.ConstKeys
+import com.maverick.game.engine.ConstKeys
 
 interface IHealthEntity : IPointsEntity {
 

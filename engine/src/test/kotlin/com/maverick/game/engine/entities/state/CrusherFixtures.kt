@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.state
+package com.maverick.game.engine.entities.state
 
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.IGameEntity
@@ -6,8 +6,8 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.world.body.FixtureType
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.world.body.FixtureType
 import io.mockk.every
 import io.mockk.mockk
 

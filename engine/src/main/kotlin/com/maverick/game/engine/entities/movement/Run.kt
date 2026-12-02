@@ -1,12 +1,12 @@
-package com.megaman.maverick.game.entities.movement
+package com.maverick.game.engine.entities.movement
 
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.world.body.Body
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.entities.state.RunComponent
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.isSensing
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.entities.state.RunComponent
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.isSensing
 import kotlin.math.abs
 
 class RunParams(

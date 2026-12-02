@@ -1,10 +1,10 @@
 package com.megaman.maverick.game.entities.megaman
 
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.testServices
 import com.maverick.game.engine.GameEngine
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.behaviors.BehaviorType
-import com.megaman.maverick.game.state.GameState
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.behaviors.BehaviorType
+import com.maverick.game.engine.state.GameState
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldNotBeSameInstanceAs

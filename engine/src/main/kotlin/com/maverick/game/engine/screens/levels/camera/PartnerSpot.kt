@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.levels.camera
+package com.maverick.game.engine.screens.levels.camera
 
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.math.Vector3
@@ -9,11 +9,11 @@ import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.facing
 import com.maverick.game.engine.entities.isBehaviorActive
 import com.maverick.game.engine.players.IPlayer
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.behaviors.BehaviorType
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.getCenter
-import com.megaman.maverick.game.world.body.isSensing
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.behaviors.BehaviorType
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.getCenter
+import com.maverick.game.engine.world.body.isSensing
 
 class PartnerSpot(private val spots: WarpSpotTest, private val view: CameraView, private val viewCenter: Vector3) {
 

@@ -4,7 +4,7 @@ import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.orderedMapOf
 import com.maverick.game.engine.common.objects.pairTo
-import com.megaman.maverick.game.animations.AnimationDef
+import com.maverick.game.engine.animations.AnimationDef
 
 object MegamanAnimationDefs {
 

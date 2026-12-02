@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.utils
+package com.maverick.game.engine.entities.utils
 
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.common.shapes.GameRectangle
@@ -8,14 +8,14 @@ import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
 import com.maverick.game.engine.world.container.SimpleGridWorldContainer
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.world.body.BodyLabel
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.addBodyLabel
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.testServices
+import com.maverick.game.engine.world.body.BodyLabel
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.addBodyLabel
 
 class GroundTestOwner(services: MegaServices, x: Float, y: Float) : MegaGameEntity(services), IBodyEntity {
 

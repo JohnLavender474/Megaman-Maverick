@@ -1,9 +1,9 @@
-package com.megaman.maverick.game.entities
+package com.maverick.game.engine.entities
 
-import com.megaman.maverick.game.assets.TitleAssets
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.items.Item
-import com.megaman.maverick.game.entities.items.ItemDef
+import com.maverick.game.engine.assets.TitleAssets
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.items.Item
+import com.maverick.game.engine.entities.items.ItemDef
 import java.io.File
 import java.lang.reflect.Modifier
 import java.util.zip.ZipFile

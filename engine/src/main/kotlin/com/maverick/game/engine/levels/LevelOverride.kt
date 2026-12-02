@@ -1,7 +1,7 @@
-package com.megaman.maverick.game.levels
+package com.maverick.game.engine.levels
 
-import com.megaman.maverick.game.difficulty.DifficultyMode
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.difficulty.DifficultyMode
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
 
 /**
  * The player state and the spawn rules that a level replaces when it starts. When applied, the player's current

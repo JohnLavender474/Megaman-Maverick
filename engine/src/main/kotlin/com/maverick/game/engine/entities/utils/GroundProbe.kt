@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.utils
+package com.maverick.game.engine.entities.utils
 
 import com.badlogic.gdx.math.MathUtils
 import com.maverick.game.engine.common.enums.Direction
@@ -10,13 +10,13 @@ import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.IBody
 import com.maverick.game.engine.world.body.IFixture
 import com.maverick.game.engine.world.container.IWorldContainer
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.levels.LevelState
-import com.megaman.maverick.game.world.body.BodyLabel
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.getBlockFilters
-import com.megaman.maverick.game.world.body.getEntity
-import com.megaman.maverick.game.world.body.hasBodyLabel
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.levels.LevelState
+import com.maverick.game.engine.world.body.BodyLabel
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.getBlockFilters
+import com.maverick.game.engine.world.body.getEntity
+import com.maverick.game.engine.world.body.hasBodyLabel
 
 enum class GroundAhead { FLOOR, SAFE_DROP, PIT, WALL }
 

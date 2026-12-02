@@ -1,12 +1,12 @@
-package com.megaman.maverick.game.screens.levels.spawns
+package com.maverick.game.engine.screens.levels.spawns
 
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.players.PlayerSlot
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
 
 fun slotSpawnProps(slot: PlayerSlot, spawnProps: Properties): Properties {
     val props = Properties()

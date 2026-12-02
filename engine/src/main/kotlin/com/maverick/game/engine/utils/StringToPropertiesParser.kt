@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.utils
+package com.maverick.game.engine.utils
 
 import com.maverick.game.engine.common.objects.Properties
 

@@ -1,13 +1,13 @@
-package com.megaman.maverick.game.entities.bosses
+package com.maverick.game.engine.entities.bosses
 
-import com.megaman.maverick.game.entities.megamanx.MegamanXValues
+import com.maverick.game.engine.entities.megamanx.MegamanXValues
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
 import kotlin.math.sqrt
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Escape
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Moves
-import com.megaman.maverick.game.entities.bosses.d1000.D1000XMoves
+import com.maverick.game.engine.entities.bosses.d1000.D1000Escape
+import com.maverick.game.engine.entities.bosses.d1000.D1000Moves
+import com.maverick.game.engine.entities.bosses.d1000.D1000XMoves
 
 private const val T = RIG_PPM
 private const val WIDTH = 10f * T

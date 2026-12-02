@@ -1,20 +1,20 @@
-package com.megaman.maverick.game
+package com.maverick.game.engine
 
-import com.megaman.maverick.game.difficulty.DifficultyMode
-import com.megaman.maverick.game.state.MegaHealthTank
-import com.megaman.maverick.game.state.MegaHeartTank
+import com.maverick.game.engine.difficulty.DifficultyMode
+import com.maverick.game.engine.state.MegaHealthTank
+import com.maverick.game.engine.state.MegaHeartTank
 import com.badlogic.gdx.utils.Array as GdxArray
 import com.badlogic.gdx.utils.ObjectSet
-import com.megaman.maverick.game.weapons.WeaponDef
-import com.megaman.maverick.game.levels.LevelDefinition
-import com.megaman.maverick.game.players.IPlayerCharacter
-import com.megaman.maverick.game.titles.IGameTitle
-import com.megaman.maverick.game.players.bots.BotKind
-import com.megaman.maverick.game.screens.CoreScreenKeys
-import com.megaman.maverick.game.state.GameMode
-import com.megaman.maverick.game.state.SessionRules
-import com.megaman.maverick.game.state.ViewEdgeRule
-import com.megaman.maverick.game.state.ViewEdgeRules
+import com.maverick.game.engine.weapons.WeaponDef
+import com.maverick.game.engine.levels.LevelDefinition
+import com.maverick.game.engine.players.IPlayerCharacter
+import com.maverick.game.engine.titles.IGameTitle
+import com.maverick.game.engine.players.bots.BotKind
+import com.maverick.game.engine.screens.CoreScreenKeys
+import com.maverick.game.engine.state.GameMode
+import com.maverick.game.engine.state.SessionRules
+import com.maverick.game.engine.state.ViewEdgeRule
+import com.maverick.game.engine.state.ViewEdgeRules
 
 sealed interface LaunchStart {
 

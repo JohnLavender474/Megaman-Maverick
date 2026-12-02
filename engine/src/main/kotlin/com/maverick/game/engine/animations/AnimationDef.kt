@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.animations
+package com.maverick.game.engine.animations
 
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.extensions.gdxFilledArrayOf

@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.utils.interfaces
+package com.maverick.game.engine.utils.interfaces
 
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 

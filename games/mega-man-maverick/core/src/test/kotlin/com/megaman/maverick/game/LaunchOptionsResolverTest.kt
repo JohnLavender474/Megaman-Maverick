@@ -1,19 +1,22 @@
 package com.megaman.maverick.game
 
-import com.megaman.maverick.game.difficulty.DifficultyMode
-import com.megaman.maverick.game.state.MegaHealthTank
-import com.megaman.maverick.game.state.MegaHeartTank
+import com.maverick.game.engine.difficulty.DifficultyMode
+import com.maverick.game.engine.state.MegaHealthTank
+import com.maverick.game.engine.state.MegaHeartTank
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.screens.ScreenEnum
 import com.megaman.maverick.game.titles.MaverickTitle
-import com.megaman.maverick.game.state.GameMode
-import com.megaman.maverick.game.state.ViewEdgeRule
-import com.megaman.maverick.game.state.ViewEdgeRules
+import com.maverick.game.engine.state.GameMode
+import com.maverick.game.engine.state.ViewEdgeRule
+import com.maverick.game.engine.state.ViewEdgeRules
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
-import com.megaman.maverick.game.players.bots.BotKind
+import com.maverick.game.engine.players.bots.BotKind
+import com.maverick.game.engine.LaunchOptions
+import com.maverick.game.engine.LaunchStart
+import com.maverick.game.engine.resolveLaunchOptions
 
 class LaunchOptionsResolverTest : DescribeSpec({
 

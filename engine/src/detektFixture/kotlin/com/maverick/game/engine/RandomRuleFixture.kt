@@ -1,4 +1,4 @@
-package com.megaman.maverick.game
+package com.maverick.game.engine
 
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.MathUtils.random

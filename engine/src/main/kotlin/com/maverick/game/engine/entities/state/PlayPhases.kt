@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.state
+package com.maverick.game.engine.entities.state
 
 import com.maverick.game.engine.components.require
 import com.maverick.game.engine.entities.IGameEntity

@@ -1,6 +1,6 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
-import com.megaman.maverick.game.MegaServices
+import com.maverick.game.engine.MegaServices
 
 interface IPlayerCharacter {
 

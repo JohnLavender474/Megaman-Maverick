@@ -1,6 +1,8 @@
 package com.megaman.maverick.game.assets
 
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
+import com.maverick.game.engine.assets.ITextureAsset
+import com.maverick.game.engine.assets.TEXTURE_ASSET_PREFIX
 
 enum class MaverickTextureAsset(src: String) : ITextureAsset {
     HAZARDS_1("Hazards1.txt"),

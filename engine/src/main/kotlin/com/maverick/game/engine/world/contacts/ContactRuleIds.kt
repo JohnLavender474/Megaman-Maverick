@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.world.contacts
+package com.maverick.game.engine.world.contacts
 
 object ContactRuleIds {
 

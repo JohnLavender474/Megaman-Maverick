@@ -1,27 +1,27 @@
-package com.megaman.maverick.game.entities.megamanx
+package com.maverick.game.engine.entities.megamanx
 
 import com.maverick.game.engine.common.enums.Direction
-import com.megaman.maverick.game.players.SabreState
+import com.maverick.game.engine.players.SabreState
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.components.require
 import com.maverick.game.engine.controller.ControllerComponent
 import com.maverick.game.engine.controller.buttons.ButtonActuator
 import com.maverick.game.engine.entities.input
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.entities.explosions.IceShard
-import com.megaman.maverick.game.entities.state.*
-import com.megaman.maverick.game.players.bodyOverGround
-import com.megaman.maverick.game.players.playerCanMove
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.getCenter
-import com.megaman.maverick.game.world.body.isSensing
-import com.megaman.maverick.game.players.isRunSidePressed
-import com.megaman.maverick.game.players.runButton
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.maverick.game.engine.entities.explosions.IceShard
+import com.maverick.game.engine.entities.state.*
+import com.maverick.game.engine.players.bodyOverGround
+import com.maverick.game.engine.players.playerCanMove
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.getCenter
+import com.maverick.game.engine.world.body.isSensing
+import com.maverick.game.engine.players.isRunSidePressed
+import com.maverick.game.engine.players.runButton
 import com.maverick.game.engine.entities.isAnyBehaviorActive
 import com.maverick.game.engine.entities.isBehaviorActive
-import com.megaman.maverick.game.behaviors.BehaviorType
+import com.maverick.game.engine.behaviors.BehaviorType
 
 internal fun MegamanX.run(delta: Float, side: Facing) {
     val runState = require(RunComponent::class)

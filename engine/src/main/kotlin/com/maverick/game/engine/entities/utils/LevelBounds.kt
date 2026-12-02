@@ -1,9 +1,9 @@
-package com.megaman.maverick.game.entities.utils
+package com.maverick.game.engine.entities.utils
 
 import com.maverick.game.engine.entities.contracts.IBodyEntity
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.levels.LevelState
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.levels.LevelState
 
 fun IBodyEntity.isOutsideLevel(levelState: LevelState, offsetX: Float, offsetY: Float) =
     body.getX() < -offsetX * ConstVals.PPM || body.getY() < -offsetY * ConstVals.PPM ||

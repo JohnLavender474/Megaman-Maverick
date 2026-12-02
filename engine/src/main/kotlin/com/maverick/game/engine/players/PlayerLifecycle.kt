@@ -1,7 +1,7 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.maverick.game.engine.common.GameLogger
-import com.megaman.maverick.game.entities.utils.isOutsideLevel
+import com.maverick.game.engine.entities.utils.isOutsideLevel
 
 private const val TAG = "PlayerLifecycle"
 

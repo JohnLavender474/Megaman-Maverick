@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.contracts
+package com.maverick.game.engine.entities.contracts
 
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -37,7 +37,7 @@ class OnDestroySuperCallTest : DescribeSpec({
 
     companion object {
         private val SOURCE_ROOTS = listOf("src/main/kotlin", "../games/mega-man-maverick/core/src/main/kotlin")
-        private const val BASE_PATH = "com/megaman/maverick/game/entities/contracts/MegaGameEntity.kt"
+        private const val BASE_PATH = "com/maverick/game/engine/entities/contracts/MegaGameEntity.kt"
         private val OVERRIDE = Regex("""override\s+fun\s+onDestroy\s*\(\s*\)""")
         private val SUPER_CALL = Regex("""super(\s*<[^>]*>)?\s*\.\s*onDestroy\s*\(\s*\)""")
         private val COMMENTS = Regex("""//[^\n]*|/\*[\s\S]*?\*/""")

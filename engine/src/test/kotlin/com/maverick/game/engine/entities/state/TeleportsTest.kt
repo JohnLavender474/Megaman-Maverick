@@ -1,9 +1,9 @@
-package com.megaman.maverick.game.entities.state
+package com.maverick.game.engine.entities.state
 
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.components.MissingComponentException
 import com.maverick.game.engine.entities.GameEntity
-import com.megaman.maverick.game.entities.contracts.ITeleporterEntity
+import com.maverick.game.engine.entities.contracts.ITeleporterEntity
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe

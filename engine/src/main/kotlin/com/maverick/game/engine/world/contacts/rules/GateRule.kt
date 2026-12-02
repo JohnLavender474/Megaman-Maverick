@@ -1,10 +1,10 @@
-package com.megaman.maverick.game.world.contacts.rules
+package com.maverick.game.engine.world.contacts.rules
 
 import com.maverick.game.engine.world.body.IFixture
 import com.maverick.game.engine.world.contacts.IContactRule
-import com.megaman.maverick.game.entities.sensors.Gate
-import com.megaman.maverick.game.players.asPlayer
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.entities.sensors.Gate
+import com.maverick.game.engine.players.asPlayer
+import com.maverick.game.engine.world.body.*
 
 object GateRule : IContactRule {
 

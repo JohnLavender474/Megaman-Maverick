@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.behaviors.BehaviorsComponent
@@ -6,10 +6,10 @@ import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.controller.ControllerComponent
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.world.body.BodyComponent
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.state.KnockbackComponent
-import com.megaman.maverick.game.entities.state.PostActionMomentumComponent
-import com.megaman.maverick.game.entities.state.StunComponent
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.state.KnockbackComponent
+import com.maverick.game.engine.entities.state.PostActionMomentumComponent
+import com.maverick.game.engine.entities.state.StunComponent
 
 abstract class TestMegaPlayer(services: MegaServices) : MegaPlayer(services) {
 

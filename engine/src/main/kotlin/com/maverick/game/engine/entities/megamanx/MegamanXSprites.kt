@@ -1,6 +1,6 @@
-package com.megaman.maverick.game.entities.megamanx
+package com.maverick.game.engine.entities.megamanx
 
-import com.megaman.maverick.game.entities.state.roomTransitionPaused
+import com.maverick.game.engine.entities.state.roomTransitionPaused
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.utils.Array
@@ -23,15 +23,15 @@ import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.drawables.sprites.setPosition
 import com.maverick.game.engine.drawables.sprites.splitAndFlatten
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.weapons.MegaChargeStatus
-import com.megaman.maverick.game.entities.state.*
-import com.megaman.maverick.game.players.bodyOverGround
-import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
-import com.megaman.maverick.game.world.body.getPositionPoint
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.weapons.MegaChargeStatus
+import com.maverick.game.engine.entities.state.*
+import com.maverick.game.engine.players.bodyOverGround
+import com.maverick.game.engine.utils.misc.DirectionPositionMapper
+import com.maverick.game.engine.world.body.getPositionPoint
 import com.maverick.game.engine.entities.isBehaviorActive
-import com.megaman.maverick.game.behaviors.BehaviorType
+import com.maverick.game.engine.behaviors.BehaviorType
 
 const val MEGAMAN_X_SPRITE_KEY = "MegamanX"
 

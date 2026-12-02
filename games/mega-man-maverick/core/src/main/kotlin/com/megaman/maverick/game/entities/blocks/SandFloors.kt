@@ -1,9 +1,9 @@
 package com.megaman.maverick.game.entities.blocks
 
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.world.body.getBody
-import com.megaman.maverick.game.world.body.getFeetBlocks
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.world.body.getBody
+import com.maverick.game.engine.world.body.getFeetBlocks
 
 class PrivateSandFloor(services: MegaServices) : FeetRiseSinkBlock(services) {
 

@@ -2,6 +2,8 @@ package com.megaman.maverick.game.entities
 
 import com.megaman.maverick.game.entities.items.MaverickItems
 import com.megaman.maverick.game.titles.MaverickTitle
+import com.maverick.game.engine.entities.EntityClassResolver
+import com.maverick.game.engine.entities.EntityClassScan
 
 val MAVERICK_ENTITY_CLASS_SCAN = EntityClassScan(
     anchor = MaverickTitle::class.java,

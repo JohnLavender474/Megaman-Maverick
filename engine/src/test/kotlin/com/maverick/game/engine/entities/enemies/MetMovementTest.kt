@@ -1,12 +1,12 @@
-package com.megaman.maverick.game.entities.enemies
+package com.maverick.game.engine.entities.enemies
 
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.entities.body
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.hazards.MetHelmet
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.isSensing
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.hazards.MetHelmet
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.isSensing
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldContain

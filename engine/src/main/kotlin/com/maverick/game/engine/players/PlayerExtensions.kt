@@ -1,12 +1,12 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.players.isPlayer
-import com.megaman.maverick.game.entities.contracts.IOwnable
-import com.megaman.maverick.game.events.PlayerEventKeys
+import com.maverick.game.engine.entities.contracts.IOwnable
+import com.maverick.game.engine.events.PlayerEventKeys
 
 val IGameEntity?.asPlayer: IPlayer?
     get() = (this as? IPlayer)?.takeIf { it.isPlayer }

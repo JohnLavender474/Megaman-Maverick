@@ -1,12 +1,12 @@
-package com.megaman.maverick.game.spawns
+package com.maverick.game.engine.spawns
 
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.screens.levels.spawns.SpawnType
-import com.megaman.maverick.game.screens.levels.tiled.layers.SpawnersLayerBuilder
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.screens.levels.spawns.SpawnType
+import com.maverick.game.engine.screens.levels.tiled.layers.SpawnersLayerBuilder
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 

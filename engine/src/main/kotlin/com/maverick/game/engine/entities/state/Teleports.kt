@@ -1,8 +1,8 @@
-package com.megaman.maverick.game.entities.state
+package com.maverick.game.engine.entities.state
 
 import com.maverick.game.engine.components.require
 import com.maverick.game.engine.entities.IGameEntity
-import com.megaman.maverick.game.entities.contracts.ITeleporterEntity
+import com.maverick.game.engine.entities.contracts.ITeleporterEntity
 
 val IGameEntity.teleporter: ITeleporterEntity?
     get() = getComponent(TeleportableComponent::class)?.teleporter

@@ -1,11 +1,11 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.maverick.game.engine.drawables.sprites.GameSprite
-import com.megaman.maverick.game.entities.special.PipePortal
-import com.megaman.maverick.game.entities.state.frozen
-import com.megaman.maverick.game.entities.state.inPlay
-import com.megaman.maverick.game.entities.state.teleporter
-import com.megaman.maverick.game.entities.state.teleporting
+import com.maverick.game.engine.entities.special.PipePortal
+import com.maverick.game.engine.entities.state.frozen
+import com.maverick.game.engine.entities.state.inPlay
+import com.maverick.game.engine.entities.state.teleporter
+import com.maverick.game.engine.entities.state.teleporting
 
 fun MegaPlayer.applyHideAndFlash(sprite: GameSprite) {
     sprite.setAlpha(if (damageRecovery.flash) 0f else 1f)

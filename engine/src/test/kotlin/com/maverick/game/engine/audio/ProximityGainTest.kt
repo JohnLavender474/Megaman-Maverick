@@ -1,6 +1,6 @@
-package com.megaman.maverick.game.audio
+package com.maverick.game.engine.audio
 
-import com.megaman.maverick.game.ConstVals
+import com.maverick.game.engine.ConstVals
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus

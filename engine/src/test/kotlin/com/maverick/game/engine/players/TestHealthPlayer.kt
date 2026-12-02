@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.maverick.game.engine.audio.AudioComponent
 import com.maverick.game.engine.common.enums.Facing
@@ -8,17 +8,17 @@ import com.maverick.game.engine.locks.LocksComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.IFreezerEntity
-import com.megaman.maverick.game.entities.contracts.IOwnable
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.state.FreezeComponent
-import com.megaman.maverick.game.entities.state.IThawRule
-import com.megaman.maverick.game.entities.state.PlayPhase
-import com.megaman.maverick.game.entities.state.PlayPhaseComponent
-import com.megaman.maverick.game.entities.state.StunComponent
-import com.megaman.maverick.game.locks.MegaLockGroup
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.IFreezerEntity
+import com.maverick.game.engine.entities.contracts.IOwnable
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.state.FreezeComponent
+import com.maverick.game.engine.entities.state.IThawRule
+import com.maverick.game.engine.entities.state.PlayPhase
+import com.maverick.game.engine.entities.state.PlayPhaseComponent
+import com.maverick.game.engine.entities.state.StunComponent
+import com.maverick.game.engine.locks.MegaLockGroup
 
 class TestHealthPlayer(services: MegaServices) : TestMegaPlayer(services) {
 

@@ -1,8 +1,8 @@
-package com.megaman.maverick.game.entities.blocks
+package com.maverick.game.engine.entities.blocks
 
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.objects.Properties
-import com.megaman.maverick.game.ConstKeys
+import com.maverick.game.engine.ConstKeys
 
 class InvalidCeilingPolygonException(spawnProps: Properties, reason: String) :
     RuntimeException(

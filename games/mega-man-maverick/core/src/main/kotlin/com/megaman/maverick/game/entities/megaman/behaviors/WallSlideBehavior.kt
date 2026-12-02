@@ -2,18 +2,18 @@ package com.megaman.maverick.game.entities.megaman.behaviors
 
 import com.maverick.game.engine.behaviors.IBehavior
 import com.maverick.game.engine.entities.isBehaviorActive
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.behaviors.BehaviorType
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.behaviors.BehaviorType
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.megaman.weapons.currentWeaponPrevents
-import com.megaman.maverick.game.players.AButtonTask
-import com.megaman.maverick.game.players.WallSlideParams
-import com.megaman.maverick.game.players.aButtonTask
-import com.megaman.maverick.game.players.playerWallSlideBehavior
-import com.megaman.maverick.game.players.setAirDashTaskOutOfWater
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.isSensing
+import com.maverick.game.engine.players.AButtonTask
+import com.maverick.game.engine.players.WallSlideParams
+import com.maverick.game.engine.players.aButtonTask
+import com.maverick.game.engine.players.playerWallSlideBehavior
+import com.maverick.game.engine.players.setAirDashTaskOutOfWater
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.isSensing
 
 internal fun Megaman.wallSlideBehavior(): IBehavior = playerWallSlideBehavior(
     this,

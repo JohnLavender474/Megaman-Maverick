@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.state
+package com.maverick.game.engine.state
 
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
@@ -9,12 +9,12 @@ import com.maverick.game.engine.common.extensions.toGdxArray
 import com.maverick.game.engine.common.interfaces.Resettable
 import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.points.Points
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.difficulty.DifficultyMode
-import com.megaman.maverick.game.players.IPlayerCharacter
-import com.megaman.maverick.game.weapons.WeaponDef
-import com.megaman.maverick.game.levels.ILevelRegistry
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.difficulty.DifficultyMode
+import com.maverick.game.engine.players.IPlayerCharacter
+import com.maverick.game.engine.weapons.WeaponDef
+import com.maverick.game.engine.levels.ILevelRegistry
+import com.maverick.game.engine.levels.LevelDefinition
 import kotlin.math.min
 
 class GameState(private val levelRegistry: ILevelRegistry) : Resettable {

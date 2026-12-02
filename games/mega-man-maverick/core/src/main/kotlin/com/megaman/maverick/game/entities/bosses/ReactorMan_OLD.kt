@@ -38,19 +38,19 @@ package com.megaman.maverick.game.entities.bosses
 // import com.maverick.game.engine.world.body.BodyComponent
 // import com.maverick.game.engine.world.body.BodyType
 // import com.maverick.game.engine.world.body.Fixture
-// import com.megaman.maverick.game.ConstKeys
-// import com.megaman.maverick.game.ConstVals
-// import com.megaman.maverick.game.MegamanMaverickGame
-// import com.megaman.maverick.game.animations.AnimationDef
-// import com.megaman.maverick.game.assets.TextureAsset
-// import com.megaman.maverick.game.entities.MegaEntityFactory
-// import com.megaman.maverick.game.entities.contracts.AbstractBoss
-// import com.megaman.maverick.game.entities.contracts.megaman
+// import com.maverick.game.engine.ConstKeys
+// import com.maverick.game.engine.ConstVals
+// import com.maverick.game.engine.MegamanMaverickGame
+// import com.maverick.game.engine.animations.AnimationDef
+// import com.maverick.game.engine.assets.TextureAsset
+// import com.maverick.game.engine.entities.MegaEntityFactory
+// import com.maverick.game.engine.entities.contracts.AbstractBoss
+// import com.maverick.game.engine.entities.contracts.megaman
 // import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
-// import com.megaman.maverick.game.utils.GameObjectPools
-// import com.megaman.maverick.game.utils.MegaUtilMethods
-// import com.megaman.maverick.game.utils.extensions.getPositionPoint
-// import com.megaman.maverick.game.world.body.*
+// import com.maverick.game.engine.utils.GameObjectPools
+// import com.maverick.game.engine.utils.MegaUtilMethods
+// import com.maverick.game.engine.utils.extensions.getPositionPoint
+// import com.maverick.game.engine.world.body.*
 //
 // class ReactorMan_OLD(game: MegamanMaverickGame) : AbstractBoss(game), IAnimatedEntity, IFaceable {
 //

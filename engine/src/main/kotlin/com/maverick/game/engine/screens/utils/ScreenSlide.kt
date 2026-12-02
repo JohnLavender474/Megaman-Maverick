@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.utils
+package com.maverick.game.engine.screens.utils
 
 import com.badlogic.gdx.graphics.Camera
 import com.badlogic.gdx.math.Vector3

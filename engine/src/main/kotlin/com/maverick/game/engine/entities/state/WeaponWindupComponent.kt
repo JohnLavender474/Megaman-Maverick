@@ -1,7 +1,7 @@
-package com.megaman.maverick.game.entities.state
+package com.maverick.game.engine.entities.state
 
 import com.maverick.game.engine.components.IGameComponent
-import com.megaman.maverick.game.weapons.WeaponWindup
+import com.maverick.game.engine.weapons.WeaponWindup
 
 class WeaponWindupComponent : IGameComponent {
 

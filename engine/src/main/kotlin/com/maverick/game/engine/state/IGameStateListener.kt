@@ -1,6 +1,6 @@
-package com.megaman.maverick.game.state
+package com.maverick.game.engine.state
 
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.maverick.game.engine.levels.LevelDefinition
 
 interface IGameStateListener {
 

@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.ObjectSet
@@ -6,17 +6,17 @@ import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.time.Timer
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.assets.ISoundAsset
-import com.megaman.maverick.game.entities.contracts.IOwnable
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.weapons.MegaChargeStatus
-import com.megaman.maverick.game.entities.state.running
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.getCenter
-import com.megaman.maverick.game.world.body.isSensing
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.assets.ISoundAsset
+import com.maverick.game.engine.entities.contracts.IOwnable
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.weapons.MegaChargeStatus
+import com.maverick.game.engine.entities.state.running
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.getCenter
+import com.maverick.game.engine.world.body.isSensing
 
 class BusterShot(
     val speed: Float,

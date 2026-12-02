@@ -1,15 +1,15 @@
 package com.megaman.maverick.game.entities.megaman.behaviors
 
-import com.megaman.maverick.game.behaviors.BehaviorType
+import com.maverick.game.engine.behaviors.BehaviorType
 import com.maverick.game.engine.behaviors.IBehavior
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.components.holdingAxe
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.megaman.weapons.currentWeaponPrevents
-import com.megaman.maverick.game.players.ClimbParams
-import com.megaman.maverick.game.players.aButtonTask
-import com.megaman.maverick.game.players.offGroundAButtonTask
-import com.megaman.maverick.game.players.playerClimbBehavior
+import com.maverick.game.engine.players.ClimbParams
+import com.maverick.game.engine.players.aButtonTask
+import com.maverick.game.engine.players.offGroundAButtonTask
+import com.maverick.game.engine.players.playerClimbBehavior
 
 internal fun Megaman.climbBehavior(): IBehavior = playerClimbBehavior(
     this,

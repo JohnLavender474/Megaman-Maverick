@@ -1,12 +1,12 @@
-package com.megaman.maverick.game.entities.utils
+package com.maverick.game.engine.entities.utils
 
 import com.maverick.game.engine.entities.contracts.IBodyEntity
-import com.megaman.maverick.game.entities.headFixture
-import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.getBounds
-import com.megaman.maverick.game.world.body.getContactWater
-import com.megaman.maverick.game.world.body.isSensing
+import com.maverick.game.engine.entities.headFixture
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.getBounds
+import com.maverick.game.engine.world.body.getContactWater
+import com.maverick.game.engine.world.body.isSensing
 
 fun IBodyEntity.isHeadUnderWater() =
     body.isSensing(BodySense.IN_WATER) &&

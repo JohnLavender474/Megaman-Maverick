@@ -1,9 +1,9 @@
-package com.megaman.maverick.game.entities
+package com.maverick.game.engine.entities
 
 import com.maverick.game.engine.common.extensions.gdxArrayOf
-import com.megaman.maverick.game.entities.blocks.Block
-import com.megaman.maverick.game.entities.items.TestItems
-import com.megaman.maverick.game.entities.sensors.Gate
+import com.maverick.game.engine.entities.blocks.Block
+import com.maverick.game.engine.entities.items.TestItems
+import com.maverick.game.engine.entities.sensors.Gate
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
@@ -15,7 +15,7 @@ class EntityClassResolverTest : DescribeSpec({
     describe("EntityClassResolver") {
         it("resolves a class from the first root that has it") {
             val resolver = EntityClassResolver(
-                gdxArrayOf("com.megaman.maverick.game.no_such_root", EntityClassResolver.CORE_PACKAGE_ROOT),
+                gdxArrayOf("com.maverick.game.engine.no_such_root", EntityClassResolver.CORE_PACKAGE_ROOT),
                 gdxArrayOf()
             )
 

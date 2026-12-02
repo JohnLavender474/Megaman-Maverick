@@ -1,10 +1,10 @@
-package com.megaman.maverick.game.entities.state
+package com.maverick.game.engine.entities.state
 
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.components.require
 import com.maverick.game.engine.entities.contracts.IBodyEntity
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.isSensing
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.isSensing
 import kotlin.math.exp
 
 fun IBodyEntity.shouldPreserveMomentum(checkTimer: Boolean): Boolean {

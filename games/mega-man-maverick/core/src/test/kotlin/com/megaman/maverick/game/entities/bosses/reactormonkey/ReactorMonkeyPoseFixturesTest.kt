@@ -2,8 +2,8 @@ package com.megaman.maverick.game.entities.bosses.reactormonkey
 
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.getBounds
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.getBounds
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus

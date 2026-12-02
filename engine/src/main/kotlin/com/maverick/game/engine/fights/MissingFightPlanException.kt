@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.fights
+package com.maverick.game.engine.fights
 
 class MissingFightPlanException(bossName: String) : IllegalStateException(
     "No fight plan for the boss \"$bossName\". Add the boss to FightPlans.find with a plan, or its " +

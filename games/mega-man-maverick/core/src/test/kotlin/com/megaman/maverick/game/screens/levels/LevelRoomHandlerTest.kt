@@ -21,18 +21,18 @@ import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.decorations.GravitySwitchAura
-import com.megaman.maverick.game.entities.state.RunComponent
-import com.megaman.maverick.game.entities.state.running
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.events.RoomTransitionEventKeys
-import com.megaman.maverick.game.players.SecondPlayerEntity
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.decorations.GravitySwitchAura
+import com.maverick.game.engine.entities.state.RunComponent
+import com.maverick.game.engine.entities.state.running
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.events.RoomTransitionEventKeys
+import com.maverick.game.engine.players.SecondPlayerEntity
 import com.maverick.game.engine.camera.CameraLimitStage
 import com.maverick.game.engine.camera.CameraRoomBounds
-import com.megaman.maverick.game.screens.levels.camera.CameraRoomClamp
-import com.megaman.maverick.game.screens.levels.camera.CameraRoomScan
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.screens.levels.camera.CameraRoomClamp
+import com.maverick.game.engine.screens.levels.camera.CameraRoomScan
+import com.maverick.game.engine.testServices
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotContain
@@ -41,6 +41,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
+import com.maverick.game.engine.screens.levels.LevelRoomHandler
 
 private class Focus : IFocusable, IRoomSubject {
     override fun getSubjectBounds() = GameRectangle().setSize(10f, 10f).setCenter(100f, 40f)

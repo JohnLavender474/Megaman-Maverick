@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.contracts
+package com.maverick.game.engine.entities.contracts
 
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.extensions.gdxArrayOf
@@ -9,14 +9,14 @@ import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyType
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.damage.IDamageNegotiator
-import com.megaman.maverick.game.drawables.ui.BossBitsBar
-import com.megaman.maverick.game.entities.bosses.BOSS_RIG_PPM
-import com.megaman.maverick.game.entities.bosses.BossRig
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.world.body.BodyComponentCreator
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.damage.IDamageNegotiator
+import com.maverick.game.engine.drawables.ui.BossBitsBar
+import com.maverick.game.engine.entities.bosses.BOSS_RIG_PPM
+import com.maverick.game.engine.entities.bosses.BossRig
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.world.body.BodyComponentCreator
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec

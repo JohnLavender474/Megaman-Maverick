@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.special
+package com.maverick.game.engine.entities.special
 
 import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
@@ -17,18 +17,18 @@ import com.maverick.game.engine.world.WorldSystem
 import com.maverick.game.engine.world.body.Fixture
 import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.maverick.game.engine.world.contacts.ContactRuleDispatcher
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.entities.blocks.Block
-import com.megaman.maverick.game.players.MegaPlayers
-import com.megaman.maverick.game.players.TestBodyPlayer
-import com.megaman.maverick.game.players.WorldGravity
-import com.megaman.maverick.game.state.GameMode
-import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
-import com.megaman.maverick.game.world.contacts.MegaContactFilter
-import com.megaman.maverick.game.world.contacts.megaContactRules
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.entities.blocks.Block
+import com.maverick.game.engine.players.MegaPlayers
+import com.maverick.game.engine.players.TestBodyPlayer
+import com.maverick.game.engine.players.WorldGravity
+import com.maverick.game.engine.state.GameMode
+import com.maverick.game.engine.testServices
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.collisions.MegaCollisionHandler
+import com.maverick.game.engine.world.contacts.MegaContactFilter
+import com.maverick.game.engine.world.contacts.megaContactRules
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe

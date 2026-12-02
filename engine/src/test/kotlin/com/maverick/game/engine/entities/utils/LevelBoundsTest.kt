@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.utils
+package com.maverick.game.engine.entities.utils
 
 import com.badlogic.gdx.maps.tiled.TiledMap
 import com.badlogic.gdx.utils.ObjectMap
@@ -9,9 +9,9 @@ import com.maverick.game.engine.screens.levels.tiledmap.TiledMapLoadResult
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.levels.LevelState
-import com.megaman.maverick.game.titles.TestGameTitle
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.levels.LevelState
+import com.maverick.game.engine.titles.TestGameTitle
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.mockk

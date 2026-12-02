@@ -1,12 +1,12 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.maverick.game.engine.components.require
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.locks.LocksComponent
 import com.maverick.game.engine.players.IPlayer
-import com.megaman.maverick.game.entities.state.*
-import com.megaman.maverick.game.locks.MegaLockGroup
-import com.megaman.maverick.game.state.SessionRules
+import com.maverick.game.engine.entities.state.*
+import com.maverick.game.engine.locks.MegaLockGroup
+import com.maverick.game.engine.state.SessionRules
 
 // TODO: stun, freeze and damage can become MOVEMENT lock reasons, so that this rule reads only the lock (item 126)
 val MegaPlayer.playerCanMove: Boolean

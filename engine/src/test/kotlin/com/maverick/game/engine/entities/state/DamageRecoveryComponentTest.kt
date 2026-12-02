@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.state
+package com.maverick.game.engine.entities.state
 
 import com.maverick.game.engine.common.time.Timer
 import io.kotest.core.spec.style.DescribeSpec

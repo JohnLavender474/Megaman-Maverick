@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.drawables.backgrounds
+package com.maverick.game.engine.drawables.backgrounds
 
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.Graphics
@@ -10,9 +10,9 @@ import com.badlogic.gdx.utils.viewport.Viewport
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.events.Event
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.events.EventType
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.events.EventType
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldNotBeSameInstanceAs

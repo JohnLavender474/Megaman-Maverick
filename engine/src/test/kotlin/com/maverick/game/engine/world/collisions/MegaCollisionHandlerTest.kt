@@ -1,14 +1,14 @@
-package com.megaman.maverick.game.world.collisions
+package com.maverick.game.engine.world.collisions
 
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyType
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.blocks.Block
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.world.body.BodyKeys
-import com.megaman.maverick.game.world.body.BodyLabel
-import com.megaman.maverick.game.world.body.addBodyLabel
-import com.megaman.maverick.game.world.body.addFeetBlock
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.blocks.Block
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.world.body.BodyKeys
+import com.maverick.game.engine.world.body.BodyLabel
+import com.maverick.game.engine.world.body.addBodyLabel
+import com.maverick.game.engine.world.body.addFeetBlock
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every

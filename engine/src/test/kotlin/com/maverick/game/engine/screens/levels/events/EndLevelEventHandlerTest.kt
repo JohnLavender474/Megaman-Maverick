@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.levels.events
+package com.maverick.game.engine.screens.levels.events
 
 import com.badlogic.gdx.assets.AssetManager
 import com.badlogic.gdx.graphics.Texture
@@ -8,14 +8,14 @@ import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.locks.LocksComponent
 import com.maverick.game.engine.players.PlayerSlot
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.MegamanMaverickGameParams
-import com.megaman.maverick.game.locks.MegaLockGroup
-import com.megaman.maverick.game.players.MegaPlayers
-import com.megaman.maverick.game.players.SecondPlayerEntity
-import com.megaman.maverick.game.screens.levels.PlayerBeamValues
-import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.titles.TestGameTitle
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.MegamanMaverickGameParams
+import com.maverick.game.engine.locks.MegaLockGroup
+import com.maverick.game.engine.players.MegaPlayers
+import com.maverick.game.engine.players.SecondPlayerEntity
+import com.maverick.game.engine.screens.levels.PlayerBeamValues
+import com.maverick.game.engine.testServices
+import com.maverick.game.engine.titles.TestGameTitle
 import io.kotest.core.spec.style.DescribeSpec
 import io.mockk.every
 import io.mockk.mockk

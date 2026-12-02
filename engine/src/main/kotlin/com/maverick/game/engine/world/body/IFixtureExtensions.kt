@@ -1,12 +1,12 @@
-package com.megaman.maverick.game.world.body
+package com.maverick.game.engine.world.body
 
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.world.body.IBody
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.contracts.IHealthEntity
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.contracts.IHealthEntity
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
 
 fun IFixture.getBody(): IBody = (getEntity() as IBodyEntity).body
 

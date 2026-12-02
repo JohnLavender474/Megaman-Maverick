@@ -1,11 +1,11 @@
-package com.megaman.maverick.game.entities.factories
+package com.maverick.game.engine.entities.factories
 
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.interfaces.IClearable
 import com.maverick.game.engine.common.interfaces.Initializable
 import com.maverick.game.engine.common.objects.Pool
 import com.maverick.game.engine.factories.IFactory
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
 
 abstract class EntityFactory : IFactory<Any?, MegaGameEntity>, Initializable, IClearable {
 

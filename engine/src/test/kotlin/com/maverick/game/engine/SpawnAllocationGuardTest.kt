@@ -1,4 +1,4 @@
-package com.megaman.maverick.game
+package com.maverick.game.engine
 
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -6,7 +6,7 @@ import io.kotest.matchers.shouldBe
 import java.io.File
 
 private val ENTITY_SOURCE_ROOTS = listOf(
-    "src/main/kotlin/com/megaman/maverick/game/entities",
+    "src/main/kotlin/com/maverick/game/engine/entities",
     "../games/mega-man-maverick/core/src/main/kotlin/com/megaman/maverick/game/entities"
 )
 private const val BASELINE = "src/test/resources/spawn-allocation-baseline.txt"

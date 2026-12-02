@@ -1,6 +1,6 @@
-package com.megaman.maverick.game.entities.bosses.d1000
+package com.maverick.game.engine.entities.bosses.d1000
 
-import com.megaman.maverick.game.ConstVals
+import com.maverick.game.engine.ConstVals
 
 // TODO: the D-1000 fight (its behaviors, mechanics, tuning and anti-trap rules) was AI-generated from owner play tests; it needs more scrutiny and refinement (ticket #121)
 class D1000Tuning(

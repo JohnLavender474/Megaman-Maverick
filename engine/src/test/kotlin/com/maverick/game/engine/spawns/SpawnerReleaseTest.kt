@@ -1,18 +1,18 @@
-package com.megaman.maverick.game.spawns
+package com.maverick.game.engine.spawns
 
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.testServices
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.events.Event
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.levels.LevelDefinition
-import com.megaman.maverick.game.levels.LevelState
-import com.megaman.maverick.game.state.GameState
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.levels.LevelDefinition
+import com.maverick.game.engine.levels.LevelState
+import com.maverick.game.engine.state.GameState
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs

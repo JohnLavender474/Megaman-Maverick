@@ -1,15 +1,15 @@
-package com.megaman.maverick.game.input
+package com.maverick.game.engine.input
 
 import com.badlogic.gdx.controllers.Controller
 import com.badlogic.gdx.controllers.ControllerMapping
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.players.PlayerSlot
-import com.megaman.maverick.game.controllers.ControllerUtils
-import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.players.FakePreferencesFiles
-import com.megaman.maverick.game.players.PlayerSettings
-import com.megaman.maverick.game.players.PlayerSettingsStore
-import com.megaman.maverick.game.titles.TestGameTitle
+import com.maverick.game.engine.controllers.ControllerUtils
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.maverick.game.engine.players.FakePreferencesFiles
+import com.maverick.game.engine.players.PlayerSettings
+import com.maverick.game.engine.players.PlayerSettingsStore
+import com.maverick.game.engine.titles.TestGameTitle
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.*
@@ -80,7 +80,7 @@ class GamepadInputTest : DescribeSpec({
         files.install()
         store = PlayerSettingsStore(PlayerSlot(0), TestGameTitle.playerSettingsFileName)
         mockkObject(ControllerUtils)
-        mockkStatic("com.megaman.maverick.game.controllers.ControllerMappingExtensionsKt")
+        mockkStatic("com.maverick.game.engine.controllers.ControllerMappingExtensionsKt")
     }
 
     afterEach { unmockkAll() }

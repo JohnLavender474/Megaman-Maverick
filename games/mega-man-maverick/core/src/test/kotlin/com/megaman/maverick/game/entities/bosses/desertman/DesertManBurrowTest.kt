@@ -2,12 +2,12 @@ package com.megaman.maverick.game.entities.bosses.desertman
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.enums.Facing
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.assets.SoundAsset
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.assets.SoundAsset
 import com.megaman.maverick.game.entities.bosses.DesertMan.DesertManState
-import com.megaman.maverick.game.entities.decorations.DustPuff
-import com.megaman.maverick.game.entities.decorations.Splash
-import com.megaman.maverick.game.world.body.FixtureType
+import com.maverick.game.engine.entities.decorations.DustPuff
+import com.maverick.game.engine.entities.decorations.Splash
+import com.maverick.game.engine.world.body.FixtureType
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus

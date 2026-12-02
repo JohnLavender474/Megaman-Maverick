@@ -1,14 +1,14 @@
-package com.megaman.maverick.game.entities.megamanx
+package com.maverick.game.engine.entities.megamanx
 
 import com.maverick.game.engine.common.objects.Properties
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.projectiles.Bullet
-import com.megaman.maverick.game.entities.projectiles.ChargedShot
-import com.megaman.maverick.game.players.BusterOffset
-import com.megaman.maverick.game.players.BusterParams
-import com.megaman.maverick.game.players.BusterShot
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.projectiles.Bullet
+import com.maverick.game.engine.entities.projectiles.ChargedShot
+import com.maverick.game.engine.players.BusterOffset
+import com.maverick.game.engine.players.BusterParams
+import com.maverick.game.engine.players.BusterShot
 
 private fun chargedShot(fully: Boolean): (Properties) -> ChargedShot = { props ->
     props.put(ConstKeys.BOOLEAN, fully)

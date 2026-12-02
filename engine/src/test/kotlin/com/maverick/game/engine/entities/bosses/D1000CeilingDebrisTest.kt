@@ -1,14 +1,14 @@
-package com.megaman.maverick.game.entities.bosses
+package com.maverick.game.engine.entities.bosses
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.world.body.BodyComponent
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.decorations.D1000DebrisWarning
-import com.megaman.maverick.game.entities.decorations.DustPuff
-import com.megaman.maverick.game.entities.hazards.D1000CeilingDebris
-import com.megaman.maverick.game.entities.megamanx.MegamanXValues
-import com.megaman.maverick.game.entities.state.BossPhase
-import com.megaman.maverick.game.players.PlayerDamageNegotiator
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.decorations.D1000DebrisWarning
+import com.maverick.game.engine.entities.decorations.DustPuff
+import com.maverick.game.engine.entities.hazards.D1000CeilingDebris
+import com.maverick.game.engine.entities.megamanx.MegamanXValues
+import com.maverick.game.engine.entities.state.BossPhase
+import com.maverick.game.engine.players.PlayerDamageNegotiator
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldContain
@@ -20,13 +20,13 @@ import javax.imageio.ImageIO
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Moves
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Escape
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Tier
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Distance
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Action
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Director
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Ceiling
+import com.maverick.game.engine.entities.bosses.d1000.D1000Moves
+import com.maverick.game.engine.entities.bosses.d1000.D1000Escape
+import com.maverick.game.engine.entities.bosses.d1000.D1000Tier
+import com.maverick.game.engine.entities.bosses.d1000.D1000Distance
+import com.maverick.game.engine.entities.bosses.d1000.D1000Action
+import com.maverick.game.engine.entities.bosses.d1000.D1000Director
+import com.maverick.game.engine.entities.bosses.d1000.D1000Ceiling
 
 private const val TOLERANCE = 0.01f
 private const val MID_X_TILES = 10.75f - 2.5f

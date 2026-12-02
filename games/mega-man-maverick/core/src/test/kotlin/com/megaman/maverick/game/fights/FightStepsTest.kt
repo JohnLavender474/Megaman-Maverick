@@ -10,19 +10,19 @@ import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.locks.LocksComponent
 import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.systems.GameSystem
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.MusicAsset
-import com.megaman.maverick.game.audio.MegaAudioManager
-import com.megaman.maverick.game.entities.contracts.AbstractBoss
-import com.megaman.maverick.game.entities.state.BossComponent
-import com.megaman.maverick.game.entities.state.BossPhase
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.locks.MegaLockGroup
-import com.megaman.maverick.game.players.MegaPlayers
-import com.megaman.maverick.game.players.SecondPlayerEntity
-import com.megaman.maverick.game.screens.levels.stats.BossHealthHandler
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.MusicAsset
+import com.maverick.game.engine.audio.MegaAudioManager
+import com.maverick.game.engine.entities.contracts.AbstractBoss
+import com.maverick.game.engine.entities.state.BossComponent
+import com.maverick.game.engine.entities.state.BossPhase
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.locks.MegaLockGroup
+import com.maverick.game.engine.players.MegaPlayers
+import com.maverick.game.engine.players.SecondPlayerEntity
+import com.maverick.game.engine.screens.levels.stats.BossHealthHandler
+import com.maverick.game.engine.testServices
 import com.megaman.maverick.game.titles.MaverickTitle
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldContain
@@ -31,6 +31,11 @@ import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import com.maverick.game.engine.fights.EndBossSpawn
+import com.maverick.game.engine.fights.Fight
+import com.maverick.game.engine.fights.FightPlans
+import com.maverick.game.engine.fights.FillBossHealthBar
+import com.maverick.game.engine.fights.StartBossFight
 
 private val LEVEL_MUSIC = MusicAsset.MMX6_BOSS_FIGHT_MUSIC
 

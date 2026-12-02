@@ -1,11 +1,11 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.badlogic.gdx.Input
 import com.maverick.game.engine.players.PlayerSlot
-import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.controllers.SelectButtonAction
-import com.megaman.maverick.game.input.GamepadInput
-import com.megaman.maverick.game.titles.TestGameTitle
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.maverick.game.engine.controllers.SelectButtonAction
+import com.maverick.game.engine.input.GamepadInput
+import com.maverick.game.engine.titles.TestGameTitle
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 

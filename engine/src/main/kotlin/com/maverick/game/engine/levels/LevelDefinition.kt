@@ -1,10 +1,10 @@
-package com.megaman.maverick.game.levels
+package com.maverick.game.engine.levels
 
 import com.badlogic.gdx.maps.tiled.TiledMap
 import com.badlogic.gdx.utils.OrderedMap
-import com.megaman.maverick.game.assets.IAsset
-import com.megaman.maverick.game.assets.IMusicAsset
-import com.megaman.maverick.game.players.IPlayerCharacter
+import com.maverick.game.engine.assets.IAsset
+import com.maverick.game.engine.assets.IMusicAsset
+import com.maverick.game.engine.players.IPlayerCharacter
 
 data class LevelDefinition(
     override val name: String,

@@ -1,8 +1,8 @@
-package com.megaman.maverick.game.weapons
+package com.maverick.game.engine.weapons
 
 import com.badlogic.gdx.utils.ObjectSet
-import com.megaman.maverick.game.behaviors.BehaviorType
-import com.megaman.maverick.game.players.MegaPlayer
+import com.maverick.game.engine.behaviors.BehaviorType
+import com.maverick.game.engine.players.MegaPlayer
 
 class WeaponAirDash<in O : MegaPlayer>(
     val maxTime: Float,

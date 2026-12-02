@@ -1,8 +1,8 @@
 package com.megaman.maverick.game.entities.blocks
 
 import com.maverick.game.engine.common.objects.Properties
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
 
 class FireballBlock(services: MegaServices): AnimatedBlock(services) {
 

@@ -1,6 +1,6 @@
-package com.megaman.maverick.game.audio
+package com.maverick.game.engine.audio
 
-import com.megaman.maverick.game.ConstVals
+import com.maverick.game.engine.ConstVals
 
 class ProximityGain(private val nearTiles: Float, private val farTiles: Float) {
 

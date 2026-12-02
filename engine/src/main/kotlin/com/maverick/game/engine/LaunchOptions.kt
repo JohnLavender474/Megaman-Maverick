@@ -1,4 +1,4 @@
-package com.megaman.maverick.game
+package com.maverick.game.engine
 
 data class LaunchOptions(
     val screen: String? = null,

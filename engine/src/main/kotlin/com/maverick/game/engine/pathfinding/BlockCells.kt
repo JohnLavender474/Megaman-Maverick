@@ -1,11 +1,11 @@
-package com.megaman.maverick.game.pathfinding
+package com.maverick.game.engine.pathfinding
 
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.world.body.IBody
 import com.maverick.game.engine.world.pathfinding.IBodyCells
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.world.body.getEntity
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.world.body.getEntity
 
 object BlockCells {
 

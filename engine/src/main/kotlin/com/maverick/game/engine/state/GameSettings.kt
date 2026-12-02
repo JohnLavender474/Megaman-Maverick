@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.state
+package com.maverick.game.engine.state
 
 class GameSettings {
 

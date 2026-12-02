@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.contracts
+package com.maverick.game.engine.entities.contracts
 
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.OrderedMap
@@ -7,14 +7,14 @@ import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.entities.GameEntity
 import com.maverick.game.engine.groups.GroupsComponent
 import com.maverick.game.engine.players.IPlayer
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.difficulty.DifficultyMode
-import com.megaman.maverick.game.entities.MegaGameEntities
-import com.megaman.maverick.game.entities.state.MapObjectComponent
-import com.megaman.maverick.game.entities.state.TagsComponent
-import com.megaman.maverick.game.entities.state.mapObjectId
-import com.megaman.maverick.game.entities.state.tags
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.difficulty.DifficultyMode
+import com.maverick.game.engine.entities.MegaGameEntities
+import com.maverick.game.engine.entities.state.MapObjectComponent
+import com.maverick.game.engine.entities.state.TagsComponent
+import com.maverick.game.engine.entities.state.mapObjectId
+import com.maverick.game.engine.entities.state.tags
 
 abstract class MegaGameEntity(val services: MegaServices) : GameEntity(services.engine), IMegaGameEntity {
 

@@ -9,24 +9,24 @@ import com.maverick.game.engine.common.interfaces.Resettable
 import com.maverick.game.engine.common.interfaces.Updatable
 import com.maverick.game.engine.entities.isAnyBehaviorActive
 import com.maverick.game.engine.entities.isBehaviorActive
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.behaviors.BehaviorType
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.behaviors.BehaviorType
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.components.GROUND_SLIDE_SPRITE_OFFSET_Y
-import com.megaman.maverick.game.weapons.MegaChargeStatus
-import com.megaman.maverick.game.players.PlayerValues
+import com.maverick.game.engine.weapons.MegaChargeStatus
+import com.maverick.game.engine.players.PlayerValues
 import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
-import com.megaman.maverick.game.entities.state.frozen
-import com.megaman.maverick.game.entities.state.inPlay
-import com.megaman.maverick.game.entities.state.running
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.weapons.BusterCharge
-import com.megaman.maverick.game.weapons.WeaponDef
-import com.megaman.maverick.game.weapons.WeaponState
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.getCenter
-import com.megaman.maverick.game.world.body.isSensing
+import com.maverick.game.engine.entities.state.frozen
+import com.maverick.game.engine.entities.state.inPlay
+import com.maverick.game.engine.entities.state.running
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.weapons.BusterCharge
+import com.maverick.game.engine.weapons.WeaponDef
+import com.maverick.game.engine.weapons.WeaponState
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.getCenter
+import com.maverick.game.engine.world.body.isSensing
 
 class MegamanWeaponsHandler(private val megaman: Megaman) : Updatable, Resettable {
 

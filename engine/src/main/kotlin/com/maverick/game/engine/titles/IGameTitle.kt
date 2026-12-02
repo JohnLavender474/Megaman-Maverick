@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.titles
+package com.maverick.game.engine.titles
 
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.utils.Array
@@ -6,14 +6,14 @@ import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
 import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.screens.IScreen
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.IMusicAsset
-import com.megaman.maverick.game.assets.TitleAssets
-import com.megaman.maverick.game.drawables.backgrounds.Background
-import com.megaman.maverick.game.entities.items.ItemDef
-import com.megaman.maverick.game.levels.ILevelRegistry
-import com.megaman.maverick.game.players.IPlayerCharacter
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.assets.IMusicAsset
+import com.maverick.game.engine.assets.TitleAssets
+import com.maverick.game.engine.drawables.backgrounds.Background
+import com.maverick.game.engine.entities.items.ItemDef
+import com.maverick.game.engine.levels.ILevelRegistry
+import com.maverick.game.engine.players.IPlayerCharacter
 
 interface IGameTitle : ILevelRegistry, ITitleEntityRules {
 

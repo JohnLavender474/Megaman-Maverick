@@ -1,18 +1,18 @@
-package com.megaman.maverick.game.players.bots
+package com.maverick.game.engine.players.bots
 
 import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.input.InputFrame
 import com.maverick.game.engine.input.InputFrameBuilder
 import com.maverick.game.engine.players.PlayerSlot
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.players.MegaPlayers
-import com.megaman.maverick.game.players.TestHealthPlayer
-import com.megaman.maverick.game.state.GameClock
-import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.setBodySense
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.maverick.game.engine.players.MegaPlayers
+import com.maverick.game.engine.players.TestHealthPlayer
+import com.maverick.game.engine.state.GameClock
+import com.maverick.game.engine.testServices
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.setBodySense
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe

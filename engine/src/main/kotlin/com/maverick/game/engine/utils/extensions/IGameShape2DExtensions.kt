@@ -1,9 +1,9 @@
-package com.megaman.maverick.game.utils.extensions
+package com.maverick.game.engine.utils.extensions
 
 import com.badlogic.gdx.math.Rectangle
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.shapes.IGameShape2D
-import com.megaman.maverick.game.utils.GameObjectPools
+import com.maverick.game.engine.utils.GameObjectPools
 
 fun IGameShape2D.getBoundingRectangle() = getBoundingRectangle(GameObjectPools.fetch(GameRectangle::class))
 

@@ -12,8 +12,8 @@ import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.time.Timer
 import com.megaman.lostmemories.assets.LostMemoriesTextureAsset
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
 
 class MockBossB(services: MegaServices) : AbstractMockBoss(services) {
 

@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.pathfinding
+package com.maverick.game.engine.pathfinding
 
 import com.maverick.game.engine.world.pathfinding.BodyCellsSnapshot
 import com.maverick.game.engine.world.IWorldBodies
@@ -12,10 +12,10 @@ import com.maverick.game.engine.pathfinding.PathfinderParams
 import com.maverick.game.engine.pathfinding.heuristics.EuclideanHeuristic
 import com.maverick.game.engine.pathfinding.heuristics.IHeuristic
 import com.maverick.game.engine.world.pathfinding.WorldPathfinder
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.entities.utils.DynamicBodyHeuristic
-import com.megaman.maverick.game.levels.LevelState
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.entities.utils.DynamicBodyHeuristic
+import com.maverick.game.engine.levels.LevelState
 
 class MegaPathfinderFactory(
     private val levelState: LevelState,

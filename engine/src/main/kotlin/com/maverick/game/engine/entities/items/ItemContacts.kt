@@ -1,13 +1,13 @@
-package com.megaman.maverick.game.entities.items
+package com.maverick.game.engine.entities.items
 
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.players.IPlayer
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.events.PlayerEventKeys
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.events.PlayerEventKeys
 
 object ItemContacts {
 

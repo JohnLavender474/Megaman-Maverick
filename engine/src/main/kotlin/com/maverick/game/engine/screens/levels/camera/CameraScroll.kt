@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.levels.camera
+package com.maverick.game.engine.screens.levels.camera
 
 import com.maverick.game.engine.camera.CameraRoomBounds
 import com.badlogic.gdx.graphics.Camera

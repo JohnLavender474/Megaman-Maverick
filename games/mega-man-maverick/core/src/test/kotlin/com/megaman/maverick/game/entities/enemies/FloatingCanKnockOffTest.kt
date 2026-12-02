@@ -6,16 +6,16 @@ import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.reactormonkey.ReactorMonkeyRig
 import com.megaman.maverick.game.entities.bosses.reactormonkey.T
 import com.megaman.maverick.game.entities.decorations.FloatingCanKnockedOff
-import com.megaman.maverick.game.entities.projectiles.Bullet
+import com.maverick.game.engine.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.ReactorMonkeyBall
-import com.megaman.maverick.game.state.GameMode
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.contacts.rules.ProjectileRule
+import com.maverick.game.engine.state.GameMode
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.contacts.rules.ProjectileRule
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 

@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.world.contacts.rules
+package com.maverick.game.engine.world.contacts.rules
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.shapes.GameLine
@@ -7,12 +7,12 @@ import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.blocks.Block
-import com.megaman.maverick.game.entities.contracts.ILaserEntity
-import com.megaman.maverick.game.entities.contracts.LaserContacts
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.world.body.FixtureType
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.blocks.Block
+import com.maverick.game.engine.entities.contracts.ILaserEntity
+import com.maverick.game.engine.entities.contracts.LaserContacts
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.world.body.FixtureType
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every

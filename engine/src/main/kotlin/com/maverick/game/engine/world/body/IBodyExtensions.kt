@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.world.body
+package com.maverick.game.engine.world.body
 
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
@@ -9,16 +9,16 @@ import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.IBody
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.blocks.Block
-import com.megaman.maverick.game.entities.contracts.IWater
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.players.asPlayer
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.utils.extensions.getRotatedBounds
-import com.megaman.maverick.game.world.wrap.seamShiftOf
-import com.megaman.maverick.game.world.wrap.wrapRegion
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.blocks.Block
+import com.maverick.game.engine.entities.contracts.IWater
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.players.asPlayer
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.utils.extensions.getRotatedBounds
+import com.maverick.game.engine.world.wrap.seamShiftOf
+import com.maverick.game.engine.world.wrap.wrapRegion
 
 fun IBody.defaultDoUpdate(): Boolean {
     val services = getEntity().services

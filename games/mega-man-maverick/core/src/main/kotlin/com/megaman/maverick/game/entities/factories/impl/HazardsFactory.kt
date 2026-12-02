@@ -1,10 +1,11 @@
 package com.megaman.maverick.game.entities.factories.impl
 
-import com.megaman.maverick.game.MegaServices
+import com.maverick.game.engine.MegaServices
 import com.megaman.maverick.game.entities.enemies.Cactus
-import com.megaman.maverick.game.entities.factories.EntityFactory
-import com.megaman.maverick.game.entities.factories.GameEntityPoolCreator
+import com.maverick.game.engine.entities.factories.EntityFactory
+import com.maverick.game.engine.entities.factories.GameEntityPoolCreator
 import com.megaman.maverick.game.entities.hazards.*
+import com.maverick.game.engine.entities.hazards.*
 
 class HazardsFactory(private val services: MegaServices) : EntityFactory() {
 

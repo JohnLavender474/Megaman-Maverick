@@ -1,10 +1,10 @@
-package com.megaman.maverick.game.entities.bosses.d1000
+package com.maverick.game.engine.entities.bosses.d1000
 
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.extensions.orderedMapOf
 import com.maverick.game.engine.common.objects.pairTo
-import com.megaman.maverick.game.entities.utils.TickFrameDef
+import com.maverick.game.engine.entities.utils.TickFrameDef
 import kotlin.math.sign
 
 object D1000Frames {

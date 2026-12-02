@@ -1,15 +1,15 @@
-package com.megaman.maverick.game.entities
+package com.maverick.game.engine.entities
 
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.items.ItemDef
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.items.ItemDef
 import kotlin.reflect.KClass
 
 class EntityClassResolver(private val packageRoots: Array<String>, itemDefs: Array<ItemDef>) {
 
     companion object {
-        const val CORE_PACKAGE_ROOT = "com.megaman.maverick.game.entities"
+        const val CORE_PACKAGE_ROOT = "com.maverick.game.engine.entities"
     }
 
     private val classes = ObjectMap<String, KClass<out MegaGameEntity>>()

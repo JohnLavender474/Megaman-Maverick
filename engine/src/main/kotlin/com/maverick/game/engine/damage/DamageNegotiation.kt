@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.damage
+package com.maverick.game.engine.damage
 
 import com.maverick.game.engine.damage.IDamagerEntity
 

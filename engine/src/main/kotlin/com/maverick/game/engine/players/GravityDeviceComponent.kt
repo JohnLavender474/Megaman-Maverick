@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.maverick.game.engine.components.IGameComponent
 import com.maverick.game.engine.entities.IGameEntity

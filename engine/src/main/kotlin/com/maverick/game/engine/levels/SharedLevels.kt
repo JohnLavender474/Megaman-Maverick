@@ -1,10 +1,10 @@
-package com.megaman.maverick.game.levels
+package com.maverick.game.engine.levels
 
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.assets.MusicAsset
-import com.megaman.maverick.game.state.MegaHealthTank
-import com.megaman.maverick.game.state.MegaHeartTank
-import com.megaman.maverick.game.entities.megamanx.MegamanXCharacter
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.assets.MusicAsset
+import com.maverick.game.engine.state.MegaHealthTank
+import com.maverick.game.engine.state.MegaHeartTank
+import com.maverick.game.engine.entities.megamanx.MegamanXCharacter
 
 object SharedLevels {
 

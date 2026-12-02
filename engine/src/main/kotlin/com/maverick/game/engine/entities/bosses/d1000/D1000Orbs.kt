@@ -1,11 +1,11 @@
-package com.megaman.maverick.game.entities.bosses.d1000
+package com.maverick.game.engine.entities.bosses.d1000
 
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.random.GameRandom
 import com.maverick.game.engine.common.shapes.GameRectangle
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.entities.hazards.D1000Pillar
-import com.megaman.maverick.game.entities.megamanx.MegamanXValues
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.entities.hazards.D1000Pillar
+import com.maverick.game.engine.entities.megamanx.MegamanXValues
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor

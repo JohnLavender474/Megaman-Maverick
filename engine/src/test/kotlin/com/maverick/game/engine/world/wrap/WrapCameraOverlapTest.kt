@@ -1,22 +1,22 @@
-package com.megaman.maverick.game.world.wrap
+package com.maverick.game.engine.world.wrap
 
 import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.maverick.game.engine.camera.CameraView
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyType
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.projectiles.Bullet
-import com.megaman.maverick.game.levels.LevelState
-import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.titles.TestGameTitle
-import com.megaman.maverick.game.world.body.defaultDoUpdate
-import com.megaman.maverick.game.world.body.overlapsGameCam
-import com.megaman.maverick.game.world.body.setEntity
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.projectiles.Bullet
+import com.maverick.game.engine.levels.LevelState
+import com.maverick.game.engine.testServices
+import com.maverick.game.engine.titles.TestGameTitle
+import com.maverick.game.engine.world.body.defaultDoUpdate
+import com.maverick.game.engine.world.body.overlapsGameCam
+import com.maverick.game.engine.world.body.setEntity
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 

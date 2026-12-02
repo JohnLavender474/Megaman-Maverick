@@ -1,15 +1,15 @@
-package com.megaman.maverick.game.players.bots
+package com.maverick.game.engine.players.bots
 
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.input.InputFrame
 import com.maverick.game.engine.players.PlayerSlot
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.players.MegaPlayers
-import com.megaman.maverick.game.state.GameClock
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.getCenter
-import com.megaman.maverick.game.world.body.isSensing
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.maverick.game.engine.players.MegaPlayers
+import com.maverick.game.engine.state.GameClock
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.getCenter
+import com.maverick.game.engine.world.body.isSensing
 import kotlin.math.abs
 
 // TODO: add a BotBrain interface when a second brain exists (item 178d)

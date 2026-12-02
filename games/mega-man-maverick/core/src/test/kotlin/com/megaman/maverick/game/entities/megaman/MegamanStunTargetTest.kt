@@ -1,6 +1,6 @@
 package com.megaman.maverick.game.entities.megaman
 
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.testServices
 import com.maverick.game.engine.controller.ControllerComponent
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.GameEngine
@@ -13,13 +13,13 @@ import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.state.stunned
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.events.PlayerEventKeys
-import com.megaman.maverick.game.players.MegaPlayers
-import com.megaman.maverick.game.utils.misc.StunType
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.state.stunned
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.events.PlayerEventKeys
+import com.maverick.game.engine.players.MegaPlayers
+import com.maverick.game.engine.utils.misc.StunType
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every

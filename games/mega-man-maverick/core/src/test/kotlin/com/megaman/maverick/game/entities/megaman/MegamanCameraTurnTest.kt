@@ -7,10 +7,10 @@ import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.locks.isLocked
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.behaviors.BehaviorType
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.locks.MegaLockGroup
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.behaviors.BehaviorType
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.locks.MegaLockGroup
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.clearAllMocks

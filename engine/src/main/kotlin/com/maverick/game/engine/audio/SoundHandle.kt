@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.audio
+package com.maverick.game.engine.audio
 
 import com.maverick.game.engine.audio.SoundRequest
 

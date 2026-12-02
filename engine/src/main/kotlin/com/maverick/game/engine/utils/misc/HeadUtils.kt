@@ -1,9 +1,9 @@
-package com.megaman.maverick.game.utils.misc
+package com.maverick.game.engine.utils.misc
 
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.world.body.Body
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.isSensing
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.isSensing
 
 object HeadUtils {
 

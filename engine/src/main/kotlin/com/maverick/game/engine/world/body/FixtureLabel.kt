@@ -1,8 +1,8 @@
-package com.megaman.maverick.game.world.body
+package com.maverick.game.engine.world.body
 
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.ConstKeys
+import com.maverick.game.engine.ConstKeys
 
 enum class FixtureLabel {
     NO_PROJECTILE_COLLISION,

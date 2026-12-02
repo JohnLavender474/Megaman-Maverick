@@ -1,21 +1,21 @@
-package com.megaman.maverick.game.entities.bosses.d1000
+package com.maverick.game.engine.entities.bosses.d1000
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.decorations.D1000DebrisWarning
-import com.megaman.maverick.game.entities.hazards.D1000Shockwave
-import com.megaman.maverick.game.entities.utils.TickFrames
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.decorations.D1000DebrisWarning
+import com.maverick.game.engine.entities.hazards.D1000Shockwave
+import com.maverick.game.engine.entities.utils.TickFrames
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
-import com.megaman.maverick.game.entities.bosses.D1000
-import com.megaman.maverick.game.entities.bosses.D1000State
+import com.maverick.game.engine.entities.bosses.D1000
+import com.maverick.game.engine.entities.bosses.D1000State
 
 // TODO: the D-1000 fight (its behaviors, mechanics, tuning and anti-trap rules) was AI-generated from owner play tests; it needs more scrutiny and refinement (ticket #121)
 internal class D1000SlamWaves(private val boss: D1000) {

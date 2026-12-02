@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.blocks
+package com.maverick.game.engine.entities.blocks
 
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.maps.objects.RectangleMapObject
@@ -20,19 +20,19 @@ import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.entities.contracts.ICullableEntity
 import com.maverick.game.engine.entities.contracts.IDrawableShapesEntity
 import com.maverick.game.engine.world.body.*
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaGameEntities
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.state.TagsComponent
-import com.megaman.maverick.game.entities.state.hasTag
-import com.megaman.maverick.game.entities.state.mapObjectId
-import com.megaman.maverick.game.entities.state.tags
-import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
-import com.megaman.maverick.game.entities.utils.getStandardBodyDoUpdatePredicate
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.MegaGameEntities
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.state.TagsComponent
+import com.maverick.game.engine.entities.state.hasTag
+import com.maverick.game.engine.entities.state.mapObjectId
+import com.maverick.game.engine.entities.state.tags
+import com.maverick.game.engine.entities.utils.getGameCameraCullingLogic
+import com.maverick.game.engine.entities.utils.getStandardBodyDoUpdatePredicate
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.world.body.*
 
 open class Block(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ICullableEntity,
     IDrawableShapesEntity {

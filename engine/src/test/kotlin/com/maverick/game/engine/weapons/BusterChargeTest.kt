@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.weapons
+package com.maverick.game.engine.weapons
 
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe

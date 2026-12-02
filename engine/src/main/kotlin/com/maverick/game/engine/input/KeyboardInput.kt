@@ -1,9 +1,9 @@
-package com.megaman.maverick.game.input
+package com.maverick.game.engine.input
 
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.Input
-import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.players.PlayerSettings
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.maverick.game.engine.players.PlayerSettings
 
 class KeyboardInput(private val settings: PlayerSettings) {
 

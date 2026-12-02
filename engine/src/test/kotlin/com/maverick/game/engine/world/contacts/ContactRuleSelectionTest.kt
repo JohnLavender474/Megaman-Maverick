@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.world.contacts
+package com.maverick.game.engine.world.contacts
 
 import com.maverick.game.engine.common.enums.ProcessState
 import com.maverick.game.engine.world.body.Body
@@ -6,10 +6,10 @@ import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
 import com.maverick.game.engine.world.body.FixtureTypeSet
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.players.MegaPlayers
-import com.megaman.maverick.game.players.WorldGravity
-import com.megaman.maverick.game.state.GameMode
-import com.megaman.maverick.game.world.body.FixtureType
+import com.maverick.game.engine.players.MegaPlayers
+import com.maverick.game.engine.players.WorldGravity
+import com.maverick.game.engine.state.GameMode
+import com.maverick.game.engine.world.body.FixtureType
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import java.io.File

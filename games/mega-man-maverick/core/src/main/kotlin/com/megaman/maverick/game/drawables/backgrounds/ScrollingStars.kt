@@ -2,8 +2,8 @@ package com.megaman.maverick.game.drawables.backgrounds
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.extensions.getTextureRegion
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegamanMaverickGame
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegamanMaverickGame
 import com.megaman.maverick.game.assets.MaverickTextureAsset
 
 class ScrollingStars(

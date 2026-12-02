@@ -1,13 +1,13 @@
-package com.megaman.maverick.game.world.contacts.rules
+package com.maverick.game.engine.world.contacts.rules
 
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.players.isPlayer
 import com.maverick.game.engine.world.body.IFixture
 import com.maverick.game.engine.world.contacts.IContactRule
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.contracts.IOwnable
-import com.megaman.maverick.game.entities.special.Cart
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.contracts.IOwnable
+import com.maverick.game.engine.entities.special.Cart
+import com.maverick.game.engine.world.body.*
 
 object FeetCartRule : IContactRule {
 

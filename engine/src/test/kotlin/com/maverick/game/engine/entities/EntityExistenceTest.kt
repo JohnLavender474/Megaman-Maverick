@@ -1,16 +1,16 @@
-package com.megaman.maverick.game.entities
+package com.maverick.game.engine.entities
 
-import com.megaman.maverick.game.entities.state.TagsComponent
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.entities.state.TagsComponent
+import com.maverick.game.engine.testServices
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.common.objects.Properties
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.contracts.IFreezableEntity
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
-import com.megaman.maverick.game.levels.LevelDefinition
-import com.megaman.maverick.game.levels.LevelState
-import com.megaman.maverick.game.state.GameState
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.contracts.IFreezableEntity
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.utils.FreezableEntityHandler
+import com.maverick.game.engine.levels.LevelDefinition
+import com.maverick.game.engine.levels.LevelState
+import com.maverick.game.engine.state.GameState
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every

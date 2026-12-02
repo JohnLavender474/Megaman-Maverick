@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.projectiles
+package com.maverick.game.engine.entities.projectiles
 
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.ObjectMap
@@ -23,26 +23,26 @@ import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
-import com.megaman.maverick.game.entities.utils.TickFrames
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.contracts.AbstractProjectile
-import com.megaman.maverick.game.entities.decorations.D1000BombMarker
-import com.megaman.maverick.game.entities.hazards.D1000Pillar
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.world.body.BodyComponentCreator
-import com.megaman.maverick.game.world.body.BodyFixtureDef
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.getBounds
-import com.megaman.maverick.game.world.body.getCenter
+import com.maverick.game.engine.entities.utils.TickFrames
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.contracts.AbstractProjectile
+import com.maverick.game.engine.entities.decorations.D1000BombMarker
+import com.maverick.game.engine.entities.hazards.D1000Pillar
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.world.body.BodyComponentCreator
+import com.maverick.game.engine.world.body.BodyFixtureDef
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.getBounds
+import com.maverick.game.engine.world.body.getCenter
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.sqrt
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Frames
+import com.maverick.game.engine.entities.bosses.d1000.D1000Frames
 
 class D1000Bomb(services: MegaServices) : AbstractProjectile(services, size = Size.MEDIUM), IAnimatedEntity {
 

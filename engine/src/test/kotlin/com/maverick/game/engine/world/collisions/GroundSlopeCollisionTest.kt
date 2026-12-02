@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.world.collisions
+package com.maverick.game.engine.world.collisions
 
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.common.enums.Direction
@@ -8,15 +8,15 @@ import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyType
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.blocks.Block
-import com.megaman.maverick.game.entities.blocks.GroundSlope
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.state.MapObjectComponent
-import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.world.body.BodyLabel
-import com.megaman.maverick.game.world.body.addBodyLabel
-import com.megaman.maverick.game.world.body.addFeetBlock
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.blocks.Block
+import com.maverick.game.engine.entities.blocks.GroundSlope
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.state.MapObjectComponent
+import com.maverick.game.engine.testServices
+import com.maverick.game.engine.world.body.BodyLabel
+import com.maverick.game.engine.world.body.addBodyLabel
+import com.maverick.game.engine.world.body.addFeetBlock
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe

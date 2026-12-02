@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.weapons
+package com.maverick.game.engine.weapons
 
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.OrderedMap
@@ -7,8 +7,8 @@ import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.UtilMethods
 import com.maverick.game.engine.common.interfaces.Updatable
 import com.maverick.game.engine.common.time.Timer
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.players.PlayerValues
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.players.PlayerValues
 
 open class WeaponState(cooldown: Float) : Updatable {
 

@@ -1,9 +1,9 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.maverick.game.engine.components.IGameComponent
 import com.maverick.game.engine.entities.IGameEntity
-import com.megaman.maverick.game.weapons.WeaponDef
-import com.megaman.maverick.game.weapons.WeaponLook
+import com.maverick.game.engine.weapons.WeaponDef
+import com.maverick.game.engine.weapons.WeaponLook
 
 class PlayerWeaponsComponent<O : MegaPlayer>(
     val character: IPlayerCharacter,

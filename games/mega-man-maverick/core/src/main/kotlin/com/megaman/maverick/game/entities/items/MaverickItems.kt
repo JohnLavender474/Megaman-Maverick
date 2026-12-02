@@ -5,15 +5,23 @@ import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.events.Event
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.animations.AnimationDef
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.animations.AnimationDef
 import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.MaverickTextureAsset
 import com.megaman.maverick.game.entities.blocks.FeetRiseSinkBlock
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.events.PlayerEventKeys
-import com.megaman.maverick.game.state.MegaHealthTank
-import com.megaman.maverick.game.state.MegaHeartTank
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.events.PlayerEventKeys
+import com.maverick.game.engine.state.MegaHealthTank
+import com.maverick.game.engine.state.MegaHeartTank
+import com.maverick.game.engine.entities.items.ItemAnchor
+import com.maverick.game.engine.entities.items.ItemContacts
+import com.maverick.game.engine.entities.items.ItemCullTimer
+import com.maverick.game.engine.entities.items.ItemDef
+import com.maverick.game.engine.entities.items.ItemForm
+import com.maverick.game.engine.entities.items.ItemGravity
+import com.maverick.game.engine.entities.items.ItemLight
+import com.maverick.game.engine.entities.items.ItemLightKeys
 
 object MaverickItems {
 

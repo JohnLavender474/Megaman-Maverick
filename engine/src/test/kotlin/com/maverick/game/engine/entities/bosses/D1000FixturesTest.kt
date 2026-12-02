@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.bosses
+package com.maverick.game.engine.entities.bosses
 
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
@@ -10,12 +10,12 @@ import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.utils.TickFrameDef
-import com.megaman.maverick.game.entities.utils.TickFrames
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.contacts.rules.DamageRule
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.utils.TickFrameDef
+import com.maverick.game.engine.entities.utils.TickFrames
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.contacts.rules.DamageRule
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
@@ -24,11 +24,11 @@ import io.mockk.unmockkAll
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.math.abs
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Tier
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Distance
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Action
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Director
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Frames
+import com.maverick.game.engine.entities.bosses.d1000.D1000Tier
+import com.maverick.game.engine.entities.bosses.d1000.D1000Distance
+import com.maverick.game.engine.entities.bosses.d1000.D1000Action
+import com.maverick.game.engine.entities.bosses.d1000.D1000Director
+import com.maverick.game.engine.entities.bosses.d1000.D1000Frames
 
 private const val BODY_ABOVE_ORIGIN = 0.703125f * RIG_PPM
 private const val X_TOLERANCE = 0.01f

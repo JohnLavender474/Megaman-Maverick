@@ -9,14 +9,14 @@ import com.beust.jcommander.JCommander
 import com.beust.jcommander.Parameter
 import com.beust.jcommander.ParameterException
 import com.maverick.game.engine.common.GameLogLevel
-import com.megaman.maverick.game.LaunchOptions
-import com.megaman.maverick.game.parseEnumOption
-import com.megaman.maverick.game.resolveLaunchOptions
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.state.Performance
-import com.megaman.maverick.game.MegamanMaverickGame.RunType
-import com.megaman.maverick.game.MegamanMaverickGameParams
-import com.megaman.maverick.game.titles.IGameTitle
+import com.maverick.game.engine.LaunchOptions
+import com.maverick.game.engine.parseEnumOption
+import com.maverick.game.engine.resolveLaunchOptions
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.state.Performance
+import com.maverick.game.engine.MegamanMaverickGame.RunType
+import com.maverick.game.engine.MegamanMaverickGameParams
+import com.maverick.game.engine.titles.IGameTitle
 import kotlin.system.exitProcess
 
 class DesktopGame(

@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.levels.respawn
+package com.maverick.game.engine.screens.levels.respawn
 
 import com.badlogic.gdx.assets.AssetManager
 import com.badlogic.gdx.graphics.g2d.Batch
@@ -15,11 +15,11 @@ import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.facing
 import com.maverick.game.engine.players.IPlayer
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.screens.levels.PlayerBeamValues
-import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.world.body.getCenter
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.screens.levels.PlayerBeamValues
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.world.body.getCenter
 
 class BeamDown(private val assets: AssetManager, private val addDrawable: (IComparableDrawable<Batch>) -> Unit) {
 

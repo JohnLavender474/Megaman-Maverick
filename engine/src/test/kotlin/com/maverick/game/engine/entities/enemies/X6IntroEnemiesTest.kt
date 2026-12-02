@@ -1,8 +1,8 @@
-package com.megaman.maverick.game.entities.enemies
+package com.maverick.game.engine.entities.enemies
 
 import com.badlogic.gdx.math.Vector2
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.entities.projectiles.EnemyShot
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.entities.projectiles.EnemyShot
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe

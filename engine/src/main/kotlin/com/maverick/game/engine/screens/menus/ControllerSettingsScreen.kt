@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.menus
+package com.maverick.game.engine.screens.menus
 
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.InputAdapter
@@ -12,22 +12,22 @@ import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.interfaces.Initializable
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.time.Timer
-import com.megaman.maverick.game.controllers.ControllerUtils.getController
+import com.maverick.game.engine.controllers.ControllerUtils.getController
 import com.maverick.game.engine.screens.menus.IMenuButton
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.controllers.*
-import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
-import com.megaman.maverick.game.input.GamepadInput
-import com.megaman.maverick.game.players.KeyCapture
-import com.megaman.maverick.game.players.PlayerSettings
-import com.megaman.maverick.game.players.PlayerSettingsStore
-import com.megaman.maverick.game.players.keyLabel
-import com.megaman.maverick.game.players.padLabel
-import com.megaman.maverick.game.screens.utils.BlinkingArrow
-import com.megaman.maverick.game.utils.extensions.setToDefaultPosition
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.controllers.*
+import com.maverick.game.engine.drawables.fonts.MegaFontHandle
+import com.maverick.game.engine.input.GamepadInput
+import com.maverick.game.engine.players.KeyCapture
+import com.maverick.game.engine.players.PlayerSettings
+import com.maverick.game.engine.players.PlayerSettingsStore
+import com.maverick.game.engine.players.keyLabel
+import com.maverick.game.engine.players.padLabel
+import com.maverick.game.engine.screens.utils.BlinkingArrow
+import com.maverick.game.engine.utils.extensions.setToDefaultPosition
 
 class ControllerSettingsScreen(
     game: MegamanMaverickGame,

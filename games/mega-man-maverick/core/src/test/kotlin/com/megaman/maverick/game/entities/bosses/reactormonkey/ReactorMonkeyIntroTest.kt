@@ -1,7 +1,7 @@
 package com.megaman.maverick.game.entities.bosses.reactormonkey
 
-import com.megaman.maverick.game.entities.state.BossPhase
-import com.megaman.maverick.game.events.EventType
+import com.maverick.game.engine.entities.state.BossPhase
+import com.maverick.game.engine.events.EventType
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus

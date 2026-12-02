@@ -1,8 +1,8 @@
-package com.megaman.maverick.game.fights
+package com.maverick.game.engine.fights
 
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.state.Step
-import com.megaman.maverick.game.assets.IMusicAsset
+import com.maverick.game.engine.assets.IMusicAsset
 
 sealed interface FightRule {
 

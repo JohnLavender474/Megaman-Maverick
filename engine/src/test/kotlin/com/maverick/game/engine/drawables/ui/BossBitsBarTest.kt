@@ -1,6 +1,6 @@
-package com.megaman.maverick.game.drawables.ui
+package com.maverick.game.engine.drawables.ui
 
-import com.megaman.maverick.game.screens.levels.stats.BossHealthHandler
+import com.maverick.game.engine.screens.levels.stats.BossHealthHandler
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 

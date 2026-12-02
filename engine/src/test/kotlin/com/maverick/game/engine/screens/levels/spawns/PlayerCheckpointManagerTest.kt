@@ -1,10 +1,10 @@
-package com.megaman.maverick.game.screens.levels.spawns
+package com.maverick.game.engine.screens.levels.spawns
 
 import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.shapes.GameRectangle
-import com.megaman.maverick.game.ConstKeys
+import com.maverick.game.engine.ConstKeys
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 

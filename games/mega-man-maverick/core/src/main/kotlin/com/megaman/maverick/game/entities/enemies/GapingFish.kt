@@ -35,20 +35,20 @@ package com.megaman.maverick.game.entities.enemies
 // import com.maverick.game.engine.world.body.BodyComponent
 // import com.maverick.game.engine.world.body.BodyType
 // import com.maverick.game.engine.world.body.Fixture
-// import com.megaman.maverick.game.ConstKeys
-// import com.megaman.maverick.game.ConstVals
-// import com.megaman.maverick.game.MegaServices
-// import com.megaman.maverick.game.assets.TextureAsset
-// import com.megaman.maverick.game.damage.dmgNeg
-// import com.megaman.maverick.game.entities.contracts.AbstractEnemy
-// import com.megaman.maverick.game.entities.contracts.IFreezableEntity
-// import com.megaman.maverick.game.entities.contracts.targetPlayer
+// import com.maverick.game.engine.ConstKeys
+// import com.maverick.game.engine.ConstVals
+// import com.maverick.game.engine.MegaServices
+// import com.maverick.game.engine.assets.TextureAsset
+// import com.maverick.game.engine.damage.dmgNeg
+// import com.maverick.game.engine.entities.contracts.AbstractEnemy
+// import com.maverick.game.engine.entities.contracts.IFreezableEntity
+// import com.maverick.game.engine.entities.contracts.targetPlayer
 // import com.megaman.maverick.game.entities.hazards.UnderwaterFan
 // import com.megaman.maverick.game.entities.projectiles.FallingIcicle
-// import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
-// import com.megaman.maverick.game.players.asPlayer
-// import com.megaman.maverick.game.utils.extensions.getCenter
-// import com.megaman.maverick.game.world.body.*
+// import com.maverick.game.engine.entities.utils.FreezableEntityHandler
+// import com.maverick.game.engine.players.asPlayer
+// import com.maverick.game.engine.utils.extensions.getCenter
+// import com.maverick.game.engine.world.body.*
 //
 // class GapingFish(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), IFreezableEntity, IFaceable {
 //

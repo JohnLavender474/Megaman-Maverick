@@ -1,12 +1,12 @@
-package com.megaman.maverick.game.utils
+package com.maverick.game.engine.utils
 
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.UtilMethods
 import com.maverick.game.engine.common.interfaces.Updatable
 import com.maverick.game.engine.common.time.Timer
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt

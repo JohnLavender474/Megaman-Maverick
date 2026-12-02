@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.world.contacts
+package com.maverick.game.engine.world.contacts
 
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.extensions.objectSetOf
@@ -6,11 +6,11 @@ import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.players.isPlayer
 import com.maverick.game.engine.world.body.IFixture
 import com.maverick.game.engine.world.contacts.IContactFilter
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.Receivers
-import com.megaman.maverick.game.world.body.getEntity
-import com.megaman.maverick.game.world.body.receiver
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.Receivers
+import com.maverick.game.engine.world.body.getEntity
+import com.maverick.game.engine.world.body.receiver
 
 class MegaContactFilter : IContactFilter {
 

@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.titles
+package com.maverick.game.engine.titles
 
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.utils.Array
@@ -12,22 +12,22 @@ import com.maverick.game.engine.common.objects.GamePair
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.screens.IScreen
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.IMusicAsset
-import com.megaman.maverick.game.assets.TitleAssets
-import com.megaman.maverick.game.damage.DamageNegotiation
-import com.megaman.maverick.game.drawables.backgrounds.Background
-import com.megaman.maverick.game.entities.EntityClassResolver
-import com.megaman.maverick.game.entities.contracts.AbstractEnemy
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.items.ItemDef
-import com.megaman.maverick.game.entities.items.TestItems
-import com.megaman.maverick.game.entities.megamanx.MegamanXCharacter
-import com.megaman.maverick.game.levels.LevelDefinition
-import com.megaman.maverick.game.levels.SharedLevels
-import com.megaman.maverick.game.levels.levelsByName
-import com.megaman.maverick.game.players.IPlayerCharacter
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.assets.IMusicAsset
+import com.maverick.game.engine.assets.TitleAssets
+import com.maverick.game.engine.damage.DamageNegotiation
+import com.maverick.game.engine.drawables.backgrounds.Background
+import com.maverick.game.engine.entities.EntityClassResolver
+import com.maverick.game.engine.entities.contracts.AbstractEnemy
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.items.ItemDef
+import com.maverick.game.engine.entities.items.TestItems
+import com.maverick.game.engine.entities.megamanx.MegamanXCharacter
+import com.maverick.game.engine.levels.LevelDefinition
+import com.maverick.game.engine.levels.SharedLevels
+import com.maverick.game.engine.levels.levelsByName
+import com.maverick.game.engine.players.IPlayerCharacter
 import kotlin.reflect.KClass
 
 object TestGameTitle : IGameTitle {

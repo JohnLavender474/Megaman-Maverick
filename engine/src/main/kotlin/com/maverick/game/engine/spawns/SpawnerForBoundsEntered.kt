@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.spawns
+package com.maverick.game.engine.spawns
 
 import com.maverick.game.engine.common.shapes.IGameShape2D
 

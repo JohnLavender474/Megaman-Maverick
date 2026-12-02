@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.state
+package com.maverick.game.engine.state
 
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.nulls.shouldBeNull

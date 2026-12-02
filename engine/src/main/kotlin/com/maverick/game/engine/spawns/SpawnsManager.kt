@@ -1,10 +1,10 @@
-package com.megaman.maverick.game.spawns
+package com.maverick.game.engine.spawns
 
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.interfaces.Resettable
 import com.maverick.game.engine.common.interfaces.Updatable
 import com.maverick.game.engine.common.objects.Properties
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
 
 class SpawnsManager(private val spawn: (MegaGameEntity, Properties) -> Boolean) : Updatable, Resettable {
 

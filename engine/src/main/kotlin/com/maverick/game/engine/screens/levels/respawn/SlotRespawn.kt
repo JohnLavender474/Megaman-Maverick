@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.levels.respawn
+package com.maverick.game.engine.screens.levels.respawn
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.interfaces.Resettable
@@ -16,16 +16,16 @@ import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.players.forEach
 import com.maverick.game.engine.players.playerSlot
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.entities.state.DamageRecoveryComponent
-import com.megaman.maverick.game.entities.state.PlayPhase
-import com.megaman.maverick.game.entities.state.setPlayPhase
-import com.megaman.maverick.game.locks.MegaLockGroup
-import com.megaman.maverick.game.locks.MegaLockReason
-import com.megaman.maverick.game.screens.levels.camera.PartnerSpot
-import com.megaman.maverick.game.state.SlotRespawnRule
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.entities.state.DamageRecoveryComponent
+import com.maverick.game.engine.entities.state.PlayPhase
+import com.maverick.game.engine.entities.state.setPlayPhase
+import com.maverick.game.engine.locks.MegaLockGroup
+import com.maverick.game.engine.locks.MegaLockReason
+import com.maverick.game.engine.screens.levels.camera.PartnerSpot
+import com.maverick.game.engine.state.SlotRespawnRule
 
 class SlotRespawn(
     private val services: MegaServices,

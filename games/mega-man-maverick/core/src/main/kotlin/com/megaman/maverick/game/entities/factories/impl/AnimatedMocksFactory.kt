@@ -1,8 +1,8 @@
 package com.megaman.maverick.game.entities.factories.impl
 
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.factories.EntityFactory
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.factories.EntityFactory
 
 class AnimatedMocksFactory(private val services: MegaServices) : EntityFactory() {
 

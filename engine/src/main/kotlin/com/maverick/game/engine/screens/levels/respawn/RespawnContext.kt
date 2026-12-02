@@ -1,9 +1,9 @@
-package com.megaman.maverick.game.screens.levels.respawn
+package com.maverick.game.engine.screens.levels.respawn
 
 import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.players.PlayerSlot
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.IMusicAsset
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.assets.IMusicAsset
 
 class RespawnContext(
     val game: MegamanMaverickGame,

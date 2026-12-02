@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.levels.tiled.layers
+package com.maverick.game.engine.screens.levels.tiled.layers
 
 import com.badlogic.gdx.maps.MapLayer
 import com.maverick.game.engine.common.objects.Properties

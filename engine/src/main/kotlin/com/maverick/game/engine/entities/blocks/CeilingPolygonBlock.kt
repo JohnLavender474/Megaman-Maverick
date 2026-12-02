@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.blocks
+package com.maverick.game.engine.entities.blocks
 
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.math.Vector2
@@ -14,9 +14,9 @@ import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.IBody
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.world.body.*
 import kotlin.math.abs
 
 class CeilingPolygonBlock(services: MegaServices) : Block(services) {

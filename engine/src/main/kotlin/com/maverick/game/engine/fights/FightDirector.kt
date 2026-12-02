@@ -1,9 +1,9 @@
-package com.megaman.maverick.game.fights
+package com.maverick.game.engine.fights
 
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.IMusicAsset
-import com.megaman.maverick.game.entities.contracts.AbstractBoss
-import com.megaman.maverick.game.screens.levels.stats.BossHealthHandler
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.IMusicAsset
+import com.maverick.game.engine.entities.contracts.AbstractBoss
+import com.maverick.game.engine.screens.levels.stats.BossHealthHandler
 
 class FightDirector {
 

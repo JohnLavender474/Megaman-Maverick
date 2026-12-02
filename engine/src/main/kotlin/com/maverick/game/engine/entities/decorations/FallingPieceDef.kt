@@ -1,6 +1,6 @@
-package com.megaman.maverick.game.entities.decorations
+package com.maverick.game.engine.entities.decorations
 
-import com.megaman.maverick.game.entities.utils.TickFrames
+import com.maverick.game.engine.entities.utils.TickFrames
 
 enum class FallingPieceDef(
     val gravity: Float,

@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.controller.ControllerComponent
@@ -12,12 +12,12 @@ import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.players.Players
 import com.maverick.game.engine.players.any
 import com.maverick.game.engine.players.forEach
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.state.inPlay
-import com.megaman.maverick.game.input.PlayerInputs
-import com.megaman.maverick.game.world.body.getCenter
-import com.megaman.maverick.game.entities.state.PlayPhase
-import com.megaman.maverick.game.entities.state.playPhase
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.state.inPlay
+import com.maverick.game.engine.input.PlayerInputs
+import com.maverick.game.engine.world.body.getCenter
+import com.maverick.game.engine.entities.state.PlayPhase
+import com.maverick.game.engine.entities.state.playPhase
 
 class MegaPlayers(capacity: Int = 1, val inputs: PlayerInputs = PlayerInputs(capacity)) :
     Players<IPlayer>(capacity) {

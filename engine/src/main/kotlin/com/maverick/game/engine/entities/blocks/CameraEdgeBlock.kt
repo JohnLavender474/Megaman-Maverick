@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.blocks
+package com.maverick.game.engine.entities.blocks
 
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.GameLogger
@@ -7,15 +7,15 @@ import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.players.forEach
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.state.CrusherComponent
-import com.megaman.maverick.game.entities.state.worldToBodySide
-import com.megaman.maverick.game.players.asPlayer
-import com.megaman.maverick.game.world.body.FixtureLabel
-import com.megaman.maverick.game.world.body.addBlockFilter
-import com.megaman.maverick.game.world.body.getBounds
-import com.megaman.maverick.game.world.body.removeFixtureLabel
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.state.CrusherComponent
+import com.maverick.game.engine.entities.state.worldToBodySide
+import com.maverick.game.engine.players.asPlayer
+import com.maverick.game.engine.world.body.FixtureLabel
+import com.maverick.game.engine.world.body.addBlockFilter
+import com.maverick.game.engine.world.body.getBounds
+import com.maverick.game.engine.world.body.removeFixtureLabel
 
 class CameraEdgeBlock(services: MegaServices) : AbstractBlock(services) {
 

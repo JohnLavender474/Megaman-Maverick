@@ -3,7 +3,7 @@ package com.megaman.maverick.game.entities.projectiles
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.enums.Direction
-import com.megaman.maverick.game.ConstVals
+import com.maverick.game.engine.ConstVals
 import kotlin.math.sqrt
 
 object AxeTrajectory {

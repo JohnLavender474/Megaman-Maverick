@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.megamanx
+package com.maverick.game.engine.entities.megamanx
 
 object MegamanXValues {
 

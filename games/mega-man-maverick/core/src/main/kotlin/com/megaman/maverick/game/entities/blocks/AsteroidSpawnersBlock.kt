@@ -3,14 +3,15 @@ package com.megaman.maverick.game.entities.blocks
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.Properties
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.contracts.IProjectileEntity
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.contracts.IProjectileEntity
 import com.megaman.maverick.game.entities.projectiles.Asteroid
 import com.megaman.maverick.game.entities.projectiles.MoonScythe
-import com.megaman.maverick.game.world.body.FixtureLabel
-import com.megaman.maverick.game.world.body.Receivers
-import com.megaman.maverick.game.world.body.setReceiver
+import com.maverick.game.engine.world.body.FixtureLabel
+import com.maverick.game.engine.world.body.Receivers
+import com.maverick.game.engine.world.body.setReceiver
+import com.maverick.game.engine.entities.blocks.Block
 
 class AsteroidSpawnersBlock(services: MegaServices) : Block(services) {
 

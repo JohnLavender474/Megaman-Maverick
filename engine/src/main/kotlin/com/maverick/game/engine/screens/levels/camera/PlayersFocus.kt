@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.levels.camera
+package com.maverick.game.engine.screens.levels.camera
 
 import com.maverick.game.engine.camera.IDrawOffsetSource
 import com.badlogic.gdx.graphics.Camera
@@ -15,15 +15,15 @@ import com.maverick.game.engine.entities.hasBody
 import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.players.forEach
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.entities.focus
-import com.megaman.maverick.game.players.MegaPlayers
-import com.megaman.maverick.game.state.ViewEdgeRule
-import com.megaman.maverick.game.state.ViewEdgeRules
-import com.megaman.maverick.game.world.body.getBounds
-import com.megaman.maverick.game.world.body.getCenter
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.entities.focus
+import com.maverick.game.engine.players.MegaPlayers
+import com.maverick.game.engine.state.ViewEdgeRule
+import com.maverick.game.engine.state.ViewEdgeRules
+import com.maverick.game.engine.world.body.getBounds
+import com.maverick.game.engine.world.body.getCenter
 import kotlin.math.abs
-import com.megaman.maverick.game.entities.roomSubject
+import com.maverick.game.engine.entities.roomSubject
 import com.maverick.game.engine.camera.IRoomSubject
 
 class PlayersFocus(

@@ -1,10 +1,10 @@
-package com.megaman.maverick.game.entities.items
+package com.maverick.game.engine.entities.items
 
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.extensions.gdxArrayOf
-import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.titles.TestTitleTextureAsset
+import com.maverick.game.engine.animations.AnimationDef
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.titles.TestTitleTextureAsset
 
 object TestItems {
 

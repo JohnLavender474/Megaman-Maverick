@@ -1,11 +1,11 @@
 package com.megaman.maverick.game.entities.protoman
 
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.projectiles.ProtoBuster
-import com.megaman.maverick.game.players.BusterOffset
-import com.megaman.maverick.game.players.BusterParams
-import com.megaman.maverick.game.players.BusterShot
+import com.maverick.game.engine.players.BusterOffset
+import com.maverick.game.engine.players.BusterParams
+import com.maverick.game.engine.players.BusterShot
 
 // TODO: Megaman's shot sound until Proto Man has his own (item 060g)
 internal val PROTOMAN_BUSTER = BusterParams(

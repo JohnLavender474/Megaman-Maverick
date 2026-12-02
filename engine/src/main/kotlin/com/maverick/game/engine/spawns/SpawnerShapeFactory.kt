@@ -1,9 +1,9 @@
-package com.megaman.maverick.game.spawns
+package com.maverick.game.engine.spawns
 
 import com.badlogic.gdx.maps.MapObject
 import com.maverick.game.engine.common.shapes.IGameShape2D
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.utils.extensions.getShape
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.utils.extensions.getShape
 
 object SpawnerShapeFactory {
 

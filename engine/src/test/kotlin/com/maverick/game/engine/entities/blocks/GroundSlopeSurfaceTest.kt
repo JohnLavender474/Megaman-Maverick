@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.blocks
+package com.maverick.game.engine.entities.blocks
 
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 import com.maverick.game.engine.GameEngine
@@ -7,10 +7,10 @@ import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GamePolygon
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.world.body.BodyLabel
-import com.megaman.maverick.game.world.body.hasBodyLabel
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.testServices
+import com.maverick.game.engine.world.body.BodyLabel
+import com.maverick.game.engine.world.body.hasBodyLabel
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe

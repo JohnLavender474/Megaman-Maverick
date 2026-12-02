@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.bosses.d1000
+package com.maverick.game.engine.entities.bosses.d1000
 
 import kotlin.math.max
 import kotlin.math.min

@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.events
+package com.maverick.game.engine.events
 
 enum class EventType {
     GAME_PAUSE,

@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.utils
+package com.maverick.game.engine.entities.utils
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.enums.Direction
@@ -8,15 +8,15 @@ import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.contracts.IProjectileEntity
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.world.body.FixtureLabel
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.Receivers
-import com.megaman.maverick.game.world.body.addFixtureLabel
-import com.megaman.maverick.game.world.body.getBounds
-import com.megaman.maverick.game.world.body.setReceiver
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.contracts.IProjectileEntity
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.world.body.FixtureLabel
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.Receivers
+import com.maverick.game.engine.world.body.addFixtureLabel
+import com.maverick.game.engine.world.body.getBounds
+import com.maverick.game.engine.world.body.setReceiver
 
 class HalfDomeShield(
     body: Body,

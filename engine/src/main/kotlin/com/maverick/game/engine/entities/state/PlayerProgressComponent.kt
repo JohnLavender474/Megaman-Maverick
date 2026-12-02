@@ -1,8 +1,8 @@
-package com.megaman.maverick.game.entities.state
+package com.maverick.game.engine.entities.state
 
 import com.maverick.game.engine.components.IGameComponent
-import com.megaman.maverick.game.state.MegaHeartTank
-import com.megaman.maverick.game.state.IGameStateListener
+import com.maverick.game.engine.state.MegaHeartTank
+import com.maverick.game.engine.state.IGameStateListener
 
 class PlayerProgressComponent(
     private val onHeartTanksChanged: () -> Unit,

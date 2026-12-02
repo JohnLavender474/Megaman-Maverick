@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.screens.utils
+package com.maverick.game.engine.screens.utils
 
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
@@ -14,20 +14,20 @@ import com.maverick.game.engine.common.interfaces.Updatable
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.time.Timer
-import com.megaman.maverick.game.controllers.ControllerUtils
+import com.maverick.game.engine.controllers.ControllerUtils
 import com.maverick.game.engine.drawables.IDrawable
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.screens.menus.IMenuButton
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.screens.CoreScreenKeys
-import com.megaman.maverick.game.state.Performance
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.drawables.fonts.MegaFontHandle
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.screens.CoreScreenKeys
+import com.maverick.game.engine.state.Performance
 
 class GameSettingsPanel(
     private val game: MegamanMaverickGame,

@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.smoketests
+package com.maverick.game.engine.smoketests
 
 import com.badlogic.gdx.ApplicationAdapter
 import com.badlogic.gdx.Gdx
@@ -11,13 +11,13 @@ import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.LogReceiver
-import com.megaman.maverick.game.LaunchOptions
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.MegamanMaverickGameParams
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.levels.LevelDefinition
-import com.megaman.maverick.game.state.Performance
-import com.megaman.maverick.game.titles.IGameTitle
+import com.maverick.game.engine.LaunchOptions
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.MegamanMaverickGameParams
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.levels.LevelDefinition
+import com.maverick.game.engine.state.Performance
+import com.maverick.game.engine.titles.IGameTitle
 import java.lang.reflect.Proxy
 import java.nio.IntBuffer
 

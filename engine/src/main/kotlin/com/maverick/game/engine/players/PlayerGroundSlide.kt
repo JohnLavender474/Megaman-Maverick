@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.maverick.game.engine.behaviors.AbstractBehaviorImpl
 import com.maverick.game.engine.behaviors.IBehavior
@@ -7,16 +7,16 @@ import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.entities.input
 import com.maverick.game.engine.entities.isBehaviorActive
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.behaviors.BehaviorType
-import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.entities.state.inPlay
-import com.megaman.maverick.game.entities.state.killPostActionMomentum
-import com.megaman.maverick.game.entities.state.preserveMomentum
-import com.megaman.maverick.game.entities.state.requestMomentumKill
-import com.megaman.maverick.game.entities.state.shouldPreserveMomentum
-import com.megaman.maverick.game.entities.state.stopMomentum
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.behaviors.BehaviorType
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.maverick.game.engine.entities.state.inPlay
+import com.maverick.game.engine.entities.state.killPostActionMomentum
+import com.maverick.game.engine.entities.state.preserveMomentum
+import com.maverick.game.engine.entities.state.requestMomentumKill
+import com.maverick.game.engine.entities.state.shouldPreserveMomentum
+import com.maverick.game.engine.entities.state.stopMomentum
+import com.maverick.game.engine.world.body.*
 
 private const val TAG = "PlayerGroundSlide"
 

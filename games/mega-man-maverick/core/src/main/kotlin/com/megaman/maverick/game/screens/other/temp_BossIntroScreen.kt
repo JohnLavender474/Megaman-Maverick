@@ -13,11 +13,11 @@ import com.maverick.game.engine.common.interfaces.Initializable
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.drawables.fonts.BitmapFontHandle
 import com.maverick.game.engine.screens.BaseScreen
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegamanMaverickGame
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegamanMaverickGame
 import com.megaman.maverick.game.drawables.backgrounds.ScrollingStars
-import com.megaman.maverick.game.utils.MegaUtilMethods.getDefaultFontSize
-import com.megaman.maverick.game.utils.extensions.getDefaultCameraPosition
+import com.maverick.game.engine.utils.MegaUtilMethods.getDefaultFontSize
+import com.maverick.game.engine.utils.extensions.getDefaultCameraPosition
 import java.util.*
 
 class temp_BossIntroScreen(private val game: MegamanMaverickGame) : BaseScreen(), Initializable {

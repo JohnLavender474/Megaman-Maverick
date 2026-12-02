@@ -1,3 +1,3 @@
-package com.megaman.maverick.game.assets
+package com.maverick.game.engine.assets
 
 interface ITextureAsset : IAsset

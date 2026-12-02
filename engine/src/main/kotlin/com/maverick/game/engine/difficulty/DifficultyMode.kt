@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.difficulty
+package com.maverick.game.engine.difficulty
 
 enum class DifficultyMode {
     NORMAL,

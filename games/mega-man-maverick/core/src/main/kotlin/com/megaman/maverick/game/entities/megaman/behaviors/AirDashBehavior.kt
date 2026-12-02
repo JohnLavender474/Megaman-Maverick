@@ -1,20 +1,20 @@
 package com.megaman.maverick.game.entities.megaman.behaviors
 
-import com.megaman.maverick.game.behaviors.BehaviorType
+import com.maverick.game.engine.behaviors.BehaviorType
 import com.maverick.game.engine.behaviors.IBehavior
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.megaman.weapons.currentWeaponPrevents
-import com.megaman.maverick.game.players.AButtonTask
-import com.megaman.maverick.game.players.AirDashParams
-import com.megaman.maverick.game.players.aButtonTask
-import com.megaman.maverick.game.players.aButtonTaskOnAirDashStart
-import com.megaman.maverick.game.players.airDashInputJustPressed
-import com.megaman.maverick.game.players.airDashInputPressed
-import com.megaman.maverick.game.players.bodyOverGround
-import com.megaman.maverick.game.players.playerAirDashBehavior
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.isSensing
+import com.maverick.game.engine.players.AButtonTask
+import com.maverick.game.engine.players.AirDashParams
+import com.maverick.game.engine.players.aButtonTask
+import com.maverick.game.engine.players.aButtonTaskOnAirDashStart
+import com.maverick.game.engine.players.airDashInputJustPressed
+import com.maverick.game.engine.players.airDashInputPressed
+import com.maverick.game.engine.players.bodyOverGround
+import com.maverick.game.engine.players.playerAirDashBehavior
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.isSensing
 
 internal fun Megaman.airDashBehavior(): IBehavior = playerAirDashBehavior(
     this,

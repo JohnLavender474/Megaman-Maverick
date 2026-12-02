@@ -1,13 +1,13 @@
-package com.megaman.maverick.game.world.contacts.rules
+package com.maverick.game.engine.world.contacts.rules
 
 import com.maverick.game.engine.common.enums.ProcessState
 import com.maverick.game.engine.world.body.IFixture
 import com.maverick.game.engine.world.contacts.IContactRule
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.world.body.*
-import com.megaman.maverick.game.world.contacts.ContactValues.SNOW_FRICTION_X
-import com.megaman.maverick.game.world.contacts.ContactValues.SNOW_FRICTION_Y
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.world.body.*
+import com.maverick.game.engine.world.contacts.ContactValues.SNOW_FRICTION_X
+import com.maverick.game.engine.world.contacts.ContactValues.SNOW_FRICTION_Y
 
 object FeetSnowRule : IContactRule {
 

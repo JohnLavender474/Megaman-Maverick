@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.world.contacts.rules
+package com.maverick.game.engine.world.contacts.rules
 
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
@@ -10,12 +10,12 @@ import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.IFixture
 import com.maverick.game.engine.world.contacts.IContactRule
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.blocks.Block
-import com.megaman.maverick.game.entities.contracts.ILaserEntity
-import com.megaman.maverick.game.entities.contracts.LaserContacts
-import com.megaman.maverick.game.utils.extensions.getBoundingRectangle
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.blocks.Block
+import com.maverick.game.engine.entities.contracts.ILaserEntity
+import com.maverick.game.engine.entities.contracts.LaserContacts
+import com.maverick.game.engine.utils.extensions.getBoundingRectangle
+import com.maverick.game.engine.world.body.*
 
 class LaserBlockRule : IContactRule {
 

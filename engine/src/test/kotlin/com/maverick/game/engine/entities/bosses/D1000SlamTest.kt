@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.bosses
+package com.maverick.game.engine.entities.bosses
 
 import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.math.Vector2
@@ -8,27 +8,27 @@ import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.world.body.BodyComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.difficulty.DifficultyMode
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.decorations.D1000DebrisWarning
-import com.megaman.maverick.game.entities.hazards.D1000CeilingDebris
-import com.megaman.maverick.game.entities.hazards.D1000Shockwave
-import com.megaman.maverick.game.entities.state.BossPhase
-import com.megaman.maverick.game.entities.state.StunComponent
-import com.megaman.maverick.game.entities.state.stunned
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.utils.misc.StunType
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.setBodySense
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.difficulty.DifficultyMode
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.decorations.D1000DebrisWarning
+import com.maverick.game.engine.entities.hazards.D1000CeilingDebris
+import com.maverick.game.engine.entities.hazards.D1000Shockwave
+import com.maverick.game.engine.entities.state.BossPhase
+import com.maverick.game.engine.entities.state.StunComponent
+import com.maverick.game.engine.entities.state.stunned
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.utils.misc.StunType
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.setBodySense
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
 import io.mockk.unmockkAll
 import kotlin.math.abs
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Tier
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Action
-import com.megaman.maverick.game.entities.bosses.d1000.D1000Director
+import com.maverick.game.engine.entities.bosses.d1000.D1000Tier
+import com.maverick.game.engine.entities.bosses.d1000.D1000Action
+import com.maverick.game.engine.entities.bosses.d1000.D1000Director
 
 private const val TOLERANCE = 0.01f
 private const val ENTRY_TILES = 10.75f

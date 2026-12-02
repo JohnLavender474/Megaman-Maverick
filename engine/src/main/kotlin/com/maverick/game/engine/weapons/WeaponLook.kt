@@ -1,7 +1,7 @@
-package com.megaman.maverick.game.weapons
+package com.maverick.game.engine.weapons
 
-import com.megaman.maverick.game.assets.ITextureAsset
-import com.megaman.maverick.game.players.MegaPlayer
+import com.maverick.game.engine.assets.ITextureAsset
+import com.maverick.game.engine.players.MegaPlayer
 
 enum class TrailWhileFiring { SHOOT_KEY, PLAIN_KEY, NONE }
 

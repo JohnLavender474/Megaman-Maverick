@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.fights
+package com.maverick.game.engine.fights
 
 import com.maverick.game.engine.animations.AnimationsSystem
 import com.maverick.game.engine.common.extensions.isAny
@@ -10,14 +10,14 @@ import com.maverick.game.engine.locks.lock
 import com.maverick.game.engine.locks.unlock
 import com.maverick.game.engine.players.forEach
 import com.maverick.game.engine.state.Step
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaGameEntities
-import com.megaman.maverick.game.entities.contracts.IBossListener
-import com.megaman.maverick.game.entities.state.BossPhase
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.locks.MegaLockGroup
-import com.megaman.maverick.game.locks.MegaLockReason
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.MegaGameEntities
+import com.maverick.game.engine.entities.contracts.IBossListener
+import com.maverick.game.engine.entities.state.BossPhase
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.locks.MegaLockGroup
+import com.maverick.game.engine.locks.MegaLockReason
 
 object AwaitBossReady : Step<Fight> {
 

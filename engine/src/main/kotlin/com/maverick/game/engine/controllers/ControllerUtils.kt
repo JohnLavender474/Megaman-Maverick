@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.controllers
+package com.maverick.game.engine.controllers
 
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.controllers.Controller

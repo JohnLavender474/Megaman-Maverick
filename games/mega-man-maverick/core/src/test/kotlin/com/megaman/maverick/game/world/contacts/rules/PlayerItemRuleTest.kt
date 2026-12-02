@@ -1,6 +1,6 @@
 package com.megaman.maverick.game.world.contacts.rules
 
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.testServices
 import com.maverick.game.engine.controller.ControllerComponent
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.behaviors.BehaviorsComponent
@@ -10,18 +10,19 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.contracts.ItemEntity
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.contracts.ItemEntity
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.megaman.Megaman
-import com.megaman.maverick.game.players.MegaPlayers
-import com.megaman.maverick.game.world.body.FixtureType
+import com.maverick.game.engine.players.MegaPlayers
+import com.maverick.game.engine.world.body.FixtureType
 import io.kotest.core.spec.style.DescribeSpec
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.unmockkAll
 import io.mockk.verify
+import com.maverick.game.engine.world.contacts.rules.PlayerItemRule
 
 class PlayerItemRuleTest : DescribeSpec({
 

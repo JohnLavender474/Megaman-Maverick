@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.weapons
+package com.maverick.game.engine.weapons
 
 import com.maverick.game.engine.common.time.TimeMarkedRunnable
 import com.maverick.game.engine.common.time.Timer

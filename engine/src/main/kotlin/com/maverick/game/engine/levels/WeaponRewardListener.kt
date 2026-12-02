@@ -1,12 +1,12 @@
-package com.megaman.maverick.game.levels
+package com.maverick.game.engine.levels
 
 import com.badlogic.gdx.utils.OrderedSet
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.players.PlayerSlot
-import com.megaman.maverick.game.players.MegaPlayer
-import com.megaman.maverick.game.players.MegaPlayers
-import com.megaman.maverick.game.state.IGameStateListener
-import com.megaman.maverick.game.weapons.WeaponDef
+import com.maverick.game.engine.players.MegaPlayer
+import com.maverick.game.engine.players.MegaPlayers
+import com.maverick.game.engine.state.IGameStateListener
+import com.maverick.game.engine.weapons.WeaponDef
 
 class WeaponRewardListener(
     private val levelState: LevelState,

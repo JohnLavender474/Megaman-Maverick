@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.levels
+package com.maverick.game.engine.levels
 
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
@@ -6,8 +6,8 @@ import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.OrderedSet
 import com.maverick.game.engine.screens.levels.tiledmap.TiledMapLoadResult
 import com.maverick.game.engine.world.container.IWorldContainer
-import com.megaman.maverick.game.entities.decorations.FloatingPoints.FloatingPointsType
-import com.megaman.maverick.game.weapons.WeaponDef
+import com.maverick.game.engine.entities.decorations.FloatingPoints.FloatingPointsType
+import com.maverick.game.engine.weapons.WeaponDef
 
 class LevelState(private val levelRegistry: ILevelRegistry) {
 

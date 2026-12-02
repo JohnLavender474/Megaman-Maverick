@@ -1,11 +1,11 @@
-package com.megaman.maverick.game.screens.menus
+package com.maverick.game.engine.screens.menus
 
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.input.InputFrameBuilder
 import com.maverick.game.engine.players.PlayerSlot
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.players.MegaPlayers
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.maverick.game.engine.players.MegaPlayers
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every

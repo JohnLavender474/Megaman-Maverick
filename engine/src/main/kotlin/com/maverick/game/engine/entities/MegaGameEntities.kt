@@ -1,13 +1,13 @@
-package com.megaman.maverick.game.entities
+package com.maverick.game.engine.entities
 
 import com.badlogic.gdx.utils.IntMap
 import com.badlogic.gdx.utils.ObjectSet
 import com.badlogic.gdx.utils.OrderedMap
 import com.badlogic.gdx.utils.OrderedSet
 import com.maverick.game.engine.common.extensions.putIfAbsentAndGet
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.state.mapObjectId
-import com.megaman.maverick.game.entities.state.tags
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.state.mapObjectId
+import com.maverick.game.engine.entities.state.tags
 
 object MegaGameEntities {
 

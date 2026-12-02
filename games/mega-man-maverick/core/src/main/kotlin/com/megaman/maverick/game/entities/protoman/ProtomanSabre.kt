@@ -6,10 +6,10 @@ import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.entities.isBehaviorActive
 import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.MaverickTextureAsset
-import com.megaman.maverick.game.behaviors.BehaviorType
-import com.megaman.maverick.game.players.SabreParams
-import com.megaman.maverick.game.players.SabreState
-import com.megaman.maverick.game.players.bodyOverGround
+import com.maverick.game.engine.behaviors.BehaviorType
+import com.maverick.game.engine.players.SabreParams
+import com.maverick.game.engine.players.SabreState
+import com.maverick.game.engine.players.bodyOverGround
 
 internal fun protomanSabreParams(proto: Protoman) = SabreParams(
     moves = objectMapOf(

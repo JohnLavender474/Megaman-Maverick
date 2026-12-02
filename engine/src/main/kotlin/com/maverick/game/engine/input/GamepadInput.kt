@@ -1,14 +1,14 @@
-package com.megaman.maverick.game.input
+package com.maverick.game.engine.input
 
 import com.badlogic.gdx.controllers.Controller
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.GameLogger
-import com.megaman.maverick.game.controllers.ControllerUtils
-import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.controllers.getMapping
-import com.megaman.maverick.game.players.PlayerSettings
-import com.megaman.maverick.game.players.PlayerSettingsStore
-import com.megaman.maverick.game.players.unbindClashingDefaults
+import com.maverick.game.engine.controllers.ControllerUtils
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.maverick.game.engine.controllers.getMapping
+import com.maverick.game.engine.players.PlayerSettings
+import com.maverick.game.engine.players.PlayerSettingsStore
+import com.maverick.game.engine.players.unbindClashingDefaults
 
 enum class PadShare { ALL, ALL_BUT_LAST, LAST_ONLY }
 

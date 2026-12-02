@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.behaviors
+package com.maverick.game.engine.behaviors
 
 enum class BehaviorType {
     JUMPING,

@@ -1,6 +1,6 @@
 package com.megaman.lostmemories
 
-import com.megaman.maverick.game.levels.tmxEntityNamesSpec
+import com.maverick.game.engine.levels.tmxEntityNamesSpec
 import io.kotest.core.spec.style.DescribeSpec
 import java.io.File
 

@@ -1,8 +1,8 @@
-package com.megaman.maverick.game.world.wrap
+package com.maverick.game.engine.world.wrap
 
 import com.badlogic.gdx.maps.objects.RectangleMapObject
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
 
 class InvalidWrapRoomWidthException(val room: RectangleMapObject) : RuntimeException(
     "Room '${room.name}' has ${ConstKeys.WRAP}=true, but it is ${room.rectangle.width / ConstVals.PPM} tiles wide. " +

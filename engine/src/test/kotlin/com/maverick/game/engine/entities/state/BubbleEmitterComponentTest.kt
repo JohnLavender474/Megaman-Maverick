@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.state
+package com.maverick.game.engine.entities.state
 
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe

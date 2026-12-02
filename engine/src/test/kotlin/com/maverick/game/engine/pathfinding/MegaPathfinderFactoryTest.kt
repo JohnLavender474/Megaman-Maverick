@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.pathfinding
+package com.maverick.game.engine.pathfinding
 
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.Graphics
@@ -15,10 +15,10 @@ import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.IBody
 import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.maverick.game.engine.world.pathfinding.IBodyCells
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.levels.LevelState
-import com.megaman.maverick.game.titles.TestGameTitle
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.levels.LevelState
+import com.maverick.game.engine.titles.TestGameTitle
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotContain

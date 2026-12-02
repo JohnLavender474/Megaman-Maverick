@@ -1,8 +1,8 @@
-package com.megaman.maverick.game.screens.levels
+package com.maverick.game.engine.screens.levels
 
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
-import com.megaman.maverick.game.assets.TextureAsset
+import com.maverick.game.engine.assets.TextureAsset
 
 object PlayerBeamValues {
 

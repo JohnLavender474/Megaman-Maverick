@@ -1,13 +1,13 @@
-package com.megaman.maverick.game.entities.state
+package com.maverick.game.engine.entities.state
 
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.components.require
 import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.players.playerSlot
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.events.PlayerEventKeys
-import com.megaman.maverick.game.utils.misc.StunType
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.events.PlayerEventKeys
+import com.maverick.game.engine.utils.misc.StunType
 
 private const val TAG = "Stuns"
 

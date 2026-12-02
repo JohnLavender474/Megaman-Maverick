@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.assets
+package com.maverick.game.engine.assets
 
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.maverick.game.engine.common.extensions.gdxArrayOf

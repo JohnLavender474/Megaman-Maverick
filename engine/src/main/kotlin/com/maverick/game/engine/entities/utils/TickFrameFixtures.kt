@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.utils
+package com.maverick.game.engine.entities.utils
 
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
@@ -6,7 +6,7 @@ import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.drawables.shapes.IDrawableShape
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.world.body.FixtureType
+import com.maverick.game.engine.world.body.FixtureType
 
 class TickFrameFixtures(private val body: Body, private val type: FixtureType, count: Int) {
 

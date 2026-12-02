@@ -4,7 +4,7 @@ import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.shapes.GameRectangle
-import com.megaman.maverick.game.ConstVals
+import com.maverick.game.engine.ConstVals
 
 enum class ArenaSide(val outward: Direction) {
     LEFT_WALL(Direction.RIGHT),

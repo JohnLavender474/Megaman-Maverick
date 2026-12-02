@@ -16,19 +16,20 @@ import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.systems.GameSystem
 import com.maverick.game.engine.updatables.UpdatablesSystem
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.contracts.AbstractEnemy
-import com.megaman.maverick.game.players.MegaPlayers
-import com.megaman.maverick.game.players.TestBodyPlayer
-import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.world.body.FixtureType
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.contracts.AbstractEnemy
+import com.maverick.game.engine.players.MegaPlayers
+import com.maverick.game.engine.players.TestBodyPlayer
+import com.maverick.game.engine.testServices
+import com.maverick.game.engine.world.body.FixtureType
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
+import com.maverick.game.engine.entities.enemies.key
 
 private class ShellRig(slots: Int) {
     val players = MegaPlayers(slots)

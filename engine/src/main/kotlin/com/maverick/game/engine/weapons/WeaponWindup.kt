@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.weapons
+package com.maverick.game.engine.weapons
 
 interface WeaponWindup {
 

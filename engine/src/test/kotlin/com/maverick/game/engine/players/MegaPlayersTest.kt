@@ -1,8 +1,8 @@
-package com.megaman.maverick.game.players
+package com.maverick.game.engine.players
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.players.IPlayer
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.testServices
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.interfaces.IDirectional
@@ -17,13 +17,13 @@ import com.maverick.game.engine.players.playerSlot
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.controllers.SelectButtonAction
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.state.PlayPhase
-import com.megaman.maverick.game.entities.state.PlayPhaseComponent
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.maverick.game.engine.controllers.SelectButtonAction
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.state.PlayPhase
+import com.maverick.game.engine.entities.state.PlayPhaseComponent
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe

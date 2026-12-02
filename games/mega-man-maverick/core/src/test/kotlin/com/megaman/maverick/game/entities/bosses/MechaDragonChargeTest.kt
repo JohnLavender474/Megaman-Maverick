@@ -3,14 +3,15 @@ package com.megaman.maverick.game.entities.bosses
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.audio.AudioComponent
 import com.maverick.game.engine.common.enums.Facing
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.difficulty.DifficultyMode
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.projectiles.SpitFireball
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.ints.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.shouldBe
+import com.maverick.game.engine.entities.bosses.BOSS_RIG_PPM
 
 private const val FULL_HEALTH = 30
 private const val HALF_HEALTH = 15
