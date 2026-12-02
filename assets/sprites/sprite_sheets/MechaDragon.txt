@@ -1,5 +1,5 @@
 MechaDragon.png
-size: 1896, 1446
+size: 1870, 1446
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
@@ -47,21 +47,21 @@ MechaDragon/charging_hurt
   index: -1
 MechaDragon/defeated
   rotate: false
-  xy: 739, 1
+  xy: 713, 1
   size: 256, 288
   orig: 256, 288
   offset: 0, 0
   index: -1
 MechaDragon/defeated_hurt
   rotate: false
-  xy: 997, 1
+  xy: 971, 1
   size: 256, 288
   orig: 256, 288
   offset: 0, 0
   index: -1
 MechaDragon/fire1
   rotate: false
-  xy: 1255, 1
+  xy: 1229, 1
   size: 640, 288
   orig: 640, 288
   offset: 0, 0
@@ -103,21 +103,21 @@ MechaDragon/fly_hurt
   index: -1
 MechaDragon/frozen
   rotate: false
-  xy: 349, 1
+  xy: 323, 1
   size: 128, 144
   orig: 128, 144
   offset: 0, 0
   index: -1
 MechaDragon/init
   rotate: false
-  xy: 479, 1
+  xy: 453, 1
   size: 128, 144
   orig: 128, 144
   offset: 0, 0
   index: -1
 MechaDragon/init_hurt
   rotate: false
-  xy: 609, 1
+  xy: 583, 1
   size: 128, 144
   orig: 128, 144
   offset: 0, 0
@@ -150,72 +150,65 @@ MechaDragon/turning_hurt
   orig: 128, 720
   offset: 0, 0
   index: -1
-MechaDragonFx/bolt
-  rotate: false
-  xy: 1, 1
-  size: 24, 6
-  orig: 24, 6
-  offset: 0, 0
-  index: -1
 MechaDragonFx/oil
   rotate: false
-  xy: 27, 1
+  xy: 1, 1
   size: 8, 6
   orig: 8, 6
   offset: 0, 0
   index: -1
 MechaDragonFx/smoke
   rotate: false
-  xy: 113, 1
+  xy: 87, 1
   size: 64, 16
   orig: 64, 16
   offset: 0, 0
   index: -1
 MechaDragonFx/spark
   rotate: false
-  xy: 37, 1
+  xy: 11, 1
   size: 24, 8
   orig: 24, 8
   offset: 0, 0
   index: -1
 MechaDragonFx/steam
   rotate: false
-  xy: 63, 1
+  xy: 37, 1
   size: 48, 12
   orig: 48, 12
   offset: 0, 0
   index: -1
 SpitFireball/000
   rotate: false
-  xy: 179, 1
+  xy: 153, 1
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 SpitFireball/011
   rotate: false
-  xy: 213, 1
+  xy: 187, 1
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 SpitFireball/022
   rotate: false
-  xy: 247, 1
+  xy: 221, 1
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 SpitFireball/033
   rotate: false
-  xy: 281, 1
+  xy: 255, 1
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 SpitFireball/045
   rotate: false
-  xy: 315, 1
+  xy: 289, 1
   size: 32, 64
   orig: 32, 64
   offset: 0, 0

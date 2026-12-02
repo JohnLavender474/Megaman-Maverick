@@ -136,11 +136,6 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         private const val OIL_MAX_SPEED_Y = 6f
         private const val SMOKE_GAP = 0.08f
 
-        private const val BOLT_GAP = 0.3f
-        private const val BOLT_SPREAD = 1f
-        private const val BOLT_MAX_SPEED_X = 4f
-        private const val BOLT_MIN_SPEED_Y = 6f
-        private const val BOLT_MAX_SPEED_Y = 10f
         private const val SPARK_MIN_COUNT = 2
         private const val SPARK_MAX_COUNT = 4
         private const val SPARK_SPREAD = 1.5f
@@ -288,7 +283,6 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
     private val oilTimer = Timer(OIL_GAP)
     private val smokeTimer = Timer(SMOKE_GAP)
     private var panicDipTime = 0f
-    private val boltTimer = Timer(BOLT_GAP)
 
     private val blockIds = OrderedSet<Int>()
 
@@ -368,7 +362,6 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         oilTimer.reset()
         smokeTimer.reset()
         panicDipTime = 0f
-        boltTimer.reset()
 
         val fireDur: Float
         val fireTime: Float
@@ -871,19 +864,6 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         if (smokeTimer.isFinished()) {
             MechaDragonFx.spawn(MechaDragonFxKind.SMOKE, fxPoint(smokeOffset), GameObjectPools.fetch(Vector2::class))
             smokeTimer.reset()
-        }
-    }
-
-    override fun explodeOnDefeat(delta: Float) {
-        super.explodeOnDefeat(delta)
-        boltTimer.update(delta)
-        if (boltTimer.isFinished()) {
-            val trajectory = GameObjectPools.fetch(Vector2::class).set(
-                services.random.nextFloat(-BOLT_MAX_SPEED_X, BOLT_MAX_SPEED_X) * ConstVals.PPM,
-                services.random.nextFloat(BOLT_MIN_SPEED_Y, BOLT_MAX_SPEED_Y) * ConstVals.PPM
-            )
-            MechaDragonFx.spawn(MechaDragonFxKind.BOLT, randomPointNearCenter(BOLT_SPREAD), trajectory)
-            boltTimer.reset()
         }
     }
 
