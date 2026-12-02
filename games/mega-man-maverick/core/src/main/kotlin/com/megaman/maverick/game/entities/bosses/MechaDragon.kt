@@ -136,6 +136,17 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         private const val OIL_MAX_SPEED_Y = 6f
         private const val SMOKE_GAP = 0.08f
 
+        private const val BOLT_GAP = 0.3f
+        private const val BOLT_SPREAD = 1f
+        private const val BOLT_MAX_SPEED_X = 4f
+        private const val BOLT_MIN_SPEED_Y = 6f
+        private const val BOLT_MAX_SPEED_Y = 10f
+        private const val SPARK_MIN_COUNT = 2
+        private const val SPARK_MAX_COUNT = 4
+        private const val SPARK_SPREAD = 1.5f
+        private const val SPARK_MIN_SPEED = 4f
+        private const val SPARK_MAX_SPEED = 8f
+
         private const val PANIC_DIP_DEPTH = 0.25f
         private const val PANIC_DIP_PERIOD = 1f
 
@@ -277,6 +288,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
     private val oilTimer = Timer(OIL_GAP)
     private val smokeTimer = Timer(SMOKE_GAP)
     private var panicDipTime = 0f
+    private val boltTimer = Timer(BOLT_GAP)
 
     private val blockIds = OrderedSet<Int>()
 
@@ -356,6 +368,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         oilTimer.reset()
         smokeTimer.reset()
         panicDipTime = 0f
+        boltTimer.reset()
 
         val fireDur: Float
         val fireTime: Float
@@ -860,6 +873,35 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
             smokeTimer.reset()
         }
     }
+
+    override fun explodeOnDefeat(delta: Float) {
+        super.explodeOnDefeat(delta)
+        boltTimer.update(delta)
+        if (boltTimer.isFinished()) {
+            val trajectory = GameObjectPools.fetch(Vector2::class).set(
+                services.random.nextFloat(-BOLT_MAX_SPEED_X, BOLT_MAX_SPEED_X) * ConstVals.PPM,
+                services.random.nextFloat(BOLT_MIN_SPEED_Y, BOLT_MAX_SPEED_Y) * ConstVals.PPM
+            )
+            MechaDragonFx.spawn(MechaDragonFxKind.BOLT, randomPointNearCenter(BOLT_SPREAD), trajectory)
+            boltTimer.reset()
+        }
+    }
+
+    override fun spawnDefeatExplosion() {
+        super.spawnDefeatExplosion()
+        val count = services.random.nextInt(SPARK_MIN_COUNT, SPARK_MAX_COUNT)
+        for (i in 0 until count) {
+            val trajectory = GameObjectPools.fetch(Vector2::class)
+                .set(services.random.nextFloat(SPARK_MIN_SPEED, SPARK_MAX_SPEED) * ConstVals.PPM, 0f)
+                .rotateDeg(services.random.nextFloat(0f, 360f))
+            MechaDragonFx.spawn(MechaDragonFxKind.SPARK, randomPointNearCenter(SPARK_SPREAD), trajectory)
+        }
+    }
+
+    private fun randomPointNearCenter(spread: Float) = body.getCenter().add(
+        services.random.nextFloat(-spread, spread) * ConstVals.PPM,
+        services.random.nextFloat(-spread, spread) * ConstVals.PPM
+    )
 
     private fun isChargeMoving() = currentState == MechaDragonState.CHARGE_TO_OTHER_SIDE &&
         chargeState == ProcessState.CONTINUE && beginChargeDelay.isFinished()

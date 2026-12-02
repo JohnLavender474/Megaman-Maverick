@@ -3,10 +3,12 @@ package com.megaman.maverick.game.entities.bosses
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.entities.decorations.MechaDragonFx
 import com.megaman.maverick.game.entities.decorations.MechaDragonFxKind
+import com.megaman.maverick.game.entities.explosions.Explosion
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.ints.shouldBeGreaterThan
+import io.kotest.matchers.ints.shouldBeInRange
 import io.kotest.matchers.shouldBe
 
 private const val FULL_HEALTH = 30
@@ -108,6 +110,27 @@ class MechaDragonDamageTellTest : DescribeSpec({
             }
             smokeInFlight shouldBeGreaterThan 0
             smokeOutsideFlight shouldBe 0
+        }
+
+        it("pops a bolt per 0.3 s in the defeat, and 2 to 4 sparks with each defeat explosion") {
+            start(PANIC_HEALTH)
+            dragon.rig.ticks(1f)
+            val boltsBefore = fxOf(MechaDragonFxKind.BOLT)
+            val sparksBefore = fxOf(MechaDragonFxKind.SPARK)
+            boltsBefore shouldBe 0
+            sparksBefore shouldBe 0
+
+            dragon.boss.depleteHealth()
+            dragon.rig.checkPoints(dragon.boss)
+            dragon.boss.defeated shouldBe true
+            val explosionsBefore = dragon.rig.spawned.count { it is Explosion }
+            dragon.rig.ticks(1.5f)
+            dragon.rig.processSpawns()
+
+            fxOf(MechaDragonFxKind.BOLT) shouldBeInRange (4..5)
+            val explosions = dragon.rig.spawned.count { it is Explosion } - explosionsBefore
+            explosions shouldBeGreaterThan 0
+            fxOf(MechaDragonFxKind.SPARK) shouldBeInRange (2 * explosions..4 * explosions)
         }
 
         it("dips in the hover only at 25% health") {

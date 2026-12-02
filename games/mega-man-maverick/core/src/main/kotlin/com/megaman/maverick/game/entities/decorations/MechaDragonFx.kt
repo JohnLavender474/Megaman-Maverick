@@ -18,8 +18,12 @@ import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
 import com.maverick.game.engine.drawables.sprites.setCenter
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
+import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
+import com.maverick.game.engine.world.body.Body
+import com.maverick.game.engine.world.body.BodyComponent
+import com.maverick.game.engine.world.body.BodyType
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
@@ -27,6 +31,8 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.world.body.BodyComponentCreator
+import com.megaman.maverick.game.world.body.getCenter
 
 enum class MechaDragonFxKind(
     val regionName: String,
@@ -45,37 +51,31 @@ enum class MechaDragonFxKind(
     SPARK("spark", 3, 0.05f, false, 0f, 0.15f, 0f, false)
 }
 
-class MechaDragonFx(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, IAnimatedEntity {
+class MechaDragonFx(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity,
+    IAnimatedEntity {
 
     companion object {
         const val TAG = "MechaDragonFx"
 
         private const val GAME_PX_PER_ART_PX = 2f
         private const val BOUNCE_FRICTION_X = 0.8f
+        private const val BODY_SIZE = 0.25f
 
         private val regions = ObjectMap<MechaDragonFxKind, TextureRegion>()
 
-        fun spawn(
-            kind: MechaDragonFxKind,
-            position: Vector2,
-            trajectory: Vector2,
-            groundY: Float = Float.NEGATIVE_INFINITY
-        ) =
+        fun spawn(kind: MechaDragonFxKind, position: Vector2, trajectory: Vector2) =
             MegaEntityFactory.fetch(MechaDragonFx::class)!!.spawn(
                 props(
                     ConstKeys.TYPE pairTo kind,
                     ConstKeys.POSITION pairTo position,
-                    ConstKeys.TRAJECTORY pairTo trajectory,
-                    ConstKeys.GROUND pairTo groundY
+                    ConstKeys.TRAJECTORY pairTo trajectory
                 )
             )
     }
 
     private lateinit var kind: MechaDragonFxKind
 
-    private val position = Vector2()
-    private val velocity = Vector2()
-    private var groundY = 0f
+    private var stepStartY = 0f
     private val lifeTimer = Timer()
 
     override fun init(vararg params: Any) {
@@ -88,6 +88,7 @@ class MechaDragonFx(services: MegaServices) : MegaGameEntity(services), ISprites
             }
         }
         super.init()
+        addComponent(defineBodyComponent())
         addComponent(defineUpdatablesComponent())
         addComponent(defineSpritesComponent())
         addComponent(defineAnimationsComponent())
@@ -97,20 +98,30 @@ class MechaDragonFx(services: MegaServices) : MegaGameEntity(services), ISprites
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
         super.onSpawn(spawnProps)
         kind = spawnProps.get(ConstKeys.TYPE, MechaDragonFxKind::class)!!
-        position.set(spawnProps.get(ConstKeys.POSITION, Vector2::class)!!)
-        velocity.set(spawnProps.get(ConstKeys.TRAJECTORY, Vector2::class)!!)
-        groundY = spawnProps.get(ConstKeys.GROUND, Float::class)!!
+        body.setCenter(spawnProps.get(ConstKeys.POSITION, Vector2::class)!!)
+        body.physics.velocity.set(spawnProps.get(ConstKeys.TRAJECTORY, Vector2::class)!!)
+        body.physics.gravity.set(0f, kind.gravity * ConstVals.PPM)
+        body.physics.collisionOn = kind.bounce > 0f
         lifeTimer.resetDuration(kind.life)
     }
 
-    private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
-        velocity.y += kind.gravity * ConstVals.PPM * delta
-        position.mulAdd(velocity, delta)
-        if (position.y < groundY && velocity.y < 0f) {
-            position.y = groundY
-            velocity.y = -velocity.y * kind.bounce
-            velocity.x *= BOUNCE_FRICTION_X
+    private fun defineBodyComponent(): BodyComponent {
+        val body = Body(BodyType.DYNAMIC)
+        body.setSize(BODY_SIZE * ConstVals.PPM)
+        body.physics.applyFrictionX = false
+        body.physics.applyFrictionY = false
+        body.preProcess.put(ConstKeys.DEFAULT) { stepStartY = body.getY() }
+        body.postProcess.put(ConstKeys.DEFAULT) {
+            val velocity = body.physics.velocity
+            if (body.physics.collisionOn && velocity.y < 0f && body.getY() >= stepStartY) {
+                velocity.y = -velocity.y * kind.bounce
+                velocity.x *= BOUNCE_FRICTION_X
+            }
         }
+        return BodyComponentCreator.create(this, body)
+    }
+
+    private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
         lifeTimer.update(delta)
         if (lifeTimer.isFinished()) destroy()
     })
@@ -123,7 +134,7 @@ class MechaDragonFx(services: MegaServices) : MegaGameEntity(services), ISprites
                 region.regionWidth / kind.frames * GAME_PX_PER_ART_PX,
                 region.regionHeight * GAME_PX_PER_ART_PX
             )
-            sprite.setCenter(position)
+            sprite.setCenter(body.getCenter())
             sprite.setAlpha(if (kind.fades) 1f - lifeTimer.getRatio() else 1f)
         }
         .build()
