@@ -87,29 +87,29 @@ class MechaDragonDamageTellTest : DescribeSpec({
             start(HALF_HEALTH)
             dragon.rig.ticks(6f)
             fxOf(MechaDragonFxKind.STEAM) shouldBeGreaterThan 0
-            fxOf(MechaDragonFxKind.OIL) shouldBe 0
             fxOf(MechaDragonFxKind.SMOKE) shouldBe 0
         }
 
-        it("spawns steam and oil at 25% health, and smoke only in the charge flight") {
+        it("spawns steam at 25% health, and one snort of smoke per charge loop at the release frame") {
             start(PANIC_HEALTH)
             dragon.rig.ticks(1f)
             fxOf(MechaDragonFxKind.STEAM) shouldBeGreaterThan 0
-            fxOf(MechaDragonFxKind.OIL) shouldBeGreaterThan 0
 
-            var smokeOutsideFlight = 0
-            var smokeInFlight = 0
+            var smokeOutsideRelease = 0
+            var smokeAtRelease = 0
             var time = 0f
-            while (time < 30f && !(dragon.key() == "turning" && smokeInFlight > 0)) {
+            while (time < 30f && !(dragon.key() == "turning" && smokeAtRelease > 0)) {
                 val key = dragon.key()
+                val index = dragon.animator().currentAnimation!!.getIndex()
                 val before = fxOf(MechaDragonFxKind.SMOKE)
                 dragon.tick()
                 time += dragon.rig.step
                 val added = fxOf(MechaDragonFxKind.SMOKE) - before
-                if (key == "charge_fire") smokeInFlight += added else smokeOutsideFlight += added
+                if ((key == "charge_fire" || key == "charging") && index == 3) smokeAtRelease += added
+                else smokeOutsideRelease += added
             }
-            smokeInFlight shouldBeGreaterThan 0
-            smokeOutsideFlight shouldBe 0
+            smokeAtRelease shouldBeGreaterThan 0
+            smokeOutsideRelease shouldBe 0
         }
 
         it("pops 2 to 4 sparks with each defeat explosion") {

@@ -33,14 +33,12 @@ enum class MechaDragonFxKind(
     val frames: Int,
     val frameDuration: Float,
     val loop: Boolean,
-    val gravity: Float,
     val life: Float,
     val fades: Boolean
 ) {
-    STEAM("steam", 4, 0.1f, false, 0f, 0.4f, true),
-    OIL("oil", 2, 0.1f, true, -30f, 1f, false),
-    SMOKE("smoke", 4, 0.08f, false, 0f, 0.32f, true),
-    SPARK("spark", 3, 0.05f, false, 0f, 0.15f, false)
+    STEAM("steam", 4, 0.1f, false, 0.4f, true),
+    SMOKE("smoke", 4, 0.12f, false, 0.48f, true),
+    SPARK("spark", 3, 0.05f, false, 0.15f, false)
 }
 
 class MechaDragonFx(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, IAnimatedEntity {
@@ -93,7 +91,6 @@ class MechaDragonFx(services: MegaServices) : MegaGameEntity(services), ISprites
     }
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
-        velocity.y += kind.gravity * ConstVals.PPM * delta
         position.mulAdd(velocity, delta)
         lifeTimer.update(delta)
         if (lifeTimer.isFinished()) destroy()

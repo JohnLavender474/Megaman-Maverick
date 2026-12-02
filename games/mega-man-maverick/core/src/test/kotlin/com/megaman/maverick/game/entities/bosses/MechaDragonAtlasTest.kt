@@ -39,7 +39,7 @@ private val PANIC_STRIPS = STRIPS.filterKeys { it !in UNTINTED }.mapKeys { "${it
 
 private val PAGE_1_STRIPS = STRIPS + HURT_STRIPS
 
-private val FX_REGIONS = listOf("steam", "oil", "smoke", "spark").map { "MechaDragonFx/$it" }
+private val FX_REGIONS = listOf("steam", "smoke", "spark").map { "MechaDragonFx/$it" }
 
 private fun atlasRegions(asset: TextureAsset = TextureAsset.MECHA_DRAGON): Map<String, Pair<Int, Int>> {
     val lines = File("$ASSETS_DIR/${asset.source}").readLines()
