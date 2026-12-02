@@ -87,7 +87,7 @@ of the title, never through a `ScreenEnum` key.
 ## Entities
 
 A title lists its entity package roots in order. A title with its own entities puts its own root first and then
-`EntityClassResolver.CORE_PACKAGE_ROOT`, so that its maps can also name shared classes (a gate, a block, a ladder).
+`EntityClassResolver.ENGINE_PACKAGE_ROOT`, so that its maps can also name shared classes (a gate, a block, a ladder).
 The class of a map object is `<root>.<packageSuffix of the layer's EntityType>.<name>`; the first root that has the
 class wins. Items have no class of their own: a title lists its `ItemDef`s in `itemDefs`, and an object of the `items`
 layer names the def (`entities/items/README.md`). Each title module has its own smoke and constructor tests, which

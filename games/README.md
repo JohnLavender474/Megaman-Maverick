@@ -204,7 +204,7 @@ for each file: copy its file and change the names.
    `LostMemoriesLauncher.kt`). Give `testRunLevel` only when the game has a test level.
 8. **Entities.** Put the entity classes in `com.megaman.example.entities.<packageSuffix>`, where `<packageSuffix>`
    is the one of the layer's `EntityType` (`blocks`, `enemies`, `bosses`, `hazards`, `special`, and the others in
-   `EntityType.kt`). Set `entityPackageRoots` to the game root first and then `EntityClassResolver.CORE_PACKAGE_ROOT`,
+   `EntityType.kt`). Set `entityPackageRoots` to the game root first and then `EntityClassResolver.ENGINE_PACKAGE_ROOT`,
    so that the maps can also name the shared classes. The first root that has the class wins. Use
    `MegaEntityFactory`; leave `registerEntityFactories` empty. List the game's items as `ItemDef`s in `itemDefs`
    (model: `LostMemoriesItems`); the `items` layer of a map names a def, not a class.

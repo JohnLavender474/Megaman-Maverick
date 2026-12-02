@@ -2,7 +2,7 @@ package com.maverick.game.engine.smoketests
 
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.assets.TextureAsset
-import com.maverick.game.engine.entities.CORE_ENTITY_CLASS_SCAN
+import com.maverick.game.engine.entities.ENGINE_ENTITY_CLASS_SCAN
 import com.maverick.game.engine.entities.ClassKey
 import com.maverick.game.engine.entities.EntityKey
 import com.maverick.game.engine.entities.EntityClassScan
@@ -104,4 +104,4 @@ fun entityInitSmokeSpec(scan: EntityClassScan): DescribeSpec.() -> Unit = {
 }
 
 @Order(SMOKE_SPEC_ORDER_ENTITY_INIT)
-class EntityInitSmokeTest : DescribeSpec(entityInitSmokeSpec(CORE_ENTITY_CLASS_SCAN))
+class EntityInitSmokeTest : DescribeSpec(entityInitSmokeSpec(ENGINE_ENTITY_CLASS_SCAN))

@@ -60,7 +60,7 @@ object TestGameTitle : IGameTitle {
 
     override val playerSettingsFileName = "Test Title - Player Settings"
 
-    override val entityPackageRoots: Array<String> = gdxArrayOf(EntityClassResolver.CORE_PACKAGE_ROOT)
+    override val entityPackageRoots: Array<String> = gdxArrayOf(EntityClassResolver.ENGINE_PACKAGE_ROOT)
 
     override val itemDefs: Array<ItemDef> = TestItems.ALL
 

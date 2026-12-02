@@ -51,7 +51,7 @@ object LostMemoriesTitle : IGameTitle {
     override val playerSettingsFileName = PLAYER_SETTINGS_FILE_NAME
 
     override val entityPackageRoots: Array<String> =
-        gdxArrayOf(ENTITY_PACKAGE_ROOT, EntityClassResolver.CORE_PACKAGE_ROOT)
+        gdxArrayOf(ENTITY_PACKAGE_ROOT, EntityClassResolver.ENGINE_PACKAGE_ROOT)
 
     override val itemDefs: Array<ItemDef> = LostMemoriesItems.ALL
 

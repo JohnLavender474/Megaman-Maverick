@@ -52,4 +52,4 @@ fun entityConstructorsSpec(scan: EntityClassScan): DescribeSpec.() -> Unit = {
     }
 }
 
-class EntityConstructorsTest : DescribeSpec(entityConstructorsSpec(CORE_ENTITY_CLASS_SCAN))
+class EntityConstructorsTest : DescribeSpec(entityConstructorsSpec(ENGINE_ENTITY_CLASS_SCAN))

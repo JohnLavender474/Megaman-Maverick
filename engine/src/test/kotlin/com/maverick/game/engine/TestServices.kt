@@ -51,7 +51,7 @@ fun testServices(
     rules: SessionRules = GameMode.SINGLE.rules,
     random: GameRandom = SeededRandom(Random(1L)),
     entityClassResolver: EntityClassResolver =
-        EntityClassResolver(gdxArrayOf(EntityClassResolver.CORE_PACKAGE_ROOT), TestGameTitle.itemDefs),
+        EntityClassResolver(gdxArrayOf(EntityClassResolver.ENGINE_PACKAGE_ROOT), TestGameTitle.itemDefs),
     titleEntityRules: ITitleEntityRules = TestGameTitle
 ) = MegaServices(
     engine,

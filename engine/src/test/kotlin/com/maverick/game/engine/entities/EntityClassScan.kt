@@ -50,9 +50,9 @@ class EntityClassScan(
     }
 }
 
-val CORE_ENTITY_CLASS_SCAN = EntityClassScan(
+val ENGINE_ENTITY_CLASS_SCAN = EntityClassScan(
     anchor = MegaGameEntity::class.java,
-    packageRoot = EntityClassResolver.CORE_PACKAGE_ROOT,
+    packageRoot = EntityClassResolver.ENGINE_PACKAGE_ROOT,
     minClasses = 54,
     notPooled = emptySet()
 )

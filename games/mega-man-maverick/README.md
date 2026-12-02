@@ -14,7 +14,7 @@ the screen exits, the preset backgrounds, the boss fight music and the damage en
 `maverick-core` uses the package root `com.megaman.maverick.game.*`; the shared code in `engine` uses
 `com.maverick.game.engine.*`. The TMX object names of the Maverick maps resolve through 2 entity package roots
 (`MaverickTitle.entityPackageRoots`): `MaverickTitle.ENTITY_PACKAGE_ROOT` first, then the shared root
-`EntityClassResolver.CORE_PACKAGE_ROOT`.
+`EntityClassResolver.ENGINE_PACKAGE_ROOT`.
 
 ## Maverick content that is still in `engine`
 

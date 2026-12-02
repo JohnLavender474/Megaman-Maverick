@@ -9,7 +9,7 @@ import kotlin.reflect.KClass
 class EntityClassResolver(private val packageRoots: Array<String>, itemDefs: Array<ItemDef>) {
 
     companion object {
-        const val CORE_PACKAGE_ROOT = "com.maverick.game.engine.entities"
+        const val ENGINE_PACKAGE_ROOT = "com.maverick.game.engine.entities"
     }
 
     private val classes = ObjectMap<String, KClass<out MegaGameEntity>>()
