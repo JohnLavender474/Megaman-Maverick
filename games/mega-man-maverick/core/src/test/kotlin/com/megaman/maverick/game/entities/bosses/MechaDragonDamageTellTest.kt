@@ -88,6 +88,7 @@ class MechaDragonDamageTellTest : DescribeSpec({
             dragon.rig.ticks(6f)
             fxOf(MechaDragonFxKind.STEAM) shouldBeGreaterThan 0
             fxOf(MechaDragonFxKind.SMOKE) shouldBe 0
+            fxOf(MechaDragonFxKind.SMOKE_BACK) shouldBe 0
         }
 
         it("spawns steam at 25% health, and one snort of smoke per charge loop at the release frame") {
@@ -101,11 +102,11 @@ class MechaDragonDamageTellTest : DescribeSpec({
             while (time < 30f && !(dragon.key() == "turning" && smokeAtRelease > 0)) {
                 val key = dragon.key()
                 val index = dragon.animator().currentAnimation!!.getIndex()
-                val before = fxOf(MechaDragonFxKind.SMOKE)
+                val before = fxOf(MechaDragonFxKind.SMOKE) + fxOf(MechaDragonFxKind.SMOKE_BACK)
                 dragon.tick()
                 time += dragon.rig.step
-                val added = fxOf(MechaDragonFxKind.SMOKE) - before
-                if ((key == "charge_fire" || key == "charging") && index == 3) smokeAtRelease += added
+                val added = fxOf(MechaDragonFxKind.SMOKE) + fxOf(MechaDragonFxKind.SMOKE_BACK) - before
+                if ((key == "charge_fire" || key == "charging") && index == 1) smokeAtRelease += added
                 else smokeOutsideRelease += added
             }
             smokeAtRelease shouldBeGreaterThan 0

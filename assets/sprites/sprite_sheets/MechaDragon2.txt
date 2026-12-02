@@ -1,53 +1,53 @@
 MechaDragon2.png
-size: 774, 1880
+size: 1416, 1300
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
 MechaDragon/charge_fire_panic
   rotate: false
   xy: 261, 1
-  size: 256, 432
-  orig: 256, 432
+  size: 256, 864
+  orig: 256, 864
   offset: 0, 0
   index: -1
 MechaDragon/charge_roar_panic
   rotate: false
-  xy: 1, 723
+  xy: 519, 1
   size: 256, 432
   orig: 256, 432
   offset: 0, 0
   index: -1
 MechaDragon/charging_panic
   rotate: false
-  xy: 259, 723
-  size: 256, 432
-  orig: 256, 432
+  xy: 777, 1
+  size: 256, 864
+  orig: 256, 864
   offset: 0, 0
   index: -1
 MechaDragon/defeated_panic
   rotate: false
-  xy: 517, 723
+  xy: 1035, 1
   size: 256, 288
   orig: 256, 288
   offset: 0, 0
   index: -1
 MechaDragon/fire1_panic
   rotate: false
-  xy: 1, 1591
+  xy: 775, 867
   size: 640, 288
   orig: 640, 288
   offset: 0, 0
   index: -1
 MechaDragon/fire2_panic
   rotate: false
-  xy: 1, 1157
+  xy: 1, 867
   size: 256, 432
   orig: 256, 432
   offset: 0, 0
   index: -1
 MechaDragon/fly_panic
   rotate: false
-  xy: 259, 1157
+  xy: 259, 867
   size: 256, 432
   orig: 256, 432
   offset: 0, 0
@@ -61,7 +61,7 @@ MechaDragon/init_panic
   index: -1
 MechaDragon/pant_panic
   rotate: false
-  xy: 517, 1157
+  xy: 517, 867
   size: 256, 432
   orig: 256, 432
   offset: 0, 0

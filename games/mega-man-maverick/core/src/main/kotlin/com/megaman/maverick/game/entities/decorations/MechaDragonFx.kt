@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.entities.decorations
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.animations.Animation
@@ -34,11 +35,14 @@ enum class MechaDragonFxKind(
     val frameDuration: Float,
     val loop: Boolean,
     val life: Float,
-    val fades: Boolean
+    val fades: Boolean,
+    val drag: Float,
+    val priority: Int
 ) {
-    STEAM("steam", 4, 0.1f, false, 0.4f, true),
-    SMOKE("smoke", 4, 0.12f, false, 0.48f, true),
-    SPARK("spark", 3, 0.05f, false, 0.15f, false)
+    STEAM("steam", 4, 0.1f, false, 0.4f, true, 0f, 2),
+    SMOKE("smoke", 5, 0.09f, false, 0.54f, true, 5.5f, 2),
+    SMOKE_BACK("smoke", 5, 0.09f, false, 0.54f, true, 5.5f, 0),
+    SPARK("spark", 3, 0.05f, false, 0.15f, false, 0f, 2)
 }
 
 class MechaDragonFx(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, IAnimatedEntity {
@@ -92,6 +96,7 @@ class MechaDragonFx(services: MegaServices) : MegaGameEntity(services), ISprites
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
         position.mulAdd(velocity, delta)
+        velocity.scl(MathUtils.clamp(1f - kind.drag * delta, 0f, 1f))
         lifeTimer.update(delta)
         if (lifeTimer.isFinished()) destroy()
     })
@@ -104,6 +109,7 @@ class MechaDragonFx(services: MegaServices) : MegaGameEntity(services), ISprites
                 region.regionWidth / kind.frames * GAME_PX_PER_ART_PX,
                 region.regionHeight * GAME_PX_PER_ART_PX
             )
+            sprite.priority.value = kind.priority
             sprite.setCenter(position)
             sprite.setAlpha(if (kind.fades) 1f - lifeTimer.getRatio() else 1f)
         }

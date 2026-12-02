@@ -35,7 +35,10 @@ private val UNTINTED = setOf("frozen")
 
 private val HURT_STRIPS = STRIPS.filterKeys { it !in UNTINTED }.mapKeys { "${it.key}_hurt" }
 
-private val PANIC_STRIPS = STRIPS.filterKeys { it !in UNTINTED }.mapKeys { "${it.key}_panic" }
+private val SNORT_STRIP = Strip(6, 2, WIDTH, AIR)
+
+private val PANIC_STRIPS = STRIPS.filterKeys { it !in UNTINTED }.mapKeys { "${it.key}_panic" } +
+    mapOf("charging_panic" to SNORT_STRIP, "charge_fire_panic" to SNORT_STRIP)
 
 private val PAGE_1_STRIPS = STRIPS + HURT_STRIPS
 

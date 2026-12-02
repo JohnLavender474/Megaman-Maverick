@@ -130,9 +130,8 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
 
         private const val STEAM_GAP = 0.2f
         private const val STEAM_RISE_SPEED = 1.5f
-        private const val SNORT_RELEASE_FRAME = 3
-        private const val SMOKE_DRIFT_BACK_SPEED = 1.5f
-        private const val SMOKE_RISE_SPEED = 1f
+        private const val SNORT_RELEASE_FRAME = 1
+        private const val CHARGE_FRAME_DUR = 0.07f
 
         private const val SPARK_MIN_COUNT = 2
         private const val SPARK_MAX_COUNT = 4
@@ -144,7 +143,10 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         private const val PANIC_DIP_PERIOD = 1f
 
         private val steamOffsets = gdxArrayOf(Vector2(3.25f, 0.875f), Vector2(-0.5f, 0.625f), Vector2(-0.625f, -1.5f))
-        private val smokeOffset = Vector2(3.75f, 0.625f)
+        private val smokeOffset = Vector2(3.25f, 0.5f)
+        private val smokeBackOffset = Vector2(3.4375f, 0.75f)
+        private val snortBursts = gdxArrayOf(Vector2(9f, 1f), Vector2(5.5f, 4.5f), Vector2(4f, -0.5f))
+        private val snortBackBursts = gdxArrayOf(Vector2(7f, 2.5f), Vector2(3.5f, 5f))
         private val snortKeys = gdxArrayOf("charging_panic", "charge_fire_panic")
 
         // TODO: take the aim mix from a shared lead-aim helper when one exists (item 158)
@@ -171,6 +173,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
             baseWingUpFrames.forEach { entry ->
                 MechaDragonDamageStage.entries.forEach { stage -> map.put(entry.key + stage.keySuffix, entry.value) }
             }
+            snortKeys.forEach { key -> map.put(key, gdxArrayOf(0, 3, 6, 9)) }
         }
 
         private val animDefs = orderedMapOf(
@@ -180,12 +183,13 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
             "fire1" pairTo AnimationDef(2, 5, 0.1f, false),
             "fire2" pairTo AnimationDef(3, 2, 0.1f, true),
             "turning" pairTo AnimationDef(5, 1, 0.1f, false),
-            "charging" pairTo AnimationDef(3, 2, 0.05f, true),
-            "charge_fire" pairTo AnimationDef(3, 2, 0.05f, true),
+            "charging" pairTo AnimationDef(3, 2, CHARGE_FRAME_DUR, true),
+            "charge_fire" pairTo AnimationDef(3, 2, CHARGE_FRAME_DUR, true),
             "charge_roar" pairTo AnimationDef(3, 2, 0.05f, true),
             "defeated" pairTo AnimationDef(2, 2, 0.1f, true),
             "frozen" pairTo AnimationDef(),
         )
+        private val snortStripDef = AnimationDef(6, 2, CHARGE_FRAME_DUR, true)
         private val untintedKeys = objectSetOf("frozen")
         private val stagedKeys = ObjectMap<String, Array<String>>().also { map ->
             animDefs.keys().forEach { baseKey ->
@@ -736,7 +740,8 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
                 }
                 .applyToAnimations { animations ->
                     forEachAnimationKey { baseKey, key, _ ->
-                        val (rows, cols, durations, loop) = animDefs[baseKey]
+                        val def = if (snortKeys.contains(key, false)) snortStripDef else animDefs[baseKey]
+                        val (rows, cols, durations, loop) = def
                         try {
                             animations.put(key, Animation(regions[key], rows, cols, durations, loop))
                         } catch (e: Exception) {
@@ -846,13 +851,18 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
 
         val atReleaseFrame = isSnortReleaseFrame()
         if (atReleaseFrame && !snortReleased) {
-            val trajectory = GameObjectPools.fetch(Vector2::class).set(
-                -SMOKE_DRIFT_BACK_SPEED * ConstVals.PPM * facing.value,
-                SMOKE_RISE_SPEED * ConstVals.PPM
-            )
-            MechaDragonFx.spawn(MechaDragonFxKind.SMOKE, fxPoint(smokeOffset), trajectory)
+            spawnSnort(MechaDragonFxKind.SMOKE_BACK, smokeBackOffset, snortBackBursts)
+            spawnSnort(MechaDragonFxKind.SMOKE, smokeOffset, snortBursts)
         }
         snortReleased = atReleaseFrame
+    }
+
+    private fun spawnSnort(kind: MechaDragonFxKind, offset: Vector2, bursts: Array<Vector2>) = bursts.forEach { burst ->
+        val trajectory = GameObjectPools.fetch(Vector2::class).set(body.physics.velocity).add(
+            burst.x * ConstVals.PPM * facing.value,
+            burst.y * ConstVals.PPM
+        )
+        MechaDragonFx.spawn(kind, fxPoint(offset), trajectory)
     }
 
     private fun isSnortReleaseFrame(): Boolean {
