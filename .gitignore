@@ -3,6 +3,7 @@
 gradle-app.setting
 /gradle/gradle-daemon-jvm.properties
 /build/
+/core/
 /android/build/
 /lwjgl2/build/
 /desktop-common/build/

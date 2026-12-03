@@ -46,10 +46,10 @@ flowchart TD
 | `registerEntityFactories` | `postCreate()`, after `MegaEntityFactory.init`: the entries of the deprecated `EntityFactories` |
 | `stageBossFightMusic`, `finalBossFightMusic` | the level screen, on `ENTER_BOSS_ROOM`: `FightPlans.find` gives a tag in `finalBossFightMusic` the final boss plan, and a tag in `stageBossFightMusic` a stage plan with that music; a tag in neither map, and not named in `FightPlans`, throws `MissingFightPlanException` |
 | `presetBackgrounds` | the background layer builder, at each level load: a background object whose name is a key builds the title's preset; any other object builds a plain `Background` or `AnimatedBackground` from its props |
-| `addPlayerDamage` | each player (`PlayerDamageNegotiator`), at construction: the title adds its damage entries to the core table |
-| `addBossDamage` | each `AbstractBoss`, at construction: the title adds its damagers to the core table (the damagers of X); a damager in no table does 0 |
+| `addPlayerDamage` | each player (`PlayerDamageNegotiator`), at construction: the title adds its damage entries to the shared table |
+| `addBossDamage` | each `AbstractBoss`, at construction: the title adds its damagers to the shared table (the damagers of X); a damager in no table does 0 |
 | `addEnemyDamage` | each shared enemy with its own damage table (`Junkroid`, `HoverGunner`), at construction: the title adds its damagers to that table |
-| `addSizeDamage` | `MegaServices`, once per session (`sizeDamage`, a `SizeDamageTable`): the title adds its damagers to the core table of each target size, which `SelfSizeDamageNegotiator` and `StandardDamageNegotiator` read; a damager in no table does 0 |
+| `addSizeDamage` | `MegaServices`, once per session (`sizeDamage`, a `SizeDamageTable`): the title adds its damagers to the shared table of each target size, which `SelfSizeDamageNegotiator` and `StandardDamageNegotiator` read; a damager in no table does 0 |
 | `addEnemyItemDrops` | `MegaServices`, once per session (`enemyItemDrops`): the item defs that an `AbstractEnemy` can drop at death, each with its chance; the list is shuffled in place before each drop |
 | `screenFactories` | `postCreate()`, after the core screens: one screen per key, in map order |
 | `launchScreensThatNeedALevel` | the launch check: `--screen` with one of these keys needs `--level` |

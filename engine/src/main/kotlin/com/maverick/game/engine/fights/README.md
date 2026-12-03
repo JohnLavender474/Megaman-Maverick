@@ -10,7 +10,7 @@ The examples in this file are hypothetical. They show the design, not the curren
 
 ## Status
 
-Every boss fight runs in this package. `FightPlans.find` holds the list of core bosses that can fight. A game title adds its own bosses through `IGameTitle.stageBossFightMusic`: each boss tag in that map gets the stage plans (standard, mid-level or mini, chosen by the map props, as for a core boss) with the music of the map. Each boss room needs a boss that one of the two finds: for any other boss it throws `MissingFightPlanException` when the player enters the room.
+Every boss fight runs in this package. `FightPlans.find` holds the list of shared bosses that can fight. A game title adds its own bosses through `IGameTitle.stageBossFightMusic`: each boss tag in that map gets the stage plans (standard, mid-level or mini, chosen by the map props, as for a shared boss) with the music of the map. Each boss room needs a boss that one of the two finds: for any other boss it throws `MissingFightPlanException` when the player enters the room.
 
 The boss hooks (`isReady`, `preReady`, `onReady`, `onEndBossSpawnEvent`) are still on `AbstractBoss`. Item `048` (#88) moves them into `BossComponent`.
 

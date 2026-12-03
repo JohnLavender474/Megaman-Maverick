@@ -36,6 +36,7 @@ tasks.named('compileTestKotlin') {
 test {
   useJUnitPlatform()
   maxHeapSize = '1g'
+  if (project.hasProperty('updateMegamanBodyFixtures')) systemProperty 'updateMegamanBodyFixtures', 'true'
   dependsOn ':engine:testClasses'
   testLogging {
     events "passed", "skipped", "failed"
