@@ -48,11 +48,11 @@ private const val PPM = ConstVals.PPM.toFloat()
 private const val STEP = 1f / 150f
 private const val CART_SPEED = 4f * PPM
 
-class CartV2ItemTest : DescribeSpec({
+class CartItemTest : DescribeSpec({
 
     lateinit var engine: GameEngine
     lateinit var services: MegaServices
-    lateinit var cart: CartV2
+    lateinit var cart: Cart
 
     class Crate(services: MegaServices) : MegaGameEntity(services), IBodyEntity {
 
@@ -100,7 +100,7 @@ class CartV2ItemTest : DescribeSpec({
             props(ConstKeys.BOUNDS pairTo GameRectangle(-10f * PPM, -PPM, 40f * PPM, PPM))
         ) shouldBe true
 
-        cart = CartV2(services)
+        cart = Cart(services)
         cart.spawn(
             props(
                 ConstKeys.BOUNDS pairTo GameRectangle(2f * PPM, 0f, 2f * PPM, PPM),
@@ -128,7 +128,7 @@ class CartV2ItemTest : DescribeSpec({
         return bulb
     }
 
-    describe("a moving CartV2") {
+    describe("a moving Cart") {
         it("passes over an item that lies on the ground in front of it and does not move the item") {
             val bulb = spawnBulb(8f * PPM, 0f)
             val startX = bulb.body.getX()

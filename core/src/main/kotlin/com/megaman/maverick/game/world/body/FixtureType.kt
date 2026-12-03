@@ -14,7 +14,6 @@ enum class FixtureType : IFixtureType {
     SAND,
     SNOW,
     GATE,
-    CART,
     LASER,
     WATER,
     FORCE,

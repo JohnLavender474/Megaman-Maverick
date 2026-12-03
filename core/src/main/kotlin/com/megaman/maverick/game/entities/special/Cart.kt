@@ -1,189 +1,218 @@
 package com.megaman.maverick.game.entities.special
 
+import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
-import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.animations.Animation
-import com.maverick.game.engine.animations.AnimationsComponent
-import com.maverick.game.engine.animations.Animator
-import com.maverick.game.engine.animations.IAnimation
+import com.maverick.game.engine.animations.AnimationsComponentBuilder
+import com.maverick.game.engine.animations.AnimatorBuilder
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.enums.Position
-import com.maverick.game.engine.common.extensions.getTextureRegion
+import com.maverick.game.engine.common.extensions.gdxArrayOf
+import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.extensions.objectMapOf
-import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.interfaces.IFaceable
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.cullables.CullablesComponent
-import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
-import com.maverick.game.engine.drawables.shapes.IDrawableShape
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
 import com.maverick.game.engine.drawables.sprites.setPosition
 import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.entities.IGameEntity
+import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
-import com.maverick.game.engine.entities.contracts.IBodyEntity
-import com.maverick.game.engine.entities.contracts.ICullableEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
-import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
-import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaGameEntities
-import com.megaman.maverick.game.entities.contracts.IOwnable
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
-import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.entities.blocks.Block
+import com.megaman.maverick.game.entities.contracts.AbstractEnemy
+import com.megaman.maverick.game.entities.contracts.ISuppressesEnemyItemDrop
+import com.megaman.maverick.game.entities.depleteHealth
+import com.megaman.maverick.game.entities.feetFixture
+import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.utils.misc.FacingUtils
+import com.megaman.maverick.game.utils.misc.HeadUtils
 import com.megaman.maverick.game.world.body.*
+import kotlin.math.abs
 
-class Cart(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ICullableEntity, ISpritesEntity,
-    IAnimatedEntity, IOwnable<IGameEntity>, IFaceable {
+class Cart(services: MegaServices) : Block(services), ISpritesEntity, IAnimatedEntity, IFaceable,
+    ISuppressesEnemyItemDrop {
 
     companion object {
         const val TAG = "Cart"
 
         private const val GRAVITY = -22.5f
-        private const val GROUND_GRAVITY = -1.5f
 
-        private const val FRICTION_X = 1.5f
-        private const val FRICTION_Y = 1.25f
+        private const val FRICTION_X = 1.0125f
+        private const val FRICTION_Y = 1f
 
-        private var region: TextureRegion? = null
+        private const val MIN_VEL_X = 0.1f
+
+        private const val MAX_VEL_X = 8f
+        private const val MAX_VEL_Y = 6f
+        private const val IMPULSE_X = 8f
+
+        private var regions = ObjectMap<String, TextureRegion>()
     }
 
-    override var owner: IGameEntity? = null
     override lateinit var facing: Facing
+
+    private val moving: Boolean
+        get() = abs(body.physics.velocity.x) > MIN_VEL_X * ConstVals.PPM
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
-        if (region == null) region = services.assets.getTextureRegion(TextureAsset.SPECIALS_1.source, TAG)
+        if (regions.isEmpty) {
+            val atlas = services.assets.getTextureAtlas(TextureAsset.SPECIALS_1.source)
+            gdxArrayOf("move", "idle").forEach { key -> regions.put(key, atlas.findRegion("$TAG/$key")) }
+        }
         super.init()
         addComponent(defineBodyComponent())
         addComponent(defineSpritesComponent())
         addComponent(defineCullablesComponent())
-        addComponent(defineAnimationsComponent())
         addComponent(defineUpdatablesComponent())
-    }
-
-    override fun canSpawn(spawnProps: Properties): Boolean {
-        if (!super.canSpawn(spawnProps)) return false
-
-        val specials = MegaGameEntities.getOfType(getType())
-        val otherCart = specials.find { it is Cart && it != this }
-
-        val canSpawn = otherCart == null
-
-        GameLogger.debug(TAG, "canSpawn=$canSpawn, this=${this.hashCode()}, other=${otherCart.hashCode()}")
-
-        return canSpawn
+        addComponent(defineAnimationsComponent())
     }
 
     override fun onSpawn(spawnProps: Properties) {
-        GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps, this=${this.hashCode()}")
-        super.onSpawn(spawnProps)
+        val bounds = GameObjectPools.fetch(GameRectangle::class)
+            .setSize(2f * ConstVals.PPM, ConstVals.PPM.toFloat())
+            .setBottomCenterToPoint(
+                spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!.getPositionPoint(Position.BOTTOM_CENTER)
+            )
+        val copyProps = spawnProps.copy()
+        copyProps.put(ConstKeys.BOUNDS, bounds)
+        copyProps.put(ConstKeys.GRAVITY_ON, true)
+        copyProps.put("${ConstKeys.FEET}_${ConstKeys.SOUND}", false)
 
-        val spawn = spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!.getPositionPoint(Position.BOTTOM_CENTER)
-        body.setBottomCenterToPoint(spawn)
+        GameLogger.debug(TAG, "onSpawn(): spawnProps=$copyProps")
 
-        facing = Facing.valueOf(spawnProps.getOrDefault(ConstKeys.FACING, ConstKeys.RIGHT, String::class).uppercase())
+        super.onSpawn(copyProps)
+
+        facing = Facing.valueOf(spawnProps.get(ConstKeys.FACING, String::class)!!.uppercase())
     }
 
-    private fun defineUpdatablesComponent() = UpdatablesComponent({
-        if (FacingUtils.isFacingBlock(this)) swapFacing()
+    override fun onDestroy() {
+        GameLogger.debug(TAG, "onDestroy()")
+        super.onDestroy()
+    }
+
+    override fun swapFacing() {
+        GameLogger.debug(TAG, "swapFacing")
+        super.swapFacing()
+        body.physics.velocity.x *= -1
+    }
+
+    private fun killEnemyIfMoving(entity: IGameEntity) {
+        if (!moving || entity !is AbstractEnemy) return
+        entity.depleteHealth(killer = this)
+    }
+
+    private fun shouldMove() = players.anyLive { body.getBounds().overlaps(it.feetFixture.getShape()) }
+
+    private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
+        val shouldImpulse = shouldMove() && abs(body.physics.velocity.x) < MAX_VEL_X * ConstVals.PPM
+        if (shouldImpulse) body.physics.velocity.x += IMPULSE_X * ConstVals.PPM * delta * facing.value
     })
 
-    private fun defineBodyComponent(): BodyComponent {
-        val body = Body(BodyType.DYNAMIC)
-        body.setSize(1.25f * ConstVals.PPM, 0.75f * ConstVals.PPM)
+    override fun defineBodyComponent(): BodyComponent {
+        val component = super.defineBodyComponent()
+
+        val body = component.body
         body.physics.defaultFrictionOnSelf.x = FRICTION_X
         body.physics.defaultFrictionOnSelf.y = FRICTION_Y
-
-        val debugShapes = Array<() -> IDrawableShape?>()
-        debugShapes.add { body.getBounds() }
-
-        val cartFixture =
-            Fixture(body, FixtureType.CART, GameRectangle().setSize(0.75f * ConstVals.PPM, 1.5f * ConstVals.PPM))
-        cartFixture.offsetFromBodyAttachment.y = -0.25f * ConstVals.PPM
-        cartFixture.putProperty(ConstKeys.ENTITY, this)
-        body.addFixture(cartFixture)
-        debugShapes.add { cartFixture }
-
-        val leftFixture =
-            Fixture(body, FixtureType.SIDE, GameRectangle().setSize(0.1f * ConstVals.PPM, 0.5f * ConstVals.PPM))
-        leftFixture.putProperty(ConstKeys.SIDE, ConstKeys.LEFT)
-        leftFixture.offsetFromBodyAttachment.x = -0.65f * ConstVals.PPM
-        body.addFixture(leftFixture)
-
-        val rightFixture =
-            Fixture(body, FixtureType.SIDE, GameRectangle().setSize(0.1f * ConstVals.PPM, 0.5f * ConstVals.PPM))
-        rightFixture.putProperty(ConstKeys.SIDE, ConstKeys.RIGHT)
-        rightFixture.offsetFromBodyAttachment.x = 0.65f * ConstVals.PPM
-        body.addFixture(rightFixture)
+        body.physics.velocityClamp.set(MAX_VEL_X, MAX_VEL_Y).scl(ConstVals.PPM.toFloat())
 
         val feetFixture =
             Fixture(body, FixtureType.FEET, GameRectangle().setSize(ConstVals.PPM.toFloat(), 0.1f * ConstVals.PPM))
-        feetFixture.offsetFromBodyAttachment.y = -0.4f * ConstVals.PPM
+        feetFixture.setEntity(this)
+        feetFixture.bodyAttachmentPosition = Position.BOTTOM_CENTER
         body.addFixture(feetFixture)
+        debugShapeSuppliers.add { feetFixture }
+
+        val headFixture =
+            Fixture(body, FixtureType.HEAD, GameRectangle().setSize(ConstVals.PPM.toFloat(), 0.1f * ConstVals.PPM))
+        headFixture.setEntity(this)
+        headFixture.bodyAttachmentPosition = Position.TOP_CENTER
+        body.addFixture(headFixture)
+        headFixture.drawingColor = Color.ORANGE
+        debugShapeSuppliers.add { headFixture }
+
+        val leftFixture =
+            Fixture(body, FixtureType.SIDE, GameRectangle().setSize(0.25f * ConstVals.PPM, 0.25f * ConstVals.PPM))
+        leftFixture.setEntity(this)
+        leftFixture.bodyAttachmentPosition = Position.CENTER_LEFT
+        leftFixture.putProperty(ConstKeys.SIDE, ConstKeys.LEFT)
+        leftFixture.setReceiver(Receivers.HIT_BY_BODY) { entity, _ -> killEnemyIfMoving(entity) }
+        leftFixture.setReceiver(Receivers.HIT_BY_SIDE) { fixture, _ -> killEnemyIfMoving(fixture.getEntity()) }
+        body.addFixture(leftFixture)
+        leftFixture.drawingColor = Color.YELLOW
+        debugShapeSuppliers.add { leftFixture }
+
+        val rightFixture =
+            Fixture(body, FixtureType.SIDE, GameRectangle().setSize(0.25f * ConstVals.PPM, 0.25f * ConstVals.PPM))
+        rightFixture.setEntity(this)
+        rightFixture.bodyAttachmentPosition = Position.CENTER_RIGHT
+        rightFixture.putProperty(ConstKeys.SIDE, ConstKeys.RIGHT)
+        rightFixture.setReceiver(Receivers.HIT_BY_BODY) { entity, _ -> killEnemyIfMoving(entity) }
+        rightFixture.setReceiver(Receivers.HIT_BY_SIDE) { fixture, _ -> killEnemyIfMoving(fixture.getEntity()) }
+        body.addFixture(rightFixture)
+        rightFixture.drawingColor = Color.YELLOW
+        debugShapeSuppliers.add { rightFixture }
 
         body.preProcess.put(ConstKeys.DEFAULT) {
-            body.physics.gravity.y = when {
-                body.isSensing(BodySense.FEET_ON_GROUND) -> GROUND_GRAVITY
-                else -> GRAVITY
-            } * ConstVals.PPM
+            feetFixture.drawingColor = if (body.isSensing(BodySense.FEET_ON_GROUND)) Color.GREEN else Color.DARK_GRAY
+
+            if (body.isSensing(BodySense.FEET_ON_GROUND)) {
+                body.physics.gravity.y = 0f
+                body.physics.velocity.y = 0f
+            } else body.physics.gravity.y = GRAVITY * ConstVals.PPM
+
+            HeadUtils.stopJumpingIfHitHead(body)
+
+            if (FacingUtils.isFacingBlock(this)) swapFacing()
+
+            if (!moving && !shouldMove()) body.physics.velocity.x = 0f
         }
-        body.forEachFixture { fixture -> fixture.putProperty(ConstKeys.DEATH_LISTENER, false) }
 
-        addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
-
-        return BodyComponentCreator.create(this, body, BodyFixtureDef.of(FixtureType.BODY, FixtureType.SHIELD))
+        return component
     }
 
+    private fun defineCullablesComponent() = CullablesComponent(
+        objectMapOf(ConstKeys.CULL_OUT_OF_BOUNDS pairTo getGameCameraCullingLogic(this))
+    )
+
     private fun defineSpritesComponent() = SpritesComponentBuilder()
-        .sprite(GameSprite().also { sprite -> sprite.setSize(3f * ConstVals.PPM) })
+        .sprite(TAG, GameSprite().also { sprite -> sprite.setSize(3f * ConstVals.PPM) })
         .preProcess { _, sprite ->
             val position = body.getPositionPoint(Position.BOTTOM_CENTER)
             sprite.setPosition(position, Position.BOTTOM_CENTER)
         }
         .build()
 
-    private fun defineAnimationsComponent(): AnimationsComponent {
-        val keySupplier: (String?) -> String? = {
-            /*
-            val vel = abs(body.physics.velocity.x)
-            if (vel > 0.5f * ConstVals.PPM) "moving_fast"
-            else if (vel > 0.1f * ConstVals.PPM) "moving_slow"
-            else if (vel > 0.05f * ConstVals.PPM) "moving_slowest
-            else */ "idle"
-        }
-        val animations = objectMapOf<String, IAnimation>(
-            /*
-            "moving_fast" pairTo Animation(region!!, 1, 2, 0.1f, true),
-            "moving_slow" pairTo Animation(region!!, 1, 2, 0.25f, true),
-            "moving_slowest" pairTo Animation(region!!, 1, 2, 0.35f, true),
-             */
-            "idle" pairTo Animation(region!!)
+    private fun defineAnimationsComponent() = AnimationsComponentBuilder(this)
+        .key(TAG)
+        .animator(
+            AnimatorBuilder()
+                .setKeySupplier { if (abs(body.physics.velocity.x) < 0.1f * ConstVals.PPM) "idle" else "move" }
+                .addAnimations(
+                    "idle" pairTo Animation(regions["idle"]),
+                    "move" pairTo Animation(regions["move"], 2, 1, 0.1f, true)
+                )
+                .build()
         )
-        val animator = Animator(keySupplier, animations)
-        return AnimationsComponent(this, animator)
-    }
-
-    private fun defineCullablesComponent() =
-        CullablesComponent(
-            objectMapOf(
-                ConstKeys.CULL_EVENTS pairTo getStandardEventCullingLogic(this, objectSetOf(EventType.LEVEL_RESET))
-            )
-        )
+        .build()
 
     override fun getType() = EntityType.SPECIAL
 }

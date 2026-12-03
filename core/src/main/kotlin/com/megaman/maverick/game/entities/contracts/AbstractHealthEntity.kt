@@ -6,6 +6,7 @@ import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.damage.IDamageableEntity
 import com.maverick.game.engine.damage.IDamagerEntity
+import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.points.Points
 import com.maverick.game.engine.points.PointsComponent
 import com.maverick.game.engine.updatables.UpdatablesComponent
@@ -43,10 +44,13 @@ abstract class AbstractHealthEntity(
     protected open val damageTimer = Timer(dmgDuration)
     protected open val damageBlinkTimer = Timer(dmgBlinkDur)
 
-    protected var lastDamager: IDamagerEntity? = null
-
     open var damageBlink = false
         protected set
+
+    // TODO: a pooled killer can be reused by a new life before a reader looks at it, so read only its type here;
+    //  a reader that needs its state needs a destroyedBy record (see #482)
+    protected var killer: IGameEntity? = null
+        private set
 
     private var wasHealthDepleted = false
 
@@ -66,11 +70,7 @@ abstract class AbstractHealthEntity(
         damageBlinkTimer.setToEnd()
 
         wasHealthDepleted = false
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        lastDamager = null
+        killer = null
     }
 
     override fun canBeDamagedBy(damager: IDamagerEntity) = existenceState.liveAfterUpdate && !invincible &&
@@ -88,16 +88,20 @@ abstract class AbstractHealthEntity(
         val editedDamage = editDamageFrom(damager, negotiation)
         if (editedDamage <= 0) return false
 
+        if (killer == null && getCurrentHealth() - editedDamage <= getMinHealth()) killer = damager
         translateHealth(-editedDamage)
 
         val dmgDur = getDamageDuration(damager)
         damageTimer.resetDuration(dmgDur)
 
-        lastDamager = damager
-
         onDamaged(damager, editedDamage)
 
         return true
+    }
+
+    fun depleteHealth(killer: IGameEntity) {
+        if (this.killer == null && !isHealthDepleted()) this.killer = killer
+        depleteHealth()
     }
 
     protected open fun onDamaged(damager: IDamagerEntity, damage: Int) {

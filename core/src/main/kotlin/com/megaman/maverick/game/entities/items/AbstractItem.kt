@@ -28,7 +28,7 @@ import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.IScalableGravityEntity
 import com.megaman.maverick.game.entities.contracts.ItemEntity
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.special.CartV2
+import com.megaman.maverick.game.entities.special.Cart
 import com.megaman.maverick.game.entities.state.addLavaSink
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
 import com.megaman.maverick.game.levels.MaverickLevels
@@ -188,7 +188,7 @@ abstract class AbstractItem(services: MegaServices) : MegaGameEntity(services), 
     }
 
     private fun isBelowCartTop(block: IGameEntity) =
-        block is CartV2 && body.getY() < block.body.getY() + block.body.getHeight() / 2f
+        block is Cart && body.getY() < block.body.getY() + block.body.getHeight() / 2f
 
     open fun defineUpdatablesComponent(component: UpdatablesComponent) {
         component.add { direction = services.gravity.direction }

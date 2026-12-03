@@ -338,7 +338,6 @@ object ConstKeys {
     const val VERTICAL = "vertical"
     const val LENGTH = "length"
     const val DEFAULT = "default"
-    const val CART = "cart"
     const val LINE = "line"
     const val PASS_THROUGH = "pass_through"
     const val DELTA = "delta"

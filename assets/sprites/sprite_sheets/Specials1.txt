@@ -1,81 +1,60 @@
 Specials1.png
-size: 256, 1137
+size: 256, 1153
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
 CapsuleTeleporter/Active
   rotate: false
-  xy: 48, 145
+  xy: 176, 97
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 CapsuleTeleporter/ActiveV2
   rotate: false
-  xy: 112, 145
+  xy: 0, 161
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 CapsuleTeleporter/Frame
   rotate: false
-  xy: 112, 497
+  xy: 112, 513
   size: 64, 160
   orig: 64, 160
   offset: 0, 0
   index: -1
 CapsuleTeleporter/FrameV2
   rotate: false
-  xy: 176, 145
+  xy: 64, 161
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 CapsuleTeleporter/Inactive
   rotate: false
-  xy: 176, 497
+  xy: 176, 513
   size: 64, 160
   orig: 64, 160
   offset: 0, 0
   index: -1
 CapsuleTeleporter/InactiveV2
   rotate: false
-  xy: 208, 145
+  xy: 96, 161
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
-Cart
+Cart/idle
   rotate: false
   xy: 32, 97
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
-Cart/idle
-  rotate: false
-  xy: 80, 97
-  size: 48, 48
-  orig: 48, 48
-  offset: 0, 0
-  index: -1
 Cart/move
   rotate: false
-  xy: 0, 401
-  size: 48, 96
-  orig: 48, 96
-  offset: 0, 0
-  index: -1
-CartV2/idle
-  rotate: false
-  xy: 128, 97
-  size: 48, 48
-  orig: 48, 48
-  offset: 0, 0
-  index: -1
-CartV2/move
-  rotate: false
-  xy: 48, 401
+  xy: 0, 417
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
@@ -89,7 +68,7 @@ FloorButton/down
   index: -1
 FloorButton/switch
   rotate: false
-  xy: 0, 209
+  xy: 128, 161
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
@@ -103,35 +82,35 @@ FloorButton/up
   index: -1
 Force
   rotate: false
-  xy: 32, 209
+  xy: 160, 161
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 GravityCapsule/active
   rotate: false
-  xy: 0, 849
+  xy: 0, 865
   size: 64, 288
   orig: 64, 288
   offset: 0, 0
   index: -1
 GravityCapsule/inactive
   rotate: false
-  xy: 96, 401
+  xy: 48, 417
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
   index: -1
 GravitySwitcharoo/arrow
   rotate: false
-  xy: 160, 401
+  xy: 112, 417
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 GravitySwitcharoo/aura
   rotate: false
-  xy: 176, 97
+  xy: 80, 97
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
@@ -145,14 +124,14 @@ GravitySwitcharoo/deactivated
   index: -1
 GravitySwitcharoo/lab/arrow
   rotate: false
-  xy: 192, 401
+  xy: 144, 417
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 GravitySwitcharoo/lab/aura
   rotate: false
-  xy: 0, 145
+  xy: 128, 97
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
@@ -201,7 +180,7 @@ PortalHopper/Wait
   index: -1
 PortalHopperV2/launch
   rotate: false
-  xy: 96, 209
+  xy: 224, 161
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
@@ -215,7 +194,7 @@ PortalHopperV2/moon
   index: -1
 PortalHopperV2/wait
   rotate: false
-  xy: 128, 209
+  xy: 0, 225
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
@@ -243,14 +222,14 @@ RailTrack/middle
   index: -1
 RailTrack/platform
   rotate: false
-  xy: 192, 209
+  xy: 64, 225
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 RailTrack/platform_drop
   rotate: false
-  xy: 0, 273
+  xy: 0, 289
   size: 192, 64
   orig: 192, 64
   offset: 0, 0
@@ -264,49 +243,49 @@ RailTrack/right
   index: -1
 SpringBouncer/bounce
   rotate: false
-  xy: 0, 337
+  xy: 0, 353
   size: 160, 64
   orig: 160, 64
   offset: 0, 0
   index: -1
 SpringBouncer/still
   rotate: false
-  xy: 160, 337
+  xy: 160, 353
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 SteamRoller/idle
   rotate: false
-  xy: 0, 497
+  xy: 0, 513
   size: 112, 96
   orig: 112, 96
   offset: 0, 0
   index: -1
 SteamRoller/reverse
   rotate: false
-  xy: 0, 657
+  xy: 0, 673
   size: 112, 192
   orig: 112, 192
   offset: 0, 0
   index: -1
 SteamRoller/roll
   rotate: false
-  xy: 112, 657
+  xy: 112, 673
   size: 112, 192
   orig: 112, 192
   offset: 0, 0
   index: -1
 SteamRoller/smash
   rotate: false
-  xy: 64, 849
+  xy: 64, 865
   size: 112, 288
   orig: 112, 288
   offset: 0, 0
   index: -1
 SwitcharooArrow
   rotate: false
-  xy: 192, 337
+  xy: 192, 353
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
