@@ -82,6 +82,7 @@ import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getPositionPoint
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 class MechaDragon(services: MegaServices) : AbstractBoss(services, defeatDur = DEFEAT_DUR), IFreezableEntity, IAnimatedEntity, IFaceable {
@@ -622,7 +623,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services, defeatDur = D
                         if (panic) {
                             chargeFireDelay.update(delta)
                             if (chargeFireDelay.isFinished()) {
-                                spitChargeFireball()
+                                if (!isInLastChargeFireGap()) spitChargeFireball()
                                 chargeFireDelay.reset()
                             }
                         }
@@ -1136,6 +1137,11 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services, defeatDur = D
         var sum = 0f
         for (i in 0 until count) sum += volleyAngles[i]
         return sum / count
+    }
+
+    private fun isInLastChargeFireGap(): Boolean {
+        val remaining = abs(currentTarget.x - body.getCenter().x)
+        return remaining < CHARGE_SPEED * ConstVals.PPM * chargeFireDelay.duration
     }
 
     private fun spitChargeFireball() {
