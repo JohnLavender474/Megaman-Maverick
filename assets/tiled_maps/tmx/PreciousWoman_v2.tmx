@@ -1680,6 +1680,7 @@
    <properties>
     <property name="cull_out_of_bounds" type="bool" value="false"/>
     <property name="cull_room" value="room6"/>
+    <property name="laser_shards" type="bool" value="true"/>
     <property name="spawn_room" value="room6"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
@@ -1689,36 +1690,59 @@
    <properties>
     <property name="cull_out_of_bounds" type="bool" value="false"/>
     <property name="cull_room" value="room6"/>
+    <property name="laser_shards" type="bool" value="true"/>
     <property name="spawn_room" value="room6"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="910" name="CeilingPolygonBlock" x="6144" y="480">
+   <properties>
+    <property name="laser_shards" type="bool" value="true"/>
+   </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="911" name="CeilingPolygonBlock" x="6272" y="480">
+   <properties>
+    <property name="laser_shards" type="bool" value="true"/>
+   </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="912" name="CeilingPolygonBlock" x="6400" y="480">
+   <properties>
+    <property name="laser_shards" type="bool" value="true"/>
+   </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="913" name="CeilingPolygonBlock" x="6080" y="512">
+   <properties>
+    <property name="laser_shards" type="bool" value="true"/>
+   </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="914" name="CeilingPolygonBlock" x="6208" y="512">
+   <properties>
+    <property name="laser_shards" type="bool" value="true"/>
+   </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="915" name="CeilingPolygonBlock" x="6336" y="512">
+   <properties>
+    <property name="laser_shards" type="bool" value="true"/>
+   </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="916" name="CeilingPolygonBlock" x="6464" y="512">
+   <properties>
+    <property name="laser_shards" type="bool" value="true"/>
+   </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="917" name="CeilingPolygonBlock" x="3104" y="640">
    <properties>
     <property name="cull_out_of_bounds" type="bool" value="false"/>
     <property name="cull_room" value="room6"/>
+    <property name="laser_shards" type="bool" value="true"/>
     <property name="spawn_room" value="room6"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
@@ -1728,6 +1752,7 @@
    <properties>
     <property name="cull_out_of_bounds" type="bool" value="false"/>
     <property name="cull_room" value="room6"/>
+    <property name="laser_shards" type="bool" value="true"/>
     <property name="spawn_room" value="room6"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
@@ -1737,6 +1762,7 @@
    <properties>
     <property name="cull_out_of_bounds" type="bool" value="false"/>
     <property name="cull_room" value="room6"/>
+    <property name="laser_shards" type="bool" value="true"/>
     <property name="spawn_room" value="room6"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
@@ -1746,6 +1772,7 @@
    <properties>
     <property name="cull_out_of_bounds" type="bool" value="false"/>
     <property name="cull_room" value="room6"/>
+    <property name="laser_shards" type="bool" value="true"/>
     <property name="spawn_room" value="room6"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
@@ -1755,6 +1782,7 @@
    <properties>
     <property name="cull_out_of_bounds" type="bool" value="false"/>
     <property name="cull_room" value="room6"/>
+    <property name="laser_shards" type="bool" value="true"/>
     <property name="spawn_room" value="room6"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
@@ -1782,66 +1810,129 @@
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="929" name="CeilingPolygonBlock" x="1056" y="2656">
+   <properties>
+    <property name="laser_shards" type="bool" value="true"/>
+   </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="930" name="CeilingPolygonBlock" x="1184" y="2656">
+   <properties>
+    <property name="laser_shards" type="bool" value="true"/>
+   </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="931" name="CeilingPolygonBlock" x="1248" y="2656">
+   <properties>
+    <property name="laser_shards" type="bool" value="true"/>
+   </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="932" name="CeilingPolygonBlock" x="1312" y="2656">
+   <properties>
+    <property name="laser_shards" type="bool" value="true"/>
+   </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="933" name="CeilingPolygonBlock" x="1376" y="2656">
+   <properties>
+    <property name="laser_shards" type="bool" value="true"/>
+   </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="934" name="CeilingPolygonBlock" x="864" y="2688">
+   <properties>
+    <property name="laser_shards" type="bool" value="true"/>
+   </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="935" name="CeilingPolygonBlock" x="928" y="2688">
+   <properties>
+    <property name="laser_shards" type="bool" value="true"/>
+   </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="936" name="CeilingPolygonBlock" x="992" y="2688">
+   <properties>
+    <property name="laser_shards" type="bool" value="true"/>
+   </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="937" name="CeilingPolygonBlock" x="1120" y="2688">
+   <properties>
+    <property name="laser_shards" type="bool" value="true"/>
+   </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="938" name="CeilingPolygonBlock" x="1824" y="2688">
+   <properties>
+    <property name="laser_shards" type="bool" value="true"/>
+   </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="939" name="CeilingPolygonBlock" x="1888" y="2688">
+   <properties>
+    <property name="laser_shards" type="bool" value="true"/>
+   </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="940" name="CeilingPolygonBlock" x="1952" y="2688">
+   <properties>
+    <property name="laser_shards" type="bool" value="true"/>
+   </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="941" name="CeilingPolygonBlock" x="2016" y="2688">
+   <properties>
+    <property name="laser_shards" type="bool" value="true"/>
+   </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="942" name="CeilingPolygonBlock" x="2144" y="2688">
+   <properties>
+    <property name="laser_shards" type="bool" value="true"/>
+   </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="943" name="CeilingPolygonBlock" x="2208" y="2688">
+   <properties>
+    <property name="laser_shards" type="bool" value="true"/>
+   </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="944" name="CeilingPolygonBlock" x="2272" y="2688">
+   <properties>
+    <property name="laser_shards" type="bool" value="true"/>
+   </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="945" name="CeilingPolygonBlock" x="2336" y="2720">
+   <properties>
+    <property name="laser_shards" type="bool" value="true"/>
+   </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="946" name="CeilingPolygonBlock" x="2400" y="2720">
+   <properties>
+    <property name="laser_shards" type="bool" value="true"/>
+   </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="947" name="CeilingPolygonBlock" x="1760" y="2752">
+   <properties>
+    <property name="laser_shards" type="bool" value="true"/>
+   </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="948" name="CeilingPolygonBlock" x="2080" y="2752">
+   <properties>
+    <property name="laser_shards" type="bool" value="true"/>
+   </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
   <object id="949" name="CeilingPolygonBlock" x="2464" y="2752">
+   <properties>
+    <property name="laser_shards" type="bool" value="true"/>
+   </properties>
    <polygon points="0,0 64,0 32,32"/>
   </object>
  </objectgroup>

@@ -77,7 +77,7 @@ Two more labels can go on any kind of ticket (owner, 2026-11-30):
   gives two tickets the same number, so parallel sessions cannot take the same ID. If a run stops after the ticket
   exists, finish it with `run.sh new-item --resume <ticket number>`; a placeholder left behind holds an ID, so do not
   delete it. `--dry-run` prints the next ID without creating a ticket.
-- **Item ticket body:** one line with the type and "Depends on", then the problem and the goal. When an owner
+- **Item ticket body:** a bulleted list with the type and "Depends on", then the problem, the goal and the branches. When an owner
   decision changes the goal or the scope (for example the merge target, `git.md`), edit the goal.
 - When an item is too big or too vague, split it into new items and drop the old one with a comment that names the new
   IDs.
@@ -91,6 +91,13 @@ Two more labels can go on any kind of ticket (owner, 2026-11-30):
 - **A branch ticket is a sub-issue of its item ticket.** Create it when the branch starts, or earlier when the
   branch is planned ahead (`status:planned` or `status:blocked`). A merged branch closes its ticket; the item ticket
   closes as completed when its last branch merges and the item needs no more.
+- **List each branch in its ticket** (owner, 2026-12-02). When you create a branch, add its name to the description of
+  the ticket it works on (the branch ticket, or the bug or other ticket), as a bullet under a last section
+  `## Branches`. Do this before the first push, so that a branch with no pull request yet is still found from its
+  ticket. When a branch is dropped or deleted unmerged, strike its bullet through (`- ~~name~~ (dropped)`) and keep
+  it, so that a branch kept locally can still be found.
+- **Lists in ticket and pull request bodies are bulleted lists** (owner, 2026-12-02): one item per bullet, not a
+  comma-separated line.
 - **Dropped:** close the branch or item ticket as not planned with `status:dropped`, close its pull request, and give
   the reason in a ticket comment. Move unfinished work of a dropped branch into the item ticket's goal, or into a new
   ticket.
@@ -129,7 +136,7 @@ gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=tr
 - Each branch, including `fix/` and docs branches, gets a pull request to its merge target (`master`, or the item's
   parent branch, `git.md`). Open it as a draft as soon as the branch has its first push; the CI run of the push is the
   automated check where Gradle cannot run. To wait for the CI result, run
-  `utils/github_board/run.sh ci-wait <pr|sha>` in the background, not a hand-written loop. It exits 0 when all runs
+  `utils/github_board/run.sh ci-wait <pr|sha>` in the background (`git.md`, "No waiters"). It exits 0 when all runs
   pass, 1 when a run fails, and 3 on timeout.
 - The first line of the body links the ticket: `Closes #<branch or bug ticket>`. A pull request of an item that has
   no branch ticket uses `Part of #<item ticket>`. GitHub closes the ticket only when the pull request merges into
@@ -169,9 +176,9 @@ gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=tr
 
   ## Play checks
 
-  - `./run-mega-man-maverick-debug.sh --level FIX_TEST_LAVA_DROP_CULL --room ground --debugShapes`: a drop over the
+  - `./run-game-debug.sh --level FIX_TEST_LAVA_DROP_CULL --room ground --debugShapes`: a drop over the
     floor hangs, falls and splats as before; the supplier keeps its rate.
-  - `./run-mega-man-maverick-debug.sh --level FIX_TEST_LAVA_DROP_CULL --room pit --debugShapes --logTags MegaGameEntity`:
+  - `./run-game-debug.sh --level FIX_TEST_LAVA_DROP_CULL --room pit --debugShapes --logTags MegaGameEntity`:
     a drop that falls into the pit logs `onDestroy()` about 1 s after it leaves the view.
   ````
 - When the work is ready for the owner, do the review before the play test (`gameplay.md`), mark the pull request

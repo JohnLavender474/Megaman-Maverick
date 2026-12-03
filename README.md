@@ -63,45 +63,21 @@ generated JAR, you need Java 17+ on your local machine. Gradle runs on JDK 17 or
 2. From the root directory of the game project, run one of the following:
    1. Mac/Linux:
       ```bash
-      ./run-mega-man-maverick-alpha.sh
+      ./run-game-alpha.sh
       ```
-      The other Maverick run scripts are `./run-mega-man-maverick-debug.sh` (debug text, debug window and
-      diagnostics), `./run-mega-man-maverick-test.sh` (starts the test level) and
-      `./run-mega-man-maverick-test-coop.sh` (2 players). The scripts pass extra arguments to the game, for example
-      `./run-mega-man-maverick-alpha.sh --level DESERT_MAN`.
+      The other run scripts are `./run-game-debug.sh` (debug text, debug window and diagnostics),
+      `./run-game-test.sh` (starts the test level) and `./run-game-test-coop.sh` (2 players). The scripts pass extra
+      arguments to the game, for example `./run-game-alpha.sh --level DESERT_MAN`.
    2. Windows (will have to pass program args if you want to change any settings):
       ```bash
-      ./gradlew maverick-desktop:run
+      ./gradlew lwjgl3:run
       ```
-3. To build a runnable JAR, run `./gradlew maverick-desktop:jar`. The output is
-   `games/mega-man-maverick/desktop/build/libs/Megaman-Maverick-<version>.jar`.
-4. To build a release zip with a Java runtime, run `./build-mega-man-maverick-linux.sh`,
-   `./build-mega-man-maverick-windows.sh` or `./build-mega-man-maverick-mac.sh`. The output goes to
-   `game-builds/mega-man-maverick/`.
+3. To build a runnable JAR, run `./gradlew lwjgl3:jar`. The output is
+   `lwjgl3/build/libs/Megaman-Maverick-<version>.jar`.
+4. To build a release zip with a Java runtime, run `./build-game-linux.sh`, `./build-game-windows.sh` or
+   `./build-game-mac.sh`. The output goes to `game-builds/`.
 
-### Games in this repo
-
-The repo holds two games on the same engine (`engine/`) and the same shared code (`core/`). Each game has its own
-folder in `games/`:
-
-- `games/mega-man-maverick/`: Mega Man Maverick.
-- `games/mega-man-x-lost-memories/`: Mega Man X: Lost Memories (work in progress).
-
-[`games/README.md`](games/README.md) explains the layers, what each game supplies, and how to add a game.
-
-### Mega Man X: Lost Memories
-
-"Mega Man X: Lost Memories" is played as X. Today it has a splash screen, a title menu, a level picker and 3 levels:
-the X6 intro and 2 mock levels with temporary content. See
-[`games/mega-man-x-lost-memories/README.md`](games/mega-man-x-lost-memories/README.md).
-
-- Run it with `./run-mega-man-x-lost-memories-alpha.sh` or `./run-mega-man-x-lost-memories-debug.sh`
-  (Windows: `./gradlew lost-memories-desktop:run`).
-- Build a runnable JAR with `./gradlew lost-memories-desktop:jar`. The output is
-  `games/mega-man-x-lost-memories/desktop/build/libs/Mega-Man-X-Lost-Memories-<version>.jar`.
-- Build a release zip with `./build-mega-man-x-lost-memories-linux.sh`, `-windows.sh` or `-mac.sh`. The output goes
-  to `game-builds/mega-man-x-lost-memories/`.
-- See the [GDX Liftoff](#GDX-Liftoff) section for more gradle commands and details.
+See the [GDX Liftoff](#GDX-Liftoff) section for more Gradle commands and details.
 
 ---
 
@@ -394,6 +370,9 @@ List of creators and the stages in which their artwork is used. Some stages cont
   - Tileset refined by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by [mrgranade](https://www.fiverr.com/mrgranade): the old stage tiles
   - Inspired by Capcom: the old stage tiles
+- Precious Woman laser jewel explosion (where a laser beam hits a `PreciousBlock`)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by [oldlavygenes](https://www.deviantart.com/oldlavygenes474): the old asteroid explosion
 
 ### Music
 
@@ -483,13 +462,8 @@ This project was first generated with the GDX Liftoff template.
 ### Modules
 
 - `engine`: The "Maverick Engine", a custom ECS engine for Mega Man-like games.
-- `core`: The shared game layer of all games (host game, level screen, base classes, shared entities). Depends on
-  `engine`.
-- `desktop-common`: The shared desktop launcher (LWJGL3 window, launch flags).
-- `maverick-core` (`games/mega-man-maverick/core`): The Maverick-only content. Depends on `core`.
-- `maverick-desktop` (`games/mega-man-maverick/desktop`): The Maverick desktop launcher; was called `lwjgl3`, and
-  'desktop' before that.
-- `lost-memories-core` and `lost-memories-desktop` (`games/mega-man-x-lost-memories/`): Mega Man X: Lost Memories.
+- `core`: All game logic: the host game, screens, levels, entities and assets. Depends on `engine`.
+- `lwjgl3`: The desktop launcher (LWJGL3 window, launch flags). Depends on `core`.
 
 ### Gradle
 
@@ -507,14 +481,10 @@ Useful Gradle tasks and flags:
 - `clean`: removes `build` folders, which store compiled classes and built archives.
 - `eclipse`: generates Eclipse project data.
 - `idea`: generates IntelliJ project data.
-- `maverick-desktop:jar`: builds the Maverick runnable jar, which can be found at
-  `games/mega-man-maverick/desktop/build/libs`.
-- `maverick-desktop:run`: starts Mega Man Maverick.
-- `lost-memories-desktop:jar` and `lost-memories-desktop:run`: the same for Mega Man X: Lost Memories.
-- `test`: runs the unit tests of every module (`engine:test`, `core:test`, `maverick-core:test`,
-  `lost-memories-core:test`).
-- `core:smokeTest`, `maverick-core:smokeTest`, `lost-memories-core:smokeTest`: build every entity class of the module
-  headless and check its sprite regions.
+- `lwjgl3:jar`: builds the runnable jar, which can be found at `lwjgl3/build/libs`.
+- `lwjgl3:run`: starts the game.
+- `test`: runs the unit tests of every module (`engine:test`, `core:test`).
+- `core:smokeTest`: builds every entity class headless and checks its sprite regions.
 
 Note that most tasks that are not specific to a single project can be run with `name:` prefix, where the `name` should 
 be replaced with the ID of a specific project. For example, `core:clean` removes `build` folder only from the `core` 
