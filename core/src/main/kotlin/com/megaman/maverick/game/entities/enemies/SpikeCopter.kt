@@ -190,7 +190,7 @@ class SpikeCopter(services: MegaServices) : AbstractEnemy(services, size = Size.
                     }
 
                     dropTeethDelay.update(delta)
-                    if (dropTeethDelay.isFinished() && alignedToDropLine()) {
+                    if (dropTeethDelay.isFinished() && flyToDropLine()) {
                         state = SpikeCopterState.DROP_TEETH
                         dropTeethDelay.reset()
                         dropTeeth()
@@ -292,11 +292,12 @@ class SpikeCopter(services: MegaServices) : AbstractEnemy(services, size = Size.
         )
         .build()
 
-    private fun alignedToDropLine(): Boolean {
-        val grid = SpikeTooth.SIZE * ConstVals.PPM
+    private fun flyToDropLine(): Boolean {
+        val lineSpacing = SpikeTooth.SIZE * ConstVals.PPM
         val centerX = body.getCenter().x
         if (!dropLineSet || (!flyingBackToDropLine && dropLineDirection != facing)) {
-            dropLineX = if (isFacing(Facing.RIGHT)) ceil(centerX / grid) * grid else floor(centerX / grid) * grid
+            val linesFromOrigin = centerX / lineSpacing
+            dropLineX = (if (isFacing(Facing.RIGHT)) ceil(linesFromOrigin) else floor(linesFromOrigin)) * lineSpacing
             dropLineDirection = facing
             flyingBackToDropLine = false
             dropLineSet = true

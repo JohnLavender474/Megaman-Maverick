@@ -10,6 +10,7 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.decorations.FallingPiece
 import com.megaman.maverick.game.entities.hazards.SpikeTooth
+import com.megaman.maverick.game.state.Performance
 import com.megaman.maverick.game.utils.extensions.getCenter
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -21,6 +22,26 @@ import kotlin.math.round
 
 private const val GRID = 16f
 private const val COPTER_SPEED = 3f * MET_PPM
+private const val LINE = 16f * GRID
+private val FIXED_STEP = Performance.MEDIUM.fixedStep
+private val STEP_PX = COPTER_SPEED * FIXED_STEP
+private val START_DISTANCE = 8f * STEP_PX
+
+private class FrameScenario(
+    val name: String,
+    val facing: Facing,
+    val steps: IntArray,
+    val flyBack: Boolean,
+    val maxOvershoot: Float
+)
+
+private val FRAME_SCENARIOS = arrayOf(
+    FrameScenario("approach", Facing.RIGHT, intArrayOf(4, 4), flyBack = false, maxOvershoot = 0.01f),
+    FrameScenario("small overshoot", Facing.RIGHT, intArrayOf(10), flyBack = false, maxOvershoot = 2f),
+    FrameScenario("big overshoot", Facing.RIGHT, intArrayOf(20, 4, 4, 4, 4), flyBack = true, maxOvershoot = 9f),
+    FrameScenario("overshoot twice", Facing.RIGHT, intArrayOf(20, 20), flyBack = true, maxOvershoot = 9f),
+    FrameScenario("big overshoot, facing left", Facing.LEFT, intArrayOf(20, 4, 4, 4, 4), flyBack = true, maxOvershoot = 9f)
+)
 
 class SpikeCopterTest : DescribeSpec({
 
@@ -97,30 +118,34 @@ class SpikeCopterTest : DescribeSpec({
             }
         }
 
-        it("snaps without a fly-back when it crosses the line by at most 2 px") {
-            lowerFloor()
-            val copter = copter(5f * GRID + 1f, 5f * MET_PPM)
-            var lastX = copter.body.getCenter().x
-            var movedBack = false
-            stepUntilTeeth(1f / 60f, 1.5f) {
-                val x = copter.body.getCenter().x
-                if (teeth().isEmpty() && x < lastX) movedBack = true
-                lastX = x
-            }
-            movedBack shouldBe false
-        }
-
-        it("flies back to the line, and never past it twice, when a 30 fps step crosses it by more than 2 px") {
-            lowerFloor()
-            val copter = copter(5f * GRID + 1f, 5f * MET_PPM)
-            val xs = Array<Float>()
-            stepUntilTeeth(1f / 30f, 1.5f) { xs.add(copter.body.getCenter().x) }
-            val dropX = copter.body.getCenter().x
-            isOnGrid(dropX) shouldBe true
-            for (index in 0 until xs.size) {
-                withClue("step $index at ${xs[index]}") {
-                    (xs[index] - dropX) shouldBeLessThan COPTER_SPEED / 30f + 0.001f
+        for (scenario in FRAME_SCENARIOS) {
+            it("frame scenario '${scenario.name}': drops on the line, fly-back ${scenario.flyBack}") {
+                lowerFloor()
+                if (scenario.facing == Facing.LEFT) rig.placePlayer(-25f, -3f)
+                val sign = scenario.facing.value
+                val copter = copter(LINE - sign * (8f + COPTER_SPEED), 5f * MET_PPM)
+                step(0.5f)
+                step(0.5f)
+                withClue("no drop during the warm-up") { teeth().size shouldBe 0 }
+                copter.body.setX(LINE - sign * START_DISTANCE - copter.body.getWidth() / 2f)
+                var flewBack = false
+                var maxPastLine = 0f
+                for (steps in scenario.steps) {
+                    if (teeth().isNotEmpty()) break
+                    step(steps * FIXED_STEP)
+                    val pastLine = (copter.body.getCenter().x - LINE) * sign
+                    val headingBack = copter.body.physics.velocity.x * sign < 0f
+                    if (pastLine > 2f) withClue("speed after an overshoot of $pastLine px") {
+                        headingBack shouldBe true
+                    }
+                    if (headingBack) flewBack = true
+                    maxPastLine = maxOf(maxPastLine, pastLine)
                 }
+                step(FIXED_STEP)
+                withClue("4 teeth dropped") { teeth().size shouldBe 4 }
+                copter.body.getCenter().x shouldBe (LINE plusOrMinus 0.001f)
+                flewBack shouldBe scenario.flyBack
+                withClue("overshoot") { maxPastLine shouldBeLessThan scenario.maxOvershoot }
             }
         }
 
@@ -132,13 +157,14 @@ class SpikeCopterTest : DescribeSpec({
                 step(1f / 60f)
                 time += 1f / 60f
             }
+            withClue("no drop before the turn") { teeth().size shouldBe 0 }
             rig.placePlayer(-25f, -3f)
             val turnX = copter.body.getCenter().x
+            withClue("turn at $turnX, between two lines") { isOnGrid(turnX) shouldBe false }
             stepUntilTeeth(1f / 60f, 1.5f)
             teeth().size shouldBe 4
-            val centerX = copter.body.getCenter().x
-            isOnGrid(centerX) shouldBe true
-            (centerX <= turnX) shouldBe true
+            copter.facing shouldBe Facing.LEFT
+            copter.body.getCenter().x shouldBe (kotlin.math.floor(turnX / GRID) * GRID plusOrMinus 0.001f)
         }
     }
 
