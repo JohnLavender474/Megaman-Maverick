@@ -464,6 +464,11 @@ object ConstKeys {
     const val STORM_COVER = "storm_cover"
     const val STORM_SHELTER = "storm_shelter"
     const val STORM_CARRY = "storm_carry"
+    const val STORM = "storm"
+    const val ALWAYS = "always"
+    const val LIFT = "lift"
+    const val THROW = "throw"
+    const val SHELTER = "shelter"
 }
 
 object ConstFuncs {

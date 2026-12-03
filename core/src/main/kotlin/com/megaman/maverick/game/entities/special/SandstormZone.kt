@@ -42,7 +42,12 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), ICullabl
 
     private val bounds = GameRectangle()
     private val cycle = StormCycle()
-    private val shelterField = ShelterField()
+    val shelterField = ShelterField()
+    val phase: StormPhase
+        get() = cycle.phase
+    val groundWindVelocityX: Float
+        get() = wind.value * groundPush
+
     private var wind = Facing.LEFT
     private var groundPush = 0f
     private var airPush = 0f
@@ -84,6 +89,8 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), ICullabl
 
         submitPhaseEvent(cycle.phase)
     }
+
+    fun contains(point: Vector2) = bounds.contains(point)
 
     fun getCarryVelocityX(body: IBody): Float {
         if (cycle.phase != StormPhase.GUST) return 0f

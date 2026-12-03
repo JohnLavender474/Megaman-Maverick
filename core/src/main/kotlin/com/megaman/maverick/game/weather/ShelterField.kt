@@ -21,21 +21,25 @@ class ShelterField {
         const val PROBE_HEIGHT = 0.25f
         const val LOW_PROBE_BOTTOM = 0.25f
         const val HIGH_PROBE_BOTTOM = 1.25f
+        const val BLOCK_MARGIN = ShelterSeeker.REACH + 1f
     }
 
     private val covers = OwnedArray { GameRectangle() }
+    private val blocks = OwnedArray { GameRectangle() }
     private val lees = OwnedArray { GameRectangle() }
     private val exposed = OwnedArray { GameRectangle() }
 
     private var wind = Facing.LEFT
 
     private val coverArea = GameRectangle()
+    private val blockArea = GameRectangle()
     private val objectBounds = GameRectangle()
     private val lowProbe = GameRectangle()
     private val highProbe = GameRectangle()
 
     fun load(map: TiledMap, zone: GameRectangle, wind: Facing) {
         covers.clear()
+        blocks.clear()
         lees.clear()
         exposed.clear()
         this.wind = wind
@@ -43,6 +47,8 @@ class ShelterField {
         val reach = PROBE_LENGTH * ConstVals.PPM
         coverArea.set(zone).translateSize(reach, 0f)
         if (wind == Facing.RIGHT) coverArea.translate(-reach, 0f)
+        val margin = BLOCK_MARGIN * ConstVals.PPM
+        blockArea.set(zone).translate(-margin, -margin).translateSize(2f * margin, 2f * margin)
 
         val layers = map.layers
         for (i in 0 until layers.count) {
@@ -69,10 +75,13 @@ class ShelterField {
         return covers.any { it.overlaps(lowProbe) } && covers.any { it.overlaps(highProbe) }
     }
 
+    fun overlapsBlock(bounds: GameRectangle) = blocks.any { it.overlaps(bounds) }
+
     private fun loadCovers(layer: MapLayer) {
         val objects = layer.objects
         for (i in 0 until objects.count) {
             val mapObject = objects.get(i)
+            loadBlock(mapObject)
             val stormCover = stormCoverOf(mapObject, layer)
             val isCover = when (mapObject.name) {
                 null, Block.TAG -> stormCover != false
@@ -86,6 +95,14 @@ class ShelterField {
             objectBounds.set(mapObject.rectangle)
             if (objectBounds.overlaps(coverArea)) covers.add().set(objectBounds)
         }
+    }
+
+    // TODO: only rectangles are blocks here, so a slope (a polygon) is no floor for the shelter seeker and a moving
+    //  block counts at its map place; no storm room has either (item 078i, #480)
+    private fun loadBlock(mapObject: MapObject) {
+        if (mapObject !is RectangleMapObject) return
+        objectBounds.set(mapObject.rectangle)
+        if (objectBounds.overlaps(blockArea)) blocks.add().set(objectBounds)
     }
 
     private fun loadOverrides(layer: MapLayer, zone: GameRectangle) {

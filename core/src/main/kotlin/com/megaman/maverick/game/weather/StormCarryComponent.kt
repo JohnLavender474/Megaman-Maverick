@@ -6,6 +6,7 @@ import com.maverick.game.engine.world.body.IBody
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.special.SandTornado
 import com.megaman.maverick.game.entities.special.SandstormZone
 
 class StormCarryComponent(val factor: Float) : IGameComponent
@@ -21,6 +22,8 @@ fun <T> T.addStormCarry(factor: Float) where T : MegaGameEntity, T : IBodyEntity
 }
 
 private fun stormCarryVelocityX(body: IBody): Float {
+    val tornadoes = MegaGameEntities.getOfTag(SandTornado.TAG).orderedItems()
+    for (i in 0 until tornadoes.size) if ((tornadoes[i] as SandTornado).holdsBody(body)) return 0f
     val zones = MegaGameEntities.getOfTag(SandstormZone.TAG).orderedItems()
     var velocityX = 0f
     for (i in 0 until zones.size) velocityX += (zones[i] as SandstormZone).getCarryVelocityX(body)
