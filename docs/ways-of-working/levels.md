@@ -24,8 +24,8 @@ Read this file before you draft or edit a level or a test map (TMX), or an entit
   - Do not launch the game to check that a room loads: the review before the play test checks it (`gameplay.md`).
   - Test-only entities: when no existing entity can trigger a behavior in a small room (for example a boss attack),
     add a small entity whose name starts with `Test` (for example `TestStunPulser`), in the package of its
-    `EntityType`, in the module of the game whose test map uses it (`maverick-core` for a `RefactorTest<id>.tmx`),
-    with a line in that module's `entity-tags.txt`. Only test maps use it; it must not change a real level.
+    `EntityType`, with a line in `core/src/smokeTest/resources/entity-tags.txt`. Only test maps use it; it must not
+    change a real level.
   - Test maps, their rooms and test entities stay on `master` after the merge, for later branches. A later branch
     may add rooms, but changes a room that another branch's checks use only with the owner's consent.
 - **Split a layer by purpose.** When objects of one builder serve different purposes, put each group in its own
