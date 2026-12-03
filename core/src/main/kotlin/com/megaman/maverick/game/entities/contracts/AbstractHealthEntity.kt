@@ -47,6 +47,8 @@ abstract class AbstractHealthEntity(
     open var damageBlink = false
         protected set
 
+    // TODO: a pooled killer can be reused by a new life before a reader looks at it, so read only its type here;
+    //  a reader that needs its state needs a destroyedBy record (see #482)
     protected var killer: IGameEntity? = null
         private set
 
