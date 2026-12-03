@@ -12,7 +12,6 @@ import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.levels.LevelState
-import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.body.defaultDoUpdate
 import com.megaman.maverick.game.world.body.overlapsGameCam
@@ -47,7 +46,7 @@ class WrapCameraOverlapTest : DescribeSpec({
             it.name = "arena"
             if (wrap != null) it.properties.put(ConstKeys.WRAP, wrap)
         }
-        val levelState = LevelState(MaverickLevelRegistry).apply { currentRoomSupplier = { room } }
+        val levelState = LevelState().apply { currentRoomSupplier = { room } }
         return testServices(levelState = levelState, gameCamera = CameraView(camera))
     }
 
@@ -109,7 +108,7 @@ class WrapCameraOverlapTest : DescribeSpec({
 
     describe("with no current room") {
         val services = testServices(
-            levelState = LevelState(MaverickLevelRegistry).apply { currentRoomSupplier = { null } },
+            levelState = LevelState().apply { currentRoomSupplier = { null } },
             gameCamera = CameraView(OrthographicCamera().apply {
                 viewportWidth = ROOM_WIDTH
                 viewportHeight = ROOM_HEIGHT

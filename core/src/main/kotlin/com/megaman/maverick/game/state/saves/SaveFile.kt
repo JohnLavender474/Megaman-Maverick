@@ -5,8 +5,8 @@ import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.megaman.constants.MegaEnhancement
 import com.megaman.maverick.game.entities.megaman.constants.MegaHealthTank
 import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
-import com.megaman.maverick.game.levels.ILevelRegistry
 import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.state.GameState
 
 class SaveFile(
@@ -21,9 +21,9 @@ class SaveFile(
 
     companion object {
 
-        fun of(state: GameState, levelRegistry: ILevelRegistry, savedAt: String): SaveFile {
+        fun of(state: GameState, savedAt: String): SaveFile {
             val levels = Array<LevelDefinition>()
-            levelRegistry.levels.values().forEach { if (state.isLevelCompleted(it)) levels.add(it) }
+            MaverickLevels.all.values().forEach { if (state.isLevelCompleted(it)) levels.add(it) }
             val heartTanks = Array<MegaHeartTank>()
             MegaHeartTank.entries.forEach { if (state.containsHeartTank(it)) heartTanks.add(it) }
             val healthTanks = Array<MegaHealthTank>()

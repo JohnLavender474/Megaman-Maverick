@@ -93,10 +93,10 @@ def main():
         print(f"next ID (if no other session creates one first): {next_item_id(tickets, 10 ** 9)}")
         return
 
-    depends = ", ".join(f"`{d.strip()}`" for d in a.depends.split(",")) if a.depends else "none"
+    depends = [f"  - `{d.strip()}`" for d in a.depends.split(",")] if a.depends else ["  - none"]
     body = "\n".join([
-        f"Type `{a.type}` · depends on: {depends}", "", "## Problem", "", "_To write._",
-        "", "## Goal", "", a.goal or "_To write._"])
+        f"- Type: `{a.type}`", "- Depends on:", *depends, "", "## Problem", "", "_To write._",
+        "", "## Goal", "", a.goal or "_To write._", "", "## Branches", "", "- none yet"])
     labels = ["mega-refactor", "item", f"type:{a.type}", f"status:{a.status}"]
     ticket = gh(f"repos/{REPO}/issues", "-X", "POST", data=dict(title=PLACEHOLDER + a.name, body=body, labels=labels))
     print(f"created #{ticket['number']} (placeholder; if this run fails, finish it with --resume {ticket['number']})")

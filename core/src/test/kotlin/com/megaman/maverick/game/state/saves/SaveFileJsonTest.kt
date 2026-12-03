@@ -6,7 +6,7 @@ import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.megaman.constants.MegaEnhancement
 import com.megaman.maverick.game.entities.megaman.constants.MegaHealthTank
 import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
-import com.megaman.maverick.game.levels.MaverickLevelRegistry
+import com.megaman.maverick.game.levels.LevelType
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.state.GameState
 import io.kotest.core.spec.style.DescribeSpec
@@ -15,11 +15,11 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 
 class SaveFileJsonTest : DescribeSpec({
 
-    fun newState() = GameState(MaverickLevelRegistry)
+    fun newState() = GameState()
 
-    fun saveOf(state: GameState, savedAt: String) = SaveFile.of(state, MaverickLevelRegistry, savedAt)
+    fun saveOf(state: GameState, savedAt: String) = SaveFile.of(state, savedAt)
 
-    fun read(text: String) = SaveFileJson.read(text, MaverickLevelRegistry)
+    fun read(text: String) = SaveFileJson.read(text)
 
     fun saveText(
         version: String = "1",
@@ -80,7 +80,7 @@ class SaveFileJsonTest : DescribeSpec({
     describe("round trip") {
         DifficultyMode.entries.forEach { difficulty ->
             it("gives back every level, tank and enhancement and the difficulty $difficulty") {
-                val levels = MaverickLevelRegistry.levels.values().filter { !MaverickLevelRegistry.isExtraLevel(it) }
+                val levels = MaverickLevels.all.values().filter { it.type != LevelType.EXTRA_LEVEL }
                 val state = newState().apply {
                     levels.forEach { addLevelCompleted(it) }
                     MegaHeartTank.entries.forEach { addHeartTank(it) }
@@ -93,7 +93,7 @@ class SaveFileJsonTest : DescribeSpec({
                 val loaded = newState()
                 readUsed(SaveFileJson.write(saveOf(state, savedAt = "t"))).applyTo(loaded)
 
-                MaverickLevelRegistry.levels.values().filter { loaded.isLevelCompleted(it) } shouldBe levels
+                MaverickLevels.all.values().filter { loaded.isLevelCompleted(it) } shouldBe levels
                 MegaHeartTank.entries.filter { loaded.containsHeartTank(it) } shouldBe MegaHeartTank.entries.toList()
                 MegaHealthTank.entries.filter { loaded.containsHealthTank(it) } shouldBe MegaHealthTank.entries.toList()
                 MegaHealthTank.entries.map { loaded.getHealthTankValue(it) } shouldBe MegaHealthTank.entries.map { 0 }

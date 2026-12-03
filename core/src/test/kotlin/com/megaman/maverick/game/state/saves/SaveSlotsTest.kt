@@ -4,7 +4,6 @@ import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.megaman.constants.MegaEnhancement
 import com.megaman.maverick.game.entities.megaman.constants.MegaHealthTank
 import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
-import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.state.GameState
 import io.kotest.assertions.throwables.shouldThrow
@@ -14,16 +13,16 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 
 class SaveSlotsTest : DescribeSpec({
 
-    fun newState() = GameState(MaverickLevelRegistry)
+    fun newState() = GameState()
 
-    fun saveOf(state: GameState, savedAt: String) = SaveFile.of(state, MaverickLevelRegistry, savedAt)
+    fun saveOf(state: GameState, savedAt: String) = SaveFile.of(state, savedAt)
 
     lateinit var storage: InMemorySaveStorage
     lateinit var slots: SaveSlots
 
     beforeEach {
         storage = InMemorySaveStorage()
-        slots = SaveSlots(storage, MaverickLevelRegistry)
+        slots = SaveSlots(storage)
     }
 
     fun filledState() = newState().apply {

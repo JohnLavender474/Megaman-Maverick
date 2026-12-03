@@ -16,11 +16,11 @@ import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
 import com.megaman.maverick.game.players.CharacterLoadouts
 import com.megaman.maverick.game.players.PlayerCharacter
 import com.megaman.maverick.game.weapons.WeaponDef
-import com.megaman.maverick.game.levels.ILevelRegistry
 import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevels
 import kotlin.math.min
 
-class GameState(private val levelRegistry: ILevelRegistry) : Resettable {
+class GameState : Resettable {
 
     companion object {
         const val TAG = "GameState"
@@ -53,8 +53,8 @@ class GameState(private val levelRegistry: ILevelRegistry) : Resettable {
     fun isLevelCompleted(level: LevelDefinition) = levelsCompleted.contains(level.name)
 
     fun addLevelCompleted(level: LevelDefinition) {
-        if (levelRegistry.levels[level.name] != level)
-            throw IllegalArgumentException("The level $level is not a level of this title, so its completion cannot be saved")
+        if (MaverickLevels.all[level.name] != level)
+            throw IllegalArgumentException("The level $level is not in MaverickLevels, so its completion cannot be saved")
         val added = levelsCompleted.add(level.name)
         GameLogger.debug(TAG, "addLevelCompleted(): level=$level, added=$added")
         if (added) {
@@ -297,7 +297,7 @@ class GameState(private val levelRegistry: ILevelRegistry) : Resettable {
         while (levelIter.hasNext()) {
             val level = levelIter.next()
             try {
-                removeLevelCompleted(levelRegistry.levels[level]!!)
+                removeLevelCompleted(MaverickLevels.all[level]!!)
             } catch (e: Exception) {
                 throw Exception("Failed to remove level: ${level}. Levels completed: $levelsCompleted", e)
             }
@@ -345,7 +345,7 @@ class GameState(private val levelRegistry: ILevelRegistry) : Resettable {
     override fun toString(): String {
         val builder = StringBuilder()
 
-        val levelDefs = levelRegistry.levels.keys().filter { levelsCompleted.contains(it) }.joinToString(",")
+        val levelDefs = MaverickLevels.all.keys().filter { levelsCompleted.contains(it) }.joinToString(",")
         builder.append("$levelDefs;")
 
         val heartTanks = heartTanksCollected.sorted().joinToString(",") { it.name }

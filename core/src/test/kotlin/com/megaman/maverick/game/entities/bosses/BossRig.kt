@@ -40,8 +40,6 @@ import com.megaman.maverick.game.entities.state.PlayPhaseComponent
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.titles.ITitleEntityRules
-import com.megaman.maverick.game.titles.TestGameTitle
 import com.megaman.maverick.game.utils.GameObjectPools
 import io.mockk.clearAllMocks
 import io.mockk.clearMocks
@@ -51,7 +49,7 @@ import java.util.Random
 
 const val BOSS_RIG_PPM = ConstVals.PPM.toFloat()
 
-class BossRig(random: GameRandom? = null, titleEntityRules: ITitleEntityRules = TestGameTitle) {
+class BossRig(random: GameRandom? = null) {
 
     val spawned = Array<IGameEntity>()
     val queued = Array<Pair<IGameEntity, Properties>>()
@@ -101,7 +99,7 @@ class BossRig(random: GameRandom? = null, titleEntityRules: ITitleEntityRules = 
             true
         }
         services = testServices(engine = engine, assets = assets, audio = audio, players = MegaPlayers(2),
-            random = random ?: SeededRandom(randomSource), titleEntityRules = titleEntityRules
+            random = random ?: SeededRandom(randomSource)
         )
         every { texture.width } returns 1024
         every { texture.height } returns 1024

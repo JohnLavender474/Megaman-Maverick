@@ -2,7 +2,6 @@ package com.megaman.maverick.game.state.saves
 
 import com.badlogic.gdx.files.FileHandle
 import com.megaman.maverick.game.levels.LevelDefinition
-import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.state.GameState
 import io.kotest.core.spec.style.DescribeSpec
@@ -29,10 +28,10 @@ class FileSaveStorageTest : DescribeSpec({
 
     fun fileNames() = folder.list()?.sorted() ?: emptyList()
 
-    fun slots() = SaveSlots(storage, MaverickLevelRegistry)
+    fun slots() = SaveSlots(storage)
 
     fun saveOf(level: LevelDefinition, savedAt: String) =
-        SaveFile.of(GameState(MaverickLevelRegistry).apply { addLevelCompleted(level) }, MaverickLevelRegistry, savedAt)
+        SaveFile.of(GameState().apply { addLevelCompleted(level) }, savedAt)
 
     describe("read") {
         it("gives null when the file does not exist") {

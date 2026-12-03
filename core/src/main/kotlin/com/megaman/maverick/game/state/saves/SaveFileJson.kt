@@ -11,8 +11,9 @@ import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.megaman.constants.MegaEnhancement
 import com.megaman.maverick.game.entities.megaman.constants.MegaHealthTank
 import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
-import com.megaman.maverick.game.levels.ILevelRegistry
 import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.LevelType
+import com.megaman.maverick.game.levels.MaverickLevels
 import kotlin.enums.EnumEntries
 
 object SaveFileJson {
@@ -49,7 +50,7 @@ object SaveFileJson {
         return root.prettyPrint(OutputType.json, SINGLE_LINE_COLUMNS)
     }
 
-    fun read(text: String, levelRegistry: ILevelRegistry): SaveSlotContent {
+    fun read(text: String): SaveSlotContent {
         val root = try {
             JsonReader().parse(text)
         } catch (e: SerializationException) {
@@ -64,20 +65,20 @@ object SaveFileJson {
         if (versionNumber < VERSION) return SaveSlotContent.Unreadable("unknown version $versionNumber")
 
         return try {
-            SaveSlotContent.Used(readVersion1(root, levelRegistry))
+            SaveSlotContent.Used(readVersion1(root))
         } catch (e: UnreadableFieldException) {
             SaveSlotContent.Unreadable(e.message!!)
         }
     }
 
-    private fun readVersion1(root: JsonValue, levelRegistry: ILevelRegistry): SaveFile {
+    private fun readVersion1(root: JsonValue): SaveFile {
         val savedAt = stringField(root, SAVED_AT_KEY)
         val progress = root.get(PROGRESS_KEY)
         if (progress == null || !progress.isObject) throw UnreadableFieldException("no \"$PROGRESS_KEY\" object")
 
         val levels = Array<LevelDefinition>()
-        readNames(progress, LEVELS_COMPLETED_KEY) { levelRegistry.levels[it] }.forEach { level ->
-            if (levelRegistry.isExtraLevel(level))
+        readNames(progress, LEVELS_COMPLETED_KEY) { MaverickLevels.all[it] }.forEach { level ->
+            if (level.type == LevelType.EXTRA_LEVEL)
                 GameLogger.error(TAG, "read(): an extra level is not recorded as completed: $level")
             else levels.add(level)
         }

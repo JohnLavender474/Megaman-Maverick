@@ -1,9 +1,8 @@
 package com.megaman.maverick.game.state.saves
 
 import com.maverick.game.engine.common.GameLogger
-import com.megaman.maverick.game.levels.ILevelRegistry
 
-class SaveSlots(private val storage: SaveStorage, private val levelRegistry: ILevelRegistry) {
+class SaveSlots(private val storage: SaveStorage) {
 
     companion object {
         const val TAG = "SaveSlots"
@@ -12,7 +11,7 @@ class SaveSlots(private val storage: SaveStorage, private val levelRegistry: ILe
 
     fun read(slot: Int): SaveSlotContent {
         val text = storage.read(fileName(slot)) ?: return SaveSlotContent.Empty
-        return SaveFileJson.read(text, levelRegistry)
+        return SaveFileJson.read(text)
     }
 
     fun write(slot: Int, save: SaveFile): Boolean {

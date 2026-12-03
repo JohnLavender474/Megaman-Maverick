@@ -9,11 +9,11 @@ import io.kotest.matchers.ints.shouldBeGreaterThanOrEqual
 import kotlin.reflect.full.primaryConstructor
 import kotlin.reflect.jvm.isAccessible
 
-fun entityConstructorsSpec(scan: EntityClassScan): DescribeSpec.() -> Unit = {
+class EntityConstructorsTest : DescribeSpec({
     describe("every concrete entity class") {
         it("has a primary constructor with one required MegaServices parameter, and builds with a holder") {
-            val classes = scan.concreteEntityClasses()
-            classes.size shouldBeGreaterThanOrEqual scan.minClasses
+            val classes = EntityClassScan.concreteEntityClasses()
+            classes.size shouldBeGreaterThanOrEqual EntityClassScan.MIN_CLASSES
             val services = testServices()
             val failures = mutableListOf<String>()
             for (clazz in classes) {
@@ -37,6 +37,4 @@ fun entityConstructorsSpec(scan: EntityClassScan): DescribeSpec.() -> Unit = {
             withClue(failures.joinToString("\n")) { failures.shouldBeEmpty() }
         }
     }
-}
-
-class EntityConstructorsTest : DescribeSpec(entityConstructorsSpec(CORE_ENTITY_CLASS_SCAN))
+})

@@ -3,6 +3,7 @@ package com.megaman.maverick.game
 import com.badlogic.gdx.math.Vector3
 
 object PreferenceFiles {
+    const val MEGAMAN_MAVERICK_SAVE_FOLDER = ".megaman-maverick"
     const val MEGAMAN_MAVERICK_PLAYER_SETTINGS = "Megaman Maverick - Player Settings"
 }
 
@@ -286,6 +287,7 @@ object ConstKeys {
     const val BLOCK_CONTACT_FILTER = "block_contact_filter"
     const val CLOSE = "close"
     const val FIXTURE_LABELS = "fixture_labels"
+    const val LASER_SHARDS = "laser_shards"
     const val FRONT = "front"
     const val BACK = "back"
     const val ACTION = "action"

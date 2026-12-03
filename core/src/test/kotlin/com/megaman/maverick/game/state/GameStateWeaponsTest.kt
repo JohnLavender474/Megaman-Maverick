@@ -2,7 +2,6 @@ package com.megaman.maverick.game.state
 
 import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
-import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.players.PlayerCharacter
 import com.megaman.maverick.game.state.saves.SaveFile
@@ -19,7 +18,7 @@ class GameStateWeaponsTest : DescribeSpec({
 
     fun owned() = MEGAMAN_LOADOUT.weapons.filter { state.ownsWeapon(PlayerCharacter.MEGAMAN, it) }.toSet()
 
-    beforeEach { state = GameState(MaverickLevelRegistry) }
+    beforeEach { state = GameState() }
 
     describe("owned weapons") {
         it("are only the buster in a new state") {
@@ -97,11 +96,11 @@ class GameStateWeaponsTest : DescribeSpec({
         it("come back from the save file through the levels completed, and are not in it") {
             state.addLevelCompleted(MaverickLevels.GLACIER_MAN)
             state.addWeapon(PlayerCharacter.MEGAMAN, MegamanWeapons.AXE_SWINGER)
-            val saved = SaveFileJson.write(SaveFile.of(state, MaverickLevelRegistry, savedAt = "2026-11-26T00:00:00Z"))
+            val saved = SaveFileJson.write(SaveFile.of(state, savedAt = "2026-11-26T00:00:00Z"))
             saved shouldNotContain "AXE_SWINGER"
 
-            val loaded = GameState(MaverickLevelRegistry)
-            (SaveFileJson.read(saved, MaverickLevelRegistry) as SaveSlotContent.Used).save.applyTo(loaded)
+            val loaded = GameState()
+            (SaveFileJson.read(saved) as SaveSlotContent.Used).save.applyTo(loaded)
 
             MEGAMAN_LOADOUT.weapons.filter { loaded.ownsWeapon(PlayerCharacter.MEGAMAN, it) }.toSet() shouldBe
                 setOf(MegamanWeapons.MEGA_BUSTER, MegamanWeapons.FRIGID_SHOT)

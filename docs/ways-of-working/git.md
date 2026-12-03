@@ -18,9 +18,20 @@ Read this file before you commit, start or merge a branch, run Gradle or stop a 
   or the tests now (another session runs Gradle in the same checkout, memory is too low, or a run fails for a reason
   outside your change, for example `NoClassDefFoundError` from a parallel build), stop and tell the owner: which
   check, why it cannot run, and what is still open. The owner keeps track and says when to retry.
-- **Wait for CI with the tool, not a loop.** To wait for the CI of a pull request or a commit, run
-  `utils/github_board/run.sh ci-wait <pr|sha>` in the background. Do not write a loop around `gh run watch`,
-  `gh run list` or `gh pr checks`.
+- **No waiters** (owner, 2026-12-02, #443: a subagent's `Monitor` on `tail -F` of its build log never ended, and
+  the agent showed "waiting on one monitor" for hours after its report). Never start a command whose only job is to
+  wait: no `Monitor`, no `tail -f` or `tail -F`, no `until`/`while ... sleep` loop, no `pgrep` poll, no `wait` on a
+  process, no loop around `gh run watch`, `gh run list` or `gh pr checks`. In their place:
+  - A command of up to 10 minutes runs in the foreground with a `timeout`.
+  - A longer command (for example Gradle) runs itself with `run_in_background`. The harness notifies when it exits.
+    Read the log only after the notification.
+  - The CI of a pull request or a commit: `utils/github_board/run.sh ci-wait <pr|sha>` in the background. It is the
+    one permitted wait, because it always ends by itself (`--timeout`, exit 3).
+  - A subagent stops each background command that it started before its final report. A brief for a subagent that
+    runs long commands repeats this rule.
+
+  The hook `.claude/hooks/block-poll-loops.sh` blocks the `Monitor` tool, `tail -f`/`-F`, sleep loops and
+  `pgrep -f`.
 - **Select a process by its PID.** Several sessions run Gradle at once on this machine. List the candidates with
   the PID, the age (`etimes`), the working folder (`readlink /proc/<pid>/cwd`) and the parent, keep only those whose
   folder is your worktree, and act on those PIDs. Never use `pkill -f <name>`, and never take `pgrep ... | head -1`
@@ -49,7 +60,8 @@ The worktree rules are in the root `CLAUDE.md` ("Branches"). Merges are in `tick
   parent branch is `mega-refactor-<id>-fix-<slug>`, with no letter, and merges back into the parent (owner,
   2026-10-31). A bug fix is `fix/<slug>` (`bugs.md`).
 - **Branch start.** Set the branch ticket to `status:active` (and the item ticket, if this is its first branch).
-  Create the worktree from `master`, or from the parent branch when the item has one. After the first push, open
+  Create the worktree from `master`, or from the parent branch when the item has one. Add the branch name to the
+  ticket's `## Branches` list (`tickets.md`, "List each branch in its ticket"). After the first push, open
   the draft pull request (`tickets.md`).
 - **Item start: merge target.** Before the first branch of an item starts, offer the owner a choice, with a
   recommendation, and write the answer in the item ticket's goal:

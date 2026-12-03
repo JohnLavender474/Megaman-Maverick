@@ -8,9 +8,9 @@ const val MUSIC_ASSET_PREFIX = "music/"
 
 enum class MusicAsset(
     src: String,
-    override val loop: Boolean = true,
-    override val onCompletion: ((MegaAudioManager) -> Unit)? = null
-) : IMusicAsset {
+    val loop: Boolean = true,
+    val onCompletion: ((MegaAudioManager) -> Unit)? = null
+) : IAsset {
     MM3_NEW_WEAPON_MUSIC("MM3_NewWeapon.ogg"),
     MM6_CAPCOM_LOGO_MUSIC("MM6_CapcomLogo.ogg"),
     MM3_GAME_OVER_MUSIC("MM3_GameOver.ogg"),
