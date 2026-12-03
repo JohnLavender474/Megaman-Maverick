@@ -6,12 +6,11 @@ select order, the look of each weapon for that character, and the weapon that ea
 fact about a weapon reads a field of the def or of the look. It does not compare the weapon with a list of weapons,
 and it does not check the class of the player.
 
-The research and the decisions are in ticket #64 (item `024`).
-
-## Status
+## Current content
 
 - Only Megaman has weapons. His defs and his loadout are Maverick content, in `maverick-core`
   (`entities/megaman/weapons/MegamanWeapons.kt`, `MegamanLoadout.kt`). X and Proto Man have empty loadouts.
+- `CharacterLoadout` is in `players/`; the other weapon types are in this package.
 - The loadout gives the weapon rows of the pause screen (`pauseGridRows`); a character with no weapons shows no
   weapon icons.
 
@@ -41,7 +40,7 @@ flowchart LR
   builds its own windups (its times, sounds and speed) and maps its weapons to them (`Megaman.windupOf`); the
   windup is not a field of the def, so that two players can wind up the same def with different values. The
   player's `WeaponWindupComponent` holds the active windup: a hold of another windup clears the old one first, and
-  a stop clears it. Research and decisions: #395.
+  a stop clears it.
 - Owned weapons are not stored. A character owns a weapon of its loadout when the weapon is `alwaysOwned`, when a
   completed level gives it to that character, or when a launch option or a level override gives it. Completed levels
   are shared by all characters, so the save file holds no weapons.

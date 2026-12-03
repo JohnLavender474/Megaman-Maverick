@@ -4,7 +4,7 @@ The rules for how Kotlin code in `engine/` and the game modules looks and is sha
 review code. The review before a play test (`docs/ways-of-working/gameplay.md`) checks the diff against it.
 
 Game conventions (entity `TAG`s, tags, texture regions, `props`, `ConstVals.PPM`, fixtures, logging) stay in the repo
-`CLAUDE.md`, under "Conventions".
+`AGENTS.md`, under "Conventions".
 
 Old code does not follow every rule. Apply the rules to new and changed code; do not reformat untouched code only for
 them.
@@ -33,8 +33,6 @@ them.
   }
   ```
 
-  (Branch `077i`, 2026-11-29: the Reactor Monkey's blast crashed this way.)
-
 - **One shape for every case.** When a value can have one or many entries for some owners, make it a collection for
   all of them, so that one rule handles each case (a list of 1 move, not a single move next to a list of moves).
 
@@ -43,17 +41,16 @@ them.
 - **Code only with a production caller.** A test alone is not a caller. Do not add a type, function, helper,
   overload or field because a design or a later branch may need it. Until a real caller exists, leave a `TODO` at
   the place where it will be needed (see "Comments"). In the brief and the plan, list each new API with its first
-  caller; drop any API that has none. (Lesson of `029a`: `ComponentKey` and `nearestTo` were added with no caller
-  and later removed.)
+  caller; drop any API that has none. An API with no caller is often never used and is removed later.
 - **One interface with one implementation:** avoid it, but it is not forbidden. Use the concrete type by default,
   and say in the brief or the review when an interface has one implementation. It is a good choice when it narrows a
-  dependency: the caller needs one small part of a larger type, and the interface names only that part (owner,
-  2026-11-24, `178b`: the pathfinding search applies its result through a one-method interface, not through the whole
+  dependency: the caller needs one small part of a larger type, and the interface names only that part (for example,
+  the pathfinding search applies its result through a one-method interface, not through the whole
   `PathfindingComponent`). Name the interface for its job, not after the class that implements it.
 - **Keep concerns separate.** Put new state and new API on the type that owns the concern, not on the type that is
   easiest to reach. For example, the body (`Body`, `IBody`) is the physics and world state of an entity; draw state
   (a draw offset, a link to the body whose offset a sprite uses) goes on the draw side (`SpritesComponent`,
-  `GameSprite`, the sprites system), not on the body (owner, 2026-11-09, `134b`). When a design puts state of one
+  `GameSprite`, the sprites system), not on the body. When a design puts state of one
   concern on a type of another concern, ask the owner in the brief.
 
 ## Calls
@@ -81,7 +78,7 @@ them.
   fun Megaman.currentWeaponPrevents(move: BehaviorType)   // not firingBlocks(move)
   ```
 
-- **Long where a short name has two meanings** (owner, 2026-11-22, item `178`). Use the longer name when a short one
+- **Long where a short name has two meanings.** Use the longer name when a short one
   can mean two things in the code or the game. This applies most to a new type next to existing concepts. Build the
   name from existing type names. Search the code to make sure that no other thing already uses the word, for example
   "Controller" for gamepad and keyboard input. Give each implementation the full name of its interface, so that each
@@ -93,7 +90,7 @@ them.
   class BotPlayerSlotAgent(...) : PlayerSlotAgent      // not Bot
   ```
 
-- **A boolean names its subject** (owner, 2026-11-30, branch `078h`). A boolean name says what is true, not only an
+- **A boolean names its subject.** A boolean name says what is true, not only an
   adjective: a reader must not ask "what is hard?" or "what is fast?".
 
   ```kotlin
@@ -104,7 +101,7 @@ them.
 
 ## Session state and shared helpers
 
-- **Read session state where it is used; do not copy it into an entity** (owner, 2026-11-30, branch `078h`). The
+- **Read session state where it is used; do not copy it into an entity.** The
   difficulty, the settings and other session values belong to the session, not to an entity. Do not keep them in an
   entity field set in `onSpawn`. Read them at the use through `services`. For the difficulty, use the shared
   extension `GameState.hardMode` (`entities/utils/GameStateExtensions.kt`).
@@ -162,7 +159,7 @@ them.
   deferred decision. The `TODO` says what the case is, when it happens, and the ticket or item that tracks the
   follow-up, in one line where possible. A deferred decision (a type to widen for a later caller, a value to move to
   its own home, a gap that another item closes) gets one `TODO` at each place that the later work must change,
-  without being asked (owner, 2026-11-10).
+  without being asked.
 
   ```kotlin
   // TODO: widen the player type when an enemy clone calls this (item 121)
@@ -222,9 +219,8 @@ them.
   copies what it keeps from its spawn props into its own fields (`trajectory.set(...)`, not
   `trajectory = spawnProps.get(...)`). No `free()` exists. The rules and the `--poolChecks` debug flag are in
   `engine/.../utils/README.md`.
-- **A list that a spawn keeps is an `OwnedArray`, not pool fetches** (owner, 2026-11-30, branch `078h`). The pool
-  has no "keep" flag (`fetch(reclaim = false)`) and no `free()`: item `045a` removed both, and the utils README
-  forbids adding them back. Make the `OwnedArray` once, `clear()` it in `onSpawn`, and fill it with `add()`.
+- **A list that a spawn keeps is an `OwnedArray`, not pool fetches.** The pool has no "keep" flag
+  (`fetch(reclaim = false)`) and no `free()`, and the utils README forbids adding them. Make the `OwnedArray` once, `clear()` it in `onSpawn`, and fill it with `add()`.
 
   ```kotlin
   private val fallSpawns = OwnedArray { Vector2() }            // made once
@@ -254,4 +250,4 @@ them.
   in the last commit before the merge: they do not go to `master`. Also write a permanent suite against the new code
   for the rules that must stay true (for example a stable contact order). The frozen copy is test code, so "code only
   with a production caller" does not apply to it.
-- More rules for the `engine` tests (heap, natives, the test services) are in `engine/src/test/CLAUDE.md`.
+- More rules for the `engine` tests (heap, natives, the test services) are in `engine/src/test/AGENTS.md`.

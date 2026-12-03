@@ -1,18 +1,20 @@
 # Fights
 
-This package runs a boss fight. A fight is a value that you compose from small parts. It is not a fixed chain of events.
-
-In the old flow, one boolean (`mini`) decides many behaviors, and the level screen holds the fight logic. So a new kind of fight needs a screen edit and a new hook on `AbstractBoss`. In this package, a plan lists what a fight does. To change a fight, you change its plan.
-
-The research and the full design are in ticket #158 (item `118`).
+This package runs every boss fight. A fight is a value that you compose from small parts, not a fixed chain of events. A plan lists what a fight does, so a new kind of fight needs no level screen edit, no boolean flag and no new hook on `AbstractBoss`. To change a fight, change its plan.
 
 The examples in this file are hypothetical. They show the design, not the current steps. The real plans and steps are in `FightPlans.kt` and `FightSteps.kt`.
 
-## Status
+## How a boss gets its plan
 
-Every boss fight runs in this package. `FightPlans.find` holds the list of shared bosses that can fight. A game title adds its own bosses through `IGameTitle.stageBossFightMusic`: each boss tag in that map gets the stage plans (standard, mid-level or mini, chosen by the map props, as for a shared boss) with the music of the map. Each boss room needs a boss that one of the two finds: for any other boss it throws `MissingFightPlanException` when the player enters the room.
+`FightPlans.find` chooses the plan by the boss tag:
 
-The boss hooks (`isReady`, `preReady`, `onReady`, `onEndBossSpawnEvent`) are still on `AbstractBoss`. Item `048` (#88) moves them into `BossComponent`.
+- A boss with its own case in `FightPlans.find` gets the music of that case, and a stage plan chosen by the map
+  props (below).
+- A boss in the title's `IGameTitle.finalBossFightMusic` gets the final boss plan with that music.
+- A boss in the title's `IGameTitle.stageBossFightMusic` gets a stage plan (standard, mid-level or mini, chosen by the map props) with that music.
+- Any other boss throws `MissingFightPlanException` when the player enters its boss room.
+
+The boss hooks `isReady`, `preReady`, `onReady` and `onEndBossSpawnEvent` are on `AbstractBoss`, not on `BossComponent`.
 
 ## The parts
 
@@ -141,7 +143,7 @@ sequenceDiagram
     Fights->>Engine: the systems see the result in this update
 ```
 
-No system runs between `events.run` of frame F and the tick of frame F+1. So a step in that tick has the same effect as an old screen handler in that `events.run`. A submit from a step reaches the `run` of the same frame.
+No system runs between `events.run` of frame F and the tick of frame F+1. So a step in that tick has the same effect as a screen event handler in that `events.run`. A submit from a step reaches the `run` of the same frame.
 
 `Fight` is not an entity. A step can turn off `UpdatablesSystem`, so an entity could not end its own freeze.
 
@@ -153,9 +155,9 @@ A fight closes in the same tick as its last step, before `events.run` delivers w
 
 ## How to change this package
 
-**Move a boss.** Add it to `FightPlans.find` with a preset. Remove its forced map props from its `onSpawn`, and give the values to the plan. A plan with no music leaves the music to the map and the boss.
+**Give a boss its own plan.** Add it to `FightPlans.find` with a preset. Do not force map props in its `onSpawn`; give the values to the plan. A plan with no music leaves the music to the map and the boss.
 
-**Add a boss of a title.** Put its `TAG` and its fight music in the `stageBossFightMusic` of the title. A boss that needs another plan than the stage plans goes in `FightPlans.find`.
+**Add a boss of a title.** Put its `TAG` and its fight music in the `stageBossFightMusic` of the title (or in `finalBossFightMusic` for the final boss). A boss that needs another plan than these goes in `FightPlans.find`.
 
 **Add a step.** Add an object to `FightSteps.kt` and put it in a plan. If it changes shared state, use a lease. A step must have a production caller when you add it.
 
@@ -167,5 +169,5 @@ A fight closes in the same tick as its last step, before `events.run` delivers w
 - A step has no loop and no branch in the type. A loop is a state machine in a step, and a branch is a plain `if` in a step. This stops a plan from turning into a scripting language.
 - A step changes shared state only through a lease.
 - `FightPlans.resolve` is the one source for fight facts. It runs before the spawn, because `spawn` only queues and `onSpawn` runs later.
-- Add a type or a field only with a production caller. Ticket #158 lists the parts that wait.
-- A fight starts only when no fight is open. No code enforces this. It is true because a gate or a block that spawns at the room entry shuts each fight room, and the way on opens only on the exit event of the fight, after the plan released its leases. A plan with no exit event closes when its boss is gone, so its room must lead to no other fight. A fight room with no such shut, or a new way to start a fight, must keep this rule, or cancel the open fight first. Ticket #158 has the decision.
+- Add a type or a field only with a production caller.
+- A fight starts only when no fight is open. No code enforces this. It is true because a gate or a block that spawns at the room entry shuts each fight room, and the way on opens only on the exit event of the fight, after the plan released its leases. A plan with no exit event closes when its boss is gone, so its room must lead to no other fight. A fight room with no such shut, or a new way to start a fight, must keep this rule, or cancel the open fight first.

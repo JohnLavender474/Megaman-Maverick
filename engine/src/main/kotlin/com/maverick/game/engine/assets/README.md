@@ -1,8 +1,8 @@
 # Assets
 
 This package holds the asset interfaces, the shared asset enums and the parts that join them with the asset lists of
-the running game title. Each game loads only the shared assets and its own assets, so shared code (and later
-`engine`) holds no game's asset names. Item `194f` (#463, item 194 #449).
+the running game title. Each game loads only the shared assets and its own assets, so shared code holds no game's
+asset names.
 
 ## The parts
 

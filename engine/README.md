@@ -16,8 +16,7 @@ flowchart TD
     end
 ```
 
-Item `194` (#449) merged the former `core` module into `engine`. One module holds both layers below, and no compile
-check keeps them apart: docs and code review keep the layer rules.
+One module holds both layers below, and no compile check keeps them apart: docs and code review keep the layer rules.
 
 ## Layers in `engine`
 
@@ -52,6 +51,6 @@ Rules:
 - `./gradlew engine:test` runs the Kotest specs in `src/test/` and the `allocationTest` suite.
 - `./gradlew engine:smokeTest` runs `entityInitSmokeSpec` over the shared entities (`src/smokeTest/`).
 - `./gradlew engine:verifyRandomRule` checks the detekt random-call rules against `src/detektFixture/`.
-- `src/test/CLAUDE.md` gives the rules for the test setup.
+- `src/test/AGENTS.md` gives the rules for the test setup.
 - The game modules reuse the test harness: `testServices()`, `EntityClassScan` and `entityConstructorsSpec`
   (`src/test/`), and `entityInitSmokeSpec` (`src/smokeTest/`).

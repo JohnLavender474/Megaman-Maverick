@@ -4,13 +4,8 @@ An item is a pickup: a body that falls, a sprite, and an effect on the player wh
 class, `Item`, and differ only in data: each item kind is an `ItemDef` that a game supplies. So two games can give the
 same kind of item their own art, values and effect, and a new item needs no class.
 
-The research and the decisions are in ticket #462 (item `194e`, part of item `194`, #449).
-
-## Status
-
-`Item`, `ItemDef` and the shared contact effects (`ItemContacts`) are in `engine` (moved from `core` with item
-`194d`). The defs are in the games: `MaverickItems` (`maverick-core`) and `LostMemoriesItems` (`lost-memories-core`).
-The `engine` tests use `TestItems`.
+`Item`, `ItemDef` and the shared contact effects (`ItemContacts`) are in `engine`. The defs are in the games (for
+example `MaverickItems` in `maverick-core`). The `engine` tests use `TestItems`.
 
 ## The parts
 

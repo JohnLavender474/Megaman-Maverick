@@ -487,8 +487,7 @@ This project was first generated with the GDX Liftoff template.
   games (host game, level screen, base classes, shared entities).
 - `desktop-common`: The shared desktop launcher (LWJGL3 window, launch flags).
 - `maverick-core` (`games/mega-man-maverick/core`): The Maverick-only content. Depends on `engine`.
-- `maverick-desktop` (`games/mega-man-maverick/desktop`): The Maverick desktop launcher; was called `lwjgl3`, and
-  'desktop' before that.
+- `maverick-desktop` (`games/mega-man-maverick/desktop`): The Maverick desktop launcher.
 - `lost-memories-core` and `lost-memories-desktop` (`games/mega-man-x-lost-memories/`): Mega Man X: Lost Memories.
 
 ### Gradle

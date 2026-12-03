@@ -3,8 +3,8 @@
 The main menu title is not one picture that appears: it is built from pieces by a short scripted animation, then
 swaps to the single original image. The animation runs in whole steps of 50 ms (3 frames of a 60 Hz NES), so the
 motion looks the same at any frame rate. One update adds at most one step of time, so a long frame (the first frame
-after a screen change, a hitch) slows the entrance and never skips a step. The step counts are a deliberate stepped
-design, not a conversion of seconds (an accepted exception to "Timing and units" of `docs/CODE_STYLE.md`).
+after a screen change, a hitch) slows the entrance and never skips a step. The step counts are a stepped design on
+purpose, not a conversion of seconds. This is an exception to "Timing and units" of `docs/CODE_STYLE.md`.
 
 ## Parts
 
@@ -43,7 +43,6 @@ stateDiagram-v2
   original region for the formed title and for the normal frame of the flash.
 - Every move is a whole NES pixel (2 units). Pieces are clipped with `TextureRegion.setRegion` on scratch regions
   made at construction. Nothing is allocated in `update` or `draw`.
-- The title is drawn in UI coordinates, so it moves with the settings slide like the old background did.
-- The cut has a guessed swoosh behind the letters and made-up outlines (they show only while a piece is away from
-  home). See ticket #226 (item `187`); the old options doc is kept for history at
-  [TITLE_OPTIONS.md of `187a`](https://github.com/JohnLavender474/Megaman-Maverick/blob/f7a57753b/docs/mega-refactor/items/187-intro-story-and-menu/branches/mega-refactor-187a-intro-story-art/docs/TITLE_OPTIONS.md).
+- The title is drawn in UI coordinates, so it moves with the settings slide.
+- The cut has a guessed swoosh behind the letters and made-up outlines. They show only while a piece is away from
+  home.

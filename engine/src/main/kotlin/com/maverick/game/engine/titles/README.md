@@ -2,18 +2,13 @@
 
 This package lets more than one game run on the same host class, `MegamanMaverickGame`. A game title is an object
 that supplies what differs between the games. The host reads it from `MegamanMaverickGameParams.title`, and each
-launcher sets it.
+launcher sets it. Each title lives in its game module (for example `MaverickTitle` in `games/mega-man-maverick/core`).
+`games/README.md` says how to add a title.
 
-The research and the decisions are in ticket #225 (item `185`).
-
-## Status
-
-The host contract (item `001b`) is not done: the host class is still `MegamanMaverickGame` for every title.
-`MaverickTitle`, `MaverickLevelRegistry`, `MaverickLevels`, `ScreenEnum`, the Maverick screens and the Maverick
-player characters (`MaverickCharacter`: `Megaman`, `Protoman`) are in `games/mega-man-maverick/core` (item `194b`).
-The host builds no player by name: it builds the characters that the title lists. Shared code reads a level's traits from `LevelDefinition` fields (for example `hasLowGravity`), never by a
-comparison with a level of one title. A title owns its levels, its screens and its screen exits, so a second title changes no
-Maverick code. `games/README.md` says how to add a title.
+A title owns its levels, its screens, its screen exits and its player characters, so a new title changes no code of
+another title. The host builds no player by name: it builds the characters that the title lists. Shared code reads a
+level's traits from `LevelDefinition` fields (for example `hasLowGravity`), never by a comparison with a level of one
+title.
 
 ## The parts
 
