@@ -12,9 +12,18 @@ import com.maverick.game.engine.common.extensions.objectSetOf
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.blocks.CeilingPolygonBlock
+import com.megaman.maverick.game.entities.blocks.CollideDownOnlyBlock
 import com.megaman.maverick.game.entities.blocks.IceBlock
 import com.megaman.maverick.game.entities.blocks.LadderTop
+import com.megaman.maverick.game.entities.hazards.Lava
+import com.megaman.maverick.game.entities.hazards.LavaRiver
+import com.megaman.maverick.game.entities.hazards.PreciousSpike
+import com.megaman.maverick.game.entities.hazards.RisingLavaRiver
+import com.megaman.maverick.game.entities.hazards.Spike
 import com.megaman.maverick.game.entities.sensors.Death
+import com.megaman.maverick.game.entities.sensors.InfernoDeath
+import com.megaman.maverick.game.entities.sensors.InstantDeath
+import com.megaman.maverick.game.entities.sensors.PlayerDeath
 import com.megaman.maverick.game.screens.levels.tiled.layers.MegaMapLayerBuilders
 import com.megaman.maverick.game.world.body.BodyLabel
 import kotlin.math.sqrt
@@ -24,8 +33,10 @@ object GroundGraphBuilder {
     private const val EDGE_EPSILON = 0.01f
 
     private val SOLID_BLOCKS = objectSetOf(Block.TAG, IceBlock.TAG, CeilingPolygonBlock.TAG)
-    private val ONE_WAY_BLOCKS = objectSetOf(LadderTop.TAG)
-    private val DEATH_SENSORS = objectSetOf(Death.TAG)
+    private val ONE_WAY_BLOCKS = objectSetOf(LadderTop.TAG, CollideDownOnlyBlock.TAG)
+    private val DEATH_SENSORS = objectSetOf(Death.TAG, InstantDeath.TAG, PlayerDeath.TAG, InfernoDeath.TAG)
+    private val DEATH_HAZARDS =
+        objectSetOf(Spike.TAG, Lava.TAG, LavaRiver.TAG, RisingLavaRiver.TAG, PreciousSpike.TAG)
 
     private class Cells(val width: Int, val height: Int) {
         val solid = BooleanArray(width * height)
@@ -48,8 +59,7 @@ object GroundGraphBuilder {
         worldWidth: Int,
         worldHeight: Int,
         cellSize: Float,
-        profile: GroundMoveProfile,
-        titleNames: GroundGraphObjectNames
+        profile: GroundMoveProfile
     ): GroundGraph {
         val cells = Cells(worldWidth, worldHeight)
         val bounds = Rectangle()
@@ -59,10 +69,9 @@ object GroundGraphBuilder {
             layer.objects.forEach { mapObject ->
                 val name: String? = mapObject.name
                 val grid = when (layerKey) {
-                    ConstKeys.BLOCKS -> blockGrid(cells, mapObject, titleNames)
-                    ConstKeys.SENSORS -> if (name != null && isDeathSensor(name, titleNames)) cells.death else null
-                    ConstKeys.HAZARDS ->
-                        if (name != null && titleNames.deathHazards.contains(name)) cells.death else null
+                    ConstKeys.BLOCKS -> blockGrid(cells, mapObject)
+                    ConstKeys.SENSORS -> if (name != null && DEATH_SENSORS.contains(name)) cells.death else null
+                    ConstKeys.HAZARDS -> if (name != null && DEATH_HAZARDS.contains(name)) cells.death else null
                     else -> null
                 }
                 if (grid != null) markObject(cells, grid, mapObject, cellSize, bounds)
@@ -71,14 +80,11 @@ object GroundGraphBuilder {
         return buildGraph(cells, cellSize, profile)
     }
 
-    private fun isDeathSensor(name: String, titleNames: GroundGraphObjectNames) =
-        DEATH_SENSORS.contains(name) || titleNames.deathSensors.contains(name)
-
-    private fun blockGrid(cells: Cells, mapObject: MapObject, titleNames: GroundGraphObjectNames): BooleanArray? {
+    private fun blockGrid(cells: Cells, mapObject: MapObject): BooleanArray? {
         val name = mapObject.name ?: Block.TAG
         // TODO: moving, toggled, breakable and sinking blocks (178k)
         return when {
-            ONE_WAY_BLOCKS.contains(name) || titleNames.oneWayBlocks.contains(name) -> cells.oneWay
+            ONE_WAY_BLOCKS.contains(name) -> cells.oneWay
             SOLID_BLOCKS.contains(name) -> if (hasCollideDownOnlyLabel(mapObject)) cells.oneWay else cells.solid
             else -> null
         }

@@ -8,7 +8,7 @@ import com.megaman.maverick.game.players.PlayerCharacter
 
 data class LevelDefinition(
     val name: String,
-    val type: String,
+    val type: LevelType,
     val tmxMapSource: String,
     val screenOnCompletion: (LevelState) -> String,
     val music: MusicAsset? = null,

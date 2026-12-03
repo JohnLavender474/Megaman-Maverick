@@ -4,11 +4,11 @@ import com.badlogic.gdx.maps.MapLayer
 import com.badlogic.gdx.maps.MapLayers
 import com.badlogic.gdx.maps.objects.PolygonMapObject
 import com.badlogic.gdx.maps.objects.RectangleMapObject
-import com.maverick.game.engine.common.extensions.objectSetOf
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.entities.blocks.CeilingPolygonBlock
 import com.megaman.maverick.game.entities.blocks.LadderTop
+import com.megaman.maverick.game.entities.hazards.Spike
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.sensors.Death
 import io.kotest.core.spec.style.DescribeSpec
@@ -20,8 +20,6 @@ class GroundGraphBuilderTest : DescribeSpec({
 
     val cell = ConstVals.PPM.toFloat()
     val profile = MegamanValues.GROUND_MOVE_PROFILE
-    val titleHazard = "TitleHazard"
-    val titleNames = GroundGraphObjectNames(deathHazards = objectSetOf(titleHazard))
 
     class TestMap(val layers: MapLayers, val width: Int, val height: Int)
 
@@ -51,7 +49,7 @@ class GroundGraphBuilderTest : DescribeSpec({
                     '#' -> addRect(layers, ConstKeys.BLOCKS, null, x, y)
                     '=' -> addRect(layers, ConstKeys.BLOCKS, LadderTop.TAG, x, y)
                     'x' -> addRect(layers, ConstKeys.SENSORS, Death.TAG, x, y)
-                    '^' -> addRect(layers, ConstKeys.HAZARDS, titleHazard, x, y)
+                    '^' -> addRect(layers, ConstKeys.HAZARDS, Spike.TAG, x, y)
                     '.' -> Unit
                     else -> throw IllegalArgumentException("unknown map char: $char")
                 }
@@ -60,7 +58,7 @@ class GroundGraphBuilderTest : DescribeSpec({
         return TestMap(layers, width, height)
     }
 
-    fun build(map: TestMap) = GroundGraphBuilder.build(map.layers, map.width, map.height, cell, profile, titleNames)
+    fun build(map: TestMap) = GroundGraphBuilder.build(map.layers, map.width, map.height, cell, profile)
 
     fun GroundGraph.nodeCells() = (0 until nodeCount).map { nodeX(it) to nodeY(it) }
 
@@ -175,7 +173,7 @@ class GroundGraphBuilderTest : DescribeSpec({
             label.name = null
             label.properties.put(ConstKeys.BODY_LABELS, "collide_down_only")
             layer(layers, ConstKeys.BLOCKS).objects.add(label)
-            val graph = GroundGraphBuilder.build(layers, 3, 5, cell, profile, titleNames)
+            val graph = GroundGraphBuilder.build(layers, 3, 5, cell, profile)
 
             graph.nodeAt(1, 1) shouldNotBe GroundGraph.NO_NODE
             graph.nodeAt(1, 2) shouldNotBe GroundGraph.NO_NODE
@@ -206,7 +204,7 @@ class GroundGraphBuilderTest : DescribeSpec({
             layer(layers, "hidden").isVisible = false
             layer(layers, "hidden").name = ConstKeys.BLOCKS
             addRect(layers, "${ConstKeys.BLOCKS}_moving", "Lift", 2, 1)
-            val graph = GroundGraphBuilder.build(layers, 4, 4, cell, profile, titleNames)
+            val graph = GroundGraphBuilder.build(layers, 4, 4, cell, profile)
 
             graph.nodeCells() shouldContainExactly listOf(0 to 1, 1 to 1, 2 to 1, 3 to 1)
         }
@@ -218,7 +216,7 @@ class GroundGraphBuilderTest : DescribeSpec({
             polygon.polygon.setPosition(1 * cell, 2 * cell)
             polygon.name = CeilingPolygonBlock.TAG
             layer(layers, ConstKeys.BLOCKS).objects.add(polygon)
-            val graph = GroundGraphBuilder.build(layers, 4, 4, cell, profile, titleNames)
+            val graph = GroundGraphBuilder.build(layers, 4, 4, cell, profile)
 
             graph.nodeAt(1, 1) shouldBe GroundGraph.NO_NODE
             graph.nodeAt(2, 1) shouldNotBe GroundGraph.NO_NODE

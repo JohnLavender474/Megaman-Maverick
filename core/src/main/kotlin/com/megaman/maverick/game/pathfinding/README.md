@@ -131,7 +131,7 @@ The game builds the bot's input before `screen.render`, so the brain reads the p
 
 **Add a link kind.** Add a value to `GroundLinkKind` and to `PathMove`, make the links in `GroundGraphBuilder` with a cost, write the move in `GroundPathStrategy`, and teach the consumer (`PathBrain`) to follow it. Add a colour for it in `PathDebugShapes` and `PathBrainDebugShapes`.
 
-**Add a block class to the graph.** For a class in `core`, add its tag to the solid or the one-way set in `GroundGraphBuilder`. For a class of one game, add its tag to the title's `groundGraphObjectNames` (one-way blocks, death sensors, death hazards). A block that moves, toggles or breaks needs a graph that changes, which is item `178k`.
+**Add a block class to the graph.** Add its tag to the matching set in `GroundGraphBuilder`: solid blocks, one-way blocks, death sensors or death hazards. A block that moves, toggles or breaks needs a graph that changes, which is item `178k`.
 
 **Add a walker.** Give it its own `GroundMoveProfile`. If its profile differs from the profile of the built graph, it needs a graph of its own.
 

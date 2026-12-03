@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.screens.menus
 
+import com.megaman.maverick.game.screens.ScreenEnum
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.InputAdapter
 import com.badlogic.gdx.InputProcessor
@@ -35,7 +36,7 @@ class ControllerSettingsScreen(
     private val store: PlayerSettingsStore,
     var isKeyboardSettings: Boolean,
     var backAction: () -> Boolean = backAction@{
-        game.setCurrentScreen(game.params.title.screenOnSettingsBack)
+        game.setCurrentScreen(ScreenEnum.MAIN_MENU_SCREEN.name)
         return@backAction true
     },
 ) : MegaMenuScreen(game, BACK), Initializable {
@@ -446,7 +447,7 @@ class ControllerSettingsScreen(
         super.reset()
         endCapture()
         backAction = backAction@{
-            game.setCurrentScreen(game.params.title.screenOnSettingsBack)
+            game.setCurrentScreen(ScreenEnum.MAIN_MENU_SCREEN.name)
             return@backAction true
         }
     }

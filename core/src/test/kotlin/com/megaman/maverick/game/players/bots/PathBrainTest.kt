@@ -18,7 +18,6 @@ import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.pathfinding.ground.GroundGraph
 import com.megaman.maverick.game.pathfinding.ground.GroundGraphBuilder
-import com.megaman.maverick.game.pathfinding.ground.GroundGraphObjectNames
 import com.megaman.maverick.game.pathfinding.ground.GroundPathStrategy
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.nulls.shouldBeNull
@@ -46,7 +45,7 @@ private fun graph(vararg rowsTopFirst: String): GroundGraph {
         }
     }
     return GroundGraphBuilder.build(
-        layers, rowsTopFirst[0].length, height, CELL, MegamanValues.GROUND_MOVE_PROFILE, GroundGraphObjectNames.NONE
+        layers, rowsTopFirst[0].length, height, CELL, MegamanValues.GROUND_MOVE_PROFILE
     )
 }
 

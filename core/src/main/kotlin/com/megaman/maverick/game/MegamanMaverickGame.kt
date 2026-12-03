@@ -35,9 +35,9 @@ import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.interfaces.Updatable
 import com.maverick.game.engine.common.objects.InsertionOrderPriorityQueue
 import com.maverick.game.engine.common.objects.Properties
-import com.maverick.game.engine.common.random.SeededRandom
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
+import com.maverick.game.engine.common.random.SeededRandom
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.components.require
 import com.maverick.game.engine.controller.ControllerSystem
@@ -75,8 +75,6 @@ import com.maverick.game.engine.world.body.IFixture
 import com.maverick.game.engine.world.contacts.ContactRuleDispatcher
 import com.megaman.maverick.game.MegamanMaverickGame.RunType
 import com.megaman.maverick.game.assets.IAsset
-import com.megaman.maverick.game.assets.IMusicAsset
-import com.megaman.maverick.game.assets.ISoundAsset
 import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
@@ -88,9 +86,8 @@ import com.megaman.maverick.game.entities.EntityClassResolver
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.decorations.UnderWaterBubble
+import com.megaman.maverick.game.entities.factories.EntityFactories
 import com.megaman.maverick.game.entities.megaman.Megaman
-import com.megaman.maverick.game.players.weapons
-import com.megaman.maverick.game.levels.WeaponRewardListener
 import com.megaman.maverick.game.entities.megamanx.MegamanX
 import com.megaman.maverick.game.entities.protoman.Protoman
 import com.megaman.maverick.game.entities.state.PlayerProgressComponent
@@ -102,6 +99,8 @@ import com.megaman.maverick.game.input.SystemButton
 import com.megaman.maverick.game.levels.LevelDefinition
 import com.megaman.maverick.game.levels.LevelOverride
 import com.megaman.maverick.game.levels.LevelState
+import com.megaman.maverick.game.levels.MaverickLevels
+import com.megaman.maverick.game.levels.WeaponRewardListener
 import com.megaman.maverick.game.pathfinding.PathDebugShapes
 import com.megaman.maverick.game.pathfinding.PathServices
 import com.megaman.maverick.game.players.MegaPlayers
@@ -116,17 +115,29 @@ import com.megaman.maverick.game.players.bots.FollowBrain
 import com.megaman.maverick.game.players.bots.MegaPlayersPathBrainContext
 import com.megaman.maverick.game.players.bots.PathBrain
 import com.megaman.maverick.game.players.bots.PathBrainDebugShapes
-import com.megaman.maverick.game.screens.CoreScreenKeys
+import com.megaman.maverick.game.players.weapons
+import com.megaman.maverick.game.screens.ScreenEnum
 import com.megaman.maverick.game.screens.debug.DebugWindow
 import com.megaman.maverick.game.screens.levels.MegaLevelScreen
 import com.megaman.maverick.game.screens.menus.ControllerSettingsScreen
+import com.megaman.maverick.game.screens.menus.ExtrasScreen
+import com.megaman.maverick.game.screens.menus.MainMenuScreen
+import com.megaman.maverick.game.screens.menus.SaveGameScreen
+import com.megaman.maverick.game.screens.menus.SelectDifficultyScreen
+import com.megaman.maverick.game.screens.menus.level.LevelSelectScreenV2
+import com.megaman.maverick.game.screens.other.CreditsScreen
+import com.megaman.maverick.game.screens.other.EndingScreen
 import com.megaman.maverick.game.screens.other.GameOverScreen
+import com.megaman.maverick.game.screens.other.GetWeaponScreen
+import com.megaman.maverick.game.screens.other.LogoScreen
+import com.megaman.maverick.game.screens.other.OpeningScreen
+import com.megaman.maverick.game.screens.other.RobotMasterIntroScreen
+import com.megaman.maverick.game.screens.other.SimpleInitGameScreen
 import com.megaman.maverick.game.state.AutoPerformance
 import com.megaman.maverick.game.state.GameClock
 import com.megaman.maverick.game.state.GameSettings
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.state.Performance
-import com.megaman.maverick.game.titles.IGameTitle
 import com.megaman.maverick.game.utils.AsyncFileWriter
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getMusics
@@ -172,7 +183,6 @@ class MegamanMaverickGameParams {
     var loadKeyboardPrefs: Boolean = false
     var resetBindings: Boolean = false
     var launchOptions: LaunchOptions = LaunchOptions()
-    lateinit var title: IGameTitle
 }
 
 class MegamanMaverickGame(
@@ -204,7 +214,7 @@ class MegamanMaverickGame(
         EventType.END_ROOM_TRANS
     )
 
-    val levelState = LevelState(params.title)
+    val levelState = LevelState()
     val clock = GameClock()
     val cameraRotation = CameraRotation {
         cameraController.stopSmoothFollow()
@@ -297,13 +307,13 @@ class MegamanMaverickGame(
         settings.performance = params.performance
         GameObjectPools.debugChecks = params.poolChecks
 
-        val launchResult = resolveLaunchOptions(params.launchOptions, params.title)
+        val launchResult = resolveLaunchOptions(params.launchOptions)
         if (!launchResult.isValid)
             throw IllegalArgumentException("Invalid launch options: ${launchResult.errors.joinToString("; ")}")
         launch = launchResult.resolved!!
         launchRoom = launch.room
-        saveFileName = launch.saveFile ?: params.title.saveFileName
-        if (saveFileName != params.title.saveFileName) GameLogger.log(TAG, "create(): save file: $saveFileName")
+        saveFileName = launch.saveFile ?: PreferenceFiles.MEGAMAN_MAVERICK_SAVE_FILE
+        if (saveFileName != PreferenceFiles.MEGAMAN_MAVERICK_SAVE_FILE) GameLogger.log(TAG, "create(): save file: $saveFileName")
         launchRoomLevel = when (val start = launch.start) {
             is LaunchStart.StartLevel -> start.level
             is LaunchStart.OpenScreen -> start.stagedLevel
@@ -338,7 +348,7 @@ class MegamanMaverickGame(
         batch = SpriteBatch()
 
         checkInputButtons(MegaControllerButton.entries)
-        settingsStore = PlayerSettingsStore(PlayerSlot(0), params.title.playerSettingsFileName)
+        settingsStore = PlayerSettingsStore(PlayerSlot(0))
         applyBootSettings(settingsStore, players.settings(PlayerSlot(0)), params.loadKeyboardPrefs, params.resetBindings)
         if (params.resetBindings) GameLogger.log(TAG, "create(): cleared the saved bindings")
         if (params.loadKeyboardPrefs) GameLogger.log(TAG, "create(): loaded keyboard prefs")
@@ -347,7 +357,7 @@ class MegamanMaverickGame(
         val slot0Pads = if (slot1Pad) PadShare.ALL_BUT_LAST else PadShare.ALL
         gamepadInput = GamepadInput(players.settings(PlayerSlot(0)), settingsStore, slot0Pads)
         if (slot1Pad) slot1GamepadInput = GamepadInput(
-            players.settings(PlayerSlot(1)), PlayerSettingsStore(PlayerSlot(1), params.title.playerSettingsFileName), PadShare.LAST_ONLY
+            players.settings(PlayerSlot(1)), PlayerSettingsStore(PlayerSlot(1)), PadShare.LAST_ONLY
         )
         botBrain = when (launch.bot) {
             BotKind.FOLLOW -> FollowBrain(players, clock)
@@ -374,7 +384,7 @@ class MegamanMaverickGame(
             diagnostics = RuntimeDiagnostics("${System.currentTimeMillis()}-diagnostics.txt")
 
         engine = createGameEngine()
-        gameState = GameState(params.title)
+        gameState = GameState()
 
         this.pixelPerfect = params.pixelPerfect
         this.vsync = params.vsync
@@ -458,8 +468,8 @@ class MegamanMaverickGame(
     }
 
     private fun postCreate() {
-        val sounds = OrderedMap<ISoundAsset, Sound>()
-        val music = OrderedMap<IMusicAsset, Music>()
+        val sounds = OrderedMap<SoundAsset, Sound>()
+        val music = OrderedMap<MusicAsset, Music>()
         audio = MegaAudioManager(assets.getSounds(sounds), assets.getMusics(music))
         audio.musicVolume = params.musicVolume
         audio.soundVolume = params.soundVolume
@@ -482,15 +492,14 @@ class MegamanMaverickGame(
             cameraController,
             launch.rules,
             @Suppress("ForbiddenMethodCall") SeededRandom(launch.randSeed ?: System.currentTimeMillis()),
-            EntityClassResolver(params.title.entityPackageRoots),
-            params.title,
+            EntityClassResolver(),
             PathServices(levelState, getSystem(WorldSystem::class)!!)
         )
 
         MegaEntityFactory.init(services)
 
         // TODO: should replace EntityFactories with MegaEntityFactory
-        params.title.registerEntityFactories(services)
+        EntityFactories.initialize(services)
 
         for (i in 0 until launch.slots) {
             val megaman = Megaman(services)
@@ -525,15 +534,22 @@ class MegamanMaverickGame(
 
         val levelScreen = MegaLevelScreen(this)
         levelScreen.init()
-        screens.put(CoreScreenKeys.LEVEL_SCREEN, levelScreen)
-        screens.put(CoreScreenKeys.GAME_OVER_SCREEN, GameOverScreen(this))
-        screens.put(CoreScreenKeys.KEYBOARD_SETTINGS_SCREEN, ControllerSettingsScreen(this, players.settings(PlayerSlot(0)), settingsStore, true))
-        screens.put(CoreScreenKeys.CONTROLLER_SETTINGS_SCREEN, ControllerSettingsScreen(this, players.settings(PlayerSlot(0)), settingsStore, false))
-        params.title.screenFactories.forEach { entry ->
-            if (screens.containsKey(entry.key))
-                throw IllegalStateException("Title screen ${entry.key} has the key of a core screen; use another key")
-            screens.put(entry.key, entry.value.invoke(this))
-        }
+        screens.put(ScreenEnum.LEVEL_SCREEN.name, levelScreen)
+        screens.put(ScreenEnum.LOGO_SCREEN.name, LogoScreen(this))
+        screens.put(ScreenEnum.OPENING_SCREEN.name, OpeningScreen(this))
+        screens.put(ScreenEnum.MAIN_MENU_SCREEN.name, MainMenuScreen(this))
+        screens.put(ScreenEnum.SAVE_GAME_SCREEN.name, SaveGameScreen(this))
+        screens.put(ScreenEnum.GAME_OVER_SCREEN.name, GameOverScreen(this))
+        screens.put(ScreenEnum.KEYBOARD_SETTINGS_SCREEN.name, ControllerSettingsScreen(this, players.settings(PlayerSlot(0)), settingsStore, true))
+        screens.put(ScreenEnum.CONTROLLER_SETTINGS_SCREEN.name, ControllerSettingsScreen(this, players.settings(PlayerSlot(0)), settingsStore, false))
+        screens.put(ScreenEnum.SELECT_DIFFICULTY_SCREEN.name, SelectDifficultyScreen(this))
+        screens.put(ScreenEnum.LEVEL_SELECT_SCREEN.name, LevelSelectScreenV2(this))
+        screens.put(ScreenEnum.ROBOT_MASTER_INTRO_SCREEN.name, RobotMasterIntroScreen(this))
+        screens.put(ScreenEnum.GET_WEAPONS_SCREEN.name, GetWeaponScreen(this))
+        screens.put(ScreenEnum.SIMPLE_INIT_GAME_SCREEN.name, SimpleInitGameScreen(this))
+        screens.put(ScreenEnum.ENDING_SCREEN.name, EndingScreen(this))
+        screens.put(ScreenEnum.CREDITS_SCREEN.name, CreditsScreen(this))
+        screens.put(ScreenEnum.EXTRAS_SCREEN.name, ExtrasScreen(this))
 
         val start = launch.start
         if (start is LaunchStart.StartLevel) start.level.levelOverride?.let { applyLevelOverride(it) }
@@ -543,7 +559,10 @@ class MegamanMaverickGame(
         launch.difficulty?.let { gameState.setDifficultyMode(it) }
 
         when (start) {
-            LaunchStart.Default -> params.title.openDefaultStart(this)
+            LaunchStart.Default -> when (params.runType) {
+                RunType.GAME -> setCurrentScreen(ScreenEnum.SIMPLE_INIT_GAME_SCREEN.name)
+                RunType.TEST -> startLevel(MaverickLevels.TEST_1)
+            }
 
             is LaunchStart.StartLevel -> startLevel(start.level)
 
@@ -619,7 +638,7 @@ class MegamanMaverickGame(
             players.inputs[PlayerSlot(0)] = leaderFrame
             slot1GamepadInput?.let { players.inputs[PlayerSlot(1)] = frameBuilders[1].build(it.held()) }
             botBrain?.let { players.inputs[PlayerSlot(1)] = frameBuilders[1].build(it.held(leaderFrame, delta)) }
-            if (currentScreenKey == CoreScreenKeys.LEVEL_SCREEN) {
+            if (currentScreenKey == ScreenEnum.LEVEL_SCREEN.name) {
                 pathBrainDebugShapes?.addShapes(shapes)
                 pathDebugShapes?.addShapes(shapes)
             }
@@ -951,11 +970,9 @@ class MegamanMaverickGame(
         queuedAssets.addAll(MusicAsset.valuesAsIAssetArray())
         queuedAssets.addAll(SoundAsset.valuesAsIAssetArray())
         queuedAssets.addAll(TextureAsset.valuesAsIAssetArray())
-        // TODO: a title adds its own sounds, music and atlases here (and to getSounds and getMusics), in place of every
-        //  enum value; Lost Memories has none yet (item 185d, #435)
 
         assets.setLoader(TiledMap::class.java, TmxMapLoader(InternalFileHandleResolver()))
-        params.title.levels.values().forEach { queuedAssets.add(it) }
+        MaverickLevels.all.values().forEach { queuedAssets.add(it) }
 
         queuedAssets.forEach {
             GameLogger.debug(TAG, "loadAssets(): Loading ${it.assClass.simpleName} asset: ${it.source}")
@@ -1089,7 +1106,7 @@ class MegamanMaverickGame(
     fun startLevel(level: LevelDefinition? = null) {
         if (level != null) levelState.currentLevel = level
 
-        val levelScreen = screens.get(CoreScreenKeys.LEVEL_SCREEN) as MegaLevelScreen
+        val levelScreen = screens.get(ScreenEnum.LEVEL_SCREEN.name) as MegaLevelScreen
 
         val currentLevel = levelState.currentLevel!!
         roster.putInSlot0(currentLevel.characters, launch.slots)
@@ -1098,7 +1115,7 @@ class MegamanMaverickGame(
         levelScreen.start(currentLevel.source)
         levelState.currentLevel = currentLevel
 
-        setCurrentScreen(CoreScreenKeys.LEVEL_SCREEN)
+        setCurrentScreen(ScreenEnum.LEVEL_SCREEN.name)
     }
 
     fun getUiCamera() = viewports.get(ConstKeys.UI).camera as OrthographicCamera

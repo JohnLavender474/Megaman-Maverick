@@ -176,9 +176,9 @@ gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=tr
 
   ## Play checks
 
-  - `./run-mega-man-maverick-debug.sh --level FIX_TEST_LAVA_DROP_CULL --room ground --debugShapes`: a drop over the
+  - `./run-game-debug.sh --level FIX_TEST_LAVA_DROP_CULL --room ground --debugShapes`: a drop over the
     floor hangs, falls and splats as before; the supplier keeps its rate.
-  - `./run-mega-man-maverick-debug.sh --level FIX_TEST_LAVA_DROP_CULL --room pit --debugShapes --logTags MegaGameEntity`:
+  - `./run-game-debug.sh --level FIX_TEST_LAVA_DROP_CULL --room pit --debugShapes --logTags MegaGameEntity`:
     a drop that falls into the pit logs `onDestroy()` about 1 s after it leaves the view.
   ````
 - When the work is ready for the owner, do the review before the play test (`gameplay.md`), mark the pull request

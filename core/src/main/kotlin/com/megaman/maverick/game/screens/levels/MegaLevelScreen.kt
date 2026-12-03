@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.screens.levels
 
+import com.megaman.maverick.game.screens.ScreenEnum
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.OrthographicCamera
@@ -466,8 +467,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
             worldWidth = tiledMapLoadResult!!.worldWidth,
             worldHeight = tiledMapLoadResult!!.worldHeight,
             cellSize = ConstVals.PPM.toFloat(),
-            profile = MegamanValues.GROUND_MOVE_PROFILE,
-            titleNames = game.params.title.groundGraphObjectNames
+            profile = MegamanValues.GROUND_MOVE_PROFILE
         )
 
         val worldContainer: IWorldContainer
@@ -769,12 +769,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
                 val bossMapObject = bossRoom.properties.get(ConstKeys.OBJECT, RectangleMapObject::class.java)
                 val bossSpawnProps = bossMapObject.properties.toProps()
 
-                val plan = FightPlans.find(
-                    bossMapObject.name,
-                    bossSpawnProps,
-                    game.params.title.stageBossFightMusic,
-                    game.params.title.finalBossFightMusic
-                )
+                val plan = FightPlans.find(bossMapObject.name, bossSpawnProps)
 
                 // if this fight ends the level, then check if the victory event should be triggered (when the
                 // boss is already defeated)
@@ -823,7 +818,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
             EventType.GAME_COMPLETE -> {
                 GameLogger.debug(MEGA_LEVEL_SCREEN_EVENT_LISTENER_TAG, "onEvent(): game complete")
 
-                game.setCurrentScreen(game.params.title.screenOnGameComplete)
+                game.setCurrentScreen(ScreenEnum.ENDING_SCREEN.name)
             }
 
             EventType.EDIT_TILED_MAP -> {
