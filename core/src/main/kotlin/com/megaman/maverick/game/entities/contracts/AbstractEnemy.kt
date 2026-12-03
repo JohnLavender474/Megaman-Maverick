@@ -132,7 +132,6 @@ abstract class AbstractEnemy(
         GameLogger.debug(TAG, "Removed CullableOnEvent from EventsManager")
     }
     private var dropItemOnDeath = true
-    private var sankInSand = false
     private var killedByItemDropSuppressor = false
     protected var onDamageInflictedTo: ((IDamageableEntity) -> Unit)? = null
 
@@ -158,7 +157,7 @@ abstract class AbstractEnemy(
         //  counts only the end of the last step. It moves to the item drop system (item 048), and it reads "any step of
         //  the last frame" from the sense history (item 116)
         runnablesOnDestroyQueued.put(ConstKeys.SAND) {
-            if (sandReaction == SandReaction.SINK && body.isSensing(BodySense.FEET_ON_SAND)) sankInSand = true
+            if (sandReaction == SandReaction.SINK && body.isSensing(BodySense.FEET_ON_SAND)) dropItemOnDeath = false
         }
 
         runnablesOnDestroy.put(ConstKeys.ITEMS) {
@@ -214,7 +213,7 @@ abstract class AbstractEnemy(
     }
 
     protected open fun deathOutcome() = when {
-        !dropItemOnDeath || sankInSand || killedByItemDropSuppressor -> EnemyDeathOutcome.DISINTEGRATE
+        !dropItemOnDeath || killedByItemDropSuppressor -> EnemyDeathOutcome.DISINTEGRATE
         // TODO: body senses reset before onDestroy, so this check never stops a drop; it moves to the item drop
         //  system (item 048)
         body.isSensing(BodySense.BODY_TOUCHING_BLOCK) -> EnemyDeathOutcome.DISINTEGRATE
@@ -238,7 +237,6 @@ abstract class AbstractEnemy(
 
         onDamageInflictedTo = spawnProps.get(ConstKeys.ON_DAMAGE_INFLICTED_TO) as ((IDamageableEntity) -> Unit)?
         dropItemOnDeath = spawnProps.getOrDefault(ConstKeys.DROP_ITEM_ON_DEATH, true, Boolean::class)
-        sankInSand = false
         killedByItemDropSuppressor = false
         movementScalar = spawnProps.getOrDefault("${ConstKeys.MOVEMENT}_${ConstKeys.SCALAR}", 1f, Float::class)
 
