@@ -2,7 +2,7 @@
 
 Megaman Maverick is a non-commercial Mega Man fan game. It uses Kotlin and LibGDX. The game is playable from start to end, and work continues on its design and its features. The repo also holds a second game, "Mega Man X: Lost Memories" (work in progress), on the same engine and shared code (`games/README.md`). A change keeps all behavior that its task does not name as a change.
 
-## Mega refactor (in progress)
+## Mega refactor
 
 A multi-branch effort on `engine/` and the game modules, with refactors and new behavior. A branch keeps all behavior that its ticket does not name as a change.
 

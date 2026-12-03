@@ -60,7 +60,7 @@ Rules:
   and the shared root in `entityPackageRoots`.
 - Content of one game stays in `engine` while shared code refers to it: a TMX object name in a shared map, a contact
   rule, a collision, the host, the level screen or `AbstractBoss`. It moves to its game module when the last such
-  reference is gone. Genre parts that two titles use (for example `Block`, `Gate`) stay in `engine`.
+  reference is gone. Content that another game also uses (for example `GutsTank`) stays too. Genre parts that two titles use (for example `Block`, `Gate`) stay in `engine`.
 - A shared class that a new game needs and that is in a game module moves to `engine`, into the same package under
   `com.maverick.game.engine`.
 
@@ -102,7 +102,7 @@ window title, the window icon and an optional `testRunLevel` for `--runType test
 
 ## Assets
 
-- All games use the one root `assets/` folder. A game has no asset folder of its own. Each bundle holds the whole root
+- All games use the one root `assets/` folder today; an asset folder per game is planned. Each bundle holds the whole root
   `assets/`. Some atlases mix the content of more than one game (for example `Enemies1` and `Projectiles1`).
 - The shared enums `TextureAsset`, `SoundAsset` and `MusicAsset` (`engine`) hold only the entries that shared code
   names. Each game has its own enums with a prefix (`MaverickTextureAsset`, `LostMemoriesMusicAsset`, ...) and lists

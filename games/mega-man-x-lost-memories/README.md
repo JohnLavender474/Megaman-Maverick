@@ -49,4 +49,4 @@ lists this root first and then the shared root (`com.maverick.game.engine.entiti
 - `./build-mega-man-x-lost-memories-linux.sh` (or `-mac.sh`, `-windows.sh`) writes a platform bundle and its zip to
   `game-builds/mega-man-x-lost-memories/`.
 
-The game runs from the root `assets/` folder. Its asset files are in that folder, with the files of the other game.
+The game runs from the root `assets/` folder today, with the files of the other game; an asset folder per game is planned.

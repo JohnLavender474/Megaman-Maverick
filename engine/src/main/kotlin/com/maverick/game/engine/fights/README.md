@@ -8,7 +8,8 @@ The examples in this file are hypothetical. They show the design, not the curren
 
 `FightPlans.find` chooses the plan by the boss tag:
 
-- A boss with its own case in `FightPlans.find` gets that plan.
+- A boss with its own case in `FightPlans.find` gets the music of that case, and a stage plan chosen by the map
+  props (below).
 - A boss in the title's `IGameTitle.finalBossFightMusic` gets the final boss plan with that music.
 - A boss in the title's `IGameTitle.stageBossFightMusic` gets a stage plan (standard, mid-level or mini, chosen by the map props) with that music.
 - Any other boss throws `MissingFightPlanException` when the player enters its boss room.

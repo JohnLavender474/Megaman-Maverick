@@ -81,8 +81,8 @@ Two more labels can go on any kind of ticket:
 - When an item is too big or too vague, split it into new items and drop the old one with a comment that names the new
   IDs.
 - The `Item <id>` prefix keeps the item IDs that the docs, the branch names and the commits use. The GitHub number
-  (`#42`) is only the link. In docs and commits, refer to an item by its ID (`after 016`), and add the number where a
-  link helps (`016` (#57)).
+  (`#42`) is only the link. In tickets, pull requests and commits, refer to an item by its ID (`after 016`), and add the
+  number where a link helps (`016` (#57)). READMEs and `docs/` name no items, tickets or pull requests.
 - **Pack small follow-ups into one item.** When small follow-ups come up together
   (for example the follow-ups of one branch: a tweak to a fight, an art pass, an atlas repack), make one item
   with one ticket, one branch and one pull request for all of them, not one each. This keeps the board and the

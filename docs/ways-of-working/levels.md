@@ -54,8 +54,8 @@ Read this file before you draft or edit a level or a test map (TMX), or an entit
   Example: polygon ceilings painted with a flat tile show a flat ceiling, so a check of the V-point crystal ceilings
   of the Precious Woman stage cannot show the V points.
 - **Only spawn `0` near the world origin.** At level start the camera is near the world origin (the bottom-left
-  corner of the map), and a player spawn that overlaps that first view takes the place of the `--room` spawn (an
-  open bug). `--room` drops only the spawns whose names sort before its start spawn, so a spawn `0` near the origin
+  corner of the map), and a player spawn that overlaps that first view takes the place of the `--room` spawn (the
+  open bug "`--room` can start in another room when a spawn is near the world origin"). `--room` drops only the spawns whose names sort before its start spawn, so a spawn `0` near the origin
   is harmless. Until that bug is fixed, a spawn whose
   bottom is less than 8 tiles above the bottom edge of the map and less than 16 tiles from its left edge must be spawn
   `0`. Otherwise leave empty rows at the bottom, or move that room. Check it with a script before you hand over the
