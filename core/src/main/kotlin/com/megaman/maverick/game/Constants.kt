@@ -455,6 +455,15 @@ object ConstKeys {
     const val CONTACT_WATER = "contact_water"
     const val SPRITE_WIDTH = "sprite_width"
     const val SPRITE_HEIGHT = "sprite_height"
+    const val PHASE = "phase"
+    const val CALM = "calm"
+    const val TELEGRAPH = "telegraph"
+    const val GUST = "gust"
+    const val PUSH = "push"
+    const val AIR_PUSH = "air_push"
+    const val STORM_COVER = "storm_cover"
+    const val STORM_SHELTER = "storm_shelter"
+    const val STORM_CARRY = "storm_carry"
 }
 
 object ConstFuncs {
