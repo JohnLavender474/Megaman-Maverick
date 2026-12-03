@@ -166,7 +166,7 @@ abstract class AbstractEnemy(
             if (!isHealthDepleted()) return@put
 
             deathEffects.clear()
-            deathEffects(deathEffects)
+            collectDeathEffects(deathEffects)
             if (deathEffects.contains(EnemyDeathEffect.DISINTEGRATE)) disintegrate()
             if (deathEffects.contains(EnemyDeathEffect.DROP_ITEM)) dropRandomItem()
         }
@@ -212,7 +212,7 @@ abstract class AbstractEnemy(
         }
     }
 
-    protected open fun deathEffects(out: ObjectSet<EnemyDeathEffect>) {
+    protected open fun collectDeathEffects(out: ObjectSet<EnemyDeathEffect>) {
         out.add(EnemyDeathEffect.DISINTEGRATE)
         // TODO: body senses reset before onDestroy, so the block check never stops a drop; it moves to the item drop
         //  system (item 048)

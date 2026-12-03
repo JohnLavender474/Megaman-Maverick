@@ -224,8 +224,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         return result
     }
 
-    override fun deathEffects(out: ObjectSet<EnemyDeathEffect>) {
-        if (state == StarknerState.BLACKHOLE) super.deathEffects(out)
+    override fun collectDeathEffects(out: ObjectSet<EnemyDeathEffect>) {
+        if (state == StarknerState.BLACKHOLE) super.collectDeathEffects(out)
     }
 
     override fun onHealthDepleted() {

@@ -43,7 +43,7 @@ private const val STEP = 1f / 150f
 
 private class CartTestEnemy(services: MegaServices) : AbstractEnemy(services) {
 
-    val effects: Set<EnemyDeathEffect> get() = ObjectSet<EnemyDeathEffect>().also { deathEffects(it) }.toSet()
+    val effects: Set<EnemyDeathEffect> get() = ObjectSet<EnemyDeathEffect>().also { collectDeathEffects(it) }.toSet()
 
     override fun defineBodyComponent(): BodyComponent = BodyComponentCreator.create(this, Body(BodyType.DYNAMIC))
 
