@@ -2,7 +2,7 @@
 
 ## Run
 
-- Run with a time limit: `timeout 900 ./gradlew engine:test --console=plain`. An `OutOfMemoryError` can kill the Kotest thread, and the run then hangs with no output. A full run takes 5 to 9 minutes on the owner's laptop (2026-12-01).
+- Run with a time limit: `timeout 900 ./gradlew engine:test --console=plain`. An `OutOfMemoryError` can kill the Kotest thread, and the run then hangs with no output. A full run takes 5 to 9 minutes on a developer laptop.
 - A `--tests` filter finds a Kotest spec only by its full class name (`--tests 'com.maverick.game.engine.entities.EntityConstructorsTest'`); a pattern with `*` finds nothing. Read the results in `engine/build/test-results/test/*.xml`.
 
 ## Do not
