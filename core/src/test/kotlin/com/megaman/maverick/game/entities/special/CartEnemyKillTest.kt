@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.enums.ProcessState
@@ -25,7 +26,7 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.explosions.Disintegration
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
-import com.megaman.maverick.game.entities.contracts.EnemyDeathOutcome
+import com.megaman.maverick.game.entities.contracts.EnemyDeathEffect
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
@@ -42,7 +43,7 @@ private const val STEP = 1f / 150f
 
 private class CartTestEnemy(services: MegaServices) : AbstractEnemy(services) {
 
-    val outcome get() = deathOutcome()
+    val effects: Set<EnemyDeathEffect> get() = ObjectSet<EnemyDeathEffect>().also { deathEffects(it) }.toSet()
 
     override fun defineBodyComponent(): BodyComponent = BodyComponentCreator.create(this, Body(BodyType.DYNAMIC))
 
@@ -98,7 +99,7 @@ class CartEnemyKillTest : DescribeSpec({
             hitByBody(velocityX = 4f * PPM)
 
             enemy.isHealthDepleted() shouldBe true
-            enemy.outcome shouldBe EnemyDeathOutcome.DISINTEGRATE
+            enemy.effects shouldBe setOf(EnemyDeathEffect.DISINTEGRATE)
         }
 
         it("leaves a disintegration and no item when it is destroyed after a cart kill") {
@@ -120,14 +121,14 @@ class CartEnemyKillTest : DescribeSpec({
             cartSideFixture().receiver(Receivers.HIT_BY_SIDE)!!.invoke(enemySide, ProcessState.BEGIN)
 
             enemy.isHealthDepleted() shouldBe true
-            enemy.outcome shouldBe EnemyDeathOutcome.DISINTEGRATE
+            enemy.effects shouldBe setOf(EnemyDeathEffect.DISINTEGRATE)
         }
 
         it("stays alive and keeps its drop when the cart stands still") {
             hitByBody(velocityX = 0f)
 
             enemy.isHealthDepleted() shouldBe false
-            enemy.outcome shouldBe EnemyDeathOutcome.DISINTEGRATE_AND_DROP
+            enemy.effects shouldBe setOf(EnemyDeathEffect.DISINTEGRATE, EnemyDeathEffect.DROP_ITEM)
         }
 
         it("keeps its drop when another hit emptied its health first") {
@@ -135,7 +136,7 @@ class CartEnemyKillTest : DescribeSpec({
 
             hitByBody(velocityX = 4f * PPM)
 
-            enemy.outcome shouldBe EnemyDeathOutcome.DISINTEGRATE_AND_DROP
+            enemy.effects shouldBe setOf(EnemyDeathEffect.DISINTEGRATE, EnemyDeathEffect.DROP_ITEM)
         }
 
         it("drops an item again in its next life") {
@@ -147,7 +148,7 @@ class CartEnemyKillTest : DescribeSpec({
             engine.update(STEP)
 
             enemy.isHealthDepleted() shouldBe false
-            enemy.outcome shouldBe EnemyDeathOutcome.DISINTEGRATE_AND_DROP
+            enemy.effects shouldBe setOf(EnemyDeathEffect.DISINTEGRATE, EnemyDeathEffect.DROP_ITEM)
         }
     }
 })

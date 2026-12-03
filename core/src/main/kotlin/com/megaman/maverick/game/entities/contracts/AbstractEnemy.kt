@@ -2,6 +2,7 @@ package com.megaman.maverick.game.entities.contracts
 
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.audio.AudioComponent
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Direction
@@ -133,6 +134,7 @@ abstract class AbstractEnemy(
     }
     private var dropItemOnDeath = true
     private var killedByItemDropSuppressor = false
+    private val deathEffects = ObjectSet<EnemyDeathEffect>()
     protected var onDamageInflictedTo: ((IDamageableEntity) -> Unit)? = null
 
     private val spawnBlinkTimer = Timer(0f)
@@ -163,28 +165,26 @@ abstract class AbstractEnemy(
         runnablesOnDestroy.put(ConstKeys.ITEMS) {
             if (!isHealthDepleted()) return@put
 
-            val outcome = deathOutcome()
-            if (outcome != EnemyDeathOutcome.NONE) {
-                disintegrate()
+            deathEffects.clear()
+            deathEffects(deathEffects)
+            if (deathEffects.contains(EnemyDeathEffect.DISINTEGRATE)) disintegrate()
+            if (deathEffects.contains(EnemyDeathEffect.DROP_ITEM)) dropRandomItem()
+        }
+    }
 
-                if (outcome == EnemyDeathOutcome.DISINTEGRATE_AND_DROP) {
-                    services.random.shuffle(DROP_ENTITIES)
-                    DROP_ENTITIES.any { (type, chanceFunction) ->
-                        val random = services.random.nextInt(0, 100)
-                        val chance = chanceFunction.invoke(this)
-                        if (random <= chance.toInt()) {
-                            val position = body.getCenter()
-                            val large = services.random.nextInt(0, 100) <= LARGE_ITEM_CHANCE
-                            val entity = MegaEntityFactory.fetch(type)!!
-                            return@any entity.spawn(
-                                props(ConstKeys.LARGE pairTo large, ConstKeys.POSITION pairTo position)
-                            )
-                        }
-
-                        return@any false
-                    }
-                }
+    private fun dropRandomItem() {
+        services.random.shuffle(DROP_ENTITIES)
+        DROP_ENTITIES.any { (type, chanceFunction) ->
+            val random = services.random.nextInt(0, 100)
+            val chance = chanceFunction.invoke(this)
+            if (random <= chance.toInt()) {
+                val position = body.getCenter()
+                val large = services.random.nextInt(0, 100) <= LARGE_ITEM_CHANCE
+                val entity = MegaEntityFactory.fetch(type)!!
+                return@any entity.spawn(props(ConstKeys.LARGE pairTo large, ConstKeys.POSITION pairTo position))
             }
+
+            return@any false
         }
     }
 
@@ -212,12 +212,12 @@ abstract class AbstractEnemy(
         }
     }
 
-    protected open fun deathOutcome() = when {
-        !dropItemOnDeath || killedByItemDropSuppressor -> EnemyDeathOutcome.DISINTEGRATE
-        // TODO: body senses reset before onDestroy, so this check never stops a drop; it moves to the item drop
+    protected open fun deathEffects(out: ObjectSet<EnemyDeathEffect>) {
+        out.add(EnemyDeathEffect.DISINTEGRATE)
+        // TODO: body senses reset before onDestroy, so the block check never stops a drop; it moves to the item drop
         //  system (item 048)
-        body.isSensing(BodySense.BODY_TOUCHING_BLOCK) -> EnemyDeathOutcome.DISINTEGRATE
-        else -> EnemyDeathOutcome.DISINTEGRATE_AND_DROP
+        if (dropItemOnDeath && !killedByItemDropSuppressor && !body.isSensing(BodySense.BODY_TOUCHING_BLOCK))
+            out.add(EnemyDeathEffect.DROP_ITEM)
     }
 
     internal fun recordKiller(killer: IGameEntity) {
