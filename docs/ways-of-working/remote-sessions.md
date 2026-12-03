@@ -32,8 +32,8 @@ in a chat app. When in doubt, ask once.
    as the repo root of the session (for example, in Claude on the web: `add_repo` with `access: "push"`, clone into
    `/home/claude/megaman-maverick`, then `register_repo_root`). The rules of the root `AGENTS.md` hold: the main checkout stays on `master` and
    each branch gets a worktree in `.worktrees/`. A shallow clone needs a bounded fetch
-   (`git fetch --depth=50 origin master`) before a push to `master`, and a rebase of local commits onto it when
-   `master` moved. A docs change on `master` is committed and pushed after the owner asked for the change.
+   (`git fetch --depth=50 origin master`) before a push to `master`, and a merge of it into the local commits when
+   `master` moved. Never rebase: commits stay as they are. A docs change on `master` is committed and pushed after the owner asked for the change.
 8. **Tools that are missing remotely.** TexturePacker is not installed, so an atlas is made by a script in `temp/`
    that follows the libGDX atlas format (same region names, `Nearest` filter, 2 px between regions), and the `.tps`
    project is added by hand. Say it in the pull request, so that the owner can repack locally with `Basic`. To
