@@ -23,7 +23,7 @@ One module holds both layers below, and no compile check keeps them apart: docs 
 | Layer | Holds | Can read |
 |---|---|---|
 | Low level | The ECS (`GameEngine`, `GameSystem`, components), the custom physics (`world/`: `Body`, `Fixture`, `WorldSystem`), the camera parts (`camera/`), events (`EventsManager`), pathfinding, animations, the audio and input contracts, and the utilities (`common/`) | LibGDX, Kotlin and other low-level code |
-| Genre layer | The host game `MegamanMaverickGame`, `MegaServices` and the session state (`state/`, `levels/LevelState`); the title seams (`IGameTitle`, `ITitleEntityRules`, `ILevelRegistry`); the level screen, the Tiled layer builders, the camera setup and the core screens (`CoreScreenKeys`); the base classes of entities (`entities/contracts/`), the factories, the contact rules and the damage tables; the entities, players and levels that 2 or more games use; the shared asset enums | Everything in `engine` |
+| Genre layer | The host game `MegamanMaverickGame`, `MegaServices` and the session state (`state/`, `levels/LevelState`); the title seams (`IGameTitle`, `ITitleEntityRules`, `ILevelRegistry`); the level screen, the Tiled layer builders, the camera setup and the core screens (`CoreScreenKeys`); the base classes of entities (`entities/contracts/`), the conceptual entities (game mechanics such as `Water`, gates and blocks), the factories, the contact rules and the damage tables; the asset interfaces and containers (`IAsset`, `GameAssets`) | Everything in `engine` |
 
 Both layers use the same package root, and some packages hold code of both (for example `entities/`, `world/`,
 `players/`). The types that a class reads tell its layer, not its folder.
@@ -41,7 +41,12 @@ Rules:
 
 ## What does not belong here
 
-- New content that only one game uses: it goes in `games/<game>/core`.
+- Concrete entities: a named enemy, boss, hazard, decoration or player character. It goes in
+  `games/<game>/core`; when two games use it, each game has its own copy. Only abstract entities and conceptual
+  entities (game mechanics) stay here.
+- Assets: no asset enum and no asset name. Each game defines its own full asset set and passes art and sounds to
+  an engine part as a parameter, a def or a spawn prop.
+- Other content of a game (levels, screens, music choices): it goes in `games/<game>/core`.
 - Launch code and platform code (a window, a desktop backend): `desktop-common` holds it.
 
 `games/README.md` gives the rules for the games and the steps to add a game.
