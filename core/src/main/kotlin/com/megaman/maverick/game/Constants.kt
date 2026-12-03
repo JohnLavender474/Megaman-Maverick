@@ -292,6 +292,7 @@ object ConstKeys {
     const val BLOCK_CONTACT_FILTER = "block_contact_filter"
     const val CLOSE = "close"
     const val FIXTURE_LABELS = "fixture_labels"
+    const val LASER_SHARDS = "laser_shards"
     const val FRONT = "front"
     const val BACK = "back"
     const val ACTION = "action"

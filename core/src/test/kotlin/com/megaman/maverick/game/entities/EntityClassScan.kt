@@ -6,19 +6,20 @@ import java.lang.reflect.Modifier
 import java.util.zip.ZipFile
 import kotlin.reflect.KClass
 
-class EntityClassScan(
-    val anchor: Class<*>,
-    val packageRoot: String,
-    val minClasses: Int,
-    val notPooled: Set<String>
-) {
+object EntityClassScan {
 
-    fun entityId(clazz: KClass<*>) = clazz.java.name.removePrefix("$packageRoot.")
+    const val MIN_CLASSES = 459
+
+    private const val PACKAGE_ROOT = EntityClassResolver.PACKAGE_ROOT
+
+    private val NOT_POOLED = setOf("$PACKAGE_ROOT.blocks.PushableBlock\$InnerBlock")
+
+    fun entityId(clazz: KClass<*>) = clazz.java.name.removePrefix("$PACKAGE_ROOT.")
 
     fun concreteEntityClasses(): List<KClass<out MegaGameEntity>> {
-        val loader = anchor.classLoader
+        val loader = MegaGameEntity::class.java.classLoader
         return compiledClassNames()
-            .filter { it !in notPooled }
+            .filter { it !in NOT_POOLED }
             .map { Class.forName(it, false, loader) }
             .filter { MegaGameEntity::class.java.isAssignableFrom(it) }
             .filter { !it.isInterface && !Modifier.isAbstract(it.modifiers) }
@@ -29,13 +30,13 @@ class EntityClassScan(
     }
 
     private fun compiledClassNames(): List<String> {
-        val root = File(anchor.protectionDomain.codeSource.location.toURI())
+        val root = File(MegaGameEntity::class.java.protectionDomain.codeSource.location.toURI())
         val paths = if (root.isDirectory) {
             root.walkTopDown().filter { it.isFile }.map { it.relativeTo(root).invariantSeparatorsPath }.toList()
         } else {
             ZipFile(root).use { zip -> zip.entries().asSequence().map { it.name }.toList() }
         }
-        val prefix = packageRoot.replace('.', '/') + "/"
+        val prefix = PACKAGE_ROOT.replace('.', '/') + "/"
         return paths
             .filter { it.startsWith(prefix) && it.endsWith(".class") }
             .map { it.removeSuffix(".class").replace('/', '.') }
@@ -43,9 +44,3 @@ class EntityClassScan(
     }
 }
 
-val CORE_ENTITY_CLASS_SCAN = EntityClassScan(
-    anchor = MegaGameEntity::class.java,
-    packageRoot = EntityClassResolver.CORE_PACKAGE_ROOT,
-    minClasses = 141,
-    notPooled = setOf("${EntityClassResolver.CORE_PACKAGE_ROOT}.blocks.PushableBlock\$InnerBlock")
-)

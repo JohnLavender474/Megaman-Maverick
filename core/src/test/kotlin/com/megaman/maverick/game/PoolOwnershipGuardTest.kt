@@ -6,11 +6,7 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import java.io.File
 
-private val POOL_SOURCE_ROOTS = listOf(
-    "src/main/kotlin",
-    "../games/mega-man-maverick/core/src/main/kotlin",
-    "../games/mega-man-maverick/desktop/src/main/kotlin"
-)
+private val POOL_SOURCE_ROOTS = listOf("src/main/kotlin", "../lwjgl3/src/main/kotlin")
 
 private val POOLED_DEFAULT_PARAMETER = Regex("""\w+\s*:\s*[\w.<>?]+\s*=\s*GameObjectPools\.fetch\(""")
 

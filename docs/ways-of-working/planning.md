@@ -15,16 +15,18 @@ Read this file before you plan an item or a branch, or choose between a stopgap 
      they connect, and their problems. Look at the other active branches for overlap (`git.md`).
   2. **Brief.** Ask the owner the decisions once, before the code. The brief has these parts, in this order:
      - Goal: one or two sentences, then what the player sees change, or "nothing visible".
-     - Before and after: a diagram of the parts that change (for example the senders, the events and the listeners).
+     - Before and after: a diagram of the parts that change (for example the senders, the events and the listeners),
+       as a short text drawing in a code block.
      - Code sketch: the new or changed API at its first real caller, before and after, in a few short code blocks.
      - Decisions: 2 to 4 questions, each with options and a recommendation, or "nothing to decide".
      - Risks: up to 3 points.
      - Play checks: the commands (`gameplay.md`), for the play test, not for the planning.
 
-     On the laptop, make the brief a visual page in `temp/<branch>/` and publish it (global `CLAUDE.md`, "Visual
-     pages"); in Claude on the web, see `claude-web.md`. A small change (about 5 production files or fewer, and at most
-     1 decision) skips the page: give the brief as a short message and ask the decision with `AskUserQuestion`. No
-     scan inventories or `file:line` lists in the brief.
+     Give the brief in the chat, and ask the decisions with `AskUserQuestion` (owner, 2026-12-02, #441: a page for a
+     brief that is text, decisions and code sketches is a nuisance). Make a visual page (global `CLAUDE.md`, "Visual
+     pages") only for a part that needs a picture that a short text drawing cannot show, for example an architecture
+     or flow diagram with many parts, or art. The page holds only that picture, in `temp/<branch>/`, and the brief
+     gives its link. In Claude on the web, see `claude-web.md`. No scan inventories or `file:line` lists in the brief.
   3. **Plan.** Write the ordered steps, each with its own check, in `temp/<branch>/plan.md`. It needs no approval.
      Show the step titles in a short list and start.
 
