@@ -9,12 +9,10 @@ import com.maverick.game.engine.common.enums.Position
 import com.maverick.game.engine.common.enums.ProcessState
 import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.common.extensions.objectMapOf
-import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.cullables.CullablesComponent
-import com.maverick.game.engine.damage.IDamageableEntity
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
 import com.maverick.game.engine.drawables.shapes.IDrawableShape
@@ -28,6 +26,7 @@ import com.maverick.game.engine.entities.contracts.IAudioEntity
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.entities.contracts.ICullableEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
+import com.maverick.game.engine.players.isPlayer
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
@@ -42,9 +41,9 @@ import com.megaman.maverick.game.entities.contracts.IHazard
 import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.decorations.FallingPiece
-import com.megaman.maverick.game.entities.projectiles.ChargedShot
-import com.megaman.maverick.game.entities.state.hasAnyTag
+import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
+import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
 import com.megaman.maverick.game.world.body.*
 
 class SpikeTooth(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ICullableEntity, ISpritesEntity,
@@ -57,8 +56,6 @@ class SpikeTooth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
         const val HEIGHT = 0.5f
 
         private const val GRAVITY = -22.5f
-        private val PROJECTILES = objectSetOf(ChargedShot.TAG)
-
         private val SHARDS = arrayOf("$TAG/shard1", "$TAG/shard2", "$TAG/shard3")
 
         private var region: TextureRegion? = null
@@ -85,8 +82,6 @@ class SpikeTooth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
         body.physics.velocity.set(impulse)
     }
 
-    override fun onDamageInflictedTo(damageable: IDamageableEntity) = shatter()
-
     private fun shatter() {
         destroy()
         FallingPiece.throwDebris(SHARDS, body.getCenter(), services.random)
@@ -94,7 +89,10 @@ class SpikeTooth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
     }
 
     private fun defineCullablesComponent() = CullablesComponent(
-        objectMapOf(ConstKeys.CULL_OUT_OF_BOUNDS pairTo getGameCameraCullingLogic(this))
+        objectMapOf(
+            ConstKeys.CULL_OUT_OF_BOUNDS pairTo getGameCameraCullingLogic(this),
+            ConstKeys.CULL_EVENTS pairTo getStandardEventCullingLogic(this)
+        )
     )
 
     private fun defineBodyComponent(): BodyComponent {
@@ -111,8 +109,9 @@ class SpikeTooth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
         bodyFixture.setReceiver(Receivers.HIT_BY_BODY) { entity, _ ->
             if (entity is SpikeTooth && entity.body.getY() < body.getY()) shatter()
         }
+        // TODO: maybe fewer special weapons break a tooth (ticket #484)
         bodyFixture.setReceiver(Receivers.HIT_BY_PROJECTILE) { projectile ->
-            if (projectile.hasAnyTag(PROJECTILES)) shatter()
+            if (projectile.owner.isPlayer && projectile !is Bullet) shatter()
         }
         body.addFixture(bodyFixture)
 
