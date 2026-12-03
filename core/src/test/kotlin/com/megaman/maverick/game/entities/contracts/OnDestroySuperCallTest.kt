@@ -9,34 +9,32 @@ import java.io.File
 
 class OnDestroySuperCallTest : DescribeSpec({
 
-    describe("onDestroy overrides in core and in the Maverick module") {
+    describe("onDestroy overrides in core/src/main") {
         it("all call super.onDestroy(), except the MegaGameEntity base") {
-            val roots = SOURCE_ROOTS.map { File(it) }
-            roots.forEach { root -> withClue(root.absolutePath) { root.isDirectory shouldBe true } }
+            val root = SOURCE_ROOTS.map { File(it) }.firstOrNull { it.isDirectory }
+            (root != null) shouldBe true
 
             var overrides = 0
             val missing = ArrayList<String>()
-            roots.forEach { root ->
-                root.walkTopDown().filter { it.isFile && it.extension == "kt" }.forEach { file ->
-                    val path = file.relativeTo(root).invariantSeparatorsPath
-                    val source = stripComments(file.readText())
-                    OVERRIDE.findAll(source).forEach { match ->
-                        overrides++
-                        if (path == BASE_PATH) return@forEach
-                        val body = blockBody(source, match.range.last + 1)
-                        if (body == null || !SUPER_CALL.containsMatchIn(body)) missing.add(path)
-                    }
+            root!!.walkTopDown().filter { it.isFile && it.extension == "kt" }.forEach { file ->
+                val path = file.relativeTo(root).invariantSeparatorsPath
+                val source = stripComments(file.readText())
+                OVERRIDE.findAll(source).forEach { match ->
+                    overrides++
+                    if (path == BASE_PATH) return@forEach
+                    val body = blockBody(source, match.range.last + 1)
+                    if (body == null || !SUPER_CALL.containsMatchIn(body)) missing.add(path)
                 }
             }
 
             overrides shouldBeGreaterThan 100
-            withClue("onDestroy() overrides without super.onDestroy() in $roots") { missing.shouldBeEmpty() }
+            withClue("onDestroy() overrides without super.onDestroy() in $root") { missing.shouldBeEmpty() }
         }
     }
 }) {
 
     companion object {
-        private val SOURCE_ROOTS = listOf("src/main/kotlin", "../games/mega-man-maverick/core/src/main/kotlin")
+        private val SOURCE_ROOTS = listOf("src/main/kotlin", "core/src/main/kotlin")
         private const val BASE_PATH = "com/megaman/maverick/game/entities/contracts/MegaGameEntity.kt"
         private val OVERRIDE = Regex("""override\s+fun\s+onDestroy\s*\(\s*\)""")
         private val SUPER_CALL = Regex("""super(\s*<[^>]*>)?\s*\.\s*onDestroy\s*\(\s*\)""")

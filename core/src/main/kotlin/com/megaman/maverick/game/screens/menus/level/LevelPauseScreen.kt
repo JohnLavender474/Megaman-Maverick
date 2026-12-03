@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.screens.menus.level
 
+import com.megaman.maverick.game.screens.ScreenEnum
 import com.badlogic.gdx.math.Vector3
 import com.badlogic.gdx.assets.AssetManager
 import com.badlogic.gdx.graphics.g2d.Batch
@@ -328,8 +329,9 @@ class LevelPauseScreen(game: MegamanMaverickGame) :
                             override fun onSelect(delta: Float): Boolean {
                                 GameLogger.debug(TAG, "exit button: onSelect()")
 
-                                val level = game.levelState.currentLevel!!
-                                if (game.params.title.canAlwaysExit(level) || game.gameState.isLevelCompleted(level)) {
+                                if (game.levelState.isInExtraLevel || game.levelState.isInTestLevel ||
+                                    game.gameState.isLevelCompleted(game.levelState.currentLevel!!)
+                                ) {
                                     game.audio.playSound(SoundAsset.SELECT_PING_SOUND, false)
                                     game.audio.fadeOutMusic(EXIT_DUR)
                                     exiting = true
@@ -456,7 +458,7 @@ class LevelPauseScreen(game: MegamanMaverickGame) :
         if (exiting) {
             fadeout.update(delta)
             if (fadeout.isJustFinished()) game.runQueue.addLast {
-                game.setCurrentScreen(game.params.title.screenOnLevelExit)
+                game.setCurrentScreen(ScreenEnum.SAVE_GAME_SCREEN.name)
             }
             return
         }

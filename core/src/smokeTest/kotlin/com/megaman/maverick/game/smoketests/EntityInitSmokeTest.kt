@@ -2,7 +2,6 @@ package com.megaman.maverick.game.smoketests
 
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.CORE_ENTITY_CLASS_SCAN
 import com.megaman.maverick.game.entities.EntityClassScan
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
@@ -32,10 +31,10 @@ private fun expectedTags(): Map<String, List<String>> {
 
 private fun TagsComponent.toList() = (0 until size).map { get(it) }
 
-fun entityInitSmokeSpec(scan: EntityClassScan): DescribeSpec.() -> Unit = {
+class EntityInitSmokeTest : DescribeSpec({
 
     val harness = HeadlessHarness()
-    val classes = scan.concreteEntityClasses()
+    val classes = EntityClassScan.concreteEntityClasses()
     val knownFailures = knownFailures()
     val expectedTags = expectedTags()
 
@@ -62,18 +61,18 @@ fun entityInitSmokeSpec(scan: EntityClassScan): DescribeSpec.() -> Unit = {
 
     describe("the entity classes") {
         it("are found by the scan") {
-            classes.size shouldBeGreaterThanOrEqual scan.minClasses
+            classes.size shouldBeGreaterThanOrEqual EntityClassScan.MIN_CLASSES
         }
 
         it("include every class on the known-failures list") {
-            val ids = classes.map { scan.entityId(it) }.toSet()
+            val ids = classes.map { EntityClassScan.entityId(it) }.toSet()
             withClue("Listed classes that do not exist") { (knownFailures - ids).shouldBeEmpty() }
         }
     }
 
     describe("every concrete entity class") {
         classes.forEach { clazz ->
-            val id = scan.entityId(clazz)
+            val id = EntityClassScan.entityId(clazz)
             it("$id builds and runs init()") {
                 val problem = initProblem(id, clazz)
                 when {
@@ -85,6 +84,4 @@ fun entityInitSmokeSpec(scan: EntityClassScan): DescribeSpec.() -> Unit = {
             }
         }
     }
-}
-
-class EntityInitSmokeTest : DescribeSpec(entityInitSmokeSpec(CORE_ENTITY_CLASS_SCAN))
+})

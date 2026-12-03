@@ -7,10 +7,10 @@ import com.badlogic.gdx.utils.ObjectSet
 import com.megaman.maverick.game.players.CharacterLoadouts
 import com.megaman.maverick.game.weapons.WeaponDef
 import com.megaman.maverick.game.levels.LevelDefinition
+import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.players.PlayerCharacter
-import com.megaman.maverick.game.titles.IGameTitle
 import com.megaman.maverick.game.players.bots.BotKind
-import com.megaman.maverick.game.screens.CoreScreenKeys
+import com.megaman.maverick.game.screens.ScreenEnum
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.state.SessionRules
 import com.megaman.maverick.game.state.ViewEdgeRule
@@ -62,23 +62,23 @@ private const val ALL_ENTRIES = "all"
 
 const val MAX_PLAYERS = 2
 
-fun resolveLaunchOptions(options: LaunchOptions, title: IGameTitle): LaunchResult {
+private val LAUNCH_SCREENS = ScreenEnum.entries.filter { it != ScreenEnum.WILY_CASTLE_SCREEN }.map { it.name }
+
+private val SCREENS_THAT_NEED_A_LEVEL = setOf(ScreenEnum.LEVEL_SCREEN.name, ScreenEnum.ROBOT_MASTER_INTRO_SCREEN.name)
+
+fun resolveLaunchOptions(options: LaunchOptions): LaunchResult {
     val errors = ArrayList<String>()
 
-    val screenKeys = CoreScreenKeys.all.toMutableList()
-    title.screenFactories.keys().forEach { screenKeys.add(it) }
     val screen = options.screen?.takeIf { it.isNotBlank() }
-        ?.let { parseNameOption("--screen", it, screenKeys, errors) }
+        ?.let { parseNameOption("--screen", it, LAUNCH_SCREENS, errors) }
     val level = options.level?.takeIf { it.isNotBlank() }
-        ?.let { parseNameOption("--level", it, title.levels.keys().toList(), errors) }
-        ?.let { title.levels[it] }
+        ?.let { parseNameOption("--level", it, MaverickLevels.all.keys().toList(), errors) }
+        ?.let { MaverickLevels.all[it] }
 
     val levelGiven = !options.level.isNullOrBlank()
     val room = options.room?.trim()?.takeIf { it.isNotEmpty() }
     if (room != null && !levelGiven) errors.add("--room '$room' needs --level.")
-    val screenNeedsALevel = screen != null &&
-        (screen == CoreScreenKeys.LEVEL_SCREEN || title.launchScreensThatNeedALevel.contains(screen))
-    if (screenNeedsALevel && !levelGiven) errors.add("--screen $screen needs --level.")
+    if (screen in SCREENS_THAT_NEED_A_LEVEL && !levelGiven) errors.add("--screen $screen needs --level.")
 
     val weapons = parseWeaponListOption(options.weapons, errors)
     val heartTanks = parseEnumListOption<MegaHeartTank>("--heartTanks", options.heartTanks, errors)
@@ -103,7 +103,7 @@ fun resolveLaunchOptions(options: LaunchOptions, title: IGameTitle): LaunchResul
 
     val start = when {
         screen == null && level == null -> LaunchStart.Default
-        screen == null || screen == CoreScreenKeys.LEVEL_SCREEN -> LaunchStart.StartLevel(level!!)
+        screen == null || screen == ScreenEnum.LEVEL_SCREEN.name -> LaunchStart.StartLevel(level!!)
         else -> LaunchStart.OpenScreen(screen, level)
     }
 

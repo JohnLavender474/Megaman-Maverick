@@ -33,7 +33,6 @@ import com.megaman.maverick.game.entities.state.FreezeComponent
 import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.PlayPhaseComponent
 import com.megaman.maverick.game.entities.state.TagsComponent
-import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.players.PlayerCharacter
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.testServices
@@ -84,7 +83,7 @@ class MegamanDeathCleanupTest : DescribeSpec({
 
         beforeEach {
             engine = mockk(relaxed = true)
-            val gameState = GameState(MaverickLevelRegistry).also { it.addWeapon(PlayerCharacter.MEGAMAN, MegamanWeapons.AXE_SWINGER) }
+            val gameState = GameState().also { it.addWeapon(PlayerCharacter.MEGAMAN, MegamanWeapons.AXE_SWINGER) }
             services = testServices(engine = engine, gameState = gameState)
             MegaEntityFactory.init(services)
             existence = EntityExistenceState.LIVE

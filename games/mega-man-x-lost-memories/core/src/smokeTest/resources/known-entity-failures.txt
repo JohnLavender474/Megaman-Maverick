@@ -1,3 +1,0 @@
-# Entity classes that fail EntityInitSmokeTest today. This list may only shrink.
-# Do not add a class to make a test pass: fix the class.
-# A listed class that passes fails the test, so remove its line when you fix it.
