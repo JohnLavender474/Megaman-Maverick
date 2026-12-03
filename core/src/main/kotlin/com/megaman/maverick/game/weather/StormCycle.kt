@@ -7,9 +7,12 @@ class StormCycle {
     var timeInPhase = 0f
         private set
 
+    var telegraph = 0f
+        private set
+    var gust = 0f
+        private set
+
     private var calm = 0f
-    private var telegraph = 0f
-    private var gust = 0f
 
     fun reset(calm: Float, telegraph: Float, gust: Float, offset: Float) {
         require(calm >= 0f && telegraph >= 0f && gust >= 0f) {

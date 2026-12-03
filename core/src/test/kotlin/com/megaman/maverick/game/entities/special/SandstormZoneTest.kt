@@ -79,9 +79,9 @@ private class StormDrifter(services: MegaServices, private val factor: Float) : 
     override fun getType() = EntityType.SPECIAL
 }
 
-private class PhaseRecorder : IEventListener {
+private class PhaseRecorder(key: EventType = EventType.STORM_PHASE) : IEventListener {
 
-    override val eventKeyMask: ObjectSet<Any> = objectSetOf(EventType.STORM_PHASE)
+    override val eventKeyMask: ObjectSet<Any> = objectSetOf(key)
     val events = Array<Event>()
 
     override fun onEvent(event: Event) {
@@ -179,6 +179,25 @@ class SandstormZoneTest : DescribeSpec({
             recorder.events.size shouldBe 1
             recorder.events[0].getProperty(ConstKeys.PHASE) shouldBe StormPhase.GUST
             recorder.events[0].getProperty(ConstKeys.DIRECTION) shouldBe Facing.RIGHT
+        }
+
+        it("shakes the camera once at each gust start, by whole NES pixels") {
+            val recorder = PhaseRecorder(EventType.SHAKE_CAM)
+            services.events.addListener(recorder)
+            zone(offset = 0f)
+            engine.update(0f)
+            services.events.run()
+
+            repeat(80) {
+                step(0.1f)
+                services.events.run()
+            }
+
+            recorder.events.size shouldBe 1
+            val shake = recorder.events[0]
+            shake.getProperty(ConstKeys.DURATION) shouldBe 0.4f
+            (shake.getProperty(ConstKeys.X, Float::class)!! * PPM) shouldBe 4f
+            (shake.getProperty(ConstKeys.Y, Float::class)!! * PPM) shouldBe 2f
         }
 
         it("throws at spawn for a direction other than left or right") {

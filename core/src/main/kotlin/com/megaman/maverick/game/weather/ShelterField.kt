@@ -29,6 +29,15 @@ class ShelterField {
     private val lees = OwnedArray { GameRectangle() }
     private val exposed = OwnedArray { GameRectangle() }
 
+    val coverBounds: OwnedArray<GameRectangle>
+        get() = covers
+    val blockBounds: OwnedArray<GameRectangle>
+        get() = blocks
+    val leeBounds: OwnedArray<GameRectangle>
+        get() = lees
+    val exposedBounds: OwnedArray<GameRectangle>
+        get() = exposed
+
     private var wind = Facing.LEFT
 
     private val coverArea = GameRectangle()
