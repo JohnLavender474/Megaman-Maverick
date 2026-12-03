@@ -12,7 +12,6 @@ import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
-import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.cullables.CullablesComponent
 import com.maverick.game.engine.damage.IDamageableEntity
@@ -24,6 +23,7 @@ import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
 import com.maverick.game.engine.drawables.sprites.setCenter
+import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.entities.contracts.IAudioEntity
 import com.maverick.game.engine.entities.contracts.IBodyEntity
@@ -39,26 +39,29 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.IHazard
 import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.explosions.Disintegration
+import com.megaman.maverick.game.entities.decorations.FallingPiece
 import com.megaman.maverick.game.entities.projectiles.ChargedShot
 import com.megaman.maverick.game.entities.state.hasAnyTag
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
 import com.megaman.maverick.game.world.body.*
 
-class SpikeTeeth(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ICullableEntity, ISpritesEntity,
+class SpikeTooth(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ICullableEntity, ISpritesEntity,
     IAudioEntity, IDamagerEntity, IHazard, IOwnable<IGameEntity> {
 
     companion object {
-        const val TAG = "SpikeTeeth"
+        const val TAG = "SpikeTooth"
+
+        const val SIZE = 0.5f
 
         private const val GRAVITY = -22.5f
         private const val GROUND_GRAVITY = -1.5f
 
         private val PROJECTILES = objectSetOf(ChargedShot.TAG)
+
+        private val SHARDS = arrayOf("$TAG/shard1", "$TAG/shard2", "$TAG/shard3")
 
         private var region: TextureRegion? = null
     }
@@ -66,7 +69,8 @@ class SpikeTeeth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
     override var owner: IGameEntity? = null
 
     override fun init(vararg params: Any) {
-        if (region == null) region = services.assets.getTextureRegion(TextureAsset.HAZARDS_1.source, TAG)
+        if (region == null) region = services.assets.getTextureRegion(TextureAsset.HAZARDS_1.source, "$TAG/tooth")
+        FallingPiece.load(services, SHARDS, TextureAsset.HAZARDS_1)
         super.init()
         addComponent(AudioComponent())
         addComponent(defineBodyComponent())
@@ -76,22 +80,19 @@ class SpikeTeeth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
 
     override fun onSpawn(spawnProps: Properties) {
         super.onSpawn(spawnProps)
-
         owner = spawnProps.get(ConstKeys.OWNER, IGameEntity::class)
-
         val spawn = spawnProps.get(ConstKeys.POSITION, Vector2::class)!!
         body.setTopCenterToPoint(spawn)
-
         val impulse = spawnProps.getOrDefault(ConstKeys.IMPULSE, Vector2.Zero, Vector2::class)
         body.physics.velocity.set(impulse)
     }
 
-    override fun onDamageInflictedTo(damageable: IDamageableEntity) = explodeAndDie()
+    override fun onDamageInflictedTo(damageable: IDamageableEntity) = shatter()
 
-    private fun explodeAndDie() {
+    private fun shatter() {
         destroy()
-        val disintegration = MegaEntityFactory.fetch(Disintegration::class)!!
-        disintegration.spawn(props(ConstKeys.POSITION pairTo body.getCenter(), ConstKeys.SOUND pairTo true))
+        FallingPiece.throwDebris(SHARDS, body.getCenter(), services.random)
+        services.audio.playSound(SoundAsset.THUMP_SOUND, loop = false)
     }
 
     private fun defineCullablesComponent() = CullablesComponent(
@@ -100,7 +101,7 @@ class SpikeTeeth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
 
     private fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.DYNAMIC)
-        body.setSize(ConstVals.PPM.toFloat(), 0.5f * ConstVals.PPM)
+        body.setSize(SIZE * ConstVals.PPM)
         body.physics.applyFrictionX = false
         body.physics.applyFrictionY = false
         body.drawingColor = Color.GRAY
@@ -110,15 +111,19 @@ class SpikeTeeth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
 
         val bodyFixture = Fixture(body, FixtureType.BODY, GameRectangle(body))
         bodyFixture.setReceiver(Receivers.HIT_BY_BODY) { entity, _ ->
-            if (entity is SpikeTeeth && entity.body.getY() < body.getY()) explodeAndDie()
+            if (entity is SpikeTooth && entity.body.getY() < body.getY()) shatter()
         }
         bodyFixture.setReceiver(Receivers.HIT_BY_PROJECTILE) { projectile ->
-            if (projectile.hasAnyTag(PROJECTILES)) explodeAndDie()
+            if (projectile.hasAnyTag(PROJECTILES)) shatter()
         }
         body.addFixture(bodyFixture)
 
+        val shieldFixture = Fixture(body, FixtureType.SHIELD, GameRectangle(body))
+        shieldFixture.putProperty(ConstKeys.PASS_THROUGH, true)
+        body.addFixture(shieldFixture)
+
         val feetFixture =
-            Fixture(body, FixtureType.FEET, GameRectangle().setSize(0.75f * ConstVals.PPM, 0.1f * ConstVals.PPM))
+            Fixture(body, FixtureType.FEET, GameRectangle().setSize(0.25f * ConstVals.PPM, 0.1f * ConstVals.PPM))
         feetFixture.setReceiver(Receivers.HIT_BY_BLOCK, ProcessState.BEGIN) { _, _ ->
             requestToPlaySound(SoundAsset.CRASH_BOMBER_SOUND, false)
         }
@@ -134,13 +139,13 @@ class SpikeTeeth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 
-        return BodyComponentCreator.create(this, body, BodyFixtureDef.of(FixtureType.DAMAGER, FixtureType.SHIELD))
+        return BodyComponentCreator.create(this, body, BodyFixtureDef.of(FixtureType.DAMAGER))
     }
 
     private fun defineSpritesComponent() = SpritesComponentBuilder()
         .sprite(
             TAG, GameSprite(region!!, DrawingPriority(DrawingSection.PLAYGROUND, 15))
-                .also { sprite -> sprite.setSize(2f * ConstVals.PPM, 0.5f * ConstVals.PPM) }
+                .also { sprite -> sprite.setSize(SIZE * ConstVals.PPM) }
         )
         .preProcess { _, sprite ->
             sprite.setCenter(body.getCenter())

@@ -5,14 +5,14 @@ filter: Nearest, Nearest
 repeat: none
 AcidGoop/falling
   rotate: false
-  xy: 637, 0
+  xy: 627, 0
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 AcidGoop/falling_green
   rotate: false
-  xy: 733, 0
+  xy: 723, 0
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
@@ -26,14 +26,14 @@ AcidGoop/falling_old
   index: -1
 AcidGoop/landed
   rotate: false
-  xy: 36, 0
+  xy: 26, 0
   size: 96, 16
   orig: 96, 16
   offset: 0, 0
   index: -1
 AcidGoop/landed_green
   rotate: false
-  xy: 132, 0
+  xy: 122, 0
   size: 48, 16
   orig: 48, 16
   offset: 0, 0
@@ -47,28 +47,28 @@ AcidGoop/landed_old
   index: -1
 Bolt
   rotate: false
-  xy: 781, 0
+  xy: 771, 0
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 CactusSpike
   rotate: false
-  xy: 845, 0
+  xy: 835, 0
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 CeilingCrusher/Bar
   rotate: false
-  xy: 877, 0
+  xy: 867, 0
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 CeilingCrusher/Crusher
   rotate: false
-  xy: 909, 0
+  xy: 899, 0
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
@@ -117,14 +117,14 @@ Electrocutie/Shock
   index: -1
 Flame
   rotate: false
-  xy: 180, 0
+  xy: 170, 0
   size: 64, 16
   orig: 64, 16
   offset: 0, 0
   index: -1
 Flame2
   rotate: false
-  xy: 244, 0
+  xy: 234, 0
   size: 48, 16
   orig: 48, 16
   offset: 0, 0
@@ -369,14 +369,14 @@ LavaBeamer/SwitchingOn
   index: -1
 LavaDrop/Falling
   rotate: false
-  xy: 484, 0
+  xy: 474, 0
   size: 72, 24
   orig: 72, 24
   offset: 0, 0
   index: -1
 LavaDrop/Landed
   rotate: false
-  xy: 556, 0
+  xy: 546, 0
   size: 48, 24
   orig: 48, 24
   offset: 0, 0
@@ -404,7 +404,7 @@ LavaRiver/fall_start
   index: -1
 LavaRiver/fall_start_frozen
   rotate: false
-  xy: 292, 0
+  xy: 282, 0
   size: 16, 16
   orig: 16, 16
   offset: 0, 0
@@ -418,7 +418,7 @@ LavaRiver/inner
   index: -1
 LavaRiver/inner_frozen
   rotate: false
-  xy: 308, 0
+  xy: 298, 0
   size: 32, 16
   orig: 32, 16
   offset: 0, 0
@@ -432,7 +432,7 @@ LavaRiver/top
   index: -1
 LavaRiver/top_frozen
   rotate: false
-  xy: 340, 0
+  xy: 330, 0
   size: 32, 16
   orig: 32, 16
   offset: 0, 0
@@ -453,14 +453,14 @@ PipePuff
   index: -1
 PreciousCubeChute/bottom
   rotate: false
-  xy: 372, 0
+  xy: 362, 0
   size: 48, 16
   orig: 48, 16
   offset: 0, 0
   index: -1
 PreciousCubeChute/top
   rotate: false
-  xy: 420, 0
+  xy: 410, 0
   size: 48, 16
   orig: 48, 16
   offset: 0, 0
@@ -481,7 +481,7 @@ SaucerRay
   index: -1
 Saw/ring
   rotate: false
-  xy: 468, 0
+  xy: 458, 0
   size: 16, 16
   orig: 16, 16
   offset: 0, 0
@@ -509,7 +509,7 @@ SeaMine/wait
   index: -1
 Spike1
   rotate: false
-  xy: 604, 0
+  xy: 594, 0
   size: 33, 31
   orig: 33, 31
   offset: 0, 0
@@ -558,7 +558,7 @@ Spike7
   index: -1
 SpikeBall/Chain
   rotate: false
-  xy: 0, 0
+  xy: 4, 0
   size: 4, 4
   orig: 4, 4
   offset: 0, 0
@@ -570,11 +570,32 @@ SpikeBall/SpikeBall
   orig: 32, 32
   offset: 0, 0
   index: -1
-SpikeTeeth
+SpikeTooth/shard1
   rotate: false
-  xy: 4, 0
-  size: 32, 8
-  orig: 32, 8
+  xy: 14, 0
+  size: 4, 5
+  orig: 4, 5
+  offset: 0, 0
+  index: -1
+SpikeTooth/shard2
+  rotate: false
+  xy: 8, 0
+  size: 6, 4
+  orig: 6, 4
+  offset: 0, 0
+  index: -1
+SpikeTooth/shard3
+  rotate: false
+  xy: 0, 0
+  size: 4, 3
+  orig: 4, 3
+  offset: 0, 0
+  index: -1
+SpikeTooth/tooth
+  rotate: false
+  xy: 18, 0
+  size: 8, 8
+  orig: 8, 8
   offset: 0, 0
   index: -1
 SwingingAxe

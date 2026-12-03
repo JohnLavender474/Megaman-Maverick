@@ -315,7 +315,7 @@ hazards.SeaMine: SeaMine
 hazards.SmallIceCube: SmallIceCube
 hazards.SpikeBall: SpikeBall
 hazards.Spike: Spike
-hazards.SpikeTeeth: SpikeTeeth
+hazards.SpikeTooth: SpikeTooth
 hazards.SwingingAxe: SwingingAxe
 hazards.TubeBeamer: TubeBeamer
 hazards.TubeBeamerV2: TubeBeamerV2

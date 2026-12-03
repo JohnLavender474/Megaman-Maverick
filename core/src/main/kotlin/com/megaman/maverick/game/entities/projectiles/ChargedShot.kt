@@ -185,6 +185,7 @@ class ChargedShot(services: MegaServices) : AbstractProjectile(services), IAnima
     override fun hitShield(shieldFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
         val shieldEntity = shieldFixture.getEntity()
         if (shieldEntity == owner || (shieldEntity is IOwnable<*> && shieldEntity.owner == owner)) return
+        if (shieldFixture.isProperty(ConstKeys.PASS_THROUGH, true)) return
 
         val pushDir = shieldFixture.getOrDefaultProperty(
             ConstKeys.DIRECTION,
