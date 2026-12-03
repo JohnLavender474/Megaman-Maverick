@@ -58,7 +58,7 @@ class SpitFireball(services: MegaServices) : AbstractProjectile(services), IFire
         private const val FIREBALL_IMPULSE = 3f
         private const val FIREBALL_GRAVITY = -22.5f
         private const val FIREBALL_CULL_TIME = 0.15f
-        private const val ANGLE_STEP = 11.25f
+        const val ANGLE_STEP = 11.25f
         private const val STEPS_PER_QUARTER = 8
         private const val DRAWN_STEPS = 5
         private val angles = ObjectMap<Direction, Array<Float>>()

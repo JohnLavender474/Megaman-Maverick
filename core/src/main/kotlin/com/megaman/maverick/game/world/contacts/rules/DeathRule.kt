@@ -26,7 +26,7 @@ object DeathRule : IContactRule {
         val instant = deathFixture.isProperty(ConstKeys.INSTANT, true)
         when {
             entity is IDamageableEntity && (instant || !entity.invincible) -> otherFixture.depleteHealth()
-            entity is IProjectileEntity -> entity.explodeAndDie()
+            entity is IProjectileEntity && entity.explodesOnDeathFixture -> entity.explodeAndDie()
             deathShouldDestroy(entity) -> entity.destroy()
         }
     }

@@ -45,6 +45,9 @@ class MegaContactFilter : IContactFilter {
         FixtureType.WATER_LISTENER pairTo objectSetOf(
             FixtureType.WATER
         ),
+        FixtureType.LAVA_LISTENER pairTo objectSetOf(
+            FixtureType.LAVA
+        ),
         FixtureType.LADDER pairTo objectSetOf(
             FixtureType.HEAD,
             FixtureType.FEET

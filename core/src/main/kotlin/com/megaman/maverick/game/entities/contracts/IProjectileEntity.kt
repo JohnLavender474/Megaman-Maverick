@@ -34,6 +34,9 @@ const val PROJECTILE_DEFAULT_CULL_TIME = 0.05f
 interface IProjectileEntity : IMegaGameEntity, IBodyEntity, IAudioEntity, ICullableEntity, IOwnable<IGameEntity>,
     IDamagerEntity, ISizable {
 
+    val explodesOnDeathFixture: Boolean
+        get() = false
+
     override fun getType() = EntityType.PROJECTILE
 
     fun defineProjectileComponents(outOfBoundsCullTime: Float = PROJECTILE_DEFAULT_CULL_TIME): Array<IGameComponent> {

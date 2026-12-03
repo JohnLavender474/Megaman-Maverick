@@ -78,7 +78,13 @@ class MechaDragonRig {
 
     fun animator() = boss.animators[MechaDragon.TAG] as Animator
 
-    fun key() = animator().currentKey
+    fun stagedKey() = animator().currentKey
+
+    fun key() = stagedKey()?.let { key ->
+        MechaDragonDamageStage.entries.fold(key) { base, stage ->
+            if (stage.keySuffix.isEmpty()) base else base.removeSuffix(stage.keySuffix)
+        }
+    }
 
     fun animate() {
         val sprite = boss.getComponent(SpritesComponent::class)!!.sprites[MechaDragon.TAG]

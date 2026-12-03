@@ -29,6 +29,7 @@ import com.megaman.maverick.game.entities.contracts.IScalableGravityEntity
 import com.megaman.maverick.game.entities.contracts.ItemEntity
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.special.Cart
+import com.megaman.maverick.game.entities.state.addLavaSink
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.utils.extensions.getCenter
@@ -178,6 +179,8 @@ abstract class AbstractItem(services: MegaServices) : MegaGameEntity(services), 
                 shouldStick && !isBelowCartTop(blockFixture.getEntity())
             }
         }
+
+        addLavaSink(body)
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 

@@ -94,6 +94,8 @@ decorations.Lantern: LightSource
 decorations.LavaFall: LavaFall
 decorations.LightSourceEntity: LightSource
 decorations.MapSprite: MapSprite
+decorations.MechaDragonDebris: MechaDragonDebris
+decorations.MechaDragonFx: MechaDragonFx
 decorations.MockingByteNest: MockingByteNest
 decorations.MuzzleFlash: MuzzleFlash
 decorations.PipiEggShatter: PipiEggShatter

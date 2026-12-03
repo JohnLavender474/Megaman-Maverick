@@ -49,6 +49,7 @@ fun megaContactRules(
         pair(ContactRuleIds.HEAD_BLOCK, HEAD, BLOCK, HeadBlockRule, BEGIN, CONTINUE, END)
         pair(ContactRuleIds.HEAD_FEET, HEAD, FEET, HitByFeetRule, BEGIN, CONTINUE, END)
         pair(ContactRuleIds.WATER, WATER_LISTENER, WATER, WaterRule, BEGIN, CONTINUE, END)
+        pair(ContactRuleIds.LAVA, LAVA_LISTENER, LAVA, LavaRule, BEGIN, CONTINUE)
         pair(ContactRuleIds.HEAD_LADDER, HEAD, LADDER, HeadLadderRule, BEGIN, CONTINUE, END)
         pair(ContactRuleIds.FEET_LADDER, FEET, LADDER, FeetLadderRule, BEGIN, CONTINUE, END)
         pair(ContactRuleIds.BODY_FORCE, BODY, FORCE, BodyForceRule, BEGIN, CONTINUE, END)
