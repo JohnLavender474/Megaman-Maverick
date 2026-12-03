@@ -2,10 +2,9 @@
 
 Read this file before you create, change or close a ticket, open a pull request, or merge. It applies to every task.
 
-2026-11-28, owner: all work on Maverick is tracked as GitHub issues ("tickets") in this repo, shown on one GitHub
-project board linked to the repo. Each change is reviewed in a pull request linked to its ticket.
-
-2026-12-02, owner (#436): GitHub is the single source of truth. Each change writes only two docs, both concise:
+All work on Maverick is tracked as GitHub issues ("tickets") in this repo, shown on one GitHub project board linked
+to the repo. Each change is reviewed in a pull request linked to its ticket. GitHub is the single source of truth.
+Each change writes only two docs, both concise:
 
 | Doc | Holds |
 |---|---|
@@ -21,12 +20,12 @@ and no plans or specs as ticket comments. Working notes go in `temp/<task>/` (`t
   workflow adds every issue and pull request of the repo, so a new ticket needs no step to reach it.
 - The board's Status column has `Idea`, `Planned`, `Blocked`, `In progress`, `In review`, `Done` and `Dropped`.
 - **The `status:<s>` label is the source of truth**, because every session can set a label through the REST API. The
-  board's Status field needs GraphQL, which Claude on the web cannot use. The workflow
+  board's Status field needs GraphQL, which remote sessions cannot use. The workflow
   `.github/workflows/board-status.yml` sets the Status field within seconds of each label change, close or reopen
   (and adds a ticket that the board missed), with the repo secret `PROJECT_TOKEN` and the repo variable
   `PROJECT_NUMBER`. When a pull request is marked ready for review, the same workflow gives the tickets it closes
-  `status:review`. If the board drifts (for example after the token expired), run the workflow by
-  hand (Actions → Board status → Run workflow, also from the phone) or `utils/github_board/run.sh sync --project <number>`
+  `status:review`. If the board drifts (for example after the token expired), run the workflow by hand
+  (Actions → Board status → Run workflow, also from the phone) or `utils/github_board/run.sh sync --project <number>`
   on the laptop: both fix every card at once.
 
 | Label | Board Status | Meaning |
@@ -52,7 +51,7 @@ Change the label when the status changes, and keep only one `status:` label on a
 | Bug | the bug in one line | `bug`, `area:<engine/core/content/build>`, `verified:<yes/no/question>`, `gameplay-change` when the fix changes how the game plays (`bugs.md`) |
 | Other work | what it does, in one line | `enhancement`, `documentation` or no label |
 
-Two more labels can go on any kind of ticket (owner, 2026-11-30):
+Two more labels can go on any kind of ticket:
 
 - `performance`: the ticket is about frame time, GC, memory or load cost. These matter most on weak hardware.
 - `priority:<p>`, one per ticket, so that the owner can rank tickets at a glance. A grouped ticket takes the highest
@@ -77,27 +76,26 @@ Two more labels can go on any kind of ticket (owner, 2026-11-30):
   gives two tickets the same number, so parallel sessions cannot take the same ID. If a run stops after the ticket
   exists, finish it with `run.sh new-item --resume <ticket number>`; a placeholder left behind holds an ID, so do not
   delete it. `--dry-run` prints the next ID without creating a ticket.
-- **Item ticket body:** a bulleted list with the type and "Depends on", then the problem, the goal and the branches. When an owner
-  decision changes the goal or the scope (for example the merge target, `git.md`), edit the goal.
+- **Item ticket body:** a bulleted list with the type and "Depends on", then the problem, the goal and the branches.
+  When an owner decision changes the goal or the scope (for example the merge target, `git.md`), edit the goal.
 - When an item is too big or too vague, split it into new items and drop the old one with a comment that names the new
   IDs.
 - The `Item <id>` prefix keeps the item IDs that the docs, the branch names and the commits use. The GitHub number
   (`#42`) is only the link. In docs and commits, refer to an item by its ID (`after 016`), and add the number where a
   link helps (`016` (#57)).
-- **Pack small follow-ups into one item** (owner, 2026-12-01, item `193`). When small follow-ups come up together
+- **Pack small follow-ups into one item.** When small follow-ups come up together
   (for example the follow-ups of one branch: a tweak to a fight, an art pass, an atlas repack), make one item
   with one ticket, one branch and one pull request for all of them, not one each. This keeps the board and the
   pull requests few. Split only a part that is large, or that needs a decision the others do not wait for.
 - **A branch ticket is a sub-issue of its item ticket.** Create it when the branch starts, or earlier when the
   branch is planned ahead (`status:planned` or `status:blocked`). A merged branch closes its ticket; the item ticket
   closes as completed when its last branch merges and the item needs no more.
-- **List each branch in its ticket** (owner, 2026-12-02). When you create a branch, add its name to the description of
+- **List each branch in its ticket.** When you create a branch, add its name to the description of
   the ticket it works on (the branch ticket, or the bug or other ticket), as a bullet under a last section
   `## Branches`. Do this before the first push, so that a branch with no pull request yet is still found from its
   ticket. When a branch is dropped or deleted unmerged, strike its bullet through (`- ~~name~~ (dropped)`) and keep
   it, so that a branch kept locally can still be found.
-- **Lists in ticket and pull request bodies are bulleted lists** (owner, 2026-12-02): one item per bullet, not a
-  comma-separated line.
+- **Lists in ticket and pull request bodies are bulleted lists:** one item per bullet, not a comma-separated line.
 - **Dropped:** close the branch or item ticket as not planned with `status:dropped`, close its pull request, and give
   the reason in a ticket comment. Move unfinished work of a dropped branch into the item ticket's goal, or into a new
   ticket.
@@ -106,8 +104,8 @@ Two more labels can go on any kind of ticket (owner, 2026-11-30):
 
 - **Any session files a ticket at once**, also from a branch: a ticket cannot conflict with another branch. An idea
   or a bug outside the branch scope becomes a ticket (a new item, or a bug, `bugs.md`), not a note.
-- **One parent issue per kind of bug, one sub-issue per stage** (owner, 2026-12-01). A bug kind that shows up in
-  many stages (for example visible background switches, #425) has one parent issue. Each sub-issue covers one whole
+- **One parent issue per kind of bug, one sub-issue per stage.** A bug kind that shows up in many stages (for
+  example visible background switches) has one parent issue. Each sub-issue covers one whole
   stage and fixes every case of that kind there. A new case goes into its stage's sub-issue as a comment; make a new
   sub-issue only for a stage that has none yet.
 
@@ -127,8 +125,8 @@ gh api $R/issues/<n> -X PATCH -f state=closed -f state_reason=completed   # or n
 gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=true -F body=@pr.md
 ```
 
-- **Send a body file and labels as JSON** (2026-11-30, tickets #403 and #404). `-f body=@file` sends the path as the
-  text, and `-f 'labels[]=...'` next to `-F body=@file` attached no labels. Build the request with `jq --rawfile` and
+- **Send a body file and labels as JSON.** `-f body=@file` sends the path as the text, and `-f 'labels[]=...'` next
+  to `-F body=@file` attaches no labels. Build the request with `jq --rawfile` and
   `--input -` as above, then check the created ticket: its body starts with the text, and it has its labels.
 
 ## Pull requests
@@ -141,8 +139,7 @@ gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=tr
 - The first line of the body links the ticket: `Closes #<branch or bug ticket>`. A pull request of an item that has
   no branch ticket uses `Part of #<item ticket>`. GitHub closes the ticket only when the pull request merges into
   `master`; for a merge into a parent branch, close the ticket in the same step.
-- The rest of the body follows the template below, and nothing more (owner, 2026-11-30: PR bodies were long reports).
-  Keep it very concise: a few lines per section, one line per play check. Review findings and process notes go in a
+- The rest of the body follows the template below, and nothing more. Keep it very concise: a few lines per section, one line per play check. Review findings and process notes go in a
   PR comment or in `temp/<branch>/`, not in the body. Update the body when the fix, the tests or the play checks
   change.
 
@@ -151,7 +148,7 @@ gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=tr
   | `## Problem` | What is wrong or missing, as the player or the developer sees it. |
   | `## Fix` | What the branch changed to solve it, and why it was done this way (the owner decisions and the options not taken, one line each). |
   | `## Tests` | An overview of what the automated tests cover (the new or changed test classes), and the CI result. |
-  | `## Play checks` | One command per check, each followed by what it covers. No worktree `cd`. A branch with no play check says so and why. Each `--room` holds a player spawn: check the TMX by script first (`gameplay.md`; owner accepted the recommendation, 2026-11-30, PR #413). |
+  | `## Play checks` | One command per check, each followed by what it covers. No worktree `cd`. A branch with no play check says so and why. Each `--room` holds a player spawn: check the TMX by script first (`gameplay.md`). |
 
   Example:
 
@@ -184,7 +181,7 @@ gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=tr
 - When the work is ready for the owner, do the review before the play test (`gameplay.md`), mark the pull request
   ready for review (`POST .../pulls/<n>/ccr/ready_for_review` in cloud sessions; the workflow then sets its tickets
   to `status:review`), and give the link with the play checks. The owner reviews the diff in the pull request at
-  the same time as the play test (owner, 2026-11-28).
+  the same time as the play test.
 - **Review rounds.** The owner comments on the pull request. Read the comments with
   `gh api $R/pulls/<n>/comments`, `.../issues/<n>/comments` and `.../pulls/<n>/reviews` (threads in cloud sessions:
   `GET .../pulls/<n>/ccr/review_threads`). Fix them in new commits on the branch and push: the pull request keeps the
@@ -193,17 +190,17 @@ gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=tr
   checks.
 - While the review is open, give the pull request link again at the end of each message that reports changes, fixes
   or a review result, so that the owner does not have to scroll back for it.
-- Review comments from Claude itself go in the pull request only when the owner asks for them.
+- Review comments from the agent itself go in the pull request only when the owner asks for them.
 
 ## Merge
 
 1. **Approval.** The owner's report that the play test passed with no other request, remark or question is the
-   approval to merge (owner, 2026-11-06); an approving review is also the approval. Do not ask "may I merge?". Do not
+   approval to merge; an approving review is also the approval. Do not ask "may I merge?". Do not
    merge when the owner reports a problem, asks for a change or asks a question, while a review thread is open, or
    while the branch has unpushed fixes. The approval covers only the branch that the owner tested. Merge one branch
    at a time.
 2. **Compare with the target.** If the target changed since the branch last took it in, run
-   `git diff --stat <branch>...master`. `master` is protected (owner, 2026-12-02): a pull request merges only when
+   `git diff --stat <branch>...master`. `master` is protected: a pull request merges only when
    it is up to date with `master` and the CI checks `gradle`, `utils-pytest` and `utils-node` pass. So merge `master`
    into the branch in its worktree, push, and wait for CI. If the new changes touch the same files or systems as the
    branch, also run the automated checks locally and tell the owner the result.
@@ -215,15 +212,15 @@ gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=tr
      when a conflict is substantial (both sides change the same logic, the result needs a design choice, or it can
      change gameplay), when the checks fail after the resolution, or when another active branch can conflict with
      this merge or depends on behavior that it changes.
-4. **Squash merge** (owner, 2026-11-30): every pull request merges as one squash commit, also when the owner merges
-   it on the GitHub page ("Squash and merge"). The one exception is the merge of an item's parent branch into
-   `master`, which uses a merge commit (`git.md`, "Parent branches"). Rebase merge is off. Merge with the pull request's squash merge, not
-   a local `git merge --squash`, so that GitHub records the pull request as merged and closes its ticket:
+4. **Squash merge:** every pull request merges as one squash commit, also when the owner merges it on the GitHub page
+   ("Squash and merge"). The one exception is the merge of an item's parent branch into `master`, which uses a merge
+   commit (`git.md`, "Parent branches"). Rebase merge is off. Merge with the pull request's squash merge, not a local
+   `git merge --squash`, so that GitHub records the pull request as merged and closes its ticket:
    `gh api $R/pulls/<n>/merge -X PUT -f merge_method=squash -f commit_title='<branch goal> (#<n>)' -f commit_message=@msg.txt`.
    The commit message lists the main changes.
 5. **Update the main checkout** and nothing more:
    `git fetch --depth=50 origin master && git merge --ff-only origin/master` (no depth in a full clone). Do not run
-   the build or the tests on `master`: CI on the `master` push runs them (owner, 2026-12-02, #436). If that CI run
+   the build or the tests on `master`: CI on the `master` push runs them. If that CI run
    fails, fix `master` at once, before any other merge.
 6. **`.git-blame-ignore-revs`:** if the branch has a mechanical commit that the file lists (for example a rename),
    replace its branch SHA with the SHA of the squash commit, in a separate commit on `master`. Branch SHAs do not

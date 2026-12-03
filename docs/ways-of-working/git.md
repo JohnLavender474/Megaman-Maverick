@@ -8,23 +8,21 @@ Read this file before you commit, start or merge a branch, run Gradle or stop a 
 - **The main checkout is shared.** All sessions that work on `master` use the same index there, and a plain
   `git commit` takes what another session staged. Before a merge or a commit in the main checkout, run
   `git status --short`. If a change is staged or modified that is not yours, commit it to `master` in its own
-  commit first (by its paths), and then continue (owner, 2026-11-23). Stop and ask the owner only when the change
-  conflicts with your merge or commit: it touches the same files, it does not compile, or it looks like half-done
-  work of another session. Commit with explicit paths where you can, and check `git show --stat HEAD` after the
-  commit.
-- **Do not wait for other sessions; tell the owner** (owner, 2026-11-23, after `183b`: a wait loop on another
-  session's Gradle run matched its own shell and hung for over 20 minutes). Never write a loop, a background wait or
-  a poll that waits for another session's process (Gradle, a test JVM, a shell) to end. When you cannot run the build
-  or the tests now (another session runs Gradle in the same checkout, memory is too low, or a run fails for a reason
-  outside your change, for example `NoClassDefFoundError` from a parallel build), stop and tell the owner: which
-  check, why it cannot run, and what is still open. The owner keeps track and says when to retry.
-- **No waiters** (owner, 2026-12-02, #443: a subagent's `Monitor` on `tail -F` of its build log never ended, and
-  the agent showed "waiting on one monitor" for hours after its report). Never start a command whose only job is to
-  wait: no `Monitor`, no `tail -f` or `tail -F`, no `until`/`while ... sleep` loop, no `pgrep` poll, no `wait` on a
-  process, no loop around `gh run watch`, `gh run list` or `gh pr checks`. In their place:
+  commit first (by its paths), and then continue. Stop and ask the owner only when the change conflicts with your
+  merge or commit: it touches the same files, it does not compile, or it looks like half-done work of another
+  session. Commit with explicit paths where you can, and check `git show --stat HEAD` after the commit.
+- **Do not wait for other sessions; tell the owner.** A wait on another session's process can match your own shell
+  and never end. Never write a loop, a background wait or a poll that waits for another session's process (Gradle, a
+  test JVM, a shell) to end. When you cannot run the build or the tests now (another session runs Gradle in the same
+  checkout, memory is too low, or a run fails for a reason outside your change, for example `NoClassDefFoundError`
+  from a parallel build), stop and tell the owner: which check, why it cannot run, and what is still open. The owner
+  keeps track and says when to retry.
+- **No waiters.** A command whose only job is to wait can run for hours after the work ends. Never start one: no
+  `Monitor`, no `tail -f` or `tail -F`, no `until`/`while ... sleep` loop, no `pgrep` poll, no `wait` on a process,
+  no loop around `gh run watch`, `gh run list` or `gh pr checks`. In their place:
   - A command of up to 10 minutes runs in the foreground with a `timeout`.
-  - A longer command (for example Gradle) runs itself with `run_in_background`. The harness notifies when it exits.
-    Read the log only after the notification.
+  - A longer command (for example Gradle) runs in the background through the agent's background-run feature, which
+    notifies when it exits. Read the log only after the notification.
   - The CI of a pull request or a commit: `utils/github_board/run.sh ci-wait <pr|sha>` in the background. It is the
     one permitted wait, because it always ends by itself (`--timeout`, exit 3).
   - A subagent stops each background command that it started before its final report. A brief for a subagent that
@@ -34,11 +32,11 @@ Read this file before you commit, start or merge a branch, run Gradle or stop a 
   `pgrep -f`.
 - **Select a process by its PID.** Several sessions run Gradle at once on this machine. List the candidates with
   the PID, the age (`etimes`), the working folder (`readlink /proc/<pid>/cwd`) and the parent, keep only those whose
-  folder is your worktree, and act on those PIDs. Never use `pkill -f <name>`, and never take `pgrep ... | head -1`
-  as yours. (A `pkill -f` on 2026-11-11 stopped the test JVMs of other sessions.) A `pgrep -f` pattern also matches
-  the shell whose command line holds it. A Gradle daemon's folder is `~/.gradle/daemon/<version>`, not the worktree.
-- **Mutation checks: few, batched runs** (owner, 2026-11-16). A mutation check shows that a new test fails when its
-  rule breaks. Each run recompiles `engine`, so the cost is the number of Gradle runs, not the number of tests:
+  folder is your worktree, and act on those PIDs. Never use `pkill -f <name>`: it stops the processes of other
+  sessions. Never take `pgrep ... | head -1` as yours. A `pgrep -f` pattern also matches the shell whose command line
+  holds it. A Gradle daemon's folder is `~/.gradle/daemon/<version>`, not the worktree.
+- **Mutation checks: few, batched runs.** A mutation check shows that a new test fails when its rule breaks. Each run
+  recompiles `engine`, so the cost is the number of Gradle runs, not the number of tests:
   - Scope: one mutation per rule (or per group of asserts on one rule), only for new or changed rules. Rules that a
     move keeps "rule for rule" are covered by the tests written on the old code; a move needs no new mutations.
   - Batch: put 3 to 6 independent mutations in one run. Each mutation breaks a different rule, and the failing case
@@ -53,16 +51,16 @@ Read this file before you commit, start or merge a branch, run Gradle or stop a 
 
 ## Branches
 
-The worktree rules are in the root `CLAUDE.md` ("Branches"). Merges are in `tickets.md` ("Merge").
+The worktree rules are in the root `AGENTS.md` ("Branches"). Merges are in `tickets.md` ("Merge").
 
 - **Names.** A branch of an item has the item ID plus a letter (`001a`, `001b`, ...) and is named
   `mega-refactor-<id><letter>-<slug>`, for example `mega-refactor-001a-package-rename`. A fix cut from an item's
-  parent branch is `mega-refactor-<id>-fix-<slug>`, with no letter, and merges back into the parent (owner,
-  2026-10-31). A bug fix is `fix/<slug>` (`bugs.md`).
+  parent branch is `mega-refactor-<id>-fix-<slug>`, with no letter, and merges back into the parent. A bug fix is
+  `fix/<slug>` (`bugs.md`).
 - **Branch start.** Set the branch ticket to `status:active` (and the item ticket, if this is its first branch).
   Create the worktree from `master`, or from the parent branch when the item has one. Add the branch name to the
-  ticket's `## Branches` list (`tickets.md`, "List each branch in its ticket"). After the first push, open
-  the draft pull request (`tickets.md`).
+  ticket's `## Branches` list (`tickets.md`, "List each branch in its ticket"). After the first push, open the draft
+  pull request (`tickets.md`).
 - **Item start: merge target.** Before the first branch of an item starts, offer the owner a choice, with a
   recommendation, and write the answer in the item ticket's goal:
   - directly into `master`, each branch on its own: recommend it for a small item, or one whose branches are each
@@ -79,8 +77,8 @@ The worktree rules are in the root `CLAUDE.md` ("Branches"). Merges are in `tick
   owner asks for (for example a wrong name, a misleading message or a missing test in code that a branch just
   merged). It must not change gameplay or belong to an active branch. It is one commit whose message says that it is
   a direct change to `master`, what it changes and why it did not go through a branch. It passes the build and the
-  tests before the commit. A change to code comments only needs no build and no tests (owner, 2026-11-23). Anything
-  larger is a ticket and a branch.
+  tests before the commit. A change to code comments only needs no build and no tests. Anything larger is a ticket
+  and a branch.
 
 ## Parent branches
 

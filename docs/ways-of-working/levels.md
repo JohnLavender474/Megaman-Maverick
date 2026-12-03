@@ -31,7 +31,7 @@ Read this file before you draft or edit a level or a test map (TMX), or an entit
 - **Split a layer by purpose.** When objects of one builder serve different purposes, put each group in its own
   layer with the builder's prefix (`blocks_*`, `specials_*`), so that the owner can hide or show one group in Tiled.
   For example, the `EventTrigger` objects that show or hide backgrounds go in `specials_backgrounds`, not in
-  `specials` (owner, 2026-11-29, branch `077i`, `ReactorMan_v3.tmx`). Only a builder in `MULTI_LAYER_KEYS` of
+  `specials` (as in `ReactorMan_v3.tmx`). Only a builder in `MULTI_LAYER_KEYS` of
   `MegaMapLayerBuilders.kt` reads prefixed layers; add a builder there before you split its layer.
 - **Hide each background change.** A background change (the `show_backgrounds` and `hide_backgrounds`
   `EventTrigger` objects) switches the whole background layer at once, when the room event fires (by default
@@ -39,7 +39,7 @@ Read this file before you draft or edit a level or a test map (TMX), or an entit
   where opaque tiles cover the whole view before, during and after the pan, for example a pan through a solid wall or
   a closed shaft. Room 3 to room 4 of `ReactorMan_v3.tmx` does this. When no transition hides the change, paint
   covering tiles there, or move the change to another transition. Check by script that no view cell of the pan is
-  free of tiles (owner, 2026-11-29, branch `077i`: room 7 to 8, 10 to 11 and room 14 of Reactor Man showed the switch).
+  free of tiles.
 - **The tiles agree with the goal.** The tiles show the same shape as the blocks, and the look that the task is
   about. A plain square tile on a block that is not a rectangle (a polygon, a slope) is wrong: the room looks flat,
   and a check of that shape cannot be done by eye.
@@ -51,21 +51,19 @@ Read this file before you draft or edit a level or a test map (TMX), or an entit
   - After you paint, render the tiles with the block outlines over them to a PNG in `temp/`, look at it, and fix
     each cell where the art and the block do not agree.
 
-  Example (owner, 2026-11-23, branch `182a`): the polygon ceilings of `RefactorTest182` were painted with the flat
-  tile 175. The check was about the V-point crystal ceilings of the Precious Woman stage, so the room showed a flat
-  ceiling and the owner could not see the V points.
+  Example: polygon ceilings painted with a flat tile show a flat ceiling, so a check of the V-point crystal ceilings
+  of the Precious Woman stage cannot show the V points.
 - **Only spawn `0` near the world origin.** At level start the camera is near the world origin (the bottom-left
-  corner of the map), and a player spawn that overlaps that first view takes the place of the `--room` spawn (bug
-  #389). `--room` drops only the spawns whose names
-  sort before its start spawn, so a spawn `0` near the origin is harmless. Until that issue is closed, a spawn whose
+  corner of the map), and a player spawn that overlaps that first view takes the place of the `--room` spawn (an
+  open bug). `--room` drops only the spawns whose names sort before its start spawn, so a spawn `0` near the origin
+  is harmless. Until that bug is fixed, a spawn whose
   bottom is less than 8 tiles above the bottom edge of the map and less than 16 tiles from its left edge must be spawn
   `0`. Otherwise leave empty rows at the bottom, or move that room. Check it with a script before you hand over the
   checks, and give the same rule to a subagent that builds the map.
 
-  Example (owner, 2026-11-23, branch `182a`): room `rect_ceiling` was the bottom room of `RefactorTest182`, and its
-  spawn was 7 tiles above the map bottom. Checks 1 to 5 all started in `rect_ceiling`, and the owner tested the wrong
-  room twice.
-- **Polygon ceilings (`CeilingPolygonBlock`) are for ceilings only** (owner, 2026-11-23, item `182`).
+  Example: when the bottom room of a test map has its spawn 7 tiles above the map bottom, every check starts in that
+  room, whatever `--room` says.
+- **Polygon ceilings (`CeilingPolygonBlock`) are for ceilings only.**
   - Draw each one as an unrotated convex polygon with each edge flat or at 45 degrees; the block throws at spawn
     otherwise. A saw-tooth is several objects.
   - Keep enough clearance under each polygon: a grounded body that walks into a face is only pushed sideways out
@@ -82,9 +80,8 @@ Read this file before you draft or edit a level or a test map (TMX), or an entit
   marker objects. A value that is not a place in the room, for example a speed, a time or a size of the entity
   itself, stays in code.
 
-  Example: `TimberWoman` reads its `ground` and `wall_*` references. In branch `077a` (owner, 2026-11-14), the arena
-  of `BigAssMaverickRobot` changed from offsets to the landing point to `ground`, `left_wall` and `right_wall`
-  references to the floor and wall blocks of the boss room.
+  Example: `TimberWoman` reads its `ground` and `wall_*` references, and `BigAssMaverickRobot` reads its arena from
+  `ground`, `left_wall` and `right_wall` references to the floor and wall blocks of the boss room.
 - **A gauntlet wave holds only enemies that can die.** A `GauntletMaster` wave ends only when all its enemies are
   destroyed, so an enemy that cannot take damage locks the player in the room. Before you put an enemy in a wave,
   read its class: look for `invincible` (for example `SpringHead`) and other no-damage logic such as a permanent
@@ -97,8 +94,8 @@ Read this file before you draft or edit a level or a test map (TMX), or an entit
   (16 tiles) plus a margin of about 8 tiles from that wall: the owner walks to the wall, the enemy goes off camera,
   and walking back respawns it. Say it in the check: "walk to the left wall and back to respawn the enemies".
 
-  Example (owner, 2026-11-18, branch `079a`): `RefactorTest079` room `charged_stagger` became 40 tiles wide, with the
-  `Met`s 26 and 30 tiles from the left wall, so the charged-shot stun can be tried many times.
-- **A level for co-op has no `UP` or `DOWN` gate.** Use `LEFT` and `RIGHT` gates only. In co-op, vertical gates are not
-  yet as the owner wants (owner, 2026-11-18, branch `047k`; `TODO` at `Gate`). This rule ends when item `170` is
-  done. Existing single-player levels keep their vertical gates.
+  Example: `RefactorTest079` room `charged_stagger` is 40 tiles wide, with the `Met`s 26 and 30 tiles from the left
+  wall, so the charged-shot stun can be tried many times.
+- **A level for co-op has no `UP` or `DOWN` gate.** Use `LEFT` and `RIGHT` gates only: vertical gates do not work
+  correctly in co-op yet (see the `TODO` at `Gate`). This rule ends when that `TODO` is closed. Existing
+  single-player levels keep their vertical gates.
