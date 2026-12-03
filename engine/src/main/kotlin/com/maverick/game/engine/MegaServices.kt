@@ -16,6 +16,7 @@ import com.maverick.game.engine.assets.GameAssets
 import com.maverick.game.engine.audio.MegaAudioManager
 import com.maverick.game.engine.damage.SizeDamageTable
 import com.maverick.game.engine.entities.EntityClassResolver
+import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.entities.contracts.AbstractEnemy
 import com.maverick.game.engine.entities.items.ItemDef
 import com.maverick.game.engine.levels.LevelState
@@ -54,4 +55,7 @@ class MegaServices(
 
     val enemyItemDrops = Array<GamePair<ItemDef, (AbstractEnemy) -> Number>>()
         .also { titleEntityRules.addEnemyItemDrops(it) }
+
+    val enemyItemDropVetoes = Array<(AbstractEnemy, IGameEntity?) -> Boolean>()
+        .also { titleEntityRules.addEnemyItemDropVetoes(it) }
 }

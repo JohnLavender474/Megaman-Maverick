@@ -35,7 +35,6 @@ import com.maverick.game.engine.assets.TextureAsset
 import com.maverick.game.engine.entities.EntityType
 import com.maverick.game.engine.entities.blocks.Block
 import com.maverick.game.engine.entities.contracts.AbstractEnemy
-import com.maverick.game.engine.entities.contracts.ISuppressesEnemyItemDrop
 import com.maverick.game.engine.entities.depleteHealth
 import com.maverick.game.engine.entities.feetFixture
 import com.maverick.game.engine.entities.utils.getGameCameraCullingLogic
@@ -46,8 +45,7 @@ import com.maverick.game.engine.utils.misc.HeadUtils
 import com.maverick.game.engine.world.body.*
 import kotlin.math.abs
 
-class CartV2(services: MegaServices) : Block(services), ISpritesEntity, IAnimatedEntity, IFaceable,
-    ISuppressesEnemyItemDrop {
+class CartV2(services: MegaServices) : Block(services), ISpritesEntity, IAnimatedEntity, IFaceable {
 
     companion object {
         const val TAG = "CartV2"

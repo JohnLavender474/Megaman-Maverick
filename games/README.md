@@ -93,6 +93,7 @@ real list of members. `engine/.../titles/README.md` says when the host reads eac
 | Entities (`ITitleEntityRules`) | `addEnemyDamage` | The damage that the title's damagers do to one shared enemy with its own damage table (for example `Junkroid`) |
 | Entities (`ITitleEntityRules`) | `addSizeDamage` | The damage that the title's damagers do to each target size |
 | Entities (`ITitleEntityRules`) | `addEnemyItemDrops` | The item defs that an `AbstractEnemy` can drop at death, each with its chance |
+| Entities (`ITitleEntityRules`) | `addEnemyItemDropVetoes` | The rules that stop the item drop of a dead `AbstractEnemy` (for example Maverick: a death in sand, a cart kill) |
 | Assets | `assets` | The game's asset enums (`TitleAssets`: textures, sounds, music), loaded at start next to the shared enums |
 | Fights | `stageBossFightMusic` | The fight music of each stage boss tag (`null`: keep the level music) |
 | Fights | `finalBossFightMusic` | The music of each final boss tag |
@@ -200,8 +201,8 @@ for each file: copy its file and change the names.
     name itself, throws `MissingFightPlanException`.
 14. **Entity rules.** Add the damage of the game's entities to a player in `addPlayerDamage`, and the damage of its
     damagers to a boss in `addBossDamage`, to a shared enemy in `addEnemyDamage` and to each size in
-    `addSizeDamage`. Add the game's enemy drops in `addEnemyItemDrops`. Leave each one empty when the game has no
-    entries.
+    `addSizeDamage`. Add the game's enemy drops in `addEnemyItemDrops`, and the rules that stop a drop in
+    `addEnemyItemDropVetoes`. Leave each one empty when the game has no entries.
 15. **Tests.** In `example-core`, add `src/test/kotlin/.../entities/ExampleEntityClassScan.kt` with an
     `EntityClassScan` of the game root, and a constructor test that runs `entityConstructorsSpec(scan)`. Add
     `src/smokeTest/kotlin/.../smoketests/ExampleEntityInitSmokeTest.kt` that runs `entityInitSmokeSpec(scan)`, and

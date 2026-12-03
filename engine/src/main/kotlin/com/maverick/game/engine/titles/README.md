@@ -46,6 +46,7 @@ flowchart TD
 | `addEnemyDamage` | each shared enemy with its own damage table (`Junkroid`, `HoverGunner`), at construction: the title adds its damagers to that table |
 | `addSizeDamage` | `MegaServices`, once per session (`sizeDamage`, a `SizeDamageTable`): the title adds its damagers to the shared table of each target size, which `SelfSizeDamageNegotiator` and `StandardDamageNegotiator` read; a damager in no table does 0 |
 | `addEnemyItemDrops` | `MegaServices`, once per session (`enemyItemDrops`): the item defs that an `AbstractEnemy` can drop at death, each with its chance; the list is shuffled in place before each drop |
+| `addEnemyItemDropVetoes` | `MegaServices`, once per session (`enemyItemDropVetoes`): the rules that stop the item drop of a dead `AbstractEnemy` (the death still disintegrates it); each rule gets the enemy and its killer (`null` unless the killer recorded itself); the enemy asks them when its destroy is queued and again at its destroy, and one `true` stops the drop |
 | `screenFactories` | `postCreate()`, after the core screens: one screen per key, in map order |
 | `launchScreensThatNeedALevel` | the launch check: `--screen` with one of these keys needs `--level` |
 | `screenOnGameComplete` | the level screen, on `GAME_COMPLETE` |

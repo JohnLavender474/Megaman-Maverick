@@ -1,4 +1,4 @@
-package com.maverick.game.engine.entities.special
+package com.megaman.maverick.game.entities.special
 
 import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
@@ -23,10 +23,12 @@ import com.maverick.game.engine.MegaServices
 import com.maverick.game.engine.entities.EntityType
 import com.maverick.game.engine.entities.MegaEntityFactory
 import com.maverick.game.engine.entities.MegaGameEntities
+import com.maverick.game.engine.entities.special.CartV2
 import com.maverick.game.engine.entities.explosions.Disintegration
 import com.maverick.game.engine.entities.contracts.AbstractEnemy
 import com.maverick.game.engine.entities.contracts.EnemyDeathOutcome
 import com.maverick.game.engine.testServices
+import com.megaman.maverick.game.titles.MaverickTitle
 import com.maverick.game.engine.world.body.BodyComponentCreator
 import com.maverick.game.engine.world.body.FixtureType
 import com.maverick.game.engine.world.body.Receivers
@@ -69,7 +71,7 @@ class CartV2EnemyKillTest : DescribeSpec({
 
     beforeEach {
         engine = GameEngine(Array<GameSystem>())
-        services = testServices(engine = engine)
+        services = testServices(engine = engine, titleEntityRules = MaverickTitle)
         val atlas = mockk<TextureAtlas>()
         every { atlas.findRegion(any()) } returns AtlasRegion(mockk<Texture>(relaxed = true), 0, 0, 64, 64)
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
