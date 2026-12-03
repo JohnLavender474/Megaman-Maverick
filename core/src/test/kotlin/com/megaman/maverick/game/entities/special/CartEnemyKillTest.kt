@@ -49,11 +49,11 @@ private class CartTestEnemy(services: MegaServices) : AbstractEnemy(services) {
     override fun defineSpritesComponent() = SpritesComponent()
 }
 
-class CartV2EnemyKillTest : DescribeSpec({
+class CartEnemyKillTest : DescribeSpec({
 
     lateinit var engine: GameEngine
     lateinit var services: MegaServices
-    lateinit var cart: CartV2
+    lateinit var cart: Cart
     lateinit var enemy: CartTestEnemy
 
     fun cartSideFixture(): IFixture {
@@ -75,7 +75,7 @@ class CartV2EnemyKillTest : DescribeSpec({
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         MegaEntityFactory.init(services)
 
-        cart = CartV2(services)
+        cart = Cart(services)
         cart.spawn(
             props(
                 ConstKeys.BOUNDS pairTo GameRectangle(0f, 0f, 2f * PPM, PPM),
@@ -93,7 +93,7 @@ class CartV2EnemyKillTest : DescribeSpec({
         MegaEntityFactory.reset()
     }
 
-    describe("an enemy that a CartV2 hits") {
+    describe("an enemy that a Cart hits") {
         it("dies and disintegrates with no item drop when the cart moves") {
             hitByBody(velocityX = 4f * PPM)
 

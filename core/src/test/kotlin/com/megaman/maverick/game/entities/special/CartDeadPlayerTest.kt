@@ -58,7 +58,7 @@ private class CartRig(slots: Int) {
         )
     })
     val services = testServices(engine = engine, players = players, gravity = gravity)
-    val cart: CartV2
+    val cart: Cart
 
     init {
         val atlas = mockk<TextureAtlas>()
@@ -66,7 +66,7 @@ private class CartRig(slots: Int) {
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
 
         Block(services).spawn(props(ConstKeys.BOUNDS pairTo GameRectangle(-10f * PPM, -PPM, 40f * PPM, PPM)))
-        cart = CartV2(services)
+        cart = Cart(services)
         cart.spawn(
             props(
                 ConstKeys.BOUNDS pairTo GameRectangle(2f * PPM, 0f, 2f * PPM, PPM),
@@ -102,9 +102,9 @@ private class CartRig(slots: Int) {
     }
 }
 
-class CartV2DeadPlayerTest : DescribeSpec({
+class CartDeadPlayerTest : DescribeSpec({
 
-    describe("a CartV2 with a player's feet on it") {
+    describe("a Cart with a player's feet on it") {
         it("moves while that player lives") {
             val rig = CartRig(2)
             rig.player(0, onCart = false)

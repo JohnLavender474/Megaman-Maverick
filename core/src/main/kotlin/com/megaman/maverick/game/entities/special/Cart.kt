@@ -46,11 +46,11 @@ import com.megaman.maverick.game.utils.misc.HeadUtils
 import com.megaman.maverick.game.world.body.*
 import kotlin.math.abs
 
-class CartV2(services: MegaServices) : Block(services), ISpritesEntity, IAnimatedEntity, IFaceable,
+class Cart(services: MegaServices) : Block(services), ISpritesEntity, IAnimatedEntity, IFaceable,
     ISuppressesEnemyItemDrop {
 
     companion object {
-        const val TAG = "CartV2"
+        const val TAG = "Cart"
 
         private const val GRAVITY = -22.5f
 
