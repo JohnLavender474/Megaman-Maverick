@@ -7,9 +7,10 @@ const val SOUND_ASSET_PREFIX = "sounds/"
 
 enum class SoundAsset(
     src: String,
-    override val seconds: Float,
-    override val defaultAllowOverlap: Boolean = false
-) : ISoundAsset {
+    val seconds: Float,
+    val defaultAllowOverlap: Boolean = false,
+    val volume: Float = 1f
+) : IAsset {
     LIFE_SOUND("1up.ogg", 1f),
     DINK_SOUND("dink.ogg", 0.05f),
     ERROR_SOUND("error.ogg", 0.3f),
@@ -90,7 +91,7 @@ enum class SoundAsset(
     DIG_SOUND("dig.ogg", 0.25f),
     JET_SOUND("jet.ogg", 1f),
     LASER_BEAM_SOUND("laser_beam.ogg", 1f),
-    LASER_LOOP_SOUND("laser_loop.ogg", 0.4f),
+    LASER_LOOP_SOUND("laser_loop.ogg", 0.4f, volume = 0.5f),
     PINK_BLOCK_EXPLODE_SOUND("pink_block_explode.ogg", 0.75f),
     SMB3_BUMP_SOUND("smb3_bump.ogg", 0.2f),
     SMB3_KICK_SOUND("smb3_kick.ogg", 0.2f),

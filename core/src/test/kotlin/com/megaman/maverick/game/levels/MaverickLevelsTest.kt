@@ -1,6 +1,5 @@
 package com.megaman.maverick.game.levels
 
-import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.state.GameState
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
@@ -28,13 +27,9 @@ class MaverickLevelsTest : DescribeSpec({
         }
 
         it("gives the levels of a type in the list order") {
-            MaverickLevels.ofType(MaverickLevelTypes.WILY_LEVEL).toList() shouldBe listOf(
+            MaverickLevels.ofType(LevelType.WILY_LEVEL).toList() shouldBe listOf(
                 MaverickLevels.WILY_STAGE_1, MaverickLevels.WILY_STAGE_2, MaverickLevels.WILY_STAGE_3
             )
-        }
-
-        it("rejects a type with no levels") {
-            shouldThrow<IllegalArgumentException> { MaverickLevels.ofType("NO_SUCH_TYPE") }
         }
     }
 
@@ -46,13 +41,13 @@ class MaverickLevelsTest : DescribeSpec({
 
     describe("the next Wily stage") {
         it("is none until every robot master level is completed") {
-            val state = GameState(MaverickLevelRegistry)
+            val state = GameState()
             state.getNextWilyStage() shouldBe null
         }
 
         it("is the first Wily stage that is not completed") {
-            val state = GameState(MaverickLevelRegistry)
-            MaverickLevels.ofType(MaverickLevelTypes.ROBOT_MASTER_LEVEL).forEach { state.addLevelCompleted(it) }
+            val state = GameState()
+            MaverickLevels.ofType(LevelType.ROBOT_MASTER_LEVEL).forEach { state.addLevelCompleted(it) }
             state.allRobotMasterLevelsCompleted() shouldBe true
             state.getNextWilyStage() shouldBe MaverickLevels.WILY_STAGE_1
             state.addLevelCompleted(MaverickLevels.WILY_STAGE_1)
@@ -60,14 +55,13 @@ class MaverickLevelsTest : DescribeSpec({
         }
     }
 
-    describe("the Maverick title") {
-        it("reads the level types of its levels") {
-            MaverickLevelRegistry.isExtraLevel(MaverickLevels.GAUNTLET_1) shouldBe true
-            MaverickLevelRegistry.isExtraLevel(MaverickLevels.X6_INTRO) shouldBe true
-            MaverickLevelRegistry.isExtraLevel(MaverickLevels.MOON_MAN) shouldBe false
-            MaverickLevelRegistry.isTestLevel(MaverickLevels.TEST_1) shouldBe true
-            MaverickLevelRegistry.usesMarioRules(MaverickLevels.SMB3_1) shouldBe true
-            MaverickLevelRegistry.usesMarioRules(MaverickLevels.DESERT_MAN) shouldBe false
+    describe("the level types") {
+        it("mark the extra, test and Mario levels") {
+            MaverickLevels.GAUNTLET_1.type shouldBe LevelType.EXTRA_LEVEL
+            MaverickLevels.X6_INTRO.type shouldBe LevelType.EXTRA_LEVEL
+            MaverickLevels.MOON_MAN.type shouldBe LevelType.ROBOT_MASTER_LEVEL
+            MaverickLevels.TEST_1.type shouldBe LevelType.TEST_LEVEL
+            MaverickLevels.SMB3_1.type shouldBe LevelType.MARIO_LEVEL
         }
     }
 })

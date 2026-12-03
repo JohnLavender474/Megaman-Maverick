@@ -11,7 +11,6 @@ import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.levels.LevelState
-import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.mockk
@@ -33,7 +32,7 @@ class LevelBoundsTest : DescribeSpec({
 
     beforeEach {
         entity = BoundedEntity()
-        levelState = LevelState(MaverickLevelRegistry)
+        levelState = LevelState()
 
         val map = TiledMap()
         map.properties.put(ConstKeys.WIDTH, 10)

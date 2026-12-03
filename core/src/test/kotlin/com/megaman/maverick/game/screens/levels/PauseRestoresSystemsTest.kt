@@ -20,7 +20,6 @@ import com.megaman.maverick.game.entities.megaman.constants.MegaHealthTank
 import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.translateHealth
-import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.screens.levels.stats.PlayerStatsHandler
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.testServices
@@ -39,7 +38,7 @@ private class PauseRig {
     val groups = GroupsSystem()
     val systems = Array<GameSystem>().apply { addAll(controller, behaviors, motion, updatables, sprites, groups) }
 
-    val state = GameState(MaverickLevelRegistry)
+    val state = GameState()
     val megaman: Megaman
     val handler: LevelStateHandler
     val stats: PlayerStatsHandler
