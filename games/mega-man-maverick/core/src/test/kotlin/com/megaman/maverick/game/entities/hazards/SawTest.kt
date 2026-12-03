@@ -13,11 +13,11 @@ import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.motion.MotionComponent
 import com.maverick.game.engine.motion.Pendulum
 import com.maverick.game.engine.motion.RotatingLine
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.screens.levels.spawns.SpawnType
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.screens.levels.spawns.SpawnType
+import com.maverick.game.engine.testServices
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldBeNull

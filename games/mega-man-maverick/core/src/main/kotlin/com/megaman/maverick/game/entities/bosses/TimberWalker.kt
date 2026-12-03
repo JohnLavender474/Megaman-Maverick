@@ -36,35 +36,36 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.timberwalker.PxBox
 import com.megaman.maverick.game.entities.bosses.timberwalker.TimberWalkerAnchors
 import com.megaman.maverick.game.entities.bosses.timberwalker.TimberWalkerAnimDef
 import com.megaman.maverick.game.entities.bosses.timberwalker.TimberWalkerFrames
-import com.megaman.maverick.game.entities.contracts.AbstractBoss
-import com.megaman.maverick.game.entities.contracts.IProjectileEntity
-import com.megaman.maverick.game.entities.contracts.targetPlayer
-import com.megaman.maverick.game.entities.projectiles.ChargedShot
+import com.maverick.game.engine.entities.contracts.AbstractBoss
+import com.maverick.game.engine.entities.contracts.IProjectileEntity
+import com.maverick.game.engine.entities.contracts.targetPlayer
+import com.maverick.game.engine.entities.projectiles.ChargedShot
 import com.megaman.maverick.game.entities.projectiles.TimberWalkerChipWave
 import com.megaman.maverick.game.entities.projectiles.TimberWalkerLog
-import com.megaman.maverick.game.entities.state.BossPhase
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.locks.MegaLockGroup
-import com.megaman.maverick.game.locks.MegaLockReason
-import com.megaman.maverick.game.players.rootPlayer
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.world.body.BodyComponentCreator
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.Receivers
-import com.megaman.maverick.game.world.body.getBounds
-import com.megaman.maverick.game.world.body.getCenter
-import com.megaman.maverick.game.world.body.getPositionPoint
-import com.megaman.maverick.game.world.body.setReceiver
+import com.maverick.game.engine.entities.state.BossPhase
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.locks.MegaLockGroup
+import com.maverick.game.engine.locks.MegaLockReason
+import com.maverick.game.engine.players.rootPlayer
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.world.body.BodyComponentCreator
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.Receivers
+import com.maverick.game.engine.world.body.getBounds
+import com.maverick.game.engine.world.body.getCenter
+import com.maverick.game.engine.world.body.getPositionPoint
+import com.maverick.game.engine.world.body.setReceiver
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -217,7 +218,7 @@ class TimberWalker(services: MegaServices) :
 
     override fun init(vararg params: Any) {
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.TIMBER_WALKER.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.TIMBER_WALKER.source)
             TimberWalkerFrames.ANIMATIONS.values().forEach { def ->
                 def.frames.forEach { frame ->
                     if (!regions.containsKey(frame)) regions.put(
@@ -588,7 +589,7 @@ class TimberWalker(services: MegaServices) :
             TimberWalkerState.ROAR -> {
                 setAnimation("roar_start", restart = true)
                 stateTimer.resetDuration(ROAR_DUR)
-                requestToPlaySound(SoundAsset.MM2_MECHA_DRAGON_SOUND, false)
+                requestToPlaySound(MaverickSoundAsset.MM2_MECHA_DRAGON_SOUND, false)
             }
             TimberWalkerState.IDLE -> {
                 setAnimation(animKey("idle"))
@@ -638,8 +639,8 @@ class TimberWalker(services: MegaServices) :
     }
 
     private fun tellSound(attack: TimberWalkerState) = when (attack) {
-        TimberWalkerState.CLAW_HIGH, TimberWalkerState.CLAW_GRAB -> SoundAsset.BUTTON_SOUND
-        else -> SoundAsset.REV_SOUND
+        TimberWalkerState.CLAW_HIGH, TimberWalkerState.CLAW_GRAB -> MaverickSoundAsset.BUTTON_SOUND
+        else -> MaverickSoundAsset.REV_SOUND
     }
 
     private fun animKey(key: String): String {
@@ -678,9 +679,9 @@ class TimberWalker(services: MegaServices) :
         when (currentFrame) {
             "saw_low_2", "saw_level_2" -> if (state == TimberWalkerState.SAW_THRUST_LOW ||
                 state == TimberWalkerState.SAW_THRUST_LEVEL
-            ) requestToPlaySound(SoundAsset.MM3_ELECTRIC_SAW_SOUND, false)
+            ) requestToPlaySound(MaverickSoundAsset.MM3_ELECTRIC_SAW_SOUND, false)
             "attack_strike" -> if (state == TimberWalkerState.SAW_CHOP) {
-                requestToPlaySound(SoundAsset.POUND_SOUND, false)
+                requestToPlaySound(MaverickSoundAsset.POUND_SOUND, false)
                 shakeRoom()
             }
             "log_throw" -> if (state == TimberWalkerState.LOG_THROW) throwLog()
@@ -792,7 +793,7 @@ class TimberWalker(services: MegaServices) :
         player.body.physics.velocity.setZero()
         player.body.physics.gravityOn = false
         if (!currentGrip(holdPoint)) holdPoint.set(player.body.getCenter())
-        requestToPlaySound(SoundAsset.CHOMP_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.CHOMP_SOUND, false)
     }
 
     private fun currentGrip(out: Vector2): Boolean {
@@ -828,7 +829,7 @@ class TimberWalker(services: MegaServices) :
         player.body.physics.velocity.set(
             THROW_IMPULSE_X * ConstVals.PPM * facing.value, THROW_IMPULSE_Y * ConstVals.PPM
         )
-        requestToPlaySound(SoundAsset.WHIP_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.WHIP_SOUND, false)
     }
 
     private fun releaseHeldPlayer() {

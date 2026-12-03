@@ -2,22 +2,26 @@ package com.megaman.maverick.game.levels
 
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.players.PlayerSlot
-import com.megaman.maverick.game.MegaServices
+import com.maverick.game.engine.MegaServices
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
+import com.maverick.game.engine.entities.megamanx.MegamanXCharacter
 import com.megaman.maverick.game.levels.MaverickLevelRegistry
-import com.megaman.maverick.game.players.MegaPlayers
-import com.megaman.maverick.game.players.PlayerCharacter
-import com.megaman.maverick.game.players.TestMegaPlayer
-import com.megaman.maverick.game.state.GameState
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.players.IPlayerCharacter
+import com.megaman.maverick.game.players.MaverickCharacter
+import com.maverick.game.engine.players.MegaPlayers
+import com.maverick.game.engine.players.TestMegaPlayer
+import com.maverick.game.engine.state.GameState
+import com.maverick.game.engine.testServices
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.mockk
 import io.mockk.spyk
 import io.mockk.unmockkAll
 import io.mockk.verify
+import com.maverick.game.engine.levels.LevelState
+import com.maverick.game.engine.levels.WeaponRewardListener
 
-private class RewardTestPlayer(services: MegaServices, override val character: PlayerCharacter) :
+private class RewardTestPlayer(services: MegaServices, override val character: IPlayerCharacter) :
     TestMegaPlayer(services)
 
 class WeaponRewardListenerTest : DescribeSpec({
@@ -26,7 +30,7 @@ class WeaponRewardListenerTest : DescribeSpec({
     lateinit var levelState: LevelState
     lateinit var players: MegaPlayers
 
-    fun register(slot: Int, character: PlayerCharacter) {
+    fun register(slot: Int, character: IPlayerCharacter) {
         val services = testServices(engine = mockk<GameEngine>(relaxed = true))
         players.register(PlayerSlot(slot), RewardTestPlayer(services, character))
     }
@@ -42,7 +46,7 @@ class WeaponRewardListenerTest : DescribeSpec({
 
     describe("a newly completed level") {
         it("sets exactly the rewards of the slot-0 character") {
-            register(0, PlayerCharacter.MEGAMAN)
+            register(0, MaverickCharacter.MEGAMAN)
 
             state.addLevelCompleted(MaverickLevels.MOON_MAN)
 
@@ -50,8 +54,8 @@ class WeaponRewardListenerTest : DescribeSpec({
         }
 
         it("sets the rewards once, with the same value, when 2 Megamans play") {
-            register(0, PlayerCharacter.MEGAMAN)
-            register(1, PlayerCharacter.MEGAMAN)
+            register(0, MaverickCharacter.MEGAMAN)
+            register(1, MaverickCharacter.MEGAMAN)
 
             state.addLevelCompleted(MaverickLevels.DESERT_MAN)
 
@@ -60,7 +64,7 @@ class WeaponRewardListenerTest : DescribeSpec({
         }
 
         it("sets no reward when the slot-0 character's loadout has none for the level") {
-            register(0, PlayerCharacter.X)
+            register(0, MegamanXCharacter)
 
             state.addLevelCompleted(MaverickLevels.DESERT_MAN)
 
@@ -68,7 +72,7 @@ class WeaponRewardListenerTest : DescribeSpec({
         }
 
         it("does not set them again for a level that is already completed") {
-            register(0, PlayerCharacter.MEGAMAN)
+            register(0, MaverickCharacter.MEGAMAN)
             state.addLevelCompleted(MaverickLevels.DESERT_MAN)
             levelState.weaponsAttained = null
 

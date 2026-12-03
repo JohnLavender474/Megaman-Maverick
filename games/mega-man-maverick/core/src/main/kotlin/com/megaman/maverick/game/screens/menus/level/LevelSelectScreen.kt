@@ -20,24 +20,26 @@ import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.drawables.IDrawable
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.screens.menus.IMenuButton
-import com.megaman.maverick.game.ConstFuncs
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.MusicAsset
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
+import com.maverick.game.engine.ConstFuncs
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegamanMaverickGame
+import com.megaman.maverick.game.assets.MaverickMusicAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.drawables.fonts.MegaFontHandle
 import com.megaman.maverick.game.entities.megaman.Megaman
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.maverick.game.engine.levels.LevelDefinition
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.levels.MaverickLevelTypes
 import com.megaman.maverick.game.levels.allRobotMasterLevelsCompleted
 import com.megaman.maverick.game.levels.getNextWilyStage
 import com.megaman.maverick.game.screens.ScreenEnum
-import com.megaman.maverick.game.screens.menus.MegaMenuScreen
-import com.megaman.maverick.game.screens.utils.BlinkingArrow
-import com.megaman.maverick.game.utils.interfaces.IShapeDebuggable
+import com.maverick.game.engine.screens.menus.MegaMenuScreen
+import com.maverick.game.engine.screens.utils.BlinkingArrow
+import com.maverick.game.engine.utils.interfaces.IShapeDebuggable
 
 class LevelSelectScreen(game: MegamanMaverickGame) : MegaMenuScreen(game, Position.CENTER.name), Initializable,
     IShapeDebuggable {
@@ -113,7 +115,7 @@ class LevelSelectScreen(game: MegamanMaverickGame) : MegaMenuScreen(game, Positi
         val blackRegion = game.assets.getTextureRegion(TextureAsset.COLORS.source, ConstKeys.BLACK)
         regions.put(ConstKeys.BLACK, blackRegion)
 
-        val levelSelectScreenAtlas = game.assets.getTextureAtlas(TextureAsset.LEVEL_SELECT_SCREEN.source)
+        val levelSelectScreenAtlas = game.assets.getTextureAtlas(MaverickTextureAsset.LEVEL_SELECT_SCREEN.source)
 
         val staticBkgRegion =
             levelSelectScreenAtlas.findRegion("${ConstKeys.BACKGROUND}_${ConstKeys.STATIC}")
@@ -218,7 +220,7 @@ class LevelSelectScreen(game: MegamanMaverickGame) : MegaMenuScreen(game, Positi
     }
 
     private fun putCenterMugshot() {
-        val atlas = game.assets.getTextureAtlas(TextureAsset.FACES_1.source)
+        val atlas = game.assets.getTextureAtlas(MaverickTextureAsset.FACES_1.source)
 
         val megamanFaces = ObjectMap<Position, TextureRegion>()
         Position.entries.forEach { pos ->
@@ -289,7 +291,7 @@ class LevelSelectScreen(game: MegamanMaverickGame) : MegaMenuScreen(game, Positi
     }
 
     private fun select(levelDef: LevelDefinition) {
-        game.audio.playSound(SoundAsset.BEAM_OUT_SOUND, false)
+        game.audio.playSound(MaverickSoundAsset.BEAM_OUT_SOUND, false)
         game.audio.stopMusic(null)
 
         selectedLevelDef = levelDef
@@ -299,7 +301,7 @@ class LevelSelectScreen(game: MegamanMaverickGame) : MegaMenuScreen(game, Positi
 
     private fun putBossMugshot(position: Position, levelDef: LevelDefinition) {
         val mugshotRegion = game.assets.getTextureRegion(
-            TextureAsset.valueOf(levelDef.mugshotAtlas!!.uppercase()).source,
+            game.gameAssets.texture(levelDef.mugshotAtlas!!).source,
             levelDef.mugshotRegion!!
         )
         val faceSupplier: () -> TextureRegion = {
@@ -333,7 +335,7 @@ class LevelSelectScreen(game: MegamanMaverickGame) : MegaMenuScreen(game, Positi
         if (levelDef == MaverickLevels.MOON_MAN) {
             GameLogger.debug(TAG, "putBossMugshot(): put moon pieces for Moon Man")
 
-            val region = game.assets.getTextureRegion(TextureAsset.FACES_1.source, MOON_PIECES_REGION_KEY)
+            val region = game.assets.getTextureRegion(MaverickTextureAsset.FACES_1.source, MOON_PIECES_REGION_KEY)
 
             val moonPieces = GameSprite(region)
             foregroundSprites.put(moonPieces) {
@@ -366,8 +368,8 @@ class LevelSelectScreen(game: MegamanMaverickGame) : MegaMenuScreen(game, Positi
         game.getUiCamera().position.set(ConstFuncs.getUiCamInitPos())
 
         val musicAsset = when {
-            game.gameState.allRobotMasterLevelsCompleted() -> MusicAsset.MMX5_STAGE_SELECT_2_MUSIC
-            else -> MusicAsset.MMX5_STAGE_SELECT_1_MUSIC
+            game.gameState.allRobotMasterLevelsCompleted() -> MaverickMusicAsset.MMX5_STAGE_SELECT_2_MUSIC
+            else -> MaverickMusicAsset.MMX5_STAGE_SELECT_1_MUSIC
         }
         game.audio.playMusic(musicAsset, true)
     }

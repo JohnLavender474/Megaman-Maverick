@@ -5,17 +5,18 @@ import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.utils.extensions.getCenter
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegamanMaverickGame
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.drawables.backgrounds.Background
 
 class Moon(game: MegamanMaverickGame, it: RectangleMapObject): Background(
     game,
     TAG,
     startX = it.rectangle.x,
     startY = it.rectangle.y,
-    model = game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_6.source, TAG),
+    model = game.assets.getTextureRegion(MaverickTextureAsset.BACKGROUNDS_6.source, TAG),
     modelWidth = it.rectangle.width,
     modelHeight = it.rectangle.height,
     rows = 1,

@@ -28,27 +28,28 @@ import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.items.Coin
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.animations.AnimationDef
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.items.MaverickItems
 import com.megaman.maverick.game.entities.special.GrowingVine
 import com.megaman.maverick.game.entities.special.GrowingVine.GrowingVineState
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.players.asPlayer
-import com.megaman.maverick.game.utils.AnimationUtils
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.utils.extensions.toGameRectangle
-import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
-import com.megaman.maverick.game.world.body.getBounds
-import com.megaman.maverick.game.world.body.getCenter
-import com.megaman.maverick.game.world.body.getEntity
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.players.asPlayer
+import com.maverick.game.engine.utils.AnimationUtils
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.utils.extensions.getPositionPoint
+import com.maverick.game.engine.utils.extensions.toGameRectangle
+import com.maverick.game.engine.utils.misc.DirectionPositionMapper
+import com.maverick.game.engine.world.body.getBounds
+import com.maverick.game.engine.world.body.getCenter
+import com.maverick.game.engine.world.body.getEntity
+import com.maverick.game.engine.entities.blocks.Block
 
 class QuestionBlock(services: MegaServices) : Block(services), ISpritesEntity, IAnimatedEntity, IActivatable,
     IDirectional, IEventListener {
@@ -81,7 +82,7 @@ class QuestionBlock(services: MegaServices) : Block(services), ISpritesEntity, I
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.SMB3_BLOCKS.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.SMB3_BLOCKS.source)
             AnimationUtils.loadRegions(TAG, atlas, animDefs.keys(), regions)
         }
         super.init()
@@ -178,7 +179,7 @@ class QuestionBlock(services: MegaServices) : Block(services), ISpritesEntity, I
                 val impulse = GameObjectPools.fetch(Vector2::class)
                     .set(0f, COIN_IMPULSE_Y * ConstVals.PPM)
 
-                val coin = MegaEntityFactory.fetch(Coin::class)!!
+                val coin = MegaEntityFactory.fetch(MaverickItems.COIN)
                 coin.spawn(
                     props(
                         ConstKeys.IMPULSE pairTo impulse,
@@ -192,7 +193,7 @@ class QuestionBlock(services: MegaServices) : Block(services), ISpritesEntity, I
                 val coins = services.levelState.coins
                 services.levelState.coins = coins + 1
 
-                services.audio.playSound(SoundAsset.SMB3_COIN_SOUND, false)
+                services.audio.playSound(MaverickSoundAsset.SMB3_COIN_SOUND, false)
 
                 return coin
             }

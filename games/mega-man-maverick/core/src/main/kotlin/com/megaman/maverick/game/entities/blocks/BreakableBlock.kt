@@ -21,26 +21,29 @@ import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.MegaGameEntities
-import com.megaman.maverick.game.entities.decorations.BlockPieceColor
-import com.megaman.maverick.game.entities.decorations.FallingPiece
-import com.megaman.maverick.game.entities.decorations.FallingPieceDef
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.entities.MegaGameEntities
+import com.maverick.game.engine.entities.decorations.BlockPieceColor
+import com.maverick.game.engine.entities.decorations.FallingPiece
+import com.maverick.game.engine.entities.decorations.FallingPieceDef
 import com.megaman.maverick.game.entities.enemies.Wanaan
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.projectiles.MoonScythe
-import com.megaman.maverick.game.players.asPlayer
+import com.maverick.game.engine.players.asPlayer
 import com.maverick.game.engine.common.objects.props
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.explosions.Explosion
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.world.body.getBounds
-import com.megaman.maverick.game.world.body.getCenter
-import com.megaman.maverick.game.world.body.getEntity
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.explosions.Explosion
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.world.body.getBounds
+import com.maverick.game.engine.world.body.getCenter
+import com.maverick.game.engine.world.body.getEntity
+import com.maverick.game.engine.entities.blocks.Block
 
 open class BreakableBlock(services: MegaServices) : Block(services), ISpritesEntity, IAnimatedEntity {
 
@@ -85,7 +88,7 @@ open class BreakableBlock(services: MegaServices) : Block(services), ISpritesEnt
             regions.put(BRICK_TYPE, platformsAtlas.findRegion(BRICK_TYPE))
             regions.put(PRECIOUS_TYPE, platformsAtlas.findRegion(PRECIOUS_TYPE))
 
-            val smb3BlocksAtlas = services.assets.getTextureAtlas(TextureAsset.SMB3_BLOCKS.source)
+            val smb3BlocksAtlas = services.assets.getTextureAtlas(MaverickTextureAsset.SMB3_BLOCKS.source)
             regions.put(SMB3_GOLD_TYPE, smb3BlocksAtlas.findRegion("GoldBreakableBlock/block"))
         }
         FallingPiece.load(services, PRECIOUS_DEBRIS, TextureAsset.PLATFORMS_1)
@@ -122,7 +125,7 @@ open class BreakableBlock(services: MegaServices) : Block(services), ISpritesEnt
         if (!existenceState.liveAfterUpdate) return
         breakWithConnectedBlocks()
 
-        val sound = if (type == PRECIOUS_TYPE) SoundAsset.PINK_BLOCK_EXPLODE_SOUND else SoundAsset.THUMP_SOUND
+        val sound = if (type == PRECIOUS_TYPE) MaverickSoundAsset.PINK_BLOCK_EXPLODE_SOUND else SoundAsset.THUMP_SOUND
         if (services.audio.isSoundPlaying(sound)) services.audio.stopSound(sound)
         services.audio.playSound(sound, loop = false)
     }

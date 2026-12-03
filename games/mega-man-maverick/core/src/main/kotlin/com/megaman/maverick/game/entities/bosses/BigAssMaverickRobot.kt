@@ -40,18 +40,19 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.damage.DamageNegotiation
-import com.megaman.maverick.game.damage.IDamageNegotiator
-import com.megaman.maverick.game.damage.dmgNeg
-import com.megaman.maverick.game.difficulty.DifficultyMode
-import com.megaman.maverick.game.drawables.ui.BossBitsBar
-import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.animations.AnimationDef
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.damage.DamageNegotiation
+import com.maverick.game.engine.damage.IDamageNegotiator
+import com.maverick.game.engine.damage.dmgNeg
+import com.maverick.game.engine.difficulty.DifficultyMode
+import com.maverick.game.engine.drawables.ui.BossBitsBar
+import com.maverick.game.engine.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.blocks.BreakableBlock
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.BigAssMaverickRobotMotion
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.BigAssMaverickRobotTuning
@@ -63,22 +64,22 @@ import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.HandSide
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.HandState
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.MotionMode
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.OrbAim
-import com.megaman.maverick.game.entities.contracts.AbstractBoss
-import com.megaman.maverick.game.entities.contracts.targetPlayer
-import com.megaman.maverick.game.entities.decorations.BlockPieceColor
-import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
-import com.megaman.maverick.game.entities.explosions.Explosion
+import com.maverick.game.engine.entities.contracts.AbstractBoss
+import com.maverick.game.engine.entities.contracts.targetPlayer
+import com.maverick.game.engine.entities.decorations.BlockPieceColor
+import com.maverick.game.engine.entities.explosions.ChargedShotExplosion
+import com.maverick.game.engine.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.explosions.IceBombExplosion
 import com.megaman.maverick.game.entities.explosions.MagmaExplosion
 import com.megaman.maverick.game.entities.explosions.ReactorExplosion
 import com.megaman.maverick.game.entities.hazards.MagmaFlame
 import com.megaman.maverick.game.entities.hazards.SmallIceCube
-import com.megaman.maverick.game.entities.players.PlayerSabreSlash
+import com.maverick.game.engine.entities.players.PlayerSabreSlash
 import com.megaman.maverick.game.entities.projectiles.Axe
 import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
 import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb.OrbColor
-import com.megaman.maverick.game.entities.projectiles.Bullet
-import com.megaman.maverick.game.entities.projectiles.ChargedShot
+import com.maverick.game.engine.entities.projectiles.Bullet
+import com.maverick.game.engine.entities.projectiles.ChargedShot
 import com.megaman.maverick.game.entities.projectiles.Fireball
 import com.megaman.maverick.game.entities.projectiles.MagmaWave
 import com.megaman.maverick.game.entities.projectiles.MoonScythe
@@ -88,16 +89,16 @@ import com.megaman.maverick.game.entities.projectiles.PreciousShard
 import com.megaman.maverick.game.entities.projectiles.ProtoBuster
 import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
 import com.megaman.maverick.game.entities.projectiles.SlashWave
-import com.megaman.maverick.game.entities.state.BossPhase
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.utils.extensions.getBoundingRectangle
-import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.world.body.BodyComponentCreator
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.getBounds
-import com.megaman.maverick.game.world.body.getPositionPoint
+import com.maverick.game.engine.entities.state.BossPhase
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.utils.extensions.getBoundingRectangle
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.utils.extensions.getPositionPoint
+import com.maverick.game.engine.world.body.BodyComponentCreator
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.getBounds
+import com.maverick.game.engine.world.body.getPositionPoint
 import java.util.*
 import kotlin.math.abs
 import kotlin.reflect.KClass
@@ -332,7 +333,7 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
         spawnHands(spawnProps)
 
         requestToPlaySound(SoundAsset.THUMP_SOUND, false)
-        requestToPlaySound(SoundAsset.SHAKE_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.SHAKE_SOUND, false)
     }
 
     override fun preReady(delta: Float) {
@@ -411,7 +412,7 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
                 ConstKeys.COLOR pairTo OrbColor.ORANGE
             )
         )
-        requestToPlaySound(SoundAsset.SMB3_BUMP_SOUND, loop = false)
+        requestToPlaySound(MaverickSoundAsset.SMB3_BUMP_SOUND, loop = false)
     }
 
     override fun isReady(delta: Float) =
@@ -477,7 +478,7 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
                 )
             )
         }
-        requestToPlaySound(SoundAsset.BASSY_BLAST_SOUND, loop = false)
+        requestToPlaySound(MaverickSoundAsset.BASSY_BLAST_SOUND, loop = false)
     }
 
     override fun onDestroy() {

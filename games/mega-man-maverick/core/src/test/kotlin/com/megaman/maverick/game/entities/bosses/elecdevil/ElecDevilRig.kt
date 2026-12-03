@@ -14,20 +14,20 @@ import com.maverick.game.engine.common.random.SeededRandom
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.world.body.BodyComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.entities.bosses.BOSS_RIG_PPM
-import com.megaman.maverick.game.entities.bosses.BossRig
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.assets.ISoundAsset
+import com.maverick.game.engine.entities.bosses.BOSS_RIG_PPM
+import com.maverick.game.engine.entities.bosses.BossRig
 import com.megaman.maverick.game.entities.bosses.ElecDevil
 import com.megaman.maverick.game.entities.bosses.ElecDevilBody
 import com.megaman.maverick.game.entities.bosses.ElecDevilClaw
 import com.megaman.maverick.game.entities.bosses.ElecDevilState
 import com.megaman.maverick.game.entities.projectiles.ElecBall
-import com.megaman.maverick.game.entities.state.BossPhase
+import com.maverick.game.engine.entities.state.BossPhase
 import com.megaman.maverick.game.titles.MaverickTitle
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.setBodySense
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.setBodySense
 import io.kotest.assertions.withClue
 import io.kotest.matchers.shouldBe
 import java.util.Random
@@ -129,7 +129,7 @@ class ElecDevilRig {
         boss.healthPhase shouldBe 2
     }
 
-    fun sounds(sound: SoundAsset) =
+    fun sounds(sound: ISoundAsset) =
         boss.getComponent(AudioComponent::class)!!.playSoundRequests.count { it.source == sound }
 
     fun center(entity: IGameEntity): Vector2 =

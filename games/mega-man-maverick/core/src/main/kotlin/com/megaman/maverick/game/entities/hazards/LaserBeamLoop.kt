@@ -2,10 +2,10 @@ package com.megaman.maverick.game.entities.hazards
 
 import com.maverick.game.engine.audio.SoundRequest
 import com.maverick.game.engine.common.interfaces.Updatable
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.audio.ProximityGain
-import com.megaman.maverick.game.audio.SoundHandle
+import com.maverick.game.engine.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.maverick.game.engine.audio.ProximityGain
+import com.maverick.game.engine.audio.SoundHandle
 import kotlin.math.min
 
 class LaserBeamLoop private constructor(private val services: MegaServices) : Updatable {
@@ -29,7 +29,7 @@ class LaserBeamLoop private constructor(private val services: MegaServices) : Up
 
     private val handle = SoundHandle()
 
-    private val request = SoundRequest(SoundAsset.LASER_LOOP_SOUND, loop = true, allowOverlap = true)
+    private val request = SoundRequest(MaverickSoundAsset.LASER_LOOP_SOUND, loop = true, allowOverlap = true)
     private val gainByDistance = ProximityGain(NEAR_TILES, FAR_TILES)
     private var nearestDistance = Float.MAX_VALUE
 

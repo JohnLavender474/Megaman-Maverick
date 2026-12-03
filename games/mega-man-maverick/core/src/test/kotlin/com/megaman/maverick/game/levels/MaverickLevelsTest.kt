@@ -1,9 +1,10 @@
 package com.megaman.maverick.game.levels
 
-import com.megaman.maverick.game.state.GameState
+import com.maverick.game.engine.state.GameState
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
+import com.maverick.game.engine.levels.levelsByName
 
 class MaverickLevelsTest : DescribeSpec({
 

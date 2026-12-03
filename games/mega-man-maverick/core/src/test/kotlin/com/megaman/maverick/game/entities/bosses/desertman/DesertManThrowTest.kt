@@ -3,11 +3,11 @@ package com.megaman.maverick.game.entities.bosses.desertman
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.objects.Properties
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.assets.SoundAsset
+import com.maverick.game.engine.ConstKeys
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.entities.bosses.DesertMan.DesertManState
 import com.megaman.maverick.game.entities.projectiles.Needle
-import com.megaman.maverick.game.world.body.FixtureType
+import com.maverick.game.engine.world.body.FixtureType
 import com.maverick.game.engine.world.body.BodyComponent
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -141,8 +141,8 @@ class DesertManThrowTest : DescribeSpec({
         describe("the throw, ${row.name}") {
             it("winds up for ${row.windUp} s then 0.3 s, holds the throw pose ${row.hold} s, ${row.volleys} volleys, then STAND") {
                 start(row.hard, row.phase2)
-                val revs = rig.sounds(SoundAsset.REV_SOUND)
-                val bursts = rig.sounds(SoundAsset.BURST_SOUND)
+                val revs = rig.sounds(MaverickSoundAsset.REV_SOUND)
+                val bursts = rig.sounds(MaverickSoundAsset.BURST_SOUND)
                 val parts = segments(throwNeedles())
                 parts.map { it.first } shouldBe (0 until row.volleys).flatMap { listOf("throw_windup", "throw") }
                 parts.forEachIndexed { i, (key, frames) ->
@@ -153,8 +153,8 @@ class DesertManThrowTest : DescribeSpec({
                     }
                     withClue("segment $i $key") { frames.size * STEP shouldBe (expected plusOrMinus 1.5f * STEP) }
                 }
-                rig.sounds(SoundAsset.REV_SOUND) - revs shouldBe row.volleys
-                rig.sounds(SoundAsset.BURST_SOUND) - bursts shouldBe row.volleys
+                rig.sounds(MaverickSoundAsset.REV_SOUND) - revs shouldBe row.volleys
+                rig.sounds(MaverickSoundAsset.BURST_SOUND) - bursts shouldBe row.volleys
             }
 
             it("fires fans of ${row.needles} needles ${row.step} degrees apart at ${row.speed} tiles/s, around the aim") {

@@ -15,17 +15,17 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.maverick.game.engine.ConstKeys
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.maverick.game.engine.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.ElecDevil
 import com.megaman.maverick.game.entities.bosses.ElecDevilBodyPiece
 import com.megaman.maverick.game.entities.bosses.ElecDevilState
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.OrbAim
 import com.megaman.maverick.game.entities.decorations.WilyGenerator
 import com.megaman.maverick.game.entities.projectiles.ElecBall
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.world.body.FixtureType
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.world.body.FixtureType
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
@@ -105,11 +105,11 @@ class ElecDevilFightTest : DescribeSpec({
             fight = ElecDevilRig()
             fight.startFight()
             fight.untilState(ElecDevilState.STAND)
-            val sounds = fight.sounds(SoundAsset.MM3_ELECTRIC_PULSE_SOUND)
+            val sounds = fight.sounds(MaverickSoundAsset.MM3_ELECTRIC_PULSE_SOUND)
             fight.boss.isPhaseFlashOn() shouldBe false
             fight.toPhase2()
             fight.boss.getCurrentHealth() shouldBe fight.boss.getMaxHealth()
-            fight.sounds(SoundAsset.MM3_ELECTRIC_PULSE_SOUND) shouldBe sounds + 1
+            fight.sounds(MaverickSoundAsset.MM3_ELECTRIC_PULSE_SOUND) shouldBe sounds + 1
             fight.rig.tick()
             fight.boss.isPhaseFlashOn() shouldBe true
             fight.rig.ticks(ElecDevil.PHASE_FLASH_DUR)
@@ -205,7 +205,7 @@ class ElecDevilFightTest : DescribeSpec({
             fight.rig.playerBody.physics.velocity.set(velocity)
             val playerCenter = fight.rig.playerBody.getCenter(Vector2())
             val before = fight.balls().size
-            val volts = fight.sounds(SoundAsset.VOLT_SOUND)
+            val volts = fight.sounds(MaverickSoundAsset.VOLT_SOUND)
             fight.random.rolls.clear()
             fight.random.rolls.addLast(0.75f)
             fight.untilStateChange() shouldBe ElecDevilState.STAND
@@ -232,7 +232,7 @@ class ElecDevilFightTest : DescribeSpec({
             times.zipWithNext().forEach { (a, b) ->
                 (b - a) shouldBe (ElecDevil.EYE_SPREAD_SHOT_GAP plusOrMinus fight.rig.step)
             }
-            fight.sounds(SoundAsset.VOLT_SOUND) shouldBe volts + 3
+            fight.sounds(MaverickSoundAsset.VOLT_SOUND) shouldBe volts + 3
             val lead = OrbAim.point(
                 OrbAim.LEAD, playerCenter, velocity, ElecDevilTuning.NORMAL.eyeSpreadLeadTime, fight.room,
                 { _, _ -> 0f }, Vector2()
@@ -247,7 +247,7 @@ class ElecDevilFightTest : DescribeSpec({
             fight.boss.getEyePattern() shouldBe EyePattern.RING
             fight.placePlayer(9f, 2f)
             val before = fight.balls().size
-            val volts = fight.sounds(SoundAsset.VOLT_SOUND)
+            val volts = fight.sounds(MaverickSoundAsset.VOLT_SOUND)
             fight.untilStateChange() shouldBe ElecDevilState.STAND
             fight.rig.tick()
             val balls = newBalls(before)
@@ -255,7 +255,7 @@ class ElecDevilFightTest : DescribeSpec({
             balls.map { fight.rig.spawnTimes[it] }.distinct().size shouldBe 1
             fight.rig.ticks(0.5f)
             newBalls(before).size shouldBe ElecDevil.RING_BALLS
-            fight.sounds(SoundAsset.VOLT_SOUND) shouldBe volts + 1
+            fight.sounds(MaverickSoundAsset.VOLT_SOUND) shouldBe volts + 1
             balls.forEach { ball ->
                 speedOf(ball) shouldBe (ElecDevil.RING_SPEED * T plusOrMinus SPEED_TOLERANCE * T)
                 fight.animationKeyOf(ball) shouldBe "orb_red"
@@ -278,13 +278,13 @@ class ElecDevilFightTest : DescribeSpec({
             fight.boss.getEyePattern() shouldBe EyePattern.STALL
             fight.placePlayer(12f, 2f)
             val before = fight.balls().size
-            val volts = fight.sounds(SoundAsset.VOLT_SOUND)
+            val volts = fight.sounds(MaverickSoundAsset.VOLT_SOUND)
             fight.untilStateChange() shouldBe ElecDevilState.STAND
             untilBalls(before, ElecDevil.STALL_ANGLES.size)
             fight.rig.tick()
             val balls = newBalls(before)
             balls.size shouldBe ElecDevil.STALL_ANGLES.size
-            fight.sounds(SoundAsset.VOLT_SOUND) shouldBe volts + ElecDevil.STALL_ANGLES.size
+            fight.sounds(MaverickSoundAsset.VOLT_SOUND) shouldBe volts + ElecDevil.STALL_ANGLES.size
             val eye = fight.eyeCenter()
             withClue("the player is right of the eye") { fight.rig.playerBody.getCenter(Vector2()).x shouldBeGreaterThan eye.x }
             balls.forEachIndexed { index, ball ->
@@ -351,7 +351,7 @@ class ElecDevilFightTest : DescribeSpec({
             val floor = GameRectangle(0f, 0f, ROOM_WIDTH * T, T)
             val floorFixture = Fixture(Body(BodyType.STATIC), FixtureType.BLOCK, floor)
             val hits = { ball.getComponent(AudioComponent::class)!!.playSoundRequests.count {
-                it.source == SoundAsset.ASTEROID_EXPLODE_SOUND
+                it.source == MaverickSoundAsset.ASTEROID_EXPLODE_SOUND
             } }
             val incoming = Vector2(ballBody.physics.velocity)
             incoming.y shouldBeLessThan 0f

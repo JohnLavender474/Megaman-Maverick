@@ -3,13 +3,13 @@ package com.megaman.maverick.game.screens.other
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.common.extensions.gdxArrayOf
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.MusicAsset
+import com.maverick.game.engine.MegamanMaverickGame
+import com.megaman.maverick.game.assets.MaverickMusicAsset
 import com.megaman.maverick.game.screens.ScreenEnum
 
 class OpeningScreen(game: MegamanMaverickGame) : AbstractStoryScreen(game) {
 
-    override val music = MusicAsset.MM5_INTRO_MUSIC
+    override val music = MaverickMusicAsset.MM5_INTRO_MUSIC
     override val slides: OrderedMap<Array<String>, Float> = OrderedMap<Array<String>, Float>().apply {
         put(gdxArrayOf("IN 20XX, MEGA MAN", "HAD SAVED THE WORLD", "COUNTLESS TIMES."), 3f)
         put(

@@ -12,17 +12,20 @@ import com.maverick.game.engine.common.objects.GamePair
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.screens.IScreen
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.MegamanMaverickGame.RunType
-import com.megaman.maverick.game.assets.IMusicAsset
-import com.megaman.maverick.game.assets.MusicAsset
-import com.megaman.maverick.game.damage.DamageNegotiation
-import com.megaman.maverick.game.damage.dmgNeg
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.MegamanMaverickGame.RunType
+import com.maverick.game.engine.assets.IMusicAsset
+import com.megaman.maverick.game.assets.MaverickMusicAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.assets.TitleAssets
+import com.maverick.game.engine.damage.DamageNegotiation
+import com.maverick.game.engine.damage.dmgNeg
 import com.megaman.maverick.game.drawables.backgrounds.MaverickPresetBackgrounds
-import com.megaman.maverick.game.entities.EntityClassResolver
-import com.megaman.maverick.game.entities.EntityType
+import com.maverick.game.engine.entities.EntityClassResolver
+import com.maverick.game.engine.entities.EntityType
 import com.megaman.maverick.game.entities.blocks.PropellerPlatform
 import com.megaman.maverick.game.entities.blocks.RocketPlatform
 import com.megaman.maverick.game.entities.bosses.BigAssMaverickRobot
@@ -47,14 +50,16 @@ import com.megaman.maverick.game.entities.bosses.SigmaRat
 import com.megaman.maverick.game.entities.bosses.TimberWalker
 import com.megaman.maverick.game.entities.bosses.TimberWoman
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
-import com.megaman.maverick.game.entities.contracts.AbstractEnemy
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.contracts.AbstractEnemy
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.enemies.HoverGunner
+import com.maverick.game.engine.entities.enemies.Junkroid
 import com.megaman.maverick.game.entities.explosions.BigAssMaverickRobotOrbExplosion
 import com.megaman.maverick.game.entities.explosions.ElecExplosion
 import com.megaman.maverick.game.entities.explosions.IceBombExplosion
 import com.megaman.maverick.game.entities.explosions.MagmaExplosion
 import com.megaman.maverick.game.entities.explosions.ReactorExplosion
-import com.megaman.maverick.game.entities.factories.EntityFactories
+import com.maverick.game.engine.entities.factories.EntityFactories
 import com.megaman.maverick.game.entities.factories.impl.BlocksFactory
 import com.megaman.maverick.game.entities.factories.impl.BossesFactory
 import com.megaman.maverick.game.entities.factories.impl.DecorationsFactory
@@ -69,9 +74,10 @@ import com.megaman.maverick.game.entities.hazards.Laser
 import com.megaman.maverick.game.entities.hazards.MagmaFlame
 import com.megaman.maverick.game.entities.hazards.Saw
 import com.megaman.maverick.game.entities.hazards.SmallIceCube
-import com.megaman.maverick.game.entities.items.HealthBulb
-import com.megaman.maverick.game.entities.items.Life
-import com.megaman.maverick.game.entities.items.WeaponEnergyBulb
+import com.maverick.game.engine.entities.items.ItemDef
+import com.megaman.maverick.game.entities.items.MaverickItems
+import com.megaman.maverick.game.entities.megaman.Megaman
+import com.maverick.game.engine.entities.megamanx.MegamanXCharacter
 import com.megaman.maverick.game.entities.projectiles.Asteroid
 import com.megaman.maverick.game.entities.projectiles.Axe
 import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
@@ -92,10 +98,12 @@ import com.megaman.maverick.game.entities.projectiles.SlashWave
 import com.megaman.maverick.game.entities.projectiles.Snowhead
 import com.megaman.maverick.game.entities.projectiles.TimberWalkerChipWave
 import com.megaman.maverick.game.entities.projectiles.TimberWalkerLog
-import com.megaman.maverick.game.entities.utils.hardMode
-import com.megaman.maverick.game.levels.ILevelRegistry
+import com.maverick.game.engine.entities.utils.hardMode
+import com.maverick.game.engine.levels.ILevelRegistry
 import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.levels.MaverickLevels
+import com.maverick.game.engine.players.IPlayerCharacter
+import com.megaman.maverick.game.players.MaverickCharacter
 import com.megaman.maverick.game.screens.ScreenEnum
 import com.megaman.maverick.game.screens.menus.ExtrasScreen
 import com.megaman.maverick.game.screens.menus.MainMenuScreen
@@ -111,19 +119,36 @@ import com.megaman.maverick.game.screens.other.RobotMasterIntroScreen
 import com.megaman.maverick.game.screens.other.SimpleInitGameScreen
 import kotlin.math.ceil
 import kotlin.reflect.KClass
+import com.maverick.game.engine.titles.IGameTitle
 
 object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
+
+    const val ENTITY_PACKAGE_ROOT = "com.megaman.maverick.game.entities"
 
     override val saveFileName = "Megaman Maverick - Save File"
 
     override val playerSettingsFileName = "Megaman Maverick - Player Settings"
 
-    override val entityPackageRoots: Array<String> = gdxArrayOf(EntityClassResolver.CORE_PACKAGE_ROOT)
+    override val entityPackageRoots: Array<String> =
+        gdxArrayOf(ENTITY_PACKAGE_ROOT, EntityClassResolver.ENGINE_PACKAGE_ROOT)
+
+    override val itemDefs: Array<ItemDef> = MaverickItems.ALL
+
+    override val assets = TitleAssets(
+        textures = gdxArrayOf(*MaverickTextureAsset.entries.toTypedArray()),
+        sounds = gdxArrayOf(*MaverickSoundAsset.entries.toTypedArray()),
+        music = gdxArrayOf(*MaverickMusicAsset.entries.toTypedArray())
+    )
+
+    override val playerCharacters: Array<IPlayerCharacter> =
+        gdxArrayOf(MaverickCharacter.MEGAMAN, MegamanXCharacter, MaverickCharacter.PROTOMAN)
+
+    override val coopCharacter: IPlayerCharacter = MaverickCharacter.MEGAMAN
 
     override val stageBossFightMusic = objectMapOf<String, IMusicAsset?>(
-        BigAssMaverickRobot.TAG pairTo MusicAsset.VINNYZ_INTRO_BOSS_MUSIC_INTRO,
-        ElecDevil.TAG pairTo MusicAsset.JX_SHADOW_DEVIL_8BIT_REMIX_MUSIC,
-        GutsTank.TAG pairTo MusicAsset.MMX6_SIGMA_2_BATTLE_INTRO_MUSIC,
+        BigAssMaverickRobot.TAG pairTo MaverickMusicAsset.VINNYZ_INTRO_BOSS_MUSIC_INTRO,
+        ElecDevil.TAG pairTo MaverickMusicAsset.JX_SHADOW_DEVIL_8BIT_REMIX_MUSIC,
+        GutsTank.TAG pairTo MaverickMusicAsset.MMX6_SIGMA_2_BATTLE_INTRO_MUSIC,
         TimberWoman.TAG pairTo null,
         MoonMan.TAG pairTo null,
         GlacierMan.TAG pairTo null,
@@ -141,7 +166,7 @@ object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
     )
 
     override val finalBossFightMusic = objectMapOf<String, IMusicAsset>(
-        WilyFinalBoss.TAG pairTo MusicAsset.OUR_BLOOD_BOILS_8_BIT
+        WilyFinalBoss.TAG pairTo MaverickMusicAsset.OUR_BLOOD_BOILS_8_BIT
     )
 
     override val presetBackgrounds = MaverickPresetBackgrounds.BY_NAME
@@ -237,9 +262,18 @@ object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
         out.put(ReactorExplosion::class, dmgNeg(1))
     }
 
+    override fun addEnemyDamage(enemy: AbstractEnemy, out: ObjectMap<KClass<out IDamagerEntity>, DamageNegotiation?>) {
+        when (enemy) {
+            is Junkroid -> out.put(ProtoBuster::class, dmgNeg(15))
+            is HoverGunner -> out.put(ProtoBuster::class, dmgNeg(30))
+        }
+    }
+
     override fun addSizeDamage(size: Size, out: ObjectMap<KClass<out IDamagerEntity>, DamageNegotiation>) {
         when (size) {
             Size.LARGE -> {
+                out.put(ProtoBuster::class, dmgNeg(3))
+                out.put(Megaman::class, dmgNeg(15))
                 out.put(Fireball::class, dmgNeg(5))
                 out.put(MagmaFlame::class, dmgNeg(5))
                 out.put(MagmaWave::class, dmgNeg(5))
@@ -261,6 +295,8 @@ object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
                 out.put(ReactorExplosion::class, dmgNeg(8))
             }
             Size.MEDIUM -> {
+                out.put(ProtoBuster::class, dmgNeg(10))
+                out.put(Megaman::class, dmgNeg(ConstVals.MAX_HEALTH))
                 out.put(Fireball::class, dmgNeg(15))
                 out.put(MagmaFlame::class, dmgNeg(15))
                 out.put(MagmaWave::class, dmgNeg(15))
@@ -282,6 +318,8 @@ object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
                 out.put(ReactorExplosion::class, dmgNeg(15))
             }
             Size.SMALL -> {
+                out.put(ProtoBuster::class, dmgNeg(15))
+                out.put(Megaman::class, dmgNeg(ConstVals.MAX_HEALTH))
                 out.put(Fireball::class, dmgNeg(ConstVals.MAX_HEALTH))
                 out.put(MagmaFlame::class, dmgNeg(ConstVals.MAX_HEALTH))
                 out.put(MagmaWave::class, dmgNeg(ConstVals.MAX_HEALTH))
@@ -307,11 +345,11 @@ object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
         }
     }
 
-    override fun addEnemyItemDrops(out: Array<GamePair<KClass<out MegaGameEntity>, (AbstractEnemy) -> Number>>) {
-        out.add(Life::class pairTo { AbstractEnemy.lifeDropChance(it) })
-        // TODO: out.add(Screw::class pairTo { AbstractEnemy.SCREW_CHANCE })
-        out.add(HealthBulb::class pairTo { AbstractEnemy.healthBulbDropChance(it) })
-        out.add(WeaponEnergyBulb::class pairTo { AbstractEnemy.WEAPON_CHANCE })
+    override fun addEnemyItemDrops(out: Array<GamePair<ItemDef, (AbstractEnemy) -> Number>>) {
+        out.add(MaverickItems.LIFE pairTo { AbstractEnemy.lifeDropChance(it) })
+        // TODO: out.add(MaverickItems.SCREW pairTo { AbstractEnemy.SCREW_CHANCE })
+        out.add(MaverickItems.HEALTH_BULB pairTo { AbstractEnemy.healthBulbDropChance(it) })
+        out.add(MaverickItems.WEAPON_ENERGY_BULB pairTo { AbstractEnemy.WEAPON_CHANCE })
     }
 
     override fun openDefaultStart(game: MegamanMaverickGame) {

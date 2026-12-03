@@ -42,30 +42,30 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.contracts.AbstractEnemy
-import com.megaman.maverick.game.entities.contracts.EnemyDeathOutcome
-import com.megaman.maverick.game.entities.contracts.IOwnable
-import com.megaman.maverick.game.entities.contracts.targetPlayer
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.animations.AnimationDef
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.contracts.AbstractEnemy
+import com.maverick.game.engine.entities.contracts.EnemyDeathOutcome
+import com.maverick.game.engine.entities.contracts.IOwnable
+import com.maverick.game.engine.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.decorations.StarknerTrailSprite
 import com.megaman.maverick.game.entities.explosions.IceBombExplosion
 import com.megaman.maverick.game.entities.explosions.MagmaExplosion
 import com.megaman.maverick.game.entities.explosions.StarExplosion
-import com.megaman.maverick.game.entities.invincible
-import com.megaman.maverick.game.entities.state.mapObjectId
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.utils.misc.FacingUtils
-import com.megaman.maverick.game.world.body.BodyComponentCreator
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.getBounds
-import com.megaman.maverick.game.world.body.getCenter
+import com.maverick.game.engine.entities.invincible
+import com.maverick.game.engine.entities.state.mapObjectId
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.utils.misc.FacingUtils
+import com.maverick.game.engine.world.body.BodyComponentCreator
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.getBounds
+import com.maverick.game.engine.world.body.getCenter
 
 class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL, dmgDuration = DMG_DUR),
     IAnimatedEntity, IFaceable, IDirectional {
@@ -366,8 +366,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                     stateTimer.update(delta)
                     if (stateTimer.isFinished()) destroy()
 
-                    if (!services.audio.isSoundPlaying(SoundAsset.BLACKHOLE_SOUND))
-                        services.audio.playSound(SoundAsset.BLACKHOLE_SOUND, false)
+                    if (!services.audio.isSoundPlaying(MaverickSoundAsset.BLACKHOLE_SOUND))
+                        services.audio.playSound(MaverickSoundAsset.BLACKHOLE_SOUND, false)
                 }
             }
         }

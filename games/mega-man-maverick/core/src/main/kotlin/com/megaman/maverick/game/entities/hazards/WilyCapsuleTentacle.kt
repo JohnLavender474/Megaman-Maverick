@@ -17,20 +17,20 @@ import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IDrawableShapesEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.contracts.targetPlayer
-import com.megaman.maverick.game.entities.explosions.Explosion
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.contracts.targetPlayer
+import com.maverick.game.engine.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.special.WavyTentacleOfJoints
 import com.megaman.maverick.game.entities.special.WavyTentacleOfJoints.TentacleState
-import com.megaman.maverick.game.entities.utils.hardMode
-import com.megaman.maverick.game.utils.OwnedArray
-import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.world.body.getCenter
+import com.maverick.game.engine.entities.utils.hardMode
+import com.maverick.game.engine.utils.OwnedArray
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.world.body.getCenter
 import kotlin.math.sqrt
 
 class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), IDrawableShapesEntity, Updatable,

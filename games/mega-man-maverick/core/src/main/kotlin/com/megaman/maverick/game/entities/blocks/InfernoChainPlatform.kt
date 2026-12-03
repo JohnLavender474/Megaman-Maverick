@@ -24,18 +24,18 @@ import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.entities.isBehaviorActive
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.behaviors.BehaviorType
-import com.megaman.maverick.game.entities.feetGravityFixture
-import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.screens.levels.spawns.SpawnType
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.behaviors.BehaviorType
+import com.maverick.game.engine.entities.feetGravityFixture
+import com.maverick.game.engine.entities.utils.getStandardEventCullingLogic
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.screens.levels.spawns.SpawnType
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.utils.extensions.getPositionPoint
+import com.maverick.game.engine.world.body.*
 
 class InfernoChainPlatform(services: MegaServices) : FeetRiseSinkBlock(services), ICullableEntity, ISpritesEntity {
 

@@ -16,19 +16,19 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.AbstractProjectile
-import com.megaman.maverick.game.entities.factories.EntityFactories
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.AbstractProjectile
+import com.maverick.game.engine.entities.factories.EntityFactories
 import com.megaman.maverick.game.entities.factories.impl.ExplosionsFactory
-import com.megaman.maverick.game.world.body.BodyComponentCreator
-import com.megaman.maverick.game.world.body.BodyFixtureDef
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.getCenter
+import com.maverick.game.engine.world.body.BodyComponentCreator
+import com.maverick.game.engine.world.body.BodyFixtureDef
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.getCenter
 
 class Nutt(services: MegaServices) : AbstractProjectile(services) {
 
@@ -39,7 +39,7 @@ class Nutt(services: MegaServices) : AbstractProjectile(services) {
     }
 
     override fun init(vararg params: Any) {
-        if (region == null) region = services.assets.getTextureRegion(TextureAsset.PROJECTILES_2.source, TAG)
+        if (region == null) region = services.assets.getTextureRegion(MaverickTextureAsset.PROJECTILES_2.source, TAG)
         super.init()
     }
 

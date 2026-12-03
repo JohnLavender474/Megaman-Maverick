@@ -26,18 +26,18 @@ import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.*
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.contracts.AbstractEnemy
-import com.megaman.maverick.game.entities.contracts.IDamagerWithoutKnockback
-import com.megaman.maverick.game.entities.contracts.targetPlayer
-import com.megaman.maverick.game.utils.VelocityAlteration
-import com.megaman.maverick.game.utils.VelocityAlterationType
-import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.entities.contracts.AbstractEnemy
+import com.maverick.game.engine.entities.contracts.IDamagerWithoutKnockback
+import com.maverick.game.engine.entities.contracts.targetPlayer
+import com.maverick.game.engine.utils.VelocityAlteration
+import com.maverick.game.engine.utils.VelocityAlterationType
+import com.maverick.game.engine.utils.extensions.getPositionPoint
+import com.maverick.game.engine.world.body.*
 
 class SpringHead(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), IFaceable,
     IDamagerWithoutKnockback {

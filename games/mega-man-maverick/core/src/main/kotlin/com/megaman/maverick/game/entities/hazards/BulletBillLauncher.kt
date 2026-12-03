@@ -25,23 +25,23 @@ import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.contracts.IHazard
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
-import com.megaman.maverick.game.entities.contracts.targetPlayer
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.contracts.IHazard
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.contracts.overlapsGameCamera
+import com.maverick.game.engine.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.enemies.BulletBill
-import com.megaman.maverick.game.entities.state.inPlay
-import com.megaman.maverick.game.entities.utils.DrawableShapesComponentBuilder
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.entities.state.inPlay
+import com.maverick.game.engine.entities.utils.DrawableShapesComponentBuilder
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.utils.extensions.getPositionPoint
+import com.maverick.game.engine.world.body.*
 
 class BulletBillLauncher(services: MegaServices) : MegaGameEntity(services), IBodyEntity, IAudioEntity, IHazard {
 
@@ -62,7 +62,7 @@ class BulletBillLauncher(services: MegaServices) : MegaGameEntity(services), IBo
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (region == null) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.SMB3_ENEMIES.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.SMB3_ENEMIES.source)
             region = atlas.findRegion("${BulletBill.TAG}/launcher")
         }
         super.init()
@@ -158,7 +158,7 @@ class BulletBillLauncher(services: MegaServices) : MegaGameEntity(services), IBo
             )
         )
 
-        requestToPlaySound(SoundAsset.SMB3_THWOMP_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.SMB3_THWOMP_SOUND, false)
     }
 
     override fun getType() = EntityType.HAZARD

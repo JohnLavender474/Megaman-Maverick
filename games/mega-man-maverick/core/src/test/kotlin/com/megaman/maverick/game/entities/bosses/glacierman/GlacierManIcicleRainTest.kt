@@ -6,13 +6,13 @@ import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.body
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.explosions.IceShard
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.explosions.IceShard
 import com.megaman.maverick.game.entities.projectiles.FallingIcicle
 import com.megaman.maverick.game.entities.projectiles.FallingIcicle.FallingIcicleState
 import com.megaman.maverick.game.entities.projectiles.Fireball
-import com.megaman.maverick.game.events.EventType
+import com.maverick.game.engine.events.EventType
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus

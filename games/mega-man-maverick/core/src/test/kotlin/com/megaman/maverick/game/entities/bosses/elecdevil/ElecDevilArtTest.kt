@@ -2,7 +2,7 @@ package com.megaman.maverick.game.entities.bosses.elecdevil
 
 import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.Animator
-import com.megaman.maverick.game.ConstVals
+import com.maverick.game.engine.ConstVals
 import com.megaman.maverick.game.entities.bosses.ElecDevil
 import com.megaman.maverick.game.entities.bosses.ElecDevilBody
 import com.megaman.maverick.game.entities.bosses.ElecDevilConstants

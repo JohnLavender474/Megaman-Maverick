@@ -8,13 +8,13 @@ import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.state.Step
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.assets.IMusicAsset
-import com.megaman.maverick.game.assets.MusicAsset
-import com.megaman.maverick.game.entities.contracts.AbstractBoss
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.screens.levels.stats.BossHealthHandler
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.assets.IMusicAsset
+import com.megaman.maverick.game.assets.MaverickMusicAsset
+import com.maverick.game.engine.entities.contracts.AbstractBoss
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.screens.levels.stats.BossHealthHandler
+import com.maverick.game.engine.testServices
 import com.megaman.maverick.game.titles.MaverickTitle
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
@@ -25,6 +25,27 @@ import io.kotest.matchers.string.shouldContain
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import com.maverick.game.engine.fights.AwaitBossDefeatEnd
+import com.maverick.game.engine.fights.AwaitBossGone
+import com.maverick.game.engine.fights.AwaitBossReady
+import com.maverick.game.engine.fights.BossDefeatLock
+import com.maverick.game.engine.fights.ControllerOn
+import com.maverick.game.engine.fights.EndBossSpawn
+import com.maverick.game.engine.fights.Fight
+import com.maverick.game.engine.fights.FightDirector
+import com.maverick.game.engine.fights.FightLease
+import com.maverick.game.engine.fights.FightPlan
+import com.maverick.game.engine.fights.FightPlans
+import com.maverick.game.engine.fights.FightRule
+import com.maverick.game.engine.fights.FillBossHealthBar
+import com.maverick.game.engine.fights.HideBossHealthBar
+import com.maverick.game.engine.fights.HoldWorld
+import com.maverick.game.engine.fights.LevelVictory
+import com.maverick.game.engine.fights.MissingFightPlanException
+import com.maverick.game.engine.fights.NotifyListenersOfBossDefeat
+import com.maverick.game.engine.fights.ReleaseWorld
+import com.maverick.game.engine.fights.StartBossFight
+import com.maverick.game.engine.fights.UnlockGate
 
 private const val DELTA = 0.1f
 
@@ -42,7 +63,7 @@ private class Probe(val name: String, val log: ArrayList<String>, var done: Bool
 }
 
 private fun plan(intro: Array<Step<Fight>>, outro: Array<Step<Fight>> = Array()) =
-    FightPlan(intro, FightRule.AllDefeated, outro, MusicAsset.VINNYZ_INTRO_BOSS_MUSIC_INTRO, null)
+    FightPlan(intro, FightRule.AllDefeated, outro, MaverickMusicAsset.VINNYZ_INTRO_BOSS_MUSIC_INTRO, null)
 
 private fun boss(defeated: () -> Boolean = { false }) = mockk<AbstractBoss>(relaxed = true).also {
     every { it.defeated } answers { defeated() }
@@ -211,14 +232,14 @@ class FightTest : DescribeSpec({
     describe("FightPlans") {
         it("gives a boss of the title the stage plans with the music of the title") {
             val titleMusic = ObjectMap<String, IMusicAsset>()
-            titleMusic.put("TitleBoss", MusicAsset.MMX5_BOSS_FIGHT_MUSIC)
+            titleMusic.put("TitleBoss", MaverickMusicAsset.MMX7_BOSS_FIGHT_MUSIC)
             val spawnProps = Properties()
             val plan = FightPlans.find("TitleBoss", Properties(), titleMusic, ObjectMap())
             FightPlans.resolve(plan, spawnProps)
 
             plan.outro.last() shouldBe LevelVictory
             plan.intro.contains(FillBossHealthBar, true) shouldBe true
-            spawnProps.get(ConstKeys.MUSIC) shouldBe MusicAsset.MMX5_BOSS_FIGHT_MUSIC
+            spawnProps.get(ConstKeys.MUSIC) shouldBe MaverickMusicAsset.MMX7_BOSS_FIGHT_MUSIC
             FightPlans.find("TitleBoss", Properties().also { it.put(ConstKeys.END, false) }, titleMusic, ObjectMap()).outro.last() shouldBe
                 AwaitBossGone
             shouldThrow<MissingFightPlanException> {
@@ -257,7 +278,7 @@ class FightTest : DescribeSpec({
                 plan.outro.toList() shouldBe listOf(
                     BossDefeatLock, NotifyListenersOfBossDefeat, HideBossHealthBar, AwaitBossDefeatEnd
                 )
-                plan.music shouldBe MusicAsset.OUR_BLOOD_BOILS_8_BIT
+                plan.music shouldBe MaverickMusicAsset.OUR_BLOOD_BOILS_8_BIT
             }
         }
 
@@ -266,7 +287,7 @@ class FightTest : DescribeSpec({
 
             FightPlans.resolve(FightPlans.find("WilyFinalBoss", Properties(), MaverickTitle.stageBossFightMusic, MaverickTitle.finalBossFightMusic), spawnProps)
 
-            spawnProps.get(ConstKeys.MUSIC) shouldBe MusicAsset.OUR_BLOOD_BOILS_8_BIT
+            spawnProps.get(ConstKeys.MUSIC) shouldBe MaverickMusicAsset.OUR_BLOOD_BOILS_8_BIT
         }
 
         it("says that only the stage plan ends the level") {
@@ -330,8 +351,8 @@ class FightTest : DescribeSpec({
 
         it("writes the boss music of ElecDevil and GutsTank to the spawn props") {
             mapOf(
-                "ElecDevil" to MusicAsset.JX_SHADOW_DEVIL_8BIT_REMIX_MUSIC,
-                "GutsTank" to MusicAsset.MMX6_SIGMA_2_BATTLE_INTRO_MUSIC
+                "ElecDevil" to MaverickMusicAsset.JX_SHADOW_DEVIL_8BIT_REMIX_MUSIC,
+                "GutsTank" to MaverickMusicAsset.MMX6_SIGMA_2_BATTLE_INTRO_MUSIC
             ).forEach { (boss, music) ->
                 val spawnProps = Properties()
 
@@ -365,7 +386,7 @@ class FightTest : DescribeSpec({
 
             FightPlans.resolve(FightPlans.find("BigAssMaverickRobot", Properties(), MaverickTitle.stageBossFightMusic, MaverickTitle.finalBossFightMusic), spawnProps)
 
-            spawnProps.get(ConstKeys.MUSIC) shouldBe MusicAsset.VINNYZ_INTRO_BOSS_MUSIC_INTRO
+            spawnProps.get(ConstKeys.MUSIC) shouldBe MaverickMusicAsset.VINNYZ_INTRO_BOSS_MUSIC_INTRO
         }
 
         it("chooses the mid-level plan for end=false, and the standard plan for end=true and for no end") {

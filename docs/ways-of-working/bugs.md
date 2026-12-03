@@ -1,7 +1,7 @@
 # Bugs
 
-Read this file before you file, fix or close a bug. Bugs and behavior questions are tickets with the label `bug`
-(owner, 2026-11-28). The title, the labels and the commands are in `tickets.md`.
+Read this file before you file, fix or close a bug. Bugs and behavior questions are tickets with the label `bug`.
+The title, the labels and the commands are in `tickets.md`.
 
 - **Ticket body:** a list with `verified`, `area`, `gameplay-change`, `found-by` (the branch or session, and the
   date) and the related items, then the sections `Where`, `What happens`, `What should happen`, `How to reproduce`,
@@ -10,7 +10,7 @@ Read this file before you file, fix or close a bug. Bugs and behavior questions 
     the game. `verified: question`: maybe intended; the owner decides. Each value is also a label.
   - `gameplay-change`: the fix changes how the game plays (also a label).
 - **Any session files a bug at once**, also from a branch.
-- **Choose the home of a new bug** (owner, 2026-11-23):
+- **Choose the home of a new bug:**
   - **Fold it into an item** when the item rewrites the buggy code anyway, so a separate fix would be thrown away.
     Add the bug (what happens, `file:line`, found by) to the item ticket. Make no bug ticket. The branch that does
     the rewrite names the bug in its pull request ("Fix").

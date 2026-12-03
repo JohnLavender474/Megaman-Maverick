@@ -44,33 +44,34 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.damage.DamageNegotiation
-import com.megaman.maverick.game.damage.IDamageNegotiator
-import com.megaman.maverick.game.damage.dmgNeg
-import com.megaman.maverick.game.drawables.ui.BossBitsBar
-import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.damage.DamageNegotiation
+import com.maverick.game.engine.damage.IDamageNegotiator
+import com.maverick.game.engine.damage.dmgNeg
+import com.maverick.game.engine.drawables.ui.BossBitsBar
+import com.maverick.game.engine.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.decorations.ReactorMonkeyDebris
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.OrbAim
 import com.megaman.maverick.game.entities.bosses.reactormonkey.ReactorMonkeyDebrisSpec
 import com.megaman.maverick.game.entities.bosses.reactormonkey.ReactorMonkeyTuning
-import com.megaman.maverick.game.entities.contracts.AbstractBoss
-import com.megaman.maverick.game.entities.contracts.targetPlayer
-import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
+import com.maverick.game.engine.entities.contracts.AbstractBoss
+import com.maverick.game.engine.entities.contracts.targetPlayer
+import com.maverick.game.engine.entities.explosions.ChargedShotExplosion
 import com.megaman.maverick.game.entities.explosions.IceBombExplosion
 import com.megaman.maverick.game.entities.explosions.ReactorExplosion
 import com.megaman.maverick.game.entities.hazards.MagmaFlame
 import com.megaman.maverick.game.entities.hazards.SmallIceCube
-import com.megaman.maverick.game.entities.items.HeartTank
-import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
-import com.megaman.maverick.game.entities.players.PlayerSabreSlash
+import com.megaman.maverick.game.entities.items.MaverickItems
+import com.maverick.game.engine.state.MegaHeartTank
+import com.maverick.game.engine.entities.players.PlayerSabreSlash
 import com.megaman.maverick.game.entities.projectiles.Axe
-import com.megaman.maverick.game.entities.projectiles.Bullet
-import com.megaman.maverick.game.entities.projectiles.ChargedShot
+import com.maverick.game.engine.entities.projectiles.Bullet
+import com.maverick.game.engine.entities.projectiles.ChargedShot
 import com.megaman.maverick.game.entities.projectiles.Fireball
 import com.megaman.maverick.game.entities.projectiles.MagmaWave
 import com.megaman.maverick.game.entities.projectiles.MoonScythe
@@ -80,14 +81,14 @@ import com.megaman.maverick.game.entities.projectiles.ProtoBuster
 import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
 import com.megaman.maverick.game.entities.projectiles.ReactorMonkeyBall
 import com.megaman.maverick.game.entities.projectiles.SlashWave
-import com.megaman.maverick.game.entities.state.BossPhase
-import com.megaman.maverick.game.entities.utils.hardMode
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.utils.MegaUtilMethods
-import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.entities.state.BossPhase
+import com.maverick.game.engine.entities.utils.hardMode
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.utils.MegaUtilMethods
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.utils.extensions.getPositionPoint
+import com.maverick.game.engine.world.body.*
 import kotlin.math.ceil
 import kotlin.reflect.KClass
 import com.badlogic.gdx.utils.FloatArray as GdxFloatArray
@@ -440,7 +441,7 @@ class ReactorMonkey(services: MegaServices) :
 
     override fun init(vararg params: Any) {
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.REACTOR_MONKEY.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.REACTOR_MONKEY.source)
             gdxArrayOf(
                 "stand",
                 "stand_damaged",
@@ -466,12 +467,12 @@ class ReactorMonkey(services: MegaServices) :
                 val region = atlas.findRegion("$TAG/$key")
                 regions.put(key, region)
             }
-            val tellsAtlas = services.assets.getTextureAtlas(TextureAsset.REACTOR_MONKEY_2.source)
+            val tellsAtlas = services.assets.getTextureAtlas(MaverickTextureAsset.REACTOR_MONKEY_2.source)
             for (i in 0 until TELL_REGION_KEYS.size) {
                 val key = TELL_REGION_KEYS[i]
                 regions.put(key, tellsAtlas.findRegion("$TAG/$key"))
             }
-            val deathAtlas = services.assets.getTextureAtlas(TextureAsset.REACTOR_MONKEY_3.source)
+            val deathAtlas = services.assets.getTextureAtlas(MaverickTextureAsset.REACTOR_MONKEY_3.source)
             regions.put("blow_apart", deathAtlas.findRegion("$TAG/blow_apart"))
             regions.put("blast", deathAtlas.findRegion("$TAG/blast"))
         }
@@ -574,7 +575,7 @@ class ReactorMonkey(services: MegaServices) :
                 introTimer.update(delta)
                 if (!introRoared && introTimer.time >= INTRO_ROAR_SOUND_TIME) {
                     introRoared = true
-                    requestToPlaySound(SoundAsset.REACTOR_MONKEY_ROAR_SOUND, false)
+                    requestToPlaySound(MaverickSoundAsset.REACTOR_MONKEY_ROAR_SOUND, false)
                 }
                 if (introTimer.isFinished()) state = ReactorMonkeyState.STAND
             }
@@ -676,7 +677,7 @@ class ReactorMonkey(services: MegaServices) :
         super.onDefeatEnd()
         val tank = megaHeartTank ?: return
         if (services.gameState.containsHeartTank(tank)) return
-        MegaEntityFactory.fetch(HeartTank::class)!!
+        MegaEntityFactory.fetch(MaverickItems.HEART_TANK)
             .spawn(props(ConstKeys.POSITION pairTo body.getCenter(), ConstKeys.VALUE pairTo tank))
     }
 
@@ -927,13 +928,13 @@ class ReactorMonkey(services: MegaServices) :
 
         if (!madBeatRoared && time >= CHEST_BEAT_ROAR_TIME) {
             madBeatRoared = true
-            requestToPlaySound(SoundAsset.REACTOR_MONKEY_ROAR_SOUND, false)
+            requestToPlaySound(MaverickSoundAsset.REACTOR_MONKEY_ROAR_SOUND, false)
         }
 
         while (madBeatHitIndex < chestBeatHitTimes.size && time >= chestBeatHitTimes[madBeatHitIndex]) {
             madBeatHitIndex++
             shakeCamera(CHEST_BEAT_SHAKE_DUR, CHEST_BEAT_SHAKE_INTERVAL)
-            requestToPlaySound(SoundAsset.POUND_SOUND, false)
+            requestToPlaySound(MaverickSoundAsset.POUND_SOUND, false)
         }
 
         if (!steamOn && time >= chestBeatSteamTime) {

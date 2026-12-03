@@ -4,11 +4,11 @@ import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.objects.pairTo
-import com.megaman.maverick.game.assets.MusicAsset
-import com.megaman.maverick.game.levels.LevelDefinition
-import com.megaman.maverick.game.levels.SharedLevels
-import com.megaman.maverick.game.levels.levelsByName
-import com.megaman.maverick.game.players.PlayerCharacter
+import com.megaman.lostmemories.assets.LostMemoriesMusicAsset
+import com.maverick.game.engine.levels.LevelDefinition
+import com.maverick.game.engine.levels.SharedLevels
+import com.maverick.game.engine.levels.levelsByName
+import com.maverick.game.engine.entities.megamanx.MegamanXCharacter
 
 object LostMemoriesLevels {
 
@@ -21,8 +21,8 @@ object LostMemoriesLevels {
         type = STAGE,
         tmxMapSource = "LostMemoriesMock1_16x14_v1.tmx",
         screenOnCompletion = { LostMemoriesTitle.LEVEL_PICKER },
-        music = MusicAsset.MMX3_INTRO_STAGE_MUSIC,
-        characters = setOf(PlayerCharacter.X)
+        music = LostMemoriesMusicAsset.MMX3_INTRO_STAGE_MUSIC,
+        characters = setOf(MegamanXCharacter)
     )
 
     val LM_MOCK_2 = LevelDefinition(
@@ -30,8 +30,8 @@ object LostMemoriesLevels {
         type = STAGE,
         tmxMapSource = "LostMemoriesMock2_16x14_v1.tmx",
         screenOnCompletion = { LostMemoriesTitle.LEVEL_PICKER },
-        music = MusicAsset.MMX6_GATE_STAGE_MUSIC,
-        characters = setOf(PlayerCharacter.X)
+        music = LostMemoriesMusicAsset.MMX6_GATE_STAGE_MUSIC,
+        characters = setOf(MegamanXCharacter)
     )
 
     val all: OrderedMap<String, LevelDefinition> = levelsByName(X6_INTRO, LM_MOCK_1, LM_MOCK_2)

@@ -9,15 +9,15 @@ import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.players.registeredSlots
 import com.maverick.game.engine.updatables.UpdatablesComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.events.PlayerEventKeys
-import com.megaman.maverick.game.utils.extensions.getRotatedBounds
-import com.megaman.maverick.game.utils.misc.StunType
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.events.PlayerEventKeys
+import com.maverick.game.engine.utils.extensions.getRotatedBounds
+import com.maverick.game.engine.utils.misc.StunType
 
 class TestStunPulser(services: MegaServices) : MegaGameEntity(services) {
 

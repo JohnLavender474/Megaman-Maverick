@@ -2,9 +2,9 @@ package com.megaman.maverick.game.drawables.backgrounds
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.extensions.getTextureRegion
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.TextureAsset
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegamanMaverickGame
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 
 class ScrollingStars(
     game: MegamanMaverickGame,
@@ -15,7 +15,7 @@ class ScrollingStars(
 ) : ScrollingBackground(
     game,
     "ScrollingStars",
-    game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_1.source, "StarFieldBG"),
+    game.assets.getTextureRegion(MaverickTextureAsset.BACKGROUNDS_1.source, "StarFieldBG"),
     start,
     target,
     DUR,

@@ -8,9 +8,9 @@ import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.world.body.BodyComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.bosses.BossRig
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.bosses.BossRig
 import com.megaman.maverick.game.entities.bosses.ElecDevilBodyPiece
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec

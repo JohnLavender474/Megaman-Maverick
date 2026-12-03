@@ -5,12 +5,13 @@ import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.shapes.GameCircle
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.world.body.FixtureType
+import com.maverick.game.engine.world.body.FixtureType
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
 import kotlin.math.abs
+import com.maverick.game.engine.entities.bosses.BOSS_RIG_PPM
 
 private const val TOLERANCE = 0.01f
 private const val BODY_COPY_SCALE = 0.9f

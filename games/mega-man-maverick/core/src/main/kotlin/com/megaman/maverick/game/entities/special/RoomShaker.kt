@@ -12,13 +12,13 @@ import com.maverick.game.engine.entities.contracts.IAudioEntity
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.updatables.UpdatablesComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.events.EventType
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.ISoundAsset
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.events.EventType
 
 class RoomShaker(services: MegaServices) : MegaGameEntity(services), IEventListener, IAudioEntity {
 
@@ -36,7 +36,7 @@ class RoomShaker(services: MegaServices) : MegaGameEntity(services), IEventListe
     private lateinit var roomToShake: String
     private lateinit var delayTimer: Timer
 
-    private var sound: SoundAsset? = null
+    private var sound: ISoundAsset? = null
 
     private var interval = 0f
     private var duration = 0f
@@ -71,7 +71,7 @@ class RoomShaker(services: MegaServices) : MegaGameEntity(services), IEventListe
         run = false
 
         sound = if (spawnProps.containsKey(ConstKeys.SOUND))
-            SoundAsset.valueOf(spawnProps.get(ConstKeys.SOUND, String::class)!!.uppercase())
+            services.gameAssets.sound(spawnProps.get(ConstKeys.SOUND, String::class)!!)
         else null
     }
 

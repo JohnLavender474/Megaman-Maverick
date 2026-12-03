@@ -29,18 +29,19 @@ import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.damage.IDamageNegotiator
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.*
-import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.damage.IDamageNegotiator
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.*
+import com.maverick.game.engine.entities.explosions.ChargedShotExplosion
 import com.megaman.maverick.game.entities.projectiles.*
-import com.megaman.maverick.game.players.asPlayer
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.entities.projectiles.*
+import com.maverick.game.engine.players.asPlayer
+import com.maverick.game.engine.world.body.*
 import kotlin.reflect.KClass
 
 class DeadlyLeaf(services: MegaServices) : AbstractHealthEntity(services), IBodyEntity, ISpritesEntity, IAnimatedEntity,
@@ -88,7 +89,7 @@ class DeadlyLeaf(services: MegaServices) : AbstractHealthEntity(services), IBody
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
-        if (region == null) region = services.assets.getTextureRegion(TextureAsset.HAZARDS_1.source, TAG)
+        if (region == null) region = services.assets.getTextureRegion(MaverickTextureAsset.HAZARDS_1.source, TAG)
         super.init()
         addComponent(AudioComponent())
         addComponent(defineBodyComponent())

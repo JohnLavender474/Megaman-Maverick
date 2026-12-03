@@ -28,24 +28,24 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.state.BossPhase
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.AbstractBoss
-import com.megaman.maverick.game.entities.contracts.targetPlayer
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.entities.state.BossPhase
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.AbstractBoss
+import com.maverick.game.engine.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.enemies.BabyPenguin
-import com.megaman.maverick.game.entities.factories.EntityFactories
+import com.maverick.game.engine.entities.factories.EntityFactories
 import com.megaman.maverick.game.entities.factories.impl.EnemiesFactory
 import com.megaman.maverick.game.entities.projectiles.Snowball
-import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.world.body.BodyComponentCreator
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.getBounds
-import com.megaman.maverick.game.world.body.getPositionPoint
+import com.maverick.game.engine.utils.extensions.getPositionPoint
+import com.maverick.game.engine.world.body.BodyComponentCreator
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.getBounds
+import com.maverick.game.engine.world.body.getPositionPoint
 
 class PenguinMiniBoss(services: MegaServices) : AbstractBoss(services), IParentEntity<BabyPenguin>, IAnimatedEntity,
     IFaceable {
@@ -76,7 +76,7 @@ class PenguinMiniBoss(services: MegaServices) : AbstractBoss(services), IParentE
     private var launchPenguins = false
 
     override fun init(vararg params: Any) {
-        if (region == null) region = services.assets.getTextureRegion(TextureAsset.BOSSES_1.source, "$TAG/$TAG")
+        if (region == null) region = services.assets.getTextureRegion(MaverickTextureAsset.BOSSES_1.source, "$TAG/$TAG")
         super.init()
         addComponent(defineAnimationsComponent())
     }
@@ -182,7 +182,7 @@ class PenguinMiniBoss(services: MegaServices) : AbstractBoss(services), IParentE
                 ConstKeys.OWNER pairTo this
             )
         )
-        requestToPlaySound(SoundAsset.CHILL_SHOOT_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.CHILL_SHOOT_SOUND, false)
     }
 
     private fun launchBabyPenguin() {

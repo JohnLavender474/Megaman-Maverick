@@ -11,16 +11,16 @@ import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.screens.BaseScreen
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.MusicAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.animations.AnimationDef
+import com.megaman.maverick.game.assets.MaverickMusicAsset
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.maverick.game.engine.drawables.fonts.MegaFontHandle
 import com.megaman.maverick.game.screens.ScreenEnum
-import com.megaman.maverick.game.screens.utils.Fade
+import com.maverick.game.engine.screens.utils.Fade
 
 class LogoScreen(private val game: MegamanMaverickGame) : BaseScreen(), Initializable {
 
@@ -184,7 +184,7 @@ class LogoScreen(private val game: MegamanMaverickGame) : BaseScreen(), Initiali
                 stateQueue.isEmpty -> onCompletion()
 
                 currentState == LogoScreenState.FADE_IN_LOGO ->
-                    game.audio.playMusic(MusicAsset.MM6_CAPCOM_LOGO_MUSIC, false)
+                    game.audio.playMusic(MaverickMusicAsset.MM6_CAPCOM_LOGO_MUSIC, false)
             }
         }
     }

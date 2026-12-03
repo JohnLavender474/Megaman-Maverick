@@ -12,12 +12,12 @@ import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.entities.body
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.contracts.targetPlayer
-import com.megaman.maverick.game.utils.MegaUtilMethods
-import com.megaman.maverick.game.world.body.getCenter
+import com.megaman.lostmemories.assets.LostMemoriesTextureAsset
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.contracts.targetPlayer
+import com.maverick.game.engine.utils.MegaUtilMethods
+import com.maverick.game.engine.world.body.getCenter
 import kotlin.math.max
 import kotlin.math.min
 
@@ -47,7 +47,7 @@ class MockBossA(services: MegaServices) : AbstractMockBoss(services) {
 
     override fun init(vararg params: Any) {
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.DISTRIBUTOR_MAN.source)
+            val atlas = services.assets.getTextureAtlas(LostMemoriesTextureAsset.DISTRIBUTOR_MAN.source)
             gdxArrayOf("Stand", "Jump", "JumpShock", "Shock").forEach { key ->
                 // TODO: temporary art reused from DistributorMan/<Stand, Jump, JumpShock, Shock> (item 185)
                 regions.put(key, atlas.findRegion(key))

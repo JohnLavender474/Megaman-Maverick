@@ -53,48 +53,50 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.animations.AnimationDef
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.FLY_IN_SLOW_DOWN_DISTANCE
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.MAX_FLY_BYS
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.OFF_SCREEN_BUFFER
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.STATE_QUEUE_MAX_SIZE
-import com.megaman.maverick.game.entities.contracts.AbstractBoss
-import com.megaman.maverick.game.entities.contracts.IFreezableEntity
-import com.megaman.maverick.game.entities.contracts.targetPlayer
-import com.megaman.maverick.game.entities.damaged
+import com.maverick.game.engine.entities.contracts.AbstractBoss
+import com.maverick.game.engine.entities.contracts.IFreezableEntity
+import com.maverick.game.engine.entities.contracts.targetPlayer
+import com.maverick.game.engine.entities.damaged
 import com.megaman.maverick.game.entities.decorations.WarningSign
-import com.megaman.maverick.game.entities.explosions.Explosion
+import com.maverick.game.engine.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.explosions.GroundExplosion
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacle
 import com.megaman.maverick.game.entities.hazards.WilyDeathPlaneLazor
 import com.megaman.maverick.game.entities.hazards.WilyFakeCapsule
 import com.megaman.maverick.game.entities.hazards.WilyPlaneBody
 import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
-import com.megaman.maverick.game.entities.projectiles.Bullet
+import com.maverick.game.engine.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.HomingMissile
 import com.megaman.maverick.game.entities.projectiles.WilyPlaneBomb
 import com.megaman.maverick.game.entities.special.DrWily
-import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
-import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
-import com.megaman.maverick.game.entities.utils.hardMode
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.locks.MegaLockGroup
-import com.megaman.maverick.game.locks.MegaLockReason
-import com.megaman.maverick.game.utils.AnimationUtils
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.utils.MegaUtilMethods
-import com.megaman.maverick.game.utils.extensions.getBoundingRectangle
-import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.utils.extensions.getRotatedBounds
-import com.megaman.maverick.game.world.body.*
-import com.megaman.maverick.game.world.body.getCenter
+import com.maverick.game.engine.entities.utils.FreezableEntityHandler
+import com.maverick.game.engine.entities.utils.getGameCameraCullingLogic
+import com.maverick.game.engine.entities.utils.hardMode
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.locks.MegaLockGroup
+import com.maverick.game.engine.locks.MegaLockReason
+import com.maverick.game.engine.utils.AnimationUtils
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.utils.MegaUtilMethods
+import com.maverick.game.engine.utils.extensions.getBoundingRectangle
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.utils.extensions.getPositionPoint
+import com.maverick.game.engine.utils.extensions.getRotatedBounds
+import com.maverick.game.engine.world.body.*
+import com.maverick.game.engine.world.body.getCenter
 import kotlin.math.abs
 import kotlin.math.min
 
@@ -213,7 +215,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
-            val bossAtlas = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source)
+            val bossAtlas = services.assets.getTextureAtlas(MaverickTextureAsset.WILY_FINAL_BOSS.source)
             animDefs.keys().forEach {
                 regions.put(it, bossAtlas.findRegion(it))
 
@@ -1777,7 +1779,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 )
             )
 
-            requestToPlaySound(SoundAsset.POUND_SOUND, false)
+            requestToPlaySound(MaverickSoundAsset.POUND_SOUND, false)
         }
 
         private fun startLazors() {
@@ -1827,7 +1829,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 return false
             }
 
-            if (lazorStartPauseTimer.isJustFinished()) requestToPlaySound(SoundAsset.LASER_BEAM_SOUND, false)
+            if (lazorStartPauseTimer.isJustFinished()) requestToPlaySound(MaverickSoundAsset.LASER_BEAM_SOUND, false)
 
             // Ramp up horizontal amplitude from Phase1ConstVals.LAZOR_WARM_UP_START to 1
             lazorWarmUpScalar = minOf(1f, lazorWarmUpScalar + Phase1ConstVals.LAZOR_WARM_UP_RATE * delta)
@@ -1911,7 +1913,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             bulletTraj1 = !bulletTraj1
 
-            requestToPlaySound(SoundAsset.SOLAR_BLAZE_SOUND, false)
+            requestToPlaySound(MaverickSoundAsset.SOLAR_BLAZE_SOUND, false)
         }
 
         fun shootMissiles(up: Boolean) {
@@ -1967,7 +1969,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     )
                 }
 
-                MegaUtilMethods.delayRun(services, delay) { requestToPlaySound(SoundAsset.ASTEROID_EXPLODE_SOUND, false) }
+                MegaUtilMethods.delayRun(services, delay) { requestToPlaySound(MaverickSoundAsset.ASTEROID_EXPLODE_SOUND, false) }
             }
         }
 

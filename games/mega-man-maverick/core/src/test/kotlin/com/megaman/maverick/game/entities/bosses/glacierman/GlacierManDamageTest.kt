@@ -4,20 +4,20 @@ import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.damage.IDamagerEntity
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.drawables.ui.BossBitsBar
-import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.maverick.game.engine.ConstKeys
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.maverick.game.engine.drawables.ui.BossBitsBar
+import com.maverick.game.engine.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.DesertMan
-import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
+import com.maverick.game.engine.entities.explosions.ChargedShotExplosion
 import com.megaman.maverick.game.entities.explosions.IceBombExplosion
 import com.megaman.maverick.game.entities.explosions.MagmaExplosion
 import com.megaman.maverick.game.entities.explosions.ReactorExplosion
 import com.megaman.maverick.game.entities.hazards.MagmaFlame
 import com.megaman.maverick.game.entities.hazards.SmallIceCube
-import com.megaman.maverick.game.entities.players.PlayerSabreSlash
+import com.maverick.game.engine.entities.players.PlayerSabreSlash
 import com.megaman.maverick.game.entities.projectiles.Axe
-import com.megaman.maverick.game.entities.projectiles.ChargedShot
+import com.maverick.game.engine.entities.projectiles.ChargedShot
 import com.megaman.maverick.game.entities.projectiles.FallingIcicle
 import com.megaman.maverick.game.entities.projectiles.Fireball
 import com.megaman.maverick.game.entities.projectiles.MagmaWave
@@ -30,9 +30,9 @@ import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
 import com.megaman.maverick.game.entities.projectiles.SlashWave
 import com.megaman.maverick.game.entities.projectiles.Snowhead
 import com.megaman.maverick.game.entities.projectiles.SpitFireball
-import com.megaman.maverick.game.entities.state.frozen
-import com.megaman.maverick.game.entities.state.freezeFrom
-import com.megaman.maverick.game.players.PlayerDamageNegotiator
+import com.maverick.game.engine.entities.state.frozen
+import com.maverick.game.engine.entities.state.freezeFrom
+import com.maverick.game.engine.players.PlayerDamageNegotiator
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
@@ -165,7 +165,7 @@ class GlacierManDamageTest : DescribeSpec({
         it("that does damage starts the FIRED stun for 1 s and plays SOLAR_BLAZE_SOUND") {
             rig.boss.takeDamageFrom(Fireball(rig.services)) shouldBe true
             rig.animKey shouldBe "fired"
-            rig.sounds(SoundAsset.SOLAR_BLAZE_SOUND) shouldBe 1
+            rig.sounds(MaverickSoundAsset.SOLAR_BLAZE_SOUND) shouldBe 1
             val stun = rig.secondsWhile(3f) { rig.animKey == "fired" }
             stun shouldBe (1f plusOrMinus 2f * STEP)
             rig.animKey shouldBe "stand"
@@ -175,14 +175,14 @@ class GlacierManDamageTest : DescribeSpec({
             rig.boss.takeDamageFrom(SpitFireball(rig.services)) shouldBe false
             rig.tick()
             (rig.animKey == "fired") shouldBe false
-            rig.sounds(SoundAsset.SOLAR_BLAZE_SOUND) shouldBe 0
+            rig.sounds(MaverickSoundAsset.SOLAR_BLAZE_SOUND) shouldBe 0
         }
 
         it("a hit that is not fire starts no stun") {
             rig.boss.takeDamageFrom(rig.bullet()) shouldBe true
             rig.tick()
             (rig.animKey == "fired") shouldBe false
-            rig.sounds(SoundAsset.SOLAR_BLAZE_SOUND) shouldBe 0
+            rig.sounds(MaverickSoundAsset.SOLAR_BLAZE_SOUND) shouldBe 0
         }
     }
 

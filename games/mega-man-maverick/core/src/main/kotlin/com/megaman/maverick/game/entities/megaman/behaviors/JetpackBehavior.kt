@@ -1,0 +1,72 @@
+package com.megaman.maverick.game.entities.megaman.behaviors
+
+import com.maverick.game.engine.behaviors.AbstractBehaviorImpl
+import com.maverick.game.engine.behaviors.IBehavior
+import com.maverick.game.engine.common.enums.Direction
+import com.maverick.game.engine.controller.buttons.ButtonStatus
+import com.maverick.game.engine.entities.input
+import com.maverick.game.engine.entities.isAnyBehaviorActive
+import com.maverick.game.engine.entities.isBehaviorActive
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.behaviors.BehaviorType
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.megaman.maverick.game.entities.megaman.Megaman
+import com.megaman.maverick.game.entities.megaman.constants.*
+import com.maverick.game.engine.entities.state.inPlay
+import com.maverick.game.engine.entities.state.teleporting
+
+internal fun Megaman.jetpackBehavior(): IBehavior {
+    return object : AbstractBehaviorImpl() {
+
+        override fun evaluate(delta: Float): Boolean {
+            if (!existenceState.liveAfterUpdate || !inPlay || !canMove || damaged || teleporting || !currentWeapon.enablesJetpack ||
+                !input.isPressed(MegaControllerButton.A) || !input.isPressed(MegaControllerButton.UP) ||
+                isAnyBehaviorActive(BehaviorType.WALL_SLIDING, BehaviorType.AIR_DASHING, BehaviorType.GROUND_SLIDING) ||
+                weaponsHandler.isDepleted(currentWeapon) ||
+                services.gameCamera.rotating
+            ) return false
+
+            return if (isBehaviorActive(BehaviorType.JETPACKING))
+                input.isPressed(MegaControllerButton.A) && input.isPressed(MegaControllerButton.UP)
+            else input.getStatus(MegaControllerButton.UP) == ButtonStatus.PRESSED &&
+                input.getStatus(MegaControllerButton.A) == ButtonStatus.JUST_PRESSED
+        }
+
+        override fun init(vararg params: Any) {
+            body.physics.gravityOn = false
+        }
+
+        override fun act(delta: Float) {
+            body.physics.gravityOn = false
+
+            val impulse = MegamanValues.JETPACK_Y_IMPULSE * ConstVals.PPM * movementScalar * delta
+
+            when (direction) {
+                Direction.UP -> {
+                    if (body.physics.velocity.y < 0f) body.physics.velocity.y = 0f
+                    body.physics.velocity.y += impulse
+                }
+
+                Direction.DOWN -> {
+                    if (body.physics.velocity.y > 0f) body.physics.velocity.y = 0f
+                    body.physics.velocity.y += -impulse
+                }
+
+                Direction.LEFT -> {
+                    if (body.physics.velocity.x > 0f) body.physics.velocity.x = 0f
+                    body.physics.velocity.x += -impulse
+                }
+
+                Direction.RIGHT -> {
+                    if (body.physics.velocity.x < 0f) body.physics.velocity.x = 0f
+                    body.physics.velocity.x += impulse
+                }
+            }
+        }
+
+        override fun end() {
+            jetpackHandler.reset()
+            if (!services.gameCamera.rotating) body.physics.gravityOn = true
+        }
+    }
+}

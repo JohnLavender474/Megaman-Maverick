@@ -22,21 +22,21 @@ import com.maverick.game.engine.drawables.sprites.containsRegion
 import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.screens.BaseScreen
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.MusicAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
-import com.megaman.maverick.game.players.CharacterLoadouts
-import com.megaman.maverick.game.players.PlayerWeaponsComponent
-import com.megaman.maverick.game.players.weapons
-import com.megaman.maverick.game.weapons.WeaponDef
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.animations.AnimationDef
+import com.megaman.maverick.game.assets.MaverickMusicAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.maverick.game.engine.drawables.fonts.MegaFontHandle
+import com.maverick.game.engine.players.PlayerWeaponsComponent
+import com.maverick.game.engine.players.weapons
+import com.maverick.game.engine.weapons.WeaponDef
 import com.megaman.maverick.game.screens.ScreenEnum
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.utils.extensions.setToDefaultPosition
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.utils.extensions.setToDefaultPosition
 import java.util.*
 
 class GetWeaponScreen(private val game: MegamanMaverickGame) : BaseScreen(), Initializable {
@@ -96,9 +96,11 @@ class GetWeaponScreen(private val game: MegamanMaverickGame) : BaseScreen(), Ini
         val backgroundRegion = uiAtlas.findRegion("menu_screen_bkg")
         backgroundSprite.setRegion(backgroundRegion)
 
-        val weaponGetAtlas = game.assets.getTextureAtlas(TextureAsset.WEAPON_GET.source)
+        val weaponGetAtlas = game.assets.getTextureAtlas(MaverickTextureAsset.WEAPON_GET.source)
         overlaySprite.setRegion(weaponGetAtlas.findRegion("overlay"))
-        CharacterLoadouts.all.forEach { loadout ->
+        val characters = game.params.title.playerCharacters
+        for (i in 0 until characters.size) {
+            val loadout = characters[i].loadout
             loadout.weapons.forEach weapon@{ weapon ->
                 val key = loadout.lookOf(weapon).getWeaponRegion
                 if (!weaponGetAtlas.containsRegion(key)) {
@@ -164,7 +166,7 @@ class GetWeaponScreen(private val game: MegamanMaverickGame) : BaseScreen(), Ini
 
         resetEventTimer()
 
-        game.audio.playMusic(MusicAsset.VINNYZ_WEAPON_GET_MUSIC, true)
+        game.audio.playMusic(MaverickMusicAsset.VINNYZ_WEAPON_GET_MUSIC, true)
     }
 
     override fun render(delta: Float) {

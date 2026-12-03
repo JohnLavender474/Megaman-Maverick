@@ -10,7 +10,7 @@ import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
 import com.maverick.game.engine.drawables.sprites.setSize
-import com.megaman.maverick.game.assets.TextureAsset
+import com.maverick.game.engine.assets.TextureAsset
 import kotlin.math.max
 import kotlin.math.min
 

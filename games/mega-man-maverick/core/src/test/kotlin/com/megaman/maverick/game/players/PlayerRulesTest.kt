@@ -6,23 +6,23 @@ import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.locks.lock
 import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.players.PlayerSlot
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.difficulty.DifficultyMode
-import com.megaman.maverick.game.entities.EntityType
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.difficulty.DifficultyMode
+import com.maverick.game.engine.entities.EntityType
 import com.megaman.maverick.game.entities.bosses.BigAssMaverickRobot
-import com.megaman.maverick.game.entities.contracts.IFreezerEntity
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.megaman.constants.MegaEnhancement
-import com.megaman.maverick.game.entities.state.DamageRecoveryComponent
-import com.megaman.maverick.game.entities.state.PlayPhase
-import com.megaman.maverick.game.entities.state.StunComponent
-import com.megaman.maverick.game.entities.state.TagsComponent
-import com.megaman.maverick.game.entities.state.setPlayPhase
-import com.megaman.maverick.game.locks.MegaLockGroup
-import com.megaman.maverick.game.locks.MegaLockReason
-import com.megaman.maverick.game.state.GameMode
-import com.megaman.maverick.game.state.SessionRules
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.entities.contracts.IFreezerEntity
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.state.MegaEnhancement
+import com.maverick.game.engine.entities.state.DamageRecoveryComponent
+import com.maverick.game.engine.entities.state.PlayPhase
+import com.maverick.game.engine.entities.state.StunComponent
+import com.maverick.game.engine.entities.state.TagsComponent
+import com.maverick.game.engine.entities.state.setPlayPhase
+import com.maverick.game.engine.locks.MegaLockGroup
+import com.maverick.game.engine.locks.MegaLockReason
+import com.maverick.game.engine.state.GameMode
+import com.maverick.game.engine.state.SessionRules
+import com.maverick.game.engine.testServices
 import com.megaman.maverick.game.titles.MaverickTitle
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
@@ -30,6 +30,12 @@ import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.unmockkAll
+import com.maverick.game.engine.players.MegaPlayers
+import com.maverick.game.engine.players.PlayerDamageNegotiator
+import com.maverick.game.engine.players.TestHealthPlayer
+import com.maverick.game.engine.players.TestOwnedDamager
+import com.maverick.game.engine.players.playerAllowsDamageFrom
+import com.maverick.game.engine.players.playerCanMove
 
 class PlayerRulesTest : DescribeSpec({
 

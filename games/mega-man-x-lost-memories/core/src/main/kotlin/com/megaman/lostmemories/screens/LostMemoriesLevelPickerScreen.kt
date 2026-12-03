@@ -8,16 +8,16 @@ import com.maverick.game.engine.common.interfaces.Initializable
 import com.maverick.game.engine.screens.menus.IMenuButton
 import com.megaman.lostmemories.LostMemoriesLevels
 import com.megaman.lostmemories.LostMemoriesTitle
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.MusicAsset
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
-import com.megaman.maverick.game.levels.LevelDefinition
-import com.megaman.maverick.game.screens.menus.MegaMenuScreen
-import com.megaman.maverick.game.screens.utils.MenuScrollPane
-import com.megaman.maverick.game.utils.extensions.setToDefaultPosition
+import com.megaman.lostmemories.assets.LostMemoriesMusicAsset
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.drawables.fonts.MegaFontHandle
+import com.maverick.game.engine.levels.LevelDefinition
+import com.maverick.game.engine.screens.menus.MegaMenuScreen
+import com.maverick.game.engine.screens.utils.MenuScrollPane
+import com.maverick.game.engine.utils.extensions.setToDefaultPosition
 
 class LostMemoriesLevelPickerScreen(game: MegamanMaverickGame) :
     MegaMenuScreen(game, firstButtonKey = LostMemoriesLevels.X6_INTRO.name), Initializable {
@@ -31,7 +31,7 @@ class LostMemoriesLevelPickerScreen(game: MegamanMaverickGame) :
         private const val TEXT_ROW_START = 9f
         private const val TEXT_X = 3f
         private const val CLEAR_X = 11f
-        private val MUSIC = MusicAsset.MMX5_STAGE_SELECT_1_MUSIC
+        private val MUSIC = LostMemoriesMusicAsset.MMX5_STAGE_SELECT_1_MUSIC
     }
 
     private val levels = Array<LevelDefinition>()

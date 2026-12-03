@@ -1,0 +1,43 @@
+package com.maverick.game.engine.screens.levels.tiled.layers
+
+import com.badlogic.gdx.maps.MapLayer
+import com.badlogic.gdx.maps.objects.RectangleMapObject
+import com.maverick.game.engine.common.GameLogger
+import com.maverick.game.engine.common.objects.Properties
+import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.screens.levels.tiledmap.builders.ITiledMapLayerBuilder
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.screens.levels.tiled.layers.SpawnersLayerBuilder.Companion.TAG
+import com.maverick.game.engine.utils.extensions.toProps
+import kotlin.reflect.KClass
+
+class SensorsLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITiledMapLayerBuilder {
+
+    override fun build(layer: MapLayer, returnProps: Properties) {
+        layer.objects.forEach { mapObject ->
+            if (mapObject is RectangleMapObject) {
+                val name = mapObject.name
+
+                val props = mapObject.toProps()
+                props.put(ConstKeys.BOUNDS, GameRectangle(mapObject.rectangle))
+
+                val clazz: KClass<out MegaGameEntity>
+
+                try {
+                    clazz = params.game.services.entityClassResolver.resolve(EntityType.SENSOR, name)
+                } catch (e: Exception) {
+                    GameLogger.error(
+                        TAG, "Failed to create spawner for entity: name=${name}, layer.name=${layer.name}", e
+                    )
+                    return@forEach
+                }
+
+                val entity = MegaEntityFactory.fetch(clazz)!!
+                entity.spawn(props)
+            }
+        }
+    }
+}

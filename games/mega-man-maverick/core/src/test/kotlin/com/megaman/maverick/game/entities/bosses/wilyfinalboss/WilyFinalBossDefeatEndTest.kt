@@ -3,8 +3,8 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.locks.isLocked
 import com.megaman.maverick.game.entities.special.DrWily
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.locks.MegaLockGroup
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.locks.MegaLockGroup
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe

@@ -9,16 +9,16 @@ import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.common.extensions.toGdxArray
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.screens.BaseScreen
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.MusicAsset
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
-import com.megaman.maverick.game.screens.utils.Fade
-import com.megaman.maverick.game.utils.extensions.setToDefaultPosition
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.assets.IMusicAsset
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.maverick.game.engine.drawables.fonts.MegaFontHandle
+import com.maverick.game.engine.screens.utils.Fade
+import com.maverick.game.engine.utils.extensions.setToDefaultPosition
 
 abstract class AbstractStoryScreen(protected val game: MegamanMaverickGame) : BaseScreen() {
 
@@ -31,7 +31,7 @@ abstract class AbstractStoryScreen(protected val game: MegamanMaverickGame) : Ba
     protected open val doneDur = 1f
     protected open val lineSpacing = 1.5f
 
-    protected abstract val music: MusicAsset?
+    protected abstract val music: IMusicAsset?
     protected abstract val slides: OrderedMap<Array<String>, Float>
 
     protected abstract fun onCompletion()

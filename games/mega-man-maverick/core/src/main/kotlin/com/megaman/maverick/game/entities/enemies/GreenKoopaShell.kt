@@ -32,26 +32,27 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.MegaGameEntities
-import com.megaman.maverick.game.entities.contracts.AbstractEnemy
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.animations.AnimationDef
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.MegaGameEntities
+import com.maverick.game.engine.entities.contracts.AbstractEnemy
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.contracts.overlapsGameCamera
 import com.megaman.maverick.game.entities.decorations.KoopaShellTrailSprite
-import com.megaman.maverick.game.entities.feetFixture
-import com.megaman.maverick.game.entities.leftSideFixture
+import com.maverick.game.engine.entities.feetFixture
+import com.maverick.game.engine.entities.leftSideFixture
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
-import com.megaman.maverick.game.entities.rightSideFixture
-import com.megaman.maverick.game.entities.utils.DrawableShapesComponentBuilder
-import com.megaman.maverick.game.players.asPlayer
-import com.megaman.maverick.game.utils.AnimationUtils
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.entities.rightSideFixture
+import com.maverick.game.engine.entities.utils.DrawableShapesComponentBuilder
+import com.maverick.game.engine.players.asPlayer
+import com.maverick.game.engine.utils.AnimationUtils
+import com.maverick.game.engine.world.body.*
 
 class GreenKoopaShell(services: MegaServices) : AbstractEnemy(services), IFaceable {
 
@@ -90,7 +91,7 @@ class GreenKoopaShell(services: MegaServices) : AbstractEnemy(services), IFaceab
         GameLogger.debug(TAG, "init()")
         super.init()
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.SMB3_ENEMIES.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.SMB3_ENEMIES.source)
             AnimationUtils.loadRegions(TAG, atlas, animDefs.keys(), regions)
         }
         addComponent(defineAnimationsComponent())
@@ -213,7 +214,7 @@ class GreenKoopaShell(services: MegaServices) : AbstractEnemy(services), IFaceab
                 // TODO: every player bounces with Mega Man's jump velocity; a bounce for each character is for the
                 //  second playable character (item 081)
                 player.body.physics.velocity.y = MegamanValues.JUMP_VEL * ConstVals.PPM / 2f
-                requestToPlaySound(SoundAsset.SWIM_SOUND, false)
+                requestToPlaySound(MaverickSoundAsset.SWIM_SOUND, false)
             }
         }
         body.addFixture(headFixture)
@@ -263,10 +264,10 @@ class GreenKoopaShell(services: MegaServices) : AbstractEnemy(services), IFaceab
             if (state == GreenKoopaShellState.KNOCKED_TO_DEATH) return@put
 
             if (isFacing(Facing.LEFT) && body.isSensing(BodySense.SIDE_TOUCHING_BLOCK_LEFT)) {
-                if (overlapsGameCamera()) requestToPlaySound(SoundAsset.SMB3_BUMP_SOUND, false)
+                if (overlapsGameCamera()) requestToPlaySound(MaverickSoundAsset.SMB3_BUMP_SOUND, false)
                 facing = Facing.RIGHT
             } else if (isFacing(Facing.RIGHT) && body.isSensing(BodySense.SIDE_TOUCHING_BLOCK_RIGHT)) {
-                if (overlapsGameCamera()) requestToPlaySound(SoundAsset.SMB3_BUMP_SOUND, false)
+                if (overlapsGameCamera()) requestToPlaySound(MaverickSoundAsset.SMB3_BUMP_SOUND, false)
                 facing = Facing.LEFT
             }
         }

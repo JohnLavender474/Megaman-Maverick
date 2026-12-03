@@ -45,36 +45,36 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.damage.dmgNeg
-import com.megaman.maverick.game.difficulty.DifficultyMode
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.blocks.Block
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.animations.AnimationDef
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.damage.dmgNeg
+import com.maverick.game.engine.difficulty.DifficultyMode
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.blocks.Block
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.OrbAim
-import com.megaman.maverick.game.entities.contracts.AbstractBoss
-import com.megaman.maverick.game.entities.contracts.IFreezableEntity
-import com.megaman.maverick.game.entities.contracts.IFreezerEntity
-import com.megaman.maverick.game.entities.contracts.targetPlayer
-import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
-import com.megaman.maverick.game.entities.explosions.IceShard
+import com.maverick.game.engine.entities.contracts.AbstractBoss
+import com.maverick.game.engine.entities.contracts.IFreezableEntity
+import com.maverick.game.engine.entities.contracts.IFreezerEntity
+import com.maverick.game.engine.entities.contracts.targetPlayer
+import com.maverick.game.engine.entities.explosions.ChargedShotExplosion
+import com.maverick.game.engine.entities.explosions.IceShard
 import com.megaman.maverick.game.entities.hazards.SmallIceCube
 import com.megaman.maverick.game.entities.projectiles.Axe
 import com.megaman.maverick.game.entities.projectiles.SlashWave
 import com.megaman.maverick.game.entities.projectiles.SpitFireball
-import com.megaman.maverick.game.entities.utils.hardMode
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.utils.extensions.getBoundingRectangle
-import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.utils.extensions.toGameRectangle
-import com.megaman.maverick.game.world.body.BodyComponentCreator
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.getBounds
-import com.megaman.maverick.game.world.body.getPositionPoint
+import com.maverick.game.engine.entities.utils.hardMode
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.utils.extensions.getBoundingRectangle
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.utils.extensions.toGameRectangle
+import com.maverick.game.engine.world.body.BodyComponentCreator
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.getBounds
+import com.maverick.game.engine.world.body.getPositionPoint
 
 class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEntity, IAnimatedEntity, IFaceable {
 
@@ -230,7 +230,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.MECHA_DRAGON.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.MECHA_DRAGON.source)
             animDefs.keys().forEach { key -> regions.put(key, atlas.findRegion("$TAG/$key")) }
         }
         if (stateTimers.isEmpty) stateTimers.putAll(
@@ -387,7 +387,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
             if (!panic && currentState != MechaDragonState.INIT && getHealthRatio() <= PANIC_HEALTH_RATIO) {
                 GameLogger.debug(TAG, "update(): panic")
                 panic = true
-                requestToPlaySound(SoundAsset.MM2_MECHA_DRAGON_SOUND, false)
+                requestToPlaySound(MaverickSoundAsset.MM2_MECHA_DRAGON_SOUND, false)
             }
 
             when (currentState) {
@@ -400,7 +400,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
                     body.physics.velocity.setZero()
 
                     val stateTimer = stateTimers[MechaDragonState.INIT]
-                    if (stateTimer.isAtBeginning()) requestToPlaySound(SoundAsset.MM2_MECHA_DRAGON_SOUND, false)
+                    if (stateTimer.isAtBeginning()) requestToPlaySound(MaverickSoundAsset.MM2_MECHA_DRAGON_SOUND, false)
                     stateTimer.update(delta)
                     if (stateTimer.isFinished()) stateMachine.next()
                 }
@@ -472,7 +472,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
                             chargeFireDelay.resetDuration(
                                 if (services.gameState.hardMode) CHARGE_FIRE_GAP_HARD else CHARGE_FIRE_GAP
                             )
-                            requestToPlaySound(SoundAsset.MM2_MECHA_DRAGON_SOUND, false)
+                            requestToPlaySound(MaverickSoundAsset.MM2_MECHA_DRAGON_SOUND, false)
                         }
                     }
 
@@ -833,7 +833,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
             )
         )
 
-        requestToPlaySound(SoundAsset.MM2_MECHA_DRAGON_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.MM2_MECHA_DRAGON_SOUND, false)
     }
 
     private fun updateFacingByRoomSide(roomSide: RoomSide) {

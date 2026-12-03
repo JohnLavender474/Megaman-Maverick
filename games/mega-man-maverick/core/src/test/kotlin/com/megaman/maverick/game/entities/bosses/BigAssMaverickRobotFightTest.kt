@@ -15,27 +15,28 @@ import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.difficulty.DifficultyMode
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.blocks.Block
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.assets.ISoundAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.maverick.game.engine.difficulty.DifficultyMode
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.blocks.Block
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.BigAssMaverickRobotTuning
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.HandSide
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.HandState
 import com.megaman.maverick.game.entities.explosions.BigAssMaverickRobotOrbExplosion
-import com.megaman.maverick.game.entities.explosions.Explosion
-import com.megaman.maverick.game.entities.feetFixture
-import com.megaman.maverick.game.entities.megamanx.MegamanX
+import com.maverick.game.engine.entities.explosions.Explosion
+import com.maverick.game.engine.entities.feetFixture
+import com.maverick.game.engine.entities.megamanx.MegamanX
 import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
 import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb.OrbColor
 import com.megaman.maverick.game.entities.projectiles.InvalidOrbSupplierException
-import com.megaman.maverick.game.entities.state.BossPhase
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.players.PlayerDamageNegotiator
+import com.maverick.game.engine.entities.state.BossPhase
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.players.PlayerDamageNegotiator
 import com.megaman.maverick.game.titles.MaverickTitle
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.getPositionPoint
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.getPositionPoint
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -48,6 +49,8 @@ import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
+import com.maverick.game.engine.entities.bosses.BOSS_RIG_PPM
+import com.maverick.game.engine.entities.bosses.BossRig
 
 private const val T = BOSS_RIG_PPM
 private const val HEAD = "Head"
@@ -78,7 +81,7 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
     fun damager(hand: BigAssMaverickRobotHand): IFixture =
         hand.getComponent(BodyComponent::class)!!.body.fixtures[FixtureType.DAMAGER].first()
 
-    fun soundsOf(entity: IGameEntity, sound: SoundAsset) =
+    fun soundsOf(entity: IGameEntity, sound: ISoundAsset) =
         entity.getComponent(AudioComponent::class)!!.playSoundRequests.count { it.source == sound }
 
     fun place(x: Float, y: Float) = rig.playerBody.setBottomCenterToPoint(Vector2(x * T, y * T))
@@ -235,8 +238,8 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
                 pillars.count { it.direction == Direction.RIGHT } shouldBe 0
             }
             withClue("one hit sound per pillar and no electric pulse") {
-                soundsOf(right, SoundAsset.SHOCK_WAVE_HIT_SOUND) shouldBe pillars.size
-                soundsOf(right, SoundAsset.MM3_ELECTRIC_PULSE_SOUND) shouldBe 0
+                soundsOf(right, MaverickSoundAsset.SHOCK_WAVE_HIT_SOUND) shouldBe pillars.size
+                soundsOf(right, MaverickSoundAsset.MM3_ELECTRIC_PULSE_SOUND) shouldBe 0
             }
             rig.runEvents()
             rig.eventsOf(EventType.SHAKE_CAM) shouldBeGreaterThan 0
@@ -265,8 +268,8 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
                 pillars.count { it.direction == Direction.LEFT } shouldBe 0
             }
             withClue("one hit sound per pillar and no electric pulse") {
-                soundsOf(right, SoundAsset.SHOCK_WAVE_HIT_SOUND) shouldBe pillars.size
-                soundsOf(right, SoundAsset.MM3_ELECTRIC_PULSE_SOUND) shouldBe 0
+                soundsOf(right, MaverickSoundAsset.SHOCK_WAVE_HIT_SOUND) shouldBe pillars.size
+                soundsOf(right, MaverickSoundAsset.MM3_ELECTRIC_PULSE_SOUND) shouldBe 0
             }
         }
     }
@@ -631,7 +634,7 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
             rig.ticks(0.2f)
             withClue("the last blast of 5 at 3.5 s, with the defeat explosions that keep coming") {
                 setOf(5, 7) shouldContain (rig.spawned.count { it is Explosion } - before)
-                soundsOf(boss, SoundAsset.BASSY_BLAST_SOUND) shouldBe 1
+                soundsOf(boss, MaverickSoundAsset.BASSY_BLAST_SOUND) shouldBe 1
             }
             rig.destroyed.contains(boss, true) shouldBe false
             rig.ticks(0.5f)

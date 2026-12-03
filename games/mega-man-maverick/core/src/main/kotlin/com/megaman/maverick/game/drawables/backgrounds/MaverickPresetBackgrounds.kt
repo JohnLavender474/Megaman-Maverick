@@ -8,12 +8,14 @@ import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.utils.extensions.getCenter
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegamanMaverickGame
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.drawables.backgrounds.AnimatedBackground
+import com.maverick.game.engine.drawables.backgrounds.Background
 
 object MaverickPresetBackgrounds {
 
@@ -55,7 +57,7 @@ object MaverickPresetBackgrounds {
                 key = o.name,
                 startX = o.rectangle.x,
                 startY = o.rectangle.y,
-                model = game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_6.source, "CrystalBKG"),
+                model = game.assets.getTextureRegion(MaverickTextureAsset.BACKGROUNDS_6.source, "CrystalBKG"),
                 modelWidth = o.rectangle.width,
                 modelHeight = o.rectangle.height,
                 rows = o.properties.get(ConstKeys.ROWS) as Int,
@@ -69,7 +71,7 @@ object MaverickPresetBackgrounds {
                 key = o.name,
                 startX = o.rectangle.x,
                 startY = o.rectangle.y,
-                model = game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_6.source, "InfernoBKG_v2"),
+                model = game.assets.getTextureRegion(MaverickTextureAsset.BACKGROUNDS_6.source, "InfernoBKG_v2"),
                 modelWidth = o.rectangle.width,
                 modelHeight = o.rectangle.height,
                 rows = o.properties.get(ConstKeys.ROWS) as Int,
@@ -86,7 +88,7 @@ object MaverickPresetBackgrounds {
                 o.name,
                 o.rectangle.x,
                 o.rectangle.y,
-                game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_3.source, "ForestBKG"),
+                game.assets.getTextureRegion(MaverickTextureAsset.BACKGROUNDS_3.source, "ForestBKG"),
                 o.rectangle.width,
                 o.rectangle.height,
                 o.properties.get(ConstKeys.ROWS) as Int,
@@ -100,7 +102,7 @@ object MaverickPresetBackgrounds {
                 key = o.name,
                 startX = o.rectangle.x,
                 startY = o.rectangle.y,
-                model = game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_3.source, "ForestBKG_v2"),
+                model = game.assets.getTextureRegion(MaverickTextureAsset.BACKGROUNDS_3.source, "ForestBKG_v2"),
                 modelWidth = o.rectangle.width,
                 modelHeight = o.rectangle.height,
                 rows = o.properties.get(ConstKeys.ROWS) as Int,
@@ -116,7 +118,7 @@ object MaverickPresetBackgrounds {
                 o.name,
                 startX = o.rectangle.x,
                 startY = o.rectangle.y,
-                model = game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_4.source, "GlacierBKG_v2"),
+                model = game.assets.getTextureRegion(MaverickTextureAsset.BACKGROUNDS_4.source, "GlacierBKG_v2"),
                 modelWidth = (300f / 32f) * 2f * ConstVals.PPM,
                 modelHeight = (225f / 32f) * 2f * ConstVals.PPM,
                 rows = 1,
@@ -136,7 +138,7 @@ object MaverickPresetBackgrounds {
                 o.name,
                 startX = o.rectangle.x,
                 startY = o.rectangle.y + ConstVals.PPM,
-                model = game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_5.source, "GlacierCloudsBKG"),
+                model = game.assets.getTextureRegion(MaverickTextureAsset.BACKGROUNDS_5.source, "GlacierCloudsBKG"),
                 modelWidth = (300f / 32f) * 2f * ConstVals.PPM,
                 modelHeight = (225f / 32f) * 2f * ConstVals.PPM,
                 rows = 1,
@@ -153,7 +155,7 @@ object MaverickPresetBackgrounds {
                 o.name,
                 startX = o.rectangle.x,
                 startY = o.rectangle.y,
-                model = game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_2.source, "BKG12"),
+                model = game.assets.getTextureRegion(MaverickTextureAsset.BACKGROUNDS_2.source, "BKG12"),
                 modelWidth = o.rectangle.width,
                 modelHeight = o.rectangle.height,
                 rows = 10,
@@ -173,7 +175,7 @@ object MaverickPresetBackgrounds {
                 o.name,
                 startX = o.rectangle.x,
                 startY = o.rectangle.y,
-                model = game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_7.source, "SunriseHills"),
+                model = game.assets.getTextureRegion(MaverickTextureAsset.BACKGROUNDS_7.source, "SunriseHills"),
                 modelWidth = 16f * ConstVals.PPM,
                 modelHeight = 32f * ConstVals.PPM,
                 rows = 1,
@@ -192,7 +194,7 @@ object MaverickPresetBackgrounds {
                 o.name,
                 startX = o.rectangle.x,
                 startY = o.rectangle.y,
-                model = game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_7.source, "SunsetHills"),
+                model = game.assets.getTextureRegion(MaverickTextureAsset.BACKGROUNDS_7.source, "SunsetHills"),
                 modelWidth = 16f * ConstVals.PPM,
                 modelHeight = 32f * ConstVals.PPM,
                 rows = 1,

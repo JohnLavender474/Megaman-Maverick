@@ -10,8 +10,8 @@ import com.megaman.maverick.game.entities.bosses.ElecDevilClaw
 import com.megaman.maverick.game.entities.bosses.ElecDevilState
 import com.megaman.maverick.game.entities.megaman.components.MEGAMAN_BODY_HEIGHT
 import com.megaman.maverick.game.entities.megaman.components.MEGAMAN_BODY_WIDTH
-import com.megaman.maverick.game.players.PlayerDamageNegotiator
-import com.megaman.maverick.game.world.body.FixtureType
+import com.maverick.game.engine.players.PlayerDamageNegotiator
+import com.maverick.game.engine.world.body.FixtureType
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus

@@ -34,22 +34,23 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.contracts.AbstractEnemy
-import com.megaman.maverick.game.entities.contracts.IFreezableEntity
-import com.megaman.maverick.game.entities.projectiles.Bullet
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.contracts.AbstractEnemy
+import com.maverick.game.engine.entities.contracts.IFreezableEntity
+import com.maverick.game.engine.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.DuoBall
-import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
-import com.megaman.maverick.game.entities.utils.SpriteSkin
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.utils.misc.FacingUtils
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.entities.utils.FreezableEntityHandler
+import com.maverick.game.engine.entities.utils.SpriteSkin
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.utils.extensions.getPositionPoint
+import com.maverick.game.engine.utils.misc.FacingUtils
+import com.maverick.game.engine.world.body.*
 
 class DuoBallCanon(services: MegaServices) : AbstractEnemy(services), IFreezableEntity, IAnimatedEntity, IFaceable {
 
@@ -320,6 +321,6 @@ class DuoBallCanon(services: MegaServices) : AbstractEnemy(services), IFreezable
             )
         )
 
-        requestToPlaySound(SoundAsset.CHILL_SHOOT_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.CHILL_SHOOT_SOUND, false)
     }
 }

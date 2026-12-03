@@ -1,7 +1,7 @@
 // A list of which subprojects to load as part of the same larger project.
 // You can remove Strings from the list and reload the Gradle project
 // if you want to temporarily disable a subproject.
-include 'desktop-common', 'engine', 'core', 'maverick-core', 'maverick-desktop', 'lost-memories-core', 'lost-memories-desktop'
+include 'desktop-common', 'engine', 'maverick-core', 'maverick-desktop', 'lost-memories-core', 'lost-memories-desktop'
 
 project(':maverick-core').projectDir = file('games/mega-man-maverick/core')
 project(':maverick-desktop').projectDir = file('games/mega-man-maverick/desktop')

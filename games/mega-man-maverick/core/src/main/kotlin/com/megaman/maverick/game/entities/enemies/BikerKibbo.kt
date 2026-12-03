@@ -34,22 +34,22 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.contracts.AbstractEnemy
-import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
-import com.megaman.maverick.game.entities.contracts.targetPlayer
-import com.megaman.maverick.game.entities.decorations.DustPuff
-import com.megaman.maverick.game.entities.state.mapObjectId
-import com.megaman.maverick.game.entities.utils.delayNextPossibleSpawn
-import com.megaman.maverick.game.entities.utils.isNextPossibleSpawnDelayed
-import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.animations.AnimationDef
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.contracts.AbstractEnemy
+import com.maverick.game.engine.entities.contracts.overlapsGameCamera
+import com.maverick.game.engine.entities.contracts.targetPlayer
+import com.maverick.game.engine.entities.decorations.DustPuff
+import com.maverick.game.engine.entities.state.mapObjectId
+import com.maverick.game.engine.entities.utils.delayNextPossibleSpawn
+import com.maverick.game.engine.entities.utils.isNextPossibleSpawnDelayed
+import com.maverick.game.engine.utils.extensions.getPositionPoint
+import com.maverick.game.engine.world.body.*
 import kotlin.math.abs
 
 class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity, IFaceable {
@@ -121,7 +121,7 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
 
         onSpawnDelay.reset()
 
-        requestToPlaySound(SoundAsset.REV_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.REV_SOUND, false)
     }
 
     override fun onDestroy() {
@@ -162,13 +162,13 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
         GameLogger.debug(TAG, "swapFacing()")
         super.swapFacing()
         body.physics.velocity.x = 0f
-        requestToPlaySound(SoundAsset.REV_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.REV_SOUND, false)
     }
 
     private fun jump() {
         GameLogger.debug(TAG, "jump()")
         body.physics.velocity.y = JUMP_IMPULSE * ConstVals.PPM
-        requestToPlaySound(SoundAsset.REV_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.REV_SOUND, false)
     }
 
     private fun spawnDustPuff(index: Int) {

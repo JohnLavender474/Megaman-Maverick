@@ -16,31 +16,32 @@ import com.maverick.game.engine.systems.GameSystem
 import com.maverick.game.engine.world.WorldSystem
 import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.maverick.game.engine.world.contacts.ContactRuleDispatcher
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.MegaGameEntities
-import com.megaman.maverick.game.entities.blocks.Block
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.MegaGameEntities
+import com.maverick.game.engine.entities.blocks.Block
 import com.megaman.maverick.game.entities.blocks.FeetRiseSinkBlock
-import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
+import com.maverick.game.engine.state.MegaHeartTank
 import com.megaman.maverick.game.entities.special.QuickSand
-import com.megaman.maverick.game.players.MegaPlayers
-import com.megaman.maverick.game.players.WorldGravity
-import com.megaman.maverick.game.state.GameMode
-import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.getBlockFilters
-import com.megaman.maverick.game.world.body.isSensing
-import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
-import com.megaman.maverick.game.world.contacts.MegaContactFilter
-import com.megaman.maverick.game.world.contacts.megaContactRules
+import com.maverick.game.engine.players.MegaPlayers
+import com.maverick.game.engine.players.WorldGravity
+import com.maverick.game.engine.state.GameMode
+import com.maverick.game.engine.testServices
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.getBlockFilters
+import com.maverick.game.engine.world.body.isSensing
+import com.maverick.game.engine.world.collisions.MegaCollisionHandler
+import com.maverick.game.engine.world.contacts.MegaContactFilter
+import com.maverick.game.engine.world.contacts.megaContactRules
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
+import com.maverick.game.engine.entities.items.Item
 
 private const val PPM = ConstVals.PPM.toFloat()
 private const val STEP = 1f / 150f
@@ -122,13 +123,13 @@ class HeartTankSandTest : DescribeSpec({
         ConstKeys.VALUE pairTo MegaHeartTank.C
     )
 
-    fun spawnTank(x: Float = 0f): HeartTank {
-        val tank = HeartTank(services)
+    fun spawnTank(x: Float = 0f): Item {
+        val tank = MaverickItems.HEART_TANK.create(services)
         tank.spawn(tankProps(x)) shouldBe true
         return tank
     }
 
-    fun measureSinkSpeed(tank: HeartTank): Float {
+    fun measureSinkSpeed(tank: Item): Float {
         val startY = tank.body.getY()
         step(SINK_CYCLES)
         return (startY - tank.body.getY()) / PPM / (SINK_CYCLES * STEP)
@@ -140,7 +141,7 @@ class HeartTankSandTest : DescribeSpec({
 
             step(1)
 
-            tank.heartTank shouldBe MegaHeartTank.C
+            tank.value shouldBe MegaHeartTank.C
         }
 
         it("sinks below the top of the block") {
@@ -196,7 +197,7 @@ class HeartTankSandTest : DescribeSpec({
         }
 
         it("another item that falls on the quicksand block stops on it") {
-            val bulb = HealthBulb(services)
+            val bulb = MaverickItems.HEALTH_BULB.create(services)
             bulb.spawn(
                 props(
                     ConstKeys.POSITION pairTo Vector2(0f, SAND_TOP + 2f * PPM),

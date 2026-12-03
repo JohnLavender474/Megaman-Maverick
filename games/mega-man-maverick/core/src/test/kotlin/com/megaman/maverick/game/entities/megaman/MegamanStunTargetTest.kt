@@ -1,0 +1,114 @@
+package com.megaman.maverick.game.entities.megaman
+
+import com.maverick.game.engine.testServices
+import com.maverick.game.engine.controller.ControllerComponent
+import com.badlogic.gdx.utils.Array
+import com.maverick.game.engine.GameEngine
+import com.maverick.game.engine.behaviors.BehaviorsComponent
+import com.maverick.game.engine.common.enums.Facing
+import com.maverick.game.engine.common.objects.pairTo
+import com.maverick.game.engine.common.objects.props
+import com.maverick.game.engine.events.Event
+import com.maverick.game.engine.players.PlayerSlot
+import com.maverick.game.engine.world.body.Body
+import com.maverick.game.engine.world.body.BodyComponent
+import com.maverick.game.engine.world.body.BodyType
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.state.stunned
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.events.PlayerEventKeys
+import com.maverick.game.engine.players.MegaPlayers
+import com.maverick.game.engine.utils.misc.StunType
+import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.shouldBe
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.unmockkAll
+
+class MegamanStunTargetTest : DescribeSpec({
+
+    lateinit var megaman: Megaman
+
+    beforeEach {
+        val players = MegaPlayers(2)
+        val services = testServices(engine = mockk<GameEngine>(relaxed = true), players = players)
+
+        megaman = Megaman(services)
+        megaman.addComponent(BodyComponent(Body(BodyType.DYNAMIC)))
+        megaman.addComponent(BehaviorsComponent())
+        megaman.addComponent(ControllerComponent())
+
+        players.register(PlayerSlot(0), megaman)
+
+        megaman.addComponent(megaman.defineStunComponent())
+    }
+
+    afterEach { unmockkAll() }
+
+    fun stunEvent(targets: List<PlayerSlot>) = Event(
+        EventType.STUN_PLAYER,
+        props(
+            ConstKeys.TYPE pairTo StunType.STUN_BOUNCE_ALWAYS,
+            PlayerEventKeys.SLOTS pairTo Array<PlayerSlot>().apply { targets.forEach { add(it) } }
+        )
+    )
+
+    describe("shooting") {
+        it("reads the shoot animation timer that its setter drives") {
+            megaman.shooting = true
+            megaman.shooting shouldBe true
+
+            megaman.shooting = false
+            megaman.shooting shouldBe false
+        }
+    }
+
+    describe("STUN_PLAYER") {
+        it("stuns Megaman when the targets hold his slot") {
+            megaman.facing = Facing.RIGHT
+
+            megaman.onEvent(stunEvent(listOf(PlayerSlot(1), PlayerSlot(0))))
+
+            megaman.stunned shouldBe true
+        }
+
+        it("is ignored when the targets do not hold Megaman's slot") {
+            megaman.onEvent(stunEvent(listOf(PlayerSlot(1))))
+
+            megaman.stunned shouldBe false
+        }
+
+        it("ignores a second stun while Megaman is stunned") {
+            megaman.facing = Facing.RIGHT
+            megaman.onEvent(stunEvent(listOf(PlayerSlot(0))))
+            megaman.body.physics.velocity.setZero()
+
+            megaman.onEvent(stunEvent(listOf(PlayerSlot(0))))
+
+            megaman.body.physics.velocity.isZero shouldBe true
+        }
+
+        it("does not stun in the air when the type needs a surface") {
+            megaman.facing = Facing.RIGHT
+
+            megaman.onEvent(
+                Event(
+                    EventType.STUN_PLAYER,
+                    props(
+                        ConstKeys.TYPE pairTo StunType.STUN_BOUNCE_IF_ON_SURFACE,
+                        PlayerEventKeys.SLOTS pairTo Array<PlayerSlot>().apply { add(PlayerSlot(0)) }
+                    )
+                )
+            )
+
+            megaman.stunned shouldBe false
+        }
+
+        it("is ignored when the event has no targets") {
+            megaman.onEvent(Event(EventType.STUN_PLAYER, props(ConstKeys.TYPE pairTo StunType.STUN_BOUNCE_ALWAYS)))
+
+            megaman.stunned shouldBe false
+        }
+    }
+})

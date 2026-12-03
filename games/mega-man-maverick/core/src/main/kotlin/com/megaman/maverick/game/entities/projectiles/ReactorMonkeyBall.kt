@@ -35,15 +35,17 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.contracts.AbstractBoss
-import com.megaman.maverick.game.entities.contracts.AbstractProjectile
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.entities.contracts.AbstractBoss
+import com.maverick.game.engine.entities.contracts.AbstractProjectile
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.world.body.*
 import kotlin.math.abs
 import kotlin.math.sqrt
 
@@ -102,7 +104,7 @@ class ReactorMonkeyBall(services: MegaServices) : AbstractProjectile(services) {
     override fun init(vararg params: Any) {
         if (regions.isEmpty) {
             val calmAtlas = services.assets.getTextureAtlas(TextureAsset.PROJECTILES_1.source)
-            val madAtlas = services.assets.getTextureAtlas(TextureAsset.REACTOR_MONKEY_2.source)
+            val madAtlas = services.assets.getTextureAtlas(MaverickTextureAsset.REACTOR_MONKEY_2.source)
             for (i in 0..BOUNCE_STRIPS) {
                 regions.put(CALM_KEYS[i], calmAtlas.findRegion("$TAG/${CALM_KEYS[i]}"))
                 regions.put(MAD_KEYS[i], madAtlas.findRegion("$TAG/${MAD_KEYS[i]}"))
@@ -270,7 +272,7 @@ class ReactorMonkeyBall(services: MegaServices) : AbstractProjectile(services) {
                     Direction.LEFT -> body.physics.velocity.x = -abs(body.physics.velocity.x) * BOUNCE_VEL_SCALAR
                     Direction.RIGHT -> body.physics.velocity.x = abs(body.physics.velocity.x) * BOUNCE_VEL_SCALAR
                 }
-                requestToPlaySound(SoundAsset.BLOOPITY_SOUND, false)
+                requestToPlaySound(MaverickSoundAsset.BLOOPITY_SOUND, false)
             }
         }
     }

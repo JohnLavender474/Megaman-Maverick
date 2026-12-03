@@ -1,13 +1,13 @@
 package com.megaman.maverick.game.titles
 
-import com.megaman.maverick.game.LaunchOptions
-import com.megaman.maverick.game.LaunchStart
-import com.megaman.maverick.game.levels.LevelState
+import com.maverick.game.engine.LaunchOptions
+import com.maverick.game.engine.LaunchStart
+import com.maverick.game.engine.levels.LevelState
 import com.megaman.maverick.game.levels.MaverickLevels
-import com.megaman.maverick.game.resolveLaunchOptions
-import com.megaman.maverick.game.screens.CoreScreenKeys
-import com.megaman.maverick.game.state.GameState
-import com.megaman.maverick.game.titles.TestGameTitle
+import com.maverick.game.engine.resolveLaunchOptions
+import com.maverick.game.engine.screens.CoreScreenKeys
+import com.maverick.game.engine.state.GameState
+import com.maverick.game.engine.titles.TestGameTitle
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
@@ -44,6 +44,16 @@ class GameTitleLevelsTest : DescribeSpec({
         it("reject a title screen that needs a level when no level is given") {
             val result = resolveLaunchOptions(LaunchOptions(screen = TestGameTitle.PICKER), TestGameTitle)
             result.errors[0] shouldContain "--screen ${TestGameTitle.PICKER} needs --level"
+        }
+
+        it("reject 2 players with no level when the title has no co-op character") {
+            val result = resolveLaunchOptions(LaunchOptions(players = "2"), TestGameTitle)
+            result.errors[0] shouldContain "plays only with 1 player; remove --players"
+        }
+
+        it("reject a bot when the title has no co-op character") {
+            val result = resolveLaunchOptions(LaunchOptions(bot = "follow"), TestGameTitle)
+            result.errors[0] shouldContain "plays only with 1 player; remove --bot"
         }
     }
 

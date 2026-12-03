@@ -39,33 +39,33 @@ package com.megaman.maverick.game.entities.bosses
 // import com.maverick.game.engine.world.body.BodyComponent
 // import com.maverick.game.engine.world.body.BodyType
 // import com.maverick.game.engine.world.body.Fixture
-// import com.megaman.maverick.game.ConstKeys
-// import com.megaman.maverick.game.ConstVals
-// import com.megaman.maverick.game.MegaServices
-// import com.megaman.maverick.game.animations.AnimationDef
-// import com.megaman.maverick.game.assets.MusicAsset
-// import com.megaman.maverick.game.assets.SoundAsset
-// import com.megaman.maverick.game.assets.TextureAsset
-// import com.megaman.maverick.game.damage.DamageNegotiation
-// import com.megaman.maverick.game.damage.IDamageNegotiator
-// import com.megaman.maverick.game.damage.dmgNeg
-// import com.megaman.maverick.game.entities.MegaEntityFactory
+// import com.maverick.game.engine.ConstKeys
+// import com.maverick.game.engine.ConstVals
+// import com.maverick.game.engine.MegaServices
+// import com.maverick.game.engine.animations.AnimationDef
+// import com.maverick.game.engine.assets.MusicAsset
+// import com.maverick.game.engine.assets.SoundAsset
+// import com.maverick.game.engine.assets.TextureAsset
+// import com.maverick.game.engine.damage.DamageNegotiation
+// import com.maverick.game.engine.damage.IDamageNegotiator
+// import com.maverick.game.engine.damage.dmgNeg
+// import com.maverick.game.engine.entities.MegaEntityFactory
 // import com.megaman.maverick.game.entities.blocks.BreakableIce
-// import com.megaman.maverick.game.entities.contracts.*
+// import com.maverick.game.engine.entities.contracts.*
 // import com.megaman.maverick.game.entities.enemies.BabySpider
-// import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
-// import com.megaman.maverick.game.entities.explosions.IceShard
+// import com.maverick.game.engine.entities.explosions.ChargedShotExplosion
+// import com.maverick.game.engine.entities.explosions.IceShard
 // import com.megaman.maverick.game.entities.hazards.MagmaFlame
 // import com.megaman.maverick.game.entities.hazards.SmallIceCube
 // import com.megaman.maverick.game.entities.projectiles.*
-// import com.megaman.maverick.game.utils.GameObjectPools
-// import com.megaman.maverick.game.utils.extensions.getCenter
-// import com.megaman.maverick.game.utils.extensions.toGameRectangle
-// import com.megaman.maverick.game.utils.extensions.toProps
-// import com.megaman.maverick.game.world.body.BodyComponentCreator
-// import com.megaman.maverick.game.world.body.FixtureType
-// import com.megaman.maverick.game.world.body.getBounds
-// import com.megaman.maverick.game.world.body.getCenter
+// import com.maverick.game.engine.utils.GameObjectPools
+// import com.maverick.game.engine.utils.extensions.getCenter
+// import com.maverick.game.engine.utils.extensions.toGameRectangle
+// import com.maverick.game.engine.utils.extensions.toProps
+// import com.maverick.game.engine.world.body.BodyComponentCreator
+// import com.maverick.game.engine.world.body.FixtureType
+// import com.maverick.game.engine.world.body.getBounds
+// import com.maverick.game.engine.world.body.getCenter
 // import kotlin.reflect.KClass
 //
 // class Bospider(services: MegaServices) : AbstractBoss(services, size = Size.LARGE), IAnimatedEntity,
@@ -159,7 +159,7 @@ package com.megaman.maverick.game.entities.bosses
 //     override fun init(vararg params: Any) {
 //         GameLogger.debug(TAG, "init()")
 //         if (regions.isEmpty) {
-//             val atlas = services.assets.getTextureAtlas(TextureAsset.BOSSES_1.source)
+//             val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.BOSSES_1.source)
 //             animDefs.keys().forEach { key -> regions.put(key, atlas.findRegion("$TAG/$key")) }
 //         }
 //         super.init()
@@ -203,7 +203,7 @@ package com.megaman.maverick.game.entities.bosses
 //     override fun onReady() {
 //         GameLogger.debug(TAG, "onReady()")
 //         super.onReady()
-//         if (!mini) services.audio.playMusic(MusicAsset.MM7_FINAL_BOSS_LOOP_MUSIC, true)
+//         if (!mini) services.audio.playMusic(MaverickMusicAsset.MM7_FINAL_BOSS_LOOP_MUSIC, true)
 //     }
 //
 //     override fun takeDamageFrom(damager: IDamagerEntity): Boolean {
@@ -214,7 +214,7 @@ package com.megaman.maverick.game.entities.bosses
 //                 GameLogger.debug(TAG, "takeDamageFrom(): set burning")
 //                 frozen = false
 //                 burning = true
-//                 requestToPlaySound(SoundAsset.ATOMIC_FIRE_SOUND, false)
+//                 requestToPlaySound(MaverickSoundAsset.ATOMIC_FIRE_SOUND, false)
 //             }
 //
 //             damager is IFreezerEntity && !burning && !frozen -> {

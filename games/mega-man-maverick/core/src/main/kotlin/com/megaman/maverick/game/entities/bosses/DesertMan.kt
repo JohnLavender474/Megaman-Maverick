@@ -43,36 +43,37 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.damage.DamageNegotiation
-import com.megaman.maverick.game.damage.IDamageNegotiator
-import com.megaman.maverick.game.damage.dmgNeg
-import com.megaman.maverick.game.drawables.ui.BossBitsBar
-import com.megaman.maverick.game.entities.state.BossPhase
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.damage.DamageNegotiation
+import com.maverick.game.engine.damage.IDamageNegotiator
+import com.maverick.game.engine.damage.dmgNeg
+import com.maverick.game.engine.drawables.ui.BossBitsBar
+import com.maverick.game.engine.entities.state.BossPhase
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.desertman.DesertManTuning
-import com.megaman.maverick.game.entities.contracts.AbstractBoss
-import com.megaman.maverick.game.entities.contracts.ILightSource
-import com.megaman.maverick.game.entities.contracts.targetPlayer
-import com.megaman.maverick.game.entities.decorations.DustPuff
-import com.megaman.maverick.game.entities.decorations.Splash
-import com.megaman.maverick.game.entities.decorations.Splash.SplashType
-import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
+import com.maverick.game.engine.entities.contracts.AbstractBoss
+import com.maverick.game.engine.entities.contracts.ILightSource
+import com.maverick.game.engine.entities.contracts.targetPlayer
+import com.maverick.game.engine.entities.decorations.DustPuff
+import com.maverick.game.engine.entities.decorations.Splash
+import com.maverick.game.engine.entities.decorations.Splash.SplashType
+import com.maverick.game.engine.entities.explosions.ChargedShotExplosion
 import com.megaman.maverick.game.entities.explosions.IceBombExplosion
 import com.megaman.maverick.game.entities.explosions.ReactorExplosion
-import com.megaman.maverick.game.entities.factories.EntityFactories
+import com.maverick.game.engine.entities.factories.EntityFactories
 import com.megaman.maverick.game.entities.factories.impl.ProjectilesFactory
 import com.megaman.maverick.game.entities.hazards.MagmaFlame
 import com.megaman.maverick.game.entities.hazards.SmallIceCube
-import com.megaman.maverick.game.entities.players.PlayerSabreSlash
+import com.maverick.game.engine.entities.players.PlayerSabreSlash
 import com.megaman.maverick.game.entities.projectiles.Axe
-import com.megaman.maverick.game.entities.projectiles.Bullet
-import com.megaman.maverick.game.entities.projectiles.ChargedShot
+import com.maverick.game.engine.entities.projectiles.Bullet
+import com.maverick.game.engine.entities.projectiles.ChargedShot
 import com.megaman.maverick.game.entities.projectiles.Fireball
 import com.megaman.maverick.game.entities.projectiles.MagmaWave
 import com.megaman.maverick.game.entities.projectiles.MoonScythe
@@ -81,13 +82,13 @@ import com.megaman.maverick.game.entities.projectiles.PreciousGem
 import com.megaman.maverick.game.entities.projectiles.ProtoBuster
 import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
 import com.megaman.maverick.game.entities.projectiles.SlashWave
-import com.megaman.maverick.game.entities.utils.hardMode
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.utils.MegaUtilMethods
-import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.utils.misc.LightSourceUtils
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.entities.utils.hardMode
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.utils.MegaUtilMethods
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.utils.extensions.getPositionPoint
+import com.maverick.game.engine.utils.misc.LightSourceUtils
+import com.maverick.game.engine.world.body.*
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.max
@@ -334,7 +335,7 @@ class DesertMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntit
 
     override fun init(vararg params: Any) {
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.BOSSES_2.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.BOSSES_2.source)
             REGION_KEYS.forEach { key -> regions.put(key, atlas.findRegion("$TAG/$key")) }
         }
         super.init()
@@ -1001,7 +1002,7 @@ class DesertMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntit
                 punchReach = 0f
                 punchHitsWall = false
                 startPunchPhase(PunchPhase.WIND_UP, attackTuning.windUpDur)
-                requestToPlaySound(SoundAsset.REV_SOUND, loop = false)
+                requestToPlaySound(MaverickSoundAsset.REV_SOUND, loop = false)
                 GameLogger.debug(
                     TAG,
                     "onChangeState(): setting up PUNCH state: facing=$facing, wind-up=${attackTuning.windUpDur}"
@@ -1014,7 +1015,7 @@ class DesertMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntit
                 timers["tornado_sand"].reset()
                 tornadoTurnsLeft = attackTuning.tornadoTurns
 
-                requestToPlaySound(SoundAsset.WIND_1_SOUND, loop = false)
+                requestToPlaySound(MaverickSoundAsset.WIND_1_SOUND, loop = false)
 
                 GameLogger.debug(
                     TAG,
@@ -1056,7 +1057,7 @@ class DesertMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntit
                 body.physics.velocity.setZero()
                 needleSpinTelling = true
                 timers["needle_spin_tell"].resetDuration(attackTuning.needleSpinTellDur)
-                requestToPlaySound(SoundAsset.REV_SOUND, loop = false)
+                requestToPlaySound(MaverickSoundAsset.REV_SOUND, loop = false)
                 needleSpinStarted = false
                 needleSpinning = false
                 needleSpinBurstsFired = 0
@@ -1143,7 +1144,7 @@ class DesertMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntit
     private fun startThrowWindUp(duration: Float) {
         throwPhase = ThrowPhase.WIND_UP
         timers["throw"].resetDuration(duration)
-        requestToPlaySound(SoundAsset.REV_SOUND, loop = false)
+        requestToPlaySound(MaverickSoundAsset.REV_SOUND, loop = false)
         GameLogger.debug(TAG, "startThrowWindUp(): duration=$duration, volleysLeft=$throwVolleysLeft")
     }
 
@@ -1154,7 +1155,7 @@ class DesertMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntit
         spawnThrowNeedles()
         throwVolleysLeft--
         throwVolley++
-        requestToPlaySound(SoundAsset.BURST_SOUND, loop = false)
+        requestToPlaySound(MaverickSoundAsset.BURST_SOUND, loop = false)
         GameLogger.debug(TAG, "releaseThrow(): volley=$throwVolley, volleysLeft=$throwVolleysLeft")
     }
 
@@ -1268,7 +1269,7 @@ class DesertMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntit
         body.physics.applyFrictionY = false
         body.physics.velocity.set(velocityX, velocityY)
         spawnSandSplash(burrowX, burrowY)
-        requestToPlaySound(SoundAsset.WIND_1_SOUND, loop = false)
+        requestToPlaySound(MaverickSoundAsset.WIND_1_SOUND, loop = false)
         GameLogger.debug(TAG, "launchEruption(): x=$burrowX")
     }
 
@@ -1314,7 +1315,7 @@ class DesertMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntit
         body.physics.velocity.x = TORNADO_TURN_SPEED * ConstVals.PPM * facing.value
         tornadoTurnsLeft--
         timers["tornado"].reset()
-        requestToPlaySound(SoundAsset.WIND_1_SOUND, loop = false)
+        requestToPlaySound(MaverickSoundAsset.WIND_1_SOUND, loop = false)
         GameLogger.debug(TAG, "turnTornado(): facing=$facing, tornadoTurnsLeft=$tornadoTurnsLeft")
     }
 
@@ -1487,7 +1488,7 @@ class DesertMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntit
     private fun onPunchHitWall() {
         spawnSandSplash(restShoulderX() + facing.value * punchReach, punchPartY(PUNCH_FIST_BOTTOM))
         shakeCamera(PUNCH_WALL_SHAKE_DUR)
-        requestToPlaySound(SoundAsset.POUND_SOUND, loop = false)
+        requestToPlaySound(MaverickSoundAsset.POUND_SOUND, loop = false)
     }
 
     private fun punchTrembleX(): Float {

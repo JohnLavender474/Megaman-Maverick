@@ -6,16 +6,17 @@ import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.TextureAsset
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegamanMaverickGame
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.drawables.backgrounds.Background
 
 class MoonComets(game: MegamanMaverickGame, it: RectangleMapObject) : Background(
     game = game,
     key = TAG,
     startX = it.rectangle.x,
     startY = it.rectangle.y,
-    model = game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_14.source, TAG),
+    model = game.assets.getTextureRegion(MaverickTextureAsset.BACKGROUNDS_14.source, TAG),
     modelWidth = 32f * ConstVals.PPM,
     modelHeight = 14f * ConstVals.PPM,
     rows = 3,
@@ -36,7 +37,7 @@ class MoonComets(game: MegamanMaverickGame, it: RectangleMapObject) : Background
     }
 
     private val animation = Animation(
-        region = game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_14.source, TAG),
+        region = game.assets.getTextureRegion(MaverickTextureAsset.BACKGROUNDS_14.source, TAG),
         rows = ANIM_ROWS,
         columns = ANIM_COLUMNS,
         durations = gdxArrayOf(IDLE_1_DUR).apply {

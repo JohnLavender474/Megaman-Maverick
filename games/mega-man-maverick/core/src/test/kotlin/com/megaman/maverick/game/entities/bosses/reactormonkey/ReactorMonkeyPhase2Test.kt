@@ -3,9 +3,9 @@ package com.megaman.maverick.game.entities.bosses.reactormonkey
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.Animator
-import com.megaman.maverick.game.ConstKeys
+import com.maverick.game.engine.ConstKeys
 import com.megaman.maverick.game.entities.projectiles.ReactorMonkeyBall
-import com.megaman.maverick.game.events.EventType
+import com.maverick.game.engine.events.EventType
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus

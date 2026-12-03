@@ -13,17 +13,17 @@ import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
 import com.maverick.game.engine.entities.contracts.IAudioEntity
 import com.maverick.game.engine.entities.contracts.IParentEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.entities.EntityType
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.maverick.game.engine.entities.EntityType
 import com.megaman.maverick.game.entities.blocks.AnimatedBlock
-import com.megaman.maverick.game.entities.blocks.Block
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.utils.convertObjectPropsToEntitySuppliers
-import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
-import com.megaman.maverick.game.utils.extensions.toGameRectangle
-import com.megaman.maverick.game.world.body.getBounds
+import com.maverick.game.engine.entities.blocks.Block
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.utils.convertObjectPropsToEntitySuppliers
+import com.maverick.game.engine.entities.utils.getGameCameraCullingLogic
+import com.maverick.game.engine.utils.extensions.toGameRectangle
+import com.maverick.game.engine.world.body.getBounds
 import java.util.*
 
 class DisappearingBlocks(services: MegaServices) : MegaGameEntity(services), IParentEntity<Block>, IAudioEntity {
@@ -135,7 +135,7 @@ class DisappearingBlocks(services: MegaServices) : MegaGameEntity(services), IPa
 
                 val gameCamera = services.gameCamera
                 if (!soundRequested && gameCamera.toGameRectangle().overlaps(block.body.getBounds())) {
-                    requestToPlaySound(SoundAsset.DISAPPEARING_BLOCK_SOUND, false)
+                    requestToPlaySound(MaverickSoundAsset.DISAPPEARING_BLOCK_SOUND, false)
                     soundRequested = true
                 }
             }

@@ -8,13 +8,13 @@ import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.players.forEach
 import com.maverick.game.engine.updatables.UpdatablesComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.depleteHealth
-import com.megaman.maverick.game.entities.invincible
-import com.megaman.maverick.game.world.body.getBounds
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.depleteHealth
+import com.maverick.game.engine.entities.invincible
+import com.maverick.game.engine.world.body.getBounds
 
 // Unlike `Death`, the `PlayerDeath` entity is NOT added to the world system and applies ONLY to Mega Man.
 // Use this entity if it is guaranteed that ONLY Mega Man will ever make contact with this entity.

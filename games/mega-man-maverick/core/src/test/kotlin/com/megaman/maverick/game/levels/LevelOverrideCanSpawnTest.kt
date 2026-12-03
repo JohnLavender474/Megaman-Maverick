@@ -1,10 +1,8 @@
 package com.megaman.maverick.game.levels
 
-import com.megaman.maverick.game.entities.enemies.Met
-import com.megaman.maverick.game.entities.items.HealthBulb
-import com.megaman.maverick.game.entities.items.Life
-import com.megaman.maverick.game.entities.items.WeaponEnergyBulb
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.entities.enemies.Met
+import com.megaman.maverick.game.entities.items.MaverickItems
+import com.maverick.game.engine.testServices
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 
@@ -16,13 +14,13 @@ class LevelOverrideCanSpawnTest : DescribeSpec({
         val canSpawn = MaverickLevels.GAUNTLET_1.levelOverride!!.canSpawn!!
 
         it("rejects lives and weapon energy before the entity runs init()") {
-            canSpawn(Life(services)) shouldBe false
-            canSpawn(WeaponEnergyBulb(services)) shouldBe false
+            canSpawn(MaverickItems.LIFE.create(services)) shouldBe false
+            canSpawn(MaverickItems.WEAPON_ENERGY_BULB.create(services)) shouldBe false
         }
 
         it("lets other entities spawn before they run init()") {
             canSpawn(Met(services)) shouldBe true
-            canSpawn(HealthBulb(services)) shouldBe true
+            canSpawn(MaverickItems.HEALTH_BULB.create(services)) shouldBe true
         }
     }
 })

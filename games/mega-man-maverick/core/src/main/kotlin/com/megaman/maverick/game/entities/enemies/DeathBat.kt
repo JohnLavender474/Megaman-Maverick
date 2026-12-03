@@ -1,7 +1,7 @@
 package com.megaman.maverick.game.entities.enemies
 
 import com.maverick.game.engine.common.shapes.toGameRectangle
-import com.megaman.maverick.game.pathfinding.BlockCells
+import com.maverick.game.engine.pathfinding.BlockCells
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.utils.ObjectMap
@@ -32,24 +32,24 @@ import com.maverick.game.engine.pathfinding.PathfinderParams
 import com.maverick.game.engine.pathfinding.PathfindingComponent
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.*
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.AbstractEnemy
-import com.megaman.maverick.game.entities.contracts.targetPlayer
-import com.megaman.maverick.game.entities.factories.EntityFactories
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.animations.AnimationDef
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.AbstractEnemy
+import com.maverick.game.engine.entities.contracts.targetPlayer
+import com.maverick.game.engine.entities.factories.EntityFactories
 import com.megaman.maverick.game.entities.factories.impl.ProjectilesFactory
 import com.megaman.maverick.game.entities.projectiles.Fireball
-import com.megaman.maverick.game.entities.utils.DynamicBodyHeuristic
-import com.megaman.maverick.game.pathfinding.MegaPathfinderResultConsumer
-import com.megaman.maverick.game.players.asPlayer
-import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.utils.extensions.toGameRectangle
-import com.megaman.maverick.game.utils.extensions.toGridCoordinate
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.entities.utils.DynamicBodyHeuristic
+import com.maverick.game.engine.pathfinding.MegaPathfinderResultConsumer
+import com.maverick.game.engine.players.asPlayer
+import com.maverick.game.engine.utils.extensions.getPositionPoint
+import com.maverick.game.engine.utils.extensions.toGameRectangle
+import com.maverick.game.engine.utils.extensions.toGridCoordinate
+import com.maverick.game.engine.world.body.*
 
 class DeathBat(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), IAnimatedEntity {
 

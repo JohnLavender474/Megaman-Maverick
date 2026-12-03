@@ -21,28 +21,28 @@ import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
 import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.maverick.game.engine.world.contacts.ContactRuleDispatcher
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.special.QuickSand
-import com.megaman.maverick.game.entities.state.SandReaction
-import com.megaman.maverick.game.entities.state.SandReactionComponent
-import com.megaman.maverick.game.players.MegaPlayers
-import com.megaman.maverick.game.players.WorldGravity
-import com.megaman.maverick.game.screens.levels.spawns.SpawnType
-import com.megaman.maverick.game.state.GameMode
-import com.megaman.maverick.game.state.Performance
-import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.world.body.BodyComponentCreator
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.isSensing
-import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
-import com.megaman.maverick.game.world.contacts.MegaContactFilter
-import com.megaman.maverick.game.world.contacts.megaContactRules
+import com.maverick.game.engine.entities.state.SandReaction
+import com.maverick.game.engine.entities.state.SandReactionComponent
+import com.maverick.game.engine.players.MegaPlayers
+import com.maverick.game.engine.players.WorldGravity
+import com.maverick.game.engine.screens.levels.spawns.SpawnType
+import com.maverick.game.engine.state.GameMode
+import com.maverick.game.engine.state.Performance
+import com.maverick.game.engine.testServices
+import com.maverick.game.engine.world.body.BodyComponentCreator
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.isSensing
+import com.maverick.game.engine.world.collisions.MegaCollisionHandler
+import com.maverick.game.engine.world.contacts.MegaContactFilter
+import com.maverick.game.engine.world.contacts.megaContactRules
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.floats.shouldBeGreaterThan
@@ -52,6 +52,7 @@ import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
 import kotlin.math.ceil
+import com.maverick.game.engine.entities.blocks.Block
 
 private const val PPM = ConstVals.PPM.toFloat()
 private const val STEP = 1f / 150f

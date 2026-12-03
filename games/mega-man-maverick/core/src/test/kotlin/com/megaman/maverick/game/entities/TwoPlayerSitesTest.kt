@@ -18,16 +18,16 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
 import com.megaman.maverick.game.entities.blocks.Lift
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.factories.EntityFactories
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.factories.EntityFactories
 import com.megaman.maverick.game.entities.projectiles.SpiderWeb
-import com.megaman.maverick.game.locks.MegaLockGroup
-import com.megaman.maverick.game.players.MegaPlayers
-import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.world.body.FixtureType
+import com.maverick.game.engine.locks.MegaLockGroup
+import com.maverick.game.engine.players.MegaPlayers
+import com.maverick.game.engine.testServices
+import com.maverick.game.engine.world.body.FixtureType
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.floats.shouldBeGreaterThan
@@ -35,6 +35,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
+import com.maverick.game.engine.entities.EntityType
 
 private class SitePlayer(services: MegaServices) : MegaGameEntity(services), IPlayer {
     override fun getType() = EntityType.SPECIAL

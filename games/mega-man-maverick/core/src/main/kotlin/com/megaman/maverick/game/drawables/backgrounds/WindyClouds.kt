@@ -2,16 +2,16 @@ package com.megaman.maverick.game.drawables.backgrounds
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.extensions.getTextureRegion
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.TextureAsset
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegamanMaverickGame
+import com.megaman.maverick.game.assets.MaverickTextureAsset
 
 class WindyClouds(
     game: MegamanMaverickGame, start: Vector2, width: Float, height: Float
 ) : ScrollingBackground(
     game,
     "WindyClouds",
-    game.assets.getTextureRegion(TextureAsset.BACKGROUNDS_2.source, "BKG04"),
+    game.assets.getTextureRegion(MaverickTextureAsset.BACKGROUNDS_2.source, "BKG04"),
     start,
     start.cpy().sub(width, 0f),
     DUR,

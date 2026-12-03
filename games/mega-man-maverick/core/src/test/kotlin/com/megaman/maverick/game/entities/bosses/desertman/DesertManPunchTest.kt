@@ -4,11 +4,11 @@ import com.badlogic.gdx.math.Interpolation
 import com.badlogic.gdx.math.MathUtils
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.shapes.GameRectangle
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.assets.SoundAsset
+import com.maverick.game.engine.ConstKeys
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.entities.bosses.DesertMan.DesertManState
-import com.megaman.maverick.game.entities.decorations.Splash
-import com.megaman.maverick.game.events.EventType
+import com.maverick.game.engine.entities.decorations.Splash
+import com.maverick.game.engine.events.EventType
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
@@ -202,10 +202,10 @@ class DesertManPunchTest : DescribeSpec({
     describe("the extend") {
         it("reaches 9 tiles from the shoulder when no wall is nearer, with no wall effects") {
             start()
-            val pounds = rig.sounds(SoundAsset.POUND_SOUND)
+            val pounds = rig.sounds(MaverickSoundAsset.POUND_SOUND)
             val phases = Phases(punch())
             phases.reach shouldBe (REACH plusOrMinus TOL)
-            rig.sounds(SoundAsset.POUND_SOUND) shouldBe pounds
+            rig.sounds(MaverickSoundAsset.POUND_SOUND) shouldBe pounds
             rig.spawnPositionsOf<Splash>().none { abs(it.y - FLOOR) > 1f } shouldBe true
         }
 
@@ -213,7 +213,7 @@ class DesertManPunchTest : DescribeSpec({
             it("facing $side stops at the inner edge of the wall, splashes at the tip, shakes 0.2 s and pounds once") {
                 start(bossX = places.first, playerX = places.second)
                 val shakes = rig.eventsOf(EventType.SHAKE_CAM)
-                val pounds = rig.sounds(SoundAsset.POUND_SOUND)
+                val pounds = rig.sounds(MaverickSoundAsset.POUND_SOUND)
                 val frames = punch()
                 val phases = Phases(frames)
                 val wall = if (side == Facing.LEFT) LEFT_WALL else RIGHT_WALL
@@ -222,7 +222,7 @@ class DesertManPunchTest : DescribeSpec({
                     if (side == Facing.LEFT) it.tip shouldBeGreaterThanOrEqual wall - WALL_TOL
                     else it.tip shouldBeLessThanOrEqual wall + WALL_TOL
                 }
-                rig.sounds(SoundAsset.POUND_SOUND) shouldBe pounds + 1
+                rig.sounds(MaverickSoundAsset.POUND_SOUND) shouldBe pounds + 1
                 rig.eventsOf(EventType.SHAKE_CAM) shouldBe shakes + 1
                 (rig.events.last { it.key == EventType.SHAKE_CAM }.properties.get(ConstKeys.DURATION) as Float) shouldBe 0.2f
                 val splashes = rig.spawnPositionsOf<Splash>().filter { abs(it.y - FLOOR) > 1f }

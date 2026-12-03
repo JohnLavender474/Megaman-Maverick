@@ -39,17 +39,17 @@ import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.entities.facing
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.*
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.MegaGameEntities
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.blocks.PreciousBlock
-import com.megaman.maverick.game.entities.contracts.*
-import com.megaman.maverick.game.entities.decorations.WhiteBurst
+import com.maverick.game.engine.entities.contracts.*
+import com.maverick.game.engine.entities.decorations.WhiteBurst
 import com.megaman.maverick.game.entities.enemies.PreciousGemCanon
 import com.megaman.maverick.game.entities.enemies.Wanaan
 import com.megaman.maverick.game.entities.explosions.AsteroidExplosion
@@ -61,19 +61,19 @@ import com.megaman.maverick.game.entities.projectiles.PreciousShard
 import com.megaman.maverick.game.entities.projectiles.PreciousShard.PreciousShardColor
 import com.megaman.maverick.game.entities.projectiles.PreciousShard.PreciousShardSize
 import com.megaman.maverick.game.entities.special.DarknessV2
-import com.megaman.maverick.game.entities.state.mapObjectId
-import com.megaman.maverick.game.players.asPlayer
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.utils.MegaUtilMethods
-import com.megaman.maverick.game.utils.OwnedArray
-import com.megaman.maverick.game.utils.extensions.*
-import com.megaman.maverick.game.utils.misc.LightSourceUtils
-import com.megaman.maverick.game.world.body.BodyComponentCreator
-import com.megaman.maverick.game.world.body.FixtureLabel
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.getBounds
-import com.megaman.maverick.game.world.body.getEntity
-import com.megaman.maverick.game.world.body.hasFixtureLabel
+import com.maverick.game.engine.entities.state.mapObjectId
+import com.maverick.game.engine.players.asPlayer
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.utils.MegaUtilMethods
+import com.maverick.game.engine.utils.OwnedArray
+import com.maverick.game.engine.utils.extensions.*
+import com.maverick.game.engine.utils.misc.LightSourceUtils
+import com.maverick.game.engine.world.body.BodyComponentCreator
+import com.maverick.game.engine.world.body.FixtureLabel
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.getBounds
+import com.maverick.game.engine.world.body.getEntity
+import com.maverick.game.engine.world.body.hasFixtureLabel
 import java.util.*
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -677,7 +677,7 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
     }
 
     private fun loadFrames(out: Array<TextureRegion>, name: String, width: Int, height: Int) {
-        val region = services.assets.getTextureRegion(TextureAsset.HAZARDS_1.source, "$TAG/$name")
+        val region = services.assets.getTextureRegion(MaverickTextureAsset.HAZARDS_1.source, "$TAG/$name")
         region.split(width, height).forEach { row -> out.add(row[0]) }
     }
 

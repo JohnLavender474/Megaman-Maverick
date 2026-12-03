@@ -3,10 +3,11 @@ package com.megaman.maverick.game.entities.blocks
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.Properties
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.world.body.BodyLabel
-import com.megaman.maverick.game.world.body.FixtureLabel
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.world.body.BodyLabel
+import com.maverick.game.engine.world.body.FixtureLabel
+import com.maverick.game.engine.entities.blocks.Block
 
 class CollideDownOnlyBlock(services: MegaServices): Block(services) {
 

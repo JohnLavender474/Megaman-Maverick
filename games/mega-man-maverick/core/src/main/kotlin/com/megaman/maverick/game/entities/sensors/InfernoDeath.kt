@@ -2,11 +2,12 @@ package com.megaman.maverick.game.entities.sensors
 
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.objects.Properties
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
 import com.megaman.maverick.game.levels.MaverickLevels
-import com.megaman.maverick.game.utils.extensions.getRotatedBounds
-import com.megaman.maverick.game.world.body.getBounds
+import com.maverick.game.engine.utils.extensions.getRotatedBounds
+import com.maverick.game.engine.world.body.getBounds
+import com.maverick.game.engine.entities.sensors.Death
 
 class InfernoDeath(services: MegaServices) : Death(services) {
 

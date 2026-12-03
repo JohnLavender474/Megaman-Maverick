@@ -8,29 +8,30 @@ import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.world.body.Fixture
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.entities.decorations.WhiteBurst
-import com.megaman.maverick.game.entities.blocks.SabreBlock
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.entities.decorations.WhiteBurst
+import com.maverick.game.engine.entities.blocks.SabreBlock
 import com.megaman.maverick.game.entities.bosses.BigAssMaverickRobot
-import com.megaman.maverick.game.entities.contracts.AbstractHealthEntity
-import com.megaman.maverick.game.entities.enemies.HoverGunner
-import com.megaman.maverick.game.entities.enemies.Junkroid
-import com.megaman.maverick.game.entities.explosions.Explosion
-import com.megaman.maverick.game.entities.projectiles.Bullet
+import com.maverick.game.engine.entities.contracts.AbstractHealthEntity
+import com.maverick.game.engine.entities.enemies.HoverGunner
+import com.maverick.game.engine.entities.enemies.Junkroid
+import com.maverick.game.engine.entities.explosions.Explosion
+import com.maverick.game.engine.entities.projectiles.Bullet
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.megaman.maverick.game.entities.projectiles.Picket
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.setBodySense
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.setBodySense
 import com.maverick.game.engine.behaviors.BehaviorsSystem
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.world.body.BodyType
-import com.megaman.maverick.game.world.body.getCenter
+import com.maverick.game.engine.world.body.getCenter
 import com.maverick.game.engine.entities.isBehaviorActive
-import com.megaman.maverick.game.world.body.Receivers
-import com.megaman.maverick.game.world.body.receiver
-import com.megaman.maverick.game.world.contacts.rules.DamageRule
-import com.megaman.maverick.game.world.contacts.rules.ProjectileRule
+import com.maverick.game.engine.world.body.Receivers
+import com.maverick.game.engine.world.body.receiver
+import com.maverick.game.engine.world.contacts.rules.DamageRule
+import com.maverick.game.engine.world.contacts.rules.ProjectileRule
 import com.maverick.game.engine.common.enums.Size
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.GameEngine
@@ -52,62 +53,62 @@ import com.maverick.game.engine.points.Points
 import com.maverick.game.engine.points.PointsComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.behaviors.BehaviorType
-import com.megaman.maverick.game.controllers.MegaControllerButton
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.behaviors.BehaviorType
+import com.maverick.game.engine.controllers.MegaControllerButton
 import com.maverick.game.engine.common.shapes.GameRectangle
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.enemies.MetaWheelF
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.enemies.MetaWheelF
 import com.megaman.maverick.game.entities.enemies.Robbit
-import com.megaman.maverick.game.entities.state.*
+import com.maverick.game.engine.entities.state.*
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.entities.IGameEntity
-import com.megaman.maverick.game.entities.contracts.IOwnable
-import com.megaman.maverick.game.entities.contracts.ITeleporterEntity
+import com.maverick.game.engine.entities.contracts.IOwnable
+import com.maverick.game.engine.entities.contracts.ITeleporterEntity
 import com.megaman.maverick.game.entities.projectiles.ProtoBuster
-import com.megaman.maverick.game.entities.players.PlayerSabreSlash
-import com.megaman.maverick.game.players.SabreState
+import com.maverick.game.engine.entities.players.PlayerSabreSlash
+import com.maverick.game.engine.players.SabreState
 import io.kotest.assertions.throwables.shouldThrow
-import com.megaman.maverick.game.players.SabreStateMissingException
-import com.megaman.maverick.game.players.SabreParams
-import com.megaman.maverick.game.players.PlayerSabre
-import com.megaman.maverick.game.players.PlayerBuster
-import com.megaman.maverick.game.players.BusterParams
-import com.megaman.maverick.game.players.BusterShot
-import com.megaman.maverick.game.players.BusterClimbOffsetMissingException
-import com.megaman.maverick.game.players.BusterCrouchOffsetMissingException
-import com.megaman.maverick.game.players.BusterSlideOffsetMissingException
-import com.megaman.maverick.game.players.BusterWallSlideOffsetMissingException
-import com.megaman.maverick.game.players.BusterAirDashOffsetMissingException
-import com.megaman.maverick.game.players.BusterSwimOffsetMissingException
-import com.megaman.maverick.game.players.AButtonTask
-import com.megaman.maverick.game.players.aButtonTask
+import com.maverick.game.engine.players.SabreStateMissingException
+import com.maverick.game.engine.players.SabreParams
+import com.maverick.game.engine.players.PlayerSabre
+import com.maverick.game.engine.players.PlayerBuster
+import com.maverick.game.engine.players.BusterParams
+import com.maverick.game.engine.players.BusterShot
+import com.maverick.game.engine.players.BusterClimbOffsetMissingException
+import com.maverick.game.engine.players.BusterCrouchOffsetMissingException
+import com.maverick.game.engine.players.BusterSlideOffsetMissingException
+import com.maverick.game.engine.players.BusterWallSlideOffsetMissingException
+import com.maverick.game.engine.players.BusterAirDashOffsetMissingException
+import com.maverick.game.engine.players.BusterSwimOffsetMissingException
+import com.maverick.game.engine.players.AButtonTask
+import com.maverick.game.engine.players.aButtonTask
 import com.maverick.game.engine.camera.CameraFollow
 import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.locks.isLocked
 import com.badlogic.gdx.utils.ObjectSet
-import com.megaman.maverick.game.entities.megaman.constants.MegaChargeStatus
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
+import com.maverick.game.engine.weapons.MegaChargeStatus
+import com.maverick.game.engine.assets.SoundAsset
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.objects.props
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.events.RoomTransitionEventKeys
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.events.RoomTransitionEventKeys
 import com.maverick.game.engine.events.Event
-import com.megaman.maverick.game.players.SabreMove
-import com.megaman.maverick.game.players.PlayerAButtonComponent
-import com.megaman.maverick.game.players.updateAButtonTask
-import com.megaman.maverick.game.players.onGravityDeviceSwitch
-import com.megaman.maverick.game.controllers.SelectButtonAction
+import com.maverick.game.engine.players.SabreMove
+import com.maverick.game.engine.players.PlayerAButtonComponent
+import com.maverick.game.engine.players.updateAButtonTask
+import com.maverick.game.engine.players.onGravityDeviceSwitch
+import com.maverick.game.engine.controllers.SelectButtonAction
 import com.maverick.game.engine.common.enums.ProcessState
-import com.megaman.maverick.game.entities.blocks.Block
+import com.maverick.game.engine.entities.blocks.Block
 import com.megaman.maverick.game.levels.MaverickLevels
-import com.megaman.maverick.game.locks.MegaLockGroup
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.locks.MegaLockGroup
+import com.maverick.game.engine.testServices
 import com.maverick.game.engine.components.require
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
+import com.maverick.game.engine.players.PlayerValues
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.floats.shouldBeGreaterThan
@@ -628,7 +629,7 @@ class ProtomanTest : DescribeSpec({
             val sabre = PlayerSabre(
                 proto, SabreParams(
                     moves = objectMapOf(SabreState.FLOOR pairTo gdxArrayOf(ProtomanSabreMoves.SLASH_1)),
-                    atlas = TextureAsset.PROTOMAN,
+                    atlas = MaverickTextureAsset.PROTOMAN,
                     spriteSize = ProtomanValues.SPRITE_SIZE,
                     artPxPerBodyFrame = 48,
                     sound = SoundAsset.WHIP_V2_SOUND,
@@ -2154,7 +2155,7 @@ class ProtomanTest : DescribeSpec({
         }
 
         it("flashes in the damage recovery") {
-            proto.damageRecovery.update(MegamanValues.DAMAGE_FLASH_DURATION, false, true)
+            proto.damageRecovery.update(PlayerValues.DAMAGE_FLASH_DURATION, false, true)
             drawn().color.a shouldBe 0f
         }
     }

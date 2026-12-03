@@ -6,8 +6,9 @@ import com.maverick.game.engine.common.UtilMethods.interpolate
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.utils.GameObjectPools
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.drawables.backgrounds.Background
 
 open class ScrollingBackground(
     game: MegamanMaverickGame,

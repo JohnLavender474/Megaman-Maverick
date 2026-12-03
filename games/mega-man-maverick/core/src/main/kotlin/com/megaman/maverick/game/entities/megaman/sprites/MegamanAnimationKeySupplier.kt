@@ -1,0 +1,113 @@
+package com.megaman.maverick.game.entities.megaman.sprites
+
+import com.maverick.game.engine.entities.contracts.IBodyEntity
+import com.maverick.game.engine.entities.input
+import com.maverick.game.engine.entities.isBehaviorActive
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.behaviors.BehaviorType
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.megaman.maverick.game.entities.megaman.Megaman
+import com.maverick.game.engine.players.bodyOverGround
+import com.megaman.maverick.game.entities.megaman.components.fullyCharged
+import com.megaman.maverick.game.entities.megaman.components.halfCharged
+import com.megaman.maverick.game.entities.megaman.components.holdingAxe
+import com.maverick.game.engine.entities.special.PipePortal
+import com.maverick.game.engine.entities.state.frozen
+import com.maverick.game.engine.entities.state.roomTransitionPaused
+import com.maverick.game.engine.entities.state.running
+import com.maverick.game.engine.entities.state.stunned
+import com.maverick.game.engine.entities.state.inPlay
+import com.maverick.game.engine.entities.state.teleporter
+import com.maverick.game.engine.entities.state.teleporting
+import com.maverick.game.engine.world.body.getBounds
+import com.maverick.game.engine.world.body.getCenter
+import com.megaman.maverick.game.entities.megaman.weapons.currentLook
+
+const val MEGAMAN_ANIM_KEY_SUPPLIER_TAG = "MEGA_MAN_ANIM_KEY_SUPPLIER"
+
+fun Megaman.getAnimationKey(priorAnimKey: String?) = when {
+    roomTransitionPaused -> null
+
+    priorAnimKey != null && services.levelState.roomTransition -> {
+        var key = priorAnimKey
+        if (key.contains("stand")) key = key.replace("stand", "run")
+        if (key.contains("slip")) key = key.replace("slip", "run")
+        key
+    }
+
+    services.gameCamera.rotating -> amendKey(if (damaged) "damaged" else "jump")
+
+    !inPlay -> "spawn"
+
+    frozen -> "frozen"
+
+    stunned -> "stunned"
+
+    damaged -> "damaged"
+
+    teleporting && teleporter is PipePortal -> {
+        val pipePortal = teleporter as PipePortal
+
+        val action = when {
+            pipePortal.isEntering(this) -> "entering"
+            pipePortal.isExiting(this) -> "exiting"
+            else -> "entering"
+        }
+
+        val direction = pipePortal.direction.getOpposite()
+
+        "pipe_portal_${action}_${direction.name.lowercase()}"
+    }
+
+    isBehaviorActive(BehaviorType.JETPACKING) -> amendKey("jetpack")
+
+    isBehaviorActive(BehaviorType.CLIMBING) -> {
+        val ladder = body.getProperty(ConstKeys.LADDER, IBodyEntity::class)
+        val inLadder = ladder != null && ladder.body.getBounds().contains(body.getCenter())
+
+        when {
+            !inLadder && !shooting && !holdingAxe -> amendKey("climb_finish")
+            else -> {
+                val movement = if (direction.isHorizontal()) body.physics.velocity.x else body.physics.velocity.y
+                val key = if (movement != 0f) "climb" else "climb_still"
+                amendKey(key)
+            }
+        }
+    }
+
+    isBehaviorActive(BehaviorType.AIR_DASHING) -> amendKey(currentLook.airDashKey)
+
+    isBehaviorActive(BehaviorType.CROUCHING) -> amendKey("crouch")
+
+    isBehaviorActive(BehaviorType.GROUND_SLIDING) -> amendKey("groundslide")
+
+    isBehaviorActive(BehaviorType.WALL_SLIDING) -> amendKey("wallslide")
+
+    isBehaviorActive(BehaviorType.SWIMMING) -> amendKey("swim")
+
+    isBehaviorActive(BehaviorType.JUMPING) || !bodyOverGround -> amendKey("jump")
+
+    running -> amendKey("run")
+
+    slipSliding -> amendKey("slip")
+
+    else -> amendKey("stand")
+}
+
+fun Megaman.amendKey(baseKey: String) = when {
+    shooting || holdingAxe -> currentLook.shootKey?.invoke(this, baseKey)
+        ?: if (baseKey == "jump" && isProperty("${ConstKeys.SHOOT}_${ConstKeys.DOWN}", true)) "jump_shoot_down"
+        else "${baseKey}_shoot"
+
+    baseKey == "jump" &&
+        input.isPressed(MegaControllerButton.DOWN) &&
+        currentLook.jumpDownChargeKeys -> {
+        if (fullyCharged) "jump_down_charge_full"
+        else if (halfCharged) "jump_down_charge_half"
+        else "jump_down"
+    }
+    fullyCharged -> "${baseKey}_charge_full"
+    halfCharged -> "${baseKey}_charge_half"
+    else -> baseKey
+}
+

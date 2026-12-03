@@ -1,0 +1,122 @@
+package com.megaman.maverick.game.entities.projectiles
+
+import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.math.Vector2
+import com.maverick.game.engine.animations.Animation
+import com.maverick.game.engine.animations.AnimationsComponent
+import com.maverick.game.engine.animations.Animator
+import com.maverick.game.engine.common.GameLogger
+import com.maverick.game.engine.common.extensions.gdxArrayOf
+import com.maverick.game.engine.common.extensions.getTextureRegion
+import com.maverick.game.engine.common.objects.Properties
+import com.maverick.game.engine.common.objects.pairTo
+import com.maverick.game.engine.common.objects.props
+import com.maverick.game.engine.common.shapes.GameCircle
+import com.maverick.game.engine.common.shapes.IGameShape2D
+import com.maverick.game.engine.damage.IDamageableEntity
+import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
+import com.maverick.game.engine.drawables.sorting.DrawingPriority
+import com.maverick.game.engine.drawables.sorting.DrawingSection
+import com.maverick.game.engine.drawables.sprites.GameSprite
+import com.maverick.game.engine.drawables.sprites.SpritesComponent
+import com.maverick.game.engine.drawables.sprites.setCenter
+import com.maverick.game.engine.drawables.sprites.setSize
+import com.maverick.game.engine.entities.GameEntity
+import com.maverick.game.engine.entities.contracts.IAnimatedEntity
+import com.maverick.game.engine.world.body.*
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.contracts.AbstractProjectile
+import com.maverick.game.engine.entities.explosions.Explosion
+import com.maverick.game.engine.world.body.BodyComponentCreator
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.getBounds
+import com.maverick.game.engine.world.body.getCenter
+
+class ExplodingBall(services: MegaServices) : AbstractProjectile(services), IAnimatedEntity {
+
+    companion object {
+        const val TAG = "ExplodingBall"
+        private const val CLAMP = 10f
+        private var region: TextureRegion? = null
+    }
+
+    override fun init(vararg params: Any) {
+        GameLogger.debug(TAG, "init()")
+        if (region == null) region = services.assets.getTextureRegion(TextureAsset.PROJECTILES_1.source, "GachappanBall")
+        super.init()
+        addComponent(defineAnimationsComponent())
+    }
+
+    override fun onSpawn(spawnProps: Properties) {
+        GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
+        super.onSpawn(spawnProps)
+
+        owner = spawnProps.get(ConstKeys.OWNER) as GameEntity?
+
+        val spawn = spawnProps.get(ConstKeys.POSITION, Vector2::class)!!
+        body.setCenter(spawn)
+
+        val impulse = spawnProps.get(ConstKeys.IMPULSE, Vector2::class)!!
+        body.physics.velocity.set(impulse)
+
+        val gravity = spawnProps.get(ConstKeys.GRAVITY, Vector2::class)!!
+        body.physics.gravity.set(gravity)
+    }
+
+    override fun hitBlock(blockFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) = explodeAndDie()
+
+    override fun onDamageInflictedTo(damageable: IDamageableEntity) = explodeAndDie()
+
+    override fun explodeAndDie(vararg params: Any?) {
+        GameLogger.debug(TAG, "explodeAndDie()")
+        destroy()
+        val explosion = MegaEntityFactory.fetch(Explosion::class)!!
+        explosion.spawn(
+            props(
+                ConstKeys.POSITION pairTo body.getCenter(),
+                ConstKeys.SOUND pairTo SoundAsset.EXPLOSION_2_SOUND,
+                ConstKeys.OWNER pairTo owner
+            )
+        )
+    }
+
+    override fun defineBodyComponent(): BodyComponent {
+        val body = Body(BodyType.ABSTRACT)
+        body.setSize(0.8f * ConstVals.PPM)
+        body.physics.applyFrictionX = false
+        body.physics.applyFrictionY = false
+        body.physics.velocityClamp.set(CLAMP * ConstVals.PPM, CLAMP * ConstVals.PPM)
+
+        val projectileFixture = Fixture(body, FixtureType.PROJECTILE, GameCircle().setRadius(0.4f * ConstVals.PPM))
+        body.addFixture(projectileFixture)
+
+        val damagerFixture = Fixture(body, FixtureType.DAMAGER, GameCircle().setRadius(0.4f * ConstVals.PPM))
+        body.addFixture(damagerFixture)
+
+        val shieldFixture = Fixture(body, FixtureType.SHIELD, GameCircle().setRadius(0.4f * ConstVals.PPM))
+        body.addFixture(shieldFixture)
+
+        addComponent(DrawableShapesComponent(debugShapeSuppliers = gdxArrayOf({ body.getBounds() }), debug = true))
+
+        return BodyComponentCreator.create(this, body)
+    }
+
+    override fun defineSpritesComponent(): SpritesComponent {
+        val sprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 1))
+        sprite.setSize(2f * ConstVals.PPM)
+        val component = SpritesComponent(sprite)
+        component.putPreProcess { _, _ -> sprite.setCenter(body.getCenter()) }
+        return component
+    }
+
+    private fun defineAnimationsComponent(): AnimationsComponent {
+        val animation = Animation(region!!, 1, 2, 0.1f, true)
+        val animator = Animator(animation)
+        return AnimationsComponent(this, animator)
+    }
+}

@@ -9,17 +9,18 @@ import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.interfaces.Initializable
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.screens.menus.IMenuButton
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.MusicAsset
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.difficulty.DifficultyMode
-import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegamanMaverickGame
+import com.megaman.maverick.game.assets.MaverickMusicAsset
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.difficulty.DifficultyMode
+import com.maverick.game.engine.drawables.fonts.MegaFontHandle
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.screens.ScreenEnum
-import com.megaman.maverick.game.screens.utils.BlinkingArrow
-import com.megaman.maverick.game.utils.extensions.setToDefaultPosition
+import com.maverick.game.engine.screens.utils.BlinkingArrow
+import com.maverick.game.engine.utils.extensions.setToDefaultPosition
+import com.maverick.game.engine.screens.menus.MegaMenuScreen
 
 class SelectDifficultyScreen(game: MegamanMaverickGame) : MegaMenuScreen(game, NORMAL), Initializable {
 
@@ -140,7 +141,7 @@ class SelectDifficultyScreen(game: MegamanMaverickGame) : MegaMenuScreen(game, N
 
         game.getUiCamera().setToDefaultPosition()
 
-        game.audio.playMusic(MusicAsset.VINNYZ_PASSWORD_MUSIC)
+        game.audio.playMusic(MaverickMusicAsset.VINNYZ_PASSWORD_MUSIC)
     }
 
     override fun render(delta: Float) {

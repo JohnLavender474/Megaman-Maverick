@@ -1,0 +1,187 @@
+package com.maverick.game.engine.screens.levels.tiled.layers
+
+import com.badlogic.gdx.maps.MapLayer
+import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.Disposable
+import com.badlogic.gdx.utils.ObjectSet
+import com.maverick.game.engine.common.GameLogger
+import com.maverick.game.engine.common.objects.Properties
+import com.maverick.game.engine.screens.levels.tiledmap.builders.ITiledMapLayerBuilder
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.entities.EntityKey
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.blocks.Block
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.screens.levels.spawns.SpawnType
+import com.maverick.game.engine.spawns.ISpawner
+import com.maverick.game.engine.spawns.Spawn
+import com.maverick.game.engine.spawns.SpawnerFactory
+import com.maverick.game.engine.spawns.SpawnerShapeFactory
+import com.maverick.game.engine.utils.extensions.convertToProps
+
+class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITiledMapLayerBuilder {
+
+    companion object {
+        const val TAG = "SpawnersLayerBuilder"
+
+        private val ALWAYS_TRUE_PRED: (Float) -> Boolean = { true }
+
+        fun rearmMargin(spawnProps: Properties, name: String): Float {
+            val tiles = spawnProps.getOrDefault(ConstKeys.REARM_MARGIN, 0f, Float::class)
+            if (tiles < 0f) throw IllegalArgumentException(
+                "Map object $name (id=${spawnProps.get(ConstKeys.ID)}) has ${ConstKeys.REARM_MARGIN}=$tiles. " +
+                    "Set it to 0 or more tiles, or remove it."
+            )
+            return tiles * ConstVals.PPM
+        }
+
+        fun spawnRoomEvents(spawnProps: Properties): ObjectSet<Any> {
+            val events = ObjectSet<Any>()
+            val listed = spawnProps.get(ConstKeys.EVENTS, String::class)
+            if (listed != null) {
+                listed.split(",").forEach { str -> events.add(EventType.valueOf(str.uppercase())) }
+                return events
+            }
+            events.addAll(EventType.PLAYER_READY, EventType.BEGIN_ROOM_TRANS, EventType.SET_TO_ROOM_NO_TRANS)
+            if (spawnProps.getOrDefault(SpawnType.SPAWN_ON_LEVEL_RESET, false, Boolean::class))
+                events.add(EventType.LEVEL_RESET)
+            return events
+        }
+
+        private fun predBasedOnRoomTrans(game: MegamanMaverickGame): (Float) -> Boolean {
+            return { !game.levelState.roomTransition }
+        }
+    }
+
+    override fun build(layer: MapLayer, returnProps: Properties) {
+        val game = params.game
+
+        if (!returnProps.containsKey(ConstKeys.DISPOSABLES)) returnProps.put(ConstKeys.DISPOSABLES, Array<Disposable>())
+        val disposables = returnProps.get(ConstKeys.DISPOSABLES) as Array<Disposable>
+
+        if (!returnProps.containsKey(ConstKeys.SPAWNERS)) returnProps.put(ConstKeys.SPAWNERS, Array<ISpawner>())
+        val spawners = returnProps.get(ConstKeys.SPAWNERS) as Array<ISpawner>
+
+        val entityType = MegaMapLayerBuilders.getEntityTypeOfLayer(layer.name)
+            ?: throw IllegalArgumentException("Unknown spawner type: ${layer.name}")
+
+        GameLogger.debug(TAG, "build(): layerName=${layer.name}, entityType=$entityType")
+
+        val shouldTestSpawnerPredicate: (Float) -> Boolean = when (entityType) {
+            EntityType.BLOCK, EntityType.HAZARD, EntityType.SPECIAL, EntityType.DECORATION -> ALWAYS_TRUE_PRED
+            else -> predBasedOnRoomTrans(game)
+        }
+
+        layer.objects.forEach {
+            val spawnProps = it.convertToProps()
+
+            var name = it.name
+            if (name == null) name = when (entityType) {
+                EntityType.BLOCK -> Block.TAG
+                else -> throw IllegalStateException("Name cannot be blank in layer ${layer.name}: spawnProps=$spawnProps")
+            }
+
+            val key: EntityKey<out MegaGameEntity>
+            try {
+                key = game.services.entityClassResolver.resolveKey(entityType, name)
+            } catch (e: Exception) {
+                GameLogger.error(
+                    TAG, "Failed to create spawner for entity: name=${name}, layer.name=${layer.name}", e
+                )
+
+                return@forEach
+            }
+
+            val spawnType = spawnProps.get(ConstKeys.SPAWN_TYPE, String::class)
+            if (spawnType == SpawnType.SPAWN_NOW) {
+                MegaEntityFactory.fetch(key).spawn(spawnProps)
+
+                return@forEach
+            }
+
+            val spawnSupplier = { Spawn(MegaEntityFactory.fetch(key), spawnProps) }
+
+            val respawnable = spawnProps.getOrDefault(ConstKeys.RESPAWNABLE, true, Boolean::class)
+
+            when (spawnType) {
+                SpawnType.SPAWN_ROOM -> {
+                    val roomNames = it.properties.get(SpawnType.SPAWN_ROOM, String::class.java)!!
+                        .split(",").map { s -> s.trim() }.toHashSet()
+
+                    GameLogger.debug(TAG, "build(): adding SPAWN_ROOM spawner: entity=${name}, rooms=$roomNames")
+
+                    val eventsToAccept = spawnRoomEvents(spawnProps)
+
+                    val spawner = SpawnerFactory.spawnerForOnEvent(
+                        predicate = predicate@{ event ->
+                            if (!eventsToAccept.contains(event.key)) return@predicate false
+
+                            val currentRoomName = game.levelState.currentRoom?.name
+                            val shouldSpawn = roomNames.contains(currentRoomName)
+
+                            GameLogger.debug(
+                                TAG,
+                                "build(): " +
+                                    "entity=$name, " +
+                                    "entityRooms=$roomNames, " +
+                                    "shouldSpawn=$shouldSpawn, " +
+                                    "currentRoom=$currentRoomName"
+                            )
+
+                            return@predicate shouldSpawn
+                        },
+                        eventKeyMask = eventsToAccept,
+                        respawnable = respawnable,
+                        spawnSupplier = spawnSupplier,
+                        shouldTest = shouldTestSpawnerPredicate
+                    )
+                    spawners.add(spawner)
+
+                    game.events.addListener(spawner)
+                    disposables.add { game.events.removeListener(spawner) }
+                }
+
+                SpawnType.SPAWN_EVENT -> {
+                    val events = ObjectSet<Any>()
+
+                    val eventNames = spawnProps.get(ConstKeys.EVENTS, String::class)!!.split(",")
+                    eventNames.forEach { eventName ->
+                        val eventType = EventType.valueOf(eventName.uppercase())
+                        events.add(eventType)
+                    }
+
+                    val spawner = SpawnerFactory.spawnerForWhenEventCalled(
+                        events = events,
+                        respawnable = respawnable,
+                        spawnSupplier = spawnSupplier,
+                        shouldTest = shouldTestSpawnerPredicate
+                    )
+                    spawners.add(spawner)
+
+                    GameLogger.debug(TAG, "build(): adding SPAWN_EVENT spawne: entity=$name")
+
+                    game.events.addListener(spawner)
+                    disposables.add { game.events.removeListener(spawner) }
+                }
+
+                else -> {
+                    val spawner = SpawnerFactory.spawnerForWhenInCamera(
+                        cameraBounds = params.spawnCameraBounds,
+                        spawnShape = SpawnerShapeFactory.getSpawnShape(entityType, it),
+                        respawnable = respawnable,
+                        spawnSupplier = spawnSupplier,
+                        shouldTest = shouldTestSpawnerPredicate,
+                        rearmMargin = rearmMargin(spawnProps, name)
+                    )
+                    spawners.add(spawner)
+
+                    GameLogger.debug(TAG, "build(): adding GAME_CAM_BOUNDS spawner: entity=${it.name}")
+                }
+            }
+        }
+    }
+}

@@ -36,26 +36,28 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.damage.dmgNeg
-import com.megaman.maverick.game.entities.contracts.AbstractEnemy
-import com.megaman.maverick.game.entities.contracts.IFreezableEntity
-import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
-import com.megaman.maverick.game.entities.contracts.targetPlayer
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.damage.dmgNeg
+import com.maverick.game.engine.entities.contracts.AbstractEnemy
+import com.maverick.game.engine.entities.contracts.IFreezableEntity
+import com.maverick.game.engine.entities.contracts.overlapsGameCamera
+import com.maverick.game.engine.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.hazards.SmallIceCube
-import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.utils.OwnedArray
-import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.utils.extensions.toGameRectangle
-import com.megaman.maverick.game.world.body.BodyComponentCreator
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.getBounds
-import com.megaman.maverick.game.world.body.getPositionPoint
+import com.maverick.game.engine.entities.utils.FreezableEntityHandler
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.utils.OwnedArray
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.utils.extensions.toGameRectangle
+import com.maverick.game.engine.world.body.BodyComponentCreator
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.getBounds
+import com.maverick.game.engine.world.body.getPositionPoint
 import java.util.*
 
 class Popoheli(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), IFreezableEntity, IAnimatedEntity,
@@ -119,7 +121,7 @@ class Popoheli(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         if (heliRegion == null || flameRegion == null) {
             heliRegion = services.assets.getTextureRegion(TextureAsset.ENEMIES_1.source, "${TAG}/fly")
             frozenRegion = services.assets.getTextureRegion(TextureAsset.ENEMIES_1.source, "${TAG}/frozen")
-            flameRegion = services.assets.getTextureRegion(TextureAsset.HAZARDS_1.source, "Flame2")
+            flameRegion = services.assets.getTextureRegion(MaverickTextureAsset.HAZARDS_1.source, "Flame2")
         }
         super.init()
         addComponent(defineAnimationsComponent())
@@ -229,7 +231,7 @@ class Popoheli(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                     attackDelayTimer.update(delta)
                     if (!attackDelayTimer.isFinished()) return@add
                     if (attackDelayTimer.isJustFinished() && overlapsGameCamera())
-                        requestToPlaySound(SoundAsset.ATOMIC_FIRE_SOUND, false)
+                        requestToPlaySound(MaverickSoundAsset.ATOMIC_FIRE_SOUND, false)
 
                     attackTimer.update(delta)
                     if (attackTimer.isFinished()) state = PopoheliState.FLEEING

@@ -30,20 +30,20 @@ import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.entities.input
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.*
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.megaman.Megaman
-import com.megaman.maverick.game.players.asPlayer
-import com.megaman.maverick.game.utils.VelocityAlteration
-import com.megaman.maverick.game.utils.VelocityAlterationType
-import com.megaman.maverick.game.utils.extensions.getBoundingRectangle
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.players.asPlayer
+import com.maverick.game.engine.utils.VelocityAlteration
+import com.maverick.game.engine.utils.VelocityAlterationType
+import com.maverick.game.engine.utils.extensions.getBoundingRectangle
+import com.maverick.game.engine.world.body.*
 
 class SpringBouncer(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, IBodyEntity, IAudioEntity,
     IAnimatedEntity, IDirectional {

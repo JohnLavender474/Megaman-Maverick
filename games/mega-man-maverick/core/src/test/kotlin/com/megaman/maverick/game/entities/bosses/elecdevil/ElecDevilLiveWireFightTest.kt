@@ -3,13 +3,13 @@ package com.megaman.maverick.game.entities.bosses.elecdevil
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.shapes.GameCircle
 import com.maverick.game.engine.common.shapes.GameLine
-import com.megaman.maverick.game.ConstKeys
+import com.maverick.game.engine.ConstKeys
 import com.megaman.maverick.game.entities.bosses.ElecDevilBody
 import com.megaman.maverick.game.entities.bosses.ElecDevilBodyPiece
 import com.megaman.maverick.game.entities.bosses.ElecDevilConstants
 import com.megaman.maverick.game.entities.bosses.ElecDevilState
 import com.megaman.maverick.game.entities.megaman.components.MEGAMAN_BODY_WIDTH
-import com.megaman.maverick.game.world.body.FixtureType
+import com.maverick.game.engine.world.body.FixtureType
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.shouldBeLessThanOrEqual

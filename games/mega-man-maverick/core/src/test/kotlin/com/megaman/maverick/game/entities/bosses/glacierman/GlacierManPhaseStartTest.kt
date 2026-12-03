@@ -2,13 +2,13 @@ package com.megaman.maverick.game.entities.bosses.glacierman
 
 import com.badlogic.gdx.graphics.Color
 import com.maverick.game.engine.common.enums.Facing
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.assets.SoundAsset
+import com.maverick.game.engine.ConstKeys
+import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.entities.hazards.SmallIceCube
 import com.megaman.maverick.game.entities.projectiles.Fireball
 import com.megaman.maverick.game.entities.projectiles.Snowhead
-import com.megaman.maverick.game.entities.state.BossPhase
-import com.megaman.maverick.game.events.EventType
+import com.maverick.game.engine.entities.state.BossPhase
+import com.maverick.game.engine.events.EventType
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
@@ -51,7 +51,7 @@ class GlacierManPhaseStartTest : DescribeSpec({
                 "one SHAKE_CAM (0.5 s), CHILL_SHOOT_SOUND, for phaseStartDur = $duration s, then STAND") {
                 start(phase1)
                 val shakes = rig.eventsOf(EventType.SHAKE_CAM)
-                val sounds = rig.sounds(SoundAsset.CHILL_SHOOT_SOUND)
+                val sounds = rig.sounds(MaverickSoundAsset.CHILL_SHOOT_SOUND)
                 rollOver()
                 rig.animKey shouldBe "fist_flash"
                 rig.boss.facing shouldBe Facing.LEFT
@@ -75,7 +75,7 @@ class GlacierManPhaseStartTest : DescribeSpec({
                 rig.eventsOf(EventType.SHAKE_CAM) shouldBe shakes + 1
                 val shake = rig.events.last { it.key == EventType.SHAKE_CAM }
                 shake.properties.get(ConstKeys.DURATION, Float::class) shouldBe 0.5f
-                rig.sounds(SoundAsset.CHILL_SHOOT_SOUND) shouldBe sounds + 1
+                rig.sounds(MaverickSoundAsset.CHILL_SHOOT_SOUND) shouldBe sounds + 1
                 tints.forEachIndexed { k, cyan ->
                     val time = (k + 1) * STEP
                     val phase = time / 0.1f

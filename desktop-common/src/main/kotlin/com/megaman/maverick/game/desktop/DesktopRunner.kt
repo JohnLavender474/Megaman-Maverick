@@ -9,14 +9,14 @@ import com.beust.jcommander.JCommander
 import com.beust.jcommander.Parameter
 import com.beust.jcommander.ParameterException
 import com.maverick.game.engine.common.GameLogLevel
-import com.megaman.maverick.game.LaunchOptions
-import com.megaman.maverick.game.parseEnumOption
-import com.megaman.maverick.game.resolveLaunchOptions
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.state.Performance
-import com.megaman.maverick.game.MegamanMaverickGame.RunType
-import com.megaman.maverick.game.MegamanMaverickGameParams
-import com.megaman.maverick.game.titles.IGameTitle
+import com.maverick.game.engine.LaunchOptions
+import com.maverick.game.engine.parseEnumOption
+import com.maverick.game.engine.resolveLaunchOptions
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.state.Performance
+import com.maverick.game.engine.MegamanMaverickGame.RunType
+import com.maverick.game.engine.MegamanMaverickGameParams
+import com.maverick.game.engine.titles.IGameTitle
 import kotlin.system.exitProcess
 
 class DesktopGame(
@@ -430,21 +430,22 @@ object DesktopRunner {
 
         @Parameter(
             names = ["--weapons"],
-            description = "Comma-separated weapons to give Megaman at start, for example MOON_SCYTHES, or 'all'. " +
+            description = "Comma-separated weapons to give at start to each character whose loadout lists them, for example " +
+                "MOON_SCYTHES, or 'all'. " +
                 "The weapons are not written to the save file."
         )
         var weapons: String? = null
 
         @Parameter(
             names = ["--heartTanks"],
-            description = "Comma-separated heart tanks to give Megaman at start, for example A,B, or 'all'. " +
+            description = "Comma-separated heart tanks to give at start, for example A,B, or 'all'. " +
                 "When given, the game does not write the save file."
         )
         var heartTanks: String? = null
 
         @Parameter(
             names = ["--healthTanks"],
-            description = "Comma-separated health tanks to give Megaman at start, full, for example A,B, or 'all'. " +
+            description = "Comma-separated health tanks to give at start, full, for example A,B, or 'all'. " +
                 "When given, the game does not write the save file."
         )
         var healthTanks: String? = null

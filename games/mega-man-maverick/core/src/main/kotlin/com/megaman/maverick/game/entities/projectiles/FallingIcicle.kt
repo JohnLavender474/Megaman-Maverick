@@ -35,18 +35,18 @@ import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.entities.facing
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.*
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.contracts.AbstractProjectile
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.decorations.Snow
-import com.megaman.maverick.game.entities.explosions.IceShard
-import com.megaman.maverick.game.entities.state.hasAnyTag
-import com.megaman.maverick.game.entities.state.hasTag
-import com.megaman.maverick.game.entities.state.mapObjectId
-import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.entities.explosions.IceShard
+import com.maverick.game.engine.entities.state.hasAnyTag
+import com.maverick.game.engine.entities.state.hasTag
+import com.maverick.game.engine.entities.state.mapObjectId
+import com.maverick.game.engine.utils.extensions.getPositionPoint
+import com.maverick.game.engine.world.body.*
 
 class FallingIcicle(services: MegaServices) : AbstractProjectile(services), IAnimatedEntity, IFaceable {
 
@@ -79,7 +79,7 @@ class FallingIcicle(services: MegaServices) : AbstractProjectile(services), IAni
 
     override fun init(vararg params: Any) {
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.PROJECTILES_2.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.PROJECTILES_2.source)
             gdxArrayOf("form", "still", "shake").forEach { regions.put(it, atlas.findRegion("$TAG/$it")) }
         }
         super.init()

@@ -43,33 +43,34 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.damage.dmgNeg
-import com.megaman.maverick.game.difficulty.DifficultyMode
-import com.megaman.maverick.game.entities.state.BossPhase
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.contracts.AbstractBoss
-import com.megaman.maverick.game.entities.contracts.IScalableGravityEntity
-import com.megaman.maverick.game.entities.contracts.targetPlayer
-import com.megaman.maverick.game.entities.decorations.GravitySwitchAura
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.animations.AnimationDef
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.damage.dmgNeg
+import com.maverick.game.engine.difficulty.DifficultyMode
+import com.maverick.game.engine.entities.state.BossPhase
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.contracts.AbstractBoss
+import com.maverick.game.engine.entities.contracts.IScalableGravityEntity
+import com.maverick.game.engine.entities.contracts.targetPlayer
+import com.maverick.game.engine.entities.decorations.GravitySwitchAura
 import com.megaman.maverick.game.entities.projectiles.Asteroid
 import com.megaman.maverick.game.entities.projectiles.MoonScythe
 import com.megaman.maverick.game.entities.projectiles.PreciousGem
 import com.megaman.maverick.game.entities.projectiles.SharpStar
-import com.megaman.maverick.game.entities.utils.hardMode
+import com.maverick.game.engine.entities.utils.hardMode
 import com.megaman.maverick.game.levels.MaverickLevels
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.utils.MegaUtilMethods
-import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.utils.extensions.toGameRectangle
-import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
-import com.megaman.maverick.game.utils.misc.FacingUtils
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.utils.MegaUtilMethods
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.utils.extensions.toGameRectangle
+import com.maverick.game.engine.utils.misc.DirectionPositionMapper
+import com.maverick.game.engine.utils.misc.FacingUtils
+import com.maverick.game.engine.world.body.*
 import kotlin.math.abs
 
 // In game, Moon Man's name has been changed to Lunar Man. Keeping his class name here as Moon Man to avoid having to
@@ -192,7 +193,7 @@ class MoonMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntity,
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.BOSSES_2.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.BOSSES_2.source)
             ANIM_DEFS.keys().forEach { key ->
                 val atlasKey = "${TAG}/${key}"
                 when {
@@ -685,7 +686,7 @@ class MoonMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntity,
             scythes.add(scythe)
         }
 
-        requestToPlaySound(SoundAsset.WHIP_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.WHIP_SOUND, false)
     }
 
     private fun shootStar() {
@@ -709,7 +710,7 @@ class MoonMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntity,
             )
         )
 
-        requestToPlaySound(SoundAsset.SOLAR_BLAZE_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.SOLAR_BLAZE_SOUND, false)
     }
 
     private fun spawnAsteroid() {

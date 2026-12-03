@@ -30,22 +30,22 @@ import com.maverick.game.engine.entities.contracts.ICullableEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.*
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.blocks.Block
-import com.megaman.maverick.game.entities.contracts.AbstractEnemy
-import com.megaman.maverick.game.entities.contracts.IHazard
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.factories.EntityFactories
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.blocks.Block
+import com.maverick.game.engine.entities.contracts.AbstractEnemy
+import com.maverick.game.engine.entities.contracts.IHazard
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.factories.EntityFactories
 import com.megaman.maverick.game.entities.factories.impl.BlocksFactory
 import com.megaman.maverick.game.entities.megaman.Megaman
-import com.megaman.maverick.game.players.asPlayer
-import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.players.asPlayer
+import com.maverick.game.engine.utils.extensions.getPositionPoint
+import com.maverick.game.engine.world.body.*
 
 class CeilingCrusher(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, ICullableEntity,
     IAudioEntity, IHazard, IDamagerEntity {
@@ -77,7 +77,7 @@ class CeilingCrusher(services: MegaServices) : MegaGameEntity(services), IBodyEn
     override fun init(vararg params: Any) {
         super.init()
         if (crusherRegion == null || barRegion == null) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.HAZARDS_1.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.HAZARDS_1.source)
             crusherRegion = atlas.findRegion("CeilingCrusher/Crusher")
             barRegion = atlas.findRegion("CeilingCrusher/Bar")
         }
@@ -137,7 +137,7 @@ class CeilingCrusher(services: MegaServices) : MegaGameEntity(services), IBodyEn
             ceilingCrusherState = CeilingCrusherState.RAISING
             body.physics.velocity.setZero()
             raiseDelayTimer.reset()
-            requestToPlaySound(SoundAsset.TIME_STOPPER_SOUND, false)
+            requestToPlaySound(MaverickSoundAsset.TIME_STOPPER_SOUND, false)
         }
     }
 

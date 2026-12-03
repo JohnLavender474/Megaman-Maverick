@@ -34,25 +34,25 @@ import com.maverick.game.engine.points.PointsSystem
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.audio.MegaAudioManager
-import com.megaman.maverick.game.difficulty.DifficultyMode
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.MegaGameEntities
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.ISoundAsset
+import com.maverick.game.engine.audio.MegaAudioManager
+import com.maverick.game.engine.difficulty.DifficultyMode
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.bosses.ReactorMonkey
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.megamanx.MegamanX
-import com.megaman.maverick.game.entities.projectiles.Bullet
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.megamanx.MegamanX
+import com.maverick.game.engine.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.ReactorMonkeyBall
-import com.megaman.maverick.game.entities.state.BossPhase
-import com.megaman.maverick.game.entities.state.PlayPhase
-import com.megaman.maverick.game.entities.state.PlayPhaseComponent
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.players.MegaPlayers
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.entities.state.BossPhase
+import com.maverick.game.engine.entities.state.PlayPhase
+import com.maverick.game.engine.entities.state.PlayPhaseComponent
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.players.MegaPlayers
+import com.maverick.game.engine.testServices
 import io.kotest.assertions.withClue
 import io.kotest.matchers.shouldBe
 import io.mockk.clearAllMocks
@@ -359,7 +359,7 @@ internal class ReactorMonkeyRig(hardMode: Boolean = false) {
     fun sprite(key: Any = SpritesComponent.DEFAULT_KEY): GameSprite =
         boss.getComponent(SpritesComponent::class)!!.sprites[key]!!
 
-    fun sounds(sound: SoundAsset, entity: IGameEntity = boss) =
+    fun sounds(sound: ISoundAsset, entity: IGameEntity = boss) =
         entity.getComponent(AudioComponent::class)!!.playSoundRequests.count { it.source == sound }
 
     fun eventsOf(type: EventType) = events.count { it.key == type }

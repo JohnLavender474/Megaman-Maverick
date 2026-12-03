@@ -30,19 +30,19 @@ import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.locks.lock
 import com.maverick.game.engine.players.forEach
 import com.maverick.game.engine.updatables.UpdatablesComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.MusicAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.contracts.targetPlayer
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.locks.MegaLockGroup
-import com.megaman.maverick.game.locks.MegaLockReason
-import com.megaman.maverick.game.utils.AnimationUtils
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.animations.AnimationDef
+import com.megaman.maverick.game.assets.MaverickMusicAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.contracts.targetPlayer
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.locks.MegaLockGroup
+import com.maverick.game.engine.locks.MegaLockReason
+import com.maverick.game.engine.utils.AnimationUtils
 
 class DrWily(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, IAnimatedEntity, Updatable, IFaceable,
     IEventListener {
@@ -79,7 +79,7 @@ class DrWily(services: MegaServices) : MegaGameEntity(services), ISpritesEntity,
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.WILY_FINAL_BOSS.source)
             animDefs.keys().forEach {
                 val region = atlas.findRegion("defeated/$it")
                 regions.put(it, region)
@@ -144,7 +144,7 @@ class DrWily(services: MegaServices) : MegaGameEntity(services), ISpritesEntity,
                     position.set(target)
                     state = DrWilyState.LAND
                     if (targetPlayer.existenceState.liveAfterUpdate)
-                        services.audio.playMusic(MusicAsset.MM3_ALL_CLEAR_MUSIC, false)
+                        services.audio.playMusic(MaverickMusicAsset.MM3_ALL_CLEAR_MUSIC, false)
                 }
             }
 

@@ -17,12 +17,13 @@ import com.maverick.game.engine.drawables.sprites.setCenter
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.world.body.getCenter
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.world.body.getCenter
 import java.util.function.Predicate
+import com.maverick.game.engine.entities.blocks.Block
 
 open class AnimatedBlock(services: MegaServices) : Block(services), ISpritesEntity, IAnimatedEntity {
 

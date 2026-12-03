@@ -41,35 +41,36 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.damage.DamageNegotiation
-import com.megaman.maverick.game.damage.IDamageNegotiator
-import com.megaman.maverick.game.damage.dmgNeg
-import com.megaman.maverick.game.drawables.ui.BossBitsBar
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.MegaGameEntities
-import com.megaman.maverick.game.entities.blocks.Block
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.damage.DamageNegotiation
+import com.maverick.game.engine.damage.IDamageNegotiator
+import com.maverick.game.engine.damage.dmgNeg
+import com.maverick.game.engine.drawables.ui.BossBitsBar
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.MegaGameEntities
+import com.maverick.game.engine.entities.blocks.Block
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.OrbAim
 import com.megaman.maverick.game.entities.bosses.glacierman.GlacierManTuning
-import com.megaman.maverick.game.entities.contracts.AbstractBoss
-import com.megaman.maverick.game.entities.contracts.IFireEntity
-import com.megaman.maverick.game.entities.contracts.targetPlayer
-import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
-import com.megaman.maverick.game.entities.explosions.ExplosionOrb
+import com.maverick.game.engine.entities.contracts.AbstractBoss
+import com.maverick.game.engine.entities.contracts.IFireEntity
+import com.maverick.game.engine.entities.contracts.targetPlayer
+import com.maverick.game.engine.entities.explosions.ChargedShotExplosion
+import com.maverick.game.engine.entities.explosions.ExplosionOrb
 import com.megaman.maverick.game.entities.explosions.IceBombExplosion
-import com.megaman.maverick.game.entities.explosions.IceShard
+import com.maverick.game.engine.entities.explosions.IceShard
 import com.megaman.maverick.game.entities.explosions.ReactorExplosion
 import com.megaman.maverick.game.entities.hazards.MagmaFlame
 import com.megaman.maverick.game.entities.hazards.SmallIceCube
-import com.megaman.maverick.game.entities.players.PlayerSabreSlash
+import com.maverick.game.engine.entities.players.PlayerSabreSlash
 import com.megaman.maverick.game.entities.projectiles.Axe
-import com.megaman.maverick.game.entities.projectiles.Bullet
-import com.megaman.maverick.game.entities.projectiles.ChargedShot
+import com.maverick.game.engine.entities.projectiles.Bullet
+import com.maverick.game.engine.entities.projectiles.ChargedShot
 import com.megaman.maverick.game.entities.projectiles.FallingIcicle
 import com.megaman.maverick.game.entities.projectiles.FallingIcicle.FallingIcicleState
 import com.megaman.maverick.game.entities.projectiles.Fireball
@@ -81,13 +82,13 @@ import com.megaman.maverick.game.entities.projectiles.ProtoBuster
 import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
 import com.megaman.maverick.game.entities.projectiles.SlashWave
 import com.megaman.maverick.game.entities.projectiles.Snowhead
-import com.megaman.maverick.game.entities.state.BossPhase
-import com.megaman.maverick.game.entities.utils.hardMode
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.utils.MegaUtilMethods
-import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.entities.state.BossPhase
+import com.maverick.game.engine.entities.utils.hardMode
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.utils.MegaUtilMethods
+import com.maverick.game.engine.utils.extensions.getPositionPoint
+import com.maverick.game.engine.world.body.*
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.max
@@ -291,7 +292,7 @@ class GlacierMan(services: MegaServices) : AbstractBoss(services, defeatDur = DE
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.BOSSES_1.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.BOSSES_1.source)
             gdxArrayOf(
                 "freeze",
                 "frozen_crack",
@@ -434,7 +435,7 @@ class GlacierMan(services: MegaServices) : AbstractBoss(services, defeatDur = DE
 
         if (takeDamage && damager is IFireEntity) {
             timers["fired"].reset()
-            requestToPlaySound(SoundAsset.SOLAR_BLAZE_SOUND, false)
+            requestToPlaySound(MaverickSoundAsset.SOLAR_BLAZE_SOUND, false)
         }
 
         return takeDamage
@@ -974,7 +975,7 @@ class GlacierMan(services: MegaServices) : AbstractBoss(services, defeatDur = DE
                 )
             )
         )
-        requestToPlaySound(SoundAsset.CHILL_SHOOT_SOUND, false)
+        requestToPlaySound(MaverickSoundAsset.CHILL_SHOOT_SOUND, false)
     }
 
     private fun canIceBlast(): Boolean {

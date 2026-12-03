@@ -22,17 +22,17 @@ import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.EntityType
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.entities.EntityType
 import com.megaman.maverick.game.entities.bosses.ReactorMonkey
 import com.megaman.maverick.game.entities.bosses.reactormonkey.ReactorMonkeyDebrisSpec
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
-import com.megaman.maverick.game.world.body.BodyComponentCreator
-import com.megaman.maverick.game.world.body.getCenter
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.utils.getGameCameraCullingLogic
+import com.maverick.game.engine.world.body.BodyComponentCreator
+import com.maverick.game.engine.world.body.getCenter
 
 class ReactorMonkeyDebris(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity,
     ICullableEntity {
@@ -53,7 +53,7 @@ class ReactorMonkeyDebris(services: MegaServices) : MegaGameEntity(services), IB
 
     override fun init(vararg params: Any) {
         if (frames.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.REACTOR_MONKEY_3.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.REACTOR_MONKEY_3.source)
             for (index in 0 until ReactorMonkeyDebrisSpec.ALL.size) {
                 val spec = ReactorMonkeyDebrisSpec.ALL[index]
                 if (frames.containsKey(spec.key)) continue

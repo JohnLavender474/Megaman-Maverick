@@ -1,8 +1,8 @@
 package com.megaman.maverick.game.entities.blocks
 
 import com.maverick.game.engine.common.objects.Properties
-import com.megaman.maverick.game.state.GameMode
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.state.GameMode
+import com.maverick.game.engine.testServices
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 

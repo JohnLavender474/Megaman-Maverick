@@ -19,20 +19,22 @@ import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.drawables.IDrawable
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.screens.menus.IMenuButton
-import com.megaman.maverick.game.ConstFuncs
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.MusicAsset
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.maverick.game.engine.ConstFuncs
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegamanMaverickGame
+import com.megaman.maverick.game.assets.MaverickMusicAsset
+import com.megaman.maverick.game.assets.MaverickSoundAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.levels.LevelDefinition
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.levels.MaverickLevelTypes
 import com.megaman.maverick.game.levels.allRobotMasterLevelsCompleted
 import com.megaman.maverick.game.levels.getNextWilyStage
 import com.megaman.maverick.game.screens.ScreenEnum
-import com.megaman.maverick.game.screens.menus.MegaMenuScreen
+import com.maverick.game.engine.screens.menus.MegaMenuScreen
 
 class LevelSelectScreenV2(game: MegamanMaverickGame) : MegaMenuScreen(game, Position.CENTER.name), Initializable {
 
@@ -84,7 +86,7 @@ class LevelSelectScreenV2(game: MegamanMaverickGame) : MegaMenuScreen(game, Posi
             return
         }
 
-        val levelSelectScreenAtlas = game.assets.getTextureAtlas(TextureAsset.LEVEL_SELECT_SCREEN_V3.source)
+        val levelSelectScreenAtlas = game.assets.getTextureAtlas(MaverickTextureAsset.LEVEL_SELECT_SCREEN_V3.source)
 
         val staticBkgRegion =
             levelSelectScreenAtlas.findRegion("${ConstKeys.BACKGROUND}_${ConstKeys.STATIC}")
@@ -136,7 +138,7 @@ class LevelSelectScreenV2(game: MegamanMaverickGame) : MegaMenuScreen(game, Posi
     }
 
     private fun putCenterMugshot() {
-        val atlas = game.assets.getTextureAtlas(TextureAsset.LEVEL_SELECT_SCREEN_V3.source)
+        val atlas = game.assets.getTextureAtlas(MaverickTextureAsset.LEVEL_SELECT_SCREEN_V3.source)
 
         val megamanFaces = ObjectMap<Position, TextureRegion>()
 
@@ -183,7 +185,7 @@ class LevelSelectScreenV2(game: MegamanMaverickGame) : MegaMenuScreen(game, Posi
 
     private fun select(levelDef: LevelDefinition) {
         game.audio.let {
-            it.playSound(SoundAsset.BEAM_OUT_SOUND, false)
+            it.playSound(MaverickSoundAsset.BEAM_OUT_SOUND, false)
             it.stopMusic(null)
         }
 
@@ -194,7 +196,7 @@ class LevelSelectScreenV2(game: MegamanMaverickGame) : MegaMenuScreen(game, Posi
 
     private fun putBossMugshot(position: Position, levelDef: LevelDefinition) {
         val mugshotRegion = game.assets.getTextureRegion(
-            TextureAsset.LEVEL_SELECT_SCREEN_V3.source, "${ConstKeys.FACES}/${levelDef.name.lowercase()}"
+            MaverickTextureAsset.LEVEL_SELECT_SCREEN_V3.source, "${ConstKeys.FACES}/${levelDef.name.lowercase()}"
         )
         val faceSupplier: () -> TextureRegion? = {
             when {
@@ -233,8 +235,8 @@ class LevelSelectScreenV2(game: MegamanMaverickGame) : MegaMenuScreen(game, Posi
         game.getUiCamera().position.set(ConstFuncs.getUiCamInitPos())
 
         val musicAsset = when {
-            game.gameState.allRobotMasterLevelsCompleted() -> MusicAsset.VINNYZ_WILY_STAGE_SELECT_V1_MUSIC
-            else -> MusicAsset.VINNYZ_STAGE_SELECT_V1_MUSIC
+            game.gameState.allRobotMasterLevelsCompleted() -> MaverickMusicAsset.VINNYZ_WILY_STAGE_SELECT_V1_MUSIC
+            else -> MaverickMusicAsset.VINNYZ_STAGE_SELECT_V1_MUSIC
         }
         game.audio.playMusic(musicAsset, true)
     }

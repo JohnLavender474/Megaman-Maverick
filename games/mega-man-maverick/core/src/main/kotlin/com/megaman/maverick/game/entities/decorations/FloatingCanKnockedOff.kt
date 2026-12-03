@@ -18,13 +18,13 @@ import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.entities.contracts.ICullableEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.utils.getGameCameraCullingLogic
 import kotlin.math.min
 
 class FloatingCanKnockedOff(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, ICullableEntity {
@@ -71,7 +71,7 @@ class FloatingCanKnockedOff(services: MegaServices) : MegaGameEntity(services), 
 
     override fun init(vararg params: Any) {
         if (spinCells.isEmpty) {
-            val atlas = services.assets.getTextureAtlas(TextureAsset.REACTOR_MONKEY_3.source)
+            val atlas = services.assets.getTextureAtlas(MaverickTextureAsset.REACTOR_MONKEY_3.source)
             loadCells(atlas.findRegion("$TAG/knocked_spin"), "knocked_spin", SPIN_CELLS, spinCells)
             loadCells(atlas.findRegion("$TAG/hit_flash"), "hit_flash", FLASH_CELLS, flashCells)
         }

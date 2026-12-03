@@ -13,23 +13,24 @@ import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.extensions.toGdxArray
 import com.maverick.game.engine.common.interfaces.Initializable
 import com.maverick.game.engine.screens.menus.IMenuButton
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.MusicAsset
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegamanMaverickGame
+import com.megaman.maverick.game.assets.MaverickMusicAsset
+import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.maverick.game.engine.drawables.fonts.MegaFontHandle
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.screens.ScreenEnum
 import com.megaman.maverick.game.screens.menus.title.TitleAnimation
-import com.megaman.maverick.game.screens.utils.BlinkingArrow
-import com.megaman.maverick.game.screens.utils.GameSettingsPanel
-import com.megaman.maverick.game.screens.utils.ScreenSlide
-import com.megaman.maverick.game.utils.extensions.getDefaultCameraPosition
-import com.megaman.maverick.game.utils.extensions.setToDefaultPosition
-import com.megaman.maverick.game.utils.interfaces.IShapeDebuggable
+import com.maverick.game.engine.screens.utils.BlinkingArrow
+import com.maverick.game.engine.screens.utils.GameSettingsPanel
+import com.maverick.game.engine.screens.utils.ScreenSlide
+import com.maverick.game.engine.utils.extensions.getDefaultCameraPosition
+import com.maverick.game.engine.utils.extensions.setToDefaultPosition
+import com.maverick.game.engine.utils.interfaces.IShapeDebuggable
+import com.maverick.game.engine.screens.menus.MegaMenuScreen
 
 class MainMenuScreen(game: MegamanMaverickGame) : MegaMenuScreen(game, MainScreenButton.START_NEW_GAME.text),
     Initializable, IShapeDebuggable {
@@ -47,7 +48,7 @@ class MainMenuScreen(game: MegamanMaverickGame) : MegaMenuScreen(game, MainScree
         const val TAG = "MainMenuScreen"
         private const val DEBUG_SHAPES = false
         private const val MAIN_MENU_TEXT_START_ROW = 6f
-        private val MAIN_MENU_MUSIC = MusicAsset.VINNYZ_MAIN_MENU_MUSIC
+        private val MAIN_MENU_MUSIC = MaverickMusicAsset.VINNYZ_MAIN_MENU_MUSIC
     }
 
     private lateinit var titleAnimation: TitleAnimation
@@ -125,9 +126,9 @@ class MainMenuScreen(game: MegamanMaverickGame) : MegaMenuScreen(game, MainScree
         settingsPanel.init()
         settingsPanel.buttons.forEach { buttons.put(it.key, it.value) }
 
-        val atlas = game.assets.getTextureAtlas(TextureAsset.UI_2.source)
+        val atlas = game.assets.getTextureAtlas(MaverickTextureAsset.UI_2.source)
         titleAnimation = TitleAnimation(
-            game.assets.getTextureAtlas(TextureAsset.TITLE_LETTERS.source),
+            game.assets.getTextureAtlas(MaverickTextureAsset.TITLE_LETTERS.source),
             atlas.findRegion("TitleScreenBackgroundv4")
         )
 
