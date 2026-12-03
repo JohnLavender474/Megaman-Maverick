@@ -5,7 +5,6 @@ import com.maverick.game.engine.audio.AudioComponent
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.testServices
 import io.kotest.core.spec.style.DescribeSpec
@@ -20,7 +19,7 @@ class MegamanProgressTest : DescribeSpec({
     lateinit var audio: AudioComponent
 
     beforeEach {
-        state = GameState(MaverickLevelRegistry)
+        state = GameState()
         services = testServices(engine = mockk<GameEngine>(relaxed = true), gameState = state)
 
         val megaman = Megaman(services)

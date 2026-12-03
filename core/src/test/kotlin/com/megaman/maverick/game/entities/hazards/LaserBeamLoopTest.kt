@@ -6,8 +6,7 @@ import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.common.interfaces.Updatable
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.IMusicAsset
-import com.megaman.maverick.game.assets.ISoundAsset
+import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.testServices
@@ -38,9 +37,9 @@ class LaserBeamLoopTest : DescribeSpec({
     beforeEach {
         sound = mockk(relaxed = true)
         every { sound.loop(any()) } returns loopId
-        val sounds = OrderedMap<ISoundAsset, Sound>()
+        val sounds = OrderedMap<SoundAsset, Sound>()
         sounds.put(SoundAsset.LASER_LOOP_SOUND, sound)
-        audio = MegaAudioManager(sounds, OrderedMap<IMusicAsset, Music>())
+        audio = MegaAudioManager(sounds, OrderedMap<MusicAsset, Music>())
         services = testServices(audio = audio)
         loop = LaserBeamLoop.of(services)
     }

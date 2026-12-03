@@ -5,10 +5,7 @@ import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import java.io.File
 
-private val ENTITY_SOURCE_ROOTS = listOf(
-    "src/main/kotlin/com/megaman/maverick/game/entities",
-    "../games/mega-man-maverick/core/src/main/kotlin/com/megaman/maverick/game/entities"
-)
+private const val ENTITY_SOURCES = "src/main/kotlin/com/megaman/maverick/game/entities"
 private const val BASELINE = "src/test/resources/spawn-allocation-baseline.txt"
 
 private val SPAWN_FUNCTION = Regex("""\bfun\s+(onSpawn|onDestroy|onEvent)\s*\(""")
@@ -57,13 +54,13 @@ class SpawnAllocationGuardTest : DescribeSpec({
     describe("the spawn allocation guard") {
 
         it("finds no constructor call in onSpawn, onDestroy or onEvent of an entity beyond the baseline") {
-            val found = ENTITY_SOURCE_ROOTS.map { File(it) }.flatMap { root ->
-                withClue(root.absolutePath) { root.isDirectory shouldBe true }
-                root.walkTopDown()
-                    .filter { it.isFile && it.extension == "kt" }
-                    .map { it.relativeTo(root).invariantSeparatorsPath to spawnAllocations(it.readText()) }
-                    .toList()
-            }.toMap().filterValues { it > 0 }.toSortedMap()
+            val root = File(ENTITY_SOURCES)
+            withClue(root.absolutePath) { root.isDirectory shouldBe true }
+            val found = root.walkTopDown()
+                .filter { it.isFile && it.extension == "kt" }
+                .associate { it.relativeTo(root).invariantSeparatorsPath to spawnAllocations(it.readText()) }
+                .filterValues { it > 0 }
+                .toSortedMap()
             val baseline = readBaseline(File(BASELINE)).toSortedMap()
             withClue(
                 "a pooled entity makes its objects once (docs/CODE_STYLE.md, \"Allocation and pooled objects\"); " +

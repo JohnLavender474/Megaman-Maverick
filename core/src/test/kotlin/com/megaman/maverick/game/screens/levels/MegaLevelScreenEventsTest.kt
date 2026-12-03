@@ -12,7 +12,6 @@ import com.megaman.maverick.game.fights.FightPlans
 import com.megaman.maverick.game.screens.ScreenEnum
 import com.megaman.maverick.game.screens.levels.stats.BossHealthHandler
 import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.titles.MaverickTitle
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every
@@ -31,7 +30,7 @@ private fun gameWithLivePlayer() = mockk<MegamanMaverickGame>(relaxed = true).al
 
 private fun MegaLevelScreen.ownFight(boss: AbstractBoss) =
     fights.start(
-        boss, FightPlans.find("BigAssMaverickRobot", Properties(), MaverickTitle.stageBossFightMusic, MaverickTitle.finalBossFightMusic), testServices(), mockk<BossHealthHandler>(relaxed = true)
+        boss, FightPlans.find("BigAssMaverickRobot", Properties()), testServices(), mockk<BossHealthHandler>(relaxed = true)
     ) { null }
 
 class MegaLevelScreenEventsTest : DescribeSpec({
@@ -75,9 +74,9 @@ class MegaLevelScreenEventsTest : DescribeSpec({
             screen.eventKeyMask.contains(EventType.GAME_COMPLETE) shouldBe true
         }
 
-        it("switches to the title's game complete screen once") {
+        it("switches to the ending screen once") {
             val game = mockk<MegamanMaverickGame>(relaxed = true)
-            every { game.params } returns MegamanMaverickGameParams().apply { title = MaverickTitle }
+            every { game.params } returns MegamanMaverickGameParams()
             val screen = MegaLevelScreen(game)
 
             screen.onEvent(Event(EventType.GAME_COMPLETE))

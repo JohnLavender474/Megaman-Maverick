@@ -24,7 +24,6 @@ import com.megaman.maverick.game.entities.bosses.ElecDevilClaw
 import com.megaman.maverick.game.entities.bosses.ElecDevilState
 import com.megaman.maverick.game.entities.projectiles.ElecBall
 import com.megaman.maverick.game.entities.state.BossPhase
-import com.megaman.maverick.game.titles.MaverickTitle
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.setBodySense
@@ -68,7 +67,7 @@ class RangeScriptedRandom : GameRandom {
 class ElecDevilRig {
 
     val random = RangeScriptedRandom()
-    val rig = BossRig(random, titleEntityRules = MaverickTitle)
+    val rig = BossRig(random)
     val room = GameRectangle(0f, 0f, ROOM_WIDTH * T, ROOM_HEIGHT * T)
     lateinit var boss: ElecDevil
 

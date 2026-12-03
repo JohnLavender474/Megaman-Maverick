@@ -2,7 +2,6 @@ package com.megaman.maverick.game.state
 
 import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
-import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.players.PlayerCharacter
 import io.kotest.assertions.throwables.shouldThrow
@@ -15,7 +14,7 @@ class GameStateWeaponsTest : DescribeSpec({
 
     fun owned() = MEGAMAN_LOADOUT.weapons.filter { state.ownsWeapon(PlayerCharacter.MEGAMAN, it) }.toSet()
 
-    beforeEach { state = GameState(MaverickLevelRegistry) }
+    beforeEach { state = GameState() }
 
     describe("owned weapons") {
         it("are only the buster in a new state") {
@@ -96,7 +95,7 @@ class GameStateWeaponsTest : DescribeSpec({
             val saved = state.toString()
             saved shouldBe "GLACIER_MAN;;;;0;NORMAL"
 
-            val loaded = GameState(MaverickLevelRegistry)
+            val loaded = GameState()
             loaded.fromString(saved)
 
             MEGAMAN_LOADOUT.weapons.filter { loaded.ownsWeapon(PlayerCharacter.MEGAMAN, it) }.toSet() shouldBe

@@ -23,7 +23,6 @@ import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.SecondPlayerEntity
 import com.megaman.maverick.game.screens.levels.stats.BossHealthHandler
 import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.titles.MaverickTitle
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotContain
@@ -90,7 +89,7 @@ private class StageFight(
         if (bossKey != null) it.put("${ConstKeys.BOSS}_${ConstKeys.KEY}", bossKey)
     }
 
-    val plan = FightPlans.find(bossName, mapProps, MaverickTitle.stageBossFightMusic, MaverickTitle.finalBossFightMusic)
+    val plan = FightPlans.find(bossName, mapProps)
     val fight = Fight(boss, plan, services, bar) { LEVEL_MUSIC }
 
     init {

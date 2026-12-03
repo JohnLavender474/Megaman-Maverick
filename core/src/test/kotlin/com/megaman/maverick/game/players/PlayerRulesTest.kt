@@ -23,7 +23,6 @@ import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.state.SessionRules
 import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.titles.MaverickTitle
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
@@ -37,7 +36,7 @@ class PlayerRulesTest : DescribeSpec({
 
     fun session(rules: SessionRules = GameMode.SINGLE.rules): Pair<TestHealthPlayer, TestHealthPlayer> {
         val slots = MegaPlayers(2)
-        val services = testServices(players = slots, rules = rules, titleEntityRules = MaverickTitle)
+        val services = testServices(players = slots, rules = rules)
         val first = TestHealthPlayer(services)
         val second = TestHealthPlayer(services)
         slots.register(PlayerSlot(0), first)

@@ -12,7 +12,6 @@ import com.megaman.maverick.game.MegamanMaverickGameParams
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.titles.TestGameTitle
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs
@@ -27,7 +26,7 @@ class GamePlayersFieldsTest : DescribeSpec({
 
     describe("the game") {
         it("has players and gravity before create(), one object each for the session") {
-            val game = MegamanMaverickGame(MegamanMaverickGameParams().apply { title = TestGameTitle })
+            val game = MegamanMaverickGame(MegamanMaverickGameParams())
 
             game.players shouldBeSameInstanceAs game.players
             game.gravity shouldBeSameInstanceAs game.gravity
@@ -36,7 +35,7 @@ class GamePlayersFieldsTest : DescribeSpec({
         }
 
         it("has a gravity that sets the direction of the players registered in its players") {
-            val game = MegamanMaverickGame(MegamanMaverickGameParams().apply { title = TestGameTitle })
+            val game = MegamanMaverickGame(MegamanMaverickGameParams())
             val entity = FieldsTestPlayerEntity(testServices(engine = mockk<GameEngine>(relaxed = true)))
             game.players.register(PlayerSlot(0), entity)
 

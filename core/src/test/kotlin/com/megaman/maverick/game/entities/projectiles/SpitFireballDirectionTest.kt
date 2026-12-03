@@ -25,7 +25,7 @@ private const val STEP = 11.25f
 private const val DIRECTIONS = 32
 private const val SPEED = 10f * BOSS_RIG_PPM
 private const val CELL = 32
-private const val FRAMES_DIR = "../../../assets/sprites/frames/MechaDragon/SpitFireball"
+private const val FRAMES_DIR = "../assets/sprites/frames/MechaDragon/SpitFireball"
 private val DRAWINGS = listOf("000", "011", "022", "033", "045")
 private val OFF_STEP = listOf(0f, 4f, -4f, 5.6f)
 

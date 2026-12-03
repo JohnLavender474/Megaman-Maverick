@@ -1,7 +1,6 @@
 package com.megaman.maverick.game.fights
 
 import com.badlogic.gdx.utils.Array
-import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.Properties
@@ -9,13 +8,11 @@ import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.state.Step
 import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.assets.IMusicAsset
 import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.screens.levels.stats.BossHealthHandler
 import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.titles.MaverickTitle
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldContainExactly
@@ -209,34 +206,17 @@ class FightTest : DescribeSpec({
     }
 
     describe("FightPlans") {
-        it("gives a boss of the title the stage plans with the music of the title") {
-            val titleMusic = ObjectMap<String, IMusicAsset>()
-            titleMusic.put("TitleBoss", MusicAsset.MMX5_BOSS_FIGHT_MUSIC)
-            val spawnProps = Properties()
-            val plan = FightPlans.find("TitleBoss", Properties(), titleMusic, ObjectMap())
-            FightPlans.resolve(plan, spawnProps)
-
-            plan.outro.last() shouldBe LevelVictory
-            plan.intro.contains(FillBossHealthBar, true) shouldBe true
-            spawnProps.get(ConstKeys.MUSIC) shouldBe MusicAsset.MMX5_BOSS_FIGHT_MUSIC
-            FightPlans.find("TitleBoss", Properties().also { it.put(ConstKeys.END, false) }, titleMusic, ObjectMap()).outro.last() shouldBe
-                AwaitBossGone
-            shouldThrow<MissingFightPlanException> {
-                FightPlans.find("TitleBoss", Properties(), MaverickTitle.stageBossFightMusic, MaverickTitle.finalBossFightMusic)
-            }
-        }
-
         it("has a plan for each moved boss") {
             listOf(
                 "BigAssMaverickRobot", "TimberWoman", "MoonMan", "ReactorMan", "GlacierMan", "DesertMan",
                 "InfernoMan", "RodentMan", "PreciousWoman", "ElecDevil", "GutsTank", "SigmaRat", "MoonHead",
                 "MechaDragon", "ReactorMonkey", "PenguinMiniBoss", "WilyFinalBoss"
-            ).forEach { FightPlans.find(it, Properties(), MaverickTitle.stageBossFightMusic, MaverickTitle.finalBossFightMusic) shouldNotBe null }
+            ).forEach { FightPlans.find(it, Properties()) shouldNotBe null }
         }
 
         it("throws for a boss with no plan, and names the boss") {
             listOf("MechaDragon_OLD", "ReactorMan_OLD", "SphinxMiniBoss", "NotABoss").forEach { boss ->
-                val error = shouldThrow<MissingFightPlanException> { FightPlans.find(boss, Properties(), MaverickTitle.stageBossFightMusic, MaverickTitle.finalBossFightMusic) }
+                val error = shouldThrow<MissingFightPlanException> { FightPlans.find(boss, Properties()) }
 
                 error.message!! shouldContain "\"$boss\""
             }
@@ -249,7 +229,7 @@ class FightTest : DescribeSpec({
                 Properties().also { it.put(ConstKeys.END, false) },
                 Properties().also { it.put(ConstKeys.MINI, true) }
             ).forEach { props ->
-                val plan = FightPlans.find("WilyFinalBoss", props, MaverickTitle.stageBossFightMusic, MaverickTitle.finalBossFightMusic)
+                val plan = FightPlans.find("WilyFinalBoss", props)
 
                 plan.intro.toList() shouldBe listOf(
                     AwaitBossReady, HoldWorld, FillBossHealthBar, StartBossFight, ReleaseWorld, ControllerOn
@@ -264,14 +244,14 @@ class FightTest : DescribeSpec({
         it("writes the music of WilyFinalBoss to the spawn props") {
             val spawnProps = Properties()
 
-            FightPlans.resolve(FightPlans.find("WilyFinalBoss", Properties(), MaverickTitle.stageBossFightMusic, MaverickTitle.finalBossFightMusic), spawnProps)
+            FightPlans.resolve(FightPlans.find("WilyFinalBoss", Properties()), spawnProps)
 
             spawnProps.get(ConstKeys.MUSIC) shouldBe MusicAsset.OUR_BLOOD_BOILS_8_BIT
         }
 
         it("says that only the stage plan ends the level") {
             fun plan(boss: String, vararg pairs: Pair<String, Boolean>) =
-                FightPlans.find(boss, Properties().also { props -> pairs.forEach { props.put(it.first, it.second) } }, MaverickTitle.stageBossFightMusic, MaverickTitle.finalBossFightMusic)
+                FightPlans.find(boss, Properties().also { props -> pairs.forEach { props.put(it.first, it.second) } })
 
             plan("GlacierMan").endsLevel shouldBe true
             plan("GlacierMan", ConstKeys.END to true).endsLevel shouldBe true
@@ -284,7 +264,7 @@ class FightTest : DescribeSpec({
             listOf(
                 "TimberWoman", "MoonMan", "ReactorMan", "GlacierMan", "DesertMan", "InfernoMan", "RodentMan",
                 "PreciousWoman", "SigmaRat", "MoonHead", "MechaDragon", "ReactorMonkey", "PenguinMiniBoss"
-            ).forEach { FightPlans.find(it, Properties(), MaverickTitle.stageBossFightMusic, MaverickTitle.finalBossFightMusic).music shouldBe null }
+            ).forEach { FightPlans.find(it, Properties()).music shouldBe null }
         }
 
         it("chooses the mini plan for mini=true, whatever end says, for each mini boss") {
@@ -295,7 +275,7 @@ class FightTest : DescribeSpec({
                         if (end != null) it.put(ConstKeys.END, end)
                     }
 
-                    val plan = FightPlans.find(boss, props, MaverickTitle.stageBossFightMusic, MaverickTitle.finalBossFightMusic)
+                    val plan = FightPlans.find(boss, props)
 
                     plan.intro.toList() shouldBe listOf(AwaitBossReady, EndBossSpawn, StartBossFight, ControllerOn)
                     plan.outro.toList() shouldBe listOf(
@@ -309,7 +289,7 @@ class FightTest : DescribeSpec({
         it("gives a mini plan no music, also for a boss with its own music") {
             val props = Properties().also { it.put(ConstKeys.MINI, true) }
 
-            FightPlans.find("BigAssMaverickRobot", props, MaverickTitle.stageBossFightMusic, MaverickTitle.finalBossFightMusic).music shouldBe null
+            FightPlans.find("BigAssMaverickRobot", props).music shouldBe null
         }
 
         it("chooses the plan from end for each mini boss with no mini and with mini=false") {
@@ -318,7 +298,7 @@ class FightTest : DescribeSpec({
                     fun plan(end: Boolean?) = FightPlans.find(boss, Properties().also {
                         if (mini != null) it.put(ConstKeys.MINI, mini)
                         if (end != null) it.put(ConstKeys.END, end)
-                    }, MaverickTitle.stageBossFightMusic, MaverickTitle.finalBossFightMusic)
+                    })
 
                     listOf(null, true, false).forEach { plan(it).intro.contains(FillBossHealthBar, true) shouldBe true }
                     plan(false).outro.last() shouldBe AwaitBossGone
@@ -335,7 +315,7 @@ class FightTest : DescribeSpec({
             ).forEach { (boss, music) ->
                 val spawnProps = Properties()
 
-                FightPlans.resolve(FightPlans.find(boss, Properties(), MaverickTitle.stageBossFightMusic, MaverickTitle.finalBossFightMusic), spawnProps)
+                FightPlans.resolve(FightPlans.find(boss, Properties()), spawnProps)
 
                 spawnProps.get(ConstKeys.MUSIC) shouldBe music
             }
@@ -343,7 +323,7 @@ class FightTest : DescribeSpec({
 
         it("chooses the standard plan for no end and for end=true for each boss of the third batch") {
             listOf("ElecDevil", "GutsTank", "SigmaRat").forEach { boss ->
-                fun exit(props: Properties) = FightPlans.find(boss, props, MaverickTitle.stageBossFightMusic, MaverickTitle.finalBossFightMusic).outro.last()
+                fun exit(props: Properties) = FightPlans.find(boss, props).outro.last()
 
                 exit(Properties().also { it.put(ConstKeys.END, true) }) shouldBe LevelVictory
                 exit(Properties()) shouldBe LevelVictory
@@ -352,7 +332,7 @@ class FightTest : DescribeSpec({
 
         it("chooses the plan from end for each boss of the second batch") {
             listOf("GlacierMan", "DesertMan", "InfernoMan", "RodentMan", "PreciousWoman").forEach { boss ->
-                fun exit(props: Properties) = FightPlans.find(boss, props, MaverickTitle.stageBossFightMusic, MaverickTitle.finalBossFightMusic).outro.last()
+                fun exit(props: Properties) = FightPlans.find(boss, props).outro.last()
 
                 exit(Properties().also { it.put(ConstKeys.END, false) }) shouldBe AwaitBossGone
                 exit(Properties().also { it.put(ConstKeys.END, true) }) shouldBe LevelVictory
@@ -363,13 +343,13 @@ class FightTest : DescribeSpec({
         it("writes the music of the plan to the spawn props") {
             val spawnProps = Properties()
 
-            FightPlans.resolve(FightPlans.find("BigAssMaverickRobot", Properties(), MaverickTitle.stageBossFightMusic, MaverickTitle.finalBossFightMusic), spawnProps)
+            FightPlans.resolve(FightPlans.find("BigAssMaverickRobot", Properties()), spawnProps)
 
             spawnProps.get(ConstKeys.MUSIC) shouldBe MusicAsset.VINNYZ_INTRO_BOSS_MUSIC_INTRO
         }
 
         it("chooses the mid-level plan for end=false, and the standard plan for end=true and for no end") {
-            fun exit(props: Properties) = FightPlans.find("BigAssMaverickRobot", props, MaverickTitle.stageBossFightMusic, MaverickTitle.finalBossFightMusic).outro.last()
+            fun exit(props: Properties) = FightPlans.find("BigAssMaverickRobot", props).outro.last()
 
             exit(Properties().also { it.put(ConstKeys.END, false) }) shouldBe AwaitBossGone
             exit(Properties().also { it.put(ConstKeys.END, true) }) shouldBe LevelVictory

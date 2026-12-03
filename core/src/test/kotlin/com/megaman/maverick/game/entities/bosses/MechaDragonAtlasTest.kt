@@ -7,8 +7,8 @@ import io.kotest.matchers.shouldBe
 import java.io.File
 import javax.imageio.ImageIO
 
-private const val FRAMES_DIR = "../../../assets/sprites/frames/MechaDragon"
-private const val ASSETS_DIR = "../../../assets"
+private const val FRAMES_DIR = "../assets/sprites/frames/MechaDragon"
+private const val ASSETS_DIR = "../assets"
 private val SPIT_FIREBALL_REGIONS = listOf("000", "011", "022", "033", "045").map { "SpitFireball/$it" }
 
 private class Strip(val rows: Int, val cols: Int, val cellWidth: Int, val cellHeight: Int)

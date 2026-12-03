@@ -6,7 +6,6 @@ import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.screens.ScreenEnum
-import com.megaman.maverick.game.titles.MaverickTitle
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.state.ViewEdgeRule
 import com.megaman.maverick.game.state.ViewEdgeRules
@@ -18,7 +17,7 @@ import com.megaman.maverick.game.players.bots.BotKind
 
 class LaunchOptionsResolverTest : DescribeSpec({
 
-    fun resolve(options: LaunchOptions) = resolveLaunchOptions(options, MaverickTitle)
+    fun resolve(options: LaunchOptions) = resolveLaunchOptions(options)
 
     describe("no option") {
         it("uses the default start") {
@@ -32,7 +31,7 @@ class LaunchOptionsResolverTest : DescribeSpec({
     }
 
     describe("--saveFile") {
-        it("is null by default, so the game uses the save file of its title") {
+        it("is null by default, so the game uses its own save file") {
             resolve(LaunchOptions()).resolved!!.saveFile shouldBe null
         }
 

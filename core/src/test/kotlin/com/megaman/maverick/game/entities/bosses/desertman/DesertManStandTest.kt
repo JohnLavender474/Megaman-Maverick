@@ -5,7 +5,6 @@ import com.megaman.maverick.game.entities.bosses.DesertMan.DesertManState
 import com.megaman.maverick.game.entities.factories.EntityFactories
 import com.megaman.maverick.game.entities.state.BossPhase
 import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.titles.MaverickTitle
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldContainInOrder
@@ -136,7 +135,7 @@ class DesertManStandTest : DescribeSpec({
     describe("the dance") {
         it("never comes twice in a row") {
             rig = DesertManRig()
-            MaverickTitle.registerEntityFactories(rig.services)
+            EntityFactories.initialize(rig.services)
             EntityFactories.init()
             try {
                 rig.startFight()

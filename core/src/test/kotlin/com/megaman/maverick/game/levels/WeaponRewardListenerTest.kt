@@ -4,7 +4,6 @@ import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.players.PlayerSlot
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
-import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.PlayerCharacter
 import com.megaman.maverick.game.players.TestMegaPlayer
@@ -32,8 +31,8 @@ class WeaponRewardListenerTest : DescribeSpec({
     }
 
     beforeEach {
-        state = GameState(MaverickLevelRegistry)
-        levelState = spyk(LevelState(MaverickLevelRegistry))
+        state = GameState()
+        levelState = spyk(LevelState())
         players = MegaPlayers(capacity = 2)
         state.addListener(WeaponRewardListener(levelState, players))
     }

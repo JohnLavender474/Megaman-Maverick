@@ -33,7 +33,6 @@ import com.megaman.maverick.game.entities.projectiles.InvalidOrbSupplierExceptio
 import com.megaman.maverick.game.entities.state.BossPhase
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.players.PlayerDamageNegotiator
-import com.megaman.maverick.game.titles.MaverickTitle
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getPositionPoint
 import io.kotest.assertions.throwables.shouldThrow
@@ -91,7 +90,7 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
     }
 
     beforeEach {
-        rig = BossRig(titleEntityRules = MaverickTitle)
+        rig = BossRig()
         place(322f, 55f)
         boss = BigAssMaverickRobot(rig.services)
         boss.spawn(
