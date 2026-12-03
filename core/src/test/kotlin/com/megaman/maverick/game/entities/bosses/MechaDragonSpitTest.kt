@@ -17,7 +17,7 @@ private const val SPEED_TILES = 10f
 private const val MAX_SECONDS = 5f
 private const val AIM_LIMIT = 75f
 private const val PLAYER_RUN_SPEED = 6f
-private const val MIN_GAP_STEPS = 2
+private const val MIN_GAP_STEPS = 3
 
 class MechaDragonSpitTest : DescribeSpec({
 

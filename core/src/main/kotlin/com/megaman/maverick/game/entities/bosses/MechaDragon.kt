@@ -131,7 +131,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services, defeatDur = D
         private const val FIRE_MAX_DELAY_HARD = 0.5f
         private const val FIRE_SPEED = 10f
         private const val FIRE_ANGLE_DELTA = 75f
-        private const val VOLLEY_MIN_ANGLE_GAP = 2 * SpitFireball.ANGLE_STEP
+        private const val VOLLEY_MIN_ANGLE_GAP = 3 * SpitFireball.ANGLE_STEP
 
         private const val AIM_LEAD_TIME = 1f
 
