@@ -7,15 +7,18 @@ import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.MockGameEntity
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.diagnostics.RuntimeDiagnostics
 import com.maverick.game.engine.world.body.*
 import com.maverick.game.engine.world.collisions.ICollisionHandler
 import com.maverick.game.engine.world.contacts.IContactFilter
 import com.maverick.game.engine.world.contacts.IContactListener
 import com.maverick.game.engine.world.container.IWorldContainer
+import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.mockk
 import io.mockk.verify
+import java.io.File
 
 class WorldSystemTest : DescribeSpec({
     val mockContactListener = mockk<IContactListener>(relaxed = true)
@@ -139,5 +142,69 @@ class WorldSystemTest : DescribeSpec({
         body.addFixture(fixture)
         worldSystem.update(fixedStep)
         fixture.getShape().getCenter(outVec) shouldBe Vector2(10f, 10f)
+    }
+
+    describe("counters") {
+
+        fun counterLines(text: String, frame: Int) = text
+            .substringAfter("=== Frame #$frame (")
+            .substringBefore("=== Frame #${frame + 1} (")
+            .lines()
+            .filter { it.startsWith("# ") }
+            .associate { it.removePrefix("# ").substringBefore(": ") to it.substringAfter(": ").toLong() }
+
+        it("writes the broad-phase counters of each frame and resets them for the next frame") {
+            // given
+            val file = File.createTempFile("world-counters", ".txt")
+            file.deleteOnExit()
+            val diagnostics = RuntimeDiagnostics(file.absolutePath)
+            val container = SimpleGridWorldContainer(ppm = 1)
+            val system = WorldSystem(
+                ppm = 1,
+                fixedStep = fixedStep,
+                worldContainerSupplier = { container },
+                contactListener = mockContactListener,
+                collisionHandler = mockCollisionHandler,
+                contactFilter = object : IContactFilter {
+                    override fun shouldProceedFiltering(fixture: IFixture) = true
+
+                    override fun filter(fixture1: IFixture, fixture2: IFixture) = fixture1 !== fixture2
+                },
+                diagnostics = diagnostics
+            )
+            repeat(2) {
+                val staticBody = Body(BodyType.STATIC, width = 2f, height = 2f)
+                staticBody.addFixture(Fixture(staticBody, TestFixtureType.TYPE, GameRectangle(0f, 0f, 2f, 2f)))
+                system.add(MockGameEntity().apply { addComponent(BodyComponent(staticBody)) })
+            }
+
+            // when
+            repeat(2) {
+                diagnostics.beginFrame()
+                system.update(fixedStep)
+                diagnostics.endFrame()
+            }
+            diagnostics.dispose()
+
+            // then
+            val text = file.readText()
+            file.delete()
+            val frame0 = counterLines(text, 0)
+            frame0 shouldBe counterLines(text, 1)
+            frame0.keys.toList() shouldBe listOf(
+                WorldSystem.COUNTER_SHAPE_COMPUTATIONS,
+                WorldSystem.COUNTER_QUERIES,
+                WorldSystem.COUNTER_CANDIDATES,
+                WorldSystem.COUNTER_FILTER_CALLS,
+                WorldSystem.COUNTER_NARROW_PHASE_TESTS,
+                WorldSystem.COUNTER_CONTACTS
+            )
+            frame0[WorldSystem.COUNTER_QUERIES] shouldBe 2L
+            frame0[WorldSystem.COUNTER_CANDIDATES] shouldBe 4L
+            frame0[WorldSystem.COUNTER_FILTER_CALLS] shouldBe 4L
+            frame0[WorldSystem.COUNTER_NARROW_PHASE_TESTS] shouldBe 2L
+            frame0[WorldSystem.COUNTER_SHAPE_COMPUTATIONS] shouldBe 4L
+            frame0[WorldSystem.COUNTER_CONTACTS] shouldBe 1L
+        }
     }
 })

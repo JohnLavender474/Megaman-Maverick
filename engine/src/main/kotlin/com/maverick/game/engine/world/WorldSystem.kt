@@ -43,6 +43,13 @@ class WorldSystem(
         // pre-built so that diagnostics entry names cost no string interpolation per cycle
         private val CYCLE_NAMES = Array(50) { "cycle[$it]" }
 
+        const val COUNTER_SHAPE_COMPUTATIONS = "WorldSystem.shapeComputations"
+        const val COUNTER_QUERIES = "WorldSystem.queries"
+        const val COUNTER_CANDIDATES = "WorldSystem.candidates"
+        const val COUNTER_FILTER_CALLS = "WorldSystem.filterCalls"
+        const val COUNTER_NARROW_PHASE_TESTS = "WorldSystem.narrowPhaseTests"
+        const val COUNTER_CONTACTS = "WorldSystem.contacts"
+
         private fun cycleName(iteration: Int) =
             if (iteration < CYCLE_NAMES.size) CYCLE_NAMES[iteration] else "cycle[$iteration]"
     }
@@ -91,6 +98,13 @@ class WorldSystem(
     var iteration = 0
         private set
 
+    private var shapeComputations = 0
+    private var queries = 0
+    private var candidates = 0
+    private var filterCalls = 0
+    private var narrowPhaseTests = 0
+    private var contacts = 0
+
     private val contactPool = ContactPool()
     private var priorContactSet = OrderedSet<Contact>()
     private var currentContactSet = OrderedSet<Contact>()
@@ -116,9 +130,10 @@ class WorldSystem(
     private lateinit var collectShape: IGameShape2D
     private val collectFixtureContacts: (IFixture) -> Unit = { fixture -> collectContacts(fixture) }
     private val collectCandidate: (IFixture, IWorldContainer) -> Boolean = { candidate, _ ->
+        candidates++
         if (candidate.isActive() &&
-            filterContact(collectFixture, candidate) &&
-            collectShape.overlaps(candidate.getShape())
+            countedFilterContact(collectFixture, candidate) &&
+            countedOverlaps(collectShape, candidate)
         ) {
             val contact = contactPool.fetch()
             contact.set(collectFixture, candidate)
@@ -225,6 +240,7 @@ class WorldSystem(
         alpha = if (iteration >= maxIterations) 1f
         else ((accumulator - (fixedStep - fixedStepScaled)) / fixedStepScaled).coerceIn(0f, 1f)
 
+        flushCounters()
         diagnostics?.endEntry()
     }
 
@@ -243,6 +259,34 @@ class WorldSystem(
     }
 
     internal fun filterContact(fixture1: IFixture, fixture2: IFixture) = contactFilter.filter(fixture1, fixture2)
+
+    private fun countedFilterContact(fixture1: IFixture, fixture2: IFixture): Boolean {
+        filterCalls++
+        return filterContact(fixture1, fixture2)
+    }
+
+    private fun countedOverlaps(shape: IGameShape2D, candidate: IFixture): Boolean {
+        narrowPhaseTests++
+        shapeComputations++
+        return shape.overlaps(candidate.getShape())
+    }
+
+    private fun flushCounters() {
+        diagnostics?.let {
+            it.count(COUNTER_SHAPE_COMPUTATIONS, shapeComputations)
+            it.count(COUNTER_QUERIES, queries)
+            it.count(COUNTER_CANDIDATES, candidates)
+            it.count(COUNTER_FILTER_CALLS, filterCalls)
+            it.count(COUNTER_NARROW_PHASE_TESTS, narrowPhaseTests)
+            it.count(COUNTER_CONTACTS, contacts)
+        }
+        shapeComputations = 0
+        queries = 0
+        candidates = 0
+        filterCalls = 0
+        narrowPhaseTests = 0
+        contacts = 0
+    }
 
     internal fun cycle(bodies: Array<IBody>, delta: Float, worldContainer: IWorldContainer) {
         diagnostics?.beginEntry("preProcess")
@@ -335,6 +379,7 @@ class WorldSystem(
         if (!fixture.isActive()) return
 
         val shape = fixture.getShape()
+        shapeComputations++
         val bounds = shape.getBoundingRectangle(out1)
         val dx = seamShift(bounds, seamRegion, seamBody, seamMaxWraps)
         if (dx == 0f) return
@@ -349,6 +394,7 @@ class WorldSystem(
 
         collectFixture = fixture
         collectShape = seamShape
+        queries++
         passContainer!!.forEachFixture(
             MathUtils.floor((bounds.getX() + dx) / ppm),
             MathUtils.floor(bounds.getY() / ppm),
@@ -374,6 +420,7 @@ class WorldSystem(
     }
 
     internal fun processContacts(delta: Float) {
+        contacts += currentContactSet.size
         diagnostics?.beginEntry("begin/continue contacts")
         currentContactSet.forEach {
             if (priorContactSet.contains(it)) contactListener.continueContact(it.fixture1, it.fixture2, delta)
@@ -404,10 +451,12 @@ class WorldSystem(
         if (!fixture.isActive() || !contactFilter.shouldProceedFiltering(fixture)) return
 
         val shape = fixture.getShape()
+        shapeComputations++
         collectFixture = fixture
         collectShape = shape
 
         val bounds = shape.getBoundingRectangle(out1)
+        queries++
         passContainer!!.forEachFixture(
             MathUtils.floor(bounds.getX() / ppm),
             MathUtils.floor(bounds.getY() / ppm),
