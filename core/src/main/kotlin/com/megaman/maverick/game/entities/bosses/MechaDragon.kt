@@ -82,6 +82,7 @@ import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getPositionPoint
+import kotlin.math.roundToInt
 
 class MechaDragon(services: MegaServices) : AbstractBoss(services, defeatDur = DEFEAT_DUR), IFreezableEntity, IAnimatedEntity, IFaceable {
 
@@ -130,7 +131,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services, defeatDur = D
         private const val FIRE_MAX_DELAY_HARD = 0.5f
         private const val FIRE_SPEED = 10f
         private const val FIRE_ANGLE_DELTA = 75f
-        private const val VOLLEY_MIN_ANGLE_GAP = 18f
+        private const val VOLLEY_MIN_ANGLE_GAP = 2 * SpitFireball.ANGLE_STEP
 
         private const val AIM_LEAD_TIME = 1f
 
@@ -1112,6 +1113,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services, defeatDur = D
 
     private fun spreadVolleyAngles(count: Int) {
         if (count < 2) return
+        for (i in 0 until count) volleyAngles[i] = volleyAngles[i].roundAngleToStep(SpitFireball.ANGLE_STEP)
         volleyAngles.sort(0, count)
         val mean = volleyMeanAngle(count)
         for (i in 1 until count) {
@@ -1120,12 +1122,15 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services, defeatDur = D
         }
         val sideAngle = sideAngle()
         val shift = MathUtils.clamp(
-            mean - volleyMeanAngle(count),
+            (mean - volleyMeanAngle(count)).roundAngleToStepSigned(),
             sideAngle - FIRE_ANGLE_DELTA - volleyAngles[0],
             sideAngle + FIRE_ANGLE_DELTA - volleyAngles[count - 1]
         )
         for (i in 0 until count) volleyAngles[i] += shift
     }
+
+    private fun Float.roundAngleToStepSigned() =
+        (this / SpitFireball.ANGLE_STEP).roundToInt() * SpitFireball.ANGLE_STEP
 
     private fun volleyMeanAngle(count: Int): Float {
         var sum = 0f

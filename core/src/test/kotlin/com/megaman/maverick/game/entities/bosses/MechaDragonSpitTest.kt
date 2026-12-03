@@ -8,7 +8,6 @@ import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.floats.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.shouldNotBe
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -18,6 +17,7 @@ private const val SPEED_TILES = 10f
 private const val MAX_SECONDS = 5f
 private const val AIM_LIMIT = 75f
 private const val PLAYER_RUN_SPEED = 6f
+private const val MIN_GAP_STEPS = 2
 
 class MechaDragonSpitTest : DescribeSpec({
 
@@ -65,6 +65,16 @@ class MechaDragonSpitTest : DescribeSpec({
         }
     }
 
+    fun expectSpread(facing: Facing, fireballs: List<SpitFireball>) {
+        val sideIndex = if (facing == Facing.RIGHT) 0 else DIRECTIONS / 2
+        val fromSide = fireballs
+            .map { (directionIndex(it) - sideIndex + DIRECTIONS + DIRECTIONS / 2) % DIRECTIONS - DIRECTIONS / 2 }
+            .sorted()
+        withClue("steps from the side $fromSide") {
+            fromSide.zipWithNext().forEach { (low, high) -> (high - low >= MIN_GAP_STEPS) shouldBe true }
+        }
+    }
+
     describe("MechaDragon spitFireballs()") {
         listOf(Facing.RIGHT, Facing.LEFT).forEach { facing ->
             val playerX = DRAGON_ROOM_CENTER_X
@@ -74,30 +84,29 @@ class MechaDragonSpitTest : DescribeSpec({
                 expectValid(facing, volley(facing, 30, playerX, 3f), 1)
             }
 
-            it("facing $facing, at half health: 2 fireballs; at a still player, the lead ball flies with the first") {
+            it("facing $facing, at half health: 2 fireballs; at a still player, they are spread apart") {
                 val fireballs = volley(facing, 15, playerX, 3f)
                 expectValid(facing, fireballs, 2)
-                directionIndex(fireballs[1]) shouldBe directionIndex(fireballs[0])
+                expectSpread(facing, fireballs)
             }
 
             it("facing $facing, at a quarter health or less: 3 fireballs in the aim limits") {
                 val fireballs = volley(facing, 7, playerX, 3f)
                 expectValid(facing, fireballs, 3)
-                directionIndex(fireballs[1]) shouldBe directionIndex(fireballs[0])
+                expectSpread(facing, fireballs)
             }
 
-            it("facing $facing, at a running player: the second ball aims ahead of the player") {
+            it("facing $facing, at a running player: 3 fireballs spread apart") {
                 val fireballs = volley(facing, 7, playerX, 3f, runVelX)
                 expectValid(facing, fireballs, 3)
-                val first = velocityOf(fireballs[0])
-                val second = velocityOf(fireballs[1])
-                directionIndex(fireballs[1]) shouldNotBe directionIndex(fireballs[0])
-                withClue("first $first, second $second") { (abs(second.x) > abs(first.x)) shouldBe true }
+                expectSpread(facing, fireballs)
             }
 
             it("facing $facing, with the aim clamped at the limit angle: 3 fireballs in the aim limits") {
                 val x = if (facing == Facing.RIGHT) DRAGON_LEFT_X + 3f else DRAGON_RIGHT_X - 3f
-                expectValid(facing, volley(facing, 7, x, 1f), 3)
+                val fireballs = volley(facing, 7, x, 1f)
+                expectValid(facing, fireballs, 3)
+                expectSpread(facing, fireballs)
             }
         }
     }

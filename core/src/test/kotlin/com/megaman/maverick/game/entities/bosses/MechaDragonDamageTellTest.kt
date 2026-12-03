@@ -85,7 +85,11 @@ class MechaDragonDamageTellTest : DescribeSpec({
         MAX_SNORTS_IN_WATCH.forEach { (health, maxSnorts) ->
             it("snorts 1 near and 1 far cloud at health $health, at most $maxSnorts times in $SNORT_WATCH_SECONDS s") {
                 start(health)
-                dragon.rig.ticks(SNORT_WATCH_SECONDS)
+                var time = 0f
+                while (time < SNORT_WATCH_SECONDS) {
+                    dragon.tick()
+                    time += dragon.rig.step
+                }
                 val near = fxOf(MechaDragonFxKind.SMOKE)
                 near shouldBeGreaterThan 0
                 near shouldBeLessThanOrEqual maxSnorts
