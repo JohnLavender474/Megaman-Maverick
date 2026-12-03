@@ -116,8 +116,7 @@ class Cart(services: MegaServices) : Block(services), ISpritesEntity, IAnimatedE
 
     private fun killEnemyIfMoving(entity: IGameEntity) {
         if (!moving || entity !is AbstractEnemy) return
-        entity.recordKiller(this)
-        entity.depleteHealth()
+        entity.depleteHealth(killer = this)
     }
 
     private fun shouldMove() = players.anyLive { body.getBounds().overlaps(it.feetFixture.getShape()) }

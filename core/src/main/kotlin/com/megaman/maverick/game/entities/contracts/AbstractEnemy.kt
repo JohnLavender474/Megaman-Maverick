@@ -24,7 +24,6 @@ import com.maverick.game.engine.cullables.CullablesComponent
 import com.maverick.game.engine.damage.IDamageableEntity
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
-import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IAudioEntity
 import com.maverick.game.engine.entities.contracts.IBodyEntity
@@ -133,7 +132,6 @@ abstract class AbstractEnemy(
         GameLogger.debug(TAG, "Removed CullableOnEvent from EventsManager")
     }
     private var dropItemOnDeath = true
-    private var killedByItemDropSuppressor = false
     private val deathEffects = ObjectSet<EnemyDeathEffect>()
     protected var onDamageInflictedTo: ((IDamageableEntity) -> Unit)? = null
 
@@ -216,13 +214,8 @@ abstract class AbstractEnemy(
         out.add(EnemyDeathEffect.DISINTEGRATE)
         // TODO: body senses reset before onDestroy, so the block check never stops a drop; it moves to the item drop
         //  system (item 048)
-        if (dropItemOnDeath && !killedByItemDropSuppressor && !body.isSensing(BodySense.BODY_TOUCHING_BLOCK))
+        if (dropItemOnDeath && killer !is ISuppressesEnemyItemDrop && !body.isSensing(BodySense.BODY_TOUCHING_BLOCK))
             out.add(EnemyDeathEffect.DROP_ITEM)
-    }
-
-    internal fun recordKiller(killer: IGameEntity) {
-        if (isHealthDepleted()) return
-        killedByItemDropSuppressor = killer is ISuppressesEnemyItemDrop
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -237,7 +230,6 @@ abstract class AbstractEnemy(
 
         onDamageInflictedTo = spawnProps.get(ConstKeys.ON_DAMAGE_INFLICTED_TO) as ((IDamageableEntity) -> Unit)?
         dropItemOnDeath = spawnProps.getOrDefault(ConstKeys.DROP_ITEM_ON_DEATH, true, Boolean::class)
-        killedByItemDropSuppressor = false
         movementScalar = spawnProps.getOrDefault("${ConstKeys.MOVEMENT}_${ConstKeys.SCALAR}", 1f, Float::class)
 
         val cullWhenOutOfCamBounds = spawnProps.getOrDefault(ConstKeys.CULL_OUT_OF_BOUNDS, true, Boolean::class)

@@ -6,6 +6,7 @@ import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.damage.IDamageableEntity
 import com.maverick.game.engine.damage.IDamagerEntity
+import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.points.Points
 import com.maverick.game.engine.points.PointsComponent
 import com.maverick.game.engine.updatables.UpdatablesComponent
@@ -46,6 +47,9 @@ abstract class AbstractHealthEntity(
     open var damageBlink = false
         protected set
 
+    protected var killer: IGameEntity? = null
+        private set
+
     private var wasHealthDepleted = false
 
     override fun init(vararg params: Any) {
@@ -64,6 +68,7 @@ abstract class AbstractHealthEntity(
         damageBlinkTimer.setToEnd()
 
         wasHealthDepleted = false
+        killer = null
     }
 
     override fun canBeDamagedBy(damager: IDamagerEntity) = existenceState.liveAfterUpdate && !invincible &&
@@ -81,6 +86,7 @@ abstract class AbstractHealthEntity(
         val editedDamage = editDamageFrom(damager, negotiation)
         if (editedDamage <= 0) return false
 
+        if (killer == null && getCurrentHealth() - editedDamage <= getMinHealth()) killer = damager
         translateHealth(-editedDamage)
 
         val dmgDur = getDamageDuration(damager)
@@ -89,6 +95,11 @@ abstract class AbstractHealthEntity(
         onDamaged(damager, editedDamage)
 
         return true
+    }
+
+    fun depleteHealth(killer: IGameEntity) {
+        if (this.killer == null && !isHealthDepleted()) this.killer = killer
+        depleteHealth()
     }
 
     protected open fun onDamaged(damager: IDamagerEntity, damage: Int) {
