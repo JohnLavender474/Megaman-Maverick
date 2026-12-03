@@ -26,7 +26,6 @@ import com.maverick.game.engine.entities.contracts.IAudioEntity
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.entities.contracts.ICullableEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
-import com.maverick.game.engine.players.isPlayer
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
@@ -44,6 +43,7 @@ import com.megaman.maverick.game.entities.decorations.FallingPiece
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
 import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
+import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.world.body.*
 
 class SpikeTooth(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ICullableEntity, ISpritesEntity,
@@ -111,7 +111,7 @@ class SpikeTooth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
         }
         // TODO: maybe fewer special weapons break a tooth (ticket #484)
         bodyFixture.setReceiver(Receivers.HIT_BY_PROJECTILE) { projectile ->
-            if (projectile.owner.isPlayer && projectile !is Bullet) shatter()
+            if (projectile.owner.asPlayer != null && projectile !is Bullet) shatter()
         }
         body.addFixture(bodyFixture)
 
