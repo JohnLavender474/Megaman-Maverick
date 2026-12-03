@@ -33,6 +33,8 @@ import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.utils.extensions.getBoundingRectangle
 import com.megaman.maverick.game.utils.extensions.getCenter
+import com.megaman.maverick.game.weather.STORM_SHOT_CARRY_FACTOR
+import com.megaman.maverick.game.weather.addStormCarry
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
@@ -50,6 +52,7 @@ class ArigockBall(services: MegaServices) : AbstractProjectile(services), IAnima
         if (region == null) region = services.assets.getTextureRegion(TextureAsset.PROJECTILES_2.source, TAG)
         super.init()
         addComponent(defineAnimationsComponent())
+        addStormCarry(STORM_SHOT_CARRY_FACTOR)
     }
 
     override fun onSpawn(spawnProps: Properties) {

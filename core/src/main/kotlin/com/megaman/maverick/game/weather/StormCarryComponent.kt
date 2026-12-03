@@ -9,6 +9,8 @@ import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.special.SandTornado
 import com.megaman.maverick.game.entities.special.SandstormZone
 
+const val STORM_SHOT_CARRY_FACTOR = 3f / 4f
+
 class StormCarryComponent(val factor: Float) : IGameComponent
 
 fun <T> T.addStormCarry(factor: Float) where T : MegaGameEntity, T : IBodyEntity {
