@@ -9,7 +9,6 @@ for each of them makes garbage every frame, and on weak hardware the garbage col
 gives these objects from pools, and it takes them back on its own, with no `free()` call.
 
 That only works if each object has one clear owner and one clear life. The ownership contract below is that rule.
-The research and the decisions are in ticket #85 (item `045`, branch `045a`).
 
 ## The parts
 
@@ -93,5 +92,5 @@ when the flag is off.
 ## How to change this package
 
 - A new pooled type: add one `put(...)` in `GameObjectPools.init` with a reset (`onFetch`) and a poison.
-- Do not add a `free()` or a "keep" flag back. A value that must live longer is owned by its user.
-- Item `010` (one fixed tick) can move the reclaim from frames to ticks. The contract does not change.
+- Do not add a `free()` or a "keep" flag. A value that must live longer is owned by its user.
+- If the game moves to one fixed tick, the reclaim can move from frames to ticks. The contract does not change.

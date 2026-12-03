@@ -8,30 +8,28 @@ A second playable character must not copy `Megaman.kt`. Each player class extend
 `onSpawn`, `onDestroy`, `onEvent` and `takeDamageFrom`, the shared components and the shared damage rules. A class
 gives its own parts through abstract members (body, momentum, knockback, stun, behaviors, controller, sprites,
 animations, the camera focus height) and puts its own lines in open hooks (`onPlayerSpawn`, `onPlayerDestroy`,
-`onPlayerEvent`, `afterPlayerDamage`, `onLevelCompleted`, `teleportableComponent`). The moves that only some characters
+`onPlayerEvent`, `afterPlayerDamage`, `teleportableComponent`). The moves that only some characters
 use are plain functions in this package, and a class opts in by calling them.
-
-The research and the decisions are in #121 (item `081`, branch `081a`) and #100 (item `060`; branch `060j`, the base
-class; branch `060b`, the first class that only calls the shared moves).
 
 The examples in this file are hypothetical. The real code is in `MegaPlayer.kt`.
 
-## Status
+## The player classes
 
-`Megaman`, `MegamanX` (`081b`) and `Protoman` (`060b`) are the player classes, all on `MegaPlayer` (`060j`).
-`MegamanX` is shared; `Megaman` and `Protoman` are Maverick content in `maverick-core` (item `194b`). A title lists its
-characters (`IGameTitle.playerCharacters`, each an `IPlayerCharacter` with its name, loadout and factory), and the
-host builds one entity per character. The
-classes show the two forms of a class: X has its own body and run (the X6 feet and walk); `Protoman` moves like Megaman,
-so it has no move code of its own. It calls `playerBody`, `playerRunButton`, `playerJumpBehavior`,
-`playerWallSlideBehavior`, `playerAirDashBehavior`, `playerSwimBehavior`, `playerGroundSlideBehavior` and
-`playerClimbBehavior` with its own values file, and gives only its values, its sprites and its list of moves. `Megaman`
-and `Protoman` use the `A` task part (`060m`); X does not. `Megaman` and `Protoman` turn the camera on a gravity change
-through `turnBodyAndCamera` (`PlayerGravity.kt`; it moves to `WorldGravity` with item `058`). `MegaPlayer` reads the
-shared values (damage time, start health, freeze, ammo) from `PlayerValues` until each character has its own value set
-(item `178l`). Some rules still have another owner, and a `TODO` at the
-function names it: the difficulty change of the damage (`023`), the owner chain of a shot (`030`), the death event
-(`119`), the health base class (`048`), and the locks for stun, freeze and damage (`126`). Only slot 0 can change its character, at the level start (`047` for co-op, `113` for a select screen).
+- `MegamanX` is shared (`entities/megamanx/`). `Megaman` and `Protoman` are Maverick content in `maverick-core`. All
+  three extend `MegaPlayer`.
+- A title lists its characters in `IGameTitle.playerCharacters` (each an `IPlayerCharacter` with its name, loadout and
+  factory). The host builds one entity per character. Only slot 0 can change its character, at the level start.
+- The classes show the two forms of a class. X has its own body and run (the X6 feet and walk). `Protoman` moves like
+  Megaman, so it has no move code of its own: it calls `playerBody`, `playerRunButton`, `playerJumpBehavior`,
+  `playerWallSlideBehavior`, `playerAirDashBehavior`, `playerSwimBehavior`, `playerGroundSlideBehavior` and
+  `playerClimbBehavior` with its own values file, and gives only its values, its sprites and its list of moves.
+- `Megaman` and `Protoman` use the `A` task part; X does not.
+- `Megaman` and `Protoman` turn the camera on a gravity change through `turnBodyAndCamera` (`PlayerGravity.kt`). The
+  `TODO` there says that the camera turn belongs to `WorldGravity`.
+- `MegaPlayer` reads the shared values (damage time, start health, freeze, ammo) from `PlayerValues` for every
+  character, until each character has its own value set.
+- Some rules have another future owner, and a `TODO` at the function names it: the difficulty change of the damage,
+  the owner chain of a shot, the death event, the health base class, and the locks for stun, freeze and damage.
 
 ## The parts
 
@@ -106,8 +104,8 @@ class Dasher(services: MegaServices) : MegaPlayer(services) {
   weapons, the gravity scalar (`IScalableGravityEntity`), `direction`.
 - **A function that every player runs as part of the lifecycle is a private member of `MegaPlayer`.** A move that
   only some characters use is a plain function in `players/` or a generic helper, and a class opts in by calling it.
-- **A class line goes in its hook at the same point.** The hooks run where the class lines ran before the base
-  class. A new hook needs a caller in a player class.
+- **A class line goes in its hook.** Each hook runs at a fixed point of the shared method, so a class line that must
+  run at that point goes in that hook. A new hook needs a caller in a player class.
 - **Compute, do not store.** `MegaPlayer.invincible` and `playerCanMove` read their state at each call. A timer that ends
   writes nothing, so a stored value goes stale.
 - **Fail fast.** The rules read their components with `require(...)`, not with the queries that return a silent
@@ -122,9 +120,8 @@ class Dasher(services: MegaServices) : MegaPlayer(services) {
   rules, speeds, timers and side effects.
 - **The body keeps its fixture order.** The order of the fixtures sets the order of the contacts. `playerBody` adds
   the shared fixtures first; a class adds its own fixtures after the call, and its own pre-step lines in the
-  `onPreStep` hook, which runs where Megaman's old pre-step ran them (before the body size and the out-of-play
-  velocity zero). `MegamanBodyFixturesTest` and its reference file `megaman-body-fixtures.txt` hold Megaman's
-  order, sizes and gravity.
+  `onPreStep` hook, which runs before the body size set and the out-of-play velocity zero. `MegamanBodyFixturesTest`
+  and its reference file `megaman-body-fixtures.txt` (in `maverick-core`) hold Megaman's order, sizes and gravity.
 - **A class with its own move set keeps its own body.** X has its own body and run (X6 feet and walk). The shared
   player run gate and body are for a class that moves like Megaman: such a class (for example `Protoman`) calls
   them with its own params. `runStep` in `entities/movement/` has no player rules, so any entity with a body and a
@@ -132,7 +129,7 @@ class Dasher(services: MegaServices) : MegaPlayer(services) {
 - **A rule with 3 callers lives here.** Each class calls the shared sprite hide and flash rule
   (`applyHideAndFlash` in `PlayerSprite.kt`) and the direction sign (`Direction.upSign()` in `PlayerGravity.kt`). Some
   parts are still per class: the updatables list (its frame order differs per class), the land sound and the
-  `GutsTank` side-stick rule (2 callers), each with a `TODO` that names item `060`; and the sprite size and place
+  `GutsTank` side-stick rule (2 callers), each with a `TODO`; and the sprite size and place
   and the animation key. Share such a part when a third class needs the same rule.
 - **The buster gives the shot; the class gives the button.** `PlayerBuster` spawns the shot of a charge level from
   its `BusterParams` (the shot class, the cap or none, the wait and pose times, the speed, the spawn offset). A
@@ -146,8 +143,7 @@ class Dasher(services: MegaServices) : MegaPlayer(services) {
   stays in each class's `B` actuator, because X's actuator also drives the sabre. A class builds its own
   `BusterCharge` (its times and sound), holds it through its `WeaponWindupComponent` (`windups.hold`), reads the
   level with `status()` only while it is the active windup, and stops it with `stopWindup()`; Megaman adds his
-  weapon gate on top (`windupOf`). Megaman's own shots
-  still go through his weapon handler (item `024`). Research and decisions: #100.
+  weapon gate on top (`windupOf`). Megaman's own shots still go through his weapon handler.
 - **The sabre is data; the class gives the button.** `PlayerSabre` runs a slash from its `SabreParams`: one move
   list for each `SabreState` (floor, air, wall), the atlas, the start rule and the state rule. The state rule
   chooses the state of each new slash. A press during a move
@@ -171,12 +167,13 @@ class Dasher(services: MegaServices) : MegaPlayer(services) {
   resizes the shared `BODY` and `DAMAGEABLE` fixtures in its own pre-step, which must run after the `playerBody`
   `DEFAULT` pre-step, because that step resets both fixtures on each step. An attack from the crouch breaks the
   guard like any attack; the class keeps its crouch box for the whole attack, and the guard starts again from its
-  pull-out when the attack ends with the button still held. Proto Man is the first such class (`entities/protoman/`).
+  pull-out when the attack ends with the button still held. Proto Man is such a class (`entities/protoman/` in
+  `maverick-core`).
 - **The `A` task is one state with named rules.** What `A` does in the air and in water (`AButtonTask`: jump, air
   dash, swim) and whether the air dash of this jump is used live in `PlayerAButtonComponent`, which a class adds in
   `init()`. The class does not set the task by its own rules: it calls the rule functions of `PlayerAButton.kt` at
   the matching points (the spawn, each frame, the body's feet and water hooks, the start and end of a move, a gravity
-  switch, a teleport end; Proto Man does not yet call it at a teleport end, #100), and its
+  switch, a teleport end; Proto Man does not yet call it at a teleport end), and its
   move params read the task in their start rule (`canStart`). A class with no
   component cannot read the task, and a read throws. The order of the frame matters: the behaviors read the task
   first, and the frame rule (`updateAButtonTask`) runs after them in the class's updatables, so a move that a frame

@@ -1,6 +1,9 @@
 # Mega Man X: Lost Memories
 
-A second game in this repository, played as X. It has 3 levels, a title menu and a level picker.
+A second game in this repository, played as X. It has 3 levels, a title menu and a level picker. It runs on the
+shared `engine` module and the shared host game. `LostMemoriesTitle` (an `IGameTitle`) gives the parts that differ:
+the save file names, the levels, the screens, the start screen and the screen exits. See
+`engine/src/main/kotlin/com/maverick/game/engine/titles/README.md`.
 
 ```mermaid
 flowchart LR
@@ -17,30 +20,25 @@ flowchart LR
 
 - `LostMemoriesLevels` holds the levels in picker order: `X6_INTRO` (built from the shared `SharedLevels.x6Intro`),
   `LM_MOCK_1` ("Ruined Highway") and `LM_MOCK_2` ("Factory"). The 2 mock levels are temporary content with reused
-  art (item `185`). All levels have the type `STAGE`; no level is an extra, test or Mario level.
+  art. All levels have the type `STAGE`. No level is an extra, test or Mario level.
 - The level screen records a completed level in memory. Each time the level picker shows, it loads the save, adds the
   levels completed in memory, and writes the save (`Mega Man X Lost Memories - Save File`). The picker marks a
-  completed level with `CLEAR`. Only the completed levels go from a level into the save: other progress made in a level
+  completed level with `CLEAR`. Only the completed levels go from a level into the save. Other progress in a level
   (for example the tanks of the `X6_INTRO` level override) is not kept.
 - A level with a `levelOverride` gets it when the picker starts the level.
-
-It reuses the Maverick host game and the shared engine. An `IGameTitle` (`LostMemoriesTitle`)
-gives the parts that differ: the save file names, the levels, the screens, the start screen and the screen
-exits.
-See `engine/src/main/kotlin/com/maverick/game/engine/titles/README.md`.
 
 ## Modules
 
 | Gradle project | Folder | Purpose |
 |---|---|---|
-| `lost-memories-core` | `core/` | The title, its levels, its screens and its mock entities (package `com.megaman.lostmemories`), with its own `test` and `smokeTest` suites. Depends on `:engine`. |
+| `lost-memories-core` | `core/` | The title, its levels, its screens, its asset enums and its mock entities (package `com.megaman.lostmemories`), with its own `test` and `smokeTest` suites. Depends on `:engine`. |
 | `lost-memories-desktop` | `desktop/` | The desktop launcher `LostMemoriesLauncher`. Depends on `:desktop-common` and `:lost-memories-core`. |
 
 The mock entities are in `com.megaman.lostmemories.entities.<packageSuffix>`. `LostMemoriesTitle.entityPackageRoots`
-lists this root first and then the shared root (`com.maverick.game.engine.entities`), so the maps can name both. The 2 mock maps are
-`assets/tiled_maps/tmx/LostMemoriesMock1_16x14_v1.tmx` and `LostMemoriesMock2_16x14_v1.tmx`.
+lists this root first and then the shared root (`com.maverick.game.engine.entities`), so the maps can name both. The
+2 mock maps are `assets/tiled_maps/tmx/LostMemoriesMock1_16x14_v1.tmx` and `LostMemoriesMock2_16x14_v1.tmx`.
 
-The multi-game setup, and how to add a game, are in `games/README.md`.
+`games/README.md` explains the multi-game setup and how to add a game.
 
 ## Run
 
@@ -51,4 +49,4 @@ The multi-game setup, and how to add a game, are in `games/README.md`.
 - `./build-mega-man-x-lost-memories-linux.sh` (or `-mac.sh`, `-windows.sh`) writes a platform bundle and its zip to
   `game-builds/mega-man-x-lost-memories/`.
 
-The game runs from the root `assets/` folder for now. It has no assets of its own.
+The game runs from the root `assets/` folder. Its asset files are in that folder, with the files of the other game.

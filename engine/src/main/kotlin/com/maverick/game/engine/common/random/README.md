@@ -7,7 +7,7 @@ then fix the seed, or give its own source, and get the same values again.
 
 ```mermaid
 flowchart LR
-    L["launcher: --seed or the clock"] -->|seed| G["game: SeededRandom(seed)"]
+    L["launcher: --randSeed or the clock"] -->|seed| G["game: SeededRandom(seed)"]
     G -->|"MegaServices.random"| E["entities and their helpers"]
     E -->|"GameRandom parameter"| H["engine helpers: getRandomPositionInBounds, getRandomElements, WeightedRandomSelector, Pendulum"]
     T["test: SeededRandom(java.util.Random)"] -->|"testServices(random = ...)"| E
@@ -33,11 +33,6 @@ flowchart LR
 - Limits of the check: it reads only `.kt` files (not Java), and it skips a call that it cannot resolve (for
   example when a library is not on the classpath of `detektMain`).
 - A helper with no `services` takes a `GameRandom` parameter; it does not reach for a global.
-- One stream: a cosmetic draw (debris, leaves) also moves the values that gameplay draws after it. A split into
-  streams is a later decision.
-- A seed alone does not repeat a run until the game runs on a fixed tick (item `010`, #50), because the frame delta
-  changes the number of draws.
-
-## History
-
-Item `011`, branch `011a`: #51.
+- One stream: a cosmetic draw (debris, leaves) also moves the values that gameplay draws after it.
+- A seed alone does not repeat a run while the game updates by the frame delta, because the delta changes the number
+  of draws. A fixed tick is necessary for a repeatable run.
