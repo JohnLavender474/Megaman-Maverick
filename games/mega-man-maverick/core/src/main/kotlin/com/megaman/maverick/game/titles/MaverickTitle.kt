@@ -50,7 +50,14 @@ import com.megaman.maverick.game.entities.bosses.SigmaRat
 import com.megaman.maverick.game.entities.bosses.TimberWalker
 import com.megaman.maverick.game.entities.bosses.TimberWoman
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
+import com.maverick.game.engine.entities.IGameEntity
+import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.AbstractEnemy
+import com.maverick.game.engine.entities.special.CartV2
+import com.maverick.game.engine.entities.state.SandReaction
+import com.maverick.game.engine.entities.state.sandReaction
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.isSensing
 import com.maverick.game.engine.entities.contracts.MegaGameEntity
 import com.maverick.game.engine.entities.enemies.HoverGunner
 import com.maverick.game.engine.entities.enemies.Junkroid
@@ -350,6 +357,13 @@ object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
         // TODO: out.add(MaverickItems.SCREW pairTo { AbstractEnemy.SCREW_CHANCE })
         out.add(MaverickItems.HEALTH_BULB pairTo { AbstractEnemy.healthBulbDropChance(it) })
         out.add(MaverickItems.WEAPON_ENERGY_BULB pairTo { AbstractEnemy.WEAPON_CHANCE })
+    }
+
+    override fun addEnemyItemDropVetoes(out: Array<(AbstractEnemy, IGameEntity?) -> Boolean>) {
+        // An enemy that dies in sand drops nothing. Its center is below the surface, so a drop spawns inside the solid
+        // ground around the sand, and the collision handler snaps the drop across the room into a wall.
+        out.add { enemy, _ -> enemy.sandReaction == SandReaction.SINK && enemy.body.isSensing(BodySense.FEET_ON_SAND) }
+        out.add { _, killer -> killer is CartV2 }
     }
 
     override fun openDefaultStart(game: MegamanMaverickGame) {

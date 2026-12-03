@@ -50,6 +50,7 @@ import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.maverick.game.engine.assets.TextureAsset
 import com.maverick.game.engine.entities.MegaEntityFactory
 import com.maverick.game.engine.entities.contracts.AbstractEnemy
+import com.maverick.game.engine.entities.contracts.EnemyDeathOutcome
 import com.maverick.game.engine.entities.contracts.IOwnable
 import com.maverick.game.engine.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.decorations.StarknerTrailSprite
@@ -223,10 +224,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         return result
     }
 
-    override fun canSpawnItemOnHealthDepleted(): Boolean {
-        if (!super.canSpawnItemOnHealthDepleted()) return false
-        return state == StarknerState.BLACKHOLE
-    }
+    override fun deathOutcome() =
+        if (state == StarknerState.BLACKHOLE) super.deathOutcome() else EnemyDeathOutcome.NONE
 
     override fun onHealthDepleted() {
         GameLogger.debug(TAG, "onHealthDepleted")

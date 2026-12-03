@@ -19,6 +19,7 @@ import com.maverick.game.engine.assets.TitleAssets
 import com.maverick.game.engine.damage.DamageNegotiation
 import com.maverick.game.engine.drawables.backgrounds.Background
 import com.maverick.game.engine.entities.EntityClassResolver
+import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.entities.contracts.AbstractEnemy
 import com.maverick.game.engine.entities.contracts.MegaGameEntity
 import com.maverick.game.engine.entities.items.ItemDef
@@ -125,4 +126,6 @@ object TestGameTitle : IGameTitle {
         out.add(TestItems.HEALTH_BULB pairTo { AbstractEnemy.healthBulbDropChance(it) })
         out.add(TestItems.WEAPON_ENERGY_BULB pairTo { AbstractEnemy.WEAPON_CHANCE })
     }
+
+    override fun addEnemyItemDropVetoes(out: Array<(AbstractEnemy, IGameEntity?) -> Boolean>) = Unit
 }

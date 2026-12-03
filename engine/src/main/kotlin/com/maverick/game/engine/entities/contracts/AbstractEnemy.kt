@@ -21,6 +21,7 @@ import com.maverick.game.engine.cullables.CullablesComponent
 import com.maverick.game.engine.damage.IDamageableEntity
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
+import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IAudioEntity
 import com.maverick.game.engine.entities.contracts.IBodyEntity
@@ -47,7 +48,6 @@ import com.maverick.game.engine.entities.healthRatio
 import com.maverick.game.engine.state.MegaEnhancement
 import com.maverick.game.engine.entities.shooting
 import com.maverick.game.engine.entities.state.SandReactionComponent
-import com.maverick.game.engine.entities.state.sandReaction
 import com.maverick.game.engine.entities.state.SandReaction
 import com.maverick.game.engine.entities.utils.getGameCameraCullingLogic
 import com.maverick.game.engine.events.EventType
@@ -118,7 +118,9 @@ abstract class AbstractEnemy(
         services.events.removeListener(cullOnEvents)
         GameLogger.debug(TAG, "Removed CullableOnEvent from EventsManager")
     }
-    protected var dropItemOnDeath = true
+    private var dropItemOnDeath = true
+    private var itemDropVetoed = false
+    private var killer: IGameEntity? = null
     protected var onDamageInflictedTo: ((IDamageableEntity) -> Unit)? = null
 
     private val spawnBlinkTimer = Timer(0f)
@@ -137,20 +139,21 @@ abstract class AbstractEnemy(
         invinciblePredicates.add { isSpawnBlinking() }
         canDamagePredicates.add { !isSpawnBlinking() }
 
-        // An enemy that dies in sand drops nothing. Its center is below the surface, so a drop spawns inside the solid
-        // ground around the sand, and the collision handler snaps the drop across the room into a wall.
-        // TODO: body senses reset before onDestroy, so this rule reads the sense when the destroy is queued, and it
-        //  counts only the end of the last step. It moves to the item drop system (item 048), and it reads "any step of
+        // TODO: body senses reset before onDestroy, so a veto that reads a sense counts only when the destroy is
+        //  queued, at the end of the last step. It moves to the item drop system (item 048), and it reads "any step of
         //  the last frame" from the sense history (item 116)
-        runnablesOnDestroyQueued.put(ConstKeys.SAND) {
-            if (sandReaction == SandReaction.SINK && body.isSensing(BodySense.FEET_ON_SAND)) dropItemOnDeath = false
+        runnablesOnDestroyQueued.put(ConstKeys.ITEMS) {
+            if (isItemDropVetoed()) itemDropVetoed = true
         }
 
         runnablesOnDestroy.put(ConstKeys.ITEMS) {
-            if (isHealthDepleted() && canSpawnItemOnHealthDepleted()) {
+            if (!isHealthDepleted()) return@put
+
+            val outcome = deathOutcome()
+            if (outcome != EnemyDeathOutcome.NONE) {
                 disintegrate()
 
-                if (dropItemOnDeath && !body.isSensing(BodySense.BODY_TOUCHING_BLOCK)) {
+                if (outcome == EnemyDeathOutcome.DISINTEGRATE_AND_DROP) {
                     val drops = services.enemyItemDrops
                     services.random.shuffle(drops)
                     for (i in 0 until drops.size) {
@@ -196,7 +199,24 @@ abstract class AbstractEnemy(
         }
     }
 
-    protected open fun canSpawnItemOnHealthDepleted() = true
+    protected open fun deathOutcome() = when {
+        !dropItemOnDeath || itemDropVetoed || isItemDropVetoed() -> EnemyDeathOutcome.DISINTEGRATE
+        // TODO: body senses reset before onDestroy, so this check never stops a drop; it moves to the item drop
+        //  system (item 048)
+        body.isSensing(BodySense.BODY_TOUCHING_BLOCK) -> EnemyDeathOutcome.DISINTEGRATE
+        else -> EnemyDeathOutcome.DISINTEGRATE_AND_DROP
+    }
+
+    internal fun recordKiller(killer: IGameEntity) {
+        if (isHealthDepleted()) return
+        this.killer = killer
+    }
+
+    private fun isItemDropVetoed(): Boolean {
+        val vetoes = services.enemyItemDropVetoes
+        for (index in 0 until vetoes.size) if (vetoes[index].invoke(this, killer)) return true
+        return false
+    }
 
     override fun onSpawn(spawnProps: Properties) {
         super.onSpawn(spawnProps)
@@ -210,6 +230,8 @@ abstract class AbstractEnemy(
 
         onDamageInflictedTo = spawnProps.get(ConstKeys.ON_DAMAGE_INFLICTED_TO) as ((IDamageableEntity) -> Unit)?
         dropItemOnDeath = spawnProps.getOrDefault(ConstKeys.DROP_ITEM_ON_DEATH, true, Boolean::class)
+        itemDropVetoed = false
+        killer = null
         movementScalar = spawnProps.getOrDefault("${ConstKeys.MOVEMENT}_${ConstKeys.SCALAR}", 1f, Float::class)
 
         val cullWhenOutOfCamBounds = spawnProps.getOrDefault(ConstKeys.CULL_OUT_OF_BOUNDS, true, Boolean::class)
@@ -233,6 +255,11 @@ abstract class AbstractEnemy(
 
             putCullable(ConstKeys.CULL_EVENTS, cullOnEvents)
         } else removeCullable(ConstKeys.CULL_EVENTS)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        killer = null
     }
 
     protected abstract fun defineBodyComponent(): BodyComponent

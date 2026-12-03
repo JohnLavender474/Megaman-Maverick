@@ -1,4 +1,4 @@
-package com.maverick.game.engine.entities.contracts
+package com.megaman.maverick.game.titles
 
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
@@ -6,6 +6,8 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.contracts.AbstractEnemy
+import com.maverick.game.engine.entities.contracts.EnemyDeathOutcome
 import com.maverick.game.engine.entities.state.SandReaction
 import com.maverick.game.engine.entities.state.SandReactionComponent
 import com.maverick.game.engine.testServices
@@ -16,9 +18,9 @@ import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.mockk
 
-private class TestEnemy(services: MegaServices) : AbstractEnemy(services) {
+private class SandTestEnemy(services: MegaServices) : AbstractEnemy(services) {
 
-    val dropsItem get() = dropItemOnDeath
+    val outcome get() = deathOutcome()
 
     override fun defineBodyComponent(): BodyComponent = BodyComponentCreator.create(this, Body(BodyType.DYNAMIC))
 
@@ -27,8 +29,8 @@ private class TestEnemy(services: MegaServices) : AbstractEnemy(services) {
 
 class AbstractEnemySandDropTest : DescribeSpec({
 
-    fun enemy(onSand: Boolean): TestEnemy {
-        val enemy = TestEnemy(testServices(engine = mockk<GameEngine>(relaxed = true)))
+    fun enemy(onSand: Boolean): SandTestEnemy {
+        val enemy = SandTestEnemy(testServices(engine = mockk<GameEngine>(relaxed = true), titleEntityRules = MaverickTitle))
         enemy.init()
         enemy.body.setBodySense(BodySense.FEET_ON_SAND, onSand)
         return enemy
@@ -41,7 +43,7 @@ class AbstractEnemySandDropTest : DescribeSpec({
             enemy.onDestroyQueued()
             enemy.body.reset()
 
-            enemy.dropsItem shouldBe false
+            enemy.outcome shouldBe EnemyDeathOutcome.DISINTEGRATE
         }
 
         it("stays on for an enemy that is not on sand") {
@@ -49,7 +51,7 @@ class AbstractEnemySandDropTest : DescribeSpec({
 
             enemy.onDestroyQueued()
 
-            enemy.dropsItem shouldBe true
+            enemy.outcome shouldBe EnemyDeathOutcome.DISINTEGRATE_AND_DROP
         }
 
         it("stays on for an enemy that stays at the surface, as DarkSerket does") {
@@ -58,7 +60,7 @@ class AbstractEnemySandDropTest : DescribeSpec({
 
             enemy.onDestroyQueued()
 
-            enemy.dropsItem shouldBe true
+            enemy.outcome shouldBe EnemyDeathOutcome.DISINTEGRATE_AND_DROP
         }
     }
 })
