@@ -7,15 +7,15 @@ import com.maverick.game.engine.common.interfaces.Initializable
 import com.maverick.game.engine.screens.menus.IMenuButton
 import com.megaman.lostmemories.LostMemoriesTitle
 import com.megaman.lostmemories.assets.LostMemoriesMusicAsset
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
-import com.megaman.maverick.game.screens.CoreScreenKeys
-import com.megaman.maverick.game.screens.menus.MegaMenuScreen
-import com.megaman.maverick.game.screens.utils.MenuScrollPane
-import com.megaman.maverick.game.utils.extensions.setToDefaultPosition
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.drawables.fonts.MegaFontHandle
+import com.maverick.game.engine.screens.CoreScreenKeys
+import com.maverick.game.engine.screens.menus.MegaMenuScreen
+import com.maverick.game.engine.screens.utils.MenuScrollPane
+import com.maverick.game.engine.utils.extensions.setToDefaultPosition
 
 class LostMemoriesTitleMenuScreen(game: MegamanMaverickGame) :
     MegaMenuScreen(game, firstButtonKey = START), Initializable {

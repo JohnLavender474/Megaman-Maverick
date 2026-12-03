@@ -3,20 +3,25 @@ package com.megaman.maverick.game.levels
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.common.extensions.objectSetOf
-import com.megaman.maverick.game.ConstVals
+import com.maverick.game.engine.ConstVals
 import com.megaman.maverick.game.assets.MaverickMusicAsset
-import com.megaman.maverick.game.difficulty.DifficultyMode
-import com.megaman.maverick.game.entities.items.Item
+import com.maverick.game.engine.difficulty.DifficultyMode
+import com.maverick.game.engine.entities.items.Item
 import com.megaman.maverick.game.entities.items.MaverickItems
-import com.megaman.maverick.game.entities.megamanx.MegamanXCharacter
-import com.megaman.maverick.game.state.MegaHealthTank
-import com.megaman.maverick.game.state.MegaHeartTank
+import com.maverick.game.engine.entities.megamanx.MegamanXCharacter
+import com.maverick.game.engine.state.MegaHealthTank
+import com.maverick.game.engine.state.MegaHeartTank
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
 import com.megaman.maverick.game.players.MaverickCharacter
-import com.megaman.maverick.game.screens.CoreScreenKeys
+import com.maverick.game.engine.screens.CoreScreenKeys
 import com.megaman.maverick.game.screens.ScreenEnum
-import com.megaman.maverick.game.state.GameState
-import com.megaman.maverick.game.weapons.WeaponDef
+import com.maverick.game.engine.state.GameState
+import com.maverick.game.engine.weapons.WeaponDef
+import com.maverick.game.engine.levels.LevelDefinition
+import com.maverick.game.engine.levels.LevelOverride
+import com.maverick.game.engine.levels.LoadoutOverride
+import com.maverick.game.engine.levels.SharedLevels
+import com.maverick.game.engine.levels.levelsByName
 
 object MaverickLevelTypes {
     const val ROBOT_MASTER_LEVEL = "ROBOT_MASTER_LEVEL"

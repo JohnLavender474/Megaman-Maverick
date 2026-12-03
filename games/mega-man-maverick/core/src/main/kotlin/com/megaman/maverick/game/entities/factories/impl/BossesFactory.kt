@@ -1,9 +1,10 @@
 package com.megaman.maverick.game.entities.factories.impl
 
-import com.megaman.maverick.game.MegaServices
+import com.maverick.game.engine.MegaServices
 import com.megaman.maverick.game.entities.bosses.*
-import com.megaman.maverick.game.entities.factories.EntityFactory
-import com.megaman.maverick.game.entities.factories.GameEntityPoolCreator
+import com.maverick.game.engine.entities.bosses.*
+import com.maverick.game.engine.entities.factories.EntityFactory
+import com.maverick.game.engine.entities.factories.GameEntityPoolCreator
 
 class BossesFactory(private val services: MegaServices) : EntityFactory() {
 

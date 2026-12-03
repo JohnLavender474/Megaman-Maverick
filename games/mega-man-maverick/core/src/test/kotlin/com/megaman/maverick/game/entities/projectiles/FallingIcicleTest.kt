@@ -10,8 +10,8 @@ import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.updatables.UpdatablesComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.glacierman.GlacierManRig
 import com.megaman.maverick.game.entities.bosses.glacierman.STEP
 import com.megaman.maverick.game.entities.bosses.glacierman.T

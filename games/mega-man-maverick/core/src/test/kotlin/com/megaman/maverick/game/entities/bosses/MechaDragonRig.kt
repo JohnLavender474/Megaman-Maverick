@@ -11,9 +11,11 @@ import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.world.body.FixtureType
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.entities.bosses.BOSS_RIG_PPM
+import com.maverick.game.engine.entities.bosses.BossRig
 
 const val DRAGON_ROOM_CENTER_X = 16f
 const val DRAGON_ROOM_CENTER_Y = 8f

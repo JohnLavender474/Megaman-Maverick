@@ -1,15 +1,15 @@
 package com.megaman.maverick.game.entities.bosses.reactormonkey
 
 import com.maverick.game.engine.entities.EntityExistenceState
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.assets.SoundAsset
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.assets.SoundAsset
 import com.megaman.maverick.game.entities.decorations.ReactorMonkeyDebris
-import com.megaman.maverick.game.entities.explosions.Explosion
-import com.megaman.maverick.game.entities.items.Item
+import com.maverick.game.engine.entities.explosions.Explosion
+import com.maverick.game.engine.entities.items.Item
 import com.megaman.maverick.game.entities.items.MaverickItems
-import com.megaman.maverick.game.state.MegaHeartTank
+import com.maverick.game.engine.state.MegaHeartTank
 import com.megaman.maverick.game.entities.projectiles.ReactorMonkeyBall
-import com.megaman.maverick.game.events.EventType
+import com.maverick.game.engine.events.EventType
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus

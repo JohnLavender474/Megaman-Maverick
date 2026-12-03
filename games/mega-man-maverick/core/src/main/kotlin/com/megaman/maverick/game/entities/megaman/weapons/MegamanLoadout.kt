@@ -8,19 +8,19 @@ import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.extensions.orderedMapOf
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.drawables.sprites.containsRegion
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.assets.ITextureAsset
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.assets.ITextureAsset
 import com.megaman.maverick.game.assets.MaverickTextureAsset
-import com.megaman.maverick.game.assets.TextureAsset
+import com.maverick.game.engine.assets.TextureAsset
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.components.RUN_AXE_HOLD_KEY
 import com.megaman.maverick.game.entities.megaman.components.holdingAxe
 import com.megaman.maverick.game.entities.megaman.sprites.MEGAMAN_ANIM_KEY_SUPPLIER_TAG
 import com.megaman.maverick.game.levels.MaverickLevels
-import com.megaman.maverick.game.players.CharacterLoadout
-import com.megaman.maverick.game.weapons.TrailWhileFiring
-import com.megaman.maverick.game.weapons.WeaponDef
-import com.megaman.maverick.game.weapons.WeaponLook
+import com.maverick.game.engine.players.CharacterLoadout
+import com.maverick.game.engine.weapons.TrailWhileFiring
+import com.maverick.game.engine.weapons.WeaponDef
+import com.maverick.game.engine.weapons.WeaponLook
 
 private const val PAUSE_REGION_PREFIX = "weapons"
 private const val GET_WEAPON_REGION_PREFIX = "megaman"

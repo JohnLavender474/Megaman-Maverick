@@ -38,7 +38,7 @@ Read this file before you commit, start or merge a branch, run Gradle or stop a 
   as yours. (A `pkill -f` on 2026-11-11 stopped the test JVMs of other sessions.) A `pgrep -f` pattern also matches
   the shell whose command line holds it. A Gradle daemon's folder is `~/.gradle/daemon/<version>`, not the worktree.
 - **Mutation checks: few, batched runs** (owner, 2026-11-16). A mutation check shows that a new test fails when its
-  rule breaks. Each run recompiles `core`, so the cost is the number of Gradle runs, not the number of tests:
+  rule breaks. Each run recompiles `engine`, so the cost is the number of Gradle runs, not the number of tests:
   - Scope: one mutation per rule (or per group of asserts on one rule), only for new or changed rules. Rules that a
     move keeps "rule for rule" are covered by the tests written on the old code; a move needs no new mutations.
   - Batch: put 3 to 6 independent mutations in one run. Each mutation breaks a different rule, and the failing case

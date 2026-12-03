@@ -2,7 +2,7 @@ package com.megaman.maverick.game.entities.megamanx
 
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.audio.AudioComponent
-import com.megaman.maverick.game.assets.SoundAsset
+import com.maverick.game.engine.assets.SoundAsset
 import com.maverick.game.engine.behaviors.BehaviorsComponent
 import com.maverick.game.engine.behaviors.IBehavior
 import com.maverick.game.engine.common.enums.Facing
@@ -25,32 +25,32 @@ import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.world.body.BodyComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.behaviors.BehaviorType
-import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.blocks.Block
-import com.megaman.maverick.game.entities.contracts.IOwnable
-import com.megaman.maverick.game.entities.enemies.MetaWheelF
-import com.megaman.maverick.game.weapons.MegaChargeStatus
-import com.megaman.maverick.game.state.MegaEnhancement
-import com.megaman.maverick.game.entities.projectiles.Bullet
-import com.megaman.maverick.game.entities.projectiles.ChargedShot
-import com.megaman.maverick.game.entities.state.*
-import com.megaman.maverick.game.entities.state.TagsComponent
-import com.megaman.maverick.game.locks.MegaLockGroup
-import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.titles.TestGameTitle
-import com.megaman.maverick.game.world.body.BodyKeys
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.BodyLabel
-import com.megaman.maverick.game.world.body.Receivers
-import com.megaman.maverick.game.world.body.addBodyLabel
-import com.megaman.maverick.game.world.body.receiver
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.behaviors.BehaviorType
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.blocks.Block
+import com.maverick.game.engine.entities.contracts.IOwnable
+import com.maverick.game.engine.entities.enemies.MetaWheelF
+import com.maverick.game.engine.weapons.MegaChargeStatus
+import com.maverick.game.engine.state.MegaEnhancement
+import com.maverick.game.engine.entities.projectiles.Bullet
+import com.maverick.game.engine.entities.projectiles.ChargedShot
+import com.maverick.game.engine.entities.state.*
+import com.maverick.game.engine.entities.state.TagsComponent
+import com.maverick.game.engine.locks.MegaLockGroup
+import com.maverick.game.engine.testServices
+import com.maverick.game.engine.titles.TestGameTitle
+import com.maverick.game.engine.world.body.BodyKeys
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.BodyLabel
+import com.maverick.game.engine.world.body.Receivers
+import com.maverick.game.engine.world.body.addBodyLabel
+import com.maverick.game.engine.world.body.receiver
 import com.maverick.game.engine.components.require
 import com.maverick.game.engine.drawables.sprites.GameSprite
-import com.megaman.maverick.game.players.PlayerValues
+import com.maverick.game.engine.players.PlayerValues
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
@@ -59,6 +59,10 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.unmockkAll
 import com.maverick.game.engine.common.enums.Direction
+import com.maverick.game.engine.entities.megamanx.MEGAMAN_X_SPRITE_KEY
+import com.maverick.game.engine.entities.megamanx.MegamanX
+import com.maverick.game.engine.entities.megamanx.MegamanXValues
+import com.maverick.game.engine.entities.megamanx.animationKey
 
 private const val DELTA = 0.05f
 private const val TOLERANCE = 0.001f

@@ -16,19 +16,19 @@ import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.updatables.UpdatablesComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.state.mapObjectId
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.utils.extensions.convertToProps
-import com.megaman.maverick.game.world.body.getCenter
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.state.mapObjectId
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.utils.extensions.convertToProps
+import com.maverick.game.engine.world.body.getCenter
 import kotlin.reflect.KClass
-import com.megaman.maverick.game.events.PlayerEventKeys
+import com.maverick.game.engine.events.PlayerEventKeys
 import com.maverick.game.engine.players.PlayerSlot
 
 /**

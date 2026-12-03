@@ -1,9 +1,11 @@
 package com.megaman.maverick.game.entities.state
 
 import com.megaman.maverick.game.entities.bosses.GlacierMan
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.testServices
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
+import com.maverick.game.engine.entities.state.BossComponent
+import com.maverick.game.engine.entities.state.BossPhase
 
 class BossComponentTest : DescribeSpec({
 

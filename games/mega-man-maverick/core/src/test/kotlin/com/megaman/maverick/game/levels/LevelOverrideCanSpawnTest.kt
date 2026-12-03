@@ -1,8 +1,8 @@
 package com.megaman.maverick.game.levels
 
-import com.megaman.maverick.game.entities.enemies.Met
+import com.maverick.game.engine.entities.enemies.Met
 import com.megaman.maverick.game.entities.items.MaverickItems
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.testServices
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 

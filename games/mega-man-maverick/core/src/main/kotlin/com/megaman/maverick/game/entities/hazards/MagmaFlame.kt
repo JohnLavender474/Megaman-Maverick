@@ -37,21 +37,21 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
 import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.MaverickTextureAsset
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaGameEntities
-import com.megaman.maverick.game.entities.contracts.*
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.MegaGameEntities
+import com.maverick.game.engine.entities.contracts.*
 import com.megaman.maverick.game.entities.special.ToxicWater
-import com.megaman.maverick.game.entities.special.Water
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
-import com.megaman.maverick.game.utils.misc.GravityUtils
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.entities.special.Water
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.utils.misc.DirectionPositionMapper
+import com.maverick.game.engine.utils.misc.GravityUtils
+import com.maverick.game.engine.world.body.*
 
 class MagmaFlame(services: MegaServices) : MegaGameEntity(services), IFireEntity, IBodyEntity, ISpritesEntity,
     IAnimatedEntity, IAudioEntity, IOwnable<IGameEntity>, IDamagerEntity, IHazard, IDirectional {

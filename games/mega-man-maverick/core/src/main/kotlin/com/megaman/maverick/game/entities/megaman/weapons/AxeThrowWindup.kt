@@ -1,7 +1,7 @@
 package com.megaman.maverick.game.entities.megaman.weapons
 
 import com.maverick.game.engine.common.time.Timer
-import com.megaman.maverick.game.weapons.WeaponWindup
+import com.maverick.game.engine.weapons.WeaponWindup
 
 class AxeThrowWindup(fullTime: Float) : WeaponWindup {
 

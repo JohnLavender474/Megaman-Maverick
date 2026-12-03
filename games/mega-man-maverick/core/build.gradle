@@ -11,15 +11,14 @@ kotlin.compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
 
 dependencies {
   api project(':engine')
-  api project(':core')
 }
 
-evaluationDependsOn(':core')
+evaluationDependsOn(':engine')
 
-def coreSourceSets = project(':core').sourceSets
+def engineSourceSets = project(':engine').sourceSets
 
 dependencies {
-  testImplementation files(coreSourceSets.test.output.classesDirs)
+  testImplementation files(engineSourceSets.test.output.classesDirs)
   testImplementation "com.badlogicgames.gdx:gdx:$gdxVersion"
   testImplementation "io.kotest:kotest-runner-junit5:$kotestVersion"
   testImplementation "io.kotest:kotest-assertions-core:$kotestVersion"
@@ -29,15 +28,16 @@ dependencies {
 }
 
 tasks.named('compileTestKotlin') {
-  def coreJar = project(':core').tasks.named('jar').flatMap { it.archiveFile }
-  def friends = provider { (coreSourceSets.main.output.classesDirs.files + coreJar.get().asFile).join(',') }
+  def engineJar = project(':engine').tasks.named('jar').flatMap { it.archiveFile }
+  def friends = provider { (engineSourceSets.main.output.classesDirs.files + engineJar.get().asFile).join(',') }
   compilerOptions.freeCompilerArgs.add(friends.map { "-Xfriend-paths=$it" })
 }
 
 test {
   useJUnitPlatform()
   maxHeapSize = '1g'
-  dependsOn ':core:testClasses'
+  if (project.hasProperty('updateMegamanBodyFixtures')) systemProperty 'updateMegamanBodyFixtures', 'true'
+  dependsOn ':engine:testClasses'
   testLogging {
     events "passed", "skipped", "failed"
     showStandardStreams = false
@@ -52,10 +52,9 @@ testing {
       dependencies {
         implementation project()
         implementation project(':engine')
-        implementation project(':core')
         implementation sourceSets.test.output
-        implementation files(coreSourceSets.test.output.classesDirs)
-        implementation files(coreSourceSets.smokeTest.output.classesDirs)
+        implementation files(engineSourceSets.test.output.classesDirs)
+        implementation files(engineSourceSets.smokeTest.output.classesDirs)
         implementation "org.jetbrains.kotlin:kotlin-reflect:$kotlinVersion"
         implementation "com.badlogicgames.gdx:gdx-backend-headless:$gdxVersion"
         implementation "io.kotest:kotest-runner-junit5:$kotestVersion"
@@ -67,7 +66,7 @@ testing {
       targets {
         all {
           testTask.configure {
-            dependsOn ':core:testClasses', ':core:smokeTestClasses'
+            dependsOn ':engine:testClasses', ':engine:smokeTestClasses'
             workingDir = rootProject.file('assets')
             inputs.dir(rootProject.file('assets/sprites/sprite_sheets')).withPropertyName('spriteSheets')
             testLogging {

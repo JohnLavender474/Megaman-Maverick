@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.levels
 
 import com.megaman.maverick.game.screens.ScreenEnum
+import com.maverick.game.engine.levels.LevelState
 
 object RobotMasterLevelOnCompletion : (LevelState) -> String {
 

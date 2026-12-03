@@ -12,20 +12,20 @@ import com.maverick.game.engine.common.objects.GamePair
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.screens.IScreen
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.MegamanMaverickGame.RunType
-import com.megaman.maverick.game.assets.IMusicAsset
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.MegamanMaverickGame.RunType
+import com.maverick.game.engine.assets.IMusicAsset
 import com.megaman.maverick.game.assets.MaverickMusicAsset
 import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.MaverickTextureAsset
-import com.megaman.maverick.game.assets.TitleAssets
-import com.megaman.maverick.game.damage.DamageNegotiation
-import com.megaman.maverick.game.damage.dmgNeg
+import com.maverick.game.engine.assets.TitleAssets
+import com.maverick.game.engine.damage.DamageNegotiation
+import com.maverick.game.engine.damage.dmgNeg
 import com.megaman.maverick.game.drawables.backgrounds.MaverickPresetBackgrounds
-import com.megaman.maverick.game.entities.EntityClassResolver
-import com.megaman.maverick.game.entities.EntityType
+import com.maverick.game.engine.entities.EntityClassResolver
+import com.maverick.game.engine.entities.EntityType
 import com.megaman.maverick.game.entities.blocks.PropellerPlatform
 import com.megaman.maverick.game.entities.blocks.RocketPlatform
 import com.megaman.maverick.game.entities.bosses.BigAssMaverickRobot
@@ -50,16 +50,16 @@ import com.megaman.maverick.game.entities.bosses.SigmaRat
 import com.megaman.maverick.game.entities.bosses.TimberWalker
 import com.megaman.maverick.game.entities.bosses.TimberWoman
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
-import com.megaman.maverick.game.entities.contracts.AbstractEnemy
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.enemies.HoverGunner
-import com.megaman.maverick.game.entities.enemies.Junkroid
+import com.maverick.game.engine.entities.contracts.AbstractEnemy
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.enemies.HoverGunner
+import com.maverick.game.engine.entities.enemies.Junkroid
 import com.megaman.maverick.game.entities.explosions.BigAssMaverickRobotOrbExplosion
 import com.megaman.maverick.game.entities.explosions.ElecExplosion
 import com.megaman.maverick.game.entities.explosions.IceBombExplosion
 import com.megaman.maverick.game.entities.explosions.MagmaExplosion
 import com.megaman.maverick.game.entities.explosions.ReactorExplosion
-import com.megaman.maverick.game.entities.factories.EntityFactories
+import com.maverick.game.engine.entities.factories.EntityFactories
 import com.megaman.maverick.game.entities.factories.impl.BlocksFactory
 import com.megaman.maverick.game.entities.factories.impl.BossesFactory
 import com.megaman.maverick.game.entities.factories.impl.DecorationsFactory
@@ -74,10 +74,10 @@ import com.megaman.maverick.game.entities.hazards.Laser
 import com.megaman.maverick.game.entities.hazards.MagmaFlame
 import com.megaman.maverick.game.entities.hazards.Saw
 import com.megaman.maverick.game.entities.hazards.SmallIceCube
-import com.megaman.maverick.game.entities.items.ItemDef
+import com.maverick.game.engine.entities.items.ItemDef
 import com.megaman.maverick.game.entities.items.MaverickItems
 import com.megaman.maverick.game.entities.megaman.Megaman
-import com.megaman.maverick.game.entities.megamanx.MegamanXCharacter
+import com.maverick.game.engine.entities.megamanx.MegamanXCharacter
 import com.megaman.maverick.game.entities.projectiles.Asteroid
 import com.megaman.maverick.game.entities.projectiles.Axe
 import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
@@ -98,11 +98,11 @@ import com.megaman.maverick.game.entities.projectiles.SlashWave
 import com.megaman.maverick.game.entities.projectiles.Snowhead
 import com.megaman.maverick.game.entities.projectiles.TimberWalkerChipWave
 import com.megaman.maverick.game.entities.projectiles.TimberWalkerLog
-import com.megaman.maverick.game.entities.utils.hardMode
-import com.megaman.maverick.game.levels.ILevelRegistry
+import com.maverick.game.engine.entities.utils.hardMode
+import com.maverick.game.engine.levels.ILevelRegistry
 import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.levels.MaverickLevels
-import com.megaman.maverick.game.players.IPlayerCharacter
+import com.maverick.game.engine.players.IPlayerCharacter
 import com.megaman.maverick.game.players.MaverickCharacter
 import com.megaman.maverick.game.screens.ScreenEnum
 import com.megaman.maverick.game.screens.menus.ExtrasScreen
@@ -119,14 +119,18 @@ import com.megaman.maverick.game.screens.other.RobotMasterIntroScreen
 import com.megaman.maverick.game.screens.other.SimpleInitGameScreen
 import kotlin.math.ceil
 import kotlin.reflect.KClass
+import com.maverick.game.engine.titles.IGameTitle
 
 object MaverickTitle : IGameTitle, ILevelRegistry by MaverickLevelRegistry {
+
+    const val ENTITY_PACKAGE_ROOT = "com.megaman.maverick.game.entities"
 
     override val saveFileName = "Megaman Maverick - Save File"
 
     override val playerSettingsFileName = "Megaman Maverick - Player Settings"
 
-    override val entityPackageRoots: Array<String> = gdxArrayOf(EntityClassResolver.CORE_PACKAGE_ROOT)
+    override val entityPackageRoots: Array<String> =
+        gdxArrayOf(ENTITY_PACKAGE_ROOT, EntityClassResolver.ENGINE_PACKAGE_ROOT)
 
     override val itemDefs: Array<ItemDef> = MaverickItems.ALL
 

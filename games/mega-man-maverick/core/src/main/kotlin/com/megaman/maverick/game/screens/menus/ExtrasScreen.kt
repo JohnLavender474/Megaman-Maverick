@@ -7,17 +7,18 @@ import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.interfaces.Initializable
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.screens.menus.IMenuButton
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegamanMaverickGame
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegamanMaverickGame
 import com.megaman.maverick.game.assets.MaverickMusicAsset
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.levels.LevelDefinition
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.levels.LevelDefinition
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.titles.MaverickTitle
 import com.megaman.maverick.game.screens.ScreenEnum
-import com.megaman.maverick.game.screens.utils.MenuScrollPane
-import com.megaman.maverick.game.utils.extensions.setToDefaultPosition
+import com.maverick.game.engine.screens.utils.MenuScrollPane
+import com.maverick.game.engine.utils.extensions.setToDefaultPosition
+import com.maverick.game.engine.screens.menus.MegaMenuScreen
 
 class ExtrasScreen(game: MegamanMaverickGame) : MegaMenuScreen(game, BACK), Initializable {
 

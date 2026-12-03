@@ -6,10 +6,10 @@ import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameCircle
 import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.projectiles.ReactorMonkeyBall
-import com.megaman.maverick.game.world.body.FixtureType
+import com.maverick.game.engine.world.body.FixtureType
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus

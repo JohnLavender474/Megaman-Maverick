@@ -1,7 +1,7 @@
 package com.megaman.maverick.game.entities.protoman
 
 import com.maverick.game.engine.common.extensions.gdxArrayOf
-import com.megaman.maverick.game.players.SabreMove
+import com.maverick.game.engine.players.SabreMove
 
 internal object ProtomanSabreMoves {
 

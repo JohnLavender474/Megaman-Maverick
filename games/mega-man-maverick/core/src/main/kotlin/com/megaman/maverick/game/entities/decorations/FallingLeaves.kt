@@ -11,17 +11,17 @@ import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.cullables.CullablesComponent
 import com.maverick.game.engine.entities.contracts.ICullableEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.state.mapObjectId
-import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
-import com.megaman.maverick.game.screens.levels.spawns.SpawnType
-import com.megaman.maverick.game.utils.extensions.getRotatedBounds
-import com.megaman.maverick.game.utils.extensions.toGameRectangle
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.state.mapObjectId
+import com.maverick.game.engine.entities.utils.getGameCameraCullingLogic
+import com.maverick.game.engine.screens.levels.spawns.SpawnType
+import com.maverick.game.engine.utils.extensions.getRotatedBounds
+import com.maverick.game.engine.utils.extensions.toGameRectangle
 import com.megaman.maverick.game.utils.misc.CullBoundsType
 
 class FallingLeaves(services: MegaServices) : MegaGameEntity(services), ICullableEntity {

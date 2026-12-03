@@ -39,25 +39,25 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.animations.AnimationDef
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.animations.AnimationDef
 import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.MaverickTextureAsset
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.IHazard
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
-import com.megaman.maverick.game.entities.utils.SpriteSkin
-import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.screens.levels.spawns.SpawnType
-import com.megaman.maverick.game.utils.extensions.getBoundingRectangle
-import com.megaman.maverick.game.utils.extensions.getOpposingPosition
-import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.IHazard
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.contracts.overlapsGameCamera
+import com.maverick.game.engine.entities.utils.SpriteSkin
+import com.maverick.game.engine.entities.utils.getStandardEventCullingLogic
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.screens.levels.spawns.SpawnType
+import com.maverick.game.engine.utils.extensions.getBoundingRectangle
+import com.maverick.game.engine.utils.extensions.getOpposingPosition
+import com.maverick.game.engine.utils.extensions.getPositionPoint
+import com.maverick.game.engine.utils.misc.DirectionPositionMapper
+import com.maverick.game.engine.world.body.*
 
 class InfernoOven(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, IAnimatedEntity,
     ICullableEntity, IAudioEntity, IDirectional, IDamagerEntity, IHazard {

@@ -21,28 +21,29 @@ import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
 import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.MaverickTextureAsset
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.MegaGameEntities
-import com.megaman.maverick.game.entities.decorations.BlockPieceColor
-import com.megaman.maverick.game.entities.decorations.FallingPiece
-import com.megaman.maverick.game.entities.decorations.FallingPieceDef
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.entities.MegaGameEntities
+import com.maverick.game.engine.entities.decorations.BlockPieceColor
+import com.maverick.game.engine.entities.decorations.FallingPiece
+import com.maverick.game.engine.entities.decorations.FallingPieceDef
 import com.megaman.maverick.game.entities.enemies.Wanaan
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.projectiles.MoonScythe
-import com.megaman.maverick.game.players.asPlayer
+import com.maverick.game.engine.players.asPlayer
 import com.maverick.game.engine.common.objects.props
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.explosions.Explosion
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.world.body.getBounds
-import com.megaman.maverick.game.world.body.getCenter
-import com.megaman.maverick.game.world.body.getEntity
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.explosions.Explosion
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.world.body.getBounds
+import com.maverick.game.engine.world.body.getCenter
+import com.maverick.game.engine.world.body.getEntity
+import com.maverick.game.engine.entities.blocks.Block
 
 open class BreakableBlock(services: MegaServices) : Block(services), ISpritesEntity, IAnimatedEntity {
 

@@ -7,13 +7,13 @@ import com.maverick.game.engine.common.interfaces.Updatable
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.updatables.UpdatablesComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.utils.OwnedArray
-import com.megaman.maverick.game.utils.extensions.getCenter
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.utils.OwnedArray
+import com.maverick.game.engine.utils.extensions.getCenter
 import kotlin.math.sqrt
 
 class WavyTentacleOfJoints(services: MegaServices) : MegaGameEntity(services), Updatable {

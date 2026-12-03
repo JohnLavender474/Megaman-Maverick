@@ -1,0 +1,98 @@
+package com.maverick.game.engine.entities.contracts
+
+import com.badlogic.gdx.utils.Array
+import com.maverick.game.engine.audio.AudioComponent
+import com.maverick.game.engine.common.extensions.objectMapOf
+import com.maverick.game.engine.common.extensions.objectSetOf
+import com.maverick.game.engine.common.interfaces.ISizable
+import com.maverick.game.engine.common.objects.pairTo
+import com.maverick.game.engine.common.objects.props
+import com.maverick.game.engine.common.shapes.IGameShape2D
+import com.maverick.game.engine.components.IGameComponent
+import com.maverick.game.engine.cullables.CullableOnEvent
+import com.maverick.game.engine.cullables.CullablesComponent
+import com.maverick.game.engine.damage.IDamageableEntity
+import com.maverick.game.engine.damage.IDamagerEntity
+import com.maverick.game.engine.drawables.sprites.SpritesComponent
+import com.maverick.game.engine.entities.IGameEntity
+import com.maverick.game.engine.entities.contracts.IAudioEntity
+import com.maverick.game.engine.entities.contracts.IBodyEntity
+import com.maverick.game.engine.entities.contracts.ICullableEntity
+import com.maverick.game.engine.world.body.BodyComponent
+import com.maverick.game.engine.world.body.IFixture
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.explosions.Explosion
+import com.maverick.game.engine.entities.utils.getGameCameraCullingLogic
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.world.body.getCenter
+
+const val PROJECTILE_DEFAULT_CULL_TIME = 0.05f
+
+interface IProjectileEntity : IMegaGameEntity, IBodyEntity, IAudioEntity, ICullableEntity, IOwnable<IGameEntity>,
+    IDamagerEntity, ISizable {
+
+    override fun getType() = EntityType.PROJECTILE
+
+    fun defineProjectileComponents(outOfBoundsCullTime: Float = PROJECTILE_DEFAULT_CULL_TIME): Array<IGameComponent> {
+        val components = Array<IGameComponent>()
+        components.add(AudioComponent())
+        components.add(
+            CullablesComponent(
+                objectMapOf(
+                    ConstKeys.CULL_EVENTS pairTo getCullOnEventsCullable(),
+                    ConstKeys.CULL_OUT_OF_BOUNDS pairTo getCullOnOutOfGameCam(outOfBoundsCullTime)
+                )
+            )
+        )
+        return components
+    }
+
+    fun removeCullOnEventCullable() = removeCullable(ConstKeys.CULL_EVENTS)
+
+    fun getCullOnEventsCullable(): CullableOnEvent {
+        val cullEvents =
+            objectSetOf<Any>(EventType.LEVEL_RESET, EventType.BEGIN_ROOM_TRANS, EventType.GATE_INIT_OPENING)
+        return CullableOnEvent({ cullEvents.contains(it.key) }, cullEvents)
+    }
+
+    fun removeCullOnOutOfGameCam() = removeCullable(ConstKeys.CULL_OUT_OF_BOUNDS)
+
+    fun getCullOnOutOfGameCam(outOfBoundsCullTime: Float = PROJECTILE_DEFAULT_CULL_TIME) =
+        getGameCameraCullingLogic(this, outOfBoundsCullTime)
+
+    override fun canDamage(damageable: IDamageableEntity) = damageable != owner
+
+    fun explodeAndDie(vararg params: Any?) {
+        destroy()
+
+        val explosion = MegaEntityFactory.fetch(Explosion::class)!!
+        val props = props(
+            ConstKeys.OWNER pairTo this,
+            ConstKeys.POSITION pairTo body.getCenter()
+        )
+        explosion.spawn(props)
+
+        requestToPlaySound(SoundAsset.EXPLOSION_2_SOUND, false)
+    }
+
+    fun hitBody(bodyFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {}
+
+    fun hitBlock(blockFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {}
+
+    fun hitShield(shieldFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {}
+
+    fun hitWater(waterFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {}
+
+    fun hitSand(sandFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {}
+
+    fun hitProjectile(projectileFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {}
+
+    fun hitExplosion(explosionFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {}
+
+    fun defineBodyComponent(): BodyComponent
+
+    fun defineSpritesComponent(): SpritesComponent
+}

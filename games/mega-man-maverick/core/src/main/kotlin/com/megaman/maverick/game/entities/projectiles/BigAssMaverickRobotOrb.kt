@@ -29,17 +29,17 @@ import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.*
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.animations.AnimationDef
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.animations.AnimationDef
 import com.megaman.maverick.game.assets.MaverickSoundAsset
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.contracts.AbstractBoss
-import com.megaman.maverick.game.entities.contracts.AbstractProjectile
-import com.megaman.maverick.game.entities.contracts.IExplodesMet
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.entities.contracts.AbstractBoss
+import com.maverick.game.engine.entities.contracts.AbstractProjectile
+import com.maverick.game.engine.entities.contracts.IExplodesMet
+import com.maverick.game.engine.world.body.*
 
 class BigAssMaverickRobotOrb(services: MegaServices) : AbstractProjectile(services, size = Size.MEDIUM), IAnimatedEntity,
     IExplodesMet {

@@ -8,19 +8,20 @@ import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.players.PlayerComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.contracts.AbstractEnemy
-import com.megaman.maverick.game.entities.state.CrusherComponent
-import com.megaman.maverick.game.entities.state.TagsComponent
-import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.world.body.FixtureLabel
-import com.megaman.maverick.game.world.body.getBlockFilters
-import com.megaman.maverick.game.world.body.hasFixtureLabel
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.contracts.AbstractEnemy
+import com.maverick.game.engine.entities.state.CrusherComponent
+import com.maverick.game.engine.entities.state.TagsComponent
+import com.maverick.game.engine.testServices
+import com.maverick.game.engine.world.body.FixtureLabel
+import com.maverick.game.engine.world.body.getBlockFilters
+import com.maverick.game.engine.world.body.hasFixtureLabel
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
+import com.maverick.game.engine.entities.blocks.CameraEdgeBlock
 
 class CameraEdgeBlockTest : DescribeSpec({
 

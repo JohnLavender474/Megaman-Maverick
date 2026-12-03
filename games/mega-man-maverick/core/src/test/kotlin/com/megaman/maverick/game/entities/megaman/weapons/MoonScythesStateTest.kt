@@ -7,11 +7,11 @@ import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.weapons.MegaChargeStatus
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.weapons.MegaChargeStatus
 import com.megaman.maverick.game.entities.projectiles.MoonScythe
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.testServices
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every

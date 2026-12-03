@@ -11,6 +11,7 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import com.maverick.game.engine.entities.bosses.BOSS_RIG_PPM
 
 private const val STEP = 11.25f
 private const val DIRECTIONS = 32

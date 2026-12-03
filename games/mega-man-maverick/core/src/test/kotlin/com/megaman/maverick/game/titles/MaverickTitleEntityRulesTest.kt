@@ -3,19 +3,19 @@ package com.megaman.maverick.game.titles
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.enums.Size
 import com.maverick.game.engine.common.objects.Properties
-import com.megaman.maverick.game.ConstVals
+import com.maverick.game.engine.ConstVals
 import com.megaman.maverick.game.assets.MaverickMusicAsset
-import com.megaman.maverick.game.damage.DamageNegotiation
-import com.megaman.maverick.game.difficulty.DifficultyMode
+import com.maverick.game.engine.damage.DamageNegotiation
+import com.maverick.game.engine.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.bosses.GutsTank
 import com.megaman.maverick.game.entities.hazards.Laser
 import com.megaman.maverick.game.entities.items.MaverickItems
 import com.megaman.maverick.game.entities.projectiles.Axe
-import com.megaman.maverick.game.entities.projectiles.Bullet
+import com.maverick.game.engine.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.MoonScythe
 import com.megaman.maverick.game.entities.projectiles.Needle
-import com.megaman.maverick.game.fights.FightPlans
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.fights.FightPlans
+import com.maverick.game.engine.testServices
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.unmockkAll
@@ -34,7 +34,7 @@ class MaverickTitleEntityRulesTest : DescribeSpec({
                 listOf(10, ConstVals.MAX_HEALTH, ConstVals.MAX_HEALTH)
         }
 
-        it("keeps the core damagers") {
+        it("keeps the shared damagers") {
             val services = testServices(titleEntityRules = MaverickTitle)
             Size.entries.map { services.sizeDamage.get(it, Bullet(services)) } shouldBe listOf(3, 5, 15)
         }

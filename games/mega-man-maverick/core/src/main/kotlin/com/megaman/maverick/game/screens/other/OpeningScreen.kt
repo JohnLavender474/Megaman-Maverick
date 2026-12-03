@@ -3,7 +3,7 @@ package com.megaman.maverick.game.screens.other
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.common.extensions.gdxArrayOf
-import com.megaman.maverick.game.MegamanMaverickGame
+import com.maverick.game.engine.MegamanMaverickGame
 import com.megaman.maverick.game.assets.MaverickMusicAsset
 import com.megaman.maverick.game.screens.ScreenEnum
 

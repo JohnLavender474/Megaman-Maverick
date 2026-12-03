@@ -2,14 +2,14 @@ package com.megaman.maverick.game.entities.megaman
 
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.points.PointsComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.state.MegaHeartTank
-import com.megaman.maverick.game.players.PlayerValues
-import com.megaman.maverick.game.state.GameState
-import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.titles.TestGameTitle
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.state.MegaHeartTank
+import com.maverick.game.engine.players.PlayerValues
+import com.maverick.game.engine.state.GameState
+import com.maverick.game.engine.testServices
+import com.maverick.game.engine.titles.TestGameTitle
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every

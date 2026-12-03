@@ -6,9 +6,9 @@ import com.maverick.game.engine.animations.Animator
 import com.maverick.game.engine.animations.IAnimation
 import com.maverick.game.engine.components.require
 import com.maverick.game.engine.entities.input
-import com.megaman.maverick.game.controllers.MegaControllerButton
+import com.maverick.game.engine.controllers.MegaControllerButton
 import com.megaman.maverick.game.entities.megaman.Megaman
-import com.megaman.maverick.game.weapons.MegaChargeStatus
+import com.maverick.game.engine.weapons.MegaChargeStatus
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.megaman.weapons.currentLook
 

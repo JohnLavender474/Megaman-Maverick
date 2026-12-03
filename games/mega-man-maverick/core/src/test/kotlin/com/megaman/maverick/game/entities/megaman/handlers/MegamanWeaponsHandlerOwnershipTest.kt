@@ -1,14 +1,14 @@
 package com.megaman.maverick.game.entities.megaman.handlers
 
-import com.megaman.maverick.game.MegaServices
+import com.maverick.game.engine.MegaServices
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.players.MaverickCharacter
-import com.megaman.maverick.game.players.PlayerValues
+import com.maverick.game.engine.players.PlayerValues
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
 import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.levels.MaverickLevels
-import com.megaman.maverick.game.state.GameState
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.state.GameState
+import com.maverick.game.engine.testServices
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every

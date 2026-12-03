@@ -11,16 +11,16 @@ import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.ICullableEntity
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
-import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.isSensing
+import com.maverick.game.engine.entities.utils.getGameCameraCullingLogic
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.isSensing
 
 class SwimBooster(services: MegaServices) : MegaGameEntity(services), ICullableEntity, IEventListener {
 

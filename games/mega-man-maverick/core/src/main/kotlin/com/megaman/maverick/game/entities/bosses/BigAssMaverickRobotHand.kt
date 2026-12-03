@@ -39,16 +39,16 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.animations.AnimationDef
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.animations.AnimationDef
 import com.megaman.maverick.game.assets.MaverickSoundAsset
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.blocks.Block
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.blocks.Block
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.ArenaPerimeter
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.BigAssMaverickRobotMotion
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.BigAssMaverickRobotTuning
@@ -59,19 +59,19 @@ import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.MotionMode
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.ShockWaveRow
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.SlamAim
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.SlamPlan
-import com.megaman.maverick.game.entities.contracts.AbstractBoss
-import com.megaman.maverick.game.entities.contracts.IHazard
-import com.megaman.maverick.game.entities.contracts.IOwnable
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.contracts.AbstractBoss
+import com.maverick.game.engine.entities.contracts.IHazard
+import com.maverick.game.engine.entities.contracts.IOwnable
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.explosions.BigAssMaverickRobotOrbExplosion
-import com.megaman.maverick.game.entities.feetFixture
+import com.maverick.game.engine.entities.feetFixture
 import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
 import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb.OrbColor
-import com.megaman.maverick.game.entities.state.BossPhase
-import com.megaman.maverick.game.entities.state.TagsComponent
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.entities.state.BossPhase
+import com.maverick.game.engine.entities.state.TagsComponent
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.world.body.*
 
 class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity,
     IDamagerEntity, IHazard, IOwnable<BigAssMaverickRobot>, IAudioEntity {

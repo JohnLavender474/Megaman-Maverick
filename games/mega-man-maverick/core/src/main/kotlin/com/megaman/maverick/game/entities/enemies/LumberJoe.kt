@@ -41,23 +41,23 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.animations.AnimationDef
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.animations.AnimationDef
 import com.megaman.maverick.game.assets.MaverickSoundAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.contracts.*
-import com.megaman.maverick.game.entities.contracts.targetPlayer
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.contracts.*
+import com.maverick.game.engine.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.projectiles.Axe
 import com.megaman.maverick.game.entities.projectiles.MagmaWave
-import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
-import com.megaman.maverick.game.utils.MegaUtilMethods
-import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.utils.misc.FacingUtils
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.entities.utils.FreezableEntityHandler
+import com.maverick.game.engine.utils.MegaUtilMethods
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.utils.extensions.getPositionPoint
+import com.maverick.game.engine.utils.misc.FacingUtils
+import com.maverick.game.engine.world.body.*
 
 class LumberJoe(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM), IAnimatedEntity, IFireableEntity,
     IFaceable, IFreezableEntity {

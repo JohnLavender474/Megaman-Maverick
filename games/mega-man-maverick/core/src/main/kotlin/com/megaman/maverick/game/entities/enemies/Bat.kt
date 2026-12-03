@@ -1,7 +1,7 @@
 package com.megaman.maverick.game.entities.enemies
 
 import com.maverick.game.engine.common.shapes.toGameRectangle
-import com.megaman.maverick.game.pathfinding.BlockCells
+import com.maverick.game.engine.pathfinding.BlockCells
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
@@ -42,31 +42,31 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.state.Performance
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.difficulty.DifficultyMode
-import com.megaman.maverick.game.entities.MegaGameEntities
-import com.megaman.maverick.game.entities.blocks.Block
-import com.megaman.maverick.game.entities.contracts.AbstractEnemy
-import com.megaman.maverick.game.entities.contracts.IFreezableEntity
-import com.megaman.maverick.game.entities.contracts.targetPlayer
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.state.Performance
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.difficulty.DifficultyMode
+import com.maverick.game.engine.entities.MegaGameEntities
+import com.maverick.game.engine.entities.blocks.Block
+import com.maverick.game.engine.entities.contracts.AbstractEnemy
+import com.maverick.game.engine.entities.contracts.IFreezableEntity
+import com.maverick.game.engine.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.projectiles.Axe
 import com.megaman.maverick.game.entities.projectiles.GreenPelletBlast
-import com.megaman.maverick.game.entities.state.mapObjectId
-import com.megaman.maverick.game.entities.utils.DynamicBodyHeuristic
-import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
-import com.megaman.maverick.game.entities.utils.SpriteSkin
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.pathfinding.MegaPathfinderResultConsumer
-import com.megaman.maverick.game.players.asPlayer
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.utils.extensions.toGameRectangle
-import com.megaman.maverick.game.utils.extensions.toGridCoordinate
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.entities.state.mapObjectId
+import com.maverick.game.engine.entities.utils.DynamicBodyHeuristic
+import com.maverick.game.engine.entities.utils.FreezableEntityHandler
+import com.maverick.game.engine.entities.utils.SpriteSkin
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.pathfinding.MegaPathfinderResultConsumer
+import com.maverick.game.engine.players.asPlayer
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.utils.extensions.getPositionPoint
+import com.maverick.game.engine.utils.extensions.toGameRectangle
+import com.maverick.game.engine.utils.extensions.toGridCoordinate
+import com.maverick.game.engine.world.body.*
 
 class Bat(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), IAnimatedEntity, IFreezableEntity,
     IDirectional, IEventListener {

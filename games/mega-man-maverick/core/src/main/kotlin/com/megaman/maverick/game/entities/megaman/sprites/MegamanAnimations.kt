@@ -13,9 +13,9 @@ import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.interfaces.Initializable
 import com.maverick.game.engine.drawables.sprites.containsRegion
 import com.maverick.game.engine.drawables.sprites.splitAndFlatten
-import com.megaman.maverick.game.MegaServices
+import com.maverick.game.engine.MegaServices
 import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
-import com.megaman.maverick.game.weapons.WeaponDef
+import com.maverick.game.engine.weapons.WeaponDef
 import com.megaman.maverick.game.entities.megaman.sprites.MegamanAnimationDefs.CHARGING_FRAME_DUR
 import java.util.function.Supplier
 

@@ -2,9 +2,9 @@ package com.megaman.maverick.game.entities.bosses.desertman
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.objects.Properties
-import com.megaman.maverick.game.ConstKeys
+import com.maverick.game.engine.ConstKeys
 import com.megaman.maverick.game.assets.MaverickSoundAsset
-import com.megaman.maverick.game.assets.SoundAsset
+import com.maverick.game.engine.assets.SoundAsset
 import com.megaman.maverick.game.entities.bosses.DesertMan.DesertManState
 import com.megaman.maverick.game.entities.projectiles.Needle
 import io.kotest.assertions.withClue

@@ -1,6 +1,6 @@
 # Code style
 
-The rules for how Kotlin code in `engine/` and `core/` looks and is shaped. Read this file before you write or
+The rules for how Kotlin code in `engine/` and the game modules looks and is shaped. Read this file before you write or
 review code. The review before a play test (`docs/ways-of-working/gameplay.md`) checks the diff against it.
 
 Game conventions (entity `TAG`s, tags, texture regions, `props`, `ConstVals.PPM`, fixtures, logging) stay in the repo
@@ -125,7 +125,7 @@ them.
   do not fall back to a default with `as?` or a silent `return`. Where the raw error would be unclear (for example a
   bare `ClassCastException`), catch it and throw a custom exception made for that case. Its message says what is
   wrong and how to fix it, and the original error is its `cause`. Put the class next to the code that throws it
-  (examples: `engine/.../components/MissingComponentException.kt`, `core/.../world/collisions/InvalidSlopeLabelException.kt`),
+  (examples: `engine/.../components/MissingComponentException.kt`, `engine/.../world/collisions/InvalidSlopeLabelException.kt`),
   and test that it is thrown.
 
 ## Layout
@@ -221,7 +221,7 @@ them.
   gets it. Do not put one in a field, a list, a delayed runnable or a lambda that runs later; copy it. An entity
   copies what it keeps from its spawn props into its own fields (`trajectory.set(...)`, not
   `trajectory = spawnProps.get(...)`). No `free()` exists. The rules and the `--poolChecks` debug flag are in
-  `core/.../utils/README.md`.
+  `engine/.../utils/README.md`.
 - **A list that a spawn keeps is an `OwnedArray`, not pool fetches** (owner, 2026-11-30, branch `078h`). The pool
   has no "keep" flag (`fetch(reclaim = false)`) and no `free()`: item `045a` removed both, and the utils README
   forbids adding them back. Make the `OwnedArray` once, `clear()` it in `onSpawn`, and fill it with `add()`.
@@ -254,4 +254,4 @@ them.
   in the last commit before the merge: they do not go to `master`. Also write a permanent suite against the new code
   for the rules that must stay true (for example a stable contact order). The frozen copy is test code, so "code only
   with a production caller" does not apply to it.
-- More rules for the `core` tests (heap, natives, the test services) are in `core/src/test/CLAUDE.md`.
+- More rules for the `engine` tests (heap, natives, the test services) are in `engine/src/test/CLAUDE.md`.

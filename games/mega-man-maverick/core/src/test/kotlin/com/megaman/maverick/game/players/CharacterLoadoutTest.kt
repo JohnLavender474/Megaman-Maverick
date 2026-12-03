@@ -7,22 +7,24 @@ import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.extensions.orderedMapOf
 import com.maverick.game.engine.common.objects.pairTo
-import com.megaman.maverick.game.assets.ITextureAsset
+import com.maverick.game.engine.assets.ITextureAsset
 import com.megaman.maverick.game.assets.MaverickTextureAsset
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.behaviors.BehaviorType
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.behaviors.BehaviorType
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
-import com.megaman.maverick.game.entities.megamanx.MEGAMAN_X_LOADOUT
+import com.maverick.game.engine.entities.megamanx.MEGAMAN_X_LOADOUT
 import com.megaman.maverick.game.entities.protoman.Protoman
-import com.megaman.maverick.game.titles.TestGameTitle
-import com.megaman.maverick.game.weapons.WeaponDef
-import com.megaman.maverick.game.weapons.WeaponLook
+import com.maverick.game.engine.titles.TestGameTitle
+import com.maverick.game.engine.weapons.WeaponDef
+import com.maverick.game.engine.weapons.WeaponLook
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs
+import com.maverick.game.engine.players.CharacterLoadout
+import com.maverick.game.engine.players.MegaPlayer
 
 private val SHARED_SHOT = WeaponDef<MegaPlayer>(id = "shared_shot", cooldown = 0.1f, fire = { _, _, _ -> })
 

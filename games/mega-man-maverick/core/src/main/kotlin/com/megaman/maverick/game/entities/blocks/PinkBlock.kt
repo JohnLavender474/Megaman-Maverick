@@ -7,17 +7,17 @@ import com.maverick.game.engine.damage.IDamageableEntity
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.decorations.BlockPieceColor
-import com.megaman.maverick.game.entities.decorations.WhiteBurst
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.decorations.BlockPieceColor
+import com.maverick.game.engine.entities.decorations.WhiteBurst
 import com.megaman.maverick.game.entities.hazards.Laser
 import com.megaman.maverick.game.entities.megaman.Megaman
-import com.megaman.maverick.game.players.asPlayer
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.Receivers
-import com.megaman.maverick.game.world.body.setEntity
-import com.megaman.maverick.game.world.body.setReceiver
+import com.maverick.game.engine.players.asPlayer
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.Receivers
+import com.maverick.game.engine.world.body.setEntity
+import com.maverick.game.engine.world.body.setReceiver
 
 class PinkBlock(services: MegaServices) : BreakableBlock(services), IDamageableEntity {
 

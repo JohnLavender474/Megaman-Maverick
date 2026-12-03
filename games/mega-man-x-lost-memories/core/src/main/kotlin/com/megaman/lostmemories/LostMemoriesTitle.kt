@@ -20,21 +20,21 @@ import com.megaman.lostmemories.entities.items.LostMemoriesItems
 import com.megaman.lostmemories.screens.LostMemoriesLevelPickerScreen
 import com.megaman.lostmemories.screens.LostMemoriesSplashScreen
 import com.megaman.lostmemories.screens.LostMemoriesTitleMenuScreen
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.assets.IMusicAsset
-import com.megaman.maverick.game.assets.MusicAsset
-import com.megaman.maverick.game.assets.TitleAssets
-import com.megaman.maverick.game.damage.DamageNegotiation
-import com.megaman.maverick.game.drawables.backgrounds.Background
-import com.megaman.maverick.game.entities.EntityClassResolver
-import com.megaman.maverick.game.entities.contracts.AbstractEnemy
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.items.ItemDef
-import com.megaman.maverick.game.entities.megamanx.MegamanXCharacter
-import com.megaman.maverick.game.levels.LevelDefinition
-import com.megaman.maverick.game.players.IPlayerCharacter
-import com.megaman.maverick.game.titles.IGameTitle
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.assets.IMusicAsset
+import com.maverick.game.engine.assets.MusicAsset
+import com.maverick.game.engine.assets.TitleAssets
+import com.maverick.game.engine.damage.DamageNegotiation
+import com.maverick.game.engine.drawables.backgrounds.Background
+import com.maverick.game.engine.entities.EntityClassResolver
+import com.maverick.game.engine.entities.contracts.AbstractEnemy
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.items.ItemDef
+import com.maverick.game.engine.entities.megamanx.MegamanXCharacter
+import com.maverick.game.engine.levels.LevelDefinition
+import com.maverick.game.engine.players.IPlayerCharacter
+import com.maverick.game.engine.titles.IGameTitle
 import kotlin.reflect.KClass
 
 object LostMemoriesTitle : IGameTitle {
@@ -51,7 +51,7 @@ object LostMemoriesTitle : IGameTitle {
     override val playerSettingsFileName = PLAYER_SETTINGS_FILE_NAME
 
     override val entityPackageRoots: Array<String> =
-        gdxArrayOf(ENTITY_PACKAGE_ROOT, EntityClassResolver.CORE_PACKAGE_ROOT)
+        gdxArrayOf(ENTITY_PACKAGE_ROOT, EntityClassResolver.ENGINE_PACKAGE_ROOT)
 
     override val itemDefs: Array<ItemDef> = LostMemoriesItems.ALL
 

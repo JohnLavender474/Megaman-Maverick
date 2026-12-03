@@ -7,14 +7,14 @@ import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.updatables.UpdatablesComponent
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaGameEntities
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.enemies.Met
-import com.megaman.maverick.game.entities.hazards.MetHelmet
-import com.megaman.maverick.game.entities.state.mapObjectId
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.EntityType
+import com.maverick.game.engine.entities.MegaGameEntities
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.enemies.Met
+import com.maverick.game.engine.entities.hazards.MetHelmet
+import com.maverick.game.engine.entities.state.mapObjectId
 
 class TestHelmetMover(services: MegaServices) : MegaGameEntity(services) {
 

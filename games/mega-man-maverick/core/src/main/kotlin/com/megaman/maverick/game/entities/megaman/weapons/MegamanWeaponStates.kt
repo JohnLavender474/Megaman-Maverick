@@ -4,16 +4,16 @@ import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.entities.EntityExistenceState
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.focus
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.entities.focus
 import com.megaman.maverick.game.entities.megaman.Megaman
-import com.megaman.maverick.game.weapons.MegaChargeStatus
+import com.maverick.game.engine.weapons.MegaChargeStatus
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
-import com.megaman.maverick.game.players.PlayerValues
+import com.maverick.game.engine.players.PlayerValues
 import com.megaman.maverick.game.entities.projectiles.MoonScythe
 import com.megaman.maverick.game.entities.projectiles.PreciousGemCluster
-import com.megaman.maverick.game.weapons.WeaponState
+import com.maverick.game.engine.weapons.WeaponState
 import kotlin.math.min
 
 class MoonScythesState(cooldown: Float) : WeaponState(cooldown) {

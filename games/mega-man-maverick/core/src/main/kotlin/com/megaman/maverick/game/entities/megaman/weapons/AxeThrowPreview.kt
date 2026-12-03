@@ -2,12 +2,12 @@ package com.megaman.maverick.game.entities.megaman.weapons
 
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
-import com.megaman.maverick.game.ConstVals
+import com.maverick.game.engine.ConstVals
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.components.holdingAxe
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.projectiles.AxeTrajectory
-import com.megaman.maverick.game.entities.state.inPlay
+import com.maverick.game.engine.entities.state.inPlay
 
 internal class AxeThrowPreview {
 

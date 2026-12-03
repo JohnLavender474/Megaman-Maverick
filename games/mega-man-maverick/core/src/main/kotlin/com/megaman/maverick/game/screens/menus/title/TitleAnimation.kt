@@ -7,7 +7,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.interfaces.Resettable
 import com.maverick.game.engine.common.interfaces.Updatable
-import com.megaman.maverick.game.ConstVals
+import com.maverick.game.engine.ConstVals
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.round

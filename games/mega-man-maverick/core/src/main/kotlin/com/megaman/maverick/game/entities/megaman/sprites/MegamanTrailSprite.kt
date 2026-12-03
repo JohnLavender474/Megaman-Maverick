@@ -23,17 +23,17 @@ package com.megaman.maverick.game.entities.megaman.sprites
 // import com.maverick.game.engine.events.Event
 // import com.maverick.game.engine.events.IEventListener
 // import com.maverick.game.engine.updatables.UpdatablesComponent
-// import com.megaman.maverick.game.ConstKeys
-// import com.megaman.maverick.game.ConstVals
-// import com.megaman.maverick.game.MegamanMaverickGame
-// import com.megaman.maverick.game.assets.TextureAsset
-// import com.megaman.maverick.game.entities.EntityType
-// import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-// import com.megaman.maverick.game.entities.contracts.megaman
+// import com.maverick.game.engine.ConstKeys
+// import com.maverick.game.engine.ConstVals
+// import com.maverick.game.engine.MegamanMaverickGame
+// import com.maverick.game.engine.assets.TextureAsset
+// import com.maverick.game.engine.entities.EntityType
+// import com.maverick.game.engine.entities.contracts.MegaGameEntity
+// import com.maverick.game.engine.entities.contracts.megaman
 // import com.megaman.maverick.game.entities.megaman.components.*
-// import com.megaman.maverick.game.events.EventType
-// import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
-// import com.megaman.maverick.game.world.body.getPositionPoint
+// import com.maverick.game.engine.events.EventType
+// import com.maverick.game.engine.utils.misc.DirectionPositionMapper
+// import com.maverick.game.engine.world.body.getPositionPoint
 //
 // class MegamanTrailSprite(game: MegamanMaverickGame) : MegaGameEntity(game), ISpritesEntity, IEventListener {
 //

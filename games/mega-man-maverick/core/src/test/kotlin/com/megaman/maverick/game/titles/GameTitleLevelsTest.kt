@@ -1,13 +1,13 @@
 package com.megaman.maverick.game.titles
 
-import com.megaman.maverick.game.LaunchOptions
-import com.megaman.maverick.game.LaunchStart
-import com.megaman.maverick.game.levels.LevelState
+import com.maverick.game.engine.LaunchOptions
+import com.maverick.game.engine.LaunchStart
+import com.maverick.game.engine.levels.LevelState
 import com.megaman.maverick.game.levels.MaverickLevels
-import com.megaman.maverick.game.resolveLaunchOptions
-import com.megaman.maverick.game.screens.CoreScreenKeys
-import com.megaman.maverick.game.state.GameState
-import com.megaman.maverick.game.titles.TestGameTitle
+import com.maverick.game.engine.resolveLaunchOptions
+import com.maverick.game.engine.screens.CoreScreenKeys
+import com.maverick.game.engine.state.GameState
+import com.maverick.game.engine.titles.TestGameTitle
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe

@@ -1,6 +1,8 @@
 package com.megaman.maverick.game.assets
 
 import com.badlogic.gdx.audio.Sound
+import com.maverick.game.engine.assets.ISoundAsset
+import com.maverick.game.engine.assets.SOUND_ASSET_PREFIX
 
 enum class MaverickSoundAsset(
     src: String,

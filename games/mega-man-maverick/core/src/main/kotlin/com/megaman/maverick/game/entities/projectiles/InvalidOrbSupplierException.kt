@@ -1,6 +1,6 @@
 package com.megaman.maverick.game.entities.projectiles
 
-import com.megaman.maverick.game.ConstKeys
+import com.maverick.game.engine.ConstKeys
 
 class InvalidOrbSupplierException(value: Any, cause: Throwable? = null) : IllegalArgumentException(
     "The ${ConstKeys.SUPPLIER} spawn prop of ${BigAssMaverickRobotOrb.TAG} is a ${value::class.qualifiedName}, " +

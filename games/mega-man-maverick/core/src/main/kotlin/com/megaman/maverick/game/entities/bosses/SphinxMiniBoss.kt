@@ -39,17 +39,17 @@ package com.megaman.maverick.game.entities.bosses
 // import com.maverick.game.engine.world.body.BodyComponent
 // import com.maverick.game.engine.world.body.BodyType
 // import com.maverick.game.engine.world.body.Fixture
-// import com.megaman.maverick.game.ConstKeys
-// import com.megaman.maverick.game.ConstVals
-// import com.megaman.maverick.game.MegamanMaverickGame
-// import com.megaman.maverick.game.assets.TextureAsset
-// import com.megaman.maverick.game.entities.EntityType
-// import com.megaman.maverick.game.entities.contracts.AbstractBoss
-// import com.megaman.maverick.game.entities.factories.EntityFactories
+// import com.maverick.game.engine.ConstKeys
+// import com.maverick.game.engine.ConstVals
+// import com.maverick.game.engine.MegamanMaverickGame
+// import com.maverick.game.engine.assets.TextureAsset
+// import com.maverick.game.engine.entities.EntityType
+// import com.maverick.game.engine.entities.contracts.AbstractBoss
+// import com.maverick.game.engine.entities.factories.EntityFactories
 // import com.megaman.maverick.game.entities.factories.impl.ProjectilesFactory
 // import com.megaman.maverick.game.entities.projectiles.SphinxBall
-// import com.megaman.maverick.game.utils.extensions.getPositionPoint
-// import com.megaman.maverick.game.world.body.*
+// import com.maverick.game.engine.utils.extensions.getPositionPoint
+// import com.maverick.game.engine.world.body.*
 //
 // class SphinxMiniBoss(game: MegamanMaverickGame) : AbstractBoss(game, size = Size.LARGE), IAnimatedEntity,
 //     IDrawableShapesEntity {

@@ -3,7 +3,7 @@ package com.megaman.maverick.game.entities.bosses.bigassmaverickrobot
 import com.badlogic.gdx.math.Interpolation
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
-import com.megaman.maverick.game.ConstVals
+import com.maverick.game.engine.ConstVals
 
 enum class PartnerReaction { NONE, BRACE, COUNTER, SETTLE, LIFT, COIL, DIP, JOLT }
 

@@ -28,22 +28,24 @@ import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.points.PointsComponent
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.*
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
 import com.megaman.maverick.game.assets.MaverickTextureAsset
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.contracts.AbstractProjectile
-import com.megaman.maverick.game.entities.contracts.IHealthEntity
-import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
-import com.megaman.maverick.game.entities.decorations.MuzzleFlash
-import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
-import com.megaman.maverick.game.entities.players.PlayerSabreSlash
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.contracts.AbstractProjectile
+import com.maverick.game.engine.entities.contracts.IHealthEntity
+import com.maverick.game.engine.entities.contracts.overlapsGameCamera
+import com.maverick.game.engine.entities.decorations.MuzzleFlash
+import com.maverick.game.engine.entities.explosions.ChargedShotExplosion
+import com.maverick.game.engine.entities.players.PlayerSabreSlash
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.world.body.*
 import kotlin.math.roundToInt
 import kotlin.reflect.KClass
+import com.maverick.game.engine.entities.projectiles.Bullet
+import com.maverick.game.engine.entities.projectiles.ChargedShot
 
 class Needle(services: MegaServices) : AbstractProjectile(services), IHealthEntity, IDamageableEntity {
 

@@ -5,10 +5,11 @@ import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegamanMaverickGame
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegamanMaverickGame
 import com.megaman.maverick.game.assets.MaverickTextureAsset
-import com.megaman.maverick.game.utils.extensions.getCenter
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.drawables.backgrounds.Background
 
 class EarthBackdrop(game: MegamanMaverickGame, it: RectangleMapObject) : Background(
     game,

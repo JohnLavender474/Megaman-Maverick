@@ -1,7 +1,9 @@
 package com.megaman.maverick.game.assets
 
 import com.badlogic.gdx.audio.Music
-import com.megaman.maverick.game.audio.MegaAudioManager
+import com.maverick.game.engine.audio.MegaAudioManager
+import com.maverick.game.engine.assets.IMusicAsset
+import com.maverick.game.engine.assets.MUSIC_ASSET_PREFIX
 
 enum class MaverickMusicAsset(
     src: String,

@@ -1,7 +1,7 @@
 package com.megaman.maverick.game.entities.enemies
 
 import com.megaman.maverick.game.assets.MaverickSoundAsset
-import com.megaman.maverick.game.pathfinding.BlockCells
+import com.maverick.game.engine.pathfinding.BlockCells
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Vector2
@@ -40,31 +40,31 @@ import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.state.Performance
-import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.difficulty.DifficultyMode
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.MegaGameEntities
-import com.megaman.maverick.game.entities.contracts.AbstractEnemy
-import com.megaman.maverick.game.entities.contracts.IBossListener
-import com.megaman.maverick.game.entities.contracts.IFreezableEntity
-import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
-import com.megaman.maverick.game.entities.contracts.targetPlayer
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.state.Performance
+import com.maverick.game.engine.animations.AnimationDef
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.difficulty.DifficultyMode
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.MegaGameEntities
+import com.maverick.game.engine.entities.contracts.AbstractEnemy
+import com.maverick.game.engine.entities.contracts.IBossListener
+import com.maverick.game.engine.entities.contracts.IFreezableEntity
+import com.maverick.game.engine.entities.contracts.overlapsGameCamera
+import com.maverick.game.engine.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.decorations.FloatingCanKnockedOff
 import com.megaman.maverick.game.entities.projectiles.ReactorMonkeyBall
-import com.megaman.maverick.game.entities.utils.DynamicBodyHeuristic
-import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
-import com.megaman.maverick.game.entities.utils.hardMode
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.pathfinding.MegaPathfinderResultConsumer
-import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.utils.extensions.toGridCoordinate
-import com.megaman.maverick.game.world.body.*
-import com.megaman.maverick.game.world.body.getCenter
+import com.maverick.game.engine.entities.utils.DynamicBodyHeuristic
+import com.maverick.game.engine.entities.utils.FreezableEntityHandler
+import com.maverick.game.engine.entities.utils.hardMode
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.pathfinding.MegaPathfinderResultConsumer
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.utils.extensions.toGridCoordinate
+import com.maverick.game.engine.world.body.*
+import com.maverick.game.engine.world.body.getCenter
 
 // implements `IBossListener` to ensure is destroyed after each Reactor Monkey is defeated
 class FloatingCan(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), IFreezableEntity, IBossListener,

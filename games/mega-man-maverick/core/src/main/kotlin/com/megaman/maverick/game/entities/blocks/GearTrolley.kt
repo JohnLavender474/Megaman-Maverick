@@ -22,13 +22,14 @@ import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.motion.MotionComponent
 import com.maverick.game.engine.motion.MotionComponent.MotionDefinition
 import com.maverick.game.engine.motion.Trajectory
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.world.body.getCenter
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.world.body.getCenter
+import com.maverick.game.engine.entities.blocks.Block
 
 class GearTrolley(services: MegaServices) : Block(services), IMotionEntity, ISpritesEntity, IEventListener {
 

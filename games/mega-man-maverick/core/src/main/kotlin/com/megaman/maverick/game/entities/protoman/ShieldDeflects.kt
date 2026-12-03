@@ -2,8 +2,8 @@ package com.megaman.maverick.game.entities.protoman
 
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
-import com.megaman.maverick.game.entities.contracts.IProjectileEntity
-import com.megaman.maverick.game.world.body.getCenter
+import com.maverick.game.engine.entities.contracts.IProjectileEntity
+import com.maverick.game.engine.world.body.getCenter
 
 internal class ShieldDeflects(private val onDeflect: (position: Vector2) -> Unit) {
 

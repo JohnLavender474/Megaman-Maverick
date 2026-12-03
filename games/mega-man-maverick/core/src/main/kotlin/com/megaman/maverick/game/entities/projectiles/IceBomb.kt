@@ -24,18 +24,18 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.contracts.AbstractProjectile
-import com.megaman.maverick.game.entities.contracts.IFreezerEntity
-import com.megaman.maverick.game.entities.contracts.IProjectileEntity
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.entities.MegaEntityFactory
+import com.maverick.game.engine.entities.contracts.AbstractProjectile
+import com.maverick.game.engine.entities.contracts.IFreezerEntity
+import com.maverick.game.engine.entities.contracts.IProjectileEntity
 import com.megaman.maverick.game.entities.explosions.IceBombExplosion
-import com.megaman.maverick.game.entities.utils.SpriteSkin
-import com.megaman.maverick.game.players.asPlayer
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.entities.utils.SpriteSkin
+import com.maverick.game.engine.players.asPlayer
+import com.maverick.game.engine.world.body.*
 
 class IceBomb(services: MegaServices) : AbstractProjectile(services), IFreezerEntity, IAnimatedEntity {
 

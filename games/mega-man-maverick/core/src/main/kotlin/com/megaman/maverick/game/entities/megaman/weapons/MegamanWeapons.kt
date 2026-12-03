@@ -9,16 +9,16 @@ import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.drawables.sprites.containsRegion
 import com.maverick.game.engine.entities.input
 import com.maverick.game.engine.entities.isBehaviorActive
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.behaviors.BehaviorType
-import com.megaman.maverick.game.controllers.MegaControllerButton
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.behaviors.BehaviorType
+import com.maverick.game.engine.controllers.MegaControllerButton
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.megaman.sprites.MEGAMAN_ANIM_KEY_SUPPLIER_TAG
-import com.megaman.maverick.game.weapons.TrailWhileFiring
-import com.megaman.maverick.game.weapons.WeaponAirDash
-import com.megaman.maverick.game.weapons.WeaponDef
+import com.maverick.game.engine.weapons.TrailWhileFiring
+import com.maverick.game.engine.weapons.WeaponAirDash
+import com.maverick.game.engine.weapons.WeaponDef
 
 object MegamanWeapons {
 

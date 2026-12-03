@@ -30,15 +30,15 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
 import com.megaman.maverick.game.assets.MaverickTextureAsset
-import com.megaman.maverick.game.assets.SoundAsset
-import com.megaman.maverick.game.entities.contracts.AbstractProjectile
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.assets.SoundAsset
+import com.maverick.game.engine.entities.contracts.AbstractProjectile
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.utils.extensions.getCenter
+import com.maverick.game.engine.world.body.*
 import kotlin.math.abs
 
 class Axe(services: MegaServices) : AbstractProjectile(services), IAnimatedEntity, IDirectional, IEventListener {

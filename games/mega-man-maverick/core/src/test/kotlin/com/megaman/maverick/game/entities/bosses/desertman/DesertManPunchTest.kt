@@ -4,11 +4,11 @@ import com.badlogic.gdx.math.Interpolation
 import com.badlogic.gdx.math.MathUtils
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.shapes.GameRectangle
-import com.megaman.maverick.game.ConstKeys
+import com.maverick.game.engine.ConstKeys
 import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.entities.bosses.DesertMan.DesertManState
-import com.megaman.maverick.game.entities.decorations.Splash
-import com.megaman.maverick.game.events.EventType
+import com.maverick.game.engine.entities.decorations.Splash
+import com.maverick.game.engine.events.EventType
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus

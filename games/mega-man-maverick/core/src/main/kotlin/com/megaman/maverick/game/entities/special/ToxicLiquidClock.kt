@@ -5,7 +5,7 @@ import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.animations.IAnimator
 import com.maverick.game.engine.common.interfaces.Updatable
 import com.maverick.game.engine.drawables.sprites.GameSprite
-import com.megaman.maverick.game.MegaServices
+import com.maverick.game.engine.MegaServices
 import kotlin.math.min
 
 // TODO: Tiled tile animations run on wall time (AnimatedTiledMapTile) and go on in a pause, entity animations run on game time, so the two cannot be in sync; one level animation clock would drive both (078d, ticket #118)

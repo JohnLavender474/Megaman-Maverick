@@ -16,18 +16,18 @@ import com.maverick.game.engine.drawables.sprites.*
 import com.maverick.game.engine.entities.isAnyBehaviorActive
 import com.maverick.game.engine.entities.isBehaviorActive
 import com.maverick.game.engine.players.playerSlot
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.behaviors.BehaviorType
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.assets.TextureAsset
+import com.maverick.game.engine.behaviors.BehaviorType
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
-import com.megaman.maverick.game.players.applyHideAndFlash
-import com.megaman.maverick.game.players.bodyOverGround
-import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
-import com.megaman.maverick.game.world.body.getCenter
-import com.megaman.maverick.game.world.body.getPositionPoint
+import com.maverick.game.engine.players.applyHideAndFlash
+import com.maverick.game.engine.players.bodyOverGround
+import com.maverick.game.engine.utils.GameObjectPools
+import com.maverick.game.engine.utils.misc.DirectionPositionMapper
+import com.maverick.game.engine.world.body.getCenter
+import com.maverick.game.engine.world.body.getPositionPoint
 import com.megaman.maverick.game.entities.megaman.weapons.currentLook
 
 const val MEGAMAN_SPRITE_KEY = "Megaman"

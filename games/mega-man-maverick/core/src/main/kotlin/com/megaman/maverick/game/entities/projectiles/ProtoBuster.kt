@@ -7,8 +7,9 @@ import com.maverick.game.engine.animations.AnimationsComponentBuilder
 import com.maverick.game.engine.animations.AnimatorBuilder
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.objects.pairTo
-import com.megaman.maverick.game.MegaServices
+import com.maverick.game.engine.MegaServices
 import com.megaman.maverick.game.assets.MaverickTextureAsset
+import com.maverick.game.engine.entities.projectiles.Bullet
 
 class ProtoBuster(services: MegaServices) : Bullet(services) {
 

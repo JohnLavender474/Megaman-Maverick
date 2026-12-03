@@ -1,7 +1,8 @@
 package com.megaman.maverick.game.entities.blocks
 
 import com.maverick.game.engine.common.objects.Properties
-import com.megaman.maverick.game.MegaServices
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.blocks.Block
 
 class GateBlock(services: MegaServices) : Block(services) {
 

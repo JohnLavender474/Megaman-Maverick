@@ -3,12 +3,12 @@ package com.megaman.maverick.game.entities.projectiles
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.reactormonkey.ReactorMonkeyRig
 import com.megaman.maverick.game.entities.bosses.reactormonkey.T
 import com.megaman.maverick.game.entities.hazards.AcidGoop
-import com.megaman.maverick.game.world.body.FixtureType
+import com.maverick.game.engine.world.body.FixtureType
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 

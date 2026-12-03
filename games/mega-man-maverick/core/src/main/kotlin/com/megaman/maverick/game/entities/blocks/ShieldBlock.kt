@@ -7,10 +7,11 @@ import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.Fixture
 import com.maverick.game.engine.world.body.IFixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.setEntity
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.world.body.FixtureType
+import com.maverick.game.engine.world.body.setEntity
+import com.maverick.game.engine.entities.blocks.Block
 
 open class ShieldBlock(services: MegaServices): Block(services) {
 

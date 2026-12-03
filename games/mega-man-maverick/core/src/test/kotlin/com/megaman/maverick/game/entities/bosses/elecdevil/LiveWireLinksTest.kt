@@ -3,11 +3,11 @@ package com.megaman.maverick.game.entities.bosses.elecdevil
 import com.maverick.game.engine.common.random.SeededRandom
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyType
-import com.megaman.maverick.game.ConstVals
+import com.maverick.game.engine.ConstVals
 import com.megaman.maverick.game.entities.bosses.ElecDevilConstants
 import com.megaman.maverick.game.entities.megaman.components.MEGAMAN_BODY_WIDTH
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
-import com.megaman.maverick.game.state.Performance
+import com.maverick.game.engine.state.Performance
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.shouldBeGreaterThan

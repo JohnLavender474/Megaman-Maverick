@@ -41,28 +41,29 @@ import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.Fixture
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
 import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.assets.MaverickTextureAsset
-import com.megaman.maverick.game.behaviors.BehaviorType
-import com.megaman.maverick.game.controllers.MegaControllerButton
-import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.maverick.game.engine.behaviors.BehaviorType
+import com.maverick.game.engine.controllers.MegaControllerButton
+import com.maverick.game.engine.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.GutsTank
-import com.megaman.maverick.game.entities.contracts.IScalableGravityEntity
-import com.megaman.maverick.game.entities.decorations.WhiteBurst
-import com.megaman.maverick.game.weapons.MegaChargeStatus
+import com.maverick.game.engine.entities.contracts.IScalableGravityEntity
+import com.maverick.game.engine.entities.decorations.WhiteBurst
+import com.maverick.game.engine.weapons.MegaChargeStatus
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
-import com.megaman.maverick.game.entities.movement.RunParams
-import com.megaman.maverick.game.entities.movement.maxRunSpeed
-import com.megaman.maverick.game.entities.state.*
-import com.megaman.maverick.game.events.EventType
+import com.maverick.game.engine.entities.movement.RunParams
+import com.maverick.game.engine.entities.movement.maxRunSpeed
+import com.maverick.game.engine.entities.state.*
+import com.maverick.game.engine.events.EventType
 import com.megaman.maverick.game.players.*
-import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
-import com.megaman.maverick.game.utils.misc.FacingUtils
-import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.players.*
+import com.maverick.game.engine.utils.extensions.getPositionPoint
+import com.maverick.game.engine.utils.misc.DirectionPositionMapper
+import com.maverick.game.engine.utils.misc.FacingUtils
+import com.maverick.game.engine.world.body.*
 
 class Protoman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IScalableGravityEntity {
 

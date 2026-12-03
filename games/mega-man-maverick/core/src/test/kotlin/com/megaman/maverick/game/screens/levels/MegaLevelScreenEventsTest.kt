@@ -4,20 +4,21 @@ import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.players.IPlayer
-import com.megaman.maverick.game.MegamanMaverickGame
-import com.megaman.maverick.game.MegamanMaverickGameParams
-import com.megaman.maverick.game.entities.contracts.AbstractBoss
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.fights.FightPlans
+import com.maverick.game.engine.MegamanMaverickGame
+import com.maverick.game.engine.MegamanMaverickGameParams
+import com.maverick.game.engine.entities.contracts.AbstractBoss
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.fights.FightPlans
 import com.megaman.maverick.game.screens.ScreenEnum
-import com.megaman.maverick.game.screens.levels.stats.BossHealthHandler
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.screens.levels.stats.BossHealthHandler
+import com.maverick.game.engine.testServices
 import com.megaman.maverick.game.titles.MaverickTitle
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import com.maverick.game.engine.screens.levels.MegaLevelScreen
 
 private fun boss() = mockk<AbstractBoss>(relaxed = true).also {
     every { it.existenceState } returns EntityExistenceState.LIVE

@@ -3,14 +3,14 @@ package com.megaman.lostmemories.entities.items
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.megaman.lostmemories.assets.LostMemoriesTextureAsset
-import com.megaman.maverick.game.animations.AnimationDef
-import com.megaman.maverick.game.entities.items.ItemContacts
-import com.megaman.maverick.game.entities.items.ItemCullTimer
-import com.megaman.maverick.game.entities.items.ItemDef
-import com.megaman.maverick.game.entities.items.ItemForm
-import com.megaman.maverick.game.entities.items.ItemLight
-import com.megaman.maverick.game.entities.items.ItemLightKeys
-import com.megaman.maverick.game.events.EventType
+import com.maverick.game.engine.animations.AnimationDef
+import com.maverick.game.engine.entities.items.ItemContacts
+import com.maverick.game.engine.entities.items.ItemCullTimer
+import com.maverick.game.engine.entities.items.ItemDef
+import com.maverick.game.engine.entities.items.ItemForm
+import com.maverick.game.engine.entities.items.ItemLight
+import com.maverick.game.engine.entities.items.ItemLightKeys
+import com.maverick.game.engine.events.EventType
 
 object LostMemoriesItems {
 

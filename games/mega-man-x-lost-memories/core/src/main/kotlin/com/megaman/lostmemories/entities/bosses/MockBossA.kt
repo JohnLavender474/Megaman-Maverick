@@ -13,11 +13,11 @@ import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.entities.body
 import com.megaman.lostmemories.assets.LostMemoriesTextureAsset
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.contracts.targetPlayer
-import com.megaman.maverick.game.utils.MegaUtilMethods
-import com.megaman.maverick.game.world.body.getCenter
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.contracts.targetPlayer
+import com.maverick.game.engine.utils.MegaUtilMethods
+import com.maverick.game.engine.world.body.getCenter
 import kotlin.math.max
 import kotlin.math.min
 

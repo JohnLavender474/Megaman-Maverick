@@ -1,7 +1,7 @@
 package com.megaman.maverick.game.entities.bosses.bigassmaverickrobot
 
 import com.badlogic.gdx.utils.Array
-import com.megaman.maverick.game.ConstVals
+import com.maverick.game.engine.ConstVals
 
 class ShockWaveRow {
 

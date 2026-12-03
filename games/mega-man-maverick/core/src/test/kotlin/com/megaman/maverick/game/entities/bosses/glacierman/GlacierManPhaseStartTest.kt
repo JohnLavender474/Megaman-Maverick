@@ -2,13 +2,13 @@ package com.megaman.maverick.game.entities.bosses.glacierman
 
 import com.badlogic.gdx.graphics.Color
 import com.maverick.game.engine.common.enums.Facing
-import com.megaman.maverick.game.ConstKeys
+import com.maverick.game.engine.ConstKeys
 import com.megaman.maverick.game.assets.MaverickSoundAsset
 import com.megaman.maverick.game.entities.hazards.SmallIceCube
 import com.megaman.maverick.game.entities.projectiles.Fireball
 import com.megaman.maverick.game.entities.projectiles.Snowhead
-import com.megaman.maverick.game.entities.state.BossPhase
-import com.megaman.maverick.game.events.EventType
+import com.maverick.game.engine.entities.state.BossPhase
+import com.maverick.game.engine.events.EventType
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus

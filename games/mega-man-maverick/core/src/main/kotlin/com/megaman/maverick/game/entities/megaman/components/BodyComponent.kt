@@ -2,9 +2,9 @@ package com.megaman.maverick.game.entities.megaman.components
 
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
-import com.megaman.maverick.game.entities.movement.maxRunSpeed
-import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.isSensing
+import com.maverick.game.engine.entities.movement.maxRunSpeed
+import com.maverick.game.engine.world.body.BodySense
+import com.maverick.game.engine.world.body.isSensing
 
 const val MEGAMAN_BODY_WIDTH = 1f
 const val MEGAMAN_BODY_HEIGHT = 1.5f

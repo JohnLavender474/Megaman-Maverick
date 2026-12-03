@@ -12,7 +12,6 @@ kotlin.compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
 
 dependencies {
   api project(':engine')
-  api project(':core')
 
   api "com.badlogicgames.gdx-controllers:gdx-controllers-desktop:$gdxControllersVersion"
   api "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"

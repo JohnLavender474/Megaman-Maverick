@@ -1,10 +1,10 @@
 package com.megaman.maverick.game.entities.megaman
 
 import com.maverick.game.engine.locks.LocksComponent
-import com.megaman.maverick.game.entities.state.PlayPhase
-import com.megaman.maverick.game.entities.state.PlayPhaseComponent
-import com.megaman.maverick.game.locks.MegaLockGroup
-import com.megaman.maverick.game.players.PlayerAButtonComponent
+import com.maverick.game.engine.entities.state.PlayPhase
+import com.maverick.game.engine.entities.state.PlayPhaseComponent
+import com.maverick.game.engine.locks.MegaLockGroup
+import com.maverick.game.engine.players.PlayerAButtonComponent
 
 fun Megaman.addRuleComponents() {
     if (!hasComponent(LocksComponent::class)) addComponent(LocksComponent(MegaLockGroup.entries.size))

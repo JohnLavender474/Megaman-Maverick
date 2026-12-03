@@ -1,9 +1,10 @@
 package com.megaman.maverick.game.entities.factories.impl
 
-import com.megaman.maverick.game.MegaServices
+import com.maverick.game.engine.MegaServices
 import com.megaman.maverick.game.entities.blocks.*
-import com.megaman.maverick.game.entities.factories.EntityFactory
-import com.megaman.maverick.game.entities.factories.GameEntityPoolCreator
+import com.maverick.game.engine.entities.blocks.*
+import com.maverick.game.engine.entities.factories.EntityFactory
+import com.maverick.game.engine.entities.factories.GameEntityPoolCreator
 import com.megaman.maverick.game.entities.special.RailTrackPlatform
 
 class BlocksFactory(private val services: MegaServices) : EntityFactory() {

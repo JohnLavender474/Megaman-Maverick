@@ -6,6 +6,8 @@ import com.megaman.maverick.game.entities.projectiles.PurpleBlast
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
+import com.maverick.game.engine.entities.enemies.MetRig
+import com.maverick.game.engine.entities.enemies.floor
 
 class MetInstantKillTest : DescribeSpec({
 

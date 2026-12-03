@@ -5,22 +5,23 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.maverick.game.engine.common.enums.Size
 import com.maverick.game.engine.damage.IDamagerEntity
-import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.entities.contracts.AbstractHealthEntity
-import com.megaman.maverick.game.entities.enemies.HoverGunner
-import com.megaman.maverick.game.entities.enemies.Junkroid
-import com.megaman.maverick.game.entities.megamanx.MegamanXSabreMoves
-import com.megaman.maverick.game.entities.players.PlayerSabreSlash
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.entities.contracts.AbstractHealthEntity
+import com.maverick.game.engine.entities.enemies.HoverGunner
+import com.maverick.game.engine.entities.enemies.Junkroid
+import com.maverick.game.engine.entities.megamanx.MegamanXSabreMoves
+import com.maverick.game.engine.entities.players.PlayerSabreSlash
 import com.megaman.maverick.game.entities.protoman.ProtomanSabreMoves
 import com.megaman.maverick.game.entities.projectiles.ProtoBuster
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.testServices
 import com.megaman.maverick.game.titles.MaverickTitle
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.unmockkAll
+import com.maverick.game.engine.damage.SizeDamageTable
 
 class ProtoShotDamageTest : DescribeSpec({
 

@@ -5,7 +5,7 @@ import com.maverick.game.engine.common.interfaces.Updatable
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.entities.isBehaviorActive
 import com.megaman.maverick.game.assets.MaverickSoundAsset
-import com.megaman.maverick.game.behaviors.BehaviorType
+import com.maverick.game.engine.behaviors.BehaviorType
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons

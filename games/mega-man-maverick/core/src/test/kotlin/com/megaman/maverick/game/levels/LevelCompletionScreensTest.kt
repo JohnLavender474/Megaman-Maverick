@@ -3,11 +3,13 @@ package com.megaman.maverick.game.levels
 import com.badlogic.gdx.utils.OrderedSet
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
 import com.megaman.maverick.game.levels.MaverickLevelRegistry
-import com.megaman.maverick.game.screens.CoreScreenKeys
+import com.maverick.game.engine.screens.CoreScreenKeys
 import com.megaman.maverick.game.screens.ScreenEnum
-import com.megaman.maverick.game.weapons.WeaponDef
+import com.maverick.game.engine.weapons.WeaponDef
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
+import com.maverick.game.engine.levels.LevelDefinition
+import com.maverick.game.engine.levels.LevelState
 
 private fun completionScreen(level: LevelDefinition, levelState: LevelState) =
     level.screenOnCompletion.invoke(levelState)

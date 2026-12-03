@@ -1,0 +1,66 @@
+package com.maverick.game.engine.utils.misc
+
+import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.utils.ObjectSet
+import com.maverick.game.engine.common.extensions.toInt
+import com.maverick.game.engine.common.extensions.toObjectSet
+import com.maverick.game.engine.common.objects.Properties
+import com.maverick.game.engine.common.objects.pairTo
+import com.maverick.game.engine.common.objects.props
+import com.maverick.game.engine.events.Event
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.ConstVals
+import com.maverick.game.engine.entities.contracts.ILightSource
+import com.maverick.game.engine.entities.contracts.MegaGameEntity
+import com.maverick.game.engine.events.EventType
+
+object LightSourceUtils {
+
+    fun loadLightSourceFromProps(
+        lightSource: ILightSource,
+        props: Properties
+    ) {
+        loadLightSourceKeysFromProps(lightSource, props)
+        lightSource.lightSourceRadius = props.get(ConstKeys.RADIUS, Int::class)!!
+        lightSource.lightSourceRadiance = props.get(ConstKeys.RADIANCE, Float::class)!!
+    }
+
+    fun loadLightSourceKeysFromProps(
+        lightSource: ILightSource,
+        props: Properties
+    ) {
+        val keys = props
+            .get(ConstKeys.KEYS, String::class)
+            ?.replace(Regex("\\s+"), "")
+            ?.split(",")
+            ?.map { it.toInt() }
+            ?.toObjectSet()
+        keys?.let { lightSource.lightSourceKeys.addAll(it) }
+    }
+
+    fun <T> sendLightSourceEvent(lightSource: T) where T : MegaGameEntity, T : ILightSource = sendLightSourceEvent(
+        lightSource,
+        lightSource.lightSourceKeys,
+        lightSource.lightSourceCenter,
+        lightSource.lightSourceRadiance,
+        lightSource.lightSourceRadius
+    )
+
+    fun sendLightSourceEvent(
+        entity: MegaGameEntity,
+        keys: ObjectSet<Int>,
+        center: Vector2,
+        radiance: Float,
+        radius: Int
+    ) = entity.services.events.submitEvent(
+        Event(
+            EventType.ADD_LIGHT_SOURCE, props(
+                ConstKeys.OWNER pairTo entity,
+                ConstKeys.KEYS pairTo keys,
+                ConstKeys.CENTER pairTo center,
+                ConstKeys.RADIANCE pairTo radiance,
+                ConstKeys.RADIUS pairTo radius * ConstVals.PPM
+            )
+        )
+    )
+}

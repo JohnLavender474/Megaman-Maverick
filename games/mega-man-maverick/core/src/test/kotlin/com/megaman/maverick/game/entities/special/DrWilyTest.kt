@@ -1,8 +1,8 @@
 package com.megaman.maverick.game.entities.special
 
 import com.maverick.game.engine.players.IPlayer
-import com.megaman.maverick.game.players.MegaPlayers
-import com.megaman.maverick.game.testServices
+import com.maverick.game.engine.players.MegaPlayers
+import com.maverick.game.engine.testServices
 import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
@@ -17,12 +17,12 @@ import com.maverick.game.engine.events.EventsManager
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.levels.LevelDefinition
-import com.megaman.maverick.game.levels.LevelState
-import com.megaman.maverick.game.state.GameState
+import com.maverick.game.engine.ConstKeys
+import com.maverick.game.engine.MegaServices
+import com.maverick.game.engine.events.EventType
+import com.maverick.game.engine.levels.LevelDefinition
+import com.maverick.game.engine.levels.LevelState
+import com.maverick.game.engine.state.GameState
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.nulls.shouldNotBeNull
