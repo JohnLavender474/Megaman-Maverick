@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.screens.utils
 
+import com.megaman.maverick.game.screens.ScreenEnum
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 import com.badlogic.gdx.math.Vector2
@@ -26,7 +27,6 @@ import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
 import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.screens.CoreScreenKeys
 import com.megaman.maverick.game.state.Performance
 
 class GameSettingsPanel(
@@ -319,10 +319,10 @@ class GameSettingsPanel(
                         return@backAction true
                     }
                     game.showOverPause(
-                        CoreScreenKeys.KEYBOARD_SETTINGS_SCREEN,
+                        ScreenEnum.KEYBOARD_SETTINGS_SCREEN.name,
                         props("${ConstKeys.BACK}_${ConstKeys.ACTION}" pairTo backAction)
                     )
-                } else game.setCurrentScreen(CoreScreenKeys.KEYBOARD_SETTINGS_SCREEN)
+                } else game.setCurrentScreen(ScreenEnum.KEYBOARD_SETTINGS_SCREEN.name)
 
                 return true
             }
@@ -355,10 +355,10 @@ class GameSettingsPanel(
                         return@backAction true
                     }
                     game.showOverPause(
-                        CoreScreenKeys.CONTROLLER_SETTINGS_SCREEN,
+                        ScreenEnum.CONTROLLER_SETTINGS_SCREEN.name,
                         props("${ConstKeys.BACK}_${ConstKeys.ACTION}" pairTo backAction)
                     )
-                } else game.setCurrentScreen(CoreScreenKeys.CONTROLLER_SETTINGS_SCREEN)
+                } else game.setCurrentScreen(ScreenEnum.CONTROLLER_SETTINGS_SCREEN.name)
 
                 return true
             }

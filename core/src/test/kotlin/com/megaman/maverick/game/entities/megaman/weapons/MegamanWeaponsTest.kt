@@ -9,7 +9,6 @@ import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.megaman.handlers.MegamanWeaponsHandler
 import com.megaman.maverick.game.entities.megaman.sprites.MegamanAnimations
 import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
-import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.players.PlayerCharacter
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.state.GameState
@@ -72,7 +71,7 @@ class MegamanWeaponsTest : DescribeSpec({
     lateinit var handler: MegamanWeaponsHandler
 
     fun newHandler(): MegamanWeaponsHandler {
-        val state = GameState(MaverickLevelRegistry)
+        val state = GameState()
         MEGAMAN_LOADOUT.weapons.forEach { state.addWeapon(PlayerCharacter.MEGAMAN, it) }
         val megaman = mockk<Megaman>(relaxed = true)
         every { megaman.services } returns testServices(gameState = state)

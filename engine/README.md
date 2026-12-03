@@ -1,13 +1,12 @@
 # engine
 
-The "Maverick Engine": a Kotlin and LibGDX engine for Mega Man-like games. Gradle project `:engine`, package
+The "Maverick Engine": a Kotlin and LibGDX ECS engine for Mega Man-like games. Gradle project `:engine`, package
 `com.maverick.game.engine`. It depends only on LibGDX and Kotlin, never on another module of this repo.
 
 ```mermaid
 flowchart LR
-    Games["games/&lt;game&gt;/core"] --> Core["core"]
-    Games --> Engine["engine"]
-    Core --> Engine
+    Lwjgl3["lwjgl3"] --> Core["core"]
+    Core --> Engine["engine"]
 ```
 
 ## What belongs here
@@ -20,11 +19,11 @@ flowchart LR
 ## What does not belong here
 
 - `MegaServices`, the host game and anything that reads them.
-- Game content: entities, levels, screens, maps, and the asset enums (`TextureAsset`, `SoundAsset`, `MusicAsset`).
-- Platform code (a window, a desktop backend): `desktop-common` holds it.
+- Megaman Maverick content: entities, levels, screens, maps, and the asset enums (`TextureAsset`, `SoundAsset`,
+  `MusicAsset`). They go in `core`.
+- Platform code (a window, a desktop backend). It goes in `lwjgl3`.
 
-Code moves from `core` into `engine` piece by piece, when it no longer needs the game services. `games/README.md`
-gives the full layer rules and the reasons for the split.
+Code moves from `core` into `engine` when it no longer needs the game services.
 
 ## Tests
 

@@ -5,9 +5,9 @@ or before you write play checks or hand over a play test.
 
 ## Play test and checks
 
-- **Do not launch the game** (the run scripts, `maverick-desktop:run`, `lost-memories-desktop:run` or a JAR) during
+- **Do not launch the game** (the run scripts, `lwjgl3:run` or a JAR) during
   a branch, also not as a short smoke launch (owner, 2026-11-06: the game windows distract the owner). To check that
-  the code compiles, use Gradle (`./gradlew maverick-desktop:jar lost-memories-desktop:jar` and the tests). To check
+  the code compiles, use Gradle (`./gradlew lwjgl3:jar` and the tests). To check
   that a level or a room loads, use the review before the play test. Launch the game only when the owner asks. Put
   this rule in each subagent brief.
 - **Review before the play test** (owner, 2026-11-06: the owner often runs only some checks, and a skipped check must
@@ -18,14 +18,13 @@ or before you write play checks or hand over a play test.
      launch the game". Use a second agent only when one cannot hold the diff and the checks.
   3. It reviews the diff (bugs, behavior changes that the ticket does not name, the code style) and makes sure that
      **every** play check compiles, launches and runs as written:
-     - the command is valid: the `--level` is a `name` in the `levels` map of the title of the run script
-       (`MaverickLevels`, `LostMemoriesLevels`), the `--room` is a room of the live TMX with a player spawn in it, and
+     - the command is valid: the `--level` is the `name` of a `MaverickLevels` level, the `--room` is a room of the live TMX with a player spawn in it, and
        each other option value (for example `--weapons`) is valid;
      - the level loads: each layer name has a builder or is skipped on purpose, each spawner `name` resolves to a
-       class under the title's `entityPackageRoots`, the required spawn properties are present with the right types,
+       class under `com.megaman.maverick.game.entities`, the required spawn properties are present with the right types,
        object references point to objects that exist, and the rooms have painted `tiles`;
      - the code does not throw at start: new or changed entities get through `init()` and `onSpawn()` with the spawn
-       properties of the map (the `smokeTest` suites cover only `init()`), and new code on the level start path has no
+       properties of the map (the `smokeTest` suite covers only `init()`), and new code on the level start path has no
        missing asset or bad cast;
      - the check can show what it says: the room holds the setup that the check describes, and the result follows
        from the code.
@@ -41,7 +40,7 @@ or before you write play checks or hand over a play test.
   (for example `cd /home/johnlavender/IdeaProjects/Megaman-Maverick/.worktrees/<branch>`), then each full command in
   its own inline code span on its own line, followed by what to look at. The pull request body has the same commands
   with no `cd` (`tickets.md`). Example:
-  - `./run-mega-man-maverick-alpha.sh --level REFACTOR_TEST_029 --room enemy_aim`: `Met` and `SniperJoe` face
+  - `./run-game-alpha.sh --level REFACTOR_TEST_029 --room enemy_aim`: `Met` and `SniperJoe` face
     Megaman on both sides, aim and fire.
 - **A `--room` on every check**, also in real levels, so the owner never plays a level from its start. Several checks
   in one level each get their own `--room`. For a boss, give the room before the boss room (the room that holds the
@@ -60,7 +59,7 @@ or before you write play checks or hand over a play test.
 
 - **Iterate fast; test when the design is final.** While the owner play-tests and changes a moveset or a feel (a
   boss's attacks, timings, motion), each round is: change the production code and hand it back for
-  play. Do not run Gradle (not even `maverick-desktop:jar`): the run scripts (`./gradlew maverick-desktop:run`) compile the change when
+  play. Do not run Gradle (not even `lwjgl3:jar`): the run scripts (`./gradlew lwjgl3:run`) compile the change when
   the owner launches, so a build of your own only adds a wait. Do not write new unit tests, run mutation checks,
   update broken tests or dispatch review agents in these rounds. Small changes are made directly, not through an agent.
   When the owner says the moveset is final, do one pass: tests for the final design, mutation checks, the full
@@ -71,8 +70,8 @@ or before you write play checks or hand over a play test.
   boss change was too slow.)
 
 - **No JAR build during a play test round.** After the play checks are handed over, a fix runs only the unit tests
-  (`engine:test`, `core:test`, and the `test` of the game module), and only when the owner says no game runs from the
-  worktree. Do not run a jar task (`maverick-desktop:jar`, `lost-memories-desktop:jar`):
+  (`engine:test`, `core:test`), and only when the owner says no game runs from the
+  worktree. Do not run a jar task (`lwjgl3:jar`):
   the owner's next launch compiles the change. The full automated checks run once, when the round closes. (Owner,
   2026-11-14, branch `024a`: the play test already covers the JAR build.)
 

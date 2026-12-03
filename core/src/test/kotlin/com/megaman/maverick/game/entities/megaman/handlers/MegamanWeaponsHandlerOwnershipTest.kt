@@ -4,7 +4,6 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
-import com.megaman.maverick.game.levels.MaverickLevelRegistry
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.players.PlayerCharacter
 import com.megaman.maverick.game.state.GameState
@@ -21,7 +20,7 @@ class MegamanWeaponsHandlerOwnershipTest : DescribeSpec({
     lateinit var handler: MegamanWeaponsHandler
 
     beforeEach {
-        state = GameState(MaverickLevelRegistry)
+        state = GameState()
         val services = testServices(gameState = state)
         val megaman = mockk<Megaman>(relaxed = true)
         every { megaman.services } returns services

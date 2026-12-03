@@ -9,7 +9,7 @@ import com.maverick.game.engine.world.container.IWorldContainer
 import com.megaman.maverick.game.entities.decorations.FloatingPoints.FloatingPointsType
 import com.megaman.maverick.game.weapons.WeaponDef
 
-class LevelState(private val levelRegistry: ILevelRegistry) {
+class LevelState {
 
     var currentLevel: LevelDefinition? = null
     var roomsSupplier: (() -> Array<RectangleMapObject>?)? = null
@@ -26,19 +26,13 @@ class LevelState(private val levelRegistry: ILevelRegistry) {
     var weaponsAttained: OrderedSet<WeaponDef<*>>? = null
 
     val isInExtraLevel: Boolean
-        get() {
-            val level = currentLevel ?: return false
-            return levelRegistry.isExtraLevel(level)
-        }
+        get() = currentLevel?.type == LevelType.EXTRA_LEVEL
 
     val isInTestLevel: Boolean
-        get() {
-            val level = currentLevel ?: return false
-            return levelRegistry.isTestLevel(level)
-        }
+        get() = currentLevel?.type == LevelType.TEST_LEVEL
 
     val isInMarioLevel: Boolean
-        get() = levelRegistry.usesMarioRules(currentLevel!!)
+        get() = currentLevel!!.type == LevelType.MARIO_LEVEL
 
     val currentRoom: RectangleMapObject?
         get() = currentRoomSupplier?.invoke()

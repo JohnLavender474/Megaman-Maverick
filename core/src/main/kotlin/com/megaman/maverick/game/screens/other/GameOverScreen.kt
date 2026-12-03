@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.screens.other
 
+import com.megaman.maverick.game.screens.ScreenEnum
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.common.extensions.getTextureAtlas
@@ -82,7 +83,7 @@ class GameOverScreen(private val game: MegamanMaverickGame): BaseScreen(), Initi
         }
 
         if (game.players.menuInput.isJustReleased(MegaControllerButton.START))
-            game.setCurrentScreen(game.params.title.screenAfterGameOver)
+            game.setCurrentScreen(ScreenEnum.SAVE_GAME_SCREEN.name)
     }
 
     override fun draw(drawer: Batch) {

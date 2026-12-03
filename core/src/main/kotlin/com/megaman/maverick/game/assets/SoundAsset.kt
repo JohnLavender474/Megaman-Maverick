@@ -7,10 +7,10 @@ const val SOUND_ASSET_PREFIX = "sounds/"
 
 enum class SoundAsset(
     src: String,
-    override val seconds: Float,
-    override val defaultAllowOverlap: Boolean = false,
-    override val volume: Float = 1f
-) : ISoundAsset {
+    val seconds: Float,
+    val defaultAllowOverlap: Boolean = false,
+    val volume: Float = 1f
+) : IAsset {
     LIFE_SOUND("1up.ogg", 1f),
     DINK_SOUND("dink.ogg", 0.05f),
     ERROR_SOUND("error.ogg", 0.3f),
