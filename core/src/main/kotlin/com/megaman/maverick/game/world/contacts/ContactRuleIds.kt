@@ -24,6 +24,7 @@ object ContactRuleIds {
     const val HEAD_BLOCK = "head-block"
     const val HEAD_FEET = "head-feet"
     const val WATER = "water"
+    const val LAVA = "lava"
     const val HEAD_LADDER = "head-ladder"
     const val FEET_LADDER = "feet-ladder"
     const val BODY_FORCE = "body-force"

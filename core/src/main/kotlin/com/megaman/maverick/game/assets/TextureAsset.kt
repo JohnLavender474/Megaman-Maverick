@@ -65,6 +65,7 @@ enum class TextureAsset(src: String) : IAsset {
     BOSSES_3("Bosses3.txt"),
     BOSSES_4("Bosses4.txt"),
     MECHA_DRAGON("MechaDragon.txt"),
+    MECHA_DRAGON_2("MechaDragon2.txt"),
     TIMBER_WALKER("TimberWalker.txt"),
     WILY_FINAL_BOSS("WilyFinalBoss.txt"),
     TIMBER_WOMAN("TimberWoman.txt"),

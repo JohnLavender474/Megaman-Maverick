@@ -1,5 +1,5 @@
 MechaDragon.png
-size: 900, 1446
+size: 1800, 1528
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
@@ -10,16 +10,37 @@ MechaDragon/charge_fire
   orig: 256, 432
   offset: 0, 0
   index: -1
-MechaDragon/charge_roar
+MechaDragon/charge_fire_hurt
   rotate: false
   xy: 259, 1
   size: 256, 432
   orig: 256, 432
   offset: 0, 0
   index: -1
-MechaDragon/charging
+MechaDragon/charge_roar
   rotate: false
   xy: 517, 1
+  size: 256, 432
+  orig: 256, 432
+  offset: 0, 0
+  index: -1
+MechaDragon/charge_roar_hurt
+  rotate: false
+  xy: 775, 1
+  size: 256, 432
+  orig: 256, 432
+  offset: 0, 0
+  index: -1
+MechaDragon/charging
+  rotate: false
+  xy: 1033, 1
+  size: 256, 432
+  orig: 256, 432
+  offset: 0, 0
+  index: -1
+MechaDragon/charging_hurt
+  rotate: false
+  xy: 1291, 1
   size: 256, 432
   orig: 256, 432
   offset: 0, 0
@@ -31,9 +52,23 @@ MechaDragon/defeated
   orig: 256, 288
   offset: 0, 0
   index: -1
-MechaDragon/fire1
+MechaDragon/defeated_hurt
   rotate: false
   xy: 259, 435
+  size: 256, 288
+  orig: 256, 288
+  offset: 0, 0
+  index: -1
+MechaDragon/fire1
+  rotate: false
+  xy: 517, 435
+  size: 640, 288
+  orig: 640, 288
+  offset: 0, 0
+  index: -1
+MechaDragon/fire1_hurt
+  rotate: false
+  xy: 1159, 435
   size: 640, 288
   orig: 640, 288
   offset: 0, 0
@@ -45,65 +80,156 @@ MechaDragon/fire2
   orig: 256, 432
   offset: 0, 0
   index: -1
+MechaDragon/fire2_hurt
+  rotate: false
+  xy: 259, 725
+  size: 256, 432
+  orig: 256, 432
+  offset: 0, 0
+  index: -1
 MechaDragon/fly
   rotate: false
-  xy: 517, 1
+  xy: 1033, 1
+  size: 256, 432
+  orig: 256, 432
+  offset: 0, 0
+  index: -1
+MechaDragon/fly_hurt
+  rotate: false
+  xy: 1291, 1
   size: 256, 432
   orig: 256, 432
   offset: 0, 0
   index: -1
 MechaDragon/frozen
   rotate: false
-  xy: 259, 725
+  xy: 517, 725
   size: 128, 144
   orig: 128, 144
   offset: 0, 0
   index: -1
 MechaDragon/init
   rotate: false
-  xy: 389, 725
+  xy: 647, 725
   size: 128, 144
   orig: 128, 144
   offset: 0, 0
   index: -1
+MechaDragon/init_hurt
+  rotate: false
+  xy: 777, 725
+  size: 128, 144
+  orig: 128, 144
+  offset: 0, 0
+  index: -1
+MechaDragon/pant
+  rotate: false
+  xy: 907, 725
+  size: 256, 432
+  orig: 256, 432
+  offset: 0, 0
+  index: -1
+MechaDragon/pant_hurt
+  rotate: false
+  xy: 1165, 725
+  size: 256, 432
+  orig: 256, 432
+  offset: 0, 0
+  index: -1
+MechaDragon/snort
+  rotate: false
+  xy: 1423, 725
+  size: 80, 16
+  orig: 80, 16
+  offset: 0, 0
+  index: -1
 MechaDragon/turning
   rotate: false
-  xy: 519, 725
+  xy: 1505, 725
   size: 128, 720
   orig: 128, 720
   offset: 0, 0
   index: -1
+MechaDragon/turning_hurt
+  rotate: false
+  xy: 1635, 725
+  size: 128, 720
+  orig: 128, 720
+  offset: 0, 0
+  index: -1
+MechaDragonFx/core_blast
+  rotate: false
+  xy: 1, 1447
+  size: 720, 80
+  orig: 720, 80
+  offset: 0, 0
+  index: -1
+MechaDragonFx/fire_burst
+  rotate: false
+  xy: 723, 1447
+  size: 144, 24
+  orig: 144, 24
+  offset: 0, 0
+  index: -1
+MechaDragonFx/smoke_a
+  rotate: false
+  xy: 869, 1447
+  size: 192, 24
+  orig: 192, 24
+  offset: 0, 0
+  index: -1
+MechaDragonFx/smoke_b
+  rotate: false
+  xy: 1063, 1447
+  size: 168, 24
+  orig: 168, 24
+  offset: 0, 0
+  index: -1
+MechaDragonFx/smoke_c
+  rotate: false
+  xy: 1233, 1447
+  size: 216, 24
+  orig: 216, 24
+  offset: 0, 0
+  index: -1
+MechaDragonFx/smoke_d
+  rotate: false
+  xy: 1451, 1447
+  size: 144, 24
+  orig: 144, 24
+  offset: 0, 0
+  index: -1
 SpitFireball/000
   rotate: false
-  xy: 649, 725
+  xy: 1597, 1447
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 SpitFireball/011
   rotate: false
-  xy: 683, 725
+  xy: 1631, 1447
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 SpitFireball/022
   rotate: false
-  xy: 717, 725
+  xy: 1665, 1447
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 SpitFireball/033
   rotate: false
-  xy: 751, 725
+  xy: 1699, 1447
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 SpitFireball/045
   rotate: false
-  xy: 785, 725
+  xy: 1733, 1447
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
