@@ -57,8 +57,6 @@ class SpikeTooth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
         const val HEIGHT = 0.5f
 
         private const val GRAVITY = -22.5f
-        private const val GROUND_GRAVITY = -1.5f
-
         private val PROJECTILES = objectSetOf(ChargedShot.TAG)
 
         private val SHARDS = arrayOf("$TAG/shard1", "$TAG/shard2", "$TAG/shard3")
@@ -124,7 +122,9 @@ class SpikeTooth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
 
         val feetFixture =
             Fixture(body, FixtureType.FEET, GameRectangle().setSize(0.2f * ConstVals.PPM, 0.1f * ConstVals.PPM))
-        feetFixture.setReceiver(Receivers.HIT_BY_BLOCK, ProcessState.BEGIN) { _, _ ->
+        feetFixture.setReceiver(Receivers.HIT_BY_BLOCK, ProcessState.BEGIN) { block, _ ->
+            body.setY(block.body.getMaxY())
+            body.physics.velocity.y = 0f
             requestToPlaySound(SoundAsset.CRASH_BOMBER_SOUND, false)
         }
         feetFixture.bodyAttachmentPosition = Position.BOTTOM_CENTER
@@ -133,8 +133,10 @@ class SpikeTooth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
         debugShapes.add { feetFixture }
 
         body.preProcess.put(ConstKeys.DEFAULT) {
-            body.physics.gravity.y =
-                (if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY) * ConstVals.PPM
+            if (body.isSensing(BodySense.FEET_ON_GROUND)) {
+                body.physics.gravity.y = 0f
+                body.physics.velocity.y = 0f
+            } else body.physics.gravity.y = GRAVITY * ConstVals.PPM
         }
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))

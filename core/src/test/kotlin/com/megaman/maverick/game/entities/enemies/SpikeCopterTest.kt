@@ -11,6 +11,8 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.decorations.FallingPiece
 import com.megaman.maverick.game.entities.hazards.SpikeTooth
 import com.megaman.maverick.game.state.Performance
+import com.megaman.maverick.game.world.body.BodySense
+import com.megaman.maverick.game.world.body.isSensing
 import com.megaman.maverick.game.utils.extensions.getCenter
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -188,6 +190,31 @@ class SpikeCopterTest : DescribeSpec({
             sorted[1].body.getY() shouldBe (MET_PPM plusOrMinus 0.001f)
             sorted[2].body.getY() shouldBe (-3f * MET_PPM plusOrMinus 0.001f)
             sorted[3].body.getY() shouldBe (-3f * MET_PPM plusOrMinus 0.001f)
+        }
+
+        it("rests flush and still for 30 s from the first grounded step, with no sink, slide or hover") {
+            rig.block(-30f, 0f, 90f, 1f)
+            rig.placePlayer(40f, 1f)
+            val copter = copter(5f * GRID + GRID / 2f, 8f * MET_PPM)
+            stepUntilTeeth(1f / 60f, 1.5f)
+            copter.destroy()
+            val lefts = teeth().sortedBy { it.body.getX() }.map { it.body.getX() }
+            var time = 0f
+            while (time < 30f) {
+                rig.tick()
+                time += 1f / 60f
+                val sorted = teeth().sortedBy { it.body.getX() }
+                withClue("at $time s") {
+                    sorted.size shouldBe 4
+                    for (index in 0 until 4) {
+                        val tooth = sorted[index]
+                        tooth.body.getX() shouldBe lefts[index]
+                        if (tooth.body.isSensing(BodySense.FEET_ON_GROUND))
+                            tooth.body.getY() shouldBe (MET_PPM plusOrMinus 0.0001f)
+                    }
+                }
+            }
+            teeth().all { it.body.isSensing(BodySense.FEET_ON_GROUND) } shouldBe true
         }
 
         it("lets a charged shot pass through all 4 teeth, and each tooth breaks into 3 shards") {
