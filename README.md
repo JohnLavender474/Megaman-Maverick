@@ -227,7 +227,7 @@ comprehensive listing of the credits for the artwork used in this game.
 - Inferno Dragon and its fireball
   - Original by [Ansimuz](https://ansimuz.itch.io/mega-bot)
   - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
-- Inferno Dragon damage effects (steam, smoke and sparks)
+- Inferno Dragon damage effects (snort smoke, death fire and debris)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Moon Head
   - Original by [oldlavygenes](https://www.deviantart.com/oldlavygenes474/art/MoonHead-Miniboss-Megaman-Maverick-1090151707)

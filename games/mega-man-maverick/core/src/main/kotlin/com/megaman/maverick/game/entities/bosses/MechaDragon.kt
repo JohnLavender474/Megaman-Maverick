@@ -36,8 +36,10 @@ import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
+import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
+import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.state.EnumStateMachineBuilder
 import com.maverick.game.engine.state.StateMachine
 import com.maverick.game.engine.updatables.UpdatablesComponent
@@ -53,6 +55,7 @@ import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.damage.dmgNeg
 import com.megaman.maverick.game.difficulty.DifficultyMode
+import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.OrbAim
@@ -60,6 +63,8 @@ import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.IFreezableEntity
 import com.megaman.maverick.game.entities.contracts.IFreezerEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
+import com.megaman.maverick.game.entities.decorations.MechaDragonDebris
+import com.megaman.maverick.game.entities.decorations.MechaDragonDebrisSpec
 import com.megaman.maverick.game.entities.decorations.MechaDragonFx
 import com.megaman.maverick.game.entities.decorations.MechaDragonFxKind
 import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
@@ -78,7 +83,7 @@ import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getPositionPoint
 
-class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEntity, IAnimatedEntity, IFaceable {
+class MechaDragon(services: MegaServices) : AbstractBoss(services, defeatDur = DEFEAT_DUR), IFreezableEntity, IAnimatedEntity, IFaceable {
 
     companion object {
         const val TAG = "MechaDragon"
@@ -125,29 +130,70 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         private const val FIRE_MAX_DELAY_HARD = 0.5f
         private const val FIRE_SPEED = 10f
         private const val FIRE_ANGLE_DELTA = 75f
+        private const val VOLLEY_MIN_ANGLE_GAP = 18f
 
         private const val AIM_LEAD_TIME = 1f
 
-        private const val STEAM_GAP = 0.2f
-        private const val STEAM_RISE_SPEED = 1.5f
-        private const val SNORT_RELEASE_FRAME = 1
         private const val CHARGE_FRAME_DUR = 0.07f
-
-        private const val SPARK_MIN_COUNT = 2
-        private const val SPARK_MAX_COUNT = 4
-        private const val SPARK_SPREAD = 1.5f
-        private const val SPARK_MIN_SPEED = 4f
-        private const val SPARK_MAX_SPEED = 8f
 
         private const val PANIC_DIP_DEPTH = 0.25f
         private const val PANIC_DIP_PERIOD = 1f
 
-        private val steamOffsets = gdxArrayOf(Vector2(3.25f, 0.875f), Vector2(-0.5f, 0.625f), Vector2(-0.625f, -1.5f))
-        private val smokeOffset = Vector2(3.25f, 0.5f)
-        private val smokeBackOffset = Vector2(3.4375f, 0.75f)
-        private val snortBursts = gdxArrayOf(Vector2(9f, 1f), Vector2(5.5f, 4.5f), Vector2(4f, -0.5f))
-        private val snortBackBursts = gdxArrayOf(Vector2(7f, 2.5f), Vector2(3.5f, 5f))
-        private val snortKeys = gdxArrayOf("charging_panic", "charge_fire_panic")
+        private const val SNORT_SPRITE = "snort"
+        private const val SNORT_CELLS = 5
+        private const val SNORT_CELL_SIZE = 16
+        private const val SNORT_CELL_DUR = 0.08f
+        private const val SNORT_RELEASE_CELL = 2
+        private const val SNORT_SPRITE_SIZE = 1f
+        private const val SNORT_SPRITE_CENTER_X = 3.5f
+        private const val SNORT_SPRITE_CENTER_Y = 0.75f
+
+        private class Snort(val near: Vector2, val far: Vector2, val headOffsetY: Float)
+
+        private val snortBursts = gdxArrayOf(Vector2(9f, 1f))
+        private val snortBackBursts = gdxArrayOf(Vector2(5.5f, 4.5f))
+        private val levelHeadSnort = Snort(near = Vector2(3.25f, 0.5f), far = Vector2(3.4375f, 0.75f), headOffsetY = 0f)
+        private val lowHeadSnort =
+            Snort(near = Vector2(3.25f, 0.375f), far = Vector2(3.4375f, 0.625f), headOffsetY = -0.125f)
+        private val snorts = objectMapOf(
+            "fly" pairTo levelHeadSnort,
+            "pant" pairTo lowHeadSnort,
+            "fire1" pairTo levelHeadSnort,
+            "fire2" pairTo levelHeadSnort,
+            "charging" pairTo levelHeadSnort,
+            "charge_fire" pairTo levelHeadSnort,
+            "charge_roar" pairTo levelHeadSnort
+        )
+        private val snortPeriods = objectMapOf(
+            MechaDragonDamageStage.NONE pairTo 2.4f,
+            MechaDragonDamageStage.HURT pairTo 1.8f,
+            MechaDragonDamageStage.PANIC pairTo 1.2f
+        )
+        private val snortCells = Array<TextureRegion>()
+
+        private const val DYING_DUR = 1.2f
+        private const val BLOW_APART_DUR = 1.3f
+        private const val DEFEAT_END_HOLD_DUR = 0.5f
+        private const val DEFEAT_DUR = DYING_DUR + BLOW_APART_DUR + DEFEAT_END_HOLD_DUR
+        private const val DYING_SHAKE_X = 0.0625f
+        private const val DYING_SHAKE_INTERVAL = 0.05f
+        private const val FIRE_BURST_INTERVAL = 0.15f
+        private const val BLAST_SHAKE_DUR = 0.5f
+        private const val BLAST_FIRE_BURSTS = 6
+        private const val BLAST_FIRE_BURST_SPEED = 9f
+        private const val BLAST_SHAKE_INTERVAL = 0.1f
+        private const val BLAST_SHAKE_X = 0.001f
+        private const val BLAST_SHAKE_Y = 0.005f
+
+        private const val ART_FRAME_WIDTH = 128f
+        private const val ART_FRAME_HEIGHT = 144f
+        private const val GAME_PX_PER_ART_PX = 2f
+
+        private val defeatedWoundArtPoints = gdxArrayOf(
+            Vector2(85f, 101f), Vector2(30f, 50f), Vector2(76f, 68f), Vector2(63f, 105f), Vector2(86f, 86f),
+            Vector2(60f, 28f)
+        )
+        private val defeatedCoreArtPoint = Vector2(84f, 84f)
 
         // TODO: take the aim mix from a shared lead-aim helper when one exists (item 158)
         private val volleyAims = gdxArrayOf(OrbAim.CURRENT, OrbAim.LEAD, OrbAim.NEAR)
@@ -173,7 +219,6 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
             baseWingUpFrames.forEach { entry ->
                 MechaDragonDamageStage.entries.forEach { stage -> map.put(entry.key + stage.keySuffix, entry.value) }
             }
-            snortKeys.forEach { key -> map.put(key, gdxArrayOf(0, 3, 6, 9)) }
         }
 
         private val animDefs = orderedMapOf(
@@ -189,7 +234,6 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
             "defeated" pairTo AnimationDef(2, 2, 0.1f, true),
             "frozen" pairTo AnimationDef(),
         )
-        private val snortStripDef = AnimationDef(6, 2, CHARGE_FRAME_DUR, true)
         private val untintedKeys = objectSetOf("frozen")
         private val stagedKeys = ObjectMap<String, Array<String>>().also { map ->
             animDefs.keys().forEach { baseKey ->
@@ -258,6 +302,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
     private val min = Vector2()
     private val max = Vector2()
     private val arena = GameRectangle()
+    private val volleyAngles = FloatArray(3)
     private val randomRange: (Float, Float) -> Float = { from, to -> services.random.nextFloat(from, to) }
 
     private val roomCenter = Vector2()
@@ -280,10 +325,16 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
     private val damageStage: MechaDragonDamageStage
         get() = MechaDragonDamageStage.of(getHealthRatio())
 
-    private val steamTimer = Timer(STEAM_GAP)
-    private var steamIndex = 0
+    private var snortDelay = 0f
+    private var snorting = false
+    private var snortElapsed = 0f
     private var snortReleased = false
+    private var snortHeadOffsetY = 0f
     private var panicDipTime = 0f
+
+    private var blastDone = false
+    private val fireBurstDelay = Timer(FIRE_BURST_INTERVAL)
+    private var fireBurstIndex = 0
 
     private val blockIds = OrderedSet<Int>()
 
@@ -296,6 +347,11 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
                 val stageAtlas = if (stage == MechaDragonDamageStage.PANIC) panicAtlas else atlas
                 regions.put(key, stageAtlas.findRegion("$TAG/$key"))
             }
+            val snortRegion = atlas.findRegion("$TAG/$SNORT_SPRITE")
+                ?: throw IllegalStateException("$TAG: missing region $TAG/$SNORT_SPRITE")
+            for (i in 0 until SNORT_CELLS) snortCells.add(
+                TextureRegion(snortRegion, i * SNORT_CELL_SIZE, 0, SNORT_CELL_SIZE, SNORT_CELL_SIZE)
+            )
         }
         if (stateTimers.isEmpty) stateTimers.putAll(
             MechaDragonState.INIT pairTo Timer(INIT_DUR),
@@ -358,10 +414,15 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         chargeChance = 0
         endChargeDelay.reset()
         panic = false
-        steamTimer.reset()
-        steamIndex = 0
+        snortDelay = 0f
+        snorting = false
+        snortElapsed = 0f
         snortReleased = false
+        snortHeadOffsetY = 0f
         panicDipTime = 0f
+        blastDone = false
+        fireBurstDelay.reset()
+        fireBurstIndex = 0
 
         val fireDur: Float
         val fireTime: Float
@@ -434,12 +495,14 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         updatablesComponent.add { delta ->
             if (defeated) {
                 body.physics.velocity.setZero()
-                explodeOnDefeat(delta)
+                snorting = false
+                updateDefeat(delta)
                 return@add
             }
 
             if (frozen) {
                 body.physics.velocity.setZero()
+                snorting = false
 
                 frozenTimer.update(delta)
                 if (frozenTimer.isJustFinished()) {
@@ -458,7 +521,7 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
                 requestToPlaySound(SoundAsset.MM2_MECHA_DRAGON_SOUND, false)
             }
 
-            updateDamageFx(delta)
+            updateSnort(delta)
 
             when (currentState) {
                 MechaDragonState.INIT -> {
@@ -709,9 +772,24 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
                 center.x - SPRITE_WIDTH * ConstVals.PPM / 2f,
                 center.y - SPRITE_BOTTOM_BELOW_CENTER * ConstVals.PPM
             )
-            sprite.hidden = damageBlink && !frozen
+            if (defeated) sprite.translateX(dyingShakeX())
+            sprite.hidden = if (defeated) blastDone || damageBlink else damageBlink && !frozen
             sprite.setFlip(isFacing(Facing.LEFT), false)
-            sprite.setAlpha(if (defeated) 1f - defeatTimer.getRatio() else 1f)
+        }
+        .sprite(
+            SNORT_SPRITE, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 2))
+                .also { sprite -> sprite.setSize(SNORT_SPRITE_SIZE * ConstVals.PPM) }
+        )
+        .preProcess { _, sprite ->
+            sprite.hidden = !snorting || damageBlink
+            if (sprite.hidden) return@preProcess
+            sprite.setRegion(snortCells[minOf(snortCell(), SNORT_CELLS - 1)])
+            val center = body.getCenter()
+            sprite.setCenter(
+                center.x + SNORT_SPRITE_CENTER_X * ConstVals.PPM * facing.value,
+                center.y + (SNORT_SPRITE_CENTER_Y + snortHeadOffsetY) * ConstVals.PPM
+            )
+            sprite.setFlip(isFacing(Facing.LEFT), false)
         }
         .build()
 
@@ -738,10 +816,15 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
                     }
                     stagedKeys[baseKey][damageStage.ordinal]
                 }
+                .setOnChangeKeyListener { animator, previous, next ->
+                    if (previous != null && next != null && baseKeyOf(previous) == baseKeyOf(next)) {
+                        val time = animator.animations[previous].getCurrentTime()
+                        animator.animations[next].setCurrentTime(time)
+                    }
+                }
                 .applyToAnimations { animations ->
                     forEachAnimationKey { baseKey, key, _ ->
-                        val def = if (snortKeys.contains(key, false)) snortStripDef else animDefs[baseKey]
-                        val (rows, cols, durations, loop) = def
+                        val (rows, cols, durations, loop) = animDefs[baseKey]
                         try {
                             animations.put(key, Animation(regions[key], rows, cols, durations, loop))
                         } catch (e: Exception) {
@@ -752,6 +835,11 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
                 .build()
         )
         .build()
+
+    private fun baseKeyOf(key: String): String {
+        val stage = MechaDragonDamageStage.entries.firstOrNull { it.keySuffix.isNotEmpty() && key.endsWith(it.keySuffix) }
+        return if (stage == null) key else key.removeSuffix(stage.keySuffix)
+    }
 
     private fun buildStateMachine() = EnumStateMachineBuilder
         .create<MechaDragonState>()
@@ -835,58 +923,141 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         }
     }
 
-    private fun updateDamageFx(delta: Float) {
-        val stage = damageStage
-        if (stage == MechaDragonDamageStage.NONE) return
-
-        steamTimer.update(delta)
-        if (steamTimer.isFinished()) {
-            val trajectory = GameObjectPools.fetch(Vector2::class).set(0f, STEAM_RISE_SPEED * ConstVals.PPM)
-            MechaDragonFx.spawn(MechaDragonFxKind.STEAM, fxPoint(steamOffsets[steamIndex]), trajectory)
-            steamIndex = (steamIndex + 1) % steamOffsets.size
-            steamTimer.reset()
+    private fun updateSnort(delta: Float) {
+        snortDelay += delta
+        val snort = currentSnort()
+        if (snort == null) {
+            snorting = false
+            return
         }
-
-        if (stage != MechaDragonDamageStage.PANIC) return
-
-        val atReleaseFrame = isSnortReleaseFrame()
-        if (atReleaseFrame && !snortReleased) {
-            spawnSnort(MechaDragonFxKind.SMOKE_BACK, smokeBackOffset, snortBackBursts)
-            spawnSnort(MechaDragonFxKind.SMOKE, smokeOffset, snortBursts)
+        snortHeadOffsetY = snort.headOffsetY
+        if (!snorting && snortDelay >= snortPeriods[damageStage]) {
+            snorting = true
+            snortReleased = false
+            snortElapsed = 0f
+            snortDelay = 0f
         }
-        snortReleased = atReleaseFrame
+        if (!snorting) return
+
+        snortElapsed += delta
+        if (!snortReleased && snortCell() >= SNORT_RELEASE_CELL) {
+            snortReleased = true
+            val firstStrip = services.random.nextInt(0, MechaDragonFxKind.SMOKE.strips.size - 1)
+            spawnSnort(MechaDragonFxKind.SMOKE_BACK, snort.far, snortBackBursts, firstStrip)
+            spawnSnort(MechaDragonFxKind.SMOKE, snort.near, snortBursts, firstStrip + snortBackBursts.size)
+        }
+        if (snortCell() >= SNORT_CELLS) snorting = false
     }
 
-    private fun spawnSnort(kind: MechaDragonFxKind, offset: Vector2, bursts: Array<Vector2>) = bursts.forEach { burst ->
-        val trajectory = GameObjectPools.fetch(Vector2::class).set(body.physics.velocity).add(
-            burst.x * ConstVals.PPM * facing.value,
-            burst.y * ConstVals.PPM
+    private fun snortCell() = (snortElapsed / SNORT_CELL_DUR).toInt()
+
+    private fun spawnSnort(kind: MechaDragonFxKind, offset: Vector2, bursts: Array<Vector2>, firstStrip: Int) {
+        for (i in 0 until bursts.size) {
+            val burst = bursts[i]
+            val trajectory = GameObjectPools.fetch(Vector2::class).set(
+                burst.x * ConstVals.PPM * facing.value,
+                burst.y * ConstVals.PPM
+            )
+            MechaDragonFx.spawn(
+                kind = kind,
+                position = fxPoint(offset),
+                trajectory = trajectory,
+                follow = this,
+                strip = (firstStrip + i) % kind.strips.size,
+                flipX = isFacing(Facing.LEFT)
+            )
+        }
+    }
+
+    private fun currentSnort(): Snort? {
+        val animator = animators[TAG] as Animator? ?: return null
+        val key = animator.currentKey ?: return null
+        return snorts[baseKeyOf(key)]
+    }
+
+    override fun triggerDefeat() {
+        super.triggerDefeat()
+        blastDone = false
+        fireBurstDelay.reset()
+        fireBurstIndex = 0
+    }
+
+    private fun updateDefeat(delta: Float) {
+        if (blastDone) return
+        if (defeatTimer.time >= DYING_DUR) {
+            startBlast()
+            return
+        }
+        fireBurstDelay.update(delta)
+        if (fireBurstDelay.isFinished()) {
+            fireBurstDelay.reset()
+            val point = defeatedWoundArtPoints[fireBurstIndex % defeatedWoundArtPoints.size]
+            fireBurstIndex++
+            MechaDragonFx.spawn(
+                kind = MechaDragonFxKind.FIRE_BURST,
+                position = artPoint(point),
+                trajectory = Vector2.Zero,
+                follow = this
+            )
+            requestToPlaySound(SoundAsset.EXPLOSION_2_SOUND, false)
+        }
+    }
+
+    private fun startBlast() {
+        blastDone = true
+        services.events.submitEvent(
+            Event(
+                EventType.SHAKE_CAM, props(
+                    ConstKeys.DURATION pairTo BLAST_SHAKE_DUR,
+                    ConstKeys.INTERVAL pairTo BLAST_SHAKE_INTERVAL,
+                    ConstKeys.X pairTo BLAST_SHAKE_X * ConstVals.PPM,
+                    ConstKeys.Y pairTo BLAST_SHAKE_Y * ConstVals.PPM
+                )
+            )
         )
-        MechaDragonFx.spawn(kind, fxPoint(offset), trajectory)
-    }
-
-    private fun isSnortReleaseFrame(): Boolean {
-        val animator = animators[TAG] as Animator? ?: return false
-        val key = animator.currentKey ?: return false
-        val animation = animator.currentAnimation ?: return false
-        return snortKeys.contains(key, false) && animation.getIndex() == SNORT_RELEASE_FRAME
-    }
-
-    override fun spawnDefeatExplosion() {
-        super.spawnDefeatExplosion()
-        val count = services.random.nextInt(SPARK_MIN_COUNT, SPARK_MAX_COUNT)
-        for (i in 0 until count) {
+        requestToPlaySound(SoundAsset.EXPLOSION_2_SOUND, false)
+        requestToPlaySound(SoundAsset.QUAKE_SOUND, false)
+        MechaDragonFx.spawn(
+            kind = MechaDragonFxKind.CORE_BLAST,
+            position = artPoint(defeatedCoreArtPoint),
+            trajectory = Vector2.Zero
+        )
+        for (i in 0 until BLAST_FIRE_BURSTS) {
             val trajectory = GameObjectPools.fetch(Vector2::class)
-                .set(services.random.nextFloat(SPARK_MIN_SPEED, SPARK_MAX_SPEED) * ConstVals.PPM, 0f)
-                .rotateDeg(services.random.nextFloat(0f, 360f))
-            MechaDragonFx.spawn(MechaDragonFxKind.SPARK, randomPointNearCenter(SPARK_SPREAD), trajectory)
+                .set(BLAST_FIRE_BURST_SPEED * ConstVals.PPM, 0f)
+                .rotateDeg((i + 0.5f) * 360f / BLAST_FIRE_BURSTS)
+            MechaDragonFx.spawn(
+                kind = MechaDragonFxKind.FIRE_BURST,
+                position = artPoint(defeatedCoreArtPoint),
+                trajectory = trajectory
+            )
+        }
+        val flip = isFacing(Facing.LEFT)
+        for (index in 0 until MechaDragonDebrisSpec.ALL.size) {
+            val spec = MechaDragonDebrisSpec.ALL[index]
+            val position = artPoint(GameObjectPools.fetch(Vector2::class).set(spec.artX, spec.artY))
+            val trajectory = GameObjectPools.fetch(Vector2::class)
+                .set(spec.velocityX * facing.value * ConstVals.PPM, spec.velocityY * ConstVals.PPM)
+            MegaEntityFactory.fetch(MechaDragonDebris::class)!!.spawn(
+                props(
+                    ConstKeys.INDEX pairTo index,
+                    ConstKeys.POSITION pairTo position,
+                    ConstKeys.TRAJECTORY pairTo trajectory,
+                    ConstKeys.FLIP pairTo flip
+                )
+            )
         }
     }
 
-    private fun randomPointNearCenter(spread: Float) = body.getCenter().add(
-        services.random.nextFloat(-spread, spread) * ConstVals.PPM,
-        services.random.nextFloat(-spread, spread) * ConstVals.PPM
+    private fun artPoint(artPoint: Vector2) = body.getCenter().add(
+        (artPoint.x - ART_FRAME_WIDTH / 2f) * GAME_PX_PER_ART_PX * facing.value,
+        (ART_FRAME_HEIGHT - artPoint.y) * GAME_PX_PER_ART_PX - SPRITE_BOTTOM_BELOW_CENTER * ConstVals.PPM
     )
+
+    private fun dyingShakeX(): Float {
+        val step = (defeatTimer.time / DYING_SHAKE_INTERVAL).toInt()
+        return (if (step % 2 == 0) DYING_SHAKE_X else -DYING_SHAKE_X) * ConstVals.PPM
+    }
 
     private fun fxPoint(offset: Vector2) = body.getCenter().add(
         offset.x * ConstVals.PPM * facing.value,
@@ -920,8 +1091,8 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
             MechaDragonDamageStage.PANIC -> 3
         }
 
+        val spawn = body.getCenter().add(3f * ConstVals.PPM * facing.value, 0f)
         for (i in 0 until fireballsToLaunch) {
-            val spawn = body.getCenter().add(3f * ConstVals.PPM * facing.value, 0f)
             val aim = volleyAims[i]
             val target = OrbAim.point(
                 aim,
@@ -933,8 +1104,33 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
                 GameObjectPools.fetch(Vector2::class)
             )
             GameLogger.debug(TAG, "spitFireballs(): aim=$aim, target=$target")
-            spitFireballAt(spawn, target)
+            volleyAngles[i] = aimAngle(spawn, target)
         }
+        spreadVolleyAngles(fireballsToLaunch)
+        for (i in 0 until fireballsToLaunch) spitFireballAtAngle(spawn, volleyAngles[i])
+    }
+
+    private fun spreadVolleyAngles(count: Int) {
+        if (count < 2) return
+        volleyAngles.sort(0, count)
+        val mean = volleyMeanAngle(count)
+        for (i in 1 until count) {
+            val min = volleyAngles[i - 1] + VOLLEY_MIN_ANGLE_GAP
+            if (volleyAngles[i] < min) volleyAngles[i] = min
+        }
+        val sideAngle = sideAngle()
+        val shift = MathUtils.clamp(
+            mean - volleyMeanAngle(count),
+            sideAngle - FIRE_ANGLE_DELTA - volleyAngles[0],
+            sideAngle + FIRE_ANGLE_DELTA - volleyAngles[count - 1]
+        )
+        for (i in 0 until count) volleyAngles[i] += shift
+    }
+
+    private fun volleyMeanAngle(count: Int): Float {
+        var sum = 0f
+        for (i in 0 until count) sum += volleyAngles[i]
+        return sum / count
     }
 
     private fun spitChargeFireball() {
@@ -945,21 +1141,25 @@ class MechaDragon(services: MegaServices) : AbstractBoss(services), IFreezableEn
         spitFireballAt(spawn, targetPlayer.body.getCenter())
     }
 
-    private fun spitFireballAt(spawn: Vector2, target: Vector2) {
-        val sideAngle = if (facing == Facing.LEFT) 90f else 270f
+    private fun sideAngle() = if (facing == Facing.LEFT) 90f else 270f
 
+    private fun aimAngle(spawn: Vector2, target: Vector2): Float {
+        val sideAngle = sideAngle()
         var targetAngle = GameObjectPools.fetch(Vector2::class).set(target).sub(spawn).nor().angleDeg() - 90f
         if (targetAngle < 0f) targetAngle += 360f
+        return MathUtils.clamp(targetAngle, sideAngle - FIRE_ANGLE_DELTA, sideAngle + FIRE_ANGLE_DELTA)
+    }
 
-        val angle = MathUtils.clamp(targetAngle, sideAngle - FIRE_ANGLE_DELTA, sideAngle + FIRE_ANGLE_DELTA)
+    private fun spitFireballAt(spawn: Vector2, target: Vector2) = spitFireballAtAngle(spawn, aimAngle(spawn, target))
 
+    private fun spitFireballAtAngle(spawn: Vector2, angle: Float) {
         val trajectory = GameObjectPools.fetch(Vector2::class)
             .set(0f, FIRE_SPEED * ConstVals.PPM)
             .rotateDeg(angle)
 
         GameLogger.debug(
             TAG,
-            "spitFireballAt(): spawn=$spawn, targetAngle=$targetAngle, angle=$angle, trajectory=$trajectory"
+            "spitFireballAtAngle(): spawn=$spawn, angle=$angle, trajectory=$trajectory"
         )
 
         val fireball = MegaEntityFactory.fetch(SpitFireball::class)!!

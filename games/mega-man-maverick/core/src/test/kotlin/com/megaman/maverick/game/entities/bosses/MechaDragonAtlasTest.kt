@@ -1,6 +1,8 @@
 package com.megaman.maverick.game.entities.bosses
 
 import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.entities.decorations.MechaDragonDebris
+import com.megaman.maverick.game.entities.decorations.MechaDragonDebrisSpec
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
@@ -35,14 +37,16 @@ private val UNTINTED = setOf("frozen")
 
 private val HURT_STRIPS = STRIPS.filterKeys { it !in UNTINTED }.mapKeys { "${it.key}_hurt" }
 
-private val SNORT_STRIP = Strip(6, 2, WIDTH, AIR)
+private val PANIC_STRIPS = STRIPS.filterKeys { it !in UNTINTED }.mapKeys { "${it.key}_panic" }
 
-private val PANIC_STRIPS = STRIPS.filterKeys { it !in UNTINTED }.mapKeys { "${it.key}_panic" } +
-    mapOf("charging_panic" to SNORT_STRIP, "charge_fire_panic" to SNORT_STRIP)
+private const val SNORT_REGION = "MechaDragon/snort"
+private val SNORT_SIZE = 80 to 16
+
+private val DEBRIS_REGIONS = MechaDragonDebrisSpec.ALL.associate { "${MechaDragonDebris.TAG}/${it.key}" to it.cellSize }
 
 private val PAGE_1_STRIPS = STRIPS + HURT_STRIPS
 
-private val FX_REGIONS = listOf("steam", "smoke", "spark").map { "MechaDragonFx/$it" }
+private val FX_REGIONS = listOf("smoke_a", "smoke_b", "smoke_c", "smoke_d", "fire_burst", "core_blast").map { "MechaDragonFx/$it" }
 
 private fun atlasRegions(asset: TextureAsset = TextureAsset.MECHA_DRAGON): Map<String, Pair<Int, Int>> {
     val lines = File("$ASSETS_DIR/${asset.source}").readLines()
@@ -93,10 +97,29 @@ class MechaDragonAtlasTest : DescribeSpec({
             }
         }
 
+        it("the atlas has the snort strip of 5 cells of 16x16, the same size as its frame file") {
+            val image = ImageIO.read(File("$FRAMES_DIR/$SNORT_REGION.png"))
+            (image.width to image.height) shouldBe SNORT_SIZE
+            atlasRegions()[SNORT_REGION] shouldBe SNORT_SIZE
+        }
+
+        it("the panic atlas has each debris piece as a row of tumble cells, the same size as its frame file") {
+            val regions = atlasRegions(TextureAsset.MECHA_DRAGON_2)
+            DEBRIS_REGIONS.forEach { (region, cellSize) ->
+                val image = ImageIO.read(File("$FRAMES_DIR_2/$region.png"))
+                withClue(region) {
+                    (image.width to image.height) shouldBe (MechaDragonDebrisSpec.CELLS * cellSize to cellSize)
+                    regions[region] shouldBe (image.width to image.height)
+                }
+            }
+        }
+
         it("the atlases hold nothing else, so a stale region cannot hide a missing frame") {
             atlasRegions().keys shouldBe
-                (PAGE_1_STRIPS.keys.map { "${MechaDragon.TAG}/$it" } + SPIT_FIREBALL_REGIONS + FX_REGIONS).toSet()
-            atlasRegions(TextureAsset.MECHA_DRAGON_2).keys shouldBe PANIC_STRIPS.keys.map { "${MechaDragon.TAG}/$it" }.toSet()
+                (PAGE_1_STRIPS.keys.map { "${MechaDragon.TAG}/$it" } + SPIT_FIREBALL_REGIONS + FX_REGIONS + SNORT_REGION)
+                    .toSet()
+            atlasRegions(TextureAsset.MECHA_DRAGON_2).keys shouldBe
+                (PANIC_STRIPS.keys.map { "${MechaDragon.TAG}/$it" } + DEBRIS_REGIONS.keys).toSet()
         }
     }
 })

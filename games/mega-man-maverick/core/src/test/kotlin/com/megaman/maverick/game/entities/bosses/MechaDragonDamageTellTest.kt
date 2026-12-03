@@ -1,20 +1,25 @@
 package com.megaman.maverick.game.entities.bosses
 
 import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.entities.decorations.MechaDragonDebris
+import com.megaman.maverick.game.entities.decorations.MechaDragonDebrisSpec
 import com.megaman.maverick.game.entities.decorations.MechaDragonFx
 import com.megaman.maverick.game.entities.decorations.MechaDragonFxKind
-import com.megaman.maverick.game.entities.explosions.Explosion
-import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.ints.shouldBeGreaterThan
-import io.kotest.matchers.ints.shouldBeInRange
+import io.kotest.matchers.ints.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe
 
 private const val FULL_HEALTH = 30
 private const val HALF_HEALTH = 15
 private const val PANIC_HEALTH = 7
 private const val PANIC_DIP_DEPTH = 0.25f
+
+private const val SNORT_WATCH_SECONDS = 6f
+private const val DYING_SECONDS = 1.2f
+
+private val MAX_SNORTS_IN_WATCH = mapOf(FULL_HEALTH to 2, HALF_HEALTH to 3, PANIC_HEALTH to 5)
 
 class MechaDragonDamageTellTest : DescribeSpec({
 
@@ -77,57 +82,52 @@ class MechaDragonDamageTellTest : DescribeSpec({
             dragon.tickUntilKey("pant", maxSeconds = 10f) shouldBe true
         }
 
-        it("spawns no effect above 50% health") {
-            start(FULL_HEALTH)
-            dragon.rig.ticks(6f)
-            MechaDragonFxKind.entries.forEach { kind -> withClue(kind) { fxOf(kind) shouldBe 0 } }
+        MAX_SNORTS_IN_WATCH.forEach { (health, maxSnorts) ->
+            it("snorts 1 near and 1 far cloud at health $health, at most $maxSnorts times in $SNORT_WATCH_SECONDS s") {
+                start(health)
+                dragon.rig.ticks(SNORT_WATCH_SECONDS)
+                val near = fxOf(MechaDragonFxKind.SMOKE)
+                near shouldBeGreaterThan 0
+                near shouldBeLessThanOrEqual maxSnorts
+                fxOf(MechaDragonFxKind.SMOKE_BACK) shouldBe near
+            }
         }
 
-        it("spawns steam only from 50% health") {
-            start(HALF_HEALTH)
-            dragon.rig.ticks(6f)
-            fxOf(MechaDragonFxKind.STEAM) shouldBeGreaterThan 0
-            fxOf(MechaDragonFxKind.SMOKE) shouldBe 0
-            fxOf(MechaDragonFxKind.SMOKE_BACK) shouldBe 0
-        }
-
-        it("spawns steam at 25% health, and one snort of smoke per charge loop at the release frame") {
+        it("spawns no snort smoke while it turns") {
             start(PANIC_HEALTH)
-            dragon.rig.ticks(1f)
-            fxOf(MechaDragonFxKind.STEAM) shouldBeGreaterThan 0
 
-            var smokeOutsideRelease = 0
-            var smokeAtRelease = 0
+            var smokeInTurn = 0
+            var turned = false
             var time = 0f
-            while (time < 30f && !(dragon.key() == "turning" && smokeAtRelease > 0)) {
-                val key = dragon.key()
-                val index = dragon.animator().currentAnimation!!.getIndex()
+            while (time < 30f && !(turned && dragon.key() != "turning")) {
+                val turning = dragon.key() == "turning"
                 val before = fxOf(MechaDragonFxKind.SMOKE) + fxOf(MechaDragonFxKind.SMOKE_BACK)
                 dragon.tick()
                 time += dragon.rig.step
-                val added = fxOf(MechaDragonFxKind.SMOKE) + fxOf(MechaDragonFxKind.SMOKE_BACK) - before
-                if ((key == "charge_fire" || key == "charging") && index == 1) smokeAtRelease += added
-                else smokeOutsideRelease += added
+                if (turning) {
+                    turned = true
+                    smokeInTurn += fxOf(MechaDragonFxKind.SMOKE) + fxOf(MechaDragonFxKind.SMOKE_BACK) - before
+                }
             }
-            smokeAtRelease shouldBeGreaterThan 0
-            smokeOutsideRelease shouldBe 0
+            turned shouldBe true
+            smokeInTurn shouldBe 0
         }
 
-        it("pops 2 to 4 sparks with each defeat explosion") {
+        it("bursts fire in the dying phase, then blows apart into every debris piece with 1 core blast") {
             start(PANIC_HEALTH)
             dragon.rig.ticks(1f)
-            fxOf(MechaDragonFxKind.SPARK) shouldBe 0
 
             dragon.boss.depleteHealth()
             dragon.rig.checkPoints(dragon.boss)
             dragon.boss.defeated shouldBe true
-            val explosionsBefore = dragon.rig.spawned.count { it is Explosion }
-            dragon.rig.ticks(1.5f)
-            dragon.rig.processSpawns()
+            dragon.rig.ticks(DYING_SECONDS - 0.2f)
+            fxOf(MechaDragonFxKind.FIRE_BURST) shouldBeGreaterThan 0
+            fxOf(MechaDragonFxKind.CORE_BLAST) shouldBe 0
+            dragon.rig.spawned.count { it is MechaDragonDebris } shouldBe 0
 
-            val explosions = dragon.rig.spawned.count { it is Explosion } - explosionsBefore
-            explosions shouldBeGreaterThan 0
-            fxOf(MechaDragonFxKind.SPARK) shouldBeInRange (2 * explosions..4 * explosions)
+            dragon.rig.ticks(0.4f)
+            fxOf(MechaDragonFxKind.CORE_BLAST) shouldBe 1
+            dragon.rig.spawned.count { it is MechaDragonDebris } shouldBe MechaDragonDebrisSpec.ALL.size
         }
 
         it("dips in the hover only at 25% health") {
