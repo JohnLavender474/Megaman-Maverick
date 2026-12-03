@@ -293,7 +293,7 @@ class SpikeCopter(services: MegaServices) : AbstractEnemy(services, size = Size.
         .build()
 
     private fun flyToDropLine(): Boolean {
-        val lineSpacing = SpikeTooth.SIZE * ConstVals.PPM
+        val lineSpacing = SpikeTooth.WIDTH * ConstVals.PPM
         val centerX = body.getCenter().x
         if (!dropLineSet || (!flyingBackToDropLine && dropLineDirection != facing)) {
             val linesFromOrigin = centerX / lineSpacing
@@ -320,7 +320,7 @@ class SpikeCopter(services: MegaServices) : AbstractEnemy(services, size = Size.
     }
 
     private fun dropTeeth() {
-        val toothWidth = SpikeTooth.SIZE * ConstVals.PPM
+        val toothWidth = SpikeTooth.WIDTH * ConstVals.PPM
         val centerX = body.getCenter().x
         val top = body.getY()
         for (index in 0 until TEETH_COUNT) {

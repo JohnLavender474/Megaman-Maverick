@@ -23,7 +23,6 @@ import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
 import com.maverick.game.engine.drawables.sprites.setCenter
-import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.entities.contracts.IAudioEntity
 import com.maverick.game.engine.entities.contracts.IBodyEntity
@@ -54,7 +53,8 @@ class SpikeTooth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
     companion object {
         const val TAG = "SpikeTooth"
 
-        const val SIZE = 0.5f
+        const val WIDTH = 0.25f
+        const val HEIGHT = 0.5f
 
         private const val GRAVITY = -22.5f
         private const val GROUND_GRAVITY = -1.5f
@@ -101,7 +101,7 @@ class SpikeTooth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
 
     private fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.DYNAMIC)
-        body.setSize(SIZE * ConstVals.PPM)
+        body.setSize(WIDTH * ConstVals.PPM, HEIGHT * ConstVals.PPM)
         body.physics.applyFrictionX = false
         body.physics.applyFrictionY = false
         body.drawingColor = Color.GRAY
@@ -123,7 +123,7 @@ class SpikeTooth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
         body.addFixture(shieldFixture)
 
         val feetFixture =
-            Fixture(body, FixtureType.FEET, GameRectangle().setSize(0.25f * ConstVals.PPM, 0.1f * ConstVals.PPM))
+            Fixture(body, FixtureType.FEET, GameRectangle().setSize(0.2f * ConstVals.PPM, 0.1f * ConstVals.PPM))
         feetFixture.setReceiver(Receivers.HIT_BY_BLOCK, ProcessState.BEGIN) { _, _ ->
             requestToPlaySound(SoundAsset.CRASH_BOMBER_SOUND, false)
         }
@@ -145,7 +145,7 @@ class SpikeTooth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
     private fun defineSpritesComponent() = SpritesComponentBuilder()
         .sprite(
             TAG, GameSprite(region!!, DrawingPriority(DrawingSection.PLAYGROUND, 15))
-                .also { sprite -> sprite.setSize(SIZE * ConstVals.PPM) }
+                .also { sprite -> sprite.setSize(WIDTH * ConstVals.PPM, HEIGHT * ConstVals.PPM) }
         )
         .preProcess { _, sprite ->
             sprite.setCenter(body.getCenter())

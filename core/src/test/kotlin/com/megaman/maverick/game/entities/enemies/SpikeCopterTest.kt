@@ -20,9 +20,9 @@ import io.kotest.matchers.shouldBe
 import kotlin.math.abs
 import kotlin.math.round
 
-private const val GRID = 16f
+private const val GRID = 8f
 private const val COPTER_SPEED = 3f * MET_PPM
-private const val LINE = 16f * GRID
+private const val LINE = 32f * GRID
 private val FIXED_STEP = Performance.MEDIUM.fixedStep
 private val STEP_PX = COPTER_SPEED * FIXED_STEP
 private val START_DISTANCE = 8f * STEP_PX
@@ -89,7 +89,7 @@ class SpikeCopterTest : DescribeSpec({
         for (delta in floatArrayOf(1f / 30f, 1f / 60f, 1f / 90f)) {
             for (facing in Facing.entries) {
                 for (offset in 0 until GRID.toInt()) {
-                    it("happens on a 16 px line within 1.5 s: ${round(1f / delta).toInt()} fps, $facing, offset $offset px") {
+                    it("happens on an 8 px line within 1.5 s: ${round(1f / delta).toInt()} fps, $facing, offset $offset px") {
                         lowerFloor()
                         if (facing == Facing.LEFT) rig.placePlayer(-25f, -3f)
                         val startX = 5f * GRID + offset
@@ -98,7 +98,7 @@ class SpikeCopterTest : DescribeSpec({
                         val time = stepUntilTeeth(delta, 1.5f) { xs.add(copter.body.getCenter().x) }
                         withClue("time to drop") { time shouldBeLessThan 1.5f }
                         val centerX = copter.body.getCenter().x
-                        withClue("copter center $centerX on a 16 px line") { isOnGrid(centerX) shouldBe true }
+                        withClue("copter center $centerX on an 8 px line") { isOnGrid(centerX) shouldBe true }
                         withClue("the copter flew toward the player") {
                             ((centerX - startX) * facing.value > 0f) shouldBe true
                         }
@@ -123,7 +123,7 @@ class SpikeCopterTest : DescribeSpec({
                 lowerFloor()
                 if (scenario.facing == Facing.LEFT) rig.placePlayer(-25f, -3f)
                 val sign = scenario.facing.value
-                val copter = copter(LINE - sign * (8f + COPTER_SPEED), 5f * MET_PPM)
+                val copter = copter(LINE - sign * (GRID / 2f + COPTER_SPEED), 5f * MET_PPM)
                 step(0.5f)
                 step(0.5f)
                 withClue("no drop during the warm-up") { teeth().size shouldBe 0 }
@@ -151,7 +151,7 @@ class SpikeCopterTest : DescribeSpec({
 
         it("drops on a line in the new direction when the player changes side during the wait") {
             lowerFloor()
-            val copter = copter(5f * GRID + 8f, 5f * MET_PPM)
+            val copter = copter(10f * GRID + GRID / 2f, 5f * MET_PPM)
             var time = 0f
             while (time < 1.0f) {
                 step(1f / 60f)
@@ -173,7 +173,7 @@ class SpikeCopterTest : DescribeSpec({
             rig.block(-30f, 0f, 30f, 1f)
             rig.block(-30f, -4f, 90f, 1f)
             rig.placePlayer(40f, -3f)
-            val copter = copter(-COPTER_SPEED - 8f, 5f * MET_PPM)
+            val copter = copter(-COPTER_SPEED - GRID / 2f, 5f * MET_PPM)
             stepUntilTeeth(1f / 60f, 1.5f)
             copter.destroy()
             var time = 0f
@@ -183,7 +183,7 @@ class SpikeCopterTest : DescribeSpec({
             }
             val sorted = teeth().sortedBy { it.body.getX() }
             sorted.size shouldBe 4
-            sorted.map { it.body.getX() } shouldBe listOf(-32f, -16f, 0f, 16f)
+            sorted.map { it.body.getX() } shouldBe listOf(-16f, -8f, 0f, 8f)
             sorted[0].body.getY() shouldBe (MET_PPM plusOrMinus 0.001f)
             sorted[1].body.getY() shouldBe (MET_PPM plusOrMinus 0.001f)
             sorted[2].body.getY() shouldBe (-3f * MET_PPM plusOrMinus 0.001f)
