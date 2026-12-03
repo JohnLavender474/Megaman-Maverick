@@ -23,6 +23,7 @@ import com.maverick.game.engine.cullables.CullablesComponent
 import com.maverick.game.engine.damage.IDamageableEntity
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
+import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IAudioEntity
 import com.maverick.game.engine.entities.contracts.IBodyEntity
@@ -52,7 +53,6 @@ import com.megaman.maverick.game.entities.items.WeaponEnergyBulb
 import com.megaman.maverick.game.entities.megaman.constants.MegaEnhancement
 import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
 import com.megaman.maverick.game.entities.shooting
-import com.megaman.maverick.game.entities.special.CartV2
 import com.megaman.maverick.game.entities.state.SandReactionComponent
 import com.megaman.maverick.game.entities.state.sandReaction
 import com.megaman.maverick.game.entities.state.SandReaction
@@ -131,7 +131,9 @@ abstract class AbstractEnemy(
         services.events.removeListener(cullOnEvents)
         GameLogger.debug(TAG, "Removed CullableOnEvent from EventsManager")
     }
-    protected var dropItemOnDeath = true
+    private var dropItemOnDeath = true
+    private var sankInSand = false
+    private var killedByItemDropSuppressor = false
     protected var onDamageInflictedTo: ((IDamageableEntity) -> Unit)? = null
 
     private val spawnBlinkTimer = Timer(0f)
@@ -156,14 +158,17 @@ abstract class AbstractEnemy(
         //  counts only the end of the last step. It moves to the item drop system (item 048), and it reads "any step of
         //  the last frame" from the sense history (item 116)
         runnablesOnDestroyQueued.put(ConstKeys.SAND) {
-            if (sandReaction == SandReaction.SINK && body.isSensing(BodySense.FEET_ON_SAND)) dropItemOnDeath = false
+            if (sandReaction == SandReaction.SINK && body.isSensing(BodySense.FEET_ON_SAND)) sankInSand = true
         }
 
         runnablesOnDestroy.put(ConstKeys.ITEMS) {
-            if (isHealthDepleted() && canSpawnItemOnHealthDepleted()) {
+            if (!isHealthDepleted()) return@put
+
+            val outcome = deathOutcome()
+            if (outcome != EnemyDeathOutcome.NONE) {
                 disintegrate()
 
-                if (dropItemOnDeath && !body.isSensing(BodySense.BODY_TOUCHING_BLOCK)) {
+                if (outcome == EnemyDeathOutcome.DISINTEGRATE_AND_DROP) {
                     services.random.shuffle(DROP_ENTITIES)
                     DROP_ENTITIES.any { (type, chanceFunction) ->
                         val random = services.random.nextInt(0, 100)
@@ -208,7 +213,18 @@ abstract class AbstractEnemy(
         }
     }
 
-    protected open fun canSpawnItemOnHealthDepleted() = lastDamager != CartV2
+    protected open fun deathOutcome() = when {
+        !dropItemOnDeath || sankInSand || killedByItemDropSuppressor -> EnemyDeathOutcome.DISINTEGRATE
+        // TODO: body senses reset before onDestroy, so this check never stops a drop; it moves to the item drop
+        //  system (item 048)
+        body.isSensing(BodySense.BODY_TOUCHING_BLOCK) -> EnemyDeathOutcome.DISINTEGRATE
+        else -> EnemyDeathOutcome.DISINTEGRATE_AND_DROP
+    }
+
+    internal fun recordKiller(killer: IGameEntity) {
+        if (isHealthDepleted()) return
+        killedByItemDropSuppressor = killer is ISuppressesEnemyItemDrop
+    }
 
     override fun onSpawn(spawnProps: Properties) {
         super.onSpawn(spawnProps)
@@ -222,6 +238,8 @@ abstract class AbstractEnemy(
 
         onDamageInflictedTo = spawnProps.get(ConstKeys.ON_DAMAGE_INFLICTED_TO) as ((IDamageableEntity) -> Unit)?
         dropItemOnDeath = spawnProps.getOrDefault(ConstKeys.DROP_ITEM_ON_DEATH, true, Boolean::class)
+        sankInSand = false
+        killedByItemDropSuppressor = false
         movementScalar = spawnProps.getOrDefault("${ConstKeys.MOVEMENT}_${ConstKeys.SCALAR}", 1f, Float::class)
 
         val cullWhenOutOfCamBounds = spawnProps.getOrDefault(ConstKeys.CULL_OUT_OF_BOUNDS, true, Boolean::class)

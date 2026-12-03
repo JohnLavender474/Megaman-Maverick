@@ -18,7 +18,7 @@ import io.mockk.mockk
 
 private class TestEnemy(services: MegaServices) : AbstractEnemy(services) {
 
-    val dropsItem get() = dropItemOnDeath
+    val outcome get() = deathOutcome()
 
     override fun defineBodyComponent(): BodyComponent = BodyComponentCreator.create(this, Body(BodyType.DYNAMIC))
 
@@ -41,7 +41,7 @@ class AbstractEnemySandDropTest : DescribeSpec({
             enemy.onDestroyQueued()
             enemy.body.reset()
 
-            enemy.dropsItem shouldBe false
+            enemy.outcome shouldBe EnemyDeathOutcome.DISINTEGRATE
         }
 
         it("stays on for an enemy that is not on sand") {
@@ -49,7 +49,7 @@ class AbstractEnemySandDropTest : DescribeSpec({
 
             enemy.onDestroyQueued()
 
-            enemy.dropsItem shouldBe true
+            enemy.outcome shouldBe EnemyDeathOutcome.DISINTEGRATE_AND_DROP
         }
 
         it("stays on for an enemy that stays at the surface, as DarkSerket does") {
@@ -58,7 +58,7 @@ class AbstractEnemySandDropTest : DescribeSpec({
 
             enemy.onDestroyQueued()
 
-            enemy.dropsItem shouldBe true
+            enemy.outcome shouldBe EnemyDeathOutcome.DISINTEGRATE_AND_DROP
         }
     }
 })

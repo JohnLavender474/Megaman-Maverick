@@ -21,6 +21,7 @@ import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
 import com.maverick.game.engine.drawables.sprites.setPosition
 import com.maverick.game.engine.drawables.sprites.setSize
+import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
@@ -34,6 +35,7 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
+import com.megaman.maverick.game.entities.contracts.ISuppressesEnemyItemDrop
 import com.megaman.maverick.game.entities.depleteHealth
 import com.megaman.maverick.game.entities.feetFixture
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
@@ -44,7 +46,8 @@ import com.megaman.maverick.game.utils.misc.HeadUtils
 import com.megaman.maverick.game.world.body.*
 import kotlin.math.abs
 
-class CartV2(services: MegaServices) : Block(services), ISpritesEntity, IAnimatedEntity, IFaceable {
+class CartV2(services: MegaServices) : Block(services), ISpritesEntity, IAnimatedEntity, IFaceable,
+    ISuppressesEnemyItemDrop {
 
     companion object {
         const val TAG = "CartV2"
@@ -111,6 +114,12 @@ class CartV2(services: MegaServices) : Block(services), ISpritesEntity, IAnimate
         body.physics.velocity.x *= -1
     }
 
+    private fun killEnemyIfMoving(entity: IGameEntity) {
+        if (!moving || entity !is AbstractEnemy) return
+        entity.recordKiller(this)
+        entity.depleteHealth()
+    }
+
     private fun shouldMove() = players.anyLive { body.getBounds().overlaps(it.feetFixture.getShape()) }
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
@@ -146,13 +155,8 @@ class CartV2(services: MegaServices) : Block(services), ISpritesEntity, IAnimate
         leftFixture.setEntity(this)
         leftFixture.bodyAttachmentPosition = Position.CENTER_LEFT
         leftFixture.putProperty(ConstKeys.SIDE, ConstKeys.LEFT)
-        leftFixture.setReceiver(Receivers.HIT_BY_BODY) { entity, _ ->
-            if (moving && entity is AbstractEnemy) entity.depleteHealth()
-        }
-        leftFixture.setReceiver(Receivers.HIT_BY_SIDE) { fixture, _ ->
-            val entity = fixture.getEntity()
-            if (moving && entity is AbstractEnemy) entity.depleteHealth()
-        }
+        leftFixture.setReceiver(Receivers.HIT_BY_BODY) { entity, _ -> killEnemyIfMoving(entity) }
+        leftFixture.setReceiver(Receivers.HIT_BY_SIDE) { fixture, _ -> killEnemyIfMoving(fixture.getEntity()) }
         body.addFixture(leftFixture)
         leftFixture.drawingColor = Color.YELLOW
         debugShapeSuppliers.add { leftFixture }
@@ -162,13 +166,8 @@ class CartV2(services: MegaServices) : Block(services), ISpritesEntity, IAnimate
         rightFixture.setEntity(this)
         rightFixture.bodyAttachmentPosition = Position.CENTER_RIGHT
         rightFixture.putProperty(ConstKeys.SIDE, ConstKeys.RIGHT)
-        rightFixture.setReceiver(Receivers.HIT_BY_BODY) { entity, _ ->
-            if (moving && entity is AbstractEnemy) entity.depleteHealth()
-        }
-        rightFixture.setReceiver(Receivers.HIT_BY_SIDE) { fixture, _ ->
-            val entity = fixture.getEntity()
-            if (moving && entity is AbstractEnemy) entity.depleteHealth()
-        }
+        rightFixture.setReceiver(Receivers.HIT_BY_BODY) { entity, _ -> killEnemyIfMoving(entity) }
+        rightFixture.setReceiver(Receivers.HIT_BY_SIDE) { fixture, _ -> killEnemyIfMoving(fixture.getEntity()) }
         body.addFixture(rightFixture)
         rightFixture.drawingColor = Color.YELLOW
         debugShapeSuppliers.add { rightFixture }
