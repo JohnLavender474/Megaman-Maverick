@@ -11,6 +11,7 @@ import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.ints.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.shouldBe
+import kotlin.math.abs
 
 private const val FULL_HEALTH = 30
 private const val HALF_HEALTH = 15
@@ -25,6 +26,7 @@ private const val FIRE_GAP_HARD = 0.25f
 private const val TELL_FULL_HEALTH = 1f
 private const val TELL_PANIC = (1f + (1f - PANIC_HEALTH / 30f)) * 0.8f
 private const val FROZEN_SECONDS = 1f
+private const val CHARGE_SPEED = 8f
 
 class MechaDragonChargeTest : DescribeSpec({
 
@@ -153,6 +155,29 @@ class MechaDragonChargeTest : DescribeSpec({
                         position.x shouldBe (mouths[i].x + MOUTH_X * BOSS_RIG_PPM plusOrMinus 0.5f * BOSS_RIG_PPM)
                         position.y shouldBe (mouths[i].y + MOUTH_Y * BOSS_RIG_PPM plusOrMinus 0.1f * BOSS_RIG_PPM)
                     }
+                }
+            }
+        }
+
+        listOf(false to FIRE_GAP, true to FIRE_GAP_HARD).forEach { (hard, gap) ->
+            it("in panic (hard=$hard), spits no fireball in the last $gap s of flight before the charge end") {
+                start(PANIC_HEALTH, hard = hard)
+                dragon.tickUntilKey("charge_fire") shouldBe true
+
+                var lastMouthX = Float.NaN
+                while (dragon.key() == "charge_fire") {
+                    val count = fireballs().size
+                    val centerX = dragon.bodyCenter().x
+                    dragon.tick()
+                    dragon.rig.processSpawns()
+                    if (fireballs().size > count) lastMouthX = centerX
+                }
+                lastMouthX.isNaN() shouldBe false
+
+                val endX = dragon.bodyCenter().x
+                val minDistance = CHARGE_SPEED * BOSS_RIG_PPM * (gap - dragon.rig.step)
+                withClue("last fireball at $lastMouthX, charge end at $endX") {
+                    (abs(endX - lastMouthX) >= minDistance) shouldBe true
                 }
             }
         }
