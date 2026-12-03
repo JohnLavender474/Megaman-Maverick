@@ -16,18 +16,14 @@ import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.state.Performance
 import com.megaman.maverick.game.MegamanMaverickGame.RunType
 import com.megaman.maverick.game.MegamanMaverickGameParams
-import com.megaman.maverick.game.titles.IGameTitle
+import com.megaman.maverick.game.levels.MaverickLevels
 import kotlin.system.exitProcess
-
-class DesktopGame(
-    val windowTitle: String,
-    val windowIconPath: String,
-    val title: IGameTitle,
-    val testRunLevel: String? = null
-)
 
 // Please note that on macOS your application needs to be started with the -XstartOnFirstThread JVM argument
 object DesktopRunner {
+
+    private const val TITLE = "Megaman Maverick"
+    private const val WINDOW_ICON_PATH = "Megaman.png"
 
     private val DEFAULT_RUN_TYPE = RunType.GAME.name
     private val DEFAULT_PERFORMANCE = Performance.MEDIUM.name
@@ -62,7 +58,7 @@ object DesktopRunner {
     private const val DEFAULT_RESET_BINDINGS = false
     private const val EXIT_CODE_BAD_ARGS = 2
 
-    fun run(args: Array<String>, game: DesktopGame) {
+    fun run(args: Array<String>) {
         if (StartupHelper.startNewJvmIfRequired()) return
 
         val appArgs = DesktopAppArgs()
@@ -81,9 +77,8 @@ object DesktopRunner {
         val runType = parseEnumOption<RunType>("--runType", appArgs.runType, errors)
         val performance = parseEnumOption<Performance>("--performance", appArgs.performance, errors)
 
-        val testRun = runType == RunType.TEST && appArgs.level.isNullOrBlank()
-        if (testRun && game.testRunLevel == null) errors.add("--runType test: this game has no test level")
-        val level = if (testRun) game.testRunLevel else appArgs.level
+        val level =
+            if (runType == RunType.TEST && appArgs.level.isNullOrBlank()) MaverickLevels.TEST_1.name else appArgs.level
         val launchOptions = LaunchOptions(
             screen = appArgs.screen,
             level = level,
@@ -101,7 +96,7 @@ object DesktopRunner {
             difficulty = appArgs.difficulty,
             randSeed = appArgs.randSeed ?: System.currentTimeMillis().toString()
         )
-        errors.addAll(resolveLaunchOptions(launchOptions, game.title).errors)
+        errors.addAll(resolveLaunchOptions(launchOptions).errors)
 
         if (errors.isNotEmpty() || runType == null || performance == null) {
             errors.forEach { System.err.println("[Application] $it") }
@@ -143,13 +138,13 @@ object DesktopRunner {
         println("- Sound volume: " + appArgs.soundVolume)
 
         val config = Lwjgl3ApplicationConfiguration()
-        config.setTitle(game.windowTitle)
+        config.setTitle(TITLE)
 
         config.setIdleFPS(performance.fps)
         config.setForegroundFPS(performance.fps)
 
         config.setResizable(appArgs.resizable)
-        config.setWindowIcon(game.windowIconPath)
+        config.setWindowIcon(WINDOW_ICON_PATH)
         config.setPauseWhenMinimized(false)
         config.useVsync(appArgs.vsync)
         when {
@@ -159,7 +154,6 @@ object DesktopRunner {
         }
 
         val params = MegamanMaverickGameParams()
-        params.title = game.title
         params.runType = runType
         params.performance = performance
         params.vsync = appArgs.vsync

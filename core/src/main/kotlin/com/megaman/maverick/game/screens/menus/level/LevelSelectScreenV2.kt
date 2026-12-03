@@ -28,7 +28,7 @@ import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.levels.LevelDefinition
 import com.megaman.maverick.game.levels.MaverickLevels
-import com.megaman.maverick.game.levels.MaverickLevelTypes
+import com.megaman.maverick.game.levels.LevelType
 import com.megaman.maverick.game.levels.allRobotMasterLevelsCompleted
 import com.megaman.maverick.game.levels.getNextWilyStage
 import com.megaman.maverick.game.screens.ScreenEnum
@@ -257,7 +257,7 @@ class LevelSelectScreenV2(game: MegamanMaverickGame) : MegaMenuScreen(game, Posi
             if (outroTimer.isJustFinished()) {
                 game.levelState.currentLevel = selectedLevelDef!!
 
-                if (selectedLevelDef!!.type != MaverickLevelTypes.ROBOT_MASTER_LEVEL ||
+                if (selectedLevelDef!!.type != LevelType.ROBOT_MASTER_LEVEL ||
                     game.gameState.isLevelCompleted(selectedLevelDef!!)
                 ) game.startLevel()
                 else game.setCurrentScreen(ScreenEnum.ROBOT_MASTER_INTRO_SCREEN.name)
