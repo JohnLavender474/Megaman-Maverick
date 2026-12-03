@@ -67,7 +67,6 @@ fun megaContactRules(
         )
         pair(ContactRuleIds.PROJECTILE, PROJECTILE, PROJECTILE, projectileRule, BEGIN)
         pair(ContactRuleIds.PLAYER_ITEM, PLAYER, ITEM, PlayerItemRule, BEGIN)
-        pair(ContactRuleIds.FEET_CART, FEET, CART, FeetCartRule, BEGIN, END)
         pair(ContactRuleIds.TELEPORTER, TELEPORTER_LISTENER, TELEPORTER, TeleporterRule, BEGIN, CONTINUE)
         pair(ContactRuleIds.LASER_BLOCK, LASER, BLOCK, LaserBlockRule(), BEGIN, CONTINUE)
         pair(ContactRuleIds.LASER_BODY, LASER, BODY, LaserBodyRule, BEGIN, CONTINUE)

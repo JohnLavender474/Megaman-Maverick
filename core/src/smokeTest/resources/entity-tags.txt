@@ -422,7 +422,6 @@ sensors.InfernoDeath: InfernoDeath,Death
 sensors.InstantDeath: InstantDeath,Death
 sensors.PlayerDeath: PlayerDeath
 special.CapsuleTeleporter: CapsuleTeleporter
-special.Cart: Cart
 special.CartV2: CartV2,Block
 special.Darkness: Darkness
 special.DarknessV2: DarknessV2

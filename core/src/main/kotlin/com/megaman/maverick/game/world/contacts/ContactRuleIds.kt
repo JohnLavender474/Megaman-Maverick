@@ -32,7 +32,6 @@ object ContactRuleIds {
     const val BODY_PLAYER = "body-player"
     const val PROJECTILE = "projectile"
     const val PLAYER_ITEM = "player-item"
-    const val FEET_CART = "feet-cart"
     const val TELEPORTER = "teleporter"
     const val LASER_BLOCK = "laser-block"
     const val LASER_BODY = "laser-body"

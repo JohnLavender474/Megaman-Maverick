@@ -63,7 +63,6 @@ class MegaContactFilter : IContactFilter {
             FixtureType.BOUNCER,
             FixtureType.SAND,
             FixtureType.SNOW,
-            FixtureType.CART,
             FixtureType.GATE,
             FixtureType.DEATH
         ),
@@ -109,10 +108,6 @@ class MegaContactFilter : IContactFilter {
         val type2 = fixture2.getType()
 
         if ((type1 == FixtureType.GATE || type2 == FixtureType.GATE) &&
-            !entity1.isPlayer && !entity2.isPlayer
-        ) return false
-
-        if ((type1 == FixtureType.CART || type2 == FixtureType.CART) &&
             !entity1.isPlayer && !entity2.isPlayer
         ) return false
 
