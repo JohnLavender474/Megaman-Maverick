@@ -395,8 +395,8 @@ class WorldSystem(
         passContainer!!.forEachFixture(
             MathUtils.floor((bounds.getX() + dx) / ppm),
             MathUtils.floor(bounds.getY() / ppm),
-            MathUtils.ceil((bounds.getMaxX() + dx) / ppm),
-            MathUtils.ceil(bounds.getMaxY() / ppm),
+            MathUtils.floor((bounds.getMaxX() + dx) / ppm),
+            MathUtils.floor(bounds.getMaxY() / ppm),
             collectCandidate
         )
     }
@@ -458,8 +458,8 @@ class WorldSystem(
         passContainer!!.forEachFixture(
             MathUtils.floor(bounds.getX() / ppm),
             MathUtils.floor(bounds.getY() / ppm),
-            MathUtils.ceil(bounds.getMaxX() / ppm),
-            MathUtils.ceil(bounds.getMaxY() / ppm),
+            MathUtils.floor(bounds.getMaxX() / ppm),
+            MathUtils.floor(bounds.getMaxY() / ppm),
             collectCandidate
         )
     }
