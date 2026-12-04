@@ -41,7 +41,7 @@ private val DAMAGEABLE = TestFixtureType.TYPE
 private const val ENTITY_KEY = "entity"
 private const val FILTER_KEY = "filter"
 
-private class BenchmarkWorld(seed: Long, frozen: Boolean, diagnostics: RuntimeDiagnostics? = null) {
+private class BenchmarkWorld(seed: Long, diagnostics: RuntimeDiagnostics? = null) {
 
     private val random = SeededRandom(seed)
     private val container = SimpleGridWorldContainer(BENCHMARK_PPM)
@@ -78,14 +78,7 @@ private class BenchmarkWorld(seed: Long, frozen: Boolean, diagnostics: RuntimeDi
         }
     }
 
-    val system: GameSystem = if (frozen) TemporaryFrozenWorldSystem(
-        ppm = BENCHMARK_PPM,
-        fixedStep = BENCHMARK_FIXED_STEP,
-        worldContainerSupplier = { container },
-        contactListener = listener,
-        collisionHandler = StandardCollisionHandler,
-        contactFilter = filter
-    ) else WorldSystem(
+    val system: GameSystem = WorldSystem(
         ppm = BENCHMARK_PPM,
         fixedStep = BENCHMARK_FIXED_STEP,
         worldContainerSupplier = { container },
@@ -146,18 +139,18 @@ private class BenchmarkWorld(seed: Long, frozen: Boolean, diagnostics: RuntimeDi
 
 class WorldSystemBenchmarkTest : DescribeSpec({
 
-    fun measureMillisPerFrame(seed: Long, frozen: Boolean): Double {
-        val world = BenchmarkWorld(seed, frozen)
+    fun measureMillisPerFrame(seed: Long): Double {
+        val world = BenchmarkWorld(seed)
         repeat(WARMUP_FRAMES) { world.frame() }
         val start = System.nanoTime()
         repeat(MEASURED_FRAMES) { world.frame() }
         return (System.nanoTime() - start) / 1_000_000.0 / MEASURED_FRAMES
     }
 
-    fun liveCountersPerFrame(seed: Long): Pair<Map<String, Double>, Int> {
+    fun countersPerFrame(seed: Long): Pair<Map<String, Double>, Int> {
         val file = File.createTempFile("world-benchmark-counters", ".txt")
         val diagnostics = RuntimeDiagnostics(file.absolutePath)
-        val world = BenchmarkWorld(seed, frozen = false, diagnostics = diagnostics)
+        val world = BenchmarkWorld(seed, diagnostics = diagnostics)
         repeat(WARMUP_FRAMES + MEASURED_FRAMES) {
             diagnostics.beginFrame()
             world.frame()
@@ -176,28 +169,17 @@ class WorldSystemBenchmarkTest : DescribeSpec({
     }
 
     val benchmarkOut = System.getenv(BENCHMARK_OUT_ENV)
-    val name = "times the frozen and the live WorldSystem on the same seeded rooms"
+    val name = "times the WorldSystem on seeded rooms and writes its counters"
     if (benchmarkOut == null) xit(name) {}
     else it(name) {
-        val frozenTimes = ArrayList<Double>()
-        val liveTimes = ArrayList<Double>()
-        for (run in 0 until RUNS) {
-            val seed = 1000L + run
-            if (run % 2 == 0) {
-                frozenTimes.add(measureMillisPerFrame(seed, frozen = true))
-                liveTimes.add(measureMillisPerFrame(seed, frozen = false))
-            } else {
-                liveTimes.add(measureMillisPerFrame(seed, frozen = false))
-                frozenTimes.add(measureMillisPerFrame(seed, frozen = true))
-            }
-        }
+        val times = ArrayList<Double>()
+        for (run in 0 until RUNS) times.add(measureMillisPerFrame(1000L + run))
         val report = buildString {
             appendLine("WorldSystem benchmark: ${ROOM_WIDTH_TILES}x$ROOM_HEIGHT_TILES room, 48 movers, " +
                 "$MEASURED_FRAMES frames per run, $RUNS runs (ms per frame)")
-            appendLine("frozen: median ${"%.4f".format(frozenTimes.sorted()[RUNS / 2])} runs $frozenTimes")
-            appendLine("live:   median ${"%.4f".format(liveTimes.sorted()[RUNS / 2])} runs $liveTimes")
-            val (counters, frames) = liveCountersPerFrame(1000L)
-            appendLine("live counters, mean per frame over $frames written frames of seed 1000:")
+            appendLine("median ${"%.4f".format(times.sorted()[RUNS / 2])} runs $times")
+            val (counters, frames) = countersPerFrame(1000L)
+            appendLine("counters, mean per frame over $frames written frames of seed 1000:")
             counters.forEach { (name, value) -> appendLine("  $name: ${"%.2f".format(value)}") }
         }
         println(report)
