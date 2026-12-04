@@ -45,15 +45,6 @@ class WorldSystem(
         // pre-built so that diagnostics entry names cost no string interpolation per cycle
         private val CYCLE_NAMES = Array(50) { "cycle[$it]" }
 
-        const val COUNTER_SHAPE_COMPUTATIONS = "WorldSystem.shapeComputations"
-        const val COUNTER_QUERIES = "WorldSystem.queries"
-        const val COUNTER_CANDIDATES = "WorldSystem.candidates"
-        const val COUNTER_FILTER_CALLS = "WorldSystem.filterCalls"
-        const val COUNTER_NARROW_PHASE_TESTS = "WorldSystem.narrowPhaseTests"
-        const val COUNTER_CONTACTS = "WorldSystem.contacts"
-        const val COUNTER_SEARCH_ORDER_LOOKUPS = "WorldSystem.searchOrderLookups"
-        const val COUNTER_PAIR_LOOKUPS_AND_RECORDS = "WorldSystem.pairLookupsAndRecords"
-
         private fun cycleName(iteration: Int) =
             if (iteration < CYCLE_NAMES.size) CYCLE_NAMES[iteration] else "cycle[$iteration]"
     }
@@ -102,14 +93,7 @@ class WorldSystem(
     var iteration = 0
         private set
 
-    private var shapeComputations = 0
-    private var queries = 0
-    private var candidates = 0
-    private var filterCalls = 0
-    private var narrowPhaseTests = 0
-    private var contacts = 0
-    private var searchOrderLookups = 0
-    private var pairLookupsAndRecords = 0
+    private val counters = WorldSystemCounters()
 
     private val contactPool = ContactPool()
     private var priorContactSet = OrderedSet<Contact>()
@@ -154,20 +138,27 @@ class WorldSystem(
     private var collectOrder = 0
     private val collectFixtureContacts: (IFixture) -> Unit = { fixture -> collectContacts(fixture) }
     private val collectCandidate: (IFixture, IWorldContainer) -> Boolean = { candidate, _ ->
-        candidates++
+        counters.candidates++
         val candidateOrder = fixtureSearchOrder(candidate)
-        val testedBefore = skipFilteredPairs && candidateOrder < collectOrder &&
-            countedPairLookup(pairKey(candidateOrder, collectOrder))
-        if (!testedBefore && countedFilterContact(collectFixture, candidate)) {
-            if (skipFilteredPairs && candidateOrder > collectOrder) {
-                pairLookupsAndRecords++
-                filteredPairs.put(pairKey(collectOrder, candidateOrder), true)
-            }
-            if (countedOverlaps(collectShape, fixtureShape(candidate, candidateOrder))) {
-                val contact = contactPool.fetch()
-                contact.set(collectFixture, candidate)
-                if (!currentContactSet.add(contact))
-                    contactPool.free(contact)
+        var testedBefore = false
+        if (skipFilteredPairs && candidateOrder < collectOrder) {
+            counters.pairLookupsAndRecords++
+            testedBefore = filteredPairs.containsKey(pairKey(candidateOrder, collectOrder))
+        }
+        if (!testedBefore) {
+            counters.filterCalls++
+            if (filterContact(collectFixture, candidate)) {
+                if (skipFilteredPairs && candidateOrder > collectOrder) {
+                    counters.pairLookupsAndRecords++
+                    filteredPairs.put(pairKey(collectOrder, candidateOrder), true)
+                }
+                counters.narrowPhaseTests++
+                if (collectShape.overlaps(fixtureShape(candidate, candidateOrder))) {
+                    val contact = contactPool.fetch()
+                    contact.set(collectFixture, candidate)
+                    if (!currentContactSet.add(contact))
+                        contactPool.free(contact)
+                }
             }
         }
         true
@@ -270,7 +261,7 @@ class WorldSystem(
         alpha = if (iteration >= maxIterations) 1f
         else ((accumulator - (fixedStep - fixedStepScaled)) / fixedStepScaled).coerceIn(0f, 1f)
 
-        flushCounters()
+        counters.flushTo(diagnostics)
         diagnostics?.endEntry()
     }
 
@@ -294,63 +285,23 @@ class WorldSystem(
 
     internal fun filterContact(fixture1: IFixture, fixture2: IFixture) = contactFilter.filter(fixture1, fixture2)
 
-    private fun countedFilterContact(fixture1: IFixture, fixture2: IFixture): Boolean {
-        filterCalls++
-        return filterContact(fixture1, fixture2)
-    }
-
-    private fun countedOverlaps(shape: IGameShape2D, candidateShape: IGameShape2D): Boolean {
-        narrowPhaseTests++
-        return shape.overlaps(candidateShape)
-    }
-
     private fun fixtureShape(fixture: IFixture, order: Int): IGameShape2D {
         val cached = fixtureShapeSnapshots[order]
         if (cached != null) return cached
-        shapeComputations++
+        counters.shapeComputations++
         val shape = fixture.getShape()
         fixtureShapeSnapshots[order] = shape
         return shape
     }
 
     private fun fixtureSearchOrder(fixture: IFixture): Int {
-        val order = countedSearchOrder(fixture)
+        counters.searchOrderLookups++
+        val order = fixtureSearchOrders.get(fixture, -1)
         if (order == -1) throw IllegalStateException(
             "The world container holds fixture $fixture, which this cycle did not insert: only WorldSystem may add " +
                 "fixtures to the container during a cycle"
         )
         return order
-    }
-
-    private fun countedPairLookup(key: Long): Boolean {
-        pairLookupsAndRecords++
-        return filteredPairs.containsKey(key)
-    }
-
-    private fun countedSearchOrder(fixture: IFixture): Int {
-        searchOrderLookups++
-        return fixtureSearchOrders.get(fixture, -1)
-    }
-
-    private fun flushCounters() {
-        diagnostics?.let {
-            it.count(COUNTER_SHAPE_COMPUTATIONS, shapeComputations)
-            it.count(COUNTER_QUERIES, queries)
-            it.count(COUNTER_CANDIDATES, candidates)
-            it.count(COUNTER_FILTER_CALLS, filterCalls)
-            it.count(COUNTER_NARROW_PHASE_TESTS, narrowPhaseTests)
-            it.count(COUNTER_CONTACTS, contacts)
-            it.count(COUNTER_SEARCH_ORDER_LOOKUPS, searchOrderLookups)
-            it.count(COUNTER_PAIR_LOOKUPS_AND_RECORDS, pairLookupsAndRecords)
-        }
-        shapeComputations = 0
-        queries = 0
-        candidates = 0
-        filterCalls = 0
-        narrowPhaseTests = 0
-        contacts = 0
-        searchOrderLookups = 0
-        pairLookupsAndRecords = 0
     }
 
     internal fun cycle(bodies: Array<IBody>, delta: Float, worldContainer: IWorldContainer) {
@@ -446,7 +397,8 @@ class WorldSystem(
     private val collectSeamFixtureContacts: (IFixture) -> Unit = { fixture -> collectSeamContacts(fixture) }
 
     private fun collectSeamContacts(fixture: IFixture) {
-        val order = countedSearchOrder(fixture)
+        counters.searchOrderLookups++
+        val order = fixtureSearchOrders.get(fixture, -1)
         if (order == -1) return
         val shape = fixtureShape(fixture, order)
         val bounds = shape.getBoundingRectangle(out1)
@@ -464,7 +416,7 @@ class WorldSystem(
         collectFixture = fixture
         collectShape = seamShape
         collectOrder = order
-        queries++
+        counters.queries++
         passContainer!!.forEachFixture(
             MathUtils.floor((bounds.getX() + dx) / ppm),
             MathUtils.floor(bounds.getY() / ppm),
@@ -490,7 +442,7 @@ class WorldSystem(
     }
 
     internal fun processContacts(delta: Float) {
-        contacts += currentContactSet.size
+        counters.contacts += currentContactSet.size
         diagnostics?.beginEntry("begin/continue contacts")
         currentContactSet.forEach {
             if (priorContactSet.contains(it)) contactListener.continueContact(it.fixture1, it.fixture2, delta)
@@ -520,7 +472,8 @@ class WorldSystem(
 
     private fun collectContacts(fixture: IFixture) {
         if (!contactFilter.shouldProceedFiltering(fixture)) return
-        val order = countedSearchOrder(fixture)
+        counters.searchOrderLookups++
+        val order = fixtureSearchOrders.get(fixture, -1)
         if (order == -1) return
 
         val shape = fixtureShape(fixture, order)
@@ -529,7 +482,7 @@ class WorldSystem(
         collectOrder = order
 
         val bounds = shape.getBoundingRectangle(out1)
-        queries++
+        counters.queries++
         passContainer!!.forEachFixture(
             MathUtils.floor(bounds.getX() / ppm),
             MathUtils.floor(bounds.getY() / ppm),

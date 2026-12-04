@@ -229,23 +229,23 @@ class WorldSystemTest : DescribeSpec({
             val frame0 = counterLines(text, 0)
             frame0 shouldBe counterLines(text, 1)
             frame0.keys.toList() shouldBe listOf(
-                WorldSystem.COUNTER_SHAPE_COMPUTATIONS,
-                WorldSystem.COUNTER_QUERIES,
-                WorldSystem.COUNTER_CANDIDATES,
-                WorldSystem.COUNTER_FILTER_CALLS,
-                WorldSystem.COUNTER_NARROW_PHASE_TESTS,
-                WorldSystem.COUNTER_CONTACTS,
-                WorldSystem.COUNTER_SEARCH_ORDER_LOOKUPS,
-                WorldSystem.COUNTER_PAIR_LOOKUPS_AND_RECORDS
+                WorldSystemCounters.SHAPE_COMPUTATIONS,
+                WorldSystemCounters.QUERIES,
+                WorldSystemCounters.CANDIDATES,
+                WorldSystemCounters.FILTER_CALLS,
+                WorldSystemCounters.NARROW_PHASE_TESTS,
+                WorldSystemCounters.CONTACTS,
+                WorldSystemCounters.SEARCH_ORDER_LOOKUPS,
+                WorldSystemCounters.PAIR_LOOKUPS_AND_RECORDS
             )
-            frame0[WorldSystem.COUNTER_QUERIES] shouldBe 2L
-            frame0[WorldSystem.COUNTER_CANDIDATES] shouldBe 4L
-            frame0[WorldSystem.COUNTER_FILTER_CALLS] shouldBe 3L
-            frame0[WorldSystem.COUNTER_NARROW_PHASE_TESTS] shouldBe 1L
-            frame0[WorldSystem.COUNTER_SHAPE_COMPUTATIONS] shouldBe 2L
-            frame0[WorldSystem.COUNTER_CONTACTS] shouldBe 1L
-            frame0[WorldSystem.COUNTER_SEARCH_ORDER_LOOKUPS] shouldBe 6L
-            frame0[WorldSystem.COUNTER_PAIR_LOOKUPS_AND_RECORDS] shouldBe 2L
+            frame0[WorldSystemCounters.QUERIES] shouldBe 2L
+            frame0[WorldSystemCounters.CANDIDATES] shouldBe 4L
+            frame0[WorldSystemCounters.FILTER_CALLS] shouldBe 3L
+            frame0[WorldSystemCounters.NARROW_PHASE_TESTS] shouldBe 1L
+            frame0[WorldSystemCounters.SHAPE_COMPUTATIONS] shouldBe 2L
+            frame0[WorldSystemCounters.CONTACTS] shouldBe 1L
+            frame0[WorldSystemCounters.SEARCH_ORDER_LOOKUPS] shouldBe 6L
+            frame0[WorldSystemCounters.PAIR_LOOKUPS_AND_RECORDS] shouldBe 2L
         }
     }
 })
