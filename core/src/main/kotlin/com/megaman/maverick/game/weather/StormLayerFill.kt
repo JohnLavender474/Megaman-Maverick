@@ -145,6 +145,16 @@ class StormLayerFill {
             crest[y * WIDTH + x] = CREST_ROWS[y] + 0.12f * (((x / 4 + y / 2) % 2) - 0.5f)
     }
 
+    private var veilFront = 0f
+    private var tailOn = false
+    private var veilTail = 0f
+    private var dustFront = 0f
+    private var surgeShift = 0f
+    private var kinds = ByteArray(0)
+    private var factors = ByteArray(0)
+    private var lips = ByteArray(0)
+    private var mapWidth = 0
+
     fun fill(
         time: StormLookTime,
         map: StormRoomMap,
@@ -160,153 +170,175 @@ class StormLayerFill {
         if (!veilVisible) return
 
         val motion = time.motionTime
-        val veilFront = WIDTH + EDGE - VEIL_IN_SPEED * time.frontTime
-        val tailOn = time.tailTime > 0f
-        val veilTail = WIDTH + EDGE + RAMP - VEIL_OUT_SPEED * time.tailTime
-        val dustFront = WIDTH + EDGE - FRONT_SPEED * (time.frontTime - FRONT_IN)
-        val surgeShift = SURGE_SPEED * motion + SURGE_OFFSET
+        veilFront = WIDTH + EDGE - VEIL_IN_SPEED * time.frontTime
+        tailOn = time.tailTime > 0f
+        veilTail = WIDTH + EDGE + RAMP - VEIL_OUT_SPEED * time.tailTime
+        dustFront = WIDTH + EDGE - FRONT_SPEED * (time.frontTime - FRONT_IN)
+        surgeShift = SURGE_SPEED * motion + SURGE_OFFSET
 
         prepareColumns(map, viewLeft, motion)
         prepareRows(map, viewTop, motion)
         if (frontVisible) prepareActorCaps(actors)
 
-        val kinds = map.kinds
-        val factors = map.factors
-        val lips = map.lips
-        val mapWidth = map.width
+        kinds = map.kinds
+        factors = map.factors
+        lips = map.lips
+        mapWidth = map.width
 
         for (y in 0 until HEIGHT) {
-            val row = y * WIDTH
-            val rowBase = mapRow[y]
-            val inZoneRow = zoneRow[y]
-            val y8 = (y and 7) * 8
-            val y4 = ((y - 1) and 3) * 4
-            val y2 = (y and 1) * 2
-            val crestRow = (y and 3) * WIDTH
-            val inShineRows = y >= SHINE_Y && y < SHINE_Y + SHINE_HEIGHT
-            val glowRow = glow[y]
-            val edgeInRow = edgeIn[y]
-            val edgeOutRow = edgeOut[y]
-            val b1s = band1.rowSin[y]
-            val b1c = band1.rowCos[y]
-            val b2s = band2.rowSin[y]
-            val b2c = band2.rowCos[y]
-            val b3s = band3.rowSin[y]
-            val b3c = band3.rowCos[y]
-            val c1s = cloud1.rowSin[y]
-            val c1c = cloud1.rowCos[y]
-            val c2s = cloud2.rowSin[y]
-            val c2c = cloud2.rowCos[y]
-            val c3s = cloud3.rowSin[y]
-            val c3c = cloud3.rowCos[y]
+            fillVeilRow(y, veil, shine)
+            if (frontVisible) fillFrontRow(y, front)
+        }
+    }
 
-            for (x in 0 until WIDTH) {
-                val i = row + x
-                val fx = formulaX[x]
-                val column = mapColumn[x]
-                val mapIndex = if (rowBase >= 0 && column >= 0) rowBase * mapWidth + column else -1
-                val kind = if (mapIndex >= 0) kinds[mapIndex] else StormRoomMap.OPEN
+    private fun mapIndex(rowBase: Int, x: Int): Int {
+        val column = mapColumn[x]
+        return if (rowBase >= 0 && column >= 0) rowBase * mapWidth + column else -1
+    }
 
-                val band = 0.5f +
-                    b1s * band1.columnCos[x] + b1c * band1.columnSin[x] +
-                    b2s * band2.columnCos[x] + b2c * band2.columnSin[x] +
-                    b3s * band3.columnCos[x] + b3c * band3.columnSin[x]
-                val fingers = 30f * (band - 0.5f)
-                var density = clamp01((fx - veilFront + edgeInRow + fingers) * INV_RAMP)
-                if (tailOn) density = min(density, clamp01((veilTail - fx + edgeOutRow + fingers) * INV_RAMP))
+    private fun fillVeilRow(y: Int, veil: IntArray, shine: IntArray) {
+        val row = y * WIDTH
+        val rowBase = mapRow[y]
+        val y8 = (y and 7) * 8
+        val y4 = ((y - 1) and 3) * 4
+        val y2 = (y and 1) * 2
+        val inShineRows = y >= SHINE_Y && y < SHINE_Y + SHINE_HEIGHT
+        val glowRow = glow[y]
+        val edgeInRow = edgeIn[y]
+        val edgeOutRow = edgeOut[y]
+        val b1s = band1.rowSin[y]
+        val b1c = band1.rowCos[y]
+        val b2s = band2.rowSin[y]
+        val b2c = band2.rowCos[y]
+        val b3s = band3.rowSin[y]
+        val b3c = band3.rowCos[y]
 
-                var sunDistance = Float.MAX_VALUE
-                var shineIndex = -1
-                var halo = 0f
-                if (inShineRows && x >= SHINE_X && x < SHINE_X + SHINE_WIDTH) {
-                    shineIndex = (y - SHINE_Y) * SHINE_WIDTH + (x - SHINE_X)
-                    sunDistance = SUN_DISTANCE[shineIndex]
-                    if (sunDistance <= SUN_CORE) density = min(density, SUN_CAP)
-                    if (sunDistance != Float.MAX_VALUE) halo = clamp01(1f - (sunDistance - SUN_RIM) * INV_HALO)
-                }
+        for (x in 0 until WIDTH) {
+            val i = row + x
+            val fx = formulaX[x]
+            val mapIndex = mapIndex(rowBase, x)
+            val kind = if (mapIndex >= 0) kinds[mapIndex] else StormRoomMap.OPEN
 
-                val veilOn = density > bayer8[y8 + (x and 7)]
-                val tone = bayer4[y4 + ((x - 2) and 3)]
-                if (!veilOn) veil[i] = CLEAR
-                else {
-                    val bright = clamp01(glowRow + 0.7f * (band - 0.5f))
-                    val dark = (1f - bright) * clamp01(1.5f * density - 0.3f) * clamp01(1f - 1.6f * halo)
-                    veil[i] = when {
-                        kind == StormRoomMap.POCKET -> DARK
-                        sunDistance <= SUN_RIM -> LIGHT
-                        halo > 0f && halo * halo > tone -> LIGHT
-                        dark > tone -> DARK
-                        else -> MID
-                    }
-                }
+            val band = 0.5f +
+                b1s * band1.columnCos[x] + b1c * band1.columnSin[x] +
+                b2s * band2.columnCos[x] + b2c * band2.columnSin[x] +
+                b3s * band3.columnCos[x] + b3c * band3.columnSin[x]
+            val fingers = 30f * (band - 0.5f)
+            var density = clamp01((fx - veilFront + edgeInRow + fingers) * INV_RAMP)
+            if (tailOn) density = min(density, clamp01((veilTail - fx + edgeOutRow + fingers) * INV_RAMP))
 
-                if (shineIndex >= 0) {
-                    val amount = when {
-                        sunDistance <= SUN_SHINE_CORE -> 0.75f
-                        sunDistance <= SUN_RIM -> 0.5f
-                        else -> 0.5f * halo * halo
-                    }
-                    val overBlock = kind == StormRoomMap.BLOCK || kind == StormRoomMap.BLOCK_EDGE
-                    shine[shineIndex] = if (veilOn && !overBlock && density >= SHINE_MIN_DENSITY &&
-                        amount > bayer2[y2 + (x and 1)]
-                    ) LIGHT else CLEAR
-                }
+            var sunDistance = Float.MAX_VALUE
+            var shineIndex = -1
+            var halo = 0f
+            if (inShineRows && x >= SHINE_X && x < SHINE_X + SHINE_WIDTH) {
+                shineIndex = (y - SHINE_Y) * SHINE_WIDTH + (x - SHINE_X)
+                sunDistance = SUN_DISTANCE[shineIndex]
+                if (sunDistance <= SUN_CORE) density = min(density, SUN_CAP)
+                if (sunDistance != Float.MAX_VALUE) halo = clamp01(1f - (sunDistance - SUN_RIM) * INV_HALO)
+            }
 
-                if (!frontVisible) continue
-                val zone = if (inZoneRow && mapIndex >= 0) zoneColumn[x] else 0f
-                if (zone <= 0f) {
-                    front[i] = CLEAR
-                    continue
-                }
-
-                val cloud = clamp01(
-                    0.5f + c1s * cloud1.columnCos[x] + c1c * cloud1.columnSin[x] +
-                        c2s * cloud2.columnCos[x] + c2c * cloud2.columnSin[x] +
-                        c3s * cloud3.columnCos[x] + c3c * cloud3.columnSin[x]
-                )
-                var p = (fx + surgeShift + wobble[y]) * INV_SURGE_LENGTH
-                p -= p.toInt()
-                if (p < 0f) p += 1f
-                var surge = if (p < SURGE_EDGE) p * INV_SURGE_EDGE
-                else clamp01(1f - (p - SURGE_EDGE) * INV_SURGE_TAIL)
-                if (fx >= dustFront - FRONT_ENVELOPE)
-                    surge = max(surge, clamp01(1f - (fx - dustFront) * INV_FRONT_BANK))
-                var envelope = clamp01((fx - dustFront + edgeFront[y]) * INV_FRONT_ENVELOPE)
-                if (tailOn) envelope = min(envelope, clamp01((veilTail - TAIL_LEAD - fx + edgeTail[y]) * INV_RAMP))
-
-                var dust = min(envelope * (BASE * cloud + surge * (0.2f + 0.8f * cloud)) * low[y], PEAK)
-                val factor = when (kind) {
-                    StormRoomMap.OPEN -> (factors[mapIndex].toInt() and 0xFF) * INV_FULL_FACTOR
-                    StormRoomMap.POCKET -> 0f
-                    else -> BLOCK_FACTOR
-                }
-                dust *= factor * zone
-
-                var lipDust = 0f
-                val lip = lips[mapIndex].toInt()
-                if (lip > 0 && zone >= 1f) {
-                    val distance = lip / StormRoomMap.LIP_STEPS
-                    lipDust = LIP_DENSITY * (1f - (distance - 1f) / StormRoomMap.LIP_PX) *
-                        (0.6f + 0.4f * sine(lipPhase[x] + 0.9f * distance)) *
-                        clamp01(envelope * LIP_ENVELOPE_SCALE)
-                    dust = max(dust, lipDust)
-                }
-                if (kind == StormRoomMap.BLOCK_EDGE) dust = 0f
-                else if (kind == StormRoomMap.BLOCK) dust = min(dust, BLOCK_CAP)
-                dust = min(dust, actorCap[i])
-
-                if (dust <= bayer8[y8 + (x and 7)]) {
-                    front[i] = CLEAR
-                    continue
-                }
-                front[i] = when {
-                    kind == StormRoomMap.BLOCK || kind == StormRoomMap.BLOCK_EDGE -> MID
-                    lipDust > LIP_LIGHT -> LIGHT
-                    lipDust > LIP_MID -> MID
-                    clamp01(2.4f * (cloud - 0.66f)) > crest[crestRow + x] -> LIGHT
-                    clamp01(1.6f * dust - 0.55f) * (1.15f - cloud) > tone -> DARK
+            val veilOn = density > bayer8[y8 + (x and 7)]
+            val tone = bayer4[y4 + ((x - 2) and 3)]
+            if (!veilOn) veil[i] = CLEAR
+            else {
+                val bright = clamp01(glowRow + 0.7f * (band - 0.5f))
+                val dark = (1f - bright) * clamp01(1.5f * density - 0.3f) * clamp01(1f - 1.6f * halo)
+                veil[i] = when {
+                    kind == StormRoomMap.POCKET -> DARK
+                    sunDistance <= SUN_RIM -> LIGHT
+                    halo > 0f && halo * halo > tone -> LIGHT
+                    dark > tone -> DARK
                     else -> MID
                 }
+            }
+
+            if (shineIndex >= 0) {
+                val amount = when {
+                    sunDistance <= SUN_SHINE_CORE -> 0.75f
+                    sunDistance <= SUN_RIM -> 0.5f
+                    else -> 0.5f * halo * halo
+                }
+                val overBlock = kind == StormRoomMap.BLOCK || kind == StormRoomMap.BLOCK_EDGE
+                shine[shineIndex] = if (veilOn && !overBlock && density >= SHINE_MIN_DENSITY &&
+                    amount > bayer2[y2 + (x and 1)]
+                ) LIGHT else CLEAR
+            }
+        }
+    }
+
+    private fun fillFrontRow(y: Int, front: IntArray) {
+        val row = y * WIDTH
+        val rowBase = mapRow[y]
+        val inZoneRow = zoneRow[y]
+        val y8 = (y and 7) * 8
+        val y4 = ((y - 1) and 3) * 4
+        val crestRow = (y and 3) * WIDTH
+        val c1s = cloud1.rowSin[y]
+        val c1c = cloud1.rowCos[y]
+        val c2s = cloud2.rowSin[y]
+        val c2c = cloud2.rowCos[y]
+        val c3s = cloud3.rowSin[y]
+        val c3c = cloud3.rowCos[y]
+
+        for (x in 0 until WIDTH) {
+            val i = row + x
+            val mapIndex = mapIndex(rowBase, x)
+            val zone = if (inZoneRow && mapIndex >= 0) zoneColumn[x] else 0f
+            if (zone <= 0f) {
+                front[i] = CLEAR
+                continue
+            }
+            val fx = formulaX[x]
+            val kind = kinds[mapIndex]
+
+            val cloud = clamp01(
+                0.5f + c1s * cloud1.columnCos[x] + c1c * cloud1.columnSin[x] +
+                    c2s * cloud2.columnCos[x] + c2c * cloud2.columnSin[x] +
+                    c3s * cloud3.columnCos[x] + c3c * cloud3.columnSin[x]
+            )
+            var p = (fx + surgeShift + wobble[y]) * INV_SURGE_LENGTH
+            p -= p.toInt()
+            if (p < 0f) p += 1f
+            var surge = if (p < SURGE_EDGE) p * INV_SURGE_EDGE
+            else clamp01(1f - (p - SURGE_EDGE) * INV_SURGE_TAIL)
+            if (fx >= dustFront - FRONT_ENVELOPE)
+                surge = max(surge, clamp01(1f - (fx - dustFront) * INV_FRONT_BANK))
+            var envelope = clamp01((fx - dustFront + edgeFront[y]) * INV_FRONT_ENVELOPE)
+            if (tailOn) envelope = min(envelope, clamp01((veilTail - TAIL_LEAD - fx + edgeTail[y]) * INV_RAMP))
+
+            var dust = min(envelope * (BASE * cloud + surge * (0.2f + 0.8f * cloud)) * low[y], PEAK)
+            val factor = when (kind) {
+                StormRoomMap.OPEN -> (factors[mapIndex].toInt() and 0xFF) * INV_FULL_FACTOR
+                StormRoomMap.POCKET -> 0f
+                else -> BLOCK_FACTOR
+            }
+            dust *= factor * zone
+
+            var lipDust = 0f
+            val lip = lips[mapIndex].toInt()
+            if (lip > 0 && zone >= 1f) {
+                val distance = lip / StormRoomMap.LIP_STEPS
+                lipDust = LIP_DENSITY * (1f - (distance - 1f) / StormRoomMap.LIP_PX) *
+                    (0.6f + 0.4f * sine(lipPhase[x] + 0.9f * distance)) *
+                    clamp01(envelope * LIP_ENVELOPE_SCALE)
+                dust = max(dust, lipDust)
+            }
+            if (kind == StormRoomMap.BLOCK_EDGE) dust = 0f
+            else if (kind == StormRoomMap.BLOCK) dust = min(dust, BLOCK_CAP)
+            dust = min(dust, actorCap[i])
+
+            if (dust <= bayer8[y8 + (x and 7)]) {
+                front[i] = CLEAR
+                continue
+            }
+            val tone = bayer4[y4 + ((x - 2) and 3)]
+            front[i] = when {
+                kind == StormRoomMap.BLOCK || kind == StormRoomMap.BLOCK_EDGE -> MID
+                lipDust > LIP_LIGHT -> LIGHT
+                lipDust > LIP_MID -> MID
+                clamp01(2.4f * (cloud - 0.66f)) > crest[crestRow + x] -> LIGHT
+                clamp01(1.6f * dust - 0.55f) * (1.15f - cloud) > tone -> DARK
+                else -> MID
             }
         }
     }

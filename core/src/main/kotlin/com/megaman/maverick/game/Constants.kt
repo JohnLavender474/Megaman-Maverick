@@ -393,6 +393,7 @@ object ConstKeys {
     const val EVENT = "event"
     const val SPAWN_TYPE = "spawn_type"
     const val SPAWNERS = "spawners"
+    const val LOAD_RUNNABLES = "load_runnables"
     const val READY = "ready"
     const val TYPE = "type"
     const val COLLECTION = "collection"

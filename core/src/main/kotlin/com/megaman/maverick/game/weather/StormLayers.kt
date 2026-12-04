@@ -1,9 +1,14 @@
 package com.megaman.maverick.game.weather
 
 import com.badlogic.gdx.utils.Disposable
+import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.drawables.pixels.PixelBuffer
 
 class StormLayers : Disposable {
+
+    companion object {
+        const val TAG = "StormLayers"
+    }
 
     private val veilBuffer = lazy { viewBuffer() }
     private val shineBuffer = lazy {
@@ -16,6 +21,17 @@ class StormLayers : Disposable {
     val shine by shineBuffer
     val front by frontBuffer
     val fill by fillLazy
+
+    var warmedUp = false
+        private set
+
+    fun warmUp() {
+        if (warmedUp) return
+        warmedUp = true
+        val start = System.nanoTime()
+        StormFillWarmUp.run(StormLayerFill())
+        GameLogger.log(TAG, "warmUp(): ${(System.nanoTime() - start) / 1_000_000} ms")
+    }
 
     private fun viewBuffer() = PixelBuffer(StormLayerFill.WIDTH, StormLayerFill.HEIGHT)
 
