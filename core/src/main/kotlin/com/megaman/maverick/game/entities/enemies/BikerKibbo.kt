@@ -51,6 +51,8 @@ import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.decorations.DustPuff
+import com.megaman.maverick.game.entities.decorations.KibboBike
+import com.megaman.maverick.game.entities.explosions.KibboRiderExplosion
 import com.megaman.maverick.game.entities.projectiles.BikerGravel
 import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.entities.utils.GroundProbe
@@ -202,10 +204,28 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
     override fun onDestroy() {
         GameLogger.debug(TAG, "onDestroy()")
         super.onDestroy()
-
-        if (overlapsGameCamera() && isHealthDepleted()) explode()
-
         delayNextPossibleSpawn(services, TAG, mapObjectId!!, NEXT_POSSIBLE_SPAWN_DELAY)
+    }
+
+    override fun onHealthDepleted() {
+        if (overlapsGameCamera()) breakApart()
+        super.onHealthDepleted()
+    }
+
+    private fun breakApart() {
+        GameLogger.debug(TAG, "breakApart(): state=$state")
+        services.audio.playSound(SoundAsset.EXPLOSION_2_SOUND, false)
+        val position = body.getPositionPoint(Position.BOTTOM_CENTER)
+        MegaEntityFactory.fetch(KibboRiderExplosion::class)!!.spawn(
+            props(ConstKeys.POSITION pairTo position, ConstKeys.FACING pairTo facing)
+        )
+        MegaEntityFactory.fetch(KibboBike::class)!!.spawn(
+            props(
+                ConstKeys.POSITION pairTo position,
+                ConstKeys.FACING pairTo facing,
+                ConstKeys.VELOCITY pairTo body.physics.velocity.x
+            )
+        )
     }
 
     override fun defineUpdatablesComponent(updatablesComponent: UpdatablesComponent) {
