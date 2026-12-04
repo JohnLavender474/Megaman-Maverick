@@ -181,6 +181,120 @@ class WorldSystemTest : DescribeSpec({
             "which this cycle did not insert"
     }
 
+    describe("collision resolution") {
+
+        fun freeBody(type: BodyType, x: Float, y: Float, width: Float, height: Float) =
+            Body(type, x, y, width, height).apply {
+                physics.gravityOn = false
+                physics.applyFrictionX = false
+                physics.applyFrictionY = false
+            }
+
+        fun resolutionWorld(handler: ICollisionHandler) = WorldSystem(
+            ppm = 1,
+            fixedStep = fixedStep,
+            worldContainerSupplier = SimpleGridWorldContainer(ppm = 1).let { container -> { container } },
+            contactListener = mockContactListener,
+            collisionHandler = handler,
+            contactFilter = object : IContactFilter {
+                override fun shouldProceedFiltering(fixture: IFixture) = false
+
+                override fun filter(fixture1: IFixture, fixture2: IFixture) = false
+            }
+        )
+
+        it("skips static bodies and finds a body that the handler moved toward the resolved body") {
+            // given
+            val names = HashMap<IBody, String>()
+            val calls = ArrayList<String>()
+            val a = freeBody(BodyType.DYNAMIC, 0f, 10f, 1f, 1f)
+            val d = freeBody(BodyType.STATIC, 0.5f, 10.5f, 1f, 1f)
+            val c = freeBody(BodyType.DYNAMIC, 0f, 0f, 1.5f, 1f)
+            val b = freeBody(BodyType.STATIC, 2.2f, 0f, 1f, 1f)
+            val system = resolutionWorld(object : ICollisionHandler {
+                override fun handleCollision(body1: IBody, body2: IBody): Boolean {
+                    calls.add("${names[body1]} ${names[body2]}")
+                    if (calls.size == 1) b.translate(-0.8f, 0f)
+                    return false
+                }
+            })
+            listOf(a to "a", d to "d", c to "c", b to "b").forEach { (body, name) ->
+                names[body] = name
+                system.add(MockGameEntity().apply { addComponent(BodyComponent(body)) })
+            }
+
+            // when
+            system.update(fixedStep)
+
+            // then
+            calls shouldBe listOf("a d", "c b")
+        }
+
+        it("calls the handler once for a pair that shares many cells") {
+            // given
+            val calls = ArrayList<Pair<IBody, IBody>>()
+            val dynamic = freeBody(BodyType.DYNAMIC, 0.5f, 0.5f, 2f, 2f)
+            val static = freeBody(BodyType.STATIC, 0f, 0f, 3f, 3f)
+            val system = resolutionWorld(object : ICollisionHandler {
+                override fun handleCollision(body1: IBody, body2: IBody): Boolean {
+                    calls.add(body1 to body2)
+                    return false
+                }
+            })
+            listOf(dynamic, static).forEach { body ->
+                system.add(MockGameEntity().apply { addComponent(BodyComponent(body)) })
+            }
+
+            // when
+            system.update(fixedStep)
+
+            // then
+            calls shouldBe listOf<Pair<IBody, IBody>>(dynamic to static)
+        }
+    }
+
+    describe("container after the frame") {
+
+        it("holds the fixtures that are active after the last cycle, also on a body with collision off") {
+            // given
+            val container = SimpleGridWorldContainer(ppm = 1)
+            val system = WorldSystem(
+                ppm = 1,
+                fixedStep = fixedStep,
+                worldContainerSupplier = { container },
+                contactListener = mockContactListener,
+                collisionHandler = mockCollisionHandler,
+                contactFilter = object : IContactFilter {
+                    override fun shouldProceedFiltering(fixture: IFixture) = false
+
+                    override fun filter(fixture1: IFixture, fixture2: IFixture) = false
+                }
+            )
+            val turnsOff = Body(BodyType.STATIC, 0f, 0f, 0.5f, 0.5f)
+            val turnsOffFixture = Fixture(turnsOff, TestFixtureType.TYPE, GameRectangle(0f, 0f, 0.5f, 0.5f))
+            turnsOff.addFixture(turnsOffFixture)
+            turnsOff.postProcess.put("turn off") { turnsOffFixture.setActive(false) }
+            val noCollision = Body(BodyType.STATIC, 0f, 0f, 0.5f, 0.5f)
+            noCollision.physics.collisionOn = false
+            val noCollisionFixture = Fixture(noCollision, TestFixtureType.TYPE, GameRectangle(0f, 0f, 0.5f, 0.5f))
+            noCollision.addFixture(noCollisionFixture)
+            listOf(turnsOff, noCollision).forEach { body ->
+                system.add(MockGameEntity().apply { addComponent(BodyComponent(body)) })
+            }
+
+            // when
+            system.update(fixedStep)
+
+            // then
+            val fixtures = ArrayList<IFixture>()
+            container.getFixtures(0, 0, fixtures)
+            fixtures shouldBe listOf<IFixture>(noCollisionFixture)
+            val bodies = ArrayList<IBody>()
+            container.getBodies(0, 0, bodies)
+            bodies shouldBe listOf<IBody>(turnsOff)
+        }
+    }
+
     describe("counters") {
 
         fun counterLines(text: String, frame: Int) = text

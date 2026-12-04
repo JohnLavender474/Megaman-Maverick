@@ -28,11 +28,13 @@ private class ContactOrderWorld {
 
     val log = ArrayList<String>()
     var onNextFilter: (() -> Unit)? = null
+    var onBegin: ((String) -> Unit)? = null
     val rejectedOrderedPairs = HashSet<Pair<String, String>>()
 
     private val names = IdentityHashMap<IFixture, String>()
     private val nonQuerying = HashSet<String>()
     private val entities = IdentityHashMap<IBody, MockGameEntity>()
+    private val addOrder = ArrayList<MockGameEntity>()
     private val container = SimpleGridWorldContainer(ppm = 1)
 
     private val system = WorldSystem(
@@ -40,8 +42,10 @@ private class ContactOrderWorld {
         fixedStep = FIXED_STEP,
         worldContainerSupplier = { container },
         contactListener = object : IContactListener {
-            override fun beginContact(fixture1: IFixture, fixture2: IFixture, delta: Float) =
+            override fun beginContact(fixture1: IFixture, fixture2: IFixture, delta: Float) {
                 record("BEGIN", fixture1, fixture2)
+                onBegin?.invoke(log.last())
+            }
 
             override fun continueContact(fixture1: IFixture, fixture2: IFixture, delta: Float) =
                 record("CONTINUE", fixture1, fixture2)
@@ -71,6 +75,7 @@ private class ContactOrderWorld {
         body.setCenter(centerX, centerY)
         val entity = MockGameEntity().apply { addComponent(BodyComponent(body)) }
         entities[body] = entity
+        addOrder.add(entity)
         system.add(entity)
         return body
     }
@@ -97,6 +102,18 @@ private class ContactOrderWorld {
         log.clear()
         system.update(FIXED_STEP)
         return ArrayList(log)
+    }
+
+    fun twoCycleFrame(): List<String> {
+        log.clear()
+        system.update(FIXED_STEP * 2.5f)
+        system.iteration shouldBe 2
+        return ArrayList(log)
+    }
+
+    fun resetAndAddAgain() {
+        system.reset()
+        addOrder.filter { it in entities.values }.forEach { system.add(it) }
     }
 
     private fun record(phase: String, fixture1: IFixture, fixture2: IFixture) {
@@ -311,6 +328,60 @@ class WorldSystemContactOrderTest : DescribeSpec({
             world.step() shouldBe listOf("BEGIN a b")
             world.step() shouldBe listOf("CONTINUE a b")
             world.step() shouldBe listOf("CONTINUE a b")
+        }
+
+        it("starts again with BEGIN after a reset, with no END of the contacts held before the reset") {
+            // given
+            val world = ContactOrderWorld()
+            world.fixture(world.body(5f, 5f), "a")
+            world.fixture(world.body(5.5f, 5f), "b")
+            world.step() shouldBe listOf("BEGIN a b")
+
+            // when
+            world.resetAndAddAgain()
+
+            // then
+            world.step() shouldBe listOf("BEGIN a b")
+            world.step() shouldBe listOf("CONTINUE a b")
+        }
+    }
+
+    describe("a frame of two cycles") {
+
+        it("ends a contact in the second cycle when the listener moves a body away in the first cycle") {
+            // given
+            val world = ContactOrderWorld()
+            world.fixture(world.body(5f, 5f), "a")
+            val b = world.body(5.5f, 5f)
+            world.fixture(b, "b")
+            world.onBegin = { b.translate(10f, 0f) }
+
+            // when, then
+            world.twoCycleFrame() shouldBe listOf("BEGIN a b", "END a b")
+        }
+
+        it("finds a contact in the second cycle when the listener moves a body into it in the first cycle") {
+            // given
+            val world = ContactOrderWorld()
+            world.fixture(world.body(5f, 5f), "a")
+            val b = world.body(15f, 5f)
+            world.fixture(b, "b")
+            world.fixture(world.body(5.5f, 5f), "c")
+            world.onBegin = { if (it == "BEGIN a c") b.setCenter(5f, 6f) }
+
+            // when, then
+            world.twoCycleFrame() shouldBe listOf("BEGIN a c", "CONTINUE a c", "BEGIN a b", "BEGIN b c")
+        }
+
+        it("ends a contact in the second cycle when the listener turns a fixture off in the first cycle") {
+            // given
+            val world = ContactOrderWorld()
+            world.fixture(world.body(5f, 5f), "a")
+            val b = world.fixture(world.body(5.5f, 5f), "b")
+            world.onBegin = { b.setActive(false) }
+
+            // when, then
+            world.twoCycleFrame() shouldBe listOf("BEGIN a b", "END a b")
         }
     }
 

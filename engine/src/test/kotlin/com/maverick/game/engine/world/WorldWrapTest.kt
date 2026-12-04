@@ -252,6 +252,17 @@ class WorldWrapTest : DescribeSpec({
             far.hasFixture(f2) shouldBe true
         }
 
+        it("finds a seam contact for a pair that the body pass recorded without an overlap") {
+            keyTypes.add(TestFixtureType.OTHER_TYPE)
+            val far = addBody(BodyType.STATIC, 8f, 10f, 92f, 10f, TestFixtureType.OTHER_TYPE)
+            val mover = addBody(BodyType.DYNAMIC, -3f, 10f, 10f, 10f, TestFixtureType.KEEP, wraps = true)
+            world.update(step)
+            listener.begins shouldBe 1
+            val (f1, f2) = listener.begun[0]
+            mover.hasFixture(f1) shouldBe true
+            far.hasFixture(f2) shouldBe true
+        }
+
         it("a fixture across an edge of a body that does not wrap has no seam contact") {
             addBody(BodyType.DYNAMIC, -3f, 10f, 10f, 10f, TestFixtureType.KEEP, wraps = false)
             addBody(BodyType.STATIC, 90f, 10f, 10f, 10f, TestFixtureType.OTHER_TYPE)
