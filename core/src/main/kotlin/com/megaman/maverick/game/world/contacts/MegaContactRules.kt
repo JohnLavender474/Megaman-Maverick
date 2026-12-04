@@ -25,6 +25,8 @@ fun megaContactRules(
 ): ContactRuleTable =
     ContactRulesBuilder(FixtureTypeSet.of(FixtureType.entries)).apply {
         val projectileRule = ProjectileRule(rules)
+        val bodyForceRule = ForceRule(receiverNeedsPushComponent = false)
+        val projectileForceRule = ForceRule(receiverNeedsPushComponent = true)
         wildcard(ContactRuleIds.CONSUMER, CONSUMER, ConsumerRule, BEGIN, CONTINUE, END)
         pair(ContactRuleIds.DAMAGE, DAMAGER, DAMAGEABLE, DamageRule(debugFilter), BEGIN, CONTINUE)
         sets(ContactRuleIds.DEATH, setOf(DEATH), setOf(FEET, SIDE, HEAD, BODY), DeathRule, BEGIN, CONTINUE)
@@ -52,7 +54,8 @@ fun megaContactRules(
         pair(ContactRuleIds.LAVA, LAVA_LISTENER, LAVA, LavaRule, BEGIN, CONTINUE)
         pair(ContactRuleIds.HEAD_LADDER, HEAD, LADDER, HeadLadderRule, BEGIN, CONTINUE, END)
         pair(ContactRuleIds.FEET_LADDER, FEET, LADDER, FeetLadderRule, BEGIN, CONTINUE, END)
-        pair(ContactRuleIds.BODY_FORCE, BODY, FORCE, BodyForceRule, BEGIN, CONTINUE, END)
+        pair(ContactRuleIds.BODY_FORCE, BODY, FORCE, bodyForceRule, BEGIN, CONTINUE, END)
+        pair(ContactRuleIds.PROJECTILE_FORCE, PROJECTILE, FORCE, projectileForceRule, BEGIN, CONTINUE, END)
         // TODO: a player in a gravity change area sets the world gravity, and the player's direction setter rotates the
         //  camera, so gravity and camera rotation are forced into sync; camera rotation should have its own mechanism
         //  so that gravity and camera can be configured separately per entity and level (029d, ticket #69)
