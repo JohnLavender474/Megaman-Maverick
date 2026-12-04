@@ -14,8 +14,10 @@ import com.maverick.game.engine.world.contacts.IContactFilter
 import com.maverick.game.engine.world.contacts.IContactListener
 import com.maverick.game.engine.world.container.IWorldContainer
 import com.maverick.game.engine.world.container.SimpleGridWorldContainer
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.mockk.mockk
 import io.mockk.verify
 import java.io.File
@@ -144,6 +146,39 @@ class WorldSystemTest : DescribeSpec({
         fixture.getShape().getCenter(outVec) shouldBe Vector2(10f, 10f)
     }
 
+    it("throws when a fixture becomes active between the insert and the contact collection") {
+        // given
+        val container = SimpleGridWorldContainer(ppm = 1)
+        val late = Body(BodyType.STATIC, width = 2f, height = 2f)
+        val lateFixture = Fixture(late, TestFixtureType.TYPE, GameRectangle(0f, 0f, 2f, 2f), active = false)
+        late.addFixture(lateFixture)
+        val system = WorldSystem(
+            ppm = 1,
+            fixedStep = fixedStep,
+            worldContainerSupplier = { container },
+            contactListener = mockContactListener,
+            collisionHandler = mockCollisionHandler,
+            contactFilter = object : IContactFilter {
+                override fun shouldProceedFiltering(fixture: IFixture) = true
+
+                override fun filter(fixture1: IFixture, fixture2: IFixture): Boolean {
+                    lateFixture.setActive(true)
+                    return fixture1 !== fixture2
+                }
+            }
+        )
+        repeat(2) {
+            val early = Body(BodyType.STATIC, width = 2f, height = 2f)
+            early.addFixture(Fixture(early, TestFixtureType.TYPE, GameRectangle(0f, 0f, 2f, 2f)))
+            system.add(MockGameEntity().apply { addComponent(BodyComponent(early)) })
+        }
+        system.add(MockGameEntity().apply { addComponent(BodyComponent(late)) })
+
+        // when, then
+        shouldThrow<IllegalStateException> { system.update(fixedStep) }.message shouldContain
+            "was not inserted in this cycle"
+    }
+
     describe("counters") {
 
         fun counterLines(text: String, frame: Int) = text
@@ -203,7 +238,7 @@ class WorldSystemTest : DescribeSpec({
             frame0[WorldSystem.COUNTER_CANDIDATES] shouldBe 4L
             frame0[WorldSystem.COUNTER_FILTER_CALLS] shouldBe 4L
             frame0[WorldSystem.COUNTER_NARROW_PHASE_TESTS] shouldBe 2L
-            frame0[WorldSystem.COUNTER_SHAPE_COMPUTATIONS] shouldBe 4L
+            frame0[WorldSystem.COUNTER_SHAPE_COMPUTATIONS] shouldBe 2L
             frame0[WorldSystem.COUNTER_CONTACTS] shouldBe 1L
         }
     }

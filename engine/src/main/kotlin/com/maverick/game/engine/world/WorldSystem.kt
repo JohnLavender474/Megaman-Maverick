@@ -3,6 +3,7 @@ package com.maverick.game.engine.world
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.IdentityMap
 import com.badlogic.gdx.utils.IntArray
 import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.OrderedSet
@@ -124,6 +125,15 @@ class WorldSystem(
     private var passContainer: IWorldContainer? = null
     private val addActiveFixture: (IFixture) -> Unit = { fixture ->
         if (fixture.isActive()) passContainer!!.addFixture(fixture)
+    }
+
+    private val cycleShapes = IdentityMap<IFixture, IGameShape2D>()
+    private val addActiveFixtureAndShape: (IFixture) -> Unit = { fixture ->
+        if (fixture.isActive()) {
+            shapeComputations++
+            cycleShapes.put(fixture, fixture.getShape())
+            passContainer!!.addFixture(fixture)
+        }
     }
 
     private lateinit var collectFixture: IFixture
@@ -264,9 +274,13 @@ class WorldSystem(
 
     private fun countedOverlaps(shape: IGameShape2D, candidate: IFixture): Boolean {
         narrowPhaseTests++
-        shapeComputations++
-        return shape.overlaps(candidate.getShape())
+        return shape.overlaps(cycleShape(candidate))
     }
+
+    private fun cycleShape(fixture: IFixture) = cycleShapes[fixture] ?: throw IllegalStateException(
+        "Fixture $fixture was not inserted in this cycle: a fixture must not become active between the insert and " +
+            "the end of the contact collection"
+    )
 
     private fun flushCounters() {
         diagnostics?.let {
@@ -307,7 +321,7 @@ class WorldSystem(
 
         diagnostics?.beginEntry("addFixtures")
         passContainer = worldContainer
-        bodies.forEach { body -> body.forEachFixture(addActiveFixture) }
+        bodies.forEach { body -> body.forEachFixture(addActiveFixtureAndShape) }
         diagnostics?.endEntry()
 
         diagnostics?.endEntry()
@@ -315,6 +329,7 @@ class WorldSystem(
         diagnostics?.beginEntry("collectContacts")
         bodies.forEach { body -> collectContacts(body, worldContainer) }
         collectSeamContacts(worldContainer)
+        cycleShapes.clear()
         diagnostics?.endEntry()
 
         diagnostics?.beginEntry("processContacts")
@@ -375,8 +390,7 @@ class WorldSystem(
     private fun collectSeamContacts(fixture: IFixture) {
         if (!fixture.isActive()) return
 
-        val shape = fixture.getShape()
-        shapeComputations++
+        val shape = cycleShape(fixture)
         val bounds = shape.getBoundingRectangle(out1)
         val dx = seamShift(bounds, seamRegion, seamBody, seamMaxWraps)
         if (dx == 0f) return
@@ -448,8 +462,7 @@ class WorldSystem(
     private fun collectContacts(fixture: IFixture) {
         if (!fixture.isActive() || !contactFilter.shouldProceedFiltering(fixture)) return
 
-        val shape = fixture.getShape()
-        shapeComputations++
+        val shape = cycleShape(fixture)
         collectFixture = fixture
         collectShape = shape
 
