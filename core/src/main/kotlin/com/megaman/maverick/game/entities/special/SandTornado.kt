@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.ObjectSet
+import com.maverick.game.engine.behaviors.BehaviorsComponent
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.objectMapOf
@@ -274,6 +275,7 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
     private fun catch(player: IPlayer, slot: Int) {
         GameLogger.debug(TAG, "catch(): player=$player")
         riding[slot] = true
+        player.getComponent(BehaviorsComponent::class)?.reset()
         player.lock(MegaLockGroup.MOVEMENT, MegaLockReason.SAND_TORNADO)
         player.lock(MegaLockGroup.BEHAVIORS, MegaLockReason.SAND_TORNADO)
         ride(player, slot)

@@ -5,6 +5,8 @@ import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.GameEngine
+import com.maverick.game.engine.behaviors.BehaviorsComponent
+import com.maverick.game.engine.behaviors.FunctionalBehaviorImpl
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
@@ -14,6 +16,7 @@ import com.maverick.game.engine.components.require
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.contracts.IBodyEntity
+import com.maverick.game.engine.entities.isBehaviorActive
 import com.maverick.game.engine.locks.LocksComponent
 import com.maverick.game.engine.locks.isLocked
 import com.maverick.game.engine.players.IPlayer
@@ -38,6 +41,7 @@ import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.PlayPhaseComponent
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.locks.MegaLockReason
+import com.megaman.maverick.game.locks.behaviorsLockHook
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
@@ -70,14 +74,20 @@ private const val ZONE_ID = 61
 private const val GUST_START = 4.5f
 private const val GUST_END = 7f
 
+private const val SLIDE = "slide"
+
 private class TornadoTestPlayer(services: MegaServices) : MegaGameEntity(services), IBodyEntity, IPlayer {
+
+    var slideEnds = 0
+    val slide = FunctionalBehaviorImpl(evaluate = { true }, end = { slideEnds++ })
 
     override fun init(vararg params: Any) {
         super.init()
         val body = Body(BodyType.DYNAMIC)
         body.setSize(PPM, 1.5f * PPM)
         addComponent(BodyComponentCreator.create(this, body, doUpdate = { true }))
-        addComponent(LocksComponent(MegaLockGroup.entries.size))
+        addComponent(BehaviorsComponent().apply { addBehavior(SLIDE, slide) })
+        addComponent(LocksComponent(MegaLockGroup.entries.size, behaviorsLockHook(this)))
         addComponent(PlayPhaseComponent(PlayPhase.IN_PLAY))
     }
 
@@ -358,6 +368,19 @@ class SandTornadoTest : DescribeSpec({
 
             step(0.3f)
             player.body.getCenter(Vector2()).x / PPM shouldBe (11f plusOrMinus 0.1f)
+        }
+
+        it("ends a running behavior of the player at the catch, so the behavior is not active during the ride") {
+            spawnTornado(ConstKeys.ALWAYS, withStorm = false)
+            val player = spawnPlayer(0, x = 10.5f, y = 2f)
+            player.slide.update(STEP)
+            player.isBehaviorActive(SLIDE) shouldBe true
+
+            frame()
+
+            player.riding() shouldBe true
+            player.isBehaviorActive(SLIDE) shouldBe false
+            player.slideEnds shouldBe 1
         }
 
         it("is flung with throw_x and throw_y at the top 0.5 tile and freed") {
