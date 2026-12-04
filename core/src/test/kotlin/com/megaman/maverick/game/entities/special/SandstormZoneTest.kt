@@ -7,6 +7,7 @@ import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.common.enums.Facing
+import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
@@ -36,16 +37,19 @@ import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.state.Performance
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.weather.StormPhase
-import com.megaman.maverick.game.weather.addStormCarry
 import com.megaman.maverick.game.weather.mapLayer
 import com.megaman.maverick.game.weather.tileRect
 import com.megaman.maverick.game.weather.tiledMap
 import com.megaman.maverick.game.world.body.BodyComponentCreator
+import com.megaman.maverick.game.world.body.BodyFixtureDef
 import com.megaman.maverick.game.world.body.BodySense
+import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.setBodySense
 import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
 import com.megaman.maverick.game.world.contacts.MegaContactFilter
 import com.megaman.maverick.game.world.contacts.megaContactRules
+import com.megaman.maverick.game.world.push.PushComponent
+import com.megaman.maverick.game.world.push.PushKind
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
@@ -59,14 +63,15 @@ private const val TELEGRAPH = 1.5f
 private const val GUST_START = 4.5f
 private const val TOLERANCE = 0.02f
 
-private class StormDrifter(services: MegaServices, private val factor: Float) : MegaGameEntity(services), IBodyEntity {
+private class StormDrifter(services: MegaServices, private val stormScale: Float?) : MegaGameEntity(services),
+    IBodyEntity {
 
     override fun init(vararg params: Any) {
         super.init()
         val body = Body(BodyType.DYNAMIC)
         body.setSize(PPM, 1.5f * PPM)
-        addComponent(BodyComponentCreator.create(this, body, doUpdate = { true }))
-        addStormCarry(factor)
+        addComponent(BodyComponentCreator.create(this, body, BodyFixtureDef.of(FixtureType.BODY), doUpdate = { true }))
+        if (stormScale != null) addComponent(PushComponent(body, objectMapOf(PushKind.STORM pairTo stormScale)))
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -137,8 +142,8 @@ class SandstormZoneTest : DescribeSpec({
         return zone
     }
 
-    fun drifter(x: Float, grounded: Boolean = true, factor: Float = 1f): StormDrifter {
-        val drifter = StormDrifter(services, factor)
+    fun drifter(x: Float, grounded: Boolean = true, stormScale: Float? = 1f): StormDrifter {
+        val drifter = StormDrifter(services, stormScale)
         drifter.spawn(
             props(ConstKeys.POSITION pairTo Vector2(x * PPM, PPM), ConstKeys.GROUND pairTo grounded)
         ) shouldBe true
@@ -207,20 +212,43 @@ class SandstormZoneTest : DescribeSpec({
         }
     }
 
-    describe("the carry") {
+    describe("the push") {
 
-        it("moves a grounded body 7 tiles per second in a full gust") {
+        it("moves a body 5.5 tiles per second in a full gust, the same on the ground and in the air") {
             zone(offset = GUST_START + 0.3f)
-            val drifter = drifter(10f)
+            val grounded = drifter(10f)
+            val inAir = drifter(15f, grounded = false)
 
             step(0.5f)
 
-            drifter.tileX() shouldBe ((10f - 3.5f) plusOrMinus TOLERANCE)
+            grounded.tileX() shouldBe ((10f - 2.75f) plusOrMinus TOLERANCE)
+            inAir.tileX() shouldBe ((15f - 2.75f) plusOrMinus TOLERANCE)
         }
 
-        it("moves a body in the air 4 tiles per second") {
+        it("keeps the same push when the feet leave the ground at a ledge") {
             zone(offset = GUST_START + 0.3f)
-            val drifter = drifter(10f, grounded = false)
+            val drifter = drifter(10f)
+
+            step(0.2f)
+            drifter.body.setBodySense(BodySense.FEET_ON_GROUND, false)
+            step(0.3f)
+
+            drifter.tileX() shouldBe ((10f - 2.75f) plusOrMinus TOLERANCE)
+        }
+
+        it("records the push of the step in the push component") {
+            zone(offset = GUST_START + 0.3f)
+            val drifter = drifter(10f)
+
+            step(0.1f)
+
+            drifter.getComponent(PushComponent::class)!!.pushVelocityX(PushKind.STORM) shouldBe
+                (-5.5f * PPM plusOrMinus 0.01f * PPM)
+        }
+
+        it("uses the push of the spawn property") {
+            zone(offset = GUST_START + 0.3f, ConstKeys.PUSH to 4f)
+            val drifter = drifter(10f)
 
             step(0.5f)
 
@@ -233,19 +261,16 @@ class SandstormZoneTest : DescribeSpec({
 
             step(0.5f)
 
-            drifter.tileX() shouldBe ((10f + 3.5f) plusOrMinus TOLERANCE)
+            drifter.tileX() shouldBe ((10f + 2.75f) plusOrMinus TOLERANCE)
         }
 
         it("ramps up over the first 0.3 s of the gust") {
-            val start = zone(offset = GUST_START)
-            val half = zone(offset = GUST_START + 0.15f)
-            val full = zone(offset = GUST_START + 0.3f)
+            zone(offset = GUST_START)
             val drifter = drifter(10f)
-            engine.update(0f)
 
-            start.getCarryVelocityX(drifter.body) shouldBe (0f plusOrMinus 0.01f)
-            half.getCarryVelocityX(drifter.body) shouldBe (-3.5f * PPM plusOrMinus 0.01f * PPM)
-            full.getCarryVelocityX(drifter.body) shouldBe (-7f * PPM plusOrMinus 0.01f * PPM)
+            step(0.3f)
+
+            drifter.tileX() shouldBe ((10f - 0.5f * 5.5f * 0.3f) plusOrMinus 0.05f)
         }
 
         it("does not move a body in calm or in the telegraph") {
@@ -267,7 +292,7 @@ class SandstormZoneTest : DescribeSpec({
 
             step(0.5f)
 
-            drifter.tileX() shouldBe ((10f - 0.7f) plusOrMinus 0.1f)
+            drifter.tileX() shouldBe ((10f - 0.55f) plusOrMinus 0.1f)
         }
 
         it("does not move a sheltered body") {
@@ -289,24 +314,33 @@ class SandstormZoneTest : DescribeSpec({
             drifter.tileX() shouldBe (25f plusOrMinus 0.0001f)
         }
 
-        it("scales the carry by the factor of the component") {
+        it("scales the push by the storm scale of the push component") {
             zone(offset = GUST_START + 0.3f)
-            val drifter = drifter(10f, factor = 0.5f)
+            val drifter = drifter(10f, stormScale = 0.5f)
 
             step(0.5f)
 
-            drifter.tileX() shouldBe ((10f - 1.75f) plusOrMinus TOLERANCE)
+            drifter.tileX() shouldBe ((10f - 1.375f) plusOrMinus TOLERANCE)
         }
 
-        it("moves two carried bodies") {
+        it("does not move a body that has not opted in, as X") {
             zone(offset = GUST_START + 0.3f)
-            val first = drifter(10f)
-            val second = drifter(15f, grounded = false)
+            val drifter = drifter(10f, stormScale = null)
 
             step(0.5f)
 
-            first.tileX() shouldBe ((10f - 3.5f) plusOrMinus TOLERANCE)
-            second.tileX() shouldBe ((15f - 2f) plusOrMinus TOLERANCE)
+            drifter.tileX() shouldBe (10f plusOrMinus 0.0001f)
+        }
+
+        it("moves two players, each by its own push") {
+            zone(offset = GUST_START + 0.3f)
+            val first = drifter(10f)
+            val second = drifter(10f, grounded = false)
+
+            step(0.5f)
+
+            first.tileX() shouldBe ((10f - 2.75f) plusOrMinus TOLERANCE)
+            second.tileX() shouldBe ((10f - 2.75f) plusOrMinus TOLERANCE)
         }
     }
 })

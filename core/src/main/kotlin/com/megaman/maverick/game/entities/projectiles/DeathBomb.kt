@@ -25,9 +25,12 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
-import com.megaman.maverick.game.weather.STORM_SHOT_CARRY_FACTOR
-import com.megaman.maverick.game.weather.addStormCarry
 import com.megaman.maverick.game.world.body.*
+import com.maverick.game.engine.common.extensions.objectMapOf
+import com.maverick.game.engine.common.objects.pairTo
+import com.megaman.maverick.game.world.push.PushComponent
+import com.megaman.maverick.game.world.push.PushKind
+import com.megaman.maverick.game.weather.STORM_SHOT_PUSH_SCALE
 
 class DeathBomb(services: MegaServices) : AbstractProjectile(services) {
 
@@ -41,7 +44,7 @@ class DeathBomb(services: MegaServices) : AbstractProjectile(services) {
         GameLogger.debug(TAG, "init()")
         if (region == null) region = services.assets.getTextureRegion(TextureAsset.PROJECTILES_1.source, TAG)
         super.init()
-        addStormCarry(STORM_SHOT_CARRY_FACTOR)
+        addComponent(PushComponent(body, objectMapOf(PushKind.STORM pairTo STORM_SHOT_PUSH_SCALE)))
     }
 
     override fun onSpawn(spawnProps: Properties) {

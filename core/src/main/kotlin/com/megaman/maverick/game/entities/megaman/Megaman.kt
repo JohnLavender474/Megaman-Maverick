@@ -75,6 +75,9 @@ import com.megaman.maverick.game.utils.extensions.stopSmoothFollow
 import com.megaman.maverick.game.utils.misc.FacingUtils
 import com.megaman.maverick.game.world.body.*
 import kotlin.math.abs
+import com.maverick.game.engine.common.extensions.objectMapOf
+import com.megaman.maverick.game.world.push.PushComponent
+import com.megaman.maverick.game.world.push.PushKind
 
 class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IScalableGravityEntity,
     IDamagerEntity {
@@ -195,6 +198,7 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
     override fun init(vararg params: Any) {
         super.init()
 
+        addComponent(PushComponent(body, objectMapOf(PushKind.STORM pairTo 1f)))
         addComponent(SandReactionComponent(SandReaction.SINK))
         addComponent(playerGravity)
         addComponent(defineBubbleEmitterComponent())

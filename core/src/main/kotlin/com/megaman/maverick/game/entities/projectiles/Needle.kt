@@ -41,11 +41,12 @@ import com.megaman.maverick.game.entities.decorations.MuzzleFlash
 import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
 import com.megaman.maverick.game.entities.players.PlayerSabreSlash
 import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.weather.STORM_SHOT_CARRY_FACTOR
-import com.megaman.maverick.game.weather.addStormCarry
 import com.megaman.maverick.game.world.body.*
 import kotlin.math.roundToInt
 import kotlin.reflect.KClass
+import com.megaman.maverick.game.world.push.PushComponent
+import com.megaman.maverick.game.world.push.PushKind
+import com.megaman.maverick.game.weather.STORM_SHOT_PUSH_SCALE
 
 class Needle(services: MegaServices) : AbstractProjectile(services), IHealthEntity, IDamageableEntity {
 
@@ -99,7 +100,7 @@ class Needle(services: MegaServices) : AbstractProjectile(services), IHealthEnti
         super.init()
         addComponent(defineUpdatablesComponent())
         addComponent(definePointsComponent())
-        addStormCarry(STORM_SHOT_CARRY_FACTOR)
+        addComponent(PushComponent(body, objectMapOf(PushKind.STORM pairTo STORM_SHOT_PUSH_SCALE)))
     }
 
     override fun onSpawn(spawnProps: Properties) {

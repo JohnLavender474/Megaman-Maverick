@@ -55,7 +55,6 @@ import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.locks.behaviorsLockHook
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
-import com.megaman.maverick.game.weather.addStormCarry
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 
@@ -132,7 +131,6 @@ abstract class MegaPlayer(services: MegaServices) : AbstractHealthEntity(service
         addComponent(teleportableComponent())
         addComponent(LocksComponent(MegaLockGroup.entries.size, behaviorsLockHook(this)))
         addComponent(defineBodyComponent())
-        addStormCarry(factor = 1f)
         addComponent(defineCameraSubjectComponent())
         addComponent(definePlayerProgressComponent())
         addComponent(RunComponent())

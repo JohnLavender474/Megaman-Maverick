@@ -251,7 +251,7 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         var velocityX = patrolSpeed * patrolDirection
         val pushingZone = zone
         if (pushingZone != null && phase == StormPhase.GUST)
-            velocityX += GUST_DRIFT_SCALAR * pushingZone.groundWindVelocityX
+            velocityX += GUST_DRIFT_SCALAR * pushingZone.windVelocityX
         val x = (column.getX() + velocityX * delta).coerceIn(patrolMinX, patrolMaxX)
         if (x >= patrolMaxX) patrolDirection = -1f
         if (x <= patrolMinX) patrolDirection = 1f

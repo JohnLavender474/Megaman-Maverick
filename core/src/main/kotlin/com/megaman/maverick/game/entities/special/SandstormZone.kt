@@ -21,6 +21,10 @@ import com.maverick.game.engine.entities.contracts.ICullableEntity
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.players.forEach
 import com.maverick.game.engine.updatables.UpdatablesComponent
+import com.maverick.game.engine.world.body.Body
+import com.maverick.game.engine.world.body.BodyComponent
+import com.maverick.game.engine.world.body.BodyType
+import com.maverick.game.engine.world.body.Fixture
 import com.maverick.game.engine.world.body.IBody
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
@@ -33,6 +37,9 @@ import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.state.Performance
+import com.megaman.maverick.game.utils.VelocityAlteration
+import com.megaman.maverick.game.utils.VelocityAlterationType
+import com.megaman.maverick.game.weather.STORM_PUSH_SPEED
 import com.megaman.maverick.game.weather.ShelterField
 import com.megaman.maverick.game.weather.StormActorCaps
 import com.megaman.maverick.game.weather.StormCycle
@@ -40,21 +47,24 @@ import com.megaman.maverick.game.weather.StormLayerFill
 import com.megaman.maverick.game.weather.StormLookTime
 import com.megaman.maverick.game.weather.StormPhase
 import com.megaman.maverick.game.weather.StormRoomMap
-import com.megaman.maverick.game.world.body.BodySense
+import com.megaman.maverick.game.world.body.BodyComponentCreator
+import com.megaman.maverick.game.world.body.FixtureType
+import com.megaman.maverick.game.world.body.Receivers
+import com.megaman.maverick.game.world.body.getBody
 import com.megaman.maverick.game.world.body.getCenter
-import com.megaman.maverick.game.world.body.isSensing
+import com.megaman.maverick.game.world.body.setReceiver
+import com.megaman.maverick.game.world.push.PushKind
+import com.megaman.maverick.game.world.push.setPushKind
 import kotlin.math.floor
 import kotlin.math.min
 
-class SandstormZone(services: MegaServices) : MegaGameEntity(services), ICullableEntity {
+class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ICullableEntity {
 
     companion object {
         const val TAG = "SandstormZone"
         private const val CALM_DURATION = 3f
         private const val TELEGRAPH_DURATION = 1.5f
         private const val GUST_DURATION = 2.5f
-        private const val GROUND_PUSH = 7f
-        private const val AIR_PUSH = 4f
         private const val RAMP_DURATION = 0.3f
         private const val HIT_SHAKE_DURATION = 0.4f
         private const val HIT_SHAKE_INTERVAL = 0.04f
@@ -103,12 +113,16 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), ICullabl
     val shelterField = ShelterField()
     val phase: StormPhase
         get() = cycle.phase
-    val groundWindVelocityX: Float
-        get() = wind.value * groundPush
+    val windVelocityX: Float
+        get() = wind.value * push
 
     private var wind = Facing.LEFT
-    private var groundPush = 0f
-    private var airPush = 0f
+    private var push = 0f
+    private val pushAlteration = VelocityAlteration(
+        actionX = VelocityAlterationType.TRANSLATE,
+        actionY = VelocityAlterationType.TRANSLATE
+    )
+    private lateinit var pushFixture: Fixture
 
     private val bodyBounds = GameRectangle()
     private val bodyCenter = Vector2()
@@ -133,6 +147,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), ICullabl
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         super.init()
+        addComponent(defineBodyComponent())
         addComponent(defineUpdatablesComponent())
         addComponent(defineSpritesComponent())
         addComponent(CullablesComponent(objectMapOf(ConstKeys.CULL_EVENTS pairTo getStandardEventCullingLogic(this))))
@@ -143,6 +158,8 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), ICullabl
         super.onSpawn(spawnProps)
 
         bounds.set(spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!)
+        body.set(bounds)
+        (pushFixture.rawShape as GameRectangle).set(bounds)
         wind = when (val direction = spawnProps.getOrDefault(ConstKeys.DIRECTION, ConstKeys.LEFT, String::class)) {
             ConstKeys.LEFT -> Facing.LEFT
             ConstKeys.RIGHT -> Facing.RIGHT
@@ -151,8 +168,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), ICullabl
                     "Set it to ${ConstKeys.LEFT} or ${ConstKeys.RIGHT}, or remove it for ${ConstKeys.LEFT}."
             )
         }
-        groundPush = spawnProps.getOrDefault(ConstKeys.PUSH, GROUND_PUSH, Float::class) * ConstVals.PPM
-        airPush = spawnProps.getOrDefault(ConstKeys.AIR_PUSH, AIR_PUSH, Float::class) * ConstVals.PPM
+        push = spawnProps.getOrDefault(ConstKeys.PUSH, STORM_PUSH_SPEED, Float::class) * ConstVals.PPM
         cycle.reset(
             calm = spawnProps.getOrDefault(ConstKeys.CALM, CALM_DURATION, Float::class),
             telegraph = spawnProps.getOrDefault(ConstKeys.TELEGRAPH, TELEGRAPH_DURATION, Float::class),
@@ -171,17 +187,20 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), ICullabl
 
     fun contains(point: Vector2) = bounds.contains(point)
 
-    fun getCarryVelocityX(body: IBody): Float {
+    private fun pushVelocityX(body: IBody): Float {
         if (cycle.phase != StormPhase.GUST) return 0f
 
         body.getBounds(bodyBounds)
         if (!bounds.contains(bodyBounds.getCenter(bodyCenter))) return 0f
-        if (shelterField.isSheltered(bodyBounds)) return 0f
 
-        val push = if (body.isSensing(BodySense.FEET_ON_GROUND)) groundPush else airPush
+        val tornadoes = MegaGameEntities.getOfTag(SandTornado.TAG).orderedItems()
+        for (i in 0 until tornadoes.size) if ((tornadoes[i] as SandTornado).holdsBody(body)) return 0f
+
         val ramp = min(cycle.timeInPhase / RAMP_DURATION, 1f)
-        return wind.value * push * ramp
+        return windVelocityX * ramp * shelterScale(bodyBounds)
     }
+
+    private fun shelterScale(bodyBounds: GameRectangle) = if (shelterField.isSheltered(bodyBounds)) 0f else 1f
 
     private fun submitPhaseEvent(phase: StormPhase) {
         GameLogger.debug(TAG, "submitPhaseEvent(): phase=$phase")
@@ -204,6 +223,21 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), ICullabl
                 )
             )
         )
+    }
+
+    private fun defineBodyComponent(): BodyComponent {
+        val body = Body(BodyType.ABSTRACT)
+        body.physics.collisionOn = false
+        body.physics.gravityOn = false
+        pushFixture = Fixture(body, FixtureType.FORCE, GameRectangle())
+        pushFixture.setPushKind(PushKind.STORM)
+        pushFixture.setReceiver(Receivers.VELOCITY_ALTERATION) { fixture, delta, _ ->
+            pushAlteration.forceX = pushVelocityX(fixture.getBody()) * delta
+            pushAlteration.forceY = 0f
+            pushAlteration
+        }
+        body.addFixture(pushFixture)
+        return BodyComponentCreator.create(this, body, doUpdate = { true })
     }
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->

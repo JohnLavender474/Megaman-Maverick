@@ -81,9 +81,11 @@ import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.weather.ShelterSeeker
 import com.megaman.maverick.game.weather.StormPhase
-import com.megaman.maverick.game.weather.addStormCarry
 import com.megaman.maverick.game.world.body.*
 import kotlin.math.abs
+import com.megaman.maverick.game.world.push.PushComponent
+import com.megaman.maverick.game.world.push.PushKind
+import com.megaman.maverick.game.weather.STORM_PUSH_SPEED
 
 class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), IFreezableEntity, IFaceable, IDirectional,
     IEventListener {
@@ -138,7 +140,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
         private const val RUN_SPEED = 8f
 
-        private const val STORM_CARRY_FACTOR = 5f / 7f
+        private const val STORM_PUSH_SCALE = 5f / STORM_PUSH_SPEED
         private const val SHELTER_HOLD_AFTER_GUST = 1f
 
         private const val GRAVITY_IN_AIR = 37.5f
@@ -298,7 +300,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             fixedStep = { services.settings.performance.fixedStep }
         )
         stateMachine = buildStateMachine()
-        addStormCarry(STORM_CARRY_FACTOR)
+        addComponent(PushComponent(body, objectMapOf(PushKind.STORM pairTo STORM_PUSH_SCALE)))
     }
 
     override fun onSpawn(spawnProps: Properties) {

@@ -42,14 +42,18 @@ import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.state.Performance
 import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.weather.addStormCarry
 import com.megaman.maverick.game.weather.tiledMap
 import com.megaman.maverick.game.world.body.BodyComponentCreator
+import com.megaman.maverick.game.world.body.BodyFixtureDef
+import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.setBodySense
 import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
 import com.megaman.maverick.game.world.contacts.MegaContactFilter
 import com.megaman.maverick.game.world.contacts.megaContactRules
+import com.megaman.maverick.game.world.push.PushComponent
+import com.megaman.maverick.game.world.push.PushKind
+import com.maverick.game.engine.common.extensions.objectMapOf
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -92,8 +96,8 @@ private class TornadoTestDrifter(services: MegaServices) : MegaGameEntity(servic
         super.init()
         val body = Body(BodyType.DYNAMIC)
         body.setSize(PPM)
-        addComponent(BodyComponentCreator.create(this, body, doUpdate = { true }))
-        addStormCarry(factor = 1f)
+        addComponent(BodyComponentCreator.create(this, body, BodyFixtureDef.of(FixtureType.BODY), doUpdate = { true }))
+        addComponent(PushComponent(body, objectMapOf(PushKind.STORM pairTo 1f)))
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -519,7 +523,7 @@ class SandTornadoTest : DescribeSpec({
             val gust = spawnTornado(ConstKeys.ALWAYS, x = 7f, extra = patrolRefs())
             frame()
             step(0.5f)
-            gust.columnX() shouldBe ((7f + 0.5f * (2f - 0.3f * 7f)) plusOrMinus 0.05f)
+            gust.columnX() shouldBe ((7f + 0.5f * (2f - 0.3f * 5.5f)) plusOrMinus 0.05f)
 
             engine.reset()
             spawnZone(offset = GUST_START + 0.1f, ConstKeys.PUSH to 20f)
