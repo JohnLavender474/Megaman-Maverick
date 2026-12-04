@@ -46,6 +46,7 @@ import com.megaman.maverick.game.animations.AnimationDef
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
@@ -175,10 +176,16 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
 
         val id = spawnProps.get(ConstKeys.ID, Int::class)!!
 
-        val canSpawn = !isNextPossibleSpawnDelayed(services, TAG, id)
+        val canSpawn = !isNextPossibleSpawnDelayed(services, TAG, id) && !hasLiveBike(id)
         GameLogger.debug(TAG, "canSpawn(): canSpawn=$canSpawn")
 
         return canSpawn
+    }
+
+    private fun hasLiveBike(id: Int): Boolean {
+        val entities = MegaGameEntities.getOfId(id).orderedItems()
+        for (i in 0 until entities.size) if (entities[i] is KibboBike) return true
+        return false
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -221,6 +228,7 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
         )
         MegaEntityFactory.fetch(KibboBike::class)!!.spawn(
             props(
+                ConstKeys.ID pairTo mapObjectId!!,
                 ConstKeys.POSITION pairTo position,
                 ConstKeys.FACING pairTo facing,
                 ConstKeys.VELOCITY pairTo body.physics.velocity.x
