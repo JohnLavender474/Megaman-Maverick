@@ -28,6 +28,7 @@ private class ContactOrderWorld {
 
     val log = ArrayList<String>()
     var onNextFilter: (() -> Unit)? = null
+    val rejectedOrderedPairs = HashSet<Pair<String, String>>()
 
     private val names = IdentityHashMap<IFixture, String>()
     private val nonQuerying = HashSet<String>()
@@ -59,6 +60,7 @@ private class ContactOrderWorld {
                     onNextFilter = null
                     it()
                 }
+                if (names[fixture1] to names[fixture2] in rejectedOrderedPairs) return false
                 return (fixture1 as Fixture).body !== (fixture2 as Fixture).body
             }
         }
@@ -251,6 +253,32 @@ class WorldSystemContactOrderTest : DescribeSpec({
 
             // when, then
             world.step() shouldBe listOf("BEGIN querying passive")
+        }
+    }
+
+    describe("pairs that both fixtures query") {
+
+        it("finds a pair from the later fixture when the filter rejects it only from the earlier fixture") {
+            // given
+            val world = ContactOrderWorld()
+            world.fixture(world.body(5f, 5f), "earlier")
+            world.fixture(world.body(5.5f, 5f), "later")
+            world.rejectedOrderedPairs.add("earlier" to "later")
+
+            // when, then
+            world.step() shouldBe listOf("BEGIN later earlier")
+        }
+
+        it("finds no pair when the filter rejects it from both fixtures") {
+            // given
+            val world = ContactOrderWorld()
+            world.fixture(world.body(5f, 5f), "earlier")
+            world.fixture(world.body(5.5f, 5f), "later")
+            world.rejectedOrderedPairs.add("earlier" to "later")
+            world.rejectedOrderedPairs.add("later" to "earlier")
+
+            // when, then
+            world.step() shouldBe emptyList()
         }
     }
 

@@ -5,6 +5,7 @@ import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.IdentityMap
 import com.badlogic.gdx.utils.IntArray
+import com.badlogic.gdx.utils.LongMap
 import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.OrderedSet
 import com.maverick.game.engine.common.objects.ImmutableCollection
@@ -127,25 +128,50 @@ class WorldSystem(
         if (fixture.isActive()) passContainer!!.addFixture(fixture)
     }
 
-    private val cycleShapes = IdentityMap<IFixture, IGameShape2D>()
+    private class FixtureSnapshot {
+        lateinit var shape: IGameShape2D
+        var searchOrder = 0
+    }
+
+    private val fixtureSnapshots = IdentityMap<IFixture, FixtureSnapshot>()
+    private val fixtureSnapshotPool = Array<FixtureSnapshot>()
     private val addActiveFixtureAndShape: (IFixture) -> Unit = { fixture ->
         if (fixture.isActive()) {
+            val searchOrder = fixtureSnapshots.size
+            if (searchOrder == fixtureSnapshotPool.size) fixtureSnapshotPool.add(FixtureSnapshot())
+            val snapshot = fixtureSnapshotPool[searchOrder]
             shapeComputations++
-            cycleShapes.put(fixture, fixture.getShape())
+            snapshot.shape = fixture.getShape()
+            snapshot.searchOrder = searchOrder
+            fixtureSnapshots.put(fixture, snapshot)
             passContainer!!.addFixture(fixture)
         }
     }
 
+    private val filteredPairs = LongMap<Boolean>()
+    private var skipFilteredPairs = false
+
+    private fun pairKey(earlierOrder: Int, laterOrder: Int) = (earlierOrder.toLong() shl 32) or laterOrder.toLong()
+
     private lateinit var collectFixture: IFixture
     private lateinit var collectShape: IGameShape2D
+    private var collectOrder = 0
     private val collectFixtureContacts: (IFixture) -> Unit = { fixture -> collectContacts(fixture) }
     private val collectCandidate: (IFixture, IWorldContainer) -> Boolean = { candidate, _ ->
         candidates++
-        if (countedFilterContact(collectFixture, candidate) && countedOverlaps(collectShape, candidate)) {
-            val contact = contactPool.fetch()
-            contact.set(collectFixture, candidate)
-            if (!currentContactSet.add(contact))
-                contactPool.free(contact)
+        val candidateSnapshot = fixtureSnapshot(candidate)
+        val candidateOrder = candidateSnapshot.searchOrder
+        val testedBefore = skipFilteredPairs && candidateOrder < collectOrder &&
+            filteredPairs.containsKey(pairKey(candidateOrder, collectOrder))
+        if (!testedBefore && countedFilterContact(collectFixture, candidate)) {
+            if (skipFilteredPairs && candidateOrder > collectOrder)
+                filteredPairs.put(pairKey(collectOrder, candidateOrder), true)
+            if (countedOverlaps(collectShape, candidateSnapshot.shape)) {
+                val contact = contactPool.fetch()
+                contact.set(collectFixture, candidate)
+                if (!currentContactSet.add(contact))
+                    contactPool.free(contact)
+            }
         }
         true
     }
@@ -261,6 +287,9 @@ class WorldSystem(
         currentContactSet.forEach { contactPool.free(it) }
         priorContactSet.clear()
         currentContactSet.clear()
+        fixtureSnapshots.clear()
+        filteredPairs.clear()
+        skipFilteredPairs = false
 
         worldContainerSupplier()?.clear()
     }
@@ -272,12 +301,12 @@ class WorldSystem(
         return filterContact(fixture1, fixture2)
     }
 
-    private fun countedOverlaps(shape: IGameShape2D, candidate: IFixture): Boolean {
+    private fun countedOverlaps(shape: IGameShape2D, candidateShape: IGameShape2D): Boolean {
         narrowPhaseTests++
-        return shape.overlaps(cycleShape(candidate))
+        return shape.overlaps(candidateShape)
     }
 
-    private fun cycleShape(fixture: IFixture) = cycleShapes[fixture] ?: throw IllegalStateException(
+    private fun fixtureSnapshot(fixture: IFixture) = fixtureSnapshots[fixture] ?: throw IllegalStateException(
         "The world container holds fixture $fixture, which this cycle did not insert: only WorldSystem may add " +
             "fixtures to the container during a cycle"
     )
@@ -327,9 +356,12 @@ class WorldSystem(
         diagnostics?.endEntry()
 
         diagnostics?.beginEntry("collectContacts")
+        skipFilteredPairs = true
         bodies.forEach { body -> collectContacts(body, worldContainer) }
+        skipFilteredPairs = false
         collectSeamContacts(worldContainer)
-        cycleShapes.clear()
+        fixtureSnapshots.clear()
+        filteredPairs.clear()
         diagnostics?.endEntry()
 
         diagnostics?.beginEntry("processContacts")
@@ -388,7 +420,8 @@ class WorldSystem(
     private val collectSeamFixtureContacts: (IFixture) -> Unit = { fixture -> collectSeamContacts(fixture) }
 
     private fun collectSeamContacts(fixture: IFixture) {
-        val shape = cycleShapes[fixture] ?: return
+        val snapshot = fixtureSnapshots[fixture] ?: return
+        val shape = snapshot.shape
         val bounds = shape.getBoundingRectangle(out1)
         val dx = seamShift(bounds, seamRegion, seamBody, seamMaxWraps)
         if (dx == 0f) return
@@ -403,6 +436,7 @@ class WorldSystem(
 
         collectFixture = fixture
         collectShape = seamShape
+        collectOrder = snapshot.searchOrder
         queries++
         passContainer!!.forEachFixture(
             MathUtils.floor((bounds.getX() + dx) / ppm),
@@ -458,11 +492,13 @@ class WorldSystem(
     }
 
     private fun collectContacts(fixture: IFixture) {
-        val shape = cycleShapes[fixture] ?: return
+        val snapshot = fixtureSnapshots[fixture] ?: return
         if (!contactFilter.shouldProceedFiltering(fixture)) return
 
+        val shape = snapshot.shape
         collectFixture = fixture
         collectShape = shape
+        collectOrder = snapshot.searchOrder
 
         val bounds = shape.getBoundingRectangle(out1)
         queries++
