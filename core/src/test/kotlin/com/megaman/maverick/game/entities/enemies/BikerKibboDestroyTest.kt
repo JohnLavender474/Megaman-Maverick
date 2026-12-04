@@ -18,6 +18,7 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.decorations.KibboBike
 import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.explosions.KibboRiderExplosion
+import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.world.body.getPositionPoint
 import com.megaman.maverick.game.world.body.BodySense
@@ -63,21 +64,25 @@ class BikerKibboDestroyTest : DescribeSpec({
 
     afterEach { rig.dispose() }
 
+    fun spawnBiker(biker: BikerKibbo, id: Int, bottomCenterX: Float, bottomY: Float) = biker.spawn(
+        props(
+            ConstKeys.ID pairTo id,
+            ConstKeys.BOUNDS pairTo GameRectangle(
+                (bottomCenterX - 1f) * MET_PPM, bottomY * MET_PPM, 2f * MET_PPM, 1.5f * MET_PPM
+            ),
+            ConstKeys.CULL_OUT_OF_BOUNDS pairTo false,
+            ConstKeys.CULL_EVENTS pairTo false
+        )
+    )
+
     fun biker(bottomCenterX: Float, bottomY: Float): BikerKibbo {
         val biker = MegaEntityFactory.fetch(BikerKibbo::class)!!
-        biker.spawn(
-            props(
-                ConstKeys.ID pairTo 1,
-                ConstKeys.BOUNDS pairTo GameRectangle(
-                    (bottomCenterX - 1f) * MET_PPM, bottomY * MET_PPM, 2f * MET_PPM, 1.5f * MET_PPM
-                ),
-                ConstKeys.CULL_OUT_OF_BOUNDS pairTo false,
-                ConstKeys.CULL_EVENTS pairTo false
-            )
-        ) shouldBe true
+        spawnBiker(biker, 1, bottomCenterX, bottomY) shouldBe true
         rig.engine.update(0f)
         return biker
     }
+
+    fun passSpawnDelay() = rig.services.updatables.values().toList().forEach { it.update(1.1f) }
 
     fun step(sequence: DestroyDeltaSequence): Float {
         val delta = sequence.deltas[frame % sequence.deltas.size]
@@ -288,6 +293,32 @@ class BikerKibboDestroyTest : DescribeSpec({
             bikeKey(bike) shouldBe "jump"
             stepUntil(sequence, 1f) { bike.body.isSensing(BodySense.FEET_ON_GROUND) } shouldBe true
             bikeKey(bike) shouldBe "park"
+        }
+
+        it("blocks a respawn of the same map object while its bike is live, after the spawn delay") {
+            val sequence = DESTROY_DELTA_SEQUENCES[1]
+            val biker = rideRight(sequence)
+            killAndSplit(sequence, biker)
+            val bike = bikes().single()
+            bike.mapObjectId shouldBe 1
+            passSpawnDelay()
+            withClue("same id, bike live") {
+                spawnBiker(MegaEntityFactory.fetch(BikerKibbo::class)!!, 1, 20f, 0f) shouldBe false
+            }
+            bike.destroy()
+            rig.engine.update(0f)
+            bike.existenceState.liveNow shouldBe false
+            withClue("same id, bike gone") {
+                spawnBiker(MegaEntityFactory.fetch(BikerKibbo::class)!!, 1, 20f, 0f) shouldBe true
+            }
+        }
+
+        it("lets a biker of another map object spawn while the bike is live") {
+            val sequence = DESTROY_DELTA_SEQUENCES[1]
+            val biker = rideRight(sequence)
+            killAndSplit(sequence, biker)
+            bikes().single().existenceState.liveNow shouldBe true
+            spawnBiker(MegaEntityFactory.fetch(BikerKibbo::class)!!, 2, 20f, 0f) shouldBe true
         }
 
         it("spawns neither a bike nor an explosion on a destroy that is not a health depletion") {
