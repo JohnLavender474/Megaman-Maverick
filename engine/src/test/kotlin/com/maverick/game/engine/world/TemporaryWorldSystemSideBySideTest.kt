@@ -85,7 +85,7 @@ private class SideBySideWorld(seed: Long, frozen: Boolean, private val withWrap:
         override fun shouldProceedFiltering(fixture: IFixture) = fixture.getType() != PASSIVE
 
         override fun filter(fixture1: IFixture, fixture2: IFixture): Boolean {
-            // TODO: GamePolygon.overlaps(GameLine) throws ClassCastException; drop this skip when step 6 fixes it
+            // TODO: GamePolygon.overlaps(GameLine) throws ClassCastException; drop this skip when the fix of #491 is merged into this branch
             if (fixtureKinds[fixture1] == ShapeKind.POLYGON && fixtureKinds[fixture2] == ShapeKind.LINE) return false
             if (fixture1.getType() == PASSIVE || fixture2.getType() == PASSIVE)
                 return fixture1.getType() == TestFixtureType.TYPE1 || fixture2.getType() == TestFixtureType.TYPE1
