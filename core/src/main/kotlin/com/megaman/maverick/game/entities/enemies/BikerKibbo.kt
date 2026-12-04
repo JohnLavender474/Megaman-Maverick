@@ -311,12 +311,9 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
 
     private fun wantedLedgeAction(ledgeX: Float): BikerKibboLedgeAction {
         val ahead = (targetPlayer.body.getCenter().x - ledgeX) * facing.value
-        val distance = LEDGE_PLAYER_DISTANCE * ConstVals.PPM
-        return when {
-            ahead > distance -> BikerKibboLedgeAction.JUMP_FORWARD
-            ahead < -distance && playerSeenAheadSinceTurn -> BikerKibboLedgeAction.TURN_AND_JUMP
-            else -> BikerKibboLedgeAction.DROP
-        }
+        return if (ahead < -LEDGE_PLAYER_DISTANCE * ConstVals.PPM && playerSeenAheadSinceTurn)
+            BikerKibboLedgeAction.TURN_AND_JUMP
+        else BikerKibboLedgeAction.JUMP_FORWARD
     }
 
     private fun chooseSafeLedgeAction(wanted: BikerKibboLedgeAction, ledgeX: Float): BikerKibboLedgeAction {
