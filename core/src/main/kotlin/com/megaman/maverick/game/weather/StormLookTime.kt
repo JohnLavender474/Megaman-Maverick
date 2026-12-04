@@ -29,22 +29,22 @@ class StormLookTime {
     // TODO: a calm shorter than TAIL_DURATION cuts the tail of the last gust at the next telegraph; no storm room has
     //  one (item 078i, #480)
     fun update(phase: StormPhase, timeInPhase: Float, telegraph: Float, gust: Float) {
-        when (phase) {
-            StormPhase.TELEGRAPH -> {
+        when {
+            phase == StormPhase.TELEGRAPH -> {
                 frontTime = if (telegraph >= ART_TELEGRAPH) ART_TELEGRAPH - (telegraph - timeInPhase)
                 else ART_TELEGRAPH * timeInPhase / telegraph
                 tailTime = -1f
                 motionTime = frontTime
                 visible = frontTime > 0f
             }
-            StormPhase.GUST -> {
+            phase == StormPhase.GUST -> {
                 gustSeen = true
                 frontTime = ART_TELEGRAPH + timeInPhase
                 tailTime = timeInPhase - gust
                 motionTime = frontTime
                 visible = true
             }
-            StormPhase.CALM -> {
+            phase == StormPhase.CALM -> {
                 frontTime = ART_TELEGRAPH + gust + timeInPhase
                 tailTime = timeInPhase
                 motionTime = frontTime
