@@ -51,6 +51,8 @@ class WorldSystem(
         const val COUNTER_FILTER_CALLS = "WorldSystem.filterCalls"
         const val COUNTER_NARROW_PHASE_TESTS = "WorldSystem.narrowPhaseTests"
         const val COUNTER_CONTACTS = "WorldSystem.contacts"
+        const val COUNTER_SEARCH_ORDER_LOOKUPS = "WorldSystem.searchOrderLookups"
+        const val COUNTER_PAIR_LOOKUPS_AND_RECORDS = "WorldSystem.pairLookupsAndRecords"
 
         private fun cycleName(iteration: Int) =
             if (iteration < CYCLE_NAMES.size) CYCLE_NAMES[iteration] else "cycle[$iteration]"
@@ -106,6 +108,8 @@ class WorldSystem(
     private var filterCalls = 0
     private var narrowPhaseTests = 0
     private var contacts = 0
+    private var searchOrderLookups = 0
+    private var pairLookupsAndRecords = 0
 
     private val contactPool = ContactPool()
     private var priorContactSet = OrderedSet<Contact>()
@@ -153,10 +157,12 @@ class WorldSystem(
         candidates++
         val candidateOrder = fixtureSearchOrder(candidate)
         val testedBefore = skipFilteredPairs && candidateOrder < collectOrder &&
-            filteredPairs.containsKey(pairKey(candidateOrder, collectOrder))
+            countedPairLookup(pairKey(candidateOrder, collectOrder))
         if (!testedBefore && countedFilterContact(collectFixture, candidate)) {
-            if (skipFilteredPairs && candidateOrder > collectOrder)
+            if (skipFilteredPairs && candidateOrder > collectOrder) {
+                pairLookupsAndRecords++
                 filteredPairs.put(pairKey(collectOrder, candidateOrder), true)
+            }
             if (countedOverlaps(collectShape, fixtureShape(candidate, candidateOrder))) {
                 val contact = contactPool.fetch()
                 contact.set(collectFixture, candidate)
@@ -308,12 +314,22 @@ class WorldSystem(
     }
 
     private fun fixtureSearchOrder(fixture: IFixture): Int {
-        val order = fixtureSearchOrders.get(fixture, -1)
+        val order = countedSearchOrder(fixture)
         if (order == -1) throw IllegalStateException(
             "The world container holds fixture $fixture, which this cycle did not insert: only WorldSystem may add " +
                 "fixtures to the container during a cycle"
         )
         return order
+    }
+
+    private fun countedPairLookup(key: Long): Boolean {
+        pairLookupsAndRecords++
+        return filteredPairs.containsKey(key)
+    }
+
+    private fun countedSearchOrder(fixture: IFixture): Int {
+        searchOrderLookups++
+        return fixtureSearchOrders.get(fixture, -1)
     }
 
     private fun flushCounters() {
@@ -324,6 +340,8 @@ class WorldSystem(
             it.count(COUNTER_FILTER_CALLS, filterCalls)
             it.count(COUNTER_NARROW_PHASE_TESTS, narrowPhaseTests)
             it.count(COUNTER_CONTACTS, contacts)
+            it.count(COUNTER_SEARCH_ORDER_LOOKUPS, searchOrderLookups)
+            it.count(COUNTER_PAIR_LOOKUPS_AND_RECORDS, pairLookupsAndRecords)
         }
         shapeComputations = 0
         queries = 0
@@ -331,6 +349,8 @@ class WorldSystem(
         filterCalls = 0
         narrowPhaseTests = 0
         contacts = 0
+        searchOrderLookups = 0
+        pairLookupsAndRecords = 0
     }
 
     internal fun cycle(bodies: Array<IBody>, delta: Float, worldContainer: IWorldContainer) {
@@ -426,7 +446,7 @@ class WorldSystem(
     private val collectSeamFixtureContacts: (IFixture) -> Unit = { fixture -> collectSeamContacts(fixture) }
 
     private fun collectSeamContacts(fixture: IFixture) {
-        val order = fixtureSearchOrders.get(fixture, -1)
+        val order = countedSearchOrder(fixture)
         if (order == -1) return
         val shape = fixtureShape(fixture, order)
         val bounds = shape.getBoundingRectangle(out1)
@@ -499,8 +519,9 @@ class WorldSystem(
     }
 
     private fun collectContacts(fixture: IFixture) {
-        val order = fixtureSearchOrders.get(fixture, -1)
-        if (order == -1 || !contactFilter.shouldProceedFiltering(fixture)) return
+        if (!contactFilter.shouldProceedFiltering(fixture)) return
+        val order = countedSearchOrder(fixture)
+        if (order == -1) return
 
         val shape = fixtureShape(fixture, order)
         collectFixture = fixture

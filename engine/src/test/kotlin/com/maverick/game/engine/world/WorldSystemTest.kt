@@ -234,7 +234,9 @@ class WorldSystemTest : DescribeSpec({
                 WorldSystem.COUNTER_CANDIDATES,
                 WorldSystem.COUNTER_FILTER_CALLS,
                 WorldSystem.COUNTER_NARROW_PHASE_TESTS,
-                WorldSystem.COUNTER_CONTACTS
+                WorldSystem.COUNTER_CONTACTS,
+                WorldSystem.COUNTER_SEARCH_ORDER_LOOKUPS,
+                WorldSystem.COUNTER_PAIR_LOOKUPS_AND_RECORDS
             )
             frame0[WorldSystem.COUNTER_QUERIES] shouldBe 2L
             frame0[WorldSystem.COUNTER_CANDIDATES] shouldBe 4L
@@ -242,6 +244,8 @@ class WorldSystemTest : DescribeSpec({
             frame0[WorldSystem.COUNTER_NARROW_PHASE_TESTS] shouldBe 1L
             frame0[WorldSystem.COUNTER_SHAPE_COMPUTATIONS] shouldBe 2L
             frame0[WorldSystem.COUNTER_CONTACTS] shouldBe 1L
+            frame0[WorldSystem.COUNTER_SEARCH_ORDER_LOOKUPS] shouldBe 6L
+            frame0[WorldSystem.COUNTER_PAIR_LOOKUPS_AND_RECORDS] shouldBe 2L
         }
     }
 })

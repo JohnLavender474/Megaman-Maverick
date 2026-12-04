@@ -1,6 +1,9 @@
 package com.maverick.game.engine.world
 
+import com.badlogic.gdx.utils.ObjectMap
+import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.MockGameEntity
+import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.random.SeededRandom
 import com.maverick.game.engine.common.shapes.GameCircle
 import com.maverick.game.engine.common.shapes.GameRectangle
@@ -11,6 +14,7 @@ import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
 import com.maverick.game.engine.world.body.IFixture
+import com.maverick.game.engine.world.body.IFixtureType
 import com.maverick.game.engine.world.body.TestFixtureType
 import com.maverick.game.engine.world.collisions.StandardCollisionHandler
 import com.maverick.game.engine.world.contacts.IContactFilter
@@ -34,6 +38,8 @@ private val BODY = TestFixtureType.TYPE1
 private val FEET = TestFixtureType.TYPE2
 private val DAMAGER = TestFixtureType.TYPE3
 private val DAMAGEABLE = TestFixtureType.TYPE
+private const val ENTITY_KEY = "entity"
+private const val FILTER_KEY = "filter"
 
 private class BenchmarkWorld(seed: Long, frozen: Boolean, diagnostics: RuntimeDiagnostics? = null) {
 
@@ -50,14 +56,25 @@ private class BenchmarkWorld(seed: Long, frozen: Boolean, diagnostics: RuntimeDi
     }
 
     private val filter = object : IContactFilter {
-        override fun shouldProceedFiltering(fixture: IFixture) = fixture.getType() != BLOCK
+        private val pairs = ObjectMap<IFixtureType, ObjectSet<IFixtureType>>().apply {
+            put(BODY, objectSetOf(BLOCK, BODY))
+            put(FEET, objectSetOf(BLOCK))
+            put(DAMAGEABLE, objectSetOf(DAMAGER))
+        }
+
+        override fun shouldProceedFiltering(fixture: IFixture) = pairs.containsKey(fixture.getType())
 
         override fun filter(fixture1: IFixture, fixture2: IFixture): Boolean {
+            if (fixture1 == fixture2) return false
+            if (fixture1.properties.get(ENTITY_KEY) == fixture2.properties.get(ENTITY_KEY)) return false
+            @Suppress("UNCHECKED_CAST")
+            val receiver1 = fixture1.properties.get(FILTER_KEY) as ((IFixture) -> Boolean)?
+            @Suppress("UNCHECKED_CAST")
+            val receiver2 = fixture2.properties.get(FILTER_KEY) as ((IFixture) -> Boolean)?
+            if (receiver1?.invoke(fixture2) == false || receiver2?.invoke(fixture1) == false) return false
             val type1 = fixture1.getType()
             val type2 = fixture2.getType()
-            return (type1 == FEET && type2 == BLOCK) || (type1 == BLOCK && type2 == FEET) ||
-                (type1 == BODY && type2 == BLOCK) || (type1 == BLOCK && type2 == BODY) ||
-                (type1 == DAMAGER && type2 == DAMAGEABLE) || (type1 == DAMAGEABLE && type2 == DAMAGER)
+            return pairs.get(type1)?.contains(type2) == true || pairs.get(type2)?.contains(type1) == true
         }
     }
 
@@ -121,6 +138,7 @@ private class BenchmarkWorld(seed: Long, frozen: Boolean, diagnostics: RuntimeDi
 
     private fun addEntity(body: Body) {
         val entity = MockGameEntity()
+        body.forEachFixture { fixture -> fixture.properties.put(ENTITY_KEY, entity) }
         entity.addComponent(BodyComponent(body))
         system.add(entity)
     }
