@@ -79,6 +79,24 @@ object ShapeUtils {
         return count
     }
 
+    fun overlapSegmentAndPolygon(p1: Vector2, p2: Vector2, polygon: Polygon): Boolean {
+        val vertices = polygon.transformedVertices
+
+        var prevX = vertices[vertices.size - 2]
+        var prevY = vertices[vertices.size - 1]
+        var i = 0
+        while (i < vertices.size) {
+            val x = vertices[i]
+            val y = vertices[i + 1]
+            if (Intersector.intersectSegments(p1.x, p1.y, p2.x, p2.y, prevX, prevY, x, y, null)) return true
+            prevX = x
+            prevY = y
+            i += 2
+        }
+
+        return polygon.contains(p1.x, p1.y)
+    }
+
     fun overlapCircleAndPolygon(circle: Circle, polygon: Polygon): Boolean {
         val vertices = polygon.transformedVertices
 

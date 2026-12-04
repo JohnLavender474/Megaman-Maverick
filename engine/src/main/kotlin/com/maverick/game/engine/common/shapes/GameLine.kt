@@ -385,7 +385,7 @@ class GameLine : IGameShape2D, IScalable, IRotatable, IRotatableShape, Resettabl
                 other.calculateWorldPoints(reusableVec3, reusableVec4)
                 Intersector.intersectSegments(reusableVec1, reusableVec2, reusableVec3, reusableVec4, null)
             }
-            is GamePolygon -> Intersector.intersectLinePolygon(reusableVec1, reusableVec2, other.libgdxPolygon)
+            is GamePolygon -> ShapeUtils.overlapSegmentAndPolygon(reusableVec1, reusableVec2, other.libgdxPolygon)
             else -> OVERLAP_EXTENSION?.invoke(this, other) == true
         }
     }
