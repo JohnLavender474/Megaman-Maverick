@@ -42,6 +42,9 @@ class WorldSystem(
     companion object {
         const val TAG = "WorldSystem"
 
+        // The default rounding error of SimpleGridWorldContainer (its insert shift); see queryCandidates()
+        private const val QUERY_MARGIN = MathUtils.FLOAT_ROUNDING_ERROR
+
         // pre-built so that diagnostics entry names cost no string interpolation per cycle
         private val CYCLE_NAMES = Array(50) { "cycle[$it]" }
 
@@ -473,14 +476,7 @@ class WorldSystem(
         collectFixture = fixture
         collectShape = seamShape
         collectOrder = order
-        counters.queries++
-        passContainer!!.forEachFixture(
-            MathUtils.floor((bounds.getX() + dx) / ppm),
-            MathUtils.floor(bounds.getY() / ppm),
-            MathUtils.floor((bounds.getMaxX() + dx) / ppm),
-            MathUtils.floor(bounds.getMaxY() / ppm),
-            collectCandidate
-        )
+        queryCandidates(bounds.getX() + dx, bounds.getY(), bounds.getMaxX() + dx, bounds.getMaxY())
     }
 
     private fun resolveSeamCollisions(worldContainer: IWorldContainer) {
@@ -543,16 +539,22 @@ class WorldSystem(
         collectShape = shape
         collectOrder = order
 
-        // The query uses floor on both sides, the same cell math as the insert in SimpleGridWorldContainer. Each
-        // fixture whose bounds overlap these bounds has at least one cell in this range, so a wider range only adds
-        // candidates that cannot overlap. The container returns each candidate once per query.
         val bounds = shape.getBoundingRectangle(out1)
+        queryCandidates(bounds.getX(), bounds.getY(), bounds.getMaxX(), bounds.getMaxY())
+    }
+
+    // The query uses floor on both sides, the same cell math as the insert in SimpleGridWorldContainer, so it
+    // visits only the cells that an overlapping fixture can be in. The insert can move a min up or a max down by
+    // the container's rounding error (when the value is a whole number within that error), which can put a fixture
+    // one cell past its true bounds. The query widens each side by the same error, so it still reaches that cell.
+    // The container returns each candidate once per query.
+    private fun queryCandidates(minX: Float, minY: Float, maxX: Float, maxY: Float) {
         counters.queries++
         passContainer!!.forEachFixture(
-            MathUtils.floor(bounds.getX() / ppm),
-            MathUtils.floor(bounds.getY() / ppm),
-            MathUtils.floor(bounds.getMaxX() / ppm),
-            MathUtils.floor(bounds.getMaxY() / ppm),
+            MathUtils.floor((minX - QUERY_MARGIN) / ppm),
+            MathUtils.floor((minY - QUERY_MARGIN) / ppm),
+            MathUtils.floor((maxX + QUERY_MARGIN) / ppm),
+            MathUtils.floor((maxY + QUERY_MARGIN) / ppm),
             collectCandidate
         )
     }

@@ -295,6 +295,71 @@ class WorldSystemTest : DescribeSpec({
         }
     }
 
+    describe("cell lines") {
+
+        fun beginsOf(passiveShape: GameRectangle, searchingShape: GameRectangle): List<String> {
+            val container = SimpleGridWorldContainer(ppm = 1)
+            val begins = ArrayList<Pair<IFixture, IFixture>>()
+            val system = WorldSystem(
+                ppm = 1,
+                fixedStep = fixedStep,
+                worldContainerSupplier = { container },
+                contactListener = object : IContactListener {
+                    override fun beginContact(fixture1: IFixture, fixture2: IFixture, delta: Float) {
+                        begins.add(fixture1 to fixture2)
+                    }
+
+                    override fun continueContact(fixture1: IFixture, fixture2: IFixture, delta: Float) = Unit
+
+                    override fun endContact(fixture1: IFixture, fixture2: IFixture, delta: Float) = Unit
+                },
+                collisionHandler = mockCollisionHandler,
+                contactFilter = object : IContactFilter {
+                    override fun shouldProceedFiltering(fixture: IFixture) = fixture.getType() == TestFixtureType.TYPE1
+
+                    override fun filter(fixture1: IFixture, fixture2: IFixture) = fixture1 !== fixture2
+                }
+            )
+            val passiveBody = Body(BodyType.STATIC)
+            val passive = Fixture(passiveBody, TestFixtureType.TYPE2, passiveShape, attachedToBody = false)
+            passiveBody.addFixture(passive)
+            val searchingBody = Body(BodyType.STATIC)
+            val searching = Fixture(searchingBody, TestFixtureType.TYPE1, searchingShape, attachedToBody = false)
+            searchingBody.addFixture(searching)
+            searchingShape.overlaps(passiveShape) shouldBe true
+            listOf(passiveBody, searchingBody).forEach { body ->
+                system.add(MockGameEntity().apply { addComponent(BodyComponent(body)) })
+            }
+            system.update(fixedStep)
+            fun name(fixture: IFixture) = if (fixture === searching) "searching" else "passive"
+            return begins.map { (fixture1, fixture2) -> "${name(fixture1)} ${name(fixture2)}" }
+        }
+
+        it("finds a passive fixture whose min the insert moves up past a cell line") {
+            // given
+            val passive = GameRectangle(-2.0000005f, 0f, 1.0000005f, 1f)
+            val searching = GameRectangle(-3f, 0f, 0.9999998f, 1f)
+
+            // when
+            val begins = beginsOf(passive, searching)
+
+            // then
+            begins shouldBe listOf("searching passive")
+        }
+
+        it("finds a passive fixture whose max the insert moves down past a cell line") {
+            // given
+            val passive = GameRectangle(1f, 0f, 1.0000005f, 1f)
+            val searching = GameRectangle(2.0000002f, 0f, 0.9999998f, 1f)
+
+            // when
+            val begins = beginsOf(passive, searching)
+
+            // then
+            begins shouldBe listOf("searching passive")
+        }
+    }
+
     describe("counters") {
 
         fun counterLines(text: String, frame: Int) = text
