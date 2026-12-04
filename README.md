@@ -264,6 +264,7 @@ comprehensive listing of the credits for the artwork used in this game.
     - Iceskate Peng
     - Duo-Ball Cannon
     - Biker Kibbo
+      - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
     - Diggy Duggy
   - [Random Enemies Set 8](https://www.deviantart.com/megared225/art/Random-Enemies-Set-8-543327890)
     - Cool Telly
@@ -286,6 +287,8 @@ comprehensive listing of the credits for the artwork used in this game.
 - Spike Copter tooth and its shards
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by [MegaRed225](https://www.deviantart.com/megared225/gallery) ([Random Enemies Set 2](https://www.deviantart.com/megared225/art/Random-Enemies-Set-2-517311774)): the teeth of the Spike Copter
+- Biker Kibbo gravel and backfire flame
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Wily Stage 1 skins of Uzi Joe and its shot, Duo-Ball Cannon, Spike Copter, Dragon Fly, Shield Attacker, Wanaan Launcher and its Wanaan, and Laser Beamer
   - Recolored by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Original sprites by the artists credited above for each enemy
