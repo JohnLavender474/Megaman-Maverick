@@ -4,6 +4,7 @@ import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.MockGameEntity
+import com.maverick.game.engine.common.shapes.GameCircle
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.drawables.BodyInterpolation
 import com.maverick.game.engine.entities.IGameEntity
@@ -256,6 +257,25 @@ class WorldWrapTest : DescribeSpec({
             keyTypes.add(TestFixtureType.OTHER_TYPE)
             val far = addBody(BodyType.STATIC, 8f, 10f, 92f, 10f, TestFixtureType.OTHER_TYPE)
             val mover = addBody(BodyType.DYNAMIC, -3f, 10f, 10f, 10f, TestFixtureType.KEEP, wraps = true)
+            world.update(step)
+            listener.begins shouldBe 1
+            val (f1, f2) = listener.begun[0]
+            mover.hasFixture(f1) shouldBe true
+            far.hasFixture(f2) shouldBe true
+        }
+
+        it("a fixture that is off at the insert has no seam contact") {
+            val mover = addBody(BodyType.DYNAMIC, -3f, 10f, 10f, 10f, TestFixtureType.KEEP, wraps = true)
+            mover.forEachFixture { it.setActive(false) }
+            addBody(BodyType.STATIC, 90f, 10f, 10f, 10f, TestFixtureType.OTHER_TYPE)
+            world.update(step)
+            listener.begins shouldBe 0
+        }
+
+        it("a circle fixture across an edge contacts a fixture on the far side") {
+            val mover = addBody(BodyType.DYNAMIC, -3f, 10f, 10f, 10f, wraps = true)
+            mover.addFixture(Fixture(mover, TestFixtureType.KEEP, GameCircle(0f, 0f, 5f)))
+            val far = addBody(BodyType.STATIC, 90f, 10f, 10f, 10f, TestFixtureType.OTHER_TYPE)
             world.update(step)
             listener.begins shouldBe 1
             val (f1, f2) = listener.begun[0]

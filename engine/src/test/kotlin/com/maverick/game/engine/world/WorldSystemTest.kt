@@ -369,8 +369,7 @@ class WorldSystemTest : DescribeSpec({
             .filter { it.startsWith("# ") }
             .associate { it.removePrefix("# ").substringBefore(": ") to it.substringAfter(": ").toLong() }
 
-        it("writes the broad-phase counters of each frame and resets them for the next frame") {
-            // given
+        fun countersOfFrames(frameTimes: List<Float>): String {
             val file = File.createTempFile("world-counters", ".txt")
             file.deleteOnExit()
             val diagnostics = RuntimeDiagnostics(file.absolutePath)
@@ -393,18 +392,22 @@ class WorldSystemTest : DescribeSpec({
                 staticBody.addFixture(Fixture(staticBody, TestFixtureType.TYPE, GameRectangle(0f, 0f, 2f, 2f)))
                 system.add(MockGameEntity().apply { addComponent(BodyComponent(staticBody)) })
             }
-
-            // when
-            repeat(2) {
+            frameTimes.forEach { frameTime ->
                 diagnostics.beginFrame()
-                system.update(fixedStep)
+                system.update(frameTime)
                 diagnostics.endFrame()
             }
             diagnostics.dispose()
-
-            // then
             val text = file.readText()
             file.delete()
+            return text
+        }
+
+        it("writes the broad-phase counters of each frame and resets them for the next frame") {
+            // when
+            val text = countersOfFrames(listOf(fixedStep, fixedStep))
+
+            // then
             val frame0 = counterLines(text, 0)
             frame0 shouldBe counterLines(text, 1)
             frame0.keys.toList() shouldBe listOf(
@@ -425,6 +428,15 @@ class WorldSystemTest : DescribeSpec({
             frame0[WorldSystemCounters.CONTACTS] shouldBe 1L
             frame0[WorldSystemCounters.SEARCH_ORDER_LOOKUPS] shouldBe 6L
             frame0[WorldSystemCounters.PAIR_LOOKUPS_AND_RECORDS] shouldBe 2L
+        }
+
+        it("sums the counters of all cycles of a frame") {
+            // when
+            val text = countersOfFrames(listOf(fixedStep, fixedStep * 2.5f))
+
+            // then
+            val oneCycle = counterLines(text, 0)
+            counterLines(text, 1) shouldBe oneCycle.mapValues { (_, value) -> value * 2 }
         }
     }
 })

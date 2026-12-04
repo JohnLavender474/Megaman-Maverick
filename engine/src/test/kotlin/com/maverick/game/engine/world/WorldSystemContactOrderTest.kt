@@ -30,6 +30,7 @@ private class ContactOrderWorld {
     var onNextFilter: (() -> Unit)? = null
     var onBegin: ((String) -> Unit)? = null
     val rejectedOrderedPairs = HashSet<Pair<String, String>>()
+    var sameBodyPairs = false
 
     private val names = IdentityHashMap<IFixture, String>()
     private val nonQuerying = HashSet<String>()
@@ -65,6 +66,7 @@ private class ContactOrderWorld {
                     it()
                 }
                 if (names[fixture1] to names[fixture2] in rejectedOrderedPairs) return false
+                if (sameBodyPairs) return fixture1 !== fixture2
                 return (fixture1 as Fixture).body !== (fixture2 as Fixture).body
             }
         }
@@ -284,6 +286,30 @@ class WorldSystemContactOrderTest : DescribeSpec({
 
             // when, then
             world.step() shouldBe listOf("BEGIN later earlier")
+        }
+
+        it("finds a pair once, from the earlier fixture, when the filter rejects it only from the later fixture") {
+            // given
+            val world = ContactOrderWorld()
+            world.fixture(world.body(5f, 5f), "earlier")
+            world.fixture(world.body(5.5f, 5f), "later")
+            world.rejectedOrderedPairs.add("later" to "earlier")
+
+            // when, then
+            world.step() shouldBe listOf("BEGIN earlier later")
+        }
+
+        it("finds a pair of two fixtures of one body once, with the earlier fixture first") {
+            // given
+            val world = ContactOrderWorld()
+            world.sameBodyPairs = true
+            val body = world.body(5f, 5f)
+            world.fixture(body, "x")
+            world.fixture(body, "y")
+
+            // when, then
+            world.step() shouldBe listOf("BEGIN x y")
+            world.step() shouldBe listOf("CONTINUE x y")
         }
 
         it("finds no pair when the filter rejects it from both fixtures") {
