@@ -4,6 +4,7 @@ import com.maverick.game.engine.MockGameEntity
 import com.maverick.game.engine.common.random.SeededRandom
 import com.maverick.game.engine.common.shapes.GameCircle
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.diagnostics.RuntimeDiagnostics
 import com.maverick.game.engine.systems.GameSystem
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
@@ -34,7 +35,7 @@ private val FEET = TestFixtureType.TYPE2
 private val DAMAGER = TestFixtureType.TYPE3
 private val DAMAGEABLE = TestFixtureType.TYPE
 
-private class BenchmarkWorld(seed: Long, frozen: Boolean) {
+private class BenchmarkWorld(seed: Long, frozen: Boolean, diagnostics: RuntimeDiagnostics? = null) {
 
     private val random = SeededRandom(seed)
     private val container = SimpleGridWorldContainer(BENCHMARK_PPM)
@@ -73,7 +74,8 @@ private class BenchmarkWorld(seed: Long, frozen: Boolean) {
         worldContainerSupplier = { container },
         contactListener = listener,
         collisionHandler = StandardCollisionHandler,
-        contactFilter = filter
+        contactFilter = filter,
+        diagnostics = diagnostics
     )
 
     init {
@@ -134,6 +136,27 @@ class WorldSystemBenchmarkTest : DescribeSpec({
         return (System.nanoTime() - start) / 1_000_000.0 / MEASURED_FRAMES
     }
 
+    fun liveCountersPerFrame(seed: Long): Pair<Map<String, Double>, Int> {
+        val file = File.createTempFile("world-benchmark-counters", ".txt")
+        val diagnostics = RuntimeDiagnostics(file.absolutePath)
+        val world = BenchmarkWorld(seed, frozen = false, diagnostics = diagnostics)
+        repeat(WARMUP_FRAMES + MEASURED_FRAMES) {
+            diagnostics.beginFrame()
+            world.frame()
+            diagnostics.endFrame()
+        }
+        diagnostics.dispose()
+        val lines = file.readLines()
+        file.delete()
+        val frames = lines.count { it.startsWith("=== Frame #") }
+        val sums = LinkedHashMap<String, Long>()
+        lines.filter { it.startsWith("# ") }.forEach { line ->
+            val name = line.removePrefix("# ").substringBefore(": ")
+            sums[name] = (sums[name] ?: 0L) + line.substringAfter(": ").toLong()
+        }
+        return sums.mapValues { it.value.toDouble() / frames } to frames
+    }
+
     val benchmarkOut = System.getenv(BENCHMARK_OUT_ENV)
     val name = "times the frozen and the live WorldSystem on the same seeded rooms"
     if (benchmarkOut == null) xit(name) {}
@@ -155,6 +178,9 @@ class WorldSystemBenchmarkTest : DescribeSpec({
                 "$MEASURED_FRAMES frames per run, $RUNS runs (ms per frame)")
             appendLine("frozen: median ${"%.4f".format(frozenTimes.sorted()[RUNS / 2])} runs $frozenTimes")
             appendLine("live:   median ${"%.4f".format(liveTimes.sorted()[RUNS / 2])} runs $liveTimes")
+            val (counters, frames) = liveCountersPerFrame(1000L)
+            appendLine("live counters, mean per frame over $frames written frames of seed 1000:")
+            counters.forEach { (name, value) -> appendLine("  $name: ${"%.2f".format(value)}") }
         }
         println(report)
         File(benchmarkOut).writeText(report)

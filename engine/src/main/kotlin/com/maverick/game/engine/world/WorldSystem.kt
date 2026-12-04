@@ -129,12 +129,11 @@ class WorldSystem(
     }
 
     private val fixtureSearchOrders = ObjectIntMap<IFixture>()
-    private val fixtureShapeSnapshots = Array<IGameShape2D>()
+    private val fixtureShapeSnapshots = Array<IGameShape2D?>()
     private val addActiveFixtureAndShape: (IFixture) -> Unit = { fixture ->
         if (fixture.isActive()) {
-            shapeComputations++
             fixtureSearchOrders.put(fixture, fixtureShapeSnapshots.size)
-            fixtureShapeSnapshots.add(fixture.getShape())
+            fixtureShapeSnapshots.add(null)
             passContainer!!.addFixture(fixture)
         }
     }
@@ -156,7 +155,7 @@ class WorldSystem(
         if (!testedBefore && countedFilterContact(collectFixture, candidate)) {
             if (skipFilteredPairs && candidateOrder > collectOrder)
                 filteredPairs.put(pairKey(collectOrder, candidateOrder), true)
-            if (countedOverlaps(collectShape, fixtureShapeSnapshots[candidateOrder])) {
+            if (countedOverlaps(collectShape, fixtureShape(candidate, candidateOrder))) {
                 val contact = contactPool.fetch()
                 contact.set(collectFixture, candidate)
                 if (!currentContactSet.add(contact))
@@ -297,6 +296,15 @@ class WorldSystem(
         return shape.overlaps(candidateShape)
     }
 
+    private fun fixtureShape(fixture: IFixture, order: Int): IGameShape2D {
+        val cached = fixtureShapeSnapshots[order]
+        if (cached != null) return cached
+        shapeComputations++
+        val shape = fixture.getShape()
+        fixtureShapeSnapshots[order] = shape
+        return shape
+    }
+
     private fun fixtureSearchOrder(fixture: IFixture): Int {
         val order = fixtureSearchOrders.get(fixture, -1)
         if (order == -1) throw IllegalStateException(
@@ -418,7 +426,7 @@ class WorldSystem(
     private fun collectSeamContacts(fixture: IFixture) {
         val order = fixtureSearchOrders.get(fixture, -1)
         if (order == -1) return
-        val shape = fixtureShapeSnapshots[order]
+        val shape = fixtureShape(fixture, order)
         val bounds = shape.getBoundingRectangle(out1)
         val dx = seamShift(bounds, seamRegion, seamBody, seamMaxWraps)
         if (dx == 0f) return
@@ -492,7 +500,7 @@ class WorldSystem(
         val order = fixtureSearchOrders.get(fixture, -1)
         if (order == -1 || !contactFilter.shouldProceedFiltering(fixture)) return
 
-        val shape = fixtureShapeSnapshots[order]
+        val shape = fixtureShape(fixture, order)
         collectFixture = fixture
         collectShape = shape
         collectOrder = order
