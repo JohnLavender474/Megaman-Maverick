@@ -35,7 +35,7 @@
   <object id="14" name="storm_cover" x="1120" y="32" width="832" height="448"/>
   <object id="15" name="storm_crouch" x="1952" y="32" width="704" height="448"/>
   <object id="16" name="storm_carry" x="2656" y="32" width="1344" height="448"/>
-  <object id="17" name="storm_overrides" x="4000" y="32" width="1024" height="448"/>
+  <object id="17" name="storm_walls" x="4000" y="32" width="1024" height="448"/>
   <object id="18" name="tornado_modes" x="5024" y="32" width="1472" height="448"/>
   <object id="19" name="met_lesson" x="6496" y="32" width="1536" height="448"/>
   <object id="20" name="storm_projectiles" x="8032" y="32" width="1088" height="448"/>
@@ -57,11 +57,7 @@
   <object id="34" x="2432" y="352" width="64" height="64"/>
   <object id="35" x="2848" y="352" width="64" height="64"/>
   <object id="36" x="4576" y="320" width="64" height="96"/>
-  <object id="37" x="4832" y="320" width="64" height="96">
-   <properties>
-    <property name="storm_cover" type="bool" value="false"/>
-   </properties>
-  </object>
+  <object id="37" x="4832" y="320" width="64" height="96"/>
   <object id="38" x="5856" y="160" width="128" height="32"/>
   <object id="39" x="7840" y="320" width="64" height="96"/>
   <object id="48" name="AbstractBlock" x="1088" y="0" width="8064" height="32">
@@ -184,7 +180,7 @@
   <object id="60" name="SandstormZone" x="4000" y="32" width="1024" height="448">
    <properties>
     <property name="direction" value="left"/>
-    <property name="spawn_room" value="storm_overrides"/>
+    <property name="spawn_room" value="storm_walls"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
@@ -245,10 +241,6 @@
     <property name="storm" type="object" value="61"/>
    </properties>
   </object>
- </objectgroup>
- <objectgroup id="14" name="storm_shelter">
-  <object id="64" name="StormLee" x="4160" y="320" width="96" height="96"/>
-  <object id="65" name="StormExposed" x="4480" y="320" width="96" height="96"/>
  </objectgroup>
  <objectgroup id="15" name="storm_points">
   <object id="69" name="min_x" x="6080" y="384" width="32" height="32"/>
