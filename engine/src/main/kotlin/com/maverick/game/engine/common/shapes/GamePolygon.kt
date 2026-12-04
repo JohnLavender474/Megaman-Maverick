@@ -56,6 +56,8 @@ open class GamePolygon() : IGameShape2D, IRotatable, IRotatableShape, Resettable
 
     private var tempPolygon: GamePolygon? = null
     private val tempFloatArr = Array<Float>()
+    private val tempLinePoint1 = Vector2()
+    private val tempLinePoint2 = Vector2()
 
     constructor(vertices: kotlin.FloatArray) : this() {
         setLocalVertices(vertices)
@@ -159,15 +161,8 @@ open class GamePolygon() : IGameShape2D, IRotatable, IRotatableShape, Resettable
         }
 
         is GameLine -> {
-            tempFloatArr.clear()
-            val arr = other.getTransformedVertices(tempFloatArr)
-
-            if (tempPolygon == null) tempPolygon = GamePolygon()
-
-            tempPolygon!!.reset()
-            tempPolygon!!.setLocalVertices(arr.toArray().toFloatArray())
-
-            Intersector.overlapConvexPolygons(libgdxPolygon, tempPolygon!!.libgdxPolygon)
+            other.calculateWorldPoints(tempLinePoint1, tempLinePoint2)
+            ShapeUtils.overlapSegmentAndPolygon(tempLinePoint1, tempLinePoint2, libgdxPolygon)
         }
 
         is GameCircle -> ShapeUtils.overlapCircleAndPolygon(other.libgdxCircle, libgdxPolygon)
