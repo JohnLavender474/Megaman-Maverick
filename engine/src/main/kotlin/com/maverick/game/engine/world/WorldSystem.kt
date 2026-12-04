@@ -131,10 +131,7 @@ class WorldSystem(
     private val collectFixtureContacts: (IFixture) -> Unit = { fixture -> collectContacts(fixture) }
     private val collectCandidate: (IFixture, IWorldContainer) -> Boolean = { candidate, _ ->
         candidates++
-        if (candidate.isActive() &&
-            countedFilterContact(collectFixture, candidate) &&
-            countedOverlaps(collectShape, candidate)
-        ) {
+        if (countedFilterContact(collectFixture, candidate) && countedOverlaps(collectShape, candidate)) {
             val contact = contactPool.fetch()
             contact.set(collectFixture, candidate)
             if (!currentContactSet.add(contact))
@@ -437,8 +434,9 @@ class WorldSystem(
 
         diagnostics?.beginEntry("reset contact sets")
         priorContactSet.clear()
-        priorContactSet.addAll(currentContactSet)
-        currentContactSet.clear()
+        val emptied = priorContactSet
+        priorContactSet = currentContactSet
+        currentContactSet = emptied
         diagnostics?.endEntry()
     }
 
