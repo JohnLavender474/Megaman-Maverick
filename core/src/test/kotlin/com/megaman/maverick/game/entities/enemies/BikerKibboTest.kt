@@ -10,8 +10,11 @@ import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.decorations.PunkCityLampPost
 import com.megaman.maverick.game.entities.projectiles.BikerGravel
+import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.FixtureType
+import com.megaman.maverick.game.world.body.isSensing
 import com.megaman.maverick.game.utils.extensions.getCenter
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -27,6 +30,7 @@ private const val CHARGE_SPEED = 12f * MET_PPM
 private const val REV_SECONDS = 0.6f
 private const val TURN_SECONDS = 0.3f
 private const val CHARGE_TILES = 2.5f
+private const val LAMP_TOP = 5f + 4.6875f
 
 private class DeltaSequence(val name: String, val deltas: FloatArray)
 
@@ -100,6 +104,27 @@ class BikerKibboTest : DescribeSpec({
 
     fun longFloor() = rig.block(-100f, -1f, 300f, 1f)
 
+    fun bottomY(biker: BikerKibbo) = biker.body.getY() / MET_PPM
+
+    fun onGround(biker: BikerKibbo) = biker.body.isSensing(BodySense.FEET_ON_GROUND)
+
+    fun placePlayerAt(x: Float, y: Float) = rig.placePlayer(x - rig.playerBody.getWidth() / 2f / MET_PPM, y)
+
+    fun introRoom2() {
+        rig.block(43f, 0f, 8f, 7f)
+        rig.block(51f, 0f, 1f, 14f)
+        rig.block(34f, 0f, 9f, 5f)
+        rig.block(18f, 0f, 11f, 4f)
+        rig.death(29f, -3f, 5f, 1f)
+        MegaEntityFactory.fetch(PunkCityLampPost::class)!!.spawn(
+            props(ConstKeys.BOUNDS pairTo GameRectangle(38f * MET_PPM, 5f * MET_PPM, 2f * MET_PPM, MET_PPM))
+        ) shouldBe true
+    }
+
+    fun stepUntilOnLamp(sequence: DeltaSequence, biker: BikerKibbo) = withClue("lands on the lamp post") {
+        stepUntil(sequence, 3f) { onGround(biker) && bottomY(biker) > LAMP_TOP - 0.1f } shouldBe true
+    }
+
     describe("BikerKibbo") {
         for (sequence in DELTA_SEQUENCES) {
             it("revs in place, charges faster than it rides, then rides: ${sequence.name}") {
@@ -171,6 +196,126 @@ class BikerKibboTest : DescribeSpec({
                 }
                 stepUntil(sequence, 1f) { biker.state == BikerKibboState.REV } shouldBe true
                 biker.facing shouldBe Facing.LEFT
+            }
+
+            it("drops from the lamp post to the floor and faces a player under the lamp: ${sequence.name}") {
+                introRoom2()
+                placePlayerAt(38.5f, 5f)
+                val biker = biker(47f, 7f)
+                biker.facing shouldBe Facing.LEFT
+                stepUntilOnLamp(sequence, biker)
+                var rose = false
+                withClue("lands on the floor") {
+                    stepUntil(sequence, 2f) {
+                        if (!onGround(biker) && biker.body.physics.velocity.y > 0f) rose = true
+                        onGround(biker) && bottomY(biker) < 5.1f
+                    } shouldBe true
+                }
+                withClue("no jump after the lamp post") { rose shouldBe false }
+                withClue("lands on the floor block") { centerX(biker) shouldBeGreaterThan 34f }
+                stepUntil(sequence, 1.5f) { biker.state == BikerKibboState.REV } shouldBe true
+                withClue("faces the player") { biker.facing shouldBe Facing.RIGHT }
+                val end = time + 3f
+                while (time < end) {
+                    step(sequence)
+                    withClue("at $time s") { bottomY(biker) shouldBeGreaterThan 4.95f }
+                }
+            }
+
+            it("turns and jumps back at the ledge for a player far behind: ${sequence.name}") {
+                introRoom2()
+                placePlayerAt(38.5f, 5f)
+                val biker = biker(44.5f, 7f)
+                biker.facing shouldBe Facing.LEFT
+                stepUntil(sequence, 0.3f) { onGround(biker) } shouldBe true
+                placePlayerAt(50f, 7f)
+                var minY = bottomY(biker)
+                var leftGround = false
+                withClue("lands again") {
+                    stepUntil(sequence, 3f) {
+                        if (bottomY(biker) < minY) minY = bottomY(biker)
+                        if (!onGround(biker)) leftGround = true
+                        leftGround && onGround(biker)
+                    } shouldBe true
+                }
+                biker.facing shouldBe Facing.RIGHT
+                withClue("back on the platform") { bottomY(biker) shouldBe (7f plusOrMinus 0.1f) }
+                withClue("never below the platform") { minY shouldBeGreaterThan 6.5f }
+            }
+
+            it("drops from the lamp post when the jump over the pit is not safe: ${sequence.name}") {
+                introRoom2()
+                placePlayerAt(20f, 4f)
+                val biker = biker(47f, 7f)
+                stepUntilOnLamp(sequence, biker)
+                var rose = false
+                var minY = bottomY(biker)
+                withClue("lands on the floor") {
+                    stepUntil(sequence, 2f) {
+                        if (bottomY(biker) < minY) minY = bottomY(biker)
+                        if (!onGround(biker) && biker.body.physics.velocity.y > 0f) rose = true
+                        onGround(biker) && bottomY(biker) < 5.1f
+                    } shouldBe true
+                }
+                withClue("no jump after the lamp post") { rose shouldBe false }
+                withClue("on the floor block") {
+                    centerX(biker) shouldBeGreaterThan 34f
+                    centerX(biker) shouldBeLessThan 43f
+                    minY shouldBeGreaterThan 4.95f
+                }
+            }
+
+            it("does not jump at a seam between two blocks of the same height: ${sequence.name}") {
+                rig.block(-10f, -1f, 20f, 1f)
+                rig.block(10f, -1f, 30f, 1f)
+                placePlayerCenter(60f)
+                val biker = biker(0f, 0f)
+                stepUntil(sequence, 4f) {
+                    withClue("at $time s, x ${centerX(biker)}") {
+                        bottomY(biker) shouldBeLessThan 0.1f
+                        biker.body.physics.velocity.y shouldBeLessThan 0.01f
+                    }
+                    centerX(biker) > 15f
+                } shouldBe true
+            }
+
+            it("jumps forward at a ledge for a player more than 3 tiles ahead: ${sequence.name}") {
+                rig.block(-10f, -1f, 20f, 1f)
+                rig.block(14f, -1f, 30f, 1f)
+                rig.death(10f, -6f, 4f, 1f)
+                placePlayerCenter(30f)
+                val biker = biker(0f, 0f)
+                stepUntil(sequence, 3f) { biker.state == BikerKibboState.RIDE && onGround(biker) } shouldBe true
+                var maxY = 0f
+                var leftGround = false
+                withClue("lands again") {
+                    stepUntil(sequence, 4f) {
+                        if (bottomY(biker) > maxY) maxY = bottomY(biker)
+                        if (!onGround(biker)) leftGround = true
+                        leftGround && onGround(biker)
+                    } shouldBe true
+                }
+                withClue("jumped") { maxY shouldBeGreaterThan 1f }
+                withClue("landed past the gap") {
+                    centerX(biker) shouldBeGreaterThan 14f
+                    bottomY(biker) shouldBe (0f plusOrMinus 0.1f)
+                }
+                biker.facing shouldBe Facing.RIGHT
+            }
+
+            it("does not drop into a pit for a player near the ledge: ${sequence.name}") {
+                rig.block(-10f, -1f, 20f, 1f)
+                rig.death(10f, -9f, 10f, 1f)
+                placePlayerCenter(11.5f)
+                val biker = biker(0f, 0f)
+                var turned = false
+                val end = time + 4f
+                while (time < end) {
+                    step(sequence)
+                    if (biker.facing == Facing.LEFT) turned = true
+                    withClue("at $time s") { bottomY(biker) shouldBeGreaterThan -0.5f }
+                }
+                withClue("turned back at the ledge") { turned shouldBe true }
             }
         }
 
