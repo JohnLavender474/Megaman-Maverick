@@ -1,11 +1,15 @@
 package com.megaman.maverick.game.entities.megaman.sprites
 
+import com.maverick.game.engine.components.require
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.entities.input
 import com.maverick.game.engine.entities.isBehaviorActive
+import com.maverick.game.engine.locks.LocksComponent
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.controllers.MegaControllerButton
+import com.megaman.maverick.game.locks.MegaLockGroup
+import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.players.bodyOverGround
 import com.megaman.maverick.game.entities.megaman.components.fullyCharged
@@ -44,6 +48,8 @@ fun Megaman.getAnimationKey(priorAnimKey: String?) = when {
     stunned -> "stunned"
 
     damaged -> "damaged"
+
+    ridingSandTornado -> "jump"
 
     teleporting && teleporter is PipePortal -> {
         val pipePortal = teleporter as PipePortal
@@ -93,6 +99,9 @@ fun Megaman.getAnimationKey(priorAnimKey: String?) = when {
 
     else -> amendKey("stand")
 }
+
+internal val Megaman.ridingSandTornado: Boolean
+    get() = require(LocksComponent::class).getLockGroup(MegaLockGroup.MOVEMENT).isLockedBy(MegaLockReason.SAND_TORNADO)
 
 fun Megaman.amendKey(baseKey: String) = when {
     shooting || holdingAxe -> currentLook.shootKey?.invoke(this, baseKey)

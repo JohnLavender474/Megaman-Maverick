@@ -22,6 +22,7 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
+import com.megaman.maverick.game.entities.megaman.sprites.ridingSandTornado
 import com.megaman.maverick.game.players.applyHideAndFlash
 import com.megaman.maverick.game.players.bodyOverGround
 import com.megaman.maverick.game.utils.GameObjectPools
@@ -32,6 +33,7 @@ import com.megaman.maverick.game.entities.megaman.weapons.currentLook
 
 const val MEGAMAN_SPRITE_KEY = "Megaman"
 const val MEGAMAN_SPRITE_SIZE = 3f
+const val TORNADO_SPIN_FLIP_TIME = 0.08f
 
 const val JETPACK_FLAME_SPRITE_KEY = "JetpackFlame"
 const val JETPACK_FLAME_SPRITE_SIZE = 1f
@@ -111,10 +113,14 @@ internal fun Megaman.defineMegamanSprite(component: SpritesComponent) {
     val priority = DrawingPriority()
     val sprite = GameSprite(getMegamanSpritePriority(priority))
     component.putSprite(MEGAMAN_SPRITE_KEY, sprite)
-    component.putPreProcess(MEGAMAN_SPRITE_KEY) { _, player ->
+    component.putPreProcess(MEGAMAN_SPRITE_KEY) { delta, player ->
         player.setSize(MEGAMAN_SPRITE_SIZE * ConstVals.PPM)
         val direction = getSpriteDirection()
-        player.setFlip(facing == Facing.LEFT, false)
+        val spinning = ridingSandTornado
+        tornadoSpinTime = if (spinning) tornadoSpinTime + delta else 0f
+        val flipX = if (spinning) (tornadoSpinTime / TORNADO_SPIN_FLIP_TIME).toInt() % 2 == 1
+        else facing == Facing.LEFT
+        player.setFlip(flipX, false)
         player.setOriginCenter()
         player.rotation = getSpriteRotation()
         val position = DirectionPositionMapper.getInvertedPosition(direction)

@@ -182,6 +182,7 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
     internal val axeWindup = AxeThrowWindup(MegamanValues.AXE_HOLD_TIME)
     internal val axeThrowPreview = AxeThrowPreview()
 
+    internal var tornadoSpinTime = 0f
     internal var jumpVel = 0f
     internal var wallJumpVel = 0f
     internal val runParams = defineRunParams()
