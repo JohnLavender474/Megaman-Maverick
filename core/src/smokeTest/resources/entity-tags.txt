@@ -343,6 +343,7 @@ projectiles.ArigockBall: ArigockBall
 projectiles.Asteroid: Asteroid
 projectiles.Axe: Axe
 projectiles.BigAssMaverickRobotOrb: BigAssMaverickRobotOrb
+projectiles.BikerGravel: BikerGravel
 projectiles.BoulderProjectile: BoulderProjectile
 projectiles.BouncingPebble: BouncingPebble
 projectiles.Bullet: Bullet
