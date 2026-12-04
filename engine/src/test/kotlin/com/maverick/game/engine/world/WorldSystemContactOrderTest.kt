@@ -27,6 +27,7 @@ private const val FIXED_STEP = 0.02f
 private class ContactOrderWorld {
 
     val log = ArrayList<String>()
+    var onNextFilter: (() -> Unit)? = null
 
     private val names = IdentityHashMap<IFixture, String>()
     private val nonQuerying = HashSet<String>()
@@ -53,8 +54,13 @@ private class ContactOrderWorld {
         contactFilter = object : IContactFilter {
             override fun shouldProceedFiltering(fixture: IFixture) = names[fixture] !in nonQuerying
 
-            override fun filter(fixture1: IFixture, fixture2: IFixture) =
-                (fixture1 as Fixture).body !== (fixture2 as Fixture).body
+            override fun filter(fixture1: IFixture, fixture2: IFixture): Boolean {
+                onNextFilter?.let {
+                    onNextFilter = null
+                    it()
+                }
+                return (fixture1 as Fixture).body !== (fixture2 as Fixture).body
+            }
         }
     )
 
@@ -277,6 +283,35 @@ class WorldSystemContactOrderTest : DescribeSpec({
             world.step() shouldBe listOf("BEGIN a b")
             world.step() shouldBe listOf("CONTINUE a b")
             world.step() shouldBe listOf("CONTINUE a b")
+        }
+    }
+
+    describe("active state") {
+
+        it("takes a fixture that turns on during the contact collection into account from the next step") {
+            // given
+            val world = ContactOrderWorld()
+            world.fixture(world.body(5f, 5f), "a")
+            world.fixture(world.body(5.5f, 5f), "b")
+            val late = world.fixture(world.body(5f, 5.5f), "late")
+            late.setActive(false)
+            world.onNextFilter = { late.setActive(true) }
+
+            // when, then
+            world.step() shouldBe listOf("BEGIN a b")
+            world.step() shouldBe listOf("CONTINUE a b", "BEGIN a late", "BEGIN b late")
+        }
+
+        it("keeps a fixture that turns off during the contact collection until the next step") {
+            // given
+            val world = ContactOrderWorld()
+            world.fixture(world.body(5f, 5f), "a")
+            val b = world.fixture(world.body(5.5f, 5f), "b")
+            world.onNextFilter = { b.setActive(false) }
+
+            // when, then
+            world.step() shouldBe listOf("BEGIN a b")
+            world.step() shouldBe listOf("END a b")
         }
     }
 

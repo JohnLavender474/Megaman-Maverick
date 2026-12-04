@@ -146,12 +146,12 @@ class WorldSystemTest : DescribeSpec({
         fixture.getShape().getCenter(outVec) shouldBe Vector2(10f, 10f)
     }
 
-    it("throws when a fixture becomes active between the insert and the contact collection") {
+    it("throws when the container holds a fixture that the cycle did not insert") {
         // given
         val container = SimpleGridWorldContainer(ppm = 1)
-        val late = Body(BodyType.STATIC, width = 2f, height = 2f)
-        val lateFixture = Fixture(late, TestFixtureType.TYPE, GameRectangle(0f, 0f, 2f, 2f), active = false)
-        late.addFixture(lateFixture)
+        val outsider = Body(BodyType.STATIC, width = 2f, height = 2f)
+        val outsiderFixture = Fixture(outsider, TestFixtureType.TYPE, GameRectangle(0f, 0f, 2f, 2f))
+        var added = false
         val system = WorldSystem(
             ppm = 1,
             fixedStep = fixedStep,
@@ -162,21 +162,23 @@ class WorldSystemTest : DescribeSpec({
                 override fun shouldProceedFiltering(fixture: IFixture) = true
 
                 override fun filter(fixture1: IFixture, fixture2: IFixture): Boolean {
-                    lateFixture.setActive(true)
+                    if (!added) {
+                        added = true
+                        container.addFixture(outsiderFixture)
+                    }
                     return fixture1 !== fixture2
                 }
             }
         )
         repeat(2) {
-            val early = Body(BodyType.STATIC, width = 2f, height = 2f)
-            early.addFixture(Fixture(early, TestFixtureType.TYPE, GameRectangle(0f, 0f, 2f, 2f)))
-            system.add(MockGameEntity().apply { addComponent(BodyComponent(early)) })
+            val inside = Body(BodyType.STATIC, width = 2f, height = 2f)
+            inside.addFixture(Fixture(inside, TestFixtureType.TYPE, GameRectangle(0f, 0f, 2f, 2f)))
+            system.add(MockGameEntity().apply { addComponent(BodyComponent(inside)) })
         }
-        system.add(MockGameEntity().apply { addComponent(BodyComponent(late)) })
 
         // when, then
         shouldThrow<IllegalStateException> { system.update(fixedStep) }.message shouldContain
-            "was not inserted in this cycle"
+            "which this cycle did not insert"
     }
 
     describe("counters") {

@@ -278,8 +278,8 @@ class WorldSystem(
     }
 
     private fun cycleShape(fixture: IFixture) = cycleShapes[fixture] ?: throw IllegalStateException(
-        "Fixture $fixture was not inserted in this cycle: a fixture must not become active between the insert and " +
-            "the end of the contact collection"
+        "The world container holds fixture $fixture, which this cycle did not insert: only WorldSystem may add " +
+            "fixtures to the container during a cycle"
     )
 
     private fun flushCounters() {
@@ -388,9 +388,7 @@ class WorldSystem(
     private val collectSeamFixtureContacts: (IFixture) -> Unit = { fixture -> collectSeamContacts(fixture) }
 
     private fun collectSeamContacts(fixture: IFixture) {
-        if (!fixture.isActive()) return
-
-        val shape = cycleShape(fixture)
+        val shape = cycleShapes[fixture] ?: return
         val bounds = shape.getBoundingRectangle(out1)
         val dx = seamShift(bounds, seamRegion, seamBody, seamMaxWraps)
         if (dx == 0f) return
@@ -460,9 +458,9 @@ class WorldSystem(
     }
 
     private fun collectContacts(fixture: IFixture) {
-        if (!fixture.isActive() || !contactFilter.shouldProceedFiltering(fixture)) return
+        val shape = cycleShapes[fixture] ?: return
+        if (!contactFilter.shouldProceedFiltering(fixture)) return
 
-        val shape = cycleShape(fixture)
         collectFixture = fixture
         collectShape = shape
 
