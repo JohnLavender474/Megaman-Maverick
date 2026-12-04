@@ -18,7 +18,6 @@ import com.maverick.game.engine.common.interfaces.IFaceable
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.shapes.GameRectangle
-import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.cullables.CullablesComponent
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
 import com.maverick.game.engine.drawables.shapes.IDrawableShape
@@ -50,6 +49,8 @@ import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.isSensing
+import kotlin.math.abs
+import kotlin.math.sign
 
 class KibboBike(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, IAnimatedEntity,
     ICullableEntity, IFaceable {
@@ -57,9 +58,7 @@ class KibboBike(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
     companion object {
         const val TAG = "KibboBike"
 
-        private const val SOLID_DUR = 1f
-        private const val BLINK_DUR = 0.5f
-        private const val BLINK_INTERVAL = 0.05f
+        private const val GROUND_DECEL = 16f
 
         private const val GRAVITY = -56.25f
         private const val GROUND_GRAVITY = -0.15f
@@ -71,14 +70,14 @@ class KibboBike(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
 
         private val animDefs = orderedMapOf(
             "ride" pairTo AnimationDef(2, 1, 0.1f, true),
-            "jump" pairTo AnimationDef(2, 1, 0.1f, true)
+            "jump" pairTo AnimationDef(2, 1, 0.1f, true),
+            "park" pairTo AnimationDef()
         )
         private val regions = ObjectMap<String, TextureRegion>()
     }
 
     override lateinit var facing: Facing
 
-    private val lifeTimer = Timer(SOLID_DUR + BLINK_DUR)
     private val animations = ObjectMap<String, IAnimation>()
 
     private val cullOnEvents = getStandardEventCullingLogic(this)
@@ -104,20 +103,18 @@ class KibboBike(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         body.setBottomCenterToPoint(spawnProps.get(ConstKeys.POSITION, Vector2::class)!!)
         facing = spawnProps.get(ConstKeys.FACING, Facing::class)!!
         body.physics.velocity.set(spawnProps.get(ConstKeys.VELOCITY, Float::class)!!, 0f)
-        lifeTimer.reset()
         cullOnEvents.reset()
         cullOutOfBounds.reset()
         putCullable(ConstKeys.CULL_EVENTS, cullOnEvents)
         putCullable(ConstKeys.CULL_OUT_OF_BOUNDS, cullOutOfBounds)
     }
 
-    private fun isBlinking() = lifeTimer.time >= SOLID_DUR
-
-    private fun isBlinkHidden() = isBlinking() && ((lifeTimer.time - SOLID_DUR) / BLINK_INTERVAL).toInt() % 2 == 1
-
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
-        lifeTimer.update(delta)
-        if (lifeTimer.isFinished()) destroy()
+        if (body.isSensing(BodySense.FEET_ON_GROUND)) {
+            val velocityX = body.physics.velocity.x
+            val decel = GROUND_DECEL * ConstVals.PPM * delta
+            body.physics.velocity.x = if (abs(velocityX) <= decel) 0f else velocityX - decel * sign(velocityX)
+        }
     })
 
     private fun defineBodyComponent(): BodyComponent {
@@ -166,14 +163,17 @@ class KibboBike(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
     private fun defineSpritesComponent() = SpritesComponentBuilder()
         .sprite(TAG, GameSprite().also { sprite -> sprite.setSize(SPRITE_SIZE * ConstVals.PPM) })
         .preProcess { _, sprite ->
-            sprite.hidden = isBlinkHidden()
             sprite.setFlip(isFacing(Facing.RIGHT), false)
             val position = Position.BOTTOM_CENTER
             sprite.setPosition(body.getPositionPoint(position), position)
         }
         .build()
 
-    private fun animationKey() = if (body.isSensing(BodySense.FEET_ON_GROUND)) "ride" else "jump"
+    private fun animationKey() = when {
+        !body.isSensing(BodySense.FEET_ON_GROUND) -> "jump"
+        body.physics.velocity.x == 0f -> "park"
+        else -> "ride"
+    }
 
     private fun defineAnimationsComponent() = AnimationsComponentBuilder(this)
         .key(TAG)

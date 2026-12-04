@@ -29,11 +29,13 @@ import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
+import kotlin.math.round
 
 private const val DESTROY_RIDE_SPEED = 8f * MET_PPM
 private const val EXPLOSION_SECONDS = 8 * 0.08f
-private const val BIKE_SOLID_SECONDS = 1f
-private const val BIKE_LIFE_SECONDS = 1.5f
+private const val BIKE_DECEL = 16f * MET_PPM
+private const val BIKE_STOP_SECONDS = DESTROY_RIDE_SPEED / BIKE_DECEL
+private const val BIKE_STOP_DISTANCE = DESTROY_RIDE_SPEED * DESTROY_RIDE_SPEED / (2f * BIKE_DECEL)
 private const val TIME_TOLERANCE = 0.04f
 
 private class DestroyDeltaSequence(val name: String, val deltas: FloatArray)
@@ -150,7 +152,10 @@ class BikerKibboDestroyTest : DescribeSpec({
                 val explosion = explosions[0]
                 bike.facing shouldBe death.facing
                 explosion.facing shouldBe death.facing
-                bike.body.physics.velocity.x shouldBe (death.velocityX plusOrMinus 0.01f)
+                withClue("the biker's speed, less at most one frame of slow-down") {
+                    bike.body.physics.velocity.x shouldBeLessThan death.velocityX + 0.01f
+                    bike.body.physics.velocity.x shouldBeGreaterThan death.velocityX - BIKE_DECEL / 30f - 0.01f
+                }
                 val explosionAt = bottomCenter(explosion.body)
                 withClue("explosion at the biker") {
                     explosionAt.x shouldBe (death.bottomCenter.x plusOrMinus 0.01f)
@@ -179,7 +184,7 @@ class BikerKibboDestroyTest : DescribeSpec({
                 val startX = bike.body.getX()
                 repeat(20) { step(sequence) }
                 withClue("the bike does not move") { bike.body.getX() shouldBe (startX plusOrMinus 0.01f) }
-                withClue("the bike stands on the floor") { bikeKey(bike) shouldBe "ride" }
+                withClue("the bike parks on the floor") { bikeKey(bike) shouldBe "park" }
             }
 
             it("keeps the explosion where the rider died while the bike rolls on: ${sequence.name}") {
@@ -202,48 +207,57 @@ class BikerKibboDestroyTest : DescribeSpec({
                     (time - spawnTime) shouldBe (EXPLOSION_SECONDS plusOrMinus TIME_TOLERANCE)
                 }
                 withClue("the bike rolled away") {
-                    (bike.body.getCenter().x - explosionStart.x) shouldBeGreaterThan 3f * MET_PPM
+                    (bike.body.getCenter().x - explosionStart.x) shouldBeGreaterThan 1.5f * MET_PPM
                 }
                 explosions().size shouldBe 0
             }
 
-            it("blinks after the solid time, then is destroyed: ${sequence.name}") {
+            it("slows to a stop on the ground, then parks and stays: ${sequence.name}") {
                 val biker = rideRight(sequence)
                 killAndSplit(sequence, biker)
                 val bike = bikes().single()
+                val startX = bike.body.getX()
                 val spawnTime = time
-                var hiddenSeen = false
-                var shownWhileBlinking = false
-                while (bike.existenceState.liveNow) {
-                    val delta = step(sequence)
-                    if (!bike.existenceState.liveNow) break
-                    val age = time - spawnTime
-                    val hidden = bikeHidden(bike, delta)
-                    if (age < BIKE_SOLID_SECONDS - TIME_TOLERANCE)
-                        withClue("solid at $age s") { hidden shouldBe false }
-                    else if (age > BIKE_SOLID_SECONDS + TIME_TOLERANCE) {
-                        if (hidden) hiddenSeen = true else shownWhileBlinking = true
-                    }
-                    (age < 3f) shouldBe true
+                var lastSpeed = bike.body.physics.velocity.x
+                stepUntil(sequence, 2f) {
+                    val speed = bike.body.physics.velocity.x
+                    withClue("speed never grows at ${time - spawnTime} s") { (speed <= lastSpeed) shouldBe true }
+                    lastSpeed = speed
+                    speed == 0f
+                } shouldBe true
+                withClue("time to stop") {
+                    (time - spawnTime) shouldBe (BIKE_STOP_SECONDS plusOrMinus 2f * TIME_TOLERANCE)
                 }
-                withClue("bike life") { (time - spawnTime) shouldBe (BIKE_LIFE_SECONDS plusOrMinus TIME_TOLERANCE) }
-                withClue("hidden in the blink") { hiddenSeen shouldBe true }
-                withClue("shown in the blink") { shownWhileBlinking shouldBe true }
+                withClue("stop distance") {
+                    (bike.body.getX() - startX) shouldBe (BIKE_STOP_DISTANCE plusOrMinus 0.25f * MET_PPM)
+                }
+                val stopX = bike.body.getX()
+                val stopTime = time
+                while (time - stopTime < 5f) {
+                    val delta = step(sequence)
+                    withClue("parked at ${time - stopTime} s") {
+                        bike.existenceState.liveNow shouldBe true
+                        bikeHidden(bike, delta) shouldBe false
+                        bike.body.getX() shouldBe (stopX plusOrMinus 0.01f)
+                        bikeKey(bike) shouldBe "park"
+                    }
+                }
             }
 
             it("stops the bike at a wall: ${sequence.name}") {
                 longFloor()
-                rig.block(8f, 0f, 1f, 6f)
                 placePlayerCenter(150f)
                 val biker = biker(0f, 0f)
                 stepUntil(sequence, 3f) { biker.state == BikerKibboState.RIDE } shouldBe true
                 killAndSplit(sequence, biker)
                 val bike = bikes().single()
+                val wallX = round(bike.body.getMaxX() / MET_PPM) + 1f
+                rig.block(wallX, 0f, 1f, 6f)
                 withClue("bike stops, maxX ${bike.body.getMaxX() / MET_PPM}") {
                     stepUntil(sequence, 1f) { bike.body.physics.velocity.x == 0f } shouldBe true
                 }
                 val stopX = bike.body.getMaxX()
-                withClue("stopped at the wall") { stopX shouldBe (8f * MET_PPM plusOrMinus 0.1f * MET_PPM) }
+                withClue("stopped at the wall") { stopX shouldBe (wallX * MET_PPM plusOrMinus 0.1f * MET_PPM) }
                 repeat(10) { step(sequence) }
                 bike.body.getMaxX() shouldBe (stopX plusOrMinus 0.01f)
                 bike.body.physics.velocity.x shouldBe 0f
@@ -273,7 +287,7 @@ class BikerKibboDestroyTest : DescribeSpec({
             val bike = bikes().single()
             bikeKey(bike) shouldBe "jump"
             stepUntil(sequence, 1f) { bike.body.isSensing(BodySense.FEET_ON_GROUND) } shouldBe true
-            bikeKey(bike) shouldBe "ride"
+            bikeKey(bike) shouldBe "park"
         }
 
         it("spawns neither a bike nor an explosion on a destroy that is not a health depletion") {
