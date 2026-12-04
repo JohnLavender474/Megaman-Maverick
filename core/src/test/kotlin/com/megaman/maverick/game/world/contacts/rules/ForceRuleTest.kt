@@ -271,5 +271,18 @@ class ForceRuleTest : DescribeSpec({
             shot.body.getX() shouldBe (PPM plusOrMinus 0.001f)
             noKind.calls shouldBe 0
         }
+
+        it("is not pushed by a kind its push component does not list, also when the kind's default scale is 1") {
+            val shot = pushed(objectMapOf(PushKind.STORM pairTo 0.5f), fixtureType = FixtureType.PROJECTILE)
+            val belt = PushSource(PushKind.CONVEYOR) { translate(PPM) }
+            val fan = PushSource(PushKind.FAN) { translate(PPM) }
+
+            projectileRule.onContinue(shot.fixture(), belt.fixture, DELTA)
+            projectileRule.onContinue(shot.fixture(), fan.fixture, DELTA)
+
+            belt.calls shouldBe 0
+            fan.calls shouldBe 0
+            shot.body.getX() shouldBe 0f
+        }
     }
 })

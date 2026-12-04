@@ -54,7 +54,11 @@ class ForceRule(private val receiverNeedsPushComponent: Boolean) : IContactRule 
         val pushComponent = entity.getComponent(PushComponent::class)
         if (pushComponent == null && receiverNeedsPushComponent) return
 
-        val scale = pushComponent?.scale(kind) ?: kind.defaultScale
+        val scale = when {
+            pushComponent == null -> kind.defaultScale
+            receiverNeedsPushComponent -> pushComponent.scale(kind, default = 0f)
+            else -> pushComponent.scale(kind)
+        }
         if (scale == 0f) return
 
         val body = receiverFixture.getBody()

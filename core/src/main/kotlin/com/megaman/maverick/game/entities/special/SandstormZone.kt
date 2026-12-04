@@ -202,8 +202,8 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         return windVelocityX * ramp * shelterScale(bodyBounds)
     }
 
-    private fun shelterScale(bodyBounds: GameRectangle): Float {
-        val exposed = shelterField.exposedFraction(bodyBounds)
+    private fun shelterScale(bounds: GameRectangle): Float {
+        val exposed = shelterField.exposedFraction(bounds)
         return when {
             exposed < ShelterField.SHELTERED_BELOW -> 0f
             exposed <= FULL_PUSH_ABOVE_EXPOSED -> PARTIAL_SHELTER_SCALE

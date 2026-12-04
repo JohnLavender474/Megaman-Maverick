@@ -41,12 +41,12 @@ import com.megaman.maverick.game.entities.decorations.MuzzleFlash
 import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
 import com.megaman.maverick.game.entities.players.PlayerSabreSlash
 import com.megaman.maverick.game.utils.GameObjectPools
+import com.megaman.maverick.game.weather.STORM_SHOT_PUSH_SCALE
 import com.megaman.maverick.game.world.body.*
-import kotlin.math.roundToInt
-import kotlin.reflect.KClass
 import com.megaman.maverick.game.world.push.PushComponent
 import com.megaman.maverick.game.world.push.PushKind
-import com.megaman.maverick.game.weather.STORM_SHOT_PUSH_SCALE
+import kotlin.math.roundToInt
+import kotlin.reflect.KClass
 
 class Needle(services: MegaServices) : AbstractProjectile(services), IHealthEntity, IDamageableEntity {
 

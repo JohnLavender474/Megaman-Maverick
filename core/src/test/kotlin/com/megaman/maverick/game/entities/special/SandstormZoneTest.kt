@@ -22,8 +22,8 @@ import com.maverick.game.engine.updatables.UpdatablesSystem
 import com.maverick.game.engine.world.WorldSystem
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyType
-import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.maverick.game.engine.world.contacts.ContactRuleDispatcher
+import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices

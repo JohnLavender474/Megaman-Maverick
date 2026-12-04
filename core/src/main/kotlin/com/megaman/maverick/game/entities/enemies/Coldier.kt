@@ -48,9 +48,9 @@ import com.megaman.maverick.game.entities.hazards.SmallIceCube
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.VelocityAlteration
+import com.megaman.maverick.game.utils.VelocityAlterationType
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.world.body.*
-import com.megaman.maverick.game.utils.VelocityAlterationType
 import com.megaman.maverick.game.world.push.PushKind
 import com.megaman.maverick.game.world.push.setPushKind
 

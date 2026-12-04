@@ -5,7 +5,9 @@ import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.extensions.getTextureRegion
+import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.objects.Properties
+import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.shapes.IGameShape2D
 import com.maverick.game.engine.damage.IDamageableEntity
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
@@ -25,12 +27,10 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
+import com.megaman.maverick.game.weather.STORM_SHOT_PUSH_SCALE
 import com.megaman.maverick.game.world.body.*
-import com.maverick.game.engine.common.extensions.objectMapOf
-import com.maverick.game.engine.common.objects.pairTo
 import com.megaman.maverick.game.world.push.PushComponent
 import com.megaman.maverick.game.world.push.PushKind
-import com.megaman.maverick.game.weather.STORM_SHOT_PUSH_SCALE
 
 class DeathBomb(services: MegaServices) : AbstractProjectile(services) {
 
