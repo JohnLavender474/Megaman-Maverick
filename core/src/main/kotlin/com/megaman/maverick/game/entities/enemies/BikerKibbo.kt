@@ -11,6 +11,7 @@ import com.maverick.game.engine.animations.AnimationsComponentBuilder
 import com.maverick.game.engine.animations.Animator
 import com.maverick.game.engine.animations.IAnimation
 import com.maverick.game.engine.common.GameLogger
+import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.enums.Position
 import com.maverick.game.engine.common.enums.ProcessState
@@ -45,12 +46,16 @@ import com.megaman.maverick.game.animations.AnimationDef
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.decorations.DustPuff
 import com.megaman.maverick.game.entities.projectiles.BikerGravel
 import com.megaman.maverick.game.entities.state.mapObjectId
+import com.megaman.maverick.game.entities.utils.GroundProbe
+import com.megaman.maverick.game.entities.utils.JumpPlan
+import com.megaman.maverick.game.entities.utils.JumpPlanner
 import com.megaman.maverick.game.entities.utils.delayNextPossibleSpawn
 import com.megaman.maverick.game.entities.utils.isNextPossibleSpawnDelayed
 import com.megaman.maverick.game.utils.GameObjectPools
@@ -59,6 +64,8 @@ import com.megaman.maverick.game.world.body.*
 import kotlin.math.abs
 
 enum class BikerKibboState { REV, CHARGE, RIDE, SKID_TURN }
+
+private enum class BikerKibboLedgeAction { JUMP_FORWARD, TURN_AND_JUMP, DROP }
 
 class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity, IFaceable {
 
@@ -82,6 +89,13 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
         private const val TURN_FRAMES = 3
         private const val TURN_DUR = TURN_FRAME_DUR * TURN_FRAMES
         private const val PLAYER_BEHIND_TURN_DISTANCE = 3f
+
+        private const val LEDGE_PLAYER_DISTANCE = 3f
+        private const val MAX_SAFE_DROP = 6f
+        private const val MAX_JUMP_FLIGHT_TIME = 2f
+        private const val PROBE_TOLERANCE = 0.01f
+
+        private const val FEET_WIDTH = 0.5f
 
         private val GRAVEL_IMPULSES = gdxArrayOf(Vector2(3f, 10f), Vector2(5f, 9f), Vector2(7f, 8f))
         private const val GRAVEL_IMPULSE_SPREAD = 0.5f
@@ -122,6 +136,15 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
     private var turnStartVelocityX = 0f
     private var chargeStartX = 0f
     private var playerSeenAheadSinceTurn = false
+    private var dropping = false
+    private var dropLedgeX = 0f
+
+    private lateinit var groundProbe: GroundProbe
+    private lateinit var jumpPlanner: JumpPlanner
+    private val jumpPlan = JumpPlan()
+    private val jumpCandidates = gdxArrayOf(Vector2())
+    private val probeArea = GameRectangle()
+    private val feetOnLanding: (GameRectangle) -> Boolean = { landing -> hasGroundUnderFeet(landing) }
 
     private val animations = ObjectMap<String, IAnimation>()
 
@@ -133,6 +156,16 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
         }
         super.init()
         addComponent(defineAnimationsComponent())
+        groundProbe = GroundProbe(this, services.levelState)
+        jumpPlanner = JumpPlanner(
+            owner = this,
+            probe = groundProbe,
+            gravity = -GRAVITY,
+            maxSpeedForward = Float.POSITIVE_INFINITY,
+            maxSpeedUp = Float.POSITIVE_INFINITY,
+            maxFlightTime = MAX_JUMP_FLIGHT_TIME,
+            fixedStep = { services.settings.performance.fixedStep }
+        )
     }
 
     override fun canSpawn(spawnProps: Properties): Boolean {
@@ -160,6 +193,8 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
         turnStartVelocityX = 0f
         chargeStartX = 0f
         playerSeenAheadSinceTurn = false
+        dropping = false
+        dropLedgeX = 0f
 
         startRev()
     }
@@ -202,6 +237,8 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
                 }
             }
 
+            if (dropping) updateDrop()
+
             if (canJump() &&
                 body.isSensing(BodySense.FEET_ON_GROUND) &&
                 targetPlayer.body.getMaxX() >= body.getX() &&
@@ -228,6 +265,105 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
     )
 
     private fun canJump() = state == BikerKibboState.RIDE || state == BikerKibboState.CHARGE
+
+    private fun onFeetLeftBlock(block: Block) {
+        if (body.hasAnyFeetBlock() || body.physics.velocity.y > 0f) return
+        val turning = state == BikerKibboState.SKID_TURN
+        if (!turning && !canJump()) return
+        val ledgeX = if (isFacing(Facing.LEFT)) block.body.getX() else block.body.getMaxX()
+        val wanted = if (turning) BikerKibboLedgeAction.TURN_AND_JUMP else wantedLedgeAction(ledgeX)
+        val action = chooseSafeLedgeAction(wanted, ledgeX)
+        GameLogger.debug(TAG, "onFeetLeftBlock(): ledgeX=$ledgeX, wanted=$wanted, action=$action")
+        when (action) {
+            BikerKibboLedgeAction.JUMP_FORWARD -> jump()
+            BikerKibboLedgeAction.TURN_AND_JUMP -> turnAndJump()
+            BikerKibboLedgeAction.DROP -> startDrop(ledgeX)
+        }
+    }
+
+    private fun wantedLedgeAction(ledgeX: Float): BikerKibboLedgeAction {
+        val ahead = (targetPlayer.body.getCenter().x - ledgeX) * facing.value
+        val distance = LEDGE_PLAYER_DISTANCE * ConstVals.PPM
+        return when {
+            ahead > distance -> BikerKibboLedgeAction.JUMP_FORWARD
+            ahead < -distance && playerSeenAheadSinceTurn -> BikerKibboLedgeAction.TURN_AND_JUMP
+            else -> BikerKibboLedgeAction.DROP
+        }
+    }
+
+    private fun chooseSafeLedgeAction(wanted: BikerKibboLedgeAction, ledgeX: Float): BikerKibboLedgeAction {
+        if (isLedgeActionSafe(wanted, ledgeX)) return wanted
+        if (wanted != BikerKibboLedgeAction.DROP && isDropSafe(ledgeX)) return BikerKibboLedgeAction.DROP
+        val otherJump = when (wanted) {
+            BikerKibboLedgeAction.TURN_AND_JUMP -> BikerKibboLedgeAction.JUMP_FORWARD
+            else -> BikerKibboLedgeAction.TURN_AND_JUMP
+        }
+        if (isLedgeActionSafe(otherJump, ledgeX)) return otherJump
+        return BikerKibboLedgeAction.JUMP_FORWARD
+    }
+
+    private fun isLedgeActionSafe(action: BikerKibboLedgeAction, ledgeX: Float) = when (action) {
+        BikerKibboLedgeAction.JUMP_FORWARD -> isJumpSafe(facing, abs(body.physics.velocity.x))
+        BikerKibboLedgeAction.TURN_AND_JUMP -> isJumpSafe(facing.opposite(), X_VEL * ConstVals.PPM)
+        BikerKibboLedgeAction.DROP -> isDropSafe(ledgeX)
+    }
+
+    private fun isJumpSafe(jumpFacing: Facing, speedX: Float): Boolean {
+        jumpCandidates[0].set(speedX / ConstVals.PPM, JUMP_IMPULSE)
+        return jumpPlanner.plan(
+            facing = jumpFacing,
+            direction = Direction.UP,
+            candidates = jumpCandidates,
+            goal = feetOnLanding,
+            out = jumpPlan
+        )
+    }
+
+    private fun isDropSafe(ledgeX: Float): Boolean {
+        val tolerance = PROBE_TOLERANCE * ConstVals.PPM
+        val maxDrop = MAX_SAFE_DROP * ConstVals.PPM
+        val width = body.getWidth()
+        val foot = body.getY()
+        val x = if (isFacing(Facing.LEFT)) ledgeX - width - tolerance else ledgeX + tolerance
+        val feetX = x + (width - FEET_WIDTH * ConstVals.PPM) / 2f
+        probeArea.set(feetX, foot - maxDrop, FEET_WIDTH * ConstVals.PPM, maxDrop)
+        val surface = groundProbe.findGroundSurface(probeArea, Direction.UP)
+        if (surface == GroundProbe.NO_GROUND) return false
+        probeArea.set(x, surface + tolerance, width, foot - surface)
+        return !groundProbe.overlapsDeath(probeArea)
+    }
+
+    private fun hasGroundUnderFeet(landing: GameRectangle): Boolean {
+        val tolerance = PROBE_TOLERANCE * ConstVals.PPM
+        val feetWidth = FEET_WIDTH * ConstVals.PPM
+        val feetX = landing.getX() + (landing.getWidth() - feetWidth) / 2f
+        probeArea.set(feetX, landing.getY() - tolerance, feetWidth, 2f * tolerance)
+        return groundProbe.findGroundSurface(probeArea, Direction.UP) != GroundProbe.NO_GROUND
+    }
+
+    private fun turnAndJump() {
+        GameLogger.debug(TAG, "turnAndJump()")
+        swapFacing()
+        playerSeenAheadSinceTurn = false
+        startRide()
+        jump()
+    }
+
+    private fun startDrop(ledgeX: Float) {
+        GameLogger.debug(TAG, "startDrop(): ledgeX=$ledgeX")
+        dropping = true
+        dropLedgeX = ledgeX
+    }
+
+    private fun updateDrop() {
+        val clearedLedge = if (isFacing(Facing.LEFT)) body.getMaxX() <= dropLedgeX else body.getX() >= dropLedgeX
+        if (clearedLedge) body.physics.velocity.x = 0f
+        if (!body.isSensing(BodySense.FEET_ON_GROUND)) return
+        GameLogger.debug(TAG, "updateDrop(): landed")
+        dropping = false
+        if (!canJump()) return
+        if (playerOffsetAhead() < 0f) startSkidTurn() else startRev()
+    }
 
     private fun startRev() {
         GameLogger.debug(TAG, "startRev()")
@@ -321,9 +457,9 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
         debugShapes.add { rightFixture }
 
         val feetFixture =
-            Fixture(body, FixtureType.FEET, GameRectangle().setSize(0.5f * ConstVals.PPM, 0.1f * ConstVals.PPM))
+            Fixture(body, FixtureType.FEET, GameRectangle().setSize(FEET_WIDTH * ConstVals.PPM, 0.1f * ConstVals.PPM))
         feetFixture.offsetFromBodyAttachment.y = -body.getHeight() / 2f
-        feetFixture.setReceiver(Receivers.HIT_BY_BLOCK, ProcessState.END) { _, _ -> if (canJump()) jump() }
+        feetFixture.setReceiver(Receivers.HIT_BY_BLOCK, ProcessState.END) { block, _ -> onFeetLeftBlock(block) }
         body.addFixture(feetFixture)
         feetFixture.drawingColor = Color.GREEN
         debugShapes.add { feetFixture }
