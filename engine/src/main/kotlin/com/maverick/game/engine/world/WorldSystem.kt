@@ -53,6 +53,8 @@ class WorldSystem(
         if (fixedStepScalar <= 0f) throw IllegalArgumentException("Value of fixedStepScalar must be greater than 0")
     }
 
+    // Contacts are pooled because each cycle makes one Contact per overlapping pair. A freed contact points to the
+    // dummy fixtures, so that the pool does not keep references to the fixtures of destroyed entities.
     private class ContactPool {
 
         private class DummyFixture : IFixture {
@@ -93,9 +95,14 @@ class WorldSystem(
     var iteration = 0
         private set
 
+    // Work counts of the broad and narrow phase, written to the diagnostics once per frame (see WorldSystemCounters).
     private val counters = WorldSystemCounters()
 
     private val contactPool = ContactPool()
+
+    // The contacts of the last cycle and of this cycle. Both are ordered sets: the listener gets BEGIN and CONTINUE
+    // in the order in which this cycle found the contacts, and END in the order of the last cycle. Contact.equals
+    // ignores the fixture order, so a set holds one contact per pair. processContacts() swaps the two sets.
     private var priorContactSet = OrderedSet<Contact>()
     private var currentContactSet = OrderedSet<Contact>()
 
@@ -111,12 +118,28 @@ class WorldSystem(
 
     override fun getBody(index: Int): IBody = containerBodies[index]
 
+    // The lambdas below are fields, not inline lambdas, so that a cycle allocates no closures. They read their inputs
+    // from fields (passContainer, collectFixture, resolveBody, ...) that the caller sets before it uses them.
     private var passContainer: IWorldContainer? = null
+
+    // Used after the last cycle of a frame: it fills the container for the queries of the other systems until the
+    // next frame. These fixtures get no search order, because no contact collection runs on them.
     private val addActiveFixture: (IFixture) -> Unit = { fixture ->
         if (fixture.isActive()) passContainer!!.addFixture(fixture)
     }
 
+    // The search order of a fixture: its index in the insert sequence of this cycle (body order, then fixture order).
+    // It has 3 uses:
+    // - The snapshot of the active state: a fixture with no order was not active at the insert, and it takes no part
+    //   in this cycle's collection, also if it becomes active during the collection.
+    // - The index of the fixture in fixtureShapeSnapshots.
+    // - The order of the searches: a fixture with a lower order searches first, so the pair skip below can tell
+    //   if the other fixture of a pair has already tested the pair.
     private val fixtureSearchOrders = ObjectIntMap<IFixture>()
+
+    // The shape of each fixture, kept for the collection of this cycle. Fixture.getShape() calculates the shape from
+    // the body position each time, and a fixture can be a candidate of many queries in one cycle. No body moves
+    // during the collection (the listener runs after it), so the shape stays correct until the collection ends.
     private val fixtureShapeSnapshots = Array<IGameShape2D?>()
     private val addActiveFixtureAndShape: (IFixture) -> Unit = { fixture ->
         if (fixture.isActive()) {
@@ -128,11 +151,24 @@ class WorldSystem(
         }
     }
 
+    // The pairs that the earlier fixture of the pair has already tested in this cycle. When both fixtures of a pair
+    // search, each one finds the other, and without this set the pair gets the filter and the overlap test twice.
+    // A pair is recorded only when the filter passed for (earlier, later): the filter can be asymmetric, so a pair
+    // that the earlier fixture rejected must still go through the filter from the later fixture's side.
+    // The skip is correct because:
+    // - overlaps() is symmetric for all shape pairs, so the second test gives the same result as the first;
+    // - Contact.equals ignores the fixture order, so the second test could only add a duplicate contact.
     private val filteredPairs = LongSet()
+
+    // True only during the body pass of the collection. The seam pass tests shifted copies of the shapes, so a result
+    // of the body pass does not apply to it, and it does not record pairs either.
     private var skipFilteredPairs = false
 
+    // Two search orders in one Long, so that the set needs no pair object. Both orders are 0 or more, so the low half
+    // needs no sign mask.
     private fun pairKey(earlierOrder: Int, laterOrder: Int) = (earlierOrder.toLong() shl 32) or laterOrder.toLong()
 
+    // The fixture that searches now, its shape (a shifted copy in the seam pass) and its search order.
     private lateinit var collectFixture: IFixture
     private lateinit var collectShape: IGameShape2D
     private var collectOrder = 0
@@ -141,6 +177,8 @@ class WorldSystem(
         counters.candidates++
         val candidateOrder = fixtureSearchOrder(candidate)
         var testedBefore = false
+        // A candidate with a lower order has already searched in this cycle. If it recorded this pair, the pair
+        // already has its result: skip the filter and the overlap test.
         if (skipFilteredPairs && candidateOrder < collectOrder) {
             counters.pairLookupsAndRecords++
             testedBefore = filteredPairs.contains(pairKey(candidateOrder, collectOrder))
@@ -148,6 +186,8 @@ class WorldSystem(
         if (!testedBefore) {
             counters.filterCalls++
             if (filterContact(collectFixture, candidate)) {
+                // Record only for a later candidate: only a later fixture searches after this one and can find
+                // this pair again. An earlier candidate has already done its search.
                 if (skipFilteredPairs && candidateOrder > collectOrder) {
                     counters.pairLookupsAndRecords++
                     filteredPairs.add(pairKey(collectOrder, candidateOrder))
@@ -155,7 +195,11 @@ class WorldSystem(
                 counters.narrowPhaseTests++
                 if (collectShape.overlaps(fixtureShape(candidate, candidateOrder))) {
                     val contact = contactPool.fetch()
+                    // The searching fixture is fixture1. When both fixtures of a pair search and the filter passes
+                    // from both sides, the fixture with the lower search order (the earlier body) is fixture1.
                     contact.set(collectFixture, candidate)
+                    // A pair already in the set (found from the other side in the seam pass, for example) keeps its
+                    // first contact and its orientation.
                     if (!currentContactSet.add(contact))
                         contactPool.free(contact)
                 }
@@ -285,6 +329,9 @@ class WorldSystem(
 
     internal fun filterContact(fixture1: IFixture, fixture2: IFixture) = contactFilter.filter(fixture1, fixture2)
 
+    // Fixture.getShape() writes into one shape object per fixture and returns it, so the snapshot is a reference to
+    // that object, not a copy. This is safe because nothing calls getShape() with a different body position during
+    // the collection.
     private fun fixtureShape(fixture: IFixture, order: Int): IGameShape2D {
         val cached = fixtureShapeSnapshots[order]
         if (cached != null) return cached
@@ -294,6 +341,9 @@ class WorldSystem(
         return shape
     }
 
+    // A candidate always has an order: the container holds only the fixtures that this cycle inserted. A fixture with
+    // no order means that other code added it to the container during the cycle. Its order (and so the pair skip and
+    // the shape snapshot) would be wrong, so fail at once.
     private fun fixtureSearchOrder(fixture: IFixture): Int {
         counters.searchOrderLookups++
         val order = fixtureSearchOrders.get(fixture, -1)
@@ -312,6 +362,7 @@ class WorldSystem(
         }
         diagnostics?.endEntry()
 
+        // The container is built again each cycle: the bodies moved in the last cycle, so their cells are old.
         worldContainer.clear()
 
         diagnostics?.beginEntry("bodyProcess")
@@ -336,6 +387,8 @@ class WorldSystem(
         bodies.forEach { body -> collectContacts(body, worldContainer) }
         skipFilteredPairs = false
         collectSeamContacts(worldContainer)
+        // The listener and the collision handler can move bodies, so the orders, shapes and pairs of this
+        // collection are not valid after this point.
         fixtureSearchOrders.clear()
         fixtureShapeSnapshots.clear()
         filteredPairs.clear()
@@ -396,6 +449,9 @@ class WorldSystem(
 
     private val collectSeamFixtureContacts: (IFixture) -> Unit = { fixture -> collectSeamContacts(fixture) }
 
+    // A wrapping body that crosses an edge of the wrap region also searches with a copy of each fixture shape, shifted
+    // by one region width, so that the part across the edge finds contacts on the other side. This pass does not
+    // check shouldProceedFiltering.
     private fun collectSeamContacts(fixture: IFixture) {
         counters.searchOrderLookups++
         val order = fixtureSearchOrders.get(fixture, -1)
@@ -405,6 +461,7 @@ class WorldSystem(
         val dx = seamShift(bounds, seamRegion, seamBody, seamMaxWraps)
         if (dx == 0f) return
 
+        // One reused copy per shape class, because the cached shape must not move.
         var seamShape = seamShapes[shape.javaClass]
         if (seamShape == null) {
             seamShape = shape.copy()
@@ -457,6 +514,8 @@ class WorldSystem(
         }
         diagnostics?.endEntry()
 
+        // Swap in place of addAll and clear: this cycle's set becomes the prior set, and the emptied prior set
+        // collects the next cycle. No contact is copied.
         diagnostics?.beginEntry("reset contact sets")
         priorContactSet.clear()
         val emptied = priorContactSet
@@ -471,9 +530,12 @@ class WorldSystem(
     }
 
     private fun collectContacts(fixture: IFixture) {
+        // A fixture that does not search (a block, for example) is found only as a candidate of other searches. This
+        // check comes first, so such a fixture costs no order lookup.
         if (!contactFilter.shouldProceedFiltering(fixture)) return
         counters.searchOrderLookups++
         val order = fixtureSearchOrders.get(fixture, -1)
+        // No order: the fixture was not active at the insert (the snapshot rule).
         if (order == -1) return
 
         val shape = fixtureShape(fixture, order)
@@ -481,6 +543,9 @@ class WorldSystem(
         collectShape = shape
         collectOrder = order
 
+        // The query uses floor on both sides, the same cell math as the insert in SimpleGridWorldContainer. Each
+        // fixture whose bounds overlap these bounds has at least one cell in this range, so a wider range only adds
+        // candidates that cannot overlap. The container returns each candidate once per query.
         val bounds = shape.getBoundingRectangle(out1)
         counters.queries++
         passContainer!!.forEachFixture(
@@ -499,6 +564,9 @@ class WorldSystem(
         // active static body every cycle -- a large saving in block-dense rooms.
         if (body.type == BodyType.STATIC) return
 
+        // This query keeps ceil for the max cells, unlike the contact queries. The collision handler moves bodies
+        // during the resolution, but the container keeps the cells of the insert. The one extra column and row
+        // finds bodies that moved toward this body since the insert; a floor range drops some collision calls.
         resolveBody = body
         resolveBounds = body.getBounds(out1)
         worldContainer.forEachBody(
