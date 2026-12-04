@@ -25,6 +25,7 @@ import com.maverick.game.engine.world.contacts.IContactFilter
 import com.maverick.game.engine.world.contacts.IContactListener
 import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import java.util.IdentityHashMap
@@ -49,7 +50,6 @@ private class SideBySideWorld(seed: Long, frozen: Boolean, private val withWrap:
     private val random = SeededRandom(seed)
     private val bodyIds = IdentityHashMap<IBody, Int>()
     private val fixtureIds = IdentityHashMap<IFixture, String>()
-    private val fixtureKinds = IdentityHashMap<IFixture, ShapeKind>()
     private val entities = ArrayList<MockGameEntity>()
     private val doUpdateFlags = IdentityHashMap<IGameEntity, BooleanArray>()
     private val maxWraps = IdentityHashMap<IGameEntity, Int>()
@@ -85,8 +85,6 @@ private class SideBySideWorld(seed: Long, frozen: Boolean, private val withWrap:
         override fun shouldProceedFiltering(fixture: IFixture) = fixture.getType() != PASSIVE
 
         override fun filter(fixture1: IFixture, fixture2: IFixture): Boolean {
-            // TODO: GamePolygon.overlaps(GameLine) throws ClassCastException; drop this skip when the fix of #491 is merged into this branch
-            if (fixtureKinds[fixture1] == ShapeKind.POLYGON && fixtureKinds[fixture2] == ShapeKind.LINE) return false
             if (fixture1.getType() == PASSIVE || fixture2.getType() == PASSIVE)
                 return fixture1.getType() == TestFixtureType.TYPE1 || fixture2.getType() == TestFixtureType.TYPE1
             return fixture1 !== fixture2 && (fixture1.getType() != TestFixtureType.TYPE3 ||
@@ -225,7 +223,6 @@ private class SideBySideWorld(seed: Long, frozen: Boolean, private val withWrap:
                 offsetFromBodyAttachment = Vector2(random.nextFloat(-8f, 8f), random.nextFloat(-8f, 8f))
             )
             fixtureIds[fixture] = "b${bodyId}f$index${kind.name[0]}"
-            fixtureKinds[fixture] = kind
             body.addFixture(fixture)
         }
         val flags = booleanArrayOf(random.nextInt(0, 6) != 0)
@@ -297,6 +294,6 @@ class TemporaryWorldSystemSideBySideTest : DescribeSpec({
             logs.count { it.contains(phase) } shouldBeGreaterThan 0
         }
         val missingPairs = kinds.flatMap { a -> kinds.map { b -> "$a$b" } }.filter { it !in beginPairs }
-        missingPairs shouldBe listOf("PL")
+        missingPairs.shouldBeEmpty()
     }
 })

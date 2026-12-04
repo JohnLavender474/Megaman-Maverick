@@ -10,8 +10,6 @@ private const val SEEDED_CASES = 2000
 
 private val SHAPE_KINDS = listOf("GameRectangle", "GameCircle", "GameLine", "GamePolygon")
 
-// TODO: GamePolygon.overlaps(GameLine) throws and GameLine.overlaps(GamePolygon) misses a contained segment; enable the pair when the fix of #491 is merged into this branch
-private val PENDING_PAIRS = setOf(setOf("GameLine", "GamePolygon"))
 
 private class OverlapCase(val name: String, val first: IGameShape2D, val second: IGameShape2D)
 
@@ -118,8 +116,7 @@ class ShapeOverlapSymmetryTest : DescribeSpec({
                 val firstKind = SHAPE_KINDS[i]
                 val secondKind = SHAPE_KINDS[j]
                 val name = "$firstKind vs $secondKind over $SEEDED_CASES seeded cases"
-                if (setOf(firstKind, secondKind) in PENDING_PAIRS) xit(name) {}
-                else it(name) {
+                it(name) {
                     val random = SeededRandom(31L * i + j)
                     val mismatches = ArrayList<String>()
                     repeat(SEEDED_CASES) { index ->
@@ -137,8 +134,7 @@ class ShapeOverlapSymmetryTest : DescribeSpec({
 
         for (case in edgeCases()) {
             val name = "edge case: ${case.name}"
-            if (setOf(kindOf(case.first), kindOf(case.second)) in PENDING_PAIRS) xit(name) {}
-            else it(name) {
+            it(name) {
                 listOfNotNull(mismatch(case)).shouldBeEmpty()
             }
         }
