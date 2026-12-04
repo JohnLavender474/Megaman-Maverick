@@ -77,6 +77,8 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         private const val MET_DUST_INNER = 13f
         private const val MET_DUST_OUTER = 26f
         private const val MET_DUST_CAP = 0.10f
+        private const val FULL_PUSH_ABOVE_EXPOSED = 0.75f
+        private const val PARTIAL_SHELTER_SCALE = 0.5f
     }
 
     private enum class StormLayer { VEIL, SHINE, FRONT }
@@ -200,7 +202,14 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         return windVelocityX * ramp * shelterScale(bodyBounds)
     }
 
-    private fun shelterScale(bodyBounds: GameRectangle) = if (shelterField.isSheltered(bodyBounds)) 0f else 1f
+    private fun shelterScale(bodyBounds: GameRectangle): Float {
+        val exposed = shelterField.exposedFraction(bodyBounds)
+        return when {
+            exposed < ShelterField.SHELTERED_BELOW -> 0f
+            exposed <= FULL_PUSH_ABOVE_EXPOSED -> PARTIAL_SHELTER_SCALE
+            else -> 1f
+        }
+    }
 
     private fun submitPhaseEvent(phase: StormPhase) {
         GameLogger.debug(TAG, "submitPhaseEvent(): phase=$phase")

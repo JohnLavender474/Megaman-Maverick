@@ -13,6 +13,7 @@ import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.doubles.shouldBeGreaterThan
 import io.kotest.matchers.doubles.shouldBeLessThan
 import io.kotest.matchers.ints.shouldBeGreaterThan
+import io.kotest.matchers.ints.shouldBeInRange
 import io.kotest.matchers.shouldBe
 import java.lang.management.ManagementFactory
 import kotlin.math.sqrt
@@ -99,6 +100,24 @@ class StormLayerFillTest : DescribeSpec({
                 withClue("veil px $x,$y") { veil[y * W + x] shouldBe StormLayerFill.DARK }
             }
             pocket shouldBeGreaterThan 500
+        }
+    }
+
+    describe("the room map") {
+
+        it("gives a 1-tile-tall rock a pocket 1 tile tall and 3 tiles wide") {
+            val map = roomMap(tileRect(14f, 1f, 2f, 1f))
+            val tilePx = StormRoomMap.NES_PX_PER_TILE
+            var pocket = 0
+            for (y in 0 until map.height) for (x in 0 until map.width) {
+                if (map.left + x < 0 || map.kinds[y * map.width + x] != StormRoomMap.POCKET) continue
+                pocket++
+                withClue("pocket px $x,$y") {
+                    (map.top - y - 1) / tilePx shouldBe 1
+                    (map.left + x) / tilePx shouldBeInRange 11..13
+                }
+            }
+            pocket shouldBe 3 * tilePx * tilePx
         }
     }
 

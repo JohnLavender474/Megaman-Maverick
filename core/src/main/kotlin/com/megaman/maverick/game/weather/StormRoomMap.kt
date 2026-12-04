@@ -28,10 +28,6 @@ class StormRoomMap {
         const val LIP_PX = 9
         const val LIP_PAST_FAR = 22
         const val LIP_ON_ROCK = 6
-        private const val MARGIN_TILES_X = ShelterField.PROBE_LENGTH.toInt()
-        private const val MARGIN_TILES_Y = 1
-        private const val MIN_FACE_TILES = 2
-        private const val LEE_TILES = 3
         private const val DROOP_POWER = 1.6f
         private const val CURL_STEP = 10f
         private const val CURL_DEPTH = 8f
@@ -71,20 +67,16 @@ class StormRoomMap {
         private set
 
     private var openNear = ByteArray(0)
-    private var blockCells = BooleanArray(0)
-    private var coverCells = BooleanArray(0)
-    private var tilesWide = 0
-    private var tilesHigh = 0
 
     fun build(field: ShelterField, zone: GameRectangle, wind: Facing) {
         this.wind = wind
         val ppm = ConstVals.PPM.toFloat()
-        val tileLeft = floor(zone.getX() / ppm).toInt() - MARGIN_TILES_X
-        val tileRight = ceil(zone.getMaxX() / ppm).toInt() + MARGIN_TILES_X
-        val tileBottom = floor(zone.getY() / ppm).toInt() - MARGIN_TILES_Y
-        val tileTop = ceil(zone.getMaxY() / ppm).toInt() + MARGIN_TILES_Y
-        tilesWide = tileRight - tileLeft
-        tilesHigh = tileTop - tileBottom
+        val tileLeft = floor(zone.getX() / ppm).toInt() - ShelterField.MARGIN_TILES_X
+        val tileRight = ceil(zone.getMaxX() / ppm).toInt() + ShelterField.MARGIN_TILES_X
+        val tileBottom = floor(zone.getY() / ppm).toInt() - ShelterField.MARGIN_TILES_Y
+        val tileTop = ceil(zone.getMaxY() / ppm).toInt() + ShelterField.MARGIN_TILES_Y
+        val tilesWide = tileRight - tileLeft
+        val tilesHigh = tileTop - tileBottom
         left = tileLeft * NES_PX_PER_TILE
         top = tileTop * NES_PX_PER_TILE
         width = tilesWide * NES_PX_PER_TILE
@@ -102,8 +94,8 @@ class StormRoomMap {
         val blocks = field.blockBounds
         for (i in 0 until blocks.size) rasterize(blocks[i], BLOCK, onlyOver = null)
         markBlockEdges()
-        loadCells(field)
-        for (column in 1 until tilesWide) addFaces(column)
+        val pockets = field.pocketBounds
+        for (i in 0 until pockets.size) addPocket(pockets[i])
         clearLipsOutsideOpen()
 
         val lees = field.leeBounds
@@ -119,11 +111,6 @@ class StormRoomMap {
             factors = ByteArray(pixels)
             lips = ByteArray(pixels)
             openNear = ByteArray(pixels)
-        }
-        val cells = tilesWide * tilesHigh
-        if (blockCells.size < cells) {
-            blockCells = BooleanArray(cells)
-            coverCells = BooleanArray(cells)
         }
     }
 
@@ -172,53 +159,17 @@ class StormRoomMap {
         }
     }
 
-    private fun loadCells(field: ShelterField) {
-        val half = NES_PX_PER_TILE / 2
-        for (row in 0 until tilesHigh) for (column in 0 until tilesWide) {
-            blockCells[row * tilesWide + column] =
-                kinds[(row * NES_PX_PER_TILE + half) * width + column * NES_PX_PER_TILE + half] != OPEN
-            coverCells[row * tilesWide + column] = false
-        }
-        val covers = field.coverBounds
-        val tile = ConstVals.PPM.toFloat()
-        for (i in 0 until covers.size) {
-            val cover = covers[i]
-            for (row in 0 until tilesHigh) for (column in 0 until tilesWide) {
-                val centerX = (left / NES_PX_PER_TILE + column + 0.5f) * tile
-                val centerY = (top / NES_PX_PER_TILE - row - 0.5f) * tile
-                if (cover.contains(centerX, centerY)) coverCells[row * tilesWide + column] = true
-            }
-        }
-    }
-
-    private fun windColumn(column: Int) = if (wind == Facing.RIGHT) tilesWide - 1 - column else column
-
     private fun windX(x: Int) = if (wind == Facing.RIGHT) width - 1 - x else x
 
-    private fun isFace(row: Int, column: Int) =
-        coverCells[row * tilesWide + windColumn(column)] && !blockCells[row * tilesWide + windColumn(column - 1)]
-
-    private fun addFaces(column: Int) {
-        var row = 0
-        while (row < tilesHigh) {
-            if (!isFace(row, column)) {
-                row++
-                continue
-            }
-            val firstRow = row
-            while (row < tilesHigh && isFace(row, column)) row++
-            if (row - firstRow < MIN_FACE_TILES) continue
-            var leeTiles = 0
-            while (leeTiles < LEE_TILES && column - leeTiles - 1 >= 0 &&
-                !blockCells[(row - 1) * tilesWide + windColumn(column - leeTiles - 1)]
-            ) leeTiles++
-            addPocket(
-                face = column * NES_PX_PER_TILE,
-                rockTop = firstRow * NES_PX_PER_TILE,
-                floor = row * NES_PX_PER_TILE,
-                leeWidth = leeTiles * NES_PX_PER_TILE
-            )
-        }
+    private fun addPocket(pocket: GameRectangle) {
+        val pocketLeft = (pocket.getX() / GAME_PX_PER_NES_PX).roundToInt() - left
+        val pocketRight = (pocket.getMaxX() / GAME_PX_PER_NES_PX).roundToInt() - left
+        addPocket(
+            face = if (wind == Facing.RIGHT) width - pocketLeft else pocketRight,
+            rockTop = top - (pocket.getMaxY() / GAME_PX_PER_NES_PX).roundToInt(),
+            floor = top - (pocket.getY() / GAME_PX_PER_NES_PX).roundToInt(),
+            leeWidth = pocketRight - pocketLeft
+        )
     }
 
     private fun addPocket(face: Int, rockTop: Int, floor: Int, leeWidth: Int) {

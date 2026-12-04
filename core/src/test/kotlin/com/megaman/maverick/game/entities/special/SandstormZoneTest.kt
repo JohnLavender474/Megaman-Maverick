@@ -305,6 +305,26 @@ class SandstormZoneTest : DescribeSpec({
             drifter.tileX() shouldBe (10f plusOrMinus 0.0001f)
         }
 
+        it("moves a body a third out of the pocket of a 1-tile-tall rock at half the push") {
+            useMap(tiledMap(mapLayer(ConstKeys.BLOCKS, tileRect(12f, 1f, 1f, 1f))))
+            zone(offset = GUST_START + 0.3f)
+            val drifter = drifter(11f)
+
+            step(0.2f)
+
+            drifter.tileX() shouldBe ((11f - 0.5f * 5.5f * 0.2f) plusOrMinus TOLERANCE)
+        }
+
+        it("gives the full push to a body more than three quarters out of a pocket") {
+            useMap(tiledMap(mapLayer(ConstKeys.BLOCKS, tileRect(12f, 1f, 1f, 1f))))
+            zone(offset = GUST_START + 0.3f)
+            val drifter = drifter(8.2f)
+
+            step(0.2f)
+
+            drifter.tileX() shouldBe ((8.2f - 5.5f * 0.2f) plusOrMinus TOLERANCE)
+        }
+
         it("does not move a body whose center is outside the zone") {
             zone(offset = GUST_START + 0.3f)
             val drifter = drifter(25f)

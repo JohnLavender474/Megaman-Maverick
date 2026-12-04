@@ -88,7 +88,7 @@ class MetShelterTest : DescribeSpec({
             telegraphKeys shouldContain "Run"
             met.key() shouldBe "LayDown"
             met.sheltered() shouldBe true
-            met.x() shouldBeLessThan 3f
+            met.x() shouldBe (3f plusOrMinus 0.25f)
 
             framesUntil(0.2f) { zone.phase == StormPhase.GUST }
             val gustStartX = met.x()

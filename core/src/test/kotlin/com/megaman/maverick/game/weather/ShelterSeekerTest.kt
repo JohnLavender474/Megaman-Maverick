@@ -15,8 +15,13 @@ class ShelterSeekerTest : DescribeSpec({
     val seeker = ShelterSeeker()
     val out = GameRectangle()
 
-    fun field(vararg blocks: GameRectangle, lees: List<GameRectangle> = emptyList()): ShelterField {
-        val blockObjects = blocks.map { tileRect(it.getX(), it.getY(), it.getWidth(), it.getHeight()) }
+    fun field(
+        vararg blocks: GameRectangle,
+        lees: List<GameRectangle> = emptyList(),
+        walls: List<GameRectangle> = emptyList()
+    ): ShelterField {
+        val blockObjects = blocks.map { tileRect(it.getX(), it.getY(), it.getWidth(), it.getHeight()) } +
+            walls.map { tileRect(it.getX(), it.getY(), it.getWidth(), it.getHeight(), stormCover = false) }
         val leeObjects = lees.map { tileRect(it.getX(), it.getY(), it.getWidth(), it.getHeight(), name = ShelterField.LEE) }
         val map = tiledMap(
             mapLayer(ConstKeys.BLOCKS, *blockObjects.toTypedArray()),
@@ -38,13 +43,19 @@ class ShelterSeekerTest : DescribeSpec({
 
         it("picks the nearest sheltered place on the right") {
             seeker.findNearestLee(field(floor, rock), body(4f), out) shouldBe true
-            out.getX() / PPM shouldBe (6.25f plusOrMinus 0.001f)
+            out.getX() / PPM shouldBe (7f plusOrMinus 0.001f)
             out.getY() / PPM shouldBe (1f plusOrMinus 0.001f)
         }
 
         it("picks the nearest sheltered place on the left when it is nearer") {
             seeker.findNearestLee(field(floor, rock, lees = listOf(tiles(2f, 1f, 1f, 2f))), body(4f), out) shouldBe true
-            out.getX() / PPM shouldBe (2.75f plusOrMinus 0.001f)
+            out.getX() / PPM shouldBe (2f plusOrMinus 0.001f)
+        }
+
+        it("hides a 1-tile body behind a 1-tile-tall rock") {
+            val lowRock = tiles(10f, 1f, 1f, 1f)
+            seeker.findNearestLee(field(floor, lowRock), body(5f), out) shouldBe true
+            out.getX() / PPM shouldBe (7f plusOrMinus 0.001f)
         }
 
         it("gives the body itself when it is already sheltered") {
@@ -63,14 +74,14 @@ class ShelterSeekerTest : DescribeSpec({
         }
 
         it("finds no lee past a wall") {
-            seeker.findNearestLee(field(floor, rock, tiles(5.5f, 1f, 0.5f, 1f)), body(4f), out) shouldBe false
+            seeker.findNearestLee(field(floor, rock, walls = listOf(tiles(5.5f, 1f, 0.5f, 1f))), body(4f), out) shouldBe false
         }
 
         it("still finds the lee when the pit or the wall is on the other side") {
             val leftFloor = tiles(0f, 0f, 2f, 1f)
             val rightFloor = tiles(3f, 0f, 37f, 1f)
-            seeker.findNearestLee(field(leftFloor, rightFloor, rock, tiles(1f, 1f, 0.5f, 1f)), body(4f), out) shouldBe true
-            out.getX() / PPM shouldBe (6.25f plusOrMinus 0.001f)
+            seeker.findNearestLee(field(leftFloor, rightFloor, rock, walls = listOf(tiles(1f, 1f, 0.5f, 1f))), body(4f), out) shouldBe true
+            out.getX() / PPM shouldBe (7f plusOrMinus 0.001f)
         }
     }
 })
