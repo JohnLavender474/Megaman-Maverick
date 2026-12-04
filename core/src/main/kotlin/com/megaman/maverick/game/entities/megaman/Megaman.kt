@@ -131,6 +131,9 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
         }
 
     val slipSliding: Boolean
+        get() = iceSlipSliding || pushedDownwind
+
+    private val iceSlipSliding: Boolean
         get() = body.isSensing(BodySense.FEET_ON_GROUND) &&
             abs(
                 when {
@@ -138,6 +141,19 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
                     else -> body.physics.velocity.y
                 }
             ) >= MegamanValues.SLIP_SLIDE_THRESHOLD * ConstVals.PPM
+
+    // TODO: the pose reads only the x push, so a player under another gravity direction gets no slip pose from a push;
+    //  no storm or fan room turns the gravity (item 078i, #480)
+    private val pushedDownwind: Boolean
+        get() {
+            if (direction != Direction.UP || running || !body.isSensing(BodySense.FEET_ON_GROUND)) return false
+            val pushComponent = getComponent(PushComponent::class) ?: return false
+            val pushX = pushComponent.pushVelocityX(PushKind.STORM) + pushComponent.pushVelocityX(PushKind.FAN)
+            if (pushX == 0f) return false
+            val blockedSide =
+                if (pushX < 0f) BodySense.SIDE_TOUCHING_BLOCK_LEFT else BodySense.SIDE_TOUCHING_BLOCK_RIGHT
+            return !body.isSensing(blockedSide) && facing.value * pushX > 0f
+        }
 
     var movementScalar = 1f
         set(value) {
