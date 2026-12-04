@@ -222,6 +222,23 @@ class BikerKibboTest : DescribeSpec({
                 }
             }
 
+            it("jumps from the platform to the lamp post for a player near the platform foot: ${sequence.name}") {
+                introRoom2()
+                placePlayerAt(41f, 5f)
+                val biker = biker(47f, 7f)
+                biker.facing shouldBe Facing.LEFT
+                stepUntil(sequence, 0.3f) { onGround(biker) } shouldBe true
+                var maxY = bottomY(biker)
+                var leftGround = false
+                stepUntil(sequence, 3f) {
+                    if (bottomY(biker) > maxY) maxY = bottomY(biker)
+                    if (!onGround(biker)) leftGround = true
+                    leftGround && onGround(biker)
+                } shouldBe true
+                withClue("jumped off the platform") { maxY shouldBeGreaterThan 7.5f }
+                withClue("landed on the lamp post") { bottomY(biker) shouldBe (LAMP_TOP plusOrMinus 0.1f) }
+            }
+
             it("turns and jumps back at the ledge for a player far behind: ${sequence.name}") {
                 introRoom2()
                 placePlayerAt(38.5f, 5f)
