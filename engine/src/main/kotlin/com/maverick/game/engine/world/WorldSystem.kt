@@ -133,6 +133,8 @@ class WorldSystem(
     private val addActiveFixtureAndShape: (IFixture) -> Unit = { fixture ->
         if (fixture.isActive()) {
             fixtureSearchOrders.put(fixture, fixtureShapeSnapshots.size)
+            // a placeholder: fixtureShape() computes the shape on first use, because many fixtures (for example
+            // blocks, which do not search) are never tested in a cycle
             fixtureShapeSnapshots.add(null)
             passContainer!!.addFixture(fixture)
         }
