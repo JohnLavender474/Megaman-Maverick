@@ -4,7 +4,7 @@ import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.IntArray
-import com.badlogic.gdx.utils.LongMap
+import com.badlogic.gdx.utils.LongSet
 import com.badlogic.gdx.utils.ObjectIntMap
 import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.OrderedSet
@@ -128,7 +128,7 @@ class WorldSystem(
         }
     }
 
-    private val filteredPairs = LongMap<Boolean>()
+    private val filteredPairs = LongSet()
     private var skipFilteredPairs = false
 
     private fun pairKey(earlierOrder: Int, laterOrder: Int) = (earlierOrder.toLong() shl 32) or laterOrder.toLong()
@@ -143,14 +143,14 @@ class WorldSystem(
         var testedBefore = false
         if (skipFilteredPairs && candidateOrder < collectOrder) {
             counters.pairLookupsAndRecords++
-            testedBefore = filteredPairs.containsKey(pairKey(candidateOrder, collectOrder))
+            testedBefore = filteredPairs.contains(pairKey(candidateOrder, collectOrder))
         }
         if (!testedBefore) {
             counters.filterCalls++
             if (filterContact(collectFixture, candidate)) {
                 if (skipFilteredPairs && candidateOrder > collectOrder) {
                     counters.pairLookupsAndRecords++
-                    filteredPairs.put(pairKey(collectOrder, candidateOrder), true)
+                    filteredPairs.add(pairKey(collectOrder, candidateOrder))
                 }
                 counters.narrowPhaseTests++
                 if (collectShape.overlaps(fixtureShape(candidate, candidateOrder))) {
