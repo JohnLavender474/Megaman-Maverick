@@ -42,6 +42,7 @@ fun testServices(
     updatables: OrderedMap<String, Updatable> = OrderedMap(),
     runQueue: Queue<() -> Unit> = Queue(),
     groups: GroupsSystem = GroupsSystem(),
+    // No viewport: an ABSTRACT body at rest with the default doUpdate does not update. Give such a test a viewport.
     gameCamera: ICameraView = CameraView(OrthographicCamera()),
     cameraController: CameraController = CameraController(OrthographicCamera()),
     rules: SessionRules = GameMode.SINGLE.rules,

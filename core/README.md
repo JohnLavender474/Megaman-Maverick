@@ -23,6 +23,42 @@ flowchart LR
 - Mechanisms that need no game services: they go in `engine`.
 - Launch code (the window, the launch flags): it goes in `lwjgl3`.
 
+## How the parts connect
+
+`MegamanMaverickGame` owns the session objects. In `postCreate()` it builds `MegaServices`, one holder of them, before
+the entity pools and the players. Entities and entity utilities take `MegaServices` (named `services`), never the game.
+Screens, layer builders, backgrounds, `ScreenController` and the launcher keep the game.
+
+```mermaid
+sequenceDiagram
+    participant G as MegamanMaverickGame.render
+    participant S as current screen
+    participant E as GameEngine
+    participant V as EventsManager
+    G->>G: drain runQueue
+    G->>S: render(delta)
+    S->>E: update(delta), in the level screen
+    G->>V: run(): the listeners get this frame's events
+```
+
+## Rules a change must keep
+
+- **One home per session value.** Each value lives in one typed object (`GameState`, `LevelState`, `GameSettings`,
+  `GameClock`, `SessionRules`, `MegaPlayers`). Read it there at the use. The game has no property bag and no
+  forwarding functions: add a typed field to the home, not a string key.
+- **Players through `players`.** Code reaches a player through `services.players` (`targetPlayer`, `forEach`,
+  `asPlayer`), never through a global. A player is slot-owned (`players/README.md`).
+- **Entities from `MegaEntityFactory`.** It keeps one pool per class and calls the constructor `(services:
+  MegaServices)`. `EntityFactories` is deprecated.
+- **The camera through the services.** An entity reads `services.gameCamera` and asks for a smooth camera move with
+  `services.cameraController.startSmoothFollow()` and `stopSmoothFollow()`.
+- **Level exits through events.** An entity submits `END_LEVEL` or `GAME_COMPLETE`, and the level screen changes the
+  screen. An entity never calls `setCurrentScreen`.
+
+The entity conventions are in `docs/CODE_STYLE.md` ("Entities").
+
 ## Tests
 
-- `./gradlew core:test` and `./gradlew core:smokeTest`. `src/test/CLAUDE.md` gives the rules for the test setup.
+- `./gradlew core:test` and `./gradlew core:smokeTest`. `src/test/AGENTS.md` gives the rules for the test setup.
+- The smoke test builds every concrete entity class and runs `init()` headless with the real atlases. Its resource
+  files list the classes that fail today and the tags of every class.

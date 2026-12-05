@@ -29,6 +29,7 @@ class EventsManager : Runnable {
     private var setToClearListeners = false
 
 
+    // Buffered: the listeners get the event at the next run(), in the order in which they were added.
     fun submitEvent(event: Event) {
         if (running) eventsToAdd.addLast(event) else submitEventNow(event)
     }

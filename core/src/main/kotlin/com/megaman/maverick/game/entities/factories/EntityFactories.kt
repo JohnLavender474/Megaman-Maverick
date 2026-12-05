@@ -8,7 +8,7 @@ import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.factories.impl.*
 
-// TODO: This is deprecated by the MegaEntityFactory object.
+// TODO: This is deprecated by the MegaEntityFactory object. Add no new entries here.
 object EntityFactories : Factories<Any?, MegaGameEntity>(), Initializable, IClearable {
 
     fun initialize(services: MegaServices) {

@@ -3,8 +3,7 @@
 The rules for how Kotlin code in `engine/` and `core/` looks and is shaped. Read this file before you write or
 review code. The review before a play test (`docs/ways-of-working/gameplay.md`) checks the diff against it.
 
-Game conventions (entity `TAG`s, tags, texture regions, `props`, `ConstVals.PPM`, fixtures, logging) stay in the repo
-`CLAUDE.md`, under "Conventions".
+The game conventions for entities (`TAG`s, tags, texture regions, `props`, fixtures, logging) are under "Entities".
 
 Old code does not follow every rule. Apply the rules to new and changed code; do not reformat untouched code only for
 them.
@@ -159,13 +158,22 @@ them.
 ## Comments
 
 - **No comments in code**, except a `TODO` at the code for an edge case that a change knowingly accepts, or for a
-  deferred decision. The `TODO` says what the case is, when it happens, and the ticket or item that tracks the
+  deferred decision, and a trap comment (next rule). The `TODO` says what the case is, when it happens, and the ticket or item that tracks the
   follow-up, in one line where possible. A deferred decision (a type to widen for a later caller, a value to move to
   its own home, a gap that another item closes) gets one `TODO` at each place that the later work must change,
   without being asked (owner, 2026-11-10).
 
   ```kotlin
   // TODO: widen the player type when an enemy clone calls this (item 121)
+  ```
+
+- **A trap gets a short comment at its declaration.** When a declaration hides a trap that a reader cannot see from
+  the code (an order, a side effect, a rule that a caller must keep), state the fact in one or two lines at that
+  declaration. Keep it true when the code changes, and remove it when the trap goes away.
+
+  ```kotlin
+  // render() drains this queue with removeLast(): the last runnable added runs first.
+  val runQueue = Queue<() -> Unit>()
   ```
 
 ## Timing and units
@@ -242,6 +250,28 @@ them.
 - **No pool fetch in a default parameter.** Take an `out` parameter, or give a function with no `out` that returns a
   scratch (`PoolOwnershipGuardTest` checks it).
 
+## Entities
+
+- **`TAG`.** Each entity has `companion object { const val TAG = "ClassName" }`. `TAG` is also the atlas region
+  prefix.
+- **Tags** are held by `TagsComponent` (`entities/state/`), which `MegaGameEntity.init()` adds from
+  `defineTagsComponent()`, so an `init()` override calls `super.init()`. The default is one tag, the runtime class
+  name, so an entity class needs no tag code. A base class can give its subclasses its own name as a second tag (for
+  example `Block`), and a class whose tag differs from its name overrides `defineTagsComponent()`. Match with
+  `hasTag(x)` or `hasAnyTag(set)`, never with one "first" tag. A class that needs its own name (an atlas key, a lookup
+  of its own kind) uses its `TAG`. `core/src/smokeTest/resources/entity-tags.txt` lists the tags of every entity
+  class; update it when a class or its tags change.
+- **Texture regions** shared by all instances go in a companion `ObjectMap` and load once in `init()`, before
+  `super.init()`.
+- **Components** are built in `define...Component()` methods and added in `init()`. Body fixtures use `FixtureType`;
+  build the body component with `BodyComponentCreator.create(this, body, BodyFixtureDef.of(...))`.
+- **Properties.** Build them with `props(ConstKeys.OWNER pairTo this, ConstKeys.POSITION pairTo spawn)`. Read them with
+  `spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!` or `getOrDefault(key, default, Type::class)`. Use an
+  existing `ConstKeys` key before you add a new one.
+- **Events.** An entity that listens registers in `onSpawn` (`services.events.addListener(this)`) and removes itself
+  in `onDestroy`.
+- **Logging.** Log with `GameLogger.debug(TAG, ...)`, `GameLogger.log(TAG, ...)` and `GameLogger.error(TAG, ...)`.
+
 ## Tests
 
 - **Drive the public flow.** Spawn for real, hit through the public damage path, and read results through public
@@ -254,4 +284,4 @@ them.
   in the last commit before the merge: they do not go to `master`. Also write a permanent suite against the new code
   for the rules that must stay true (for example a stable contact order). The frozen copy is test code, so "code only
   with a production caller" does not apply to it.
-- More rules for the `core` tests (heap, natives, the test services) are in `core/src/test/CLAUDE.md`.
+- More rules for the `core` tests (heap, natives, the test services) are in `core/src/test/AGENTS.md`.

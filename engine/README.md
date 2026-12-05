@@ -25,6 +25,25 @@ flowchart LR
 
 Code moves from `core` into `engine` when it no longer needs the game services.
 
+## Entity life cycle
+
+`GameEngine` queues each `spawn()` and `destroy()`, and applies the queue at the start of the next `update()`. Then it
+updates each `GameSystem` in order. An entity joins a system when it has every component of the system's mask.
+
+```mermaid
+stateDiagram-v2
+    [*] --> UNSPAWNED
+    UNSPAWNED --> SPAWN_QUEUED: spawn() (init() once, then canSpawn())
+    SPAWN_QUEUED --> LIVE: update() runs onSpawn(), joins the systems
+    LIVE --> DESTROY_QUEUED: destroy()
+    DESTROY_QUEUED --> UNSPAWNED: update() leaves the systems, reset() of each component, onDestroy()
+    DESTROY_QUEUED --> RESPAWN_QUEUED: spawn()
+    RESPAWN_QUEUED --> LIVE: update() destroys, then spawns again
+```
+
+`EntityExistenceState` holds the state; its `liveNow` and `liveAfterUpdate` say whether the entity is in the engine now
+and after the next update. `GameSystem.onEntityJoined` and `onEntityLeft` fire when the entity really joins or leaves.
+
 ## Tests
 
 - `./gradlew engine:test` runs the Kotest specs in `src/test/` and the `allocationTest` suite.
