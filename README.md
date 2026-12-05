@@ -270,6 +270,7 @@ comprehensive listing of the credits for the artwork used in this game.
     - Cool Telly
     - Jetto
     - Steam Roller Man
+      - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - [Random Enemies Set 9](https://www.deviantart.com/megared225/art/Random-Enemy-Sprites-Set-9-557171615):
     - Fire Dispensenator
     - Drill Tank XT
@@ -281,6 +282,9 @@ comprehensive listing of the credits for the artwork used in this game.
 - Met and Snow Met: helmet, stunned with stars, helmet landing, worried run, helmet pickup, crying, no helmet, jump and helmet pieces
   - Original by Capcom, sourced from https://www.spriters-resource.com/
   - Updated by Claude Opus 5.5, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Suction Roller: flatten and pancake
+  - Original by Capcom, sourced from https://www.spriters-resource.com/
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Bulb Blaster (Wily Stage 1 skin)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by the earlier Bulb Blaster sprite of this game (the frame layout and the wing flap)
