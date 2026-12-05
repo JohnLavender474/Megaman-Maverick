@@ -158,21 +158,23 @@ them.
 ## Comments
 
 - **No comments in code**, except a `TODO` at the code for an edge case that a change knowingly accepts, or for a
-  deferred decision, and a trap comment (next rule). The `TODO` says what the case is, when it happens, and the ticket or item that tracks the
-  follow-up, in one line where possible. A deferred decision (a type to widen for a later caller, a value to move to
-  its own home, a gap that another item closes) gets one `TODO` at each place that the later work must change,
-  without being asked (owner, 2026-11-10).
+  deferred decision, and a trap KDoc (next rule). The `TODO` says what the case is, when it happens, and the ticket or
+  item that tracks the follow-up, in one line where possible. A deferred decision (a type to widen for a later caller,
+  a value to move to its own home, a gap that another item closes) gets one `TODO` at each place that the later work
+  must change, without being asked (owner, 2026-11-10).
 
   ```kotlin
   // TODO: widen the player type when an enemy clone calls this (item 121)
   ```
 
-- **A trap gets a short comment at its declaration.** When a declaration hides a trap that a reader cannot see from
-  the code (an order, a side effect, a rule that a caller must keep), state the fact in one or two lines at that
-  declaration. Keep it true when the code changes, and remove it when the trap goes away.
+- **A trap gets a short KDoc at its declaration.** When a declaration hides a trap that a reader cannot see from
+  the code (an order, a side effect, a rule that a caller must keep), state the fact in one or two lines of KDoc
+  (`/** ... */`) on that declaration, so that the IDE shows it where the declaration is used. For a function
+  parameter, use `@param` in the function's KDoc. Keep it true when the code changes, and remove it when the trap
+  goes away.
 
   ```kotlin
-  // render() drains this queue with removeLast(): the last runnable added runs first.
+  /** render() drains this queue with removeLast(): the last runnable added runs first. */
   val runQueue = Queue<() -> Unit>()
   ```
 

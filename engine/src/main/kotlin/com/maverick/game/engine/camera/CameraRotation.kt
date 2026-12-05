@@ -5,7 +5,7 @@ import com.badlogic.gdx.math.Interpolation
 import com.badlogic.gdx.math.MathUtils
 import com.maverick.game.engine.common.enums.Direction
 
-// Not Resettable, so a respawn in a turned room keeps its smooth turn.
+/** Not Resettable, so a respawn in a turned room keeps its smooth turn. */
 class CameraRotation(var onFinished: (() -> Unit)? = null) : ICameraPart {
 
     companion object {
