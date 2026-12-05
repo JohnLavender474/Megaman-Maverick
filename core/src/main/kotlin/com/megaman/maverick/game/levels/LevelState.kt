@@ -4,6 +4,8 @@ import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.OrderedSet
+import com.maverick.game.engine.common.enums.Direction
+import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.screens.levels.tiledmap.TiledMapLoadResult
 import com.maverick.game.engine.world.container.IWorldContainer
 import com.megaman.maverick.game.entities.decorations.FloatingPoints.FloatingPointsType
@@ -15,6 +17,7 @@ class LevelState {
     var currentLevel: LevelDefinition? = null
     var roomsSupplier: (() -> Array<RectangleMapObject>?)? = null
     var currentRoomSupplier: (() -> RectangleMapObject?)? = null
+    var roomExitSideSupplier: ((IPlayer) -> Direction?)? = null
     var worldContainer: IWorldContainer? = null
     var tiledMapLoadResult: TiledMapLoadResult? = null
     var groundGraph: GroundGraph? = null

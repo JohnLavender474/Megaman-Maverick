@@ -94,6 +94,8 @@ stateDiagram-v2
 
 `MegaLevelScreen.start` builds the graph once, after it stores the map load result in `LevelState`, and puts it in `LevelState.groundGraph`. `reset()` sets it to `null`. A ground strategy reads the graph through a supplier at each search, so it sees the graph of the current level. With no graph, the search gives an empty path. `PathBrain` reads the graph from its context, which reads `LevelState.groundGraph`.
 
+A side exit that holds the players (`CameraRoomExits`) starts the pan only when every live player is at it, the bot too. The goal node ends half a tile short of the edge, so when the bot stands on the goal node with no link and P1 waits at a side exit (`LevelState.roomExitSideSupplier`), `PathBrain` holds the side button toward that exit until the pan starts. The push is only the last step: an exit that needs a jump or a ladder needs the exit as the goal (`178j`) and the links that reach it (`178c`).
+
 ## How it runs in a frame
 
 ```mermaid

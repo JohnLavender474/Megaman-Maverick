@@ -3,6 +3,7 @@ package com.megaman.maverick.game.players.bots
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.GameLogger
+import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.input.InputFrame
 import com.maverick.game.engine.pathfinding.PathMove
 import com.maverick.game.engine.pathfinding.PathResult
@@ -21,6 +22,7 @@ interface PathBrainContext {
     val botOnGround: Boolean
     val path: PathResult?
     val graph: GroundGraph?
+    val leaderExitSide: Direction?
 
     fun botFeet(out: Vector2): Vector2
 }
@@ -69,10 +71,12 @@ class PathBrain(private val context: PathBrainContext, private val logChanges: B
     private var loggedGoalColumn = Int.MIN_VALUE
     private var loggedGoalRow = Int.MIN_VALUE
     private val logText = StringBuilder()
+    private var pushingTo: Direction? = null
 
     override fun reset() {
         dropLink("reset")
         hasLastFeet = false
+        pushingTo = null
         waitForNewSearch()
     }
 
@@ -101,9 +105,11 @@ class PathBrain(private val context: PathBrainContext, private val logChanges: B
         }
         if (linkGraph !== graph) dropLink("new graph")
 
-        updateLink(path, graph, standingNode(graph))
+        val node = standingNode(graph)
+        updateLink(path, graph, node)
         // TODO: test line of sight to P1 with WorldQuery when no path reaches P1 (178d)
-        if (!hasLink) return 0L
+        if (!hasLink) return pushToExit(path, graph, node)
+        pushingTo = null
 
         linkTime += delta
         if (linkTime > timeLimit()) {
@@ -112,6 +118,28 @@ class PathBrain(private val context: PathBrainContext, private val logChanges: B
             return 0L
         }
         return heldFor(graph)
+    }
+
+    // TODO: the bot pushes to a side exit only from P1's cell, which it reaches by WALK and FALL; an exit that needs a
+    //  jump, a ladder or another move needs the exit as the goal (178j) and the links that reach it (178c), with this
+    //  push as the last step
+    private fun pushToExit(path: PathResult, graph: GroundGraph, node: Int): Long {
+        val side = context.leaderExitSide
+        val atGoal = node != GroundGraph.NO_NODE &&
+            graph.nodeX(node) == path.goalColumn && graph.nodeY(node) == path.goalRow
+        if (side == null || !atGoal || !context.botOnGround) {
+            pushingTo = null
+            return 0L
+        }
+        if (logChanges && pushingTo != side) GameLogger.log(TAG, "push to exit $side")
+        pushingTo = side
+        return when (side) {
+            Direction.LEFT -> LEFT_BIT
+            Direction.RIGHT -> RIGHT_BIT
+            Direction.UP, Direction.DOWN -> throw IllegalStateException(
+                "PathBrain cannot push to a $side exit; a room exit that holds the players is a left or right edge"
+            )
+        }
     }
 
     private fun updateLink(path: PathResult, graph: GroundGraph, node: Int) {

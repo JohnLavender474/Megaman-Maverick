@@ -459,6 +459,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
 
         game.levelState.roomsSupplier = { roomBounds.gameRooms }
         game.levelState.currentRoomSupplier = { roomBounds.currentGameRoom }
+        game.levelState.roomExitSideSupplier = { player -> roomExits?.exitSideOf(player) }
 
         if (tiledMapLoadResult == null) throw IllegalStateException("no tiled map load result found in level screen")
         game.levelState.tiledMapLoadResult = tiledMapLoadResult!!
@@ -1109,6 +1110,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
 
         game.levelState.roomTransition = false
         game.levelState.groundGraph = null
+        game.levelState.roomExitSideSupplier = null
         gateRunning = false
         eventsMan.submitEvent(Event(EventType.TURN_CONTROLLER_ON))
 

@@ -217,5 +217,65 @@ class CameraRoomExitsTest : DescribeSpec({
             rig.update()
             rig.transition.transitioning shouldBe false
         }
+
+        it("gives the exit side of a player at the exit, and null for a player away from it") {
+            val rig = ExitsRig()
+            rig.atRightExit(rig.first)
+            rig.update()
+            rig.exits.exitSideOf(rig.first) shouldBe Direction.RIGHT
+            rig.exits.exitSideOf(rig.second) shouldBe null
+        }
+
+        it("gives the left side at a left exit") {
+            val rig = ExitsRig()
+            rig.roomBounds.transitionToRoom(rig.camera, rig.next.name, Direction.RIGHT, axisOnly = true)
+            rig.roomBounds.currentGameRoom shouldBe rig.next
+            rig.first.body.setX(100f)
+            rig.update()
+            rig.exits.exitSideOf(rig.first) shouldBe Direction.LEFT
+        }
+
+        it("gives null with 1 live player, when off, before the first update and for a held player") {
+            val rig = ExitsRig()
+            rig.atRightExit(rig.first)
+            rig.exits.exitSideOf(rig.first) shouldBe null
+
+            rig.second.existenceState = EntityExistenceState.UNSPAWNED
+            rig.update()
+            rig.exits.exitSideOf(rig.first) shouldBe null
+            rig.second.existenceState = EntityExistenceState.LIVE
+
+            rig.on = false
+            rig.update()
+            rig.exits.exitSideOf(rig.first) shouldBe null
+            rig.on = true
+
+            rig.atRightExit(rig.second)
+            rig.held[0] = true
+            rig.update()
+            rig.exits.exitSideOf(rig.first) shouldBe null
+        }
+
+        it("gives null on an exit that a gate covers and outside the shared span") {
+            val rig = ExitsRig()
+            rig.atRightExit(rig.first)
+            rig.first.body.setCenter(rig.first.body.getCenter(Vector2()).x, 200f)
+            rig.update()
+            rig.exits.exitSideOf(rig.first) shouldBe null
+
+            val gated = ExitsRig()
+            gated.exits.gates.add(Rectangle(84f, 0f, 32f, 48f))
+            gated.atRightExit(gated.first)
+            gated.update()
+            gated.exits.exitSideOf(gated.first) shouldBe null
+        }
+
+        it("gives null after the gathered exit starts the pan") {
+            val rig = ExitsRig()
+            rig.atRightExit(rig.first)
+            rig.atRightExit(rig.second)
+            rig.update()
+            rig.exits.exitSideOf(rig.first) shouldBe null
+        }
     }
 })

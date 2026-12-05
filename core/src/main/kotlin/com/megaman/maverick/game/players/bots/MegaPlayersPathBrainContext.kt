@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.players.bots
 
 import com.badlogic.gdx.math.Vector2
+import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.pathfinding.PathResult
 import com.maverick.game.engine.pathfinding.PathfindingComponent
@@ -47,6 +48,11 @@ class MegaPlayersPathBrainContext(
 
     override val botOnGround: Boolean
         get() = players.get(BOT)!!.body.isSensing(BodySense.FEET_ON_GROUND)
+
+    // TODO: the bot follows the exit of slot 0 only; with more players, a GoalSource chooses the leader and its exit
+    //  (178j)
+    override val leaderExitSide: Direction?
+        get() = if (!leaderLive) null else levelState.roomExitSideSupplier?.invoke(players.get(LEADER)!!)
 
     override fun botFeet(out: Vector2) = feet(BOT, out)
 

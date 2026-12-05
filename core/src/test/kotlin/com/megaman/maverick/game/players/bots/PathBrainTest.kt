@@ -5,6 +5,7 @@ import com.badlogic.gdx.maps.MapLayers
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.GameEngine
+import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.entities.GameEntity
 import com.maverick.game.engine.input.InputFrameBuilder
@@ -19,6 +20,7 @@ import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.pathfinding.ground.GroundGraph
 import com.megaman.maverick.game.pathfinding.ground.GroundGraphBuilder
 import com.megaman.maverick.game.pathfinding.ground.GroundPathStrategy
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -70,6 +72,7 @@ private class FakePathBrainContext(override val graph: GroundGraph?) : PathBrain
     override var leaderLive = true
     override var botOnGround = true
     override var path: PathResult? = null
+    override var leaderExitSide: Direction? = null
 
     val feet = Vector2()
     val leaderFeet = Vector2()
@@ -142,6 +145,55 @@ class PathBrainTest : DescribeSpec({
             val rig = PathBrainRig("......", "......", "######").also { it.start(2.5f, 1f, 2.5f, 1f) }
             rig.held() shouldBe 0L
             rig.brain.link().shouldBeNull()
+        }
+
+        it("pushes to the side exit of P1 when the bot is on the node of P1") {
+            val rig = PathBrainRig("......", "......", "######").also { it.start(5.2f, 1f, 5.5f, 1f) }
+            rig.context.leaderExitSide = Direction.RIGHT
+            rig.held() shouldBe RIGHT
+            rig.brain.link().shouldBeNull()
+
+            rig.context.leaderExitSide = null
+            rig.held() shouldBe 0L
+        }
+
+        it("pushes left to a left exit") {
+            val rig = PathBrainRig("......", "......", "######").also { it.start(0.8f, 1f, 0.5f, 1f) }
+            rig.context.leaderExitSide = Direction.LEFT
+            rig.held() shouldBe LEFT
+        }
+
+        it("does not push when P1 is out of reach and the bot stands under P1") {
+            val rig = PathBrainRig("......", "...###", "......", "######").also { it.start(4.5f, 1f, 4.5f, 3f) }
+            rig.context.leaderExitSide = Direction.RIGHT
+            rig.held() shouldBe 0L
+        }
+
+        it("does not push in the air on the node of P1") {
+            val rig = PathBrainRig("......", "......", "######").also { it.start(5.2f, 1f, 5.5f, 1f) }
+            rig.context.leaderExitSide = Direction.RIGHT
+            rig.context.place(5.2f, 1f, onGround = false)
+            rig.held() shouldBe 0L
+        }
+
+        it("follows a link and does not push while P1 waits at an exit away from the bot") {
+            val rig = PathBrainRig("......", "......", "######").also { it.start(0.5f, 1f, 5.5f, 1f) }
+            rig.context.leaderExitSide = Direction.LEFT
+            rig.held() shouldBe RIGHT
+            rig.brain.link().shouldNotBeNull().move shouldBe PathMove.WALK
+        }
+
+        it("does not push while paused") {
+            val rig = PathBrainRig("......", "......", "######").also { it.start(5.2f, 1f, 5.5f, 1f) }
+            rig.context.leaderExitSide = Direction.RIGHT
+            rig.context.paused = true
+            rig.held() shouldBe 0L
+        }
+
+        it("fails fast on an exit that is not a left or right edge") {
+            val rig = PathBrainRig("......", "......", "######").also { it.start(5.2f, 1f, 5.5f, 1f) }
+            rig.context.leaderExitSide = Direction.UP
+            shouldThrow<IllegalStateException> { rig.held() }
         }
 
         it("walks toward the target of a WALK link and advances on the target node") {
