@@ -194,6 +194,10 @@ class MegamanMaverickGame(
         private const val LOADING = "LOADING"
         private const val LOG_FILE_NAME = "logs.txt"
         private const val NOTIFICATION_DUR = 5f
+        /**
+         * Debug and log messages print only for a tag in this set or in --logTags (GameLogger.filterByTag). Errors
+         * always print.
+         */
         val TAGS_TO_LOG: ObjectSet<String> = objectSetOf()
         val CONTACT_LISTENER_DEBUG_FILTER: (IFixture, IFixture) -> Boolean = { fixture1, fixture2 ->
             ((fixture1.getType() == FixtureType.WATER && fixture2.getType() == FixtureType.WATER_LISTENER) ||
@@ -235,6 +239,7 @@ class MegamanMaverickGame(
     val updatables = OrderedMap<String, Updatable>()
     val disposables = OrderedMap<String, Disposable>()
 
+    /** render() drains this queue with removeLast(): the last runnable added runs first. */
     val runQueue = Queue<() -> Unit>()
 
     lateinit var batch: SpriteBatch

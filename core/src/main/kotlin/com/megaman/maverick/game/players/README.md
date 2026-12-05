@@ -177,5 +177,9 @@ class Dasher(services: MegaServices) : MegaPlayer(services) {
   component cannot read the task, and a read throws. The order of the frame matters: the behaviors read the task
   first, and the frame rule (`updateAButtonTask`) runs after them in the class's updatables, so a move that a frame
   ends changes `A` for the next frame.
+- **A player is slot-owned, not pooled.** The game makes one entity per slot in `postCreate()` and registers it with
+  `MegaPlayers.register`; `destroy` does not release it, and the slot keeps its player through death. Never fetch a
+  player from `MegaEntityFactory`. `IPlayer` means "can be a player"; the `PlayerComponent` that `register` adds
+  means "is a player now", so test membership with `asPlayer` or `isPlayer`, never with `is IPlayer`.
 - **Swap only out of the engine.** `PlayerRoster.putInSlot0` throws when the outgoing player is in the engine. Call it
   before the level screen starts, and set the camera focus after it.

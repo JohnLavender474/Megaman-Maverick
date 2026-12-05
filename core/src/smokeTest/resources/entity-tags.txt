@@ -95,6 +95,8 @@ decorations.Lantern: LightSource
 decorations.LavaFall: LavaFall
 decorations.LightSourceEntity: LightSource
 decorations.MapSprite: MapSprite
+decorations.MechaDragonDebris: MechaDragonDebris
+decorations.MechaDragonFx: MechaDragonFx
 decorations.MockingByteNest: MockingByteNest
 decorations.MuzzleFlash: MuzzleFlash
 decorations.PipiEggShatter: PipiEggShatter
@@ -425,8 +427,7 @@ sensors.InfernoDeath: InfernoDeath,Death
 sensors.InstantDeath: InstantDeath,Death
 sensors.PlayerDeath: PlayerDeath
 special.CapsuleTeleporter: CapsuleTeleporter
-special.Cart: Cart
-special.CartV2: CartV2,Block
+special.Cart: Cart,Block
 special.Darkness: Darkness
 special.DarknessV2: DarknessV2
 special.DarknessV4: DarknessV4

@@ -15,7 +15,6 @@ class SpecialsFactory(private val services: MegaServices) : EntityFactory() {
         const val GRAVITY_CHANGE = "GravityChange"
         const val SPRING_BOUNCER = "SpringBouncer"
         const val DISAPPEARING_BLOCKS = "DisappearingBlocks"
-        const val CART = "Cart"
         const val ROTATION_ANCHOR = "RotationAnchor"
         const val PORTAL_HOPPER = "PortalHopper"
         const val FIXTURE_TYPE_OVERLAP_SPAWN = "FixtureTypeOverlapSpawn"
@@ -42,7 +41,6 @@ class SpecialsFactory(private val services: MegaServices) : EntityFactory() {
         pools.put(LADDER, GameEntityPoolCreator.create { Ladder(services) })
         pools.put(GRAVITY_CHANGE, GameEntityPoolCreator.create { GravityChange(services) })
         pools.put(DISAPPEARING_BLOCKS, GameEntityPoolCreator.create { DisappearingBlocks(services) })
-        pools.put(CART, GameEntityPoolCreator.create { Cart(services) })
         pools.put(ROTATION_ANCHOR, GameEntityPoolCreator.create { RotationAnchor(services) })
         pools.put(PORTAL_HOPPER, GameEntityPoolCreator.create { PortalHopper(services) })
         pools.put(FIXTURE_TYPE_OVERLAP_SPAWN, GameEntityPoolCreator.create { FixtureTypeOverlapSpawn(services) })

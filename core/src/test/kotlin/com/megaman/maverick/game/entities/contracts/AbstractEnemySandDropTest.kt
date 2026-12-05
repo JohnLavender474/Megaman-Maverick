@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.entities.contracts
 
+import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.world.body.Body
@@ -18,7 +19,7 @@ import io.mockk.mockk
 
 private class TestEnemy(services: MegaServices) : AbstractEnemy(services) {
 
-    val dropsItem get() = dropItemOnDeath
+    val effects: Set<EnemyDeathEffect> get() = ObjectSet<EnemyDeathEffect>().also { collectDeathEffects(it) }.toSet()
 
     override fun defineBodyComponent(): BodyComponent = BodyComponentCreator.create(this, Body(BodyType.DYNAMIC))
 
@@ -41,7 +42,7 @@ class AbstractEnemySandDropTest : DescribeSpec({
             enemy.onDestroyQueued()
             enemy.body.reset()
 
-            enemy.dropsItem shouldBe false
+            enemy.effects shouldBe setOf(EnemyDeathEffect.DISINTEGRATE)
         }
 
         it("stays on for an enemy that is not on sand") {
@@ -49,7 +50,7 @@ class AbstractEnemySandDropTest : DescribeSpec({
 
             enemy.onDestroyQueued()
 
-            enemy.dropsItem shouldBe true
+            enemy.effects shouldBe setOf(EnemyDeathEffect.DISINTEGRATE, EnemyDeathEffect.DROP_ITEM)
         }
 
         it("stays on for an enemy that stays at the surface, as DarkSerket does") {
@@ -58,7 +59,7 @@ class AbstractEnemySandDropTest : DescribeSpec({
 
             enemy.onDestroyQueued()
 
-            enemy.dropsItem shouldBe true
+            enemy.effects shouldBe setOf(EnemyDeathEffect.DISINTEGRATE, EnemyDeathEffect.DROP_ITEM)
         }
     }
 })

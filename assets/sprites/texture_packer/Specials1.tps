@@ -239,23 +239,7 @@
                 <key>scale9FromFile</key>
                 <false/>
             </struct>
-            <key type="filename">../frames/Specials1/Cart.png</key>
-            <struct type="IndividualSpriteSettings">
-                <key>pivotPoint</key>
-                <point_f>0.5,0.5</point_f>
-                <key>spriteScale</key>
-                <double>1</double>
-                <key>scale9Enabled</key>
-                <false/>
-                <key>scale9Borders</key>
-                <rect>24,12,48,24</rect>
-                <key>scale9Paddings</key>
-                <rect>24,12,48,24</rect>
-                <key>scale9FromFile</key>
-                <false/>
-            </struct>
             <key type="filename">../frames/Specials1/Cart/idle.png</key>
-            <key type="filename">../frames/Specials1/CartV2/idle.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
                 <point_f>0.5,0.5</point_f>
@@ -271,7 +255,6 @@
                 <false/>
             </struct>
             <key type="filename">../frames/Specials1/Cart/move.png</key>
-            <key type="filename">../frames/Specials1/CartV2/move.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
                 <point_f>0.5,0.5</point_f>

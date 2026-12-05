@@ -604,7 +604,11 @@
     <property name="direction" value="down"/>
    </properties>
   </object>
-  <object id="73" name="Cart" x="8320" y="384" width="32" height="32"/>
+  <object id="73" name="Cart" x="8320" y="384" width="32" height="32">
+   <properties>
+    <property name="facing" value="right"/>
+   </properties>
+  </object>
   <object id="77" name="SpringBouncer" x="8960" y="416" width="32" height="32">
    <properties>
     <property name="direction" value="up"/>
@@ -674,7 +678,11 @@
     <property name="type" value="switcharoo_arrow"/>
    </properties>
   </object>
-  <object id="256" name="Cart" x="29728" y="384" width="32" height="32"/>
+  <object id="256" name="Cart" x="29728" y="384" width="32" height="32">
+   <properties>
+    <property name="facing" value="right"/>
+   </properties>
+  </object>
   <object id="287" name="PolygonWater" x="22112" y="192">
    <polygon points="0,0 0,224 160,224 160,96 352,96 352,0"/>
   </object>

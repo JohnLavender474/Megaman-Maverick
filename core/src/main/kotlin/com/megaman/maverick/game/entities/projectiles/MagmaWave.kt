@@ -58,6 +58,8 @@ class MagmaWave(services: MegaServices) : AbstractProjectile(services), IAnimate
         private val regions = ObjectMap<String, TextureRegion>()
     }
 
+    override val explodesOnDeathFixture = true
+
     override var direction: Direction
         get() = body.direction
         set(value) {
