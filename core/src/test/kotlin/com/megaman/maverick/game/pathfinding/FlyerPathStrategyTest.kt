@@ -13,7 +13,6 @@ import com.maverick.game.engine.world.IWorldBodies
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.IBody
-import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.maverick.game.engine.world.pathfinding.IBodyCells
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
@@ -21,7 +20,6 @@ import com.megaman.maverick.game.levels.LevelState
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotContain
-import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldNotBeSameInstanceAs
@@ -67,7 +65,6 @@ class FlyerPathStrategyTest : DescribeSpec({
     fun flyerStrategy(levelState: LevelState) = FlyerPathStrategy(PathServices(levelState, source), params())
 
     fun level(width: Int = 10) = LevelState().apply {
-        worldContainer = SimpleGridWorldContainer(ConstVals.PPM)
         tiledMapLoadResult = mapResult(width)
     }
 
@@ -113,12 +110,6 @@ class FlyerPathStrategyTest : DescribeSpec({
 
             result[result.size - 1].column shouldBe 2
             result.goalColumn shouldBe 5
-        }
-
-        it("gives no snapshot when no level is loaded") {
-            val strategy = flyerStrategy(LevelState().apply { tiledMapLoadResult = mapResult(10) })
-            strategy.search().call()
-            seen.first().shouldBeNull()
         }
 
         it("uses the world size of the current map load result") {
