@@ -156,6 +156,8 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         get() = cycle.gust
     val skyStep: StormSkyStep
         get() = lookTime.skyStep
+    val inGustTail: Boolean
+        get() = cycle.phase == StormPhase.CALM && lookTime.visible
 
     private var wind = Facing.LEFT
     private var push = 0f
