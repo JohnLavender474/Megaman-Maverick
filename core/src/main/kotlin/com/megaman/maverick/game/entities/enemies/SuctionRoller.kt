@@ -69,8 +69,11 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         private const val PANCAKE_BLINK_DUR = 0.6f
         private const val PANCAKE_BLINK_INTERVAL = 0.1f
 
+        private const val FLATTEN_SINK_START = 2f / 3f
+        private const val DRUM_REST_HEIGHT_MAX = 0.5f
+        private const val DRUM_REST_HEIGHT_PANCAKE = 0.3125f
+
         private val FLATTEN_KEYS = gdxArrayOf("flatten1", "flatten2", "flatten3", "pancake")
-        private val FLATTEN_PUSH_UP = gdxArrayOf(6f, 4f, 2f, 0f)
 
         private val regions = ObjectMap<String, TextureRegion>()
         private val animDefs = objectMapOf(
@@ -98,6 +101,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
 
     private var flattening = false
     private var flattenProgress = 0f
+    private var drumFromLeft = false
     private var framesSincePressed = 0
     private val pancakeTimer = Timer(PANCAKE_DUR + PANCAKE_BLINK_DUR)
     private val pancakeBlinkTimer = Timer(PANCAKE_BLINK_INTERVAL)
@@ -129,6 +133,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
 
         flattening = false
         flattenProgress = 0f
+        drumFromLeft = false
         framesSincePressed = 0
         pancakeTimer.reset()
         pancakeBlinkTimer.reset()
@@ -145,43 +150,53 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
 
     override fun canBeDamagedBy(damager: IDamagerEntity) = !flattening && super.canBeDamagedBy(damager)
 
-    override fun flattenUnder(flattener: GameRectangle): Float {
+    override fun flattenUnder(drum: GameRectangle): Float {
         if (!flattening) {
-            if (!canStartFlatten(flattener)) return 0f
-            startFlatten()
+            if (!canStartFlatten(drum)) return 0f
+            startFlatten(drum)
         }
 
         framesSincePressed = 0
-        flattenProgress = max(flattenProgress, coveredPart(flattener))
-        return FLATTEN_PUSH_UP[flattenStage()]
+        flattenProgress = max(flattenProgress, axleProgress(drum))
+        return drumRestHeight()
     }
 
-    private fun canStartFlatten(flattener: GameRectangle): Boolean {
+    private fun canStartFlatten(drum: GameRectangle): Boolean {
         // TODO: a frozen SuctionRoller is not flattened; this may need tuning (ticket #484)
         if (frozen) return false
 
         return !onWall && !isHealthDepleted() && body.isSensing(BodySense.FEET_ON_GROUND) &&
-            abs(flattener.getY() - body.getY()) <= FLATTEN_FLOOR_TOLERANCE * ConstVals.PPM
+            abs(drum.getY() - body.getY()) <= FLATTEN_FLOOR_TOLERANCE * ConstVals.PPM
     }
 
-    private fun startFlatten() {
+    private fun startFlatten(drum: GameRectangle) {
         GameLogger.debug(TAG, "startFlatten()")
         flattening = true
         flattenProgress = 0f
+        drumFromLeft = axleX(drum) < body.getCenter().x
         body.physics.velocity.x = 0f
         requestToPlaySound(SoundAsset.PANCAKE_SOUND, loop = false)
     }
 
-    private fun coveredPart(flattener: GameRectangle): Float {
-        if (flattener.getX() <= body.getX() && flattener.getMaxX() >= body.getMaxX()) return 1f
+    private fun axleX(drum: GameRectangle) = drum.getX() + drum.getWidth() / 2f
 
-        val overlap = min(flattener.getMaxX(), body.getMaxX()) - max(flattener.getX(), body.getX())
-        return (overlap / body.getWidth()).coerceIn(0f, 1f)
+    private fun axleProgress(drum: GameRectangle): Float {
+        val reach = (drum.getWidth() + body.getWidth()) / 2f
+        val offset = body.getCenter().x - axleX(drum)
+        val axleToCenter = if (drumFromLeft) offset else -offset
+        return (1f - axleToCenter / reach).coerceIn(0f, 1f)
+    }
+
+    private fun drumRestHeight(): Float {
+        if (flattenProgress <= FLATTEN_SINK_START) return DRUM_REST_HEIGHT_MAX * ConstVals.PPM
+
+        val sunk = (flattenProgress - FLATTEN_SINK_START) / (1f - FLATTEN_SINK_START)
+        return (DRUM_REST_HEIGHT_MAX + (DRUM_REST_HEIGHT_PANCAKE - DRUM_REST_HEIGHT_MAX) * sunk) * ConstVals.PPM
     }
 
     private fun flattenStage() = when {
         flattenProgress >= 1f -> 3
-        flattenProgress > 2f / 3f -> 2
+        flattenProgress > FLATTEN_SINK_START -> 2
         flattenProgress > 1f / 3f -> 1
         else -> 0
     }

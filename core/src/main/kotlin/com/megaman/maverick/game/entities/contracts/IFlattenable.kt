@@ -4,5 +4,5 @@ import com.maverick.game.engine.common.shapes.GameRectangle
 
 interface IFlattenable {
 
-    fun flattenUnder(flattener: GameRectangle): Float
+    fun flattenUnder(drum: GameRectangle): Float
 }
