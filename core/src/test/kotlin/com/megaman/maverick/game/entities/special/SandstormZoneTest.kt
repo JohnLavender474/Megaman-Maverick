@@ -294,26 +294,31 @@ class SandstormZoneTest : DescribeSpec({
             drifter.tileX() shouldBe ((10f + 2.75f) plusOrMinus TOLERANCE)
         }
 
-        it("ramps up over the first 0.3 s of the gust") {
+        it("ramps up from half to the full push over the first 0.3 s of the gust") {
             zone(offset = GUST_START)
             val drifter = drifter(10f)
 
             step(0.3f)
 
-            drifter.tileX() shouldBe ((10f - 0.5f * 5.5f * 0.3f) plusOrMinus 0.05f)
+            drifter.tileX() shouldBe ((10f - 0.75f * 5.5f * 0.3f) plusOrMinus 0.05f)
         }
 
-        it("does not move a body in calm or in the telegraph") {
+        it("does not move a body in calm") {
             zone(offset = 1f)
-            val calmDrifter = drifter(10f)
-            step(0.5f)
-            calmDrifter.tileX() shouldBe (10f plusOrMinus 0.0001f)
+            val drifter = drifter(10f)
 
-            engine.reset()
-            zone(offset = CALM + 0.5f)
-            val telegraphDrifter = drifter(10f)
-            step(TELEGRAPH - 0.6f)
-            telegraphDrifter.tileX() shouldBe (10f plusOrMinus 0.0001f)
+            step(0.5f)
+
+            drifter.tileX() shouldBe (10f plusOrMinus 0.0001f)
+        }
+
+        it("moves a body at half the push through the telegraph") {
+            zone(offset = CALM)
+            val drifter = drifter(10f)
+
+            step(TELEGRAPH - 0.1f)
+
+            drifter.tileX() shouldBe ((10f - 0.5f * 5.5f * (TELEGRAPH - 0.1f)) plusOrMinus TOLERANCE)
         }
 
         it("stops at the end of the gust") {

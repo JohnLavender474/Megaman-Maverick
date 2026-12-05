@@ -1,6 +1,8 @@
 package com.megaman.maverick.game.weather
 
+import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.maps.MapObject
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.random.SeededRandom
@@ -8,8 +10,12 @@ import com.maverick.game.engine.common.shapes.GameRectangle
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.ints.shouldBeInRange
 import io.kotest.matchers.shouldBe
+import io.mockk.mockk
+import io.mockk.slot
+import io.mockk.verify
 import java.util.Random
 
 private const val PPM = ConstVals.PPM.toFloat()
@@ -19,11 +25,14 @@ class StormDebrisTest : DescribeSpec({
 
     val zone = GameRectangle(0f, 0f, 30f * PPM, 14f * PPM)
 
-    fun debris(): StormDebris {
+    val weedFrames = Array<TextureRegion>().apply { repeat(2) { add(mockk(relaxed = true)) } }
+
+    fun debris(vararg rocks: MapObject): StormDebris {
         val field = ShelterField()
-        field.load(tiledMap(mapLayer(ConstKeys.BLOCKS, tileRect(0f, 0f, 30f, 1f))), zone, Facing.LEFT)
+        field.load(tiledMap(mapLayer(ConstKeys.BLOCKS, tileRect(0f, 0f, 30f, 1f), *rocks)), zone, Facing.LEFT)
         val map = StormRoomMap().apply { build(field, zone, Facing.LEFT) }
-        return StormDebris(SeededRandom(Random(3L)), Array<TextureRegion>(), Array(), Array()).apply {
+        val frames = Array<TextureRegion>().apply { repeat(4) { add(mockk(relaxed = true)) } }
+        return StormDebris(SeededRandom(Random(3L)), frames, weedFrames, frames).apply {
             reset(map, zone, Facing.LEFT)
         }
     }
@@ -80,6 +89,50 @@ class StormDebrisTest : DescribeSpec({
                 last = debris.tumbleweedCount
             }
             spawned shouldBe 2
+        }
+
+        it("spawn fully outside the view on the upwind side") {
+            val debris = debris()
+            val view = GameRectangle(4f * PPM, 0f, 16f * PPM, 14f * PPM)
+            debris.startGust(2.5f)
+            var steps = 0
+            while (debris.tumbleweedCount == 0 && steps++ < 300) debris.update(DELTA, view, PPM)
+            debris.tumbleweedCount shouldBe 1
+
+            val batch = mockk<Batch>(relaxed = true)
+            val left = slot<Float>()
+            debris.draw(batch)
+            verify {
+                batch.draw(
+                    match<TextureRegion> { weedFrames.contains(it, true) },
+                    capture(left), any(), any(), any(), any(), any(), any(), any(), any()
+                )
+            }
+            val oneStep = StormDebris.TUMBLEWEED_MAX_SPEED * DELTA + 2f
+            left.captured shouldBeGreaterThan view.getMaxX() - oneStep
+        }
+
+        it("do not spawn with a block less than 6 tiles downwind") {
+            val debris = debris(tileRect(16f, 1f, 1f, 2f))
+            val view = GameRectangle(4f * PPM, 0f, 16f * PPM, 14f * PPM)
+            debris.startGust(2.5f)
+            var spawned = 0
+            debris.run(2.5f, view, groundY = PPM) { spawned = maxOf(spawned, debris.tumbleweedCount) }
+            spawned shouldBe 0
+        }
+
+        it("burst into a dust puff at a block face") {
+            val debris = debris(tileRect(12f, 1f, 1f, 2f))
+            val view = GameRectangle(4f * PPM, 0f, 16f * PPM, 14f * PPM)
+            debris.startGust(2.5f)
+            var steps = 0
+            while (debris.tumbleweedCount == 0 && steps++ < 300) debris.update(DELTA, view, PPM)
+            debris.tumbleweedCount shouldBe 1
+
+            steps = 0
+            while (debris.puffCount == 0 && steps++ < 120) debris.update(DELTA, view, PPM)
+            debris.puffCount shouldBe 1
+            debris.tumbleweedCount shouldBe 0
         }
     }
 })

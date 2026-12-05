@@ -112,7 +112,7 @@ class MetShelterTest : DescribeSpec({
             keysFor(met, 0.2f) shouldContain "PopUp"
         }
 
-        it("shields in place with no lee in reach and is carried by the gust") {
+        it("shields in place with no lee in reach and is carried by the telegraph and the gust") {
             val met = shelteringMet(-5f)
             framesUntil(1f) { zone.phase == StormPhase.TELEGRAPH }
             val startX = met.x()
@@ -120,7 +120,9 @@ class MetShelterTest : DescribeSpec({
             val telegraphKeys = keysFor(met, 1.4f)
             telegraphKeys shouldNotContain "Run"
             met.key() shouldBe "LayDown"
-            met.x() shouldBe (startX plusOrMinus 0.01f)
+            withClue("the half push of the telegraph, 2.5 tiles/s") {
+                (startX - met.x()) shouldBe (3.5f plusOrMinus 0.1f)
+            }
 
             framesUntil(0.2f) { zone.phase == StormPhase.GUST }
             val gustStartX = met.x()
@@ -133,13 +135,15 @@ class MetShelterTest : DescribeSpec({
 
     describe("a Met with no shelter property") {
 
-        it("does not seek a lee and is carried by the gust") {
+        it("does not seek a lee and is carried by the telegraph and the gust") {
             val met = rig.met(0f, 1f, Met.RUNNING_ALLOWED to false)
             framesUntil(1f) { zone.phase == StormPhase.TELEGRAPH }
             val startX = met.x()
 
             keysFor(met, 1.4f) shouldNotContain "Run"
-            met.x() shouldBe (startX plusOrMinus 0.01f)
+            withClue("the half push of the telegraph, 2.5 tiles/s") {
+                (startX - met.x()) shouldBe (3.5f plusOrMinus 0.1f)
+            }
 
             framesUntil(0.2f) { zone.phase == StormPhase.GUST }
             val gustStartX = met.x()

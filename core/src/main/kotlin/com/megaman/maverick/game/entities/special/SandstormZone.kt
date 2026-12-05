@@ -76,6 +76,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         private const val TELEGRAPH_DURATION = 1.5f
         private const val GUST_DURATION = 2.5f
         private const val RAMP_DURATION = 0.3f
+        private const val TELEGRAPH_PUSH_SCALE = 0.5f
         private const val HIT_SHAKE_DURATION = 0.4f
         private const val HIT_SHAKE_INTERVAL = 0.04f
         private const val HIT_SHAKE_X = 2f * StormRoomMap.GAME_PX_PER_NES_PX / ConstVals.PPM
@@ -271,7 +272,12 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     fun contains(point: Vector2) = bounds.contains(point)
 
     private fun pushVelocityX(body: IBody): Float {
-        if (cycle.phase != StormPhase.GUST) return 0f
+        val phaseScale = when (cycle.phase) {
+            StormPhase.CALM -> return 0f
+            StormPhase.TELEGRAPH -> TELEGRAPH_PUSH_SCALE
+            StormPhase.GUST ->
+                TELEGRAPH_PUSH_SCALE + (1f - TELEGRAPH_PUSH_SCALE) * min(cycle.timeInPhase / RAMP_DURATION, 1f)
+        }
 
         body.getBounds(bodyBounds)
         if (!bounds.contains(bodyBounds.getCenter(bodyCenter))) return 0f
@@ -279,8 +285,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         val tornadoes = MegaGameEntities.getOfTag(SandTornado.TAG).orderedItems()
         for (i in 0 until tornadoes.size) if ((tornadoes[i] as SandTornado).holdsBody(body)) return 0f
 
-        val ramp = min(cycle.timeInPhase / RAMP_DURATION, 1f)
-        return windVelocityX * ramp * shelterScale(bodyBounds)
+        return windVelocityX * phaseScale * shelterScale(bodyBounds)
     }
 
     private fun shelterScale(bounds: GameRectangle): Float {

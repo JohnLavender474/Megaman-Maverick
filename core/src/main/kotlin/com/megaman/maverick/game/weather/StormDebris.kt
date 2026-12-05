@@ -43,6 +43,7 @@ class StormDebris(
         const val TUMBLEWEED_SIZE = 48f
         const val TUMBLEWEED_REACH = 20f
         const val TUMBLEWEED_STEP_UP = 16f
+        const val TUMBLEWEED_CLEAR_RUN_TILES = 6f
         const val PUFF_FRAME_TIME = 0.06f
         const val PUFF_SIZE = 32f
         const val QUARTER_TURN = 90f
@@ -74,7 +75,6 @@ class StormDebris(
     private val weedVelocityX = FloatArray(TUMBLEWEED_CAPACITY)
     private val weedVelocityY = FloatArray(TUMBLEWEED_CAPACITY)
     private val weedTime = FloatArray(TUMBLEWEED_CAPACITY)
-    private val weedCaught = BooleanArray(TUMBLEWEED_CAPACITY)
 
     private val puffX = FloatArray(PUFF_CAPACITY)
     private val puffY = FloatArray(PUFF_CAPACITY)
@@ -84,7 +84,6 @@ class StormDebris(
     private var weedsStarted = 0
     private var gusting = false
     private var gustTime = 0f
-    private var afterGustTime = 0f
     private var nextChipTime = 0f
     private var wind = Facing.LEFT
     private lateinit var map: StormRoomMap
@@ -99,7 +98,6 @@ class StormDebris(
         puffCount = 0
         gusting = false
         weedsStarted = TUMBLEWEEDS_PER_GUST
-        afterGustTime = 0f
     }
 
     fun startGust(gustDuration: Float) {
@@ -113,7 +111,6 @@ class StormDebris(
 
     fun endGust() {
         gusting = false
-        afterGustTime = 0f
     }
 
     fun update(delta: Float, view: GameRectangle, groundHintY: Float) {
@@ -127,7 +124,7 @@ class StormDebris(
                 spawnTumbleweed(view, groundHintY)
                 weedsStarted++
             }
-        } else afterGustTime += delta
+        }
         updateChips(delta, view)
         updateTumbleweeds(delta, view)
         updatePuffs(delta)
@@ -198,17 +195,28 @@ class StormDebris(
 
     private fun spawnTumbleweed(view: GameRectangle, groundHintY: Float) {
         if (tumbleweedCount == TUMBLEWEED_CAPACITY || groundHintY.isNaN()) return
-        val x = upwindEdge(view)
+        val edge = upwindEdge(view)
         val depth = GROUND_SEARCH_TILES * 2f * ConstVals.PPM
-        val ground = map.floorTopBelow(x, groundHintY + GROUND_SEARCH_TILES * ConstVals.PPM, depth)
-        if (ground.isNaN() || map.kindAtWorld(x, ground + 1f) != StormRoomMap.OPEN) return
+        val ground = map.floorTopBelow(edge, groundHintY + GROUND_SEARCH_TILES * ConstVals.PPM, depth)
+        if (ground.isNaN() || map.kindAtWorld(edge, ground + 1f) != StormRoomMap.OPEN) return
+        val x = edge - wind.value * TUMBLEWEED_SIZE / 2f
+        if (!hasClearRun(x, ground)) return
         weedX[tumbleweedCount] = x
         weedY[tumbleweedCount] = ground
         weedVelocityX[tumbleweedCount] = wind.value * random.nextFloat(TUMBLEWEED_MIN_SPEED, TUMBLEWEED_MAX_SPEED)
         weedVelocityY[tumbleweedCount] = TUMBLEWEED_HOP_SPEED
         weedTime[tumbleweedCount] = 0f
-        weedCaught[tumbleweedCount] = false
         tumbleweedCount++
+    }
+
+    private fun hasClearRun(x: Float, ground: Float): Boolean {
+        val run = TUMBLEWEED_CLEAR_RUN_TILES * ConstVals.PPM
+        var dx = 0f
+        while (dx <= run) {
+            if (map.isBlockAtWorld(x + wind.value * (dx + TUMBLEWEED_REACH), ground + TUMBLEWEED_STEP_UP)) return false
+            dx += GRID
+        }
+        return true
     }
 
     private fun updateChips(delta: Float, view: GameRectangle) {
@@ -236,25 +244,21 @@ class StormDebris(
     private fun updateTumbleweeds(delta: Float, view: GameRectangle) {
         var i = 0
         while (i < tumbleweedCount) {
-            if (!weedCaught[i]) {
-                weedTime[i] += delta
-                val nextX = weedX[i] + weedVelocityX[i] * delta
-                if (map.isBlockAtWorld(nextX + wind.value * TUMBLEWEED_REACH, weedY[i] + TUMBLEWEED_STEP_UP))
-                    weedCaught[i] = true
-                else weedX[i] = nextX
-            }
+            weedTime[i] += delta
+            val nextX = weedX[i] + weedVelocityX[i] * delta
+            val hitFace = map.isBlockAtWorld(nextX + wind.value * TUMBLEWEED_REACH, weedY[i] + TUMBLEWEED_STEP_UP)
+            if (!hitFace) weedX[i] = nextX
             weedVelocityY[i] -= TUMBLEWEED_GRAVITY * delta
             weedY[i] += weedVelocityY[i] * delta
             val ground = map.floorTopBelow(weedX[i], weedY[i] + TUMBLEWEED_STEP_UP, view.getHeight())
             if (!ground.isNaN() && weedY[i] <= ground) {
                 weedY[i] = ground
-                weedVelocityY[i] = if (weedCaught[i]) 0f else TUMBLEWEED_HOP_SPEED
+                weedVelocityY[i] = TUMBLEWEED_HOP_SPEED
             }
             val inPocket = map.kindAtWorld(weedX[i], weedY[i] + TUMBLEWEED_SIZE / 2f) == StormRoomMap.POCKET
-            val expired = weedCaught[i] && !gusting && afterGustTime >= StormLookTime.TAIL_DURATION
             val gone = pastDownwindEdge(weedX[i], TUMBLEWEED_SIZE / 2f, view) || weedY[i] < view.getY()
-            if (inPocket) puff(weedX[i], weedY[i])
-            if (inPocket || expired || gone) removeTumbleweed(i) else i++
+            if (inPocket || hitFace) puff(weedX[i], weedY[i])
+            if (inPocket || hitFace || gone) removeTumbleweed(i) else i++
         }
     }
 
@@ -290,6 +294,5 @@ class StormDebris(
         weedVelocityX[i] = weedVelocityX[tumbleweedCount]
         weedVelocityY[i] = weedVelocityY[tumbleweedCount]
         weedTime[i] = weedTime[tumbleweedCount]
-        weedCaught[i] = weedCaught[tumbleweedCount]
     }
 }
