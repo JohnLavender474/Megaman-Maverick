@@ -70,9 +70,13 @@ internal class NoRollRandom : GameRandom {
     private val delegate = SeededRandom(Random(0L))
 
     var roll = NO_ROLL
+    var moveRoll = 0f
 
-    override fun nextFloat(min: Float, max: Float) = if (min == 0f && max == NO_ROLL) roll
-    else delegate.nextFloat(min, max)
+    override fun nextFloat(min: Float, max: Float) = when {
+        min == 0f && max == NO_ROLL -> roll
+        min == 0f && max == 1f -> moveRoll
+        else -> delegate.nextFloat(min, max)
+    }
 
     override fun nextInt(min: Int, maxInclusive: Int) = delegate.nextInt(min, maxInclusive)
 

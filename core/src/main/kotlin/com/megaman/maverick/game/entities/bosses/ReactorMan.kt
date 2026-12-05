@@ -48,6 +48,8 @@ import com.megaman.maverick.game.damage.dmgNeg
 import com.megaman.maverick.game.drawables.ui.BossBitsBar
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
+import com.megaman.maverick.game.entities.bosses.reactorman.ReactorManMovePool
+import com.megaman.maverick.game.entities.bosses.reactorman.ReactorManPhase2Move
 import com.megaman.maverick.game.entities.bosses.reactorman.ReactorManTuning
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.targetPlayer
@@ -155,6 +157,9 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
     private var phaseFlashPending = false
 
     private var jumpCycles = -1
+    private var phase2Move: ReactorManPhase2Move? = null
+    private var lastPhase2Move: ReactorManPhase2Move? = null
+    private var slamJump = false
     private var standCycles = -1
     private var cyclesSinceRun = -1
 
@@ -217,6 +222,9 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         cyclesSinceRun = -1
         phaseFlashTimer.setToEnd()
         phaseFlashPending = false
+        phase2Move = null
+        lastPhase2Move = null
+        slamJump = false
 
         (1..ReactorManTuning.GIGA_LASER_BEAMER_COUNT).forEach { index ->
             val obj = spawnProps.get("${ConstKeys.BEAMER}_$index", RectangleMapObject::class)!!
@@ -551,9 +559,12 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         .transition(ReactorManState.STAND, ReactorManState.RUN) { shouldStartRunning() }
         .transition(ReactorManState.STAND, ReactorManState.GIGA_STAND) { shouldPerformGigaAttack() }
         .transition(ReactorManState.STAND, ReactorManState.CORE_ORBIT) {
-            healthPhase == 2 && shouldPerformStandTwoThrow()
+            isPhase2Move(ReactorManPhase2Move.CORE_ORBIT)
         }
-        .transition(ReactorManState.STAND, ReactorManState.STAND_THROW_TWO) { shouldPerformStandTwoThrow() }
+        .transition(ReactorManState.STAND, ReactorManState.JUMP) { isPhase2Move(ReactorManPhase2Move.MELTDOWN_SLAM) }
+        .transition(ReactorManState.STAND, ReactorManState.STAND_THROW_TWO) {
+            healthPhase == 1 && shouldPerformStandTwoThrow()
+        }
         .transition(ReactorManState.STAND, ReactorManState.STAND_THROW) { true }
         // run
         .transition(ReactorManState.RUN, ReactorManState.STAND) { true }
@@ -566,7 +577,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         // jump
         .transition(ReactorManState.JUMP, ReactorManState.JUMP_THROW) { projectiles.size == 1 }
         .transition(ReactorManState.JUMP, ReactorManState.STAND) { shouldEndJump() }
-        .transition(ReactorManState.JUMP, ReactorManState.SLAM_RISE) { healthPhase == 2 }
+        .transition(ReactorManState.JUMP, ReactorManState.SLAM_RISE) { slamJump }
         .transition(ReactorManState.JUMP, ReactorManState.JUMP_THROW_TWO) { true }
         // jump throw
         .transition(ReactorManState.JUMP_THROW, ReactorManState.STAND) { true }
@@ -592,16 +603,31 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             else -> {}
         }
 
+        if (previous == ReactorManState.STAND && healthPhase == 2) when (current) {
+            ReactorManState.STAND_THROW -> lastPhase2Move = ReactorManPhase2Move.CHAIN_THROW
+            ReactorManState.CORE_ORBIT -> lastPhase2Move = ReactorManPhase2Move.CORE_ORBIT
+            ReactorManState.JUMP -> {
+                lastPhase2Move = ReactorManPhase2Move.MELTDOWN_SLAM
+                slamJump = true
+            }
+
+            else -> {}
+        }
+
         val timer = stateTimers[current]
 
         when (current) {
             ReactorManState.JUMP -> {
                 jump()
                 jumpCycles++
-                if (jumpCycles % 2 == 0) spawnProjectile()
+                if (!slamJump && jumpCycles % 2 == 0) spawnProjectile()
             }
 
+            ReactorManState.SLAM_RISE -> slamJump = false
+
             ReactorManState.STAND -> {
+                phase2Move = null
+                slamJump = false
                 if (phaseFlashPending) {
                     phaseFlashPending = false
                     phaseFlashTimer.reset()
@@ -760,6 +786,13 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
     private fun shouldTriggerNextStateOnTimerEnd() = when (currentState) {
         ReactorManState.JUMP_THROW, ReactorManState.JUMP_THROW_TWO -> shouldEndJump()
         else -> currentState != ReactorManState.GIGA_RISE
+    }
+
+    private fun isPhase2Move(move: ReactorManPhase2Move): Boolean {
+        if (healthPhase != 2) return false
+        val picked = phase2Move ?: ReactorManMovePool.pick(services.random, lastPhase2Move)
+        phase2Move = picked
+        return picked == move
     }
 
     private fun shouldPerformStandTwoThrow() = standCycles > 0 && standCycles % 2 == 0

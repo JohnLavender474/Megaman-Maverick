@@ -24,6 +24,7 @@ class ReactorManSlamTest : DescribeSpec({
     fun shockwaves() = rig.spawned.filterIsInstance<ReactorShockwave>()
 
     fun runToLanding() {
+        rig.random.moveRoll = 0.99f
         rig.startFight()
         rig.toPhase2()
         rig.ticksUntil(20f) { rig.animKey == "slam_land" } shouldBe true
@@ -31,13 +32,13 @@ class ReactorManSlamTest : DescribeSpec({
     }
 
     describe("the meltdown slam") {
-        it("replaces the 2-ball jump throw in phase 2: rise, fall, land") {
+        it("jumps from a stand, then rises, falls and lands") {
+            rig.random.moveRoll = 0.99f
             rig.startFight()
             rig.toPhase2()
             val frames = rig.record(20f) { frames -> ReactorManRig.runs(frames).any { it.first == "slam_land" } }
             val keys = ReactorManRig.runs(frames).map { it.first }
-            keys shouldContainInOrder listOf("jump", "slam_rise", "slam_fall", "slam_land")
-            keys.contains("jump_throw_two") shouldBe false
+            keys shouldContainInOrder listOf("phase_flash", "stand_down", "jump", "slam_rise", "slam_fall", "slam_land")
         }
 
         it("sends 2 shockwaves apart along the floor from his feet") {
@@ -83,7 +84,7 @@ class ReactorManSlamTest : DescribeSpec({
             wave.existenceState.liveAfterUpdate shouldBe false
         }
 
-        it("keeps the 2-ball jump throw in phase 1") {
+        it("does not slam in phase 1") {
             rig.startFight()
             val frames = rig.record(20f) { frames ->
                 ReactorManRig.runs(frames).any { it.first == "jump_throw_two" }
