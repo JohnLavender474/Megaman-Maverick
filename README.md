@@ -270,7 +270,7 @@ comprehensive listing of the credits for the artwork used in this game.
     - Cool Telly
     - Jetto
     - Steam Roller Man
-      - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+      - Body and drum layers with 4 arm bends: updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - [Random Enemies Set 9](https://www.deviantart.com/megared225/art/Random-Enemy-Sprites-Set-9-557171615):
     - Fire Dispensenator
     - Drill Tank XT
