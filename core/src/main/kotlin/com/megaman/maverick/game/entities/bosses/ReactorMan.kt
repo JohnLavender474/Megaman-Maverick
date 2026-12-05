@@ -82,11 +82,14 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             "init" pairTo AnimationDef(3, 1, 0.1f, false),
             "stand" pairTo AnimationDef(3, 1, gdxArrayOf(0.5f, 0.15f, 0.15f), true),
             "stand_down" pairTo AnimationDef(3, 1, gdxArrayOf(0.5f, 0.15f, 0.15f), true),
-            "stand_throw" pairTo AnimationDef(3, 3, 0.1f, false),
+            "charge" pairTo AnimationDef(4, 1, ReactorManTuning.CHARGE_FRAME_DUR, true),
+            "wind_up" pairTo AnimationDef(2, 1, gdxArrayOf(0.06f, 0.08f), false),
+            "throw" pairTo AnimationDef(3, 1, gdxArrayOf(0.06f, 0.12f, 0.1f), false),
             "stand_throw_two" pairTo AnimationDef(3, 1, 0.1f, false),
             "run" pairTo AnimationDef(2, 2, 0.1f, true),
             "jump" pairTo AnimationDef(),
-            "jump_throw" pairTo AnimationDef(3, 2, 0.1f, false),
+            "jump_charge" pairTo AnimationDef(),
+            "jump_throw_short" pairTo AnimationDef(3, 1, gdxArrayOf(0.08f, 0.06f, 0.12f), false),
             "jump_throw_two" pairTo AnimationDef(3, 1, 0.1f, false),
             "giga_stand" pairTo AnimationDef(2, 1, 0.1f, true),
             "giga_rise" pairTo AnimationDef(2, 1, 0.1f, true),
@@ -110,11 +113,11 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         ReactorManState.INIT pairTo Timer(ReactorManTuning.INIT_DUR),
         ReactorManState.RUN pairTo Timer(ReactorManTuning.RUN_DUR),
         ReactorManState.STAND_THROW pairTo Timer(ReactorManTuning.STAND_THROW_DUR)
+            .setRunOnFirstupdate { spawnProjectile() }
             .addRunnable(TimeMarkedRunnable(ReactorManTuning.STAND_THROW_TIME) { throwOneProjectile() }),
         ReactorManState.STAND_THROW_TWO pairTo Timer(ReactorManTuning.STAND_THROW_TWO_DUR)
             .addRunnable(TimeMarkedRunnable(ReactorManTuning.STAND_THROW_TWO_TIME) { throwTwoProjectiles() }),
         ReactorManState.JUMP_THROW pairTo Timer(ReactorManTuning.JUMP_THROW_DUR)
-            .setRunOnFirstupdate { spawnProjectile() }
             .addRunnable(TimeMarkedRunnable(ReactorManTuning.JUMP_THROW_TIME) { throwOneProjectile() }),
         ReactorManState.JUMP_THROW_TWO pairTo Timer(ReactorManTuning.JUMP_THROW_TWO_DUR)
             .setRunOnFirstupdate { (0 until 2).forEach { _ -> spawnProjectile() } }
@@ -451,10 +454,13 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                         stateTimers[currentState].isFinished()
                     ) return@key "jump"
 
-                    if (currentState == ReactorManState.STAND)
-                        return@key if (projectiles.size == 1) "stand" else "stand_down"
-
-                    return@key currentState.name.lowercase()
+                    return@key when (currentState) {
+                        ReactorManState.STAND -> if (projectiles.size == 1) "stand" else "stand_down"
+                        ReactorManState.STAND_THROW -> standThrowAnimKey()
+                        ReactorManState.JUMP -> if (projectiles.size == 1) "jump_charge" else "jump"
+                        ReactorManState.JUMP_THROW -> "jump_throw_short"
+                        else -> currentState.name.lowercase()
+                    }
                 }
                 .applyToAnimations { animations ->
                     animDefs.forEach { entry ->
@@ -489,8 +495,8 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         // stand throw two
         .transition(ReactorManState.STAND_THROW_TWO, ReactorManState.JUMP) { true }
         // jump
+        .transition(ReactorManState.JUMP, ReactorManState.JUMP_THROW) { projectiles.size == 1 }
         .transition(ReactorManState.JUMP, ReactorManState.STAND) { shouldEndJump() }
-        .transition(ReactorManState.JUMP, ReactorManState.JUMP_THROW) { jumpCycles % 2 == 0 }
         .transition(ReactorManState.JUMP, ReactorManState.JUMP_THROW_TWO) { true }
         // jump throw
         .transition(ReactorManState.JUMP_THROW, ReactorManState.STAND) { true }
@@ -518,6 +524,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             ReactorManState.JUMP -> {
                 jump()
                 jumpCycles++
+                if (jumpCycles % 2 == 0) spawnProjectile()
             }
 
             ReactorManState.STAND -> {
@@ -531,10 +538,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             }
 
             ReactorManState.RUN -> FacingUtils.setFacingOf(this)
-            ReactorManState.STAND_THROW -> {
-                spawnProjectile()
-                otherTimers[STAND_THROW_DELAY_KEY].reset()
-            }
+            ReactorManState.STAND_THROW -> otherTimers[STAND_THROW_DELAY_KEY].reset()
 
             ReactorManState.STAND_THROW_TWO -> {
                 (0 until 2).forEach { _ -> spawnProjectile() }
@@ -683,8 +687,32 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         return chance < standCycles * ReactorManTuning.GIGA_CHANCE_DELTA
     }
 
+    private fun standThrowAnimKey(): String {
+        val time = stateTimers[ReactorManState.STAND_THROW].time
+        return when {
+            time < ReactorManTuning.CHARGE_DUR -> "charge"
+            time < ReactorManTuning.STAND_THROW_TIME -> "wind_up"
+            else -> "throw"
+        }
+    }
+
+    private fun getArtPoint(cellX: Int, cellY: Int): Vector2 {
+        val artPixel = SPRITE_SIZE * ConstVals.PPM / ReactorManTuning.ART_CELL_SIZE
+        return body.getPositionPoint(Position.BOTTOM_CENTER).add(
+            (cellX - ReactorManTuning.ART_CELL_SIZE / 2f) * artPixel * -facing.value,
+            (ReactorManTuning.ART_CELL_SIZE - cellY) * artPixel
+        )
+    }
+
     private fun getProjectilePosition1() = when (currentState) {
-        ReactorManState.STAND_THROW, ReactorManState.JUMP_THROW -> body.getPositionPoint(Position.TOP_CENTER).add(
+        ReactorManState.STAND_THROW -> when (standThrowAnimKey()) {
+            "charge" -> getArtPoint(ReactorManTuning.CHARGE_HOLD_X, ReactorManTuning.CHARGE_HOLD_Y)
+            "wind_up" -> getArtPoint(ReactorManTuning.WIND_UP_HOLD_X, ReactorManTuning.WIND_UP_HOLD_Y)
+            else -> getArtPoint(ReactorManTuning.THROW_RELEASE_X, ReactorManTuning.THROW_RELEASE_Y)
+        }
+
+        ReactorManState.JUMP -> getArtPoint(ReactorManTuning.JUMP_CHARGE_HOLD_X, ReactorManTuning.JUMP_CHARGE_HOLD_Y)
+        ReactorManState.JUMP_THROW -> body.getPositionPoint(Position.TOP_CENTER).add(
             0.25f * ConstVals.PPM * -facing.value,
             (if (body.isSensing(BodySense.FEET_ON_GROUND)) 0.1f else 0.25f) * ConstVals.PPM
         )
@@ -738,6 +766,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             .scl(ReactorManTuning.PROJ_SPEED * ConstVals.PPM)
 
         val projectile = projectiles.pop()
+        projectile.body.setCenter(getProjectilePosition1())
         projectile.body.physics.velocity.set(trajectory)
         projectile.body.physics.gravityOn = true
         projectile.active = true

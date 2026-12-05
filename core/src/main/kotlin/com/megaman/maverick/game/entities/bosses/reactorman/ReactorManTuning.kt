@@ -9,8 +9,12 @@ class ReactorManTuning(val gigaBeamDelayMin: Float, val gigaBeamDelayMax: Float)
         const val STAND_MAX_DUR = 0.5f
         const val STAND_MIN_DUR = 0.25f
         const val STAND_THROW_DELAY = 0.5f
-        const val STAND_THROW_DUR = 1f
-        const val STAND_THROW_TIME = 0.3f
+        const val CHARGE_FRAME_DUR = 0.12f
+        const val CHARGE_DUR = 4 * CHARGE_FRAME_DUR
+        const val WIND_UP_DUR = 0.14f
+        const val THROW_DUR = 0.28f
+        const val STAND_THROW_DUR = CHARGE_DUR + WIND_UP_DUR + THROW_DUR
+        const val STAND_THROW_TIME = CHARGE_DUR + WIND_UP_DUR
         const val STAND_THROW_TWO_DUR = 0.5f
         const val STAND_THROW_TWO_TIME = 0.3f
         const val RUN_DUR = 0.5f
@@ -20,8 +24,8 @@ class ReactorManTuning(val gigaBeamDelayMin: Float, val gigaBeamDelayMax: Float)
         const val MIN_DIST_TO_TRIGGER_RUN = 4f
         const val RUN_CHANCE = 75f
         const val JUMP_IMPULSE = 16f
-        const val JUMP_THROW_DUR = 0.75f
-        const val JUMP_THROW_TIME = 0.2f
+        const val JUMP_THROW_DUR = 0.26f
+        const val JUMP_THROW_TIME = 0.08f
         const val JUMP_THROW_TWO_DUR = 0.5f
         const val JUMP_THROW_TWO_TIME = 0.2f
         const val GIGA_STAND_DUR = 0.25f
@@ -35,6 +39,15 @@ class ReactorManTuning(val gigaBeamDelayMin: Float, val gigaBeamDelayMax: Float)
         const val BEAM_DELAY = 1f
         const val CHANGE_FACING_DELAY = 0.1f
         const val PROJ_SPEED = 14f
+        const val ART_CELL_SIZE = 48
+        const val CHARGE_HOLD_X = 33
+        const val CHARGE_HOLD_Y = 12
+        const val WIND_UP_HOLD_X = 23
+        const val WIND_UP_HOLD_Y = 14
+        const val THROW_RELEASE_X = 30
+        const val THROW_RELEASE_Y = 2
+        const val JUMP_CHARGE_HOLD_X = 33
+        const val JUMP_CHARGE_HOLD_Y = 10
         const val GRAVITY = -22.5f
         const val GROUND_GRAVITY = -0.15f
 
