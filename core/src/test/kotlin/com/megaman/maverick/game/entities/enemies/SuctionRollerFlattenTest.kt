@@ -31,9 +31,15 @@ private const val PANCAKE_SECONDS = 1.5f
 private const val PANCAKE_LIFE_SECONDS = PANCAKE_SECONDS + 0.6f
 private const val DRUM_BACK_FROM_CENTER = -12f
 private const val DRUM_FRONT_FROM_CENTER = 72f
+private const val AXLE_FROM_CENTER = (DRUM_BACK_FROM_CENTER + DRUM_FRONT_FROM_CENTER) / 2f
+private const val FULL_ROLL_SPEED = 96f
+private const val MAX_LIFT = 16
+private const val PANCAKE_LIFT = 10
+private const val LIFT_ROUNDING_OVERLAP = 2.5f
+private const val DRUM_ARM_SPRITE = "drum_arm"
 
 private val FLATTEN_KEYS = listOf("flatten1", "flatten2", "flatten3", "pancake")
-private val LIFT_KEY_OF = mapOf("flatten1" to "roll_lift3", "flatten2" to "roll_lift2", "flatten3" to "roll_lift1")
+private val BEND_OF_LIFT_ART = mapOf(1 to 0, 2 to 2, 3 to 2, 4 to 5, 5 to 5, 6 to 5, 7 to 8, 8 to 8)
 
 private class FlattenDeltaSequence(val name: String, val deltas: FloatArray) {
     val maxDelta = deltas.max()
@@ -46,14 +52,33 @@ private val FLATTEN_DELTA_SEQUENCES = arrayOf(
     FlattenDeltaSequence("mixed", floatArrayOf(1f / 60f, 1f / 30f, 1f / 90f, 1f / 45f, 1f / 60f))
 )
 
-private fun animationKey(entity: IGameEntity, key: String): String {
+private fun animationKeyOrNull(entity: IGameEntity, key: String): String? {
     val animator = entity.getComponent(AnimationsComponent::class)!!.getAnimator(key) as Animator
-    return animator.keySupplier(animator.currentKey)!!
+    return animator.keySupplier(animator.currentKey)
 }
+
+private fun animationKey(entity: IGameEntity, key: String) = animationKeyOrNull(entity, key)!!
 
 private fun SuctionRoller.key() = animationKey(this, SuctionRoller.TAG)
 
 private fun SteamRollerMan.key() = animationKey(this, SteamRollerMan.TAG)
+
+private fun SteamRollerMan.drumArmKey() = animationKeyOrNull(this, DRUM_ARM_SPRITE)
+
+private class DrawnDrum(val lift: Int, val hidden: Boolean, val sameX: Boolean, val sameFlip: Boolean)
+
+private fun SteamRollerMan.drawnDrum(): DrawnDrum {
+    getComponent(SpritesComponent::class)!!.preProcess(0f)
+    val bodySprite = sprites[SteamRollerMan.TAG]!!
+    val drumSprite = sprites[DRUM_ARM_SPRITE]!!
+    val lift = if (drumSprite.hidden) 0 else Math.round(drumSprite.y - bodySprite.y)
+    return DrawnDrum(
+        lift,
+        drumSprite.hidden,
+        drumSprite.x == bodySprite.x,
+        drumSprite.isFlipX == bodySprite.isFlipX
+    )
+}
 
 private fun runsOf(keys: Array<String>): List<String> {
     val runs = ArrayList<String>()
@@ -64,8 +89,23 @@ private fun runsOf(keys: Array<String>): List<String> {
 private class FlattenRecord {
     val victimKeys = Array<String>()
     val rollerKeys = Array<String>()
+    val drumArmKeys = Array<String?>()
+    val drawnDrums = Array<DrawnDrum>()
+    val overlaps = Array<Float>()
+    val axleGaps = Array<Float>()
+    val axleToCenters = Array<Float>()
     val times = Array<Float>()
     var goneTime = -1f
+
+    fun firstIndex(predicate: (Int) -> Boolean): Int {
+        for (index in 0 until times.size) if (predicate(index)) return index
+        return -1
+    }
+
+    fun lastIndex(predicate: (Int) -> Boolean): Int {
+        for (index in times.size - 1 downTo 0) if (predicate(index)) return index
+        return -1
+    }
 }
 
 class SuctionRollerFlattenTest : DescribeSpec({
@@ -178,7 +218,15 @@ class SuctionRollerFlattenTest : DescribeSpec({
                 return out
             }
             out.victimKeys.add(victim.key())
-            if (roller != null && roller.existenceState.liveNow) out.rollerKeys.add(roller.key())
+            if (roller != null && roller.existenceState.liveNow) {
+                out.rollerKeys.add(roller.key())
+                out.drumArmKeys.add(roller.drumArmKey())
+                out.drawnDrums.add(roller.drawnDrum())
+                out.overlaps.add(drumOverlap(roller, victim))
+                val axleX = roller.body.getCenter().x + AXLE_FROM_CENTER * roller.facing.value
+                out.axleGaps.add(max(0f, max(victim.body.getX() - axleX, axleX - victim.body.getMaxX())))
+                out.axleToCenters.add((victim.body.getCenter().x - axleX) * roller.facing.value)
+            }
             out.times.add(time)
             onFrame(delta)
         }
@@ -196,24 +244,87 @@ class SuctionRollerFlattenTest : DescribeSpec({
                 }
             }
 
-            it("lifts the drum with the stage of the victim, frame by frame: ${sequence.name}") {
-                val (roller, victim) = rollOverScene(Facing.RIGHT)
-                val record = record(sequence, roller, victim, 4f)
-                var liftFrames = 0
-                for (index in 0 until record.victimKeys.size) {
-                    val victimKey = record.victimKeys[index]
-                    val rollerKey = record.rollerKeys[index]
-                    withClue("frame $index at ${record.times[index]} s, victim $victimKey") {
-                        val liftKey = LIFT_KEY_OF[victimKey]
-                        if (liftKey != null) {
-                            liftFrames++
-                            rollerKey shouldBe liftKey
-                        } else rollerKey.startsWith("roll_lift") shouldBe false
+            for (facing in arrayOf(Facing.RIGHT, Facing.LEFT)) {
+                it("lifts the drum like a round drum riding over the victim, facing $facing: ${sequence.name}") {
+                    val (roller, victim) = rollOverScene(facing)
+                    val record = record(sequence, roller, victim, 4f)
+                    val lifts = (0 until record.drawnDrums.size).map { record.drawnDrums[it].lift }
+                    val oneFrameOfMotion = FULL_ROLL_SPEED * sequence.maxDelta + 0.5f
+                    val first = record.firstIndex { lifts[it] > 0 }
+                    val last = record.lastIndex { lifts[it] > 0 }
+                    val peak = lifts.indexOf(lifts.max())
+                    val pancake = record.firstIndex { record.victimKeys[it] == "pancake" }
+                    withClue("lifts: $lifts") {
+                        (first > 0) shouldBe true
+                        (pancake > 0) shouldBe true
+                        withClue("highest lift") { lifts[peak] shouldBe MAX_LIFT }
+                        withClue("the peak comes before the pancake") { (peak < pancake) shouldBe true }
+                        for (index in first + 1..peak) withClue("rises at frame $index") {
+                            (lifts[index] >= lifts[index - 1]) shouldBe true
+                        }
+                        for (index in peak + 1 until lifts.size) withClue("sinks at frame $index") {
+                            (lifts[index] <= lifts[index - 1]) shouldBe true
+                        }
+                    }
+                    var plateauFrames = 0
+                    for (index in 0 until lifts.size) withClue("frame $index at ${record.times[index]} s") {
+                        val overlap = record.overlaps[index]
+                        val drawn = record.drawnDrums[index]
+                        if (overlap <= 0f) lifts[index] shouldBe 0
+                        if (overlap > oneFrameOfMotion + LIFT_ROUNDING_OVERLAP) (lifts[index] > 0) shouldBe true
+                        if (record.victimKeys[index] == "pancake" && record.axleGaps[index] == 0f) {
+                            plateauFrames++
+                            lifts[index] shouldBe PANCAKE_LIFT
+                        }
+                        withClue("no x offset and the same flip") {
+                            drawn.sameX shouldBe true
+                            drawn.sameFlip shouldBe true
+                        }
+                        if (lifts[index] == 0) {
+                            drawn.hidden shouldBe true
+                            record.drumArmKeys[index] shouldBe null
+                            (record.rollerKeys[index] == "roll_body") shouldBe false
+                        } else {
+                            (lifts[index] % 2) shouldBe 0
+                            record.rollerKeys[index] shouldBe "roll_body"
+                            record.drumArmKeys[index] shouldBe "drum_arm_${BEND_OF_LIFT_ART[lifts[index] / 2]}"
+                        }
+                    }
+                    withClue("the drum stays at the pancake height while its axle is over the pancake") {
+                        plateauFrames shouldBeGreaterThan 0
+                    }
+                    withClue("the lift ends when the drum back edge leaves the victim") {
+                        (last + 1 < lifts.size) shouldBe true
+                        (record.overlaps[last + 1] <= oneFrameOfMotion + LIFT_ROUNDING_OVERLAP) shouldBe true
+                    }
+                    val liftSeconds = record.times[last] - record.times[first]
+                    println("SuctionRollerFlattenTest lift ${sequence.name} $facing: $liftSeconds s")
+                    withClue("lift time $liftSeconds s") {
+                        liftSeconds shouldBeGreaterThan 1.05f
+                        liftSeconds shouldBeLessThan 1.3f + sequence.maxDelta
                     }
                 }
-                liftFrames shouldBeGreaterThan 0
-                runsOf(record.rollerKeys).filter { it.startsWith("roll_lift") } shouldBe
-                    listOf("roll_lift3", "roll_lift2", "roll_lift1")
+
+                it("is a pancake when the drum axle reaches its center, facing $facing: ${sequence.name}") {
+                    val (roller, victim) = rollOverScene(facing)
+                    val record = record(sequence, roller, victim, 4f)
+                    val start = record.firstIndex { record.victimKeys[it] != "walk" }
+                    val pancake = record.firstIndex { record.victimKeys[it] == "pancake" }
+                    (start > 0) shouldBe true
+                    (pancake > start) shouldBe true
+                    val oneFrameOfMotion = FULL_ROLL_SPEED * sequence.maxDelta + 0.5f
+                    withClue("the axle is at the center at the pancake") {
+                        record.axleToCenters[pancake] shouldBeLessThan 0.01f
+                        record.axleToCenters[pancake] shouldBeGreaterThan -oneFrameOfMotion
+                        record.axleToCenters[pancake - 1] shouldBeGreaterThan 0f
+                    }
+                    val flattenSeconds = record.times[pancake] - record.times[start]
+                    println("SuctionRollerFlattenTest flatten ${sequence.name} $facing: $flattenSeconds s")
+                    withClue("flatten time $flattenSeconds s") {
+                        flattenSeconds shouldBeGreaterThan 0.55f
+                        flattenSeconds shouldBeLessThan 0.66f + sequence.maxDelta
+                    }
+                }
             }
 
             it("keeps the roller path equal with and without a victim: ${sequence.name}") {
@@ -229,7 +340,10 @@ class SuctionRollerFlattenTest : DescribeSpec({
                 while (withoutVictim.size < withVictim.size) {
                     step(sequence)
                     withoutVictim.add(alone.body.getX())
-                    withClue("no lift key with no victim") { alone.key().startsWith("roll_lift") shouldBe false }
+                    withClue("no lift with no victim") {
+                        (alone.key() == "roll_body") shouldBe false
+                        alone.drawnDrum().hidden shouldBe true
+                    }
                 }
                 withoutVictim shouldBe withVictim
             }
@@ -240,7 +354,7 @@ class SuctionRollerFlattenTest : DescribeSpec({
                 rig.placePlayer(-20f, 0f)
                 val roller = steamRollerMan(0f, Facing.RIGHT)
                 val drumFront = roller.body.getCenter().x / MET_PPM + DRUM_FRONT_FROM_CENTER / MET_PPM
-                val victim = suctionRoller(drumFront - 0.45f + 0.5f, 0f)
+                val victim = suctionRoller(drumFront - 0.4f, 0f)
                 val startX = roller.body.getX()
                 var highestStage = -1
                 var stageBeforeReverse = -1
@@ -308,7 +422,10 @@ class SuctionRollerFlattenTest : DescribeSpec({
             val victim = suctionRoller(drumFront + 1f, 0f)
             stepUntil(sequence, 0.5f) { victim.key() == "flatten1" } shouldBe true
             withClue("the drum is still") { roller.body.physics.velocity.x shouldBe 0f }
-            roller.key() shouldBe "roll_lift3"
+            withClue("idle draws its normal frames") {
+                roller.key() shouldBe "idle"
+                roller.drawnDrum().hidden shouldBe true
+            }
             val record = record(sequence, roller, victim, 6f)
             runsOf(record.victimKeys) shouldBe FLATTEN_KEYS
             (record.goneTime > 0f) shouldBe true
@@ -353,7 +470,8 @@ class SuctionRollerFlattenTest : DescribeSpec({
                 withClue("frozen at $time s") {
                     victim.frozen shouldBe true
                     victim.key() shouldBe "frozen"
-                    roller.key().startsWith("roll_lift") shouldBe false
+                    (roller.key() == "roll_body") shouldBe false
+                    roller.drawnDrum().hidden shouldBe true
                 }
             }
             withClue("the drum was over the victim") { overlapFrames shouldBeGreaterThan 0 }
@@ -396,8 +514,8 @@ class SuctionRollerFlattenTest : DescribeSpec({
             val drumFloor = GameRectangle(victim.body.getX() - MET_PPM, 0f, 2f * MET_PPM, 1.3125f * MET_PPM)
             victim.flattenUnder(drumFloor) shouldBe 0f
             victim.key() shouldBe "walk"
-            val ownFloor = GameRectangle(victim.body.getX() - MET_PPM, victim.body.getY(), 2f * MET_PPM, MET_PPM)
-            victim.flattenUnder(ownFloor) shouldBe 0f
+            val ownFloor = GameRectangle(victim.body.getCenter().x - MET_PPM, victim.body.getY(), 2f * MET_PPM, MET_PPM)
+            victim.flattenUnder(ownFloor) shouldBe PANCAKE_LIFT.toFloat()
             victim.key() shouldBe "pancake"
         }
     }
