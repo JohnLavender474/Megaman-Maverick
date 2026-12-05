@@ -44,6 +44,7 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.damage.dmgNeg
+import com.megaman.maverick.game.drawables.ui.BossBitsBar
 import com.megaman.maverick.game.entities.state.BossPhase
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
@@ -91,6 +92,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             "jump_charge" pairTo AnimationDef(),
             "jump_throw_short" pairTo AnimationDef(3, 1, gdxArrayOf(0.08f, 0.06f, 0.12f), false),
             "jump_throw_two" pairTo AnimationDef(3, 1, 0.1f, false),
+            "phase_flash" pairTo AnimationDef(2, 1, ReactorManTuning.PHASE_FLASH_FRAME_DUR, true),
             "giga_stand" pairTo AnimationDef(2, 1, 0.1f, true),
             "giga_rise" pairTo AnimationDef(2, 1, 0.1f, true),
             "defeated" pairTo AnimationDef(3, 1, 0.1f, true)
@@ -101,6 +103,9 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
     private enum class ReactorManState {
         INIT, STAND, STAND_THROW, STAND_THROW_TWO, RUN, JUMP, JUMP_THROW, JUMP_THROW_TWO, GIGA_STAND, GIGA_RISE
     }
+
+    override val healthPhases = 2
+    override val healthBarRegions = gdxArrayOf(ConstKeys.STANDARD, BossBitsBar.PHASE_2_BITS)
 
     override lateinit var facing: Facing
 
@@ -133,6 +138,9 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         STAND_THROW_DELAY_KEY pairTo Timer(ReactorManTuning.STAND_THROW_DELAY),
         CHANGE_FACING_DELAY_KEY pairTo Timer(ReactorManTuning.CHANGE_FACING_DELAY)
     )
+
+    private val phaseFlashTimer = Timer(ReactorManTuning.PHASE_FLASH_DUR)
+    private var phaseFlashPending = false
 
     private var jumpCycles = -1
     private var standCycles = -1
@@ -191,11 +199,18 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
 
         standCycles = -1
         jumpCycles = -1
+        phaseFlashTimer.setToEnd()
+        phaseFlashPending = false
 
         (1..ReactorManTuning.GIGA_LASER_BEAMER_COUNT).forEach { index ->
             val obj = spawnProps.get("${ConstKeys.BEAMER}_$index", RectangleMapObject::class)!!
             beamerSpawnProps.add(obj.toProps())
         }
+    }
+
+    override fun onHealthPhaseStart(phase: Int) {
+        GameLogger.debug(TAG, "onHealthPhaseStart(): phase=$phase")
+        phaseFlashPending = true
     }
 
     override fun isReady(delta: Float) = stateTimers[ReactorManState.INIT].isFinished()
@@ -233,6 +248,12 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                 explodeOnDefeat(delta)
                 return@update
             }
+
+            if (phaseFlashPending && currentState == ReactorManState.STAND) {
+                phaseFlashPending = false
+                phaseFlashTimer.reset()
+            }
+            if (currentState == ReactorManState.STAND && !phaseFlashTimer.isFinished()) phaseFlashTimer.update(delta)
 
             currentStateTimer?.let {
                 if (shouldUpdateTimer()) {
@@ -446,8 +467,12 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                         )
                     ) return@key "jump"
 
-                    if (currentState.equalsAny(ReactorManState.STAND_THROW, ReactorManState.STAND_THROW_TWO) &&
+                    if (currentState == ReactorManState.STAND_THROW_TWO &&
                         !otherTimers[STAND_THROW_DELAY_KEY].isFinished()
+                    ) return@key "stand_down"
+
+                    if (currentState == ReactorManState.STAND_THROW &&
+                        stateTimers[ReactorManState.STAND_THROW].isAtBeginning()
                     ) return@key "stand_down"
 
                     if (currentState.equalsAny(ReactorManState.JUMP_THROW, ReactorManState.JUMP_THROW_TWO) &&
@@ -455,7 +480,11 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                     ) return@key "jump"
 
                     return@key when (currentState) {
-                        ReactorManState.STAND -> if (projectiles.size == 1) "stand" else "stand_down"
+                        ReactorManState.STAND -> when {
+                            !phaseFlashTimer.isFinished() -> "phase_flash"
+                            projectiles.size == 1 -> "stand"
+                            else -> "stand_down"
+                        }
                         ReactorManState.STAND_THROW -> standThrowAnimKey()
                         ReactorManState.JUMP -> if (projectiles.size == 1) "jump_charge" else "jump"
                         ReactorManState.JUMP_THROW -> "jump_throw_short"
@@ -528,6 +557,10 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             }
 
             ReactorManState.STAND -> {
+                if (phaseFlashPending) {
+                    phaseFlashPending = false
+                    phaseFlashTimer.reset()
+                }
                 val duration = UtilMethods.interpolate(
                     ReactorManTuning.STAND_MIN_DUR, ReactorManTuning.STAND_MAX_DUR, getHealthRatio()
                 )
@@ -664,8 +697,8 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
     private fun getFrictionY() = 1f
 
     private fun shouldUpdateTimer() = when (currentState) {
-        ReactorManState.INIT, ReactorManState.STAND, ReactorManState.RUN ->
-            body.isSensing(BodySense.FEET_ON_GROUND)
+        ReactorManState.INIT, ReactorManState.RUN -> body.isSensing(BodySense.FEET_ON_GROUND)
+        ReactorManState.STAND -> body.isSensing(BodySense.FEET_ON_GROUND) && phaseFlashTimer.isFinished()
 
         ReactorManState.STAND_THROW, ReactorManState.STAND_THROW_TWO ->
             body.isSensing(BodySense.FEET_ON_GROUND) && otherTimers[STAND_THROW_DELAY_KEY].isFinished()

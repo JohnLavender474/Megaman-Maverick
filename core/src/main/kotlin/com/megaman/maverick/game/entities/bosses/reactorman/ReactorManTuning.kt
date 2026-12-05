@@ -39,6 +39,8 @@ class ReactorManTuning(val gigaBeamDelayMin: Float, val gigaBeamDelayMax: Float)
         const val BEAM_DELAY = 1f
         const val CHANGE_FACING_DELAY = 0.1f
         const val PROJ_SPEED = 14f
+        const val PHASE_FLASH_FRAME_DUR = 0.08f
+        const val PHASE_FLASH_DUR = 0.64f
         const val ART_CELL_SIZE = 48
         const val CHARGE_HOLD_X = 33
         const val CHARGE_HOLD_Y = 12
