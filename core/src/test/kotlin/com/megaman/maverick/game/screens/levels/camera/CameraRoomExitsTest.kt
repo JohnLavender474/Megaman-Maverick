@@ -231,7 +231,9 @@ class CameraRoomExitsTest : DescribeSpec({
             rig.roomBounds.transitionToRoom(rig.camera, rig.next.name, Direction.RIGHT, axisOnly = true)
             rig.roomBounds.currentGameRoom shouldBe rig.next
             rig.first.body.setX(100f)
+            rig.second.body.setCenter(300f, 20f)
             rig.update()
+            rig.roomBounds.currentGameRoom shouldBe rig.next
             rig.exits.exitSideOf(rig.first) shouldBe Direction.LEFT
         }
 
