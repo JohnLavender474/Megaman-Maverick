@@ -15,8 +15,10 @@ import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.components.GROUND_SLIDE_SPRITE_OFFSET_Y
 import com.megaman.maverick.game.entities.megaman.constants.MegaChargeStatus
+import com.megaman.maverick.game.entities.megaman.constants.MegamanPushPose
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
+import com.megaman.maverick.game.entities.megaman.weapons.currentLook
 import com.megaman.maverick.game.entities.state.frozen
 import com.megaman.maverick.game.entities.state.inPlay
 import com.megaman.maverick.game.entities.state.running
@@ -80,6 +82,7 @@ class MegamanWeaponsHandler(private val megaman: Megaman) : Updatable, Resettabl
                     megaman.isBehaviorActive(BehaviorType.CROUCHING) -> 0.15f
                     megaman.isBehaviorActive(BehaviorType.CLIMBING) -> 0.15f
                     !megaman.body.isSensing(BodySense.FEET_ON_GROUND) -> -0.05f
+                    megaman.pushPose == MegamanPushPose.BRACE && megaman.currentLook.shootKey == null -> -0.0625f
                     else -> 0f
                 }
 

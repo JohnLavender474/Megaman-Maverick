@@ -393,6 +393,7 @@ object ConstKeys {
     const val EVENT = "event"
     const val SPAWN_TYPE = "spawn_type"
     const val SPAWNERS = "spawners"
+    const val LOAD_RUNNABLES = "load_runnables"
     const val READY = "ready"
     const val TYPE = "type"
     const val COLLECTION = "collection"
@@ -455,6 +456,18 @@ object ConstKeys {
     const val CONTACT_WATER = "contact_water"
     const val SPRITE_WIDTH = "sprite_width"
     const val SPRITE_HEIGHT = "sprite_height"
+    const val PHASE = "phase"
+    const val CALM = "calm"
+    const val TELEGRAPH = "telegraph"
+    const val GUST = "gust"
+    const val PUSH = "push"
+    const val STORM_COVER = "storm_cover"
+    const val STORM_SHELTER = "storm_shelter"
+    const val STORM = "storm"
+    const val ALWAYS = "always"
+    const val LIFT = "lift"
+    const val THROW = "throw"
+    const val SHELTER = "shelter"
 }
 
 object ConstFuncs {

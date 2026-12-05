@@ -3,7 +3,7 @@
 ## Run
 
 - Run with a time limit: `timeout 900 ./gradlew core:test --console=plain`. An `OutOfMemoryError` can kill the Kotest thread, and the run then hangs with no output. A full run takes 5 to 9 minutes on the owner's laptop (2026-12-01).
-- `--tests` filters find no Kotest tests here. Run the full task, and read the results in `core/build/test-results/test/*.xml`.
+- On a branch with a pull request, CI runs the full suite on each push; do not run it locally as well (`docs/ways-of-working/git.md`). A local run is of the target specs only: `--tests 'full.package.ClassName'` (a `*Name` pattern finds no Kotest tests). Read the results in `core/build/test-results/test/*.xml`.
 
 ## Do not
 

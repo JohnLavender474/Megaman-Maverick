@@ -12,5 +12,6 @@ enum class MegaLockReason(override val index: Int) : LockReason {
     SPIDER_WEB(6),
     VIEW_EDGE(7),
     LADDER(8),
-    BOSS_GRAB(9)
+    BOSS_GRAB(9),
+    SAND_TORNADO(10)
 }

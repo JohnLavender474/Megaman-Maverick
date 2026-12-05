@@ -1,7 +1,7 @@
 Megaman_v3_FIRE.png
-size: 1000, 440
+size: 498, 834
 format: RGBA8888
-filter: Nearest,Nearest
+filter: Nearest, Nearest
 repeat: none
 airdash
   rotate: false
@@ -12,14 +12,14 @@ airdash
   index: -1
 airdash_charge_full
   rotate: false
-  xy: 201, 51
+  xy: 445, 151
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 airdash_charge_half
   rotate: false
-  xy: 51, 149
+  xy: 1, 543
   size: 48, 144
   orig: 48, 144
   offset: 0, 0
@@ -38,408 +38,429 @@ beam
   orig: 48, 48
   offset: 0, 0
   index: -1
-cartin
-  rotate: false
-  xy: 251, 51
-  size: 48, 96
-  orig: 48, 96
-  offset: 0, 0
-  index: -1
-cartin_charge_full
-  rotate: false
-  xy: 301, 51
-  size: 48, 96
-  orig: 48, 96
-  offset: 0, 0
-  index: -1
-cartin_charge_half
-  rotate: false
-  xy: 151, 295
-  size: 96, 144
-  orig: 96, 144
-  offset: 0, 0
-  index: -1
-cartin_damaged
-  rotate: false
-  xy: 249, 295
-  size: 96, 144
-  orig: 96, 144
-  offset: 0, 0
-  index: -1
-cartin_jump
+brace
   rotate: false
   xy: 151, 1
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
-cartin_jump_charge_full
-  rotate: false
-  xy: 351, 51
-  size: 48, 96
-  orig: 48, 96
-  offset: 0, 0
-  index: -1
-cartin_jump_charge_half
-  rotate: false
-  xy: 101, 149
-  size: 48, 144
-  orig: 48, 144
-  offset: 0, 0
-  index: -1
-cartin_jump_shoot
+brace_shoot
   rotate: false
   xy: 201, 1
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
-cartin_shoot
+cartin
   rotate: false
-  xy: 401, 51
+  xy: 1, 249
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
-climb
+cartin_charge_full
   rotate: false
-  xy: 451, 51
+  xy: 51, 249
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
-climb_charge_full
+cartin_charge_half
   rotate: false
-  xy: 151, 149
-  size: 96, 96
-  orig: 96, 96
-  offset: 0, 0
-  index: -1
-climb_charge_half
-  rotate: false
-  xy: 347, 295
+  xy: 51, 543
   size: 96, 144
   orig: 96, 144
   offset: 0, 0
   index: -1
-climb_finish
+cartin_damaged
+  rotate: false
+  xy: 149, 543
+  size: 96, 144
+  orig: 96, 144
+  offset: 0, 0
+  index: -1
+cartin_jump
   rotate: false
   xy: 251, 1
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
-climb_finish_charge_full
+cartin_jump_charge_full
   rotate: false
-  xy: 501, 51
+  xy: 101, 249
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
-climb_finish_charge_half
+cartin_jump_charge_half
   rotate: false
-  xy: 249, 149
+  xy: 247, 543
   size: 48, 144
   orig: 48, 144
   offset: 0, 0
   index: -1
-climb_still
+cartin_jump_shoot
   rotate: false
   xy: 301, 1
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
-climb_still_charge_full
+cartin_shoot
   rotate: false
-  xy: 551, 51
+  xy: 151, 249
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
-climb_still_charge_half
+climb
   rotate: false
-  xy: 299, 149
-  size: 48, 144
-  orig: 48, 144
+  xy: 201, 249
+  size: 48, 96
+  orig: 48, 96
   offset: 0, 0
   index: -1
-climb_still_shoot
+climb_charge_full
+  rotate: false
+  xy: 251, 249
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: -1
+climb_charge_half
+  rotate: false
+  xy: 297, 543
+  size: 96, 144
+  orig: 96, 144
+  offset: 0, 0
+  index: -1
+climb_finish
   rotate: false
   xy: 351, 1
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
-crouch
+climb_finish_charge_full
+  rotate: false
+  xy: 349, 249
+  size: 48, 96
+  orig: 48, 96
+  offset: 0, 0
+  index: -1
+climb_finish_charge_half
+  rotate: false
+  xy: 395, 543
+  size: 48, 144
+  orig: 48, 144
+  offset: 0, 0
+  index: -1
+climb_still
   rotate: false
   xy: 401, 1
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
-crouch_charge_full
+climb_still_charge_full
   rotate: false
-  xy: 601, 51
+  xy: 399, 249
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
-crouch_charge_half
+climb_still_charge_half
   rotate: false
-  xy: 349, 149
+  xy: 445, 543
   size: 48, 144
   orig: 48, 144
   offset: 0, 0
   index: -1
-crouch_shoot
-  rotate: false
-  xy: 451, 1
-  size: 48, 48
-  orig: 48, 48
-  offset: 0, 0
-  index: -1
-damaged
-  rotate: false
-  xy: 399, 149
-  size: 48, 144
-  orig: 48, 144
-  offset: 0, 0
-  index: -1
-frozen
-  rotate: false
-  xy: 501, 1
-  size: 48, 48
-  orig: 48, 48
-  offset: 0, 0
-  index: -1
-frozen_push
-  rotate: false
-  xy: 449, 149
-  size: 96, 96
-  orig: 96, 96
-  offset: 0, 0
-  index: -1
-groundslide
-  rotate: false
-  xy: 551, 1
-  size: 48, 48
-  orig: 48, 48
-  offset: 0, 0
-  index: -1
-groundslide_charge_full
-  rotate: false
-  xy: 651, 51
-  size: 48, 96
-  orig: 48, 96
-  offset: 0, 0
-  index: -1
-groundslide_charge_half
-  rotate: false
-  xy: 547, 149
-  size: 48, 144
-  orig: 48, 144
-  offset: 0, 0
-  index: -1
-groundslide_shoot
-  rotate: false
-  xy: 601, 1
-  size: 48, 48
-  orig: 48, 48
-  offset: 0, 0
-  index: -1
-jump
-  rotate: false
-  xy: 651, 1
-  size: 48, 48
-  orig: 48, 48
-  offset: 0, 0
-  index: -1
-jump_charge_full
-  rotate: false
-  xy: 701, 51
-  size: 48, 96
-  orig: 48, 96
-  offset: 0, 0
-  index: -1
-jump_charge_half
-  rotate: false
-  xy: 597, 149
-  size: 48, 144
-  orig: 48, 144
-  offset: 0, 0
-  index: -1
-jump_shoot
-  rotate: false
-  xy: 701, 1
-  size: 48, 48
-  orig: 48, 48
-  offset: 0, 0
-  index: -1
-run
-  rotate: false
-  xy: 647, 149
-  size: 96, 96
-  orig: 96, 96
-  offset: 0, 0
-  index: -1
-run_charge_full
-  rotate: false
-  xy: 445, 295
-  size: 192, 96
-  orig: 192, 96
-  offset: 0, 0
-  index: -1
-run_charge_half
-  rotate: false
-  xy: 745, 149
-  size: 96, 96
-  orig: 96, 96
-  offset: 0, 0
-  index: -1
-run_shoot
-  rotate: false
-  xy: 843, 149
-  size: 96, 96
-  orig: 96, 96
-  offset: 0, 0
-  index: -1
-run_trans
-  rotate: false
-  xy: 751, 1
-  size: 48, 48
-  orig: 48, 48
-  offset: 0, 0
-  index: -1
-run_trans_shoot
-  rotate: false
-  xy: 801, 1
-  size: 48, 48
-  orig: 48, 48
-  offset: 0, 0
-  index: -1
-slip
-  rotate: false
-  xy: 851, 1
-  size: 48, 48
-  orig: 48, 48
-  offset: 0, 0
-  index: -1
-slip_charge_full
-  rotate: false
-  xy: 751, 51
-  size: 48, 96
-  orig: 48, 96
-  offset: 0, 0
-  index: -1
-slip_charge_half
-  rotate: false
-  xy: 941, 149
-  size: 48, 144
-  orig: 48, 144
-  offset: 0, 0
-  index: -1
-slip_shoot
-  rotate: false
-  xy: 901, 1
-  size: 48, 48
-  orig: 48, 48
-  offset: 0, 0
-  index: -1
-spawn
-  rotate: false
-  xy: 639, 295
-  size: 336, 48
-  orig: 336, 48
-  offset: 0, 0
-  index: -1
-stand
-  rotate: false
-  xy: 801, 51
-  size: 48, 96
-  orig: 48, 96
-  offset: 0, 0
-  index: -1
-stand_charge_full
-  rotate: false
-  xy: 851, 51
-  size: 48, 96
-  orig: 48, 96
-  offset: 0, 0
-  index: -1
-stand_charge_half
-  rotate: false
-  xy: 1, 295
-  size: 48, 144
-  orig: 48, 144
-  offset: 0, 0
-  index: -1
-stand_shoot
-  rotate: false
-  xy: 951, 1
-  size: 48, 48
-  orig: 48, 48
-  offset: 0, 0
-  index: -1
-stunned
-  rotate: false
-  xy: 901, 51
-  size: 48, 96
-  orig: 48, 96
-  offset: 0, 0
-  index: -1
-swim
+climb_still_shoot
   rotate: false
   xy: 1, 51
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
-swim_charge_full
-  rotate: false
-  xy: 951, 51
-  size: 48, 96
-  orig: 48, 96
-  offset: 0, 0
-  index: -1
-swim_charge_half
-  rotate: false
-  xy: 51, 295
-  size: 48, 144
-  orig: 48, 144
-  offset: 0, 0
-  index: -1
-swim_shoot
+crouch
   rotate: false
   xy: 51, 51
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
-wallslide
+crouch_charge_full
+  rotate: false
+  xy: 449, 249
+  size: 48, 96
+  orig: 48, 96
+  offset: 0, 0
+  index: -1
+crouch_charge_half
+  rotate: false
+  xy: 1, 689
+  size: 48, 144
+  orig: 48, 144
+  offset: 0, 0
+  index: -1
+crouch_shoot
   rotate: false
   xy: 101, 51
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
+damaged
+  rotate: false
+  xy: 51, 689
+  size: 48, 144
+  orig: 48, 144
+  offset: 0, 0
+  index: -1
+frozen
+  rotate: false
+  xy: 151, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: -1
+frozen_push
+  rotate: false
+  xy: 1, 347
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: -1
+groundslide
+  rotate: false
+  xy: 201, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: -1
+groundslide_charge_full
+  rotate: false
+  xy: 99, 347
+  size: 48, 96
+  orig: 48, 96
+  offset: 0, 0
+  index: -1
+groundslide_charge_half
+  rotate: false
+  xy: 101, 689
+  size: 48, 144
+  orig: 48, 144
+  offset: 0, 0
+  index: -1
+groundslide_shoot
+  rotate: false
+  xy: 251, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: -1
+jump
+  rotate: false
+  xy: 301, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: -1
+jump_charge_full
+  rotate: false
+  xy: 149, 347
+  size: 48, 96
+  orig: 48, 96
+  offset: 0, 0
+  index: -1
+jump_charge_half
+  rotate: false
+  xy: 151, 689
+  size: 48, 144
+  orig: 48, 144
+  offset: 0, 0
+  index: -1
+jump_shoot
+  rotate: false
+  xy: 351, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: -1
+run
+  rotate: false
+  xy: 199, 347
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: -1
+run_charge_full
+  rotate: false
+  xy: 297, 347
+  size: 192, 96
+  orig: 192, 96
+  offset: 0, 0
+  index: -1
+run_charge_half
+  rotate: false
+  xy: 1, 445
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: -1
+run_shoot
+  rotate: false
+  xy: 99, 445
+  size: 96, 96
+  orig: 96, 96
+  offset: 0, 0
+  index: -1
+run_trans
+  rotate: false
+  xy: 401, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: -1
+run_trans_shoot
+  rotate: false
+  xy: 1, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: -1
+slip
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: -1
+slip_charge_full
+  rotate: false
+  xy: 197, 445
+  size: 48, 96
+  orig: 48, 96
+  offset: 0, 0
+  index: -1
+slip_charge_half
+  rotate: false
+  xy: 201, 689
+  size: 48, 144
+  orig: 48, 144
+  offset: 0, 0
+  index: -1
+slip_shoot
+  rotate: false
+  xy: 101, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: -1
+spawn
+  rotate: false
+  xy: 151, 101
+  size: 336, 48
+  orig: 336, 48
+  offset: 0, 0
+  index: -1
+spin
+  rotate: false
+  xy: 1, 151
+  size: 192, 48
+  orig: 192, 48
+  offset: 0, 0
+  index: -1
+stand
+  rotate: false
+  xy: 247, 445
+  size: 48, 96
+  orig: 48, 96
+  offset: 0, 0
+  index: -1
+stand_charge_full
+  rotate: false
+  xy: 297, 445
+  size: 48, 96
+  orig: 48, 96
+  offset: 0, 0
+  index: -1
+stand_charge_half
+  rotate: false
+  xy: 251, 689
+  size: 48, 144
+  orig: 48, 144
+  offset: 0, 0
+  index: -1
+stand_shoot
+  rotate: false
+  xy: 195, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: -1
+stunned
+  rotate: false
+  xy: 347, 445
+  size: 48, 96
+  orig: 48, 96
+  offset: 0, 0
+  index: -1
+swim
+  rotate: false
+  xy: 245, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: -1
+swim_charge_full
+  rotate: false
+  xy: 397, 445
+  size: 48, 96
+  orig: 48, 96
+  offset: 0, 0
+  index: -1
+swim_charge_half
+  rotate: false
+  xy: 301, 689
+  size: 48, 144
+  orig: 48, 144
+  offset: 0, 0
+  index: -1
+swim_shoot
+  rotate: false
+  xy: 295, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: -1
+wallslide
+  rotate: false
+  xy: 345, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: -1
 wallslide_charge_full
   rotate: false
-  xy: 1, 149
+  xy: 447, 445
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 wallslide_charge_half
   rotate: false
-  xy: 101, 295
+  xy: 351, 689
   size: 48, 144
   orig: 48, 144
   offset: 0, 0
   index: -1
 wallslide_shoot
   rotate: false
-  xy: 151, 51
+  xy: 395, 151
   size: 48, 48
   orig: 48, 48
   offset: 0, 0

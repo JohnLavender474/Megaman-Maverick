@@ -71,11 +71,10 @@ or before you write play checks or hand over a play test.
   deletes the line. The merge rules do not change: a branch still merges only with every check passed. (Owner, 2026-11-14, branch `077a`: waiting for test rewrites at each
   boss change was too slow.)
 
-- **No JAR build during a play test round.** After the play checks are handed over, a fix runs only the unit tests
-  (`engine:test`, `core:test`), and only when the owner says no game runs from the
-  worktree. Do not run a jar task (`lwjgl3:jar`):
-  the owner's next launch compiles the change. The full automated checks run once, when the round closes. (Owner,
-  2026-11-14, branch `024a`: the play test already covers the JAR build.)
+- **No JAR build during a play test round.** After the play checks are handed over, push each fix and let CI run
+  the tests (`git.md`, "CI runs the test suite of a pushed branch"); run no local Gradle task in the worktree, and
+  no jar task (`lwjgl3:jar`): the owner's next launch compiles the change. The full automated checks run once, when
+  the round closes. (Owner, 2026-11-14, branch `024a`: the play test already covers the JAR build.)
 
 - **A play check's `--room` names a room with a player spawn.** `--room` needs a `player` layer spawn inside that
   room, and the launch fails if it has none (most boss and mini-boss rooms have none). Before you hand over a launch

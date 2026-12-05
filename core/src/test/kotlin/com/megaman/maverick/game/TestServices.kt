@@ -25,6 +25,7 @@ import com.megaman.maverick.game.state.GameSettings
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.state.Performance
 import com.megaman.maverick.game.state.SessionRules
+import com.megaman.maverick.game.weather.StormLayers
 import io.mockk.mockk
 import java.util.Random
 
@@ -46,7 +47,8 @@ fun testServices(
     cameraController: CameraController = CameraController(OrthographicCamera()),
     rules: SessionRules = GameMode.SINGLE.rules,
     random: GameRandom = SeededRandom(Random(1L)),
-    entityClassResolver: EntityClassResolver = EntityClassResolver()
+    entityClassResolver: EntityClassResolver = EntityClassResolver(),
+    stormLayers: StormLayers = StormLayers()
 ) = MegaServices(
     engine,
     events,
@@ -65,5 +67,7 @@ fun testServices(
     cameraController,
     rules,
     random,
-    entityClassResolver
+    entityClassResolver,
+    diagnostics = null,
+    stormLayers = stormLayers
 )
