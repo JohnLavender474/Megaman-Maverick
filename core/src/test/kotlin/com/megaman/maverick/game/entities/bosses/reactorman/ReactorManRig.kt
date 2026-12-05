@@ -11,6 +11,7 @@ import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.AnimationsSystem
 import com.maverick.game.engine.animations.Animator
+import com.maverick.game.engine.audio.AudioComponent
 import com.maverick.game.engine.common.UtilMethods
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.objects.Properties
@@ -30,6 +31,7 @@ import com.maverick.game.engine.world.body.BodyComponent
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
@@ -110,7 +112,7 @@ internal class ReactorManRig {
     private val animations = AnimationsSystem()
     private val points = PointsSystem()
     private val engine = mockk<GameEngine>(relaxed = true)
-    private val audio = mockk<MegaAudioManager>(relaxed = true)
+    val audio = mockk<MegaAudioManager>(relaxed = true)
     private val assets = mockk<AssetManager>(relaxed = true)
     private val atlas = mockk<TextureAtlas>()
     private val texture = mockk<Texture>(relaxed = true)
@@ -311,6 +313,9 @@ internal class ReactorManRig {
         }
         return frames
     }
+
+    fun sounds(sound: SoundAsset) =
+        boss.getComponent(AudioComponent::class)!!.playSoundRequests.count { it.source == sound }
 
     fun balls() = spawned.filterIsInstance<ReactorManProjectile>()
 

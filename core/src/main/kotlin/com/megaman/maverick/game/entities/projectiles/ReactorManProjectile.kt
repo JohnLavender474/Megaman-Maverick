@@ -305,6 +305,7 @@ class ReactorManProjectile(services: MegaServices) : AbstractProjectile(services
 
     private fun chainSplit() {
         chainSplitArmed = false
+        services.audio.playSound(SoundAsset.REACTOR_SPLIT_SOUND, false)
 
         val explosion = MegaEntityFactory.fetch(ReactorExplosion::class)!!
         explosion.spawn(props(ConstKeys.OWNER pairTo owner, ConstKeys.POSITION pairTo body.getCenter()))

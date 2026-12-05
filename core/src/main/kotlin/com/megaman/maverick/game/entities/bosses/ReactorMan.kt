@@ -43,6 +43,7 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
+import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.damage.dmgNeg
 import com.megaman.maverick.game.drawables.ui.BossBitsBar
@@ -275,10 +276,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                 return@update
             }
 
-            if (phaseFlashPending && currentState == ReactorManState.STAND) {
-                phaseFlashPending = false
-                phaseFlashTimer.reset()
-            }
+            if (phaseFlashPending && currentState == ReactorManState.STAND) startPhaseFlash()
             if (currentState == ReactorManState.STAND && !phaseFlashTimer.isFinished()) phaseFlashTimer.update(delta)
 
             currentStateTimer?.let {
@@ -628,10 +626,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             ReactorManState.STAND -> {
                 phase2Move = null
                 slamJump = false
-                if (phaseFlashPending) {
-                    phaseFlashPending = false
-                    phaseFlashTimer.reset()
-                }
+                if (phaseFlashPending) startPhaseFlash()
                 val duration = UtilMethods.interpolate(
                     ReactorManTuning.STAND_MIN_DUR, ReactorManTuning.STAND_MAX_DUR, getHealthRatio()
                 )
@@ -864,6 +859,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         )
 
         projectiles.add(projectile)
+        requestToPlaySound(SoundAsset.REACTOR_CHARGE_SOUND, false, false)
 
         GameLogger.debug(
             TAG,
@@ -887,6 +883,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         projectile.body.physics.velocity.set(trajectory)
         projectile.body.physics.gravityOn = true
         projectile.active = true
+        requestToPlaySound(SoundAsset.REACTOR_THROW_SOUND, false)
 
         if (healthPhase == 2 && currentState == ReactorManState.STAND_THROW) {
             val tuning = ReactorManTuning.of(services.gameState.hardMode)
@@ -918,6 +915,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         }
 
         projectiles.clear()
+        requestToPlaySound(SoundAsset.REACTOR_THROW_SOUND, false)
     }
 
     private fun shouldStartRunning() = cyclesSinceRun >= ReactorManTuning.CYCLES_BEFORE_RUN &&
@@ -937,6 +935,12 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
     private fun onChangeFacing(current: Facing, previous: Facing?) {
         GameLogger.debug(TAG, "onChangeFacing(): current=$current, previous=$previous, state=$currentState")
         otherTimers[CHANGE_FACING_DELAY_KEY].reset()
+    }
+
+    private fun startPhaseFlash() {
+        phaseFlashPending = false
+        phaseFlashTimer.reset()
+        requestToPlaySound(SoundAsset.REACTOR_PHASE_2_SOUND, false)
     }
 
     private fun startCoreOrbit() {
@@ -959,6 +963,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             )
             orbitBalls.add(ball)
         }
+        requestToPlaySound(SoundAsset.REACTOR_ORBIT_HUM_SOUND, false)
     }
 
     private fun isCoreOrbitFiring() = stateTimers[ReactorManState.CORE_ORBIT].time >= ReactorManTuning.ORBIT_DUR
@@ -997,9 +1002,12 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             .scl(ReactorManTuning.ORBIT_FIRE_SPEED * ConstVals.PPM)
         ball.body.physics.velocity.set(trajectory)
         ball.active = true
+        requestToPlaySound(SoundAsset.REACTOR_ORBIT_FIRE_SOUND, false)
     }
 
     private fun slamLand() {
+        requestToPlaySound(SoundAsset.REACTOR_SLAM_SOUND, false)
+        requestToPlaySound(SoundAsset.REACTOR_SHOCKWAVE_SOUND, false)
         val speed = ReactorManTuning.of(services.gameState.hardMode).shockwaveSpeed * ConstVals.PPM
         for (side in 0 until 2) {
             val direction = if (side == 0) -1f else 1f
