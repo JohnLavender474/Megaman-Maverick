@@ -584,6 +584,20 @@ ReactorMan/jump_throw_two
   orig: 48, 144
   offset: 0, 0
   index: -1
+ReactorMan/orbit_charge
+  rotate: false
+  xy: 732, 52
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: -1
+ReactorMan/orbit_fire
+  rotate: false
+  xy: 782, 52
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: -1
 ReactorMan/phase_flash
   rotate: false
   xy: 950, 168
@@ -600,7 +614,7 @@ ReactorMan/run
   index: -1
 ReactorMan/stand
   rotate: false
-  xy: 732, 52
+  xy: 832, 52
   size: 144, 48
   orig: 144, 48
   offset: 0, 0

@@ -6,7 +6,9 @@ class ReactorManTuning(
     val gigaBeamDelayMin: Float,
     val gigaBeamDelayMax: Float,
     val chainSplitCount: Int,
-    val chainSplitSpreadDeg: Float
+    val chainSplitSpreadDeg: Float,
+    val orbitBallCount: Int,
+    val orbitFireInterval: Float
 ) {
 
     companion object {
@@ -48,6 +50,11 @@ class ReactorManTuning(
         const val PHASE_FLASH_DUR = 0.64f
         const val CHAIN_SPLIT_DELAY = 0.4f
         const val CHAIN_SPLIT_SPEED = 9f
+        const val ORBIT_DUR = 1f
+        const val ORBIT_END_DUR = 0.3f
+        const val ORBIT_RADIUS = 1.5f
+        const val ORBIT_SPEED_DEG = 360f
+        const val ORBIT_FIRE_SPEED = 10f
         const val ART_CELL_SIZE = 48
         const val CHARGE_HOLD_X = 33
         const val CHARGE_HOLD_Y = 12
@@ -83,10 +90,12 @@ class ReactorManTuning(
         )
 
         val NORMAL = ReactorManTuning(
-            gigaBeamDelayMin = 0.5f, gigaBeamDelayMax = 0.75f, chainSplitCount = 3, chainSplitSpreadDeg = 20f
+            gigaBeamDelayMin = 0.5f, gigaBeamDelayMax = 0.75f, chainSplitCount = 3, chainSplitSpreadDeg = 20f,
+            orbitBallCount = 3, orbitFireInterval = 0.3f
         )
         val HARD = ReactorManTuning(
-            gigaBeamDelayMin = 0.45f, gigaBeamDelayMax = 0.65f, chainSplitCount = 5, chainSplitSpreadDeg = 15f
+            gigaBeamDelayMin = 0.45f, gigaBeamDelayMax = 0.65f, chainSplitCount = 5, chainSplitSpreadDeg = 15f,
+            orbitBallCount = 4, orbitFireInterval = 0.25f
         )
 
         fun of(hardMode: Boolean) = if (hardMode) HARD else NORMAL

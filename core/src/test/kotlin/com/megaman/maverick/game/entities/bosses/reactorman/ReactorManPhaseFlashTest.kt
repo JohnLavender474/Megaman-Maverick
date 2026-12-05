@@ -54,7 +54,7 @@ class ReactorManPhaseFlashTest : DescribeSpec({
             val runs = runs(frames)
             withClue("runs=$runs") {
                 runs.count { it.first == "phase_flash" } shouldBe 1
-                runs.count { it.first == "stand_throw_two" } shouldBe 1
+                runs.count { it.first == "orbit_charge" } shouldBe 1
                 val flash = runs.indexOfFirst { it.first == "phase_flash" }
                 runs.drop(flash + 1).count { it.first == "jump_throw_short" } shouldNotBe 0
             }
