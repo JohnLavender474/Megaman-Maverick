@@ -152,12 +152,14 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         get() = wind.value * push
     val timeInPhase: Float
         get() = cycle.timeInPhase
-    val gustDuration: Float
-        get() = cycle.gust
     val skyStep: StormSkyStep
         get() = lookTime.skyStep
     val inGustTail: Boolean
         get() = cycle.phase == StormPhase.CALM && lookTime.visible
+    val stormVisible: Boolean
+        get() = lookTime.visible
+    val stormTailTimeLeft: Float
+        get() = if (inGustTail) StormLookTime.TAIL_DURATION - lookTime.tailTime else 0f
 
     private var wind = Facing.LEFT
     private var push = 0f
@@ -243,8 +245,13 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
             )
         }
         push = spawnProps.getOrDefault(ConstKeys.PUSH, STORM_PUSH_SPEED, Float::class) * ConstVals.PPM
+        val calm = spawnProps.getOrDefault(ConstKeys.CALM, CALM_DURATION, Float::class)
+        if (calm < StormLookTime.TAIL_DURATION) throw IllegalArgumentException(
+            "$TAG (id=$mapObjectId) has ${ConstKeys.CALM}=$calm. Set it to ${StormLookTime.TAIL_DURATION} or more, " +
+                "so that the dust of a gust clears before the next telegraph."
+        )
         cycle.reset(
-            calm = spawnProps.getOrDefault(ConstKeys.CALM, CALM_DURATION, Float::class),
+            calm = calm,
             telegraph = spawnProps.getOrDefault(ConstKeys.TELEGRAPH, TELEGRAPH_DURATION, Float::class),
             gust = spawnProps.getOrDefault(ConstKeys.GUST, GUST_DURATION, Float::class),
             offset = spawnProps.getOrDefault(ConstKeys.PHASE, 0f, Float::class)
@@ -273,7 +280,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     private fun pushVelocityX(body: IBody): Float {
         val phaseScale = when (cycle.phase) {
             StormPhase.CALM -> return 0f
-            StormPhase.TELEGRAPH -> TELEGRAPH_PUSH_SCALE
+            StormPhase.TELEGRAPH -> if (lookTime.visible) TELEGRAPH_PUSH_SCALE else return 0f
             StormPhase.GUST ->
                 TELEGRAPH_PUSH_SCALE + (1f - TELEGRAPH_PUSH_SCALE) * min(cycle.timeInPhase / RAMP_DURATION, 1f)
         }

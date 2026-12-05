@@ -1,5 +1,7 @@
 package com.megaman.maverick.game.weather
 
+import kotlin.math.max
+
 class StormLookTime {
 
     companion object {
@@ -31,8 +33,6 @@ class StormLookTime {
         skyStep = StormSkyStep.CALM
     }
 
-    // TODO: a calm shorter than TAIL_DURATION cuts the tail of the last gust at the next telegraph; no storm room has
-    //  one (item 078i, #480)
     fun update(phase: StormPhase, timeInPhase: Float, telegraph: Float, gust: Float) {
         when {
             phase == StormPhase.TELEGRAPH -> {
@@ -41,8 +41,13 @@ class StormLookTime {
                 tailTime = -1f
                 motionTime = frontTime
                 visible = frontTime > 0f
-                skyStep = if (timeInPhase < telegraph * SKY_STEP_2_AT_TELEGRAPH_PART) StormSkyStep.STORM_1
-                else StormSkyStep.STORM_2
+                val visibleStart = max(0f, telegraph - ART_TELEGRAPH)
+                val step2At = visibleStart + (telegraph - visibleStart) * SKY_STEP_2_AT_TELEGRAPH_PART
+                skyStep = when {
+                    timeInPhase < visibleStart -> StormSkyStep.CALM
+                    timeInPhase < step2At -> StormSkyStep.STORM_1
+                    else -> StormSkyStep.STORM_2
+                }
             }
             phase == StormPhase.GUST -> {
                 gustSeen = true

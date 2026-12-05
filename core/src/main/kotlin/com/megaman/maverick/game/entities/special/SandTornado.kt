@@ -74,7 +74,6 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         private const val THROW_Y_KEY = "${ConstKeys.THROW}_${ConstKeys.Y}"
         private const val MIN_X_KEY = "${ConstKeys.MIN}_${ConstKeys.X}"
         private const val MAX_X_KEY = "${ConstKeys.MAX}_${ConstKeys.X}"
-        const val CALM_FORMING_LEAD = 1.0f
         const val BACK_LAYER = "back"
         const val FRONT_LAYER = "front"
         const val PUFF = "puff"
@@ -139,15 +138,15 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         }
     }
 
-    private enum class SandTornadoMode { ALWAYS, CALM, GUST }
+    private enum class SandTornadoMode { GUST, STORM }
 
     override val eventKeyMask: ObjectSet<Any> = objectSetOf(EventType.STORM_PHASE)
 
     private val column = GameRectangle()
-    private var mode = SandTornadoMode.ALWAYS
-    private var stormId: Int? = null
+    private var mode = SandTornadoMode.GUST
+    private var stormId = 0
     private var zone: SandstormZone? = null
-    private var phase: StormPhase? = null
+    private var lifeKnown = false
     private var active = false
     private val collapseTimer = Timer(COLLAPSE_DELAY)
     val look = SandTornadoLook()
@@ -227,8 +226,8 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
             regrabTimers[i].setToEnd()
         }
         zone = null
-        phase = null
-        active = mode == SandTornadoMode.ALWAYS
+        lifeKnown = false
+        active = false
         collapseTimer.setToEnd()
         look.reset((column.getHeight() / ConstVals.PPM).roundToInt())
         puffTime = Float.MAX_VALUE
@@ -248,9 +247,7 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
     override fun onEvent(event: Event) {
         if (event.key != EventType.STORM_PHASE) return
         val eventZone = event.getProperty(ConstKeys.ENTITY, SandstormZone::class)!!
-        if (stormId == null || eventZone.mapObjectId != stormId) return
-        zone = eventZone
-        onPhase(event.getProperty(ConstKeys.PHASE, StormPhase::class)!!)
+        if (eventZone.mapObjectId == stormId) zone = eventZone
     }
 
     fun holdsBody(body: IBody): Boolean {
@@ -261,30 +258,25 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
     private fun readMode(spawnProps: Properties): SandTornadoMode {
         val value = spawnProps.get(ConstKeys.MODE)
         return when (value) {
-            ConstKeys.ALWAYS -> SandTornadoMode.ALWAYS
-            ConstKeys.CALM -> SandTornadoMode.CALM
             ConstKeys.GUST -> SandTornadoMode.GUST
+            ConstKeys.STORM -> SandTornadoMode.STORM
             else -> throw IllegalArgumentException(
-                "$TAG (id=$mapObjectId) has ${ConstKeys.MODE}=$value. Set it to ${ConstKeys.ALWAYS}, " +
-                    "${ConstKeys.CALM} or ${ConstKeys.GUST}."
+                "$TAG (id=$mapObjectId) has ${ConstKeys.MODE}=$value. Set it to ${ConstKeys.GUST} (active in the " +
+                    "gust) or ${ConstKeys.STORM} (active from the gust until the dust clears)."
             )
         }
     }
 
-    private fun readStormId(spawnProps: Properties): Int? {
-        val storm = spawnProps.get(ConstKeys.STORM)
-        if (storm == null) {
-            if (mode == SandTornadoMode.ALWAYS) return null
-            throw IllegalArgumentException(
-                "$TAG (id=$mapObjectId) has ${ConstKeys.MODE}=${mode.name.lowercase()} but no ${ConstKeys.STORM}. " +
-                    "Add an object property ${ConstKeys.STORM} that refers to its ${SandstormZone.TAG}."
-            )
-        }
+    private fun readStormId(spawnProps: Properties): Int {
+        val storm = spawnProps.get(ConstKeys.STORM) ?: throw IllegalArgumentException(
+            "$TAG (id=$mapObjectId) has no ${ConstKeys.STORM}. A tornado lives only in a storm: add an object " +
+                "property ${ConstKeys.STORM} that refers to its ${SandstormZone.TAG}."
+        )
         if (storm !is RectangleMapObject || storm.name != SandstormZone.TAG) throw IllegalArgumentException(
             "$TAG (id=$mapObjectId) has a ${ConstKeys.STORM} that is not a ${SandstormZone.TAG} rectangle. " +
                 "Point ${ConstKeys.STORM} at the ${SandstormZone.TAG} object of its room."
         )
-        return storm.properties.get(ConstKeys.ID, Int::class.java)
+        return storm.properties.get(ConstKeys.ID, Int::class.java)!!
     }
 
     private fun readPatrol(spawnProps: Properties) {
@@ -306,40 +298,38 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
     }
 
     private fun learnPhaseOfSpawnedZone() {
-        val id = stormId ?: return
-        val entities = MegaGameEntities.getOfId(id).orderedItems()
+        val entities = MegaGameEntities.getOfId(stormId).orderedItems()
         for (i in 0 until entities.size) {
             val entity = entities[i]
             if (entity !is SandstormZone) continue
             zone = entity
-            onPhase(entity.phase)
             return
         }
     }
 
-    private fun onPhase(next: StormPhase) {
-        val first = phase == null
-        if (next == phase) return
-        phase = next
-        if (mode == SandTornadoMode.ALWAYS) return
+    private fun isWanted(stormZone: SandstormZone) = when (mode) {
+        SandTornadoMode.GUST -> stormZone.phase == StormPhase.GUST
+        SandTornadoMode.STORM -> stormZone.phase == StormPhase.GUST || stormZone.stormTailTimeLeft > COLLAPSE_DELAY
+    }
 
-        val wanted = when (mode) {
-            SandTornadoMode.ALWAYS -> true
-            SandTornadoMode.CALM -> next != StormPhase.GUST
-            SandTornadoMode.GUST -> next == StormPhase.GUST
+    private fun updateLife() {
+        val stormZone = zone ?: return
+        val wanted = isWanted(stormZone)
+        if (!lifeKnown) {
+            lifeKnown = true
+            active = wanted
+            return
         }
-        when {
-            first || wanted -> {
-                if (!first && wanted && !active) look.startRise()
-                active = wanted
-                collapseTimer.setToEnd()
-            }
-            active && collapseTimer.isFinished() -> collapseTimer.reset()
-        }
+        if (wanted) {
+            if (!active) look.startRise()
+            active = true
+            collapseTimer.setToEnd()
+        } else if (active && collapseTimer.isFinished()) collapseTimer.reset()
     }
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
         if (services.levelState.roomTransition) return@UpdatablesComponent
+        updateLife()
         updateCollapse(delta)
         updatePatrol(delta)
         updateRiders(delta)
@@ -356,13 +346,8 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
 
     private fun isForming(): Boolean {
         if (active) return false
-        val stormZone = zone
-        return when (mode) {
-            SandTornadoMode.ALWAYS -> false
-            SandTornadoMode.GUST -> phase == StormPhase.TELEGRAPH
-            SandTornadoMode.CALM -> phase == StormPhase.GUST && stormZone != null &&
-                stormZone.gustDuration - stormZone.timeInPhase <= CALM_FORMING_LEAD
-        }
+        val stormZone = zone ?: return false
+        return stormZone.phase == StormPhase.TELEGRAPH && stormZone.stormVisible
     }
 
     private fun updateCollapse(delta: Float) {
@@ -378,7 +363,7 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         if (!patrols) return
         var velocityX = patrolSpeed * patrolDirection
         val pushingZone = zone
-        if (pushingZone != null && phase == StormPhase.GUST)
+        if (pushingZone != null && pushingZone.phase == StormPhase.GUST)
             velocityX += GUST_DRIFT_SCALAR * pushingZone.windVelocityX
         val x = (column.getX() + velocityX * delta).coerceIn(patrolMinX, patrolMaxX)
         if (x >= patrolMaxX) patrolDirection = -1f
@@ -394,7 +379,7 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
             if (flung[i]) landPuff(player, i)
             if (riding[i]) {
                 if (!players.isLive(player)) release(i) else ride(player, i)
-            } else if (active && regrabTimers[i].isFinished() && players.isLive(player) &&
+            } else if (active && collapseTimer.isFinished() && regrabTimers[i].isFinished() && players.isLive(player) &&
                 column.contains(player.body.getBounds(bodyBounds).getCenter(bodyCenter))
             ) catch(player, i)
         }

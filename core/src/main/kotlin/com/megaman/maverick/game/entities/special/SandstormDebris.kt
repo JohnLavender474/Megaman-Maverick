@@ -17,6 +17,7 @@ import com.megaman.maverick.game.weather.hasClearRun
 import com.megaman.maverick.game.weather.hop
 import com.megaman.maverick.game.weather.isPastDownwindEdge
 import com.megaman.maverick.game.weather.upwindEdgeX
+import kotlin.math.max
 import kotlin.math.min
 
 class SandstormDebris(
@@ -54,10 +55,11 @@ class SandstormDebris(
         const val CHIP_MAX_INTERVAL = 0.16f
         const val CHIP_SPAWN_TOP_PART = 0.15f
         const val CHIP_SPAWN_BOTTOM_PART = 0.85f
-        const val TUMBLEWEEDS_PER_GUST = 2
+        const val SECONDS_PER_TUMBLEWEED = 1.25f
+        const val TUMBLEWEED_WINDOW_START = 0.2f
+        const val TUMBLEWEED_WINDOW_END = 0.85f
         const val TUMBLEWEED_CLEAR_RUN_TILES = 6f
         const val QUARTER_TURN = 90f
-        private val TUMBLEWEED_WINDOWS = floatArrayOf(0.1f, 0.45f, 0.5f, 0.85f)
         private const val GROUND_SEARCH_TILES = 4f
     }
 
@@ -72,8 +74,10 @@ class SandstormDebris(
     private val tumbleweeds = DebrisPieces(TUMBLEWEED.capacity)
     private val puffs = DebrisPieces(PUFF.capacity)
 
-    private val weedStartTimes = FloatArray(TUMBLEWEEDS_PER_GUST)
+    private var weedsPerGust = 0
     private var weedsStarted = 0
+    private var nextWeedTime = 0f
+    private var gustDuration = 0f
     private var gusting = false
     private var gustTime = 0f
     private var nextChipTime = 0f
@@ -89,16 +93,24 @@ class SandstormDebris(
         tumbleweeds.clear()
         puffs.clear()
         gusting = false
-        weedsStarted = TUMBLEWEEDS_PER_GUST
+        weedsPerGust = 0
+        weedsStarted = 0
     }
 
     fun startGust(gustDuration: Float) {
         gusting = true
         gustTime = 0f
         nextChipTime = 0f
+        this.gustDuration = gustDuration
+        weedsPerGust = max(1, (gustDuration / SECONDS_PER_TUMBLEWEED).toInt())
         weedsStarted = 0
-        for (i in 0 until TUMBLEWEEDS_PER_GUST) weedStartTimes[i] =
-            random.nextFloat(TUMBLEWEED_WINDOWS[i * 2], TUMBLEWEED_WINDOWS[i * 2 + 1]) * gustDuration
+        nextWeedTime = weedStartTime(0)
+    }
+
+    private fun weedStartTime(slot: Int): Float {
+        val slotStart = slot.toFloat() / weedsPerGust
+        val window = random.nextFloat(TUMBLEWEED_WINDOW_START, TUMBLEWEED_WINDOW_END) / weedsPerGust
+        return (slotStart + window) * gustDuration
     }
 
     fun endGust() {
@@ -112,9 +124,10 @@ class SandstormDebris(
                 spawnChip(view)
                 nextChipTime += random.nextFloat(CHIP_MIN_INTERVAL, CHIP_MAX_INTERVAL)
             }
-            while (weedsStarted < TUMBLEWEEDS_PER_GUST && gustTime >= weedStartTimes[weedsStarted]) {
+            while (weedsStarted < weedsPerGust && gustTime >= nextWeedTime) {
                 spawnTumbleweed(view, groundHintY)
                 weedsStarted++
+                if (weedsStarted < weedsPerGust) nextWeedTime = weedStartTime(weedsStarted)
             }
         }
         updateChips(delta, view)

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="286" height="18" tilewidth="32" tileheight="32" infinite="0" nextlayerid="18" nextobjectid="131">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="286" height="18" tilewidth="32" tileheight="32" infinite="0" nextlayerid="18" nextobjectid="135">
  <tileset firstgid="1" source="../tsx/Tileset1.tsx"/>
  <tileset firstgid="1025" source="../tsx/desert_man_tileset.tsx"/>
  <layer id="10" name="tiles" width="286" height="18">
@@ -187,6 +187,7 @@
   <object id="61" name="SandstormZone" x="5024" y="32" width="1472" height="448">
    <properties>
     <property name="direction" value="left"/>
+    <property name="gust" type="float" value="6"/>
     <property name="spawn_room" value="tornado_modes"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
@@ -207,17 +208,23 @@
   </object>
   <object id="66" name="SandTornado" x="5216" y="224" width="64" height="192">
    <properties>
-    <property name="mode" value="always"/>
+    <property name="max_x" type="object" value="132"/>
+    <property name="min_x" type="object" value="131"/>
+    <property name="mode" value="storm"/>
     <property name="spawn_room" value="tornado_modes"/>
     <property name="spawn_type" value="spawn_room"/>
+    <property name="speed" type="float" value="1.5"/>
     <property name="storm" type="object" value="61"/>
    </properties>
   </object>
   <object id="67" name="SandTornado" x="5472" y="224" width="64" height="192">
    <properties>
-    <property name="mode" value="calm"/>
+    <property name="max_x" type="object" value="134"/>
+    <property name="min_x" type="object" value="133"/>
+    <property name="mode" value="storm"/>
     <property name="spawn_room" value="tornado_modes"/>
     <property name="spawn_type" value="spawn_room"/>
+    <property name="speed" type="float" value="2.5"/>
     <property name="storm" type="object" value="61"/>
    </properties>
   </object>
@@ -234,7 +241,7 @@
    <properties>
     <property name="max_x" type="object" value="70"/>
     <property name="min_x" type="object" value="69"/>
-    <property name="mode" value="always"/>
+    <property name="mode" value="storm"/>
     <property name="spawn_room" value="tornado_modes"/>
     <property name="spawn_type" value="spawn_room"/>
     <property name="speed" type="float" value="2"/>
@@ -245,6 +252,10 @@
  <objectgroup id="15" name="storm_points">
   <object id="69" name="min_x" x="6080" y="384" width="32" height="32"/>
   <object id="70" name="max_x" x="6336" y="384" width="32" height="32"/>
+  <object id="131" name="min_x" x="5152" y="384" width="32" height="32"/>
+  <object id="132" name="max_x" x="5344" y="384" width="32" height="32"/>
+  <object id="133" name="min_x" x="5440" y="384" width="32" height="32"/>
+  <object id="134" name="max_x" x="5664" y="384" width="32" height="32"/>
  </objectgroup>
  <objectgroup id="16" name="enemies">
   <object id="72" name="Met" x="7680" y="400" width="16" height="16">
