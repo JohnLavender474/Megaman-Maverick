@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="286" height="18" tilewidth="32" tileheight="32" infinite="0" nextlayerid="17" nextobjectid="78">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="286" height="18" tilewidth="32" tileheight="32" infinite="0" nextlayerid="18" nextobjectid="131">
  <tileset firstgid="1" source="../tsx/Tileset1.tsx"/>
  <tileset firstgid="1025" source="../tsx/desert_man_tileset.tsx"/>
  <layer id="10" name="tiles" width="286" height="18">
@@ -257,6 +257,273 @@
   <object id="75" name="Cactus" x="8448" y="384" width="32" height="32">
    <properties>
     <property name="big" type="bool" value="false"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="17" name="decorations">
+  <object id="78" name="SandstormDecor" x="1152" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_2x2_c"/>
+   </properties>
+  </object>
+  <object id="79" name="SandstormDecor" x="1152" y="352" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_2x2_a"/>
+   </properties>
+  </object>
+  <object id="80" name="SandstormDecor" x="1184" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_2x2_d"/>
+   </properties>
+  </object>
+  <object id="81" name="SandstormDecor" x="1280" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_end"/>
+   </properties>
+  </object>
+  <object id="82" name="SandstormDecor" x="1312" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_bloom"/>
+   </properties>
+  </object>
+  <object id="83" name="SandstormDecor" x="1344" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_face"/>
+   </properties>
+  </object>
+  <object id="84" name="SandstormDecor" x="1440" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_2x1_a"/>
+   </properties>
+  </object>
+  <object id="85" name="SandstormDecor" x="1472" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_2x1_b"/>
+   </properties>
+  </object>
+  <object id="86" name="SandstormDecor" x="1568" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_end"/>
+   </properties>
+  </object>
+  <object id="87" name="SandstormDecor" x="1600" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_bloom"/>
+   </properties>
+  </object>
+  <object id="88" name="SandstormDecor" x="1632" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_face"/>
+   </properties>
+  </object>
+  <object id="89" name="SandstormDecor" x="1728" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_2x2_c"/>
+   </properties>
+  </object>
+  <object id="90" name="SandstormDecor" x="1728" y="352" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_2x2_a"/>
+   </properties>
+  </object>
+  <object id="91" name="SandstormDecor" x="1760" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_2x2_d"/>
+   </properties>
+  </object>
+  <object id="92" name="SandstormDecor" x="1792" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_bud"/>
+   </properties>
+  </object>
+  <object id="93" name="SandstormDecor" x="1824" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_face"/>
+   </properties>
+  </object>
+  <object id="94" name="SandstormDecor" x="1856" y="352" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_bud"/>
+   </properties>
+  </object>
+  <object id="95" name="SandstormDecor" x="1920" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_2x1_a"/>
+   </properties>
+  </object>
+  <object id="96" name="SandstormDecor" x="2080" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_end"/>
+   </properties>
+  </object>
+  <object id="97" name="SandstormDecor" x="2112" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_bud"/>
+   </properties>
+  </object>
+  <object id="98" name="SandstormDecor" x="2144" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_face"/>
+   </properties>
+  </object>
+  <object id="99" name="SandstormDecor" x="2240" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_1x1"/>
+   </properties>
+  </object>
+  <object id="100" name="SandstormDecor" x="2336" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_end"/>
+   </properties>
+  </object>
+  <object id="101" name="SandstormDecor" x="2368" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_bloom"/>
+   </properties>
+  </object>
+  <object id="102" name="SandstormDecor" x="2400" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_face"/>
+   </properties>
+  </object>
+  <object id="103" name="SandstormDecor" x="2496" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_2x1_a"/>
+   </properties>
+  </object>
+  <object id="104" name="SandstormDecor" x="2528" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_2x1_b"/>
+   </properties>
+  </object>
+  <object id="105" name="SandstormDecor" x="2752" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_end"/>
+   </properties>
+  </object>
+  <object id="106" name="SandstormDecor" x="2784" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_bloom"/>
+   </properties>
+  </object>
+  <object id="107" name="SandstormDecor" x="2816" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_face"/>
+   </properties>
+  </object>
+  <object id="108" name="SandstormDecor" x="2912" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_2x1_a"/>
+   </properties>
+  </object>
+  <object id="109" name="SandstormDecor" x="2944" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_2x1_b"/>
+   </properties>
+  </object>
+  <object id="110" name="SandstormDecor" x="4480" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_end"/>
+   </properties>
+  </object>
+  <object id="111" name="SandstormDecor" x="4512" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_bloom"/>
+   </properties>
+  </object>
+  <object id="112" name="SandstormDecor" x="4544" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_face"/>
+   </properties>
+  </object>
+  <object id="113" name="SandstormDecor" x="4640" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_2x2_c"/>
+   </properties>
+  </object>
+  <object id="114" name="SandstormDecor" x="4640" y="352" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_2x2_a"/>
+   </properties>
+  </object>
+  <object id="115" name="SandstormDecor" x="4672" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_2x2_d"/>
+   </properties>
+  </object>
+  <object id="116" name="SandstormDecor" x="4736" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_end"/>
+   </properties>
+  </object>
+  <object id="117" name="SandstormDecor" x="4768" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_bloom"/>
+   </properties>
+  </object>
+  <object id="118" name="SandstormDecor" x="4800" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_face"/>
+   </properties>
+  </object>
+  <object id="119" name="SandstormDecor" x="4896" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_2x2_c"/>
+   </properties>
+  </object>
+  <object id="120" name="SandstormDecor" x="4896" y="352" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_2x2_a"/>
+   </properties>
+  </object>
+  <object id="121" name="SandstormDecor" x="4928" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_2x2_d"/>
+   </properties>
+  </object>
+  <object id="122" name="SandstormDecor" x="7744" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_end"/>
+   </properties>
+  </object>
+  <object id="123" name="SandstormDecor" x="7776" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_bloom"/>
+   </properties>
+  </object>
+  <object id="124" name="SandstormDecor" x="7808" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_face"/>
+   </properties>
+  </object>
+  <object id="125" name="SandstormDecor" x="7904" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_2x2_c"/>
+   </properties>
+  </object>
+  <object id="126" name="SandstormDecor" x="7904" y="352" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_2x2_a"/>
+   </properties>
+  </object>
+  <object id="127" name="SandstormDecor" x="7936" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="drift_2x2_d"/>
+   </properties>
+  </object>
+  <object id="128" name="SandstormDecor" x="8992" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_end"/>
+   </properties>
+  </object>
+  <object id="129" name="SandstormDecor" x="9024" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_bloom"/>
+   </properties>
+  </object>
+  <object id="130" name="SandstormDecor" x="9056" y="384" width="32" height="32">
+   <properties>
+    <property name="region" value="lee_face"/>
    </properties>
   </object>
  </objectgroup>
