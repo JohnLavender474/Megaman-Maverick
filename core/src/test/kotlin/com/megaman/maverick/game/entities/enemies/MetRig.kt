@@ -106,6 +106,7 @@ class MetRig(cameraTiles: Float = 60f) {
         every { texture.height } returns 1024
         val atlas = mockk<TextureAtlas>()
         every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 64, 64)
+        every { atlas.findRegion(any(), any()) } returns AtlasRegion(texture, 0, 0, 64, 64)
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         MegaEntityFactory.init(services)
         player = MegamanX(services)

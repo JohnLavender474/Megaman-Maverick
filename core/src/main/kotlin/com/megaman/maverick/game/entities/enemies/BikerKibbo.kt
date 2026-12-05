@@ -1,14 +1,17 @@
 package com.megaman.maverick.game.entities.enemies
 
-import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.animations.Animation
+import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.AnimationsComponentBuilder
-import com.maverick.game.engine.animations.AnimatorBuilder
+import com.maverick.game.engine.animations.Animator
+import com.maverick.game.engine.animations.IAnimation
 import com.maverick.game.engine.common.GameLogger
+import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.enums.Position
 import com.maverick.game.engine.common.enums.ProcessState
@@ -23,6 +26,8 @@ import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
 import com.maverick.game.engine.drawables.shapes.IDrawableShape
+import com.maverick.game.engine.drawables.sorting.DrawingPriority
+import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
 import com.maverick.game.engine.drawables.sprites.setPosition
@@ -41,16 +46,29 @@ import com.megaman.maverick.game.animations.AnimationDef
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.MegaGameEntities
+import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.decorations.DustPuff
+import com.megaman.maverick.game.entities.decorations.KibboBike
+import com.megaman.maverick.game.entities.explosions.KibboRiderExplosion
+import com.megaman.maverick.game.entities.projectiles.BikerGravel
 import com.megaman.maverick.game.entities.state.mapObjectId
+import com.megaman.maverick.game.entities.utils.GroundProbe
+import com.megaman.maverick.game.entities.utils.JumpPlan
+import com.megaman.maverick.game.entities.utils.JumpPlanner
 import com.megaman.maverick.game.entities.utils.delayNextPossibleSpawn
 import com.megaman.maverick.game.entities.utils.isNextPossibleSpawnDelayed
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.world.body.*
 import kotlin.math.abs
+
+enum class BikerKibboState { REV, CHARGE, RIDE, SKID_TURN }
+
+private enum class BikerKibboLedgeAction { JUMP_FORWARD, TURN_AND_JUMP, DROP }
 
 class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity, IFaceable {
 
@@ -65,14 +83,43 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
 
         private const val JUMP_IMPULSE = 20f
 
-        private const val ON_SPAWN_DELAY = 0.5f
+        private const val REV_DUR = 0.6f
+
+        private const val CHARGE_VEL = 12f
+        private const val CHARGE_DISTANCE = 2.5f
+
+        private const val TURN_FRAME_DUR = 0.1f
+        private const val TURN_FRAMES = 3
+        private const val TURN_DUR = TURN_FRAME_DUR * TURN_FRAMES
+        private const val PLAYER_BEHIND_TURN_DISTANCE = 3f
+
+        private const val LEDGE_PLAYER_DISTANCE = 3f
+        private const val MAX_SAFE_DROP = 6f
+        private const val MAX_JUMP_FLIGHT_TIME = 2f
+        private const val PROBE_TOLERANCE = 0.01f
+
+        private const val FEET_WIDTH = 0.5f
+
+        private val GRAVEL_IMPULSES = gdxArrayOf(Vector2(3f, 10f), Vector2(5f, 9f), Vector2(7f, 8f))
+        private const val GRAVEL_IMPULSE_SPREAD = 0.5f
+        private const val GRAVEL_SPAWN_OFFSET_X = 0.75f
+        private const val GRAVEL_SPAWN_OFFSET_Y = 0.5f
+
+        private const val SPRITE_SIZE = 4f
+        private const val FLAME_SPRITE_SIZE = 1f
+        private const val FLAME_OFFSET_X = 54f / ConstVals.PPM
+        private const val FLAME_OFFSET_Y = 34f / ConstVals.PPM
+        private const val FLAME_DAMAGER_SIZE = 0.75f
 
         private const val DUST_PUFF_DELAY = 0.1f
         private val DUST_PUFF_OFFSETS = gdxArrayOf(-0.75f, 1.25f)
 
         private val animDefs = orderedMapOf(
             "jump" pairTo AnimationDef(2, 1, 0.1f, true),
-            "ride" pairTo AnimationDef(2, 1, 0.1f, true)
+            "ride" pairTo AnimationDef(2, 1, 0.1f, true),
+            "rev" pairTo AnimationDef(2, 1, 0.1f, true),
+            "turn" pairTo AnimationDef(TURN_FRAMES, 1, TURN_FRAME_DUR, false),
+            "backfire" pairTo AnimationDef(2, 1, 0.1f, true)
         )
         private val regions = ObjectMap<String, TextureRegion>()
 
@@ -81,10 +128,28 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
 
     override lateinit var facing: Facing
 
+    var state = BikerKibboState.REV
+        private set
+
     private val dustPuffDelay = Timer(DUST_PUFF_DELAY)
     private var dustPuffIndex = 0
 
-    private val onSpawnDelay = Timer(ON_SPAWN_DELAY)
+    private val revTimer = Timer(REV_DUR)
+    private val turnTimer = Timer(TURN_DUR)
+    private var turnStartVelocityX = 0f
+    private var chargeStartX = 0f
+    private var playerSeenAheadSinceTurn = false
+    private var dropping = false
+    private var dropLedgeX = 0f
+
+    private lateinit var groundProbe: GroundProbe
+    private lateinit var jumpPlanner: JumpPlanner
+    private val jumpPlan = JumpPlan()
+    private val jumpCandidates = gdxArrayOf(Vector2())
+    private val probeArea = GameRectangle()
+    private val feetOnLanding: (GameRectangle) -> Boolean = { landing -> hasGroundUnderFeet(landing) }
+
+    private val animations = ObjectMap<String, IAnimation>()
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -94,6 +159,16 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
         }
         super.init()
         addComponent(defineAnimationsComponent())
+        groundProbe = GroundProbe(this, services.levelState)
+        jumpPlanner = JumpPlanner(
+            owner = this,
+            probe = groundProbe,
+            gravity = -GRAVITY,
+            maxSpeedForward = Float.POSITIVE_INFINITY,
+            maxSpeedUp = Float.POSITIVE_INFINITY,
+            maxFlightTime = MAX_JUMP_FLIGHT_TIME,
+            fixedStep = { services.settings.performance.fixedStep }
+        )
     }
 
     override fun canSpawn(spawnProps: Properties): Boolean {
@@ -101,10 +176,16 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
 
         val id = spawnProps.get(ConstKeys.ID, Int::class)!!
 
-        val canSpawn = !isNextPossibleSpawnDelayed(services, TAG, id)
+        val canSpawn = !isNextPossibleSpawnDelayed(services, TAG, id) && !hasLiveBike(id)
         GameLogger.debug(TAG, "canSpawn(): canSpawn=$canSpawn")
 
         return canSpawn
+    }
+
+    private fun hasLiveBike(id: Int): Boolean {
+        val entities = MegaGameEntities.getOfId(id).orderedItems()
+        for (i in 0 until entities.size) if (entities[i] is KibboBike) return true
+        return false
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -118,32 +199,76 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
 
         dustPuffDelay.reset()
         dustPuffIndex = 0
+        turnStartVelocityX = 0f
+        chargeStartX = 0f
+        playerSeenAheadSinceTurn = false
+        dropping = false
+        dropLedgeX = 0f
 
-        onSpawnDelay.reset()
-
-        requestToPlaySound(SoundAsset.REV_SOUND, false)
+        startRev()
     }
 
     override fun onDestroy() {
         GameLogger.debug(TAG, "onDestroy()")
         super.onDestroy()
-
-        if (overlapsGameCamera() && isHealthDepleted()) explode()
-
         delayNextPossibleSpawn(services, TAG, mapObjectId!!, NEXT_POSSIBLE_SPAWN_DELAY)
+    }
+
+    override fun onHealthDepleted() {
+        if (overlapsGameCamera()) breakApart()
+        super.onHealthDepleted()
+    }
+
+    private fun breakApart() {
+        GameLogger.debug(TAG, "breakApart(): state=$state")
+        services.audio.playSound(SoundAsset.EXPLOSION_2_SOUND, false)
+        val position = body.getPositionPoint(Position.BOTTOM_CENTER)
+        MegaEntityFactory.fetch(KibboRiderExplosion::class)!!.spawn(
+            props(ConstKeys.POSITION pairTo position, ConstKeys.FACING pairTo facing)
+        )
+        MegaEntityFactory.fetch(KibboBike::class)!!.spawn(
+            props(
+                ConstKeys.ID pairTo mapObjectId!!,
+                ConstKeys.POSITION pairTo position,
+                ConstKeys.FACING pairTo facing,
+                ConstKeys.VELOCITY pairTo body.physics.velocity.x
+            )
+        )
     }
 
     override fun defineUpdatablesComponent(updatablesComponent: UpdatablesComponent) {
         super.defineUpdatablesComponent(updatablesComponent)
         updatablesComponent.add { delta ->
-            onSpawnDelay.update(delta)
-            when {
-                !onSpawnDelay.isFinished() -> body.physics.velocity.x = 0f
-                body.isSensing(BodySense.FEET_ON_GROUND) && abs(body.physics.velocity.x) < X_VEL * ConstVals.PPM ->
-                    body.physics.velocity.x += X_IMPULSE * ConstVals.PPM * facing.value * Gdx.graphics.deltaTime
+            if (state != BikerKibboState.SKID_TURN && playerOffsetAhead() > 0f) playerSeenAheadSinceTurn = true
+
+            when (state) {
+                BikerKibboState.REV -> {
+                    body.physics.velocity.x = 0f
+                    revTimer.update(delta)
+                    if (revTimer.isFinished()) startCharge()
+                }
+                BikerKibboState.CHARGE -> {
+                    body.physics.velocity.x = CHARGE_VEL * ConstVals.PPM * facing.value
+                    if (abs(body.getCenter().x - chargeStartX) >= CHARGE_DISTANCE * ConstVals.PPM || isTouchingWallAhead())
+                        startRide()
+                }
+                BikerKibboState.RIDE -> {
+                    val onGround = body.isSensing(BodySense.FEET_ON_GROUND)
+                    if (onGround && abs(body.physics.velocity.x) < X_VEL * ConstVals.PPM)
+                        body.physics.velocity.x += X_IMPULSE * ConstVals.PPM * facing.value * delta
+                    if (onGround && (isTouchingWallAhead() || isPlayerFarBehind())) startSkidTurn()
+                }
+                BikerKibboState.SKID_TURN -> {
+                    turnTimer.update(delta)
+                    body.physics.velocity.x = turnStartVelocityX * (1f - turnTimer.getRatio())
+                    if (turnTimer.isFinished()) endSkidTurn()
+                }
             }
 
-            if (body.isSensing(BodySense.FEET_ON_GROUND) &&
+            if (dropping) updateDrop()
+
+            if (canJump() &&
+                body.isSensing(BodySense.FEET_ON_GROUND) &&
                 targetPlayer.body.getMaxX() >= body.getX() &&
                 targetPlayer.body.getX() <= body.getMaxX() &&
                 targetPlayer.body.getY() > body.getY()
@@ -158,11 +283,161 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
         }
     }
 
-    override fun swapFacing() {
-        GameLogger.debug(TAG, "swapFacing()")
-        super.swapFacing()
+    private fun playerOffsetAhead() = (targetPlayer.body.getCenter().x - body.getCenter().x) * facing.value
+
+    private fun isPlayerFarBehind() =
+        playerSeenAheadSinceTurn && -playerOffsetAhead() > PLAYER_BEHIND_TURN_DISTANCE * ConstVals.PPM
+
+    private fun isTouchingWallAhead() = body.isSensing(
+        if (isFacing(Facing.LEFT)) BodySense.SIDE_TOUCHING_BLOCK_LEFT else BodySense.SIDE_TOUCHING_BLOCK_RIGHT
+    )
+
+    private fun canJump() = state == BikerKibboState.RIDE || state == BikerKibboState.CHARGE
+
+    private fun onFeetLeftBlock(block: Block) {
+        if (body.hasAnyFeetBlock() || body.physics.velocity.y > 0f) return
+        val turning = state == BikerKibboState.SKID_TURN
+        if (!turning && !canJump()) return
+        val ledgeX = if (isFacing(Facing.LEFT)) block.body.getX() else block.body.getMaxX()
+        val wanted = if (turning) BikerKibboLedgeAction.TURN_AND_JUMP else wantedLedgeAction(ledgeX)
+        val action = chooseSafeLedgeAction(wanted, ledgeX)
+        GameLogger.debug(TAG, "onFeetLeftBlock(): ledgeX=$ledgeX, wanted=$wanted, action=$action")
+        when (action) {
+            BikerKibboLedgeAction.JUMP_FORWARD -> jump()
+            BikerKibboLedgeAction.TURN_AND_JUMP -> turnAndJump()
+            BikerKibboLedgeAction.DROP -> startDrop(ledgeX)
+        }
+    }
+
+    private fun wantedLedgeAction(ledgeX: Float): BikerKibboLedgeAction {
+        val ahead = (targetPlayer.body.getCenter().x - ledgeX) * facing.value
+        return if (ahead < -LEDGE_PLAYER_DISTANCE * ConstVals.PPM && playerSeenAheadSinceTurn)
+            BikerKibboLedgeAction.TURN_AND_JUMP
+        else BikerKibboLedgeAction.JUMP_FORWARD
+    }
+
+    private fun chooseSafeLedgeAction(wanted: BikerKibboLedgeAction, ledgeX: Float): BikerKibboLedgeAction {
+        if (isLedgeActionSafe(wanted, ledgeX)) return wanted
+        if (wanted != BikerKibboLedgeAction.DROP && isDropSafe(ledgeX)) return BikerKibboLedgeAction.DROP
+        val otherJump = when (wanted) {
+            BikerKibboLedgeAction.TURN_AND_JUMP -> BikerKibboLedgeAction.JUMP_FORWARD
+            else -> BikerKibboLedgeAction.TURN_AND_JUMP
+        }
+        if (isLedgeActionSafe(otherJump, ledgeX)) return otherJump
+        return BikerKibboLedgeAction.JUMP_FORWARD
+    }
+
+    private fun isLedgeActionSafe(action: BikerKibboLedgeAction, ledgeX: Float) = when (action) {
+        BikerKibboLedgeAction.JUMP_FORWARD -> isJumpSafe(facing, abs(body.physics.velocity.x))
+        BikerKibboLedgeAction.TURN_AND_JUMP -> isJumpSafe(facing.opposite(), X_VEL * ConstVals.PPM)
+        BikerKibboLedgeAction.DROP -> isDropSafe(ledgeX)
+    }
+
+    private fun isJumpSafe(jumpFacing: Facing, speedX: Float): Boolean {
+        jumpCandidates[0].set(speedX / ConstVals.PPM, JUMP_IMPULSE)
+        return jumpPlanner.plan(
+            facing = jumpFacing,
+            direction = Direction.UP,
+            candidates = jumpCandidates,
+            goal = feetOnLanding,
+            out = jumpPlan
+        )
+    }
+
+    private fun isDropSafe(ledgeX: Float): Boolean {
+        val tolerance = PROBE_TOLERANCE * ConstVals.PPM
+        val maxDrop = MAX_SAFE_DROP * ConstVals.PPM
+        val width = body.getWidth()
+        val foot = body.getY()
+        val x = if (isFacing(Facing.LEFT)) ledgeX - width - tolerance else ledgeX + tolerance
+        val feetX = x + (width - FEET_WIDTH * ConstVals.PPM) / 2f
+        probeArea.set(feetX, foot - maxDrop, FEET_WIDTH * ConstVals.PPM, maxDrop)
+        val surface = groundProbe.findGroundSurface(probeArea, Direction.UP)
+        if (surface == GroundProbe.NO_GROUND) return false
+        probeArea.set(x, surface + tolerance, width, foot - surface)
+        return !groundProbe.overlapsDeath(probeArea)
+    }
+
+    private fun hasGroundUnderFeet(landing: GameRectangle): Boolean {
+        val tolerance = PROBE_TOLERANCE * ConstVals.PPM
+        val feetWidth = FEET_WIDTH * ConstVals.PPM
+        val feetX = landing.getX() + (landing.getWidth() - feetWidth) / 2f
+        probeArea.set(feetX, landing.getY() - tolerance, feetWidth, 2f * tolerance)
+        return groundProbe.findGroundSurface(probeArea, Direction.UP) != GroundProbe.NO_GROUND
+    }
+
+    private fun turnAndJump() {
+        GameLogger.debug(TAG, "turnAndJump()")
+        swapFacing()
+        playerSeenAheadSinceTurn = false
+        startRide()
+        jump()
+    }
+
+    private fun startDrop(ledgeX: Float) {
+        GameLogger.debug(TAG, "startDrop(): ledgeX=$ledgeX")
+        dropping = true
+        dropLedgeX = ledgeX
+    }
+
+    private fun updateDrop() {
+        val clearedLedge = if (isFacing(Facing.LEFT)) body.getMaxX() <= dropLedgeX else body.getX() >= dropLedgeX
+        if (clearedLedge) body.physics.velocity.x = 0f
+        if (!body.isSensing(BodySense.FEET_ON_GROUND)) return
+        GameLogger.debug(TAG, "updateDrop(): landed")
+        dropping = false
+        if (!canJump()) return
+        if (playerOffsetAhead() < 0f) startSkidTurn() else startRev()
+    }
+
+    private fun startRev() {
+        GameLogger.debug(TAG, "startRev()")
+        state = BikerKibboState.REV
+        revTimer.reset()
         body.physics.velocity.x = 0f
         requestToPlaySound(SoundAsset.REV_SOUND, false)
+    }
+
+    private fun startCharge() {
+        GameLogger.debug(TAG, "startCharge()")
+        state = BikerKibboState.CHARGE
+        chargeStartX = body.getCenter().x
+    }
+
+    private fun startRide() {
+        GameLogger.debug(TAG, "startRide()")
+        state = BikerKibboState.RIDE
+        body.physics.velocity.x = X_VEL * ConstVals.PPM * facing.value
+    }
+
+    private fun startSkidTurn() {
+        GameLogger.debug(TAG, "startSkidTurn()")
+        state = BikerKibboState.SKID_TURN
+        turnTimer.reset()
+        turnStartVelocityX = body.physics.velocity.x
+        throwGravel()
+    }
+
+    private fun endSkidTurn() {
+        GameLogger.debug(TAG, "endSkidTurn()")
+        swapFacing()
+        playerSeenAheadSinceTurn = false
+        startRev()
+    }
+
+    private fun throwGravel() {
+        val origin = body.getPositionPoint(Position.BOTTOM_CENTER)
+            .add(GRAVEL_SPAWN_OFFSET_X * ConstVals.PPM * facing.value, GRAVEL_SPAWN_OFFSET_Y * ConstVals.PPM)
+        for (index in 0 until GRAVEL_IMPULSES.size) {
+            val base = GRAVEL_IMPULSES[index]
+            val impulse = GameObjectPools.fetch(Vector2::class).set(
+                (base.x + services.random.nextFloat(-GRAVEL_IMPULSE_SPREAD, GRAVEL_IMPULSE_SPREAD)) * facing.value,
+                base.y + services.random.nextFloat(-GRAVEL_IMPULSE_SPREAD, GRAVEL_IMPULSE_SPREAD)
+            ).scl(ConstVals.PPM.toFloat())
+            MegaEntityFactory.fetch(BikerGravel::class)!!.spawn(
+                props(ConstKeys.OWNER pairTo this, ConstKeys.POSITION pairTo origin, ConstKeys.IMPULSE pairTo impulse)
+            )
+        }
     }
 
     private fun jump() {
@@ -195,9 +470,6 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
         val leftFixture = Fixture(body, FixtureType.SIDE, GameRectangle().setSize(0.1f * ConstVals.PPM))
         leftFixture.putProperty(ConstKeys.SIDE, ConstKeys.LEFT)
         leftFixture.offsetFromBodyAttachment.x = -body.getWidth() / 2f
-        leftFixture.setReceiver(Receivers.HIT_BY_BLOCK, ProcessState.BEGIN) { _, _ ->
-            if (isFacing(Facing.LEFT)) swapFacing()
-        }
         body.addFixture(leftFixture)
         leftFixture.drawingColor = Color.YELLOW
         debugShapes.add { leftFixture }
@@ -205,26 +477,33 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
         val rightFixture = Fixture(body, FixtureType.SIDE, GameRectangle().setSize(0.1f * ConstVals.PPM))
         rightFixture.putProperty(ConstKeys.SIDE, ConstKeys.RIGHT)
         rightFixture.offsetFromBodyAttachment.x = body.getWidth() / 2f
-        rightFixture.setReceiver(Receivers.HIT_BY_BLOCK, ProcessState.BEGIN) { _, _ ->
-            if (isFacing(Facing.RIGHT)) swapFacing()
-        }
         body.addFixture(rightFixture)
         rightFixture.drawingColor = Color.YELLOW
         debugShapes.add { rightFixture }
 
         val feetFixture =
-            Fixture(body, FixtureType.FEET, GameRectangle().setSize(0.5f * ConstVals.PPM, 0.1f * ConstVals.PPM))
+            Fixture(body, FixtureType.FEET, GameRectangle().setSize(FEET_WIDTH * ConstVals.PPM, 0.1f * ConstVals.PPM))
         feetFixture.offsetFromBodyAttachment.y = -body.getHeight() / 2f
-        feetFixture.setReceiver(Receivers.HIT_BY_BLOCK, ProcessState.END) { _, _ -> jump() }
+        feetFixture.setReceiver(Receivers.HIT_BY_BLOCK, ProcessState.END) { block, _ -> onFeetLeftBlock(block) }
         body.addFixture(feetFixture)
         feetFixture.drawingColor = Color.GREEN
         debugShapes.add { feetFixture }
+
+        val flameSize = FLAME_SPRITE_SIZE * ConstVals.PPM
+        val flameDamager =
+            Fixture(body, FixtureType.DAMAGER, GameRectangle().setSize(FLAME_DAMAGER_SIZE * ConstVals.PPM))
+        flameDamager.offsetFromBodyAttachment.y = FLAME_OFFSET_Y * ConstVals.PPM + flameSize / 2f - body.getHeight() / 2f
+        body.addFixture(flameDamager)
+        flameDamager.drawingColor = Color.ORANGE
+        debugShapes.add { if (flameDamager.isActive()) flameDamager else null }
 
         body.preProcess.put(ConstKeys.DEFAULT) {
             body.physics.gravity.y = ConstVals.PPM * when {
                 body.isSensing(BodySense.FEET_ON_GROUND) -> GROUND_GRAVITY
                 else -> GRAVITY
             }
+            flameDamager.offsetFromBodyAttachment.x = -facing.value * (FLAME_OFFSET_X * ConstVals.PPM + flameSize / 2f)
+            flameDamager.setActive(state == BikerKibboState.REV)
         }
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
@@ -237,30 +516,45 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
     }
 
     override fun defineSpritesComponent() = SpritesComponentBuilder()
-        .sprite(TAG, GameSprite().also { sprite -> sprite.setSize(4f * ConstVals.PPM) })
+        .sprite(TAG, GameSprite().also { sprite -> sprite.setSize(SPRITE_SIZE * ConstVals.PPM) })
         .preProcess { _, sprite ->
             sprite.hidden = damageBlink
-
             sprite.setFlip(isFacing(Facing.RIGHT), false)
-
             val position = Position.BOTTOM_CENTER
             sprite.setPosition(body.getPositionPoint(position), position)
         }
+        .sprite(
+            "backfire",
+            GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 1))
+                .also { sprite -> sprite.setSize(FLAME_SPRITE_SIZE * ConstVals.PPM) }
+        )
+        .preProcess { _, sprite ->
+            sprite.hidden = state != BikerKibboState.REV
+            sprite.setFlip(isFacing(Facing.RIGHT), false)
+            val bottomCenter = body.getPositionPoint(Position.BOTTOM_CENTER)
+            val x = when {
+                isFacing(Facing.LEFT) -> bottomCenter.x + FLAME_OFFSET_X * ConstVals.PPM
+                else -> bottomCenter.x - FLAME_OFFSET_X * ConstVals.PPM - FLAME_SPRITE_SIZE * ConstVals.PPM
+            }
+            sprite.setPosition(x, bottomCenter.y + FLAME_OFFSET_Y * ConstVals.PPM)
+        }
         .build()
 
-    private fun defineAnimationsComponent() = AnimationsComponentBuilder(this)
-        .key(TAG)
-        .animator(
-            AnimatorBuilder()
-                .setKeySupplier { if (body.isSensing(BodySense.FEET_ON_GROUND)) "ride" else "jump" }
-                .applyToAnimations { animations ->
-                    animDefs.forEach { entry ->
-                        val key = entry.key
-                        val (rows, columns, durations, loop) = entry.value
-                        animations.put(key, Animation(regions[key], rows, columns, durations, loop))
-                    }
-                }
-                .build()
-        )
-        .build()
+    private fun bodyKey() = when (state) {
+        BikerKibboState.SKID_TURN -> "turn"
+        BikerKibboState.REV -> "rev"
+        else -> if (body.isSensing(BodySense.FEET_ON_GROUND)) "ride" else "jump"
+    }
+
+    private fun defineAnimationsComponent(): AnimationsComponent {
+        animDefs.forEach { entry ->
+            val key = entry.key
+            val (rows, columns, durations, loop) = entry.value
+            animations.put(key, Animation(regions[key], rows, columns, durations, loop))
+        }
+        return AnimationsComponentBuilder(this)
+            .key(TAG).animator(Animator({ bodyKey() }, animations))
+            .key("backfire").animator(Animator({ if (state == BikerKibboState.REV) "backfire" else null }, animations))
+            .build()
+    }
 }

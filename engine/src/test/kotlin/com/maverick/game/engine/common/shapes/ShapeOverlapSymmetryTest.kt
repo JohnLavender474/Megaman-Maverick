@@ -8,7 +8,7 @@ import io.kotest.matchers.collections.shouldBeEmpty
 private const val AREA = 10f
 private const val SEEDED_CASES = 2000
 
-private val SHAPE_KINDS = listOf("GameRectangle", "GameCircle", "GameLine", "GamePolygon")
+private val SHAPE_KINDS = listOf("GameRectangle", "GameCircle", "GameLine", "GamePolygon", "Triangle")
 
 
 private class OverlapCase(val name: String, val first: IGameShape2D, val second: IGameShape2D)
@@ -31,6 +31,9 @@ private fun mismatch(case: OverlapCase): String? {
 
 private fun square(x: Float, y: Float, size: Float) =
     GamePolygon(floatArrayOf(x, y, x + size, y, x + size, y + size, x, y + size))
+
+private fun cone(x: Float, y: Float, size: Float = 2f) =
+    Triangle().setVertices(x, y + size / 2f, x + size, y + size, x + size, y)
 
 private fun randomShape(kind: String, random: SeededRandom): IGameShape2D = when (kind) {
     "GameRectangle" -> GameRectangle(
@@ -70,6 +73,20 @@ private fun randomShape(kind: String, random: SeededRandom): IGameShape2D = when
         polygon
     }
 
+    "Triangle" -> {
+        val start = random.nextFloat(0f, 360f)
+        val points = FloatArray(6)
+        for (i in 0 until 3) {
+            val angle = (start + i * 120f + random.nextFloat(-30f, 30f)) * MathUtils.degreesToRadians
+            val radius = random.nextFloat(0.5f, 3f)
+            points[i * 2] = MathUtils.cos(angle) * radius
+            points[i * 2 + 1] = MathUtils.sin(angle) * radius
+        }
+        val triangle = Triangle().setVertices(points[0], points[1], points[2], points[3], points[4], points[5])
+        triangle.setPosition(random.nextFloat(0f, AREA), random.nextFloat(0f, AREA))
+        triangle
+    }
+
     else -> throw IllegalArgumentException("Unknown shape kind: $kind")
 }
 
@@ -104,7 +121,16 @@ private fun edgeCases() = listOf(
         it.originX = 2.7f
         it.originY = 2.7f
         it.rotation = 45f
-    })
+    }),
+    OverlapCase("triangle tip on rectangle edge", GameRectangle(0, 0, 2, 2), cone(2f, 0f)),
+    OverlapCase("rectangle inside triangle", cone(0f, 0f, 8f), GameRectangle(4, 3, 1, 1)),
+    OverlapCase("triangle tip on circle", GameCircle(-1f, 1f, 1f), cone(0f, 0f)),
+    OverlapCase("circle inside triangle", cone(0f, 0f, 8f), GameCircle(5f, 4f, 0.5f)),
+    OverlapCase("line ends on triangle tip", GameLine(-2f, 1f, 0f, 1f), cone(0f, 0f)),
+    OverlapCase("line inside triangle", cone(0f, 0f, 8f), GameLine(4f, 3.5f, 6f, 4.5f)),
+    OverlapCase("triangle and polygon share an edge", square(2f, 0f, 2f), cone(0f, 0f)),
+    OverlapCase("triangle tip on triangle base", cone(0f, 0f), cone(-2f, 0f)),
+    OverlapCase("triangle inside triangle", cone(0f, 0f, 8f), cone(4f, 3f, 1f))
 )
 
 class ShapeOverlapSymmetryTest : DescribeSpec({
