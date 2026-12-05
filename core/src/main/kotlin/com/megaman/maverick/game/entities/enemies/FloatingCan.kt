@@ -266,7 +266,7 @@ class FloatingCan(services: MegaServices) : AbstractEnemy(services, size = Size.
             properties = props(ConstKeys.HEURISTIC pairTo DynamicBodyHeuristic())
         )
 
-        val pathfindingComponent = PathfindingComponent(FlyerPathStrategy(services.pathServices, params), {
+        val pathfindingComponent = PathfindingComponent(FlyerPathStrategy(services.levelState, services.pathServices, params), {
             when {
                 !frozen && spawnDelayTimer.isFinished() -> MegaPathfinderResultConsumer.consume(
                     result = it,

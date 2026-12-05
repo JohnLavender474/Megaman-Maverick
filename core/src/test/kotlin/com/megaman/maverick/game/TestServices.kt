@@ -52,7 +52,7 @@ fun testServices(
     rules: SessionRules = GameMode.SINGLE.rules,
     random: GameRandom = SeededRandom(Random(1L)),
     entityClassResolver: EntityClassResolver = EntityClassResolver(),
-    pathServices: PathServices = PathServices(levelState, mockk(relaxed = true))
+    pathServices: PathServices = PathServices(mockk(relaxed = true))
 ) = MegaServices(
     engine,
     events,

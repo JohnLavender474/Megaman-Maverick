@@ -260,7 +260,7 @@ class DeathBat(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             properties = props(ConstKeys.HEURISTIC pairTo DynamicBodyHeuristic())
         )
         val pathfindingComponent = PathfindingComponent(
-            strategy = FlyerPathStrategy(services.pathServices, params),
+            strategy = FlyerPathStrategy(services.levelState, services.pathServices, params),
             consumer = {
                 MegaPathfinderResultConsumer.consume(
                     result = it,

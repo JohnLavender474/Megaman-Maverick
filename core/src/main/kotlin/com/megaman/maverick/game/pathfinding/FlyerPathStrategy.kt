@@ -12,9 +12,11 @@ import com.maverick.game.engine.world.pathfinding.WorldPathfinder
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.entities.utils.DynamicBodyHeuristic
+import com.megaman.maverick.game.levels.LevelState
 import java.util.concurrent.Callable
 
 class FlyerPathStrategy(
+    private val levelState: LevelState,
     private val pathServices: PathServices,
     private val params: PathfinderParams
 ) : IPathStrategy {
@@ -23,7 +25,7 @@ class FlyerPathStrategy(
 
     override fun search(): Callable<IPathWriter> {
         val heuristic = params.getOrDefaultProperty(ConstKeys.HEURISTIC, defaultHeuristic, IHeuristic::class)
-        val tiledMapResult = pathServices.levelState.tiledMapLoadResult!!
+        val tiledMapResult = levelState.tiledMapLoadResult!!
         val start = params.startCoordinateSupplier()
         val target = params.targetCoordinateSupplier()
         val allowDiagonal = params.allowDiagonal()

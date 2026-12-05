@@ -408,7 +408,7 @@ class Bat(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             properties = props(ConstKeys.HEURISTIC pairTo DynamicBodyHeuristic())
         )
         val pathfindingComponent = PathfindingComponent(
-            FlyerPathStrategy(services.pathServices, params),
+            FlyerPathStrategy(services.levelState, services.pathServices, params),
             {
                 if (canMove) MegaPathfinderResultConsumer.consume(
                     result = it,

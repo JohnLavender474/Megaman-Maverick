@@ -62,7 +62,7 @@ class FlyerPathStrategyTest : DescribeSpec({
         }
     ).apply { putProperty(ConstKeys.ALLOW_OUT_OF_BOUNDS, false) }
 
-    fun flyerStrategy(levelState: LevelState) = FlyerPathStrategy(PathServices(levelState, source), params())
+    fun flyerStrategy(levelState: LevelState) = FlyerPathStrategy(levelState, PathServices(source), params())
 
     fun level(width: Int = 10) = LevelState().apply {
         tiledMapLoadResult = mapResult(width)

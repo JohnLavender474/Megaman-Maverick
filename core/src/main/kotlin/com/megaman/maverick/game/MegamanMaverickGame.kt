@@ -498,7 +498,7 @@ class MegamanMaverickGame(
             launch.rules,
             @Suppress("ForbiddenMethodCall") SeededRandom(launch.randSeed ?: System.currentTimeMillis()),
             EntityClassResolver(),
-            PathServices(levelState, getSystem(WorldSystem::class)!!)
+            PathServices(getSystem(WorldSystem::class)!!)
         )
 
         MegaEntityFactory.init(services)
