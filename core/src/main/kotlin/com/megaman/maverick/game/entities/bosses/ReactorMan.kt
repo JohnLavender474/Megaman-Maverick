@@ -31,6 +31,7 @@ import com.maverick.game.engine.drawables.sprites.setPosition
 import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
+import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.state.EnumStateMachineBuilder
 import com.maverick.game.engine.state.StateMachine
 import com.maverick.game.engine.updatables.UpdatablesComponent
@@ -45,7 +46,6 @@ import com.megaman.maverick.game.animations.AnimationDef
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.damage.dmgNeg
 import com.megaman.maverick.game.drawables.ui.BossBitsBar
-import com.megaman.maverick.game.entities.state.BossPhase
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.bosses.reactorman.ReactorManTuning
@@ -54,8 +54,11 @@ import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.hazards.TubeBeamerV2
 import com.megaman.maverick.game.entities.projectiles.Axe
 import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
+import com.megaman.maverick.game.entities.projectiles.ReactorShockwave
 import com.megaman.maverick.game.entities.projectiles.SlashWave
+import com.megaman.maverick.game.entities.state.BossPhase
 import com.megaman.maverick.game.entities.utils.hardMode
+import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.MegaUtilMethods
@@ -94,6 +97,9 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             "jump_throw_two" pairTo AnimationDef(3, 1, 0.1f, false),
             "orbit_charge" pairTo AnimationDef(),
             "orbit_fire" pairTo AnimationDef(),
+            "slam_rise" pairTo AnimationDef(),
+            "slam_fall" pairTo AnimationDef(2, 1, 0.05f, true),
+            "slam_land" pairTo AnimationDef(3, 1, 0.1f, false),
             "phase_flash" pairTo AnimationDef(2, 1, ReactorManTuning.PHASE_FLASH_FRAME_DUR, true),
             "giga_stand" pairTo AnimationDef(2, 1, 0.1f, true),
             "giga_rise" pairTo AnimationDef(2, 1, 0.1f, true),
@@ -103,8 +109,8 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
     }
 
     private enum class ReactorManState {
-        INIT, STAND, STAND_THROW, STAND_THROW_TWO, CORE_ORBIT, RUN, JUMP, JUMP_THROW, JUMP_THROW_TWO, GIGA_STAND,
-        GIGA_RISE
+        INIT, STAND, STAND_THROW, STAND_THROW_TWO, CORE_ORBIT, RUN, JUMP, JUMP_THROW, JUMP_THROW_TWO, SLAM_RISE,
+        SLAM_FALL, SLAM_LAND, GIGA_STAND, GIGA_RISE
     }
 
     override val healthPhases = 2
@@ -131,6 +137,8 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             .setRunOnFirstupdate { (0 until 2).forEach { _ -> spawnProjectile() } }
             .addRunnable(TimeMarkedRunnable(ReactorManTuning.JUMP_THROW_TWO_TIME) { throwTwoProjectiles() }),
         ReactorManState.CORE_ORBIT pairTo Timer(),
+        ReactorManState.SLAM_RISE pairTo Timer(ReactorManTuning.SLAM_RISE_DUR),
+        ReactorManState.SLAM_LAND pairTo Timer(ReactorManTuning.SLAM_LAND_DUR),
         ReactorManState.GIGA_STAND pairTo Timer(ReactorManTuning.GIGA_STAND_DUR),
         ReactorManState.GIGA_RISE pairTo Timer(ReactorManTuning.GIGA_RISE_DUR)
     )
@@ -305,6 +313,14 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                     if (body.isSensing(BodySense.FEET_ON_GROUND)) body.physics.velocity.x = 0f
                     updateCoreOrbit(delta)
                 }
+
+                ReactorManState.SLAM_RISE -> body.physics.velocity.setZero()
+                ReactorManState.SLAM_FALL -> {
+                    body.physics.velocity.set(0f, -ReactorManTuning.SLAM_FALL_SPEED * ConstVals.PPM)
+                    if (body.isSensing(BodySense.FEET_ON_GROUND)) stateMachine.next()
+                }
+
+                ReactorManState.SLAM_LAND -> body.physics.velocity.x = 0f
 
                 ReactorManState.GIGA_STAND -> body.physics.velocity.setZero()
                 ReactorManState.GIGA_RISE -> {
@@ -503,6 +519,9 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                         ReactorManState.STAND_THROW -> standThrowAnimKey()
                         ReactorManState.JUMP -> if (projectiles.size == 1) "jump_charge" else "jump"
                         ReactorManState.JUMP_THROW -> "jump_throw_short"
+                        ReactorManState.SLAM_RISE -> "slam_rise"
+                        ReactorManState.SLAM_FALL -> "slam_fall"
+                        ReactorManState.SLAM_LAND -> "slam_land"
                         ReactorManState.CORE_ORBIT -> if (isCoreOrbitFiring()) "orbit_fire" else "orbit_charge"
                         else -> currentState.name.lowercase()
                     }
@@ -547,11 +566,16 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         // jump
         .transition(ReactorManState.JUMP, ReactorManState.JUMP_THROW) { projectiles.size == 1 }
         .transition(ReactorManState.JUMP, ReactorManState.STAND) { shouldEndJump() }
+        .transition(ReactorManState.JUMP, ReactorManState.SLAM_RISE) { healthPhase == 2 }
         .transition(ReactorManState.JUMP, ReactorManState.JUMP_THROW_TWO) { true }
         // jump throw
         .transition(ReactorManState.JUMP_THROW, ReactorManState.STAND) { true }
         // jump throw two
         .transition(ReactorManState.JUMP_THROW_TWO, ReactorManState.STAND) { true }
+        // slam
+        .transition(ReactorManState.SLAM_RISE, ReactorManState.SLAM_FALL) { true }
+        .transition(ReactorManState.SLAM_FALL, ReactorManState.SLAM_LAND) { true }
+        .transition(ReactorManState.SLAM_LAND, ReactorManState.STAND) { true }
         // giga stand
         .transition(ReactorManState.GIGA_STAND, ReactorManState.GIGA_RISE) { true }
         // giga rise
@@ -595,6 +619,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             ReactorManState.STAND_THROW -> otherTimers[STAND_THROW_DELAY_KEY].reset()
 
             ReactorManState.CORE_ORBIT -> startCoreOrbit()
+            ReactorManState.SLAM_LAND -> slamLand()
 
             ReactorManState.STAND_THROW_TWO -> {
                 (0 until 2).forEach { _ -> spawnProjectile() }
@@ -703,7 +728,10 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
     }
 
     private fun shouldApplyGravity(): Boolean {
-        if (defeated || currentState == ReactorManState.GIGA_RISE) return false
+        if (defeated || currentState.equalsAny(
+                ReactorManState.GIGA_RISE, ReactorManState.SLAM_RISE, ReactorManState.SLAM_FALL
+            )
+        ) return false
 
         if (currentState.equalsAny(ReactorManState.JUMP_THROW, ReactorManState.JUMP_THROW_TWO))
             return stateTimers[currentState].isFinished()
@@ -936,6 +964,32 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             .scl(ReactorManTuning.ORBIT_FIRE_SPEED * ConstVals.PPM)
         ball.body.physics.velocity.set(trajectory)
         ball.active = true
+    }
+
+    private fun slamLand() {
+        val speed = ReactorManTuning.of(services.gameState.hardMode).shockwaveSpeed * ConstVals.PPM
+        for (side in 0 until 2) {
+            val direction = if (side == 0) -1f else 1f
+            val position = body.getPositionPoint(Position.BOTTOM_CENTER)
+                .add(direction * body.getWidth() / 2f, 0f)
+            MegaEntityFactory.fetch(ReactorShockwave::class)!!.spawn(
+                props(
+                    ConstKeys.OWNER pairTo this,
+                    ConstKeys.POSITION pairTo position,
+                    ConstKeys.TRAJECTORY pairTo GameObjectPools.fetch(Vector2::class).set(direction * speed, 0f)
+                )
+            )
+        }
+        services.events.submitEvent(
+            Event(
+                EventType.SHAKE_CAM, props(
+                    ConstKeys.DURATION pairTo ReactorManTuning.SLAM_SHAKE_DUR,
+                    ConstKeys.INTERVAL pairTo ReactorManTuning.SLAM_SHAKE_INTERVAL,
+                    ConstKeys.X pairTo ReactorManTuning.SLAM_SHAKE_X * ConstVals.PPM,
+                    ConstKeys.Y pairTo ReactorManTuning.SLAM_SHAKE_Y * ConstVals.PPM
+                )
+            )
+        )
     }
 
     private fun destroyOrbitBalls() {

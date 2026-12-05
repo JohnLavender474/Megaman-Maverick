@@ -1,5 +1,5 @@
 Projectiles1.png
-size: 1024, 1340
+size: 840, 1468
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
@@ -12,91 +12,91 @@ Asteroid
   index: -1
 Asteroid/Blue
   rotate: false
-  xy: 48, 24
+  xy: 192, 24
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: 0
 Asteroid/Blue
   rotate: false
-  xy: 176, 24
+  xy: 320, 24
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: 1
 Asteroid/Blue
   rotate: false
-  xy: 304, 24
+  xy: 448, 24
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: 2
 Asteroid/BlueForm
   rotate: false
-  xy: 432, 24
+  xy: 576, 24
   size: 160, 32
   orig: 160, 32
   offset: 0, 0
   index: 0
 Asteroid/BlueForm
-  rotate: false
-  xy: 592, 24
-  size: 160, 32
-  orig: 160, 32
-  offset: 0, 0
-  index: 1
-Asteroid/BlueForm
-  rotate: false
-  xy: 752, 24
-  size: 160, 32
-  orig: 160, 32
-  offset: 0, 0
-  index: 2
-Asteroid/Regular
   rotate: false
   xy: 0, 56
+  size: 160, 32
+  orig: 160, 32
+  offset: 0, 0
+  index: 1
+Asteroid/BlueForm
+  rotate: false
+  xy: 160, 56
+  size: 160, 32
+  orig: 160, 32
+  offset: 0, 0
+  index: 2
+Asteroid/Regular
+  rotate: false
+  xy: 320, 56
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: 0
 Asteroid/Regular
   rotate: false
-  xy: 128, 56
+  xy: 448, 56
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: 1
 Asteroid/Regular
   rotate: false
-  xy: 256, 56
+  xy: 576, 56
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: 2
 BigAssMaverickRobotOrb/orange/ball
   rotate: false
-  xy: 660, 124
+  xy: 660, 156
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 BigAssMaverickRobotOrb/orange/hit
   rotate: false
-  xy: 688, 380
+  xy: 432, 508
   size: 192, 192
   orig: 192, 192
   offset: 0, 0
   index: -1
 BigAssMaverickRobotOrb/purple/ball
   rotate: false
-  xy: 692, 124
+  xy: 692, 156
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 BigAssMaverickRobotOrb/purple/hit
   rotate: false
-  xy: 0, 572
+  xy: 624, 508
   size: 192, 192
   orig: 192, 192
   offset: 0, 0
@@ -110,77 +110,77 @@ BouncingPebble
   index: -1
 Bullet/default
   rotate: false
-  xy: 384, 56
+  xy: 704, 56
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Bullet/lazor
   rotate: false
-  xy: 724, 124
+  xy: 724, 156
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 CacaFlame/burst
   rotate: false
-  xy: 788, 124
+  xy: 788, 156
   size: 48, 64
   orig: 48, 64
   offset: 0, 0
   index: -1
 CacaFlame/fall
   rotate: false
-  xy: 64, 252
+  xy: 512, 284
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 CannonBall
   rotate: false
-  xy: 416, 56
+  xy: 736, 56
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 CaveRock/Burst
   rotate: false
-  xy: 544, 252
+  xy: 160, 380
   size: 384, 128
   orig: 384, 128
   offset: 0, 0
   index: -1
 CaveRock/Rock
   rotate: false
-  xy: 0, 380
+  xy: 544, 380
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: -1
 ChargedShot
   rotate: false
-  xy: 836, 124
+  xy: 0, 220
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 ChargedShot_v2
   rotate: false
-  xy: 868, 124
+  xy: 32, 220
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 ChargedShot_v2_diagonal
   rotate: false
-  xy: 900, 124
+  xy: 64, 220
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 Cokonut
   rotate: false
-  xy: 932, 124
+  xy: 96, 220
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
@@ -194,7 +194,7 @@ CryoPellet
   index: -1
 DarkSerketClaw
   rotate: false
-  xy: 112, 252
+  xy: 560, 284
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
@@ -215,56 +215,56 @@ DuoBall
   index: -1
 ElecBall/hit
   rotate: false
-  xy: 128, 380
+  xy: 672, 380
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: -1
 ElecBall/hit_green
   rotate: false
-  xy: 256, 380
+  xy: 0, 508
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: -1
 ElecBall/hit_red
   rotate: false
-  xy: 384, 380
+  xy: 128, 508
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: -1
 ElecBall/hit_yellow
   rotate: false
-  xy: 512, 380
+  xy: 256, 508
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: -1
 ElecBall/orb
   rotate: false
-  xy: 192, 572
+  xy: 0, 700
   size: 64, 192
   orig: 64, 192
   offset: 0, 0
   index: -1
 ElecBall/orb_green
   rotate: false
-  xy: 256, 572
+  xy: 64, 700
   size: 64, 192
   orig: 64, 192
   offset: 0, 0
   index: -1
 ElecBall/orb_red
   rotate: false
-  xy: 320, 572
+  xy: 128, 700
   size: 64, 192
   orig: 64, 192
   offset: 0, 0
   index: -1
 ElecBall/orb_yellow
   rotate: false
-  xy: 384, 572
+  xy: 192, 700
   size: 64, 192
   orig: 64, 192
   offset: 0, 0
@@ -292,42 +292,42 @@ ElecDevilLiveWireCap
   index: -1
 Electric/BigElectric
   rotate: false
-  xy: 448, 56
+  xy: 768, 56
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 Electric/ElectricBallPulse
   rotate: false
-  xy: 512, 56
+  xy: 0, 88
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: -1
 Electric/PurpleShockBalls
   rotate: false
-  xy: 640, 56
+  xy: 128, 88
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 Electric/SmallElectric
   rotate: false
-  xy: 704, 56
+  xy: 192, 88
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 Electric/Zap
   rotate: false
-  xy: 768, 56
+  xy: 256, 88
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 Fire/Fireball
   rotate: false
-  xy: 0, 188
+  xy: 128, 220
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
@@ -341,14 +341,14 @@ FirePellet
   index: -1
 FireWall/disintegrate
   rotate: false
-  xy: 160, 252
+  xy: 608, 284
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
   index: -1
 FireWall/fire
   rotate: false
-  xy: 640, 380
+  xy: 384, 508
   size: 48, 144
   orig: 48, 144
   offset: 0, 0
@@ -362,98 +362,98 @@ GachappanBall
   index: -1
 GreenPelletBlast/blast
   rotate: false
-  xy: 64, 188
+  xy: 192, 220
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 GreenPelletBlast/burst
   rotate: false
-  xy: 256, 252
+  xy: 704, 284
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 GreenPelletBlast/lab/blast
   rotate: false
-  xy: 96, 188
+  xy: 224, 220
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 GreenPelletBlast/lab/burst
   rotate: false
-  xy: 288, 252
+  xy: 736, 284
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 GreenPelletBlast/wily/blast
   rotate: false
-  xy: 128, 188
+  xy: 256, 220
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 GreenPelletBlast/wily/burst
   rotate: false
-  xy: 320, 252
+  xy: 768, 284
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 HalfChargedShot
   rotate: false
-  xy: 160, 188
+  xy: 288, 220
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 HalfChargedShot_diagonal
   rotate: false
-  xy: 192, 188
+  xy: 320, 220
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 HomingMissile/angled
   rotate: false
-  xy: 224, 188
+  xy: 352, 220
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 HomingMissile/angled_flash
   rotate: false
-  xy: 256, 188
+  xy: 384, 220
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 HomingMissile/straight
   rotate: false
-  xy: 320, 188
+  xy: 448, 220
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 HomingMissile/straight_flash
   rotate: false
-  xy: 352, 188
+  xy: 480, 220
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 HoneyDrip/drip
   rotate: false
-  xy: 832, 56
+  xy: 320, 88
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 HoneyDrip/splash
   rotate: false
-  xy: 352, 252
+  xy: 800, 284
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
@@ -474,14 +474,14 @@ IceBomb/lab/IceBomb
   index: -1
 JoeBall
   rotate: false
-  xy: 864, 56
+  xy: 352, 88
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: -1
 KibboHammer
   rotate: false
-  xy: 992, 56
+  xy: 480, 88
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
@@ -523,105 +523,105 @@ LampeonBullet/4
   index: -1
 MeanTorpedo
   rotate: false
-  xy: 384, 252
+  xy: 0, 380
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
   index: -1
 MockingByteEgg/pieces/1
   rotate: false
-  xy: 840, 0
+  xy: 0, 24
   size: 24, 24
   orig: 24, 24
   offset: 0, 0
   index: -1
 MockingByteEgg/pieces/2
   rotate: false
-  xy: 864, 0
+  xy: 24, 24
   size: 24, 24
   orig: 24, 24
   offset: 0, 0
   index: -1
 MockingByteEgg/pieces/3
   rotate: false
-  xy: 888, 0
+  xy: 48, 24
   size: 24, 24
   orig: 24, 24
   offset: 0, 0
   index: -1
 MockingByteEgg/pieces/4
   rotate: false
-  xy: 912, 0
+  xy: 72, 24
   size: 24, 24
   orig: 24, 24
   offset: 0, 0
   index: -1
 MockingByteEgg/pieces/5
   rotate: false
-  xy: 936, 0
+  xy: 96, 24
   size: 24, 24
   orig: 24, 24
   offset: 0, 0
   index: -1
 MockingByteEgg/whole
   rotate: false
-  xy: 960, 0
+  xy: 120, 24
   size: 24, 24
   orig: 24, 24
   offset: 0, 0
   index: -1
 Monkey_Ball
   rotate: false
-  xy: 416, 188
+  xy: 544, 220
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 Nuclear_Monkey_Ball
   rotate: false
-  xy: 480, 188
+  xy: 608, 220
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 Petal
   rotate: false
-  xy: 544, 188
+  xy: 0, 284
   size: 256, 64
   orig: 256, 64
   offset: 0, 0
   index: -1
 Picket
   rotate: false
-  xy: 0, 88
+  xy: 512, 88
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: -1
 PreciousGem/blue
   rotate: false
-  xy: 800, 188
+  xy: 256, 284
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 PreciousGem/green
   rotate: false
-  xy: 864, 188
+  xy: 320, 284
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 PreciousGem/pink
   rotate: false
-  xy: 928, 188
+  xy: 384, 284
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 PreciousGem/purple
   rotate: false
-  xy: 0, 252
+  xy: 448, 284
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
@@ -705,35 +705,35 @@ PreciousShard/small_purple
   index: -1
 PreciousShot/Form
   rotate: false
-  xy: 676, 88
+  xy: 484, 120
   size: 324, 36
   orig: 324, 36
   offset: 0, 0
   index: -1
 PreciousShot/Shoot
   rotate: false
-  xy: 0, 124
+  xy: 0, 156
   size: 108, 36
   orig: 108, 36
   offset: 0, 0
   index: -1
 Prickly
   rotate: false
-  xy: 128, 88
+  xy: 640, 88
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 PurpleBlast/Blast
   rotate: false
-  xy: 228, 124
+  xy: 228, 156
   size: 96, 48
   orig: 96, 48
   offset: 0, 0
   index: -1
 PurpleBlast/Charge
   rotate: false
-  xy: 324, 124
+  xy: 324, 156
   size: 336, 48
   orig: 336, 48
   offset: 0, 0
@@ -754,44 +754,51 @@ ReactorManProjectile/die
   index: -1
 ReactorManProjectile/small
   rotate: false
-  xy: 160, 88
+  xy: 672, 88
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 ReactorMonkeyBall/0
   rotate: false
-  xy: 448, 572
+  xy: 256, 700
   size: 64, 256
   orig: 64, 256
   offset: 0, 0
   index: -1
 ReactorMonkeyBall/1
   rotate: false
-  xy: 512, 572
+  xy: 320, 700
   size: 64, 256
   orig: 64, 256
   offset: 0, 0
   index: -1
 ReactorMonkeyBall/2
   rotate: false
-  xy: 576, 572
+  xy: 384, 700
   size: 64, 256
   orig: 64, 256
   offset: 0, 0
   index: -1
 ReactorMonkeyBall/3
   rotate: false
-  xy: 640, 572
+  xy: 448, 700
   size: 64, 256
   orig: 64, 256
   offset: 0, 0
   index: -1
 ReactorMonkeyBall/explode
   rotate: false
-  xy: 704, 572
+  xy: 512, 700
   size: 96, 768
   orig: 96, 768
+  offset: 0, 0
+  index: -1
+ReactorShockwave/wave
+  rotate: false
+  xy: 704, 88
+  size: 128, 32
+  orig: 128, 32
   offset: 0, 0
   index: -1
 Rock/big
@@ -810,28 +817,28 @@ Rock/small
   index: -1
 RocketBomb
   rotate: false
-  xy: 108, 124
+  xy: 108, 156
   size: 120, 40
   orig: 120, 40
   offset: 0, 0
   index: -1
 RollingBotShot
   rotate: false
-  xy: 192, 88
+  xy: 0, 120
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 SealionBall
   rotate: false
-  xy: 0, 24
+  xy: 144, 24
   size: 48, 30
   orig: 48, 30
   offset: 0, 0
   index: -1
 SlashWave
   rotate: false
-  xy: 480, 252
+  xy: 96, 380
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
@@ -852,7 +859,7 @@ SmallIceCube/2
   index: -1
 Snowball
   rotate: false
-  xy: 256, 88
+  xy: 64, 120
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
@@ -866,35 +873,35 @@ Snowball2
   index: -1
 SnowballForm
   rotate: false
-  xy: 288, 88
+  xy: 96, 120
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 SnowJoeball
   rotate: false
-  xy: 384, 88
+  xy: 192, 120
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: -1
 SpiderWeb/BlinkWhite
   rotate: false
-  xy: 512, 88
+  xy: 320, 120
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 SpiderWeb/Gray
   rotate: false
-  xy: 576, 88
+  xy: 384, 120
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SpiderWeb/White
   rotate: false
-  xy: 608, 88
+  xy: 416, 120
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
@@ -915,14 +922,14 @@ ToxicGoopShot
   index: -1
 TubeBeam
   rotate: false
-  xy: 640, 88
+  xy: 448, 120
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 TubeBeam_short
   rotate: false
-  xy: 672, 88
+  xy: 480, 120
   size: 4, 32
   orig: 4, 32
   offset: 0, 0
