@@ -237,6 +237,10 @@ internal class ReactorManRig {
         processSpawns()
         worldStep(bossBody)
         boss.getComponent(UpdatablesComponent::class)!!.updatables.values().forEach { it.update(STEP) }
+        liveBalls().forEach { ball ->
+            if (ball.active) ballStep(ball.body)
+            ball.getComponent(UpdatablesComponent::class)!!.updatables.values().forEach { it.update(STEP) }
+        }
         if (!animations.contains(boss)) animations.add(boss)
         animations.update(STEP)
         boss.getComponent(SpritesComponent::class)!!.preProcess(STEP)
@@ -246,6 +250,13 @@ internal class ReactorManRig {
             texture, engine, audio, assets, answers = false, recordedCalls = true, childMocks = false,
             verificationMarks = false, exclusionRules = false
         )
+    }
+
+    private fun ballStep(body: Body) {
+        body.preProcess()
+        val physics = body.physics
+        if (physics.gravityOn) physics.velocity.mulAdd(physics.gravity, STEP)
+        body.translate(physics.velocity.x * STEP, physics.velocity.y * STEP)
     }
 
     private fun worldStep(body: Body) {
@@ -298,6 +309,8 @@ internal class ReactorManRig {
     }
 
     fun balls() = spawned.filterIsInstance<ReactorManProjectile>()
+
+    fun liveBalls() = balls().filter { it.existenceState == EntityExistenceState.LIVE }
 
     val animKey: String?
         get() {

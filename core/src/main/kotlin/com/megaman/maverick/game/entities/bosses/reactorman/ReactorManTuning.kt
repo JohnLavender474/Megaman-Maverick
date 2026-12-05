@@ -2,7 +2,12 @@ package com.megaman.maverick.game.entities.bosses.reactorman
 
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 
-class ReactorManTuning(val gigaBeamDelayMin: Float, val gigaBeamDelayMax: Float) {
+class ReactorManTuning(
+    val gigaBeamDelayMin: Float,
+    val gigaBeamDelayMax: Float,
+    val chainSplitCount: Int,
+    val chainSplitSpreadDeg: Float
+) {
 
     companion object {
         const val INIT_DUR = 1f
@@ -41,6 +46,8 @@ class ReactorManTuning(val gigaBeamDelayMin: Float, val gigaBeamDelayMax: Float)
         const val PROJ_SPEED = 14f
         const val PHASE_FLASH_FRAME_DUR = 0.08f
         const val PHASE_FLASH_DUR = 0.64f
+        const val CHAIN_SPLIT_DELAY = 0.4f
+        const val CHAIN_SPLIT_SPEED = 9f
         const val ART_CELL_SIZE = 48
         const val CHARGE_HOLD_X = 33
         const val CHARGE_HOLD_Y = 12
@@ -75,8 +82,12 @@ class ReactorManTuning(val gigaBeamDelayMin: Float, val gigaBeamDelayMax: Float)
             gdxArrayOf(10, -1, 5, 0, -1, 8, 13, -1, 7, 1, -1, 4)
         )
 
-        val NORMAL = ReactorManTuning(gigaBeamDelayMin = 0.5f, gigaBeamDelayMax = 0.75f)
-        val HARD = ReactorManTuning(gigaBeamDelayMin = 0.45f, gigaBeamDelayMax = 0.65f)
+        val NORMAL = ReactorManTuning(
+            gigaBeamDelayMin = 0.5f, gigaBeamDelayMax = 0.75f, chainSplitCount = 3, chainSplitSpreadDeg = 20f
+        )
+        val HARD = ReactorManTuning(
+            gigaBeamDelayMin = 0.45f, gigaBeamDelayMax = 0.65f, chainSplitCount = 5, chainSplitSpreadDeg = 15f
+        )
 
         fun of(hardMode: Boolean) = if (hardMode) HARD else NORMAL
     }

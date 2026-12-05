@@ -10,6 +10,7 @@ import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 
 private const val SPEED = ReactorManTuning.PROJ_SPEED * T
+private const val GRAVITY_OF_ONE_STEP = 0.5f * T
 
 class ReactorManThrowTest : DescribeSpec({
 
@@ -51,7 +52,7 @@ class ReactorManThrowTest : DescribeSpec({
                 (firstMoving - chargeStart).toFloat() shouldBe
                     (ticksOf(ReactorManTuning.STAND_THROW_TIME) plusOrMinus 1f)
                 (chargeStart until firstMoving).forEach { (frames[it].ballSpeeds.firstOrNull() ?: 0f) shouldBe 0f }
-                frames[firstMoving].ballSpeeds[0] shouldBe (SPEED plusOrMinus 0.01f)
+                frames[firstMoving].ballSpeeds[0] shouldBe (SPEED plusOrMinus GRAVITY_OF_ONE_STEP)
             }
         }
     }
@@ -92,7 +93,7 @@ class ReactorManThrowTest : DescribeSpec({
             withClue("the jump ball is thrown at JUMP_THROW_TIME") {
                 firstMoving.toFloat() shouldBe (ticksOf(ReactorManTuning.JUMP_THROW_TIME) plusOrMinus 1f)
                 apex.take(firstMoving).forEach { it.ballSpeeds[1] shouldBe 0f }
-                apex[firstMoving].ballSpeeds[1] shouldBe (SPEED plusOrMinus 0.01f)
+                apex[firstMoving].ballSpeeds[1] shouldBe (SPEED plusOrMinus GRAVITY_OF_ONE_STEP)
             }
         }
     }

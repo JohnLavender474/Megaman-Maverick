@@ -805,6 +805,16 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         projectile.body.physics.gravityOn = true
         projectile.active = true
 
+        if (healthPhase == 2 && currentState == ReactorManState.STAND_THROW) {
+            val tuning = ReactorManTuning.of(services.gameState.hardMode)
+            projectile.armChainSplit(
+                ReactorManTuning.CHAIN_SPLIT_DELAY,
+                tuning.chainSplitCount,
+                tuning.chainSplitSpreadDeg,
+                ReactorManTuning.CHAIN_SPLIT_SPEED
+            )
+        }
+
         GameLogger.debug(TAG, "throwOneProjectile(): trajectory=$trajectory, projectile=$projectile")
     }
 
