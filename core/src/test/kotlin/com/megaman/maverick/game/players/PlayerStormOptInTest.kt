@@ -3,6 +3,7 @@ package com.megaman.maverick.game.players
 import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
+import com.badlogic.gdx.utils.Array
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megamanx.MegamanX
@@ -21,6 +22,7 @@ private fun servicesWithAtlas(): MegaServices {
     every { texture.height } returns 1024
     val atlas = mockk<TextureAtlas>()
     every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 64, 64)
+    every { atlas.regions } returns Array()
     every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
     return services
 }
