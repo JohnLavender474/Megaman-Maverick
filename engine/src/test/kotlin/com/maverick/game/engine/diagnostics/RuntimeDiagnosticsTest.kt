@@ -344,4 +344,59 @@ class RuntimeDiagnosticsTest : DescribeSpec({
             (0..4).forEach { i -> output shouldContain "=== Frame #$i (" }
         }
     }
+
+    describe("counters") {
+
+        it("writes each counter after the entries of its frame, in first-call order") {
+            // when
+            diagnostics.beginFrame()
+            diagnostics.count("b", 3)
+            diagnostics.beginEntry("WorldSystem"); diagnostics.endEntry()
+            diagnostics.count("a", 1)
+            diagnostics.endFrame()
+
+            // then
+            val lines = flush().lines().filter { it.isNotEmpty() }
+            lines.drop(1) shouldBe listOf(lines[1], "# b: 3", "# a: 1")
+            lines[1] shouldMatch Regex("^ {2}WorldSystem: \\d+\\.\\d{3}ms$")
+        }
+
+        it("adds the values of calls with the same name in one frame") {
+            // when
+            diagnostics.beginFrame()
+            diagnostics.count("queries", 2)
+            diagnostics.count("queries", 5)
+            diagnostics.endFrame()
+
+            // then
+            flush() shouldContain "\n# queries: 7\n"
+        }
+
+        it("starts each frame with no counters") {
+            // when
+            diagnostics.beginFrame()
+            diagnostics.count("queries", 2)
+            diagnostics.endFrame()
+            diagnostics.beginFrame()
+            diagnostics.endFrame()
+
+            // then
+            flush().substringAfter("=== Frame #1 (") shouldNotContain "queries"
+        }
+
+        it("writes more counters than the initial capacity") {
+            // when
+            diagnostics.beginFrame()
+            repeat(40) { diagnostics.count("c$it", it) }
+            diagnostics.endFrame()
+            diagnostics.beginFrame()
+            diagnostics.count("c39", 1)
+            diagnostics.endFrame()
+
+            // then
+            val output = flush()
+            (0 until 40).forEach { output shouldContain "\n# c$it: $it\n" }
+            output.substringAfter("=== Frame #1 (") shouldContain "\n# c39: 1\n"
+        }
+    }
 })

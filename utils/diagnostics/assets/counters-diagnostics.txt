@@ -1,0 +1,13 @@
+=== Frame #0 (16.000ms) ===
+  WorldSystem: 4.000ms
+    cycle[1]: 2.000ms
+# WorldSystem.queries: 10
+# WorldSystem.contacts: 4
+=== Frame #1 (16.000ms) ===
+  WorldSystem: 4.000ms
+    cycle[1]: 2.000ms
+# WorldSystem.queries: 20
+# WorldSystem.contacts: 6
+=== Frame #2 (16.000ms) ===
+  WorldSystem: 4.000ms
+# WorldSystem.queries: 30
