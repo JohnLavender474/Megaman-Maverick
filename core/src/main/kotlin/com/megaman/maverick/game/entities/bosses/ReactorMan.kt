@@ -44,16 +44,17 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.damage.dmgNeg
-import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.state.BossPhase
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
+import com.megaman.maverick.game.entities.bosses.reactorman.ReactorManTuning
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.hazards.TubeBeamerV2
 import com.megaman.maverick.game.entities.projectiles.Axe
 import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
 import com.megaman.maverick.game.entities.projectiles.SlashWave
+import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.MegaUtilMethods
@@ -73,77 +74,9 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
 
         const val SPRITE_SIZE = 3f
 
-        private const val INIT_DUR = 1f
-
-        private const val STAND_MAX_DUR = 0.5f
-        private const val STAND_MIN_DUR = 0.25f
-
         private const val STAND_THROW_DELAY_KEY = "stand_throw_delay"
-        private const val STAND_THROW_DELAY = 0.5f
-        private const val STAND_THROW_DUR = 1f
-        private const val STAND_THROW_TIME = 0.3f
-
-        private const val STAND_THROW_TWO_DUR = 0.5f
-        private const val STAND_THROW_TWO_TIME = 0.3f
-
-        private const val RUN_DUR = 0.5f
-        private const val RUN_MIN_SPEED = 7.5f
-        private const val RUN_MAX_SPEED = 10f
-        private const val CYCLES_BEFORE_RUN = 2
-        private const val MIN_DIST_TO_TRIGGER_RUN = 4f
-        private const val RUN_CHANCE = 75f
-
-        private const val JUMP_IMPULSE = 16f
-        private const val JUMP_THROW_DUR = 0.75f
-        private const val JUMP_THROW_TIME = 0.2f
-        private const val JUMP_THROW_TWO_DUR = 0.5f
-        private const val JUMP_THROW_TWO_TIME = 0.2f
-
-        private const val GIGA_STAND_DUR = 0.25f
-        private const val GIGA_RISE_MAX_VEL = 10f
-        private const val GIGA_RISE_IMPULSE = 10f
-        private const val GIGA_STOP_RISING_IMPULSE = 5f
-        private const val GIGA_RISE_DUR = 0.5f
-        private const val GIGA_CHANCE_DELTA = 25f
-        private const val MIN_CYCLES_BEFORE_GIGA = 3
-
-        private const val GIGA_DELAY_BETWEEN_BEAMS_MIN = 0.5f
-        private const val GIGA_DELAY_BETWEEN_BEAMS_MAX = 0.75f
-        private const val GIGA_DELAY_BETWEEN_BEAMS_MIN_HARD = 0.45f
-        private const val GIGA_DELAY_BETWEEN_BEAMS_MAX_HARD = 0.65f
         private const val GIGA_DELAY_BETWEEN_BEAMS_KEY = "giga_delay_between_beams"
-        private const val GIGA_LASER_BEAMER_COUNT = 14
-        private val GIGA_LASER_BEAMS_ARRAYS = gdxArrayOf(
-            gdxArrayOf(10, -1, 5, 8, 3, -1, 12, 2, 7, -1, 0, 1),
-            gdxArrayOf(-1, 7, 0, 11, -1, 4, 9, -1, 2, 6, -1, 13),
-            gdxArrayOf(5, 10, -1, 3, 8, -1, 13, 1, -1, 6, 11, -1),
-            gdxArrayOf(9, -1, 2, 7, -1, 12, 5, -1, 0, 4, -1, 8),
-            gdxArrayOf(-1, 6, 11, -1, 4, 9, 1, -1, 7, 12, -1, 3),
-            gdxArrayOf(3, 8, -1, 13, 6, -1, 10, 2, -1, 5, 0, -1),
-            gdxArrayOf(0, -1, 9, 4, -1, 7, 12, -1, 3, 6, -1, 11),
-            gdxArrayOf(13, 5, -1, 10, 2, -1, 8, -1, 1, 7, -1, 4),
-            gdxArrayOf(-1, 4, 11, -1, 7, 0, -1, 9, 3, -1, 12, 6),
-            gdxArrayOf(6, -1, 13, 2, -1, 9, 5, -1, 11, 3, -1, 8),
-            gdxArrayOf(2, 7, -1, 12, -1, 5, 10, -1, 0, 4, -1, 9),
-            gdxArrayOf(-1, 10, 3, -1, 8, 1, -1, 6, 12, -1, 5, 0),
-            gdxArrayOf(7, 12, -1, 5, -1, 0, 9, -1, 4, 11, -1, 2),
-            gdxArrayOf(1, -1, 8, 4, -1, 11, 6, -1, 13, 3, -1, 10),
-            gdxArrayOf(11, -1, 6, 2, -1, 9, 13, -1, 7, 0, -1, 5),
-            gdxArrayOf(4, 9, -1, 1, -1, 12, 7, -1, 3, 10, -1, 6),
-            gdxArrayOf(-1, 3, 10, -1, 6, 13, -1, 8, 2, -1, 5, 11),
-            gdxArrayOf(8, -1, 1, 6, -1, 11, 4, -1, 9, 2, -1, 12),
-            gdxArrayOf(10, -1, 5, 0, -1, 8, 13, -1, 7, 1, -1, 4)
-        )
-
-        private const val BEAM_DELAY = 1f
-
         private const val CHANGE_FACING_DELAY_KEY = "change_facing_delay"
-        private const val CHANGE_FACING_DELAY = 0.1f
-
-        private const val PROJ_SPEED = 14f
-
-        private const val GRAVITY = -22.5f
-        private const val GROUND_GRAVITY = -0.15f
 
         private val animDefs = orderedMapOf(
             "init" pairTo AnimationDef(3, 1, 0.1f, false),
@@ -174,28 +107,28 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
 
     private val stateTimers = orderedMapOf(
         ReactorManState.STAND pairTo Timer(),
-        ReactorManState.INIT pairTo Timer(INIT_DUR),
-        ReactorManState.RUN pairTo Timer(RUN_DUR),
-        ReactorManState.STAND_THROW pairTo Timer(STAND_THROW_DUR)
-            .addRunnable(TimeMarkedRunnable(STAND_THROW_TIME) { throwOneProjectile() }),
-        ReactorManState.STAND_THROW_TWO pairTo Timer(STAND_THROW_TWO_DUR)
-            .addRunnable(TimeMarkedRunnable(STAND_THROW_TWO_TIME) { throwTwoProjectiles() }),
-        ReactorManState.JUMP_THROW pairTo Timer(JUMP_THROW_DUR)
+        ReactorManState.INIT pairTo Timer(ReactorManTuning.INIT_DUR),
+        ReactorManState.RUN pairTo Timer(ReactorManTuning.RUN_DUR),
+        ReactorManState.STAND_THROW pairTo Timer(ReactorManTuning.STAND_THROW_DUR)
+            .addRunnable(TimeMarkedRunnable(ReactorManTuning.STAND_THROW_TIME) { throwOneProjectile() }),
+        ReactorManState.STAND_THROW_TWO pairTo Timer(ReactorManTuning.STAND_THROW_TWO_DUR)
+            .addRunnable(TimeMarkedRunnable(ReactorManTuning.STAND_THROW_TWO_TIME) { throwTwoProjectiles() }),
+        ReactorManState.JUMP_THROW pairTo Timer(ReactorManTuning.JUMP_THROW_DUR)
             .setRunOnFirstupdate { spawnProjectile() }
-            .addRunnable(TimeMarkedRunnable(JUMP_THROW_TIME) { throwOneProjectile() }),
-        ReactorManState.JUMP_THROW_TWO pairTo Timer(JUMP_THROW_TWO_DUR)
+            .addRunnable(TimeMarkedRunnable(ReactorManTuning.JUMP_THROW_TIME) { throwOneProjectile() }),
+        ReactorManState.JUMP_THROW_TWO pairTo Timer(ReactorManTuning.JUMP_THROW_TWO_DUR)
             .setRunOnFirstupdate { (0 until 2).forEach { _ -> spawnProjectile() } }
-            .addRunnable(TimeMarkedRunnable(JUMP_THROW_TWO_TIME) { throwTwoProjectiles() }),
-        ReactorManState.GIGA_STAND pairTo Timer(GIGA_STAND_DUR),
-        ReactorManState.GIGA_RISE pairTo Timer(GIGA_RISE_DUR)
+            .addRunnable(TimeMarkedRunnable(ReactorManTuning.JUMP_THROW_TWO_TIME) { throwTwoProjectiles() }),
+        ReactorManState.GIGA_STAND pairTo Timer(ReactorManTuning.GIGA_STAND_DUR),
+        ReactorManState.GIGA_RISE pairTo Timer(ReactorManTuning.GIGA_RISE_DUR)
     )
     private val currentStateTimer: Timer?
         get() = stateTimers[currentState]
 
     private val otherTimers = orderedMapOf(
         GIGA_DELAY_BETWEEN_BEAMS_KEY pairTo Timer(),
-        STAND_THROW_DELAY_KEY pairTo Timer(STAND_THROW_DELAY),
-        CHANGE_FACING_DELAY_KEY pairTo Timer(CHANGE_FACING_DELAY)
+        STAND_THROW_DELAY_KEY pairTo Timer(ReactorManTuning.STAND_THROW_DELAY),
+        CHANGE_FACING_DELAY_KEY pairTo Timer(ReactorManTuning.CHANGE_FACING_DELAY)
     )
 
     private var jumpCycles = -1
@@ -208,7 +141,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
     private val activeBeamers = ObjectMap<Int, TubeBeamerV2>()
     private val queuedBeamerIndices = Queue<Int>()
     private val endBeamCallbacks = Array<() -> Unit>().apply {
-        for (i in 0 until GIGA_LASER_BEAMER_COUNT) add { onBeamerEndBeam(i) }
+        for (i in 0 until ReactorManTuning.GIGA_LASER_BEAMER_COUNT) add { onBeamerEndBeam(i) }
     }
 
     private val reusableIndexArray = Array<Int>()
@@ -256,7 +189,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         standCycles = -1
         jumpCycles = -1
 
-        (1..GIGA_LASER_BEAMER_COUNT).forEach { index ->
+        (1..ReactorManTuning.GIGA_LASER_BEAMER_COUNT).forEach { index ->
             val obj = spawnProps.get("${ConstKeys.BEAMER}_$index", RectangleMapObject::class)!!
             beamerSpawnProps.add(obj.toProps())
         }
@@ -327,7 +260,9 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                 }
 
                 ReactorManState.RUN -> {
-                    val speed = UtilMethods.interpolate(RUN_MIN_SPEED, RUN_MAX_SPEED, getHealthRatio())
+                    val speed = UtilMethods.interpolate(
+                        ReactorManTuning.RUN_MIN_SPEED, ReactorManTuning.RUN_MAX_SPEED, getHealthRatio()
+                    )
                     body.physics.velocity.set(speed * ConstVals.PPM * facing.value, 0f)
                     if (shouldStopRunning()) stateMachine.next()
                 }
@@ -337,15 +272,16 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                     when {
                         !stateTimers[currentState].isFinished() -> {
                             val velY = min(
-                                GIGA_RISE_MAX_VEL * ConstVals.PPM,
-                                body.physics.velocity.y + (GIGA_RISE_IMPULSE * ConstVals.PPM * delta)
+                                ReactorManTuning.GIGA_RISE_MAX_VEL * ConstVals.PPM,
+                                body.physics.velocity.y + (ReactorManTuning.GIGA_RISE_IMPULSE * ConstVals.PPM * delta)
                             )
                             body.physics.velocity.set(0f, velY)
                         }
 
                         else -> {
                             if (body.physics.velocity.y > 0.1f * ConstVals.PPM) {
-                                body.physics.velocity.y -= GIGA_STOP_RISING_IMPULSE * ConstVals.PPM * delta
+                                body.physics.velocity.y -=
+                                    ReactorManTuning.GIGA_STOP_RISING_IMPULSE * ConstVals.PPM * delta
                                 return@update
                             }
 
@@ -357,7 +293,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                             if (delay.isFinished()) {
                                 var index = queuedBeamerIndices.removeFirst()
 
-                                if (index == -1 || index >= GIGA_LASER_BEAMER_COUNT) {
+                                if (index == -1 || index >= ReactorManTuning.GIGA_LASER_BEAMER_COUNT) {
                                     GameLogger.debug(TAG, "update(): queued beamer index out of bounds: $index")
                                     index = findBeamerOverMegaman()
                                     GameLogger.debug(TAG, "update(): found beamer index over Megaman: $index")
@@ -384,16 +320,10 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                                     else -> GameLogger.error(TAG, "update(): failed to find beamer to beam")
                                 }
 
-                                val minDelay: Float
-                                val maxDelay: Float
-                                if (services.gameState.getDifficultyMode() == DifficultyMode.HARD) {
-                                    minDelay = GIGA_DELAY_BETWEEN_BEAMS_MIN_HARD
-                                    maxDelay = GIGA_DELAY_BETWEEN_BEAMS_MAX_HARD
-                                } else {
-                                    minDelay = GIGA_DELAY_BETWEEN_BEAMS_MIN
-                                    maxDelay = GIGA_DELAY_BETWEEN_BEAMS_MAX
-                                }
-                                val duration = UtilMethods.interpolate(minDelay, maxDelay, getHealthRatio())
+                                val tuning = ReactorManTuning.of(services.gameState.hardMode)
+                                val duration = UtilMethods.interpolate(
+                                    tuning.gigaBeamDelayMin, tuning.gigaBeamDelayMax, getHealthRatio()
+                                )
                                 delay.resetDuration(duration)
                             }
 
@@ -464,7 +394,8 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             body.physics.gravityOn = shouldApplyGravity()
 
             if (body.physics.gravityOn) {
-                val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY
+                val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) ReactorManTuning.GROUND_GRAVITY
+                else ReactorManTuning.GRAVITY
                 body.physics.gravity.y = gravity * ConstVals.PPM
             }
 
@@ -590,7 +521,9 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             }
 
             ReactorManState.STAND -> {
-                val duration = UtilMethods.interpolate(STAND_MIN_DUR, STAND_MAX_DUR, getHealthRatio())
+                val duration = UtilMethods.interpolate(
+                    ReactorManTuning.STAND_MIN_DUR, ReactorManTuning.STAND_MAX_DUR, getHealthRatio()
+                )
                 timer?.resetDuration(duration)
 
                 standCycles++
@@ -622,8 +555,8 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
     }
 
     private fun reloadIndexArray(): Array<Int> {
-        val index = services.random.nextInt(0, GIGA_LASER_BEAMS_ARRAYS.size - 1)
-        val array = GIGA_LASER_BEAMS_ARRAYS[index]
+        val index = services.random.nextInt(0, ReactorManTuning.GIGA_LASER_BEAMS_ARRAYS.size - 1)
+        val array = ReactorManTuning.GIGA_LASER_BEAMS_ARRAYS[index]
 
         GameLogger.debug(TAG, "reloadIndexArray(): index=$index, array=$array")
 
@@ -676,7 +609,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
     private fun startBeamer(index: Int) {
         val beamer = getBeamer(index)
         beamer.onEndBeam = endBeamCallbacks[index]
-        beamer.startBeamDelay(BEAM_DELAY)
+        beamer.startBeamDelay(ReactorManTuning.BEAM_DELAY)
         activeBeamers.put(index, beamer)
         GameLogger.debug(TAG, "startBeamer(): index=$index, beamer=$beamer")
     }
@@ -704,7 +637,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
     private fun jump() {
         GameLogger.debug(TAG, "jump()")
         val impulse = MegaUtilMethods.calculateJumpImpulse(
-            body.getPosition(), targetPlayer.body.getPosition(), JUMP_IMPULSE * ConstVals.PPM
+            body.getPosition(), targetPlayer.body.getPosition(), ReactorManTuning.JUMP_IMPULSE * ConstVals.PPM
         )
         body.physics.velocity.set(impulse)
     }
@@ -744,10 +677,10 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
     private fun shouldPerformStandTwoThrow() = standCycles > 0 && standCycles % 2 == 0
 
     private fun shouldPerformGigaAttack(): Boolean {
-        if (standCycles < MIN_CYCLES_BEFORE_GIGA) return false
+        if (standCycles < ReactorManTuning.MIN_CYCLES_BEFORE_GIGA) return false
 
         val chance = services.random.nextFloat(0f, 100f)
-        return chance < standCycles * GIGA_CHANCE_DELTA
+        return chance < standCycles * ReactorManTuning.GIGA_CHANCE_DELTA
     }
 
     private fun getProjectilePosition1() = when (currentState) {
@@ -802,7 +735,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             .add(0f, 0.2f * ConstVals.PPM)
             .sub(body.getCenter())
             .nor()
-            .scl(PROJ_SPEED * ConstVals.PPM)
+            .scl(ReactorManTuning.PROJ_SPEED * ConstVals.PPM)
 
         val projectile = projectiles.pop()
         projectile.body.physics.velocity.set(trajectory)
@@ -820,7 +753,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         for (i in 0 until 2) {
             val trajectory = GameObjectPools.fetch(Vector2::class)
                 .set((if (i == 0) -facing.value else facing.value).toFloat(), 0.25f)
-                .nor().scl(PROJ_SPEED * ConstVals.PPM)
+                .nor().scl(ReactorManTuning.PROJ_SPEED * ConstVals.PPM)
 
             val projectile = projectiles[i]
             projectile.body.physics.velocity.set(trajectory)
@@ -831,9 +764,9 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         projectiles.clear()
     }
 
-    private fun shouldStartRunning() = cyclesSinceRun >= CYCLES_BEFORE_RUN &&
-        abs(targetPlayer.body.getX() - body.getX()) >= MIN_DIST_TO_TRIGGER_RUN * ConstVals.PPM &&
-        services.random.nextFloat(0f, 100f) <= RUN_CHANCE
+    private fun shouldStartRunning() = cyclesSinceRun >= ReactorManTuning.CYCLES_BEFORE_RUN &&
+        abs(targetPlayer.body.getX() - body.getX()) >= ReactorManTuning.MIN_DIST_TO_TRIGGER_RUN * ConstVals.PPM &&
+        services.random.nextFloat(0f, 100f) <= ReactorManTuning.RUN_CHANCE
 
     private fun shouldStopRunning() = FacingUtils.isFacingBlock(this)
 
