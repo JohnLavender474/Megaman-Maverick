@@ -3,11 +3,10 @@ package com.megaman.maverick.game.pathfinding
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.shapes.GameRectangle
-import com.maverick.game.engine.pathfinding.PathfinderResult
+import com.maverick.game.engine.pathfinding.PathResult
 import com.maverick.game.engine.world.body.Body
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.utils.extensions.toWorldCoordinate
 import com.megaman.maverick.game.world.body.getBounds
 
 object MegaPathfinderResultConsumer {
@@ -18,7 +17,7 @@ object MegaPathfinderResultConsumer {
     private val trajectory = Vector2()
 
     fun consume(
-        result: PathfinderResult,
+        result: PathResult,
         body: Body,
         start: Vector2,
         speed: () -> Float,
@@ -33,16 +32,16 @@ object MegaPathfinderResultConsumer {
     ): Boolean {
         preProcess?.invoke()
 
-        val path = result.path
-        if (path == null || path.isEmpty) {
+        if (result.size == 0) {
             if (stopOnTargetReached) body.physics.velocity.setZero()
             onTargetReached.invoke()
             return false
         }
 
         var target: Vector2? = null
-        for (i in 0 until path.size) {
-            pathCell.setPosition(path[i].toWorldCoordinate())
+        for (i in 0 until result.size) {
+            val step = result[i]
+            pathCell.setPosition(step.column * ConstVals.PPM.toFloat(), step.row * ConstVals.PPM.toFloat())
             if (!targetPursuer.overlaps(pathCell)) {
                 target = pathCell.getCenter()
                 break
