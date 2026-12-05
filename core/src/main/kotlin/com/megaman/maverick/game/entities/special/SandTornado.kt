@@ -79,7 +79,7 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         const val FRONT_LAYER = "front"
         const val PUFF = "puff"
         val BACK_PRIORITY = DrawingPriority(DrawingSection.PLAYGROUND, -1)
-        val FRONT_PRIORITY = DrawingPriority(DrawingSection.PLAYGROUND, 1)
+        val FRONT_PRIORITY = DrawingPriority(DrawingSection.PLAYGROUND, 2)
         val PUFF_PRIORITY = DrawingPriority(DrawingSection.FOREGROUND, 26)
         private const val FRAME_WIDTH = 2f * ConstVals.PPM
         private const val FRAME_HEIGHT = 1f * ConstVals.PPM

@@ -14,7 +14,6 @@ import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
-import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
@@ -35,6 +34,7 @@ import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.megaman.components.getMegamanSpritePriority
 import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.PlayPhaseComponent
 import com.megaman.maverick.game.events.EventType
@@ -480,7 +480,7 @@ class SandstormZoneTest : DescribeSpec({
     describe("the draw order") {
 
         it("draws far and mid, the shine, the actors, near to grit, the debris and the front dust in this order") {
-            val actors = DrawingPriority(DrawingSection.PLAYGROUND, 0)
+            val actors = getMegamanSpritePriority(DrawingPriority())
             val order = listOf(
                 SandstormZone.BACK_STRIPS_PRIORITY, SandstormZone.SHINE_PRIORITY, SandTornado.BACK_PRIORITY, actors,
                 SandTornado.FRONT_PRIORITY, SandstormZone.FRONT_STRIPS_PRIORITY, SandstormZone.DEBRIS_PRIORITY,
