@@ -45,6 +45,7 @@ import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.blocks.SteamRoller
 import com.megaman.maverick.game.entities.blocks.SteamRoller.SteamRollerState
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
+import com.megaman.maverick.game.entities.contracts.IFlattenable
 import com.megaman.maverick.game.entities.explosions.AsteroidExplosion
 import com.megaman.maverick.game.entities.projectiles.Rock
 import com.megaman.maverick.game.entities.projectiles.Rock.RockSize
@@ -56,6 +57,7 @@ import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.utils.misc.FacingUtils
 import com.megaman.maverick.game.world.body.*
+import kotlin.math.max
 
 class SteamRollerMan(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity, IDrawableShapesEntity,
     IFaceable {
@@ -85,6 +87,11 @@ class SteamRollerMan(services: MegaServices) : AbstractEnemy(services), IAnimate
         private const val SMASH_ROCKS_MIN_Y_IMPULSE = 2f
         private const val SMASH_ROCKS_MAX_Y_IMPULSE = 6f
 
+        private const val DRUM_WIDTH = 2.625f
+        private const val DRUM_HEIGHT = 1.3125f
+        private const val DRUM_OFFSET_X = 0.9375f
+        private const val DRUM_LIFT_PER_FRAME = 2f
+
         private const val GRAVITY = -22.5f
         private const val GROUND_GRAV = -1.5f
 
@@ -92,7 +99,10 @@ class SteamRollerMan(services: MegaServices) : AbstractEnemy(services), IAnimate
             "idle" pairTo AnimationDef(2, 1, gdxArrayOf(0.4f, 0.1f), true),
             "reverse" pairTo AnimationDef(2, 1, 0.1f, true),
             "roll" pairTo AnimationDef(2, 1, 0.1f, true),
-            "smash" pairTo AnimationDef(2, 2, 0.1f, false)
+            "smash" pairTo AnimationDef(2, 2, 0.1f, false),
+            "roll_lift1" pairTo AnimationDef(2, 1, 0.1f, true),
+            "roll_lift2" pairTo AnimationDef(2, 1, 0.1f, true),
+            "roll_lift3" pairTo AnimationDef(2, 1, 0.1f, true)
         )
         private val regions = ObjectMap<String, TextureRegion>()
     }
@@ -116,6 +126,12 @@ class SteamRollerMan(services: MegaServices) : AbstractEnemy(services), IAnimate
         SMASH_AREA_HEIGHT * ConstVals.PPM
     ).also { it.drawingColor = Color.GREEN }
 
+    private val drumArea = GameRectangle().setSize(
+        DRUM_WIDTH * ConstVals.PPM,
+        DRUM_HEIGHT * ConstVals.PPM
+    ).also { it.drawingColor = Color.ORANGE }
+    private var drumLift = 0f
+
     private lateinit var shieldFixture1: Fixture
 
     override fun init(vararg params: Any) {
@@ -128,6 +144,7 @@ class SteamRollerMan(services: MegaServices) : AbstractEnemy(services), IAnimate
         addComponent(defineAnimationsComponent())
         stateMachine = buildStateMachine()
         addDebugShapeSupplier { smashArea }
+        addDebugShapeSupplier { drumArea }
     }
 
     override fun canSpawn(spawnProps: Properties): Boolean {
@@ -150,6 +167,8 @@ class SteamRollerMan(services: MegaServices) : AbstractEnemy(services), IAnimate
 
         stateMachine.reset()
         stateTimers.values().forEach { it.reset() }
+
+        drumLift = 0f
     }
 
     override fun onHealthDepleted() {
@@ -209,6 +228,9 @@ class SteamRollerMan(services: MegaServices) : AbstractEnemy(services), IAnimate
             }
 
             setSmashAreaPosition()
+            setDrumAreaPosition()
+            // TODO: the SMASH slam does not flatten a SuctionRoller; this may need tuning (ticket #484)
+            drumLift = if (currentState == SteamRollerManState.SMASH) 0f else flattenUnderDrum()
 
             when (currentState) {
                 SteamRollerManState.IDLE, SteamRollerManState.SMASH -> body.physics.velocity.setZero()
@@ -349,7 +371,10 @@ class SteamRollerMan(services: MegaServices) : AbstractEnemy(services), IAnimate
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { currentState.name.lowercase() }
+                .setKeySupplier {
+                    val liftLevel = (drumLift / DRUM_LIFT_PER_FRAME).toInt()
+                    if (liftLevel > 0) "roll_lift$liftLevel" else currentState.name.lowercase()
+                }
                 .applyToAnimations { animations ->
                     AnimationUtils.loadAnimationDefs(animDefs, animations, regions)
                 }
@@ -406,6 +431,23 @@ class SteamRollerMan(services: MegaServices) : AbstractEnemy(services), IAnimate
                 SMASH_AREA_OFFSET_Y * ConstVals.PPM
             )
         )
+    }
+
+    private fun setDrumAreaPosition() {
+        drumArea.setBottomCenterToPoint(
+            body.getPositionPoint(Position.BOTTOM_CENTER).add(DRUM_OFFSET_X * ConstVals.PPM * facing.value, 0f)
+        )
+    }
+
+    private fun flattenUnderDrum(): Float {
+        var lift = 0f
+        val enemies = MegaGameEntities.getOfType(EntityType.ENEMY).orderedItems()
+        for (index in 0 until enemies.size) {
+            val enemy = enemies[index]
+            if (enemy !is IFlattenable || !(enemy as IBodyEntity).body.getBounds().overlaps(drumArea)) continue
+            lift = max(lift, enemy.flattenUnder(drumArea))
+        }
+        return lift
     }
 
     private fun smash() {

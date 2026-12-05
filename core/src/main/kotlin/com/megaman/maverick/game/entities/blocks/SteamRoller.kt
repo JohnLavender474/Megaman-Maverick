@@ -192,6 +192,7 @@ class SteamRoller(services: MegaServices) : MegaGameEntity(services), IBodyEntit
         when (state) {
             SteamRollerState.IDLE -> body.physics.velocity.x = 0f
             SteamRollerState.ROLL -> {
+                // TODO: the left-behind SteamRoller flattens no SuctionRoller; this may need tuning (ticket #484)
                 roll(delta)
                 if (FacingUtils.isFacingBlock(this)) {
                     GameLogger.debug(TAG, "ROLL -> IDLE")
