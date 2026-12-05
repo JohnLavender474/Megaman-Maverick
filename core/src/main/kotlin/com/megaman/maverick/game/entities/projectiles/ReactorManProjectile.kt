@@ -27,6 +27,7 @@ import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
 import com.maverick.game.engine.drawables.sprites.setCenter
 import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
+import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.*
@@ -41,9 +42,11 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.ReactorMan
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.contracts.IHealthEntity
+import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.explosions.ReactorExplosion
 import com.megaman.maverick.game.entities.hazards.AcidGoop
 import com.megaman.maverick.game.players.asPlayer
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.*
 
 class ReactorManProjectile(services: MegaServices) : AbstractProjectile(services), IAnimatedEntity, IDirectional {
@@ -138,6 +141,12 @@ class ReactorManProjectile(services: MegaServices) : AbstractProjectile(services
     private var bounces = 0
     private var damageInflictions = 0
 
+    private val chainSplitTimer = Timer()
+    private var chainSplitArmed = false
+    private var chainSplitCount = 0
+    private var chainSplitSpreadDeg = 0f
+    private var chainSplitSpeed = 0f
+
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
@@ -179,6 +188,16 @@ class ReactorManProjectile(services: MegaServices) : AbstractProjectile(services
 
         bounces = 0
         damageInflictions = 0
+
+        chainSplitArmed = false
+    }
+
+    fun armChainSplit(delay: Float, count: Int, spreadDeg: Float, speed: Float) {
+        chainSplitTimer.resetDuration(delay)
+        chainSplitCount = count
+        chainSplitSpreadDeg = spreadDeg
+        chainSplitSpeed = speed
+        chainSplitArmed = true
     }
 
     fun setTrajectory(trajectory: Vector2): Vector2 = body.physics.velocity.set(trajectory)
@@ -238,6 +257,7 @@ class ReactorManProjectile(services: MegaServices) : AbstractProjectile(services
     }
 
     override fun explodeAndDie(vararg params: Any?) {
+        chainSplitArmed = false
         when {
             big -> destroy()
             else -> {
@@ -283,8 +303,40 @@ class ReactorManProjectile(services: MegaServices) : AbstractProjectile(services
         }
     }
 
+    private fun chainSplit() {
+        chainSplitArmed = false
+
+        val explosion = MegaEntityFactory.fetch(ReactorExplosion::class)!!
+        explosion.spawn(props(ConstKeys.OWNER pairTo owner, ConstKeys.POSITION pairTo body.getCenter()))
+
+        val aim = GameObjectPools.fetch(Vector2::class).set(targetPlayer.body.getCenter()).sub(body.getCenter())
+        val baseAngle = aim.angleDeg()
+        for (i in 0 until chainSplitCount) {
+            val angle = baseAngle + (i - (chainSplitCount - 1) / 2f) * chainSplitSpreadDeg
+            val trajectory = GameObjectPools.fetch(Vector2::class).set(chainSplitSpeed * ConstVals.PPM, 0f)
+                .setAngleDeg(angle)
+            MegaEntityFactory.fetch(ReactorManProjectile::class)!!.spawn(
+                props(
+                    ConstKeys.POSITION pairTo body.getCenter(),
+                    ConstKeys.BIG pairTo false,
+                    ConstKeys.OWNER pairTo owner,
+                    ConstKeys.ACTIVE pairTo true,
+                    ConstKeys.GRAVITY_ON pairTo false,
+                    ConstKeys.TRAJECTORY pairTo trajectory
+                )
+            )
+        }
+
+        destroy()
+    }
+
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
         growTimer.update(delta)
+
+        if (chainSplitArmed && active && !dying) {
+            chainSplitTimer.update(delta)
+            if (chainSplitTimer.isFinished()) chainSplit()
+        }
 
         if (dying) {
             dyingTimer.update(delta)
