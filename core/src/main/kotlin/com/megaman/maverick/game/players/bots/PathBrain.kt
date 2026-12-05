@@ -22,6 +22,7 @@ interface PathBrainContext {
     val botOnGround: Boolean
     val path: PathResult?
     val graph: GroundGraph?
+    // TODO: temporary; replaced by the exit goal of the GoalSource (178j)
     val leaderExitSide: Direction?
 
     fun botFeet(out: Vector2): Vector2

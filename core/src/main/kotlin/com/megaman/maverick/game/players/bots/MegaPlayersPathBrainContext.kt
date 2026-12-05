@@ -49,8 +49,8 @@ class MegaPlayersPathBrainContext(
     override val botOnGround: Boolean
         get() = players.get(BOT)!!.body.isSensing(BodySense.FEET_ON_GROUND)
 
-    // TODO: the bot follows the exit of slot 0 only; with more players, a GoalSource chooses the leader and its exit
-    //  (178j)
+    // TODO: temporary; the bot follows the exit of slot 0 only; the GoalSource of 178j chooses the leader and gives
+    //  its exit as the goal, and replaces this property
     override val leaderExitSide: Direction?
         get() = if (!leaderLive) null else levelState.roomExitSideSupplier?.invoke(players.get(LEADER)!!)
 

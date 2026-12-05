@@ -17,6 +17,8 @@ class LevelState {
     var currentLevel: LevelDefinition? = null
     var roomsSupplier: (() -> Array<RectangleMapObject>?)? = null
     var currentRoomSupplier: (() -> RectangleMapObject?)? = null
+    // TODO: temporary path from the room exits to the path bot; the GoalSource of 178j reads the room exits and
+    //  replaces this supplier, or 178j leaves bots out of the side exit rule and removes the push
     var roomExitSideSupplier: ((IPlayer) -> Direction?)? = null
     var worldContainer: IWorldContainer? = null
     var tiledMapLoadResult: TiledMapLoadResult? = null

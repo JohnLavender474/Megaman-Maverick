@@ -459,6 +459,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
 
         game.levelState.roomsSupplier = { roomBounds.gameRooms }
         game.levelState.currentRoomSupplier = { roomBounds.currentGameRoom }
+        // TODO: temporary, removed with LevelState.roomExitSideSupplier (178j)
         game.levelState.roomExitSideSupplier = { player -> roomExits?.exitSideOf(player) }
 
         if (tiledMapLoadResult == null) throw IllegalStateException("no tiled map load result found in level screen")
