@@ -199,6 +199,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
 
         standCycles = -1
         jumpCycles = -1
+        cyclesSinceRun = -1
         phaseFlashTimer.setToEnd()
         phaseFlashPending = false
 

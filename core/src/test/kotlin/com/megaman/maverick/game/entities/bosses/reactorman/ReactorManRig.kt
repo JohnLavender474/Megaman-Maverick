@@ -69,7 +69,9 @@ internal class NoRollRandom : GameRandom {
 
     private val delegate = SeededRandom(Random(0L))
 
-    override fun nextFloat(min: Float, max: Float) = if (min == 0f && max == NO_ROLL) NO_ROLL
+    var roll = NO_ROLL
+
+    override fun nextFloat(min: Float, max: Float) = if (min == 0f && max == NO_ROLL) roll
     else delegate.nextFloat(min, max)
 
     override fun nextInt(min: Int, maxInclusive: Int) = delegate.nextInt(min, maxInclusive)
@@ -94,6 +96,7 @@ internal data class Frame(val key: String, val ballSpeeds: List<Float>, val boss
 internal class ReactorManRig {
 
     val spawned = Array<IGameEntity>()
+    val random = NoRollRandom()
     val services: MegaServices
     val player: MegamanX
     val playerBody: Body
@@ -127,7 +130,7 @@ internal class ReactorManRig {
             true
         }
         services = testServices(
-            engine = engine, assets = assets, audio = audio, players = MegaPlayers(2), random = NoRollRandom()
+            engine = engine, assets = assets, audio = audio, players = MegaPlayers(2), random = random
         )
         every { texture.width } returns 1024
         every { texture.height } returns 1024
@@ -175,8 +178,15 @@ internal class ReactorManRig {
         processSpawns()
     }
 
-    fun startFight() {
-        spawnBoss()
+    fun respawnBoss() {
+        boss.destroy()
+        boss.onDestroy()
+        boss.spawn(spawnProps()) shouldBe true
+        processSpawns()
+    }
+
+    fun startFight(respawn: Boolean = false) {
+        if (respawn) respawnBoss() else spawnBoss()
         withClue("the intro") {
             ticksUntil(5f) { boss.bossComponent.phase == BossPhase.INTRO } shouldBe true
         }
