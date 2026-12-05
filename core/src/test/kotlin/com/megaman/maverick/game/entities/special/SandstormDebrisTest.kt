@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.weather
+package com.megaman.maverick.game.entities.special
 
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.TextureRegion
@@ -9,6 +9,11 @@ import com.maverick.game.engine.common.random.SeededRandom
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
+import com.megaman.maverick.game.weather.ShelterField
+import com.megaman.maverick.game.weather.StormRoomMap
+import com.megaman.maverick.game.weather.mapLayer
+import com.megaman.maverick.game.weather.tileRect
+import com.megaman.maverick.game.weather.tiledMap
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.ints.shouldBeInRange
@@ -21,23 +26,28 @@ import java.util.Random
 private const val PPM = ConstVals.PPM.toFloat()
 private const val DELTA = 1f / 120f
 
-class StormDebrisTest : DescribeSpec({
+class SandstormDebrisTest : DescribeSpec({
 
     val zone = GameRectangle(0f, 0f, 30f * PPM, 14f * PPM)
 
     val weedFrames = Array<TextureRegion>().apply { repeat(2) { add(mockk(relaxed = true)) } }
 
-    fun debris(vararg rocks: MapObject): StormDebris {
+    fun debris(vararg rocks: MapObject): SandstormDebris {
         val field = ShelterField()
         field.load(tiledMap(mapLayer(ConstKeys.BLOCKS, tileRect(0f, 0f, 30f, 1f), *rocks)), zone, Facing.LEFT)
         val map = StormRoomMap().apply { build(field, zone, Facing.LEFT) }
         val frames = Array<TextureRegion>().apply { repeat(4) { add(mockk(relaxed = true)) } }
-        return StormDebris(SeededRandom(Random(3L)), frames, weedFrames, frames).apply {
+        return SandstormDebris(SeededRandom(Random(3L)), frames, weedFrames, frames).apply {
             reset(map, zone, Facing.LEFT)
         }
     }
 
-    fun StormDebris.run(seconds: Float, view: GameRectangle, groundY: Float = Float.NaN, onFrame: () -> Unit = {}) =
+    fun SandstormDebris.run(
+        seconds: Float,
+        view: GameRectangle,
+        groundY: Float = Float.NaN,
+        onFrame: () -> Unit = {}
+    ) =
         repeat(Math.round(seconds / DELTA)) {
             update(DELTA, view, groundY)
             onFrame()
@@ -108,7 +118,7 @@ class StormDebrisTest : DescribeSpec({
                     capture(left), any(), any(), any(), any(), any(), any(), any(), any()
                 )
             }
-            val oneStep = StormDebris.TUMBLEWEED_MAX_SPEED * DELTA + 2f
+            val oneStep = SandstormDebris.TUMBLEWEED.maxSpeed * DELTA + 2f
             left.captured shouldBeGreaterThan view.getMaxX() - oneStep
         }
 

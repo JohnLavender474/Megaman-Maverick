@@ -50,7 +50,6 @@ import com.megaman.maverick.game.weather.ShelterField
 import com.megaman.maverick.game.weather.StormActorCaps
 import com.megaman.maverick.game.weather.StormColumns
 import com.megaman.maverick.game.weather.StormCycle
-import com.megaman.maverick.game.weather.StormDebris
 import com.megaman.maverick.game.weather.StormLayerFill
 import com.megaman.maverick.game.weather.StormLookTime
 import com.megaman.maverick.game.weather.StormPhase
@@ -196,7 +195,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     private val actorCaps = StormActorCaps(MAX_DUST_CAPPED_ACTORS)
     private val dustFreeColumns = StormColumns(MAX_DUST_FREE_COLUMNS)
     private val debrisView = GameRectangle()
-    private lateinit var debris: StormDebris
+    private lateinit var debris: SandstormDebris
     private val fillView = GameRectangle()
     private val drawView = GameRectangle()
     private var fillDue = false
@@ -221,7 +220,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
             services.assets.getTextureRegion(atlas, PUFF_REGION).splitAndFlatten(1, PUFF_FRAMES, puffFrames)
         }
         super.init()
-        debris = StormDebris(services.random, chipFrames, tumbleweedFrames, puffFrames)
+        debris = SandstormDebris(services.random, chipFrames, tumbleweedFrames, puffFrames)
         addComponent(defineBodyComponent())
         addComponent(defineUpdatablesComponent())
         addComponent(defineSpritesComponent())
