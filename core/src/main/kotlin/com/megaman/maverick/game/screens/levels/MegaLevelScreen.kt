@@ -530,6 +530,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         game.levelState.coins = 0
         game.levelState.levelPoints = 0
         game.levelState.timeSinceLastFloatingPoints = 0f
+        game.levelState.objectData.clear()
     }
 
     override fun getLayerBuilders() =
@@ -1082,6 +1083,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
 
         spawnsMan.reset()
         playerCheckpointMan.reset()
+        game.levelState.objectData.clear()
 
         respawn.cancel()
         slotRespawn?.reset()
