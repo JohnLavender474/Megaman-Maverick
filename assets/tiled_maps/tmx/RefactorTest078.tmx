@@ -58,7 +58,11 @@
   <object id="35" x="2848" y="352" width="64" height="64"/>
   <object id="36" x="4576" y="320" width="64" height="96"/>
   <object id="37" x="4832" y="320" width="64" height="96"/>
-  <object id="38" x="5856" y="160" width="128" height="32"/>
+  <object id="38" x="5856" y="160" width="128" height="32">
+   <properties>
+    <property name="storm_cover" type="bool" value="false"/>
+   </properties>
+  </object>
   <object id="39" x="7840" y="320" width="64" height="96"/>
   <object id="48" name="AbstractBlock" x="1088" y="0" width="8064" height="32">
    <properties>

@@ -158,8 +158,6 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         get() = cycle.phase == StormPhase.CALM && lookTime.visible
     val stormVisible: Boolean
         get() = lookTime.visible
-    val stormTailTimeLeft: Float
-        get() = if (inGustTail) StormLookTime.TAIL_DURATION - lookTime.tailTime else 0f
 
     private var wind = Facing.LEFT
     private var push = 0f
@@ -199,6 +197,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     private val debrisView = GameRectangle()
     private lateinit var debris: SandstormDebris
     private val fillView = GameRectangle()
+    private val tailView = GameRectangle()
     private val drawView = GameRectangle()
     private var fillDue = false
     private var soundsPlaying = false
@@ -276,6 +275,14 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     }
 
     fun contains(point: Vector2) = bounds.contains(point)
+
+    fun isTailPast(worldX: Float): Boolean {
+        if (!inGustTail) return false
+        services.gameCamera.toGameRectangle(tailView)
+        val viewX = (worldX - tailView.getX()) / StormRoomMap.GAME_PX_PER_NES_PX
+        val formulaX = if (wind == Facing.RIGHT) StormLayerFill.WIDTH - viewX else viewX
+        return formulaX >= StormLayerFill.veilTailAt(lookTime.tailTime) - StormLayerFill.RAMP / 2f
+    }
 
     private fun pushVelocityX(body: IBody): Float {
         val phaseScale = when (cycle.phase) {

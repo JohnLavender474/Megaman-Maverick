@@ -63,7 +63,7 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         const val TAG = "SandTornado"
         private const val LIFT = 10f
         private const val THROW_X = 7f
-        private const val THROW_Y = 6f
+        private const val THROW_Y = 22f
         private const val PATROL_SPEED = 2f
         private const val GUST_DRIFT_SCALAR = 0.3f
         private const val COLLAPSE_DELAY = 0.3f
@@ -309,7 +309,9 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
 
     private fun isWanted(stormZone: SandstormZone) = when (mode) {
         SandTornadoMode.GUST -> stormZone.phase == StormPhase.GUST
-        SandTornadoMode.STORM -> stormZone.phase == StormPhase.GUST || stormZone.stormTailTimeLeft > COLLAPSE_DELAY
+        SandTornadoMode.STORM -> stormZone.phase == StormPhase.GUST ||
+            (active && collapseTimer.isFinished() && stormZone.inGustTail &&
+                !stormZone.isTailPast(column.getCenter(columnCenter).x))
     }
 
     private fun updateLife() {

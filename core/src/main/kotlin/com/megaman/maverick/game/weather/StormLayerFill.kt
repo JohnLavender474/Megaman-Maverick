@@ -48,6 +48,8 @@ class StormLayerFill {
         const val SURGE_OFFSET = 47f
         const val SURGE_EDGE = 0.10f
         const val SURGE_TAIL = 0.42f
+
+        fun veilTailAt(tailTime: Float) = WIDTH + EDGE + RAMP - VEIL_OUT_SPEED * tailTime
         const val BASE = 0.38f
         const val PEAK = 0.85f
         const val BLOCK_FACTOR = 0.6f
@@ -222,7 +224,7 @@ class StormLayerFill {
         val motion = time.motionTime
         veilFront = WIDTH + EDGE - VEIL_IN_SPEED * time.frontTime
         tailOn = time.tailTime > 0f
-        veilTail = WIDTH + EDGE + RAMP - VEIL_OUT_SPEED * time.tailTime
+        veilTail = veilTailAt(time.tailTime)
         dustFront = WIDTH + EDGE - FRONT_SPEED * (time.frontTime - FRONT_IN)
         surgeShift = SURGE_SPEED * motion + SURGE_OFFSET
 
