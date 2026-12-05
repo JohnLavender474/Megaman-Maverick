@@ -26,6 +26,7 @@ class CrackableBlock(services: MegaServices) : Block(services), ISpritesEntity {
         private const val CRACK_ART_SIZE = 16
         private const val CRACK_SIZE = CRACK_ART_SIZE * 2f
         private const val CRACK_SPRITE_PRIORITY_VALUE = -2
+        private const val BOUNDS_TOLERANCE = 1f
 
         private val growthFrames = Array<Array<TextureRegion>>()
 
@@ -78,8 +79,10 @@ class CrackableBlock(services: MegaServices) : Block(services), ISpritesEntity {
             val bounds = body.getBounds()
             for (index in 0 until cracks.cracks.size) {
                 val crack = cracks.cracks[index]
-                if (crack.faceX < bounds.getX() || crack.faceX > bounds.getMaxX() ||
-                    crack.floorY < bounds.getY() || crack.floorY > bounds.getMaxY()
+                if (crack.faceX < bounds.getX() - BOUNDS_TOLERANCE ||
+                    crack.faceX > bounds.getMaxX() + BOUNDS_TOLERANCE ||
+                    crack.floorY < bounds.getY() - BOUNDS_TOLERANCE ||
+                    crack.floorY > bounds.getMaxY() + BOUNDS_TOLERANCE
                 ) continue
                 if (used == crackSprites.size) sprites.put(crackSpriteKey(used), addCrackSprite())
                 placeCrackSprite(crackSprites[used], crack)
