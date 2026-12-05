@@ -200,6 +200,7 @@ class MegamanWeaponsHandler(private val megaman: Megaman) : Updatable, Resettabl
         megaman.shooting = false
 
         if (previous != null) previous.onDeselect(megaman, states[previous])
+        if (previous != null && previous !== current && previous.summonsRush) megaman.rushHandler.dismiss()
     }
 
     fun translateAmmo(weapon: WeaponDef<Megaman>, delta: Int): Int {

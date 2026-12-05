@@ -24,6 +24,7 @@ class WeaponDef<in O : MegaPlayer>(
     movesBlockedWhileFiring: ObjectSet<BehaviorType> = ObjectSet(),
     val airDash: WeaponAirDash<O>? = null,
     val enablesJetpack: Boolean = false,
+    val summonsRush: Boolean = false,
     // TODO: rename to a windup name, since the hold also stops the axe windup (item 191 follow-up)
     val stopsChargeOnHold: Boolean = false,
     val stopsRunWhileFiring: Boolean = false,
