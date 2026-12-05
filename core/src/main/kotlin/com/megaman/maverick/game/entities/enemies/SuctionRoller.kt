@@ -169,7 +169,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         flattening = true
         flattenProgress = 0f
         body.physics.velocity.x = 0f
-        requestToPlaySound(SoundAsset.SWIM_SOUND, loop = false)
+        requestToPlaySound(SoundAsset.PANCAKE_SOUND, loop = false)
     }
 
     private fun coveredPart(flattener: GameRectangle): Float {
