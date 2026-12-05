@@ -28,6 +28,10 @@ import com.megaman.maverick.game.state.SessionRules
 import io.mockk.mockk
 import java.util.Random
 
+/**
+ * @param gameCamera has no viewport by default: an `ABSTRACT` body at rest with the default `doUpdate` does not
+ *   update. Give such a test a viewport.
+ */
 fun testServices(
     engine: GameEngine = mockk(relaxed = true),
     events: EventsManager = EventsManager(),
