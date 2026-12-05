@@ -1,8 +1,11 @@
 package com.megaman.maverick.game.weather
 
+import com.badlogic.gdx.assets.AssetManager
 import com.badlogic.gdx.utils.Disposable
 import com.maverick.game.engine.common.GameLogger
+import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.drawables.pixels.PixelBuffer
+import com.megaman.maverick.game.assets.TextureAsset
 
 class StormLayers : Disposable {
 
@@ -14,16 +17,40 @@ class StormLayers : Disposable {
     private val shineBuffer = lazy {
         PixelBuffer(StormLayerFill.SHINE_WIDTH, StormLayerFill.SHINE_HEIGHT)
     }
+    private val backStripsBuffer = lazy { viewBuffer() }
     private val frontBuffer = lazy { viewBuffer() }
+    private val frontStripsBuffer = lazy { viewBuffer() }
     private val fillLazy = lazy { StormLayerFill() }
+    private val pixelsLazy = lazy {
+        StormLayerPixels(
+            veil = veil.rgbaPixels,
+            shine = shine.rgbaPixels,
+            backStrips = backStrips.rgbaPixels,
+            front = front.rgbaPixels,
+            frontStrips = frontStrips.rgbaPixels
+        )
+    }
 
     val veil by veilBuffer
     val shine by shineBuffer
+    val backStrips by backStripsBuffer
     val front by frontBuffer
+    val frontStrips by frontStripsBuffer
     val fill by fillLazy
+    val pixels by pixelsLazy
 
     var warmedUp = false
         private set
+
+    private var loadedStripArt: StormStripArt? = null
+
+    fun stripArt(assets: AssetManager): StormStripArt {
+        val loaded = loadedStripArt
+        if (loaded != null) return loaded
+        val art = StormStripArt.fromAtlas(assets.getTextureAtlas(TextureAsset.SANDSTORM.source))
+        loadedStripArt = art
+        return art
+    }
 
     fun warmUp() {
         if (warmedUp) return
@@ -38,6 +65,8 @@ class StormLayers : Disposable {
     override fun dispose() {
         if (veilBuffer.isInitialized()) veil.dispose()
         if (shineBuffer.isInitialized()) shine.dispose()
+        if (backStripsBuffer.isInitialized()) backStrips.dispose()
         if (frontBuffer.isInitialized()) front.dispose()
+        if (frontStripsBuffer.isInitialized()) frontStrips.dispose()
     }
 }

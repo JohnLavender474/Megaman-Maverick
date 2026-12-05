@@ -1,12 +1,17 @@
 package com.megaman.maverick.game.entities.special
 
 import com.badlogic.gdx.graphics.Color
+import com.badlogic.gdx.graphics.g2d.Batch
+import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.behaviors.BehaviorsComponent
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.extensions.gdxArrayOf
+import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.Properties
@@ -16,6 +21,11 @@ import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.cullables.CullablesComponent
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
 import com.maverick.game.engine.drawables.shapes.IDrawableShape
+import com.maverick.game.engine.drawables.sorting.DrawingPriority
+import com.maverick.game.engine.drawables.sorting.DrawingSection
+import com.maverick.game.engine.drawables.sprites.GameSprite
+import com.maverick.game.engine.drawables.sprites.SpritesComponent
+import com.maverick.game.engine.drawables.sprites.splitAndFlatten
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.ICullableEntity
 import com.maverick.game.engine.events.Event
@@ -29,6 +39,7 @@ import com.maverick.game.engine.world.body.IBody
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
@@ -39,6 +50,12 @@ import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.weather.StormPhase
+import com.megaman.maverick.game.weather.StormRoomMap
+import com.megaman.maverick.game.world.body.BodySense
+import com.megaman.maverick.game.world.body.isSensing
+import kotlin.math.floor
+import kotlin.math.min
+import kotlin.math.roundToInt
 
 class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableEntity, IEventListener {
 
@@ -57,6 +74,69 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         private const val THROW_Y_KEY = "${ConstKeys.THROW}_${ConstKeys.Y}"
         private const val MIN_X_KEY = "${ConstKeys.MIN}_${ConstKeys.X}"
         private const val MAX_X_KEY = "${ConstKeys.MAX}_${ConstKeys.X}"
+        const val CALM_FORMING_LEAD = 1.0f
+        const val BACK_LAYER = "back"
+        const val FRONT_LAYER = "front"
+        const val PUFF = "puff"
+        val BACK_PRIORITY = DrawingPriority(DrawingSection.PLAYGROUND, -1)
+        val FRONT_PRIORITY = DrawingPriority(DrawingSection.PLAYGROUND, 1)
+        val PUFF_PRIORITY = DrawingPriority(DrawingSection.FOREGROUND, 26)
+        private const val FRAME_WIDTH = 2f * ConstVals.PPM
+        private const val FRAME_HEIGHT = 1f * ConstVals.PPM
+        private const val FORMING_FRAMES = 6
+        private const val PUFF_FRAMES = 4
+        private const val PUFF_SIZE = 1f * ConstVals.PPM
+        private const val PUFF_FRAME_TIME = 0.06f
+        private const val GRID = StormRoomMap.GAME_PX_PER_NES_PX
+        private val regions = ObjectMap<String, Array<TextureRegion>>()
+
+        private fun snap(value: Float) = floor(value / GRID) * GRID
+
+        private fun loadFrames(services: MegaServices, name: String, count: Int) {
+            val region = services.assets.getTextureRegion(TextureAsset.SANDSTORM.source, name)
+            regions.put(name, region.splitAndFlatten(1, count, Array()))
+        }
+    }
+
+    private inner class SandTornadoLayerSprite(priority: DrawingPriority, layer: String) : GameSprite(priority) {
+
+        private val forming = regions["$TAG/forming_$layer"]!!
+        private val loopTop = regions["$TAG/loop_top_$layer"]!!
+        private val loopMid = regions["$TAG/loop_mid_$layer"]!!
+        private val loopBase = regions["$TAG/loop_base_$layer"]!!
+        private val collapseTop = regions["$TAG/collapse_top_$layer"]!!
+        private val collapseMid = regions["$TAG/collapse_mid_$layer"]!!
+        private val collapseBase = regions["$TAG/collapse_base_$layer"]!!
+
+        override fun draw(drawer: Batch) {
+            if (hidden || look.stage == SandTornadoLookStage.HIDDEN) return
+            val left = snap(column.getX() + column.getWidth() / 2f - FRAME_WIDTH / 2f)
+            val bottom = snap(column.getY())
+            if (look.stage == SandTornadoLookStage.FORMING) {
+                drawer.draw(forming[look.frame], left, bottom, FRAME_WIDTH, FRAME_HEIGHT)
+                return
+            }
+            val looping = look.stage == SandTornadoLookStage.LOOP
+            for (row in 0 until look.tiles) {
+                val frames = when (look.partAt(row)) {
+                    SandTornadoPart.BASE -> if (looping) loopBase else collapseBase
+                    SandTornadoPart.MID -> if (looping) loopMid else collapseMid
+                    SandTornadoPart.TOP -> if (looping) loopTop else collapseTop
+                }
+                drawer.draw(frames[look.frame], left, bottom + row * FRAME_HEIGHT, FRAME_WIDTH, FRAME_HEIGHT)
+            }
+        }
+    }
+
+    private inner class SandTornadoPuffSprite : GameSprite(PUFF_PRIORITY.copy()) {
+
+        private val frames = regions["Debris/DustPuff"]!!
+
+        override fun draw(drawer: Batch) {
+            if (puffTime >= PUFF_FRAMES * PUFF_FRAME_TIME) return
+            val frame = frames[min((puffTime / PUFF_FRAME_TIME).toInt(), PUFF_FRAMES - 1)]
+            drawer.draw(frame, snap(puffPosition.x - PUFF_SIZE / 2f), snap(puffPosition.y), PUFF_SIZE, PUFF_SIZE)
+        }
     }
 
     private enum class SandTornadoMode { ALWAYS, CALM, GUST }
@@ -70,6 +150,11 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
     private var phase: StormPhase? = null
     private var active = false
     private val collapseTimer = Timer(COLLAPSE_DELAY)
+    val look = SandTornadoLook()
+    val activeColumn: GameRectangle?
+        get() = if (active) column else null
+    private val puffPosition = Vector2()
+    private var puffTime = Float.MAX_VALUE
 
     private var lift = 0f
     private var throwX = 0f
@@ -82,7 +167,8 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
     private var patrolDirection = 1f
 
     private lateinit var riding: BooleanArray
-    private lateinit var regrabTimers: Array<Timer>
+    private lateinit var flung: BooleanArray
+    private lateinit var regrabTimers: kotlin.Array<Timer>
 
     private val bodyBounds = GameRectangle()
     private val bodyCenter = Vector2()
@@ -90,12 +176,30 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
+        if (regions.isEmpty) {
+            for (layer in arrayOf(BACK_LAYER, FRONT_LAYER)) {
+                loadFrames(services, "$TAG/forming_$layer", FORMING_FRAMES)
+                for (part in arrayOf("top", "mid", "base")) {
+                    loadFrames(services, "$TAG/loop_${part}_$layer", SandTornadoLook.LOOP_FRAMES)
+                    loadFrames(services, "$TAG/collapse_${part}_$layer", SandTornadoLook.COLLAPSE_FRAMES)
+                }
+            }
+            loadFrames(services, "Debris/DustPuff", PUFF_FRAMES)
+        }
         super.init()
         val slots = services.players.capacity
         riding = BooleanArray(slots)
-        regrabTimers = Array(slots) { Timer(REGRAB_DELAY) }
+        flung = BooleanArray(slots)
+        regrabTimers = kotlin.Array(slots) { Timer(REGRAB_DELAY) }
         column.drawingColor = Color.ORANGE
         addComponent(defineUpdatablesComponent())
+        addComponent(
+            SpritesComponent(
+                BACK_LAYER pairTo SandTornadoLayerSprite(BACK_PRIORITY.copy(), BACK_LAYER),
+                FRONT_LAYER pairTo SandTornadoLayerSprite(FRONT_PRIORITY.copy(), FRONT_LAYER),
+                PUFF pairTo SandTornadoPuffSprite()
+            )
+        )
         addComponent(CullablesComponent(objectMapOf(ConstKeys.CULL_EVENTS pairTo getStandardEventCullingLogic(this))))
         addComponent(
             DrawableShapesComponent(
@@ -119,12 +223,15 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
 
         for (i in riding.indices) {
             riding[i] = false
+            flung[i] = false
             regrabTimers[i].setToEnd()
         }
         zone = null
         phase = null
         active = mode == SandTornadoMode.ALWAYS
         collapseTimer.setToEnd()
+        look.reset((column.getHeight() / ConstVals.PPM).roundToInt())
+        puffTime = Float.MAX_VALUE
 
         services.events.addListener(this)
         learnPhaseOfSpawnedZone()
@@ -223,6 +330,7 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         }
         when {
             first || wanted -> {
+                if (!first && wanted && !active) look.startRise()
                 active = wanted
                 collapseTimer.setToEnd()
             }
@@ -236,7 +344,26 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         updatePatrol(delta)
         updateRiders(delta)
         if (active) destroyProjectilesInside()
+        look.update(
+            delta,
+            forming = isForming(),
+            active = active,
+            collapsing = !collapseTimer.isFinished(),
+            collapseTime = collapseTimer.time
+        )
+        if (puffTime < Float.MAX_VALUE) puffTime += delta
     })
+
+    private fun isForming(): Boolean {
+        if (active) return false
+        val stormZone = zone
+        return when (mode) {
+            SandTornadoMode.ALWAYS -> false
+            SandTornadoMode.GUST -> phase == StormPhase.TELEGRAPH
+            SandTornadoMode.CALM -> phase == StormPhase.GUST && stormZone != null &&
+                stormZone.gustDuration - stormZone.timeInPhase <= CALM_FORMING_LEAD
+        }
+    }
 
     private fun updateCollapse(delta: Float) {
         if (collapseTimer.isFinished()) return
@@ -264,12 +391,24 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         for (i in riding.indices) {
             regrabTimers[i].update(delta)
             val player = players.get(PlayerSlot(i)) ?: continue
+            if (flung[i]) landPuff(player, i)
             if (riding[i]) {
                 if (!players.isLive(player)) release(i) else ride(player, i)
             } else if (active && regrabTimers[i].isFinished() && players.isLive(player) &&
                 column.contains(player.body.getBounds(bodyBounds).getCenter(bodyCenter))
             ) catch(player, i)
         }
+    }
+
+    private fun landPuff(player: IPlayer, slot: Int) {
+        if (!services.players.isLive(player)) {
+            flung[slot] = false
+            return
+        }
+        if (!player.body.isSensing(BodySense.FEET_ON_GROUND)) return
+        flung[slot] = false
+        puffPosition.set(player.body.getBounds(bodyBounds).getCenter(bodyCenter).x, player.body.getY())
+        puffTime = 0f
     }
 
     private fun catch(player: IPlayer, slot: Int) {
@@ -300,6 +439,7 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         GameLogger.debug(TAG, "fling(): player=$player")
         player.body.physics.velocity.set(throwX, throwY)
         regrabTimers[slot].reset()
+        flung[slot] = true
     }
 
     private fun release(slot: Int): IPlayer {

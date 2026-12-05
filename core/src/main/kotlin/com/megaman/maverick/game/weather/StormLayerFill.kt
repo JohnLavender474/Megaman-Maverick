@@ -59,6 +59,35 @@ class StormLayerFill {
         const val ACTOR_Y_SCALE = 0.8f
         const val LIP_ENVELOPE_SCALE = 1.5f
 
+        const val FAR_SPEED = 100f
+        const val MID_SPEED = 200f
+        const val NEAR_SPEED = 350f
+        const val GUST_SPEED = 450f
+        const val GRIT_SPEED = 550f
+        const val GRIT_FALL_SPEED = 70f
+        const val SHEET_SPEED = 290f
+        const val FAR_LEAD = 40f
+        const val MID_LEAD = 64f
+        const val NEAR_LEAD = -28f
+        const val DUST_STRIP_TAIL_LEAD = 20f
+        const val SPAN_JITTER = 8
+        const val BAND_ROWS = 8
+        const val MAX_COLUMNS_PER_ROW = 16
+        private const val STRIP_COUNT = 5
+        private const val FAR_STRIP = 0
+        private const val MID_STRIP = 1
+        private const val NEAR_STRIP = 2
+        private const val GUST_STRIP = 3
+        private const val GRIT_STRIP = 4
+        private const val BANDS = HEIGHT / BAND_ROWS
+        private const val NO_END = 1_000_000
+        private const val STRIP_MASK = StormStripArt.STRIP_WIDTH - 1
+        private const val SHEET_MASK = StormStripArt.SHEET_WIDTH - 1
+        private val SPAN_ENDS = IntArray(STRIP_COUNT * 2 * BANDS) { i ->
+            val hash = ((i + 1) * 1103515245 + 12345) ushr 16 and 0x7FFF
+            hash % (2 * SPAN_JITTER + 1) - SPAN_JITTER
+        }
+
         private const val SINE_SIZE = 4096
         private const val SINE_MASK = SINE_SIZE - 1
         private const val SINE_SCALE = (SINE_SIZE / (2.0 * PI)).toFloat()
@@ -123,6 +152,14 @@ class StormLayerFill {
     private val cloud3 = SeparableWave()
 
     private val formulaX = FloatArray(WIDTH)
+    private val formulaColumn = IntArray(WIDTH)
+    private val rowColumnLeft = IntArray(MAX_COLUMNS_PER_ROW)
+    private val rowColumnRight = IntArray(MAX_COLUMNS_PER_ROW)
+    private var rowColumnCount = 0
+    private val spanLow = IntArray(STRIP_COUNT)
+    private val spanHigh = IntArray(STRIP_COUNT)
+    private val baseLow = FloatArray(STRIP_COUNT)
+    private val baseHigh = FloatArray(STRIP_COUNT)
     private val mapColumn = IntArray(WIDTH)
     private val zoneColumn = FloatArray(WIDTH)
     private val lipPhase = FloatArray(WIDTH)
@@ -153,7 +190,20 @@ class StormLayerFill {
     private var kinds = ByteArray(0)
     private var factors = ByteArray(0)
     private var lips = ByteArray(0)
+    private var stripClip = ByteArray(0)
+    private var sheetRows = ByteArray(0)
     private var mapWidth = 0
+    private var mirrored = false
+    private var fillViewLeft = 0
+    private var columns: StormColumns? = null
+    private var art: StormStripArt? = null
+    private var farOffset = 0
+    private var midOffset = 0
+    private var nearOffset = 0
+    private var gustOffset = 0
+    private var gritOffset = 0
+    private var gritFall = 0
+    private var sheetOffset = 0
 
     fun fill(
         time: StormLookTime,
@@ -161,9 +211,9 @@ class StormLayerFill {
         viewLeft: Int,
         viewTop: Int,
         actors: StormActorCaps,
-        veil: IntArray,
-        shine: IntArray,
-        front: IntArray
+        columns: StormColumns,
+        art: StormStripArt,
+        pixels: StormLayerPixels
     ) {
         veilVisible = time.visible
         frontVisible = time.visible && time.frontTime > FRONT_IN
@@ -183,11 +233,127 @@ class StormLayerFill {
         kinds = map.kinds
         factors = map.factors
         lips = map.lips
+        stripClip = map.stripClip
+        sheetRows = map.sheetRows
         mapWidth = map.width
+        fillViewLeft = viewLeft
+        this.columns = columns
+        this.art = art
+        prepareStrips(motion)
 
+        val veil = pixels.veil
+        val shine = pixels.shine
+        val backStrips = pixels.backStrips
+        val front = pixels.front
+        val frontStrips = pixels.frontStrips
         for (y in 0 until HEIGHT) {
             fillVeilRow(y, veil, shine)
+            prepareColumnRow(y)
+            fillStripRow(y, backStrips, frontStrips)
             if (frontVisible) fillFrontRow(y, front)
+        }
+        this.columns = null
+        this.art = null
+    }
+
+    private fun prepareStrips(motion: Float) {
+        farOffset = floor(FAR_SPEED * motion).toInt()
+        midOffset = floor(MID_SPEED * motion).toInt()
+        nearOffset = floor(NEAR_SPEED * motion).toInt()
+        gustOffset = floor(GUST_SPEED * motion).toInt()
+        gritOffset = floor(GRIT_SPEED * motion).toInt()
+        gritFall = floor(GRIT_FALL_SPEED * motion).toInt()
+        sheetOffset = floor(SHEET_SPEED * motion).toInt()
+        val noEnd = NO_END.toFloat()
+        setSpan(FAR_STRIP, veilFront + FAR_LEAD, if (tailOn) veilTail - FAR_LEAD else noEnd)
+        setSpan(MID_STRIP, veilFront + MID_LEAD, if (tailOn) veilTail - MID_LEAD else noEnd)
+        setSpan(NEAR_STRIP, veilFront + NEAR_LEAD, if (tailOn) veilTail - NEAR_LEAD else noEnd)
+        val dustHigh = if (tailOn) veilTail - DUST_STRIP_TAIL_LEAD else noEnd
+        if (frontVisible) {
+            setSpan(GUST_STRIP, dustFront, dustHigh)
+            setSpan(GRIT_STRIP, dustFront, dustHigh)
+        } else {
+            setSpan(GUST_STRIP, noEnd, noEnd)
+            setSpan(GRIT_STRIP, noEnd, noEnd)
+        }
+    }
+
+    private fun setSpan(strip: Int, low: Float, high: Float) {
+        baseLow[strip] = low
+        baseHigh[strip] = high
+    }
+
+    private fun prepareColumnRow(y: Int) {
+        rowColumnCount = 0
+        val columns = columns!!
+        for (c in 0 until columns.size) {
+            if (y < columns.top(c) || y >= columns.bottom(c) || rowColumnCount == MAX_COLUMNS_PER_ROW) continue
+            rowColumnLeft[rowColumnCount] = columns.left(c)
+            rowColumnRight[rowColumnCount] = columns.right(c)
+            rowColumnCount++
+        }
+    }
+
+    private fun inColumn(x: Int): Boolean {
+        for (c in 0 until rowColumnCount) if (x >= rowColumnLeft[c] && x < rowColumnRight[c]) return true
+        return false
+    }
+
+    private fun fillStripRow(y: Int, backStrips: IntArray, frontStrips: IntArray) {
+        val art = art!!
+        val row = y * WIDTH
+        val rowBase = mapRow[y]
+        val band = y / BAND_ROWS
+        for (s in 0 until STRIP_COUNT) {
+            val jitter = (s * BANDS + band) * 2
+            spanLow[s] = floor(baseLow[s]).toInt() + SPAN_ENDS[jitter]
+            spanHigh[s] = floor(baseHigh[s]).toInt() + SPAN_ENDS[jitter + 1]
+        }
+        val stripRow = (y % StormStripArt.STRIP_HEIGHT) * StormStripArt.STRIP_WIDTH
+        val gritRow = Math.floorMod(y - gritFall, StormStripArt.STRIP_HEIGHT) * StormStripArt.STRIP_WIDTH
+        val farLow = spanLow[FAR_STRIP]
+        val farHigh = spanHigh[FAR_STRIP]
+        val midLow = spanLow[MID_STRIP]
+        val midHigh = spanHigh[MID_STRIP]
+        val nearLow = spanLow[NEAR_STRIP]
+        val nearHigh = spanHigh[NEAR_STRIP]
+        val dustLow = spanLow[GUST_STRIP]
+        val dustHigh = spanHigh[GUST_STRIP]
+        val gritLow = spanLow[GRIT_STRIP]
+        val gritHigh = spanHigh[GRIT_STRIP]
+
+        for (x in 0 until WIDTH) {
+            val i = row + x
+            val mapIndex = mapIndex(rowBase, x)
+            if (mapIndex < 0 || stripClip[mapIndex] != StormRoomMap.STRIPS_ON) {
+                backStrips[i] = CLEAR
+                frontStrips[i] = CLEAR
+                continue
+            }
+            val fx = formulaColumn[x]
+
+            var back = CLEAR
+            if (fx >= midLow && fx < midHigh) back = art.mid[stripRow + ((fx + midOffset) and STRIP_MASK)]
+            if (back == CLEAR && fx >= farLow && fx < farHigh)
+                back = art.far[stripRow + ((fx + farOffset) and STRIP_MASK)]
+            backStrips[i] = back
+
+            var strip = CLEAR
+            if (!inColumn(x)) {
+                if (fx >= gritLow && fx < gritHigh) strip = art.grit[gritRow + ((fx + gritOffset) and STRIP_MASK)]
+                val inDust = fx >= dustLow && fx < dustHigh
+                if (strip == CLEAR && inDust) strip = art.gust[stripRow + ((fx + gustOffset) and STRIP_MASK)]
+                if (strip == CLEAR && fx >= nearLow && fx < nearHigh)
+                    strip = art.near[stripRow + ((fx + nearOffset) and STRIP_MASK)]
+                val sheetRow = sheetRows[mapIndex].toInt()
+                if (strip == CLEAR && inDust && sheetRow > 0) {
+                    val worldX = fillViewLeft + x
+                    val along = if (mirrored) -worldX - 1 else worldX
+                    strip = art.sandSheet[(sheetRow - 1) * StormStripArt.SHEET_WIDTH +
+                        ((along + sheetOffset) and SHEET_MASK)]
+                }
+            }
+            frontStrips[i] = strip
         }
     }
 
@@ -284,7 +450,7 @@ class StormLayerFill {
             val i = row + x
             val mapIndex = mapIndex(rowBase, x)
             val zone = if (inZoneRow && mapIndex >= 0) zoneColumn[x] else 0f
-            if (zone <= 0f) {
+            if (zone <= 0f || inColumn(x)) {
                 front[i] = CLEAR
                 continue
             }
@@ -344,12 +510,14 @@ class StormLayerFill {
     }
 
     private fun prepareColumns(map: StormRoomMap, viewLeft: Int, motion: Float) {
-        val mirrored = map.wind == Facing.RIGHT
+        mirrored = map.wind == Facing.RIGHT
         for (x in 0 until WIDTH) {
-            val fx = (if (mirrored) WIDTH - 1 - x else x).toFloat()
+            val column = if (mirrored) WIDTH - 1 - x else x
+            val fx = column.toFloat()
+            formulaColumn[x] = column
             formulaX[x] = fx
-            val column = viewLeft + x - map.left
-            mapColumn[x] = if (column in 0 until map.width) column else -1
+            val mapX = viewLeft + x - map.left
+            mapColumn[x] = if (mapX in 0 until map.width) mapX else -1
             val worldX = viewLeft + x + 0.5f
             zoneColumn[x] = clamp01((worldX - map.zoneLeft) * INV_ZONE_RAMP) *
                 clamp01((map.zoneRight - worldX) * INV_ZONE_RAMP)

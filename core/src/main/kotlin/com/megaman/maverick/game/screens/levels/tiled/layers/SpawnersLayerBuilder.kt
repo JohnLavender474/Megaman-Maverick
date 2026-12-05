@@ -59,7 +59,11 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
         }
     }
 
-    private val stormWarmUp = Runnable { params.game.services.stormLayers.warmUp() }
+    private val stormWarmUp = Runnable {
+        val layers = params.game.services.stormLayers
+        layers.warmUp()
+        layers.stripArt(params.game.assets)
+    }
 
     private fun loadRunnableOf(clazz: KClass<out MegaGameEntity>): Runnable? = when (clazz) {
         SandstormZone::class -> stormWarmUp

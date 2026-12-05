@@ -1,9 +1,12 @@
 package com.megaman.maverick.game.entities.special
 
 import com.badlogic.gdx.graphics.g2d.Batch
+import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Facing
+import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
@@ -15,6 +18,7 @@ import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
+import com.maverick.game.engine.drawables.sprites.splitAndFlatten
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.entities.contracts.ICullableEntity
@@ -29,6 +33,8 @@ import com.maverick.game.engine.world.body.IBody
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.SoundAsset
+import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
@@ -42,11 +48,14 @@ import com.megaman.maverick.game.utils.VelocityAlterationType
 import com.megaman.maverick.game.weather.STORM_PUSH_SPEED
 import com.megaman.maverick.game.weather.ShelterField
 import com.megaman.maverick.game.weather.StormActorCaps
+import com.megaman.maverick.game.weather.StormColumns
 import com.megaman.maverick.game.weather.StormCycle
+import com.megaman.maverick.game.weather.StormDebris
 import com.megaman.maverick.game.weather.StormLayerFill
 import com.megaman.maverick.game.weather.StormLookTime
 import com.megaman.maverick.game.weather.StormPhase
 import com.megaman.maverick.game.weather.StormRoomMap
+import com.megaman.maverick.game.weather.StormSkyStep
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.Receivers
@@ -55,6 +64,7 @@ import com.megaman.maverick.game.world.body.getCenter
 import com.megaman.maverick.game.world.body.setReceiver
 import com.megaman.maverick.game.world.push.PushKind
 import com.megaman.maverick.game.world.push.setPushKind
+import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.min
 
@@ -79,9 +89,25 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         private const val MET_DUST_CAP = 0.10f
         private const val FULL_PUSH_ABOVE_EXPOSED = 0.75f
         private const val PARTIAL_SHELTER_SCALE = 0.5f
+        private const val MAX_DUST_FREE_COLUMNS = 8
+        private const val CHIP_FRAMES = 4
+        private const val TUMBLEWEED_FRAMES = 2
+        private const val PUFF_FRAMES = 4
+        private const val CHIPS_REGION = "Debris/Chips"
+        private const val TUMBLEWEED_REGION = "Debris/Tumbleweed"
+        private const val PUFF_REGION = "Debris/DustPuff"
+        val VEIL_PRIORITY = DrawingPriority(DrawingSection.BACKGROUND, -10)
+        val BACK_STRIPS_PRIORITY = DrawingPriority(DrawingSection.PLAYGROUND, -21)
+        val SHINE_PRIORITY = DrawingPriority(DrawingSection.PLAYGROUND, -20)
+        val FRONT_STRIPS_PRIORITY = DrawingPriority(DrawingSection.FOREGROUND, 20)
+        val DEBRIS_PRIORITY = DrawingPriority(DrawingSection.FOREGROUND, 25)
+        val FRONT_PRIORITY = DrawingPriority(DrawingSection.FOREGROUND, 30)
+        private val chipFrames = Array<TextureRegion>()
+        private val tumbleweedFrames = Array<TextureRegion>()
+        private val puffFrames = Array<TextureRegion>()
     }
 
-    private enum class StormLayer { VEIL, SHINE, FRONT }
+    private enum class StormLayer { VEIL, BACK_STRIPS, SHINE, FRONT_STRIPS, FRONT, DEBRIS }
 
     private inner class StormLayerSprite(priority: DrawingPriority, private val layer: StormLayer) :
         GameSprite(priority, hidden = true) {
@@ -89,6 +115,10 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         override fun draw(drawer: Batch) {
             if (layer == StormLayer.VEIL) refreshLayers()
             if (hidden) return
+            if (layer == StormLayer.DEBRIS) {
+                debris.draw(drawer)
+                return
+            }
 
             services.gameCamera.toGameRectangle(drawView)
             val scaleX = drawView.getWidth() / StormLayerFill.WIDTH
@@ -99,6 +129,9 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
                     drawer, services.stormLayers.shine, StormLayerFill.SHINE_X, StormLayerFill.SHINE_Y, scaleX, scaleY
                 )
                 StormLayer.FRONT -> drawBuffer(drawer, services.stormLayers.front, 0, 0, scaleX, scaleY)
+                StormLayer.BACK_STRIPS -> drawBuffer(drawer, services.stormLayers.backStrips, 0, 0, scaleX, scaleY)
+                StormLayer.FRONT_STRIPS -> drawBuffer(drawer, services.stormLayers.frontStrips, 0, 0, scaleX, scaleY)
+                StormLayer.DEBRIS -> Unit
             }
         }
 
@@ -117,6 +150,12 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         get() = cycle.phase
     val windVelocityX: Float
         get() = wind.value * push
+    val timeInPhase: Float
+        get() = cycle.timeInPhase
+    val gustDuration: Float
+        get() = cycle.gust
+    val skyStep: StormSkyStep
+        get() = lookTime.skyStep
 
     private var wind = Facing.LEFT
     private var push = 0f
@@ -131,24 +170,55 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
 
     private val onPhaseChange: (StormPhase) -> Unit = { phase ->
         submitPhaseEvent(phase)
-        if (phase == StormPhase.GUST) submitHitShake()
+        if (phase == StormPhase.TELEGRAPH) {
+            if (anyPlayerInZone()) {
+                services.audio.playSound(SoundAsset.STORM_TELEGRAPH_SOUND, false)
+                soundsPlaying = true
+            }
+        } else if (phase == StormPhase.GUST) {
+            submitHitShake()
+            debris.startGust(cycle.gust)
+            if (anyPlayerInZone()) {
+                services.audio.playSound(SoundAsset.STORM_GUST_HIT_SOUND, false)
+                playLoop()
+            }
+        } else {
+            debris.endGust()
+            stopStormSounds()
+        }
     }
 
     private val lookTime = StormLookTime()
     private val roomMap = StormRoomMap()
     private val actorCaps = StormActorCaps(MAX_DUST_CAPPED_ACTORS)
+    private val dustFreeColumns = StormColumns(MAX_DUST_FREE_COLUMNS)
+    private val debrisView = GameRectangle()
+    private lateinit var debris: StormDebris
     private val fillView = GameRectangle()
     private val drawView = GameRectangle()
     private var fillDue = false
+    private var soundsPlaying = false
+    private var loopPlaying = false
     private var skipFillThisFrame = false
 
     private lateinit var veilSprite: StormLayerSprite
     private lateinit var shineSprite: StormLayerSprite
     private lateinit var frontSprite: StormLayerSprite
+    private lateinit var backStripsSprite: StormLayerSprite
+    private lateinit var frontStripsSprite: StormLayerSprite
+    private lateinit var debrisSprite: StormLayerSprite
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
+        if (chipFrames.isEmpty) {
+            val atlas = TextureAsset.SANDSTORM.source
+            services.assets.getTextureRegion(atlas, CHIPS_REGION).splitAndFlatten(1, CHIP_FRAMES, chipFrames)
+            services.assets.getTextureRegion(atlas, TUMBLEWEED_REGION)
+                .splitAndFlatten(1, TUMBLEWEED_FRAMES, tumbleweedFrames)
+            services.assets.getTextureRegion(atlas, PUFF_REGION).splitAndFlatten(1, PUFF_FRAMES, puffFrames)
+        }
         super.init()
+        debris = StormDebris(services.random, chipFrames, tumbleweedFrames, puffFrames)
         addComponent(defineBodyComponent())
         addComponent(defineUpdatablesComponent())
         addComponent(defineSpritesComponent())
@@ -180,11 +250,20 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         shelterField.load(services.levelState.tiledMapLoadResult!!.map, bounds, wind)
         roomMap.build(shelterField, bounds, wind)
         lookTime.reset()
+        debris.reset(roomMap, bounds, wind)
         fillDue = false
         skipFillThisFrame = false
+        soundsPlaying = false
+        loopPlaying = false
         hideLayers()
 
         submitPhaseEvent(cycle.phase)
+    }
+
+    override fun onDestroy() {
+        GameLogger.debug(TAG, "onDestroy()")
+        super.onDestroy()
+        stopStormSounds()
     }
 
     fun contains(point: Vector2) = bounds.contains(point)
@@ -209,6 +288,35 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
             exposed <= FULL_PUSH_ABOVE_EXPOSED -> PARTIAL_SHELTER_SCALE
             else -> 1f
         }
+    }
+
+    private fun anyPlayerInZone(): Boolean {
+        val players = services.players
+        var inZone = false
+        players.forEach { player ->
+            if (players.isLive(player) && bounds.contains(player.body.getCenter())) inZone = true
+        }
+        return inZone
+    }
+
+    private fun playLoop() {
+        services.audio.playSound(SoundAsset.STORM_GUST_LOOP_SOUND, true)
+        soundsPlaying = true
+        loopPlaying = true
+    }
+
+    private fun updateSounds() {
+        if (!anyPlayerInZone()) stopStormSounds()
+        else if (cycle.phase == StormPhase.GUST && !loopPlaying) playLoop()
+    }
+
+    private fun stopStormSounds() {
+        if (!soundsPlaying) return
+        soundsPlaying = false
+        loopPlaying = false
+        services.audio.stopSound(SoundAsset.STORM_GUST_LOOP_SOUND)
+        services.audio.stopSound(SoundAsset.STORM_GUST_HIT_SOUND)
+        services.audio.stopSound(SoundAsset.STORM_TELEGRAPH_SOUND)
     }
 
     private fun submitPhaseEvent(phase: StormPhase) {
@@ -250,16 +358,35 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     }
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
-        if (!services.levelState.roomTransition) cycle.update(delta, onPhaseChange)
+        if (!services.levelState.roomTransition) {
+            cycle.update(delta, onPhaseChange)
+            updateSounds()
+            services.gameCamera.toGameRectangle(debrisView)
+            debris.update(delta, debrisView, debrisGroundHintY())
+        }
         updateLook()
     })
 
+    private fun debrisGroundHintY(): Float {
+        val player = services.players.firstLive() ?: return Float.NaN
+        return player.body.getY()
+    }
+
     private fun defineSpritesComponent(): SpritesComponent {
-        veilSprite = StormLayerSprite(DrawingPriority(DrawingSection.BACKGROUND, -10), StormLayer.VEIL)
-        shineSprite = StormLayerSprite(DrawingPriority(DrawingSection.PLAYGROUND, -20), StormLayer.SHINE)
-        frontSprite = StormLayerSprite(DrawingPriority(DrawingSection.FOREGROUND, 30), StormLayer.FRONT)
+        veilSprite = StormLayerSprite(VEIL_PRIORITY.copy(), StormLayer.VEIL)
+        backStripsSprite = StormLayerSprite(BACK_STRIPS_PRIORITY.copy(), StormLayer.BACK_STRIPS)
+        shineSprite = StormLayerSprite(SHINE_PRIORITY.copy(), StormLayer.SHINE)
+        frontStripsSprite = StormLayerSprite(FRONT_STRIPS_PRIORITY.copy(), StormLayer.FRONT_STRIPS)
+        debrisSprite = StormLayerSprite(DEBRIS_PRIORITY.copy(), StormLayer.DEBRIS)
+        frontSprite = StormLayerSprite(FRONT_PRIORITY.copy(), StormLayer.FRONT)
+        debrisSprite.hidden = false
         return SpritesComponent(
-            StormLayer.VEIL pairTo veilSprite, StormLayer.SHINE pairTo shineSprite, StormLayer.FRONT pairTo frontSprite
+            StormLayer.VEIL pairTo veilSprite,
+            StormLayer.BACK_STRIPS pairTo backStripsSprite,
+            StormLayer.SHINE pairTo shineSprite,
+            StormLayer.FRONT_STRIPS pairTo frontStripsSprite,
+            StormLayer.DEBRIS pairTo debrisSprite,
+            StormLayer.FRONT pairTo frontSprite
         )
     }
 
@@ -277,7 +404,9 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
 
     private fun hideLayers() {
         veilSprite.hidden = true
+        backStripsSprite.hidden = true
         shineSprite.hidden = true
+        frontStripsSprite.hidden = true
         frontSprite.hidden = true
     }
 
@@ -291,6 +420,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         val viewLeft = floor(fillView.getX() / StormRoomMap.GAME_PX_PER_NES_PX).toInt()
         val viewTop = floor(fillView.getMaxY() / StormRoomMap.GAME_PX_PER_NES_PX).toInt()
         gatherDustCappedActors(viewLeft, viewTop)
+        gatherDustFreeColumns(viewLeft, viewTop)
 
         // TODO: all zones share one set of buffers, so with 2 live zones in view the last fill wins; a storm room has
         //  one zone (item 078i, #480)
@@ -299,21 +429,25 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         val diagnostics = services.diagnostics
         diagnostics?.beginEntry("storm.fill")
         fill.fill(
-            lookTime, roomMap, viewLeft, viewTop, actorCaps,
-            layers.veil.rgbaPixels, layers.shine.rgbaPixels, layers.front.rgbaPixels
+            lookTime, roomMap, viewLeft, viewTop, actorCaps, dustFreeColumns, layers.stripArt(services.assets),
+            layers.pixels
         )
         diagnostics?.endEntry()
 
         diagnostics?.beginEntry("storm.upload")
         if (fill.veilVisible) {
             layers.veil.upload()
+            layers.backStrips.upload()
             layers.shine.upload()
+            layers.frontStrips.upload()
         }
         if (fill.frontVisible) layers.front.upload()
         diagnostics?.endEntry()
 
         veilSprite.hidden = !fill.veilVisible
+        backStripsSprite.hidden = !fill.veilVisible
         shineSprite.hidden = !fill.veilVisible
+        frontStripsSprite.hidden = !fill.veilVisible
         frontSprite.hidden = !fill.frontVisible
     }
 
@@ -329,6 +463,20 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         for (i in 0 until mets.size) addDustCappedActor(
             (mets[i] as IBodyEntity).body.getCenter(), viewLeft, viewTop, MET_DUST_INNER, MET_DUST_OUTER, MET_DUST_CAP
         )
+    }
+
+    private fun gatherDustFreeColumns(viewLeft: Int, viewTop: Int) {
+        dustFreeColumns.clear()
+        val tornadoes = MegaGameEntities.getOfTag(SandTornado.TAG).orderedItems()
+        for (i in 0 until tornadoes.size) {
+            val column = (tornadoes[i] as SandTornado).activeColumn ?: continue
+            dustFreeColumns.add(
+                left = floor(column.getX() / StormRoomMap.GAME_PX_PER_NES_PX).toInt() - viewLeft,
+                top = viewTop - ceil(column.getMaxY() / StormRoomMap.GAME_PX_PER_NES_PX).toInt(),
+                right = ceil(column.getMaxX() / StormRoomMap.GAME_PX_PER_NES_PX).toInt() - viewLeft,
+                bottom = viewTop - floor(column.getY() / StormRoomMap.GAME_PX_PER_NES_PX).toInt()
+            )
+        }
     }
 
     private fun addDustCappedActor(

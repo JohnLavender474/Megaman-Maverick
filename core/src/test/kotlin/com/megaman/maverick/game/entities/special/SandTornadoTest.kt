@@ -1,5 +1,7 @@
 package com.megaman.maverick.game.entities.special
 
+import com.badlogic.gdx.graphics.g2d.Batch
+import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
@@ -14,6 +16,8 @@ import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.components.require
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
+import com.maverick.game.engine.drawables.sorting.DrawingPriority
+import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.entities.isBehaviorActive
@@ -67,6 +71,10 @@ import io.kotest.matchers.floats.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.floats.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe
+import io.mockk.every
+import io.mockk.just
+import io.mockk.mockk
+import io.mockk.runs
 
 private const val PPM = ConstVals.PPM.toFloat()
 private val STEP = Performance.MEDIUM.fixedStep
@@ -162,6 +170,7 @@ class SandTornadoTest : DescribeSpec({
             add(UpdatablesSystem())
         })
         services = testServices(engine = engine, players = players, gravity = gravity)
+        stubStormAtlas(services)
         services.levelState.tiledMapLoadResult = TiledMapLoadResult(tiledMap(), ObjectMap(), 60, 14, 32, 32)
     }
 
@@ -558,6 +567,127 @@ class SandTornadoTest : DescribeSpec({
             }
             pushed.columnX() shouldBe (5f plusOrMinus 0.0001f)
             pushed.columnX() shouldBeLessThanOrEqual 9f
+        }
+    }
+
+    describe("the look") {
+
+        fun SandTornado.sprite(key: String) = getComponent(SpritesComponent::class)!!.sprites[key]!!
+
+        fun SandTornado.frameUntil(stage: SandTornadoLookStage, maxSeconds: Float) {
+            var frames = 0
+            while (look.stage != stage && frames < Math.round(maxSeconds / STEP)) {
+                frame()
+                frames++
+            }
+            look.stage shouldBe stage
+        }
+
+        it("draws the back layer behind the player and the front layer in front of the player") {
+            val tornado = spawnTornado(ConstKeys.ALWAYS, withStorm = false)
+            frame()
+            val player = DrawingPriority(DrawingSection.PLAYGROUND, 0)
+            (tornado.sprite(SandTornado.BACK_LAYER).priority < player) shouldBe true
+            (tornado.sprite(SandTornado.FRONT_LAYER).priority > player) shouldBe true
+            (tornado.sprite(SandTornado.FRONT_LAYER).priority < SandstormZone.FRONT_STRIPS_PRIORITY) shouldBe true
+        }
+
+        it("builds the column from the base, mid parts and the top for 6 and 10 tiles, in both layers") {
+            for (height in listOf(6, 10)) {
+                engine.reset()
+                val tornado = spawnTornado(ConstKeys.ALWAYS, withStorm = false, height = height.toFloat())
+                frame()
+                tornado.look.stage shouldBe SandTornadoLookStage.LOOP
+                tornado.look.tiles shouldBe height
+                (0 until height).map { tornado.look.partAt(it) } shouldBe
+                    listOf(SandTornadoPart.BASE) + List(height - 2) { SandTornadoPart.MID } + SandTornadoPart.TOP
+                for (layer in listOf(SandTornado.BACK_LAYER, SandTornado.FRONT_LAYER)) {
+                    val batch = mockk<Batch>()
+                    val bottoms = mutableListOf<Float>()
+                    every { batch.draw(any<TextureRegion>(), any(), capture(bottoms), any(), any()) } just runs
+                    tornado.sprite(layer).draw(batch)
+                    withClue("$layer layer, $height tiles") {
+                        bottoms shouldBe (0 until height).map { (1f + it) * PPM }
+                    }
+                }
+            }
+        }
+
+        it("rises by one mid part per 0.05 s from the base and the top when it becomes active") {
+            spawnZone(offset = GUST_START - 0.1f)
+            val tornado = spawnTornado(ConstKeys.GUST, height = 10f)
+            tornado.frameUntil(SandTornadoLookStage.LOOP, maxSeconds = 0.3f)
+            tornado.look.tiles shouldBe 2
+            (0 until 2).map { tornado.look.partAt(it) } shouldBe listOf(SandTornadoPart.BASE, SandTornadoPart.TOP)
+            step(0.05f)
+            tornado.look.tiles shouldBe 3
+            step(0.35f)
+            tornado.look.tiles shouldBe 10
+        }
+
+        it("forms a gust tornado through the telegraph: frames 0 and 1 at 0.15 s, then 2 to 5 at 0.1 s") {
+            spawnZone(offset = 3f - 0.05f)
+            val tornado = spawnTornado(ConstKeys.GUST)
+            frame()
+            tornado.look.stage shouldBe SandTornadoLookStage.HIDDEN
+            tornado.frameUntil(SandTornadoLookStage.FORMING, maxSeconds = 0.2f)
+            step(0.1f)
+            tornado.look.frame shouldBe 0
+            tornado.look.tiles shouldBe 1
+            step(0.1f)
+            tornado.look.frame shouldBe 1
+            step(0.15f)
+            tornado.look.frame shouldBe 2
+            step(0.1f)
+            tornado.look.frame shouldBe 3
+            step(0.3f)
+            tornado.look.frame shouldBe 2
+            step(0.5f)
+            tornado.look.stage shouldBe SandTornadoLookStage.FORMING
+            tornado.frameUntil(SandTornadoLookStage.LOOP, maxSeconds = 0.5f)
+        }
+
+        it("forms a calm tornado in the last 1.0 s of the gust, then shows the column in calm") {
+            spawnZone(offset = GUST_START + 0.5f)
+            val tornado = spawnTornado(ConstKeys.CALM)
+            frame()
+            step(0.9f)
+            withClue("1.1 s before the gust end") { tornado.look.stage shouldBe SandTornadoLookStage.HIDDEN }
+            step(0.2f)
+            withClue("0.9 s before the gust end") { tornado.look.stage shouldBe SandTornadoLookStage.FORMING }
+            tornado.frameUntil(SandTornadoLookStage.LOOP, maxSeconds = 1f)
+        }
+
+        it("never forms with mode always") {
+            val tornado = spawnTornado(ConstKeys.ALWAYS, withStorm = false)
+            repeat(80) {
+                step(0.1f)
+                tornado.look.stage shouldBe SandTornadoLookStage.LOOP
+            }
+        }
+
+        it("collapses over 3 frames of 0.1 s after the gust, then hides") {
+            spawnZone(offset = GUST_END - 0.1f)
+            val tornado = spawnTornado(ConstKeys.GUST)
+            frame()
+            tornado.look.stage shouldBe SandTornadoLookStage.LOOP
+            tornado.frameUntil(SandTornadoLookStage.COLLAPSE, maxSeconds = 0.3f)
+            tornado.look.frame shouldBe 0
+            step(0.15f)
+            tornado.look.frame shouldBe 1
+            step(0.1f)
+            tornado.look.frame shouldBe 2
+            step(0.1f)
+            tornado.look.stage shouldBe SandTornadoLookStage.HIDDEN
+        }
+
+        it("gives its column to the storm only while active") {
+            spawnZone(offset = GUST_START - 0.2f)
+            val tornado = spawnTornado(ConstKeys.GUST)
+            frame()
+            tornado.activeColumn shouldBe null
+            step(0.3f)
+            tornado.activeColumn!!.getHeight() shouldBe (6f * PPM plusOrMinus 0.001f)
         }
     }
 })

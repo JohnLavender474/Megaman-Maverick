@@ -81,4 +81,42 @@ class StormLookTimeTest : DescribeSpec({
             time.frontTime shouldBe (5.7f plusOrMinus TOLERANCE)
         }
     }
+
+    describe("the sky step") {
+
+        it("is step 1 in the first half of the telegraph, step 2 to the gust end, step 1 for 0.5 s, then calm") {
+            val time = look()
+            time.update(StormPhase.CALM, 1f, 1.5f, 2.5f)
+            time.skyStep shouldBe StormSkyStep.CALM
+            time.update(StormPhase.TELEGRAPH, 0f, 1.5f, 2.5f)
+            time.skyStep shouldBe StormSkyStep.STORM_1
+            time.update(StormPhase.TELEGRAPH, 0.74f, 1.5f, 2.5f)
+            time.skyStep shouldBe StormSkyStep.STORM_1
+            time.update(StormPhase.TELEGRAPH, 0.76f, 1.5f, 2.5f)
+            time.skyStep shouldBe StormSkyStep.STORM_2
+            time.update(StormPhase.GUST, 2.49f, 1.5f, 2.5f)
+            time.skyStep shouldBe StormSkyStep.STORM_2
+            time.update(StormPhase.CALM, 0.49f, 1.5f, 2.5f)
+            time.skyStep shouldBe StormSkyStep.STORM_1
+            time.update(StormPhase.CALM, 0.51f, 1.5f, 2.5f)
+            time.skyStep shouldBe StormSkyStep.CALM
+        }
+
+        it("splits a long telegraph at its middle") {
+            val time = look()
+            time.update(StormPhase.TELEGRAPH, 1.4f, 3f, 2.5f)
+            time.skyStep shouldBe StormSkyStep.STORM_1
+            time.update(StormPhase.TELEGRAPH, 1.6f, 3f, 2.5f)
+            time.skyStep shouldBe StormSkyStep.STORM_2
+        }
+
+        it("is calm after a reset, also in the first 0.5 s of a calm") {
+            val time = look()
+            time.update(StormPhase.GUST, 1f, 1.5f, 2.5f)
+            time.reset()
+            time.skyStep shouldBe StormSkyStep.CALM
+            time.update(StormPhase.CALM, 0.1f, 1.5f, 2.5f)
+            time.skyStep shouldBe StormSkyStep.CALM
+        }
+    }
 })

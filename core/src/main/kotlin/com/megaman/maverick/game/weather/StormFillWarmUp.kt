@@ -20,9 +20,9 @@ internal object StormFillWarmUp {
     private val VIEWS = arrayOf(intArrayOf(-80, 260), intArrayOf(120, 224))
 
     fun run(fill: StormLayerFill) {
-        val veil = IntArray(StormLayerFill.WIDTH * StormLayerFill.HEIGHT)
-        val shine = IntArray(StormLayerFill.SHINE_WIDTH * StormLayerFill.SHINE_HEIGHT)
-        val front = IntArray(StormLayerFill.WIDTH * StormLayerFill.HEIGHT)
+        val pixels = StormLayerPixels()
+        val art = patternArt()
+        val columns = StormColumns(1).apply { add(left = 150, top = 120, right = 182, bottom = 208) }
         val actors = StormActorCaps(2).apply {
             add(x = 100f, y = 190f, innerRadius = 14f, outerRadius = 30f, cap = 0.25f)
             add(x = 200f, y = 150f, innerRadius = 10f, outerRadius = 24f, cap = 0.1f)
@@ -38,12 +38,27 @@ internal object StormFillWarmUp {
             fun fillAt(phase: StormPhase, timeInPhase: Float) {
                 time.update(phase, timeInPhase, TELEGRAPH, GUST)
                 val view = VIEWS[frame++ % VIEWS.size]
-                fill.fill(time, map, view[0], view[1], actors, veil, shine, front)
+                fill.fill(time, map, view[0], view[1], actors, columns, art, pixels)
             }
             steps(TELEGRAPH).forEach { fillAt(StormPhase.TELEGRAPH, it) }
             steps(GUST).forEach { fillAt(StormPhase.GUST, it) }
             steps(StormLookTime.TAIL_DURATION).forEach { fillAt(StormPhase.CALM, it) }
         }
+    }
+
+    private fun patternArt(): StormStripArt {
+        fun strip(width: Int, height: Int, step: Int) =
+            IntArray(width * height) { if (it % step == 0) StormLayerFill.MID else StormLayerFill.CLEAR }
+        val stripWidth = StormStripArt.STRIP_WIDTH
+        val stripHeight = StormStripArt.STRIP_HEIGHT
+        return StormStripArt(
+            far = strip(stripWidth, stripHeight, step = 3),
+            mid = strip(stripWidth, stripHeight, step = 5),
+            near = strip(stripWidth, stripHeight, step = 7),
+            gust = strip(stripWidth, stripHeight, step = 11),
+            grit = strip(stripWidth, stripHeight, step = 13),
+            sandSheet = strip(StormStripArt.SHEET_WIDTH, StormStripArt.SHEET_HEIGHT, step = 2)
+        )
     }
 
     private fun steps(duration: Float) = (0..(duration / STEP).toInt()).map { it * STEP }

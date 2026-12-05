@@ -13,9 +13,13 @@ import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.drawables.sorting.DrawingPriority
+import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
+import com.maverick.game.engine.players.IPlayer
+import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.screens.levels.tiledmap.TiledMapLoadResult
 import com.maverick.game.engine.systems.GameSystem
 import com.maverick.game.engine.updatables.UpdatablesSystem
@@ -27,9 +31,12 @@ import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.state.PlayPhase
+import com.megaman.maverick.game.entities.state.PlayPhaseComponent
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
@@ -51,10 +58,12 @@ import com.megaman.maverick.game.world.contacts.megaContactRules
 import com.megaman.maverick.game.world.push.PushComponent
 import com.megaman.maverick.game.world.push.PushKind
 import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs
+import io.mockk.verify
 
 private const val PPM = ConstVals.PPM.toFloat()
 private val STEP = Performance.MEDIUM.fixedStep
@@ -79,6 +88,26 @@ private class StormDrifter(services: MegaServices, private val stormScale: Float
         val position = spawnProps.get(ConstKeys.POSITION, Vector2::class)!!
         body.setPosition(position.x, position.y)
         body.setBodySense(BodySense.FEET_ON_GROUND, spawnProps.get(ConstKeys.GROUND, Boolean::class)!!)
+    }
+
+    override fun getType() = EntityType.SPECIAL
+}
+
+private class ZoneTestPlayer(services: MegaServices) : MegaGameEntity(services), IBodyEntity, IPlayer {
+
+    override fun init(vararg params: Any) {
+        super.init()
+        val body = Body(BodyType.ABSTRACT)
+        body.setSize(PPM, 1.5f * PPM)
+        body.physics.gravityOn = false
+        addComponent(BodyComponentCreator.create(this, body, doUpdate = { true }))
+        addComponent(PlayPhaseComponent(PlayPhase.IN_PLAY))
+    }
+
+    override fun onSpawn(spawnProps: Properties) {
+        super.onSpawn(spawnProps)
+        val center = spawnProps.get(ConstKeys.POSITION, Vector2::class)!!
+        body.setCenter(center.x, center.y)
     }
 
     override fun getType() = EntityType.SPECIAL
@@ -124,6 +153,7 @@ class SandstormZoneTest : DescribeSpec({
             add(UpdatablesSystem())
         })
         services = testServices(engine = engine, players = players, gravity = gravity)
+        stubStormAtlas(services)
         useMap(tiledMap())
     }
 
@@ -361,6 +391,104 @@ class SandstormZoneTest : DescribeSpec({
 
             first.tileX() shouldBe ((10f - 2.75f) plusOrMinus TOLERANCE)
             second.tileX() shouldBe ((10f - 2.75f) plusOrMinus TOLERANCE)
+        }
+    }
+
+    describe("the storm sounds") {
+
+        fun playerAt(x: Float): ZoneTestPlayer {
+            val player = ZoneTestPlayer(services)
+            services.players.register(PlayerSlot(0), player)
+            player.spawn(props(ConstKeys.POSITION pairTo Vector2(x * PPM, 2f * PPM))) shouldBe true
+            return player
+        }
+
+        fun verifyStopped(times: Int) {
+            verify(exactly = times) { services.audio.stopSound(SoundAsset.STORM_GUST_LOOP_SOUND) }
+            verify(exactly = times) { services.audio.stopSound(SoundAsset.STORM_GUST_HIT_SOUND) }
+            verify(exactly = times) { services.audio.stopSound(SoundAsset.STORM_TELEGRAPH_SOUND) }
+        }
+
+        it("plays the telegraph at its start, the hit and the loop at the gust start, and stops all at the gust end") {
+            playerAt(10f)
+            zone(offset = 0f)
+            engine.update(0f)
+
+            step(CALM + 0.1f)
+            verify(exactly = 1) { services.audio.playSound(SoundAsset.STORM_TELEGRAPH_SOUND, false) }
+            verify(exactly = 0) { services.audio.playSound(SoundAsset.STORM_GUST_HIT_SOUND, any()) }
+            verify(exactly = 0) { services.audio.playSound(SoundAsset.STORM_GUST_LOOP_SOUND, any()) }
+
+            step(TELEGRAPH)
+            verify(exactly = 1) { services.audio.playSound(SoundAsset.STORM_GUST_HIT_SOUND, false) }
+            verify(exactly = 1) { services.audio.playSound(SoundAsset.STORM_GUST_LOOP_SOUND, true) }
+            verifyStopped(times = 0)
+
+            step(2.5f)
+            verifyStopped(times = 1)
+            verify(exactly = 1) { services.audio.playSound(SoundAsset.STORM_GUST_LOOP_SOUND, true) }
+        }
+
+        it("starts the loop with no hit for a player in the zone in a gust, and stops it when the zone is destroyed") {
+            playerAt(10f)
+            val zone = zone(offset = GUST_START + 0.5f)
+            engine.update(0f)
+            step(0.1f)
+            verify(exactly = 1) { services.audio.playSound(SoundAsset.STORM_GUST_LOOP_SOUND, true) }
+            verify(exactly = 0) { services.audio.playSound(SoundAsset.STORM_GUST_HIT_SOUND, any()) }
+            verifyStopped(times = 0)
+
+            zone.destroy()
+            engine.update(0f)
+
+            verifyStopped(times = 1)
+        }
+
+        it("plays and stops no sound when no player is in the zone") {
+            playerAt(25f)
+            zone(offset = 0f)
+            engine.update(0f)
+
+            step(CALM + TELEGRAPH + 2.5f + 0.2f)
+
+            verify(exactly = 0) { services.audio.playSound(any<SoundAsset>(), any()) }
+            verify(exactly = 0) { services.audio.stopSound(any<SoundAsset>()) }
+        }
+
+        it("stops the storm sounds when the player leaves the zone in a gust, and starts the loop on the way back") {
+            val player = playerAt(10f)
+            zone(offset = GUST_START - 0.1f)
+            engine.update(0f)
+            step(0.2f)
+            verify(exactly = 1) { services.audio.playSound(SoundAsset.STORM_GUST_LOOP_SOUND, true) }
+
+            player.body.setCenter(25f * PPM, 2f * PPM)
+            step(0.1f)
+            verifyStopped(times = 1)
+
+            player.body.setCenter(10f * PPM, 2f * PPM)
+            step(0.1f)
+            verify(exactly = 2) { services.audio.playSound(SoundAsset.STORM_GUST_LOOP_SOUND, true) }
+            verify(exactly = 1) { services.audio.playSound(SoundAsset.STORM_GUST_HIT_SOUND, false) }
+        }
+
+        it("plays the hit louder than the loop") {
+            (SoundAsset.STORM_GUST_HIT_SOUND.volume > SoundAsset.STORM_GUST_LOOP_SOUND.volume) shouldBe true
+        }
+    }
+
+    describe("the draw order") {
+
+        it("draws far and mid, the shine, the actors, near to grit, the debris and the front dust in this order") {
+            val actors = DrawingPriority(DrawingSection.PLAYGROUND, 0)
+            val order = listOf(
+                SandstormZone.BACK_STRIPS_PRIORITY, SandstormZone.SHINE_PRIORITY, SandTornado.BACK_PRIORITY, actors,
+                SandTornado.FRONT_PRIORITY, SandstormZone.FRONT_STRIPS_PRIORITY, SandstormZone.DEBRIS_PRIORITY,
+                SandTornado.PUFF_PRIORITY, SandstormZone.FRONT_PRIORITY
+            )
+            order.zipWithNext().forEach { (lower, higher) ->
+                withClue("$lower before $higher") { (lower < higher) shouldBe true }
+            }
         }
     }
 })

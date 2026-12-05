@@ -30,16 +30,26 @@ class StormLayerFillTest : DescribeSpec({
     val floor = tileRect(0f, 0f, 30f, 1f)
     val rock = tileRect(14f, 1f, 2f, 3f)
     val fill = StormLayerFill()
-    val veil = IntArray(W * H)
-    val shine = IntArray(StormLayerFill.SHINE_WIDTH * StormLayerFill.SHINE_HEIGHT)
-    val front = IntArray(W * H)
+    val pixels = StormLayerPixels()
+    val veil = pixels.veil
+    val front = pixels.front
+    val backStrips = pixels.backStrips
+    val frontStrips = pixels.frontStrips
     val noActors = StormActorCaps(4)
+    val noColumns = StormColumns(4)
+    val blankArt = stripArt()
 
-    fun roomMap(vararg blocks: MapObject): StormRoomMap {
+    fun roomMapIn(area: GameRectangle, vararg blocks: MapObject): StormRoomMap {
         val field = ShelterField()
-        field.load(tiledMap(mapLayer(ConstKeys.BLOCKS, floor, *blocks)), zone, Facing.LEFT)
-        return StormRoomMap().apply { build(field, zone, Facing.LEFT) }
+        field.load(tiledMap(mapLayer(ConstKeys.BLOCKS, floor, *blocks)), area, Facing.LEFT)
+        return StormRoomMap().apply { build(field, area, Facing.LEFT) }
     }
+
+    fun roomMap(vararg blocks: MapObject) = roomMapIn(zone, *blocks)
+
+    val allArt = stripArt(
+        far = FAR_COLOR, mid = MID_COLOR, near = NEAR_COLOR, gust = GUST_COLOR, grit = GRIT_COLOR, sheet = SHEET_COLOR
+    )
 
     fun gust(timeInGust: Float) = StormLookTime().apply { update(StormPhase.GUST, timeInGust, 1.5f, 2.5f) }
 
@@ -65,7 +75,7 @@ class StormLayerFillTest : DescribeSpec({
             veil.fill(7)
             front.fill(7)
             val time = StormLookTime().apply { update(StormPhase.CALM, 1f, 1.5f, 2.5f) }
-            fill.fill(time, roomMap(), VIEW_LEFT, VIEW_TOP, noActors, veil, shine, front)
+            fill.fill(time, roomMap(), VIEW_LEFT, VIEW_TOP, noActors, noColumns, blankArt, pixels)
             fill.veilVisible.shouldBeFalse()
             fill.frontVisible.shouldBeFalse()
             veil.all { it == 7 }.shouldBeTrue()
@@ -73,7 +83,7 @@ class StormLayerFillTest : DescribeSpec({
         }
 
         it("covers the whole view at full gust except part of the capped sun core") {
-            fill.fill(gust(1f), roomMap(), VIEW_LEFT, VIEW_TOP, noActors, veil, shine, front)
+            fill.fill(gust(1f), roomMap(), VIEW_LEFT, VIEW_TOP, noActors, noColumns, blankArt, pixels)
             fill.veilVisible.shouldBeTrue()
             var coreOff = 0
             var core = 0
@@ -92,7 +102,7 @@ class StormLayerFillTest : DescribeSpec({
 
         it("is dark in the calm pocket at full gust") {
             val map = roomMap(rock)
-            fill.fill(gust(1f), map, VIEW_LEFT, VIEW_TOP, noActors, veil, shine, front)
+            fill.fill(gust(1f), map, VIEW_LEFT, VIEW_TOP, noActors, noColumns, blankArt, pixels)
             var pocket = 0
             for (y in 0 until H) for (x in 0 until W) {
                 if (kindAt(map, x, y) != StormRoomMap.POCKET) continue
@@ -134,7 +144,7 @@ class StormLayerFillTest : DescribeSpec({
             }
 
             fun coverAt(time: StormLookTime, actors: StormActorCaps): Double {
-                fill.fill(time, map, VIEW_LEFT, VIEW_TOP, actors, veil, shine, front)
+                fill.fill(time, map, VIEW_LEFT, VIEW_TOP, actors, noColumns, blankArt, pixels)
                 var on = 0
                 var all = 0
                 for (y in 0 until H) for (x in 0 until W) {
@@ -160,7 +170,7 @@ class StormLayerFillTest : DescribeSpec({
             var checked = 0
             var dustInOpen = 0
             for (time in gustTimes()) {
-                fill.fill(gust(time), map, VIEW_LEFT, VIEW_TOP, noActors, veil, shine, front)
+                fill.fill(gust(time), map, VIEW_LEFT, VIEW_TOP, noActors, noColumns, blankArt, pixels)
                 for (y in 0 until H) for (x in 0 until W) {
                     val on = front[y * W + x] != StormLayerFill.CLEAR
                     val pixelKind = kindAt(map, x, y)
@@ -186,17 +196,194 @@ class StormLayerFillTest : DescribeSpec({
         }
     }
 
+    describe("the strips") {
+
+        fun isBlockOrPocket(kind: Byte) =
+            kind == StormRoomMap.BLOCK || kind == StormRoomMap.BLOCK_EDGE || kind == StormRoomMap.POCKET
+
+        it("draws no strip in a block cell or in the calm pocket, and draws them in the open") {
+            val map = roomMap(rock)
+            fill.fill(gust(1f), map, VIEW_LEFT, VIEW_TOP, noActors, noColumns, allArt, pixels)
+            var clipped = 0
+            var open = 0
+            for (y in 0 until H) for (x in 0 until W) {
+                val i = y * W + x
+                if (isBlockOrPocket(kindAt(map, x, y))) {
+                    clipped++
+                    withClue("strip px $x,$y") {
+                        backStrips[i] shouldBe StormLayerFill.CLEAR
+                        frontStrips[i] shouldBe StormLayerFill.CLEAR
+                    }
+                } else if (backStrips[i] != StormLayerFill.CLEAR && frontStrips[i] != StormLayerFill.CLEAR) open++
+            }
+            clipped shouldBeGreaterThan 2_000
+            open shouldBeGreaterThan 20_000
+        }
+
+        it("ends the strips 0, 4 or 8 px past the far end of a pocket, per band of 8 rows, never inside") {
+            val map = roomMap(rock)
+            val farEnd = 11 * StormRoomMap.NES_PX_PER_TILE - map.left
+            val extras = HashSet<Int>()
+            var rows = 0
+            for (y in 0 until map.height) {
+                val row = y * map.width
+                if (map.kinds[row + farEnd] != StormRoomMap.POCKET) continue
+                rows++
+                withClue("pocket px $farEnd,$y") { map.stripClip[row + farEnd] shouldBe StormRoomMap.STRIPS_OFF }
+                var extra = 0
+                while (map.stripClip[row + farEnd - 1 - extra] == StormRoomMap.STRIPS_OFF) extra++
+                withClue("row $y") { (extra in setOf(0, 4, 8)).shouldBeTrue() }
+                extras.add(extra)
+                val bandRow = y + Math.floorMod(map.top - y, StormRoomMap.BAND_ROWS)
+                if (bandRow < map.height && map.kinds[bandRow * map.width + farEnd] == StormRoomMap.POCKET) {
+                    var bandExtra = 0
+                    while (map.stripClip[bandRow * map.width + farEnd - 1 - bandExtra] == StormRoomMap.STRIPS_OFF)
+                        bandExtra++
+                    withClue("row $y, band row $bandRow") { extra shouldBe bandExtra }
+                }
+            }
+            rows shouldBeGreaterThan 16
+            (extras.size >= 2).shouldBeTrue()
+        }
+
+        it("ends the strips inside the zone edges") {
+            val narrow = GameRectangle(6f * PPM, 0f, 12f * PPM, 14f * PPM)
+            val map = roomMapIn(narrow)
+            fill.fill(gust(1f), map, VIEW_LEFT, VIEW_TOP, noActors, noColumns, allArt, pixels)
+            val zoneLeft = 6 * StormRoomMap.NES_PX_PER_TILE + StormRoomMap.ZONE_STRIP_INSET
+            val zoneRight = 18 * StormRoomMap.NES_PX_PER_TILE - StormRoomMap.ZONE_STRIP_INSET
+            var inside = 0
+            for (y in 0 until H) for (x in 0 until W) {
+                val i = y * W + x
+                val drawn = backStrips[i] != StormLayerFill.CLEAR || frontStrips[i] != StormLayerFill.CLEAR
+                val worldX = VIEW_LEFT + x
+                if (worldX < zoneLeft || worldX >= zoneRight) withClue("strip px $x,$y") { drawn.shouldBeFalse() }
+                else if (drawn) inside++
+            }
+            inside shouldBeGreaterThan 10_000
+        }
+
+        it("draws mid over far behind the actors, and grit over gust over near in front") {
+            val map = roomMap()
+            fill.fill(gust(1f), map, VIEW_LEFT, VIEW_TOP, noActors, noColumns, allArt, pixels)
+            fun share(layer: IntArray, color: Int) = layer.count { it == color }.toDouble() / layer.size
+            share(backStrips, MID_COLOR) shouldBeGreaterThan 0.8
+            share(frontStrips, GRIT_COLOR) shouldBeGreaterThan 0.8
+
+            val noGrit = stripArt(far = FAR_COLOR, near = NEAR_COLOR, gust = GUST_COLOR)
+            fill.fill(gust(1f), map, VIEW_LEFT, VIEW_TOP, noActors, noColumns, noGrit, pixels)
+            share(backStrips, FAR_COLOR) shouldBeGreaterThan 0.8
+            share(frontStrips, GUST_COLOR) shouldBeGreaterThan 0.8
+        }
+
+        it("draws only the near strip in front before the dust front, and every strip with the veil") {
+            val map = roomMap()
+            val telegraph = StormLookTime().apply { update(StormPhase.TELEGRAPH, 1.2f, 1.5f, 2.5f) }
+            fill.fill(telegraph, map, VIEW_LEFT, VIEW_TOP, noActors, noColumns, allArt, pixels)
+            fill.frontVisible.shouldBeFalse()
+            frontStrips.count { it == NEAR_COLOR } shouldBeGreaterThan 1_000
+            frontStrips.all { it == NEAR_COLOR || it == StormLayerFill.CLEAR }.shouldBeTrue()
+            backStrips.count { it == MID_COLOR } shouldBeGreaterThan 1_000
+        }
+
+        it("scrolls the far strip left by whole NES px at 100 NES px per second") {
+            val map = roomMap()
+            val line = IntArray(StormStripArt.STRIP_WIDTH * StormStripArt.STRIP_HEIGHT) {
+                if (it % StormStripArt.STRIP_WIDTH == 0) FAR_COLOR else StormLayerFill.CLEAR
+            }
+            val farLine = StormStripArt(
+                line, blankArt.mid, blankArt.near, blankArt.gust, blankArt.grit, blankArt.sandSheet
+            )
+            val row = 40
+            fun litColumns(time: Float): List<Int> {
+                fill.fill(gust(time), map, VIEW_LEFT, VIEW_TOP, noActors, noColumns, farLine, pixels)
+                return (0 until W).filter { backStrips[row * W + it] != StormLayerFill.CLEAR }
+            }
+            val before = litColumns(0.5f)
+            val after = litColumns(0.75f)
+            before.size shouldBe 1
+            after.size shouldBe 1
+            Math.floorMod(before[0] - after[0], StormStripArt.STRIP_WIDTH) shouldBe 25
+        }
+
+        it("lays the sand sheet world-fixed on exposed floor tops only, not in the pocket") {
+            val map = roomMap(rock)
+            val sheetArt = StormStripArt(
+                blankArt.far, blankArt.mid, blankArt.near, blankArt.gust, blankArt.grit,
+                IntArray(StormStripArt.SHEET_WIDTH * StormStripArt.SHEET_HEIGHT) { (it + 1) shl 8 or 0xFF }
+            )
+            fun sheetAt(viewLeft: Int): Map<Pair<Int, Int>, Int> {
+                fill.fill(gust(1f), map, viewLeft, VIEW_TOP, noActors, noColumns, sheetArt, pixels)
+                val drawn = HashMap<Pair<Int, Int>, Int>()
+                for (y in 0 until H) for (x in 0 until W) {
+                    val pixel = frontStrips[y * W + x]
+                    if (pixel != StormLayerFill.CLEAR) drawn[(viewLeft + x) to y] = pixel
+                }
+                return drawn
+            }
+            val drawn = sheetAt(VIEW_LEFT)
+            val floorTopRow = VIEW_TOP - StormRoomMap.NES_PX_PER_TILE
+            drawn.size shouldBeGreaterThan 500
+            for ((place, _) in drawn) {
+                val (worldX, y) = place
+                withClue("sheet px $worldX,$y") {
+                    val onFloor = y in floorTopRow - StormStripArt.SHEET_HEIGHT until floorTopRow
+                    val onRock = y in floorTopRow - 3 * StormRoomMap.NES_PX_PER_TILE - StormStripArt.SHEET_HEIGHT until
+                        floorTopRow - 3 * StormRoomMap.NES_PX_PER_TILE
+                    (onFloor || onRock).shouldBeTrue()
+                    kindAt(map, worldX - VIEW_LEFT, y) shouldBe StormRoomMap.OPEN
+                    (worldX / StormRoomMap.NES_PX_PER_TILE in 11..13 && onFloor).shouldBeFalse()
+                }
+            }
+            val shifted = sheetAt(VIEW_LEFT + 10)
+            var shared = 0
+            for ((place, pixel) in shifted) {
+                val old = drawn[place] ?: continue
+                shared++
+                withClue("sheet px $place") { pixel shouldBe old }
+            }
+            shared shouldBeGreaterThan 400
+        }
+    }
+
+    describe("a tornado column") {
+
+        it("draws no front dust and no front strip inside an active column, and keeps the back strips") {
+            val map = roomMap()
+            val column = StormColumns(2).apply { add(left = 100, top = 0, right = 132, bottom = 200) }
+            fun inColumn(x: Int, y: Int) = x in 100 until 132 && y < 200
+            var dustOutside = 0
+            var backInside = 0
+            for (time in gustTimes()) {
+                fill.fill(gust(time), map, VIEW_LEFT, VIEW_TOP, noActors, column, allArt, pixels)
+                for (y in 0 until H) for (x in 0 until W) {
+                    val i = y * W + x
+                    if (inColumn(x, y)) {
+                        withClue("column px $x,$y at $time") {
+                            front[i] shouldBe StormLayerFill.CLEAR
+                            frontStrips[i] shouldBe StormLayerFill.CLEAR
+                        }
+                        if (backStrips[i] != StormLayerFill.CLEAR) backInside++
+                    } else if (front[i] != StormLayerFill.CLEAR) dustOutside++
+                }
+            }
+            dustOutside shouldBeGreaterThan 10_000
+            backInside shouldBeGreaterThan 1_000
+        }
+    }
+
     describe("the fill") {
 
         it("makes no new objects") {
             val threads = ManagementFactory.getThreadMXBean() as com.sun.management.ThreadMXBean
             val map = roomMap(rock)
             val actors = StormActorCaps(4).apply { add(60f, 190f, 14f, 30f, 0.25f) }
+            val columns = StormColumns(2).apply { add(left = 100, top = 0, right = 132, bottom = 200) }
             val time = StormLookTime()
             fun run(frames: Int) {
                 for (frame in 0 until frames) {
                     time.update(StormPhase.GUST, frame * 0.01f, 1.5f, 2.5f)
-                    fill.fill(time, map, VIEW_LEFT, VIEW_TOP, actors, veil, shine, front)
+                    fill.fill(time, map, VIEW_LEFT, VIEW_TOP, actors, columns, allArt, pixels)
                 }
             }
             run(200)
