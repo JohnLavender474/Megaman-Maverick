@@ -20,9 +20,14 @@ import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
 import com.maverick.game.engine.drawables.sprites.setBounds
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
+import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.entities.contracts.ICullableEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
+import com.maverick.game.engine.world.body.Body
+import com.maverick.game.engine.world.body.BodyComponent
+import com.maverick.game.engine.world.body.BodyType
+import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
@@ -40,8 +45,11 @@ import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getRandomPositionInBounds
 import com.megaman.maverick.game.utils.extensions.getRotatedBounds
+import com.megaman.maverick.game.world.body.BodyComponentCreator
+import com.megaman.maverick.game.world.body.FixtureType
 
-class LavaRiver(services: MegaServices) : MegaGameEntity(services), ICullableEntity, ISpritesEntity, IAnimatedEntity {
+class LavaRiver(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ICullableEntity, ISpritesEntity,
+    IAnimatedEntity {
 
     companion object {
         const val TAG = "LavaRiver"
@@ -93,6 +101,7 @@ class LavaRiver(services: MegaServices) : MegaGameEntity(services), ICullableEnt
         addComponent(defineCullablesComponent())
         addComponent(defineUpdatablesComponent())
         addComponent(defineAnimationsComponent())
+        addComponent(defineBodyComponent())
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -101,6 +110,7 @@ class LavaRiver(services: MegaServices) : MegaGameEntity(services), ICullableEnt
 
         val bounds = spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!
         this.bounds.set(bounds)
+        body.set(bounds)
 
         spawnRooms = spawnProps.get(SpawnType.SPAWN_ROOM, String::class)!!
             .split(",").map { it.trim() }.toHashSet()
@@ -159,6 +169,17 @@ class LavaRiver(services: MegaServices) : MegaGameEntity(services), ICullableEnt
             )
         )
     )
+
+    private fun defineBodyComponent(): BodyComponent {
+        val body = Body(BodyType.ABSTRACT)
+        val lavaFixture = Fixture(body, FixtureType.LAVA, GameRectangle())
+        body.addFixture(lavaFixture)
+        body.preProcess.put(ConstKeys.DEFAULT) {
+            (lavaFixture.rawShape as GameRectangle).set(body)
+            lavaFixture.setActive(!frozen && (type == TOP || type == INNER))
+        }
+        return BodyComponentCreator.create(this, body)
+    }
 
     private fun defineSpritesComponent() = SpritesComponentBuilder()
         .sprite(TAG, GameSprite())

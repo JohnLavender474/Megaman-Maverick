@@ -1,0 +1,145 @@
+MechaDragon2.png
+size: 1002, 1562
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+MechaDragon/charge_fire_panic
+  rotate: false
+  xy: 1, 1
+  size: 256, 432
+  orig: 256, 432
+  offset: 0, 0
+  index: -1
+MechaDragon/charge_roar_panic
+  rotate: false
+  xy: 259, 1
+  size: 256, 432
+  orig: 256, 432
+  offset: 0, 0
+  index: -1
+MechaDragon/charging_panic
+  rotate: false
+  xy: 517, 1
+  size: 256, 432
+  orig: 256, 432
+  offset: 0, 0
+  index: -1
+MechaDragon/defeated_panic
+  rotate: false
+  xy: 1, 435
+  size: 256, 288
+  orig: 256, 288
+  offset: 0, 0
+  index: -1
+MechaDragon/fire1_panic
+  rotate: false
+  xy: 259, 435
+  size: 640, 288
+  orig: 640, 288
+  offset: 0, 0
+  index: -1
+MechaDragon/fire2_panic
+  rotate: false
+  xy: 1, 725
+  size: 256, 432
+  orig: 256, 432
+  offset: 0, 0
+  index: -1
+MechaDragon/fly_panic
+  rotate: false
+  xy: 517, 1
+  size: 256, 432
+  orig: 256, 432
+  offset: 0, 0
+  index: -1
+MechaDragon/init_panic
+  rotate: false
+  xy: 259, 725
+  size: 128, 144
+  orig: 128, 144
+  offset: 0, 0
+  index: -1
+MechaDragon/pant_panic
+  rotate: false
+  xy: 389, 725
+  size: 256, 432
+  orig: 256, 432
+  offset: 0, 0
+  index: -1
+MechaDragon/turning_panic
+  rotate: false
+  xy: 647, 725
+  size: 128, 720
+  orig: 128, 720
+  offset: 0, 0
+  index: -1
+MechaDragonDebris/arm
+  rotate: false
+  xy: 777, 725
+  size: 224, 56
+  orig: 224, 56
+  offset: 0, 0
+  index: -1
+MechaDragonDebris/head
+  rotate: false
+  xy: 1, 1447
+  size: 192, 48
+  orig: 192, 48
+  offset: 0, 0
+  index: -1
+MechaDragonDebris/leg_far
+  rotate: false
+  xy: 195, 1447
+  size: 192, 48
+  orig: 192, 48
+  offset: 0, 0
+  index: -1
+MechaDragonDebris/leg_near
+  rotate: false
+  xy: 389, 1447
+  size: 128, 32
+  orig: 128, 32
+  offset: 0, 0
+  index: -1
+MechaDragonDebris/neck
+  rotate: false
+  xy: 519, 1447
+  size: 192, 48
+  orig: 192, 48
+  offset: 0, 0
+  index: -1
+MechaDragonDebris/shard
+  rotate: false
+  xy: 713, 1447
+  size: 64, 16
+  orig: 64, 16
+  offset: 0, 0
+  index: -1
+MechaDragonDebris/thigh
+  rotate: false
+  xy: 779, 1447
+  size: 128, 32
+  orig: 128, 32
+  offset: 0, 0
+  index: -1
+MechaDragonDebris/torso
+  rotate: false
+  xy: 1, 1497
+  size: 256, 64
+  orig: 256, 64
+  offset: 0, 0
+  index: -1
+MechaDragonDebris/wing
+  rotate: false
+  xy: 259, 1497
+  size: 192, 48
+  orig: 192, 48
+  offset: 0, 0
+  index: -1
+MechaDragonDebris/wing_far
+  rotate: false
+  xy: 453, 1497
+  size: 96, 24
+  orig: 96, 24
+  offset: 0, 0
+  index: -1

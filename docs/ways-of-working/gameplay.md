@@ -29,7 +29,8 @@ or before you write play checks or hand over a play test.
      - the check can show what it says: the room holds the setup that the check describes, and the result follows
        from the code.
   4. Fix each real finding, run the automated checks again, and review the fixed parts again. Then hand over the
-     checks and mark the pull request ready (`tickets.md`).
+     checks and mark the pull request ready (`tickets.md`). While the branch has test debt, hand over the checks
+     and keep the pull request a draft (`tickets.md`, "Test debt").
 - **One play test, after the implementation** (owner, 2026-10-23). The owner knows the baseline behavior: ask for a
   baseline run only for a check whose current behavior is unclear, and say why.
 - **Order of the checks.** Experimental checks (new or changed behavior) come before control checks (existing
@@ -65,8 +66,9 @@ or before you write play checks or hand over a play test.
   When the owner says the moveset is final, do one pass: tests for the final design, mutation checks, the full
   automated checks and the review before the play test. Meanwhile, keep the spec in plain words: one line per rule of
   behavior that must stay true (and one line per existing test that a round broke), in
-  `temp/<branch>/test-debt.md`. The final pass turns each line into a test. The merge rules do not change: a branch
-  still merges only with every check passed. (Owner, 2026-11-14, branch `077a`: waiting for test rewrites at each
+  `temp/<branch>/test-debt.md`, and list the same items under `Test debt:` in the pull request body. The pull request
+  stays a draft while that line is there (`tickets.md`, "Test debt"). The final pass turns each item into a test and
+  deletes the line. The merge rules do not change: a branch still merges only with every check passed. (Owner, 2026-11-14, branch `077a`: waiting for test rewrites at each
   boss change was too slow.)
 
 - **No JAR build during a play test round.** After the play checks are handed over, a fix runs only the unit tests

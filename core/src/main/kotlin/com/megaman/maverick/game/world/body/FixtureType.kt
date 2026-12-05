@@ -14,7 +14,6 @@ enum class FixtureType : IFixtureType {
     SAND,
     SNOW,
     GATE,
-    CART,
     LASER,
     WATER,
     FORCE,
@@ -31,7 +30,9 @@ enum class FixtureType : IFixtureType {
     WATER_LISTENER,
     GRAVITY_CHANGE,
     TELEPORTER,
-    TELEPORTER_LISTENER;
+    TELEPORTER_LISTENER,
+    LAVA,
+    LAVA_LISTENER;
 
     override val index get() = ordinal
 }
