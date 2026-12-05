@@ -8,6 +8,7 @@ blocks.CameraEdgeBlock: CameraEdgeBlock,Block,AbstractBlock
 blocks.CeilingPolygonBlock: CeilingPolygonBlock,Block
 blocks.CollideDownOnlyBlock: CollideDownOnlyBlock,Block
 blocks.ConveyorBelt: ConveyorBelt,Block
+blocks.CrackableBlock: CrackableBlock,Block
 blocks.CrumblingBlock: CrumblingBlock,Block
 blocks.DropperLift: DropperLift,Block
 blocks.DynamicBlock: DynamicBlock
