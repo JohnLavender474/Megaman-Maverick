@@ -135,9 +135,8 @@ private fun DrillTankXT.drawnEffect(key: String, regionX: Int): DrawnEffect {
     getComponent(SpritesComponent::class)!!.preProcess(0f)
     val sprite = sprites[key]!!
     if (!sprite.hidden) sprite.regionLeft() shouldBe regionX
-    return DrawnEffect(
-        sprite.hidden, sprite.regionY / EFFECT_ART_HEIGHT, sprite.x, sprite.x + sprite.width, sprite.y, sprite.height
-    )
+    val frame = if (sprite.hidden) -1 else sprite.regionY / EFFECT_ART_HEIGHT
+    return DrawnEffect(sprite.hidden, frame, sprite.x, sprite.x + sprite.width, sprite.y, sprite.height)
 }
 
 private fun sparksFrameOf(frame: Int) =
