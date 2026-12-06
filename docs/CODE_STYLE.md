@@ -57,11 +57,14 @@ them.
 
 ## Calls
 
-- **Named arguments for a `null` or a literal boolean**, where the meaning is not clear from the call.
+- **Named arguments in a call with more than one argument** (owner, 2026-12-06, PR #501). Name each argument of a call
+  to a Kotlin function or constructor that has two or more arguments. Kotlin cannot name the arguments of a Java
+  method (for example LibGDX `Vector2.set(x, y)` or `OrderedMap.put(key, value)`) or of a lambda, so those calls stay
+  positional. A call with one argument names it only when it is a `null` or a literal boolean.
 
   ```kotlin
   spawnShot(target = null, charged = false)   // not spawnShot(null, false)
-  requestToPlaySound(SoundAsset.WHIP, loop = false)
+  requestToPlaySound(source = SoundAsset.WHIP, loop = false)   // not requestToPlaySound(SoundAsset.WHIP, false)
   ```
 
 - **One entry point per interface method.** Do not add an overload or a second method next to it to pass one more
