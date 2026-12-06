@@ -1,10 +1,12 @@
 package com.megaman.maverick.game.entities.enemies
 
+import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.Animator
 import com.maverick.game.engine.common.enums.Facing
+import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
@@ -15,10 +17,14 @@ import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.world.body.Fixture
 import com.maverick.game.engine.world.body.IFixtureType
 import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.blocks.CrackableBlock
 import com.megaman.maverick.game.entities.blocks.WallCracks
 import com.megaman.maverick.game.entities.blocks.wallCracksOf
+import com.megaman.maverick.game.entities.explosions.AsteroidExplosion
+import com.megaman.maverick.game.entities.projectiles.Rock
 import com.megaman.maverick.game.world.body.FixtureType
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -35,8 +41,10 @@ import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
+import io.mockk.every
 import kotlin.math.floor
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 private const val THRUST_DUR = 0.25f
 private const val GRIND_DUR = 0.5f
@@ -51,6 +59,20 @@ private const val CRACK_SIZE = 32f
 private const val CRACK_ART_SIZE = 16
 private const val TIME_TOLERANCE = 1e-4f
 private const val LEFT_WALL_ID = 10
+private const val DRILL_ART_HEIGHT = 11
+private const val DRILL_SPIN_FRAMES = 3
+private const val DRILL_WARM_DUR = 0.1f
+private const val EFFECT_WIDTH = 32f
+private const val EFFECT_HEIGHT = 48f
+private const val EFFECT_ART_HEIGHT = 24
+private const val EFFECT_FRAME_DUR = 0.05f
+private const val SPARKS_FRAMES = 10
+private const val SPARKS_LOOP_START = 5
+private const val GRIT_FRAMES = 5
+private const val DRILL_SPIN_REGION_X = 0
+private const val DRILL_HOT_REGION_X = 100
+private const val SPARKS_REGION_X = 200
+private const val GRIT_REGION_X = 300
 private const val RIGHT_WALL_ID = 11
 
 private class DrillDeltaSequence(val name: String, val deltas: FloatArray) {
@@ -77,22 +99,57 @@ private fun DrillTankXT.cone(type: IFixtureType): Triangle {
 
 private fun Triangle.vertex(index: Int) = getVertex(index, Vector2())
 
-private class DrawnDrill(val tipX: Float, val x: Float, val maxX: Float, val hidden: Boolean)
+private fun MetRig.stubDrillTankRegions() {
+    val atlas = services.assets.getTextureAtlas(TextureAsset.ENEMIES_1.source)
+    val texture = atlas.findRegion("any").texture
+    every { atlas.findRegion("DrillTankXT/drill_spin") } returns AtlasRegion(texture, DRILL_SPIN_REGION_X, 0, 41, 33)
+    every { atlas.findRegion("DrillTankXT/drill_spin_hot") } returns AtlasRegion(texture, DRILL_HOT_REGION_X, 0, 41, 66)
+    every { atlas.findRegion("DrillTankXT/grind_sparks") } returns AtlasRegion(texture, SPARKS_REGION_X, 0, 16, 240)
+    every { atlas.findRegion("DrillTankXT/grit_puff") } returns AtlasRegion(texture, GRIT_REGION_X, 0, 16, 120)
+}
+
+private fun GameSprite.regionLeft() = (minOf(u, u2) * texture.width).roundToInt()
+
+private class DrawnDrill(
+    val tipX: Float,
+    val x: Float,
+    val maxX: Float,
+    val hidden: Boolean,
+    val hot: Boolean,
+    val hotLevel: Int
+)
 
 private fun DrillTankXT.drawnDrill(): DrawnDrill {
     getComponent(SpritesComponent::class)!!.preProcess(0f)
     val drill = sprites["drill_spin"]!!
     val tipX = if (facing == Facing.LEFT) drill.x + drill.width - DRILL_SPRITE_WIDTH else drill.x + DRILL_SPRITE_WIDTH
-    return DrawnDrill(tipX, drill.x, drill.x + drill.width, drill.hidden)
+    val hot = drill.regionLeft() >= DRILL_HOT_REGION_X
+    val hotLevel = if (hot) drill.regionY / DRILL_ART_HEIGHT / DRILL_SPIN_FRAMES else -1
+    return DrawnDrill(tipX, drill.x, drill.x + drill.width, drill.hidden, hot, hotLevel)
 }
+
+private class DrawnEffect(val hidden: Boolean, val frame: Int, val x: Float, val maxX: Float, val y: Float,
+                          val height: Float)
+
+private fun DrillTankXT.drawnEffect(key: String, regionX: Int): DrawnEffect {
+    getComponent(SpritesComponent::class)!!.preProcess(0f)
+    val sprite = sprites[key]!!
+    if (!sprite.hidden) sprite.regionLeft() shouldBe regionX
+    return DrawnEffect(
+        sprite.hidden, sprite.regionY / EFFECT_ART_HEIGHT, sprite.x, sprite.x + sprite.width, sprite.y, sprite.height
+    )
+}
+
+private fun sparksFrameOf(frame: Int) =
+    if (frame < SPARKS_FRAMES) frame
+    else SPARKS_LOOP_START + (frame - SPARKS_LOOP_START) % (SPARKS_FRAMES - SPARKS_LOOP_START)
+
+private fun liveAsteroidExplosions() = MegaGameEntities.getOfTag(AsteroidExplosion.TAG).size
+
+private fun liveRocks() = MegaGameEntities.getOfTag(Rock.TAG).size
 
 private fun DrillTankXT.thrustOf(tipX: Float) =
     if (facing == Facing.LEFT) body.getMaxX() - BODY_SPRITE_WIDTH - tipX else tipX - body.getX() - BODY_SPRITE_WIDTH
-
-private fun DrillTankXT.debrisHidden(): Boolean {
-    getComponent(SpritesComponent::class)!!.preProcess(0f)
-    return sprites["crack_debris"]!!.hidden
-}
 
 private fun CrackableBlock.crackSprite(): GameSprite {
     getComponent(SpritesComponent::class)!!.preProcess(0f)
@@ -112,7 +169,10 @@ private class DrillFrame(
     val damagerBottom: Vector2,
     val shieldTip: Vector2,
     val bodyY: Float,
-    val debrisHidden: Boolean
+    val sparks: DrawnEffect,
+    val grit: DrawnEffect,
+    val asteroidExplosions: Int,
+    val rocks: Int
 )
 
 private class Bout(val facing: Facing, val frames: Array<DrillFrame>, val endTime: Float, val endKey: String,
@@ -124,8 +184,10 @@ class DrillTankXTDrillTest : DescribeSpec({
     var time = 0f
     var frame = 0
 
+    fun newRig() = MetRig(cameraTiles = 400f).also { it.stubDrillTankRegions() }
+
     beforeEach {
-        rig = MetRig(cameraTiles = 400f)
+        rig = newRig()
         time = 0f
         frame = 0
     }
@@ -134,7 +196,7 @@ class DrillTankXTDrillTest : DescribeSpec({
 
     fun freshRig() {
         rig.dispose()
-        rig = MetRig(cameraTiles = 400f)
+        rig = newRig()
         time = 0f
         frame = 0
     }
@@ -202,7 +264,10 @@ class DrillTankXTDrillTest : DescribeSpec({
             damager.vertex(2),
             tank.cone(FixtureType.SHIELD).vertex(0),
             tank.body.getY(),
-            tank.debrisHidden()
+            tank.drawnEffect("grind_sparks", SPARKS_REGION_X),
+            tank.drawnEffect("grit_puff", GRIT_REGION_X),
+            liveAsteroidExplosions(),
+            liveRocks()
         )
     }
 
@@ -293,7 +358,7 @@ class DrillTankXTDrillTest : DescribeSpec({
             }
         }
 
-        it("draws no drill column past the wall face, and the debris only in the grind") {
+        it("draws no drill column past the wall face") {
             for (facing in listOf(Facing.LEFT, Facing.RIGHT)) {
                 freshRig()
                 val tank = wallScene(facing)
@@ -305,14 +370,104 @@ class DrillTankXTDrillTest : DescribeSpec({
                     withClue("$facing t=${f.time}") {
                         if (facing == Facing.LEFT) f.drill.x shouldBeGreaterThanOrEqual faceX
                         else f.drill.maxX shouldBeLessThanOrEqual faceX
-                        val inGrind = f.time > THRUST_DUR + TIME_TOLERANCE &&
-                            f.time < THRUST_DUR + GRIND_DUR - TIME_TOLERANCE
-                        val outOfGrind = f.time < THRUST_DUR - TIME_TOLERANCE ||
-                            f.time > THRUST_DUR + GRIND_DUR + TIME_TOLERANCE
-                        if (inGrind) f.debrisHidden.shouldBeFalse()
-                        if (outOfGrind) f.debrisHidden.shouldBeTrue()
                     }
                 }
+            }
+        }
+    }
+
+    describe("the grind effects") {
+        for (sequence in DRILL_DELTA_SEQUENCES) for (facing in listOf(Facing.LEFT, Facing.RIGHT)) {
+            it("show the hot drill only in the grind and the first 0.1 s of the pull back ($facing, ${sequence.name})") {
+                val tank = wallScene(facing)
+                val bout = nextBout(sequence, tank)
+                var warm = 0
+                var hot = 0
+                var coolDown = 0
+                for (index in 0 until bout.frames.size) {
+                    val f = bout.frames[index]
+                    val grind = f.time - THRUST_DUR
+                    withClue("t=${f.time}") {
+                        when {
+                            grind < -TIME_TOLERANCE -> f.drill.hot.shouldBeFalse()
+                            grind > TIME_TOLERANCE && grind < DRILL_WARM_DUR - TIME_TOLERANCE -> {
+                                f.drill.hot.shouldBeTrue()
+                                f.drill.hotLevel shouldBe 0
+                                warm++
+                            }
+                            grind > DRILL_WARM_DUR + TIME_TOLERANCE && grind < GRIND_DUR - TIME_TOLERANCE -> {
+                                f.drill.hot.shouldBeTrue()
+                                f.drill.hotLevel shouldBe 1
+                                hot++
+                            }
+                            grind > GRIND_DUR + TIME_TOLERANCE &&
+                                grind < GRIND_DUR + DRILL_WARM_DUR - TIME_TOLERANCE -> {
+                                f.drill.hot.shouldBeTrue()
+                                f.drill.hotLevel shouldBe 0
+                                coolDown++
+                            }
+                            grind > GRIND_DUR + DRILL_WARM_DUR + TIME_TOLERANCE -> f.drill.hot.shouldBeFalse()
+                        }
+                    }
+                }
+                warm shouldBeGreaterThan 0
+                hot shouldBeGreaterThan 0
+                coolDown shouldBeGreaterThan 0
+                tank.drawnDrill().hot.shouldBeFalse()
+            }
+
+            it("play the sparks and the grit puffs only in the grind, at the frames of the grind time " +
+                "($facing, ${sequence.name})") {
+                val tank = wallScene(facing)
+                val bout = nextBout(sequence, tank)
+                var checked = 0
+                for (index in 0 until bout.frames.size) {
+                    val f = bout.frames[index]
+                    val grind = f.time - THRUST_DUR
+                    withClue("t=${f.time}") {
+                        when {
+                            grind > TIME_TOLERANCE && grind < GRIND_DUR - TIME_TOLERANCE -> {
+                                f.sparks.hidden.shouldBeFalse()
+                                f.grit.hidden.shouldBeFalse()
+                                val low = floor((grind - TIME_TOLERANCE) / EFFECT_FRAME_DUR).toInt()
+                                val high = floor((grind + TIME_TOLERANCE) / EFFECT_FRAME_DUR).toInt()
+                                f.sparks.frame shouldBeIn listOf(sparksFrameOf(low), sparksFrameOf(high))
+                                f.grit.frame shouldBeIn listOf(low % GRIT_FRAMES, high % GRIT_FRAMES)
+                                checked++
+                            }
+                            grind < -TIME_TOLERANCE || grind > GRIND_DUR + TIME_TOLERANCE -> {
+                                f.sparks.hidden.shouldBeTrue()
+                                f.grit.hidden.shouldBeTrue()
+                            }
+                        }
+                    }
+                }
+                checked shouldBeGreaterThan 10
+            }
+
+            it("draw no effect past the wall face and spawn no AsteroidExplosion ($facing, ${sequence.name})") {
+                val tank = wallScene(facing)
+                val faceX = if (facing == Facing.LEFT) 0f else 8f * MET_PPM
+                val bout = nextBout(sequence, tank)
+                var shown = 0
+                var maxRocks = 0
+                for (index in 0 until bout.frames.size) {
+                    val f = bout.frames[index]
+                    withClue("t=${f.time}") {
+                        f.asteroidExplosions shouldBe 0
+                        maxRocks = maxOf(maxRocks, f.rocks)
+                        for (effect in listOf(f.sparks, f.grit)) if (!effect.hidden) {
+                            shown++
+                            effect.maxX - effect.x shouldBe EFFECT_WIDTH
+                            effect.height shouldBe EFFECT_HEIGHT
+                            effect.y shouldBe (0f plusOrMinus 0.01f)
+                            if (facing == Facing.LEFT) effect.x shouldBe (faceX plusOrMinus 0.01f)
+                            else effect.maxX shouldBe (faceX plusOrMinus 0.01f)
+                        }
+                    }
+                }
+                shown shouldBeGreaterThan 0
+                maxRocks shouldBeGreaterThan 0
             }
         }
     }
@@ -532,6 +687,9 @@ class DrillTankXTDrillTest : DescribeSpec({
             crack.growing.shouldBeFalse()
             crack.stage shouldBe 1
             wall.crackSprite().growthFrame() shouldBe 4
+            tank.drawnEffect("grind_sparks", SPARKS_REGION_X).hidden.shouldBeTrue()
+            tank.drawnEffect("grit_puff", GRIT_REGION_X).hidden.shouldBeTrue()
+            tank.drawnDrill().hot.shouldBeFalse()
         }
     }
 })
