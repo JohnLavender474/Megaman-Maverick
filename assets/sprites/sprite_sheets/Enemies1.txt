@@ -12,7 +12,7 @@ Apachelan/fly
   index: -1
 Apachelan/shoot
   rotate: false
-  xy: 68, 554
+  xy: 77, 554
   size: 64, 80
   orig: 64, 80
   offset: 0, 0
@@ -201,21 +201,21 @@ BlueScrewie/Down
   index: -1
 BlueScrewie/Drop
   rotate: false
-  xy: 802, 554
+  xy: 811, 554
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 BlueScrewie/Rise
   rotate: false
-  xy: 836, 554
+  xy: 845, 554
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 BlueScrewie/Shoot
   rotate: false
-  xy: 870, 554
+  xy: 879, 554
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
@@ -460,7 +460,7 @@ CryoMet/down
   index: -1
 CryoMet/flash
   rotate: false
-  xy: 904, 554
+  xy: 913, 554
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
@@ -474,7 +474,7 @@ CryoMet/lower
   index: -1
 CryoMet/rise
   rotate: false
-  xy: 938, 554
+  xy: 947, 554
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
@@ -579,7 +579,7 @@ DeathBat/hang
   index: -1
 DeathBat/open
   rotate: false
-  xy: 972, 554
+  xy: 981, 554
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
@@ -614,7 +614,7 @@ DragonFly/wily/DragonFly
   index: -1
 DrillHead/drill
   rotate: false
-  xy: 1022, 554
+  xy: 1031, 554
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
@@ -654,6 +654,13 @@ DrillTankXT/die
   orig: 48, 32
   offset: 0, 0
   index: -1
+DrillTankXT/drill_housing
+  rotate: false
+  xy: 68, 554
+  size: 7, 77
+  orig: 7, 77
+  offset: 0, 0
+  index: -1
 DrillTankXT/drill_spin
   rotate: false
   xy: 1052, 206
@@ -684,7 +691,7 @@ DrillTankXT/grit_puff
   index: -1
 DrillTankXT/move
   rotate: false
-  xy: 1056, 554
+  xy: 1065, 554
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
@@ -964,7 +971,7 @@ IcicleTelly/spawn_icicle
   index: -1
 IcicleTelly/spin
   rotate: false
-  xy: 1106, 554
+  xy: 1115, 554
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
@@ -978,7 +985,7 @@ Jetto/bronze/fall
   index: -1
 Jetto/bronze/fly
   rotate: false
-  xy: 1172, 554
+  xy: 1181, 554
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
@@ -999,7 +1006,7 @@ Jetto/gray/fall
   index: -1
 Jetto/gray/fly
   rotate: false
-  xy: 1238, 554
+  xy: 1247, 554
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
@@ -1055,21 +1062,21 @@ LampeonBandito/jump
   index: -1
 LampeonBandito/jump_shoot
   rotate: false
-  xy: 1304, 554
+  xy: 1313, 554
   size: 128, 96
   orig: 128, 96
   offset: 0, 0
   index: -1
 LampeonBandito/stand
   rotate: false
-  xy: 1434, 554
+  xy: 1443, 554
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
   index: -1
 LampeonBandito/stand_shoot
   rotate: false
-  xy: 1500, 554
+  xy: 1509, 554
   size: 128, 96
   orig: 128, 96
   offset: 0, 0
@@ -1083,42 +1090,42 @@ LaserBeamer
   index: -1
 LumberJoe/burn
   rotate: false
-  xy: 134, 554
+  xy: 143, 554
   size: 40, 80
   orig: 40, 80
   offset: 0, 0
   index: -1
 LumberJoe/burn_jump
   rotate: false
-  xy: 176, 554
+  xy: 185, 554
   size: 40, 80
   orig: 40, 80
   offset: 0, 0
   index: -1
 LumberJoe/burn_jump_shielded
   rotate: false
-  xy: 218, 554
+  xy: 227, 554
   size: 40, 80
   orig: 40, 80
   offset: 0, 0
   index: -1
 LumberJoe/burn_shielded
   rotate: false
-  xy: 260, 554
+  xy: 269, 554
   size: 40, 80
   orig: 40, 80
   offset: 0, 0
   index: -1
 LumberJoe/cooldown
   rotate: false
-  xy: 302, 554
+  xy: 311, 554
   size: 40, 80
   orig: 40, 80
   offset: 0, 0
   index: -1
 LumberJoe/cooldown_shielded
   rotate: false
-  xy: 344, 554
+  xy: 353, 554
   size: 40, 80
   orig: 40, 80
   offset: 0, 0
@@ -1153,14 +1160,14 @@ LumberJoe/jump_shielded
   index: -1
 LumberJoe/stand
   rotate: false
-  xy: 386, 554
+  xy: 395, 554
   size: 40, 80
   orig: 40, 80
   offset: 0, 0
   index: -1
 LumberJoe/stand_shielded
   rotate: false
-  xy: 428, 554
+  xy: 437, 554
   size: 40, 80
   orig: 40, 80
   offset: 0, 0
@@ -2672,21 +2679,21 @@ SpringHead/unleashed
   index: -1
 Starkner/blackhole
   rotate: false
-  xy: 470, 554
+  xy: 479, 554
   size: 40, 80
   orig: 40, 80
   offset: 0, 0
   index: -1
 Starkner/blackhole_appear
   rotate: false
-  xy: 512, 554
+  xy: 521, 554
   size: 40, 80
   orig: 40, 80
   offset: 0, 0
   index: -1
 Starkner/blackhole_disappear
   rotate: false
-  xy: 554, 554
+  xy: 563, 554
   size: 40, 80
   orig: 40, 80
   offset: 0, 0
@@ -2714,7 +2721,7 @@ Starkner/sleep
   index: -1
 Starkner/yellow
   rotate: false
-  xy: 596, 554
+  xy: 605, 554
   size: 40, 80
   orig: 40, 80
   offset: 0, 0
@@ -2952,7 +2959,7 @@ TurnBlaster/tube
   index: -1
 UFOhNoBot/no_bomb
   rotate: false
-  xy: 638, 554
+  xy: 647, 554
   size: 80, 80
   orig: 80, 80
   offset: 0, 0
@@ -2966,7 +2973,7 @@ UFOhNoBot/no_bomb_frozen
   index: -1
 UFOhNoBot/with_bomb
   rotate: false
-  xy: 720, 554
+  xy: 729, 554
   size: 80, 80
   orig: 80, 80
   offset: 0, 0
