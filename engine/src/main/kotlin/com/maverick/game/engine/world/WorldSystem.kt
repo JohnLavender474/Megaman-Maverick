@@ -114,9 +114,6 @@ class WorldSystem(
     var stepSerial = 0
         private set
 
-    /** Run in array order for each body in each sub-step; see [IWorldStepHook]. */
-    val stepHooks = Array<IWorldStepHook>()
-
     private val containerBodies = Array<IBody>()
 
     override val bodyCount: Int
@@ -364,7 +361,6 @@ class WorldSystem(
         diagnostics?.beginEntry("preProcess")
         bodies.forEach { body ->
             body.beginStep(stepSerial)
-            for (i in 0 until stepHooks.size) stepHooks[i].preStep(body, delta)
             body.preProcess()
         }
         diagnostics?.endEntry()
@@ -413,7 +409,6 @@ class WorldSystem(
         diagnostics?.beginEntry("postProcess")
         bodies.forEach { body ->
             body.postProcess()
-            for (i in 0 until stepHooks.size) stepHooks[i].postStep(body, delta)
             body.endStep()
         }
         diagnostics?.endEntry()
