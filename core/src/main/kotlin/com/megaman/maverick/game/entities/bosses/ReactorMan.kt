@@ -90,8 +90,16 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             "stand" pairTo AnimationDef(3, 1, gdxArrayOf(0.5f, 0.15f, 0.15f), true),
             "stand_down" pairTo AnimationDef(3, 1, gdxArrayOf(0.5f, 0.15f, 0.15f), true),
             "charge" pairTo AnimationDef(4, 1, ReactorManTuning.CHARGE_FRAME_DUR, true),
-            "wind_up" pairTo AnimationDef(2, 1, gdxArrayOf(0.06f, 0.08f), false),
-            "throw" pairTo AnimationDef(3, 1, gdxArrayOf(0.06f, 0.12f, 0.1f), false),
+            "wind_up" pairTo AnimationDef(
+                2,
+                1,
+                gdxArrayOf(
+                    ReactorManTuning.WIND_UP_RAISE_DUR,
+                    ReactorManTuning.WIND_UP_DUR - ReactorManTuning.WIND_UP_RAISE_DUR
+                ),
+                false
+            ),
+            "throw" pairTo AnimationDef(3, 1, gdxArrayOf(0.08f, 0.1f, 0.1f), false),
             "stand_throw_two" pairTo AnimationDef(3, 1, 0.1f, false),
             "run" pairTo AnimationDef(2, 2, 0.1f, true),
             "jump" pairTo AnimationDef(),
@@ -817,10 +825,15 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
     }
 
     private fun getProjectilePosition1() = when (currentState) {
-        ReactorManState.STAND_THROW -> when (standThrowAnimKey()) {
-            "charge" -> getArtPoint(ReactorManTuning.CHARGE_HOLD_X, ReactorManTuning.CHARGE_HOLD_Y)
-            "wind_up" -> getArtPoint(ReactorManTuning.WIND_UP_HOLD_X, ReactorManTuning.WIND_UP_HOLD_Y)
-            else -> getArtPoint(ReactorManTuning.THROW_RELEASE_X, ReactorManTuning.THROW_RELEASE_Y)
+        ReactorManState.STAND_THROW -> {
+            val time = stateTimers[ReactorManState.STAND_THROW].time
+            when {
+                time < ReactorManTuning.CHARGE_DUR ->
+                    getArtPoint(ReactorManTuning.CHARGE_HOLD_X, ReactorManTuning.CHARGE_HOLD_Y)
+                time < ReactorManTuning.CHARGE_DUR + ReactorManTuning.WIND_UP_RAISE_DUR ->
+                    getArtPoint(ReactorManTuning.WIND_UP_RAISE_HOLD_X, ReactorManTuning.WIND_UP_RAISE_HOLD_Y)
+                else -> getArtPoint(ReactorManTuning.THROW_RELEASE_X, ReactorManTuning.THROW_RELEASE_Y)
+            }
         }
 
         ReactorManState.JUMP -> getArtPoint(ReactorManTuning.JUMP_CHARGE_HOLD_X, ReactorManTuning.JUMP_CHARGE_HOLD_Y)

@@ -19,6 +19,7 @@ class ReactorManTuning(
         const val STAND_THROW_DELAY = 0.5f
         const val CHARGE_FRAME_DUR = 0.12f
         const val CHARGE_DUR = 4 * CHARGE_FRAME_DUR
+        const val WIND_UP_RAISE_DUR = 0.06f
         const val WIND_UP_DUR = 0.14f
         const val THROW_DUR = 0.28f
         const val STAND_THROW_DUR = CHARGE_DUR + WIND_UP_DUR + THROW_DUR
@@ -66,9 +67,9 @@ class ReactorManTuning(
         const val ART_CELL_SIZE = 48
         const val CHARGE_HOLD_X = 33
         const val CHARGE_HOLD_Y = 12
-        const val WIND_UP_HOLD_X = 23
-        const val WIND_UP_HOLD_Y = 14
-        const val THROW_RELEASE_X = 30
+        const val WIND_UP_RAISE_HOLD_X = 32
+        const val WIND_UP_RAISE_HOLD_Y = 9
+        const val THROW_RELEASE_X = 27
         const val THROW_RELEASE_Y = 2
         const val JUMP_CHARGE_HOLD_X = 33
         const val JUMP_CHARGE_HOLD_Y = 10
