@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.world.collisions
 
+import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.interfaces.IDirectional
 import com.maverick.game.engine.world.body.BodyType
@@ -15,11 +16,14 @@ import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.world.body.*
 import kotlin.math.abs
 
-class MegaCollisionHandler : ICollisionHandler {
+class MegaCollisionHandler(private val seamFix: Boolean = false) : ICollisionHandler {
 
     companion object {
         private const val SLOPE_EDGE_TOLERANCE = 0.01f * ConstVals.PPM
+        private const val STEP_START_TOLERANCE = 0.01f * ConstVals.PPM
     }
+
+    private val stepStart = Vector2()
 
     private fun trySpecialCollission(body1: IBody, body2: IBody): Boolean {
         if (!body1.physics.collisionOn || !body2.physics.collisionOn) return true
@@ -144,7 +148,48 @@ class MegaCollisionHandler : ICollisionHandler {
 
         if (standsOnSlopeBeside(dynamicBody, dynamicEntity, staticBody)) return true
 
+        // TODO: remove the --seamFix flag and keep or drop this push once the play tests decide (ticket #484)
+        if (seamFix && staticBody.hasBodyLabel(BodyLabel.SEAM_FIX)) return pushOutByStepStart(dynamicBody, staticBody)
+
         return false
+    }
+
+    private fun pushOutByStepStart(dynamicBody: IBody, staticBody: IBody): Boolean {
+        if (dynamicBody.getX() >= staticBody.getMaxX() || dynamicBody.getMaxX() <= staticBody.getX() ||
+            dynamicBody.getY() >= staticBody.getMaxY() || dynamicBody.getMaxY() <= staticBody.getY()
+        ) return false
+
+        dynamicBody.getStepStart(stepStart)
+        when {
+            stepStart.y >= staticBody.getMaxY() - STEP_START_TOLERANCE -> {
+                dynamicBody.setY(staticBody.getMaxY())
+                addFrictionX(dynamicBody, staticBody)
+            }
+            stepStart.y + dynamicBody.getHeight() <= staticBody.getY() + STEP_START_TOLERANCE -> {
+                dynamicBody.setMaxY(staticBody.getY())
+                addFrictionX(dynamicBody, staticBody)
+            }
+            stepStart.x + dynamicBody.getWidth() <= staticBody.getX() + STEP_START_TOLERANCE -> {
+                dynamicBody.setMaxX(staticBody.getX())
+                addFrictionY(dynamicBody, staticBody)
+            }
+            stepStart.x >= staticBody.getMaxX() - STEP_START_TOLERANCE -> {
+                dynamicBody.setX(staticBody.getMaxX())
+                addFrictionY(dynamicBody, staticBody)
+            }
+            else -> return false
+        }
+        return true
+    }
+
+    private fun addFrictionX(dynamicBody: IBody, staticBody: IBody) {
+        if (dynamicBody.physics.receiveFrictionX)
+            dynamicBody.physics.frictionOnSelf.x += staticBody.physics.frictionToApply.x
+    }
+
+    private fun addFrictionY(dynamicBody: IBody, staticBody: IBody) {
+        if (dynamicBody.physics.receiveFrictionY)
+            dynamicBody.physics.frictionOnSelf.y += staticBody.physics.frictionToApply.y
     }
 
     private fun directionOf(entity: MegaGameEntity) =

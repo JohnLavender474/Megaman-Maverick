@@ -162,6 +162,8 @@ class MegamanMaverickGameParams {
     var debugShapes: Boolean = false
     var debugPathfinding: Boolean = false
     var poolChecks: Boolean = false
+    // TODO: remove with the --seamFix flag once the play tests decide (ticket #484)
+    var seamFix: Boolean = false
     var debugText: Boolean = false
     var fixedStepScalar: Float = 1f
     var pixelPerfect: Boolean = false
@@ -994,7 +996,7 @@ class MegamanMaverickGame(
                 megaContactRules(players, gravity, launch.rules, CONTACT_LISTENER_DEBUG_FILTER),
                 CONTACT_LISTENER_DEBUG_FILTER
             ),
-            collisionHandler = MegaCollisionHandler(),
+            collisionHandler = MegaCollisionHandler(seamFix = params.seamFix),
             contactFilter = MegaContactFilter(),
             fixedStepScalar = params.fixedStepScalar,
             maxIterations = 2 * MathUtils.ceil(
