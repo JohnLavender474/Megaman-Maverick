@@ -1,39 +1,39 @@
 Projectiles1.png
-size: 840, 1468
+size: 856, 1468
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
 Asteroid
   rotate: false
-  xy: 688, 0
+  xy: 784, 0
   size: 24, 24
   orig: 24, 24
   offset: 0, 0
   index: -1
 Asteroid/Blue
   rotate: false
-  xy: 192, 24
+  xy: 312, 24
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: 0
 Asteroid/Blue
   rotate: false
-  xy: 320, 24
+  xy: 440, 24
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: 1
 Asteroid/Blue
   rotate: false
-  xy: 448, 24
+  xy: 568, 24
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: 2
 Asteroid/BlueForm
   rotate: false
-  xy: 576, 24
+  xy: 696, 24
   size: 160, 32
   orig: 160, 32
   offset: 0, 0
@@ -187,7 +187,7 @@ Cokonut
   index: -1
 CryoPellet
   rotate: false
-  xy: 712, 0
+  xy: 808, 0
   size: 8, 24
   orig: 8, 24
   offset: 0, 0
@@ -271,7 +271,7 @@ ElecBall/orb_yellow
   index: -1
 ElecDevilBodyPiece
   rotate: false
-  xy: 720, 0
+  xy: 0, 24
   size: 120, 24
   orig: 120, 24
   offset: 0, 0
@@ -530,42 +530,42 @@ MeanTorpedo
   index: -1
 MockingByteEgg/pieces/1
   rotate: false
-  xy: 0, 24
+  xy: 120, 24
   size: 24, 24
   orig: 24, 24
   offset: 0, 0
   index: -1
 MockingByteEgg/pieces/2
   rotate: false
-  xy: 24, 24
+  xy: 144, 24
   size: 24, 24
   orig: 24, 24
   offset: 0, 0
   index: -1
 MockingByteEgg/pieces/3
   rotate: false
-  xy: 48, 24
+  xy: 168, 24
   size: 24, 24
   orig: 24, 24
   offset: 0, 0
   index: -1
 MockingByteEgg/pieces/4
   rotate: false
-  xy: 72, 24
+  xy: 192, 24
   size: 24, 24
   orig: 24, 24
   offset: 0, 0
   index: -1
 MockingByteEgg/pieces/5
   rotate: false
-  xy: 96, 24
+  xy: 216, 24
   size: 24, 24
   orig: 24, 24
   offset: 0, 0
   index: -1
 MockingByteEgg/whole
   rotate: false
-  xy: 120, 24
+  xy: 240, 24
   size: 24, 24
   orig: 24, 24
   offset: 0, 0
@@ -741,15 +741,22 @@ PurpleBlast/Charge
 ReactorManProjectile/big
   rotate: false
   xy: 368, 0
-  size: 48, 16
-  orig: 48, 16
+  size: 64, 16
+  orig: 64, 16
+  offset: 0, 0
+  index: -1
+ReactorManProjectile/charge
+  rotate: false
+  xy: 432, 0
+  size: 64, 16
+  orig: 64, 16
   offset: 0, 0
   index: -1
 ReactorManProjectile/die
   rotate: false
-  xy: 416, 0
-  size: 32, 16
-  orig: 32, 16
+  xy: 496, 0
+  size: 48, 16
+  orig: 48, 16
   offset: 0, 0
   index: -1
 ReactorManProjectile/small
@@ -803,14 +810,14 @@ ReactorShockwave/wave
   index: -1
 Rock/big
   rotate: false
-  xy: 448, 0
+  xy: 544, 0
   size: 16, 16
   orig: 16, 16
   offset: 0, 0
   index: -1
 Rock/small
   rotate: false
-  xy: 464, 0
+  xy: 560, 0
   size: 16, 16
   orig: 16, 16
   offset: 0, 0
@@ -831,7 +838,7 @@ RollingBotShot
   index: -1
 SealionBall
   rotate: false
-  xy: 144, 24
+  xy: 264, 24
   size: 48, 30
   orig: 48, 30
   offset: 0, 0
@@ -866,7 +873,7 @@ Snowball
   index: -1
 Snowball2
   rotate: false
-  xy: 480, 0
+  xy: 576, 0
   size: 16, 16
   orig: 16, 16
   offset: 0, 0
@@ -908,14 +915,14 @@ SpiderWeb/White
   index: -1
 SubmarineMissile
   rotate: false
-  xy: 496, 0
+  xy: 592, 0
   size: 64, 16
   orig: 64, 16
   offset: 0, 0
   index: -1
 ToxicGoopShot
   rotate: false
-  xy: 560, 0
+  xy: 656, 0
   size: 48, 16
   orig: 48, 16
   offset: 0, 0
@@ -936,7 +943,7 @@ TubeBeam_short
   index: -1
 UFOBomb
   rotate: false
-  xy: 608, 0
+  xy: 704, 0
   size: 80, 16
   orig: 80, 16
   offset: 0, 0

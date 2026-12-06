@@ -117,9 +117,10 @@ class ReactorManProjectile(services: MegaServices) : AbstractProjectile(services
         )
 
         private val animDefs = orderedMapOf(
-            "big" pairTo AnimationDef(1, 3, 0.1f, true),
-            "small" pairTo AnimationDef(2, 2, 0.1f, true),
-            "die" pairTo AnimationDef(1, 2, 0.05f, false)
+            "big" pairTo AnimationDef(1, 4, 0.06f, true),
+            "charge" pairTo AnimationDef(1, 4, GROW_DUR / 4f, false),
+            "small" pairTo AnimationDef(2, 2, 0.06f, true),
+            "die" pairTo AnimationDef(1, 3, DIE_DUR / 3f, false)
         )
         private val regions = ObjectMap<String, TextureRegion>()
     }
@@ -398,6 +399,7 @@ class ReactorManProjectile(services: MegaServices) : AbstractProjectile(services
                 .setKeySupplier {
                     when {
                         big && growTimer.isFinished() -> "big"
+                        big -> "charge"
                         !dying -> "small"
                         else -> "die"
                     }

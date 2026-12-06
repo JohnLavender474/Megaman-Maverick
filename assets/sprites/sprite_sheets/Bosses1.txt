@@ -1,11 +1,11 @@
 Bosses1-0.png
-size: 916, 1862
+size: 908, 1862
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
 Bospider/burn
   rotate: false
-  xy: 410, 558
+  xy: 314, 558
   size: 64, 192
   orig: 64, 192
   offset: 0, 0
@@ -47,21 +47,21 @@ Bospider/still
   index: -1
 GlacierMan/aim
   rotate: false
-  xy: 476, 558
+  xy: 380, 558
   size: 64, 192
   orig: 64, 192
   offset: 0, 0
   index: -1
 GlacierMan/aim_up
   rotate: false
-  xy: 542, 558
+  xy: 446, 558
   size: 64, 192
   orig: 64, 192
   offset: 0, 0
   index: -1
 GlacierMan/brake
   rotate: false
-  xy: 660, 266
+  xy: 790, 266
   size: 64, 144
   orig: 64, 144
   offset: 0, 0
@@ -75,28 +75,28 @@ GlacierMan/brake_flash
   index: -1
 GlacierMan/brake_shoot
   rotate: false
-  xy: 726, 266
+  xy: 2, 412
   size: 64, 144
   orig: 64, 144
   offset: 0, 0
   index: -1
 GlacierMan/brake_shoot_up
   rotate: false
-  xy: 792, 266
+  xy: 68, 412
   size: 64, 144
   orig: 64, 144
   offset: 0, 0
   index: -1
 GlacierMan/chunk
   rotate: false
-  xy: 764, 752
+  xy: 634, 752
   size: 64, 240
   orig: 64, 240
   offset: 0, 0
   index: -1
 GlacierMan/defeated
   rotate: false
-  xy: 2, 412
+  xy: 134, 412
   size: 64, 144
   orig: 64, 144
   offset: 0, 0
@@ -124,7 +124,7 @@ GlacierMan/duck_shoot_up
   index: -1
 GlacierMan/fall
   rotate: false
-  xy: 608, 558
+  xy: 512, 558
   size: 128, 192
   orig: 128, 192
   offset: 0, 0
@@ -138,14 +138,14 @@ GlacierMan/fall_flash
   index: -1
 GlacierMan/fall_shoot_up
   rotate: false
-  xy: 738, 558
+  xy: 642, 558
   size: 128, 192
   orig: 128, 192
   offset: 0, 0
   index: -1
 GlacierMan/fired
   rotate: false
-  xy: 68, 412
+  xy: 200, 412
   size: 64, 144
   orig: 64, 144
   offset: 0, 0
@@ -159,35 +159,35 @@ GlacierMan/fist_flash
   index: -1
 GlacierMan/freeze
   rotate: false
-  xy: 830, 752
+  xy: 700, 752
   size: 64, 240
   orig: 64, 240
   offset: 0, 0
   index: -1
 GlacierMan/frozen_crack
   rotate: false
-  xy: 134, 412
+  xy: 266, 412
   size: 64, 144
   orig: 64, 144
   offset: 0, 0
   index: -1
 GlacierMan/frozen_shatter
   rotate: false
-  xy: 200, 412
+  xy: 332, 412
   size: 64, 144
   orig: 64, 144
   offset: 0, 0
   index: -1
 GlacierMan/jump
   rotate: false
-  xy: 2, 752
+  xy: 772, 558
   size: 128, 192
   orig: 128, 192
   offset: 0, 0
   index: -1
 GlacierMan/pound
   rotate: false
-  xy: 2, 994
+  xy: 766, 752
   size: 64, 240
   orig: 64, 240
   offset: 0, 0
@@ -208,7 +208,7 @@ GlacierMan/sled_shoot
   index: -1
 GlacierMan/sled_shoot_up
   rotate: false
-  xy: 784, 168
+  xy: 2, 266
   size: 128, 96
   orig: 128, 96
   offset: 0, 0
@@ -236,21 +236,21 @@ GlacierMan/stand_shoot_up
   index: -1
 GlacierMan/stop
   rotate: false
-  xy: 266, 412
+  xy: 398, 412
   size: 192, 144
   orig: 192, 144
   offset: 0, 0
   index: -1
 GlacierMan/throw_flash
   rotate: false
-  xy: 2, 266
+  xy: 132, 266
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
   index: -1
 GutsTank/defeated
   rotate: false
-  xy: 132, 752
+  xy: 2, 752
   size: 192, 192
   orig: 192, 192
   offset: 0, 0
@@ -264,35 +264,35 @@ GutsTank/fist
   index: -1
 GutsTank/fist_launched
   rotate: false
-  xy: 68, 266
+  xy: 198, 266
   size: 192, 96
   orig: 192, 96
   offset: 0, 0
   index: -1
 GutsTank/laughing
   rotate: false
-  xy: 458, 994
+  xy: 392, 994
   size: 192, 384
   orig: 192, 384
   offset: 0, 0
   index: -1
 GutsTank/laughing_moving
   rotate: false
-  xy: 652, 994
+  xy: 586, 994
   size: 192, 384
   orig: 192, 384
   offset: 0, 0
   index: -1
 GutsTank/mouth_closed
   rotate: false
-  xy: 326, 752
+  xy: 196, 752
   size: 192, 192
   orig: 192, 192
   offset: 0, 0
   index: -1
 GutsTank/mouth_open
   rotate: false
-  xy: 520, 752
+  xy: 390, 752
   size: 192, 192
   orig: 192, 192
   offset: 0, 0
@@ -334,14 +334,14 @@ MoonHead/angry_p2
   index: -1
 MoonHead/awaken
   rotate: false
-  xy: 68, 994
+  xy: 2, 994
   size: 112, 240
   orig: 112, 240
   offset: 0, 0
   index: -1
 MoonHead/awaken_p2
   rotate: false
-  xy: 182, 994
+  xy: 116, 994
   size: 112, 240
   orig: 112, 240
   offset: 0, 0
@@ -376,7 +376,7 @@ MoonHead/crumble_p2
   index: -1
 MoonHead/damaged
   rotate: false
-  xy: 460, 412
+  xy: 592, 412
   size: 56, 144
   orig: 56, 144
   offset: 0, 0
@@ -516,35 +516,35 @@ MoonHead/shoot_p2
   index: -1
 ReactorMan/charge
   rotate: false
-  xy: 714, 752
+  xy: 584, 752
   size: 48, 192
   orig: 48, 192
   offset: 0, 0
   index: -1
 ReactorMan/defeated
   rotate: false
-  xy: 518, 412
+  xy: 650, 412
   size: 48, 144
   orig: 48, 144
   offset: 0, 0
   index: -1
 ReactorMan/giga_rise
   rotate: false
-  xy: 262, 266
+  xy: 392, 266
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 ReactorMan/giga_stand
   rotate: false
-  xy: 312, 266
+  xy: 442, 266
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 ReactorMan/init
   rotate: false
-  xy: 568, 412
+  xy: 700, 412
   size: 48, 144
   orig: 48, 144
   offset: 0, 0
@@ -563,23 +563,16 @@ ReactorMan/jump_charge
   orig: 48, 48
   offset: 0, 0
   index: -1
-ReactorMan/jump_throw
-  rotate: false
-  xy: 618, 412
-  size: 96, 144
-  orig: 96, 144
-  offset: 0, 0
-  index: -1
 ReactorMan/jump_throw_short
   rotate: false
-  xy: 716, 412
+  xy: 750, 412
   size: 48, 144
   orig: 48, 144
   offset: 0, 0
   index: -1
 ReactorMan/jump_throw_two
   rotate: false
-  xy: 766, 412
+  xy: 800, 412
   size: 48, 144
   orig: 48, 144
   offset: 0, 0
@@ -600,28 +593,28 @@ ReactorMan/orbit_fire
   index: -1
 ReactorMan/phase_flash
   rotate: false
-  xy: 362, 266
+  xy: 492, 266
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 ReactorMan/run
   rotate: false
-  xy: 412, 266
+  xy: 542, 266
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
   index: -1
 ReactorMan/slam_fall
   rotate: false
-  xy: 510, 266
+  xy: 640, 266
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 ReactorMan/slam_land
   rotate: false
-  xy: 816, 412
+  xy: 850, 412
   size: 48, 144
   orig: 48, 144
   offset: 0, 0
@@ -642,56 +635,49 @@ ReactorMan/stand
   index: -1
 ReactorMan/stand_down
   rotate: false
-  xy: 866, 412
+  xy: 2, 558
   size: 48, 144
   orig: 48, 144
   offset: 0, 0
   index: -1
 ReactorMan/stand_flash
   rotate: false
-  xy: 560, 266
+  xy: 690, 266
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
-ReactorMan/stand_throw
-  rotate: false
-  xy: 2, 558
-  size: 144, 144
-  orig: 144, 144
-  offset: 0, 0
-  index: -1
 ReactorMan/stand_throw_two
   rotate: false
-  xy: 148, 558
+  xy: 52, 558
   size: 48, 144
   orig: 48, 144
   offset: 0, 0
   index: -1
 ReactorMan/throw
   rotate: false
-  xy: 198, 558
+  xy: 102, 558
   size: 48, 144
   orig: 48, 144
   offset: 0, 0
   index: -1
 ReactorMan/wind_up
   rotate: false
-  xy: 610, 266
+  xy: 740, 266
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 ReactorMonkey/stand
   rotate: false
-  xy: 296, 994
+  xy: 230, 994
   size: 160, 320
   orig: 160, 320
   offset: 0, 0
   index: -1
 ReactorMonkey/stand_damaged
   rotate: false
-  xy: 248, 558
+  xy: 152, 558
   size: 160, 160
   orig: 160, 160
   offset: 0, 0
