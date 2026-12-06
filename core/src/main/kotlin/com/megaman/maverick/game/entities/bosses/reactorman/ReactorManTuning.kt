@@ -63,6 +63,9 @@ class ReactorManTuning(
         const val SLAM_PUNCH_DUR = 0.4f
         const val SLAM_PUNCH_IMPACT_TIME = 0.1f
         const val SLAM_ATOMS_FRAME_DUR = 0.06f
+        // Uneven on purpose: the glove glow flickers at random, not in an even pulse.
+        val SLAM_GLOW_FRAME_DURS =
+            gdxArrayOf(0.04f, 0.03f, 0.05f, 0.03f, 0.04f, 0.05f, 0.03f, 0.04f, 0.03f, 0.03f, 0.04f, 0.05f)
         const val SLAM_SHAKE_DUR = 0.3f
         const val SHAKE_INTERVAL = 0.1f
         const val SHAKE_X = 0.001f
@@ -78,7 +81,7 @@ class ReactorManTuning(
         const val JUMP_CHARGE_HOLD_Y = 10
         const val SLAM_FIST_X = 9
         const val SLAM_FIST_Y = 24
-        const val SLAM_IMPACT_X = 7
+        const val SLAM_IMPACT_X = 8
         const val GRAVITY = -22.5f
         const val GROUND_GRAVITY = -0.15f
 

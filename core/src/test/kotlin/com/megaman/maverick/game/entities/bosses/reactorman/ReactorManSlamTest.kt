@@ -47,7 +47,9 @@ class ReactorManSlamTest : DescribeSpec({
         rig.ticksUntil(5f) { shockwaves().isNotEmpty() } shouldBe true
     }
 
-    fun atoms(): GameSprite = rig.boss.getComponent(SpritesComponent::class)!!.sprites["slam_atoms"]
+    fun overlay(key: String): GameSprite = rig.boss.getComponent(SpritesComponent::class)!!.sprites[key]
+
+    fun overlays() = listOf("slam_atoms", "slam_glow").map { overlay(it) }
 
     fun spawnWave(x: Float, speed: Float): ReactorShockwave {
         val wave = MegaEntityFactory.fetch(ReactorShockwave::class)!!
@@ -180,31 +182,33 @@ class ReactorManSlamTest : DescribeSpec({
             shockwaves().forEach { abs(it.body.physics.velocity.x) shouldBe 15f * T }
         }
 
-        it("shows the atoms over his fist only while he charges") {
+        it("shows the atoms and the glow over his fist only while he charges") {
             runToSlam()
             var shownTicks = 0
             rig.ticksUntil(3f, each = {
                 val charging = rig.animKey == "slam_charge"
-                withClue("key=${rig.animKey}") { atoms().hidden shouldBe !charging }
+                overlays().forEach { sprite ->
+                    withClue("key=${rig.animKey}") { sprite.hidden shouldBe !charging }
+                }
                 if (charging) {
                     shownTicks++
-                    val atomsX = atoms().x + atoms().width / 2f
-                    val atomsY = atoms().y + atoms().height / 2f
                     val artPixel = ReactorMan.SPRITE_SIZE * T / ReactorManTuning.ART_CELL_SIZE
                     val fistX = rig.bossBody.getCenter().x - rig.boss.facing.value *
                         (ReactorManTuning.SLAM_FIST_X - ReactorManTuning.ART_CELL_SIZE / 2f) * artPixel
                     val fistY = rig.bossBody.getY() +
                         (ReactorManTuning.ART_CELL_SIZE - ReactorManTuning.SLAM_FIST_Y) * artPixel
-                    atomsX shouldBe (fistX plusOrMinus 0.01f)
-                    atomsY shouldBe (fistY plusOrMinus 0.01f)
+                    overlays().forEach { sprite ->
+                        sprite.x + sprite.width / 2f shouldBe (fistX plusOrMinus 0.01f)
+                        sprite.y + sprite.height / 2f shouldBe (fistY plusOrMinus 0.01f)
+                    }
                 }
             }) { rig.animKey == "stand" || rig.animKey == "stand_down" } shouldBe true
             shownTicks.toFloat() shouldBe (ReactorManRig.ticksOf(ReactorManTuning.SLAM_CHARGE_DUR) plusOrMinus 1f)
         }
 
-        it("hides the atoms outside the slam") {
+        it("hides the atoms and the glow outside the slam") {
             rig.startFight()
-            rig.ticksUntil(3f, each = { atoms().hidden shouldBe true }) { false }
+            rig.ticksUntil(3f, each = { overlays().forEach { it.hidden shouldBe true } }) { false }
         }
 
         it("does not slam in phase 1") {

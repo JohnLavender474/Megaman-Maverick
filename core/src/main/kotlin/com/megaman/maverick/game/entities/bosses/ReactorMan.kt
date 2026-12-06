@@ -89,6 +89,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         private const val GIGA_DELAY_BETWEEN_BEAMS_KEY = "giga_delay_between_beams"
         private const val CHANGE_FACING_DELAY_KEY = "change_facing_delay"
         private const val SLAM_ATOMS_KEY = "slam_atoms"
+        private const val SLAM_GLOW_KEY = "slam_glow"
 
         private val animDefs = orderedMapOf(
             "init" pairTo AnimationDef(3, 1, 0.1f, false),
@@ -114,7 +115,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             "orbit_charge" pairTo AnimationDef(),
             "orbit_fire" pairTo AnimationDef(),
             "slam_crouch" pairTo AnimationDef(2, 1, 0.075f, false),
-            "slam_charge" pairTo AnimationDef(4, 1, 0.08f, true),
+            "slam_charge" pairTo AnimationDef(),
             "slam_punch" pairTo AnimationDef(
                 3, 1, gdxArrayOf(ReactorManTuning.SLAM_PUNCH_IMPACT_TIME, 0.12f, 0.18f), false
             ),
@@ -124,6 +125,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             "defeated" pairTo AnimationDef(3, 1, 0.1f, true)
         )
         private val slamAtomsDef = AnimationDef(6, 1, ReactorManTuning.SLAM_ATOMS_FRAME_DUR, true)
+        private val slamGlowDef = AnimationDef(12, 1, ReactorManTuning.SLAM_GLOW_FRAME_DURS, true)
         private val regions = ObjectMap<String, TextureRegion>()
     }
 
@@ -209,8 +211,10 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                 }
                 regions.put(key, region)
             }
-            val atomsRegion = atlas.findRegion("$TAG/$SLAM_ATOMS_KEY")
-            if (atomsRegion == null) failedKeys.add(SLAM_ATOMS_KEY) else regions.put(SLAM_ATOMS_KEY, atomsRegion)
+            gdxArrayOf(SLAM_ATOMS_KEY, SLAM_GLOW_KEY).forEach { key ->
+                val region = atlas.findRegion("$TAG/$key")
+                if (region == null) failedKeys.add(key) else regions.put(key, region)
+            }
             if (!failedKeys.isEmpty) throw IllegalStateException("Failed to fetch regions for keys: $failedKeys")
         }
         super.init()
@@ -501,19 +505,23 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             sprite.setFlip(isFacing(Facing.RIGHT), false)
             sprite.hidden = damageBlink || services.levelState.roomTransition
         }
-        .sprite(
-            SLAM_ATOMS_KEY,
-            GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 1)).also { sprite ->
-                sprite.setSize(SPRITE_SIZE * ConstVals.PPM)
-            }
-        )
-        .preProcess { _, sprite ->
-            sprite.setCenter(getArtPoint(ReactorManTuning.SLAM_FIST_X, ReactorManTuning.SLAM_FIST_Y))
-            sprite.setFlip(isFacing(Facing.RIGHT), false)
-            sprite.hidden = defeated || currentState != ReactorManState.SLAM_CHARGE ||
-                services.levelState.roomTransition
-        }
+        .sprite(SLAM_ATOMS_KEY, slamFistOverlaySprite())
+        .preProcess { _, sprite -> updateSlamFistOverlay(sprite) }
+        .sprite(SLAM_GLOW_KEY, slamFistOverlaySprite())
+        .preProcess { _, sprite -> updateSlamFistOverlay(sprite) }
         .build()
+
+    private fun slamFistOverlaySprite() = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 1)).also { sprite ->
+        sprite.setSize(SPRITE_SIZE * ConstVals.PPM)
+    }
+
+    // The atoms and glow overlays have their cell centre on the charge fist, in the boss's facing.
+    private fun updateSlamFistOverlay(sprite: GameSprite) {
+        sprite.setCenter(getArtPoint(ReactorManTuning.SLAM_FIST_X, ReactorManTuning.SLAM_FIST_Y))
+        sprite.setFlip(isFacing(Facing.RIGHT), false)
+        sprite.hidden = defeated || currentState != ReactorManState.SLAM_CHARGE ||
+            services.levelState.roomTransition
+    }
 
     private fun defineAnimationsComponent() = AnimationsComponentBuilder(this)
         .key(TAG)
@@ -571,15 +579,13 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                 .build()
         )
         .key(SLAM_ATOMS_KEY)
-        .animator(
-            Animator(
-                Animation(
-                    regions[SLAM_ATOMS_KEY], slamAtomsDef.rows, slamAtomsDef.cols, slamAtomsDef.durations,
-                    slamAtomsDef.loop
-                )
-            )
-        )
+        .animator(overlayAnimator(SLAM_ATOMS_KEY, slamAtomsDef))
+        .key(SLAM_GLOW_KEY)
+        .animator(overlayAnimator(SLAM_GLOW_KEY, slamGlowDef))
         .build()
+
+    private fun overlayAnimator(key: String, def: AnimationDef) =
+        Animator(Animation(regions[key], def.rows, def.cols, def.durations, def.loop))
 
     private fun buildStateMachine() = EnumStateMachineBuilder.create<ReactorManState>()
         .initialState(ReactorManState.INIT)
