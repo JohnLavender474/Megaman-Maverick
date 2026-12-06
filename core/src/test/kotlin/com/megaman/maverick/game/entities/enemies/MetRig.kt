@@ -58,6 +58,7 @@ import com.badlogic.gdx.utils.ObjectSet
 import io.kotest.matchers.shouldBe
 import io.mockk.clearAllMocks
 import io.mockk.every
+import io.mockk.excludeRecords
 import io.mockk.mockk
 
 const val MET_PPM = ConstVals.PPM.toFloat()
@@ -104,6 +105,8 @@ class MetRig(cameraTiles: Float = 60f) {
         val texture = mockk<Texture>(relaxed = true)
         every { texture.width } returns 1024
         every { texture.height } returns 1024
+        excludeRecords { texture.width }
+        excludeRecords { texture.height }
         val atlas = mockk<TextureAtlas>()
         every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 64, 64)
         every { atlas.findRegion(any(), any()) } returns AtlasRegion(texture, 0, 0, 64, 64)
