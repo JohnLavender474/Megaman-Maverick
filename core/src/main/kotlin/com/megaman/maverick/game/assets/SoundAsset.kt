@@ -58,7 +58,6 @@ enum class SoundAsset(
     REACTOR_MONKEY_ROAR_SOUND("reactor_monkey_roar.ogg", 1f),
     REACTOR_CHARGE_SOUND("reactor_charge.ogg", 0.6f),
     REACTOR_THROW_SOUND("reactor_throw.ogg", 0.16f),
-    REACTOR_PHASE_2_SOUND("reactor_phase_2.ogg", 1.3f),
     REACTOR_SPLIT_SOUND("reactor_split.ogg", 0.25f),
     REACTOR_ORBIT_HUM_SOUND("reactor_orbit_hum.ogg", 1.4f),
     REACTOR_ORBIT_FIRE_SOUND("reactor_orbit_fire.ogg", 0.12f),

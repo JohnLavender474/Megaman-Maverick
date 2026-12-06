@@ -24,14 +24,13 @@ class ReactorManSoundTest : DescribeSpec({
             rig.sounds(SoundAsset.REACTOR_THROW_SOUND) shouldBe 1
         }
 
-        it("plays the phase 2 sound once, with the phase flash") {
+        it("plays the quake sound once at the phase 2 start, not the phase flash") {
             rig.startFight()
             rig.toPhase2()
-            rig.sounds(SoundAsset.REACTOR_PHASE_2_SOUND) shouldBe 0
+            rig.sounds(SoundAsset.QUAKE_SOUND) shouldBe 1
             rig.ticksUntil(10f) { rig.animKey == "phase_flash" } shouldBe true
-            rig.sounds(SoundAsset.REACTOR_PHASE_2_SOUND) shouldBe 1
             rig.ticksUntil(10f) { false }
-            rig.sounds(SoundAsset.REACTOR_PHASE_2_SOUND) shouldBe 1
+            rig.sounds(SoundAsset.QUAKE_SOUND) shouldBe 1
         }
 
         it("plays the split sound when the chain ball splits") {

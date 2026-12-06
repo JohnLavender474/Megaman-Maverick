@@ -50,6 +50,7 @@ class ReactorManTuning(
         const val PROJ_SPEED = 14f
         const val PHASE_FLASH_FRAME_DUR = 0.08f
         const val PHASE_FLASH_DUR = 0.64f
+        const val PHASE_SHAKE_DUR = 0.5f
         const val CHAIN_SPLIT_DELAY = 0.4f
         const val CHAIN_SPLIT_SPEED = 9f
         const val ORBIT_DUR = 1f
@@ -61,9 +62,9 @@ class ReactorManTuning(
         const val SLAM_FALL_SPEED = 20f
         const val SLAM_LAND_DUR = 0.4f
         const val SLAM_SHAKE_DUR = 0.3f
-        const val SLAM_SHAKE_INTERVAL = 0.1f
-        const val SLAM_SHAKE_X = 0.001f
-        const val SLAM_SHAKE_Y = 0.005f
+        const val SHAKE_INTERVAL = 0.1f
+        const val SHAKE_X = 0.001f
+        const val SHAKE_Y = 0.005f
         const val ART_CELL_SIZE = 48
         const val CHARGE_HOLD_X = 33
         const val CHARGE_HOLD_Y = 12

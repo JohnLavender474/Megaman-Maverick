@@ -243,6 +243,8 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
 
     override fun onHealthPhaseStart(phase: Int) {
         GameLogger.debug(TAG, "onHealthPhaseStart(): phase=$phase")
+        shakeCamera(ReactorManTuning.PHASE_SHAKE_DUR)
+        requestToPlaySound(SoundAsset.QUAKE_SOUND, false)
         phaseFlashPending = true
     }
 
@@ -953,7 +955,6 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
     private fun startPhaseFlash() {
         phaseFlashPending = false
         phaseFlashTimer.reset()
-        requestToPlaySound(SoundAsset.REACTOR_PHASE_2_SOUND, false)
     }
 
     private fun startCoreOrbit() {
@@ -1034,17 +1035,19 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                 )
             )
         }
-        services.events.submitEvent(
-            Event(
-                EventType.SHAKE_CAM, props(
-                    ConstKeys.DURATION pairTo ReactorManTuning.SLAM_SHAKE_DUR,
-                    ConstKeys.INTERVAL pairTo ReactorManTuning.SLAM_SHAKE_INTERVAL,
-                    ConstKeys.X pairTo ReactorManTuning.SLAM_SHAKE_X * ConstVals.PPM,
-                    ConstKeys.Y pairTo ReactorManTuning.SLAM_SHAKE_Y * ConstVals.PPM
-                )
+        shakeCamera(ReactorManTuning.SLAM_SHAKE_DUR)
+    }
+
+    private fun shakeCamera(duration: Float) = services.events.submitEvent(
+        Event(
+            EventType.SHAKE_CAM, props(
+                ConstKeys.DURATION pairTo duration,
+                ConstKeys.INTERVAL pairTo ReactorManTuning.SHAKE_INTERVAL,
+                ConstKeys.X pairTo ReactorManTuning.SHAKE_X * ConstVals.PPM,
+                ConstKeys.Y pairTo ReactorManTuning.SHAKE_Y * ConstVals.PPM
             )
         )
-    }
+    )
 
     private fun destroyOrbitBalls() {
         for (i in 0 until orbitBalls.size) orbitBalls[i].destroy()
