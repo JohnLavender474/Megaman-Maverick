@@ -4,7 +4,7 @@ import kotlin.math.min
 
 enum class SandTornadoLookStage { HIDDEN, FORMING, LOOP, COLLAPSE }
 
-enum class SandTornadoPart { BASE, MID, TOP }
+enum class SandTornadoPart { BASE, MID, MID_ALT, TOP }
 
 class SandTornadoLook {
 
@@ -85,7 +85,8 @@ class SandTornadoLook {
     fun partAt(row: Int) = when {
         row == 0 -> SandTornadoPart.BASE
         row == tiles - 1 -> SandTornadoPart.TOP
-        else -> SandTornadoPart.MID
+        row % 2 == 1 -> SandTornadoPart.MID
+        else -> SandTornadoPart.MID_ALT
     }
 
     private fun formingFrame(time: Float): Int {

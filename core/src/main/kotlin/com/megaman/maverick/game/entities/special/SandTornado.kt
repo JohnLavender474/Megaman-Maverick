@@ -102,6 +102,7 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         private val forming = regions["$TAG/forming_$layer"]!!
         private val loopTop = regions["$TAG/loop_top_$layer"]!!
         private val loopMid = regions["$TAG/loop_mid_$layer"]!!
+        private val loopMidAlt = regions["$TAG/loop_mid_alt_$layer"]!!
         private val loopBase = regions["$TAG/loop_base_$layer"]!!
         private val collapseTop = regions["$TAG/collapse_top_$layer"]!!
         private val collapseMid = regions["$TAG/collapse_mid_$layer"]!!
@@ -120,6 +121,7 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
                 val frames = when (look.partAt(row)) {
                     SandTornadoPart.BASE -> if (looping) loopBase else collapseBase
                     SandTornadoPart.MID -> if (looping) loopMid else collapseMid
+                    SandTornadoPart.MID_ALT -> if (looping) loopMidAlt else collapseMid
                     SandTornadoPart.TOP -> if (looping) loopTop else collapseTop
                 }
                 drawer.draw(frames[look.frame], left, bottom + row * FRAME_HEIGHT, FRAME_WIDTH, FRAME_HEIGHT)
@@ -182,6 +184,7 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
                     loadFrames(services, "$TAG/loop_${part}_$layer", SandTornadoLook.LOOP_FRAMES)
                     loadFrames(services, "$TAG/collapse_${part}_$layer", SandTornadoLook.COLLAPSE_FRAMES)
                 }
+                loadFrames(services, "$TAG/loop_mid_alt_$layer", SandTornadoLook.LOOP_FRAMES)
             }
             loadFrames(services, "Debris/DustPuff", PUFF_FRAMES)
         }
