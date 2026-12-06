@@ -190,7 +190,13 @@ class ReactorManSlamTest : DescribeSpec({
                     shownTicks++
                     val atomsX = atoms().x + atoms().width / 2f
                     val atomsY = atoms().y + atoms().height / 2f
-                    (atomsY > rig.bossBody.getMaxY()) shouldBe true
+                    val artPixel = ReactorMan.SPRITE_SIZE * T / ReactorManTuning.ART_CELL_SIZE
+                    val fistX = rig.bossBody.getCenter().x - rig.boss.facing.value *
+                        (ReactorManTuning.SLAM_FIST_X - ReactorManTuning.ART_CELL_SIZE / 2f) * artPixel
+                    val fistY = rig.bossBody.getY() +
+                        (ReactorManTuning.ART_CELL_SIZE - ReactorManTuning.SLAM_FIST_Y) * artPixel
+                    atomsX shouldBe (fistX plusOrMinus 0.01f)
+                    atomsY shouldBe (fistY plusOrMinus 0.01f)
                     ((atomsX - rig.bossBody.getCenter().x) * rig.boss.facing.value > 0f) shouldBe true
                 }
             }) { rig.animKey == "stand" || rig.animKey == "stand_down" } shouldBe true
