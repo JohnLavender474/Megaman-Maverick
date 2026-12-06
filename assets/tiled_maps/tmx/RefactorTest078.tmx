@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="286" height="18" tilewidth="32" tileheight="32" infinite="0" nextlayerid="18" nextobjectid="135">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="286" height="22" tilewidth="32" tileheight="32" infinite="0" nextlayerid="18" nextobjectid="135">
  <tileset firstgid="1" source="../tsx/Tileset1.tsx"/>
  <tileset firstgid="1025" source="../tsx/desert_man_tileset.tsx"/>
- <layer id="10" name="tiles" width="286" height="18">
+ <layer id="10" name="tiles" width="286" height="22">
   <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,1041,1059,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1049,1043,
 176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,0,0,0,0,0,0,0,0,0,0,0,0,0,0,176,176,1042,1060,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1050,1044,
 176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,0,0,0,0,0,0,0,0,0,0,0,0,0,0,176,176,1041,1059,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1049,1043,
@@ -25,78 +29,78 @@
 </data>
  </layer>
  <objectgroup id="1" name="game_rooms">
-  <object id="1" name="walker_gate" x="32" y="32" width="512" height="448"/>
-  <object id="2" name="timber_walker" x="544" y="32" width="512" height="448">
+  <object id="1" name="walker_gate" x="32" y="160" width="512" height="448"/>
+  <object id="2" name="timber_walker" x="544" y="160" width="512" height="448">
    <properties>
     <property name="event" value="boss"/>
     <property name="object" type="object" value="11"/>
    </properties>
   </object>
-  <object id="14" name="storm_cover" x="1120" y="32" width="832" height="448"/>
-  <object id="15" name="storm_crouch" x="1952" y="32" width="704" height="448"/>
-  <object id="16" name="storm_carry" x="2656" y="32" width="1344" height="448"/>
-  <object id="17" name="storm_walls" x="4000" y="32" width="1024" height="448"/>
-  <object id="18" name="tornado_modes" x="5024" y="32" width="1472" height="448"/>
-  <object id="19" name="met_lesson" x="6496" y="32" width="1536" height="448"/>
-  <object id="20" name="storm_projectiles" x="8032" y="32" width="1088" height="448"/>
+  <object id="14" name="storm_cover" x="1120" y="160" width="832" height="448"/>
+  <object id="15" name="storm_crouch" x="1952" y="160" width="704" height="448"/>
+  <object id="16" name="storm_carry" x="2656" y="160" width="1344" height="448"/>
+  <object id="17" name="storm_walls" x="4000" y="160" width="1024" height="448"/>
+  <object id="18" name="tornado_modes" x="5024" y="160" width="1472" height="448"/>
+  <object id="19" name="met_lesson" x="6496" y="160" width="1536" height="448"/>
+  <object id="20" name="storm_projectiles" x="8032" y="160" width="1088" height="448"/>
  </objectgroup>
  <objectgroup id="2" name="blocks">
-  <object id="3" x="0" y="416" width="1088" height="96"/>
-  <object id="4" x="0" y="0" width="512" height="96"/>
-  <object id="5" x="0" y="96" width="64" height="320"/>
-  <object id="6" x="512" y="32" width="64" height="384"/>
-  <object id="7" x="1024" y="32" width="64" height="384"/>
-  <object id="13" x="512" y="0" width="576" height="32"/>
-  <object id="21" x="1088" y="416" width="1888" height="160"/>
-  <object id="22" x="3104" y="416" width="6048" height="160"/>
-  <object id="23" x="1088" y="0" width="64" height="416"/>
-  <object id="30" x="9088" y="0" width="64" height="416"/>
-  <object id="31" x="1376" y="352" width="64" height="64"/>
-  <object id="32" x="1664" y="320" width="64" height="96"/>
-  <object id="33" x="2176" y="384" width="64" height="32"/>
-  <object id="34" x="2432" y="352" width="64" height="64"/>
-  <object id="35" x="2848" y="352" width="64" height="64"/>
-  <object id="36" x="4576" y="320" width="64" height="96"/>
-  <object id="37" x="4832" y="320" width="64" height="96"/>
-  <object id="38" x="5856" y="160" width="128" height="32">
+  <object id="3" x="0" y="544" width="1088" height="96"/>
+  <object id="4" x="0" y="0" width="512" height="224"/>
+  <object id="5" x="0" y="224" width="64" height="320"/>
+  <object id="6" x="512" y="160" width="64" height="384"/>
+  <object id="7" x="1024" y="160" width="64" height="384"/>
+  <object id="13" x="512" y="0" width="576" height="160"/>
+  <object id="21" x="1088" y="544" width="1888" height="160"/>
+  <object id="22" x="3104" y="544" width="6048" height="160"/>
+  <object id="23" x="1088" y="0" width="64" height="544"/>
+  <object id="30" x="9088" y="0" width="64" height="544"/>
+  <object id="31" x="1376" y="480" width="64" height="64"/>
+  <object id="32" x="1664" y="448" width="64" height="96"/>
+  <object id="33" x="2176" y="512" width="64" height="32"/>
+  <object id="34" x="2432" y="480" width="64" height="64"/>
+  <object id="35" x="2848" y="480" width="64" height="64"/>
+  <object id="36" x="4576" y="448" width="64" height="96"/>
+  <object id="37" x="4832" y="448" width="64" height="96"/>
+  <object id="38" x="5856" y="288" width="128" height="32">
    <properties>
     <property name="storm_cover" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="39" x="7840" y="320" width="64" height="96"/>
+  <object id="39" x="7840" y="448" width="64" height="96"/>
   <object id="48" name="AbstractBlock" x="1088" y="0" width="8064" height="32">
    <properties>
     <property name="cull_out_of_bounds" type="bool" value="false"/>
     <property name="spawn_type" value="spawn_now"/>
    </properties>
   </object>
-  <object id="76" x="1856" y="384" width="32" height="32"/>
-  <object id="77" x="1888" y="352" width="32" height="64"/>
+  <object id="76" x="1856" y="512" width="32" height="32"/>
+  <object id="77" x="1888" y="480" width="32" height="64"/>
  </objectgroup>
  <objectgroup id="3" name="player">
-  <object id="9" name="0" x="128" y="384" width="32" height="32"/>
-  <object id="40" name="1" x="1184" y="384" width="32" height="32"/>
-  <object id="41" name="2" x="2016" y="384" width="32" height="32"/>
-  <object id="42" name="3" x="3840" y="384" width="32" height="32"/>
-  <object id="43" name="4" x="4064" y="384" width="32" height="32"/>
-  <object id="44" name="5" x="5088" y="384" width="32" height="32"/>
-  <object id="45" name="6" x="7776" y="384" width="32" height="32"/>
-  <object id="46" name="7" x="8096" y="384" width="32" height="32"/>
+  <object id="9" name="0" x="128" y="512" width="32" height="32"/>
+  <object id="40" name="1" x="1184" y="512" width="32" height="32"/>
+  <object id="41" name="2" x="2016" y="512" width="32" height="32"/>
+  <object id="42" name="3" x="3840" y="512" width="32" height="32"/>
+  <object id="43" name="4" x="4064" y="512" width="32" height="32"/>
+  <object id="44" name="5" x="5088" y="512" width="32" height="32"/>
+  <object id="45" name="6" x="7776" y="512" width="32" height="32"/>
+  <object id="46" name="7" x="8096" y="512" width="32" height="32"/>
  </objectgroup>
  <objectgroup id="7" name="sensors">
-  <object id="10" name="Gate" x="512" y="320" width="64" height="96">
+  <object id="10" name="Gate" x="512" y="448" width="64" height="96">
    <properties>
     <property name="room" value="timber_walker"/>
    </properties>
   </object>
-  <object id="47" name="Death" x="2976" y="528" width="128" height="16">
+  <object id="47" name="Death" x="2976" y="656" width="128" height="16">
    <properties>
     <property name="instant" type="bool" value="true"/>
    </properties>
   </object>
  </objectgroup>
  <objectgroup id="8" name="children">
-  <object id="11" name="TimberWalker" x="784" y="384" width="32" height="32">
+  <object id="11" name="TimberWalker" x="784" y="512" width="32" height="32">
    <properties>
     <property name="boss_key" value="1"/>
     <property name="far_start" type="object" value="12"/>
@@ -107,52 +111,52 @@
   </object>
  </objectgroup>
  <objectgroup id="9" name="walker_points">
-  <object id="12" name="far_start" x="672" y="192" width="32" height="32"/>
+  <object id="12" name="far_start" x="672" y="320" width="32" height="32"/>
  </objectgroup>
  <objectgroup id="11" name="backgrounds">
   <properties>
    <property name="hidden_backgrounds" value="DesertSunSky"/>
   </properties>
-  <object id="49" name="DesertSunSky" x="0" y="544" width="32" height="32"/>
+  <object id="49" name="DesertSunSky" x="0" y="672" width="32" height="32"/>
  </objectgroup>
  <objectgroup id="12" name="specials_backgrounds">
-  <object id="50" name="EventTrigger" x="1120" y="32" width="832" height="448">
+  <object id="50" name="EventTrigger" x="1120" y="160" width="832" height="448">
    <properties>
     <property name="backgrounds" value="DesertSunSky"/>
     <property name="event_type" value="show_backgrounds"/>
    </properties>
   </object>
-  <object id="51" name="EventTrigger" x="1952" y="32" width="704" height="448">
+  <object id="51" name="EventTrigger" x="1952" y="160" width="704" height="448">
    <properties>
     <property name="backgrounds" value="DesertSunSky"/>
     <property name="event_type" value="show_backgrounds"/>
    </properties>
   </object>
-  <object id="52" name="EventTrigger" x="2656" y="32" width="1344" height="448">
+  <object id="52" name="EventTrigger" x="2656" y="160" width="1344" height="448">
    <properties>
     <property name="backgrounds" value="DesertSunSky"/>
     <property name="event_type" value="show_backgrounds"/>
    </properties>
   </object>
-  <object id="53" name="EventTrigger" x="4000" y="32" width="1024" height="448">
+  <object id="53" name="EventTrigger" x="4000" y="160" width="1024" height="448">
    <properties>
     <property name="backgrounds" value="DesertSunSky"/>
     <property name="event_type" value="show_backgrounds"/>
    </properties>
   </object>
-  <object id="54" name="EventTrigger" x="5024" y="32" width="1472" height="448">
+  <object id="54" name="EventTrigger" x="5024" y="160" width="1472" height="448">
    <properties>
     <property name="backgrounds" value="DesertSunSky"/>
     <property name="event_type" value="show_backgrounds"/>
    </properties>
   </object>
-  <object id="55" name="EventTrigger" x="6496" y="32" width="1536" height="448">
+  <object id="55" name="EventTrigger" x="6496" y="160" width="1536" height="448">
    <properties>
     <property name="backgrounds" value="DesertSunSky"/>
     <property name="event_type" value="show_backgrounds"/>
    </properties>
   </object>
-  <object id="56" name="EventTrigger" x="8032" y="32" width="1088" height="448">
+  <object id="56" name="EventTrigger" x="8032" y="160" width="1088" height="448">
    <properties>
     <property name="backgrounds" value="DesertSunSky"/>
     <property name="event_type" value="show_backgrounds"/>
@@ -160,35 +164,35 @@
   </object>
  </objectgroup>
  <objectgroup id="13" name="specials">
-  <object id="57" name="SandstormZone" x="1120" y="32" width="832" height="448">
+  <object id="57" name="SandstormZone" x="1120" y="32" width="832" height="576">
    <properties>
     <property name="direction" value="left"/>
     <property name="spawn_room" value="storm_cover"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
-  <object id="58" name="SandstormZone" x="1952" y="32" width="704" height="448">
+  <object id="58" name="SandstormZone" x="1952" y="32" width="704" height="576">
    <properties>
     <property name="direction" value="left"/>
     <property name="spawn_room" value="storm_crouch"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
-  <object id="59" name="SandstormZone" x="2656" y="32" width="1344" height="448">
+  <object id="59" name="SandstormZone" x="2656" y="32" width="1344" height="576">
    <properties>
     <property name="direction" value="left"/>
     <property name="spawn_room" value="storm_carry"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
-  <object id="60" name="SandstormZone" x="4000" y="32" width="1024" height="448">
+  <object id="60" name="SandstormZone" x="4000" y="32" width="1024" height="576">
    <properties>
     <property name="direction" value="left"/>
     <property name="spawn_room" value="storm_walls"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
-  <object id="61" name="SandstormZone" x="5024" y="32" width="1472" height="448">
+  <object id="61" name="SandstormZone" x="5024" y="32" width="1472" height="576">
    <properties>
     <property name="direction" value="left"/>
     <property name="gust" type="float" value="6"/>
@@ -196,21 +200,21 @@
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
-  <object id="62" name="SandstormZone" x="6496" y="32" width="1536" height="448">
+  <object id="62" name="SandstormZone" x="6496" y="32" width="1536" height="576">
    <properties>
     <property name="direction" value="left"/>
     <property name="spawn_room" value="met_lesson"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
-  <object id="63" name="SandstormZone" x="8032" y="32" width="1088" height="448">
+  <object id="63" name="SandstormZone" x="8032" y="32" width="1088" height="576">
    <properties>
     <property name="direction" value="left"/>
     <property name="spawn_room" value="storm_projectiles"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
-  <object id="66" name="SandTornado" x="5216" y="224" width="64" height="192">
+  <object id="66" name="SandTornado" x="5216" y="352" width="64" height="192">
    <properties>
     <property name="max_x" type="object" value="132"/>
     <property name="min_x" type="object" value="131"/>
@@ -221,7 +225,7 @@
     <property name="storm" type="object" value="61"/>
    </properties>
   </object>
-  <object id="67" name="SandTornado" x="5472" y="224" width="64" height="192">
+  <object id="67" name="SandTornado" x="5472" y="352" width="64" height="192">
    <properties>
     <property name="max_x" type="object" value="134"/>
     <property name="min_x" type="object" value="133"/>
@@ -232,7 +236,7 @@
     <property name="storm" type="object" value="61"/>
    </properties>
   </object>
-  <object id="68" name="SandTornado" x="5792" y="96" width="64" height="320">
+  <object id="68" name="SandTornado" x="5792" y="224" width="64" height="320">
    <properties>
     <property name="mode" value="gust"/>
     <property name="spawn_room" value="tornado_modes"/>
@@ -241,7 +245,7 @@
     <property name="throw_x" type="float" value="10"/>
    </properties>
   </object>
-  <object id="71" name="SandTornado" x="6176" y="224" width="64" height="192">
+  <object id="71" name="SandTornado" x="6176" y="352" width="64" height="192">
    <properties>
     <property name="max_x" type="object" value="70"/>
     <property name="min_x" type="object" value="69"/>
@@ -254,289 +258,289 @@
   </object>
  </objectgroup>
  <objectgroup id="15" name="storm_points">
-  <object id="69" name="min_x" x="6080" y="384" width="32" height="32"/>
-  <object id="70" name="max_x" x="6336" y="384" width="32" height="32"/>
-  <object id="131" name="min_x" x="5152" y="384" width="32" height="32"/>
-  <object id="132" name="max_x" x="5344" y="384" width="32" height="32"/>
-  <object id="133" name="min_x" x="5440" y="384" width="32" height="32"/>
-  <object id="134" name="max_x" x="5664" y="384" width="32" height="32"/>
+  <object id="69" name="min_x" x="6080" y="512" width="32" height="32"/>
+  <object id="70" name="max_x" x="6336" y="512" width="32" height="32"/>
+  <object id="131" name="min_x" x="5152" y="512" width="32" height="32"/>
+  <object id="132" name="max_x" x="5344" y="512" width="32" height="32"/>
+  <object id="133" name="min_x" x="5440" y="512" width="32" height="32"/>
+  <object id="134" name="max_x" x="5664" y="512" width="32" height="32"/>
  </objectgroup>
  <objectgroup id="16" name="enemies">
-  <object id="72" name="Met" x="7680" y="400" width="16" height="16">
+  <object id="72" name="Met" x="7680" y="528" width="16" height="16">
    <properties>
     <property name="shelter" type="bool" value="true"/>
    </properties>
   </object>
-  <object id="73" name="Met" x="7552" y="400" width="16" height="16"/>
-  <object id="74" name="Jetto" x="8352" y="48" width="32" height="32"/>
-  <object id="75" name="Cactus" x="8448" y="384" width="32" height="32">
+  <object id="73" name="Met" x="7552" y="528" width="16" height="16"/>
+  <object id="74" name="Jetto" x="8352" y="176" width="32" height="32"/>
+  <object id="75" name="Cactus" x="8448" y="512" width="32" height="32">
    <properties>
     <property name="big" type="bool" value="false"/>
    </properties>
   </object>
  </objectgroup>
  <objectgroup id="17" name="decorations">
-  <object id="78" name="SandstormDecor" x="1152" y="384" width="32" height="32">
+  <object id="78" name="SandstormDecor" x="1152" y="512" width="32" height="32">
    <properties>
     <property name="region" value="drift_2x2_c"/>
    </properties>
   </object>
-  <object id="79" name="SandstormDecor" x="1152" y="352" width="32" height="32">
+  <object id="79" name="SandstormDecor" x="1152" y="480" width="32" height="32">
    <properties>
     <property name="region" value="drift_2x2_a"/>
    </properties>
   </object>
-  <object id="80" name="SandstormDecor" x="1184" y="384" width="32" height="32">
+  <object id="80" name="SandstormDecor" x="1184" y="512" width="32" height="32">
    <properties>
     <property name="region" value="drift_2x2_d"/>
    </properties>
   </object>
-  <object id="81" name="SandstormDecor" x="1280" y="384" width="32" height="32">
+  <object id="81" name="SandstormDecor" x="1280" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_end"/>
    </properties>
   </object>
-  <object id="82" name="SandstormDecor" x="1312" y="384" width="32" height="32">
+  <object id="82" name="SandstormDecor" x="1312" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_bloom"/>
    </properties>
   </object>
-  <object id="83" name="SandstormDecor" x="1344" y="384" width="32" height="32">
+  <object id="83" name="SandstormDecor" x="1344" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_face"/>
    </properties>
   </object>
-  <object id="84" name="SandstormDecor" x="1440" y="384" width="32" height="32">
+  <object id="84" name="SandstormDecor" x="1440" y="512" width="32" height="32">
    <properties>
     <property name="region" value="drift_2x1_a"/>
    </properties>
   </object>
-  <object id="85" name="SandstormDecor" x="1472" y="384" width="32" height="32">
+  <object id="85" name="SandstormDecor" x="1472" y="512" width="32" height="32">
    <properties>
     <property name="region" value="drift_2x1_b"/>
    </properties>
   </object>
-  <object id="86" name="SandstormDecor" x="1568" y="384" width="32" height="32">
+  <object id="86" name="SandstormDecor" x="1568" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_end"/>
    </properties>
   </object>
-  <object id="87" name="SandstormDecor" x="1600" y="384" width="32" height="32">
+  <object id="87" name="SandstormDecor" x="1600" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_bloom"/>
    </properties>
   </object>
-  <object id="88" name="SandstormDecor" x="1632" y="384" width="32" height="32">
+  <object id="88" name="SandstormDecor" x="1632" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_face"/>
    </properties>
   </object>
-  <object id="89" name="SandstormDecor" x="1728" y="384" width="32" height="32">
+  <object id="89" name="SandstormDecor" x="1728" y="512" width="32" height="32">
    <properties>
     <property name="region" value="drift_2x2_c"/>
    </properties>
   </object>
-  <object id="90" name="SandstormDecor" x="1728" y="352" width="32" height="32">
+  <object id="90" name="SandstormDecor" x="1728" y="480" width="32" height="32">
    <properties>
     <property name="region" value="drift_2x2_a"/>
    </properties>
   </object>
-  <object id="91" name="SandstormDecor" x="1760" y="384" width="32" height="32">
+  <object id="91" name="SandstormDecor" x="1760" y="512" width="32" height="32">
    <properties>
     <property name="region" value="drift_2x2_d"/>
    </properties>
   </object>
-  <object id="92" name="SandstormDecor" x="1792" y="384" width="32" height="32">
+  <object id="92" name="SandstormDecor" x="1792" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_bud"/>
    </properties>
   </object>
-  <object id="93" name="SandstormDecor" x="1824" y="384" width="32" height="32">
+  <object id="93" name="SandstormDecor" x="1824" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_face"/>
    </properties>
   </object>
-  <object id="94" name="SandstormDecor" x="1856" y="352" width="32" height="32">
+  <object id="94" name="SandstormDecor" x="1856" y="480" width="32" height="32">
    <properties>
     <property name="region" value="lee_bud"/>
    </properties>
   </object>
-  <object id="95" name="SandstormDecor" x="1920" y="384" width="32" height="32">
+  <object id="95" name="SandstormDecor" x="1920" y="512" width="32" height="32">
    <properties>
     <property name="region" value="drift_2x1_a"/>
    </properties>
   </object>
-  <object id="96" name="SandstormDecor" x="2080" y="384" width="32" height="32">
+  <object id="96" name="SandstormDecor" x="2080" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_end"/>
    </properties>
   </object>
-  <object id="97" name="SandstormDecor" x="2112" y="384" width="32" height="32">
+  <object id="97" name="SandstormDecor" x="2112" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_bud"/>
    </properties>
   </object>
-  <object id="98" name="SandstormDecor" x="2144" y="384" width="32" height="32">
+  <object id="98" name="SandstormDecor" x="2144" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_face"/>
    </properties>
   </object>
-  <object id="99" name="SandstormDecor" x="2240" y="384" width="32" height="32">
+  <object id="99" name="SandstormDecor" x="2240" y="512" width="32" height="32">
    <properties>
     <property name="region" value="drift_1x1"/>
    </properties>
   </object>
-  <object id="100" name="SandstormDecor" x="2336" y="384" width="32" height="32">
+  <object id="100" name="SandstormDecor" x="2336" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_end"/>
    </properties>
   </object>
-  <object id="101" name="SandstormDecor" x="2368" y="384" width="32" height="32">
+  <object id="101" name="SandstormDecor" x="2368" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_bloom"/>
    </properties>
   </object>
-  <object id="102" name="SandstormDecor" x="2400" y="384" width="32" height="32">
+  <object id="102" name="SandstormDecor" x="2400" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_face"/>
    </properties>
   </object>
-  <object id="103" name="SandstormDecor" x="2496" y="384" width="32" height="32">
+  <object id="103" name="SandstormDecor" x="2496" y="512" width="32" height="32">
    <properties>
     <property name="region" value="drift_2x1_a"/>
    </properties>
   </object>
-  <object id="104" name="SandstormDecor" x="2528" y="384" width="32" height="32">
+  <object id="104" name="SandstormDecor" x="2528" y="512" width="32" height="32">
    <properties>
     <property name="region" value="drift_2x1_b"/>
    </properties>
   </object>
-  <object id="105" name="SandstormDecor" x="2752" y="384" width="32" height="32">
+  <object id="105" name="SandstormDecor" x="2752" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_end"/>
    </properties>
   </object>
-  <object id="106" name="SandstormDecor" x="2784" y="384" width="32" height="32">
+  <object id="106" name="SandstormDecor" x="2784" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_bloom"/>
    </properties>
   </object>
-  <object id="107" name="SandstormDecor" x="2816" y="384" width="32" height="32">
+  <object id="107" name="SandstormDecor" x="2816" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_face"/>
    </properties>
   </object>
-  <object id="108" name="SandstormDecor" x="2912" y="384" width="32" height="32">
+  <object id="108" name="SandstormDecor" x="2912" y="512" width="32" height="32">
    <properties>
     <property name="region" value="drift_2x1_a"/>
    </properties>
   </object>
-  <object id="109" name="SandstormDecor" x="2944" y="384" width="32" height="32">
+  <object id="109" name="SandstormDecor" x="2944" y="512" width="32" height="32">
    <properties>
     <property name="region" value="drift_2x1_b"/>
    </properties>
   </object>
-  <object id="110" name="SandstormDecor" x="4480" y="384" width="32" height="32">
+  <object id="110" name="SandstormDecor" x="4480" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_end"/>
    </properties>
   </object>
-  <object id="111" name="SandstormDecor" x="4512" y="384" width="32" height="32">
+  <object id="111" name="SandstormDecor" x="4512" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_bloom"/>
    </properties>
   </object>
-  <object id="112" name="SandstormDecor" x="4544" y="384" width="32" height="32">
+  <object id="112" name="SandstormDecor" x="4544" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_face"/>
    </properties>
   </object>
-  <object id="113" name="SandstormDecor" x="4640" y="384" width="32" height="32">
+  <object id="113" name="SandstormDecor" x="4640" y="512" width="32" height="32">
    <properties>
     <property name="region" value="drift_2x2_c"/>
    </properties>
   </object>
-  <object id="114" name="SandstormDecor" x="4640" y="352" width="32" height="32">
+  <object id="114" name="SandstormDecor" x="4640" y="480" width="32" height="32">
    <properties>
     <property name="region" value="drift_2x2_a"/>
    </properties>
   </object>
-  <object id="115" name="SandstormDecor" x="4672" y="384" width="32" height="32">
+  <object id="115" name="SandstormDecor" x="4672" y="512" width="32" height="32">
    <properties>
     <property name="region" value="drift_2x2_d"/>
    </properties>
   </object>
-  <object id="116" name="SandstormDecor" x="4736" y="384" width="32" height="32">
+  <object id="116" name="SandstormDecor" x="4736" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_end"/>
    </properties>
   </object>
-  <object id="117" name="SandstormDecor" x="4768" y="384" width="32" height="32">
+  <object id="117" name="SandstormDecor" x="4768" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_bloom"/>
    </properties>
   </object>
-  <object id="118" name="SandstormDecor" x="4800" y="384" width="32" height="32">
+  <object id="118" name="SandstormDecor" x="4800" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_face"/>
    </properties>
   </object>
-  <object id="119" name="SandstormDecor" x="4896" y="384" width="32" height="32">
+  <object id="119" name="SandstormDecor" x="4896" y="512" width="32" height="32">
    <properties>
     <property name="region" value="drift_2x2_c"/>
    </properties>
   </object>
-  <object id="120" name="SandstormDecor" x="4896" y="352" width="32" height="32">
+  <object id="120" name="SandstormDecor" x="4896" y="480" width="32" height="32">
    <properties>
     <property name="region" value="drift_2x2_a"/>
    </properties>
   </object>
-  <object id="121" name="SandstormDecor" x="4928" y="384" width="32" height="32">
+  <object id="121" name="SandstormDecor" x="4928" y="512" width="32" height="32">
    <properties>
     <property name="region" value="drift_2x2_d"/>
    </properties>
   </object>
-  <object id="122" name="SandstormDecor" x="7744" y="384" width="32" height="32">
+  <object id="122" name="SandstormDecor" x="7744" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_end"/>
    </properties>
   </object>
-  <object id="123" name="SandstormDecor" x="7776" y="384" width="32" height="32">
+  <object id="123" name="SandstormDecor" x="7776" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_bloom"/>
    </properties>
   </object>
-  <object id="124" name="SandstormDecor" x="7808" y="384" width="32" height="32">
+  <object id="124" name="SandstormDecor" x="7808" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_face"/>
    </properties>
   </object>
-  <object id="125" name="SandstormDecor" x="7904" y="384" width="32" height="32">
+  <object id="125" name="SandstormDecor" x="7904" y="512" width="32" height="32">
    <properties>
     <property name="region" value="drift_2x2_c"/>
    </properties>
   </object>
-  <object id="126" name="SandstormDecor" x="7904" y="352" width="32" height="32">
+  <object id="126" name="SandstormDecor" x="7904" y="480" width="32" height="32">
    <properties>
     <property name="region" value="drift_2x2_a"/>
    </properties>
   </object>
-  <object id="127" name="SandstormDecor" x="7936" y="384" width="32" height="32">
+  <object id="127" name="SandstormDecor" x="7936" y="512" width="32" height="32">
    <properties>
     <property name="region" value="drift_2x2_d"/>
    </properties>
   </object>
-  <object id="128" name="SandstormDecor" x="8992" y="384" width="32" height="32">
+  <object id="128" name="SandstormDecor" x="8992" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_end"/>
    </properties>
   </object>
-  <object id="129" name="SandstormDecor" x="9024" y="384" width="32" height="32">
+  <object id="129" name="SandstormDecor" x="9024" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_bloom"/>
    </properties>
   </object>
-  <object id="130" name="SandstormDecor" x="9056" y="384" width="32" height="32">
+  <object id="130" name="SandstormDecor" x="9056" y="512" width="32" height="32">
    <properties>
     <property name="region" value="lee_face"/>
    </properties>
