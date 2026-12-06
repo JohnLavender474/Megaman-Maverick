@@ -29,16 +29,30 @@ class MetGravityTest : DescribeSpec({
 
     describe("a Met's preProcess") {
         it("writes the gravity of the old lambda for each direction and sense") {
-            rig.block(-30f, 0f, 60f, 1f)
-            val met = rig.met(0f, 1f)
+            rig.block(
+                x = -30f,
+                y = 0f,
+                width = 60f,
+                height = 1f
+            )
+            val met = rig.met(
+                x = 0f,
+                y = 1f
+            )
             for (direction in Direction.entries) for (onGround in listOf(true, false)) {
                 met.direction = direction
-                met.body.setBodySense(bodySense = BodySense.FEET_ON_GROUND, value = onGround)
+                met.body.setBodySense(
+                    bodySense = BodySense.FEET_ON_GROUND,
+                    value = onGround
+                )
 
                 met.body.preProcess()
 
                 withClue("direction=$direction onGround=$onGround") {
-                    met.body.physics.gravity shouldBe gravityOfOldLambda(direction, onGround)
+                    met.body.physics.gravity shouldBe gravityOfOldLambda(
+                        direction = direction,
+                        onGround = onGround
+                    )
                 }
             }
         }

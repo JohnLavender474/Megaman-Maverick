@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.world.body
 
+import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyType
@@ -14,41 +15,56 @@ class StandardGravityTest : DescribeSpec({
     val air = 37.5f
     val ppm = ConstVals.PPM.toFloat()
 
-    val standardGravity = StandardGravity(ground = ground, air = air)
+    val standardGravity = StandardGravity(
+        ground = ground,
+        air = air
+    )
 
     fun body(direction: Direction, onGround: Boolean) = Body(BodyType.DYNAMIC).apply {
         this.direction = direction
-        setBodySense(bodySense = BodySense.FEET_ON_GROUND, value = onGround)
+        setBodySense(
+            bodySense = BodySense.FEET_ON_GROUND,
+            value = onGround
+        )
     }
 
     describe("StandardGravity") {
         val expected = mapOf(
-            Direction.UP to Pair(0f, -1f),
-            Direction.DOWN to Pair(0f, 1f),
-            Direction.LEFT to Pair(1f, 0f),
-            Direction.RIGHT to Pair(-1f, 0f)
+            Direction.UP to Vector2(0f, -1f),
+            Direction.DOWN to Vector2(0f, 1f),
+            Direction.LEFT to Vector2(1f, 0f),
+            Direction.RIGHT to Vector2(-1f, 0f)
         )
 
         for ((direction, sign) in expected) for (onGround in listOf(true, false)) {
             it("pulls a body with direction $direction away from it, onGround=$onGround") {
-                val body = body(direction, onGround)
+                val body = body(
+                    direction = direction,
+                    onGround = onGround
+                )
                 val value = (if (onGround) ground else air) * ppm
 
                 standardGravity(body)
 
                 withClue("gravity") {
-                    body.physics.gravity.x shouldBe sign.first * value
-                    body.physics.gravity.y shouldBe sign.second * value
+                    body.physics.gravity.x shouldBe sign.x * value
+                    body.physics.gravity.y shouldBe sign.y * value
                 }
             }
         }
 
         it("reads the sense of each call, so a body that lands switches to the ground value") {
-            val body = body(Direction.UP, onGround = false)
+            val body = body(
+                direction = Direction.UP,
+                onGround = false
+            )
             standardGravity(body)
             body.physics.gravity.y shouldBe -air * ppm
 
-            body.setBodySense(bodySense = BodySense.FEET_ON_GROUND, value = true)
+            body.setBodySense(
+                bodySense = BodySense.FEET_ON_GROUND,
+                value = true
+            )
             standardGravity(body)
 
             body.physics.gravity.y shouldBe -ground * ppm

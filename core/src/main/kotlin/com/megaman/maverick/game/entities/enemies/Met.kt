@@ -130,7 +130,10 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
         private const val GRAVITY_IN_AIR = 37.5f
         private const val GRAVITY_ON_GROUND = 1.5f
-        private val STANDARD_GRAVITY = StandardGravity(ground = GRAVITY_ON_GROUND, air = GRAVITY_IN_AIR)
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GRAVITY_ON_GROUND,
+            air = GRAVITY_IN_AIR
+        )
 
         private const val BULLET_TRAJECTORY_X = 15f
         private const val BULLET_TRAJECTORY_Y = 0.25f
