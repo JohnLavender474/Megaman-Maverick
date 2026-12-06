@@ -64,6 +64,11 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         private const val LIFT = 10f
         private const val THROW_X = 7f
         private const val THROW_Y = 22f
+        private const val RANDOM_THROW_MIN_X = 10f
+        private const val RANDOM_THROW_MAX_X = 14f
+        private const val RANDOM_THROW_MIN_Y = 18f
+        private const val RANDOM_THROW_MAX_Y = 26f
+        private const val GLIDE_TIME = 0.6f
         private const val PATROL_SPEED = 2f
         private const val GUST_DRIFT_SCALAR = 0.3f
         private const val COLLAPSE_DELAY = 0.3f
@@ -160,6 +165,7 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
     private var lift = 0f
     private var throwX = 0f
     private var throwY = 0f
+    private var fixedThrow = false
 
     private var patrols = false
     private var patrolMinX = 0f
@@ -170,6 +176,9 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
     private lateinit var riding: BooleanArray
     private lateinit var flung: BooleanArray
     private lateinit var regrabTimers: kotlin.Array<Timer>
+    private lateinit var gliding: BooleanArray
+    private lateinit var glideFrictionX: BooleanArray
+    private lateinit var glideTimers: kotlin.Array<Timer>
 
     private val bodyBounds = GameRectangle()
     private val bodyCenter = Vector2()
@@ -193,6 +202,9 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         riding = BooleanArray(slots)
         flung = BooleanArray(slots)
         regrabTimers = kotlin.Array(slots) { Timer(REGRAB_DELAY) }
+        gliding = BooleanArray(slots)
+        glideFrictionX = BooleanArray(slots)
+        glideTimers = kotlin.Array(slots) { Timer(GLIDE_TIME) }
         column.drawingColor = Color.ORANGE
         addComponent(defineUpdatablesComponent())
         addComponent(
@@ -221,12 +233,14 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         lift = spawnProps.getOrDefault(ConstKeys.LIFT, LIFT, Float::class) * ConstVals.PPM
         throwX = spawnProps.getOrDefault(THROW_X_KEY, THROW_X, Float::class) * ConstVals.PPM
         throwY = spawnProps.getOrDefault(THROW_Y_KEY, THROW_Y, Float::class) * ConstVals.PPM
+        fixedThrow = spawnProps.containsKey(THROW_X_KEY) || spawnProps.containsKey(THROW_Y_KEY)
         readPatrol(spawnProps)
 
         for (i in riding.indices) {
             riding[i] = false
             flung[i] = false
             regrabTimers[i].setToEnd()
+            gliding[i] = false
         }
         zone = null
         lifeKnown = false
@@ -243,7 +257,10 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         GameLogger.debug(TAG, "onDestroy()")
         super.onDestroy()
         services.events.removeListener(this)
-        for (i in riding.indices) if (riding[i]) release(i)
+        for (i in riding.indices) {
+            if (riding[i]) release(i)
+            if (gliding[i]) endGlide(i)
+        }
         zone = null
     }
 
@@ -382,6 +399,7 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
             regrabTimers[i].update(delta)
             val player = players.get(PlayerSlot(i)) ?: continue
             if (flung[i]) landPuff(player, i)
+            if (gliding[i]) updateGlide(player, i, delta)
             if (riding[i]) {
                 if (!players.isLive(player)) release(i) else ride(player, i)
             } else if (active && collapseTimer.isFinished() && regrabTimers[i].isFinished() && players.isLive(player) &&
@@ -427,9 +445,35 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
     private fun fling(slot: Int) {
         val player = release(slot)
         GameLogger.debug(TAG, "fling(): player=$player")
-        player.body.physics.velocity.set(throwX, throwY)
         regrabTimers[slot].reset()
         flung[slot] = true
+        val physics = player.body.physics
+        if (fixedThrow) {
+            physics.velocity.set(throwX, throwY)
+            return
+        }
+        val random = services.random
+        val side = if (random.nextBoolean()) 1f else -1f
+        physics.velocity.set(
+            side * random.nextFloat(RANDOM_THROW_MIN_X, RANDOM_THROW_MAX_X) * ConstVals.PPM,
+            random.nextFloat(RANDOM_THROW_MIN_Y, RANDOM_THROW_MAX_Y) * ConstVals.PPM
+        )
+        if (!gliding[slot]) glideFrictionX[slot] = physics.applyFrictionX
+        physics.applyFrictionX = false
+        gliding[slot] = true
+        glideTimers[slot].reset()
+    }
+
+    private fun updateGlide(player: IPlayer, slot: Int, delta: Float) {
+        glideTimers[slot].update(delta)
+        if (glideTimers[slot].isFinished() || riding[slot] || !services.players.isLive(player) ||
+            player.body.isSensing(BodySense.FEET_ON_GROUND)
+        ) endGlide(slot)
+    }
+
+    private fun endGlide(slot: Int) {
+        gliding[slot] = false
+        services.players.get(PlayerSlot(slot))?.body?.physics?.applyFrictionX = glideFrictionX[slot]
     }
 
     private fun release(slot: Int): IPlayer {
