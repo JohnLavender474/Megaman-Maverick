@@ -76,8 +76,8 @@ class ReactorManTuning(
         const val THROW_RELEASE_Y = 2
         const val JUMP_CHARGE_HOLD_X = 33
         const val JUMP_CHARGE_HOLD_Y = 10
-        const val SLAM_FIST_X = 25
-        const val SLAM_FIST_Y = 17
+        const val SLAM_FIST_X = 9
+        const val SLAM_FIST_Y = 24
         const val SLAM_IMPACT_X = 7
         const val GRAVITY = -22.5f
         const val GROUND_GRAVITY = -0.15f
