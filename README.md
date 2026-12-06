@@ -276,8 +276,8 @@ comprehensive listing of the credits for the artwork used in this game.
   - [Random Enemies Set 9](https://www.deviantart.com/megared225/art/Random-Enemy-Sprites-Set-9-557171615):
     - Fire Dispensenator
     - Drill Tank XT
-      - Body and drill layers, hot drill and wall cracks: updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
-      - Grind sparks and grit puff: made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+      - Body and drill layers, drill housing, hot drill and wall cracks: updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+      - Grind sparks, grit puff, vibration cracks and the drillable wall tile: made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
     - Builder Kibbo
   - [Random Enemies Set 10](https://www.deviantart.com/megared225/art/Random-Enemy-Sprites-Set-10-571128501)
     - Nutt Glider
