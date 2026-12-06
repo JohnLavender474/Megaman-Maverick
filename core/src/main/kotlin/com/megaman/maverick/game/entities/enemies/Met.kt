@@ -130,6 +130,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
         private const val GRAVITY_IN_AIR = 37.5f
         private const val GRAVITY_ON_GROUND = 1.5f
+        private val STANDARD_GRAVITY = StandardGravity(ground = GRAVITY_ON_GROUND, air = GRAVITY_IN_AIR)
 
         private const val BULLET_TRAJECTORY_X = 15f
         private const val BULLET_TRAJECTORY_Y = 0.25f
@@ -870,6 +871,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         feetFixture.drawingColor = Color.GREEN
         debugShapes.add { feetFixture }
 
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
             val clampX = if (desperate) VELOCITY_CLAMP_X * DESPERATE_SPEED_SCALAR else VELOCITY_CLAMP_X
             body.physics.velocityClamp.set(
@@ -878,16 +880,6 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                     else -> GameObjectPools.fetch(Vector2::class).set(VELOCITY_CLAMP_Y, clampX)
                 }
             ).scl(ConstVals.PPM.toFloat())
-
-            val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) GRAVITY_ON_GROUND else GRAVITY_IN_AIR
-            val gravityVec = GameObjectPools.fetch(Vector2::class)
-            when (direction) {
-                Direction.UP -> gravityVec.set(0f, -gravity)
-                Direction.DOWN -> gravityVec.set(0f, gravity)
-                Direction.LEFT -> gravityVec.set(gravity, 0f)
-                Direction.RIGHT -> gravityVec.set(-gravity, 0f)
-            }.scl(ConstVals.PPM.toFloat())
-            body.physics.gravity.set(gravityVec)
 
             body.fixtures.get(FixtureType.SHIELD).first().setActive(shielded)
             body.fixtures.get(FixtureType.DAMAGEABLE).first().setActive(!shielded)
