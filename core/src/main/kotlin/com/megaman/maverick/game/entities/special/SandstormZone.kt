@@ -2,17 +2,18 @@ package com.megaman.maverick.game.entities.special
 
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.extensions.getTextureRegion
-import com.maverick.game.engine.common.extensions.objectMapOf
+import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
-import com.maverick.game.engine.cullables.CullablesComponent
 import com.maverick.game.engine.drawables.pixels.PixelBuffer
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
@@ -21,8 +22,8 @@ import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.drawables.sprites.splitAndFlatten
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IBodyEntity
-import com.maverick.game.engine.entities.contracts.ICullableEntity
 import com.maverick.game.engine.events.Event
+import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.players.forEach
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
@@ -40,8 +41,8 @@ import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.enemies.Met
 import com.megaman.maverick.game.entities.state.mapObjectId
-import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
 import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 import com.megaman.maverick.game.state.Performance
 import com.megaman.maverick.game.utils.VelocityAlteration
 import com.megaman.maverick.game.utils.VelocityAlterationType
@@ -67,10 +68,22 @@ import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.min
 
-class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ICullableEntity {
+/**
+ * A storm over the rooms that its map object lists in `room`: one object for an area, spawned with
+ * `spawn_type=spawn_now`, so that the storm lives through the transitions between its rooms (as [DarknessV2]).
+ * Outside its rooms it is dormant: calm, nothing drawn, no sound. It wakes in one of its rooms at the end of a
+ * transition or at player ready, at the start of its cycle, and goes dormant at the begin of a transition to a room
+ * that it does not list.
+ *
+ * A room object can set `storm_gust` (float, seconds) to override the gust length in that room. The zone reads it at
+ * the start of each storm (the telegraph), so a storm that blows through a transition keeps the length it started
+ * with.
+ */
+class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEntity, IEventListener {
 
     companion object {
         const val TAG = "SandstormZone"
+        const val ROOM_GUST_KEY = "storm_gust"
         private const val CALM_DURATION = 3f
         private const val TELEGRAPH_DURATION = 1.5f
         private const val GUST_DURATION = 2.5f
@@ -143,7 +156,20 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         }
     }
 
+    override val eventKeyMask = objectSetOf<Any>(
+        EventType.PLAYER_READY,
+        EventType.BEGIN_ROOM_TRANS,
+        EventType.SET_TO_ROOM_NO_TRANS,
+        EventType.END_ROOM_TRANS
+    )
+
     private val bounds = GameRectangle()
+    private val rooms = ObjectSet<String>()
+    private var stormOn = false
+    private var calm = 0f
+    private var telegraph = 0f
+    private var gust = 0f
+    private var offset = 0f
     private val cycle = StormCycle()
     val shelterField = ShelterField()
     val phase: StormPhase
@@ -171,6 +197,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     private val bodyCenter = Vector2()
 
     private val onPhaseChange: (StormPhase) -> Unit = { phase ->
+        if (phase == StormPhase.TELEGRAPH) cycle.setGust(gustOfCurrentRoom())
         submitPhaseEvent(phase)
         if (phase == StormPhase.TELEGRAPH) {
             if (anyPlayerInZone()) {
@@ -225,12 +252,22 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         addComponent(defineBodyComponent())
         addComponent(defineUpdatablesComponent())
         addComponent(defineSpritesComponent())
-        addComponent(CullablesComponent(objectMapOf(ConstKeys.CULL_EVENTS pairTo getStandardEventCullingLogic(this))))
     }
 
     override fun onSpawn(spawnProps: Properties) {
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
         super.onSpawn(spawnProps)
+
+        val spawnType = spawnProps.get(ConstKeys.SPAWN_TYPE, String::class)
+        if (spawnType != SpawnType.SPAWN_NOW) throw IllegalArgumentException(
+            "$TAG (id=$mapObjectId) has ${ConstKeys.SPAWN_TYPE}=$spawnType. Set it to ${SpawnType.SPAWN_NOW}: the " +
+                "zone lives through the level and wakes in the rooms of its ${ConstKeys.ROOM} property."
+        )
+        val roomNames = spawnProps.get(ConstKeys.ROOM, String::class) ?: throw IllegalArgumentException(
+            "$TAG (id=$mapObjectId) has no ${ConstKeys.ROOM}. List the rooms of the storm, separated by commas."
+        )
+        rooms.clear()
+        roomNames.split(",").forEach { room -> if (room.isNotBlank()) rooms.add(room.trim()) }
 
         bounds.set(spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!)
         body.set(bounds)
@@ -244,34 +281,92 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
             )
         }
         push = spawnProps.getOrDefault(ConstKeys.PUSH, STORM_PUSH_SPEED, Float::class) * ConstVals.PPM
-        val calm = spawnProps.getOrDefault(ConstKeys.CALM, CALM_DURATION, Float::class)
+        calm = spawnProps.getOrDefault(ConstKeys.CALM, CALM_DURATION, Float::class)
         if (calm < StormLookTime.TAIL_DURATION) throw IllegalArgumentException(
             "$TAG (id=$mapObjectId) has ${ConstKeys.CALM}=$calm. Set it to ${StormLookTime.TAIL_DURATION} or more, " +
                 "so that the dust of a gust clears before the next telegraph."
         )
-        cycle.reset(
-            calm = calm,
-            telegraph = spawnProps.getOrDefault(ConstKeys.TELEGRAPH, TELEGRAPH_DURATION, Float::class),
-            gust = spawnProps.getOrDefault(ConstKeys.GUST, GUST_DURATION, Float::class),
-            offset = spawnProps.getOrDefault(ConstKeys.PHASE, 0f, Float::class)
-        )
+        telegraph = spawnProps.getOrDefault(ConstKeys.TELEGRAPH, TELEGRAPH_DURATION, Float::class)
+        gust = spawnProps.getOrDefault(ConstKeys.GUST, GUST_DURATION, Float::class)
+        offset = spawnProps.getOrDefault(ConstKeys.PHASE, 0f, Float::class)
+        cycle.reset(calm = calm, telegraph = telegraph, gust = gust, offset = 0f)
         shelterField.load(services.levelState.tiledMapLoadResult!!.map, bounds, wind)
         roomMap.build(shelterField, bounds, wind)
-        lookTime.reset()
-        debris.reset(roomMap, bounds, wind)
-        fillDue = false
-        skipFillThisFrame = false
         soundsPlaying = false
         loopPlaying = false
-        hideLayers()
+        stormOn = false
+        clearLook()
 
-        submitPhaseEvent(cycle.phase)
+        services.events.addListener(this)
     }
 
     override fun onDestroy() {
         GameLogger.debug(TAG, "onDestroy()")
         super.onDestroy()
+        services.events.removeListener(this)
         stopStormSounds()
+        stormOn = false
+    }
+
+    override fun onEvent(event: Event) {
+        when (event.key) {
+            EventType.PLAYER_READY -> {
+                val room = services.levelState.currentRoom?.name
+                if (room != null && rooms.contains(room)) wake() else if (stormOn) goDormant()
+            }
+
+            EventType.BEGIN_ROOM_TRANS -> {
+                val newRoom = event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)?.name
+                if (stormOn && (newRoom == null || !rooms.contains(newRoom))) goDormant()
+            }
+
+            EventType.SET_TO_ROOM_NO_TRANS -> {
+                val newRoom = event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)?.name
+                val inRooms = newRoom != null && rooms.contains(newRoom)
+                if (inRooms && !stormOn) wake() else if (!inRooms && stormOn) goDormant()
+            }
+
+            EventType.END_ROOM_TRANS -> {
+                val newRoom = event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)?.name
+                if (!stormOn && newRoom != null && rooms.contains(newRoom)) wake()
+            }
+        }
+    }
+
+    private fun wake() {
+        GameLogger.debug(TAG, "wake(): id=$mapObjectId, room=${services.levelState.currentRoom?.name}")
+        stormOn = true
+        cycle.reset(calm = calm, telegraph = telegraph, gust = gustOfCurrentRoom(), offset = offset)
+        clearLook()
+        stopStormSounds()
+        submitPhaseEvent(cycle.phase)
+    }
+
+    private fun goDormant() {
+        GameLogger.debug(TAG, "goDormant(): id=$mapObjectId")
+        stormOn = false
+        val wasCalm = cycle.phase == StormPhase.CALM
+        cycle.reset(calm = calm, telegraph = telegraph, gust = gust, offset = 0f)
+        clearLook()
+        stopStormSounds()
+        if (!wasCalm) submitPhaseEvent(cycle.phase)
+    }
+
+    private fun clearLook() {
+        lookTime.reset()
+        debris.reset(roomMap, bounds, wind)
+        fillDue = false
+        skipFillThisFrame = false
+        hideLayers()
+    }
+
+    private fun gustOfCurrentRoom(): Float {
+        val room = services.levelState.currentRoom ?: return gust
+        val value = room.properties.get(ROOM_GUST_KEY) ?: return gust
+        if (value !is Float) throw IllegalArgumentException(
+            "Room ${room.name} has $ROOM_GUST_KEY=$value. Make it a float property: the gust length in seconds."
+        )
+        return value
     }
 
     fun contains(point: Vector2) = bounds.contains(point)
@@ -378,7 +473,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     }
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
-        if (!services.levelState.roomTransition) {
+        if (stormOn && !services.levelState.roomTransition) {
             cycle.update(delta, onPhaseChange)
             updateSounds()
             services.gameCamera.toGameRectangle(debrisView)
@@ -442,8 +537,8 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         gatherDustCappedActors(viewLeft, viewTop)
         gatherDustFreeColumns(viewLeft, viewTop)
 
-        // TODO: all zones share one set of buffers, so with 2 live zones in view the last fill wins; a storm room has
-        //  one zone (item 078i, #480)
+        // TODO: all zones share one set of buffers, so with 2 awake zones in view the last fill wins; a zone wakes only
+        //  in its own rooms, and no 2 zones list the same room (item 078i, #480)
         val layers = services.stormLayers
         val fill = layers.fill
         val diagnostics = services.diagnostics

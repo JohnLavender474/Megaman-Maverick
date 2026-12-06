@@ -30,6 +30,14 @@ class StormCycle {
         advance(onPhaseChange = null)
     }
 
+    /** Sets the length of the next gust. Call it before the gust starts: a blowing gust would jump to its new end. */
+    fun setGust(gust: Float) {
+        require(gust >= 0f) { "Storm phase durations must be 0 or more seconds: gust=$gust" }
+        require(phase != StormPhase.GUST) { "The gust length is set before the gust starts, not during it" }
+        require(calm + telegraph + gust > 0f) { "The storm cycle needs a duration: set calm, telegraph or gust above 0" }
+        this.gust = gust
+    }
+
     fun update(delta: Float, onPhaseChange: (StormPhase) -> Unit) {
         timeInPhase += delta
         advance(onPhaseChange)

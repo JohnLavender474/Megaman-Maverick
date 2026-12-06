@@ -40,7 +40,11 @@
   <object id="15" name="storm_crouch" x="1952" y="160" width="704" height="448"/>
   <object id="16" name="storm_carry" x="2656" y="160" width="1344" height="448"/>
   <object id="17" name="storm_walls" x="4000" y="160" width="1024" height="448"/>
-  <object id="18" name="tornado_modes" x="5024" y="160" width="1472" height="448"/>
+  <object id="18" name="tornado_modes" x="5024" y="160" width="1472" height="448">
+   <properties>
+    <property name="storm_gust" type="float" value="6"/>
+   </properties>
+  </object>
   <object id="19" name="met_lesson" x="6496" y="160" width="1536" height="448"/>
   <object id="20" name="storm_projectiles" x="8032" y="160" width="1088" height="448"/>
  </objectgroup>
@@ -164,54 +168,11 @@
   </object>
  </objectgroup>
  <objectgroup id="13" name="specials">
-  <object id="57" name="SandstormZone" x="1120" y="32" width="832" height="576">
+  <object id="61" name="SandstormZone" x="1120" y="32" width="8000" height="576">
    <properties>
     <property name="direction" value="left"/>
-    <property name="spawn_room" value="storm_cover"/>
-    <property name="spawn_type" value="spawn_room"/>
-   </properties>
-  </object>
-  <object id="58" name="SandstormZone" x="1952" y="32" width="704" height="576">
-   <properties>
-    <property name="direction" value="left"/>
-    <property name="spawn_room" value="storm_crouch"/>
-    <property name="spawn_type" value="spawn_room"/>
-   </properties>
-  </object>
-  <object id="59" name="SandstormZone" x="2656" y="32" width="1344" height="576">
-   <properties>
-    <property name="direction" value="left"/>
-    <property name="spawn_room" value="storm_carry"/>
-    <property name="spawn_type" value="spawn_room"/>
-   </properties>
-  </object>
-  <object id="60" name="SandstormZone" x="4000" y="32" width="1024" height="576">
-   <properties>
-    <property name="direction" value="left"/>
-    <property name="spawn_room" value="storm_walls"/>
-    <property name="spawn_type" value="spawn_room"/>
-   </properties>
-  </object>
-  <object id="61" name="SandstormZone" x="5024" y="32" width="1472" height="576">
-   <properties>
-    <property name="direction" value="left"/>
-    <property name="gust" type="float" value="6"/>
-    <property name="spawn_room" value="tornado_modes"/>
-    <property name="spawn_type" value="spawn_room"/>
-   </properties>
-  </object>
-  <object id="62" name="SandstormZone" x="6496" y="32" width="1536" height="576">
-   <properties>
-    <property name="direction" value="left"/>
-    <property name="spawn_room" value="met_lesson"/>
-    <property name="spawn_type" value="spawn_room"/>
-   </properties>
-  </object>
-  <object id="63" name="SandstormZone" x="8032" y="32" width="1088" height="576">
-   <properties>
-    <property name="direction" value="left"/>
-    <property name="spawn_room" value="storm_projectiles"/>
-    <property name="spawn_type" value="spawn_room"/>
+    <property name="room" value="storm_cover,storm_crouch,storm_carry,storm_walls,tornado_modes,met_lesson,storm_projectiles"/>
+    <property name="spawn_type" value="spawn_now"/>
    </properties>
   </object>
   <object id="66" name="SandTornado" x="5216" y="352" width="64" height="192">
