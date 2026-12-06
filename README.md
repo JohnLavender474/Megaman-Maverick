@@ -189,8 +189,8 @@ comprehensive listing of the credits for the artwork used in this game.
 - Reactor Man
   - Original by [Balloon Cart](https://balloon-cart.itch.io/reactor-man-asset-pack)
   - Updated by [SamuelX4](https://www.deviantart.com/samuelx4)
-  - New frames (charge-up throw, phase 2 flash, core orbit, meltdown slam) by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
-- Reactor Man's Reactor Shot, its burst and the slam shockwave
+  - New frames (charge-up throw, phase 2 flash, core orbit, and the meltdown slam: crouch, fist charge, atoms and punch) by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Reactor Man's Reactor Shot, its burst and the new slam shockwave
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by the earlier Reactor Man shot and explosion sprites of this game
 - Glacier Man

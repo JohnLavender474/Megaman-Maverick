@@ -66,7 +66,7 @@ class ReactorManMovePoolTest : DescribeSpec({
             }
             val all = ReactorManRig.runs(frames).map { it.first }
             withClue("keys=$all") {
-                all.filter { it == "charge" || it == "orbit_charge" || it == "slam_rise" } shouldBe
+                all.filter { it == "charge" || it == "orbit_charge" || it == "slam_charge" } shouldBe
                     listOf("charge", "orbit_charge", "charge", "orbit_charge")
                 all.count { it == "stand_throw_two" } shouldBe 0
             }

@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.entities.bosses.reactorman
 
+import com.maverick.game.engine.audio.AudioComponent
 import com.megaman.maverick.game.assets.SoundAsset
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
@@ -53,14 +54,22 @@ class ReactorManSoundTest : DescribeSpec({
             rig.sounds(SoundAsset.REACTOR_ORBIT_FIRE_SOUND) shouldBe ReactorManTuning.NORMAL.orbitBallCount
         }
 
-        it("plays the slam and the shockwave sounds when the slam lands") {
+        it("plays the charge sound once at the slam charge, then the slam and shockwave sounds at the impact") {
             rig.random.moveRoll = 0.99f
             rig.startFight()
             rig.toPhase2()
-            rig.ticksUntil(20f) { rig.animKey == "slam_fall" } shouldBe true
+            rig.ticksUntil(20f) { rig.animKey == "slam_crouch" } shouldBe true
+            val chargesBefore = rig.sounds(SoundAsset.REACTOR_CHARGE_SOUND)
+            rig.ticksUntil(1f) { rig.animKey == "slam_charge" } shouldBe true
+            rig.sounds(SoundAsset.REACTOR_CHARGE_SOUND) shouldBe chargesBefore + 1
+            rig.boss.getComponent(AudioComponent::class)!!.playSoundRequests
+                .last { it.source == SoundAsset.REACTOR_CHARGE_SOUND }.allowOverlap shouldBe false
+            rig.ticksUntil(2f) { rig.animKey == "slam_punch" } shouldBe true
+            rig.sounds(SoundAsset.REACTOR_CHARGE_SOUND) shouldBe chargesBefore + 1
             rig.sounds(SoundAsset.REACTOR_SLAM_SOUND) shouldBe 0
             rig.sounds(SoundAsset.REACTOR_SHOCKWAVE_SOUND) shouldBe 0
-            rig.ticksUntil(5f) { rig.animKey == "slam_land" } shouldBe true
+            rig.ticksUntil(1f) { rig.sounds(SoundAsset.REACTOR_SLAM_SOUND) > 0 } shouldBe true
+            rig.animKey shouldBe "slam_punch"
             rig.sounds(SoundAsset.REACTOR_SLAM_SOUND) shouldBe 1
             rig.sounds(SoundAsset.REACTOR_SHOCKWAVE_SOUND) shouldBe 1
         }

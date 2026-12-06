@@ -324,8 +324,8 @@ internal class ReactorManRig {
     val animKey: String?
         get() {
             var found: Animator? = null
-            boss.getComponent(AnimationsComponent::class)!!.forEachAnimator { _, _, animator ->
-                found = animator as Animator
+            boss.getComponent(AnimationsComponent::class)!!.forEachAnimator { key, _, animator ->
+                if (key == ReactorMan.TAG) found = animator as Animator
             }
             return found!!.currentKey
         }

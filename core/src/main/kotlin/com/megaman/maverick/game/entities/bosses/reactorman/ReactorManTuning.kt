@@ -58,9 +58,11 @@ class ReactorManTuning(
         const val ORBIT_RADIUS = 1.5f
         const val ORBIT_SPEED_DEG = 360f
         const val ORBIT_FIRE_SPEED = 10f
-        const val SLAM_RISE_DUR = 0.35f
-        const val SLAM_FALL_SPEED = 20f
-        const val SLAM_LAND_DUR = 0.4f
+        const val SLAM_CROUCH_DUR = 0.15f
+        const val SLAM_CHARGE_DUR = 0.8f
+        const val SLAM_PUNCH_DUR = 0.4f
+        const val SLAM_PUNCH_IMPACT_TIME = 0.1f
+        const val SLAM_ATOMS_FRAME_DUR = 0.06f
         const val SLAM_SHAKE_DUR = 0.3f
         const val SHAKE_INTERVAL = 0.1f
         const val SHAKE_X = 0.001f
@@ -74,6 +76,9 @@ class ReactorManTuning(
         const val THROW_RELEASE_Y = 2
         const val JUMP_CHARGE_HOLD_X = 33
         const val JUMP_CHARGE_HOLD_Y = 10
+        const val SLAM_FIST_X = 10
+        const val SLAM_FIST_Y = 16
+        const val SLAM_IMPACT_X = 7
         const val GRAVITY = -22.5f
         const val GROUND_GRAVITY = -0.15f
 
@@ -101,11 +106,11 @@ class ReactorManTuning(
 
         val NORMAL = ReactorManTuning(
             gigaBeamDelayMin = 0.5f, gigaBeamDelayMax = 0.75f, chainSplitCount = 3, chainSplitSpreadDeg = 20f,
-            orbitBallCount = 3, orbitFireInterval = 0.3f, shockwaveSpeed = 8f
+            orbitBallCount = 3, orbitFireInterval = 0.3f, shockwaveSpeed = 12f
         )
         val HARD = ReactorManTuning(
             gigaBeamDelayMin = 0.45f, gigaBeamDelayMax = 0.65f, chainSplitCount = 5, chainSplitSpreadDeg = 15f,
-            orbitBallCount = 4, orbitFireInterval = 0.25f, shockwaveSpeed = 10f
+            orbitBallCount = 4, orbitFireInterval = 0.25f, shockwaveSpeed = 15f
         )
 
         fun of(hardMode: Boolean) = if (hardMode) HARD else NORMAL
