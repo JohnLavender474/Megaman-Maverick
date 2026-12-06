@@ -114,10 +114,10 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             "jump_throw_two" pairTo AnimationDef(3, 1, 0.1f, false),
             "orbit_charge" pairTo AnimationDef(),
             "orbit_fire" pairTo AnimationDef(),
-            "slam_crouch" pairTo AnimationDef(2, 1, 0.075f, false),
-            "slam_charge" pairTo AnimationDef(),
+            "slam_crouch" pairTo AnimationDef(2, 1, gdxArrayOf(0.07f, 0.08f), false),
+            "slam_charge" pairTo AnimationDef(2, 1, gdxArrayOf(0.5f, 0.3f), false),
             "slam_punch" pairTo AnimationDef(
-                3, 1, gdxArrayOf(ReactorManTuning.SLAM_PUNCH_IMPACT_TIME, 0.12f, 0.18f), false
+                5, 1, gdxArrayOf(0.05f, 0.05f, 0.07f, 0.15f, 0.08f), false
             ),
             "phase_flash" pairTo AnimationDef(2, 1, ReactorManTuning.PHASE_FLASH_FRAME_DUR, true),
             "giga_stand" pairTo AnimationDef(2, 1, 0.1f, true),
