@@ -13,6 +13,8 @@ class StandardGravity(val ground: Float, val air: Float) : (Body) -> Unit {
 
     override fun invoke(body: Body) {
         val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) ground else air
-        GravityFrame.velocityToWorld(body.direction, 0f, -gravity * ConstVals.PPM, body.physics.gravity)
+        GravityFrame.velocityToWorld(
+            direction = body.direction, localX = 0f, localY = -gravity * ConstVals.PPM, out = body.physics.gravity
+        )
     }
 }

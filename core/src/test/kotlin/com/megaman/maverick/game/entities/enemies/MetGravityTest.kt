@@ -33,7 +33,7 @@ class MetGravityTest : DescribeSpec({
             val met = rig.met(0f, 1f)
             for (direction in Direction.entries) for (onGround in listOf(true, false)) {
                 met.direction = direction
-                met.body.setBodySense(BodySense.FEET_ON_GROUND, onGround)
+                met.body.setBodySense(bodySense = BodySense.FEET_ON_GROUND, value = onGround)
 
                 met.body.preProcess()
 

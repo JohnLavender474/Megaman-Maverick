@@ -18,7 +18,7 @@ class StandardGravityTest : DescribeSpec({
 
     fun body(direction: Direction, onGround: Boolean) = Body(BodyType.DYNAMIC).apply {
         this.direction = direction
-        setBodySense(BodySense.FEET_ON_GROUND, onGround)
+        setBodySense(bodySense = BodySense.FEET_ON_GROUND, value = onGround)
     }
 
     describe("StandardGravity") {
@@ -48,7 +48,7 @@ class StandardGravityTest : DescribeSpec({
             standardGravity(body)
             body.physics.gravity.y shouldBe -air * ppm
 
-            body.setBodySense(BodySense.FEET_ON_GROUND, true)
+            body.setBodySense(bodySense = BodySense.FEET_ON_GROUND, value = true)
             standardGravity(body)
 
             body.physics.gravity.y shouldBe -ground * ppm
