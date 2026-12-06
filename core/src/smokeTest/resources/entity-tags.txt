@@ -10,6 +10,7 @@ blocks.CollideDownOnlyBlock: CollideDownOnlyBlock,Block
 blocks.ConveyorBelt: ConveyorBelt,Block
 blocks.CrackableBlock: CrackableBlock,Block
 blocks.CrumblingBlock: CrumblingBlock,Block
+blocks.DrillableBlock: DrillableBlock,Block
 blocks.DropperLift: DropperLift,Block
 blocks.DynamicBlock: DynamicBlock
 blocks.FeetRiseSinkBlock: FeetRiseSinkBlock,Block

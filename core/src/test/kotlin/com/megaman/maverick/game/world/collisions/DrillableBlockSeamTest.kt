@@ -1,0 +1,221 @@
+package com.megaman.maverick.game.world.collisions
+
+import com.badlogic.gdx.graphics.OrthographicCamera
+import com.badlogic.gdx.graphics.Texture
+import com.badlogic.gdx.graphics.g2d.TextureAtlas
+import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
+import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.utils.Array
+import com.maverick.game.engine.GameEngine
+import com.maverick.game.engine.camera.CameraView
+import com.maverick.game.engine.common.objects.Properties
+import com.maverick.game.engine.common.objects.pairTo
+import com.maverick.game.engine.common.objects.props
+import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.entities.contracts.IBodyEntity
+import com.maverick.game.engine.systems.GameSystem
+import com.maverick.game.engine.world.WorldSystem
+import com.maverick.game.engine.world.body.Body
+import com.maverick.game.engine.world.body.BodyType
+import com.maverick.game.engine.world.container.SimpleGridWorldContainer
+import com.maverick.game.engine.world.contacts.ContactRuleDispatcher
+import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.ConstVals
+import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.entities.EntityType
+import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.blocks.Block
+import com.megaman.maverick.game.entities.blocks.DrillableBlock
+import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.state.PlayPhase
+import com.megaman.maverick.game.entities.state.PlayPhaseComponent
+import com.megaman.maverick.game.players.MegaPlayers
+import com.megaman.maverick.game.players.WorldGravity
+import com.megaman.maverick.game.state.GameMode
+import com.megaman.maverick.game.state.Performance
+import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.world.body.BodyComponentCreator
+import com.megaman.maverick.game.world.contacts.MegaContactFilter
+import com.megaman.maverick.game.world.contacts.megaContactRules
+import io.kotest.assertions.withClue
+import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.booleans.shouldBeTrue
+import io.kotest.matchers.floats.plusOrMinus
+import io.kotest.matchers.shouldBe
+import io.mockk.clearAllMocks
+import io.mockk.every
+import io.mockk.mockk
+
+private const val PPM = ConstVals.PPM.toFloat()
+private const val RUN_SPEED = 6f
+private const val PRESS_SPEED = 10f
+private const val FLOOR_CELLS = 6
+private const val RUN_SECONDS = 0.5f
+
+private class SeamDeltaSequence(val name: String, val deltas: FloatArray)
+
+private val SEAM_DELTA_SEQUENCES = arrayOf(
+    SeamDeltaSequence("30 fps", floatArrayOf(1f / 30f)),
+    SeamDeltaSequence("60 fps", floatArrayOf(1f / 60f)),
+    SeamDeltaSequence("90 fps", floatArrayOf(1f / 90f)),
+    SeamDeltaSequence("mixed", floatArrayOf(1f / 60f, 1f / 30f, 1f / 90f, 1f / 45f, 1f / 60f))
+)
+
+private class SeamRunner(services: MegaServices) : MegaGameEntity(services), IBodyEntity {
+
+    var speedX = 0f
+
+    override fun init(vararg params: Any) {
+        super.init()
+        val body = Body(BodyType.DYNAMIC)
+        body.setSize(PPM, 1.5f * PPM)
+        body.physics.applyFrictionX = false
+        body.physics.applyFrictionY = false
+        body.preProcess.put(ConstKeys.DEFAULT) { body.physics.velocity.set(speedX, -PRESS_SPEED * PPM) }
+        addComponent(BodyComponentCreator.create(this, body))
+        addComponent(PlayPhaseComponent(PlayPhase.PRE_PLAY))
+    }
+
+    override fun onSpawn(spawnProps: Properties) {
+        super.onSpawn(spawnProps)
+        body.setPosition(spawnProps.get(ConstKeys.POSITION, Vector2::class)!!)
+    }
+
+    override fun getType() = EntityType.SPECIAL
+}
+
+private class SeamWorld(seamFix: Boolean, drillable: Boolean) {
+
+    val engine: GameEngine
+    val services: MegaServices
+
+    init {
+        val players = MegaPlayers()
+        val gravity = WorldGravity(players)
+        val container = SimpleGridWorldContainer(ConstVals.PPM)
+        val world = WorldSystem(
+            ppm = ConstVals.PPM,
+            fixedStep = Performance.MEDIUM.fixedStep,
+            worldContainerSupplier = { container },
+            contactListener = ContactRuleDispatcher(
+                megaContactRules(players, gravity, GameMode.SINGLE.rules) { _, _ -> false }
+            ),
+            collisionHandler = MegaCollisionHandler(seamFix = seamFix),
+            contactFilter = MegaContactFilter()
+        )
+        engine = GameEngine(Array<GameSystem>().apply { add(world) })
+        val camera = OrthographicCamera().apply {
+            viewportWidth = 100f * PPM
+            viewportHeight = 100f * PPM
+        }
+        services = testServices(engine = engine, players = players, gravity = gravity, gameCamera = CameraView(camera))
+        val texture = mockk<Texture>(relaxed = true)
+        every { texture.width } returns 1024
+        every { texture.height } returns 1024
+        val atlas = mockk<TextureAtlas>()
+        every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 64, 64)
+        every { atlas.findRegion(any(), any()) } returns AtlasRegion(texture, 0, 0, 64, 64)
+        every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
+        MegaEntityFactory.init(services)
+        for (cell in 0 until FLOOR_CELLS) {
+            val block = if (drillable) DrillableBlock(services) else Block(services)
+            block.spawn(
+                props(
+                    ConstKeys.ID pairTo 100 + cell,
+                    ConstKeys.BOUNDS pairTo GameRectangle(cell * PPM, -PPM, PPM, PPM),
+                    ConstKeys.CULL_OUT_OF_BOUNDS pairTo false
+                )
+            ) shouldBe true
+        }
+        engine.update(0f)
+    }
+
+    fun dispose() {
+        engine.reset()
+        MegaEntityFactory.reset()
+        clearAllMocks(answers = false)
+    }
+
+    fun run(sequence: SeamDeltaSequence, toRight: Boolean, path: Array<Vector2>? = null): SeamRunner {
+        val runner = SeamRunner(services)
+        val startX = if (toRight) 0f else (FLOOR_CELLS - 1f) * PPM
+        runner.spawn(props(ConstKeys.POSITION pairTo Vector2(startX, 0f))) shouldBe true
+        engine.update(0f)
+        runner.speedX = (if (toRight) RUN_SPEED else -RUN_SPEED) * PPM
+        var time = 0f
+        var frame = 0
+        while (time < RUN_SECONDS) {
+            val delta = sequence.deltas[frame % sequence.deltas.size]
+            engine.update(delta)
+            time += delta
+            frame++
+            path?.add(Vector2(runner.body.getX(), runner.body.getY()))
+        }
+        return runner
+    }
+}
+
+class DrillableBlockSeamTest : DescribeSpec({
+
+    var world: SeamWorld? = null
+
+    afterEach {
+        world?.dispose()
+        world = null
+    }
+
+    fun newWorld(seamFix: Boolean, drillable: Boolean) = SeamWorld(seamFix, drillable).also { world = it }
+
+    fun crossedDistance(runner: SeamRunner, toRight: Boolean) =
+        if (toRight) runner.body.getMaxX() / PPM - 1f else (FLOOR_CELLS - 1f) - runner.body.getX() / PPM
+
+    describe("a body that runs and presses down across the seams of drillable floor blocks") {
+        for (sequence in SEAM_DELTA_SEQUENCES) {
+            it("crosses every seam both ways with --seamFix on (${sequence.name})") {
+                for (toRight in listOf(true, false)) {
+                    val runner = newWorld(seamFix = true, drillable = true).run(sequence, toRight)
+                    withClue("toRight=$toRight body=${runner.body.getBounds(GameRectangle())}") {
+                        crossedDistance(runner, toRight) shouldBe
+                            (RUN_SPEED * RUN_SECONDS plusOrMinus RUN_SPEED * 2f / 30f)
+                        runner.body.getY() shouldBe (0f plusOrMinus 0.01f)
+                    }
+                    world!!.dispose()
+                    world = null
+                }
+            }
+
+            it("catches on a seam with --seamFix off (${sequence.name})") {
+                var caught = false
+                for (toRight in listOf(true, false)) {
+                    val runner = newWorld(seamFix = false, drillable = true).run(sequence, toRight)
+                    if (crossedDistance(runner, toRight) < 0.1f) caught = true
+                    world!!.dispose()
+                    world = null
+                }
+                caught.shouldBeTrue()
+            }
+        }
+
+        for (toRight in listOf(true, false)) {
+            it("moves as on plain blocks with --seamFix off, and plain blocks ignore --seamFix (toRight=$toRight)") {
+                val sequence = SEAM_DELTA_SEQUENCES[3]
+                val paths = Array<Array<Vector2>>()
+                for ((seamFix, drillable) in listOf(false to true, false to false, true to false)) {
+                    val path = Array<Vector2>()
+                    newWorld(seamFix, drillable).run(sequence, toRight, path)
+                    paths.add(path)
+                    world!!.dispose()
+                    world = null
+                }
+                paths[1].size shouldBe paths[0].size
+                paths[2].size shouldBe paths[0].size
+                for (index in 0 until paths[0].size) {
+                    withClue("frame $index") {
+                        paths[0][index] shouldBe paths[1][index]
+                        paths[2][index] shouldBe paths[1][index]
+                    }
+                }
+            }
+        }
+    }
+})
