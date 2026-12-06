@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.entities.enemies
 
 import com.megaman.maverick.game.pathfinding.BlockCells
+import com.megaman.maverick.game.pathfinding.FlyerPathStrategy
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Vector2
@@ -265,7 +266,7 @@ class FloatingCan(services: MegaServices) : AbstractEnemy(services, size = Size.
             properties = props(ConstKeys.HEURISTIC pairTo DynamicBodyHeuristic())
         )
 
-        val pathfindingComponent = PathfindingComponent(params, {
+        val pathfindingComponent = PathfindingComponent(FlyerPathStrategy(services.levelState, services.pathServices, params), {
             when {
                 !frozen && spawnDelayTimer.isFinished() -> MegaPathfinderResultConsumer.consume(
                     result = it,

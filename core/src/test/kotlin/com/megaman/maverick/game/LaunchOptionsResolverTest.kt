@@ -160,7 +160,7 @@ class LaunchOptionsResolverTest : DescribeSpec({
             result.isValid shouldBe false
             result.errors.size shouldBe 1
             result.errors[0] shouldContain "Invalid --bot 'lead'"
-            result.errors[0] shouldContain "Allowed: FOLLOW"
+            result.errors[0] shouldContain "Allowed: FOLLOW, PATH"
         }
 
         it("rejects --players 2") {
@@ -186,6 +186,28 @@ class LaunchOptionsResolverTest : DescribeSpec({
 
         it("accepts a Megaman level") {
             resolve(LaunchOptions(level = "TEST_1", bot = "follow")).resolved!!.bot shouldBe BotKind.FOLLOW
+        }
+
+        it("puts a path bot in slot 1 with the same rules as the follow bot") {
+            val path = resolve(LaunchOptions(bot = "path")).resolved!!
+            val follow = resolve(LaunchOptions(bot = "follow")).resolved!!
+            path.bot shouldBe BotKind.PATH
+            path.players shouldBe 1
+            path.slots shouldBe 2
+            path.mode shouldBe GameMode.COOP
+            path.rules shouldBe follow.rules
+        }
+
+        it("accepts a path bot on a Megaman level, also with --players 1 and --mode coop") {
+            resolve(LaunchOptions(level = "TEST_1", players = "1", mode = "coop", bot = " Path ")).resolved!!.bot shouldBe
+                BotKind.PATH
+        }
+
+        it("rejects a path bot with --players 2, --mode pvp or a level with no Megaman") {
+            resolve(LaunchOptions(players = "2", bot = "path")).errors.single() shouldContain "remove --players 2"
+            resolve(LaunchOptions(bot = "path", mode = "pvp")).errors.single() shouldContain
+                "--bot plays only in coop"
+            resolve(LaunchOptions(level = "X6_INTRO", bot = "path")).errors[0] shouldContain "remove --bot"
         }
     }
 
