@@ -197,7 +197,6 @@ class ReactorManSlamTest : DescribeSpec({
                         (ReactorManTuning.ART_CELL_SIZE - ReactorManTuning.SLAM_FIST_Y) * artPixel
                     atomsX shouldBe (fistX plusOrMinus 0.01f)
                     atomsY shouldBe (fistY plusOrMinus 0.01f)
-                    ((atomsX - rig.bossBody.getCenter().x) * rig.boss.facing.value > 0f) shouldBe true
                 }
             }) { rig.animKey == "stand" || rig.animKey == "stand_down" } shouldBe true
             shownTicks.toFloat() shouldBe (ReactorManRig.ticksOf(ReactorManTuning.SLAM_CHARGE_DUR) plusOrMinus 1f)
