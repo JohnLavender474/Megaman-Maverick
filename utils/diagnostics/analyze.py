@@ -17,7 +17,7 @@ Output charts:
   NN_<path>_facets_smoothed.png        — the same, rolling average only
   NN_<path>_stacked.png                — children stacked, absolute ms
   NN_<path>_stacked_pct.png            — children stacked, % of parent
-  summary.txt                          — the numbers, at every depth
+  summary.txt                          — the numbers, at every depth, and the counters
 
 Usage:
   python analyze.py [FILE] [--output-dir DIR] [--smooth N]
@@ -56,6 +56,7 @@ import numpy as np
 _FRAME_HEADER = re.compile(r'=== Frame #(\d+) \(([0-9.]+)ms\) ===')
 _ENTRY_LINE   = re.compile(r'^( *)(.+?): ([0-9.]+)ms\s*$')
 _ITER_SUFFIX  = re.compile(r'\[\d+\]$')   # strips "[1]", "[12]", etc.
+_COUNTER_LINE = re.compile(r'^# (.+): (-?\d+)\s*$')
 
 
 # ---------------------------------------------------------------------------
@@ -80,6 +81,7 @@ class Frame:
     number: int
     total_ms: float
     roots: List[Entry] = field(default_factory=list)
+    counters: Dict[str, int] = field(default_factory=dict)
 
 
 # ---------------------------------------------------------------------------
@@ -107,6 +109,11 @@ def parse_file(path: str) -> List[Frame]:
                 continue
 
             if current is None:
+                continue
+
+            m = _COUNTER_LINE.match(line)
+            if m:
+                current.counters[m.group(1)] = int(m.group(2))
                 continue
 
             m = _ENTRY_LINE.match(line)
@@ -1060,6 +1067,25 @@ def build_summary(frames: List[Frame], order: List[Path],
     for root in sorted(roots, key=lambda p: path_stats[p]['mean'], reverse=True):
         _emit(root)
     lines.append('')
+
+    counter_names: List[str] = []
+    for frame in frames:
+        for name in frame.counters:
+            if name not in counter_names:
+                counter_names.append(name)
+    if counter_names:
+        lines.append('=== Counters (per frame, over the frames that have the counter) ===')
+        counter_col = max(len(n) for n in counter_names) + 2
+        for name in counter_names:
+            values = np.array([f.counters[name] for f in frames if name in f.counters], dtype=float)
+            lines.append(
+                f'  {name.ljust(counter_col)}'
+                f'mean {float(np.mean(values)):10.1f}  '
+                f'p50 {float(np.percentile(values, 50)):10.1f}  '
+                f'p95 {float(np.percentile(values, 95)):10.1f}  '
+                f'max {float(np.max(values)):10.0f}'
+            )
+        lines.append('')
 
     # ---- Section 2: Spike Frames ----
     spike_frames = sorted(

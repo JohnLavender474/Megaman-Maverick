@@ -16,6 +16,7 @@ to every task.
 | [`art.md`](art.md) | draw, fix, convert or credit art: sprites, tiles, backgrounds |
 | [`assets.md`](assets.md) | add or change frames, atlases or other asset files |
 | [`temp-files.md`](temp-files.md) | write working notes, a plan, a helper script, a generator or a draft |
+| [`docs.md`](docs.md) | write or change a package `README.md`, an `AGENTS.md` or another doc in the repo |
 | [`claude-web.md`](claude-web.md) | work in Claude on the web or mobile (no laptop): briefs, tools missing in the cloud |
 
 How Kotlin code looks and is shaped is in `docs/CODE_STYLE.md`.
@@ -26,5 +27,5 @@ The committed docs of a change are its ticket and its pull request (`tickets.md`
 ## Add a rule
 
 Put a new owner preference in the file of its topic, with the date and the branch or session where it came from.
-When no file fits, add a new file and a row in the table above, and in the table in the root `CLAUDE.md`. Each file
-starts with one line that says when to read it.
+When no file fits, add a new file and a row in the table above. Each file starts with one line that says when to
+read it.

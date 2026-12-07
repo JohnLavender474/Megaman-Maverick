@@ -1,14 +1,11 @@
 package com.megaman.maverick.game.pathfinding
 
-import com.maverick.game.engine.world.pathfinding.BodyCellsSnapshot
-import com.maverick.game.engine.world.IWorldBodies
-import com.maverick.game.engine.pathfinding.PathfinderResult
-import java.util.concurrent.atomic.AtomicInteger
-import com.badlogic.gdx.utils.Array
-import com.badlogic.gdx.Gdx
-import com.maverick.game.engine.pathfinding.IPathfinder
-import com.maverick.game.engine.pathfinding.IPathfinderFactory
+import com.maverick.game.engine.pathfinding.IPathStrategy
+import com.maverick.game.engine.pathfinding.IPathWriter
+import com.maverick.game.engine.pathfinding.PathMove
+import com.maverick.game.engine.pathfinding.PathResult
 import com.maverick.game.engine.pathfinding.PathfinderParams
+import com.maverick.game.engine.pathfinding.PathfinderResult
 import com.maverick.game.engine.pathfinding.heuristics.EuclideanHeuristic
 import com.maverick.game.engine.pathfinding.heuristics.IHeuristic
 import com.maverick.game.engine.world.pathfinding.WorldPathfinder
@@ -16,38 +13,17 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.entities.utils.DynamicBodyHeuristic
 import com.megaman.maverick.game.levels.LevelState
+import java.util.concurrent.Callable
 
-class MegaPathfinderFactory(
+class FlyerPathStrategy(
     private val levelState: LevelState,
-    private val worldBodies: IWorldBodies
-) : IPathfinderFactory {
+    private val pathServices: PathServices,
+    private val params: PathfinderParams
+) : IPathStrategy {
 
     private val defaultHeuristic = EuclideanHeuristic()
 
-    private val snapshots = Array<WorldSnapshot>()
-    private var snapshot: WorldSnapshot? = null
-    private var snapshotFrameId = -1L
-
-    private fun acquireSnapshot(): WorldSnapshot? {
-        if (levelState.worldContainer == null) return null
-        val frameId = Gdx.graphics.frameId
-        var current = snapshot
-        if (current == null || frameId != snapshotFrameId) {
-            current = freeSnapshot() ?: WorldSnapshot(BodyCellsSnapshot(ConstVals.PPM)).also { snapshots.add(it) }
-            current.cells.fill(worldBodies)
-            snapshot = current
-            snapshotFrameId = frameId
-        }
-        current.users.incrementAndGet()
-        return current
-    }
-
-    private fun freeSnapshot(): WorldSnapshot? {
-        for (i in 0 until snapshots.size) if (snapshots[i].users.get() == 0) return snapshots[i]
-        return null
-    }
-
-    override fun getPathfinder(params: PathfinderParams): IPathfinder {
+    override fun search(): Callable<IPathWriter> {
         val heuristic = params.getOrDefaultProperty(ConstKeys.HEURISTIC, defaultHeuristic, IHeuristic::class)
         val tiledMapResult = levelState.tiledMapLoadResult!!
         val start = params.startCoordinateSupplier()
@@ -70,8 +46,7 @@ class MegaPathfinderFactory(
             Boolean::class
         )
 
-        val snapshot = acquireSnapshot()
-        val cells = snapshot?.cells
+        val cells = pathServices.takeBodyCellsSnapshot()
         if (heuristic is DynamicBodyHeuristic) heuristic.cells = cells
 
         val pathfinder = WorldPathfinder(
@@ -88,23 +63,26 @@ class MegaPathfinderFactory(
             maxDistance = maxDistance,
             returnBestPathOnFailure = returnBestPathOnFailure
         )
-        return if (snapshot == null) pathfinder else SnapshotPathfinder(pathfinder, snapshot)
+        val targetColumn = target.x
+        val targetRow = target.y
+        return Callable<IPathWriter> { FlyerPathWriter(pathfinder.call(), targetColumn, targetRow) }
     }
 }
 
-private class WorldSnapshot(val cells: BodyCellsSnapshot) {
+private class FlyerPathWriter(
+    private val result: PathfinderResult,
+    private val targetColumn: Int,
+    private val targetRow: Int
+) : IPathWriter {
 
-    val users = AtomicInteger()
-}
-
-// TODO: a search that is cancelled before it starts, or that the executor rejects, never runs `call`, so its snapshot
-//  stays in use and the pool grows by one; the cached thread pool starts each task at once and the timeout is 500 ms,
-//  so this does not happen today (ticket #355)
-private class SnapshotPathfinder(private val pathfinder: IPathfinder, private val snapshot: WorldSnapshot) : IPathfinder {
-
-    override fun call(): PathfinderResult = try {
-        pathfinder.call()
-    } finally {
-        snapshot.users.decrementAndGet()
+    override fun writeTo(out: PathResult) {
+        out.goalColumn = targetColumn
+        out.goalRow = targetRow
+        val path = result.path
+        if (path == null || path.isEmpty) return
+        for (i in 0 until path.size) {
+            val cell = path[i]
+            out.addStep(cell.x, cell.y, if (i == path.size - 1) PathMove.NONE else PathMove.FLY)
+        }
     }
 }

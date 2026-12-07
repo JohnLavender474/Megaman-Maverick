@@ -59,8 +59,13 @@ Read this file before you commit, start or merge a branch, run Gradle or stop a 
 
 ## Branches
 
-The worktree rules are in the root `CLAUDE.md` ("Branches"). Merges are in `tickets.md` ("Merge").
+Merges are in `tickets.md` ("Merge").
 
+- **Worktrees.** The main checkout stays on `master`. Never switch branches in it (`git switch`,
+  `git checkout <branch>`). Every other branch, whatever its type, goes in its own worktree in
+  `.worktrees/<branch>/` (git-ignored): `git worktree add -b <branch> .worktrees/<branch> master`. `master` itself
+  never goes in a worktree: work that belongs on `master`, such as a merge or an ad-hoc change, is done in the main
+  checkout.
 - **Names.** A branch of an item has the item ID plus a letter (`001a`, `001b`, ...) and is named
   `mega-refactor-<id><letter>-<slug>`, for example `mega-refactor-001a-package-rename`. A fix cut from an item's
   parent branch is `mega-refactor-<id>-fix-<slug>`, with no letter, and merges back into the parent (owner,
