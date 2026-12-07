@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.entities.bosses.reactorman
 
+import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.pairTo
@@ -281,6 +282,32 @@ class ReactorManSlamTest : DescribeSpec({
             wave.body.physics.velocity shouldBe Vector2.Zero
             wave.body.fixtures[FixtureType.DAMAGER].first().isActive() shouldBe false
             val updatables = wave.getComponent(UpdatablesComponent::class)!!.updatables
+            repeat(DISSIPATE_TICKS) { updatables.values().forEach { it.update(STEP) } }
+            wave.existenceState.liveAfterUpdate shouldBe false
+        }
+
+        it("dissipates in place when it climbs out of the room top, then breaks") {
+            rig.services.levelState.currentRoomSupplier = {
+                RectangleMapObject(LEFT_WALL, FLOOR - T, RIGHT_WALL - LEFT_WALL, 6f * T)
+            }
+            val roomTop = FLOOR + 5f * T
+            val wave = spawnWave(RIGHT_WALL - 0.5f * T, 12f * T)
+            wave.hit(rightWall())
+            val updatables = wave.getComponent(UpdatablesComponent::class)!!.updatables
+            val damager = wave.body.fixtures[FixtureType.DAMAGER].first()
+
+            wave.body.setY(roomTop - 0.1f * T)
+            updatables.values().forEach { it.update(STEP) }
+            withClue("below the room top it climbs on") {
+                wave.body.physics.velocity.y shouldBe 12f * T
+                damager.isActive() shouldBe true
+            }
+
+            wave.body.setY(roomTop)
+            updatables.values().forEach { it.update(STEP) }
+            wave.existenceState.liveAfterUpdate shouldBe true
+            wave.body.physics.velocity shouldBe Vector2.Zero
+            damager.isActive() shouldBe false
             repeat(DISSIPATE_TICKS) { updatables.values().forEach { it.update(STEP) } }
             wave.existenceState.liveAfterUpdate shouldBe false
         }

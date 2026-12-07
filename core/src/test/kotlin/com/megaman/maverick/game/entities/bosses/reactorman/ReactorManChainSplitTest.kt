@@ -86,6 +86,21 @@ class ReactorManChainSplitTest : DescribeSpec({
             smallBalls().size shouldBe 0
         }
 
+        it("does not split the phase 1 throw that the hit ending phase 1 lands in; the throws after the flash split") {
+            rig.startFight()
+            rig.ticksUntil(3f) { rig.animKey == "charge" } shouldBe true
+            rig.toPhase2()
+            val ball = runToGroundThrow()
+            withClue("no split before the phase flash") {
+                rig.ticksUntil(15f, each = { smallBalls().size shouldBe 0 }) { rig.animKey == "phase_flash" } shouldBe true
+            }
+            ball.existenceState.liveAfterUpdate shouldBe true
+            withClue("the first phase 2 ground throw splits") {
+                rig.ticksUntil(15f) { smallBalls().isNotEmpty() } shouldBe true
+            }
+            smallBalls().size shouldBe ReactorManTuning.NORMAL.chainSplitCount
+        }
+
         it("does not split in phase 1") {
             rig.startFight()
             runToGroundThrow()
