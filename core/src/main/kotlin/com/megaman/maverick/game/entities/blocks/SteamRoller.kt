@@ -65,8 +65,12 @@ class SteamRoller(services: MegaServices) : MegaGameEntity(services), IBodyEntit
 
         private const val REVERSE_SPEED = 2f
 
-        private const val GRAVITY = -22.5f
-        private const val GROUND_GRAV = -1.5f
+        private const val GRAVITY = 22.5f
+        private const val GROUND_GRAV = 1.5f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAV,
+            air = GRAVITY
+        )
 
         private const val SMASH_AREA_WIDTH = 2.25f
         private const val SMASH_AREA_HEIGHT = 1f
@@ -270,10 +274,8 @@ class SteamRoller(services: MegaServices) : MegaGameEntity(services), IBodyEntit
         rightDamagerFixture.attachedToBody = false
         body.addFixture(rightDamagerFixture)
 
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
-            val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAV else GRAVITY
-            body.physics.gravity.y = gravity * ConstVals.PPM
-
             val canSideDoDamage = state == SteamRollerState.ROLL
             leftDamagerFixture.setActive(canSideDoDamage && isFacing(Facing.LEFT))
             rightDamagerFixture.setActive(canSideDoDamage && isFacing(Facing.RIGHT))

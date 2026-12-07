@@ -69,6 +69,10 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         const val DOME_RADIUS = 0.6f
 
         private const val GROUND_GRAVITY = 1.5f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAVITY,
+            air = GRAVITY
+        )
         private const val WIDTH = 1f
         private const val HEIGHT = 0.6f
         private const val SEAT_HEIGHT = 0.5f
@@ -295,15 +299,12 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         headFixture.drawingColor = Color.ORANGE
         body.addFixture(headFixture)
 
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
             body.physics.gravityOn = !(status == HelmetStatus.SEATED && owner != null)
             val solidToShots = !idle()
             body.fixtures.get(FixtureType.SHIELD).first().setActive(solidToShots)
             body.fixtures.get(FixtureType.BODY).first().setActive(solidToShots)
-            val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY
-            val gravityVec = GameObjectPools.fetch(Vector2::class)
-            GravityFrame.velocityToWorld(direction, 0f, -gravity * ConstVals.PPM, gravityVec)
-            body.physics.gravity.set(gravityVec)
         }
 
         addComponent(
