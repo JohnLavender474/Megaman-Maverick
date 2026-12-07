@@ -82,14 +82,26 @@ class CameraRoomExits(
     private var room: RectangleMapObject? = null
     private val blocks = Array<CameraEdgeBlock?>()
     private val bounds = GameRectangle()
+    private var active = false
+
+    fun exitSideOf(player: IPlayer): Direction? {
+        if (!active || room == null || room !== roomBounds.currentGameRoom || !live(player)) return null
+        for (i in 0 until count) {
+            val exit = exits[i]
+            if (!coveredByGate(exit) && isAt(player, exit)) return exit.side
+        }
+        return null
+    }
 
     override fun update(camera: Camera, delta: Float): Boolean {
         val current = roomBounds.currentGameRoom
         // TODO: a wrap room has no room transitions and no exit walls; revisit in item 111
         if (!enabled() || current == null || current.isWrapRoom() || liveCount() < 2) {
+            active = false
             removeBlocks()
             return false
         }
+        active = true
 
         if (current !== room) {
             removeBlocks()
@@ -107,6 +119,7 @@ class CameraRoomExits(
             if (everyoneAt(exit)) {
                 removeBlocks()
                 room = null
+                active = false
                 // TODO: a held player is not at the exit but also keeps its own height; this happens only with 3 or
                 //  more players (item 047, branch 047i)
                 roomBounds.transitionToRoom(camera, exit.next!!.name, exit.side, axisOnly = true)
@@ -123,6 +136,7 @@ class CameraRoomExits(
         removeBlocks()
         room = null
         count = 0
+        active = false
     }
 
     private fun live(player: IPlayer) = players.isLive(player) && !held(player)
@@ -134,18 +148,21 @@ class CameraRoomExits(
     }
 
     private fun everyoneAt(exit: SideExit): Boolean {
-        val tolerance = AT_EXIT_TOLERANCE * ConstVals.PPM
         players.forEach { player ->
-            if (!live(player)) return@forEach
-            val body = player.body.getBounds()
-            val reached = when (exit.side) {
-                Direction.RIGHT -> body.getMaxX() >= exit.edge - tolerance
-                else -> body.getX() <= exit.edge + tolerance
-            }
-            val centerY = player.body.getCenter().y
-            if (!reached || centerY < exit.low || centerY > exit.high) return false
+            if (live(player) && !isAt(player, exit)) return false
         }
         return true
+    }
+
+    private fun isAt(player: IPlayer, exit: SideExit): Boolean {
+        val tolerance = AT_EXIT_TOLERANCE * ConstVals.PPM
+        val body = player.body.getBounds()
+        val reached = when (exit.side) {
+            Direction.RIGHT -> body.getMaxX() >= exit.edge - tolerance
+            else -> body.getX() <= exit.edge + tolerance
+        }
+        val centerY = player.body.getCenter().y
+        return reached && centerY >= exit.low && centerY <= exit.high
     }
 
     // TODO: an exit that a gate covers gets no wall, so the gate keeps its own trigger, which any one player starts;

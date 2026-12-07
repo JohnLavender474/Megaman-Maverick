@@ -1,24 +1,22 @@
 package com.maverick.game.engine.pathfinding
 
-import com.badlogic.gdx.utils.OrderedMap
+import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.objects.ImmutableCollection
 import com.maverick.game.engine.diagnostics.RuntimeDiagnostics
 import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.systems.GameSystem
 
 abstract class AbstractPathfindingSystem(
-    private val factory: IPathfinderFactory,
-    protected val diagnostics: RuntimeDiagnostics? = null,
-    private val pathDebugConsumer: ((PathfinderResult) -> Unit)? = null
+    protected val diagnostics: RuntimeDiagnostics? = null
 ): GameSystem(PathfindingComponent::class) {
 
     companion object {
         const val TAG = "AbstractPathfindingSystem"
     }
 
-    private val entries = OrderedMap<PathfindingComponent, IPathfinder>()
+    private val searches = Array<PathSearch>()
 
-    protected abstract fun handleEntries(entries: OrderedMap<PathfindingComponent, IPathfinder>)
+    internal abstract fun handleSearches(searches: Array<PathSearch>)
 
     protected open fun shouldPerformPathfinding(component: PathfindingComponent) = true
 
@@ -27,16 +25,12 @@ abstract class AbstractPathfindingSystem(
 
         diagnostics?.beginEntry("AbstractPathfindingSystem")
 
-        entries.clear()
+        searches.clear()
         entities.forEach { entity ->
             try {
                 val component = entity.getComponent(PathfindingComponent::class) ?: return@forEach
 
-                val currentPath = component.currentPath
-                if (currentPath != null) {
-                    component.consumer(currentPath)
-                    pathDebugConsumer?.invoke(currentPath)
-                }
+                component.consumeCurrentPath()
 
                 val updateIntervalTimer = component.intervalTimer
                 updateIntervalTimer.update(delta)
@@ -46,15 +40,14 @@ abstract class AbstractPathfindingSystem(
                 if (!component.doUpdate()) return@forEach
                 if (!shouldPerformPathfinding(component)) return@forEach
 
-                val pathfinder = factory.getPathfinder(component.params)
-                entries.put(component, pathfinder)
+                searches.add(component.startSearch())
             } catch (e: Exception) {
                 throw Exception("Exception occurred while processing pathfinding for entity: $entity", e)
             }
         }
 
-        handleEntries(entries)
-        entries.clear()
+        handleSearches(searches)
+        searches.clear()
 
         diagnostics?.endEntry()
     }

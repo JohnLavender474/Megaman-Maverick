@@ -12,8 +12,7 @@ import com.megaman.maverick.game.world.body.getCenter
 import com.megaman.maverick.game.world.body.isSensing
 import kotlin.math.abs
 
-// TODO: add a BotBrain interface when a second brain exists (item 178d)
-class FollowBrain(private val players: MegaPlayers, private val clock: GameClock) {
+class FollowBrain(private val players: MegaPlayers, private val clock: GameClock) : BotBrain {
 
     companion object {
         // TODO: the delay counts render-frame time, so at a low frame rate the copy is coarser; a fixed tick comes
@@ -51,7 +50,10 @@ class FollowBrain(private val players: MegaPlayers, private val clock: GameClock
     private var assisting = false
     private var assistTime = 0f
 
-    fun held(leaderFrame: InputFrame, delta: Float): Long {
+    // TODO: the follow brain keeps its records and its assist state through a reset, as in 178a (item 178d)
+    override fun reset() {}
+
+    override fun held(leaderFrame: InputFrame, delta: Float): Long {
         if (clock.paused) return lastHeld
 
         val leader = players.get(LEADER)

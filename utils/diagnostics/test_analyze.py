@@ -52,6 +52,7 @@ TEMP = HERE / 'temp'
 
 PRIMARY = ASSETS / 'primary-diagnostics.txt'
 EDGE = ASSETS / 'edge-cases-diagnostics.txt'
+COUNTERS = ASSETS / 'counters-diagnostics.txt'
 NO_FRAMES = ASSETS / 'no-frames-diagnostics.txt'
 EMPTY = ASSETS / 'empty-diagnostics.txt'
 
@@ -130,6 +131,19 @@ def test_parse_edge_cases_tree_matches_expected():
     # tab, and _ENTRY_LINE's leading '( *)' does not consume tabs, so it parses
     # as a depth-0 root rather than a nested entry.
     _check(_render_tree(parse_file(str(EDGE))), 'parse_tree_edge.txt')
+
+
+def test_parse_counters_per_frame():
+    # Counter lines ('# name: value') belong to the frame above them and never
+    # become entries of the timing tree.
+    frames = parse_file(str(COUNTERS))
+    assert [f.counters for f in frames] == [
+        {'WorldSystem.queries': 10, 'WorldSystem.contacts': 4},
+        {'WorldSystem.queries': 20, 'WorldSystem.contacts': 6},
+        {'WorldSystem.queries': 30},
+    ]
+    assert [len(f.roots) for f in frames] == [1, 1, 1]
+    assert [len(f.roots[0].children) for f in frames] == [1, 1, 0]
 
 
 def test_parse_empty_and_no_frames_return_no_frames():
@@ -244,6 +258,14 @@ def test_build_summary_edge_matches_expected():
     frames = parse_file(str(EDGE))
     order, series = _timings_by_path(frames)
     _check(build_summary(frames, order, series), 'summary_edge.txt')
+
+
+def test_build_summary_counters_matches_expected():
+    # queries over 3 frames: 10, 20, 30 ⇒ mean 20.0, p95 29.0, max 30. contacts
+    # is absent in frame #2, so its stats are over 2 frames: 4, 6 ⇒ mean 5.0.
+    frames = parse_file(str(COUNTERS))
+    order, series = _timings_by_path(frames)
+    _check(build_summary(frames, order, series), 'summary_counters.txt')
 
 
 def test_build_summary_empty_returns_empty_string():
