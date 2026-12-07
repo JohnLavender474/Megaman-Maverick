@@ -29,8 +29,8 @@ class ScrollingStars(
     companion object {
         const val ROWS = 8
         const val COLS = 8
-        const val DUR = 10f
         const val WIDTH = 16f
+        const val DUR = WIDTH * ConstVals.PPM / 60f
         const val HEIGHT = 14f
     }
 }
