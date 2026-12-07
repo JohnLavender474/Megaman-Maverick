@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.entities.enemies
 
 import com.megaman.maverick.game.pathfinding.BlockCells
+import com.megaman.maverick.game.pathfinding.FlyerPathStrategy
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
@@ -255,7 +256,7 @@ class SubmarineJoe(services: MegaServices) : AbstractEnemy(services), IAnimatedE
             properties = props(ConstKeys.HEURISTIC pairTo DynamicBodyHeuristic())
         )
         val pathfindingComponent = PathfindingComponent(
-            params,
+            FlyerPathStrategy(services.levelState, services.pathServices, params),
             {
                 if (canMove) MegaPathfinderResultConsumer.consume(
                     result = it,
