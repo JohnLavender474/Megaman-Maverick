@@ -1,655 +1,676 @@
 Hazards1.png
-size: 944, 568
+size: 2042, 332
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
 AcidGoop/falling
   rotate: false
-  xy: 637, 0
+  xy: 619, 0
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 AcidGoop/falling_green
   rotate: false
-  xy: 733, 0
+  xy: 715, 0
   size: 48, 32
   orig: 48, 32
   offset: 0, 0
   index: -1
 AcidGoop/falling_old
   rotate: false
-  xy: 0, 108
+  xy: 748, 32
   size: 144, 48
   orig: 144, 48
   offset: 0, 0
   index: -1
 AcidGoop/landed
   rotate: false
-  xy: 36, 0
+  xy: 18, 0
   size: 96, 16
   orig: 96, 16
   offset: 0, 0
   index: -1
 AcidGoop/landed_green
   rotate: false
-  xy: 132, 0
+  xy: 114, 0
   size: 48, 16
   orig: 48, 16
   offset: 0, 0
   index: -1
 AcidGoop/landed_old
   rotate: false
-  xy: 256, 236
+  xy: 400, 96
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 Bolt
   rotate: false
-  xy: 781, 0
+  xy: 763, 0
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 CactusSpike
   rotate: false
-  xy: 845, 0
+  xy: 827, 0
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 CeilingCrusher/Bar
   rotate: false
-  xy: 877, 0
+  xy: 859, 0
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 CeilingCrusher/Crusher
   rotate: false
-  xy: 909, 0
+  xy: 891, 0
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 DeadlyLeaf
   rotate: false
-  xy: 0, 164
+  xy: 1292, 32
   size: 640, 64
   orig: 640, 64
   offset: 0, 0
   index: -1
 DiamondForger/forge
   rotate: false
-  xy: 640, 164
+  xy: 1932, 32
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 DiamondForger/start
   rotate: false
-  xy: 0, 32
+  xy: 923, 0
   size: 320, 32
   orig: 320, 32
   offset: 0, 0
   index: -1
 Electrocutie/Charge
   rotate: false
-  xy: 320, 32
+  xy: 1243, 0
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 Electrocutie/Move
   rotate: false
-  xy: 384, 32
+  xy: 1307, 0
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Electrocutie/Shock
   rotate: false
-  xy: 416, 32
+  xy: 1339, 0
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Flame
   rotate: false
-  xy: 180, 0
+  xy: 162, 0
   size: 64, 16
   orig: 64, 16
   offset: 0, 0
   index: -1
 Flame2
   rotate: false
-  xy: 244, 0
+  xy: 226, 0
   size: 48, 16
   orig: 48, 16
   offset: 0, 0
   index: -1
 Flame3/Still
   rotate: false
-  xy: 512, 64
+  xy: 320, 32
   size: 100, 33
   orig: 100, 33
   offset: 0, 0
   index: -1
 Flame3/Whoosh
   rotate: false
-  xy: 612, 64
+  xy: 420, 32
   size: 100, 33
   orig: 100, 33
   offset: 0, 0
   index: -1
 FlameColumn
   rotate: false
-  xy: 826, 332
+  xy: 1914, 96
   size: 96, 236
   orig: 96, 236
   offset: 0, 0
   index: -1
 FlameThrower/Blink
   rotate: false
-  xy: 448, 32
+  xy: 1371, 0
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 FlameThrower/Cool
   rotate: false
-  xy: 512, 32
+  xy: 1435, 0
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 FlameThrower/Hot
   rotate: false
-  xy: 544, 32
+  xy: 1467, 0
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 IceCubeMaker
   rotate: false
-  xy: 0, 236
+  xy: 144, 96
   size: 128, 80
   orig: 128, 80
   offset: 0, 0
   index: -1
 InfernoOven/cold
   rotate: false
-  xy: 304, 236
+  xy: 448, 96
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 InfernoOven/flame
   rotate: false
-  xy: 336, 236
+  xy: 480, 96
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
   index: -1
 InfernoOven/hot
   rotate: false
-  xy: 400, 236
+  xy: 544, 96
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
   index: -1
 InfernoOven/lab/cold
   rotate: false
-  xy: 464, 236
+  xy: 608, 96
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 InfernoOven/lab/flame
   rotate: false
-  xy: 496, 236
+  xy: 640, 96
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
   index: -1
 InfernoOven/lab/hot
   rotate: false
-  xy: 560, 236
+  xy: 704, 96
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
   index: -1
 InfernoOven/lab/warming_up
   rotate: false
-  xy: 624, 236
+  xy: 768, 96
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
   index: -1
 InfernoOven/warming_up
   rotate: false
-  xy: 688, 236
+  xy: 832, 96
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
   index: -1
 Laser/beam
   rotate: false
-  xy: 864, 164
+  xy: 128, 96
   size: 16, 72
   orig: 16, 72
   offset: 0, 0
   index: -1
 Laser/end
   rotate: false
-  xy: 704, 164
+  xy: 1996, 32
   size: 16, 64
   orig: 16, 64
   offset: 0, 0
   index: -1
 Laser/origin
   rotate: false
-  xy: 720, 164
+  xy: 2012, 32
   size: 16, 64
   orig: 16, 64
   offset: 0, 0
   index: -1
 LaserBeamer
   rotate: false
-  xy: 576, 32
+  xy: 1499, 0
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 LaserBeamer/wily/LaserBeamer
   rotate: false
-  xy: 608, 32
+  xy: 1531, 0
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Lava/Fall
   rotate: false
-  xy: 752, 236
+  xy: 896, 96
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 Lava/FallBlack
   rotate: false
-  xy: 784, 236
+  xy: 928, 96
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 Lava/Flow
   rotate: false
-  xy: 712, 64
+  xy: 520, 32
   size: 100, 33
   orig: 100, 33
   offset: 0, 0
   index: -1
 Lava/Flow1
   rotate: false
-  xy: 816, 236
+  xy: 960, 96
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 Lava/Flow2
   rotate: false
-  xy: 848, 236
+  xy: 992, 96
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 Lava/Flow3
   rotate: false
-  xy: 880, 236
+  xy: 1024, 96
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 Lava/TopFlow1
   rotate: false
-  xy: 912, 236
+  xy: 1056, 96
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 Lava/TopFlow2
   rotate: false
-  xy: 0, 332
+  xy: 1088, 96
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 Lava/TopFlow3
   rotate: false
-  xy: 32, 332
+  xy: 1120, 96
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 LavaBeam
   rotate: false
-  xy: 628, 332
+  xy: 1716, 96
   size: 150, 134
   orig: 150, 134
   offset: 0, 0
   index: -1
 LavaBeamer
   rotate: false
-  xy: 128, 236
+  xy: 272, 96
   size: 64, 88
   orig: 64, 88
   offset: 0, 0
   index: -1
 LavaBeamer/Off
   rotate: false
-  xy: 812, 64
+  xy: 620, 32
   size: 64, 44
   orig: 64, 44
   offset: 0, 0
   index: -1
 LavaBeamer/On
   rotate: false
-  xy: 876, 64
+  xy: 684, 32
   size: 64, 44
   orig: 64, 44
   offset: 0, 0
   index: -1
 LavaBeamer/SwitchingOn
   rotate: false
-  xy: 192, 236
+  xy: 336, 96
   size: 64, 88
   orig: 64, 88
   offset: 0, 0
   index: -1
 LavaDrop/Falling
   rotate: false
-  xy: 484, 0
+  xy: 466, 0
   size: 72, 24
   orig: 72, 24
   offset: 0, 0
   index: -1
 LavaDrop/Landed
   rotate: false
-  xy: 556, 0
+  xy: 538, 0
   size: 48, 24
   orig: 48, 24
   offset: 0, 0
   index: -1
 LavaRiver/fall
   rotate: false
-  xy: 64, 332
+  xy: 1152, 96
   size: 16, 96
   orig: 16, 96
   offset: 0, 0
   index: -1
 LavaRiver/fall_frozen
   rotate: false
-  xy: 640, 32
+  xy: 1563, 0
   size: 16, 32
   orig: 16, 32
   offset: 0, 0
   index: -1
 LavaRiver/fall_start
   rotate: false
-  xy: 144, 108
+  xy: 892, 32
   size: 16, 48
   orig: 16, 48
   offset: 0, 0
   index: -1
 LavaRiver/fall_start_frozen
   rotate: false
-  xy: 292, 0
+  xy: 274, 0
   size: 16, 16
   orig: 16, 16
   offset: 0, 0
   index: -1
 LavaRiver/inner
   rotate: false
-  xy: 160, 108
+  xy: 908, 32
   size: 32, 48
   orig: 32, 48
   offset: 0, 0
   index: -1
 LavaRiver/inner_frozen
   rotate: false
-  xy: 308, 0
+  xy: 290, 0
   size: 32, 16
   orig: 32, 16
   offset: 0, 0
   index: -1
 LavaRiver/top
   rotate: false
-  xy: 192, 108
+  xy: 940, 32
   size: 32, 48
   orig: 32, 48
   offset: 0, 0
   index: -1
 LavaRiver/top_frozen
   rotate: false
-  xy: 340, 0
+  xy: 322, 0
   size: 32, 16
   orig: 32, 16
   offset: 0, 0
   index: -1
 MagmaFlame
   rotate: false
-  xy: 656, 32
+  xy: 1579, 0
   size: 16, 32
   orig: 16, 32
   offset: 0, 0
   index: -1
 PipePuff
   rotate: false
-  xy: 80, 332
+  xy: 1168, 96
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
   index: -1
 PreciousCubeChute/bottom
   rotate: false
-  xy: 372, 0
+  xy: 354, 0
   size: 48, 16
   orig: 48, 16
   offset: 0, 0
   index: -1
 PreciousCubeChute/top
   rotate: false
-  xy: 420, 0
+  xy: 402, 0
   size: 48, 16
   orig: 48, 16
   offset: 0, 0
   index: -1
 PreciousSpike
   rotate: false
-  xy: 176, 332
+  xy: 1264, 96
   size: 64, 128
   orig: 64, 128
   offset: 0, 0
   index: -1
 SaucerRay
   rotate: false
-  xy: 778, 332
+  xy: 1866, 96
   size: 48, 192
   orig: 48, 192
   offset: 0, 0
   index: -1
 Saw/ring
   rotate: false
-  xy: 468, 0
+  xy: 450, 0
   size: 16, 16
   orig: 16, 16
   offset: 0, 0
   index: -1
 Saw/saw
   rotate: false
-  xy: 368, 332
+  xy: 1456, 96
   size: 260, 130
   orig: 260, 130
   offset: 0, 0
   index: -1
 SeaMine/blow
   rotate: false
-  xy: 672, 32
+  xy: 1595, 0
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 SeaMine/wait
   rotate: false
-  xy: 736, 32
+  xy: 1659, 0
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 Spike1
   rotate: false
-  xy: 604, 0
+  xy: 586, 0
   size: 33, 31
   orig: 33, 31
   offset: 0, 0
   index: -1
 Spike2
   rotate: false
-  xy: 832, 32
+  xy: 1755, 0
   size: 30, 32
   orig: 30, 32
   offset: 0, 0
   index: -1
 Spike3
   rotate: false
-  xy: 862, 32
+  xy: 1785, 0
   size: 33, 32
   orig: 33, 32
   offset: 0, 0
   index: -1
 Spike4
   rotate: false
-  xy: 895, 32
+  xy: 1818, 0
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Spike5
   rotate: false
-  xy: 0, 64
+  xy: 1850, 0
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Spike6
   rotate: false
-  xy: 32, 64
+  xy: 1882, 0
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Spike7
   rotate: false
-  xy: 64, 64
+  xy: 1914, 0
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SpikeBall/Chain
   rotate: false
-  xy: 0, 0
+  xy: 7, 0
   size: 4, 4
   orig: 4, 4
   offset: 0, 0
   index: -1
 SpikeBall/SpikeBall
   rotate: false
-  xy: 96, 64
+  xy: 1946, 0
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
-SpikeTeeth
+SpikeTooth/shard1
+  rotate: false
+  xy: 11, 0
+  size: 3, 4
+  orig: 3, 4
+  offset: 0, 0
+  index: -1
+SpikeTooth/shard2
+  rotate: false
+  xy: 0, 0
+  size: 4, 3
+  orig: 4, 3
+  offset: 0, 0
+  index: -1
+SpikeTooth/shard3
   rotate: false
   xy: 4, 0
-  size: 32, 8
-  orig: 32, 8
+  size: 3, 3
+  orig: 3, 3
+  offset: 0, 0
+  index: -1
+SpikeTooth/tooth
+  rotate: false
+  xy: 14, 0
+  size: 4, 8
+  orig: 4, 8
   offset: 0, 0
   index: -1
 SwingingAxe
   rotate: false
-  xy: 736, 164
+  xy: 0, 96
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 SwingingAxe_HandleEndCentered
   rotate: false
-  xy: 240, 332
+  xy: 1328, 96
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: -1
 SwingingAxe_UpsideDown
   rotate: false
-  xy: 800, 164
+  xy: 64, 96
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 UnderwaterFan/gray
   rotate: false
-  xy: 224, 108
+  xy: 972, 32
   size: 160, 56
   orig: 160, 56
   offset: 0, 0
   index: -1
 UnderwaterFan/green
   rotate: false
-  xy: 384, 108
+  xy: 1132, 32
   size: 160, 56
   orig: 160, 56
   offset: 0, 0
   index: -1
 WanaanLauncher/bust
   rotate: false
-  xy: 128, 64
+  xy: 1978, 0
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 WanaanLauncher/lab/bust
   rotate: false
-  xy: 192, 64
+  xy: 0, 32
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 WanaanLauncher/lab/launcher
   rotate: false
-  xy: 256, 64
+  xy: 64, 32
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 WanaanLauncher/launcher
   rotate: false
-  xy: 320, 64
+  xy: 128, 32
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 WanaanLauncher/wily/bust
   rotate: false
-  xy: 384, 64
+  xy: 192, 32
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 WanaanLauncher/wily/launcher
   rotate: false
-  xy: 448, 64
+  xy: 256, 32
   size: 64, 32
   orig: 64, 32
   offset: 0, 0

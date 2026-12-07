@@ -47,13 +47,16 @@ import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.IFreezableEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
-import com.megaman.maverick.game.entities.hazards.SpikeTeeth
+import com.megaman.maverick.game.entities.hazards.SpikeTooth
 import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
 import com.megaman.maverick.game.entities.utils.SpriteSkin
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.misc.FacingUtils
 import com.megaman.maverick.game.world.body.*
+import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.floor
 
 class SpikeCopter(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), IFreezableEntity,
     IAnimatedEntity, IFaceable {
@@ -70,6 +73,9 @@ class SpikeCopter(services: MegaServices) : AbstractEnemy(services, size = Size.
         private const val DROP_TEETH_DELAY = 1f
         private const val DROP_TEETH_DUR = 0.3f
         private const val DROP_DELAY = 0.25f
+
+        private const val TEETH_COUNT = 4
+        private const val DROP_LINE_SNAP_RANGE = 0.0625f
 
         private const val MAX_SPAWNED = 2
 
@@ -112,6 +118,11 @@ class SpikeCopter(services: MegaServices) : AbstractEnemy(services, size = Size.
     private val dropTeethTimer = Timer(DROP_TEETH_DUR)
     private val dropDelay = Timer(DROP_DELAY)
 
+    private var dropLineSet = false
+    private var dropLineX = 0f
+    private var dropLineDirection = Facing.RIGHT
+    private var flyingBackToDropLine = false
+
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
@@ -145,6 +156,8 @@ class SpikeCopter(services: MegaServices) : AbstractEnemy(services, size = Size.
         dropTeethDelay.reset()
         dropTeethTimer.reset()
         dropDelay.reset()
+        dropLineSet = false
+        flyingBackToDropLine = false
 
         frozen = false
     }
@@ -177,7 +190,7 @@ class SpikeCopter(services: MegaServices) : AbstractEnemy(services, size = Size.
                     }
 
                     dropTeethDelay.update(delta)
-                    if (dropTeethDelay.isFinished()) {
+                    if (dropTeethDelay.isFinished() && flyToDropLine()) {
                         state = SpikeCopterState.DROP_TEETH
                         dropTeethDelay.reset()
                         dropTeeth()
@@ -279,20 +292,49 @@ class SpikeCopter(services: MegaServices) : AbstractEnemy(services, size = Size.
         )
         .build()
 
+    private fun flyToDropLine(): Boolean {
+        val lineSpacing = SpikeTooth.WIDTH * ConstVals.PPM
+        val centerX = body.getCenter().x
+        if (!dropLineSet || (!flyingBackToDropLine && dropLineDirection != facing)) {
+            val linesFromOrigin = centerX / lineSpacing
+            dropLineX = (if (isFacing(Facing.RIGHT)) ceil(linesFromOrigin) else floor(linesFromOrigin)) * lineSpacing
+            dropLineDirection = facing
+            flyingBackToDropLine = false
+            dropLineSet = true
+        }
+        val distanceAhead = (dropLineX - centerX) * dropLineDirection.value
+        val crossed = distanceAhead <= 0f
+        if (abs(distanceAhead) <= DROP_LINE_SNAP_RANGE * ConstVals.PPM || (crossed && flyingBackToDropLine)) {
+            body.setX(dropLineX - body.getWidth() / 2f)
+            body.physics.velocity.x = 0f
+            dropLineSet = false
+            flyingBackToDropLine = false
+            return true
+        }
+        if (crossed) {
+            flyingBackToDropLine = true
+            dropLineDirection = dropLineDirection.opposite()
+        }
+        body.physics.velocity.x = VEL_X * ConstVals.PPM * dropLineDirection.value
+        return false
+    }
+
     private fun dropTeeth() {
-        val spawn = body.getPositionPoint(Position.BOTTOM_CENTER)
-
-        val impulse = GameObjectPools.fetch(Vector2::class).set(0f, DROP_TEETH_IMPULSE_Y).scl(ConstVals.PPM.toFloat())
-
-        val teeth = MegaEntityFactory.fetch(SpikeTeeth::class)!!
-        teeth.spawn(
-            props(
-                ConstKeys.OWNER pairTo this,
-                ConstKeys.POSITION pairTo spawn,
-                ConstKeys.IMPULSE pairTo impulse
+        val toothWidth = SpikeTooth.WIDTH * ConstVals.PPM
+        val centerX = body.getCenter().x
+        val top = body.getY()
+        for (index in 0 until TEETH_COUNT) {
+            val x = centerX + (index - (TEETH_COUNT - 1) / 2f) * toothWidth
+            val spawn = GameObjectPools.fetch(Vector2::class).set(x, top)
+            val impulse = GameObjectPools.fetch(Vector2::class).set(0f, DROP_TEETH_IMPULSE_Y * ConstVals.PPM)
+            MegaEntityFactory.fetch(SpikeTooth::class)!!.spawn(
+                props(
+                    ConstKeys.OWNER pairTo this,
+                    ConstKeys.POSITION pairTo spawn,
+                    ConstKeys.IMPULSE pairTo impulse
+                )
             )
-        )
-
+        }
         requestToPlaySound(SoundAsset.CHILL_SHOOT_SOUND, false)
     }
 

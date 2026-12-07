@@ -58,6 +58,7 @@ import com.badlogic.gdx.utils.ObjectSet
 import io.kotest.matchers.shouldBe
 import io.mockk.clearAllMocks
 import io.mockk.every
+import io.mockk.excludeRecords
 import io.mockk.mockk
 
 const val MET_PPM = ConstVals.PPM.toFloat()
@@ -85,7 +86,7 @@ class MetRig(cameraTiles: Float = 60f) {
             fixedStep = Performance.MEDIUM.fixedStep,
             worldContainerSupplier = { container },
             contactListener = ContactRuleDispatcher(megaContactRules(players, gravity, GameMode.SINGLE.rules) { _, _ -> false }),
-            collisionHandler = MegaCollisionHandler(),
+            collisionHandler = MegaCollisionHandler { container },
             contactFilter = MegaContactFilter()
         )
         val culler = object : GameEntityCuller {
@@ -104,8 +105,11 @@ class MetRig(cameraTiles: Float = 60f) {
         val texture = mockk<Texture>(relaxed = true)
         every { texture.width } returns 1024
         every { texture.height } returns 1024
+        excludeRecords { texture.width }
+        excludeRecords { texture.height }
         val atlas = mockk<TextureAtlas>()
         every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 64, 64)
+        every { atlas.findRegion(any(), any()) } returns AtlasRegion(texture, 0, 0, 64, 64)
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         MegaEntityFactory.init(services)
         player = MegamanX(services)

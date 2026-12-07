@@ -127,6 +127,7 @@ class MagmaWave(services: MegaServices) : AbstractProjectile(services), IAnimate
     override fun hitShield(shieldFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
         val entity = shieldFixture.getEntity()
         if (entity.isAny(LumberJoe::class, ShieldGuardBot::class)) return
+        if (shieldFixture.isProperty(ConstKeys.PASS_THROUGH, true)) return
         disintegrating = true
     }
 

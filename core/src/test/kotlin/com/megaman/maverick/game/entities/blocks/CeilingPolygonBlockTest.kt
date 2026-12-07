@@ -15,7 +15,9 @@ import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
+import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.state.MapObjectComponent
@@ -40,7 +42,8 @@ import io.mockk.mockk
 
 class CeilingPolygonBlockTest : DescribeSpec({
 
-    val handler = MegaCollisionHandler()
+    val container = SimpleGridWorldContainer(ConstVals.PPM)
+    val handler = MegaCollisionHandler { container }
     lateinit var block: CeilingPolygonBlock
     lateinit var dynamicBody: Body
     lateinit var headFixture: Fixture
