@@ -16,7 +16,8 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.decorations.BlockPieceColor
+import com.megaman.maverick.game.entities.decorations.FallingPiece
+import com.megaman.maverick.game.entities.decorations.FallingPieceDef
 import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.levels.LevelState
 import com.megaman.maverick.game.world.body.BodyLabel
@@ -59,6 +60,10 @@ class DrillableBlock(services: MegaServices) : Block(services), ISpritesEntity {
         private const val CRACK_SPRITE_KEY = "crack"
 
         private val tileRegionKeys = gdxArrayOf("$TAG/a", "$TAG/b")
+        private val CHUNKS = arrayOf(
+            "$TAG/chunk_large", "$TAG/chunk_medium", "$TAG/chunk_small", "$TAG/chunk_small", "$TAG/chunk_pebble",
+            "$TAG/chunk_pebble", "$TAG/chunk_grit", "$TAG/chunk_grit"
+        )
 
         private fun idOf(spawnProps: Properties) = spawnProps.get(ConstKeys.ID, Int::class)
             ?: throw IllegalArgumentException(
@@ -87,6 +92,7 @@ class DrillableBlock(services: MegaServices) : Block(services), ISpritesEntity {
                 ?: throw IllegalStateException("Region is null: $key in ${TextureAsset.PLATFORMS_1.source}")
         )
         for (kind in DrillableBlockCrackKind.entries) WallCrackArt.load(services, kind.regionKey)
+        FallingPiece.load(services, CHUNKS, TextureAsset.PLATFORMS_1)
         super.init()
         val component = SpritesComponent()
         val tileSprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, TILE_SPRITE_PRIORITY_VALUE))
@@ -147,7 +153,7 @@ class DrillableBlock(services: MegaServices) : Block(services), ISpritesEntity {
         GameLogger.debug(TAG, "endDrillBout(): broken, mapObjectId=$mapObjectId")
         if (!existenceState.liveAfterUpdate) return
         destroy()
-        BreakableBlock.breakApart(body.getCenter(), BlockPieceColor.BROWN)
+        FallingPiece.throwDebris(CHUNKS, body.getCenter(), services.random, FallingPieceDef.CHUNK)
         if (services.audio.isSoundPlaying(SoundAsset.THUMP_SOUND)) services.audio.stopSound(SoundAsset.THUMP_SOUND)
         services.audio.playSound(SoundAsset.THUMP_SOUND, loop = false)
     }

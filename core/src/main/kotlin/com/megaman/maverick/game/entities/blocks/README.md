@@ -21,8 +21,8 @@ flowchart LR
 - `CrackableBlock`: a wall of any size that only cracks. It keeps a `WallCracks` list in world coordinates and draws
   the cracks inside its bounds.
 - `DrillableBlock`: one tile. Each drill bout advances its crack one stage; after the bout of the last stage it breaks
-  (debris, no rubble) and stays gone for the level: `canSpawn` refuses a broken tile, so its spawner cannot bring it
-  back. It needs a map-object id. Its tile sprite is drawn by the entity, so the map paints no tile under it; the
+  (it throws its own chunks, `DrillableBlock/chunk_*`, no rubble) and stays gone for the level: `canSpawn` refuses a
+  broken tile, so its spawner cannot bring it back. It needs a map-object id. Its tile sprite is drawn by the entity, so the map paints no tile under it; the
   sprite is `DrillableBlock/a` where column + row is even and `DrillableBlock/b` where it is odd.
 - `WallCrack`: one crack (face, floor, side, stage, growth). `shownFrame()` is the frame of the growth strip shown now.
 - `WallCrackArt`: the growth strips, by region key. A `DrillableBlockCrackKind` names the strip of each crack role

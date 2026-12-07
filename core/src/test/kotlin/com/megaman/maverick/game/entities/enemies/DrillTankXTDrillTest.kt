@@ -91,6 +91,11 @@ private const val HOUSING_ART_HEIGHT = 11
 private const val HOUSING_FRAMES = 7
 private const val RIGHT_WALL_ID = 11
 private const val SEE_THROUGH_MAX_DEPTH = 16
+private val DRILLABLE_CHUNKS = listOf(
+    "DrillableBlock/chunk_large", "DrillableBlock/chunk_medium", "DrillableBlock/chunk_small",
+    "DrillableBlock/chunk_small", "DrillableBlock/chunk_pebble", "DrillableBlock/chunk_pebble",
+    "DrillableBlock/chunk_grit", "DrillableBlock/chunk_grit"
+)
 
 private class DrillDeltaSequence(val name: String, val deltas: FloatArray) {
     val maxDelta = deltas.max()
@@ -835,7 +840,13 @@ class DrillTankXTDrillTest : DescribeSpec({
                         damageOf(-1, 2).broken.shouldBeFalse()
                     }
                 }
-                MegaGameEntities.getOfTag(FallingPiece.TAG).size shouldBeGreaterThan 0
+                val pieces = MegaGameEntities.getOfTag(FallingPiece.TAG)
+                pieces.size shouldBe 2 * DRILLABLE_CHUNKS.size
+                val keys = HashMap<String, Int>()
+                for (piece in pieces) keys.merge((piece as FallingPiece).key, 1, Int::plus)
+                val expected = HashMap<String, Int>()
+                for (key in DRILLABLE_CHUNKS) expected.merge(key, 2, Int::plus)
+                keys shouldBe expected
             }
 
             it("tunnel on: the tank drills the next column after it breaks one (${sequence.name})") {
