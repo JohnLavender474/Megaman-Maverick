@@ -375,7 +375,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                                 return@update
                             }
 
-                            if (healthPhase == 2) updateGigaFlight(delta) else body.physics.velocity.setZero()
+                            if (usesPhase2Moves()) updateGigaFlight(delta) else body.physics.velocity.setZero()
 
                             val delay = otherTimers[GIGA_DELAY_BETWEEN_BEAMS_KEY]
                             delay.update(delta)
@@ -652,7 +652,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             isPhase2Move(ReactorManPhase2Move.MELTDOWN_SLAM)
         }
         .transition(ReactorManState.STAND, ReactorManState.STAND_THROW_TWO) {
-            healthPhase == 1 && shouldPerformStandTwoThrow()
+            !usesPhase2Moves() && shouldPerformStandTwoThrow()
         }
         .transition(ReactorManState.STAND, ReactorManState.STAND_THROW) { true }
         // run
@@ -691,7 +691,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             else -> {}
         }
 
-        if (previous == ReactorManState.STAND && healthPhase == 2) when (current) {
+        if (previous == ReactorManState.STAND && usesPhase2Moves()) when (current) {
             ReactorManState.STAND_THROW -> lastPhase2Move = ReactorManPhase2Move.CHAIN_THROW
             ReactorManState.CORE_ORBIT -> lastPhase2Move = ReactorManPhase2Move.CORE_ORBIT
             ReactorManState.SLAM_CROUCH -> lastPhase2Move = ReactorManPhase2Move.MELTDOWN_SLAM
@@ -871,11 +871,15 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
     }
 
     private fun isPhase2Move(move: ReactorManPhase2Move): Boolean {
-        if (healthPhase != 2) return false
+        if (!usesPhase2Moves()) return false
         val picked = phase2Move ?: ReactorManMovePool.pick(services.random, lastPhase2Move)
         phase2Move = picked
         return picked == move
     }
+
+    // healthPhase turns 2 on the hit that ends phase 1, which can land in the middle of a phase 1 move; the phase flash
+    // waits for the next STAND. Phase 2 behavior starts with the flash, so a phase 1 move never ends as a phase 2 one.
+    private fun usesPhase2Moves() = healthPhase == 2 && !phaseFlashPending
 
     private fun shouldPerformStandTwoThrow() = standCycles > 0 && standCycles % 2 == 0
 
@@ -977,7 +981,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         projectile.active = true
         requestToPlaySound(SoundAsset.REACTOR_THROW_SOUND, false)
 
-        if (healthPhase == 2 && currentState == ReactorManState.STAND_THROW) {
+        if (usesPhase2Moves() && currentState == ReactorManState.STAND_THROW) {
             val tuning = ReactorManTuning.of(services.gameState.hardMode)
             projectile.armChainSplit(
                 ReactorManTuning.CHAIN_SPLIT_DELAY,
