@@ -66,7 +66,8 @@ generated JAR, you need Java 17+ on your local machine. Gradle runs on JDK 17 or
       ./run-game-alpha.sh
       ```
       The other run scripts are `./run-game-debug.sh` (debug text, debug window and diagnostics),
-      `./run-game-test.sh` (starts the test level) and `./run-game-test-coop.sh` (2 players). The scripts pass extra
+      `./run-game-test.sh` (starts the test level), `./run-game-test-coop.sh` (2 players) and `./run-game-record.sh`
+      (an exact 2x window of 1024x896 with `--pixelPerfect`, fixed 60 fps, for OBS recording). The scripts pass extra
       arguments to the game, for example `./run-game-alpha.sh --level DESERT_MAN`.
    2. Windows (will have to pass program args if you want to change any settings):
       ```bash
