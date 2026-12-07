@@ -3,7 +3,7 @@ package com.maverick.game.engine.world.container
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.LongMap
-import com.badlogic.gdx.utils.ObjectSet
+import com.badlogic.gdx.utils.ObjectIntMap
 import com.badlogic.gdx.utils.OrderedSet
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.shapes.MinsAndMaxes
@@ -23,8 +23,10 @@ class SimpleGridWorldContainer(
     private val reusableGameRect = GameRectangle()
     private val reusableMnMs = MinsAndMaxes()
 
-    private val tempBodySet = ObjectSet<IBody>()
-    private val tempFixtureSet = ObjectSet<IFixture>()
+    private val bodyStamps = ObjectIntMap<IBody>()
+    private val fixtureStamps = ObjectIntMap<IFixture>()
+    private var bodyStamp = 0
+    private var fixtureStamp = 0
 
     private val bodyCellPool = Array<OrderedSet<IBody>>()
     private val fixtureCellPool = Array<OrderedSet<IFixture>>()
@@ -96,14 +98,14 @@ class SimpleGridWorldContainer(
         maxY: Int,
         action: (IBody, IWorldContainer) -> Boolean
     ): Boolean {
-        tempBodySet.clear()
+        val stamp = ++bodyStamp
         for (column in minX..maxX) for (row in minY..maxY) {
             val bodies = bodyMap.get(packKey(column, row))?.orderedItems() ?: continue
             for (i in 0 until bodies.size) {
                 val body = bodies[i]
-                if (tempBodySet.contains(body)) continue
+                if (bodyStamps.get(body, 0) == stamp) continue
                 if (!action(body, this)) return false
-                tempBodySet.add(body)
+                bodyStamps.put(body, stamp)
             }
         }
         return true
@@ -122,20 +124,25 @@ class SimpleGridWorldContainer(
         maxY: Int,
         action: (IFixture, IWorldContainer) -> Boolean
     ): Boolean {
-        tempFixtureSet.clear()
+        val stamp = ++fixtureStamp
         for (column in minX..maxX) for (row in minY..maxY) {
             val fixtures = fixtureMap.get(packKey(column, row))?.orderedItems() ?: continue
             for (i in 0 until fixtures.size) {
                 val fixture = fixtures[i]
-                if (tempFixtureSet.contains(fixture)) continue
+                if (fixtureStamps.get(fixture, 0) == stamp) continue
                 if (!action(fixture, this)) return false
-                tempFixtureSet.add(fixture)
+                fixtureStamps.put(fixture, stamp)
             }
         }
         return true
     }
 
     override fun clear() {
+        bodyStamps.clear()
+        fixtureStamps.clear()
+        bodyStamp = 0
+        fixtureStamp = 0
+
         bodyMap.forEach {
             it.value.clear()
             bodyCellPool.add(it.value)

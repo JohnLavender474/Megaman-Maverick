@@ -33,7 +33,7 @@ owner reads in the Claude app. When in doubt, ask once.
    result with `gh api repos/<owner>/<repo>/commits/<sha>/check-runs`; do not write a polling loop (`git.md`). A check that did not run is listed as not
    run, never as passed.
 7. **Repo setup.** `add_repo` with `access: "push"`, then a shallow clone (`git clone --depth 1`) into
-   `/home/claude/megaman-maverick`, then `register_repo_root`. The rules of the root `CLAUDE.md` hold: the main
+   `/home/claude/megaman-maverick`, then `register_repo_root`. The worktree rules of `git.md` hold: the main
    checkout stays on `master` and each branch gets a worktree in `.worktrees/`. A shallow clone needs a bounded fetch
    (`git fetch --depth=50 origin master`) before a push to `master`, and a rebase of local commits onto it when
    `master` moved. A docs change on `master` is committed and pushed after the owner asked for the change.

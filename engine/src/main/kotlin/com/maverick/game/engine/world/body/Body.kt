@@ -137,7 +137,11 @@ class Body(
     }
 
     override fun forEachFixture(action: (IFixture) -> Unit): Body {
-        fixtures.values().forEach { set -> set.forEach { fixture -> action.invoke(fixture) } }
+        val types = fixtures.orderedKeys()
+        for (i in 0 until types.size) {
+            val items = fixtures[types[i]].orderedItems()
+            for (j in 0 until items.size) action.invoke(items[j])
+        }
         return this
     }
 

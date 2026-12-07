@@ -74,6 +74,8 @@ class Fireball(services: MegaServices) : AbstractProjectile(services), IAnimated
         private val regions = ObjectMap<String, TextureRegion>()
     }
 
+    override val explodesOnDeathFixture = true
+
     private val burstCullTimer = Timer()
     private var burstDirection: Direction? = null
 
