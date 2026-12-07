@@ -25,6 +25,7 @@ import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Position
 import com.maverick.game.engine.common.extensions.gdxArrayOf
+import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.interfaces.Initializable
 import com.maverick.game.engine.common.interfaces.Resettable
@@ -60,6 +61,7 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.assets.MusicAsset
+import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.drawables.backgrounds.Background
 import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
@@ -210,6 +212,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
     private lateinit var respawn: RespawnRoutine
 
     private lateinit var bossSpawnEventHandler: BossSpawnEventHandler
+    private lateinit var gravityTurnFlash: GravityTurnFlash
 
     internal val fights = FightDirector()
 
@@ -297,6 +300,10 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
             RespawnContext(game, deathFade, beamIn, resetLevel = { resetLevelForRespawn() }, levelMusic = { music })
         )
         bossSpawnEventHandler = BossSpawnEventHandler(game)
+        gravityTurnFlash = GravityTurnFlash(
+            game.cameraRotation,
+            game.assets.getTextureRegion(TextureAsset.COLORS.source, ConstKeys.WHITE)
+        )
 
         playerStatsHandler = PlayerStatsHandler(game, levelStateHandler)
         playerStatsHandler.init()
@@ -846,15 +853,33 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
 
             EventType.START_GAME_CAM_ROTATION -> {
                 val direction = event.getProperty(ConstKeys.DIRECTION, Direction::class)!!
-                game.cameraRotation.start(direction, ConstVals.GAME_CAM_ROTATE_TIME)
+                if (!respawn.finished) {
+                    snapGameCameraTurn(direction)
+                    return
+                }
+                game.cameraRotation.start(
+                    direction,
+                    time = ConstVals.GAME_CAM_ROTATE_TIME,
+                    holdBefore = ConstVals.GRAVITY_TURN_HOLD_BEFORE,
+                    holdAfter = ConstVals.GRAVITY_TURN_FADE_OUT
+                )
                 backgrounds.forEach { background ->
                     background.startRotation(
                         direction,
-                        ConstVals.GAME_CAM_ROTATE_TIME
+                        time = ConstVals.GAME_CAM_ROTATE_TIME,
+                        holdBefore = ConstVals.GRAVITY_TURN_HOLD_BEFORE,
+                        holdAfter = ConstVals.GRAVITY_TURN_FADE_OUT
                     )
                 }
             }
         }
+    }
+
+    private fun snapGameCameraTurn(direction: Direction) {
+        game.cameraRotation.snap(direction)
+        game.cameraController.applyOrientation()
+        backgrounds.forEach { background -> background.immediateRotation(direction) }
+        game.cameraRotation.onFinished?.invoke()
     }
 
     override fun render(delta: Float) {
@@ -973,6 +998,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         }
 
         val foregroundSprites = drawables.get(DrawingSection.FOREGROUND)
+        gravityTurnFlash.addTo(foregroundSprites, gameCamera)
         while (!foregroundSprites.isEmpty()) {
             val foregroundSprite = foregroundSprites.poll()!!
             foregroundSprite.draw(drawer)
