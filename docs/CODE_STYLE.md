@@ -114,6 +114,17 @@ them.
   // not: private fun isHardMode() = services.gameState.getDifficultyMode() == DifficultyMode.HARD
   ```
 
+- **Call a hook at each use; do not keep its result** (owner, 2026-12-07, PR #503). A parameter or field of a
+  function type that gives a value (a hook, such as `drawsOnWholeUnits: () -> Boolean`) is called again at each
+  place that needs the value, also inside a loop. Do not store its result in a local or a field for later uses: the
+  value can change between uses, and the hook is the single source of it.
+
+  ```kotlin
+  private fun drawOffsetFor(position: Float, offset: Float) =
+      if (drawsOnWholeUnits()) MathUtils.round(position + offset) - position else offset
+  // not: val onWholeUnits = drawsOnWholeUnits() at the top of process(), then passed down
+  ```
+
 - **Search for a shared helper before you write a private one.** When the same check or formula is in more than one
   class (a difficulty check, a stepped ratio), use the shared helper, or add one in a shared place and tell the owner
   about the old copies. Do not add one more private copy.
