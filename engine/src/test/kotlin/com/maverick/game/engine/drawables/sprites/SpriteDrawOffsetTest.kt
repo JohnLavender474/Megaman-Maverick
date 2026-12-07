@@ -11,6 +11,7 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
@@ -169,6 +170,50 @@ class SpriteDrawOffsetTest : DescribeSpec({
             attached = false
             engine.update(1f)
             gameSprite.drawOffsetX shouldBe 1f
+        }
+    }
+
+    describe("SpritesSystem draw on whole units") {
+        val offsets = object : IDrawOffsets {
+            override fun getDrawOffset(body: com.maverick.game.engine.world.body.IBody, out: Vector2) =
+                out.set(1.5f, 2f)
+        }
+
+        fun spawn(onWholeUnits: () -> Boolean): Pair<GameEngine, GameSprite> {
+            val gameSprite = GameSprite().apply { setPosition(10.3f, 20.6f) }
+            val entity = MockGameEntity()
+            entity.addComponent(SpritesComponent(OrderedMap<Any, GameSprite>().apply { put("s", gameSprite) }))
+            entity.addComponent(BodyComponent(Body(BodyType.DYNAMIC)))
+            val system = SpritesSystem({}, drawOffsets = offsets, drawsOnWholeUnits = onWholeUnits).apply { on = true }
+            val engine = GameEngine().apply {
+                systems.add(system)
+                spawn(entity)
+                update(1f)
+            }
+            return engine to gameSprite
+        }
+
+        it("draws the sprite at the nearest whole unit") {
+            val (_, gameSprite) = spawn { true }
+            gameSprite.x + gameSprite.drawOffsetX shouldBe (12f plusOrMinus 0.0001f)
+            gameSprite.y + gameSprite.drawOffsetY shouldBe (23f plusOrMinus 0.0001f)
+            gameSprite.x shouldBe 10.3f
+            gameSprite.y shouldBe 20.6f
+        }
+
+        it("keeps the exact offset when off") {
+            val (_, gameSprite) = spawn { false }
+            gameSprite.drawOffsetX shouldBe 1.5f
+            gameSprite.drawOffsetY shouldBe 2f
+        }
+
+        it("reads the setting again each frame") {
+            var onWholeUnits = true
+            val (engine, gameSprite) = spawn { onWholeUnits }
+            gameSprite.x + gameSprite.drawOffsetX shouldBe (12f plusOrMinus 0.0001f)
+            onWholeUnits = false
+            engine.update(1f)
+            gameSprite.drawOffsetX shouldBe 1.5f
         }
     }
 })
