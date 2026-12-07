@@ -172,10 +172,22 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
 
     private fun translateAwayFromFloor(distance: Float) {
         when (direction) {
-            Direction.UP -> body.translate(0f, distance)
-            Direction.DOWN -> body.translate(0f, -distance)
-            Direction.LEFT -> body.translate(-distance, 0f)
-            Direction.RIGHT -> body.translate(distance, 0f)
+            Direction.UP -> body.translate(
+                x = 0f,
+                y = distance
+            )
+            Direction.DOWN -> body.translate(
+                x = 0f,
+                y = -distance
+            )
+            Direction.LEFT -> body.translate(
+                x = -distance,
+                y = 0f
+            )
+            Direction.RIGHT -> body.translate(
+                x = distance,
+                y = 0f
+            )
         }
     }
 

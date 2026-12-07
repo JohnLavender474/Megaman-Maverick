@@ -47,13 +47,21 @@ class KoopaGravityTest : DescribeSpec({
         MegaEntityFactory.init(services)
         val player = TestBodyPlayer(services)
         players.register(PlayerSlot(0), player)
-        engine.spawn(player, props()) shouldBe true
+        engine.spawn(
+            entity = player,
+            spawnProps = props()
+        ) shouldBe true
         val koopa = make(services)
         engine.spawn(
-            koopa,
-            props(
+            entity = koopa,
+            spawnProps = props(
                 ConstKeys.ID pairTo 1,
-                ConstKeys.BOUNDS pairTo GameRectangle(64f, 0f, 32f, 32f)
+                ConstKeys.BOUNDS pairTo GameRectangle(
+                    x = 64f,
+                    y = 0f,
+                    width = 32f,
+                    height = 32f
+                )
             )
         ) shouldBe true
         return koopa

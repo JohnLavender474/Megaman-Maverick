@@ -9,7 +9,7 @@ import com.megaman.maverick.game.entities.utils.GravityFrame
  * pointing away from `body.direction`. Holds no state per body, so an entity class shares one instance. Put it in
  * `preProcess` under `ConstKeys.GRAVITY`, before each lambda that reads or overwrites the gravity.
  */
-class StandardGravity(val ground: Float, val air: Float) : (Body) -> Unit {
+class StandardGravity(private val ground: Float, private val air: Float) : (Body) -> Unit {
 
     override fun invoke(body: Body) {
         val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) ground else air

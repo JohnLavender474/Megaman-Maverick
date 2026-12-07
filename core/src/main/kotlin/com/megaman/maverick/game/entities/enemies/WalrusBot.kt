@@ -62,11 +62,11 @@ class WalrusBot(services: MegaServices) : AbstractEnemy(services, size = Size.ME
         private const val JET_IMPULSE = 15f
         private const val SLIDE_MIN_VEL = 0.2f
         private const val VEL_CLAMP = 10f
-        private const val GRAVITY = -22.5f
+        private const val GRAVITY = 22.5f
         private const val GROUND_GRAVITY = 0.15f
         private val STANDARD_GRAVITY = StandardGravity(
             ground = GROUND_GRAVITY,
-            air = -GRAVITY
+            air = GRAVITY
         )
         private const val SNOWBALL_X = 8f
         private const val SNOWBALL_Y = 5f
@@ -109,7 +109,7 @@ class WalrusBot(services: MegaServices) : AbstractEnemy(services, size = Size.ME
         val snowball = EntityFactories.fetch(EntityType.PROJECTILE, ProjectilesFactory.SNOWBALL)!!
         val spawn = body.getCenter().add(0.5f * ConstVals.PPM * facing.value, 0.375f * ConstVals.PPM)
         val trajectory = Vector2(SNOWBALL_X * ConstVals.PPM * facing.value, SNOWBALL_Y * ConstVals.PPM)
-        val gravity = Vector2(0f, GRAVITY * ConstVals.PPM)
+        val gravity = Vector2(0f, -GRAVITY * ConstVals.PPM)
         snowball.spawn(
             props(
                 ConstKeys.POSITION pairTo spawn,
