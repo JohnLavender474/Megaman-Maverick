@@ -333,10 +333,10 @@
   <object id="898" name="PreciousFarBand5" x="0" y="352" width="512" height="448">
    <properties>
     <property name="atlas" value="Backgrounds12.txt"/>
-    <property name="columns" type="int" value="6"/>
+    <property name="columns" type="int" value="3"/>
     <property name="offset_x" type="float" value="-0.8"/>
     <property name="offset_y" type="float" value="-82"/>
-    <property name="parallax_x" type="float" value="0.3125"/>
+    <property name="parallax_x" type="float" value="0.1"/>
     <property name="parallax_y" type="float" value="1"/>
     <property name="priority" type="int" value="0"/>
     <property name="region" value="PreciousWoman/FarBand5"/>
@@ -346,10 +346,10 @@
   <object id="899" name="PreciousFarBand4" x="0" y="800" width="512" height="448">
    <properties>
     <property name="atlas" value="Backgrounds12.txt"/>
-    <property name="columns" type="int" value="6"/>
+    <property name="columns" type="int" value="3"/>
     <property name="offset_x" type="float" value="-0.8"/>
     <property name="offset_y" type="float" value="-68"/>
-    <property name="parallax_x" type="float" value="0.3125"/>
+    <property name="parallax_x" type="float" value="0.1"/>
     <property name="parallax_y" type="float" value="1"/>
     <property name="priority" type="int" value="0"/>
     <property name="region" value="PreciousWoman/FarBand4"/>
@@ -359,10 +359,10 @@
   <object id="900" name="PreciousFarBand3" x="0" y="1248" width="512" height="448">
    <properties>
     <property name="atlas" value="Backgrounds12.txt"/>
-    <property name="columns" type="int" value="6"/>
+    <property name="columns" type="int" value="3"/>
     <property name="offset_x" type="float" value="-0.8"/>
     <property name="offset_y" type="float" value="-54"/>
-    <property name="parallax_x" type="float" value="0.3125"/>
+    <property name="parallax_x" type="float" value="0.1"/>
     <property name="parallax_y" type="float" value="1"/>
     <property name="priority" type="int" value="0"/>
     <property name="region" value="PreciousWoman/FarBand3"/>
@@ -372,10 +372,10 @@
   <object id="901" name="PreciousFarBand2" x="0" y="1696" width="512" height="448">
    <properties>
     <property name="atlas" value="Backgrounds12.txt"/>
-    <property name="columns" type="int" value="6"/>
+    <property name="columns" type="int" value="3"/>
     <property name="offset_x" type="float" value="-0.8"/>
     <property name="offset_y" type="float" value="-40"/>
-    <property name="parallax_x" type="float" value="0.3125"/>
+    <property name="parallax_x" type="float" value="0.1"/>
     <property name="parallax_y" type="float" value="1"/>
     <property name="priority" type="int" value="0"/>
     <property name="region" value="PreciousWoman/FarBand2"/>
@@ -385,10 +385,10 @@
   <object id="902" name="PreciousFarBand1" x="0" y="2144" width="512" height="448">
    <properties>
     <property name="atlas" value="Backgrounds12.txt"/>
-    <property name="columns" type="int" value="6"/>
+    <property name="columns" type="int" value="3"/>
     <property name="offset_x" type="float" value="-0.8"/>
     <property name="offset_y" type="float" value="-26"/>
-    <property name="parallax_x" type="float" value="0.3125"/>
+    <property name="parallax_x" type="float" value="0.1"/>
     <property name="parallax_y" type="float" value="1"/>
     <property name="priority" type="int" value="0"/>
     <property name="region" value="PreciousWoman/FarBand1"/>
@@ -398,10 +398,10 @@
   <object id="903" name="PreciousFarLake" x="0" y="2592" width="512" height="448">
    <properties>
     <property name="atlas" value="Backgrounds12.txt"/>
-    <property name="columns" type="int" value="6"/>
+    <property name="columns" type="int" value="3"/>
     <property name="offset_x" type="float" value="-0.8"/>
     <property name="offset_y" type="float" value="-12"/>
-    <property name="parallax_x" type="float" value="0.3125"/>
+    <property name="parallax_x" type="float" value="0.1"/>
     <property name="parallax_y" type="float" value="1"/>
     <property name="priority" type="int" value="0"/>
     <property name="region" value="PreciousWoman/FarLake"/>
@@ -413,11 +413,11 @@
     <property name="animation_columns" type="int" value="3"/>
     <property name="animation_rows" type="int" value="2"/>
     <property name="atlas" value="Backgrounds13.txt"/>
-    <property name="columns" type="int" value="7"/>
+    <property name="columns" type="int" value="3"/>
     <property name="duration" type="float" value="0.3"/>
     <property name="offset_x" type="float" value="-1.2"/>
     <property name="offset_y" type="float" value="5"/>
-    <property name="parallax_x" type="float" value="0.375"/>
+    <property name="parallax_x" type="float" value="0.15"/>
     <property name="parallax_y" type="float" value="1"/>
     <property name="priority" type="int" value="1"/>
     <property name="region" value="PreciousWoman/HazeMotes"/>
@@ -427,10 +427,10 @@
   <object id="905" name="PreciousMidCliffs" x="0" y="2752" width="512" height="448">
    <properties>
     <property name="atlas" value="Backgrounds12.txt"/>
-    <property name="columns" type="int" value="8"/>
+    <property name="columns" type="int" value="4"/>
     <property name="offset_x" type="float" value="-2"/>
     <property name="offset_y" type="float" value="4.75"/>
-    <property name="parallax_x" type="float" value="0.5"/>
+    <property name="parallax_x" type="float" value="0.25"/>
     <property name="parallax_y" type="float" value="0.25"/>
     <property name="priority" type="int" value="2"/>
     <property name="region" value="PreciousWoman/MidCliffs"/>
@@ -440,10 +440,10 @@
   <object id="906" name="PreciousNearCliffs" x="0" y="2752" width="512" height="448">
    <properties>
     <property name="atlas" value="Backgrounds12.txt"/>
-    <property name="columns" type="int" value="10"/>
+    <property name="columns" type="int" value="7"/>
     <property name="offset_x" type="float" value="-4"/>
     <property name="offset_y" type="float" value="9.5"/>
-    <property name="parallax_x" type="float" value="0.625"/>
+    <property name="parallax_x" type="float" value="0.5"/>
     <property name="parallax_y" type="float" value="0.5"/>
     <property name="priority" type="int" value="3"/>
     <property name="region" value="PreciousWoman/NearCliffs"/>

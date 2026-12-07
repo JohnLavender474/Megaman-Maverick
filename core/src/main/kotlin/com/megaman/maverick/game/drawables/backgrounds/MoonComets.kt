@@ -21,8 +21,8 @@ class MoonComets(game: MegamanMaverickGame, it: RectangleMapObject) : Background
     rows = 3,
     columns = 4,
     priority = DrawingPriority(DrawingSection.BACKGROUND, 3),
-    parallaxX = 5f / 48f,
-    parallaxY = 1f / 16f
+    parallaxX = 0.12f,
+    parallaxY = 0.08f
 ) {
 
     companion object {

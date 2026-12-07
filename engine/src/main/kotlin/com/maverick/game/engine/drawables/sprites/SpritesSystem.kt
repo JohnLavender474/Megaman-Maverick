@@ -1,6 +1,5 @@
 package com.maverick.game.engine.drawables.sprites
 
-import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.objects.ImmutableCollection
 import com.maverick.game.engine.common.shapes.GameRectangle
@@ -11,16 +10,11 @@ import com.maverick.game.engine.world.IDrawOffsets
 import com.maverick.game.engine.world.WorldWrap
 import com.maverick.game.engine.world.body.BodyComponent
 
-/**
- * @param drawsOnWholeUnits called at each use; when true, each sprite's draw offset is set so that the sprite is drawn
- * at a whole world unit. Only the drawn position snaps: the sprite and its body keep their exact positions.
- */
 class SpritesSystem(
     private val collector: (GameSprite) -> Unit,
     private val diagnostics: RuntimeDiagnostics? = null,
     private val drawOffsets: IDrawOffsets? = null,
-    private val wrap: WorldWrap? = null,
-    private val drawsOnWholeUnits: () -> Boolean = { false }
+    private val wrap: WorldWrap? = null
 ) :
     GameSystem(SpritesComponent::class) {
 
@@ -45,8 +39,8 @@ class SpritesSystem(
                     getDrawOffset(entity, component)
                     val entityWrapRegion = getEntityWrapRegion(wrapRegion, entity)
                     component.sprites.values().forEach { sprite ->
-                        sprite.drawOffsetX = drawOffsetFor(sprite.x, drawOffset.x)
-                        sprite.drawOffsetY = drawOffsetFor(sprite.y, drawOffset.y)
+                        sprite.drawOffsetX = drawOffset.x
+                        sprite.drawOffsetY = drawOffset.y
                         sprite.wrapOffsetX = getWrapOffsetX(sprite, entityWrapRegion)
                         collector.invoke(sprite)
                     }
@@ -59,9 +53,6 @@ class SpritesSystem(
 
         diagnostics?.endEntry()
     }
-
-    private fun drawOffsetFor(position: Float, offset: Float) =
-        if (drawsOnWholeUnits()) MathUtils.round(position + offset) - position else offset
 
     private fun getEntityWrapRegion(region: GameRectangle?, entity: IGameEntity): GameRectangle? {
         if (region == null || wrap == null || !wrap.wraps(entity)) return null

@@ -19,7 +19,7 @@ class MoonSky(game: MegamanMaverickGame, it: RectangleMapObject) : Background(
     rows = 1,
     columns = 3,
     priority = DrawingPriority(DrawingSection.BACKGROUND, 2),
-    parallaxX = 5f / 64f,
+    parallaxX = 0.1f,
     parallaxY = 0f
 ) {
 
