@@ -109,7 +109,6 @@ private class SeamRunner(services: MegaServices) : MegaGameEntity(services), IBo
 }
 
 private class SeamWorld(
-    seamFix: Boolean,
     blocks: Array<SeamBlockSpec>,
     fixedStep: Float = Performance.MEDIUM.fixedStep
 ) {
@@ -129,7 +128,7 @@ private class SeamWorld(
             contactListener = ContactRuleDispatcher(
                 megaContactRules(players, gravity, GameMode.SINGLE.rules) { _, _ -> false }
             ),
-            collisionHandler = MegaCollisionHandler(seamFix = seamFix, worldContainerSupplier = { container }),
+            collisionHandler = MegaCollisionHandler { container },
             contactFilter = MegaContactFilter()
         )
         engine = GameEngine(Array<GameSystem>().apply { add(world) })
@@ -190,7 +189,7 @@ private class SeamWorld(
         clearAllMocks(answers = false)
     }
 
-    fun run(sequence: SeamDeltaSequence, toRight: Boolean, path: Array<Vector2>? = null): SeamRunner {
+    fun run(sequence: SeamDeltaSequence, toRight: Boolean): SeamRunner {
         val runner = SeamRunner(services)
         val startX = if (toRight) 0f else (FLOOR_CELLS - 1f) * PPM
         runner.spawn(props(ConstKeys.POSITION pairTo Vector2(startX, 0f))) shouldBe true
@@ -203,7 +202,6 @@ private class SeamWorld(
             engine.update(delta)
             time += delta
             frame++
-            path?.add(Vector2(runner.body.getX(), runner.body.getY()))
         }
         return runner
     }
@@ -218,10 +216,10 @@ class DrillableBlockSeamTest : DescribeSpec({
         world = null
     }
 
-    fun newWorld(seamFix: Boolean, drillable: Boolean) = SeamWorld(seamFix, floorSpecs(drillable)).also { world = it }
+    fun newWorld(drillable: Boolean) = SeamWorld(floorSpecs(drillable)).also { world = it }
 
     fun newWorld(blocks: Array<SeamBlockSpec>, fixedStep: Float = Performance.MEDIUM.fixedStep) =
-        SeamWorld(seamFix = true, blocks = blocks, fixedStep = fixedStep).also { world = it }
+        SeamWorld(blocks = blocks, fixedStep = fixedStep).also { world = it }
 
     fun slideDownWall(sequence: SeamDeltaSequence, wallOnLeft: Boolean, vararg kinds: SeamBlockKind): SeamRunner {
         val wallX = if (wallOnLeft) 0f else 1f
@@ -236,11 +234,11 @@ class DrillableBlockSeamTest : DescribeSpec({
     fun crossedDistance(runner: SeamRunner, toRight: Boolean) =
         if (toRight) runner.body.getMaxX() / PPM - 1f else (FLOOR_CELLS - 1f) - runner.body.getX() / PPM
 
-    describe("a body that runs and presses down across the seams of drillable floor blocks") {
+    describe("a body that runs and presses down across the seams of a floor of blocks") {
         for (sequence in SEAM_DELTA_SEQUENCES) {
-            it("crosses every seam both ways with --seamFix on (${sequence.name})") {
+            it("crosses every seam of drillable blocks both ways (${sequence.name})") {
                 for (toRight in listOf(true, false)) {
-                    val runner = newWorld(seamFix = true, drillable = true).run(sequence, toRight)
+                    val runner = newWorld(drillable = true).run(sequence, toRight)
                     withClue("toRight=$toRight body=${runner.body.getBounds(GameRectangle())}") {
                         crossedDistance(runner, toRight) shouldBe
                             (RUN_SPEED * RUN_SECONDS plusOrMinus RUN_SPEED * 2f / 30f)
@@ -251,10 +249,10 @@ class DrillableBlockSeamTest : DescribeSpec({
                 }
             }
 
-            it("catches on a seam with --seamFix off (${sequence.name})") {
+            it("still catches on a seam of plain blocks: the fix is only for drillable blocks (${sequence.name})") {
                 var caught = false
                 for (toRight in listOf(true, false)) {
-                    val runner = newWorld(seamFix = false, drillable = true).run(sequence, toRight)
+                    val runner = newWorld(drillable = false).run(sequence, toRight)
                     if (crossedDistance(runner, toRight) < 0.1f) caught = true
                     world!!.dispose()
                     world = null
@@ -262,31 +260,9 @@ class DrillableBlockSeamTest : DescribeSpec({
                 caught.shouldBeTrue()
             }
         }
-
-        for (toRight in listOf(true, false)) {
-            it("moves as on plain blocks with --seamFix off, and plain blocks ignore --seamFix (toRight=$toRight)") {
-                val sequence = SEAM_DELTA_SEQUENCES[3]
-                val paths = Array<Array<Vector2>>()
-                for ((seamFix, drillable) in listOf(false to true, false to false, true to false)) {
-                    val path = Array<Vector2>()
-                    newWorld(seamFix, drillable).run(sequence, toRight, path)
-                    paths.add(path)
-                    world!!.dispose()
-                    world = null
-                }
-                paths[1].size shouldBe paths[0].size
-                paths[2].size shouldBe paths[0].size
-                for (index in 0 until paths[0].size) {
-                    withClue("frame $index") {
-                        paths[0][index] shouldBe paths[1][index]
-                        paths[2][index] shouldBe paths[1][index]
-                    }
-                }
-            }
-        }
     }
 
-    describe("a body that slides or jumps along a wall of drillable blocks with --seamFix on") {
+    describe("a body that slides or jumps along a wall of drillable blocks") {
         for (sequence in SEAM_DELTA_SEQUENCES) {
             for (wallOnLeft in listOf(true, false)) {
                 it("slides down past each seam (wallOnLeft=$wallOnLeft, ${sequence.name})") {
@@ -319,6 +295,19 @@ class DrillableBlockSeamTest : DescribeSpec({
                 }
             }
 
+            it("bumps its head when it jumps diagonally into the underside corner of a ledge (${sequence.name})") {
+                val ledge = Array<SeamBlockSpec>().apply {
+                    for (cell in 0 until 3) add(SeamBlockSpec(SeamBlockKind.DRILLABLE, cell.toFloat(), 2f))
+                }
+                // The body reaches the ledge bottom (t 0.048 s) before its left edge passes the ledge corner
+                // (t 0.052 s), so the standard push of least overlap would push it out sideways and let it rise.
+                val runner = newWorld(ledge).move(sequence, Vector2(3.416f, 0.308f), -2f * SLIDE_SPEED, SLIDE_SPEED, 0.1f)
+                withClue("body=${runner.body.getBounds(GameRectangle())}") {
+                    runner.body.getMaxY() / PPM shouldBe (2f plusOrMinus 0.01f)
+                    (runner.body.getX() / PPM < 3f).shouldBeTrue()
+                }
+            }
+
             it("slides down past a plain block that covers the top of a drillable block (${sequence.name})") {
                 val runner = slideDownWall(
                     sequence, wallOnLeft = true, SeamBlockKind.DRILLABLE, SeamBlockKind.DRILLABLE, SeamBlockKind.PLAIN
@@ -345,7 +334,7 @@ class DrillableBlockSeamTest : DescribeSpec({
             }
         }
     }
-    describe("a body that presses slowly on a wall of drillable blocks with --seamFix on") {
+    describe("a body that presses slowly on a wall of drillable blocks") {
         val sequence = SEAM_DELTA_SEQUENCES[1]
         val drillableKinds = arrayOf(SeamBlockKind.DRILLABLE, SeamBlockKind.DRILLABLE, SeamBlockKind.DRILLABLE)
         for (performance in Performance.entries) {

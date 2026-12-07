@@ -13,6 +13,7 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.blocks.CeilingPolygonBlock
+import com.megaman.maverick.game.entities.blocks.DrillableBlock
 import com.megaman.maverick.game.entities.blocks.GroundSlope
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.world.body.*
@@ -21,14 +22,10 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * @param worldContainerSupplier the container of the world step that calls this handler; the seam fix reads the
- *   neighbours of a block in it, so it must be the container that the step fills, and it may be null only when
- *   [seamFix] is off
+ * @param worldContainerSupplier the container of the world step that calls this handler; the seam fix of a
+ *   [DrillableBlock] reads the neighbours of the block in it, so it must be the container that the step fills
  */
-class MegaCollisionHandler(
-    private val seamFix: Boolean = false,
-    private val worldContainerSupplier: () -> IWorldContainer? = { null }
-) : ICollisionHandler {
+class MegaCollisionHandler(private val worldContainerSupplier: () -> IWorldContainer?) : ICollisionHandler {
 
     companion object {
         private const val SLOPE_EDGE_TOLERANCE = 0.01f * ConstVals.PPM
@@ -174,8 +171,7 @@ class MegaCollisionHandler(
 
         if (standsOnSlopeBeside(dynamicBody, dynamicEntity, staticBody)) return true
 
-        // TODO: remove the --seamFix flag and keep or drop this push once the play tests decide (ticket #484)
-        if (seamFix && staticBody.hasBodyLabel(BodyLabel.SEAM_FIX)) return pushOutByStepStart(dynamicBody, staticBody)
+        if (staticEntity is DrillableBlock) return pushOutByStepStart(dynamicBody, staticBody)
 
         return false
     }
@@ -220,7 +216,7 @@ class MegaCollisionHandler(
      */
     private fun isSideCovered(dynamicBody: IBody, staticBody: IBody, side: BlockSide): Boolean {
         val container = worldContainerSupplier()
-            ?: throw IllegalStateException("the seam fix needs the world container: pass worldContainerSupplier")
+            ?: throw IllegalStateException("the seam fix needs the world container of the step")
         val horizontal = side == BlockSide.TOP || side == BlockSide.BOTTOM
         coverSpanMin =
             if (horizontal) max(staticBody.getX(), dynamicBody.getX()) else max(staticBody.getY(), dynamicBody.getY())

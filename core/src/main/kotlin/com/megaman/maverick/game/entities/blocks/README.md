@@ -56,14 +56,15 @@ sequenceDiagram
 - The driller draws through the drilled cell's crack only, never through the vibration crack of the cell above.
 - `CrackMasks` is made from the crack art. When the art changes, make the table again; `CrackMasksTest` fails until
   it matches.
-- The seam fix (`BodyLabel.SEAM_FIX`, `MegaCollisionHandler`) is on only with the temporary `--seamFix` launch flag:
-  a body is pushed out of a `DrillableBlock` on the side where it was at the start of the physics step, so that it
-  does not catch on the seam between two tiles. A side that another solid block lies against (a block with no
-  one-way, slope or ceiling label, and no block filter that lets the body through) does not push: the neighbour
-  handles the body, so a body that slides or jumps along a wall of these tiles does not stop at a seam. When no side
-  applies (the body overlapped the tile at the start of the step, or every side it came from is covered), the
-  standard push runs, and it can push toward a covered side. The handler
-  finds the neighbour in the world container of the step, so a broken tile stops covering at the next step.
+- The seam fix (`MegaCollisionHandler`, for each `DrillableBlock`): a body is pushed out of the tile on the side
+  where it was at the start of the physics step, so that it does not catch on the seam between two tiles. The sides
+  are tried in the order top, bottom, left, right, so a body that hits an outer corner diagonally is pushed up or down
+  (owner, 2026-12-07: a jump into the underside corner bumps the head). A side that another solid block lies against
+  (a block with no one-way, slope or ceiling label, and no block filter that lets the body through) does not push:
+  the neighbour handles the body, so a body that slides or jumps along a wall of these tiles does not stop at a seam.
+  When no side applies (the body overlapped the tile at the start of the step, or every side it came from is
+  covered), the standard push runs, and it can push toward a covered side. The handler finds the neighbour in the
+  world container of the step, so a broken tile stops covering at the next step. Plain blocks keep the standard push.
 
 ## Deferred idea: the stack topples
 

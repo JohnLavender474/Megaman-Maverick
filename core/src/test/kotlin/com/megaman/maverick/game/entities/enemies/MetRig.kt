@@ -86,7 +86,7 @@ class MetRig(cameraTiles: Float = 60f) {
             fixedStep = Performance.MEDIUM.fixedStep,
             worldContainerSupplier = { container },
             contactListener = ContactRuleDispatcher(megaContactRules(players, gravity, GameMode.SINGLE.rules) { _, _ -> false }),
-            collisionHandler = MegaCollisionHandler(),
+            collisionHandler = MegaCollisionHandler { container },
             contactFilter = MegaContactFilter()
         )
         val culler = object : GameEntityCuller {

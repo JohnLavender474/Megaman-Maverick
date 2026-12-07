@@ -20,8 +20,6 @@ import com.megaman.maverick.game.entities.decorations.FallingPiece
 import com.megaman.maverick.game.entities.decorations.FallingPieceDef
 import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.levels.LevelState
-import com.megaman.maverick.game.world.body.BodyLabel
-import com.megaman.maverick.game.world.body.addBodyLabel
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 import kotlin.math.floor
@@ -121,7 +119,6 @@ class DrillableBlock(services: MegaServices) : Block(services), ISpritesEntity {
         drawShakeX = 0f
         val cell = floor(body.getX() / ConstVals.PPM).toInt() + floor(body.getY() / ConstVals.PPM).toInt()
         sprites[TILE_SPRITE_KEY]!!.setRegion(tileRegions[Math.floorMod(cell, tileRegions.size)])
-        body.addBodyLabel(BodyLabel.SEAM_FIX)
         GameLogger.debug(TAG, "onSpawn(): stage=${damage.crack?.stage}")
     }
 

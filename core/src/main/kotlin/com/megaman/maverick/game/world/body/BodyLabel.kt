@@ -9,8 +9,7 @@ enum class BodyLabel {
     COLLIDE_UP_ONLY,
     PRESS_UP_FALL_THRU,
     SLOPE,
-    CEILING,
-    SEAM_FIX
+    CEILING
 }
 
 fun IBody.addBodyLabel(bodyLabel: BodyLabel) {

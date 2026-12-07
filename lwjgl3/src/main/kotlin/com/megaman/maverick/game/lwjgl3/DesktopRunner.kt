@@ -40,7 +40,6 @@ object DesktopRunner {
     private const val DEFAULT_DEBUG_SHAPES = false
     private const val DEFAULT_DEBUG_PATHFINDING = false
     private const val DEFAULT_POOL_CHECKS = false
-    private const val DEFAULT_SEAM_FIX = false
     private const val DEFAULT_DEBUG_TEXT = false
     private const val DEFAULT_LOG_LEVELS = ""
     private const val DEFAULT_FIXED_STEP_SCALAR = 1.0f
@@ -132,7 +131,6 @@ object DesktopRunner {
         println("- Debug Shapes: " + appArgs.debugShapes)
         println("- Debug Pathfinding: " + appArgs.debugPathfinding)
         println("- Pool Checks: " + appArgs.poolChecks)
-        println("- Seam Fix: " + appArgs.seamFix)
         println("- Debug Text: " + appArgs.debugText)
         println("- Log Level: " + appArgs.logLevels)
         println("- Fixed Step Scalar: " + appArgs.fixedStepScalar)
@@ -164,7 +162,6 @@ object DesktopRunner {
         params.debugShapes = appArgs.debugShapes
         params.debugPathfinding = appArgs.debugPathfinding
         params.poolChecks = appArgs.poolChecks
-        params.seamFix = appArgs.seamFix
         params.musicVolume = appArgs.musicVolume
         params.soundVolume = appArgs.soundVolume
         params.pixelPerfect = appArgs.pixelPerfect
@@ -322,15 +319,6 @@ object DesktopRunner {
                 "$DEFAULT_POOL_CHECKS.")
         )
         var poolChecks = DEFAULT_POOL_CHECKS
-
-        // TODO: remove once the play tests decide on the seam fix of DrillableBlock (ticket #484)
-        @Parameter(
-            names = ["--seamFix"],
-            description = ("Temporary: push a body out of a DrillableBlock by where it was at the start of the " +
-                "physics step, so that it does not catch on the seams between the tiles. Default value = " +
-                "$DEFAULT_SEAM_FIX.")
-        )
-        var seamFix = DEFAULT_SEAM_FIX
 
         @Parameter(
             names = ["--debugText"],

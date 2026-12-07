@@ -105,7 +105,7 @@ class QuickSandFloorsTest : DescribeSpec({
             contactListener = ContactRuleDispatcher(
                 megaContactRules(players, gravity, GameMode.COOP.rules) { _, _ -> false }
             ),
-            collisionHandler = MegaCollisionHandler(),
+            collisionHandler = MegaCollisionHandler { container },
             contactFilter = MegaContactFilter()
         )
         engine = GameEngine(Array<GameSystem>().apply { add(worldSystem) })

@@ -74,7 +74,7 @@ class FallingPieceTest : DescribeSpec({
             fixedStep = 1f / 150f,
             worldContainerSupplier = { container },
             contactListener = ContactRuleDispatcher(megaContactRules(players, gravity, GameMode.SINGLE.rules) { _, _ -> false }),
-            collisionHandler = MegaCollisionHandler(),
+            collisionHandler = MegaCollisionHandler { container },
             contactFilter = MegaContactFilter()
         )
         engine = GameEngine(Array<GameSystem>().apply {
