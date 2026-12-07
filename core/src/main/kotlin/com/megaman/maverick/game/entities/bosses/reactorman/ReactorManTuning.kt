@@ -42,11 +42,11 @@ class ReactorManTuning(
         const val GIGA_RISE_IMPULSE = 10f
         const val GIGA_STOP_RISING_IMPULSE = 5f
         const val GIGA_RISE_DUR = 0.5f
-        // Phase 2 giga flight, in tiles from the floor he rose from: the body bottom moves between 2 and 3.5 tiles,
-        // above a standing player and within a jump.
-        const val GIGA_FLIGHT_BASE_HEIGHT = 2.75f
-        const val GIGA_FLIGHT_AMPLITUDE = 0.75f
-        const val GIGA_FLIGHT_PERIOD = 1.2f
+        // Phase 2 giga flight, in tiles from the floor he rose from: the body bottom moves between 2 and 4.5 tiles,
+        // above a standing player. One wave is GIGA_FLIGHT_SPEED_X * GIGA_FLIGHT_PERIOD tiles long.
+        const val GIGA_FLIGHT_BASE_HEIGHT = 3.25f
+        const val GIGA_FLIGHT_AMPLITUDE = 1.25f
+        const val GIGA_FLIGHT_PERIOD = 0.8f
         const val GIGA_FLIGHT_SPEED_X = 4f
         const val GIGA_FLIGHT_CATCH_UP = 6f
         const val GIGA_FLIGHT_EDGE_MARGIN = 1f

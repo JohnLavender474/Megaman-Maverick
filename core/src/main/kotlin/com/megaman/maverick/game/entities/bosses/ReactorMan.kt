@@ -195,6 +195,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
     private var orbitAngle = 0f
     private var gigaFloorY = 0f
     private var gigaFlightTime = 0f
+    private var gigaRiseStopped = false
     // Fired balls leave orbitBalls, so a ball's ring slot is its list index plus this count.
     private var orbitFiredCount = 0
 
@@ -369,10 +370,15 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                         }
 
                         else -> {
-                            if (body.physics.velocity.y > 0.1f * ConstVals.PPM) {
-                                body.physics.velocity.y -=
-                                    ReactorManTuning.GIGA_STOP_RISING_IMPULSE * ConstVals.PPM * delta
-                                return@update
+                            // The rise slows to a stop once; after it, the phase 2 flight moves him up and down
+                            // and must not stop the beams.
+                            if (!gigaRiseStopped) {
+                                if (body.physics.velocity.y > 0.1f * ConstVals.PPM) {
+                                    body.physics.velocity.y -=
+                                        ReactorManTuning.GIGA_STOP_RISING_IMPULSE * ConstVals.PPM * delta
+                                    return@update
+                                }
+                                gigaRiseStopped = true
                             }
 
                             if (usesPhase2Moves()) updateGigaFlight(delta) else body.physics.velocity.setZero()
@@ -734,6 +740,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             ReactorManState.GIGA_STAND -> {
                 gigaFloorY = body.getY()
                 gigaFlightTime = 0f
+                gigaRiseStopped = false
                 requestToPlaySound(SoundAsset.REACTOR_GIGA_START_SOUND, false)
             }
 
@@ -1079,11 +1086,15 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                 (room != null && body.getMaxX() >= room.x + room.width - margin))
         ) facing = Facing.LEFT
 
-        val targetY = gigaFloorY + (ReactorManTuning.GIGA_FLIGHT_BASE_HEIGHT + ReactorManTuning.GIGA_FLIGHT_AMPLITUDE *
-            MathUtils.sin(MathUtils.PI2 * gigaFlightTime / ReactorManTuning.GIGA_FLIGHT_PERIOD)) * ConstVals.PPM
+        // The wave's own vertical speed plus a pull back onto it: the pull alone lags a fast wave and cuts its height.
+        val angularSpeed = MathUtils.PI2 / ReactorManTuning.GIGA_FLIGHT_PERIOD
+        val amplitude = ReactorManTuning.GIGA_FLIGHT_AMPLITUDE * ConstVals.PPM
+        val targetY = gigaFloorY + ReactorManTuning.GIGA_FLIGHT_BASE_HEIGHT * ConstVals.PPM +
+            amplitude * MathUtils.sin(angularSpeed * gigaFlightTime)
+        val waveSpeedY = amplitude * angularSpeed * MathUtils.cos(angularSpeed * gigaFlightTime)
         body.physics.velocity.set(
             ReactorManTuning.GIGA_FLIGHT_SPEED_X * ConstVals.PPM * facing.value,
-            (targetY - body.getY()) * ReactorManTuning.GIGA_FLIGHT_CATCH_UP
+            waveSpeedY + (targetY - body.getY()) * ReactorManTuning.GIGA_FLIGHT_CATCH_UP
         )
     }
 
