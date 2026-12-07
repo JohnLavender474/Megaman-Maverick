@@ -187,6 +187,8 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
     private val orbitBalls = Array<ReactorManProjectile>()
     private val orbitFireTimer = Timer()
     private var orbitAngle = 0f
+    // Fired balls leave orbitBalls, so a ball's ring slot is its list index plus this count.
+    private var orbitFiredCount = 0
 
     private val beamerSpawnProps = Array<Properties>()
     private val activeBeamers = ObjectMap<Int, TubeBeamerV2>()
@@ -984,6 +986,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
     private fun startCoreOrbit() {
         val tuning = ReactorManTuning.of(services.gameState.hardMode)
         orbitAngle = 0f
+        orbitFiredCount = 0
         orbitFireTimer.resetDuration(tuning.orbitFireInterval)
         stateTimers[ReactorManState.CORE_ORBIT].resetDuration(
             ReactorManTuning.ORBIT_DUR + tuning.orbitBallCount * tuning.orbitFireInterval + ReactorManTuning.ORBIT_END_DUR
@@ -1026,12 +1029,15 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         }
         for (i in 0 until orbitBalls.size) {
             val ball = orbitBalls[i]
-            if (ball.existenceState.liveNow) ball.body.setCenter(getOrbitPoint(i, tuning.orbitBallCount))
+            if (ball.existenceState.liveNow) {
+                ball.body.setCenter(getOrbitPoint(i + orbitFiredCount, tuning.orbitBallCount))
+            }
         }
     }
 
     private fun fireOrbitBall() {
         val ball = orbitBalls.removeIndex(0)
+        orbitFiredCount++
         if (!ball.existenceState.liveNow) return
         val trajectory = GameObjectPools.fetch(Vector2::class)
             .set(targetPlayer.body.getCenter())

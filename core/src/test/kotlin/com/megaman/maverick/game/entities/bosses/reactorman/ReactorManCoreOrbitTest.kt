@@ -73,6 +73,21 @@ class ReactorManCoreOrbitTest : DescribeSpec({
             }
         }
 
+        it("keeps each ball on its ring slot when another ball fires") {
+            val balls = startOrbit()
+            // A few ticks of arc: the first tick can move 2 ticks' worth; a slot jump moves a third of the ring.
+            val maxStep = 3f * ReactorManTuning.ORBIT_RADIUS * T *
+                Math.toRadians((ReactorManTuning.ORBIT_SPEED_DEG * STEP).toDouble()).toFloat()
+            val last = balls.associateWith { Vector2(it.body.getCenter()) }
+            rig.ticksUntil(4f, each = {
+                balls.filter { !it.active }.forEach { ball ->
+                    val now = ball.body.getCenter()
+                    withClue("orbit step") { now.dst(last[ball]!!) shouldBe (0f plusOrMinus maxStep) }
+                    last[ball]!!.set(now)
+                }
+            }) { balls.all { it.active } } shouldBe true
+        }
+
         it("uses 4 balls in hard mode") {
             rig.services.gameState.setDifficultyMode(DifficultyMode.HARD)
             startOrbit().size shouldBe ReactorManTuning.HARD.orbitBallCount
