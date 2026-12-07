@@ -43,7 +43,7 @@ enum class MusicAsset(
     MMX8_BURN_ROOSTER_MUSIC("MMX8_BurnRooster.ogg"),
     MMX5_IZZY_GLOW_MUSIC("MMX5_IzzyGlow.ogg"),
     MMX6_GATE_STAGE_MUSIC("MMX6_Gate_Stage.ogg"),
-    // The original track fades out after 3 loops: its intro plays once, then its loop part repeats.
+    /** The original track fades out after 3 loops, so its intro plays once and then its loop part repeats. */
     MMX6_BOSS_FIGHT_MUSIC(
         src = "MMX6_BossFight_Intro.ogg",
         loop = false,

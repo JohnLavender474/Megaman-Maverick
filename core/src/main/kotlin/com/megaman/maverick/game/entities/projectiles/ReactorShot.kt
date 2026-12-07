@@ -251,10 +251,10 @@ class ReactorShot(services: MegaServices) : AbstractProjectile(services), IAnima
         explodeAndDie()
     }
 
+    /** Reactor Man's orb is not popped by another projectile's body (a Bullet has one); the player's orb still is. */
     override fun hitBody(bodyFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
         val entity = bodyFixture.getEntity()
         if (!active || entity == owner || entity is AcidGoop) return
-        // Reactor Man's orb is not popped by another projectile's body (a Bullet has one); the player's orb still is
         if (owner is ReactorMan && entity is IProjectileEntity) return
         if (big) shatter(bodyFixture.getShape())
         explodeAndDie()

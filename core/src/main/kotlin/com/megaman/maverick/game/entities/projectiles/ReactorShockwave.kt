@@ -120,7 +120,6 @@ class ReactorShockwave(services: MegaServices) : AbstractProjectile(services) {
         body.physics.velocity.set(0f, speed)
     }
 
-    // Stops at the ceiling (or the room top) and breaks apart in place, with no damage, then is destroyed.
     private fun startDissipating() {
         dissipating = true
         body.physics.velocity.setZero()

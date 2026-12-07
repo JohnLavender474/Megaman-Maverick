@@ -42,7 +42,6 @@ class ReactorManTuning(
         const val GIGA_RISE_IMPULSE = 10f
         const val GIGA_STOP_RISING_IMPULSE = 5f
         const val GIGA_RISE_DUR = 0.5f
-        // Phase 2 ends the giga attack with a dive: a still hover as the tell, then a straight fall into the slam punch.
         const val GIGA_DIVE_TELL_DUR = 0.35f
         const val GIGA_DIVE_SPEED = 18f
         const val GIGA_CHANCE_DELTA = 25f
@@ -64,10 +63,10 @@ class ReactorManTuning(
         const val SLAM_CROUCH_DUR = 0.15f
         const val SLAM_CHARGE_DUR = 0.8f
         const val SLAM_PUNCH_DUR = 0.4f
-        // The start of slam_punch frame 2, the impact flash (0.05 s + 0.05 s).
+        /** The start of slam_punch frame 2, the impact flash (0.05 s + 0.05 s): change it with the frames. */
         const val SLAM_PUNCH_IMPACT_TIME = 0.1f
         const val SLAM_ATOMS_FRAME_DUR = 0.06f
-        // Uneven on purpose: the glove glow flickers at random, not in an even pulse.
+        /** Uneven on purpose: the glove glow flickers at random, not in an even pulse. */
         val SLAM_GLOW_FRAME_DURS =
             gdxArrayOf(0.04f, 0.03f, 0.05f, 0.03f, 0.04f, 0.05f, 0.03f, 0.04f, 0.03f, 0.03f, 0.04f, 0.05f)
         const val SLAM_SHAKE_DUR = 0.3f

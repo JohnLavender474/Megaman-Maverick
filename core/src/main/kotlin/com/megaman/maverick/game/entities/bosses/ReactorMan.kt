@@ -57,6 +57,7 @@ import com.megaman.maverick.game.entities.bosses.reactorman.ReactorManMovePool
 import com.megaman.maverick.game.entities.bosses.reactorman.ReactorManPhase2Move
 import com.megaman.maverick.game.entities.bosses.reactorman.ReactorManTuning
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
+import com.megaman.maverick.game.entities.contracts.IProjectileEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.hazards.TubeBeamerV2
 import com.megaman.maverick.game.entities.projectiles.Axe
@@ -91,7 +92,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         private const val SLAM_ATOMS_KEY = "slam_atoms"
         private const val SLAM_GLOW_KEY = "slam_glow"
         private const val GIGA_AURA_KEY = "giga_aura"
-        // giga_aura.png: frames 0..4 are the one-shot start burst (GIGA_STAND), 5..8 the loop (GIGA_RISE).
+        /** giga_aura.png: frames 0..4 are the one-shot start burst (GIGA_STAND), 5..8 the loop (GIGA_RISE). */
         private const val GIGA_AURA_START_FRAMES = 5
         private const val GIGA_AURA_LOOP_FRAMES = 4
         private const val GIGA_AURA_FRAME_DUR = 0.05f
@@ -194,7 +195,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
     private val orbitFireTimer = Timer()
     private var orbitAngle = 0f
     private var gigaRiseStopped = false
-    // Fired balls leave orbitBalls, so a ball's ring slot is its list index plus this count.
+    /** Fired balls leave orbitBalls, so a ball's ring slot is its list index plus this count. */
     private var orbitFiredCount = 0
 
     private val beamerSpawnProps = Array<Properties>()
@@ -368,7 +369,6 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                         }
 
                         else -> {
-                            // The rise slows to a stop once; the beams start after it.
                             if (!gigaRiseStopped) {
                                 if (body.physics.velocity.y > 0.1f * ConstVals.PPM) {
                                     body.physics.velocity.y -=
@@ -420,7 +420,6 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                                 delay.resetDuration(duration)
                             }
 
-                            // Phase 2 ends with the dive, which waits until the last beam has ended.
                             if (queuedBeamerIndices.isEmpty && (!usesPhase2Moves() || activeBeamers.isEmpty)) {
                                 GameLogger.debug(TAG, "update(): queued beams empty, go to next state")
                                 stateMachine.next()
@@ -516,13 +515,10 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             BodyFixtureDef.of(FixtureType.BODY, FixtureType.DAMAGER, FixtureType.DAMAGEABLE, FixtureType.SHIELD)
         )
 
-        // The body and the shield fixtures have the same shape, and a projectile's body hit runs before its shield
-        // hit: a bullet that hits a body which it cannot damage explodes. So while shielded, a projectile skips the
-        // body and bounces off the shield. Only the shield piercers (see canBeDamagedBy) still hit the body.
         val bodyFixture = body.fixtures[FixtureType.BODY].first()
         bodyFixture.addFixtureLabel(FixtureLabel.NO_PROJECTILE_COLLISION)
         bodyFixture.setReceiver(Receivers.NO_PROJECTILE_COLLISION_EXCEPTION) { projectile, _ ->
-            !isShielded() || projectile.isAny(SlashWave::class, Axe::class)
+            bodyHitsProjectile(projectile)
         }
 
         return component
@@ -559,7 +555,6 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         sprite.setSize(SPRITE_SIZE * ConstVals.PPM)
     }
 
-    // The atoms and glow overlays have their cell centre on the charge fist, in the boss's facing.
     private fun updateSlamFistOverlay(sprite: GameSprite) {
         sprite.setCenter(getArtPoint(ReactorManTuning.SLAM_FIST_X, ReactorManTuning.SLAM_FIST_Y))
         sprite.setFlip(isFacing(Facing.RIGHT), false)
@@ -605,7 +600,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                         ReactorManState.JUMP -> if (projectiles.size == 1) "jump_charge" else "jump"
                         ReactorManState.JUMP_THROW -> "jump_throw_short"
                         ReactorManState.CORE_ORBIT -> if (isCoreOrbitFiring()) "orbit_fire" else "orbit_charge"
-                        // TODO: a dive pose (owner, 2026-12-07); the tell keeps the rise pose, the fall uses the jump
+                        // TODO: a dive pose; the tell keeps the rise pose, the fall uses the jump (item 077, #233)
                         ReactorManState.GIGA_DIVE -> if (stateTimers[currentState].isFinished()) "jump" else "giga_rise"
                         else -> currentState.name.lowercase()
                     }
@@ -692,7 +687,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         // giga rise
         .transition(ReactorManState.GIGA_RISE, ReactorManState.GIGA_DIVE) { usesPhase2Moves() }
         .transition(ReactorManState.GIGA_RISE, ReactorManState.STAND) { true }
-        // giga dive: lands in the slam punch, whose impact sends the shockwaves
+        // giga dive
         .transition(ReactorManState.GIGA_DIVE, ReactorManState.SLAM_PUNCH) { true }
         // build
         .build()
@@ -893,9 +888,19 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         return picked == move
     }
 
-    // healthPhase turns 2 on the hit that ends phase 1, which can land in the middle of a phase 1 move; the phase flash
-    // waits for the next STAND. Phase 2 behavior starts with the flash, so a phase 1 move never ends as a phase 2 one.
+    /**
+     * healthPhase turns 2 on the hit that ends phase 1, which can land in the middle of a phase 1 move; the phase flash
+     * waits for the next STAND. Phase 2 behavior starts with the flash, so a phase 1 move never ends as a phase 2 one.
+     */
     private fun usesPhase2Moves() = healthPhase == 2 && !phaseFlashPending
+
+    /**
+     * The body and the shield fixtures have the same shape, and a projectile's body hit runs before its shield hit: a
+     * bullet that hits a body which it cannot damage explodes. So while shielded, a projectile skips the body and
+     * bounces off the shield. Only the shield piercers (see canBeDamagedBy) still hit the body.
+     */
+    private fun bodyHitsProjectile(projectile: IProjectileEntity) =
+        !isShielded() || projectile.isAny(SlashWave::class, Axe::class)
 
     private fun shouldPerformStandTwoThrow() = standCycles > 0 && standCycles % 2 == 0
 
