@@ -61,7 +61,7 @@ import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.hazards.TubeBeamerV2
 import com.megaman.maverick.game.entities.projectiles.Axe
-import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
+import com.megaman.maverick.game.entities.projectiles.ReactorShot
 import com.megaman.maverick.game.entities.projectiles.ReactorShockwave
 import com.megaman.maverick.game.entities.projectiles.SlashWave
 import com.megaman.maverick.game.entities.state.BossPhase
@@ -189,8 +189,8 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
     private var standCycles = -1
     private var cyclesSinceRun = -1
 
-    private val projectiles = Array<ReactorManProjectile>()
-    private val orbitBalls = Array<ReactorManProjectile>()
+    private val projectiles = Array<ReactorShot>()
+    private val orbitBalls = Array<ReactorShot>()
     private val orbitFireTimer = Timer()
     private var orbitAngle = 0f
     private var gigaFloorY = 0f
@@ -235,7 +235,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
 
         damageOverrides.put(Axe::class, dmgNeg(3))
         damageOverrides.put(SlashWave::class, dmgNeg(3))
-        damageOverrides.put(ReactorManProjectile::class, dmgNeg(3))
+        damageOverrides.put(ReactorShot::class, dmgNeg(3))
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -292,7 +292,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
 
     override fun canBeDamagedBy(damager: IDamagerEntity): Boolean {
         if (!super.canBeDamagedBy(damager)) return false
-        if (damager is ReactorManProjectile && damager.owner.asPlayer == null) return false
+        if (damager is ReactorShot && damager.owner.asPlayer == null) return false
         if (damager.isAny(SlashWave::class, Axe::class)) return true
         return !isShielded()
     }
@@ -942,7 +942,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
 
         val spawn = if (projectiles.isEmpty) getProjectilePosition1() else getProjectilePosition2()
 
-        val projectile = MegaEntityFactory.fetch(ReactorManProjectile::class)!!
+        val projectile = MegaEntityFactory.fetch(ReactorShot::class)!!
         projectile.spawn(
             props(
                 ConstKeys.BIG pairTo true,
@@ -1050,7 +1050,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             ReactorManTuning.ORBIT_DUR + tuning.orbitBallCount * tuning.orbitFireInterval + ReactorManTuning.ORBIT_END_DUR
         )
         for (i in 0 until tuning.orbitBallCount) {
-            val ball = MegaEntityFactory.fetch(ReactorManProjectile::class)!!
+            val ball = MegaEntityFactory.fetch(ReactorShot::class)!!
             ball.spawn(
                 props(
                     ConstKeys.BIG pairTo false,

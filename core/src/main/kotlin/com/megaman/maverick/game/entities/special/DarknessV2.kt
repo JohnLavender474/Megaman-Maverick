@@ -109,7 +109,7 @@ class DarknessV2(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
             GreenPelletBlast::class pairTo { STANDARD_LIGHT_SOURCE },
             SlashWave::class pairTo { STANDARD_LIGHT_SOURCE },
             Life::class pairTo { STANDARD_LIGHT_SOURCE },
-            ReactorManProjectile::class pairTo { STANDARD_LIGHT_SOURCE }
+            ReactorShot::class pairTo { STANDARD_LIGHT_SOURCE }
         )
         private val LIGHT_UP_ENTITY_TYPES = orderedSetOf(
             EntityType.PROJECTILE, EntityType.EXPLOSION, EntityType.ENEMY, EntityType.HAZARD

@@ -78,7 +78,7 @@ import com.megaman.maverick.game.entities.projectiles.MoonScythe
 import com.megaman.maverick.game.entities.projectiles.Needle
 import com.megaman.maverick.game.entities.projectiles.PreciousGem
 import com.megaman.maverick.game.entities.projectiles.ProtoBuster
-import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
+import com.megaman.maverick.game.entities.projectiles.ReactorShot
 import com.megaman.maverick.game.entities.projectiles.SlashWave
 import com.megaman.maverick.game.entities.projectiles.Snowhead
 import com.megaman.maverick.game.entities.state.BossPhase
@@ -196,7 +196,7 @@ class GlacierMan(services: MegaServices) : AbstractBoss(services, defeatDur = DE
             Fireball::class pairTo dmgNeg(8),
             MagmaWave::class pairTo dmgNeg(8),
             MagmaFlame::class pairTo dmgNeg(8),
-            ReactorManProjectile::class pairTo dmgNeg(6),
+            ReactorShot::class pairTo dmgNeg(6),
             MoonScythe::class pairTo dmgNeg(2),
             SmallIceCube::class pairTo dmgNeg(2),
             Axe::class pairTo dmgNeg(2),

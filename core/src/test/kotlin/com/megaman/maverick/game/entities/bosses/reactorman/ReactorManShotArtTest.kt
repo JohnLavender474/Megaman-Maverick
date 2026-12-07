@@ -2,7 +2,7 @@ package com.megaman.maverick.game.entities.bosses.reactorman
 
 import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.Animator
-import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
+import com.megaman.maverick.game.entities.projectiles.ReactorShot
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 
@@ -14,7 +14,7 @@ class ReactorManShotArtTest : DescribeSpec({
 
     afterEach { rig.dispose() }
 
-    fun shotKey(shot: ReactorManProjectile): String? {
+    fun shotKey(shot: ReactorShot): String? {
         var key: String? = null
         shot.getComponent(AnimationsComponent::class)!!.forEachAnimator { _, sprite, animator ->
             animator.animate(sprite, 0f)

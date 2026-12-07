@@ -75,7 +75,7 @@ class SmallIceCube(services: MegaServices) : AbstractProjectile(services), IFree
             SlashWave::class,
             PreciousGem::class,
             ChargedShot::class,
-            ReactorManProjectile::class,
+            ReactorShot::class,
         )
         private val SMOKE_PUFF_ENTITIES = objectSetOf(
             MagmaWave::class,

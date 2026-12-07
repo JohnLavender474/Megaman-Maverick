@@ -80,7 +80,7 @@ class ProjectilesFactory(private val services: MegaServices) : EntityFactory() {
         pools.put(TOXIC_GOOP_SHOT, GameEntityPoolCreator.create { ToxicGoopShot(services) })
         pools.put(REACTOR_MONKEY_BALL, GameEntityPoolCreator.create { ReactorMonkeyBall(services) })
         pools.put(TUBE_BEAM, GameEntityPoolCreator.create { TubeBeam(services) })
-        pools.put(REACT_MAN_PROJECTILE, GameEntityPoolCreator.create { ReactorManProjectile(services) })
+        pools.put(REACT_MAN_PROJECTILE, GameEntityPoolCreator.create { ReactorShot(services) })
         pools.put(ASTEROID, GameEntityPoolCreator.create { Asteroid(services) })
         pools.put(ROCKET_BOMB, GameEntityPoolCreator.create { RocketBomb(services) })
         pools.put(BUNBY_RED_ROCKET, GameEntityPoolCreator.create { BunbyRedRocket(services) })

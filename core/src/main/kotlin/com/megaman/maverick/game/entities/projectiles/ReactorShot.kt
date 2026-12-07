@@ -50,10 +50,10 @@ import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.*
 
-class ReactorManProjectile(services: MegaServices) : AbstractProjectile(services), IAnimatedEntity, IDirectional {
+class ReactorShot(services: MegaServices) : AbstractProjectile(services), IAnimatedEntity, IDirectional {
 
     companion object {
-        const val TAG = "ReactorManProjectile"
+        const val TAG = "ReactorShot"
 
         private const val BIG_GRAVITY = -7.5f
         private const val SMALL_GRAVITY = -22.5f
@@ -287,7 +287,7 @@ class ReactorManProjectile(services: MegaServices) : AbstractProjectile(services
             SHATTER_TRAJS_HARD else SHATTER_TRAJS
 
         trajectories.get(overlapDirection).forEach { trajectory ->
-            val projectile = MegaEntityFactory.fetch(ReactorManProjectile::class)!!
+            val projectile = MegaEntityFactory.fetch(ReactorShot::class)!!
             projectile.spawn(
                 props(
                     ConstKeys.POSITION pairTo when (overlapDirection) {
@@ -320,7 +320,7 @@ class ReactorManProjectile(services: MegaServices) : AbstractProjectile(services
             val angle = baseAngle + (i - (chainSplitCount - 1) / 2f) * chainSplitSpreadDeg
             val trajectory = GameObjectPools.fetch(Vector2::class).set(chainSplitSpeed * ConstVals.PPM, 0f)
                 .setAngleDeg(angle)
-            MegaEntityFactory.fetch(ReactorManProjectile::class)!!.spawn(
+            MegaEntityFactory.fetch(ReactorShot::class)!!.spawn(
                 props(
                     ConstKeys.POSITION pairTo body.getCenter(),
                     ConstKeys.BIG pairTo false,

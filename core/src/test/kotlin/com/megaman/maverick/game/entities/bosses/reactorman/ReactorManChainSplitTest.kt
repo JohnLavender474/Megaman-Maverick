@@ -3,7 +3,7 @@ package com.megaman.maverick.game.entities.bosses.reactorman
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.megaman.maverick.game.difficulty.DifficultyMode
-import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
+import com.megaman.maverick.game.entities.projectiles.ReactorShot
 import com.megaman.maverick.game.utils.extensions.getCenter
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -19,11 +19,11 @@ class ReactorManChainSplitTest : DescribeSpec({
 
     afterEach { rig.dispose() }
 
-    fun thrownBall(): ReactorManProjectile? =
+    fun thrownBall(): ReactorShot? =
         rig.liveBalls().firstOrNull { it.big && it.active && it.body.physics.velocity.len() > 0f }
 
-    fun runToGroundThrow(): ReactorManProjectile {
-        var ball: ReactorManProjectile? = null
+    fun runToGroundThrow(): ReactorShot {
+        var ball: ReactorShot? = null
         rig.ticksUntil(15f) {
             if (rig.animKey == "throw") ball = thrownBall()
             ball != null

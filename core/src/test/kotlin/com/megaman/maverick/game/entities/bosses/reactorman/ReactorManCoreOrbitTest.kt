@@ -2,7 +2,7 @@ package com.megaman.maverick.game.entities.bosses.reactorman
 
 import com.badlogic.gdx.math.Vector2
 import com.megaman.maverick.game.difficulty.DifficultyMode
-import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
+import com.megaman.maverick.game.entities.projectiles.ReactorShot
 import com.megaman.maverick.game.utils.extensions.getCenter
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -20,7 +20,7 @@ class ReactorManCoreOrbitTest : DescribeSpec({
 
     fun orbitBalls() = rig.liveBalls().filter { !it.big && !it.active }
 
-    fun startOrbit(): List<ReactorManProjectile> {
+    fun startOrbit(): List<ReactorShot> {
         rig.startFight()
         rig.toPhase2()
         rig.ticksUntil(20f) { rig.animKey == "orbit_charge" } shouldBe true
@@ -47,7 +47,7 @@ class ReactorManCoreOrbitTest : DescribeSpec({
         it("fires the balls one by one at the player, then jumps") {
             val balls = startOrbit()
             val fireTicks = mutableListOf<Int>()
-            val fired = mutableSetOf<ReactorManProjectile>()
+            val fired = mutableSetOf<ReactorShot>()
             var tick = 0
             rig.ticksUntil(4f, each = {
                 tick++

@@ -392,9 +392,9 @@ projectiles.PreciousGem: PreciousGem
 projectiles.PreciousShard: PreciousShard
 projectiles.ProtoBuster: ProtoBuster
 projectiles.PurpleBlast: PurpleBlast
-projectiles.ReactorManProjectile: ReactorManProjectile
 projectiles.ReactorMonkeyBall: ReactorMonkeyBall
 projectiles.ReactorShockwave: ReactorShockwave
+projectiles.ReactorShot: ReactorShot
 projectiles.RocketBomb: RocketBomb
 projectiles.Rock: Rock
 projectiles.SealionBall: SealionBall

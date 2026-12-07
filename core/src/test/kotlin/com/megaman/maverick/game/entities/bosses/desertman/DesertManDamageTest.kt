@@ -22,7 +22,7 @@ import com.megaman.maverick.game.entities.projectiles.Needle
 import com.megaman.maverick.game.entities.projectiles.PreciousGem
 import com.megaman.maverick.game.entities.projectiles.PreciousShard
 import com.megaman.maverick.game.entities.projectiles.ProtoBuster
-import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
+import com.megaman.maverick.game.entities.projectiles.ReactorShot
 import com.megaman.maverick.game.entities.projectiles.SlashWave
 import com.megaman.maverick.game.players.PlayerDamageNegotiator
 import io.kotest.assertions.withClue
@@ -119,8 +119,8 @@ class DesertManDamageTest : DescribeSpec({
         val services = { rig.services }
         listOf<Triple<String, () -> IDamagerEntity, Int>>(
             Triple("MoonScythe", { MoonScythe(services()) }, 8),
-            Triple("small ReactorManProjectile", { ReactorManProjectile(services()) }, 6),
-            Triple("big ReactorManProjectile", { ReactorManProjectile(services()).also { it.big = true } }, 6),
+            Triple("small ReactorShot", { ReactorShot(services()) }, 6),
+            Triple("big ReactorShot", { ReactorShot(services()).also { it.big = true } }, 6),
             Triple("SmallIceCube", { SmallIceCube(services()) }, 2),
             Triple("MagmaWave", { MagmaWave(services()) }, 2),
             Triple("Fireball", { Fireball(services()) }, 2),

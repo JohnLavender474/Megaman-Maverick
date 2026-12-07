@@ -738,28 +738,28 @@ PurpleBlast/Charge
   orig: 336, 48
   offset: 0, 0
   index: -1
-ReactorManProjectile/big
+ReactorShot/big
   rotate: false
   xy: 368, 0
   size: 64, 16
   orig: 64, 16
   offset: 0, 0
   index: -1
-ReactorManProjectile/charge
+ReactorShot/charge
   rotate: false
   xy: 432, 0
   size: 64, 16
   orig: 64, 16
   offset: 0, 0
   index: -1
-ReactorManProjectile/die
+ReactorShot/die
   rotate: false
   xy: 496, 0
   size: 48, 16
   orig: 48, 16
   offset: 0, 0
   index: -1
-ReactorManProjectile/small
+ReactorShot/small
   rotate: false
   xy: 672, 88
   size: 32, 32

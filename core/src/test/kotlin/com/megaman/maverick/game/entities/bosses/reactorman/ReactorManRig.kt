@@ -39,7 +39,7 @@ import com.megaman.maverick.game.entities.bosses.ReactorMan
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.megamanx.MegamanX
 import com.megaman.maverick.game.entities.projectiles.Bullet
-import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
+import com.megaman.maverick.game.entities.projectiles.ReactorShot
 import com.megaman.maverick.game.entities.state.BossPhase
 import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.PlayPhaseComponent
@@ -317,7 +317,7 @@ internal class ReactorManRig {
     fun sounds(sound: SoundAsset) =
         boss.getComponent(AudioComponent::class)!!.playSoundRequests.count { it.source == sound }
 
-    fun balls() = spawned.filterIsInstance<ReactorManProjectile>()
+    fun balls() = spawned.filterIsInstance<ReactorShot>()
 
     fun liveBalls() = balls().filter { it.existenceState == EntityExistenceState.LIVE }
 
