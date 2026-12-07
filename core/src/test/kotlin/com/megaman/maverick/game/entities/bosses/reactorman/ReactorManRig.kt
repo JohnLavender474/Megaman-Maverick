@@ -37,6 +37,7 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.bosses.ReactorMan
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.hazards.TubeBeamerV2
 import com.megaman.maverick.game.entities.megamanx.MegamanX
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.ReactorShot
@@ -66,6 +67,7 @@ internal const val RIGHT_WALL = 22f * T
 private const val CLEAR_EVERY = 30
 private const val CONTACT = 0.01f
 private const val NO_ROLL = 100f
+private const val BEAMER_ID_BASE = 9000
 
 internal class NoRollRandom : GameRandom {
 
@@ -102,6 +104,7 @@ internal data class Frame(val key: String, val ballSpeeds: List<Float>, val boss
 internal class ReactorManRig {
 
     val spawned = Array<IGameEntity>()
+    val beamers = Array<TubeBeamerV2>()
     val random = NoRollRandom()
     val services: MegaServices
     val player: MegamanX
@@ -157,6 +160,7 @@ internal class ReactorManRig {
     fun dispose() {
         spawned.forEach { if (it is MegaGameEntity) MegaGameEntities.remove(it) }
         spawned.clear()
+        beamers.clear()
         queued.clear()
         MegaEntityFactory.reset()
         clearAllMocks(answers = false, recordedCalls = true, childMocks = false)
@@ -170,12 +174,27 @@ internal class ReactorManRig {
             ConstKeys.BOUNDS pairTo GameRectangle(12f * T - 0.75f * T, FLOOR + 5f * T, 1.5f * T, 2f * T)
         )
         (1..ReactorManTuning.GIGA_LASER_BEAMER_COUNT).forEach { index ->
-            properties.put(
-                "${ConstKeys.BEAMER}_$index",
-                RectangleMapObject(LEFT_WALL + (index - 1) * T, FLOOR + 10f * T, T, T)
-            )
+            val beamer = RectangleMapObject(LEFT_WALL + (index - 1) * T, FLOOR + 10f * T, T, T)
+            beamer.properties.put(ConstKeys.ID, BEAMER_ID_BASE + index)
+            properties.put("${ConstKeys.BEAMER}_$index", beamer)
         }
         return properties
+    }
+
+    fun spawnBeamers() {
+        (1..ReactorManTuning.GIGA_LASER_BEAMER_COUNT).forEach { index ->
+            val beamer = MegaEntityFactory.fetch(TubeBeamerV2::class)!!
+            beamer.spawn(
+                props(
+                    ConstKeys.ID pairTo BEAMER_ID_BASE + index,
+                    ConstKeys.DIRECTION pairTo "down",
+                    ConstKeys.BOUNDS pairTo GameRectangle(LEFT_WALL + (index - 1) * T, FLOOR + 10f * T, T, T),
+                    "${ConstKeys.CAN}_${ConstKeys.BEAM}" pairTo false
+                )
+            )
+            beamers.add(beamer)
+        }
+        processSpawns()
     }
 
     fun spawnBoss() {
@@ -247,6 +266,8 @@ internal class ReactorManRig {
             if (ball.active) ballStep(ball.body)
             ball.getComponent(UpdatablesComponent::class)!!.updatables.values().forEach { it.update(STEP) }
         }
+        for (i in 0 until beamers.size) beamers[i].getComponent(UpdatablesComponent::class)!!.updatables.values()
+            .toList().forEach { it.update(STEP) }
         if (!animations.contains(boss)) animations.add(boss)
         animations.update(STEP)
         boss.getComponent(SpritesComponent::class)!!.preProcess(STEP)
