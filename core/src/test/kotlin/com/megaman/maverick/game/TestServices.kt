@@ -17,6 +17,7 @@ import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.entities.EntityClassResolver
 import com.megaman.maverick.game.levels.LevelState
 import com.megaman.maverick.game.levels.MaverickLevels
+import com.megaman.maverick.game.pathfinding.PathServices
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameClock
@@ -28,6 +29,10 @@ import com.megaman.maverick.game.state.SessionRules
 import io.mockk.mockk
 import java.util.Random
 
+/**
+ * @param gameCamera has no viewport by default: an `ABSTRACT` body at rest with the default `doUpdate` does not
+ *   update. Give such a test a viewport.
+ */
 fun testServices(
     engine: GameEngine = mockk(relaxed = true),
     events: EventsManager = EventsManager(),
@@ -46,7 +51,8 @@ fun testServices(
     cameraController: CameraController = CameraController(OrthographicCamera()),
     rules: SessionRules = GameMode.SINGLE.rules,
     random: GameRandom = SeededRandom(Random(1L)),
-    entityClassResolver: EntityClassResolver = EntityClassResolver()
+    entityClassResolver: EntityClassResolver = EntityClassResolver(),
+    pathServices: PathServices = PathServices(mockk(relaxed = true))
 ) = MegaServices(
     engine,
     events,
@@ -65,5 +71,6 @@ fun testServices(
     cameraController,
     rules,
     random,
-    entityClassResolver
+    entityClassResolver,
+    pathServices
 )

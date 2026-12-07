@@ -17,8 +17,7 @@ enum class BodySense {
     SIDE_TOUCHING_ICE_LEFT,
     SIDE_TOUCHING_ICE_RIGHT,
     HEAD_TOUCHING_LADDER,
-    FEET_TOUCHING_LADDER,
-    TOUCHING_CART
+    FEET_TOUCHING_LADDER
 }
 
 interface IBodySenseListener {

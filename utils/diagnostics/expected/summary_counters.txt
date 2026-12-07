@@ -1,0 +1,23 @@
+=== Session Overview ===
+  Frames analyzed : 3
+  Total session   : 0.1 s  (estimated at 60 fps)
+
+=== Total Frame Time ===
+  min    :    16.00 ms
+  mean   :    16.00 ms
+  p50    :    16.00 ms
+  p95    :    16.00 ms
+  p99    :    16.00 ms
+  max    :    16.00 ms
+
+=== Process Summary ===
+  WorldSystem  mean    4.00 ms  p50    4.00 ms  p95    4.00 ms  p99    4.00 ms  avg%  25.0%
+    cycle      mean    2.00 ms  p50    2.00 ms  p95    2.00 ms  p99    2.00 ms  avg%  12.5%
+
+=== Counters (per frame, over the frames that have the counter) ===
+  WorldSystem.queries   mean       20.0  p50       20.0  p95       29.0  max         30
+  WorldSystem.contacts  mean        5.0  p50        5.0  p95        5.9  max          6
+
+=== Spike Frames (total > p99 = 16.00 ms) ===
+  0 spike frames  (0.0% of session)
+

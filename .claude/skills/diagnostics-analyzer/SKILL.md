@@ -91,6 +91,9 @@ guessing from the PNGs:
 - **Process Summary** — the full entry tree at every depth, indented, sorted by
   mean within each level, with mean/p50/p95/p99 and `avg%` of the mean frame.
   This is the "where does the time go" table.
+- **Counters** — only when the capture has `# name: value` lines (from
+  `RuntimeDiagnostics.count`, for example the `WorldSystem.*` broad-phase
+  counters): mean/p50/p95/max per frame, over the frames that have the counter.
 - **Spike Frames** — frames above the p99 total, with the top contributing root
   and its frame number. Use those frame numbers to jump back into the raw
   capture.

@@ -72,6 +72,8 @@ import com.megaman.maverick.game.entities.hazards.ViewEdgeHazard
 import com.megaman.maverick.game.players.weapons
 import com.megaman.maverick.game.entities.megaman.constants.MegaHealthTank
 import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
+import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
+import com.megaman.maverick.game.pathfinding.ground.GroundGraphBuilder
 import com.megaman.maverick.game.entities.sensors.Gate
 import com.megaman.maverick.game.entities.state.inPlay
 import com.megaman.maverick.game.events.EventType
@@ -461,9 +463,18 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
 
         game.levelState.roomsSupplier = { roomBounds.gameRooms }
         game.levelState.currentRoomSupplier = { roomBounds.currentGameRoom }
+        // TODO: temporary, removed with LevelState.roomExitSideSupplier (178j)
+        game.levelState.roomExitSideSupplier = { player -> roomExits?.exitSideOf(player) }
 
         if (tiledMapLoadResult == null) throw IllegalStateException("no tiled map load result found in level screen")
         game.levelState.tiledMapLoadResult = tiledMapLoadResult!!
+        game.levelState.groundGraph = GroundGraphBuilder.build(
+            layers = tiledMapLoadResult!!.map.layers,
+            worldWidth = tiledMapLoadResult!!.worldWidth,
+            worldHeight = tiledMapLoadResult!!.worldHeight,
+            cellSize = ConstVals.PPM.toFloat(),
+            profile = MegamanValues.GROUND_MOVE_PROFILE
+        )
 
         val worldContainer: IWorldContainer
 
@@ -1122,6 +1133,8 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         audioMan.unsetMusic()
 
         game.levelState.roomTransition = false
+        game.levelState.groundGraph = null
+        game.levelState.roomExitSideSupplier = null
         gateRunning = false
         eventsMan.submitEvent(Event(EventType.TURN_CONTROLLER_ON))
 

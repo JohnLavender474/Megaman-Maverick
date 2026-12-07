@@ -102,3 +102,10 @@ Read this file before you draft or edit a level or a test map (TMX), or an entit
 - **A level for co-op has no `UP` or `DOWN` gate.** Use `LEFT` and `RIGHT` gates only. In co-op, vertical gates are not
   yet as the owner wants (owner, 2026-11-18, branch `047k`; `TODO` at `Gate`). This rule ends when item `170` is
   done. Existing single-player levels keep their vertical gates.
+- **Only the live map counts.** `assets/tiled_maps/tmx/` holds old versions of many maps (for example
+  `MoonMan_16x14_v5.tmx`). Only the file that the level's `LevelDefinition` names (`tmxMapSource`) is live.
+- **Read the code that reads a map property before you set it.** The layer names and their builders are in
+  `MegaMapLayerBuilders.kt`. A spawn object's `name` is the entity class name, and its package comes from the layer
+  (`EntityClassResolver`). The properties of the `camera_sections` layer are on `CameraZones.kt` and `CameraScroll.kt`;
+  a wrap room (`wrap=true` on a `game_rooms` object) is in `world/wrap/`; the spawn of player slot 2 (`player_2`) is
+  in `PlayerSlotSpawns.kt`.

@@ -35,6 +35,8 @@ class MagmaOrb(services: MegaServices) : AbstractProjectile(services), IAnimated
         private var region: TextureRegion? = null
     }
 
+    override val explodesOnDeathFixture = true
+
     private val trajectory = Vector2()
 
     override fun init(vararg params: Any) {

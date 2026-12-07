@@ -2,6 +2,7 @@ package com.megaman.maverick.game.entities.enemies
 
 import com.maverick.game.engine.common.shapes.toGameRectangle
 import com.megaman.maverick.game.pathfinding.BlockCells
+import com.megaman.maverick.game.pathfinding.FlyerPathStrategy
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
@@ -407,7 +408,7 @@ class Bat(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             properties = props(ConstKeys.HEURISTIC pairTo DynamicBodyHeuristic())
         )
         val pathfindingComponent = PathfindingComponent(
-            params,
+            FlyerPathStrategy(services.levelState, services.pathServices, params),
             {
                 if (canMove) MegaPathfinderResultConsumer.consume(
                     result = it,
