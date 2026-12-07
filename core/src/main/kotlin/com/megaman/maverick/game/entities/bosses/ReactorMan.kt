@@ -3,7 +3,6 @@ package com.megaman.maverick.game.entities.bosses
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
-import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
@@ -137,7 +136,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
 
     private enum class ReactorManState {
         INIT, STAND, STAND_THROW, STAND_THROW_TWO, CORE_ORBIT, RUN, JUMP, JUMP_THROW, JUMP_THROW_TWO, SLAM_CROUCH,
-        SLAM_CHARGE, SLAM_PUNCH, GIGA_STAND, GIGA_RISE
+        SLAM_CHARGE, SLAM_PUNCH, GIGA_STAND, GIGA_RISE, GIGA_DIVE
     }
 
     override val healthPhases = 2
@@ -169,7 +168,8 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         ReactorManState.SLAM_PUNCH pairTo Timer(ReactorManTuning.SLAM_PUNCH_DUR)
             .addRunnable(TimeMarkedRunnable(ReactorManTuning.SLAM_PUNCH_IMPACT_TIME) { slamPunchImpact() }),
         ReactorManState.GIGA_STAND pairTo Timer(ReactorManTuning.GIGA_STAND_DUR),
-        ReactorManState.GIGA_RISE pairTo Timer(ReactorManTuning.GIGA_RISE_DUR)
+        ReactorManState.GIGA_RISE pairTo Timer(ReactorManTuning.GIGA_RISE_DUR),
+        ReactorManState.GIGA_DIVE pairTo Timer(ReactorManTuning.GIGA_DIVE_TELL_DUR)
     )
     private val currentStateTimer: Timer?
         get() = stateTimers[currentState]
@@ -193,8 +193,6 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
     private val orbitBalls = Array<ReactorShot>()
     private val orbitFireTimer = Timer()
     private var orbitAngle = 0f
-    private var gigaFloorY = 0f
-    private var gigaFlightTime = 0f
     private var gigaRiseStopped = false
     // Fired balls leave orbitBalls, so a ball's ring slot is its list index plus this count.
     private var orbitFiredCount = 0
@@ -370,8 +368,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                         }
 
                         else -> {
-                            // The rise slows to a stop once; after it, the phase 2 flight moves him up and down
-                            // and must not stop the beams.
+                            // The rise slows to a stop once; the beams start after it.
                             if (!gigaRiseStopped) {
                                 if (body.physics.velocity.y > 0.1f * ConstVals.PPM) {
                                     body.physics.velocity.y -=
@@ -381,12 +378,12 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                                 gigaRiseStopped = true
                             }
 
-                            if (usesPhase2Moves()) updateGigaFlight(delta) else body.physics.velocity.setZero()
+                            body.physics.velocity.setZero()
 
                             val delay = otherTimers[GIGA_DELAY_BETWEEN_BEAMS_KEY]
                             delay.update(delta)
 
-                            if (delay.isFinished()) {
+                            if (delay.isFinished() && queuedBeamerIndices.notEmpty()) {
                                 var index = queuedBeamerIndices.removeFirst()
 
                                 if (index == -1 || index >= ReactorManTuning.GIGA_LASER_BEAMER_COUNT) {
@@ -423,12 +420,19 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                                 delay.resetDuration(duration)
                             }
 
-                            if (queuedBeamerIndices.isEmpty) {
+                            // Phase 2 ends with the dive, which waits until the last beam has ended.
+                            if (queuedBeamerIndices.isEmpty && (!usesPhase2Moves() || activeBeamers.isEmpty)) {
                                 GameLogger.debug(TAG, "update(): queued beams empty, go to next state")
                                 stateMachine.next()
                             }
                         }
                     }
+                }
+
+                ReactorManState.GIGA_DIVE -> when {
+                    !stateTimers[currentState].isFinished() -> body.physics.velocity.setZero()
+                    body.isSensing(BodySense.FEET_ON_GROUND) -> stateMachine.next()
+                    else -> body.physics.velocity.set(0f, -ReactorManTuning.GIGA_DIVE_SPEED * ConstVals.PPM)
                 }
 
                 else -> {}
@@ -601,6 +605,8 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                         ReactorManState.JUMP -> if (projectiles.size == 1) "jump_charge" else "jump"
                         ReactorManState.JUMP_THROW -> "jump_throw_short"
                         ReactorManState.CORE_ORBIT -> if (isCoreOrbitFiring()) "orbit_fire" else "orbit_charge"
+                        // TODO: a dive pose (owner, 2026-12-07); the tell keeps the rise pose, the fall uses the jump
+                        ReactorManState.GIGA_DIVE -> if (stateTimers[currentState].isFinished()) "jump" else "giga_rise"
                         else -> currentState.name.lowercase()
                     }
                 }
@@ -684,7 +690,10 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         // giga stand
         .transition(ReactorManState.GIGA_STAND, ReactorManState.GIGA_RISE) { true }
         // giga rise
+        .transition(ReactorManState.GIGA_RISE, ReactorManState.GIGA_DIVE) { usesPhase2Moves() }
         .transition(ReactorManState.GIGA_RISE, ReactorManState.STAND) { true }
+        // giga dive: lands in the slam punch, whose impact sends the shockwaves
+        .transition(ReactorManState.GIGA_DIVE, ReactorManState.SLAM_PUNCH) { true }
         // build
         .build()
 
@@ -738,11 +747,11 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             }
 
             ReactorManState.GIGA_STAND -> {
-                gigaFloorY = body.getY()
-                gigaFlightTime = 0f
                 gigaRiseStopped = false
                 requestToPlaySound(SoundAsset.REACTOR_GIGA_START_SOUND, false)
             }
+
+            ReactorManState.GIGA_DIVE -> FacingUtils.setFacingOf(this)
 
             ReactorManState.GIGA_RISE -> {
                 queueBeams()
@@ -846,7 +855,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
     }
 
     private fun shouldApplyGravity(): Boolean {
-        if (defeated || currentState == ReactorManState.GIGA_RISE) return false
+        if (defeated || currentState.equalsAny(ReactorManState.GIGA_RISE, ReactorManState.GIGA_DIVE)) return false
 
         if (currentState.equalsAny(ReactorManState.JUMP_THROW, ReactorManState.JUMP_THROW_TWO))
             return stateTimers[currentState].isFinished()
@@ -874,7 +883,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
 
     private fun shouldTriggerNextStateOnTimerEnd() = when (currentState) {
         ReactorManState.JUMP_THROW, ReactorManState.JUMP_THROW_TWO -> shouldEndJump()
-        else -> currentState != ReactorManState.GIGA_RISE
+        else -> !currentState.equalsAny(ReactorManState.GIGA_RISE, ReactorManState.GIGA_DIVE)
     }
 
     private fun isPhase2Move(move: ReactorManPhase2Move): Boolean {
@@ -1032,6 +1041,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
     private fun canChangeFacing() = !currentState.equalsAny(
         ReactorManState.GIGA_STAND,
         ReactorManState.GIGA_RISE,
+        ReactorManState.GIGA_DIVE,
         ReactorManState.RUN,
         ReactorManState.SLAM_CROUCH,
         ReactorManState.SLAM_CHARGE,
@@ -1070,32 +1080,6 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             orbitBalls.add(ball)
         }
         requestToPlaySound(SoundAsset.REACTOR_ORBIT_HUM_SOUND, false)
-    }
-
-    // Phase 2: flies across the room on a sine wave whose lowest point stays above the head of a player on the floor.
-    private fun updateGigaFlight(delta: Float) {
-        gigaFlightTime += delta
-
-        val room = services.levelState.currentRoom?.rectangle
-        val margin = ReactorManTuning.GIGA_FLIGHT_EDGE_MARGIN * ConstVals.PPM
-        if (isFacing(Facing.LEFT) &&
-            (body.isSensing(BodySense.SIDE_TOUCHING_BLOCK_LEFT) || (room != null && body.getX() <= room.x + margin))
-        ) facing = Facing.RIGHT
-        else if (isFacing(Facing.RIGHT) &&
-            (body.isSensing(BodySense.SIDE_TOUCHING_BLOCK_RIGHT) ||
-                (room != null && body.getMaxX() >= room.x + room.width - margin))
-        ) facing = Facing.LEFT
-
-        // The wave's own vertical speed plus a pull back onto it: the pull alone lags a fast wave and cuts its height.
-        val angularSpeed = MathUtils.PI2 / ReactorManTuning.GIGA_FLIGHT_PERIOD
-        val amplitude = ReactorManTuning.GIGA_FLIGHT_AMPLITUDE * ConstVals.PPM
-        val targetY = gigaFloorY + ReactorManTuning.GIGA_FLIGHT_BASE_HEIGHT * ConstVals.PPM +
-            amplitude * MathUtils.sin(angularSpeed * gigaFlightTime)
-        val waveSpeedY = amplitude * angularSpeed * MathUtils.cos(angularSpeed * gigaFlightTime)
-        body.physics.velocity.set(
-            ReactorManTuning.GIGA_FLIGHT_SPEED_X * ConstVals.PPM * facing.value,
-            waveSpeedY + (targetY - body.getY()) * ReactorManTuning.GIGA_FLIGHT_CATCH_UP
-        )
     }
 
     private fun isCoreOrbitFiring() = stateTimers[ReactorManState.CORE_ORBIT].time >= ReactorManTuning.ORBIT_DUR
