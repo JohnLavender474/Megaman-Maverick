@@ -372,6 +372,16 @@ class StormLayerFillTest : DescribeSpec({
         }
     }
 
+    describe("the veil tail") {
+
+        it("starts past the right view edge and crosses the whole view within the dust tail") {
+            val half = StormLayerFill.RAMP / 2f
+            (StormLayerFill.veilTailAt(0f) - half >= StormLayerFill.WIDTH) shouldBe true
+            (StormLayerFill.veilTailAt(StormLookTime.TAIL_DURATION) - half <= 0f) shouldBe true
+            (StormLayerFill.veilTailAt(0.5f) < StormLayerFill.veilTailAt(0.4f)) shouldBe true
+        }
+    }
+
     describe("the fill") {
 
         it("makes no new objects") {

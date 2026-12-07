@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.entities.special
 
+import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
@@ -7,6 +8,7 @@ import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.GameEngine
+import com.maverick.game.engine.camera.CameraView
 import com.maverick.game.engine.behaviors.BehaviorsComponent
 import com.maverick.game.engine.behaviors.FunctionalBehaviorImpl
 import com.maverick.game.engine.common.extensions.objectMapOf
@@ -152,6 +154,7 @@ class SandTornadoTest : DescribeSpec({
     lateinit var engine: GameEngine
     lateinit var services: MegaServices
     lateinit var players: MegaPlayers
+    lateinit var camera: OrthographicCamera
 
     beforeEach {
         players = MegaPlayers(2)
@@ -171,7 +174,8 @@ class SandTornadoTest : DescribeSpec({
             add(worldSystem)
             add(UpdatablesSystem())
         })
-        services = testServices(engine = engine, players = players, gravity = gravity)
+        camera = OrthographicCamera()
+        services = testServices(engine = engine, players = players, gravity = gravity, gameCamera = CameraView(camera))
         stubStormAtlas(services)
         services.levelState.tiledMapLoadResult = TiledMapLoadResult(tiledMap(), ObjectMap(), 60, 14, 32, 32)
     }
@@ -495,12 +499,159 @@ class SandTornadoTest : DescribeSpec({
             player.body.physics.gravityOn shouldBe true
         }
 
+        it("does not catch a player while the column collapses") {
+            spawnZone(offset = GUST_END - 0.1f)
+            val tornado = spawnTornado(ConstKeys.GUST)
+            frame()
+            step(0.15f)
+            withClue("collapsing, still active") { tornado.isActive() shouldBe true }
+
+            val player = spawnPlayer(0, x = 11f, y = 2f)
+            frame()
+            player.riding() shouldBe false
+        }
+
         it("does not catch a player while inactive") {
             spawnZone(offset = 0f)
             spawnTornado(ConstKeys.GUST)
             val player = spawnPlayer(0, x = 11f, y = 2f)
             frame()
             player.riding() shouldBe false
+        }
+    }
+
+    describe("the glide after a random fling") {
+
+        fun flungPlayer(): Pair<SandTornado, TornadoTestPlayer> {
+            stillGust()
+            val tornado = spawnTornado(ConstKeys.GUST)
+            val player = spawnPlayer(0, x = 11f, y = 6.4f)
+            frame()
+            player.frameUntilFreed(0.1f)
+            withClue("gliding") { player.body.physics.applyFrictionX shouldBe false }
+            return tornado to player
+        }
+
+        it("gives the x friction back 0.6 s after the fling") {
+            val (_, player) = flungPlayer()
+            step(0.5f)
+            player.body.physics.applyFrictionX shouldBe false
+            step(0.15f)
+            player.body.physics.applyFrictionX shouldBe true
+        }
+
+        it("gives the x friction back at the landing") {
+            val (_, player) = flungPlayer()
+            step(0.1f)
+            player.body.setBodySense(BodySense.FEET_ON_GROUND, true)
+            frame()
+            player.body.physics.applyFrictionX shouldBe true
+        }
+
+        it("gives the x friction back when the player leaves play") {
+            val (_, player) = flungPlayer()
+            step(0.1f)
+            player.getComponent(PlayPhaseComponent::class)!!.phase = PlayPhase.POST_PLAY
+            frame()
+            player.body.physics.applyFrictionX shouldBe true
+        }
+
+        it("gives the x friction back at a new catch") {
+            val (_, player) = flungPlayer()
+            var time = 0f
+            while (!player.riding() && time < 0.58f) {
+                player.body.setCenter(11f * PPM, 2f * PPM)
+                player.body.physics.velocity.setZero()
+                frame()
+                time += STEP
+            }
+            player.riding() shouldBe true
+            frame()
+            withClue("caught $time s after the fling, before the glide time ends") {
+                player.body.physics.applyFrictionX shouldBe true
+            }
+        }
+
+        it("gives the x friction back when the tornado is destroyed") {
+            val (tornado, player) = flungPlayer()
+            step(0.1f)
+            tornado.destroy()
+            engine.update(0f)
+            player.body.physics.applyFrictionX shouldBe true
+        }
+
+        it("keeps the x friction with a fixed throw") {
+            stillGust()
+            spawnTornado(ConstKeys.GUST, extra = arrayOf("throw_x" to -5f, "throw_y" to 4f))
+            val player = spawnPlayer(0, x = 11f, y = 6.4f)
+            frame()
+            player.frameUntilFreed(0.1f)
+            player.body.physics.applyFrictionX shouldBe true
+        }
+    }
+
+    describe("a storm tornado in the dust tail") {
+
+        fun viewFromZero() {
+            camera.viewportWidth = 16f * PPM
+            camera.viewportHeight = 14f * PPM
+            camera.position.set(8f * PPM, 7f * PPM, 0f)
+        }
+
+        fun SandTornado.activeAt(clue: String, expected: Boolean) =
+            withClue(clue) { (activeColumn != null) shouldBe expected }
+
+        it("collapses where the tail has passed first: the right tornado first in a wind to the left") {
+            viewFromZero()
+            spawnZone(offset = GUST_END - 0.5f)
+            val left = spawnTornado(ConstKeys.STORM, x = 2f)
+            val right = spawnTornado(ConstKeys.STORM, x = 12f)
+            frame()
+            step(0.5f + 0.2f)
+            left.activeAt("0.2 s into the tail", true)
+            right.activeAt("0.2 s into the tail", true)
+
+            step(0.55f)
+            left.activeAt("0.75 s into the tail", true)
+            right.activeAt("0.75 s into the tail", false)
+
+            step(0.55f)
+            left.activeAt("1.3 s into the tail", false)
+            right.activeAt("1.3 s into the tail, no new rise", false)
+        }
+
+        it("collapses the left tornado first in a wind to the right") {
+            viewFromZero()
+            spawnZone(offset = GUST_END - 0.5f, ConstKeys.DIRECTION to ConstKeys.RIGHT)
+            val left = spawnTornado(ConstKeys.STORM, x = 2f)
+            val right = spawnTornado(ConstKeys.STORM, x = 12f)
+            frame()
+            step(0.5f + 0.75f)
+            left.activeAt("0.75 s into the tail", false)
+            right.activeAt("0.75 s into the tail", true)
+        }
+
+        it("collapses a tornado off the view's left edge when the tail ends") {
+            viewFromZero()
+            spawnZone(offset = GUST_END - 0.5f)
+            val offView = spawnTornado(ConstKeys.STORM, x = -6f)
+            frame()
+            step(0.5f + 1.3f)
+            offView.activeAt("1.3 s into the tail: the tail has ended, the collapse runs", true)
+            step(0.3f)
+            offView.activeAt("1.6 s into the tail", false)
+        }
+
+        it("does not rise when it spawns in the tail") {
+            viewFromZero()
+            spawnZone(offset = GUST_END - 0.5f)
+            step(0.5f + 0.1f)
+            val tornado = spawnTornado(ConstKeys.STORM, x = 12f)
+            frame()
+            tornado.isActive() shouldBe false
+            step(0.3f)
+            tornado.isActive() shouldBe false
+            tornado.look.stage shouldBe SandTornadoLookStage.HIDDEN
         }
     }
 

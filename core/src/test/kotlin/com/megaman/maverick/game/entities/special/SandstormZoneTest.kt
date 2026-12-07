@@ -43,6 +43,7 @@ import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.state.Performance
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.weather.StormLookTime
 import com.megaman.maverick.game.weather.StormPhase
 import com.megaman.maverick.game.weather.mapLayer
 import com.megaman.maverick.game.weather.tileRect
@@ -259,6 +260,11 @@ class SandstormZoneTest : DescribeSpec({
         it("throws at spawn for a direction other than left or right") {
             shouldThrowAtSpawn(zoneProps(0f, STORM_TEST_ROOM, arrayOf(ConstKeys.DIRECTION to "up")))
         }
+
+        it("throws at spawn for a calm shorter than the dust tail, and spawns with a calm as long as it") {
+            shouldThrowAtSpawn(zoneProps(0f, STORM_TEST_ROOM, arrayOf(ConstKeys.CALM to 1.2f)))
+            zone(offset = 0f, ConstKeys.CALM to StormLookTime.TAIL_DURATION).phase shouldBe StormPhase.CALM
+        }
     }
 
     describe("the push") {
@@ -338,6 +344,17 @@ class SandstormZoneTest : DescribeSpec({
             step(TELEGRAPH - 0.1f)
 
             drifter.tileX() shouldBe ((10f - 0.5f * 5.5f * (TELEGRAPH - 0.1f)) plusOrMinus TOLERANCE)
+        }
+
+        it("does not move a body in a long telegraph until the veil shows, then moves it at half the push") {
+            zone(offset = CALM + 0.5f, ConstKeys.TELEGRAPH to 3f)
+            val drifter = drifter(10f)
+
+            step(0.9f)
+            withClue("1.4 s into a 3 s telegraph") { drifter.tileX() shouldBe (10f plusOrMinus 0.0001f) }
+
+            step(0.5f)
+            withClue("0.4 s of veil") { drifter.tileX() shouldBe ((10f - 0.5f * 5.5f * 0.4f) plusOrMinus 0.1f) }
         }
 
         it("stops at the end of the gust") {

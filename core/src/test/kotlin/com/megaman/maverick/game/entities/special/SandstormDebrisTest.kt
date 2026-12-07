@@ -14,8 +14,11 @@ import com.megaman.maverick.game.weather.StormRoomMap
 import com.megaman.maverick.game.weather.mapLayer
 import com.megaman.maverick.game.weather.tileRect
 import com.megaman.maverick.game.weather.tiledMap
+import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.shouldBeGreaterThan
+import io.kotest.matchers.floats.shouldBeGreaterThanOrEqual
+import io.kotest.matchers.floats.shouldBeLessThanOrEqual
 import io.kotest.matchers.ints.shouldBeInRange
 import io.kotest.matchers.shouldBe
 import io.mockk.mockk
@@ -99,6 +102,32 @@ class SandstormDebrisTest : DescribeSpec({
                 last = debris.tumbleweedCount
             }
             spawned shouldBe 2
+        }
+
+        it("roll one per 1.25 s of gust, at least one, each at 20 to 85% of its own equal slot") {
+            for ((gust, count) in listOf(1f to 1, 2.5f to 2, 6f to 4)) {
+                val debris = debris()
+                val view = GameRectangle(4f * PPM, 0f, 16f * PPM, 14f * PPM)
+                debris.startGust(gust)
+                val starts = mutableListOf<Float>()
+                var last = 0
+                var time = 0f
+                debris.run(gust, view, groundY = PPM) {
+                    time += DELTA
+                    if (debris.tumbleweedCount > last) repeat(debris.tumbleweedCount - last) { starts.add(time) }
+                    last = debris.tumbleweedCount
+                }
+                withClue("a gust of $gust s") {
+                    starts.size shouldBe count
+                    starts.forEachIndexed { slot, start ->
+                        val inSlot = start / gust * count - slot
+                        withClue("weed ${slot + 1} at $start s") {
+                            inSlot shouldBeGreaterThanOrEqual 0.2f - DELTA * count / gust
+                            inSlot shouldBeLessThanOrEqual 0.85f + DELTA * count / gust
+                        }
+                    }
+                }
+            }
         }
 
         it("spawn fully outside the view on the upwind side") {
