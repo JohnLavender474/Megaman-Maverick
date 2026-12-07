@@ -43,7 +43,13 @@ enum class MusicAsset(
     MMX8_BURN_ROOSTER_MUSIC("MMX8_BurnRooster.ogg"),
     MMX5_IZZY_GLOW_MUSIC("MMX5_IzzyGlow.ogg"),
     MMX6_GATE_STAGE_MUSIC("MMX6_Gate_Stage.ogg"),
-    MMX6_BOSS_FIGHT_MUSIC("MMX6_BossFight.ogg"),
+    // The original track fades out after 3 loops: its intro plays once, then its loop part repeats.
+    MMX6_BOSS_FIGHT_MUSIC(
+        src = "MMX6_BossFight_Intro.ogg",
+        loop = false,
+        onCompletion = { it.playMusic(MMX6_BOSS_FIGHT_LOOP_MUSIC, true) }
+    ),
+    MMX6_BOSS_FIGHT_LOOP_MUSIC("MMX6_BossFight_Loop.ogg"),
     MMX6_D1000_MUSIC("MMX6_D1000.ogg"),
     MMX6_INTRO_STAGE_MUSIC("MMX6_IntroStage.ogg"),
     MMX2_MORPH_MOTH_MUSIC("MMX2_MorphMoth.ogg"),
