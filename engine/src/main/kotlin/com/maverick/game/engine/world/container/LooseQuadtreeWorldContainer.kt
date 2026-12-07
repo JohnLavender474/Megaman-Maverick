@@ -180,8 +180,9 @@ class LooseQuadtreeWorldContainer(
             cellsToWorldMaxX(maxX),
             cellsToWorldMaxY(maxY)
         ) { node ->
-            for (body in node.bodies) {
-                if (!action(body, this)) return@queryRegion false
+            val bodies = node.bodies.orderedItems()
+            for (index in 0 until bodies.size) {
+                if (!action(bodies[index], this)) return@queryRegion false
             }
             true
         }
@@ -204,8 +205,9 @@ class LooseQuadtreeWorldContainer(
             cellsToWorldMaxX(maxX),
             cellsToWorldMaxY(maxY)
         ) { node ->
-            for (fixture in node.fixtures) {
-                if (!action(fixture, this)) return@queryRegion false
+            val fixtures = node.fixtures.orderedItems()
+            for (index in 0 until fixtures.size) {
+                if (!action(fixtures[index], this)) return@queryRegion false
             }
             true
         }
