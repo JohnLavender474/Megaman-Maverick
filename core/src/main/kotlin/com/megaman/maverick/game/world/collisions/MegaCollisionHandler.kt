@@ -214,7 +214,9 @@ class MegaCollisionHandler(
 
     /**
      * Runs inside the range query of the world step. A range query here would reset the visit stamps of that query,
-     * so this reads one cell with the single-cell query: a cover block spans the whole overlap, so it is in that cell.
+     * so this reads one cell with the single-cell query: a cover block spans the whole overlap, so it is in the cell
+     * of the overlap's middle. The cell of an overlap end is wrong: an overlap thinner than [COVER_TOLERANCE] that ends
+     * on a cell line would read the next cell, and a slow press on a wall to the body's left would hang on a seam.
      */
     private fun isSideCovered(dynamicBody: IBody, staticBody: IBody, side: BlockSide): Boolean {
         val container = worldContainerSupplier()
@@ -224,7 +226,7 @@ class MegaCollisionHandler(
             if (horizontal) max(staticBody.getX(), dynamicBody.getX()) else max(staticBody.getY(), dynamicBody.getY())
         coverSpanMax = if (horizontal) min(staticBody.getMaxX(), dynamicBody.getMaxX())
         else min(staticBody.getMaxY(), dynamicBody.getMaxY())
-        val alongCell = MathUtils.floor((coverSpanMin + COVER_TOLERANCE) / ConstVals.PPM)
+        val alongCell = MathUtils.floor((coverSpanMin + coverSpanMax) / 2f / ConstVals.PPM)
         val acrossCell = MathUtils.floor(
             when (side) {
                 BlockSide.TOP -> staticBody.getMaxY() + COVER_TOLERANCE
