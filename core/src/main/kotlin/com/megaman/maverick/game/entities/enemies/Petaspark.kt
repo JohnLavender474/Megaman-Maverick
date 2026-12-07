@@ -54,7 +54,11 @@ class Petaspark(services: MegaServices) : AbstractEnemy(services), IAnimatedEnti
 
         private const val VEL_X = 2.5f
         private const val VEL_Y = 2.5f
-        private const val GRAVITY = -15.0f
+        private const val GRAVITY = 15.0f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = 0f,
+            air = GRAVITY
+        )
 
         private val animDefs = orderedMapOf(
             PetasparkState.MOVE pairTo AnimationDef(2, 2, 0.1f, true),
@@ -206,10 +210,8 @@ class Petaspark(services: MegaServices) : AbstractEnemy(services), IAnimatedEnti
         body.addFixture(damagerFixture)
         debugShapes.add { damagerFixture }
 
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
-            body.physics.gravity.y =
-                if (body.isSensing(BodySense.FEET_ON_GROUND)) 0f else GRAVITY * ConstVals.PPM
-
             when (currentState) {
                 PetasparkState.MOVE -> when {
                     onWall -> {
