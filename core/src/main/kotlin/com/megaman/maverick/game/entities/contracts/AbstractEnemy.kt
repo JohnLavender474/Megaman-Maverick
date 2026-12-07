@@ -2,6 +2,7 @@ package com.megaman.maverick.game.entities.contracts
 
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.audio.AudioComponent
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Direction
@@ -52,7 +53,6 @@ import com.megaman.maverick.game.entities.items.WeaponEnergyBulb
 import com.megaman.maverick.game.entities.megaman.constants.MegaEnhancement
 import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
 import com.megaman.maverick.game.entities.shooting
-import com.megaman.maverick.game.entities.special.CartV2
 import com.megaman.maverick.game.entities.state.SandReactionComponent
 import com.megaman.maverick.game.entities.state.sandReaction
 import com.megaman.maverick.game.entities.state.SandReaction
@@ -131,7 +131,8 @@ abstract class AbstractEnemy(
         services.events.removeListener(cullOnEvents)
         GameLogger.debug(TAG, "Removed CullableOnEvent from EventsManager")
     }
-    protected var dropItemOnDeath = true
+    private var dropItemOnDeath = true
+    private val deathEffects = ObjectSet<EnemyDeathEffect>()
     protected var onDamageInflictedTo: ((IDamageableEntity) -> Unit)? = null
 
     private val spawnBlinkTimer = Timer(0f)
@@ -160,27 +161,28 @@ abstract class AbstractEnemy(
         }
 
         runnablesOnDestroy.put(ConstKeys.ITEMS) {
-            if (isHealthDepleted() && canSpawnItemOnHealthDepleted()) {
-                disintegrate()
+            if (!isHealthDepleted()) return@put
 
-                if (dropItemOnDeath && !body.isSensing(BodySense.BODY_TOUCHING_BLOCK)) {
-                    services.random.shuffle(DROP_ENTITIES)
-                    DROP_ENTITIES.any { (type, chanceFunction) ->
-                        val random = services.random.nextInt(0, 100)
-                        val chance = chanceFunction.invoke(this)
-                        if (random <= chance.toInt()) {
-                            val position = body.getCenter()
-                            val large = services.random.nextInt(0, 100) <= LARGE_ITEM_CHANCE
-                            val entity = MegaEntityFactory.fetch(type)!!
-                            return@any entity.spawn(
-                                props(ConstKeys.LARGE pairTo large, ConstKeys.POSITION pairTo position)
-                            )
-                        }
+            deathEffects.clear()
+            collectDeathEffects(deathEffects)
+            if (deathEffects.contains(EnemyDeathEffect.DISINTEGRATE)) disintegrate()
+            if (deathEffects.contains(EnemyDeathEffect.DROP_ITEM)) dropRandomItem()
+        }
+    }
 
-                        return@any false
-                    }
-                }
+    private fun dropRandomItem() {
+        services.random.shuffle(DROP_ENTITIES)
+        DROP_ENTITIES.any { (type, chanceFunction) ->
+            val random = services.random.nextInt(0, 100)
+            val chance = chanceFunction.invoke(this)
+            if (random <= chance.toInt()) {
+                val position = body.getCenter()
+                val large = services.random.nextInt(0, 100) <= LARGE_ITEM_CHANCE
+                val entity = MegaEntityFactory.fetch(type)!!
+                return@any entity.spawn(props(ConstKeys.LARGE pairTo large, ConstKeys.POSITION pairTo position))
             }
+
+            return@any false
         }
     }
 
@@ -208,7 +210,13 @@ abstract class AbstractEnemy(
         }
     }
 
-    protected open fun canSpawnItemOnHealthDepleted() = lastDamager != CartV2
+    protected open fun collectDeathEffects(out: ObjectSet<EnemyDeathEffect>) {
+        out.add(EnemyDeathEffect.DISINTEGRATE)
+        // TODO: body senses reset before onDestroy, so the block check never stops a drop; it moves to the item drop
+        //  system (item 048)
+        if (dropItemOnDeath && killer !is ISuppressesEnemyItemDrop && !body.isSensing(BodySense.BODY_TOUCHING_BLOCK))
+            out.add(EnemyDeathEffect.DROP_ITEM)
+    }
 
     override fun onSpawn(spawnProps: Properties) {
         super.onSpawn(spawnProps)

@@ -1815,17 +1815,17 @@
    </properties>
   </object>
   <object id="295" name="Ladder" x="9888" y="1600" width="32" height="384"/>
-  <object id="305" name="CartV2" x="9472" y="2272" width="32" height="32">
+  <object id="305" name="Cart" x="9472" y="2272" width="32" height="32">
    <properties>
     <property name="facing" value="right"/>
    </properties>
   </object>
-  <object id="420" name="CartV2" x="10528" y="2912" width="32" height="32">
+  <object id="420" name="Cart" x="10528" y="2912" width="32" height="32">
    <properties>
     <property name="facing" value="right"/>
    </properties>
   </object>
-  <object id="421" name="CartV2" x="13792" y="2848" width="32" height="32">
+  <object id="421" name="Cart" x="13792" y="2848" width="32" height="32">
    <properties>
     <property name="facing" value="right"/>
    </properties>

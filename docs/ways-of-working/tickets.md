@@ -150,7 +150,7 @@ gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=tr
   |---|---|
   | `## Problem` | What is wrong or missing, as the player or the developer sees it. |
   | `## Fix` | What the branch changed to solve it, and why it was done this way (the owner decisions and the options not taken, one line each). |
-  | `## Tests` | An overview of what the automated tests cover (the new or changed test classes), and the CI result. |
+  | `## Tests` | An overview of what the automated tests cover (the new or changed test classes), and the CI result. While the branch has test debt, a `Test debt:` line with one bullet per open item (see "Test debt" below). |
   | `## Play checks` | One command per check, each followed by what it covers. No worktree `cd`. A branch with no play check says so and why. Each `--room` holds a player spawn: check the TMX by script first (`gameplay.md`; owner accepted the recommendation, 2026-11-30, PR #413). |
 
   Example:
@@ -181,8 +181,27 @@ gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=tr
   - `./run-game-debug.sh --level FIX_TEST_LAVA_DROP_CULL --room pit --debugShapes --logTags MegaGameEntity`:
     a drop that falls into the pit logs `onDestroy()` about 1 s after it leaves the view.
   ````
-- When the work is ready for the owner, do the review before the play test (`gameplay.md`), mark the pull request
-  ready for review (`POST .../pulls/<n>/ccr/ready_for_review` in cloud sessions; the workflow then sets its tickets
+- **Test debt.** Test debt is a test that the branch still owes: a rule of behavior with no test yet, or an
+  existing test that the branch broke (`gameplay.md`, "Iterate fast; test when the design is final"). While the
+  branch has test debt:
+  - the `## Tests` section of the body has a `Test debt:` line, with one bullet per open item, so that the debt
+    shows on GitHub and not only in `temp/<branch>/test-debt.md`;
+  - the pull request stays a draft, also when a play-test round is handed over.
+
+  When the last item is paid, delete the `Test debt:` line. The pull request is marked ready only when its body has
+  no `Test debt:` line. If a round adds debt to a ready pull request, add the line again and convert the pull request
+  back to a draft (`gh pr ready <n> --undo` on the laptop; in a cloud session, ask the owner to convert it).
+
+  ```markdown
+  ## Tests
+
+  - `MechaDragonChargeTest`: the charge stops at a wall.
+  - Test debt:
+    - the fireball is not spawned inside a wall;
+    - `MechaDragonPhaseTest` broke: the phase 2 health threshold changed.
+  ```
+- When the work is ready for the owner, and the body has no `Test debt:` line, do the review before the play test
+  (`gameplay.md`), mark the pull request ready for review (`POST .../pulls/<n>/ccr/ready_for_review` in cloud sessions; the workflow then sets its tickets
   to `status:review`), and give the link with the play checks. The owner reviews the diff in the pull request at
   the same time as the play test (owner, 2026-11-28).
 - **Review rounds.** The owner comments on the pull request. Read the comments with
@@ -199,8 +218,9 @@ gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=tr
 
 1. **Approval.** The owner's report that the play test passed with no other request, remark or question is the
    approval to merge (owner, 2026-11-06); an approving review is also the approval. Do not ask "may I merge?". Do not
-   merge when the owner reports a problem, asks for a change or asks a question, while a review thread is open, or
-   while the branch has unpushed fixes. The approval covers only the branch that the owner tested. Merge one branch
+   merge when the owner reports a problem, asks for a change or asks a question, while a review thread is open,
+   while the branch has unpushed fixes, or while the pull request is a draft or its body has a `Test debt:` line. A
+   passed play test while the line is there is not an approval: pay the debt first, then ask for the approval. The approval covers only the branch that the owner tested. Merge one branch
    at a time.
 2. **Compare with the target.** If the target changed since the branch last took it in, run
    `git diff --stat <branch>...master`. `master` is protected (owner, 2026-12-02): a pull request merges only when

@@ -1,25 +1,23 @@
 package com.maverick.game.engine.pathfinding
 
+import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.OrderedMap
 import com.badlogic.gdx.utils.Queue
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.diagnostics.RuntimeDiagnostics
 import com.maverick.game.engine.entities.IGameEntity
 import java.util.concurrent.Executors
-import java.util.concurrent.Future
 import java.util.concurrent.TimeUnit
 
 class TimeoutParams(val timeout: Long, val timeoutUnit: TimeUnit)
 
 class AsyncPathfindingSystem(
-    factory: IPathfinderFactory,
     private val timeoutParams: TimeoutParams = TimeoutParams(
         DEFAULT_TIMEOUT,
         DEFAULT_TIMEOUT_UNIT
     ),
-    diagnostics: RuntimeDiagnostics? = null,
-    pathDebugConsumer: ((PathfinderResult) -> Unit)? = null
-) : AbstractPathfindingSystem(factory, diagnostics, pathDebugConsumer) {
+    diagnostics: RuntimeDiagnostics? = null
+) : AbstractPathfindingSystem(diagnostics) {
 
     companion object {
         const val TAG = "PathfindingSystem"
@@ -28,9 +26,9 @@ class AsyncPathfindingSystem(
     }
 
     private val executors = Executors.newCachedThreadPool()
-    private val futureMap = OrderedMap<PathfindingComponent, Future<PathfinderResult>>()
-    private val submitTimeMap = OrderedMap<PathfindingComponent, Long>()
-    private val completedComponents = Queue<PathfindingComponent>()
+    private val futureMap = OrderedMap<IPathSearchTarget, PathSearch>()
+    private val submitTimeMap = OrderedMap<IPathSearchTarget, Long>()
+    private val completedTargets = Queue<IPathSearchTarget>()
 
     private val timeoutMillis
         get() = timeoutParams.timeoutUnit.toMillis(timeoutParams.timeout)
@@ -39,49 +37,49 @@ class AsyncPathfindingSystem(
 
     override fun onEntityLeft(entity: IGameEntity) {
         val component = entity.getComponent(PathfindingComponent::class) ?: return
-        futureMap.remove(component)?.cancel(true)
+        futureMap.remove(component)?.cancel()
         submitTimeMap.remove(component)
     }
 
-    override fun handleEntries(entries: OrderedMap<PathfindingComponent, IPathfinder>) {
+    override fun handleSearches(searches: Array<PathSearch>) {
         diagnostics?.beginEntry("AsyncPathfindingSystem.handleEntries")
 
-        entries.forEach {
-            val component = it.key
-            val pathfinder = it.value
-            if (!futureMap.containsKey(component)) {
-                futureMap.put(component, executors.submit(pathfinder))
-                submitTimeMap.put(component, System.currentTimeMillis())
+        searches.forEach { search ->
+            val target = search.target
+            if (!futureMap.containsKey(target)) {
+                search.submit(executors)
+                futureMap.put(target, search)
+                submitTimeMap.put(target, System.currentTimeMillis())
             }
         }
 
         futureMap.forEach {
-            val component = it.key
-            val future = it.value
+            val target = it.key
+            val search = it.value
             when {
-                future.isDone -> {
+                search.isDone -> {
                     try {
-                        component.currentPath = future.get()
+                        search.applyResult()
                     } catch (e: Exception) {
-                        future.cancel(true)
+                        search.cancel()
                         GameLogger.error(TAG, "Exception occurred while processing future task: ${e.message}")
                     } finally {
-                        submitTimeMap.remove(component)
-                        completedComponents.addLast(component)
+                        submitTimeMap.remove(target)
+                        completedTargets.addLast(target)
                     }
                 }
                 // TODO: the timeout and the apply frame use the wall clock and thread speed, not the tick (item 010)
-                System.currentTimeMillis() - (submitTimeMap[component] ?: 0L) > timeoutMillis -> {
-                    future.cancel(true)
-                    submitTimeMap.remove(component)
-                    completedComponents.addLast(component)
+                System.currentTimeMillis() - (submitTimeMap[target] ?: 0L) > timeoutMillis -> {
+                    search.cancel()
+                    submitTimeMap.remove(target)
+                    completedTargets.addLast(target)
                 }
             }
         }
 
-        while (!completedComponents.isEmpty) {
-            val completedComponent = completedComponents.removeFirst()
-            futureMap.remove(completedComponent)
+        while (!completedTargets.isEmpty) {
+            val completedTarget = completedTargets.removeFirst()
+            futureMap.remove(completedTarget)
         }
 
         diagnostics?.endEntry()

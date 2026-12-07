@@ -14,6 +14,7 @@ import java.util.concurrent.TimeUnit
  *
  *   - Call [beginFrame] at the start of each render frame.
  *   - Call [beginEntry] / [endEntry] around any named work unit (nestable).
+ *   - Call [count] to add to a named counter of the current frame (same name: values add up).
  *   - Call [endFrame] at the end of each render frame — this serializes the current
  *     frame's data to the output file and clears state for the next frame.
  *   - Call [dispose] once when shutting down, so pending frames reach the file.
@@ -77,7 +78,11 @@ import java.util.concurrent.TimeUnit
  *   WorldSystem: 4.512ms
  *     cycle[1]: 1.998ms
  *   audioMan: 0.204ms
+ * # WorldSystem.queries: 812
  * ```
+ *
+ * Counter lines come after the entries, in the order of the first [count] call of the
+ * frame. They start with `# ` and have no `ms` suffix, so a parser of entries skips them.
  *
  * Indentation is `depth + 1` copies of two spaces. Entries left open when the frame
  * ended are skipped along with everything nested inside them — their duration was
@@ -130,6 +135,7 @@ class RuntimeDiagnostics(filePath: String) : Disposable {
         private const val SHUTDOWN_TIMEOUT_MS = 2_000L
         private const val INITIAL_NODE_CAPACITY = 128
         private const val INITIAL_BUILDER_CAPACITY = 8192
+        private const val INITIAL_COUNTER_CAPACITY = 16
 
         // identity-compared sentinel telling the writer thread to finish up
         private val POISON_PILL = String("".toCharArray())
@@ -164,6 +170,10 @@ class RuntimeDiagnostics(filePath: String) : Disposable {
     // not yet ended. Rises and falls during the frame, and is also the depth of the next
     // entry to be opened, since being inside N open entries means being N levels deep.
     private var openCount = 0
+
+    private val counterNames = ArrayList<String>(INITIAL_COUNTER_CAPACITY)
+    private var counterValues = LongArray(INITIAL_COUNTER_CAPACITY)
+    private var counterCount = 0
 
     private val builder = StringBuilder(INITIAL_BUILDER_CAPACITY)
 
@@ -221,10 +231,28 @@ class RuntimeDiagnostics(filePath: String) : Disposable {
             builder.append("ms").append('\n')
         }
 
+        for (i in 0 until counterCount) {
+            builder.append("# ").append(counterNames[i]).append(": ").append(counterValues[i]).append('\n')
+        }
+
         if (!queue.offer(builder.toString())) droppedFrames++
 
         nodeCount = 0
         openCount = 0
+        counterCount = 0
+    }
+
+    fun count(name: String, value: Int) {
+        for (i in 0 until counterCount) {
+            if (counterNames[i] == name) {
+                counterValues[i] += value
+                return
+            }
+        }
+
+        if (counterCount == counterValues.size) counterValues = counterValues.copyOf(counterCount * 2)
+        if (counterCount == counterNames.size) counterNames.add(name) else counterNames[counterCount] = name
+        counterValues[counterCount++] = value.toLong()
     }
 
     /**

@@ -38,7 +38,6 @@ import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.random.SeededRandom
-import com.maverick.game.engine.common.shapes.GameLine
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.components.require
 import com.maverick.game.engine.controller.ControllerSystem
@@ -62,7 +61,6 @@ import com.maverick.game.engine.input.InputFrameBuilder
 import com.maverick.game.engine.input.checkInputButtons
 import com.maverick.game.engine.motion.MotionSystem
 import com.maverick.game.engine.pathfinding.AsyncPathfindingSystem
-import com.maverick.game.engine.pathfinding.PathfinderResult
 import com.maverick.game.engine.pathfinding.SimplePathfindingSystem
 import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.players.forEach
@@ -103,7 +101,8 @@ import com.megaman.maverick.game.levels.LevelOverride
 import com.megaman.maverick.game.levels.LevelState
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.levels.WeaponRewardListener
-import com.megaman.maverick.game.pathfinding.MegaPathfinderFactory
+import com.megaman.maverick.game.pathfinding.PathDebugShapes
+import com.megaman.maverick.game.pathfinding.PathServices
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.PlayerCharacter
 import com.megaman.maverick.game.players.PlayerRoster
@@ -111,7 +110,11 @@ import com.megaman.maverick.game.players.PlayerSettingsStore
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.players.applyBootSettings
 import com.megaman.maverick.game.players.bots.BotKind
+import com.megaman.maverick.game.players.bots.BotBrain
 import com.megaman.maverick.game.players.bots.FollowBrain
+import com.megaman.maverick.game.players.bots.MegaPlayersPathBrainContext
+import com.megaman.maverick.game.players.bots.PathBrain
+import com.megaman.maverick.game.players.bots.PathBrainDebugShapes
 import com.megaman.maverick.game.players.weapons
 import com.megaman.maverick.game.screens.ScreenEnum
 import com.megaman.maverick.game.screens.debug.DebugWindow
@@ -161,6 +164,7 @@ class MegamanMaverickGameParams {
     var debugWindow: Boolean = false
     var debugShapes: Boolean = false
     var debugPathfinding: Boolean = false
+    var debugBot: Boolean = false
     var poolChecks: Boolean = false
     var debugText: Boolean = false
     var fixedStepScalar: Float = 1f
@@ -194,6 +198,10 @@ class MegamanMaverickGame(
         private const val LOADING = "LOADING"
         private const val LOG_FILE_NAME = "logs.txt"
         private const val NOTIFICATION_DUR = 5f
+        /**
+         * Debug and log messages print only for a tag in this set or in --logTags (GameLogger.filterByTag). Errors
+         * always print.
+         */
         val TAGS_TO_LOG: ObjectSet<String> = objectSetOf()
         val CONTACT_LISTENER_DEBUG_FILTER: (IFixture, IFixture) -> Boolean = { fixture1, fixture2 ->
             ((fixture1.getType() == FixtureType.WATER && fixture2.getType() == FixtureType.WATER_LISTENER) ||
@@ -205,7 +213,9 @@ class MegamanMaverickGame(
     override val eventKeyMask = objectSetOf<Any>(
         EventType.TURN_CONTROLLER_ON,
         EventType.TURN_CONTROLLER_OFF,
-        EventType.TOGGLE_PIXEL_PERFECT
+        EventType.TOGGLE_PIXEL_PERFECT,
+        EventType.PLAYER_JUST_DIED,
+        EventType.END_ROOM_TRANS
     )
 
     val levelState = LevelState()
@@ -235,6 +245,7 @@ class MegamanMaverickGame(
     val updatables = OrderedMap<String, Updatable>()
     val disposables = OrderedMap<String, Disposable>()
 
+    /** render() drains this queue with removeLast(): the last runnable added runs first. */
     val runQueue = Queue<() -> Unit>()
 
     lateinit var batch: SpriteBatch
@@ -243,7 +254,10 @@ class MegamanMaverickGame(
     private lateinit var settingsStore: PlayerSettingsStore
     lateinit var gamepadInput: GamepadInput
     private var slot1GamepadInput: GamepadInput? = null
-    private var followBrain: FollowBrain? = null
+    private var botBrain: BotBrain? = null
+    private var pathBrainContext: MegaPlayersPathBrainContext? = null
+    private var pathBrainDebugShapes: PathBrainDebugShapes? = null
+    private var pathDebugShapes: PathDebugShapes? = null
     private lateinit var keyboardInput: KeyboardInput
     private val frameBuilders = List(MAX_PLAYERS) { InputFrameBuilder(MegaControllerButton.entries) }
     private val systemFrameBuilder = InputFrameBuilder(SystemButton.entries)
@@ -350,10 +364,23 @@ class MegamanMaverickGame(
         if (slot1Pad) slot1GamepadInput = GamepadInput(
             players.settings(PlayerSlot(1)), PlayerSettingsStore(PlayerSlot(1)), PadShare.LAST_ONLY
         )
-        followBrain = when (launch.bot) {
+        botBrain = when (launch.bot) {
             BotKind.FOLLOW -> FollowBrain(players, clock)
+            BotKind.PATH -> {
+                val context = MegaPlayersPathBrainContext(players, clock, levelState)
+                pathBrainContext = context
+                val brain = PathBrain(context, logChanges = params.debugBot)
+                if (params.debugBot) {
+                    pathBrainDebugShapes = PathBrainDebugShapes(brain, context)
+                    GameLogger.tagsToLog.add(PathBrain.TAG)
+                }
+                brain
+            }
             null -> null
         }
+        if (params.debugPathfinding) pathDebugShapes = PathDebugShapes(
+            skip = { pathBrainDebugShapes != null && it === players.get(PlayerSlot(1)) }
+        )
 
         events = EventsManager()
         events.addListener(this)
@@ -470,7 +497,8 @@ class MegamanMaverickGame(
             cameraController,
             launch.rules,
             @Suppress("ForbiddenMethodCall") SeededRandom(launch.randSeed ?: System.currentTimeMillis()),
-            EntityClassResolver()
+            EntityClassResolver(),
+            PathServices(getSystem(WorldSystem::class)!!)
         )
 
         MegaEntityFactory.init(services)
@@ -485,6 +513,7 @@ class MegamanMaverickGame(
             megaman.initialized = true
             // add megaman's progress component as a game state listener
             gameState.addListener(megaman.require(PlayerProgressComponent::class))
+            if (i == 1) pathBrainContext?.let { megaman.addComponent(it.createPathfindingComponent()) }
 
             players.register(PlayerSlot(i), megaman)
             roster.add(megaman, if (i == 0) PlayerCharacter.MEGAMAN else null)
@@ -613,7 +642,11 @@ class MegamanMaverickGame(
             val leaderFrame = frameBuilders[0].build(keyboardInput.held() or gamepadInput.held())
             players.inputs[PlayerSlot(0)] = leaderFrame
             slot1GamepadInput?.let { players.inputs[PlayerSlot(1)] = frameBuilders[1].build(it.held()) }
-            followBrain?.let { players.inputs[PlayerSlot(1)] = frameBuilders[1].build(it.held(leaderFrame, delta)) }
+            botBrain?.let { players.inputs[PlayerSlot(1)] = frameBuilders[1].build(it.held(leaderFrame, delta)) }
+            if (currentScreenKey == ScreenEnum.LEVEL_SCREEN.name) {
+                pathBrainDebugShapes?.addShapes(shapes)
+                pathDebugShapes?.addShapes(shapes)
+            }
             systemFrameBuilder.build(keyboardInput.systemHeld())
             diagnostics?.endEntry()
 
@@ -727,6 +760,7 @@ class MegamanMaverickGame(
         when (event.key) {
             EventType.TURN_CONTROLLER_OFF -> {
                 frameBuilders.forEach { it.locked = true }
+                botBrain?.reset()
                 val turnSystemOff =
                     event.getOrDefaultProperty(
                         "${ConstKeys.CONTROLLER}_${ConstKeys.SYSTEM}_${ConstKeys.OFF}", true, Boolean::class
@@ -742,6 +776,8 @@ class MegamanMaverickGame(
                     )
                 if (turnSystemOn) getSystem(ControllerSystem::class)?.on = true
             }
+
+            EventType.PLAYER_JUST_DIED, EventType.END_ROOM_TRANS -> botBrain?.reset()
 
             EventType.TOGGLE_PIXEL_PERFECT -> {
                 val pixelPerfect = event.getProperty(ConstKeys.VALUE, Boolean::class)!!
@@ -957,25 +993,6 @@ class MegamanMaverickGame(
         val shapes = Array<IDrawableShape>()
         this.shapes = shapes
 
-        fun addPathDebugLines(result: PathfinderResult) {
-            val path = result.path ?: return
-            val halfTile = ConstVals.PPM / 2f
-            for (i in 0 until path.size - 1) {
-                val node1 = path[i]
-                val node2 = path[i + 1]
-                shapes.add(
-                    GameLine(
-                        node1.x * ConstVals.PPM + halfTile,
-                        node1.y * ConstVals.PPM + halfTile,
-                        node2.x * ConstVals.PPM + halfTile,
-                        node2.y * ConstVals.PPM + halfTile
-                    )
-                )
-            }
-        }
-
-        val pathDebugConsumer = if (params.debugPathfinding) ::addPathDebugLines else null
-
         val worldWrap = WorldWrap(
             region = levelState::wrapRegion,
             wraps = WrapPolicy::wraps,
@@ -1012,17 +1029,9 @@ class MegamanMaverickGame(
                 }, diagnostics = diagnostics),
                 MotionSystem(diagnostics),
                 when (params.pathfinding) {
-                    "async" -> AsyncPathfindingSystem(
-                        MegaPathfinderFactory(levelState, worldSystem),
-                        diagnostics = diagnostics,
-                        pathDebugConsumer = pathDebugConsumer
-                    )
+                    "async" -> AsyncPathfindingSystem(diagnostics = diagnostics)
 
-                    "sync" -> SimplePathfindingSystem(
-                        MegaPathfinderFactory(levelState, worldSystem),
-                        diagnostics = diagnostics,
-                        pathDebugConsumer = pathDebugConsumer
-                    )
+                    "sync" -> SimplePathfindingSystem(diagnostics = diagnostics)
 
                     else -> throw IllegalArgumentException("Invalid pathfinding value: ${params.pathfinding}")
                 },

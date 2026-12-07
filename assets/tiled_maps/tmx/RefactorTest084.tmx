@@ -149,7 +149,7 @@
    </properties>
   </object>
   <object id="36" name="Ladder" x="2336" y="352" width="32" height="544"/>
-  <object id="53" name="CartV2" x="3200" y="384" width="32" height="32">
+  <object id="53" name="Cart" x="3200" y="384" width="32" height="32">
    <properties>
     <property name="facing" value="right"/>
    </properties>

@@ -22,7 +22,7 @@ class MegaContactFilterTest : DescribeSpec({
         return fixture
     }
 
-    listOf(FixtureType.GATE, FixtureType.CART).forEach { type ->
+    listOf(FixtureType.GATE).forEach { type ->
         describe("a $type contact") {
             it("stays with a player") {
                 filter.filter(fixture(FixtureType.FEET, registeredPlayer()), fixture(type, nonPlayer())) shouldBe true
