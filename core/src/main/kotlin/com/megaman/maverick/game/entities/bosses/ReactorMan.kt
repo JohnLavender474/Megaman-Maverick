@@ -500,11 +500,22 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 
-        return BodyComponentCreator.create(
+        val component = BodyComponentCreator.create(
             this,
             body,
             BodyFixtureDef.of(FixtureType.BODY, FixtureType.DAMAGER, FixtureType.DAMAGEABLE, FixtureType.SHIELD)
         )
+
+        // The body and the shield fixtures have the same shape, and a projectile's body hit runs before its shield
+        // hit: a bullet that hits a body which it cannot damage explodes. So while shielded, a projectile skips the
+        // body and bounces off the shield. Only the shield piercers (see canBeDamagedBy) still hit the body.
+        val bodyFixture = body.fixtures[FixtureType.BODY].first()
+        bodyFixture.addFixtureLabel(FixtureLabel.NO_PROJECTILE_COLLISION)
+        bodyFixture.setReceiver(Receivers.NO_PROJECTILE_COLLISION_EXCEPTION) { projectile, _ ->
+            !isShielded() || projectile.isAny(SlashWave::class, Axe::class)
+        }
+
+        return component
     }
 
     override fun defineSpritesComponent() = SpritesComponentBuilder()
