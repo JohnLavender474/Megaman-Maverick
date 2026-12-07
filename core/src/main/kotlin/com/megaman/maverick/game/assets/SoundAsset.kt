@@ -63,6 +63,7 @@ enum class SoundAsset(
     REACTOR_ORBIT_FIRE_SOUND("reactor_orbit_fire.ogg", 0.12f),
     REACTOR_SLAM_SOUND("reactor_slam.ogg", 0.5f),
     REACTOR_SHOCKWAVE_SOUND("reactor_shockwave.ogg", 0.4f),
+    REACTOR_GIGA_START_SOUND("reactor_giga_start.ogg", 0.45f),
     TUBE_BEAM_FIRE_SOUND("tube_beam_fire.ogg", 1f),
     FLOATING_CAN_KNOCK_OFF_SOUND("floating_can_knock_off.ogg", 1f),
     BLAST_1_SOUND("blast1.ogg", 1f),

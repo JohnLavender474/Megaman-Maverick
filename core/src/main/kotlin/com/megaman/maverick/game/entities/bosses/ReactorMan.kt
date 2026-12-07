@@ -91,6 +91,11 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         private const val CHANGE_FACING_DELAY_KEY = "change_facing_delay"
         private const val SLAM_ATOMS_KEY = "slam_atoms"
         private const val SLAM_GLOW_KEY = "slam_glow"
+        private const val GIGA_AURA_KEY = "giga_aura"
+        // giga_aura.png: frames 0..4 are the one-shot start burst (GIGA_STAND), 5..8 the loop (GIGA_RISE).
+        private const val GIGA_AURA_START_FRAMES = 5
+        private const val GIGA_AURA_LOOP_FRAMES = 4
+        private const val GIGA_AURA_FRAME_DUR = 0.05f
 
         private val animDefs = orderedMapOf(
             "init" pairTo AnimationDef(3, 1, 0.1f, false),
@@ -216,7 +221,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                 }
                 regions.put(key, region)
             }
-            gdxArrayOf(SLAM_ATOMS_KEY, SLAM_GLOW_KEY).forEach { key ->
+            gdxArrayOf(SLAM_ATOMS_KEY, SLAM_GLOW_KEY, GIGA_AURA_KEY).forEach { key ->
                 val region = atlas.findRegion("$TAG/$key")
                 if (region == null) failedKeys.add(key) else regions.put(key, region)
             }
@@ -514,6 +519,19 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         .preProcess { _, sprite -> updateSlamFistOverlay(sprite) }
         .sprite(SLAM_GLOW_KEY, slamFistOverlaySprite())
         .preProcess { _, sprite -> updateSlamFistOverlay(sprite) }
+        .sprite(
+            GIGA_AURA_KEY,
+            GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 1)).also { sprite ->
+                sprite.setSize(SPRITE_SIZE * ConstVals.PPM)
+            }
+        )
+        .preProcess { _, sprite ->
+            val position = Position.BOTTOM_CENTER
+            sprite.setPosition(body.getPositionPoint(position), position)
+            sprite.setFlip(isFacing(Facing.RIGHT), false)
+            sprite.hidden = defeated || damageBlink || services.levelState.roomTransition ||
+                !currentState.equalsAny(ReactorManState.GIGA_STAND, ReactorManState.GIGA_RISE)
+        }
         .build()
 
     private fun slamFistOverlaySprite() = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 1)).also { sprite ->
@@ -587,7 +605,23 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         .animator(overlayAnimator(SLAM_ATOMS_KEY, slamAtomsDef))
         .key(SLAM_GLOW_KEY)
         .animator(overlayAnimator(SLAM_GLOW_KEY, slamGlowDef))
+        .key(GIGA_AURA_KEY)
+        .animator(gigaAuraAnimator())
         .build()
+
+    private fun gigaAuraAnimator(): Animator {
+        val region = regions[GIGA_AURA_KEY]
+        val cell = region.regionWidth
+        val start = TextureRegion(region, 0, 0, cell, cell * GIGA_AURA_START_FRAMES)
+        val loop = TextureRegion(region, 0, cell * GIGA_AURA_START_FRAMES, cell, cell * GIGA_AURA_LOOP_FRAMES)
+        return AnimatorBuilder()
+            .setKeySupplier { if (currentState == ReactorManState.GIGA_STAND) "start" else "loop" }
+            .addAnimations(
+                "start" pairTo Animation(start, GIGA_AURA_START_FRAMES, 1, GIGA_AURA_FRAME_DUR, false),
+                "loop" pairTo Animation(loop, GIGA_AURA_LOOP_FRAMES, 1, GIGA_AURA_FRAME_DUR, true)
+            )
+            .build()
+    }
 
     private fun overlayAnimator(key: String, def: AnimationDef) =
         Animator(Animation(regions[key], def.rows, def.cols, def.durations, def.loop))
@@ -689,6 +723,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             ReactorManState.GIGA_STAND -> {
                 gigaFloorY = body.getY()
                 gigaFlightTime = 0f
+                requestToPlaySound(SoundAsset.REACTOR_GIGA_START_SOUND, false)
             }
 
             ReactorManState.GIGA_RISE -> {

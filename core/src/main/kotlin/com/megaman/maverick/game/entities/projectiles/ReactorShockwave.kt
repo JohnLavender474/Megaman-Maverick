@@ -45,38 +45,58 @@ class ReactorShockwave(services: MegaServices) : AbstractProjectile(services) {
         private const val WALL_SENSOR_SIZE = 0.5f
         private const val SPRITE_SIZE = 3f
         private const val FRAME_DUR = 0.05f
+        private const val DISSIPATE_FRAMES = 6
+        private const val DISSIPATE_FRAME_DUR = 0.05f
         private var region: TextureRegion? = null
+        private var dissipateRegion: TextureRegion? = null
     }
 
     private var climbing = false
+    private var dissipating = false
+    private var movingRight = false
     private var wallOnRight = false
     private lateinit var wave: Animation
+    private lateinit var dissipate: Animation
     private lateinit var wallSensor: Fixture
     private lateinit var damagerFixture: Fixture
 
     override fun init(vararg params: Any) {
         if (region == null) region = services.assets.getTextureRegion(TextureAsset.PROJECTILES_1.source, "$TAG/wave")
+        if (dissipateRegion == null) dissipateRegion =
+            services.assets.getTextureRegion(TextureAsset.PROJECTILES_1.source, "$TAG/dissipate")
         super.init()
         wave = Animation(region!!, 1, 8, FRAME_DUR, loop = true)
-        addComponent(UpdatablesComponent({ delta ->
+        dissipate = Animation(dissipateRegion!!, 1, DISSIPATE_FRAMES, DISSIPATE_FRAME_DUR, loop = false)
+        addComponent(UpdatablesComponent(update@{ delta ->
+            if (dissipating) {
+                dissipate.update(delta)
+                if (dissipate.isFinished()) destroy()
+                return@update
+            }
             wave.update(delta)
-            if (climbing && hasClimbedOutOfRoom()) destroy()
+            if (climbing && hasClimbedOutOfRoom()) startDissipating()
         }))
     }
 
     override fun onSpawn(spawnProps: Properties) {
         super.onSpawn(spawnProps)
         climbing = false
+        dissipating = false
         wallOnRight = false
+        damagerFixture.setActive(true)
+        wallSensor.setActive(true)
         setBodySize(BODY_WIDTH, BODY_HEIGHT)
         body.setBottomCenterToPoint(spawnProps.get(ConstKeys.POSITION, Vector2::class)!!)
         body.physics.velocity.set(spawnProps.get(ConstKeys.TRAJECTORY, Vector2::class)!!)
+        movingRight = body.physics.velocity.x > 0f
         wave.reset()
+        dissipate.reset()
     }
 
     override fun hitBlock(blockFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
+        if (dissipating) return
         if (climbing) {
-            destroy()
+            startDissipating()
             return
         }
 
@@ -98,6 +118,14 @@ class ReactorShockwave(services: MegaServices) : AbstractProjectile(services) {
         if (wallOnRight) body.setMaxX(wallFaceX) else body.setX(wallFaceX)
         body.setY(bottom)
         body.physics.velocity.set(0f, speed)
+    }
+
+    // Stops at the ceiling (or the room top) and breaks apart in place, with no damage, then is destroyed.
+    private fun startDissipating() {
+        dissipating = true
+        body.physics.velocity.setZero()
+        damagerFixture.setActive(false)
+        wallSensor.setActive(false)
     }
 
     private fun setBodySize(width: Float, height: Float) {
@@ -141,7 +169,7 @@ class ReactorShockwave(services: MegaServices) : AbstractProjectile(services) {
         sprite.setSize(SPRITE_SIZE * ConstVals.PPM)
         val component = SpritesComponent(sprite)
         component.putPreProcess { _, _ ->
-            sprite.setRegion(wave.getCurrentRegion())
+            sprite.setRegion((if (dissipating) dissipate else wave).getCurrentRegion())
             sprite.setOriginCenter()
             val halfSprite = SPRITE_SIZE * ConstVals.PPM / 2f
             val centerY = body.getY() + body.getHeight() / 2f
@@ -149,7 +177,7 @@ class ReactorShockwave(services: MegaServices) : AbstractProjectile(services) {
                 !climbing -> {
                     sprite.rotation = 0f
                     sprite.setPosition(body.getPositionPoint(Position.BOTTOM_CENTER), Position.BOTTOM_CENTER)
-                    sprite.setFlip(body.physics.velocity.x > 0f, false)
+                    sprite.setFlip(movingRight, false)
                 }
 
                 wallOnRight -> {

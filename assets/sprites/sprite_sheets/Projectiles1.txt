@@ -801,6 +801,13 @@ ReactorMonkeyBall/explode
   orig: 96, 768
   offset: 0, 0
   index: -1
+ReactorShockwave/dissipate
+  rotate: false
+  xy: 552, 156
+  size: 288, 48
+  orig: 288, 48
+  offset: 0, 0
+  index: -1
 ReactorShockwave/wave
   rotate: false
   xy: 0, 204

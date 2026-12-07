@@ -528,6 +528,13 @@ ReactorMan/defeated
   orig: 48, 144
   offset: 0, 0
   index: -1
+ReactorMan/giga_aura
+  rotate: false
+  xy: 584, 1234
+  size: 48, 432
+  orig: 48, 432
+  offset: 0, 0
+  index: -1
 ReactorMan/giga_rise
   rotate: false
   xy: 850, 168
@@ -628,7 +635,7 @@ ReactorMan/slam_crouch
   index: -1
 ReactorMan/slam_glow
   rotate: false
-  xy: 908, 1234
+  xy: 958, 1234
   size: 48, 576
   orig: 48, 576
   offset: 0, 0
@@ -698,14 +705,14 @@ ReactorMonkey/stand_damaged
   index: -1
 ReactorMonkey/throw
   rotate: false
-  xy: 584, 1234
+  xy: 634, 1234
   size: 160, 480
   orig: 160, 480
   offset: 0, 0
   index: -1
 ReactorMonkey/throw_damaged
   rotate: false
-  xy: 746, 1234
+  xy: 796, 1234
   size: 160, 480
   orig: 160, 480
   offset: 0, 0
