@@ -2,6 +2,8 @@ package com.megaman.maverick.game.world.collisions
 
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyType
+import com.maverick.game.engine.world.container.SimpleGridWorldContainer
+import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
@@ -66,6 +68,38 @@ class MegaCollisionHandlerTest : DescribeSpec({
             MegaCollisionHandler().handleCollision(staticBody, dynamicBody)
 
             dynamicBody.getY() shouldBe 10f
+        }
+    }
+
+    describe("the seam fix of a block whose bottom face lies on another solid block") {
+        val ppm = ConstVals.PPM.toFloat()
+
+        fun seamBlockBody(y: Float): Body {
+            val body = Body(BodyType.STATIC, 0f, y, ppm, ppm)
+            val seamBlock = mockk<Block>(relaxed = true)
+            every { seamBlock.body } returns body
+            body.putProperty(ConstKeys.ENTITY, seamBlock)
+            body.addBodyLabel(BodyLabel.SEAM_FIX)
+            return body
+        }
+
+        it("does not push a body that jumps up beside the wall down out of that face") {
+            val lowerBody = seamBlockBody(ppm)
+            val upperBody = seamBlockBody(2f * ppm)
+            val jumper = Body(BodyType.DYNAMIC, ppm, 0.5f * ppm, ppm, 1.4f * ppm)
+            jumper.putProperty(ConstKeys.ENTITY, mockk<MegaGameEntity>(relaxed = true))
+            jumper.beginStep(1)
+            jumper.setPosition(ppm - 2f, 0.7f * ppm)
+            val container = SimpleGridWorldContainer(ConstVals.PPM)
+            container.addBody(lowerBody)
+            container.addBody(upperBody)
+            container.addBody(jumper)
+
+            MegaCollisionHandler(seamFix = true, worldContainerSupplier = { container })
+                .handleCollision(upperBody, jumper) shouldBe true
+
+            jumper.getY() shouldBe 0.7f * ppm
+            jumper.getX() shouldBe ppm
         }
     }
 })

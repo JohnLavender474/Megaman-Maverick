@@ -996,7 +996,10 @@ class MegamanMaverickGame(
                 megaContactRules(players, gravity, launch.rules, CONTACT_LISTENER_DEBUG_FILTER),
                 CONTACT_LISTENER_DEBUG_FILTER
             ),
-            collisionHandler = MegaCollisionHandler(seamFix = params.seamFix),
+            collisionHandler = MegaCollisionHandler(
+                seamFix = params.seamFix,
+                worldContainerSupplier = { levelState.worldContainer }
+            ),
             contactFilter = MegaContactFilter(),
             fixedStepScalar = params.fixedStepScalar,
             maxIterations = 2 * MathUtils.ceil(

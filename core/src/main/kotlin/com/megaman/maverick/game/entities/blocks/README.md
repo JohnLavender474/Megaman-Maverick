@@ -58,7 +58,10 @@ sequenceDiagram
   it matches.
 - The seam fix (`BodyLabel.SEAM_FIX`, `MegaCollisionHandler`) is on only with the temporary `--seamFix` launch flag:
   a body is pushed out of a `DrillableBlock` on the side where it was at the start of the physics step, so that it
-  does not catch on the seam between two tiles.
+  does not catch on the seam between two tiles. A side that another solid block lies against (a block with no
+  one-way, slope or ceiling label, and no block filter that lets the body through) never pushes: the neighbour
+  handles the body, so a body that slides or jumps along a wall of these tiles does not stop at a seam. The handler
+  finds the neighbour in the world container of the step, so a broken tile stops covering at the next step.
 
 ## Deferred idea: the stack topples
 
