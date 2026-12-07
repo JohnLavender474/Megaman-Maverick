@@ -59,3 +59,20 @@ sequenceDiagram
 - The seam fix (`BodyLabel.SEAM_FIX`, `MegaCollisionHandler`) is on only with the temporary `--seamFix` launch flag:
   a body is pushed out of a `DrillableBlock` on the side where it was at the start of the physics step, so that it
   does not catch on the seam between two tiles.
+
+## Deferred idea: the stack topples
+
+Today the last bout breaks both cells of the column. The idea (owner, 2026-12-07, play test 2): only the drilled cell
+breaks; the cell above it and every drillable tile stacked on it fall in sequence and land one on top of the other.
+Not planned yet. Facts from the scoping: with a driller on the floor, each tile of the stack drops exactly 1 row; a
+fallen tile must keep its new row across a cull and respawn (for example `fallenRows` in `DrillableBlockDamage`), its
+crack must move with it (`WallCrack.floorY` is fixed today), and its a/b tile art must come from the map position.
+
+| Option | How | Trade-off |
+|---|---|---|
+| A. Scripted fall | Static bodies fall by a timer to the known row and snap there; bottom cell first, staggered. | Small, frame-rate safe. Misses culled cells in walls taller than the view. |
+| B. Dynamic tiles | Like `GravityBlock`: a dynamic body with an inner static `Block`, landing by collision, then a snap. Always dynamic, or only while falling (a hand-off). | Falls of any distance. Two bodies per tile, resolved every frame; resting stacks press and get pushed out; no snap or persistence in `GravityBlock`; its crusher kills at once. |
+| C. Parent grid | One wall entity owns the cell grid and merged-rect child `Block`s (the TODO at `DrillableBlock`). | No cull limit, fewer bodies. Largest change; a map edit. |
+
+Open points for when it is picked up: when the fall starts (at the break, or after the drill pulls back), what a
+drill does to a landed cell that has a stage-3 vibration crack, a player under a falling tile, the landing sound.

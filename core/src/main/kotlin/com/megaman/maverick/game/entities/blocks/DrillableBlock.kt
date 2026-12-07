@@ -136,6 +136,7 @@ class DrillableBlock(services: MegaServices) : Block(services), ISpritesEntity {
         return newCrack
     }
 
+    // TODO: the stack above could topple instead of breaking; options in blocks/README.md (ticket #484)
     /** Stops the crack growth; after the bout of the last crack stage the cell breaks for the rest of the level. */
     fun endDrillBout() {
         val crack = damage.crack ?: return
