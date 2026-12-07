@@ -7,11 +7,13 @@ import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.animations.AnimationsComponentBuilder
 import com.maverick.game.engine.animations.AnimatorBuilder
 import com.maverick.game.engine.common.GameLogger
+import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.enums.Position
 import com.maverick.game.engine.common.enums.Size
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.extensions.objectMapOf
+import com.maverick.game.engine.common.interfaces.IDirectional
 import com.maverick.game.engine.common.interfaces.IFaceable
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
@@ -38,11 +40,13 @@ import com.megaman.maverick.game.entities.contracts.IFreezableEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
 import com.megaman.maverick.game.utils.AnimationUtils
+import com.megaman.maverick.game.utils.extensions.getOpposingPosition
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.utils.misc.FacingUtils
 import com.megaman.maverick.game.world.body.*
 
-class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), IFreezableEntity, IFaceable {
+class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), IFreezableEntity, IFaceable,
+    IDirectional {
 
     companion object {
         const val TAG = "SuctionRoller"
@@ -63,6 +67,12 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
     }
 
     override lateinit var facing: Facing
+
+    override var direction: Direction
+        get() = body.direction
+        set(value) {
+            body.direction = value
+        }
 
     override var frozen: Boolean
         get() = freezeHandler.isFrozen()
@@ -92,6 +102,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         val spawn = spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!.getPositionPoint(Position.BOTTOM_CENTER)
         body.positionOnPoint(spawn, Position.BOTTOM_CENTER)
 
+        direction = Direction.UP
         facing = if (targetPlayer.body.getX() > body.getX()) Facing.RIGHT else Facing.LEFT
 
         onWall = false
@@ -112,20 +123,59 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
             freezeHandler.update(delta)
 
             if (frozen) {
-                body.physics.velocity.x = 0f
+                setVelocityAlongFloor(0f)
                 return@add
             }
 
             wasOnWall = onWall
             onWall = FacingUtils.isFacingBlock(this)
 
-            if (targetPlayer.existenceState.liveAfterUpdate && body.isSensing(BodySense.FEET_ON_GROUND)) when {
-                targetPlayer.body.getBounds().getPositionPoint(Position.BOTTOM_RIGHT).x < body.getX() ->
-                    facing = Facing.LEFT
+            if (targetPlayer.existenceState.liveAfterUpdate && body.isSensing(BodySense.FEET_ON_GROUND)) facePlayer()
+        }
+    }
 
-                targetPlayer.body.getX() > body.getBounds().getPositionPoint(Position.BOTTOM_RIGHT).x ->
-                    facing = Facing.RIGHT
-            }
+    private fun facePlayer() {
+        val player = targetPlayer.body.getBounds()
+        val bounds = body.getBounds()
+        val playerOnWorldLeftOrBelow = when (direction) {
+            Direction.UP, Direction.DOWN -> player.getMaxX() < bounds.getX()
+            Direction.LEFT, Direction.RIGHT -> player.getMaxY() < bounds.getY()
+        }
+        val playerOnWorldRightOrAbove = when (direction) {
+            Direction.UP, Direction.DOWN -> player.getX() > bounds.getMaxX()
+            Direction.LEFT, Direction.RIGHT -> player.getY() > bounds.getMaxY()
+        }
+        val facingRightMovesWorldRightOrUp = direction == Direction.UP || direction == Direction.LEFT
+        when {
+            playerOnWorldLeftOrBelow -> facing = if (facingRightMovesWorldRightOrUp) Facing.LEFT else Facing.RIGHT
+            playerOnWorldRightOrAbove -> facing = if (facingRightMovesWorldRightOrUp) Facing.RIGHT else Facing.LEFT
+        }
+    }
+
+    private fun setVelocityAlongFloor(speed: Float) {
+        when (direction) {
+            Direction.UP -> body.physics.velocity.x = speed
+            Direction.DOWN -> body.physics.velocity.x = -speed
+            Direction.LEFT -> body.physics.velocity.y = speed
+            Direction.RIGHT -> body.physics.velocity.y = -speed
+        }
+    }
+
+    private fun setVelocityAwayFromFloor(speed: Float) {
+        when (direction) {
+            Direction.UP -> body.physics.velocity.y = speed
+            Direction.DOWN -> body.physics.velocity.y = -speed
+            Direction.LEFT -> body.physics.velocity.x = -speed
+            Direction.RIGHT -> body.physics.velocity.x = speed
+        }
+    }
+
+    private fun translateAwayFromFloor(distance: Float) {
+        when (direction) {
+            Direction.UP -> body.translate(0f, distance)
+            Direction.DOWN -> body.translate(0f, -distance)
+            Direction.LEFT -> body.translate(-distance, 0f)
+            Direction.RIGHT -> body.translate(distance, 0f)
         }
     }
 
@@ -143,7 +193,6 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
             FixtureType.BODY,
             GameRectangle().setSize(0.75f * ConstVals.PPM, ConstVals.PPM.toFloat()),
         )
-        bodyFixture.putProperty(ConstKeys.GRAVITY_ROTATABLE, false)
         body.addFixture(bodyFixture)
         bodyFixture.drawingColor = Color.BLUE
         debugShapes.add { bodyFixture }
@@ -199,12 +248,12 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         body.preProcess.put(ConstKeys.DEFAULT) {
             if (!frozen) when {
                 onWall -> {
-                    if (!wasOnWall) body.physics.velocity.x = 0f
-                    body.physics.velocity.y = VEL_Y * ConstVals.PPM
+                    if (!wasOnWall) setVelocityAlongFloor(0f)
+                    setVelocityAwayFromFloor(VEL_Y * ConstVals.PPM)
                 }
                 else -> {
-                    if (wasOnWall) body.translate(0f, ConstVals.PPM / 10f)
-                    body.physics.velocity.x = VEL_X * ConstVals.PPM * facing.value
+                    if (wasOnWall) translateAwayFromFloor(ConstVals.PPM / 10f)
+                    setVelocityAlongFloor(VEL_X * ConstVals.PPM * facing.value)
                 }
             }
         }
@@ -223,27 +272,28 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
             sprite.hidden = damageBlink
 
             val position = when {
-                onWall -> if (facing == Facing.LEFT) Position.CENTER_LEFT else Position.CENTER_RIGHT
-                else -> Position.BOTTOM_CENTER
+                onWall -> if (facing == Facing.LEFT) worldSideOfLocalLeft() else worldSideOfLocalLeft().opposite()
+                else -> direction.getOpposingPosition()
             }
 
-            val bodyPosition = when {
-                onWall -> when (position) {
-                    Position.CENTER_LEFT -> body.getPositionPoint(Position.CENTER_LEFT)
-                    else -> body.getPositionPoint(Position.CENTER_RIGHT)
-                }
-                else -> body.getPositionPoint(Position.BOTTOM_CENTER)
-            }
+            val bodyPosition = body.getPositionPoint(position)
 
             sprite.setPosition(bodyPosition, position)
 
             sprite.setOriginCenter()
-            sprite.rotation = when {
+            sprite.rotation = direction.rotation + when {
                 onWall -> if (facing == Facing.LEFT) -90f else 90f
                 else -> 0f
             }
         }
         return component
+    }
+
+    private fun worldSideOfLocalLeft() = when (direction) {
+        Direction.UP -> Position.CENTER_LEFT
+        Direction.DOWN -> Position.CENTER_RIGHT
+        Direction.LEFT -> Position.BOTTOM_CENTER
+        Direction.RIGHT -> Position.TOP_CENTER
     }
 
     private fun defineAnimationsComponent() = AnimationsComponentBuilder(this)
