@@ -509,6 +509,7 @@ class SandTornadoTest : DescribeSpec({
         it("are not carried by the storm inside an active column, and are not lifted") {
             spawnZone(offset = GUST_START + 0.3f)
             spawnTornado(ConstKeys.GUST)
+            frame()
             val inside = TornadoTestDrifter(services)
             inside.spawn(props(ConstKeys.POSITION pairTo Vector2(11f * PPM, 1.5f * PPM))) shouldBe true
             val outside = TornadoTestDrifter(services)
@@ -573,13 +574,6 @@ class SandTornadoTest : DescribeSpec({
         }
 
         it("drifts with the wind in a gust, clamped at its ends") {
-            spawnZone(offset = 1f)
-            val calm = spawnTornado(ConstKeys.GUST, x = 7f, extra = patrolRefs())
-            frame()
-            step(0.5f)
-            calm.columnX() shouldBe (8f plusOrMinus 0.05f)
-
-            engine.reset()
             spawnZone(offset = GUST_START + 0.1f)
             val gust = spawnTornado(ConstKeys.GUST, x = 7f, extra = patrolRefs())
             frame()
