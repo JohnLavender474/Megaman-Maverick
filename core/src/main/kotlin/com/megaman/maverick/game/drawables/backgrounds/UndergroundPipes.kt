@@ -21,7 +21,7 @@ class UndergroundPipes(game: MegamanMaverickGame, it: RectangleMapObject) : Back
     rows = 1,
     columns = 100,
     parallaxY = 0f,
-    parallaxX = 0.15f,
+    parallaxX = 5f / 16f,
     priority = DrawingPriority(DrawingSection.BACKGROUND, 1),
     initPos = Vector2(
         it.rectangle.getCenter().x + 10f * ConstVals.PPM,

@@ -134,7 +134,7 @@ class BackgroundLayerBuilder(private val params: MegaMapLayerBuildersParams) : I
                     rows = o.properties.get(ConstKeys.ROWS) as Int,
                     columns = o.properties.get(ConstKeys.COLUMNS) as Int,
                     priority = DrawingPriority(DrawingSection.BACKGROUND, 1),
-                    parallaxX = 0.075f,
+                    parallaxX = 5f / 16f,
                     parallaxY = 0f
                 )
             },
@@ -154,7 +154,7 @@ class BackgroundLayerBuilder(private val params: MegaMapLayerBuildersParams) : I
                     duration = 0.2f,
                     priority = DrawingPriority(DrawingSection.BACKGROUND, 1),
                     initPos = Vector2(o.rectangle.getCenter().x, o.rectangle.getCenter().y - 2f * ConstVals.PPM),
-                    parallaxX = 0.075f,
+                    parallaxX = 5f / 16f,
                     parallaxY = 0f
                 )
             },
@@ -171,7 +171,7 @@ class BackgroundLayerBuilder(private val params: MegaMapLayerBuildersParams) : I
                     columns = 30,
                     priority = DrawingPriority(DrawingSection.BACKGROUND, 0),
                     initPos = Vector2(o.rectangle.getCenter().x, o.rectangle.getCenter().y),
-                    parallaxX = 0.05f,
+                    parallaxX = 5f / 32f,
                     parallaxY = 0f
                 )
             },
@@ -210,7 +210,7 @@ class BackgroundLayerBuilder(private val params: MegaMapLayerBuildersParams) : I
                     animColumns = 4,
                     duration = 0.2f,
                     priority = DrawingPriority(DrawingSection.BACKGROUND, 2),
-                    parallaxX = 0.1f,
+                    parallaxX = 5f / 16f,
                     parallaxY = 0f
                 )
             },
@@ -226,7 +226,7 @@ class BackgroundLayerBuilder(private val params: MegaMapLayerBuildersParams) : I
                     rows = 1,
                     columns = 50,
                     priority = DrawingPriority(DrawingSection.BACKGROUND, 1),
-                    parallaxX = 0.1f,
+                    parallaxX = 5f / 16f,
                     parallaxY = 0f
                 )
             }

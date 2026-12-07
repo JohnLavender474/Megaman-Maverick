@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.drawables.backgrounds
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.UtilMethods.interpolate
 import com.maverick.game.engine.common.time.Timer
@@ -34,6 +35,8 @@ open class ScrollingBackground(
             timer.reset()
         } else {
             val position = interpolate(start, target, timer.getRatio(), GameObjectPools.fetch(Vector2::class))
+            if (game.isPixelPerfect())
+                position.set(MathUtils.round(position.x).toFloat(), MathUtils.round(position.y).toFloat())
             backgroundSprites.setPosition(position)
         }
     }
