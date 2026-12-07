@@ -12,7 +12,7 @@ import com.maverick.game.engine.world.WorldWrap
 import com.maverick.game.engine.world.body.BodyComponent
 
 /**
- * @param drawsOnWholeUnits read each frame; when true, each sprite's draw offset is set so that the sprite is drawn
+ * @param drawsOnWholeUnits called at each use; when true, each sprite's draw offset is set so that the sprite is drawn
  * at a whole world unit. Only the drawn position snaps: the sprite and its body keep their exact positions.
  */
 class SpritesSystem(
@@ -36,7 +36,6 @@ class SpritesSystem(
         diagnostics?.beginEntry("SpritesSystem")
 
         val wrapRegion = wrap?.region?.invoke(wrapRegionOut)
-        val onWholeUnits = drawsOnWholeUnits()
 
         entities.forEach { entity ->
             try {
@@ -46,8 +45,8 @@ class SpritesSystem(
                     getDrawOffset(entity, component)
                     val entityWrapRegion = getEntityWrapRegion(wrapRegion, entity)
                     component.sprites.values().forEach { sprite ->
-                        sprite.drawOffsetX = drawOffsetFor(sprite.x, drawOffset.x, onWholeUnits)
-                        sprite.drawOffsetY = drawOffsetFor(sprite.y, drawOffset.y, onWholeUnits)
+                        sprite.drawOffsetX = drawOffsetFor(sprite.x, drawOffset.x)
+                        sprite.drawOffsetY = drawOffsetFor(sprite.y, drawOffset.y)
                         sprite.wrapOffsetX = getWrapOffsetX(sprite, entityWrapRegion)
                         collector.invoke(sprite)
                     }
@@ -61,8 +60,8 @@ class SpritesSystem(
         diagnostics?.endEntry()
     }
 
-    private fun drawOffsetFor(position: Float, offset: Float, onWholeUnits: Boolean) =
-        if (onWholeUnits) MathUtils.round(position + offset) - position else offset
+    private fun drawOffsetFor(position: Float, offset: Float) =
+        if (drawsOnWholeUnits()) MathUtils.round(position + offset) - position else offset
 
     private fun getEntityWrapRegion(region: GameRectangle?, entity: IGameEntity): GameRectangle? {
         if (region == null || wrap == null || !wrap.wraps(entity)) return null
