@@ -47,7 +47,11 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
     companion object {
         const val TAG = "SuctionRoller"
 
-        private const val GRAVITY = -15.0f
+        private const val GRAVITY = 15.0f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = 0f,
+            air = GRAVITY
+        )
         private const val VEL_X = 2.5f
         private const val VEL_Y = 2.5f
 
@@ -191,10 +195,8 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         body.addFixture(damagerFixture)
         debugShapes.add { damagerFixture }
 
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
-            body.physics.gravity.y =
-                if (body.isSensing(BodySense.FEET_ON_GROUND)) 0f else GRAVITY * ConstVals.PPM
-
             if (!frozen) when {
                 onWall -> {
                     if (!wasOnWall) body.physics.velocity.x = 0f

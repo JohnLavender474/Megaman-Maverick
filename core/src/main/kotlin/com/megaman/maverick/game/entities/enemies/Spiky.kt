@@ -41,8 +41,12 @@ class Spiky(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL)
         const val TAG = "Spiky"
         private const val X_VEL = 4f
         private const val CULL_TIME = 2.5f
-        private const val GROUND_GRAVITY = -1.5f
-        private const val GRAVITY = -22.5f
+        private const val GROUND_GRAVITY = 1.5f
+        private const val GRAVITY = 22.5f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAVITY,
+            air = GRAVITY
+        )
         private var region: TextureRegion? = null
     }
 
@@ -115,6 +119,7 @@ class Spiky(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL)
         rightFixture.drawingColor = Color.YELLOW
         debugShapes.add { rightFixture }
 
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
             when (facing) {
                 Facing.LEFT -> if (body.isSensing(BodySense.SIDE_TOUCHING_BLOCK_LEFT)) facing = Facing.RIGHT
@@ -122,8 +127,6 @@ class Spiky(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL)
             }
 
             body.physics.velocity.x = X_VEL * ConstVals.PPM * facing.value
-            body.physics.gravity.y =
-                (if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY) * ConstVals.PPM
         }
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
