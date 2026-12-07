@@ -75,12 +75,14 @@ import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import io.mockk.runs
+import kotlin.math.abs
 
 private const val PPM = ConstVals.PPM.toFloat()
 private val STEP = Performance.MEDIUM.fixedStep
 private const val ZONE_ID = 61
 private const val GUST_START = 4.5f
 private const val GUST_END = 7f
+private const val LONG_GUST = 1000f
 
 private const val SLIDE = "slide"
 
@@ -190,17 +192,23 @@ class SandTornadoTest : DescribeSpec({
         properties.put(ConstKeys.ID, ZONE_ID)
     }
 
+    /** A zone that has spawned and woken in its room, at [offset] in its cycle. */
     fun spawnZone(offset: Float, vararg extra: Pair<String, Any>): SandstormZone {
         val zone = SandstormZone(services)
         val spawnProps = props(
             ConstKeys.ID pairTo ZONE_ID,
             ConstKeys.BOUNDS pairTo GameRectangle(0f, 0f, 20f * PPM, 14f * PPM),
             ConstKeys.PHASE pairTo offset
-        )
+        ).asStormZone()
         extra.forEach { (key, value) -> spawnProps.put(key, value) }
         zone.spawn(spawnProps) shouldBe true
+        engine.update(0f)
+        wakeStormZones(services)
         return zone
     }
+
+    /** A zone in a gust that outlasts the test, with no push: a gust tornado spawned in it is active at once. */
+    fun stillGust() = spawnZone(offset = GUST_START + 0.5f, ConstKeys.GUST to LONG_GUST, ConstKeys.PUSH to 0f)
 
     fun spawnTornado(
         mode: String,
@@ -252,14 +260,6 @@ class SandTornadoTest : DescribeSpec({
 
     describe("the active state of each mode") {
 
-        it("is always active with mode always") {
-            val tornado = spawnTornado(ConstKeys.ALWAYS, withStorm = false)
-            frame()
-            tornado.isActive() shouldBe true
-            step(8f)
-            tornado.isActive() shouldBe true
-        }
-
         it("is active in the gust with mode gust and collapses 0.3 s after it") {
             spawnZone(offset = GUST_START - 0.2f)
             val tornado = spawnTornado(ConstKeys.GUST)
@@ -276,51 +276,59 @@ class SandTornadoTest : DescribeSpec({
             withClue("0.4 s after the gust") { tornado.isActive() shouldBe false }
         }
 
-        it("is active outside the gust with mode calm and collapses 0.3 s after the gust starts") {
-            spawnZone(offset = 0f)
-            val tornado = spawnTornado(ConstKeys.CALM)
+        it("is active from the gust start with mode storm, and gone once the dust has cleared") {
+            spawnZone(offset = GUST_START - 0.2f)
+            val tornado = spawnTornado(ConstKeys.STORM)
             frame()
+            tornado.isActive() shouldBe false
+
+            step(0.3f)
             tornado.isActive() shouldBe true
 
-            step(GUST_START - STEP)
-            withClue("in the telegraph") { tornado.isActive() shouldBe true }
+            step(GUST_END - GUST_START - 0.2f)
+            withClue("0.1 s before the gust end") { tornado.isActive() shouldBe true }
 
-            step(0.2f)
-            withClue("0.2 s into the gust") { tornado.isActive() shouldBe true }
-
-            step(0.2f)
-            withClue("0.4 s into the gust") { tornado.isActive() shouldBe false }
-
-            step(GUST_END - GUST_START - 0.4f + 0.1f)
-            withClue("after the gust") { tornado.isActive() shouldBe true }
+            step(0.1f + 2f)
+            withClue("2 s after the gust, past the dust tail and the collapse") { tornado.isActive() shouldBe false }
         }
 
-        it("learns the phase of a zone that spawned before it, with no collapse delay") {
+        it("learns the phase of a zone that spawned before it, with no rise") {
             spawnZone(offset = GUST_START + 0.5f)
             step(0.5f)
             val gust = spawnTornado(ConstKeys.GUST)
-            val calm = spawnTornado(ConstKeys.CALM, x = 4f)
+            val storm = spawnTornado(ConstKeys.STORM, x = 4f)
             frame()
 
             gust.isActive() shouldBe true
-            calm.holdsBody(probe(x = 5f)) shouldBe false
+            storm.holdsBody(probe(x = 5f)) shouldBe true
+            gust.look.stage shouldBe SandTornadoLookStage.LOOP
+            gust.look.tiles shouldBe 6
         }
 
-        it("learns the phase of a zone that spawns after it, with no collapse delay") {
+        it("learns the calm of a zone that spawned before it, with no collapse") {
+            spawnZone(offset = 1f)
+            val tornado = spawnTornado(ConstKeys.GUST)
+            frame()
+
+            tornado.isActive() shouldBe false
+            tornado.look.stage shouldBe SandTornadoLookStage.HIDDEN
+        }
+
+        it("learns the phase of a zone that spawns after it") {
             val gust = spawnTornado(ConstKeys.GUST)
-            val calm = spawnTornado(ConstKeys.CALM, x = 4f)
+            val storm = spawnTornado(ConstKeys.STORM, x = 4f)
             step(0.5f)
             gust.isActive() shouldBe false
-            calm.holdsBody(probe(x = 5f)) shouldBe false
+            storm.holdsBody(probe(x = 5f)) shouldBe false
 
             spawnZone(offset = GUST_START + 0.5f)
             frame()
 
             gust.isActive() shouldBe true
-            calm.holdsBody(probe(x = 5f)) shouldBe false
+            storm.holdsBody(probe(x = 5f)) shouldBe true
         }
 
-        it("learns the phase in the frame where both spawn, in either order") {
+        it("learns the phase of a zone that spawns in the same update, in either order") {
             spawnZone(offset = GUST_START + 0.5f)
             val afterZone = spawnTornado(ConstKeys.GUST)
             frame()
@@ -334,27 +342,22 @@ class SandTornadoTest : DescribeSpec({
         }
 
         it("ignores the phase of another zone") {
-            val other = SandstormZone(services)
-            other.spawn(
-                props(
-                    ConstKeys.ID pairTo ZONE_ID + 1,
-                    ConstKeys.BOUNDS pairTo GameRectangle(0f, 0f, 20f * PPM, 14f * PPM),
-                    ConstKeys.PHASE pairTo GUST_START + 0.5f
-                )
-            ) shouldBe true
+            spawnZone(offset = GUST_START + 0.5f, ConstKeys.ID to ZONE_ID + 1)
             val tornado = spawnTornado(ConstKeys.GUST)
             step(0.5f)
             tornado.isActive() shouldBe false
         }
 
-        it("throws for a mode that is not always, calm or gust") {
-            val tornado = spawnTornado("sometimes")
-            shouldThrow<IllegalArgumentException> { frame() }
-            MegaGameEntities.remove(tornado)
+        for (mode in listOf("sometimes", ConstKeys.ALWAYS, ConstKeys.CALM)) {
+            it("throws for mode $mode: only gust and storm are modes") {
+                val tornado = spawnTornado(mode)
+                shouldThrow<IllegalArgumentException> { frame() }
+                MegaGameEntities.remove(tornado)
+            }
         }
 
-        it("throws for mode calm with no storm") {
-            val tornado = spawnTornado(ConstKeys.CALM, withStorm = false)
+        it("throws with no storm") {
+            val tornado = spawnTornado(ConstKeys.GUST, withStorm = false)
             shouldThrow<IllegalArgumentException> { frame() }
             MegaGameEntities.remove(tornado)
         }
@@ -363,7 +366,8 @@ class SandTornadoTest : DescribeSpec({
     describe("a player in the column") {
 
         it("rides up at the lift speed with gravity off and the moves locked, eased to the center") {
-            spawnTornado(ConstKeys.ALWAYS, withStorm = false)
+            stillGust()
+            spawnTornado(ConstKeys.GUST)
             val player = spawnPlayer(0, x = 10.5f, y = 2f)
             frame()
 
@@ -380,7 +384,8 @@ class SandTornadoTest : DescribeSpec({
         }
 
         it("ends a running behavior of the player at the catch, so the behavior is not active during the ride") {
-            spawnTornado(ConstKeys.ALWAYS, withStorm = false)
+            stillGust()
+            spawnTornado(ConstKeys.GUST)
             val player = spawnPlayer(0, x = 10.5f, y = 2f)
             player.slide.update(STEP)
             player.isBehaviorActive(SLIDE) shouldBe true
@@ -393,7 +398,8 @@ class SandTornadoTest : DescribeSpec({
         }
 
         it("is flung with throw_x and throw_y at the top 0.5 tile and freed") {
-            spawnTornado(ConstKeys.ALWAYS, withStorm = false, extra = arrayOf("throw_x" to -5f, "throw_y" to 4f))
+            stillGust()
+            spawnTornado(ConstKeys.GUST, extra = arrayOf("throw_x" to -5f, "throw_y" to 4f))
             val player = spawnPlayer(0, x = 11f, y = 2f)
             frame()
             player.riding() shouldBe true
@@ -409,19 +415,38 @@ class SandTornadoTest : DescribeSpec({
             centerY shouldBeLessThan 7f
         }
 
-        it("is flung with the default 7 and 6 tiles per second") {
-            spawnTornado(ConstKeys.ALWAYS, withStorm = false)
+        it("is flung with the default of the other throw when only one throw property is set") {
+            stillGust()
+            spawnTornado(ConstKeys.GUST, extra = arrayOf("throw_x" to 5f))
             val player = spawnPlayer(0, x = 11f, y = 6.4f)
             frame()
             player.riding() shouldBe true
             player.frameUntilFreed(0.1f)
 
-            player.body.physics.velocity.x shouldBe (7f * PPM plusOrMinus 0.01f)
-            player.body.physics.velocity.y shouldBe (6f * PPM plusOrMinus 0.01f)
+            player.body.physics.velocity.x shouldBe (5f * PPM plusOrMinus 0.01f)
+            player.body.physics.velocity.y shouldBe (22f * PPM plusOrMinus 0.01f)
+            player.body.physics.applyFrictionX shouldBe true
+        }
+
+        it("is flung to a random side at 10 to 14 tiles/s across and 18 to 26 up with no throw property") {
+            stillGust()
+            spawnTornado(ConstKeys.GUST)
+            val player = spawnPlayer(0, x = 11f, y = 6.4f)
+            frame()
+            player.riding() shouldBe true
+            player.frameUntilFreed(0.1f)
+
+            val velocity = player.body.physics.velocity
+            (abs(velocity.x) / PPM) shouldBeGreaterThanOrEqual 10f
+            (abs(velocity.x) / PPM) shouldBeLessThanOrEqual 14f
+            (velocity.y / PPM) shouldBeGreaterThanOrEqual 18f
+            (velocity.y / PPM) shouldBeLessThanOrEqual 26f
+            withClue("no x friction in the glide") { player.body.physics.applyFrictionX shouldBe false }
         }
 
         it("is not caught again by the same tornado for 0.5 s after a fling") {
-            spawnTornado(ConstKeys.ALWAYS, withStorm = false)
+            stillGust()
+            spawnTornado(ConstKeys.GUST)
             val player = spawnPlayer(0, x = 11f, y = 6.4f)
             frame()
             player.frameUntilFreed(0.1f)
@@ -443,7 +468,8 @@ class SandTornadoTest : DescribeSpec({
         }
 
         it("carries each player on its own in co-op") {
-            spawnTornado(ConstKeys.ALWAYS, withStorm = false, height = 12f)
+            stillGust()
+            spawnTornado(ConstKeys.GUST, height = 12f)
             val first = spawnPlayer(0, x = 11f, y = 2f)
             val second = spawnPlayer(1, x = 11f, y = 9f)
             frame()
@@ -457,7 +483,7 @@ class SandTornadoTest : DescribeSpec({
 
         it("flings a rider when the column collapses") {
             spawnZone(offset = GUST_END - 0.2f)
-            spawnTornado(ConstKeys.GUST, height = 13f)
+            spawnTornado(ConstKeys.GUST, height = 13f, extra = arrayOf("throw_x" to 7f, "throw_y" to 6f))
             val player = spawnPlayer(0, x = 11f, y = 2f)
             frame()
             player.riding() shouldBe true
@@ -504,7 +530,8 @@ class SandTornadoTest : DescribeSpec({
             shot.existenceState.liveAfterUpdate shouldBe true
 
             engine.reset()
-            spawnTornado(ConstKeys.ALWAYS, withStorm = false)
+            stillGust()
+            spawnTornado(ConstKeys.GUST)
             val inside = TornadoTestShot(services)
             inside.spawn(props(ConstKeys.POSITION pairTo Vector2(9.9f * PPM, 3f * PPM))) shouldBe true
             val away = TornadoTestShot(services)
@@ -523,7 +550,8 @@ class SandTornadoTest : DescribeSpec({
         )
 
         it("moves between its ends at its speed and stays between them") {
-            val tornado = spawnTornado(ConstKeys.ALWAYS, x = 6f, withStorm = false, extra = patrolRefs())
+            stillGust()
+            val tornado = spawnTornado(ConstKeys.GUST, x = 6f, extra = patrolRefs())
             frame()
             var min = Float.MAX_VALUE
             var max = -Float.MAX_VALUE
@@ -537,7 +565,8 @@ class SandTornadoTest : DescribeSpec({
             max shouldBe (9f plusOrMinus 0.0001f)
 
             engine.reset()
-            val timed = spawnTornado(ConstKeys.ALWAYS, x = 6f, withStorm = false, extra = patrolRefs())
+            stillGust()
+            val timed = spawnTornado(ConstKeys.GUST, x = 6f, extra = patrolRefs())
             frame()
             step(1f)
             timed.columnX() shouldBe (8f plusOrMinus 0.05f)
@@ -545,21 +574,21 @@ class SandTornadoTest : DescribeSpec({
 
         it("drifts with the wind in a gust, clamped at its ends") {
             spawnZone(offset = 1f)
-            val calm = spawnTornado(ConstKeys.ALWAYS, x = 7f, extra = patrolRefs())
+            val calm = spawnTornado(ConstKeys.GUST, x = 7f, extra = patrolRefs())
             frame()
             step(0.5f)
             calm.columnX() shouldBe (8f plusOrMinus 0.05f)
 
             engine.reset()
             spawnZone(offset = GUST_START + 0.1f)
-            val gust = spawnTornado(ConstKeys.ALWAYS, x = 7f, extra = patrolRefs())
+            val gust = spawnTornado(ConstKeys.GUST, x = 7f, extra = patrolRefs())
             frame()
             step(0.5f)
             gust.columnX() shouldBe ((7f + 0.5f * (2f - 0.3f * 5.5f)) plusOrMinus 0.05f)
 
             engine.reset()
             spawnZone(offset = GUST_START + 0.1f, ConstKeys.PUSH to 20f)
-            val pushed = spawnTornado(ConstKeys.ALWAYS, x = 7f, extra = patrolRefs())
+            val pushed = spawnTornado(ConstKeys.GUST, x = 7f, extra = patrolRefs())
             frame()
             repeat(Math.round(1.5f / STEP)) {
                 frame()
@@ -584,7 +613,8 @@ class SandTornadoTest : DescribeSpec({
         }
 
         it("draws the back layer behind the player and the front layer in front of the player") {
-            val tornado = spawnTornado(ConstKeys.ALWAYS, withStorm = false)
+            stillGust()
+            val tornado = spawnTornado(ConstKeys.GUST)
             frame()
             val player = DrawingPriority(DrawingSection.PLAYGROUND, 0)
             (tornado.sprite(SandTornado.BACK_LAYER).priority < player) shouldBe true
@@ -592,15 +622,17 @@ class SandTornadoTest : DescribeSpec({
             (tornado.sprite(SandTornado.FRONT_LAYER).priority < SandstormZone.FRONT_STRIPS_PRIORITY) shouldBe true
         }
 
-        it("builds the column from the base, mid parts and the top for 6 and 10 tiles, in both layers") {
+        it("builds the column from the base, mid parts that alternate in an S-bend and the top for 6 and 10 tiles") {
             for (height in listOf(6, 10)) {
                 engine.reset()
-                val tornado = spawnTornado(ConstKeys.ALWAYS, withStorm = false, height = height.toFloat())
+                stillGust()
+                val tornado = spawnTornado(ConstKeys.GUST, height = height.toFloat())
                 frame()
                 tornado.look.stage shouldBe SandTornadoLookStage.LOOP
                 tornado.look.tiles shouldBe height
+                val mids = (1 until height - 1).map { if (it % 2 == 1) SandTornadoPart.MID else SandTornadoPart.MID_ALT }
                 (0 until height).map { tornado.look.partAt(it) } shouldBe
-                    listOf(SandTornadoPart.BASE) + List(height - 2) { SandTornadoPart.MID } + SandTornadoPart.TOP
+                    listOf(SandTornadoPart.BASE) + mids + SandTornadoPart.TOP
                 for (layer in listOf(SandTornado.BACK_LAYER, SandTornado.FRONT_LAYER)) {
                     val batch = mockk<Batch>()
                     val bottoms = mutableListOf<Float>()
@@ -647,23 +679,14 @@ class SandTornadoTest : DescribeSpec({
             tornado.frameUntil(SandTornadoLookStage.LOOP, maxSeconds = 0.5f)
         }
 
-        it("forms a calm tornado in the last 1.0 s of the gust, then shows the column in calm") {
-            spawnZone(offset = GUST_START + 0.5f)
-            val tornado = spawnTornado(ConstKeys.CALM)
+        it("forms a storm tornado only while the veil shows in a long telegraph") {
+            spawnZone(offset = 3f + 1.4f, ConstKeys.TELEGRAPH to 3f)
+            val tornado = spawnTornado(ConstKeys.STORM)
             frame()
-            step(0.9f)
-            withClue("1.1 s before the gust end") { tornado.look.stage shouldBe SandTornadoLookStage.HIDDEN }
+            withClue("1.4 s into a 3 s telegraph") { tornado.look.stage shouldBe SandTornadoLookStage.HIDDEN }
             step(0.2f)
-            withClue("0.9 s before the gust end") { tornado.look.stage shouldBe SandTornadoLookStage.FORMING }
-            tornado.frameUntil(SandTornadoLookStage.LOOP, maxSeconds = 1f)
-        }
-
-        it("never forms with mode always") {
-            val tornado = spawnTornado(ConstKeys.ALWAYS, withStorm = false)
-            repeat(80) {
-                step(0.1f)
-                tornado.look.stage shouldBe SandTornadoLookStage.LOOP
-            }
+            withClue("1.6 s into a 3 s telegraph") { tornado.look.stage shouldBe SandTornadoLookStage.FORMING }
+            tornado.frameUntil(SandTornadoLookStage.LOOP, maxSeconds = 1.5f)
         }
 
         it("collapses over 3 frames of 0.1 s after the gust, then hides") {

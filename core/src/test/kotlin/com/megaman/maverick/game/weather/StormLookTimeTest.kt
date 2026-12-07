@@ -102,11 +102,15 @@ class StormLookTimeTest : DescribeSpec({
             time.skyStep shouldBe StormSkyStep.CALM
         }
 
-        it("splits a long telegraph at its middle") {
+        it("stays calm in a long telegraph until the veil shows, then splits the visible part at its middle") {
             val time = look()
             time.update(StormPhase.TELEGRAPH, 1.4f, 3f, 2.5f)
-            time.skyStep shouldBe StormSkyStep.STORM_1
+            time.skyStep shouldBe StormSkyStep.CALM
             time.update(StormPhase.TELEGRAPH, 1.6f, 3f, 2.5f)
+            time.skyStep shouldBe StormSkyStep.STORM_1
+            time.update(StormPhase.TELEGRAPH, 2.2f, 3f, 2.5f)
+            time.skyStep shouldBe StormSkyStep.STORM_1
+            time.update(StormPhase.TELEGRAPH, 2.3f, 3f, 2.5f)
             time.skyStep shouldBe StormSkyStep.STORM_2
         }
 

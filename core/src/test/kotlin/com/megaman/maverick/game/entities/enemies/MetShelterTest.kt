@@ -11,6 +11,8 @@ import com.maverick.game.engine.screens.levels.tiledmap.TiledMapLoadResult
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.special.SandstormZone
+import com.megaman.maverick.game.entities.special.asStormZone
+import com.megaman.maverick.game.entities.special.wakeStormZones
 import com.megaman.maverick.game.weather.StormPhase
 import com.megaman.maverick.game.weather.mapLayer
 import com.megaman.maverick.game.weather.tileRect
@@ -45,8 +47,10 @@ class MetShelterTest : DescribeSpec({
             props(
                 ConstKeys.BOUNDS pairTo GameRectangle(-25f * MET_PPM, 0f, 50f * MET_PPM, 14f * MET_PPM),
                 ConstKeys.PHASE pairTo 2.5f
-            )
+            ).asStormZone()
         ) shouldBe true
+        rig.engine.update(0f)
+        wakeStormZones(rig.services)
     }
 
     afterEach { rig.dispose() }

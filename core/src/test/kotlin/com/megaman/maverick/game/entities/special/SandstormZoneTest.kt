@@ -161,15 +161,36 @@ class SandstormZoneTest : DescribeSpec({
         engine.reset()
     }
 
-    fun zone(offset: Float, vararg extra: Pair<String, Any>): SandstormZone {
-        val zone = SandstormZone(services)
+    fun zoneProps(offset: Float, rooms: String, extra: kotlin.Array<out Pair<String, Any>>): Properties {
         val spawnProps = props(
             ConstKeys.BOUNDS pairTo GameRectangle(0f, 0f, 20f * PPM, 14f * PPM),
             ConstKeys.PHASE pairTo offset
-        )
+        ).asStormZone(rooms)
         extra.forEach { (key, value) -> spawnProps.put(key, value) }
-        zone.spawn(spawnProps) shouldBe true
+        return spawnProps
+    }
+
+    /** A spawned zone that has not woken: no room event has reached it yet. */
+    fun sleepingZone(offset: Float, rooms: String = STORM_TEST_ROOM, vararg extra: Pair<String, Any>): SandstormZone {
+        val zone = SandstormZone(services)
+        zone.spawn(zoneProps(offset, rooms, extra)) shouldBe true
+        engine.update(0f)
         return zone
+    }
+
+    /** A zone that woke in its room at its offset. Its first phase event is delivered at the next run of the events. */
+    fun zone(offset: Float, vararg extra: Pair<String, Any>): SandstormZone {
+        val zone = sleepingZone(offset, STORM_TEST_ROOM, *extra)
+        wakeStormZones(services)
+        return zone
+    }
+
+    fun shouldThrowAtSpawn(spawnProps: Properties): IllegalArgumentException {
+        val zone = SandstormZone(services)
+        zone.spawn(spawnProps) shouldBe true
+        val error = shouldThrow<IllegalArgumentException> { engine.update(0f) }
+        MegaGameEntities.remove(zone)
+        return error
     }
 
     fun drifter(x: Float, grounded: Boolean = true, stormScale: Float? = 1f): StormDrifter {
@@ -236,9 +257,7 @@ class SandstormZoneTest : DescribeSpec({
         }
 
         it("throws at spawn for a direction other than left or right") {
-            val zone = zone(offset = 0f, ConstKeys.DIRECTION to "up")
-            shouldThrow<IllegalArgumentException> { engine.update(0f) }
-            MegaGameEntities.remove(zone)
+            shouldThrowAtSpawn(zoneProps(0f, STORM_TEST_ROOM, arrayOf(ConstKeys.DIRECTION to "up")))
         }
     }
 
@@ -396,6 +415,153 @@ class SandstormZoneTest : DescribeSpec({
 
             first.tileX() shouldBe ((10f - 2.75f) plusOrMinus TOLERANCE)
             second.tileX() shouldBe ((10f - 2.75f) plusOrMinus TOLERANCE)
+        }
+    }
+
+    describe("the rooms") {
+
+        fun phases(recorder: PhaseRecorder) = recorder.events.map { it.getProperty(ConstKeys.PHASE) }
+
+        fun runEvents() = services.events.run()
+
+        it("throws at spawn without a room list, and with a spawn type other than spawn_now") {
+            val noRoom = zoneProps(0f, STORM_TEST_ROOM, emptyArray<Pair<String, Any>>())
+            noRoom.remove(ConstKeys.ROOM)
+            shouldThrowAtSpawn(noRoom)
+
+            shouldThrowAtSpawn(zoneProps(0f, STORM_TEST_ROOM, arrayOf(ConstKeys.SPAWN_TYPE to "spawn_room")))
+        }
+
+        it("sleeps until PLAYER_READY in one of its rooms: no event and no push before it") {
+            val recorder = PhaseRecorder()
+            services.events.addListener(recorder)
+            sleepingZone(offset = GUST_START + 0.3f, rooms = "a, b")
+            val drifter = drifter(10f)
+
+            wakeStormZones(services, stormTestRoom("other"))
+            step(0.5f)
+            runEvents()
+            drifter.tileX() shouldBe (10f plusOrMinus 0.0001f)
+            recorder.events.size shouldBe 0
+
+            wakeStormZones(services, stormTestRoom("b"))
+            runEvents()
+            step(0.5f)
+            phases(recorder) shouldBe listOf(StormPhase.GUST)
+            drifter.tileX() shouldBe ((10f - 2.75f) plusOrMinus TOLERANCE)
+        }
+
+        it("wakes at its offset at the end of a transition into one of its rooms") {
+            val recorder = PhaseRecorder()
+            services.events.addListener(recorder)
+            sleepingZone(offset = GUST_START + 0.3f, rooms = "a,b")
+            val drifter = drifter(10f)
+
+            sendRoomEvent(services, EventType.BEGIN_ROOM_TRANS, stormTestRoom("a"))
+            step(0.5f)
+            drifter.tileX() shouldBe (10f plusOrMinus 0.0001f)
+
+            sendRoomEvent(services, EventType.END_ROOM_TRANS, stormTestRoom("a"))
+            runEvents()
+            step(0.5f)
+            phases(recorder) shouldBe listOf(StormPhase.GUST)
+            drifter.tileX() shouldBe ((10f - 2.75f) plusOrMinus TOLERANCE)
+        }
+
+        it("keeps its time through a transition between two of its rooms") {
+            val recorder = PhaseRecorder()
+            services.events.addListener(recorder)
+            sleepingZone(offset = 0f, rooms = "a,b")
+            wakeStormZones(services, stormTestRoom("a"))
+            runEvents()
+            step(CALM + 0.5f)
+            runEvents()
+
+            sendRoomEvent(services, EventType.BEGIN_ROOM_TRANS, stormTestRoom("b"))
+            sendRoomEvent(services, EventType.END_ROOM_TRANS, stormTestRoom("b"))
+            step(TELEGRAPH)
+            runEvents()
+
+            phases(recorder) shouldBe listOf(StormPhase.CALM, StormPhase.TELEGRAPH, StormPhase.GUST)
+        }
+
+        it("goes calm at the start of a transition out of its rooms: the event, the sounds, the push") {
+            val recorder = PhaseRecorder()
+            services.events.addListener(recorder)
+            val player = ZoneTestPlayer(services)
+            services.players.register(PlayerSlot(0), player)
+            player.spawn(props(ConstKeys.POSITION pairTo Vector2(10f * PPM, 2f * PPM))) shouldBe true
+            sleepingZone(offset = GUST_START + 0.5f, rooms = "a")
+            wakeStormZones(services, stormTestRoom("a"))
+            val drifter = drifter(10f)
+            step(0.1f)
+            runEvents()
+            verify(exactly = 1) { services.audio.playSound(SoundAsset.STORM_GUST_LOOP_SOUND, true) }
+            val before = drifter.tileX()
+
+            sendRoomEvent(services, EventType.BEGIN_ROOM_TRANS, stormTestRoom("other"))
+            runEvents()
+            step(0.5f)
+
+            phases(recorder) shouldBe listOf(StormPhase.GUST, StormPhase.CALM)
+            verify(exactly = 1) { services.audio.stopSound(SoundAsset.STORM_GUST_LOOP_SOUND) }
+            drifter.tileX() shouldBe (before plusOrMinus 0.0001f)
+            drifter.getComponent(PushComponent::class)!!.pushVelocityX(PushKind.STORM) shouldBe 0f
+        }
+
+        it("wakes and sleeps on a room change with no transition") {
+            val recorder = PhaseRecorder()
+            services.events.addListener(recorder)
+            sleepingZone(offset = GUST_START + 0.3f, rooms = "a")
+
+            sendRoomEvent(services, EventType.SET_TO_ROOM_NO_TRANS, stormTestRoom("a"))
+            runEvents()
+            sendRoomEvent(services, EventType.SET_TO_ROOM_NO_TRANS, stormTestRoom("other"))
+            runEvents()
+
+            phases(recorder) shouldBe listOf(StormPhase.GUST, StormPhase.CALM)
+        }
+
+        it("restarts at its offset at PLAYER_READY, as after a death") {
+            val recorder = PhaseRecorder()
+            services.events.addListener(recorder)
+            zone(offset = 0f)
+            runEvents()
+            step(CALM + 0.5f)
+            runEvents()
+
+            wakeStormZones(services)
+            runEvents()
+
+            phases(recorder) shouldBe listOf(StormPhase.CALM, StormPhase.TELEGRAPH, StormPhase.CALM)
+        }
+
+        it("takes the gust length of the room where the telegraph starts, not of a room it enters later") {
+            val recorder = PhaseRecorder()
+            services.events.addListener(recorder)
+            val longGust = stormTestRoom("a")
+            val shortGust = stormTestRoom("b", SandstormZone.ROOM_GUST_KEY to 1f)
+            sleepingZone(offset = 0f, rooms = "a,b")
+            wakeStormZones(services, longGust)
+            runEvents()
+
+            services.levelState.currentRoomSupplier = { shortGust }
+            sendRoomEvent(services, EventType.END_ROOM_TRANS, shortGust)
+            step(CALM + 0.5f)
+            services.levelState.currentRoomSupplier = { longGust }
+            sendRoomEvent(services, EventType.END_ROOM_TRANS, longGust)
+            step(TELEGRAPH + 0.7f)
+            runEvents()
+
+            phases(recorder) shouldBe
+                listOf(StormPhase.CALM, StormPhase.TELEGRAPH, StormPhase.GUST, StormPhase.CALM)
+        }
+
+        it("throws for a storm_gust that is not a float") {
+            sleepingZone(offset = 0f)
+            shouldThrow<IllegalArgumentException> {
+                wakeStormZones(services, stormTestRoom(STORM_TEST_ROOM, SandstormZone.ROOM_GUST_KEY to "6"))
+            }
         }
     }
 

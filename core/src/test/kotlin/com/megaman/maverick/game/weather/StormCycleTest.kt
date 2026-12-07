@@ -120,6 +120,33 @@ class StormCycleTest : DescribeSpec({
         }
     }
 
+    describe("the next gust") {
+
+        it("lasts the length set in the telegraph, and the cycle keeps its calm and telegraph") {
+            cycle.reset(calm = 3f, telegraph = 1.5f, gust = 2.5f, offset = 0f)
+            advanceTo(3.5f, from = 0f)
+            cycle.phase shouldBe StormPhase.TELEGRAPH
+
+            cycle.setGust(1f)
+
+            advanceTo(5.4f, from = 3.5f)
+            cycle.phase shouldBe StormPhase.GUST
+            advanceTo(5.6f, from = 5.4f)
+            cycle.phase shouldBe StormPhase.CALM
+            advanceTo(8.6f, from = 5.6f)
+            cycle.phase shouldBe StormPhase.TELEGRAPH
+        }
+
+        it("throws during a gust and for a negative length") {
+            cycle.reset(calm = 3f, telegraph = 1.5f, gust = 2.5f, offset = 0f)
+            shouldThrow<IllegalArgumentException> { cycle.setGust(-1f) }
+
+            advanceTo(5f, from = 0f)
+            cycle.phase shouldBe StormPhase.GUST
+            shouldThrow<IllegalArgumentException> { cycle.setGust(1f) }
+        }
+    }
+
     describe("bad durations") {
 
         it("throws for a negative duration") {

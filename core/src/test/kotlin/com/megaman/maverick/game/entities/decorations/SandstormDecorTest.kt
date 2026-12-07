@@ -19,6 +19,8 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.special.SandstormZone
+import com.megaman.maverick.game.entities.special.asStormZone
+import com.megaman.maverick.game.entities.special.wakeStormZones
 import com.megaman.maverick.game.state.Performance
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.weather.StormPhase
@@ -88,8 +90,10 @@ class SandstormDecorTest : DescribeSpec({
                 ConstKeys.ID pairTo 70,
                 ConstKeys.BOUNDS pairTo GameRectangle(x * PPM, 0f, 20f * PPM, 14f * PPM),
                 ConstKeys.PHASE pairTo offset
-            )
+            ).asStormZone()
         ) shouldBe true
+        engine.update(0f)
+        wakeStormZones(services)
         return zone
     }
 
