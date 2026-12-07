@@ -56,8 +56,12 @@ class CanonHopper(services: MegaServices) : AbstractEnemy(services, size = Size.
         private const val STAND_DUR = 1f
         private const val SHOOT_TIME = 0.5f
 
-        private const val GRAVITY = -22.5f
-        private const val GROUND_GRAVITY = -1.5f
+        private const val GRAVITY = 22.5f
+        private const val GROUND_GRAVITY = 1.5f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAVITY,
+            air = GRAVITY
+        )
 
         private const val BULLET_SPEED = 10f
 
@@ -189,10 +193,8 @@ class CanonHopper(services: MegaServices) : AbstractEnemy(services, size = Size.
         headFixture.drawingColor = Color.ORANGE
         debugShapes.add { headFixture }
 
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
-            val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY
-            body.physics.gravity.y = gravity * ConstVals.PPM
-
             if (body.isSensing(BodySense.HEAD_TOUCHING_BLOCK) && body.physics.velocity.y > 0f)
                 body.physics.velocity.y = 0f
 

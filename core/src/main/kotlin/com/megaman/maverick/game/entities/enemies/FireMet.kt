@@ -61,8 +61,12 @@ class FireMet(services: MegaServices) : AbstractEnemy(services, size = Size.SMAL
         private const val MAX_SHOOT_X = 8f
         private const val MAX_SHOOT_Y = 2f
         private const val JUMP_IMPULSE_Y = 7f
-        private const val GRAVITY = -22.5f
-        private const val GROUND_GRAVITY = -0.15f
+        private const val GRAVITY = 22.5f
+        private const val GROUND_GRAVITY = 0.15f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAVITY,
+            air = GRAVITY
+        )
         private const val MOVE_DUR = 0.75f
         private const val SHOOT_DUR = 0.25f
         private val regions = ObjectMap<String, TextureRegion>()
@@ -256,10 +260,8 @@ class FireMet(services: MegaServices) : AbstractEnemy(services, size = Size.SMAL
         body.addFixture(rightConsumerFixture)
         debugShapes.add { rightConsumerFixture }
 
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
-            body.physics.gravity.y =
-                (if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY) * ConstVals.PPM
-
             leftConsumerFixture.putProperty(ConstKeys.DEATH, false)
             leftConsumerFixture.putProperty(ConstKeys.BLOCK, false)
             rightConsumerFixture.putProperty(ConstKeys.DEATH, false)
