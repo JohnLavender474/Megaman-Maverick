@@ -3,6 +3,7 @@ package com.megaman.maverick.game.entities.bosses
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
+import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
@@ -187,6 +188,8 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
     private val orbitBalls = Array<ReactorManProjectile>()
     private val orbitFireTimer = Timer()
     private var orbitAngle = 0f
+    private var gigaFloorY = 0f
+    private var gigaFlightTime = 0f
     // Fired balls leave orbitBalls, so a ball's ring slot is its list index plus this count.
     private var orbitFiredCount = 0
 
@@ -367,7 +370,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                                 return@update
                             }
 
-                            body.physics.velocity.setZero()
+                            if (healthPhase == 2) updateGigaFlight(delta) else body.physics.velocity.setZero()
 
                             val delay = otherTimers[GIGA_DELAY_BETWEEN_BEAMS_KEY]
                             delay.update(delta)
@@ -681,6 +684,11 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             ReactorManState.STAND_THROW_TWO -> {
                 (0 until 2).forEach { _ -> spawnProjectile() }
                 otherTimers[STAND_THROW_DELAY_KEY].reset()
+            }
+
+            ReactorManState.GIGA_STAND -> {
+                gigaFloorY = body.getY()
+                gigaFlightTime = 0f
             }
 
             ReactorManState.GIGA_RISE -> {
@@ -1005,6 +1013,28 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
             orbitBalls.add(ball)
         }
         requestToPlaySound(SoundAsset.REACTOR_ORBIT_HUM_SOUND, false)
+    }
+
+    // Phase 2: flies across the room on a sine wave whose lowest point stays above the head of a player on the floor.
+    private fun updateGigaFlight(delta: Float) {
+        gigaFlightTime += delta
+
+        val room = services.levelState.currentRoom?.rectangle
+        val margin = ReactorManTuning.GIGA_FLIGHT_EDGE_MARGIN * ConstVals.PPM
+        if (isFacing(Facing.LEFT) &&
+            (body.isSensing(BodySense.SIDE_TOUCHING_BLOCK_LEFT) || (room != null && body.getX() <= room.x + margin))
+        ) facing = Facing.RIGHT
+        else if (isFacing(Facing.RIGHT) &&
+            (body.isSensing(BodySense.SIDE_TOUCHING_BLOCK_RIGHT) ||
+                (room != null && body.getMaxX() >= room.x + room.width - margin))
+        ) facing = Facing.LEFT
+
+        val targetY = gigaFloorY + (ReactorManTuning.GIGA_FLIGHT_BASE_HEIGHT + ReactorManTuning.GIGA_FLIGHT_AMPLITUDE *
+            MathUtils.sin(MathUtils.PI2 * gigaFlightTime / ReactorManTuning.GIGA_FLIGHT_PERIOD)) * ConstVals.PPM
+        body.physics.velocity.set(
+            ReactorManTuning.GIGA_FLIGHT_SPEED_X * ConstVals.PPM * facing.value,
+            (targetY - body.getY()) * ReactorManTuning.GIGA_FLIGHT_CATCH_UP
+        )
     }
 
     private fun isCoreOrbitFiring() = stateTimers[ReactorManState.CORE_ORBIT].time >= ReactorManTuning.ORBIT_DUR
