@@ -9,12 +9,14 @@ import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
+import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.ReactorMan
 import com.megaman.maverick.game.entities.projectiles.ReactorShockwave
 import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.utils.extensions.getCenter
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -24,6 +26,9 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.mockk.mockk
 import kotlin.math.abs
+
+// The 6 dissipate frames of 0.05 s take 18 ticks; a few more for float drift
+private const val DISSIPATE_TICKS = 24
 
 class ReactorManSlamTest : DescribeSpec({
 
@@ -267,11 +272,16 @@ class ReactorManSlamTest : DescribeSpec({
             wave.body.physics.velocity.y shouldBe 0f
         }
 
-        it("breaks on the ceiling after it climbs") {
+        it("dissipates in place on the ceiling after it climbs, then breaks") {
             val wave = spawnWave(RIGHT_WALL - 0.5f * T, 12f * T)
             wave.hit(rightWall())
             wave.existenceState.liveAfterUpdate shouldBe true
             wave.hit(GameRectangle(LEFT_WALL, FLOOR + 10f * T, RIGHT_WALL - LEFT_WALL, T))
+            wave.existenceState.liveAfterUpdate shouldBe true
+            wave.body.physics.velocity shouldBe Vector2.Zero
+            wave.body.fixtures[FixtureType.DAMAGER].first().isActive() shouldBe false
+            val updatables = wave.getComponent(UpdatablesComponent::class)!!.updatables
+            repeat(DISSIPATE_TICKS) { updatables.values().forEach { it.update(STEP) } }
             wave.existenceState.liveAfterUpdate shouldBe false
         }
 
