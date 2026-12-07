@@ -34,7 +34,9 @@ class StormCycle {
     fun setGust(gust: Float) {
         require(gust >= 0f) { "Storm phase durations must be 0 or more seconds: gust=$gust" }
         require(phase != StormPhase.GUST) { "The gust length is set before the gust starts, not during it" }
-        require(calm + telegraph + gust > 0f) { "The storm cycle needs a duration: set calm, telegraph or gust above 0" }
+        require(calm + telegraph + gust > 0f) {
+            "The storm cycle needs a duration: set calm, telegraph or gust above 0"
+        }
         this.gust = gust
     }
 
