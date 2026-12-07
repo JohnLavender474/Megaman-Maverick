@@ -1039,7 +1039,13 @@ class MegamanMaverickGame(
                 UpdatablesSystem(diagnostics),
                 FontsSystem(this::addDrawable),
                 AnimationsSystem(diagnostics),
-                SpritesSystem(this::addDrawable, diagnostics, bodyInterpolation, worldWrap, drawsOnWholeUnits = this::isPixelPerfect),
+                SpritesSystem(
+                    this::addDrawable,
+                    diagnostics,
+                    bodyInterpolation,
+                    worldWrap,
+                    drawsOnWholeUnits = this::isPixelPerfect
+                ),
                 DrawableShapesSystem(
                     shapesCollector = { shapes.add(it) },
                     debug = params.debugShapes,
