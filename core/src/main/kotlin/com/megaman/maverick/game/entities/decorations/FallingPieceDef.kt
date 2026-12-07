@@ -22,6 +22,15 @@ enum class FallingPieceDef(
         spin = null,
         blink = 0.033f
     ),
+    CHUNK(
+        gravity = -35f,
+        fallClamp = 12f,
+        frictionX = false,
+        jitter = 0.25f,
+        size = FallingPieceSize.RegionScale(TickFrames.SCALE),
+        spin = null,
+        blink = null
+    ),
     BLOCK(
         gravity = -37.5f,
         fallClamp = null,

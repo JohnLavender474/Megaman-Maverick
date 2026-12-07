@@ -77,12 +77,17 @@ class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             )
         }
 
-        fun throwDebris(keys: Array<String>, position: Vector2, random: GameRandom) = keys.forEach { key ->
+        fun throwDebris(
+            keys: Array<String>,
+            position: Vector2,
+            random: GameRandom,
+            def: FallingPieceDef = FallingPieceDef.DEBRIS
+        ) = keys.forEach { key ->
             val velocity = GameObjectPools.fetch(Vector2::class).set(
                 SPEEDS_X[random.nextInt(0, SPEEDS_X.size - 1)] * ConstVals.PPM,
                 SPEEDS_Y[random.nextInt(0, SPEEDS_Y.size - 1)] * ConstVals.PPM
             )
-            spawn(FallingPieceDef.DEBRIS, key, GameObjectPools.fetch(Vector2::class).set(position), velocity)
+            spawn(def, key, GameObjectPools.fetch(Vector2::class).set(position), velocity)
         }
     }
 
