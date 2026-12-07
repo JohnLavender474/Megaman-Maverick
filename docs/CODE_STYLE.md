@@ -129,6 +129,16 @@ them.
 
 ## Layout
 
+- **Imports at the top; no fully qualified names in code** (owner, 2026-12-07, branch `078k`). Name a type by its
+  simple name and import it, also in a one-time edit such as a mutation check. Where two types share a simple name,
+  use an import alias (`import com.badlogic.gdx.utils.Array as GdxArray`).
+
+  ```kotlin
+  import com.megaman.maverick.game.entities.blocks.DrillableBlock
+  if (blockEntity !is DrillableBlock) return false
+  // not: if (blockEntity !is com.megaman.maverick.game.entities.blocks.DrillableBlock) return false
+  ```
+
 - **No blank lines between short statements.** Several one-line calls or assignments in a function or lambda body
   stay in one block. A blank line goes only between real groups: multi-line blocks, a `return` after a block, class
   members.
