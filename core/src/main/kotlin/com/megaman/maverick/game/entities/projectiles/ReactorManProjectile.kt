@@ -42,6 +42,7 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.ReactorMan
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.contracts.IHealthEntity
+import com.megaman.maverick.game.entities.contracts.IProjectileEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.explosions.ReactorExplosion
 import com.megaman.maverick.game.entities.hazards.AcidGoop
@@ -253,6 +254,8 @@ class ReactorManProjectile(services: MegaServices) : AbstractProjectile(services
     override fun hitBody(bodyFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
         val entity = bodyFixture.getEntity()
         if (!active || entity == owner || entity is AcidGoop) return
+        // Reactor Man's orb is not popped by another projectile's body (a Bullet has one); the player's orb still is
+        if (owner is ReactorMan && entity is IProjectileEntity) return
         if (big) shatter(bodyFixture.getShape())
         explodeAndDie()
     }
