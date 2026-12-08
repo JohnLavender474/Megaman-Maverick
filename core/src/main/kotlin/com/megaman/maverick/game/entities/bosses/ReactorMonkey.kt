@@ -77,7 +77,7 @@ import com.megaman.maverick.game.entities.projectiles.MoonScythe
 import com.megaman.maverick.game.entities.projectiles.Needle
 import com.megaman.maverick.game.entities.projectiles.PreciousGem
 import com.megaman.maverick.game.entities.projectiles.ProtoBuster
-import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
+import com.megaman.maverick.game.entities.projectiles.ReactorShot
 import com.megaman.maverick.game.entities.projectiles.ReactorMonkeyBall
 import com.megaman.maverick.game.entities.projectiles.SlashWave
 import com.megaman.maverick.game.entities.state.BossPhase
@@ -340,7 +340,7 @@ class ReactorMonkey(services: MegaServices) :
             Needle::class pairTo dmgNeg(2),
             SlashWave::class pairTo dmgNeg(2),
             PreciousGem::class pairTo dmgNeg(2),
-            ReactorManProjectile::class pairTo dmgNeg(2),
+            ReactorShot::class pairTo dmgNeg(2),
             IceBombExplosion::class pairTo dmgNeg(2),
             ReactorExplosion::class pairTo dmgNeg(2),
             ReactorMonkeyBall::class pairTo dmgNeg {

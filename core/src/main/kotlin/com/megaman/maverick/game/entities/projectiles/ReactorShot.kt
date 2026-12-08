@@ -27,6 +27,7 @@ import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
 import com.maverick.game.engine.drawables.sprites.setCenter
 import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
+import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.*
@@ -41,15 +42,18 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.ReactorMan
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.contracts.IHealthEntity
+import com.megaman.maverick.game.entities.contracts.IProjectileEntity
+import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.explosions.ReactorExplosion
 import com.megaman.maverick.game.entities.hazards.AcidGoop
 import com.megaman.maverick.game.players.asPlayer
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.*
 
-class ReactorManProjectile(services: MegaServices) : AbstractProjectile(services), IAnimatedEntity, IDirectional {
+class ReactorShot(services: MegaServices) : AbstractProjectile(services), IAnimatedEntity, IDirectional {
 
     companion object {
-        const val TAG = "ReactorManProjectile"
+        const val TAG = "ReactorShot"
 
         private const val BIG_GRAVITY = -7.5f
         private const val SMALL_GRAVITY = -22.5f
@@ -114,9 +118,10 @@ class ReactorManProjectile(services: MegaServices) : AbstractProjectile(services
         )
 
         private val animDefs = orderedMapOf(
-            "big" pairTo AnimationDef(1, 3, 0.1f, true),
-            "small" pairTo AnimationDef(2, 2, 0.1f, true),
-            "die" pairTo AnimationDef(1, 2, 0.05f, false)
+            "big" pairTo AnimationDef(1, 4, 0.06f, true),
+            "charge" pairTo AnimationDef(1, 4, GROW_DUR / 4f, false),
+            "small" pairTo AnimationDef(2, 2, 0.06f, true),
+            "die" pairTo AnimationDef(1, 3, DIE_DUR / 3f, false)
         )
         private val regions = ObjectMap<String, TextureRegion>()
     }
@@ -137,6 +142,12 @@ class ReactorManProjectile(services: MegaServices) : AbstractProjectile(services
 
     private var bounces = 0
     private var damageInflictions = 0
+
+    private val chainSplitTimer = Timer()
+    private var chainSplitArmed = false
+    private var chainSplitCount = 0
+    private var chainSplitSpreadDeg = 0f
+    private var chainSplitSpeed = 0f
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -179,6 +190,16 @@ class ReactorManProjectile(services: MegaServices) : AbstractProjectile(services
 
         bounces = 0
         damageInflictions = 0
+
+        chainSplitArmed = false
+    }
+
+    fun armChainSplit(delay: Float, count: Int, spreadDeg: Float, speed: Float) {
+        chainSplitTimer.resetDuration(delay)
+        chainSplitCount = count
+        chainSplitSpreadDeg = spreadDeg
+        chainSplitSpeed = speed
+        chainSplitArmed = true
     }
 
     fun setTrajectory(trajectory: Vector2): Vector2 = body.physics.velocity.set(trajectory)
@@ -230,14 +251,17 @@ class ReactorManProjectile(services: MegaServices) : AbstractProjectile(services
         explodeAndDie()
     }
 
+    /** Reactor Man's orb is not popped by another projectile's body (a Bullet has one); the player's orb still is. */
     override fun hitBody(bodyFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
         val entity = bodyFixture.getEntity()
         if (!active || entity == owner || entity is AcidGoop) return
+        if (owner is ReactorMan && entity is IProjectileEntity) return
         if (big) shatter(bodyFixture.getShape())
         explodeAndDie()
     }
 
     override fun explodeAndDie(vararg params: Any?) {
+        chainSplitArmed = false
         when {
             big -> destroy()
             else -> {
@@ -263,7 +287,7 @@ class ReactorManProjectile(services: MegaServices) : AbstractProjectile(services
             SHATTER_TRAJS_HARD else SHATTER_TRAJS
 
         trajectories.get(overlapDirection).forEach { trajectory ->
-            val projectile = MegaEntityFactory.fetch(ReactorManProjectile::class)!!
+            val projectile = MegaEntityFactory.fetch(ReactorShot::class)!!
             projectile.spawn(
                 props(
                     ConstKeys.POSITION pairTo when (overlapDirection) {
@@ -283,8 +307,41 @@ class ReactorManProjectile(services: MegaServices) : AbstractProjectile(services
         }
     }
 
+    private fun chainSplit() {
+        chainSplitArmed = false
+        services.audio.playSound(SoundAsset.REACTOR_SPLIT_SOUND, false)
+
+        val explosion = MegaEntityFactory.fetch(ReactorExplosion::class)!!
+        explosion.spawn(props(ConstKeys.OWNER pairTo owner, ConstKeys.POSITION pairTo body.getCenter()))
+
+        val aim = GameObjectPools.fetch(Vector2::class).set(targetPlayer.body.getCenter()).sub(body.getCenter())
+        val baseAngle = aim.angleDeg()
+        for (i in 0 until chainSplitCount) {
+            val angle = baseAngle + (i - (chainSplitCount - 1) / 2f) * chainSplitSpreadDeg
+            val trajectory = GameObjectPools.fetch(Vector2::class).set(chainSplitSpeed * ConstVals.PPM, 0f)
+                .setAngleDeg(angle)
+            MegaEntityFactory.fetch(ReactorShot::class)!!.spawn(
+                props(
+                    ConstKeys.POSITION pairTo body.getCenter(),
+                    ConstKeys.BIG pairTo false,
+                    ConstKeys.OWNER pairTo owner,
+                    ConstKeys.ACTIVE pairTo true,
+                    ConstKeys.GRAVITY_ON pairTo false,
+                    ConstKeys.TRAJECTORY pairTo trajectory
+                )
+            )
+        }
+
+        destroy()
+    }
+
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
         growTimer.update(delta)
+
+        if (chainSplitArmed && active && !dying) {
+            chainSplitTimer.update(delta)
+            if (chainSplitTimer.isFinished()) chainSplit()
+        }
 
         if (dying) {
             dyingTimer.update(delta)
@@ -345,6 +402,7 @@ class ReactorManProjectile(services: MegaServices) : AbstractProjectile(services
                 .setKeySupplier {
                     when {
                         big && growTimer.isFinished() -> "big"
+                        big -> "charge"
                         !dying -> "small"
                         else -> "die"
                     }

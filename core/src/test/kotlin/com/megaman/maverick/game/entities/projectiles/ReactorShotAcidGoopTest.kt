@@ -12,16 +12,16 @@ import com.megaman.maverick.game.world.body.FixtureType
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 
-class ReactorManProjectileAcidGoopTest : DescribeSpec({
+class ReactorShotAcidGoopTest : DescribeSpec({
 
     lateinit var rig: ReactorMonkeyRig
-    lateinit var shot: ReactorManProjectile
+    lateinit var shot: ReactorShot
     val trajectory = Vector2(4f * T, 0f)
 
     beforeEach {
         rig = ReactorMonkeyRig()
         rig.startFight()
-        shot = MegaEntityFactory.fetch(ReactorManProjectile::class)!!
+        shot = MegaEntityFactory.fetch(ReactorShot::class)!!
         shot.spawn(
             props(
                 ConstKeys.OWNER pairTo rig.boss,

@@ -26,7 +26,7 @@ import com.megaman.maverick.game.entities.projectiles.Needle
 import com.megaman.maverick.game.entities.projectiles.PreciousGem
 import com.megaman.maverick.game.entities.projectiles.PreciousShard
 import com.megaman.maverick.game.entities.projectiles.ProtoBuster
-import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
+import com.megaman.maverick.game.entities.projectiles.ReactorShot
 import com.megaman.maverick.game.entities.projectiles.SlashWave
 import com.megaman.maverick.game.players.PlayerDamageNegotiator
 import io.kotest.assertions.withClue
@@ -93,8 +93,8 @@ class ElecDevilDamageTest : DescribeSpec({
         listOf<Triple<String, () -> IDamagerEntity, Int>>(
             Triple("Axe", { Axe(services()) }, 4),
             Triple("MoonScythe", { MoonScythe(services()) }, 2),
-            Triple("small ReactorManProjectile", { ReactorManProjectile(services()) }, 2),
-            Triple("big ReactorManProjectile", { ReactorManProjectile(services()).also { it.big = true } }, 2),
+            Triple("small ReactorShot", { ReactorShot(services()) }, 2),
+            Triple("big ReactorShot", { ReactorShot(services()).also { it.big = true } }, 2),
             Triple("SmallIceCube", { SmallIceCube(services()) }, 2),
             Triple("MagmaWave", { MagmaWave(services()) }, 2),
             Triple("Fireball", { Fireball(services()) }, 2),

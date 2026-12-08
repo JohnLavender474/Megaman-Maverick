@@ -37,6 +37,11 @@ or before you write play checks or hand over a play test.
   behavior did not change) (owner, 2026-10-30); a fix after an experimental check means the control checks run again.
   Within each group, the simplest launch comes first: 1 player before 2, the default mode before `--mode coop` or
   `--mode pvp`, no extra flags before extra flags (owner, 2026-11-20).
+- **Group checks into one launch where it makes sense** (owner, 2026-12-07, PR #497: 6 checks with the same command
+  were listed apart). Checks with the same command that one play session can cover are one check: the command once,
+  then each thing to look at, in the order the session reaches it. Grouping comes before the experimental-then-control
+  order. Keep a check apart only when it needs other flags, a fresh start (an earlier step changes the state it
+  needs), or a session too long to play at once.
 - **Format of the handover.** A list, not a table. First the worktree as a `cd` command in its own inline code span
   (for example `cd /home/johnlavender/IdeaProjects/Megaman-Maverick/.worktrees/<branch>`), then each full command in
   its own inline code span on its own line, followed by what to look at. The pull request body has the same commands

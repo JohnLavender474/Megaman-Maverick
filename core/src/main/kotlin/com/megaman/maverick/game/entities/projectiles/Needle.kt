@@ -63,7 +63,7 @@ class Needle(services: MegaServices) : AbstractProjectile(services), IHealthEnti
             ChargedShotExplosion::class pairTo ConstVals.MAX_HEALTH,
             SlashWave::class pairTo ConstVals.MAX_HEALTH,
             MoonScythe::class pairTo ConstVals.MAX_HEALTH,
-            ReactorManProjectile::class pairTo ConstVals.MAX_HEALTH
+            ReactorShot::class pairTo ConstVals.MAX_HEALTH
         )
         private const val SPRITE_ANGLE_OFFSET = 270f
         private val regions = ObjectMap<NeedleType, Array<TextureRegion>>()

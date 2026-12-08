@@ -88,7 +88,7 @@ abstract class AbstractBoss(
             Needle::class pairTo dmgNeg(1),
             SlashWave::class pairTo dmgNeg(1),
             PreciousGem::class pairTo dmgNeg(1),
-            ReactorManProjectile::class pairTo dmgNeg(1),
+            ReactorShot::class pairTo dmgNeg(1),
             IceBombExplosion::class pairTo dmgNeg(1),
             ReactorExplosion::class pairTo dmgNeg(1)
         )
