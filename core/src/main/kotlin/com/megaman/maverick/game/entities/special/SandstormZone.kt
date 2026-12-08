@@ -83,15 +83,6 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
 
     companion object {
         const val TAG = "SandstormZone"
-
-        fun containing(point: Vector2): SandstormZone? {
-            val zones = MegaGameEntities.getOfTag(TAG).orderedItems()
-            for (i in 0 until zones.size) {
-                val zone = zones[i] as SandstormZone
-                if (zone.contains(point)) return zone
-            }
-            return null
-        }
         const val ROOM_GUST_KEY = "storm_gust"
         private const val CALM_DURATION = 3f
         private const val TELEGRAPH_DURATION = 1.5f
@@ -127,6 +118,15 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         private val chipFrames = Array<TextureRegion>()
         private val tumbleweedFrames = Array<TextureRegion>()
         private val puffFrames = Array<TextureRegion>()
+
+        fun containing(point: Vector2): SandstormZone? {
+            val zones = MegaGameEntities.getOfTag(TAG).orderedItems()
+            for (i in 0 until zones.size) {
+                val zone = zones[i] as SandstormZone
+                if (zone.contains(point)) return zone
+            }
+            return null
+        }
     }
 
     private enum class StormLayer { VEIL, BACK_STRIPS, SHINE, FRONT_STRIPS, FRONT, DEBRIS }

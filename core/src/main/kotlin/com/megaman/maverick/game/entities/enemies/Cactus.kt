@@ -147,7 +147,6 @@ class Cactus(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity,
         override fun get(damager: IDamagerEntity) = damagers[damager::class]?.get(damager) ?: 0
     }
 
-
     override lateinit var facing: Facing
 
     override var frozen: Boolean

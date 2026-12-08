@@ -34,7 +34,6 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
-import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
@@ -74,7 +73,6 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
 
         private const val SPEED = 12f
 
-        // Flying into the wind at full gust, the net speed is NET_SPEED_AGAINST_STORM (tiles/s).
         private const val NET_SPEED_AGAINST_STORM = 3f
         private const val STORM_PUSH_SCALE = (SPEED - NET_SPEED_AGAINST_STORM) / STORM_PUSH_SPEED
 
@@ -133,7 +131,6 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
 
     private var passes = 0
 
-    private lateinit var bodyFixture: IFixture
 
     private val pushComponent: PushComponent
         get() = getComponent(PushComponent::class)!!
@@ -331,8 +328,7 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
         debugShapes.add { feetFixture }
 
         body.preProcess.put(ConstKeys.DEFAULT) {
-            // The storm pushes a flying Jetto only; a frozen or falling one is not carried by the wind.
-            bodyFixture.putProperty("${ConstKeys.RECEIVE}_${ConstKeys.FORCE}", state == JettoState.FLY)
+            pushComponent.setScale(PushKind.STORM, if (state == JettoState.FLY) STORM_PUSH_SCALE else 0f)
             body.physics.gravity.y = if (state == JettoState.FALL) FALL_GRAVITY * ConstVals.PPM else 0f
             if (FacingUtils.isFacingBlock(this)) state = JettoState.FALL
             if (body.isSensing(BodySense.FEET_ON_GROUND)) {
@@ -348,7 +344,6 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
             body,
             BodyFixtureDef.of(FixtureType.BODY, FixtureType.DAMAGER, FixtureType.DAMAGEABLE)
         )
-        bodyFixture = body.getFixtures(Array<IFixture>(), FixtureType.BODY).first()
         return component
     }
 

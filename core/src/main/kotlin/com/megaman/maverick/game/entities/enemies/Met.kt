@@ -293,6 +293,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     private lateinit var pushComponent: PushComponent
     private var blownWind = Facing.LEFT
     private var blownIntoBlock = false
+    private var blownThisGust = false
     private val blockProbe = GameRectangle()
 
     private val shielded: Boolean
@@ -371,6 +372,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         stunShot = null
         leftGround = false
         blownIntoBlock = false
+        blownThisGust = false
         requestedState = null
         judgedShots.clear()
         jumpCheckTimer.resetDuration(JUMP_CHECK_DELAY)
@@ -611,7 +613,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 if (wearingHelmet) {
                     helmetBroken = false
                     launchHelmet(shot = null, apex = BLOWN_HELMET_APEX)
-                } else helmetBroken = helmet == null
+                }
                 body.physics.velocity.set(blownWind.value * BLOWN_SPEED_X, BLOWN_KICK_SPEED)
                     .scl(ConstVals.PPM.toFloat())
             }
@@ -667,9 +669,13 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         if (type.isNotEmpty() || direction != Direction.UP) return false
         if (!TRANSITIONS[state]!!.contains(MetState.BLOWN_AWAY, true)) return false
         val pushX = pushComponent.pushVelocityX(PushKind.STORM)
-        if (pushX == 0f) return false
+        if (pushX == 0f || !isFullStormPush(pushX)) {
+            blownThisGust = false
+            return false
+        }
         val wind = if (pushX > 0f) Facing.RIGHT else Facing.LEFT
-        if (!isFullStormPush(pushX) || touchesBlockDownwind(wind)) return false
+        if (blownThisGust || touchesBlockDownwind(wind)) return false
+        blownThisGust = true
         blownWind = wind
         requestState(MetState.BLOWN_AWAY)
         return true
@@ -1088,8 +1094,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             if (blownAway)
                 body.physics.velocity.y = maxOf(body.physics.velocity.y, -BLOWN_MAX_FALL_SPEED * ConstVals.PPM)
 
-            body.fixtures.get(FixtureType.BODY).first()
-                .putProperty("${ConstKeys.RECEIVE}_${ConstKeys.FORCE}", !blownAway)
+            pushComponent.setScale(PushKind.STORM, if (blownAway) 0f else STORM_PUSH_SCALE)
             body.fixtures.get(FixtureType.SHIELD).first().setActive(shielded)
             body.fixtures.get(FixtureType.DAMAGEABLE).first().setActive(!shielded)
         }

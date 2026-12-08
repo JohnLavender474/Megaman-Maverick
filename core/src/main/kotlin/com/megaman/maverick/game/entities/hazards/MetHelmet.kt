@@ -118,6 +118,7 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
     private var snowLook = false
     private var launcher: ChargedShot? = null
     private var homesToOwner = true
+    private lateinit var pushComponent: PushComponent
     private var spinSteps = 0
     private var spinTime = 0f
     private var glowTime = 0f
@@ -138,7 +139,8 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         addComponent(defineBodyComponent())
         addComponent(defineSpritesComponent())
         addComponent(CullablesComponent(objectMapOf(ConstKeys.CULL_OUT_OF_BOUNDS pairTo getGameCameraCullingLogic(this))))
-        addComponent(PushComponent(body, objectMapOf(PushKind.STORM pairTo STORM_PUSH_SCALE)))
+        pushComponent = PushComponent(body, objectMapOf(PushKind.STORM pairTo STORM_PUSH_SCALE))
+        addComponent(pushComponent)
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -318,7 +320,7 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
             val bodyFixture = body.fixtures.get(FixtureType.BODY).first()
             bodyFixture.setActive(solidToShots)
             val riding = status == HelmetStatus.SEATED && owner != null
-            bodyFixture.putProperty("${ConstKeys.RECEIVE}_${ConstKeys.FORCE}", !riding)
+            pushComponent.setScale(PushKind.STORM, if (riding || homesToOwner) 0f else STORM_PUSH_SCALE)
             val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY
             val gravityVec = GameObjectPools.fetch(Vector2::class)
             GravityFrame.velocityToWorld(direction, 0f, -gravity * ConstVals.PPM, gravityVec)

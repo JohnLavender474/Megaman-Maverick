@@ -261,13 +261,21 @@
     <property name="big" type="bool" value="true"/>
    </properties>
   </object>
-  <object id="142" name="Met" x="9472" y="528" width="16" height="16"/>
-  <object id="143" name="Cactus" x="9696" y="512" width="32" height="32">
+  <object id="142" name="Met" x="9448" y="528" width="16" height="16">
+   <properties>
+    <property name="running_allowed" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="143" name="Cactus" x="9600" y="512" width="32" height="32">
    <properties>
     <property name="big" type="bool" value="true"/>
    </properties>
   </object>
-  <object id="144" name="Met" x="9952" y="528" width="16" height="16"/>
+  <object id="144" name="Met" x="9856" y="528" width="16" height="16">
+   <properties>
+    <property name="running_allowed" type="bool" value="false"/>
+   </properties>
+  </object>
   <object id="145" name="Jetto" x="9856" y="176" width="32" height="32">
    <properties>
     <property name="color" value="gray"/>
