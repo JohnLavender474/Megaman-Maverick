@@ -92,8 +92,8 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     IEventListener {
 
     enum class MetState {
-        SHIELDING, POP_UP, RUNNING, JUMPING, STUNNED, HELMET_LAND, FETCH_HELMET, PICKUP_HELMET, CRY, DESPERATE_RUN,
-        DESPERATE_PAUSE, SHELTERING, BLOWN_AWAY
+        SHIELDING, POP_UP, RUNNING, JUMP_CROUCH, JUMPING, STUNNED, HELMET_LAND, FETCH_HELMET, PICKUP_HELMET, CRY,
+        DESPERATE_RUN, DESPERATE_PAUSE, SHELTERING, BLOWN_AWAY
     }
 
     companion object {
@@ -110,6 +110,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         private const val RUNNING_DURATION_HARD = 1f
         private const val POP_UP_DURATION = 0.5f
         private const val MAX_JUMP_DURATION = 2f
+        private const val JUMP_CROUCH_DURATION = 0.2f
 
         private const val HELMET_APEX_HALF = 1.5f
         private const val HELMET_APEX_FULL = 3f
@@ -180,12 +181,15 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 MetState.BLOWN_AWAY
             ),
             MetState.POP_UP pairTo gdxArrayOf(
-                MetState.SHIELDING, MetState.RUNNING, MetState.JUMPING, MetState.STUNNED, MetState.DESPERATE_RUN,
-                MetState.SHELTERING, MetState.BLOWN_AWAY
+                MetState.SHIELDING, MetState.RUNNING, MetState.JUMP_CROUCH, MetState.JUMPING, MetState.STUNNED,
+                MetState.DESPERATE_RUN, MetState.SHELTERING, MetState.BLOWN_AWAY
             ),
             MetState.RUNNING pairTo gdxArrayOf(
-                MetState.SHIELDING, MetState.JUMPING, MetState.STUNNED, MetState.DESPERATE_RUN, MetState.SHELTERING,
-                MetState.BLOWN_AWAY
+                MetState.SHIELDING, MetState.JUMP_CROUCH, MetState.JUMPING, MetState.STUNNED, MetState.DESPERATE_RUN,
+                MetState.SHELTERING, MetState.BLOWN_AWAY
+            ),
+            MetState.JUMP_CROUCH pairTo gdxArrayOf(
+                MetState.JUMPING, MetState.SHIELDING, MetState.STUNNED, MetState.DESPERATE_RUN, MetState.BLOWN_AWAY
             ),
             MetState.JUMPING pairTo gdxArrayOf(
                 MetState.SHIELDING, MetState.STUNNED, MetState.DESPERATE_RUN, MetState.FETCH_HELMET, MetState.CRY,
@@ -572,6 +576,10 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 if (hardMode && !runOnly) facePlayer()
                 stateTimer.resetDuration(if (hardMode) RUNNING_DURATION_HARD else RUNNING_DURATION)
             }
+            MetState.JUMP_CROUCH -> {
+                stopRunning()
+                stateTimer.resetDuration(JUMP_CROUCH_DURATION)
+            }
             MetState.JUMPING -> {
                 leftGround = false
                 body.physics.velocity.set(jumpPlan.worldVelocity)
@@ -671,6 +679,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 MetState.SHIELDING -> updateShielding(delta)
                 MetState.POP_UP -> updatePopUp(delta)
                 MetState.RUNNING -> updateRunning(delta)
+                MetState.JUMP_CROUCH -> updateJumpCrouch(delta)
                 MetState.JUMPING -> updateJumping(delta)
                 MetState.STUNNED -> updateStunned(delta)
                 MetState.HELMET_LAND -> updateHelmetLand(delta)
@@ -812,7 +821,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
         when {
             !runningAllowed -> requestState(MetState.SHIELDING)
-            tryJumpUpTo(targetPlayer.body.getBounds(playerBounds)) -> requestState(MetState.JUMPING)
+            tryJumpUpTo(targetPlayer.body.getBounds(playerBounds)) -> jumpUpToLedge()
             !runOrJumpAhead(runSpeed, delta, targetPlayer.body.getBounds(playerBounds)) -> requestState(MetState.SHIELDING)
             state == MetState.POP_UP -> requestState(MetState.RUNNING)
         }
@@ -828,7 +837,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         if (jumpCheckTimer.isFinished()) {
             jumpCheckTimer.resetDuration(JUMP_CHECK_DELAY)
             if (tryJumpUpTo(targetPlayer.body.getBounds(playerBounds))) {
-                requestState(MetState.JUMPING)
+                jumpUpToLedge()
                 return
             }
         }
@@ -841,6 +850,18 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
         stateTimer.update(delta)
         if (stateTimer.isFinished()) requestState(MetState.SHIELDING)
+    }
+
+    private fun jumpUpToLedge() = requestState(if (wearingHelmet) MetState.JUMP_CROUCH else MetState.JUMPING)
+
+    private fun updateJumpCrouch(delta: Float) {
+        stopRunning()
+        if (!body.isSensing(BodySense.FEET_ON_GROUND)) {
+            requestState(MetState.SHIELDING)
+            return
+        }
+        stateTimer.update(delta)
+        if (stateTimer.isFinished()) requestState(MetState.JUMPING)
     }
 
     private fun updateJumping(delta: Float) {
@@ -896,7 +917,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         if (jumpCheckTimer.isFinished()) {
             jumpCheckTimer.resetDuration(JUMP_CHECK_DELAY)
             if (tryJumpUpTo(helmetBounds)) {
-                requestState(MetState.JUMPING)
+                jumpUpToLedge()
                 return
             }
         }
@@ -935,7 +956,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         if (planNow) {
             jumpCheckTimer.resetDuration(JUMP_CHECK_DELAY_DESPERATE)
             if (tryJumpUpTo(targetPlayer.body.getBounds(playerBounds))) {
-                requestState(MetState.JUMPING)
+                jumpUpToLedge()
                 return
             }
         }
@@ -976,7 +997,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 return true
             }
             GroundAhead.WALL -> if (mayPlanJumps && planJump(STEP_JUMPS, stepGoal, target)) {
-                requestState(MetState.JUMPING)
+                jumpUpToLedge()
                 return true
             }
         }
@@ -1195,6 +1216,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                     MetState.SHIELDING -> "LayDown"
                     MetState.POP_UP -> "PopUp"
                     MetState.RUNNING -> "Run"
+                    MetState.JUMP_CROUCH -> "JumpCrouch"
                     MetState.JUMPING -> if (wearingHelmet) "Jump" else "NoHelmetJump"
                     MetState.STUNNED -> "Stunned"
                     MetState.HELMET_LAND -> "HelmetLand"
@@ -1232,6 +1254,10 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         animations.put(
             "Spin", Animation(atlas!!.findRegion("Met/Spin"), 1, SPIN_FRAMES, SPIN_FRAME_DURATION, loop = true)
         )
+        // TODO: placeholder regions until the 078n Met art is packed: JumpCrouch -> <folder>/JumpCrouch
+        arrayOf("" to "Met", "Snow" to "SnowMet").forEach { (prefix, folder) ->
+            animations.put("${prefix}JumpCrouch", Animation(atlas!!.findRegion("$folder/LayDown"), loop = false))
+        }
         return AnimationsComponent(this, Animator(keySupplier, animations))
     }
 }
