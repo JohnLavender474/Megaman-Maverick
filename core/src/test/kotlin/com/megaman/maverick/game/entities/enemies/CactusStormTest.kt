@@ -63,14 +63,16 @@ class CactusStormTest : DescribeSpec({
 
     fun Needle.tiles() = body.getCenter(Vector2()).scl(1f / MET_PPM)
 
-    /** The time of each needle that [cactus] spawns in the next [seconds], counted from now. */
+    /** The time of each needle that [cactus] spawns in the next [seconds], counted from now; pooled needles count again. */
     fun shedTimes(cactus: Cactus, seconds: Float): List<Float> {
-        val seen = HashSet<Needle>()
+        var live = needlesOf(cactus).toSet()
         val times = ArrayList<Float>()
         val start = room.time
         while (room.time < start + seconds) {
             room.frame()
-            needlesOf(cactus).forEach { if (seen.add(it)) times.add(room.time - start) }
+            val now = needlesOf(cactus).toSet()
+            repeat((now - live).size) { times.add(room.time - start) }
+            live = now
         }
         return times
     }
