@@ -47,7 +47,10 @@ import com.megaman.maverick.game.entities.utils.GravityFrame
 import com.megaman.maverick.game.entities.utils.HalfDomeShield
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
 import com.megaman.maverick.game.utils.GameObjectPools
+import com.megaman.maverick.game.weather.STORM_PUSH_SPEED
 import com.megaman.maverick.game.world.body.*
+import com.megaman.maverick.game.world.push.PushComponent
+import com.megaman.maverick.game.world.push.PushKind
 import kotlin.math.abs
 import kotlin.math.sign
 import kotlin.math.sqrt
@@ -80,6 +83,7 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         private const val DRAW_PRIORITY_IDLE = -2
         private const val REGION_ROWS = 16f
         private const val HELMET_ROWS = 11f
+        private const val STORM_PUSH_SCALE = 7f / STORM_PUSH_SPEED
 
         const val HITS_TO_BREAK = 3
 
@@ -113,6 +117,7 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
     private var facing = Facing.RIGHT
     private var snowLook = false
     private var launcher: ChargedShot? = null
+    private var homesToOwner = true
     private var spinSteps = 0
     private var spinTime = 0f
     private var glowTime = 0f
@@ -133,6 +138,7 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         addComponent(defineBodyComponent())
         addComponent(defineSpritesComponent())
         addComponent(CullablesComponent(objectMapOf(ConstKeys.CULL_OUT_OF_BOUNDS pairTo getGameCameraCullingLogic(this))))
+        addComponent(PushComponent(body, objectMapOf(PushKind.STORM pairTo STORM_PUSH_SCALE)))
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -145,7 +151,8 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         facing = met.facing
         body.direction = direction
         snowLook = spawnProps.getOrDefault(ConstKeys.TYPE, "", String::class) == "Snow"
-        launcher = spawnProps.get(ConstKeys.SOURCE, ChargedShot::class)!!
+        launcher = spawnProps.get(ConstKeys.SOURCE, ChargedShot::class)
+        homesToOwner = launcher != null
         hits = spawnProps.get(ConstKeys.COUNT, Int::class)!!
         status = HelmetStatus.FLYING
         spinSteps = 0
@@ -153,7 +160,11 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         glowTime = 0f
         seatOnOwner()
         val speed = launchSpeed(spawnProps.get(ConstKeys.HEIGHT, Float::class)!!) * ConstVals.PPM
-        val shot = launcher!!
+        val shot = launcher
+        if (shot == null) {
+            GravityFrame.velocityToWorld(direction, 0f, speed, body.physics.velocity)
+            return
+        }
         val shotLocal = GravityFrame.toLocal(direction, shot.body.getBounds(world), local)
         val shotCenterX = centerX(shotLocal)
         GravityFrame.toLocal(direction, met.body.getBounds(world), ownerLocal)
@@ -182,6 +193,11 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         destroy()
     }
 
+    fun stopHomingToOwner() {
+        GameLogger.debug(TAG, "stopHomingToOwner()")
+        homesToOwner = false
+    }
+
     fun release() {
         GameLogger.debug(TAG, "release()")
         owner = null
@@ -205,7 +221,7 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         }
 
         status = HelmetStatus.FLYING
-        if (met == null) {
+        if (met == null || !homesToOwner) {
             setLateralVelocity(0f)
             return
         }
@@ -299,7 +315,10 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
             body.physics.gravityOn = !(status == HelmetStatus.SEATED && owner != null)
             val solidToShots = !idle()
             body.fixtures.get(FixtureType.SHIELD).first().setActive(solidToShots)
-            body.fixtures.get(FixtureType.BODY).first().setActive(solidToShots)
+            val bodyFixture = body.fixtures.get(FixtureType.BODY).first()
+            bodyFixture.setActive(solidToShots)
+            val riding = status == HelmetStatus.SEATED && owner != null
+            bodyFixture.putProperty("${ConstKeys.RECEIVE}_${ConstKeys.FORCE}", !riding)
             val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY
             val gravityVec = GameObjectPools.fetch(Vector2::class)
             GravityFrame.velocityToWorld(direction, 0f, -gravity * ConstVals.PPM, gravityVec)

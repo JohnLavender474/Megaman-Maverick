@@ -52,6 +52,7 @@ class Needle(services: MegaServices) : AbstractProjectile(services), IHealthEnti
 
     companion object {
         const val TAG = "Needle"
+        const val STORM_PUSH_SCALE_KEY = "${ConstKeys.STORM}_${ConstKeys.PUSH}_${ConstKeys.SCALE}"
         private const val DAMAGE_DURATION = 0.1f
         private const val OWNER_COLLISION_DELAY = 0.5f
         private val damageNegotiations = objectMapOf<KClass<out IDamagerEntity>, Int>(
@@ -82,6 +83,7 @@ class Needle(services: MegaServices) : AbstractProjectile(services), IHealthEnti
 
     private val ownerCollisionDelay = Timer(OWNER_COLLISION_DELAY)
     private val drawDirection = NeedleDrawDirection()
+    private lateinit var pushComponent: PushComponent
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -100,7 +102,8 @@ class Needle(services: MegaServices) : AbstractProjectile(services), IHealthEnti
         super.init()
         addComponent(defineUpdatablesComponent())
         addComponent(definePointsComponent())
-        addComponent(PushComponent(body, objectMapOf(PushKind.STORM pairTo STORM_SHOT_PUSH_SCALE)))
+        pushComponent = PushComponent(body, objectMapOf(PushKind.STORM pairTo STORM_SHOT_PUSH_SCALE))
+        addComponent(pushComponent)
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -138,6 +141,9 @@ class Needle(services: MegaServices) : AbstractProjectile(services), IHealthEnti
         } else NeedleType.DEFAULT
 
         ownerCollisionDelay.reset()
+
+        val stormPushScale = spawnProps.getOrDefault(STORM_PUSH_SCALE_KEY, STORM_SHOT_PUSH_SCALE, Float::class)
+        pushComponent.setScale(PushKind.STORM, stormPushScale)
     }
 
     override fun onDestroy() {

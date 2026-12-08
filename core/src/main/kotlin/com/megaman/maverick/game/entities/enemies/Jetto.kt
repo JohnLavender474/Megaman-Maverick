@@ -14,6 +14,7 @@ import com.maverick.game.engine.common.enums.Position
 import com.maverick.game.engine.common.enums.ProcessState
 import com.maverick.game.engine.common.extensions.equalsAny
 import com.maverick.game.engine.common.extensions.getTextureAtlas
+import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.extensions.orderedMapOf
 import com.maverick.game.engine.common.interfaces.IFaceable
 import com.maverick.game.engine.common.objects.Properties
@@ -33,6 +34,7 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
+import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
@@ -54,7 +56,10 @@ import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getRandomPositionInBounds
 import com.megaman.maverick.game.utils.extensions.getRotatedBounds
 import com.megaman.maverick.game.utils.misc.FacingUtils
+import com.megaman.maverick.game.weather.STORM_PUSH_SPEED
 import com.megaman.maverick.game.world.body.*
+import com.megaman.maverick.game.world.push.PushComponent
+import com.megaman.maverick.game.world.push.PushKind
 
 class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity, IAnimatedEntity, IFaceable, ICullable {
 
@@ -65,7 +70,13 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
             JettoState.entries.map { state -> "${color.name.lowercase()}/${state.name.lowercase()}" }
         }
 
+        private val FLY_SQUINT_KEYS = JettoColor.entries.map { color -> "${color.name.lowercase()}/fly_squint" }
+
         private const val SPEED = 12f
+
+        // Flying into the wind at full gust, the net speed is NET_SPEED_AGAINST_STORM (tiles/s).
+        private const val NET_SPEED_AGAINST_STORM = 3f
+        private const val STORM_PUSH_SCALE = (SPEED - NET_SPEED_AGAINST_STORM) / STORM_PUSH_SPEED
 
         private const val CULL_TIME = 0.25f
 
@@ -80,6 +91,7 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
 
         private val animDefs = orderedMapOf(
             "fly" pairTo AnimationDef(3, 1, 0.1f, true),
+            "fly_squint" pairTo AnimationDef(3, 1, 0.1f, true),
             "fall" pairTo AnimationDef(),
             "frozen" pairTo AnimationDef()
         )
@@ -121,6 +133,11 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
 
     private var passes = 0
 
+    private lateinit var bodyFixture: IFixture
+
+    private val pushComponent: PushComponent
+        get() = getComponent(PushComponent::class)!!
+
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
@@ -130,6 +147,7 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
             }
         }
         super.init()
+        addComponent(PushComponent(body, objectMapOf(PushKind.STORM pairTo STORM_PUSH_SCALE)))
         addComponent(defineAnimationsComponent())
     }
 
@@ -313,6 +331,8 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
         debugShapes.add { feetFixture }
 
         body.preProcess.put(ConstKeys.DEFAULT) {
+            // The storm pushes a flying Jetto only; a frozen or falling one is not carried by the wind.
+            bodyFixture.putProperty("${ConstKeys.RECEIVE}_${ConstKeys.FORCE}", state == JettoState.FLY)
             body.physics.gravity.y = if (state == JettoState.FALL) FALL_GRAVITY * ConstVals.PPM else 0f
             if (FacingUtils.isFacingBlock(this)) state = JettoState.FALL
             if (body.isSensing(BodySense.FEET_ON_GROUND)) {
@@ -323,11 +343,13 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 
-        return BodyComponentCreator.create(
+        val component = BodyComponentCreator.create(
             this,
             body,
             BodyFixtureDef.of(FixtureType.BODY, FixtureType.DAMAGER, FixtureType.DAMAGEABLE)
         )
+        bodyFixture = body.getFixtures(Array<IFixture>(), FixtureType.BODY).first()
+        return component
     }
 
     override fun defineSpritesComponent() = SpritesComponentBuilder()
@@ -345,7 +367,11 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { ANIM_KEYS[color.ordinal][state.ordinal] }
+                .setKeySupplier {
+                    if (state == JettoState.FLY && pushComponent.pushVelocityX(PushKind.STORM) != 0f)
+                        FLY_SQUINT_KEYS[color.ordinal]
+                    else ANIM_KEYS[color.ordinal][state.ordinal]
+                }
                 .applyToAnimations { animations ->
                     JettoColor.entries.map { it.name.lowercase() }.forEach { color ->
                         animDefs.forEach { entry ->

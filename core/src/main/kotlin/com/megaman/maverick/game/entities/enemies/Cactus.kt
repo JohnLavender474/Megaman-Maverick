@@ -58,11 +58,14 @@ import com.megaman.maverick.game.entities.hazards.MagmaFlame
 import com.megaman.maverick.game.entities.hazards.SmallIceCube
 import com.megaman.maverick.game.entities.projectiles.*
 import com.megaman.maverick.game.entities.players.PlayerSabreSlash
+import com.megaman.maverick.game.entities.special.SandstormZone
 import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.utils.misc.FacingUtils
+import com.megaman.maverick.game.weather.StormPhase
 import com.megaman.maverick.game.world.body.*
+import kotlin.math.sign
 import kotlin.reflect.KClass
 
 class Cactus(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity, IFreezableEntity, IFaceable {
@@ -78,6 +81,19 @@ class Cactus(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity,
         private const val NEEDLE_GRAV = -15.0f
         private const val NEEDLE_IMPULSE = 10f
         private const val NEEDLE_Y_OFFSET = 0.1f
+
+        private const val NEEDLE_STORM_PUSH_SCALE = 1f
+
+        private const val SHED_NEEDLE_INTERVAL_BIG = 0.5f
+        private const val SHED_NEEDLE_INTERVAL_SMALL = 0.75f
+        private const val SHED_NEEDLE_GRAV = -3f
+        private const val SHED_NEEDLE_KICK_X = 1f
+        private const val SHED_NEEDLE_KICK_Y = 3f
+        private const val SHED_NEEDLE_X_SPREAD = 0.3f
+        private const val SHED_NEEDLE_TOP_OFFSET = 0.25f
+
+        private const val SQUINT_PREFIX = "squint_"
+        private const val FROZEN_KEY = "frozen"
 
         private const val SCANNER_RADIUS = 8f
 
@@ -117,7 +133,7 @@ class Cactus(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity,
             "right" pairTo AnimationDef(1, 2, gdxArrayOf(1f, 0.15f), true),
             "flash_left" pairTo AnimationDef(1, 3, 0.05f, true),
             "flash_right" pairTo AnimationDef(1, 3, 0.05f, true),
-            "frozen" pairTo AnimationDef()
+            FROZEN_KEY pairTo AnimationDef()
         )
         private val regions = ObjectMap<String, TextureRegion>()
     }
@@ -130,6 +146,7 @@ class Cactus(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity,
 
         override fun get(damager: IDamagerEntity) = damagers[damager::class]?.get(damager) ?: 0
     }
+
 
     override lateinit var facing: Facing
 
@@ -159,6 +176,9 @@ class Cactus(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity,
 
     private lateinit var type: CactusType
 
+    private var exposedToStorm = false
+    private val shedNeedleTimer = Timer(SHED_NEEDLE_INTERVAL_BIG)
+
     private val scanner = GameCircle().setRadius(SCANNER_RADIUS * ConstVals.PPM).also { it.drawingColor = Color.GRAY }
 
     override fun init(vararg params: Any) {
@@ -166,7 +186,7 @@ class Cactus(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity,
         if (regions.isEmpty) {
             val atlas = services.assets.getTextureAtlas(TextureAsset.ENEMIES_1.source)
             CactusType.entries.forEach { type ->
-                animDefs.keys().forEach { key ->
+                animKeys().forEach { key ->
                     val fullKey = "${type.name.lowercase()}/$key"
                     regions.put(fullKey, atlas.findRegion("$TAG/$fullKey"))
                 }
@@ -196,6 +216,9 @@ class Cactus(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity,
         frozen = false
 
         FacingUtils.setFacingOf(this)
+
+        exposedToStorm = false
+        shedNeedleTimer.resetDuration(if (big) SHED_NEEDLE_INTERVAL_BIG else SHED_NEEDLE_INTERVAL_SMALL)
     }
 
     override fun canBeDamagedBy(damager: IDamagerEntity) =
@@ -234,7 +257,23 @@ class Cactus(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity,
                 }
                 else -> {}
             }
+
+            updateStorm(delta)
         }
+    }
+
+    private fun updateStorm(delta: Float) {
+        val zone = SandstormZone.containing(body.getCenter())
+        val pushX = if (zone == null) 0f else zone.pushVelocityXAt(body.getBounds())
+        exposedToStorm = pushX != 0f
+        if (frozen || zone == null || zone.phase != StormPhase.GUST || !exposedToStorm) {
+            shedNeedleTimer.reset()
+            return
+        }
+        shedNeedleTimer.update(delta)
+        if (!shedNeedleTimer.isFinished()) return
+        shedNeedle(sign(pushX))
+        shedNeedleTimer.reset()
     }
 
     override fun defineBodyComponent(): BodyComponent {
@@ -285,15 +324,15 @@ class Cactus(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity,
                         CactusState.IDLE -> "idle"
                         CactusState.TURN -> "turn_${facing.opposite().name.lowercase()}"
                         CactusState.FLASH -> "flash_${facing.name.lowercase()}"
-                        CactusState.FROZEN -> "frozen"
+                        CactusState.FROZEN -> FROZEN_KEY
                         else -> facing.name.lowercase()
                     }
-                    return@keySupplier "$part1/$part2"
+                    val squint = exposedToStorm && part2 != FROZEN_KEY
+                    return@keySupplier if (squint) "$part1/$SQUINT_PREFIX$part2" else "$part1/$part2"
                 }
                 .applyToAnimations { animations ->
-                    animDefs.forEach { entry ->
-                        val key = entry.key
-                        val (rows, columns, durations, loop) = entry.value
+                    animKeys().forEach { key ->
+                        val (rows, columns, durations, loop) = animDefs[key.removePrefix(SQUINT_PREFIX)]!!
                         CactusType.entries.forEach { type ->
                             val fullKey = "${type.name.lowercase()}/$key"
                             try {
@@ -360,6 +399,15 @@ class Cactus(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity,
         }
     }
 
+    private fun animKeys(): Array<String> {
+        val keys = Array<String>()
+        animDefs.keys().forEach { key ->
+            keys.add(key)
+            if (key != FROZEN_KEY) keys.add("$SQUINT_PREFIX$key")
+        }
+        return keys
+    }
+
     private fun shouldTurn() = facing != FacingUtils.getPreferredFacingFor(this)
 
     private fun isMegamanInScanner() = players.anyLive { player -> player.body.getBounds().overlaps(scanner) }
@@ -389,9 +437,29 @@ class Cactus(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity,
                     ConstKeys.OWNER pairTo this,
                     ConstKeys.IMPULSE pairTo impulse,
                     ConstKeys.POSITION pairTo position,
-                    ConstKeys.GRAVITY pairTo NEEDLE_GRAV * ConstVals.PPM
+                    ConstKeys.GRAVITY pairTo NEEDLE_GRAV * ConstVals.PPM,
+                    Needle.STORM_PUSH_SCALE_KEY pairTo NEEDLE_STORM_PUSH_SCALE
                 )
             )
         }
+    }
+
+    private fun shedNeedle(downwind: Float) {
+        val position = body.getPositionPoint(Position.TOP_CENTER).add(
+            services.random.nextFloat(-SHED_NEEDLE_X_SPREAD, SHED_NEEDLE_X_SPREAD) * ConstVals.PPM,
+            -SHED_NEEDLE_TOP_OFFSET * ConstVals.PPM
+        )
+        val impulse = GameObjectPools.fetch(Vector2::class)
+            .set(downwind * SHED_NEEDLE_KICK_X * ConstVals.PPM, SHED_NEEDLE_KICK_Y * ConstVals.PPM)
+        GameLogger.debug(TAG, "shedNeedle(): position=$position, impulse=$impulse")
+        MegaEntityFactory.fetch(Needle::class)!!.spawn(
+            props(
+                ConstKeys.OWNER pairTo this,
+                ConstKeys.IMPULSE pairTo impulse,
+                ConstKeys.POSITION pairTo position,
+                ConstKeys.GRAVITY pairTo SHED_NEEDLE_GRAV * ConstVals.PPM,
+                Needle.STORM_PUSH_SCALE_KEY pairTo NEEDLE_STORM_PUSH_SCALE
+            )
+        )
     }
 }

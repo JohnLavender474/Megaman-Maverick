@@ -83,6 +83,15 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
 
     companion object {
         const val TAG = "SandstormZone"
+
+        fun containing(point: Vector2): SandstormZone? {
+            val zones = MegaGameEntities.getOfTag(TAG).orderedItems()
+            for (i in 0 until zones.size) {
+                val zone = zones[i] as SandstormZone
+                if (zone.contains(point)) return zone
+            }
+            return null
+        }
         const val ROOM_GUST_KEY = "storm_gust"
         private const val CALM_DURATION = 3f
         private const val TELEGRAPH_DURATION = 1.5f
@@ -380,6 +389,17 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     }
 
     private fun pushVelocityX(body: IBody): Float {
+        val velocityX = pushVelocityXAt(body.getBounds(bodyBounds))
+        if (velocityX == 0f) return velocityX
+
+        val tornadoes = MegaGameEntities.getOfTag(SandTornado.TAG).orderedItems()
+        for (i in 0 until tornadoes.size) if ((tornadoes[i] as SandTornado).holdsBody(body)) return 0f
+
+        return velocityX
+    }
+
+    /** The push at [actorBounds] with no tornado hold: for a body that the storm does not move. */
+    fun pushVelocityXAt(actorBounds: GameRectangle): Float {
         val phaseScale = when (cycle.phase) {
             StormPhase.CALM -> return 0f
             StormPhase.TELEGRAPH -> if (lookTime.visible) TELEGRAPH_PUSH_SCALE else return 0f
@@ -387,13 +407,9 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
                 TELEGRAPH_PUSH_SCALE + (1f - TELEGRAPH_PUSH_SCALE) * min(cycle.timeInPhase / RAMP_DURATION, 1f)
         }
 
-        body.getBounds(bodyBounds)
-        if (!bounds.contains(bodyBounds.getCenter(bodyCenter))) return 0f
+        if (!bounds.contains(actorBounds.getCenter(bodyCenter))) return 0f
 
-        val tornadoes = MegaGameEntities.getOfTag(SandTornado.TAG).orderedItems()
-        for (i in 0 until tornadoes.size) if ((tornadoes[i] as SandTornado).holdsBody(body)) return 0f
-
-        return windVelocityX * phaseScale * shelterScale(bodyBounds)
+        return windVelocityX * phaseScale * shelterScale(actorBounds)
     }
 
     private fun shelterScale(bounds: GameRectangle): Float {

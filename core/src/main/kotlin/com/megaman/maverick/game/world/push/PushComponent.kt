@@ -15,6 +15,11 @@ class PushComponent(private val body: IBody, scales: ObjectMap<PushKind, Float>)
     fun scale(kind: PushKind, default: Float = kind.defaultScale): Float =
         if (listed[kind.ordinal]) listedScales[kind.ordinal] else default
 
+    fun setScale(kind: PushKind, scale: Float) {
+        listed[kind.ordinal] = true
+        listedScales[kind.ordinal] = scale
+    }
+
     fun record(kind: PushKind, velocityX: Float) {
         val index = kind.ordinal
         if (stepSerials[index] != body.stepSerial) {
