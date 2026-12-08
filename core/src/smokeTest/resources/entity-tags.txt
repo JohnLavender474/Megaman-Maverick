@@ -104,6 +104,7 @@ decorations.PunkCityLampPost: PunkCityLampPost
 decorations.RainDrop: RainDrop
 decorations.RainFall: RainFall
 decorations.ReactorMonkeyDebris: ReactorMonkeyDebris
+decorations.SandstormDecor: SandstormDecor
 decorations.SlashDissipation: SlashDissipation
 decorations.SmallGrassPatch: SmallGrassPatch
 decorations.SmallGrass: SmallGrass
@@ -451,6 +452,8 @@ special.RailTrackPlatform: RailTrackPlatform,Block
 special.RailTrack: RailTrack
 special.RoomShaker: RoomShaker
 special.RotationAnchor: RotationAnchor
+special.SandstormZone: SandstormZone
+special.SandTornado: SandTornado
 special.SpringBouncer: SpringBouncer
 special.SwimBooster: SwimBooster
 special.TestChargedShooter: TestChargedShooter

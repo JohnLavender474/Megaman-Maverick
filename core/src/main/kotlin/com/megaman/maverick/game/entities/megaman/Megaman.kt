@@ -1,7 +1,9 @@
 package com.megaman.maverick.game.entities.megaman
 
 import com.badlogic.gdx.graphics.Color
+import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.animations.Animation
 import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.Animator
@@ -50,6 +52,7 @@ import com.megaman.maverick.game.entities.megaman.behaviors.*
 import com.megaman.maverick.game.entities.megaman.components.*
 import com.megaman.maverick.game.entities.megaman.constants.MegaChargeStatus
 import com.megaman.maverick.game.entities.megaman.constants.MegaEnhancement
+import com.megaman.maverick.game.entities.megaman.constants.MegamanPushPose
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.megaman.weapons.AxeThrowPreview
 import com.megaman.maverick.game.entities.megaman.weapons.AxeThrowWindup
@@ -75,6 +78,9 @@ import com.megaman.maverick.game.utils.extensions.stopSmoothFollow
 import com.megaman.maverick.game.utils.misc.FacingUtils
 import com.megaman.maverick.game.world.body.*
 import kotlin.math.abs
+import com.maverick.game.engine.common.extensions.objectMapOf
+import com.megaman.maverick.game.world.push.PushComponent
+import com.megaman.maverick.game.world.push.PushKind
 
 class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IScalableGravityEntity,
     IDamagerEntity {
@@ -128,6 +134,9 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
         }
 
     val slipSliding: Boolean
+        get() = iceSlipSliding || pushPose == MegamanPushPose.SLIP
+
+    private val iceSlipSliding: Boolean
         get() = body.isSensing(BodySense.FEET_ON_GROUND) &&
             abs(
                 when {
@@ -135,6 +144,24 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
                     else -> body.physics.velocity.y
                 }
             ) >= MegamanValues.SLIP_SLIDE_THRESHOLD * ConstVals.PPM
+
+    // TODO: the pose reads only the x push, so a player under another gravity direction gets no push pose;
+    //  no storm or fan room turns the gravity (item 078i, #480)
+    val pushPose: MegamanPushPose
+        get() {
+            if (direction != Direction.UP || running || !body.isSensing(BodySense.FEET_ON_GROUND))
+                return MegamanPushPose.NONE
+            val pushComponent = getComponent(PushComponent::class) ?: return MegamanPushPose.NONE
+            val pushX = pushComponent.pushVelocityX(PushKind.STORM) + pushComponent.pushVelocityX(PushKind.FAN)
+            if (pushX == 0f) return MegamanPushPose.NONE
+            val blockedSide =
+                if (pushX < 0f) BodySense.SIDE_TOUCHING_BLOCK_LEFT else BodySense.SIDE_TOUCHING_BLOCK_RIGHT
+            return when {
+                body.isSensing(blockedSide) -> MegamanPushPose.NONE
+                facing.value * pushX > 0f -> MegamanPushPose.SLIP
+                else -> MegamanPushPose.BRACE
+            }
+        }
 
     var movementScalar = 1f
         set(value) {
@@ -163,6 +190,7 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
     internal val axeWindup = AxeThrowWindup(MegamanValues.AXE_HOLD_TIME)
     internal val axeThrowPreview = AxeThrowPreview()
 
+    internal val squintRegions = ObjectMap<TextureRegion, TextureRegion>()
     internal var jumpVel = 0f
     internal var wallJumpVel = 0f
     internal val runParams = defineRunParams()
@@ -195,6 +223,7 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
     override fun init(vararg params: Any) {
         super.init()
 
+        addComponent(PushComponent(body, objectMapOf(PushKind.STORM pairTo 1f)))
         addComponent(SandReactionComponent(SandReaction.SINK))
         addComponent(playerGravity)
         addComponent(defineBubbleEmitterComponent())
@@ -402,6 +431,7 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
             val axeShieldOffsetX = when {
                 isBehaviorActive(BehaviorType.CLIMBING) -> 0f
                 slipSliding -> 0.5f
+                pushPose == MegamanPushPose.BRACE && !shooting && !holdingAxe -> 0.875f
                 else -> 0.75f
             }
             axeShieldFixture.offsetFromBodyAttachment.x = axeShieldOffsetX * ConstVals.PPM * facing.value
@@ -552,7 +582,7 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
     }
 
     override fun defineAnimationsComponent(): AnimationsComponent {
-        val animations = MegamanAnimations(services).get()
+        val animations = MegamanAnimations(services, squintRegions = squintRegions).get()
 
         val megamanAnimKeySupplier: (String?) -> String? = supplier@{
             val key = getAnimationKey(currentAnimKey)

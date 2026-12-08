@@ -155,6 +155,11 @@ object MegamanAnimationDefs {
         "slip_shoot_left" pairTo AnimationDef(),
         "slip_axe_throw" pairTo AnimationDef(2, 1, 0.1f, false),
 
+        "brace" pairTo AnimationDef(),
+        "brace_shoot" pairTo AnimationDef(),
+
+        "spin" pairTo AnimationDef(1, 4, 0.08f),
+
         "frozen" pairTo AnimationDef(),
 
         "stand_slash1" pairTo AnimationDef(
