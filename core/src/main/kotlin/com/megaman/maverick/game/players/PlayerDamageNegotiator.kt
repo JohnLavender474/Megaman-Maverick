@@ -42,6 +42,7 @@ import com.megaman.maverick.game.entities.projectiles.EnemyShot
 import com.megaman.maverick.game.entities.projectiles.FallingIcicle
 import com.megaman.maverick.game.entities.projectiles.Needle
 import com.megaman.maverick.game.entities.projectiles.ReactorMonkeyBall
+import com.megaman.maverick.game.entities.projectiles.ReactorShockwave
 import com.megaman.maverick.game.entities.projectiles.Snowhead
 import com.megaman.maverick.game.entities.projectiles.TimberWalkerChipWave
 import com.megaman.maverick.game.entities.projectiles.TimberWalkerLog
@@ -90,6 +91,7 @@ class PlayerDamageNegotiator(private val player: MegaGameEntity) : IDamageNegoti
         ReactorMonkeyBall.TAG pairTo dmgNeg {
             if ((it as ReactorMonkeyBall).owner is ReactorMonkey) 3 else fallbackDamage(it)
         },
+        ReactorShockwave.TAG pairTo dmgNeg(3),
         RocketPlatform.TAG pairTo dmgNeg(1),
         TimberWalker.TAG pairTo dmgNeg(4),
         TimberWalkerLog.TAG pairTo dmgNeg(3),

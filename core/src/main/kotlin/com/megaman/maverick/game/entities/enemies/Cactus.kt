@@ -122,7 +122,7 @@ class Cactus(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity,
             SlashWave::class pairTo dmgNeg(ConstVals.MAX_HEALTH),
             PreciousGem::class pairTo dmgNeg(15),
             Axe::class pairTo dmgNeg(ConstVals.MAX_HEALTH),
-            ReactorManProjectile::class pairTo dmgNeg(ConstVals.MAX_HEALTH)
+            ReactorShot::class pairTo dmgNeg(ConstVals.MAX_HEALTH)
         )
 
         private val animDefs = orderedMapOf(
