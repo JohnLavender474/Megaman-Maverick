@@ -43,6 +43,7 @@ import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.decorations.FallingPiece
 import com.megaman.maverick.game.entities.enemies.Met
 import com.megaman.maverick.game.entities.projectiles.ChargedShot
+import com.megaman.maverick.game.entities.special.SandstormZone
 import com.megaman.maverick.game.entities.utils.GravityFrame
 import com.megaman.maverick.game.entities.utils.HalfDomeShield
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
@@ -59,6 +60,8 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
     IOwnable<Met> {
 
     enum class HelmetStatus { FLYING, SEATED, RESTING }
+
+    private enum class WindFlight { NONE, RISING, FALLING }
 
     companion object {
         const val TAG = "MetHelmet"
@@ -118,6 +121,8 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
     private var snowLook = false
     private var launcher: ChargedShot? = null
     private var homesToOwner = true
+    private var windFlight = WindFlight.NONE
+    private var windFallSpeedX = 0f
     private lateinit var pushComponent: PushComponent
     private var spinSteps = 0
     private var spinTime = 0f
@@ -155,6 +160,8 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         snowLook = spawnProps.getOrDefault(ConstKeys.TYPE, "", String::class) == "Snow"
         launcher = spawnProps.get(ConstKeys.SOURCE, ChargedShot::class)
         homesToOwner = launcher != null
+        windFlight = if (launcher == null) WindFlight.RISING else WindFlight.NONE
+        windFallSpeedX = 0f
         hits = spawnProps.get(ConstKeys.COUNT, Int::class)!!
         status = HelmetStatus.FLYING
         spinSteps = 0
@@ -218,11 +225,26 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
 
         if (body.isSensing(BodySense.FEET_ON_GROUND)) {
             status = HelmetStatus.RESTING
+            windFlight = WindFlight.NONE
             setLateralVelocity(0f)
             return
         }
 
         status = HelmetStatus.FLYING
+        if (windFlight == WindFlight.RISING) {
+            val pushX = SandstormZone.pushVelocityXInAnyZone(body.getBounds(world))
+            if (pushX != 0f) {
+                windFallSpeedX = pushX * STORM_PUSH_SCALE
+                setLateralVelocity(0f)
+                return
+            }
+            GameLogger.debug(TAG, "update(): left the storm")
+            windFlight = WindFlight.FALLING
+        }
+        if (windFlight == WindFlight.FALLING) {
+            setLateralVelocity(windFallSpeedX)
+            return
+        }
         if (met == null || !homesToOwner) {
             setLateralVelocity(0f)
             return
@@ -277,6 +299,7 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
     private fun bonk() {
         if (status != HelmetStatus.FLYING || localVelocity().y <= 0f) return
         GameLogger.debug(TAG, "bonk()")
+        if (windFlight == WindFlight.RISING) windFlight = WindFlight.FALLING
         GravityFrame.velocityToWorld(direction, localVelocity().x, 0f, body.physics.velocity)
     }
 
@@ -314,13 +337,14 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         body.addFixture(headFixture)
 
         body.preProcess.put(ConstKeys.DEFAULT) {
-            body.physics.gravityOn = !(status == HelmetStatus.SEATED && owner != null)
+            val riding = status == HelmetStatus.SEATED && owner != null
+            body.physics.gravityOn = !riding && windFlight != WindFlight.RISING
             val solidToShots = !idle()
             body.fixtures.get(FixtureType.SHIELD).first().setActive(solidToShots)
             val bodyFixture = body.fixtures.get(FixtureType.BODY).first()
             bodyFixture.setActive(solidToShots)
-            val riding = status == HelmetStatus.SEATED && owner != null
-            pushComponent.setScale(PushKind.STORM, if (riding || homesToOwner) 0f else STORM_PUSH_SCALE)
+            val stormPushed = !riding && !homesToOwner && windFlight != WindFlight.FALLING
+            pushComponent.setScale(PushKind.STORM, if (stormPushed) STORM_PUSH_SCALE else 0f)
             val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY
             val gravityVec = GameObjectPools.fetch(Vector2::class)
             GravityFrame.velocityToWorld(direction, 0f, -gravity * ConstVals.PPM, gravityVec)

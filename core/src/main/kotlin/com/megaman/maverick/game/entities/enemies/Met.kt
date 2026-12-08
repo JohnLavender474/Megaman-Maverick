@@ -146,7 +146,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
         private const val FULL_STORM_PUSH_MIN_RATIO = 0.99f
         private const val BLOWN_SPEED_X = 6.5f
-        private const val BLOWN_KICK_SPEED = 8f
+        private const val BLOWN_RISE_SPEED = 8f
         private const val BLOWN_BOUNCE_SPEED = 5f
         private const val BLOWN_GRAVITY = 12f
         private const val BLOWN_MAX_FALL_SPEED = 5f
@@ -294,6 +294,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     private var blownWind = Facing.LEFT
     private var blownIntoBlock = false
     private var blownThisGust = false
+    private var risingInStorm = false
     private val blockProbe = GameRectangle()
 
     private val shielded: Boolean
@@ -373,6 +374,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         leftGround = false
         blownIntoBlock = false
         blownThisGust = false
+        risingInStorm = false
         requestedState = null
         judgedShots.clear()
         jumpCheckTimer.resetDuration(JUMP_CHECK_DELAY)
@@ -607,6 +609,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             }
             MetState.BLOWN_AWAY -> {
                 blownIntoBlock = false
+                risingInStorm = true
                 fetching = false
                 facing = blownWind
                 helmet?.stopHomingToOwner()
@@ -614,7 +617,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                     helmetBroken = false
                     launchHelmet(shot = null, apex = BLOWN_HELMET_APEX)
                 }
-                body.physics.velocity.set(blownWind.value * BLOWN_SPEED_X, BLOWN_KICK_SPEED)
+                body.physics.velocity.set(blownWind.value * BLOWN_SPEED_X, BLOWN_RISE_SPEED)
                     .scl(ConstVals.PPM.toFloat())
             }
         }
@@ -707,6 +710,11 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         if (!blownIntoBlock && touchesBlockDownwind(blownWind)) {
             GameLogger.debug(TAG, "updateBlownAway(): hit a block face")
             blownIntoBlock = true
+            risingInStorm = false
+        }
+        if (risingInStorm && SandstormZone.pushVelocityXInAnyZone(body.getBounds(worldBounds)) == 0f) {
+            GameLogger.debug(TAG, "updateBlownAway(): left the storm")
+            risingInStorm = false
         }
         val onGround = body.isSensing(BodySense.FEET_ON_GROUND)
         if (blownIntoBlock) {
@@ -716,6 +724,10 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         }
 
         body.physics.velocity.x = blownWind.value * BLOWN_SPEED_X * ConstVals.PPM
+        if (risingInStorm) {
+            body.physics.velocity.y = BLOWN_RISE_SPEED * ConstVals.PPM
+            return
+        }
         if (onGround && body.physics.velocity.y <= 0f) body.physics.velocity.y = BLOWN_BOUNCE_SPEED * ConstVals.PPM
     }
 
@@ -1079,6 +1091,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             ).scl(ConstVals.PPM.toFloat())
 
             val gravity = when {
+                blownAway && risingInStorm -> 0f
                 body.isSensing(BodySense.FEET_ON_GROUND) -> GRAVITY_ON_GROUND
                 blownAway -> BLOWN_GRAVITY
                 else -> GRAVITY_IN_AIR
