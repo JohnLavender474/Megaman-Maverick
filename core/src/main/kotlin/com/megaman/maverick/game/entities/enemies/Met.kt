@@ -148,7 +148,6 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         private const val STORM_PUSH_SCALE = 5f / STORM_PUSH_SPEED
         private const val SHELTER_HOLD_AFTER_GUST = 1f
 
-        private const val FULL_STORM_PUSH_MIN_RATIO = 0.99f
         private const val BLOWN_SPEED_X = 6.5f
         private const val BLOWN_RISE_SPEED = 8f
         private const val BLOWN_BOUNCE_SPEED = 5f
@@ -723,12 +722,8 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         return true
     }
 
-    private fun isFullStormPush(pushX: Float): Boolean {
-        body.getBounds(worldBounds).getCenter(metCenter)
-        val zone = SandstormZone.containing(metCenter) ?: return false
-        val fullPushX = abs(zone.windVelocityX) * STORM_PUSH_SCALE
-        return fullPushX > 0f && abs(pushX) >= fullPushX * FULL_STORM_PUSH_MIN_RATIO
-    }
+    private fun isFullStormPush(pushX: Float) =
+        SandstormZone.isFullPush(body.getBounds(worldBounds), pushX, STORM_PUSH_SCALE)
 
     private fun touchesBlockDownwind(wind: Facing): Boolean {
         body.getBounds(worldBounds)

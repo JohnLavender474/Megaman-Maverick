@@ -82,11 +82,9 @@ class Cactus(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity,
         private const val NEEDLE_IMPULSE = 10f
         private const val NEEDLE_Y_OFFSET = 0.1f
 
-        private const val NEEDLE_STORM_PUSH_SCALE = 1f
-
         private const val SHED_NEEDLE_INTERVAL_BIG = 0.5f
         private const val SHED_NEEDLE_INTERVAL_SMALL = 0.75f
-        private const val SHED_NEEDLE_GRAV = -3f
+        private const val SHED_NEEDLE_GRAV = -15f
         private const val SHED_NEEDLE_KICK_X = 1f
         private const val SHED_NEEDLE_KICK_Y = 3f
         private const val SHED_NEEDLE_X_SPREAD = 0.3f
@@ -436,8 +434,7 @@ class Cactus(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity,
                     ConstKeys.OWNER pairTo this,
                     ConstKeys.IMPULSE pairTo impulse,
                     ConstKeys.POSITION pairTo position,
-                    ConstKeys.GRAVITY pairTo NEEDLE_GRAV * ConstVals.PPM,
-                    Needle.STORM_PUSH_SCALE_KEY pairTo NEEDLE_STORM_PUSH_SCALE
+                    ConstKeys.GRAVITY pairTo NEEDLE_GRAV * ConstVals.PPM
                 )
             )
         }
@@ -456,8 +453,7 @@ class Cactus(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity,
                 ConstKeys.OWNER pairTo this,
                 ConstKeys.IMPULSE pairTo impulse,
                 ConstKeys.POSITION pairTo position,
-                ConstKeys.GRAVITY pairTo SHED_NEEDLE_GRAV * ConstVals.PPM,
-                Needle.STORM_PUSH_SCALE_KEY pairTo NEEDLE_STORM_PUSH_SCALE
+                ConstKeys.GRAVITY pairTo SHED_NEEDLE_GRAV * ConstVals.PPM
             )
         )
     }
