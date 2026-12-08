@@ -151,6 +151,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         private const val BLOWN_GRAVITY = 12f
         private const val BLOWN_MAX_FALL_SPEED = 5f
         private const val BLOWN_HELMET_APEX = 2f
+        private const val BLOWN_ANGLE_SPREAD_DEGREES = 6f
         private const val BLOCK_PROBE_WIDTH = 0.1f
         private const val BLOCK_PROBE_INSET = 0.1f
         private const val SPIN_FRAMES = 4
@@ -295,6 +296,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     private var blownIntoBlock = false
     private var blownThisGust = false
     private var risingInStorm = false
+    private val blownVelocity = Vector2()
     private val blockProbe = GameRectangle()
 
     private val shielded: Boolean
@@ -469,10 +471,14 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             ConstKeys.HEIGHT pairTo apex
         )
         if (shot != null) launchProps.put(ConstKeys.SOURCE, shot)
+        else launchProps.put(ConstKeys.ANGLE, randomBlownAngleOffset())
         launched.spawn(launchProps)
         helmet = launched
         wearingHelmet = false
     }
+
+    private fun randomBlownAngleOffset() =
+        services.random.nextFloat(-BLOWN_ANGLE_SPREAD_DEGREES, BLOWN_ANGLE_SPREAD_DEGREES)
 
     private fun putOnHelmet() {
         val worn = helmet!!
@@ -617,8 +623,10 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                     helmetBroken = false
                     launchHelmet(shot = null, apex = BLOWN_HELMET_APEX)
                 }
-                body.physics.velocity.set(blownWind.value * BLOWN_SPEED_X, BLOWN_RISE_SPEED)
+                blownVelocity.set(blownWind.value * BLOWN_SPEED_X, BLOWN_RISE_SPEED)
+                    .rotateDeg(randomBlownAngleOffset())
                     .scl(ConstVals.PPM.toFloat())
+                body.physics.velocity.set(blownVelocity)
             }
         }
     }
@@ -723,9 +731,9 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             return
         }
 
-        body.physics.velocity.x = blownWind.value * BLOWN_SPEED_X * ConstVals.PPM
+        body.physics.velocity.x = blownVelocity.x
         if (risingInStorm) {
-            body.physics.velocity.y = BLOWN_RISE_SPEED * ConstVals.PPM
+            body.physics.velocity.y = blownVelocity.y
             return
         }
         if (onGround && body.physics.velocity.y <= 0f) body.physics.velocity.y = BLOWN_BOUNCE_SPEED * ConstVals.PPM

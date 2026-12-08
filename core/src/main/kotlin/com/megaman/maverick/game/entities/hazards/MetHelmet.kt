@@ -123,6 +123,7 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
     private var homesToOwner = true
     private var windFlight = WindFlight.NONE
     private var windFallSpeedX = 0f
+    private var windPushScale = STORM_PUSH_SCALE
     private lateinit var pushComponent: PushComponent
     private var spinSteps = 0
     private var spinTime = 0f
@@ -162,6 +163,7 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         homesToOwner = launcher != null
         windFlight = if (launcher == null) WindFlight.RISING else WindFlight.NONE
         windFallSpeedX = 0f
+        windPushScale = STORM_PUSH_SCALE
         hits = spawnProps.get(ConstKeys.COUNT, Int::class)!!
         status = HelmetStatus.FLYING
         spinSteps = 0
@@ -171,7 +173,8 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         val speed = launchSpeed(spawnProps.get(ConstKeys.HEIGHT, Float::class)!!) * ConstVals.PPM
         val shot = launcher
         if (shot == null) {
-            GravityFrame.velocityToWorld(direction, 0f, speed, body.physics.velocity)
+            val riseSpeed = tiltWindLaunch(speed, spawnProps.getOrDefault(ConstKeys.ANGLE, 0f, Float::class))
+            GravityFrame.velocityToWorld(direction, 0f, riseSpeed, body.physics.velocity)
             return
         }
         val shotLocal = GravityFrame.toLocal(direction, shot.body.getBounds(world), local)
@@ -181,6 +184,14 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         val away = if (fromShot != 0f) fromShot.sign else -met.facing.value.toFloat()
         val drift = (if (shot.fullyCharged) DRIFT_SPEED_FULL else DRIFT_SPEED_HALF) * ConstVals.PPM * away
         GravityFrame.velocityToWorld(direction, drift, speed, body.physics.velocity)
+    }
+
+    private fun tiltWindLaunch(riseSpeed: Float, tiltDegrees: Float): Float {
+        val pushX = abs(SandstormZone.pushVelocityXInAnyZone(body.getBounds(world))) * STORM_PUSH_SCALE
+        if (pushX == 0f || tiltDegrees == 0f) return riseSpeed
+        val tilted = GameObjectPools.fetch(Vector2::class).set(pushX, riseSpeed).rotateDeg(tiltDegrees)
+        windPushScale = STORM_PUSH_SCALE * tilted.x / pushX
+        return tilted.y
     }
 
     override fun onDestroy() {
@@ -234,7 +245,7 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         if (windFlight == WindFlight.RISING) {
             val pushX = SandstormZone.pushVelocityXInAnyZone(body.getBounds(world))
             if (pushX != 0f) {
-                windFallSpeedX = pushX * STORM_PUSH_SCALE
+                windFallSpeedX = pushX * windPushScale
                 setLateralVelocity(0f)
                 return
             }
@@ -344,7 +355,7 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
             val bodyFixture = body.fixtures.get(FixtureType.BODY).first()
             bodyFixture.setActive(solidToShots)
             val stormPushed = !riding && !homesToOwner && windFlight != WindFlight.FALLING
-            pushComponent.setScale(PushKind.STORM, if (stormPushed) STORM_PUSH_SCALE else 0f)
+            pushComponent.setScale(PushKind.STORM, if (stormPushed) windPushScale else 0f)
             val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY
             val gravityVec = GameObjectPools.fetch(Vector2::class)
             GravityFrame.velocityToWorld(direction, 0f, -gravity * ConstVals.PPM, gravityVec)
