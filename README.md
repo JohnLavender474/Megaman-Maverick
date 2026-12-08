@@ -297,6 +297,9 @@ comprehensive listing of the credits for the artwork used in this game.
   - Original sprites by the artists credited in this section for each enemy
   - Lab skins of the Inferno Oven, Rising Lava River and Floating Ember hazards redrawn by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer, on the original hazard sprites of this game
   - Lab skins of the Gravity Switcharoo and its Gravity Switch Aura redrawn by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer, on the original Gravity Switcharoo sprites of this game
+- Sandstorm frames of Met (blown-away spin), Jetto (squint) and Cactus (squint)
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Original sprites: Met by Capcom (sourced from https://www.spriters-resource.com/), Jetto by MegaRed225 and Cactus by Samuel_X7, credited above
 - All other enemy sprites made by Capcom and sourced from https://www.spriters-resource.com/
 
 #### Blocks / Platforms
