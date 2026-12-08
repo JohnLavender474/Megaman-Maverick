@@ -404,7 +404,6 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         return velocityX
     }
 
-    /** The push at [actorBounds] with no tornado hold: for a body that the storm does not move. */
     fun pushVelocityXAt(actorBounds: GameRectangle): Float {
         val phaseScale = when (cycle.phase) {
             StormPhase.CALM -> return 0f

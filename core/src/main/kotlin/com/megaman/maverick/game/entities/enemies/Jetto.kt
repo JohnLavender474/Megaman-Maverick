@@ -131,7 +131,6 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
 
     private var passes = 0
 
-
     private val pushComponent: PushComponent
         get() = getComponent(PushComponent::class)!!
 
@@ -339,12 +338,11 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 
-        val component = BodyComponentCreator.create(
+        return BodyComponentCreator.create(
             this,
             body,
             BodyFixtureDef.of(FixtureType.BODY, FixtureType.DAMAGER, FixtureType.DAMAGEABLE)
         )
-        return component
     }
 
     override fun defineSpritesComponent() = SpritesComponentBuilder()
