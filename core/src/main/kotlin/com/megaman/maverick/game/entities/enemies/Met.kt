@@ -196,7 +196,8 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 MetState.SHELTERING, MetState.BLOWN_AWAY
             ),
             MetState.JUMP_CROUCH pairTo gdxArrayOf(
-                MetState.JUMPING, MetState.SHIELDING, MetState.STUNNED, MetState.DESPERATE_RUN, MetState.BLOWN_AWAY
+                MetState.JUMPING, MetState.RUNNING, MetState.SHIELDING, MetState.STUNNED, MetState.DESPERATE_RUN,
+                MetState.BLOWN_AWAY
             ),
             MetState.JUMPING pairTo gdxArrayOf(
                 MetState.SHIELDING, MetState.STUNNED, MetState.DESPERATE_RUN, MetState.FETCH_HELMET, MetState.CRY,
@@ -304,6 +305,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     private var stunShot: ChargedShot? = null
     private var leftGround = false
     private var blockedAhead = false
+    private var crouchedForStepJump = false
 
     private var stormZone: SandstormZone? = null
     private var runningToLee = false
@@ -316,6 +318,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     private var blownIntoBlock = false
     private var blownThisGust = false
     private var risingInStorm = false
+    private var riseStoppedByFreeze = false
     private val blownVelocity = Vector2()
     private val blockProbe = GameRectangle()
 
@@ -397,6 +400,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         blownIntoBlock = false
         blownThisGust = false
         risingInStorm = false
+        riseStoppedByFreeze = false
         requestedState = null
         judgedShots.clear()
         jumpCheckTimer.resetDuration(JUMP_CHECK_DELAY)
@@ -640,6 +644,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             MetState.BLOWN_AWAY -> {
                 blownIntoBlock = false
                 risingInStorm = true
+                riseStoppedByFreeze = false
                 fetching = false
                 facing = blownWind
                 helmet?.stopHomingToOwner()
@@ -741,7 +746,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             return
         }
         if (!stateTimer.isFinished()) {
-            stateTimer.update(delta)
+            if (!frozen) stateTimer.update(delta)
             if (!stateTimer.isFinished()) {
                 body.physics.velocity.setZero()
                 return
@@ -749,6 +754,15 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             body.physics.velocity.set(blownVelocity)
         }
 
+        if (frozen && risingInStorm) {
+            GameLogger.debug(TAG, "updateBlownAway(): frozen, falls out of the rise")
+            risingInStorm = false
+            riseStoppedByFreeze = true
+        } else if (!frozen && riseStoppedByFreeze) {
+            GameLogger.debug(TAG, "updateBlownAway(): thawed, rises again if the storm still pushes it")
+            riseStoppedByFreeze = false
+            risingInStorm = !blownIntoBlock
+        }
         if (!blownIntoBlock && touchesBlockDownwind(blownWind)) {
             GameLogger.debug(TAG, "updateBlownAway(): hit a block face")
             blownIntoBlock = true
@@ -837,7 +851,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
         when {
             !runningAllowed -> requestState(MetState.SHIELDING)
-            tryJumpUpTo(targetPlayer.body.getBounds(playerBounds)) -> jumpUpToLedge()
+            tryJumpUpTo(targetPlayer.body.getBounds(playerBounds)) -> jumpUpToLedge(stepJump = false)
             !runOrJumpAhead(runSpeed, delta, targetPlayer.body.getBounds(playerBounds)) -> requestState(MetState.SHIELDING)
             state == MetState.POP_UP -> requestState(MetState.RUNNING)
         }
@@ -853,7 +867,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         if (jumpCheckTimer.isFinished()) {
             jumpCheckTimer.resetDuration(JUMP_CHECK_DELAY)
             if (tryJumpUpTo(targetPlayer.body.getBounds(playerBounds))) {
-                jumpUpToLedge()
+                jumpUpToLedge(stepJump = false)
                 return
             }
         }
@@ -868,7 +882,10 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         if (stateTimer.isFinished()) requestState(MetState.SHIELDING)
     }
 
-    private fun jumpUpToLedge() = requestState(if (wearingHelmet) MetState.JUMP_CROUCH else MetState.JUMPING)
+    private fun jumpUpToLedge(stepJump: Boolean) {
+        crouchedForStepJump = stepJump
+        requestState(if (wearingHelmet) MetState.JUMP_CROUCH else MetState.JUMPING)
+    }
 
     private fun updateJumpCrouch(delta: Float) {
         stopRunning()
@@ -877,7 +894,14 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             return
         }
         stateTimer.update(delta)
-        if (stateTimer.isFinished()) requestState(MetState.JUMPING)
+        if (!stateTimer.isFinished()) return
+        requestState(if (planCrouchedJumpAgain()) MetState.JUMPING else MetState.RUNNING)
+    }
+
+    /** Plans toward the player: only a helmeted Met crouches, and a helmeted Met jumps only toward the player. */
+    private fun planCrouchedJumpAgain(): Boolean {
+        val target = targetPlayer.body.getBounds(playerBounds)
+        return if (crouchedForStepJump) planJump(STEP_JUMPS, stepGoal, target) else tryJumpUpTo(target)
     }
 
     private fun updateJumping(delta: Float) {
@@ -933,7 +957,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         if (jumpCheckTimer.isFinished()) {
             jumpCheckTimer.resetDuration(JUMP_CHECK_DELAY)
             if (tryJumpUpTo(helmetBounds)) {
-                jumpUpToLedge()
+                jumpUpToLedge(stepJump = false)
                 return
             }
         }
@@ -972,7 +996,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         if (planNow) {
             jumpCheckTimer.resetDuration(JUMP_CHECK_DELAY_DESPERATE)
             if (tryJumpUpTo(targetPlayer.body.getBounds(playerBounds))) {
-                jumpUpToLedge()
+                jumpUpToLedge(stepJump = false)
                 return
             }
         }
@@ -1013,7 +1037,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 return true
             }
             GroundAhead.WALL -> if (mayPlanJumps && planJump(STEP_JUMPS, stepGoal, target)) {
-                jumpUpToLedge()
+                jumpUpToLedge(stepJump = true)
                 return true
             }
         }

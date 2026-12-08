@@ -360,6 +360,105 @@ class MetBlownAwayTest : DescribeSpec({
         }
     }
 
+    describe("a Met frozen while it is blown away") {
+
+        it("stays in place in the cry, and the rest of the 0.45 s cry runs after it thaws, then it lifts off") {
+            room = EnemyStormRoom()
+            room.spawnZone(STORM_FULL_GUST, 14f, ConstKeys.GUST to 8f)
+            val met = met()
+            room.framesUntil(1f) { met.key() == "BlownCry" }
+            var cryFrames = 0
+            repeat(12) {
+                cryFrames++
+                room.frame()
+            }
+            met.key() shouldBe "BlownCry"
+
+            val start = met.tiles()
+            met.frozen = true
+            var frozenFrames = 0
+            while (met.key() == "frozen" && frozenFrames < 240) {
+                withClue("frozen frame $frozenFrames") {
+                    met.tiles().x shouldBe (start.x plusOrMinus 0.001f)
+                    met.tiles().y shouldBe (start.y plusOrMinus 0.01f)
+                }
+                frozenFrames++
+                room.frame()
+            }
+            withClue("frozen for 2 s") { frozenFrames * MET_DELTA shouldBe (2f plusOrMinus 2f * MET_DELTA) }
+
+            while (met.key() == "BlownCry" && cryFrames < 60) {
+                cryFrames++
+                room.frame()
+            }
+            withClue("the cry, without the frozen time") {
+                cryFrames * MET_DELTA shouldBe (BLOWN_CRY plusOrMinus 2f * MET_DELTA)
+            }
+            met.key() shouldBe "Blown"
+            met.velocityTiles().x shouldBe (-MET_DOWNWIND plusOrMinus 0.01f)
+            met.velocityTiles().y shouldBe (MET_RISE plusOrMinus 0.01f)
+        }
+
+        it("stops rising when it is frozen after the lift-off and falls in the arc, with the wind speed kept") {
+            room = EnemyStormRoom()
+            room.spawnZone(STORM_FULL_GUST, 14f, ConstKeys.GUST to 8f)
+            val met = blownMet()
+            met.frozen = true
+            room.frame()
+            met.key() shouldBe "frozen"
+
+            val rise = met.velocityTiles().y
+            room.frames(WINDOW_FRAMES)
+            withClue("$BLOWN_GRAVITY tiles/s² of gravity in the storm push, with the wind speed kept") {
+                (met.velocityTiles().y - rise) shouldBe (-BLOWN_GRAVITY * WINDOW plusOrMinus 0.2f)
+                met.velocityTiles().x shouldBe (-MET_DOWNWIND plusOrMinus 0.01f)
+            }
+            met.key() shouldBe "frozen"
+            room.zone.phase shouldBe StormPhase.GUST
+            withClue("still inside the zone") { met.tiles().y shouldBeLessThan 14f }
+        }
+
+        it("rises again on its own launch diagonal when it thaws in the storm push") {
+            room = EnemyStormRoom(angleFractions = floatArrayOf(0.5f, 0.9f))
+            room.spawnZone(STORM_FULL_GUST, 14f, ConstKeys.GUST to 8f)
+            val met = blownMet()
+            val launch = met.velocityTiles()
+            withClue("the launch is off the old diagonal") { launch.x shouldNotBe (-MET_DOWNWIND plusOrMinus 0.1f) }
+            met.frozen = true
+            room.framesUntil(3f) { met.key() != "frozen" }
+
+            room.zone.phase shouldBe StormPhase.GUST
+            met.key() shouldBe "Blown"
+            met.velocityTiles().x shouldBe (launch.x plusOrMinus 0.01f)
+            met.velocityTiles().y shouldBe (launch.y plusOrMinus 0.01f)
+            val travel = travelInWindow { met.tiles() }
+            withClue("the steady rise") {
+                travel.x shouldBe (launch.x * WINDOW plusOrMinus 0.1f)
+                travel.y shouldBe (launch.y * WINDOW plusOrMinus 0.1f)
+            }
+        }
+
+        it("keeps the arc and the bounces when it thaws after the gust ended") {
+            room = EnemyStormRoom()
+            room.spawnZone(STORM_FULL_GUST, 14f, ConstKeys.GUST to 1.2f)
+            val met = blownMet()
+            met.frozen = true
+            room.framesUntil(3f) { met.key() != "frozen" }
+            room.zone.phase shouldBe StormPhase.CALM
+
+            var fastestRise = met.velocityTiles().y
+            repeat(60) {
+                room.frame()
+                fastestRise = maxOf(fastestRise, met.velocityTiles().y)
+                met.key() shouldBe "Blown"
+                met.velocityTiles().x shouldBe (-MET_DOWNWIND plusOrMinus 0.01f)
+            }
+            withClue("no new rise: at most the $BLOWN_BOUNCE tiles/s bounce") {
+                fastestRise shouldBeLessThan BLOWN_BOUNCE + 0.01f
+            }
+        }
+    }
+
     describe("the helmet that the gust blows off") {
 
         it("takes the storm push only while it rises in the storm, and never seats on the Met") {
