@@ -82,8 +82,20 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         private const val UNREACHABLE_CONFIRM_DUR = 0.3f
         private const val STARE_MIN_DUR = 0.5f
         private const val STARE_ARRIVE_DIST = 0.1f
-        private const val STARE_EYE_OPEN_DUR = 1.28f
-        private const val STARE_BLINK_DUR = 0.12f
+        private const val STARE_EYE_OPEN_DUR = 1.4f
+        private const val STARE_SQUINT_DUR = 0.05f
+        private const val STARE_SHUT_DUR = 0.1f
+        private const val STARE_BLINK_DUR = STARE_SQUINT_DUR + STARE_SHUT_DUR
+        private const val STARE_LOOKS = 5
+        private const val STARE_LOOK_UP_DEG = 67.5f
+        private const val STARE_LOOK_SLANT_DEG = 22.5f
+        private val STARE_LOOK_KEYS = arrayOf(
+            "stare_up",
+            "stare_up_forward",
+            "stare_forward",
+            "stare_down_forward",
+            "stare_down"
+        )
         private const val VISITED_NODES = 64
         private const val NO_NODE = -1
 
@@ -166,6 +178,8 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
     private var visitedCount = 0
     private val stareTimer = Timer(STARE_MIN_DUR)
     private var stareSettled = false
+    private var stareEyeClock = 0f
+    private var stareLook = 2
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -174,7 +188,13 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
             animDefs.keys().forEach { key -> regions.put(key, atlas.findRegion("$TAG/$key")) }
             val walk = regions["walk"]
             regions.put("latch", TextureRegion(walk, 0, 0, walk.regionWidth / WALK_FRAMES, walk.regionHeight))
-            regions.put("stare", TextureRegion(walk, 0, 0, 2 * walk.regionWidth / WALK_FRAMES, walk.regionHeight))
+            regions.put("stare_blink", atlas.findRegion("$TAG/stare_blink"))
+            val stare = atlas.findRegion("$TAG/stare")
+            val lookWidth = stare.regionWidth / STARE_LOOKS
+            for (look in 0 until STARE_LOOKS) regions.put(
+                STARE_LOOK_KEYS[look],
+                TextureRegion(stare, look * lookWidth, 0, lookWidth, stare.regionHeight)
+            )
         }
         super.init()
         addComponent(defineAnimationsComponent())
@@ -243,6 +263,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
                 updateSurfaceState(delta)
             }
 
+            if (state == SurfaceState.STARE && stareSettled) updateStareEyes(delta)
             syncWorldGravity(sensesOfThisStepStale = true)
         }
     }
@@ -433,6 +454,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
     private fun enterStare() {
         state = SurfaceState.STARE
         stareSettled = false
+        stareEyeClock = 0f
         stareTimer.reset()
         unreachablePending = false
         unreachableConfirmed = false
@@ -469,6 +491,28 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         }
         if (stareSettled) facePlayer()
     }
+
+    private fun updateStareEyes(delta: Float) {
+        stareEyeClock = (stareEyeClock + delta) % (STARE_EYE_OPEN_DUR + STARE_BLINK_DUR)
+        val center = body.getCenter()
+        val player = targetPlayer.body.getCenter()
+        val dx = player.x - center.x
+        val dy = player.y - center.y
+        val up = body.direction
+        val along = up.getRotatedClockwise()
+        val forward = abs((dx * along.unitX() + dy * along.unitY()) * facing.value)
+        val upward = dx * up.unitX() + dy * up.unitY()
+        val angle = MathUtils.atan2(upward, forward) * MathUtils.radiansToDegrees
+        stareLook = when {
+            angle > STARE_LOOK_UP_DEG -> 0
+            angle > STARE_LOOK_SLANT_DEG -> 1
+            angle > -STARE_LOOK_SLANT_DEG -> 2
+            angle > -STARE_LOOK_UP_DEG -> 3
+            else -> 4
+        }
+    }
+
+    private fun stareKey() = if (stareEyeClock >= STARE_EYE_OPEN_DUR) "stare_blink" else STARE_LOOK_KEYS[stareLook]
 
     private fun stareStopsAtEdge(delta: Float): Boolean {
         travel = travelAxis()
@@ -956,21 +1000,22 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
                     when {
                         frozen -> "frozen"
                         state == SurfaceState.LATCH -> "latch"
-                        state == SurfaceState.STARE && stareSettled -> "stare"
+                        state == SurfaceState.STARE && stareSettled -> stareKey()
                         else -> "walk"
                     }
                 }
                 .applyToAnimations { animations ->
                     AnimationUtils.loadAnimationDefs(animDefs, animations, regions)
                     animations.put("latch", Animation(regions["latch"]))
+                    STARE_LOOK_KEYS.forEach { key -> animations.put(key, Animation(regions[key])) }
                     animations.put(
-                        "stare",
+                        "stare_blink",
                         Animation(
-                            region = regions["stare"],
+                            region = regions["stare_blink"],
                             rows = 1,
                             columns = 2,
-                            durations = gdxArrayOf(STARE_EYE_OPEN_DUR, STARE_BLINK_DUR),
-                            loop = true
+                            durations = gdxArrayOf(STARE_SQUINT_DUR, STARE_SHUT_DUR),
+                            loop = false
                         )
                     )
                 }
