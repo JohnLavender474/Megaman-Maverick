@@ -156,10 +156,11 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         private const val BLOWN_MAX_FALL_SPEED = 5f
         private const val BLOWN_HELMET_APEX = 2f
         private const val BLOWN_ANGLE_SPREAD_DEGREES = 6f
+        private const val BLOWN_CRY_DURATION = 0.45f
         private const val BLOCK_PROBE_WIDTH = 0.1f
         private const val BLOCK_PROBE_INSET = 0.1f
-        private const val SPIN_FRAMES = 4
-        private const val SPIN_FRAME_DURATION = 0.08f
+        private const val BLOWN_FRAMES = 4
+        private const val BLOWN_FRAME_DURATION = 0.08f
 
         private const val GRAVITY_IN_AIR = 37.5f
         private const val GRAVITY_ON_GROUND = 1.5f
@@ -643,7 +644,8 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 blownVelocity.set(blownWind.value * BLOWN_SPEED_X, BLOWN_RISE_SPEED)
                     .rotateDeg(randomBlownAngleOffset())
                     .scl(ConstVals.PPM.toFloat())
-                body.physics.velocity.set(blownVelocity)
+                body.physics.velocity.setZero()
+                stateTimer.resetDuration(BLOWN_CRY_DURATION)
             }
         }
     }
@@ -660,7 +662,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             }
 
             if (state == MetState.BLOWN_AWAY) {
-                updateBlownAway()
+                updateBlownAway(delta)
                 return@add
             }
 
@@ -726,11 +728,19 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         return groundProbe.overlapsBlockingSolid(blockProbe)
     }
 
-    private fun updateBlownAway() {
+    private fun updateBlownAway(delta: Float) {
         if (!overlapsGameCamera()) {
             GameLogger.debug(TAG, "updateBlownAway(): left the camera view")
             destroy()
             return
+        }
+        if (!stateTimer.isFinished()) {
+            stateTimer.update(delta)
+            if (!stateTimer.isFinished()) {
+                body.physics.velocity.setZero()
+                return
+            }
+            body.physics.velocity.set(blownVelocity)
         }
 
         if (!blownIntoBlock && touchesBlockDownwind(blownWind)) {
@@ -1226,7 +1236,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                     MetState.DESPERATE_RUN -> if (blockedAhead) "NoHelmetStand" else "NoHelmetRun"
                     MetState.DESPERATE_PAUSE -> "NoHelmetStand"
                     MetState.SHELTERING -> if (runningToLee) "Run" else "LayDown"
-                    MetState.BLOWN_AWAY -> "Spin"
+                    MetState.BLOWN_AWAY -> if (stateTimer.isFinished()) "Blown" else "BlownCry"
                 }
             }"
         }
@@ -1251,13 +1261,14 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             animations.put("${prefix}Cry", Animation(atlas!!.findRegion("$folder/Cry"), 1, 2, 0.15f, loop = true))
             animations.put("${prefix}NoHelmetJump", Animation(atlas!!.findRegion("$folder/NoHelmetJump"), loop = false))
         }
-        animations.put(
-            "Spin", Animation(atlas!!.findRegion("Met/Spin"), 1, SPIN_FRAMES, SPIN_FRAME_DURATION, loop = true)
-        )
-        // TODO: placeholder regions until the 078n Met art is packed: JumpCrouch -> <folder>/JumpCrouch
+        // TODO: placeholder regions until the 078n Met art is packed: <folder>/JumpCrouch, Met/BlownCry, Met/Blown
         arrayOf("" to "Met", "Snow" to "SnowMet").forEach { (prefix, folder) ->
             animations.put("${prefix}JumpCrouch", Animation(atlas!!.findRegion("$folder/LayDown"), loop = false))
         }
+        animations.put("BlownCry", Animation(atlas!!.findRegion("Met/Cry"), 1, 2, 0.15f, loop = true))
+        animations.put(
+            "Blown", Animation(atlas!!.findRegion("Met/Spin"), 1, BLOWN_FRAMES, BLOWN_FRAME_DURATION, loop = true)
+        )
         return AnimationsComponent(this, Animator(keySupplier, animations))
     }
 }
