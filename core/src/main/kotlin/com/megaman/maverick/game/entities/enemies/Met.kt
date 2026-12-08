@@ -159,8 +159,14 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         private const val BLOWN_CRY_DURATION = 0.45f
         private const val BLOCK_PROBE_WIDTH = 0.1f
         private const val BLOCK_PROBE_INSET = 0.1f
-        private const val BLOWN_FRAMES = 4
-        private const val BLOWN_FRAME_DURATION = 0.08f
+        private const val BLOWN_FRAMES = 8
+        private const val BLOWN_FRAME_DURATION = 0.075f
+        private const val BLOWN_CRY_FRAMES = 2
+        private const val BLOWN_CRY_FRAME_DURATION = 0.1f
+        private const val JUMP_CROUCH_FRAMES = 3
+        private const val JUMP_CROUCH_FRAME_DURATION = 0.06f
+        private const val JUMP_FRAMES = 2
+        private const val JUMP_FRAME_DURATION = 0.1f
 
         private const val GRAVITY_IN_AIR = 37.5f
         private const val GRAVITY_ON_GROUND = 1.5f
@@ -1245,7 +1251,17 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             animations.put("${prefix}Run", Animation(atlas!!.findRegion("$folder/Run"), 1, 2, 0.125f, loop = true))
             animations.put("${prefix}PopUp", Animation(atlas!!.findRegion("$folder/PopUp"), loop = false))
             animations.put("${prefix}LayDown", Animation(atlas!!.findRegion("$folder/LayDown"), loop = false))
-            animations.put("${prefix}Jump", Animation(atlas!!.findRegion("$folder/Jump"), loop = false))
+            animations.put(
+                "${prefix}JumpCrouch",
+                Animation(
+                    atlas!!.findRegion("$folder/JumpCrouch"), 1, JUMP_CROUCH_FRAMES, JUMP_CROUCH_FRAME_DURATION,
+                    loop = false
+                )
+            )
+            animations.put(
+                "${prefix}Jump",
+                Animation(atlas!!.findRegion("$folder/Jump"), 1, JUMP_FRAMES, JUMP_FRAME_DURATION, loop = true)
+            )
             animations.put("${prefix}Stunned", Animation(atlas!!.findRegion("$folder/Stunned"), 1, 4, 0.1f, loop = true))
             animations.put(
                 "${prefix}HelmetLand",
@@ -1261,13 +1277,12 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             animations.put("${prefix}Cry", Animation(atlas!!.findRegion("$folder/Cry"), 1, 2, 0.15f, loop = true))
             animations.put("${prefix}NoHelmetJump", Animation(atlas!!.findRegion("$folder/NoHelmetJump"), loop = false))
         }
-        // TODO: placeholder regions until the 078n Met art is packed: <folder>/JumpCrouch, Met/BlownCry, Met/Blown
-        arrayOf("" to "Met", "Snow" to "SnowMet").forEach { (prefix, folder) ->
-            animations.put("${prefix}JumpCrouch", Animation(atlas!!.findRegion("$folder/LayDown"), loop = false))
-        }
-        animations.put("BlownCry", Animation(atlas!!.findRegion("Met/Cry"), 1, 2, 0.15f, loop = true))
         animations.put(
-            "Blown", Animation(atlas!!.findRegion("Met/Spin"), 1, BLOWN_FRAMES, BLOWN_FRAME_DURATION, loop = true)
+            "BlownCry",
+            Animation(atlas!!.findRegion("Met/BlownCry"), 1, BLOWN_CRY_FRAMES, BLOWN_CRY_FRAME_DURATION, loop = true)
+        )
+        animations.put(
+            "Blown", Animation(atlas!!.findRegion("Met/Blown"), 1, BLOWN_FRAMES, BLOWN_FRAME_DURATION, loop = true)
         )
         return AnimationsComponent(this, Animator(keySupplier, animations))
     }
