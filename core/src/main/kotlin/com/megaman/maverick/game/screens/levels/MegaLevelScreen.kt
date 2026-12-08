@@ -27,6 +27,7 @@ import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Position
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.objectSetOf
+import com.maverick.game.engine.common.extensions.roundXYToWholeUnits
 import com.maverick.game.engine.common.interfaces.Initializable
 import com.maverick.game.engine.common.interfaces.Resettable
 import com.maverick.game.engine.common.objects.InsertionOrderPriorityQueue
@@ -929,13 +930,6 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         backgrounds.forEach { it.move(gameCamDeltaX, gameCamDeltaY) }
         gameCameraPriorPosition.set(gameCamera.position)
 
-        // perform this on all cameras to reduce floating point rounding errors
-        game.viewports.values().forEach { viewport ->
-            val camera = viewport.camera
-            camera.position.x = (camera.position.x * ConstVals.PPM) / ConstVals.PPM
-            camera.position.y = (camera.position.y * ConstVals.PPM) / ConstVals.PPM
-        }
-
         if (game.clock.paused) pauseScreen.render(delta)
 
         // sort backgrounds in drawing order before calling draw()
@@ -960,6 +954,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         val cameraY = gameCamera.position.y
         gameCamera.position.x += cameraOffset.x
         gameCamera.position.y += cameraOffset.y
+        if (game.isPixelPerfect()) gameCamera.position.roundXYToWholeUnits()
         game.viewports.get(ConstKeys.GAME).apply()
         drawer.projectionMatrix = gameCamera.combined
 

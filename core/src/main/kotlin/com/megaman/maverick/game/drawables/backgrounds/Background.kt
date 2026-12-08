@@ -12,6 +12,7 @@ import com.maverick.game.engine.camera.CameraRotation
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.extensions.objectSetOf
+import com.maverick.game.engine.common.extensions.roundXYToWholeUnits
 import com.maverick.game.engine.common.interfaces.Resettable
 import com.maverick.game.engine.common.interfaces.Updatable
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
@@ -143,15 +144,14 @@ open class Background(
             position.x += cameraDrawOffset.x * parallaxX
             position.y += cameraDrawOffset.y * parallaxY
         }
+        if (game.isPixelPerfect()) position.roundXYToWholeUnits()
 
         viewport.apply()
         drawer.projectionMatrix = viewport.camera.combined
         backgroundSprites.draw(drawer)
 
-        if (shifted) {
-            position.x = x
-            position.y = y
-        }
+        position.x = x
+        position.y = y
     }
 
     override fun reset() = set(initPos.x, initPos.y)
