@@ -1,7 +1,7 @@
 Megaman_v3_RUSH_JET.png
-size: 438, 394
+size: 500, 394
 format: RGBA8888
-filter: Nearest,Nearest
+filter: Nearest, Nearest
 repeat: none
 airdash
   rotate: false
@@ -24,58 +24,72 @@ beam
   orig: 48, 48
   offset: 0, 0
   index: -1
-climb
-  rotate: false
-  xy: 151, 151
-  size: 48, 96
-  orig: 48, 96
-  offset: 0, 0
-  index: -1
-climb_finish
+brace
   rotate: false
   xy: 151, 1
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
-climb_still_shoot
+brace_shoot
   rotate: false
   xy: 201, 1
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
-crouch
+climb
+  rotate: false
+  xy: 151, 101
+  size: 48, 96
+  orig: 48, 96
+  offset: 0, 0
+  index: -1
+climb_finish
   rotate: false
   xy: 251, 1
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
-crouch_shoot
+climb_still_shoot
   rotate: false
   xy: 301, 1
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
-damaged
-  rotate: false
-  xy: 347, 249
-  size: 48, 144
-  orig: 48, 144
-  offset: 0, 0
-  index: -1
-frozen
+crouch
   rotate: false
   xy: 351, 1
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
+crouch_shoot
+  rotate: false
+  xy: 401, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: -1
+damaged
+  rotate: false
+  xy: 451, 101
+  size: 48, 144
+  orig: 48, 144
+  offset: 0, 0
+  index: -1
+frozen
+  rotate: false
+  xy: 451, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: -1
 frozen_push
   rotate: false
-  xy: 201, 151
+  xy: 1, 247
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
@@ -96,28 +110,28 @@ groundslide_shoot
   index: -1
 jetpack
   rotate: false
-  xy: 299, 151
+  xy: 201, 101
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 jetpack_airdash
   rotate: false
-  xy: 349, 151
+  xy: 251, 101
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 jetpack_airdash_shoot
   rotate: false
-  xy: 1, 249
+  xy: 301, 101
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 jetpack_shoot
   rotate: false
-  xy: 51, 249
+  xy: 351, 101
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
@@ -138,14 +152,14 @@ jump_shoot
   index: -1
 run
   rotate: false
-  xy: 101, 249
+  xy: 99, 247
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
   index: -1
 run_shoot
   rotate: false
-  xy: 199, 249
+  xy: 197, 247
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
@@ -180,49 +194,56 @@ slip_shoot
   index: -1
 spawn
   rotate: false
-  xy: 1, 101
+  xy: 1, 345
   size: 336, 48
   orig: 336, 48
   offset: 0, 0
   index: -1
+spin
+  rotate: false
+  xy: 295, 247
+  size: 192, 48
+  orig: 192, 48
+  offset: 0, 0
+  index: -1
 stand
   rotate: false
-  xy: 297, 249
+  xy: 401, 101
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 stand_shoot
   rotate: false
-  xy: 339, 101
+  xy: 401, 51
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
 swim
   rotate: false
-  xy: 389, 101
+  xy: 451, 51
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
 swim_shoot
   rotate: false
-  xy: 1, 151
+  xy: 1, 101
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
 wallslide
   rotate: false
-  xy: 51, 151
+  xy: 51, 101
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
 wallslide_shoot
   rotate: false
-  xy: 101, 151
+  xy: 101, 101
   size: 48, 48
   orig: 48, 48
   offset: 0, 0

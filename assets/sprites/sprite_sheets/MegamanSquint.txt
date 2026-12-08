@@ -1,0 +1,4933 @@
+MegamanSquint.png
+size: 100, 1300
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+Megaman_v3/airdash
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/airdash_charge_full
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/airdash_charge_full
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/airdash_charge_half
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/airdash_charge_half
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/airdash_charge_half
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3/airdash_shoot
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/brace
+  rotate: false
+  xy: 51, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/brace_shoot
+  rotate: false
+  xy: 51, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/cartin
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/cartin
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/cartin_charge_full
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/cartin_charge_full
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 4
+Megaman_v3/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 5
+Megaman_v3/cartin_jump
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/cartin_jump_charge_full
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/cartin_jump_charge_full
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/cartin_jump_charge_half
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/cartin_jump_charge_half
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/cartin_jump_charge_half
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3/cartin_jump_shoot
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/cartin_shoot
+  rotate: false
+  xy: 1, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/cartin_shoot
+  rotate: false
+  xy: 1, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/crouch
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/crouch_charge_full
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/crouch_charge_full
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/crouch_charge_half
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/crouch_charge_half
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/crouch_charge_half
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3/crouch_shoot
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/groundslide
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/groundslide_charge_full
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/groundslide_charge_full
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/groundslide_charge_half
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/groundslide_charge_half
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/groundslide_charge_half
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3/groundslide_shoot
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/jump
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/jump_charge_full
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/jump_charge_full
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/jump_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/jump_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/jump_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3/jump_down
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/jump_down_charge_full
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/jump_down_charge_full
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/jump_down_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/jump_down_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/jump_down_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3/jump_shoot
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/jump_shoot_down
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/jump_shoot_up
+  rotate: false
+  xy: 1, 201
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/jump_up
+  rotate: false
+  xy: 51, 201
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/jump_up_charge_full
+  rotate: false
+  xy: 51, 201
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/jump_up_charge_full
+  rotate: false
+  xy: 51, 201
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/jump_up_charge_half
+  rotate: false
+  xy: 51, 201
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/jump_up_charge_half
+  rotate: false
+  xy: 51, 201
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/jump_up_charge_half
+  rotate: false
+  xy: 51, 201
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3/run
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/run
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/run
+  rotate: false
+  xy: 1, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3/run
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3/run_charge_full
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/run_charge_full
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/run_charge_full
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3/run_charge_full
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3/run_charge_full
+  rotate: false
+  xy: 1, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 4
+Megaman_v3/run_charge_full
+  rotate: false
+  xy: 1, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 5
+Megaman_v3/run_charge_full
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 6
+Megaman_v3/run_charge_full
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 7
+Megaman_v3/run_charge_half
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/run_charge_half
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/run_charge_half
+  rotate: false
+  xy: 1, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3/run_charge_half
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3/run_shoot
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/run_shoot
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/run_shoot
+  rotate: false
+  xy: 1, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3/run_shoot
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3/run_trans
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/run_trans_shoot
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/slip
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/slip_charge_full
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/slip_charge_full
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/slip_charge_half
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/slip_charge_half
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/slip_charge_half
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3/slip_shoot
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/spawn
+  rotate: false
+  xy: 51, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 4
+Megaman_v3/spawn
+  rotate: false
+  xy: 1, 401
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 5
+Megaman_v3/spawn
+  rotate: false
+  xy: 51, 401
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 6
+Megaman_v3/spin
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/spin
+  rotate: false
+  xy: 1, 451
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/spin
+  rotate: false
+  xy: 51, 451
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3/stand
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/stand_charge_full
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/stand_charge_full
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/stand_charge_half
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/stand_charge_half
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/stand_charge_half
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3/stand_shoot
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/swim
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/swim_charge_full
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/swim_charge_full
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/swim_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/swim_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/swim_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3/swim_shoot
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/wallslide
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/wallslide_charge_full
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/wallslide_charge_full
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/wallslide_charge_half
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3/wallslide_charge_half
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3/wallslide_charge_half
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3/wallslide_shoot
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_AXE/airdash
+  rotate: false
+  xy: 51, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_AXE/airdash_axe_throw
+  rotate: false
+  xy: 51, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_AXE/brace
+  rotate: false
+  xy: 1, 551
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_AXE/crouch
+  rotate: false
+  xy: 51, 551
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_AXE/crouch_axe_throw
+  rotate: false
+  xy: 51, 551
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_AXE/crouch_axe_throw
+  rotate: false
+  xy: 1, 601
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_AXE/groundslide
+  rotate: false
+  xy: 51, 601
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_AXE/groundslide_axe_throw
+  rotate: false
+  xy: 51, 601
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_AXE/jump
+  rotate: false
+  xy: 1, 651
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_AXE/jump_axe_throw
+  rotate: false
+  xy: 1, 651
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_AXE/run
+  rotate: false
+  xy: 51, 651
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_AXE/run
+  rotate: false
+  xy: 1, 701
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_AXE/run
+  rotate: false
+  xy: 1, 701
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_AXE/run_axe_hold
+  rotate: false
+  xy: 51, 651
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_AXE/run_axe_hold
+  rotate: false
+  xy: 1, 701
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_AXE/run_axe_hold
+  rotate: false
+  xy: 1, 701
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_AXE/run_axe_throw
+  rotate: false
+  xy: 51, 651
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_AXE/run_axe_throw
+  rotate: false
+  xy: 1, 701
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_AXE/run_trans
+  rotate: false
+  xy: 51, 701
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_AXE/slip
+  rotate: false
+  xy: 1, 751
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_AXE/slip_axe_throw
+  rotate: false
+  xy: 1, 751
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_AXE/spawn
+  rotate: false
+  xy: 51, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 4
+Megaman_v3_AXE/spawn
+  rotate: false
+  xy: 1, 401
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 5
+Megaman_v3_AXE/spawn
+  rotate: false
+  xy: 51, 401
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 6
+Megaman_v3_AXE/spin
+  rotate: false
+  xy: 1, 651
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_AXE/spin
+  rotate: false
+  xy: 1, 451
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_AXE/spin
+  rotate: false
+  xy: 51, 751
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_AXE/stand
+  rotate: false
+  xy: 1, 801
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_AXE/stand_axe_throw
+  rotate: false
+  xy: 51, 701
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_AXE/swim
+  rotate: false
+  xy: 51, 801
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_AXE/swim_axe_throw
+  rotate: false
+  xy: 51, 801
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/airdash
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/airdash_charge_full
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/airdash_charge_full
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_FIRE/airdash_charge_half
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/airdash_charge_half
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_FIRE/airdash_charge_half
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_FIRE/airdash_shoot
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/brace
+  rotate: false
+  xy: 51, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/brace_shoot
+  rotate: false
+  xy: 51, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/cartin
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/cartin
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_FIRE/cartin_charge_full
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/cartin_charge_full
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_FIRE/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_FIRE/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_FIRE/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_FIRE/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 4
+Megaman_v3_FIRE/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 5
+Megaman_v3_FIRE/cartin_jump
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/cartin_jump_charge_full
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/cartin_jump_charge_full
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_FIRE/cartin_jump_charge_half
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/cartin_jump_charge_half
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_FIRE/cartin_jump_charge_half
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_FIRE/cartin_jump_shoot
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/cartin_shoot
+  rotate: false
+  xy: 1, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/cartin_shoot
+  rotate: false
+  xy: 1, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_FIRE/crouch
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/crouch_charge_full
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/crouch_charge_full
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_FIRE/crouch_charge_half
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/crouch_charge_half
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_FIRE/crouch_charge_half
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_FIRE/crouch_shoot
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/groundslide
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/groundslide_charge_full
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/groundslide_charge_full
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_FIRE/groundslide_charge_half
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/groundslide_charge_half
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_FIRE/groundslide_charge_half
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_FIRE/groundslide_shoot
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/jump
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/jump_charge_full
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/jump_charge_full
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_FIRE/jump_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/jump_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_FIRE/jump_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_FIRE/jump_shoot
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/run
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/run
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_FIRE/run
+  rotate: false
+  xy: 1, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_FIRE/run
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_FIRE/run_charge_full
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/run_charge_full
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_FIRE/run_charge_full
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_FIRE/run_charge_full
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_FIRE/run_charge_full
+  rotate: false
+  xy: 1, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 4
+Megaman_v3_FIRE/run_charge_full
+  rotate: false
+  xy: 1, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 5
+Megaman_v3_FIRE/run_charge_full
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 6
+Megaman_v3_FIRE/run_charge_full
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 7
+Megaman_v3_FIRE/run_charge_half
+  rotate: false
+  xy: 1, 851
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/run_charge_half
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_FIRE/run_charge_half
+  rotate: false
+  xy: 1, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_FIRE/run_charge_half
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_FIRE/run_shoot
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/run_shoot
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_FIRE/run_shoot
+  rotate: false
+  xy: 1, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_FIRE/run_shoot
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_FIRE/run_trans
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/run_trans_shoot
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/slip
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/slip_charge_full
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/slip_charge_full
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_FIRE/slip_charge_half
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/slip_charge_half
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_FIRE/slip_charge_half
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_FIRE/slip_shoot
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/spawn
+  rotate: false
+  xy: 51, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 4
+Megaman_v3_FIRE/spawn
+  rotate: false
+  xy: 1, 401
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 5
+Megaman_v3_FIRE/spawn
+  rotate: false
+  xy: 51, 401
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 6
+Megaman_v3_FIRE/spin
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/spin
+  rotate: false
+  xy: 1, 451
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_FIRE/spin
+  rotate: false
+  xy: 51, 451
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_FIRE/stand
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/stand_charge_full
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/stand_charge_full
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_FIRE/stand_charge_half
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/stand_charge_half
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_FIRE/stand_charge_half
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_FIRE/stand_shoot
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/swim
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/swim_charge_full
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/swim_charge_full
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_FIRE/swim_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/swim_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_FIRE/swim_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_FIRE/swim_shoot
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/wallslide
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/wallslide_charge_full
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/wallslide_charge_full
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_FIRE/wallslide_charge_half
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_FIRE/wallslide_charge_half
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_FIRE/wallslide_charge_half
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_FIRE/wallslide_shoot
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/airdash
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/airdash_charge_full
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/airdash_charge_full
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_ICE/airdash_charge_half
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/airdash_charge_half
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_ICE/airdash_charge_half
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_ICE/airdash_charge_shoot
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/airdash_shoot
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/brace
+  rotate: false
+  xy: 51, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/brace_shoot
+  rotate: false
+  xy: 51, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/cartin
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/cartin
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_ICE/cartin_charge_full
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/cartin_charge_full
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_ICE/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_ICE/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_ICE/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_ICE/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 4
+Megaman_v3_ICE/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 5
+Megaman_v3_ICE/cartin_jump
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/cartin_jump_charge_full
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/cartin_jump_charge_full
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_ICE/cartin_jump_charge_half
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/cartin_jump_charge_half
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_ICE/cartin_jump_charge_half
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_ICE/cartin_jump_shoot
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/cartin_shoot
+  rotate: false
+  xy: 1, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/cartin_shoot
+  rotate: false
+  xy: 1, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_ICE/crouch
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/crouch_charge_full
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/crouch_charge_full
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_ICE/crouch_charge_half
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/crouch_charge_half
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_ICE/crouch_charge_half
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_ICE/crouch_shoot
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/groundslide
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/groundslide_charge_full
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/groundslide_charge_full
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_ICE/groundslide_charge_half
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/groundslide_charge_half
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_ICE/groundslide_charge_half
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_ICE/groundslide_shoot
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/jump
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/jump_charge_full
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/jump_charge_full
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_ICE/jump_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/jump_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_ICE/jump_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_ICE/jump_shoot
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/run
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/run
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_ICE/run
+  rotate: false
+  xy: 1, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_ICE/run
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_ICE/run_charge_full
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/run_charge_full
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_ICE/run_charge_full
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_ICE/run_charge_full
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_ICE/run_charge_full
+  rotate: false
+  xy: 51, 851
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 4
+Megaman_v3_ICE/run_charge_full
+  rotate: false
+  xy: 1, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 5
+Megaman_v3_ICE/run_charge_full
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 6
+Megaman_v3_ICE/run_charge_full
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 7
+Megaman_v3_ICE/run_charge_half
+  rotate: false
+  xy: 1, 851
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/run_charge_half
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_ICE/run_charge_half
+  rotate: false
+  xy: 1, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_ICE/run_charge_half
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_ICE/run_shoot
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/run_shoot
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_ICE/run_shoot
+  rotate: false
+  xy: 1, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_ICE/run_shoot
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_ICE/run_trans
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/run_trans_shoot
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/slip
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/slip_charge_full
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/slip_charge_full
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_ICE/slip_charge_half
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/slip_charge_half
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_ICE/slip_charge_half
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_ICE/slip_shoot
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/spawn
+  rotate: false
+  xy: 51, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 4
+Megaman_v3_ICE/spawn
+  rotate: false
+  xy: 1, 401
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 5
+Megaman_v3_ICE/spawn
+  rotate: false
+  xy: 51, 401
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 6
+Megaman_v3_ICE/spin
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/spin
+  rotate: false
+  xy: 1, 451
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_ICE/spin
+  rotate: false
+  xy: 51, 451
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_ICE/stand
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/stand_charge_full
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/stand_charge_full
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_ICE/stand_charge_half
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/stand_charge_half
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_ICE/stand_charge_half
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_ICE/stand_shoot
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/swim
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/swim_charge_full
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/swim_charge_full
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_ICE/swim_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/swim_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_ICE/swim_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_ICE/swim_shoot
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/wallslide
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/wallslide_charge_full
+  rotate: false
+  xy: 1, 901
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/wallslide_charge_full
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_ICE/wallslide_charge_half
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_ICE/wallslide_charge_half
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_ICE/wallslide_charge_half
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_ICE/wallslide_shoot
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/airdash
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/airdash_charge_full
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/airdash_charge_full
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_MOON/airdash_charge_half
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/airdash_charge_half
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_MOON/airdash_charge_half
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_MOON/airdash_shoot
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/brace
+  rotate: false
+  xy: 51, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/brace_shoot
+  rotate: false
+  xy: 51, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/cartin
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/cartin
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_MOON/cartin_charge_full
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/cartin_charge_full
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_MOON/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_MOON/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_MOON/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_MOON/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 4
+Megaman_v3_MOON/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 5
+Megaman_v3_MOON/cartin_jump
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/cartin_jump_charge_full
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/cartin_jump_charge_full
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_MOON/cartin_jump_charge_half
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/cartin_jump_charge_half
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_MOON/cartin_jump_charge_half
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_MOON/cartin_jump_shoot
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/cartin_shoot
+  rotate: false
+  xy: 1, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/cartin_shoot
+  rotate: false
+  xy: 1, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_MOON/crouch
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/crouch_charge_full
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/crouch_charge_full
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_MOON/crouch_charge_half
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/crouch_charge_half
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_MOON/crouch_charge_half
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_MOON/crouch_shoot
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/groundslide
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/groundslide_charge_full
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/groundslide_charge_full
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_MOON/groundslide_charge_half
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/groundslide_charge_half
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_MOON/groundslide_charge_half
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_MOON/groundslide_shoot
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/jump
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/jump_charge_full
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/jump_charge_full
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_MOON/jump_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/jump_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_MOON/jump_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_MOON/jump_shoot
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/run
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/run
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_MOON/run
+  rotate: false
+  xy: 1, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_MOON/run
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_MOON/run_charge_full
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/run_charge_full
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_MOON/run_charge_half
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/run_charge_half
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_MOON/run_charge_half
+  rotate: false
+  xy: 1, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_MOON/run_charge_half
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_MOON/run_shoot
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/run_shoot
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_MOON/run_shoot
+  rotate: false
+  xy: 1, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_MOON/run_shoot
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_MOON/run_trans
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/run_trans_shoot
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/slip
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/slip_charge_full
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/slip_charge_full
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_MOON/slip_charge_half
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/slip_charge_half
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_MOON/slip_charge_half
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_MOON/slip_shoot
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/spawn
+  rotate: false
+  xy: 51, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 4
+Megaman_v3_MOON/spawn
+  rotate: false
+  xy: 1, 401
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 5
+Megaman_v3_MOON/spawn
+  rotate: false
+  xy: 51, 401
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 6
+Megaman_v3_MOON/spin
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/spin
+  rotate: false
+  xy: 1, 451
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_MOON/spin
+  rotate: false
+  xy: 51, 451
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_MOON/stand
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/stand_charge_full
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/stand_charge_full
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_MOON/stand_charge_half
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/stand_charge_half
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_MOON/stand_charge_half
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_MOON/stand_shoot
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/swim
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/swim_charge_full
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/swim_charge_full
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_MOON/swim_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/swim_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_MOON/swim_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_MOON/swim_shoot
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/wallslide
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/wallslide_charge_full
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/wallslide_charge_full
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_MOON/wallslide_charge_half
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_MOON/wallslide_charge_half
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_MOON/wallslide_charge_half
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_MOON/wallslide_shoot
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_NEEDLE/airdash
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_NEEDLE/brace
+  rotate: false
+  xy: 51, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_NEEDLE/crouch
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_NEEDLE/groundslide
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_NEEDLE/jump
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_NEEDLE/needle_spin
+  rotate: false
+  xy: 51, 901
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_NEEDLE/needle_spin
+  rotate: false
+  xy: 1, 951
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_NEEDLE/needle_spin
+  rotate: false
+  xy: 51, 951
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_NEEDLE/run
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_NEEDLE/run
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_NEEDLE/run
+  rotate: false
+  xy: 1, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_NEEDLE/run
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_NEEDLE/run_trans
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_NEEDLE/slip
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_NEEDLE/spawn
+  rotate: false
+  xy: 51, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 4
+Megaman_v3_NEEDLE/spawn
+  rotate: false
+  xy: 1, 401
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 5
+Megaman_v3_NEEDLE/spawn
+  rotate: false
+  xy: 51, 401
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 6
+Megaman_v3_NEEDLE/spin
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_NEEDLE/spin
+  rotate: false
+  xy: 1, 451
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_NEEDLE/spin
+  rotate: false
+  xy: 51, 451
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_NEEDLE/stand
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_NEEDLE/swim
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_NEEDLE/wallslide
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/airdash
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/airdash_charge_full
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/airdash_charge_full
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_PRECIOUS/airdash_charge_half
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/airdash_charge_half
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_PRECIOUS/airdash_charge_half
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_PRECIOUS/airdash_shoot
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/brace
+  rotate: false
+  xy: 51, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/brace_shoot
+  rotate: false
+  xy: 51, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/cartin
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/cartin
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_PRECIOUS/cartin_charge_full
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/cartin_charge_full
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_PRECIOUS/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_PRECIOUS/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_PRECIOUS/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_PRECIOUS/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 4
+Megaman_v3_PRECIOUS/cartin_charge_half
+  rotate: false
+  xy: 1, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 5
+Megaman_v3_PRECIOUS/cartin_jump
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/cartin_jump_charge_full
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/cartin_jump_charge_full
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_PRECIOUS/cartin_jump_charge_half
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/cartin_jump_charge_half
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_PRECIOUS/cartin_jump_charge_half
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_PRECIOUS/cartin_jump_shoot
+  rotate: false
+  xy: 51, 51
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/cartin_shoot
+  rotate: false
+  xy: 1, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/cartin_shoot
+  rotate: false
+  xy: 1, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_PRECIOUS/crouch
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/crouch_charge_full
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/crouch_charge_full
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_PRECIOUS/crouch_charge_half
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/crouch_charge_half
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_PRECIOUS/crouch_charge_half
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_PRECIOUS/crouch_shoot
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/groundslide
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/groundslide_charge_full
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/groundslide_charge_full
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_PRECIOUS/groundslide_charge_half
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/groundslide_charge_half
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_PRECIOUS/groundslide_charge_half
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_PRECIOUS/groundslide_shoot
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/jump
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/jump_charge_full
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/jump_charge_full
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_PRECIOUS/jump_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/jump_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_PRECIOUS/jump_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_PRECIOUS/jump_shoot
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/run
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/run
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_PRECIOUS/run
+  rotate: false
+  xy: 1, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_PRECIOUS/run
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_PRECIOUS/run_charge_full
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/run_charge_full
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_PRECIOUS/run_charge_full
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_PRECIOUS/run_charge_full
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_PRECIOUS/run_charge_full
+  rotate: false
+  xy: 1, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 4
+Megaman_v3_PRECIOUS/run_charge_full
+  rotate: false
+  xy: 1, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 5
+Megaman_v3_PRECIOUS/run_charge_full
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 6
+Megaman_v3_PRECIOUS/run_charge_full
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 7
+Megaman_v3_PRECIOUS/run_charge_half
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/run_charge_half
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_PRECIOUS/run_charge_half
+  rotate: false
+  xy: 1, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_PRECIOUS/run_charge_half
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_PRECIOUS/run_shoot
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/run_shoot
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_PRECIOUS/run_shoot
+  rotate: false
+  xy: 1, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_PRECIOUS/run_shoot
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_PRECIOUS/run_trans
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/run_trans_shoot
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/slip
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/slip_charge_full
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/slip_charge_full
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_PRECIOUS/slip_charge_half
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/slip_charge_half
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_PRECIOUS/slip_charge_half
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_PRECIOUS/slip_shoot
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/spawn
+  rotate: false
+  xy: 51, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 4
+Megaman_v3_PRECIOUS/spawn
+  rotate: false
+  xy: 1, 401
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 5
+Megaman_v3_PRECIOUS/spawn
+  rotate: false
+  xy: 51, 401
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 6
+Megaman_v3_PRECIOUS/spin
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/spin
+  rotate: false
+  xy: 1, 451
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_PRECIOUS/spin
+  rotate: false
+  xy: 51, 451
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_PRECIOUS/stand
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/stand_charge_full
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/stand_charge_full
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_PRECIOUS/stand_charge_half
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/stand_charge_half
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_PRECIOUS/stand_charge_half
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_PRECIOUS/stand_shoot
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/swim
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/swim_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/swim_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_PRECIOUS/swim_charge_half
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_PRECIOUS/swim_shoot
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/wallslide
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/wallslide_charge_full
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/wallslide_charge_full
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_PRECIOUS/wallslide_charge_half
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_PRECIOUS/wallslide_charge_half
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_PRECIOUS/wallslide_charge_half
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_PRECIOUS/wallslide_shoot
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RAT/airdash
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RAT/airdash_slash1
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RAT/airdash_slash1
+  rotate: false
+  xy: 1, 1001
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_RAT/airdash_slash1
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_RAT/brace
+  rotate: false
+  xy: 51, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RAT/crouch
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RAT/crouch_slash1
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RAT/crouch_slash1
+  rotate: false
+  xy: 51, 1001
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_RAT/crouch_slash1
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_RAT/groundslide
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RAT/groundslide_slash1
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_RAT/jump
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RAT/jump_slash1
+  rotate: false
+  xy: 1, 1051
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RAT/jump_slash1
+  rotate: false
+  xy: 1, 1051
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_RAT/jump_slash1
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_RAT/run
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RAT/run
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_RAT/run
+  rotate: false
+  xy: 51, 1051
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_RAT/run
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_RAT/run_trans
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RAT/slip
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RAT/slip_slash1
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RAT/slip_slash1
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_RAT/slip_slash1
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_RAT/spawn
+  rotate: false
+  xy: 51, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 4
+Megaman_v3_RAT/spawn
+  rotate: false
+  xy: 1, 401
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 5
+Megaman_v3_RAT/spawn
+  rotate: false
+  xy: 51, 401
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 6
+Megaman_v3_RAT/spin
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RAT/spin
+  rotate: false
+  xy: 1, 451
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_RAT/spin
+  rotate: false
+  xy: 51, 451
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_RAT/stand
+  rotate: false
+  xy: 1, 1101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RAT/stand_slash1
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RAT/stand_slash1
+  rotate: false
+  xy: 51, 1101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_RAT/stand_slash1
+  rotate: false
+  xy: 51, 1101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_RAT/stand_slash2
+  rotate: false
+  xy: 1, 1151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_RAT/stand_slash2
+  rotate: false
+  xy: 1, 1151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_RAT/stand_slash3
+  rotate: false
+  xy: 51, 1151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_RAT/stand_slash3
+  rotate: false
+  xy: 1, 1151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_RAT/swim
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RAT/swim_slash1
+  rotate: false
+  xy: 1, 1051
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RAT/swim_slash1
+  rotate: false
+  xy: 1, 1051
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_RAT/swim_slash1
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_RAT/wallslide
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RAT/wallslide_slash1
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RAT/wallslide_slash1
+  rotate: false
+  xy: 1, 1201
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_RAT/wallslide_slash1
+  rotate: false
+  xy: 1, 1201
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_REACTOR/airdash
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_REACTOR/airdash_shoot
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_REACTOR/brace
+  rotate: false
+  xy: 51, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_REACTOR/brace_shoot
+  rotate: false
+  xy: 51, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_REACTOR/crouch
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_REACTOR/crouch_shoot
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_REACTOR/groundslide
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_REACTOR/groundslide_shoot
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_REACTOR/jump
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_REACTOR/jump_down
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_REACTOR/jump_shoot
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_REACTOR/jump_shoot_down
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_REACTOR/run
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_REACTOR/run
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_REACTOR/run
+  rotate: false
+  xy: 1, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_REACTOR/run
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_REACTOR/run_shoot
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_REACTOR/run_shoot
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_REACTOR/run_shoot
+  rotate: false
+  xy: 1, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_REACTOR/run_shoot
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_REACTOR/run_trans
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_REACTOR/run_trans_shoot
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_REACTOR/slip
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_REACTOR/slip_shoot
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_REACTOR/spawn
+  rotate: false
+  xy: 51, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 4
+Megaman_v3_REACTOR/spawn
+  rotate: false
+  xy: 1, 401
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 5
+Megaman_v3_REACTOR/spawn
+  rotate: false
+  xy: 51, 401
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 6
+Megaman_v3_REACTOR/spin
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_REACTOR/spin
+  rotate: false
+  xy: 1, 451
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_REACTOR/spin
+  rotate: false
+  xy: 51, 451
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_REACTOR/stand
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_REACTOR/stand_shoot
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_REACTOR/swim
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_REACTOR/swim_shoot
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_REACTOR/wallslide
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_REACTOR/wallslide_shoot
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RUSH_JET/brace
+  rotate: false
+  xy: 51, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RUSH_JET/brace_shoot
+  rotate: false
+  xy: 51, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RUSH_JET/crouch
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RUSH_JET/crouch_shoot
+  rotate: false
+  xy: 51, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RUSH_JET/groundslide
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RUSH_JET/groundslide_shoot
+  rotate: false
+  xy: 1, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RUSH_JET/jetpack
+  rotate: false
+  xy: 51, 1201
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RUSH_JET/jetpack
+  rotate: false
+  xy: 51, 1201
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_RUSH_JET/jetpack_shoot
+  rotate: false
+  xy: 51, 1201
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RUSH_JET/jetpack_shoot
+  rotate: false
+  xy: 51, 1201
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_RUSH_JET/jump
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RUSH_JET/jump_shoot
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RUSH_JET/run
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RUSH_JET/run
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_RUSH_JET/run
+  rotate: false
+  xy: 1, 1251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_RUSH_JET/run
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_RUSH_JET/run_shoot
+  rotate: false
+  xy: 1, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RUSH_JET/run_shoot
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_RUSH_JET/run_shoot
+  rotate: false
+  xy: 1, 1251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_RUSH_JET/run_shoot
+  rotate: false
+  xy: 51, 251
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 3
+Megaman_v3_RUSH_JET/run_trans
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RUSH_JET/run_trans_shoot
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RUSH_JET/slip
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RUSH_JET/slip_shoot
+  rotate: false
+  xy: 1, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RUSH_JET/spawn
+  rotate: false
+  xy: 51, 351
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 4
+Megaman_v3_RUSH_JET/spawn
+  rotate: false
+  xy: 1, 401
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 5
+Megaman_v3_RUSH_JET/spawn
+  rotate: false
+  xy: 51, 401
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 6
+Megaman_v3_RUSH_JET/spin
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RUSH_JET/spin
+  rotate: false
+  xy: 1, 451
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 1
+Megaman_v3_RUSH_JET/spin
+  rotate: false
+  xy: 51, 451
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 2
+Megaman_v3_RUSH_JET/stand
+  rotate: false
+  xy: 51, 301
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RUSH_JET/stand_shoot
+  rotate: false
+  xy: 1, 1
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RUSH_JET/swim
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RUSH_JET/swim_shoot
+  rotate: false
+  xy: 51, 151
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RUSH_JET/wallslide
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0
+Megaman_v3_RUSH_JET/wallslide_shoot
+  rotate: false
+  xy: 1, 501
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: 0

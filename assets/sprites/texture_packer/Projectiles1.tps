@@ -264,7 +264,7 @@
             <key type="filename">../frames/Projectiles1/HoneyDrip/drip.png</key>
             <key type="filename">../frames/Projectiles1/KibboHammer.png</key>
             <key type="filename">../frames/Projectiles1/Prickly.png</key>
-            <key type="filename">../frames/Projectiles1/ReactorManProjectile/small.png</key>
+            <key type="filename">../frames/Projectiles1/ReactorShot/small.png</key>
             <key type="filename">../frames/Projectiles1/Snowball.png</key>
             <key type="filename">../frames/Projectiles1/SpiderWeb/Gray.png</key>
             <key type="filename">../frames/Projectiles1/SpiderWeb/White.png</key>
@@ -517,7 +517,7 @@
                 <false/>
             </struct>
             <key type="filename">../frames/Projectiles1/GachappanBall.png</key>
-            <key type="filename">../frames/Projectiles1/ReactorManProjectile/die.png</key>
+            <key type="filename">../frames/Projectiles1/ReactorShot/die.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
                 <point_f>0.5,0.5</point_f>
@@ -607,7 +607,7 @@
                 <key>scale9FromFile</key>
                 <false/>
             </struct>
-            <key type="filename">../frames/Projectiles1/ReactorManProjectile/big.png</key>
+            <key type="filename">../frames/Projectiles1/ReactorShot/big.png</key>
             <key type="filename">../frames/Projectiles1/ToxicGoopShot.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>

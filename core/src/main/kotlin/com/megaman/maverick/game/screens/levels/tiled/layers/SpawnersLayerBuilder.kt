@@ -4,6 +4,7 @@ import com.badlogic.gdx.maps.MapLayer
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.Disposable
 import com.badlogic.gdx.utils.ObjectSet
+import com.badlogic.gdx.utils.OrderedSet
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.screens.levels.tiledmap.builders.ITiledMapLayerBuilder
@@ -14,6 +15,7 @@ import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.special.SandstormZone
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 import com.megaman.maverick.game.spawns.ISpawner
@@ -57,6 +59,17 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
         }
     }
 
+    private val stormWarmUp = Runnable {
+        val layers = params.game.services.stormLayers
+        layers.warmUp()
+        layers.stripArt(params.game.assets)
+    }
+
+    private fun loadRunnableOf(clazz: KClass<out MegaGameEntity>): Runnable? = when (clazz) {
+        SandstormZone::class -> stormWarmUp
+        else -> null
+    }
+
     override fun build(layer: MapLayer, returnProps: Properties) {
         val game = params.game
 
@@ -65,6 +78,10 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
 
         if (!returnProps.containsKey(ConstKeys.SPAWNERS)) returnProps.put(ConstKeys.SPAWNERS, Array<ISpawner>())
         val spawners = returnProps.get(ConstKeys.SPAWNERS) as Array<ISpawner>
+
+        if (!returnProps.containsKey(ConstKeys.LOAD_RUNNABLES))
+            returnProps.put(ConstKeys.LOAD_RUNNABLES, OrderedSet<Runnable>())
+        val loadRunnables = returnProps.get(ConstKeys.LOAD_RUNNABLES) as OrderedSet<Runnable>
 
         val entityType = when (MegaMapLayerBuilders.getLayerKey(layer.name)) {
             ConstKeys.DECORATIONS -> EntityType.DECORATION
@@ -103,6 +120,8 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
 
                 return@forEach
             }
+
+            loadRunnableOf(clazz)?.let { runnable -> loadRunnables.add(runnable) }
 
             val spawnType = spawnProps.get(ConstKeys.SPAWN_TYPE, String::class)
             if (spawnType == SpawnType.SPAWN_NOW) {

@@ -29,7 +29,6 @@ import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
 import com.maverick.game.engine.drawables.sprites.setPosition
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
-import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
@@ -49,8 +48,11 @@ import com.megaman.maverick.game.entities.hazards.SmallIceCube
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.VelocityAlteration
+import com.megaman.maverick.game.utils.VelocityAlterationType
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.world.body.*
+import com.megaman.maverick.game.world.push.PushKind
+import com.megaman.maverick.game.world.push.setPushKind
 
 class Coldier(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity, IFaceable {
 
@@ -67,9 +69,8 @@ class Coldier(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity
 
         private const val ICE_CUBE_VEL = 8f
 
-        private const val SMALL_BLOW_FORCE = 10f
-        private const val BIG_BLOW_FORCE = 20f
-        private const val BLOW_MAX = 8f
+        private const val SMALL_BLOW_SPEED = 1.5f
+        private const val BIG_BLOW_SPEED = 3f
 
         private val animDefs = objectMapOf(
             "stand" pairTo AnimationDef(),
@@ -100,8 +101,12 @@ class Coldier(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity
 
     private val blowing: Boolean
         get() = currentState.equalsAny(ColdierState.SMALL_BLOW, ColdierState.BIG_BLOW)
-    private val blowForce: Float
-        get() = if (currentState == ColdierState.SMALL_BLOW) SMALL_BLOW_FORCE else BIG_BLOW_FORCE
+    private val blowSpeed: Float
+        get() = if (currentState == ColdierState.SMALL_BLOW) SMALL_BLOW_SPEED else BIG_BLOW_SPEED
+    private val blowPush = VelocityAlteration(
+        actionX = VelocityAlterationType.TRANSLATE,
+        actionY = VelocityAlterationType.TRANSLATE
+    )
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -218,16 +223,12 @@ class Coldier(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity
             FixtureType.FORCE,
             GameRectangle().setSize(10f * ConstVals.PPM, 1.5f * ConstVals.PPM)
         )
+        blowFixture.setPushKind(PushKind.FAN)
         blowFixture.setReceiver(Receivers.VELOCITY_ALTERATION) { fixture, delta, _ ->
-            val entity = fixture.getEntity() as IBodyEntity
-            if (entity.asPlayer == null) return@setReceiver VelocityAlteration.addNone()
-
-            if ((isFacing(Facing.LEFT) && entity.body.physics.velocity.x <= -BLOW_MAX * ConstVals.PPM) ||
-                (isFacing(Facing.RIGHT) && entity.body.physics.velocity.x >= BLOW_MAX * ConstVals.PPM)
-            ) return@setReceiver VelocityAlteration.addNone()
-
-            val force = blowForce * ConstVals.PPM * facing.value * delta
-            return@setReceiver VelocityAlteration.add(force, 0f)
+            val player = fixture.getEntity().asPlayer
+            blowPush.forceX = if (player == null) 0f else blowSpeed * ConstVals.PPM * facing.value * delta
+            blowPush.forceY = 0f
+            blowPush
         }
         body.addFixture(blowFixture)
         blowFixture.drawingColor = Color.DARK_GRAY

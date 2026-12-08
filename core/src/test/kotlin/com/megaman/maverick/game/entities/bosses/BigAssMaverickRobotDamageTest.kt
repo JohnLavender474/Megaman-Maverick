@@ -20,7 +20,7 @@ import com.megaman.maverick.game.entities.projectiles.Needle
 import com.megaman.maverick.game.entities.projectiles.PreciousGem
 import com.megaman.maverick.game.entities.projectiles.PreciousShard
 import com.megaman.maverick.game.entities.projectiles.ProtoBuster
-import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
+import com.megaman.maverick.game.entities.projectiles.ReactorShot
 import com.megaman.maverick.game.entities.projectiles.SlashWave
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -93,8 +93,8 @@ class BigAssMaverickRobotDamageTest : DescribeSpec({
             Triple("Axe", { Axe(services()) }, 4),
             Triple("Needle", { Needle(services()) }, 3),
             Triple("SlashWave", { SlashWave(services()) }, 3),
-            Triple("small ReactorManProjectile", { ReactorManProjectile(services()) }, 3),
-            Triple("big ReactorManProjectile", { ReactorManProjectile(services()).also { it.big = true } }, 6),
+            Triple("small ReactorShot", { ReactorShot(services()) }, 3),
+            Triple("big ReactorShot", { ReactorShot(services()).also { it.big = true } }, 6),
             Triple("ReactorExplosion", { ReactorExplosion(services()) }, 3)
         ).forEach { (name, damager, expected) ->
             it("$name does $expected") {

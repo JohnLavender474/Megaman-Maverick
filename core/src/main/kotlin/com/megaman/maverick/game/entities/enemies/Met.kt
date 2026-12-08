@@ -17,6 +17,7 @@ import com.maverick.game.engine.common.enums.Size
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.extensions.objectMapOf
+import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.interfaces.IDirectional
 import com.maverick.game.engine.common.interfaces.IFaceable
 import com.maverick.game.engine.common.objects.Properties
@@ -35,6 +36,8 @@ import com.maverick.game.engine.drawables.sprites.setPosition
 import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IBodyEntity
+import com.maverick.game.engine.events.Event
+import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.state.EnumStateMachineBuilder
 import com.maverick.game.engine.state.StateMachine
 import com.maverick.game.engine.updatables.UpdatablesComponent
@@ -54,15 +57,17 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.bosses.GutsTankFist
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.contracts.IFreezableEntity
 import com.megaman.maverick.game.entities.contracts.IProjectileEntity
+import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.hazards.MetHelmet
 import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.ChargedShot
 import com.megaman.maverick.game.entities.projectiles.PurpleBlast
+import com.megaman.maverick.game.entities.special.SandstormZone
+import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
 import com.megaman.maverick.game.entities.utils.GravityFrame
 import com.megaman.maverick.game.entities.utils.GroundAhead
@@ -70,17 +75,24 @@ import com.megaman.maverick.game.entities.utils.GroundProbe
 import com.megaman.maverick.game.entities.utils.HalfDomeShield
 import com.megaman.maverick.game.entities.utils.JumpPlan
 import com.megaman.maverick.game.entities.utils.JumpPlanner
+import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
+import com.megaman.maverick.game.weather.STORM_PUSH_SPEED
+import com.megaman.maverick.game.weather.ShelterSeeker
+import com.megaman.maverick.game.weather.StormPhase
 import com.megaman.maverick.game.world.body.*
+import com.megaman.maverick.game.world.push.PushComponent
+import com.megaman.maverick.game.world.push.PushKind
 import kotlin.math.abs
 
-class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), IFreezableEntity, IFaceable, IDirectional {
+class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), IFreezableEntity, IFaceable, IDirectional,
+    IEventListener {
 
     enum class MetState {
         SHIELDING, POP_UP, RUNNING, JUMPING, STUNNED, HELMET_LAND, FETCH_HELMET, PICKUP_HELMET, CRY, DESPERATE_RUN,
-        DESPERATE_PAUSE
+        DESPERATE_PAUSE, SHELTERING
     }
 
     companion object {
@@ -128,6 +140,9 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
         private const val RUN_SPEED = 8f
 
+        private const val STORM_PUSH_SCALE = 5f / STORM_PUSH_SPEED
+        private const val SHELTER_HOLD_AFTER_GUST = 1f
+
         private const val GRAVITY_IN_AIR = 37.5f
         private const val GRAVITY_ON_GROUND = 1.5f
 
@@ -144,13 +159,14 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
         private val TRANSITIONS = objectMapOf(
             MetState.SHIELDING pairTo gdxArrayOf(
-                MetState.POP_UP, MetState.RUNNING, MetState.STUNNED, MetState.DESPERATE_RUN
+                MetState.POP_UP, MetState.RUNNING, MetState.STUNNED, MetState.DESPERATE_RUN, MetState.SHELTERING
             ),
             MetState.POP_UP pairTo gdxArrayOf(
-                MetState.SHIELDING, MetState.RUNNING, MetState.JUMPING, MetState.STUNNED, MetState.DESPERATE_RUN
+                MetState.SHIELDING, MetState.RUNNING, MetState.JUMPING, MetState.STUNNED, MetState.DESPERATE_RUN,
+                MetState.SHELTERING
             ),
             MetState.RUNNING pairTo gdxArrayOf(
-                MetState.SHIELDING, MetState.JUMPING, MetState.STUNNED, MetState.DESPERATE_RUN
+                MetState.SHIELDING, MetState.JUMPING, MetState.STUNNED, MetState.DESPERATE_RUN, MetState.SHELTERING
             ),
             MetState.JUMPING pairTo gdxArrayOf(
                 MetState.SHIELDING, MetState.STUNNED, MetState.DESPERATE_RUN, MetState.FETCH_HELMET, MetState.CRY
@@ -167,9 +183,14 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             ),
             MetState.DESPERATE_PAUSE pairTo gdxArrayOf(
                 MetState.DESPERATE_RUN, MetState.JUMPING, MetState.PICKUP_HELMET
+            ),
+            MetState.SHELTERING pairTo gdxArrayOf(
+                MetState.POP_UP, MetState.SHIELDING, MetState.STUNNED, MetState.DESPERATE_RUN
             )
         )
     }
+
+    override val eventKeyMask = objectSetOf<Any>(EventType.STORM_PHASE)
 
     override lateinit var facing: Facing
 
@@ -244,9 +265,16 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     private var leftGround = false
     private var blockedAhead = false
 
+    private var stormZone: SandstormZone? = null
+    private var runningToLee = false
+    private val shelterHoldTimer = Timer(SHELTER_HOLD_AFTER_GUST)
+    private val shelterSeeker = ShelterSeeker()
+    private val shelterTarget = GameRectangle()
+    private val metCenter = Vector2()
+
     private val shielded: Boolean
         get() = state == MetState.SHIELDING || state == MetState.HELMET_LAND ||
-            (state == MetState.STUNNED && stunShotTouchesMe())
+            (state == MetState.STUNNED && stunShotTouchesMe()) || (state == MetState.SHELTERING && !runningToLee)
     private val desperate: Boolean
         get() = state == MetState.DESPERATE_RUN || state == MetState.DESPERATE_PAUSE
     private val hardMode: Boolean
@@ -272,6 +300,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             fixedStep = { services.settings.performance.fixedStep }
         )
         stateMachine = buildStateMachine()
+        addComponent(PushComponent(body, objectMapOf(PushKind.STORM pairTo STORM_PUSH_SCALE)))
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -289,6 +318,16 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         runSpeed = spawnProps.getOrDefault(ConstKeys.SPEED, RUN_SPEED, Float::class)
 
         type = spawnProps.getOrDefault(ConstKeys.TYPE, "", String::class)
+
+        val sheltersFromStorm = spawnProps.getOrDefault(ConstKeys.SHELTER, false, Boolean::class)
+        if (sheltersFromStorm && runOnly) throw IllegalArgumentException(
+            "$TAG (id=$mapObjectId) has ${ConstKeys.SHELTER}=true and $RUN_ONLY=true. A run-only Met does not " +
+                "shelter: remove one of the two."
+        )
+        stormZone = null
+        runningToLee = false
+        shelterHoldTimer.setToEnd()
+        if (sheltersFromStorm) services.events.addListener(this)
 
         val right = spawnProps.getOrDefault(ConstKeys.RIGHT, targetPlayer.body.getX() > body.getX(), Boolean::class)
         facing = if (right) Facing.RIGHT else Facing.LEFT
@@ -317,6 +356,8 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     override fun onDestroy() {
         GameLogger.debug(TAG, "onDestroy()")
         super.onDestroy()
+        services.events.removeListener(this)
+        stormZone = null
         frozen = false
         judgedShots.clear()
         helmet?.release()
@@ -333,6 +374,19 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         val damaged = super.takeDamageFrom(damager)
         if (damaged && damager is ChargedShot && !isHealthDepleted()) onChargedHit(damager)
         return damaged
+    }
+
+    override fun onEvent(event: Event) {
+        if (event.key != EventType.STORM_PHASE) return
+        val zone = event.getProperty(ConstKeys.ENTITY, SandstormZone::class)!!
+        when (event.getProperty(ConstKeys.PHASE, StormPhase::class)!!) {
+            StormPhase.TELEGRAPH -> if (zone.contains(body.getBounds(worldBounds).getCenter(metCenter))) {
+                stormZone = zone
+                shelterHoldTimer.setToEnd()
+            }
+            StormPhase.CALM -> if (zone === stormZone) shelterHoldTimer.reset()
+            StormPhase.GUST -> {}
+        }
     }
 
     fun onHelmetBroken() {
@@ -518,6 +572,13 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 stopRunning()
                 stateTimer.resetDuration(DESPERATE_PAUSE_DURATION)
             }
+            MetState.SHELTERING -> {
+                val zone = stormZone!!
+                runningToLee = zone.phase == StormPhase.TELEGRAPH &&
+                    shelterSeeker.findNearestLee(zone.shelterField, body.getBounds(worldBounds), shelterTarget) &&
+                    shelterTarget.getX() != body.getX()
+                if (runningToLee) faceTarget(shelterTarget) else stopRunning()
+            }
         }
     }
 
@@ -540,6 +601,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             }
 
             if (hardMode) dodgeIncomingShots()
+            if (stormZone != null) updateStormShelter(delta)
 
             when (state) {
                 MetState.SHIELDING -> updateShielding(delta)
@@ -553,8 +615,39 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 MetState.CRY -> updateCry(delta)
                 MetState.DESPERATE_RUN -> updateDesperateRun(delta)
                 MetState.DESPERATE_PAUSE -> updateDesperatePause(delta)
+                MetState.SHELTERING -> updateSheltering(delta)
             }
         }
+    }
+
+    private fun updateStormShelter(delta: Float) {
+        if (!shelterHoldTimer.isFinished()) {
+            shelterHoldTimer.update(delta)
+            if (!shelterHoldTimer.isFinished()) return
+            stormZone = null
+            if (state == MetState.SHELTERING) requestState(MetState.POP_UP)
+            return
+        }
+        val canShelter = state == MetState.SHIELDING || state == MetState.POP_UP || state == MetState.RUNNING
+        if (canShelter && body.isSensing(BodySense.FEET_ON_GROUND)) requestState(MetState.SHELTERING)
+    }
+
+    private fun updateSheltering(delta: Float) {
+        if (!runningToLee) {
+            stopRunning()
+            return
+        }
+        val arrived = (shelterTarget.getX() - body.getX()) * facing.value <= 0f
+        val step = maxOf(delta, services.settings.performance.fixedStep)
+        val ahead = groundProbe.checkAhead(
+            facing, direction, lead = runSpeed * step * ConstVals.PPM, maxDrop = MAX_SAFE_DROP * ConstVals.PPM
+        )
+        if (arrived || !body.isSensing(BodySense.FEET_ON_GROUND) || ahead != GroundAhead.FLOOR) {
+            runningToLee = false
+            stopRunning()
+            return
+        }
+        setRunVelocity(runSpeed)
     }
 
     private fun updateRunOnly() {
@@ -953,6 +1046,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                     MetState.CRY -> "Cry"
                     MetState.DESPERATE_RUN -> if (blockedAhead) "NoHelmetStand" else "NoHelmetRun"
                     MetState.DESPERATE_PAUSE -> "NoHelmetStand"
+                    MetState.SHELTERING -> if (runningToLee) "Run" else "LayDown"
                 }
             }"
         }

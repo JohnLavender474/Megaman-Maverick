@@ -334,7 +334,7 @@ class TimberWoman(services: MegaServices) : AbstractBoss(services), IFireableEnt
         damageOverrides.put(MagmaWave::class, dmgNeg(5))
         damageOverrides.put(MagmaFlame::class, dmgNeg(5))
         damageOverrides.put(ReactorExplosion::class, dmgNeg(3))
-        damageOverrides.put(ReactorManProjectile::class, dmgNeg(3))
+        damageOverrides.put(ReactorShot::class, dmgNeg(3))
     }
 
     override fun onSpawn(spawnProps: Properties) {
