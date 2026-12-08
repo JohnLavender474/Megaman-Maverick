@@ -2,6 +2,7 @@ package com.megaman.maverick.game.entities.enemies
 
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.animations.Animation
@@ -61,6 +62,8 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         private const val VEL_X = 2.5f
         private const val VEL_Y = 2.5f
         private const val STEP_DUR = 0.5f
+        private const val CLIMB_STALL_DUR = 0.1f
+        private const val CLIMB_STALL_DIST = 0.01f
         private const val WALK_FRAMES = 5
 
         private val regions = ObjectMap<String, TextureRegion>()
@@ -107,6 +110,8 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
     private var steppingOver = false
     private val stepTimer = Timer(STEP_DUR)
 
+    private val climbStallTimer = Timer(CLIMB_STALL_DUR)
+
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
@@ -137,6 +142,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
 
         flipping = false
         steppingOver = false
+        climbStallTimer.reset()
 
         frozen = false
     }
@@ -190,7 +196,13 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
                 }
             }
 
-            if (!flipping && !onSurface && !steppingOver && body.direction != gravityDirection) turnToGravity()
+            val climbing = !flipping && onWall && wasOnWall
+            if (!climbing || movedAwayFromFloor() > CLIMB_STALL_DIST * ConstVals.PPM) climbStallTimer.reset()
+            else climbStallTimer.update(delta)
+
+            val headBlocked = climbStallTimer.isFinished()
+            val offSurface = !onSurface && !steppingOver
+            if (!flipping && (offSurface || headBlocked) && body.direction != gravityDirection) turnToGravity()
 
             if (!flipping &&
                 targetPlayer.existenceState.liveAfterUpdate &&
@@ -204,6 +216,16 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         else -> body.isSensing(BodySense.FEET_ON_GROUND) || onWall || wasOnWall
     }
 
+    private fun movedAwayFromFloor(): Float {
+        val prior = body.getProperty(ConstKeys.PRIOR, Vector2::class)!!
+        return when (direction) {
+            Direction.UP -> body.getY() - prior.y
+            Direction.DOWN -> prior.y - body.getY()
+            Direction.LEFT -> prior.x - body.getX()
+            Direction.RIGHT -> body.getX() - prior.x
+        }
+    }
+
     private fun startLatch() {
         flipping = true
         clingTimer.reset()
@@ -212,6 +234,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
     private fun turnToGravity() {
         flipping = false
         steppingOver = false
+        climbStallTimer.reset()
         if (gravityDirection == body.direction.getOpposite()) facing = facing.opposite()
         body.direction = gravityDirection
         body.physics.velocity.setZero()
