@@ -97,6 +97,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
     private var wasOnWall = false
 
     private var gravityDirection = Direction.UP
+    private var lastWorldGravity = Direction.UP
     private val flipTimer = Timer(ConstVals.GAME_CAM_ROTATE_TIME)
     private var flipStartRotation = 0f
     private var flipSteps = 0
@@ -127,6 +128,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
 
         body.direction = Direction.UP
         gravityDirection = Direction.UP
+        lastWorldGravity = Direction.UP
         facing = if (targetPlayer.body.getX() > body.getX()) Facing.RIGHT else Facing.LEFT
 
         onWall = false
@@ -153,6 +155,12 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
             if (frozen) {
                 setVelocityAlongFloor(0f)
                 return@add
+            }
+
+            val worldGravity = services.gravity.direction
+            if (worldGravity != lastWorldGravity) {
+                lastWorldGravity = worldGravity
+                direction = worldGravity
             }
 
             flipTimer.update(delta)
