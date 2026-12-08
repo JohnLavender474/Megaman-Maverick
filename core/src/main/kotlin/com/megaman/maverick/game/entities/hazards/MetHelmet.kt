@@ -80,6 +80,7 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         private const val SEAT_HEIGHT = 0.5f
         private const val SPIN_STEP_DEGREES = 45f
         private const val SPIN_STEP_TIME = 0.05f
+        private const val WIND_SPIN_STEP_TIME = 0.025f
         private const val GLOW_PERIOD = 1.2f
         private const val GLOW_MIN_BRIGHTNESS = 0.6f
         private const val DRAW_PRIORITY_IN_PLAY = 5
@@ -280,9 +281,10 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
 
     private fun updateLook(delta: Float) {
         if (status == HelmetStatus.FLYING) {
+            val stepTime = if (windFlight == WindFlight.NONE) SPIN_STEP_TIME else WIND_SPIN_STEP_TIME
             spinTime += delta
-            while (spinTime >= SPIN_STEP_TIME) {
-                spinTime -= SPIN_STEP_TIME
+            while (spinTime >= stepTime) {
+                spinTime -= stepTime
                 spinSteps = (spinSteps + 1) % (360f / SPIN_STEP_DEGREES).toInt()
             }
         } else spinSteps = 0
