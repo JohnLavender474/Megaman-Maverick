@@ -18,6 +18,7 @@ import com.maverick.game.engine.common.interfaces.IFaceable
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
 import com.maverick.game.engine.drawables.shapes.IDrawableShape
 import com.maverick.game.engine.drawables.sprites.GameSprite
@@ -58,6 +59,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         )
         private const val VEL_X = 2.5f
         private const val VEL_Y = 2.5f
+        private const val LAND_LATCH_DUR = 0.3f
 
         private val regions = ObjectMap<String, TextureRegion>()
         private val animDefs = objectMapOf(
@@ -68,10 +70,20 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
 
     override lateinit var facing: Facing
 
+    /**
+     * Reads the frame of the surface the roller holds; a write sets its gravity. On a surface the body turns only
+     * when [flipTimer] ends, so a write can leave the two different for that time.
+     */
     override var direction: Direction
         get() = body.direction
         set(value) {
-            body.direction = value
+            if (value == gravityDirection) return
+            gravityDirection = value
+            when {
+                value == body.direction -> flipTimer.setToEnd(allowJustFinished = false)
+                isOnSurface() -> startFlip()
+                else -> turnToGravity()
+            }
         }
 
     override var frozen: Boolean
@@ -84,6 +96,16 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
 
     private var onWall = false
     private var wasOnWall = false
+
+    private var gravityDirection = Direction.UP
+    private val flipTimer = Timer(ConstVals.GAME_CAM_ROTATE_TIME)
+    private var flipStartRotation = 0f
+    private var flipSteps = 0
+    private var flipStepSign = 1f
+    private var flipFacing = Facing.LEFT
+
+    private var dropping = false
+    private val landTimer = Timer(LAND_LATCH_DUR)
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -102,11 +124,16 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         val spawn = spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!.getPositionPoint(Position.BOTTOM_CENTER)
         body.positionOnPoint(spawn, Position.BOTTOM_CENTER)
 
-        direction = Direction.UP
+        body.direction = Direction.UP
+        gravityDirection = Direction.UP
         facing = if (targetPlayer.body.getX() > body.getX()) Facing.RIGHT else Facing.LEFT
 
         onWall = false
         wasOnWall = false
+
+        flipTimer.setToEnd(allowJustFinished = false)
+        landTimer.setToEnd(allowJustFinished = false)
+        dropping = false
 
         frozen = false
     }
@@ -127,11 +154,48 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
                 return@add
             }
 
-            wasOnWall = onWall
-            onWall = FacingUtils.isFacingBlock(this)
+            flipTimer.update(delta)
+            if (flipTimer.isJustFinished()) turnToGravity()
 
-            if (targetPlayer.existenceState.liveAfterUpdate && body.isSensing(BodySense.FEET_ON_GROUND)) facePlayer()
+            landTimer.update(delta)
+            if (dropping && body.isSensing(BodySense.FEET_ON_GROUND)) {
+                dropping = false
+                landTimer.reset()
+            }
+
+            wasOnWall = onWall
+            onWall = !dropping && FacingUtils.isFacingBlock(this)
+
+            if (flipTimer.isFinished() &&
+                targetPlayer.existenceState.liveAfterUpdate &&
+                body.isSensing(BodySense.FEET_ON_GROUND)
+            ) facePlayer()
         }
+    }
+
+    private fun isOnSurface() = !dropping && (body.isSensing(BodySense.FEET_ON_GROUND) || onWall || wasOnWall)
+
+    private fun isLatched() = !flipTimer.isFinished() || !landTimer.isFinished()
+
+    private fun facingAfterTurn() = if (gravityDirection == body.direction.getOpposite()) facing.opposite() else facing
+
+    private fun startFlip() {
+        flipStartRotation = surfaceRotation()
+        val turn = ((gravityDirection.rotation - flipStartRotation) % 360f + 360f) % 360f
+        flipSteps = if (turn == 180f) 2 else if (turn == 0f) 0 else 1
+        flipStepSign = if (turn == 270f) -1f else 1f
+        flipFacing = facingAfterTurn()
+        flipTimer.reset()
+    }
+
+    private fun turnToGravity() {
+        flipTimer.setToEnd(allowJustFinished = false)
+        facing = facingAfterTurn()
+        body.direction = gravityDirection
+        body.physics.velocity.setZero()
+        dropping = true
+        onWall = false
+        wasOnWall = false
     }
 
     private fun facePlayer() {
@@ -259,6 +323,11 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
             if (!frozen) when {
+                isLatched() -> {
+                    body.physics.velocity.setZero()
+                    body.physics.gravity.setZero()
+                }
+                dropping -> setVelocityAlongFloor(0f)
                 onWall -> {
                     if (!wasOnWall) setVelocityAlongFloor(0f)
                     setVelocityAwayFromFloor(VEL_Y * ConstVals.PPM)
@@ -266,6 +335,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
                 else -> {
                     if (wasOnWall) translateAwayFromFloor(ConstVals.PPM / 10f)
                     setVelocityAlongFloor(VEL_X * ConstVals.PPM * facing.value)
+                    if (body.isSensing(BodySense.FEET_ON_GROUND)) setVelocityAwayFromFloor(0f)
                 }
             }
         }
@@ -280,7 +350,14 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         sprite.setSize(2f * ConstVals.PPM)
         val component = SpritesComponent(TAG pairTo sprite)
         component.putPreProcess(TAG) { _, _ ->
-            sprite.setFlip(facing == Facing.RIGHT, false)
+            val flipStep = if (flipTimer.isFinished()) -1
+            else minOf(
+                a = flipSteps,
+                b = (flipTimer.getRatio() * (flipSteps + 1)).toInt()
+            )
+            val spriteFacing = if (flipStep >= 0 && flipStep == flipSteps) flipFacing else facing
+
+            sprite.setFlip(spriteFacing == Facing.RIGHT, false)
             sprite.hidden = damageBlink
 
             val position = when {
@@ -293,12 +370,17 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
             sprite.setPosition(bodyPosition, position)
 
             sprite.setOriginCenter()
-            sprite.rotation = direction.rotation + when {
-                onWall -> if (facing == Facing.LEFT) -90f else 90f
-                else -> 0f
+            sprite.rotation = when {
+                flipStep >= 0 -> flipStartRotation + flipStep * 90f * flipStepSign
+                else -> surfaceRotation()
             }
         }
         return component
+    }
+
+    private fun surfaceRotation() = direction.rotation + when {
+        onWall -> if (facing == Facing.LEFT) -90f else 90f
+        else -> 0f
     }
 
     private fun worldSideOfLocalLeft() = when (direction) {
