@@ -461,6 +461,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         return player.maxToward(travel) < bounds.minToward(travel)
     }
 
+    // TODO: greedy only, so a player reachable only by a detour counts as unreachable; detours may fit a later item
     private fun facePlayer() {
         val along = body.direction.getRotatedClockwise()
         val player = targetPlayer.body.getBounds()
