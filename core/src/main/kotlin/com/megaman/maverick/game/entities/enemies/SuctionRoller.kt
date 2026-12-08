@@ -2,6 +2,7 @@ package com.megaman.maverick.game.entities.enemies
 
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
@@ -13,6 +14,7 @@ import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.enums.Position
 import com.maverick.game.engine.common.enums.Size
+import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.interfaces.IDirectional
@@ -28,6 +30,7 @@ import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.drawables.sprites.setPosition
 import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.entities.body
+import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
@@ -49,6 +52,7 @@ import com.megaman.maverick.game.utils.extensions.getOpposingPosition
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.utils.misc.FacingUtils
 import com.megaman.maverick.game.world.body.*
+import kotlin.math.abs
 
 class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), IFreezableEntity, IFaceable,
     IDirectional {
@@ -56,12 +60,12 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
     companion object {
         const val TAG = "SuctionRoller"
 
-        private const val GRAVITY = 15.0f
+        internal const val GRAVITY = 15.0f
         private val STANDARD_GRAVITY = StandardGravity(
             ground = 0f,
             air = GRAVITY
         )
-        private const val VEL_X = 2.5f
+        internal const val VEL_X = 2.5f
         private const val VEL_Y = 2.5f
         private const val HOP_LIFT = 0.1f
         private const val HOP_DUR = 0.5f
@@ -69,11 +73,19 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         private const val PROBE_INSET = 0.01f
         private const val HEAD_PROBE_INSET = 0.1f
         private const val WALL_PROBE_REACH = 0.07f
-        private const val SIDE_SENSOR_BELOW_CENTER = 0.25f
-        private const val SIDE_SENSOR_ABOVE_CENTER = 0.75f
+        internal const val SIDE_SENSOR_BELOW_CENTER = 0.25f
+        internal const val SIDE_SENSOR_ABOVE_CENTER = 0.75f
         private const val STALL_DUR = 0.25f
         private const val STALL_DIST = 0.1f
         private const val WALK_FRAMES = 5
+        private const val REACH_REFRESH_DUR = 0.5f
+        private const val UNREACHABLE_CONFIRM_DUR = 0.3f
+        private const val STARE_MIN_DUR = 0.5f
+        private const val STARE_ARRIVE_DIST = 0.1f
+        private const val STARE_EYE_OPEN_DUR = 1.28f
+        private const val STARE_BLINK_DUR = 0.12f
+        private const val VISITED_NODES = 64
+        private const val NO_NODE = -1
 
         private val regions = ObjectMap<String, TextureRegion>()
         private val animDefs = objectMapOf(
@@ -82,7 +94,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         )
     }
 
-    private enum class SurfaceState { SPAWN, WALK, CLIMB, HOP, FALL, LATCH }
+    private enum class SurfaceState { SPAWN, WALK, CLIMB, HOP, FALL, LATCH, STARE }
 
     override lateinit var facing: Facing
 
@@ -132,6 +144,28 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
     private val blockBounds = GameRectangle()
     private val localBounds = GameRectangle()
     private val probeArea = GameRectangle()
+    private var feetEdge = Float.NEGATIVE_INFINITY
+    private var feetSurface = 0f
+
+    private lateinit var reach: SuctionRollerReach
+    private val viewBounds = GameRectangle()
+    private val playerBounds = GameRectangle()
+    private val reachRefreshTimer = Timer(REACH_REFRESH_DUR)
+    private val unreachableConfirmTimer = Timer(UNREACHABLE_CONFIRM_DUR)
+    private var unreachablePending = false
+    private var unreachableConfirmed = false
+
+    private var lastRunReachable = true
+    private var reachPlayersKey = 0
+    private var reachViewX = Int.MIN_VALUE
+    private var reachViewY = Int.MIN_VALUE
+    private var reachGravity = Direction.UP
+    private var reachTarget = -1
+    private var realNode = NO_NODE
+    private val visitedNodes = IntArray(VISITED_NODES)
+    private var visitedCount = 0
+    private val stareTimer = Timer(STARE_MIN_DUR)
+    private var stareSettled = false
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -140,6 +174,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
             animDefs.keys().forEach { key -> regions.put(key, atlas.findRegion("$TAG/$key")) }
             val walk = regions["walk"]
             regions.put("latch", TextureRegion(walk, 0, 0, walk.regionWidth / WALK_FRAMES, walk.regionHeight))
+            regions.put("stare", TextureRegion(walk, 0, 0, 2 * walk.regionWidth / WALK_FRAMES, walk.regionHeight))
         }
         super.init()
         addComponent(defineAnimationsComponent())
@@ -147,6 +182,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
             owner = this,
             levelState = services.levelState
         )
+        reach = SuctionRollerReach(this)
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -169,6 +205,16 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         lastReadSerial = body.stepSerial
         staleSerial = body.stepSerial
         resetProgress()
+
+        reach.ensurePlayerCapacity(services.players.capacity)
+        reach.resetPlayers()
+        resetReachability()
+        reachRefreshTimer.reset()
+        reachViewX = Int.MIN_VALUE
+        reachViewY = Int.MIN_VALUE
+        realNode = NO_NODE
+        visitedCount = 0
+        stareSettled = false
 
         frozen = false
     }
@@ -222,6 +268,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         if (previous == SurfaceState.HOP) hopTimer.update(delta)
 
         state = when {
+            previous == SurfaceState.STARE && feet -> SurfaceState.STARE
             wall -> SurfaceState.CLIMB
             previous == SurfaceState.CLIMB -> SurfaceState.HOP
             feet -> SurfaceState.WALK
@@ -238,19 +285,210 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
             return
         }
 
-        if (feet && targetPlayer.existenceState.liveAfterUpdate) facePlayer()
+        if (feet && state != SurfaceState.STARE && targetPlayer.existenceState.liveAfterUpdate) facePlayer()
 
         when (state) {
             SurfaceState.CLIMB -> lookAheadOnWall(delta)
-            SurfaceState.WALK -> if (body.direction != gravityDirection) lookAheadAtEdge(delta)
+            SurfaceState.WALK -> {
+                val outerEdge = SuctionRollerRules.atOuterEdge(
+                    frame = body.direction,
+                    gravity = gravityDirection
+                )
+                if (outerEdge == SuctionRollerOuterEdge.WRAP) lookAheadAtEdge(delta)
+            }
             SurfaceState.FALL -> if (body.direction != gravityDirection) letGo(sensesOfThisStepStale = true)
             else -> {}
         }
 
+        updateReachability(delta)
+        when {
+            state == SurfaceState.WALK && unreachableConfirmed -> enterStare()
+            state == SurfaceState.STARE && lastRunReachable && stareTimer.isFinished() -> leaveStare()
+        }
+        if (state == SurfaceState.STARE) updateStare(delta)
+
         updateProgress(delta)
     }
 
-    private fun holdsSurface() = state == SurfaceState.WALK || state == SurfaceState.CLIMB
+    private fun updateReachability(delta: Float) {
+        reachRefreshTimer.update(delta)
+        if (unreachablePending) unreachableConfirmTimer.update(delta)
+        if (state == SurfaceState.STARE) stareTimer.update(delta)
+        if (services.gameCamera.rotating) return
+
+        val players = services.players
+        for (index in 0 until players.capacity) {
+            val player = players.get(PlayerSlot(index))
+            if (player == null || !players.isLive(player)) {
+                reach.dropPlayer(index)
+                continue
+            }
+            reach.updatePlayer(
+                index = index,
+                grounded = player.body.isSensing(BodySense.FEET_ON_GROUND),
+                playerBounds = player.body.getBounds(playerBounds)
+            )
+        }
+
+        val ppm = ConstVals.PPM.toFloat()
+        services.gameCamera.getRotatedBounds(viewBounds)
+        val viewX = MathUtils.floor(viewBounds.getX() / ppm)
+        val viewY = MathUtils.floor(viewBounds.getY() / ppm)
+        val playersKey = reach.playersKey()
+        val target = targetPlayer.slot.index
+        val keyChanged = playersKey != reachPlayersKey || viewX != reachViewX || viewY != reachViewY ||
+            gravityDirection != reachGravity || target != reachTarget
+        if (keyChanged) {
+            reachPlayersKey = playersKey
+            reachViewX = viewX
+            reachViewY = viewY
+            reachGravity = gravityDirection
+            reachTarget = target
+            visitedCount = 0
+        }
+
+        val node = currentNode()
+        val nodeEntered = node != realNode
+        realNode = node
+        if (node == NO_NODE) return
+        if (nodeEntered) logDrift(node)
+        val runs = keyChanged || reachRefreshTimer.isFinished() || (nodeEntered && state != SurfaceState.STARE)
+        if (!runs) return
+
+        reachRefreshTimer.reset()
+        val container = services.levelState.worldContainer
+            ?: throw IllegalStateException("No world container: the level screen sets it at level start")
+        reach.fill(
+            container = container,
+            viewBounds = viewBounds
+        )
+        val center = body.getCenter()
+        val end = reach.run(
+            centerX = center.x,
+            centerY = center.y,
+            frame = body.direction,
+            climbing = state == SurfaceState.CLIMB,
+            facing = facing,
+            gravity = gravityDirection
+        )
+        if (end == SuctionRollerReachEnd.NO_START) return
+        applyVerdict(
+            reachable = end == SuctionRollerReachEnd.ARRIVE,
+            keyChanged = keyChanged
+        )
+    }
+
+    private fun applyVerdict(reachable: Boolean, keyChanged: Boolean) {
+        lastRunReachable = reachable
+        if (state == SurfaceState.STARE) {
+            if (!reachable && keyChanged) stareSettled = false
+            return
+        }
+        when {
+            reachable -> {
+                unreachablePending = false
+                unreachableConfirmed = false
+            }
+            !unreachablePending -> {
+                unreachablePending = true
+                unreachableConfirmTimer.reset()
+            }
+            unreachableConfirmTimer.isFinished() -> unreachableConfirmed = true
+        }
+    }
+
+    private fun resetReachability() {
+        unreachablePending = false
+        unreachableConfirmed = false
+        lastRunReachable = true
+    }
+
+    private fun currentNode(): Int {
+        val climbing = state == SurfaceState.CLIMB
+        if (!climbing && state != SurfaceState.WALK && state != SurfaceState.STARE) return NO_NODE
+        val ppm = ConstVals.PPM.toFloat()
+        val center = body.getCenter()
+        val cell = ((MathUtils.floor(center.x / ppm) and 0xFFF) shl 12) or (MathUtils.floor(center.y / ppm) and 0xFFF)
+        val mode = if (climbing) 1 else 0
+        val facingBit = if (facing == Facing.RIGHT) 1 else 0
+        return ((cell * 4 + body.direction.ordinal) * 2 + mode) * 2 + facingBit
+    }
+
+    private fun logDrift(node: Int) {
+        if (state == SurfaceState.STARE) return
+        for (index in 0 until visitedCount) {
+            if (visitedNodes[index] != node) continue
+            if (lastRunReachable) GameLogger.debug(
+                tag = TAG,
+                message = "rollout drift: node $node repeats while the rollout said reachable"
+            )
+            visitedCount = 0
+            break
+        }
+        if (visitedCount == VISITED_NODES) visitedCount = 0
+        visitedNodes[visitedCount] = node
+        visitedCount++
+    }
+
+    private fun enterStare() {
+        state = SurfaceState.STARE
+        stareSettled = false
+        stareTimer.reset()
+        unreachablePending = false
+        unreachableConfirmed = false
+        lastRunReachable = false
+        resetProgress()
+    }
+
+    private fun leaveStare() {
+        state = SurfaceState.WALK
+        stareSettled = false
+        resetReachability()
+        resetProgress()
+    }
+
+    private fun updateStare(delta: Float) {
+        if (!targetPlayer.existenceState.liveAfterUpdate || !reach.hasAnchor(targetPlayer.slot.index)) {
+            stareSettled = true
+            return
+        }
+        if (!stareSettled) {
+            val ppm = ConstVals.PPM.toFloat()
+            val along = body.direction.getRotatedClockwise()
+            val target = targetPlayer.slot.index
+            val spotX = reach.anchorCenterX(target) * ppm
+            val spotY = reach.anchorCenterY(target) * ppm
+            val center = body.getCenter()
+            val offset = (spotX - center.x) * along.unitX() + (spotY - center.y) * along.unitY()
+            if (abs(offset) < STARE_ARRIVE_DIST * ppm) {
+                stareSettled = true
+            } else {
+                facing = if (offset > 0f) Facing.RIGHT else Facing.LEFT
+                if (FacingUtils.isFacingBlock(this) || stareStopsAtEdge(delta)) stareSettled = true
+            }
+        }
+        if (stareSettled) facePlayer()
+    }
+
+    private fun stareStopsAtEdge(delta: Float): Boolean {
+        travel = travelAxis()
+        findFeetEdge()
+        if (feetEdge == Float.NEGATIVE_INFINITY) return false
+        val ppm = ConstVals.PPM.toFloat()
+        val center = body.getCenter()
+        val frontAlongTravel = center.x * travel.unitX() + center.y * travel.unitY() + 0.5f * ppm
+        if (frontAlongTravel + VEL_X * ppm * delta < feetEdge) return false
+        val floorBeyond = setProbeArea(
+            travelMin = feetEdge + PROBE_INSET * ppm,
+            travelMax = feetEdge + 0.5f * ppm,
+            upMin = feetSurface - 0.5f * ppm,
+            upMax = feetSurface - PROBE_INSET * ppm
+        )
+        return !groundProbe.overlapsBlockingSolid(floorBeyond)
+    }
+
+    private fun holdsSurface() =
+        state == SurfaceState.WALK || state == SurfaceState.CLIMB || state == SurfaceState.STARE
 
     private fun keepsMasterRules() = body.direction == Direction.UP && gravityDirection == Direction.UP
 
@@ -267,9 +505,15 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
     private fun onGravityRequest(value: Direction, sensesOfThisStepStale: Boolean) {
         if (value == gravityDirection) return
         gravityDirection = value
+        resetReachability()
         when (state) {
             SurfaceState.SPAWN -> {}
             SurfaceState.WALK, SurfaceState.CLIMB -> startLatch()
+            SurfaceState.STARE -> {
+                startLatch()
+                latchedOf = SurfaceState.WALK
+                stareSettled = false
+            }
             SurfaceState.LATCH -> {
                 latchTimer.reset()
                 turnSeen = services.gameCamera.rotating
@@ -288,8 +532,12 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
     }
 
     private fun letGo(sensesOfThisStepStale: Boolean) {
-        if (gravityDirection == body.direction.getOpposite() && state != SurfaceState.CLIMB)
-            facing = facing.opposite()
+        facing = SuctionRollerRules.facingAfterLetGo(
+            facing = facing,
+            frame = body.direction,
+            gravity = gravityDirection,
+            fromClimb = state == SurfaceState.CLIMB
+        )
         turnFrame(
             newDirection = gravityDirection,
             sensesOfThisStepStale = sensesOfThisStepStale
@@ -342,15 +590,28 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
             return
         }
 
-        if (keepsMasterRules()) return
-
         val headArea = setProbeArea(
             travelMin = back + HEAD_PROBE_INSET * ppm,
             travelMax = front - HEAD_PROBE_INSET * ppm,
             upMin = top - PROBE_INSET * ppm,
             upMax = top + rise + LOOK_AHEAD_MARGIN * ppm
         )
-        if (groundProbe.overlapsBlockingSolid(headArea)) turnOntoCeiling(headArea)
+        if (keepsMasterRules() && !unreachableConfirmed) return
+        if (!groundProbe.overlapsBlockingSolid(headArea)) return
+        val surface = groundProbe.findGroundSurface(
+            area = headArea,
+            direction = body.direction.getOpposite()
+        )
+        val ceilingChoice = SuctionRollerRules.atCeiling(
+            frame = body.direction,
+            gravity = gravityDirection,
+            ceilingStandable = surface != GroundProbe.NO_GROUND
+        )
+        when (ceilingChoice) {
+            SuctionRollerCeiling.PRESS -> if (unreachableConfirmed) releaseSurface()
+            SuctionRollerCeiling.TURN -> turnOntoCeiling(surface)
+            SuctionRollerCeiling.RELEASE -> releaseSurface()
+        }
     }
 
     private fun turnFromWallTop() {
@@ -360,16 +621,8 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         if (body.direction != gravityDirection) letGo(sensesOfThisStepStale = true)
     }
 
-    private fun turnOntoCeiling(headArea: GameRectangle) {
+    private fun turnOntoCeiling(surface: Float) {
         val ceilingFrame = body.direction.getOpposite()
-        val surface = groundProbe.findGroundSurface(
-            area = headArea,
-            direction = ceilingFrame
-        )
-        if (surface == GroundProbe.NO_GROUND) {
-            releaseSurface()
-            return
-        }
         val headInCeilingFrame = GravityFrame.toLocal(
             direction = ceilingFrame,
             world = body.getBounds(bodyBounds),
@@ -385,19 +638,10 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
 
     private fun lookAheadAtEdge(delta: Float) {
         travel = travelAxis()
-        val up = body.direction
         val ppm = ConstVals.PPM.toFloat()
-
-        var edge = Float.NEGATIVE_INFINITY
-        var surface = 0f
-        for (block in body.getFeetBlocks()) {
-            block.body.getBounds(blockBounds)
-            val blockEdge = blockBounds.maxToward(travel)
-            if (blockEdge > edge) {
-                edge = blockEdge
-                surface = blockBounds.maxToward(up)
-            }
-        }
+        findFeetEdge()
+        val edge = feetEdge
+        val surface = feetSurface
         if (edge == Float.NEGATIVE_INFINITY) return
 
         val center = body.getCenter()
@@ -418,6 +662,21 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         )
     }
 
+    /** Reads [travel]: set it first. Sets [feetEdge] (NEGATIVE_INFINITY with no feet block) and [feetSurface]. */
+    private fun findFeetEdge() {
+        val up = body.direction
+        feetEdge = Float.NEGATIVE_INFINITY
+        feetSurface = 0f
+        for (block in body.getFeetBlocks()) {
+            block.body.getBounds(blockBounds)
+            val blockEdge = blockBounds.maxToward(travel)
+            if (blockEdge > feetEdge) {
+                feetEdge = blockEdge
+                feetSurface = blockBounds.maxToward(up)
+            }
+        }
+    }
+
     private fun wrapRoundCorner(edge: Float, surface: Float) {
         val up = body.direction
         val centerAlongTravel = edge + 0.5f * ConstVals.PPM
@@ -433,7 +692,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
     }
 
     private fun updateProgress(delta: Float) {
-        if (state == SurfaceState.LATCH || keepsMasterRules()) {
+        if (state == SurfaceState.LATCH || state == SurfaceState.STARE || keepsMasterRules()) {
             resetProgress()
             return
         }
@@ -458,7 +717,10 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
     private fun playerBehind(): Boolean {
         val player = targetPlayer.body.getBounds()
         val bounds = body.getBounds(bodyBounds)
-        return player.maxToward(travel) < bounds.minToward(travel)
+        return SuctionRollerRules.dropsAtWallTop(
+            playerMax = player.maxToward(travel),
+            selfMin = bounds.minToward(travel)
+        )
     }
 
     // TODO: greedy only, so a player reachable only by a detour counts as unreachable; detours may fit a later item
@@ -466,10 +728,13 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         val along = body.direction.getRotatedClockwise()
         val player = targetPlayer.body.getBounds()
         val bounds = body.getBounds(bodyBounds)
-        when {
-            player.maxToward(along) < bounds.minToward(along) -> facing = Facing.LEFT
-            player.minToward(along) > bounds.maxToward(along) -> facing = Facing.RIGHT
-        }
+        facing = SuctionRollerRules.faceOnFloor(
+            facing = facing,
+            playerMin = player.minToward(along),
+            playerMax = player.maxToward(along),
+            selfMin = bounds.minToward(along),
+            selfMax = bounds.maxToward(along)
+        )
     }
 
     private fun setProbeArea(travelMin: Float, travelMax: Float, upMin: Float, upMax: Float): GameRectangle {
@@ -635,6 +900,8 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
                 }
                 SurfaceState.SPAWN, SurfaceState.WALK, SurfaceState.FALL ->
                     setVelocityAlongFloor(VEL_X * ConstVals.PPM * facing.value)
+                SurfaceState.STARE ->
+                    setVelocityAlongFloor(if (stareSettled) 0f else VEL_X * ConstVals.PPM * facing.value)
             }
         }
 
@@ -689,12 +956,23 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
                     when {
                         frozen -> "frozen"
                         state == SurfaceState.LATCH -> "latch"
+                        state == SurfaceState.STARE && stareSettled -> "stare"
                         else -> "walk"
                     }
                 }
                 .applyToAnimations { animations ->
                     AnimationUtils.loadAnimationDefs(animDefs, animations, regions)
                     animations.put("latch", Animation(regions["latch"]))
+                    animations.put(
+                        "stare",
+                        Animation(
+                            region = regions["stare"],
+                            rows = 1,
+                            columns = 2,
+                            durations = gdxArrayOf(STARE_EYE_OPEN_DUR, STARE_BLINK_DUR),
+                            loop = true
+                        )
+                    )
                 }
                 .build()
         )
