@@ -139,6 +139,7 @@ import com.megaman.maverick.game.state.GameSettings
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.state.Performance
 import com.megaman.maverick.game.utils.AsyncFileWriter
+import com.megaman.maverick.game.weather.StormLayers
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getMusics
 import com.megaman.maverick.game.utils.extensions.getSounds
@@ -498,6 +499,8 @@ class MegamanMaverickGame(
             launch.rules,
             @Suppress("ForbiddenMethodCall") SeededRandom(launch.randSeed ?: System.currentTimeMillis()),
             EntityClassResolver(),
+            diagnostics,
+            StormLayers(),
             PathServices(getSystem(WorldSystem::class)!!)
         )
 
@@ -865,6 +868,7 @@ class MegamanMaverickGame(
         }
         disposeActions.add { debugWindow?.dispose() }
         disposeActions.add { logFileWriter?.dispose() }
+        disposeActions.add { if (this::services.isInitialized) services.stormLayers.dispose() }
         disposeActions.add { diagnostics?.dispose() }
 
         disposeActions.forEach {

@@ -48,7 +48,14 @@ import io.mockk.mockk
 
 const val SPAWNED_RIG_DELTA = 0.05f
 
-class MegamanSpawnedRig {
+fun stubOneRegionAtlas(services: MegaServices) {
+    val atlas = mockk<TextureAtlas>()
+    every { atlas.findRegion(any()) } returns AtlasRegion(mockk<Texture>(relaxed = true), 0, 0, 64, 64)
+    every { atlas.regions } returns Array()
+    every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
+}
+
+class MegamanSpawnedRig(stubAtlases: (MegaServices) -> Unit = ::stubOneRegionAtlas) {
 
     val services: MegaServices = testServices(engine = mockk<GameEngine>(relaxed = true))
     val megaman: Megaman
@@ -63,9 +70,7 @@ class MegamanSpawnedRig {
         get() = megaman.require(BehaviorsComponent::class)
 
     init {
-        val atlas = mockk<TextureAtlas>()
-        every { atlas.findRegion(any()) } returns AtlasRegion(mockk<Texture>(relaxed = true), 0, 0, 64, 64)
-        every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
+        stubAtlases(services)
         services.levelState.currentLevel = MaverickLevels.DESERT_MAN
 
         megaman = Megaman(services)
