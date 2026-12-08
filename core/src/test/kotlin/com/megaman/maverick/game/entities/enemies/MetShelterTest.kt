@@ -116,7 +116,7 @@ class MetShelterTest : DescribeSpec({
             keysFor(met, 0.2f) shouldContain "PopUp"
         }
 
-        it("shields in place with no lee in reach and is carried by the telegraph and the gust") {
+        it("shields in place with no lee in reach, is carried by the telegraph and is blown away in the gust") {
             val met = shelteringMet(-5f)
             framesUntil(1f) { zone.phase == StormPhase.TELEGRAPH }
             val startX = met.x()
@@ -132,8 +132,11 @@ class MetShelterTest : DescribeSpec({
             val gustStartX = met.x()
             val gustKeys = keysFor(met, 1f)
             gustKeys shouldNotContain "PopUp"
+            gustKeys shouldContain "Spin"
             (gustStartX - met.x()) shouldBeGreaterThan 3.5f
-            (gustStartX - met.x()) shouldBeLessThan 5.1f
+            withClue("at most the blown-away speed, 6.5 tiles/s") {
+                (gustStartX - met.x()) shouldBeLessThan 6.6f
+            }
         }
     }
 
