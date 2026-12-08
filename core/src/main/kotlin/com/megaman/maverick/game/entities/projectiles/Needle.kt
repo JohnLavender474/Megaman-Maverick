@@ -55,8 +55,6 @@ class Needle(services: MegaServices) : AbstractProjectile(services), IHealthEnti
 
     companion object {
         const val TAG = "Needle"
-        // TODO: no production reader since the wind flight; remove it with its NeedleTest case in the 078n test pass
-        const val STORM_PUSH_SCALE_KEY = "${ConstKeys.STORM}_${ConstKeys.PUSH}_${ConstKeys.SCALE}"
         private const val DAMAGE_DURATION = 0.1f
         private const val OWNER_COLLISION_DELAY = 0.5f
         private val damageNegotiations = objectMapOf<KClass<out IDamagerEntity>, Int>(

@@ -16,6 +16,7 @@ import com.megaman.maverick.game.world.push.PushKind
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
+import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import kotlin.math.abs
@@ -25,6 +26,8 @@ private const val BIG_HEIGHT = 2.5f
 private const val SHED_TOP_OFFSET = 0.25f
 private const val SHED_X_SPREAD = 0.3f
 private const val STORM_PUSH = 5.5f
+private const val WIND_MIN_LEG = 4.894f
+private const val WIND_MAX_LEG = 6.045f
 private val LEE_ROCK = floatArrayOf(2f, 1f, 1f, 3f)
 
 class CactusStormTest : DescribeSpec({
@@ -145,7 +148,7 @@ class CactusStormTest : DescribeSpec({
             }
         }
 
-        it("get a kick of 1 tile/s downwind and 3 up, gravity 3, and the full wind") {
+        it("spawn with gravity 15, then rise up-left at 45 degrees (within 6) with gravity off in the full gust") {
             roomWithZone(STORM_FULL_GUST)
             val cactus = cactus()
             room.framesUntil(1f) { needlesOf(cactus).isNotEmpty() }
@@ -156,14 +159,23 @@ class CactusStormTest : DescribeSpec({
                 start.y shouldBe ((1f + BIG_HEIGHT - SHED_TOP_OFFSET) plusOrMinus 0.06f)
                 abs(start.x - (CACTUS_X + 0.5f)) shouldBeLessThan SHED_X_SPREAD + 0.01f
             }
-            needle.body.physics.velocity.x / MET_PPM shouldBe (-1f plusOrMinus 0.01f)
-            needle.body.physics.velocity.y / MET_PPM shouldBe (3f plusOrMinus 0.06f)
-            needle.body.physics.gravity.y / MET_PPM shouldBe (-3f plusOrMinus 0.01f)
-            needle.getComponent(PushComponent::class)!!.scale(PushKind.STORM) shouldBe 1f
+            needle.body.physics.gravity.y / MET_PPM shouldBe (-15f plusOrMinus 0.01f)
+
+            room.frames(2)
+            val rise = needle.tiles()
+            withClue("rising: no own x speed, a rise of $STORM_PUSH tiles/s turned by at most 6 degrees, gravity off") {
+                needle.body.physics.gravityOn shouldBe false
+                needle.body.physics.velocity.x / MET_PPM shouldBe (0f plusOrMinus 0.01f)
+                needle.body.physics.velocity.y / MET_PPM shouldBeGreaterThan WIND_MIN_LEG - 0.01f
+                needle.body.physics.velocity.y / MET_PPM shouldBeLessThan WIND_MAX_LEG + 0.01f
+            }
 
             room.frames(30)
-            withClue("1 tile/s of kick and the full push of $STORM_PUSH tiles/s, for 0.5 s") {
-                (needle.tiles().x - start.x) shouldBe (-(1f + STORM_PUSH) * 0.5f plusOrMinus 0.05f)
+            withClue("for 0.5 s the wind carries it left at $STORM_PUSH tiles/s turned by at most 6 degrees") {
+                val dx = needle.tiles().x - rise.x
+                dx shouldBeLessThan -WIND_MIN_LEG * 0.5f + 0.05f
+                dx shouldBeGreaterThan -WIND_MAX_LEG * 0.5f - 0.05f
+                (needle.tiles().y - rise.y) shouldBeGreaterThan WIND_MIN_LEG * 0.5f - 0.05f
             }
         }
 

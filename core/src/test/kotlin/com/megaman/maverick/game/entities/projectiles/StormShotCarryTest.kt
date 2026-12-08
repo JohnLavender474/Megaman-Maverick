@@ -27,15 +27,19 @@ class StormShotCarryTest : DescribeSpec({
 
     describe("the storm push of enemy shots") {
 
-        it("opts the needle and the Arigock ball in to the storm at 3 tiles per second") {
-            val services = servicesWithAtlas()
-            val shots = listOf(Needle(services), ArigockBall(services))
-            shots.forEach { shot ->
-                shot.init()
-                val scale = shot.getComponent(PushComponent::class)!!.scale(PushKind.STORM)
-                scale shouldBe STORM_SHOT_PUSH_SCALE
-                scale * STORM_PUSH_SPEED shouldBe (3f plusOrMinus 0.0001f)
-            }
+        it("opts the Arigock ball in to the storm at 3 tiles per second") {
+            val ball = ArigockBall(servicesWithAtlas())
+            ball.init()
+            val scale = ball.getComponent(PushComponent::class)!!.scale(PushKind.STORM)
+            scale shouldBe STORM_SHOT_PUSH_SCALE
+            scale * STORM_PUSH_SPEED shouldBe (3f plusOrMinus 0.0001f)
+        }
+
+        it("blows a needle with the full wind") {
+            val needle = Needle(servicesWithAtlas())
+            needle.init()
+            val scale = needle.getComponent(PushComponent::class)!!.scale(PushKind.STORM)
+            scale * STORM_PUSH_SPEED shouldBe (STORM_PUSH_SPEED plusOrMinus 0.0001f)
         }
 
         it("blows a death bomb with the full wind") {

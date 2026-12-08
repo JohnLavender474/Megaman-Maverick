@@ -25,7 +25,6 @@ import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.weather.STORM_SHOT_PUSH_SCALE
 import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
 import com.megaman.maverick.game.world.contacts.MegaContactFilter
 import com.megaman.maverick.game.world.contacts.megaContactRules
@@ -171,24 +170,18 @@ class NeedleTest : DescribeSpec({
 
     describe("the storm push scale") {
 
-        it("takes the scale of the spawn key, and the shot scale again at a later spawn of the pooled needle with no key") {
-            val needle = MegaEntityFactory.fetch(Needle::class)!!
-            needle.spawn(
-                props(
-                    ConstKeys.POSITION pairTo Vector2(0f, 0f),
-                    ConstKeys.IMPULSE pairTo Vector2(SPEED, 0f),
-                    Needle.STORM_PUSH_SCALE_KEY pairTo 1f
-                )
-            ) shouldBe true
+        it("is 1 at each spawn, also for a pooled needle whose last flight ended at 0") {
+            val needle = shoot(0f)
             step()
             needle.getComponent(PushComponent::class)!!.scale(PushKind.STORM) shouldBe 1f
 
+            needle.getComponent(PushComponent::class)!!.setScale(PushKind.STORM, 0f)
             needle.destroy()
             step()
             val again = shoot(0f)
             again shouldBeSameInstanceAs needle
             step()
-            again.getComponent(PushComponent::class)!!.scale(PushKind.STORM) shouldBe STORM_SHOT_PUSH_SCALE
+            again.getComponent(PushComponent::class)!!.scale(PushKind.STORM) shouldBe 1f
         }
     }
 })
