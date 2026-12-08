@@ -612,7 +612,7 @@ internal fun fireReactorShot(megaman: Megaman, state: WeaponState, stat: MegaCha
 
     megaman.requestToPlaySound(SoundAsset.MEGA_BUSTER_BULLET_SHOT_SOUND, loop = false)
 
-    val shot = MegaEntityFactory.fetch(ReactorManProjectile::class)!!
+    val shot = MegaEntityFactory.fetch(ReactorShot::class)!!
     shot.spawn(props)
     state.addSpawned(MegaChargeStatus.NOT_CHARGED, shot)
 }

@@ -79,7 +79,7 @@ import com.megaman.maverick.game.entities.projectiles.MoonScythe
 import com.megaman.maverick.game.entities.projectiles.Needle
 import com.megaman.maverick.game.entities.projectiles.PreciousGem
 import com.megaman.maverick.game.entities.projectiles.ProtoBuster
-import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
+import com.megaman.maverick.game.entities.projectiles.ReactorShot
 import com.megaman.maverick.game.entities.projectiles.SlashWave
 import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.events.EventType
@@ -247,7 +247,7 @@ class DesertMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntit
                 if (it.fullyCharged) 4 else 2
             },
             MoonScythe::class pairTo dmgNeg(8),
-            ReactorManProjectile::class pairTo dmgNeg(6),
+            ReactorShot::class pairTo dmgNeg(6),
             SmallIceCube::class pairTo dmgNeg(2),
             MagmaWave::class pairTo dmgNeg(2),
             Fireball::class pairTo dmgNeg(2),

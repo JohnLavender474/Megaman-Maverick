@@ -59,8 +59,8 @@ class StandardDamageNegotiator(val overrides: ObjectMap<KClass<out IDamagerEntit
                 return@damage ceil(0.5f * it.getDissipation()).toInt()
             },
             GreenPelletBlast::class pairTo dmgNeg(3),
-            ReactorManProjectile::class pairTo dmgNeg {
-                it as ReactorManProjectile
+            ReactorShot::class pairTo dmgNeg {
+                it as ReactorShot
                 if (it.big) 15 else 5
             },
             ReactorExplosion::class pairTo dmgNeg(8)
@@ -103,8 +103,8 @@ class StandardDamageNegotiator(val overrides: ObjectMap<KClass<out IDamagerEntit
                 return@damage it.getDissipation()
             },
             GreenPelletBlast::class pairTo dmgNeg(10),
-            ReactorManProjectile::class pairTo dmgNeg {
-                it as ReactorManProjectile
+            ReactorShot::class pairTo dmgNeg {
+                it as ReactorShot
                 if (it.big) 20 else 10
             },
             ReactorExplosion::class pairTo dmgNeg(15)
@@ -147,8 +147,8 @@ class StandardDamageNegotiator(val overrides: ObjectMap<KClass<out IDamagerEntit
                 return@damage 3 * it.getDissipation()
             },
             GreenPelletBlast::class pairTo dmgNeg(ConstVals.MAX_HEALTH),
-            ReactorManProjectile::class pairTo dmgNeg {
-                it as ReactorManProjectile
+            ReactorShot::class pairTo dmgNeg {
+                it as ReactorShot
                 if (it.big) ConstVals.MAX_HEALTH else 20
             },
             ReactorExplosion::class pairTo dmgNeg(25)
