@@ -135,6 +135,9 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         private const val GAP_MIN_PROGRESS = 1.5f
         private const val STEP_MIN_RISE = 0.5f
         private const val PLATFORM_MIN_RISE = 1f
+        private const val LANDING_MAX_OVERHANG = 0.1f
+        private const val LANDING_FLOOR_TOLERANCE = 0.1f
+        private const val LANDING_EDGE_TOLERANCE = 0.01f
 
         private const val DODGE_RANGE = 4f
         private const val DODGE_CHANCE_DENOMINATOR = 3
@@ -243,6 +246,8 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     private val planStart = GameRectangle()
     private val localLanding = GameRectangle()
     private val localTarget = GameRectangle()
+    private val localFoot = GameRectangle()
+    private val worldFoot = GameRectangle()
     private val worldBounds = GameRectangle()
     private val helmetBounds = GameRectangle()
     private val playerBounds = GameRectangle()
@@ -251,20 +256,24 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
     private val gapGoal: (GameRectangle) -> Boolean = { landing ->
         GravityFrame.toLocal(direction, landing, localLanding)
-        (localLanding.getX() - planStart.getX()) * facing.value >= GAP_MIN_PROGRESS * ConstVals.PPM
+        (localLanding.getX() - planStart.getX()) * facing.value >= GAP_MIN_PROGRESS * ConstVals.PPM &&
+            landsOnBothFeet(localLanding)
     }
     private val stepGoal: (GameRectangle) -> Boolean = { landing ->
         GravityFrame.toLocal(direction, landing, localLanding)
         localLanding.getY() - planStart.getY() >= STEP_MIN_RISE * ConstVals.PPM &&
-            (localLanding.getX() - planStart.getX()) * facing.value > 0f
+            (localLanding.getX() - planStart.getX()) * facing.value > 0f && landsOnBothFeet(localLanding)
     }
     private val platformGoal: (GameRectangle) -> Boolean = { landing ->
         GravityFrame.toLocal(direction, landing, localLanding)
         localLanding.getY() - planStart.getY() >= PLATFORM_MIN_RISE * ConstVals.PPM &&
             abs(centerX(localLanding) - centerX(localTarget)) <
-            abs(centerX(planStart) - centerX(localTarget))
+            abs(centerX(planStart) - centerX(localTarget)) && landsOnBothFeet(localLanding)
     }
-    private val hopGoal: (GameRectangle) -> Boolean = { true }
+    private val hopGoal: (GameRectangle) -> Boolean = { landing ->
+        GravityFrame.toLocal(direction, landing, localLanding)
+        landsOnBothFeet(localLanding)
+    }
 
     private val judgedShots = ObjectSet<MegaGameEntity>()
     private val shotsToForget = Array<MegaGameEntity>()
@@ -1046,6 +1055,20 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         GravityFrame.toLocal(direction, target, localTarget)
         GravityFrame.toLocal(direction, body.getBounds(worldBounds), planStart)
         facing = if (centerX(localTarget) > centerX(planStart)) Facing.RIGHT else Facing.LEFT
+    }
+
+    private fun landsOnBothFeet(landing: GameRectangle): Boolean {
+        val overhang = LANDING_MAX_OVERHANG * ConstVals.PPM
+        val edge = LANDING_EDGE_TOLERANCE * ConstVals.PPM
+        return footOnGround(landing.getX() + edge, landing.getY(), overhang - edge) &&
+            footOnGround(landing.getMaxX() - overhang, landing.getY(), overhang - edge)
+    }
+
+    private fun footOnGround(localX: Float, localFootY: Float, width: Float): Boolean {
+        val floorTolerance = LANDING_FLOOR_TOLERANCE * ConstVals.PPM
+        localFoot.set(localX, localFootY - floorTolerance, width, 2f * floorTolerance)
+        val surface = groundProbe.findGroundSurface(GravityFrame.toWorld(direction, localFoot, worldFoot), direction)
+        return surface != GroundProbe.NO_GROUND
     }
 
     private fun centerX(rect: GameRectangle) = rect.getX() + rect.getWidth() / 2f
