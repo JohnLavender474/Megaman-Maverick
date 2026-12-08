@@ -4,7 +4,6 @@ import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.TextureRegion
-import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.viewport.FitViewport
 import com.badlogic.gdx.utils.viewport.Viewport
@@ -13,6 +12,7 @@ import com.maverick.game.engine.camera.CameraRotation
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.extensions.objectSetOf
+import com.maverick.game.engine.common.extensions.roundXYToWholeUnits
 import com.maverick.game.engine.common.interfaces.Resettable
 import com.maverick.game.engine.common.interfaces.Updatable
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
@@ -144,10 +144,7 @@ open class Background(
             position.x += cameraDrawOffset.x * parallaxX
             position.y += cameraDrawOffset.y * parallaxY
         }
-        if (game.isPixelPerfect()) {
-            position.x = MathUtils.round(position.x).toFloat()
-            position.y = MathUtils.round(position.y).toFloat()
-        }
+        if (game.isPixelPerfect()) position.roundXYToWholeUnits()
 
         viewport.apply()
         drawer.projectionMatrix = viewport.camera.combined

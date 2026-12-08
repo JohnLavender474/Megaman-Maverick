@@ -9,7 +9,6 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.maps.tiled.TiledMap
-import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Rectangle
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.math.Vector3
@@ -27,6 +26,7 @@ import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Position
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.objectSetOf
+import com.maverick.game.engine.common.extensions.roundXYToWholeUnits
 import com.maverick.game.engine.common.interfaces.Initializable
 import com.maverick.game.engine.common.interfaces.Resettable
 import com.maverick.game.engine.common.objects.InsertionOrderPriorityQueue
@@ -949,10 +949,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         val cameraY = gameCamera.position.y
         gameCamera.position.x += cameraOffset.x
         gameCamera.position.y += cameraOffset.y
-        if (game.isPixelPerfect()) {
-            gameCamera.position.x = MathUtils.round(gameCamera.position.x).toFloat()
-            gameCamera.position.y = MathUtils.round(gameCamera.position.y).toFloat()
-        }
+        if (game.isPixelPerfect()) gameCamera.position.roundXYToWholeUnits()
         game.viewports.get(ConstKeys.GAME).apply()
         drawer.projectionMatrix = gameCamera.combined
 

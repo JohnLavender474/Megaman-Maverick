@@ -30,7 +30,8 @@ class ScrollingStars(
         const val ROWS = 8
         const val COLS = 8
         const val WIDTH = 16f
-        const val DUR = WIDTH * ConstVals.PPM / 60f
+        const val PIXELS_PER_SECOND = 60f
+        const val DUR = WIDTH * ConstVals.PPM / PIXELS_PER_SECOND
         const val HEIGHT = 14f
     }
 }

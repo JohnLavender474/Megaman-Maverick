@@ -10,6 +10,7 @@ import com.maverick.game.engine.world.IDrawOffsets
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
+import com.maverick.game.engine.world.body.IBody
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
@@ -87,7 +88,7 @@ class SpriteDrawOffsetTest : DescribeSpec({
         }
 
         val offsets = object : IDrawOffsets {
-            override fun getDrawOffset(body: com.maverick.game.engine.world.body.IBody, out: Vector2) = out.set(1f, 2f)
+            override fun getDrawOffset(body: IBody, out: Vector2) = out.set(1f, 2f)
         }
 
         it("gives each sprite the offset of the entity's body") {
@@ -113,11 +114,11 @@ class SpriteDrawOffsetTest : DescribeSpec({
         val ownBody = Body(BodyType.DYNAMIC)
         val parentBody = Body(BodyType.DYNAMIC)
         val offsets = object : IDrawOffsets {
-            override fun getDrawOffset(body: com.maverick.game.engine.world.body.IBody, out: Vector2) =
+            override fun getDrawOffset(body: IBody, out: Vector2) =
                 if (body === parentBody) out.set(5f, -3f) else out.set(1f, 2f)
         }
 
-        fun collect(withBody: Boolean, link: (() -> com.maverick.game.engine.world.body.IBody?)?): GameSprite {
+        fun collect(withBody: Boolean, link: (() -> IBody?)?): GameSprite {
             val gameSprite = GameSprite()
             val entity = MockGameEntity()
             entity.addComponent(
@@ -175,8 +176,7 @@ class SpriteDrawOffsetTest : DescribeSpec({
 
     describe("SpritesSystem draw on whole units") {
         val offsets = object : IDrawOffsets {
-            override fun getDrawOffset(body: com.maverick.game.engine.world.body.IBody, out: Vector2) =
-                out.set(1.5f, 2f)
+            override fun getDrawOffset(body: IBody, out: Vector2) = out.set(1.5f, 2f)
         }
 
         fun spawn(onWholeUnits: () -> Boolean): Pair<GameEngine, GameSprite> {
