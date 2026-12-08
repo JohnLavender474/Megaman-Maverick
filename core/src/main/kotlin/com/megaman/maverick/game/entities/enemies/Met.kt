@@ -898,7 +898,6 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         requestState(if (planCrouchedJumpAgain()) MetState.JUMPING else MetState.RUNNING)
     }
 
-    /** Plans toward the player: only a helmeted Met crouches, and a helmeted Met jumps only toward the player. */
     private fun planCrouchedJumpAgain(): Boolean {
         val target = targetPlayer.body.getBounds(playerBounds)
         return if (crouchedForStepJump) planJump(STEP_JUMPS, stepGoal, target) else tryJumpUpTo(target)
