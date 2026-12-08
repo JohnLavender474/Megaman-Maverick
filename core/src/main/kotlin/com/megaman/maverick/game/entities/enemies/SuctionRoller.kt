@@ -59,7 +59,6 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         )
         private const val VEL_X = 2.5f
         private const val VEL_Y = 2.5f
-        private const val LAND_LATCH_DUR = 0.3f
 
         private val regions = ObjectMap<String, TextureRegion>()
         private val animDefs = objectMapOf(
@@ -105,7 +104,9 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
     private var flipFacing = Facing.LEFT
 
     private var dropping = false
-    private val landTimer = Timer(LAND_LATCH_DUR)
+
+    /** The world step of the last turn: a FEET_ON_GROUND sense from that step or before is from the old frame. */
+    private var turnStep = Body.NO_STEP
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -132,7 +133,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         wasOnWall = false
 
         flipTimer.setToEnd(allowJustFinished = false)
-        landTimer.setToEnd(allowJustFinished = false)
+        turnStep = Body.NO_STEP
         dropping = false
 
         frozen = false
@@ -157,11 +158,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
             flipTimer.update(delta)
             if (flipTimer.isJustFinished()) turnToGravity()
 
-            landTimer.update(delta)
-            if (dropping && body.isSensing(BodySense.FEET_ON_GROUND)) {
-                dropping = false
-                landTimer.reset()
-            }
+            if (dropping && body.stepSerial != turnStep && body.isSensing(BodySense.FEET_ON_GROUND)) dropping = false
 
             wasOnWall = onWall
             onWall = !dropping && FacingUtils.isFacingBlock(this)
@@ -175,7 +172,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
 
     private fun isOnSurface() = !dropping && (body.isSensing(BodySense.FEET_ON_GROUND) || onWall || wasOnWall)
 
-    private fun isLatched() = !flipTimer.isFinished() || !landTimer.isFinished()
+    private fun isLatched() = !flipTimer.isFinished()
 
     private fun facingAfterTurn() = if (gravityDirection == body.direction.getOpposite()) facing.opposite() else facing
 
@@ -194,6 +191,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         body.direction = gravityDirection
         body.physics.velocity.setZero()
         dropping = true
+        turnStep = body.stepSerial
         onWall = false
         wasOnWall = false
     }
@@ -335,7 +333,6 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
                 else -> {
                     if (wasOnWall) translateAwayFromFloor(ConstVals.PPM / 10f)
                     setVelocityAlongFloor(VEL_X * ConstVals.PPM * facing.value)
-                    if (body.isSensing(BodySense.FEET_ON_GROUND)) setVelocityAwayFromFloor(0f)
                 }
             }
         }
