@@ -68,6 +68,7 @@ class MetBlownAwayTest : DescribeSpec({
     fun blownMet(): Met {
         val met = rig.met(10f, 1f, Met.RUNNING_ALLOWED to false)
         framesUntil(5f) { met.key() == "Spin" }
+        frame()
         return met
     }
 
