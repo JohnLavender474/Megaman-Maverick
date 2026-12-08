@@ -25,12 +25,16 @@ import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.weather.STORM_SHOT_PUSH_SCALE
 import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
 import com.megaman.maverick.game.world.contacts.MegaContactFilter
 import com.megaman.maverick.game.world.contacts.megaContactRules
+import com.megaman.maverick.game.world.push.PushComponent
+import com.megaman.maverick.game.world.push.PushKind
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeSameInstanceAs
 import io.mockk.clearAllMocks
 import io.mockk.every
 import io.mockk.mockk
@@ -162,6 +166,29 @@ class NeedleTest : DescribeSpec({
             val velocity = needle.body.physics.velocity
             velocity.len() shouldBe (SPEED plusOrMinus 0.01f)
             velocity.angleDeg() shouldBe (37f plusOrMinus 0.01f)
+        }
+    }
+
+    describe("the storm push scale") {
+
+        it("takes the scale of the spawn key, and the shot scale again at a later spawn of the pooled needle with no key") {
+            val needle = MegaEntityFactory.fetch(Needle::class)!!
+            needle.spawn(
+                props(
+                    ConstKeys.POSITION pairTo Vector2(0f, 0f),
+                    ConstKeys.IMPULSE pairTo Vector2(SPEED, 0f),
+                    Needle.STORM_PUSH_SCALE_KEY pairTo 1f
+                )
+            ) shouldBe true
+            step()
+            needle.getComponent(PushComponent::class)!!.scale(PushKind.STORM) shouldBe 1f
+
+            needle.destroy()
+            step()
+            val again = shoot(0f)
+            again shouldBeSameInstanceAs needle
+            step()
+            again.getComponent(PushComponent::class)!!.scale(PushKind.STORM) shouldBe STORM_SHOT_PUSH_SCALE
         }
     }
 })

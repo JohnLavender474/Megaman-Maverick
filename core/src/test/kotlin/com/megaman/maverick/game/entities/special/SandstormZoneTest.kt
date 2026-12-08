@@ -435,6 +435,54 @@ class SandstormZoneTest : DescribeSpec({
         }
     }
 
+    describe("the push at a bounds, as a query") {
+
+        fun tileBounds(x: Float) = GameRectangle(x * PPM, PPM, PPM, 1.5f * PPM)
+
+        it("is the full push in a gust, the same as the push that a body there gets") {
+            val zone = zone(offset = GUST_START + 0.3f)
+            val drifter = drifter(10f)
+            step(0.1f)
+
+            val bodyPush = drifter.getComponent(PushComponent::class)!!.pushVelocityX(PushKind.STORM)
+            zone.pushVelocityXAt(drifter.body.getBounds(GameRectangle())) shouldBe (bodyPush plusOrMinus 0.0001f)
+            zone.pushVelocityXAt(tileBounds(10f)) shouldBe (-5.5f * PPM plusOrMinus 0.01f * PPM)
+        }
+
+        it("is half the push in the telegraph") {
+            val zone = zone(offset = CALM)
+            step(0.5f)
+
+            zone.pushVelocityXAt(tileBounds(10f)) shouldBe (-2.75f * PPM plusOrMinus 0.01f * PPM)
+        }
+
+        it("is none in calm") {
+            val zone = zone(offset = 1f)
+            step(0.1f)
+
+            zone.pushVelocityXAt(tileBounds(10f)) shouldBe 0f
+        }
+
+        it("is none in a lee and for a bounds whose center is outside the zone") {
+            useMap(tiledMap(mapLayer(ConstKeys.BLOCKS, tileRect(12f, 1f, 1f, 2f))))
+            val zone = zone(offset = GUST_START + 0.3f)
+            step(0.1f)
+
+            zone.pushVelocityXAt(tileBounds(10f)) shouldBe (0f plusOrMinus 0.0001f)
+            zone.pushVelocityXAt(tileBounds(25f)) shouldBe (0f plusOrMinus 0.0001f)
+        }
+
+        it("is found through the zone that contains the center of the bounds, and none outside every zone") {
+            val zone = zone(offset = GUST_START + 0.3f)
+            step(0.1f)
+
+            SandstormZone.containing(Vector2(10f * PPM, PPM)) shouldBeSameInstanceAs zone
+            SandstormZone.containing(Vector2(25f * PPM, PPM)) shouldBe null
+            SandstormZone.pushVelocityXInAnyZone(tileBounds(10f)) shouldBe (-5.5f * PPM plusOrMinus 0.01f * PPM)
+            SandstormZone.pushVelocityXInAnyZone(tileBounds(25f)) shouldBe 0f
+        }
+    }
+
     describe("the rooms") {
 
         fun phases(recorder: PhaseRecorder) = recorder.events.map { it.getProperty(ConstKeys.PHASE) }

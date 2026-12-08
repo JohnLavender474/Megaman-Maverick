@@ -14,6 +14,7 @@ import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.ints.shouldBeGreaterThan as intShouldBeGreaterThan
+import io.kotest.matchers.ints.shouldBeInRange
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
@@ -212,6 +213,21 @@ class MetHelmetTest : DescribeSpec({
             angles.size intShouldBeGreaterThan 2
             rig.tick()
             helmet.sprite().rotation shouldBe 0f
+        }
+
+        it("turns a shot-launched helmet one 45-degree step per 0.05 s") {
+            val met = rig.met(0f, 1f)
+            val helmet = launch(met, full = true)
+            var rotation = helmet.sprite().rotation
+            var steps = 0
+            repeat(30) {
+                rig.tick()
+                helmet.status shouldBe MetHelmet.HelmetStatus.FLYING
+                val next = helmet.sprite().rotation
+                if (next != rotation) steps++
+                rotation = next
+            }
+            withClue("steps in 0.5 s") { steps shouldBeInRange 9..11 }
         }
 
         it("draws a seated helmet upright") {
