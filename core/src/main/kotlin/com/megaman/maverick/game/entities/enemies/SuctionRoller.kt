@@ -88,7 +88,15 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         private const val STARE_ARRIVE_DIST = 0.1f
         private const val STARE_LEASH_SLACK = 1.5f
         private const val WALK_LIFT_FRAME = 2
-        private const val WALK_GROUNDED_FRAMES = 2
+        private const val PLANT_SWING_DUR = 0.05f
+        private const val PLANT_DROP_DUR = 0.05f
+        private const val PLANT_SLAM_DUR = 0.1f
+        private const val PLANT_REBOUND_DUR = 0.1f
+        private val PLANT_KEYS = arrayOf(
+            "plant_cup_back",
+            "plant_cup_top",
+            "plant_cup_front"
+        )
         private const val STARE_EYE_OPEN_DUR = 1.4f
         private const val STARE_SQUINT_DUR = 0.05f
         private const val STARE_SHUT_DUR = 0.1f
@@ -190,9 +198,11 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
     private val stareTimer = Timer(STARE_MIN_DUR)
     private var stareSettled = false
     private var stareLeash = 0f
-    private var stareFinishing = false
+
+    /** Cleared by the key-change listener when the animator leaves the plant (end, freeze, latch, roll). */
+    private var plantKey: String? = null
     private var animKey: String? = null
-    private lateinit var walkAnimation: IAnimation
+    private lateinit var animations: ObjectMap<String, IAnimation>
     private var stareEyeClock = 0f
     private var stareLook = 2
 
@@ -204,6 +214,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
             val walk = regions["walk"]
             regions.put("latch", TextureRegion(walk, 0, 0, walk.regionWidth / WALK_FRAMES, walk.regionHeight))
             STARE_BLINK_KEYS.forEach { key -> regions.put(key, atlas.findRegion("$TAG/$key")) }
+            PLANT_KEYS.forEach { key -> regions.put(key, atlas.findRegion("$TAG/$key")) }
             val stare = atlas.findRegion("$TAG/stare")
             val lookWidth = stare.regionWidth / STARE_LOOKS
             for (look in 0 until STARE_LOOKS) regions.put(
@@ -250,7 +261,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         realNode = NO_NODE
         visitedCount = 0
         stareSettled = false
-        stareFinishing = false
+        plantKey = null
 
         frozen = false
     }
@@ -466,7 +477,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
     private fun enterStare() {
         state = SurfaceState.STARE
         stareSettled = false
-        stareFinishing = false
+        plantKey = null
         stareEyeClock = 0f
         stareTimer.reset()
         unreachablePending = false
@@ -478,7 +489,6 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
     private fun leaveStare() {
         state = SurfaceState.WALK
         stareSettled = false
-        stareFinishing = false
         resetReachability()
         resetProgress()
     }
@@ -495,10 +505,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         val spotY = reach.anchorCenterY(target) * ppm
         val center = body.getCenter()
         val offset = (spotX - center.x) * along.unitX() + (spotY - center.y) * along.unitY()
-        if (stareSettled && abs(offset) > stareLeash) {
-            stareSettled = false
-            stareFinishing = false
-        }
+        if (stareSettled && plantKey == null && abs(offset) > stareLeash) stareSettled = false
         if (!stareSettled) {
             if (abs(offset) < STARE_ARRIVE_DIST * ppm) {
                 settleStare(offset)
@@ -507,14 +514,20 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
                 if (FacingUtils.isFacingBlock(this) || stareStopsAtEdge(delta)) settleStare(offset)
             }
         }
-        if (stareFinishing && walkAnimation.getIndex() < WALK_GROUNDED_FRAMES) stareFinishing = false
-        if (stareSettled) facePlayer()
+        if (stareSettled && plantKey == null) facePlayer()
     }
 
     private fun settleStare(offset: Float) {
         stareSettled = true
         stareLeash = abs(offset) + STARE_LEASH_SLACK * ConstVals.PPM
-        stareFinishing = animKey == "walk" && walkAnimation.getIndex() >= WALK_GROUNDED_FRAMES
+        val walkIndex = animations["walk"].getIndex()
+        plantKey =
+            if (animKey == "walk" && walkIndex >= WALK_LIFT_FRAME) PLANT_KEYS[walkIndex - WALK_LIFT_FRAME] else null
+    }
+
+    private fun settledStareKey(): String {
+        val plant = plantKey
+        return if (plant != null && !animations[plant].isFinished()) plant else stareKey()
     }
 
     private fun updateStareEyes(delta: Float) {
@@ -1061,28 +1074,43 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
                     when {
                         frozen -> "frozen"
                         state == SurfaceState.LATCH -> "latch"
-                        state == SurfaceState.STARE && stareSettled && !stareFinishing -> stareKey()
+                        state == SurfaceState.STARE && stareSettled -> settledStareKey()
                         else -> "walk"
                     }
                 }
                 .setOnChangeKeyListener { _, oldKey, nextKey ->
                     animKey = nextKey
-                    if (nextKey == "walk" && (oldKey in STARE_LOOK_KEYS || oldKey in STARE_BLINK_KEYS))
-                        walkAnimation.setIndex(WALK_LIFT_FRAME)
+                    if (oldKey == plantKey) plantKey = null
+                    val fromStill = oldKey in STARE_LOOK_KEYS || oldKey in STARE_BLINK_KEYS || oldKey in PLANT_KEYS
+                    if (nextKey == "walk" && fromStill) animations["walk"].setIndex(WALK_LIFT_FRAME)
                 }
-                .applyToAnimations { animations ->
-                    AnimationUtils.loadAnimationDefs(animDefs, animations, regions)
-                    walkAnimation = animations["walk"]
-                    animations.put("latch", Animation(regions["latch"]))
-                    STARE_LOOK_KEYS.forEach { key -> animations.put(key, Animation(regions[key])) }
+                .applyToAnimations { map ->
+                    animations = map
+                    AnimationUtils.loadAnimationDefs(animDefs, map, regions)
+                    map.put("latch", Animation(regions["latch"]))
+                    STARE_LOOK_KEYS.forEach { key -> map.put(key, Animation(regions[key])) }
                     STARE_BLINK_KEYS.forEach { key ->
-                        animations.put(
+                        map.put(
                             key,
                             Animation(
                                 region = regions[key],
                                 rows = 1,
                                 columns = 2,
                                 durations = gdxArrayOf(STARE_SQUINT_DUR, STARE_SHUT_DUR),
+                                loop = false
+                            )
+                        )
+                    }
+                    PLANT_KEYS.forEach { key ->
+                        val durations = gdxArrayOf(PLANT_DROP_DUR, PLANT_SLAM_DUR, PLANT_REBOUND_DUR)
+                        if (key == "plant_cup_top") durations.insert(0, PLANT_SWING_DUR)
+                        map.put(
+                            key,
+                            Animation(
+                                region = regions[key],
+                                rows = 1,
+                                columns = durations.size,
+                                durations = durations,
                                 loop = false
                             )
                         )
