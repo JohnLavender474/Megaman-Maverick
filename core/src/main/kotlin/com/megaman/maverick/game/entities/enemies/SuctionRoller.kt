@@ -683,7 +683,10 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
             ceilingStandable = surface != GroundProbe.NO_GROUND
         )
         when (ceilingChoice) {
-            SuctionRollerCeiling.PRESS -> if (unreachableConfirmed) releaseSurface()
+            SuctionRollerCeiling.PRESS -> if (unreachableConfirmed) {
+                releaseSurface()
+                wallsIgnored = true
+            }
             SuctionRollerCeiling.TURN -> turnOntoCeiling(surface)
             SuctionRollerCeiling.RELEASE -> releaseSurface()
         }
