@@ -92,6 +92,10 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         private const val STARE_LOOKS = 5
         private const val STARE_LOOK_UP_DEG = 67.5f
         private const val STARE_LOOK_SLANT_DEG = 22.5f
+        private val STARE_BLINK_KEYS = arrayOf(
+            "stare_blink",
+            "stare_blink_flat"
+        )
         private val STARE_LOOK_KEYS = arrayOf(
             "stare_up",
             "stare_up_forward",
@@ -191,7 +195,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
             animDefs.keys().forEach { key -> regions.put(key, atlas.findRegion("$TAG/$key")) }
             val walk = regions["walk"]
             regions.put("latch", TextureRegion(walk, 0, 0, walk.regionWidth / WALK_FRAMES, walk.regionHeight))
-            regions.put("stare_blink", atlas.findRegion("$TAG/stare_blink"))
+            STARE_BLINK_KEYS.forEach { key -> regions.put(key, atlas.findRegion("$TAG/$key")) }
             val stare = atlas.findRegion("$TAG/stare")
             val lookWidth = stare.regionWidth / STARE_LOOKS
             for (look in 0 until STARE_LOOKS) regions.put(
@@ -517,7 +521,11 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         }
     }
 
-    private fun stareKey() = if (stareEyeClock >= STARE_EYE_OPEN_DUR) "stare_blink" else STARE_LOOK_KEYS[stareLook]
+    private fun stareKey() = when {
+        stareEyeClock < STARE_EYE_OPEN_DUR -> STARE_LOOK_KEYS[stareLook]
+        stareLook == 0 || stareLook == STARE_LOOKS - 1 -> "stare_blink_flat"
+        else -> "stare_blink"
+    }
 
     private fun stareStopsAtEdge(delta: Float): Boolean {
         travel = travelAxis()
@@ -1045,16 +1053,18 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
                     AnimationUtils.loadAnimationDefs(animDefs, animations, regions)
                     animations.put("latch", Animation(regions["latch"]))
                     STARE_LOOK_KEYS.forEach { key -> animations.put(key, Animation(regions[key])) }
-                    animations.put(
-                        "stare_blink",
-                        Animation(
-                            region = regions["stare_blink"],
-                            rows = 1,
-                            columns = 2,
-                            durations = gdxArrayOf(STARE_SQUINT_DUR, STARE_SHUT_DUR),
-                            loop = false
+                    STARE_BLINK_KEYS.forEach { key ->
+                        animations.put(
+                            key,
+                            Animation(
+                                region = regions[key],
+                                rows = 1,
+                                columns = 2,
+                                durations = gdxArrayOf(STARE_SQUINT_DUR, STARE_SHUT_DUR),
+                                loop = false
+                            )
                         )
-                    )
+                    }
                 }
                 .build()
         )

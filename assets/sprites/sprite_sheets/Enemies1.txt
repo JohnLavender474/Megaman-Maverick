@@ -2705,30 +2705,37 @@ SuctionRoller/stare_blink
   orig: 64, 32
   offset: 0, 0
   index: -1
-SuctionRoller/walk
+SuctionRoller/stare_blink_flat
   rotate: false
   xy: 458, 308
+  size: 64, 32
+  orig: 64, 32
+  offset: 0, 0
+  index: -1
+SuctionRoller/walk
+  rotate: false
+  xy: 524, 308
   size: 160, 32
   orig: 160, 32
   offset: 0, 0
   index: -1
 SuicideBummer/Jump
   rotate: false
-  xy: 620, 308
+  xy: 686, 308
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 SuicideBummer/Run
   rotate: false
-  xy: 686, 308
+  xy: 752, 308
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: -1
 SwimmingMet/LayDown
   rotate: false
-  xy: 816, 308
+  xy: 882, 308
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
