@@ -30,6 +30,7 @@ import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.drawables.sprites.setPosition
 import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.entities.body
+import com.maverick.game.engine.entities.isAnyBehaviorActive
 import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
@@ -41,6 +42,7 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
 import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.IFreezableEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
@@ -348,7 +350,8 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
             }
             reach.updatePlayer(
                 index = index,
-                grounded = player.body.isSensing(BodySense.FEET_ON_GROUND),
+                grounded = player.body.isSensing(BodySense.FEET_ON_GROUND) ||
+                    player.isAnyBehaviorActive(BehaviorType.WALL_SLIDING, BehaviorType.CLIMBING),
                 playerBounds = player.body.getBounds(playerBounds)
             )
         }
