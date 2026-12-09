@@ -559,33 +559,7 @@
     <property name="hard_mode_only" type="bool" value="true"/>
    </properties>
   </object>
-  <object id="338" name="DrillTankXT" x="29680" y="480" width="32" height="32">
-   <properties>
-    <property name="spawn_blink" type="float" value="1"/>
-   </properties>
-  </object>
   <object id="339" name="SuctionRoller" x="29832" y="496" width="16" height="16">
-   <properties>
-    <property name="spawn_blink" type="float" value="1"/>
-   </properties>
-  </object>
-  <object id="340" name="SniperJoe" x="29672" y="144" width="16" height="16">
-   <properties>
-    <property name="spawn_blink" type="float" value="1"/>
-   </properties>
-  </object>
-  <object id="341" name="SniperJoe" x="29704" y="144" width="16" height="16">
-   <properties>
-    <property name="spawn_blink" type="float" value="1"/>
-   </properties>
-  </object>
-  <object id="342" name="PetitDevil" x="29680" y="192" width="32" height="32">
-   <properties>
-    <property name="delay" type="float" value="1"/>
-    <property name="spawn_blink" type="float" value="1"/>
-   </properties>
-  </object>
-  <object id="343" name="LampeonBandito" x="29512" y="304" width="16" height="16">
    <properties>
     <property name="spawn_blink" type="float" value="1"/>
    </properties>
