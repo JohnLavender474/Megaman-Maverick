@@ -42,11 +42,11 @@ class StormShotCarryTest : DescribeSpec({
             scale * STORM_PUSH_SPEED shouldBe (STORM_PUSH_SPEED plusOrMinus 0.0001f)
         }
 
-        it("blows a death bomb with the full wind") {
+        it("blows a death bomb with twice the full wind") {
             val bomb = DeathBomb(servicesWithAtlas())
             bomb.init()
             val scale = bomb.getComponent(PushComponent::class)!!.scale(PushKind.STORM)
-            scale * STORM_PUSH_SPEED shouldBe (STORM_PUSH_SPEED plusOrMinus 0.0001f)
+            scale * STORM_PUSH_SPEED shouldBe (2f * STORM_PUSH_SPEED plusOrMinus 0.0001f)
         }
 
         it("does not opt a player shot in") {

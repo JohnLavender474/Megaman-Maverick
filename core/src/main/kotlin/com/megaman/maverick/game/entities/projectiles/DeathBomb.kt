@@ -27,6 +27,7 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
+import com.megaman.maverick.game.entities.special.SandstormZone
 import com.megaman.maverick.game.world.body.*
 import com.megaman.maverick.game.world.push.PushComponent
 import com.megaman.maverick.game.world.push.PushKind
@@ -36,7 +37,8 @@ class DeathBomb(services: MegaServices) : AbstractProjectile(services) {
     companion object {
         const val TAG = "DeathBomb"
         private const val GRAVITY = -22.5f
-        private const val STORM_PUSH_SCALE = 1f
+        private const val GUST_GRAVITY = -11.25f
+        private const val STORM_PUSH_SCALE = 2f
         private var region: TextureRegion? = null
     }
 
@@ -74,7 +76,10 @@ class DeathBomb(services: MegaServices) : AbstractProjectile(services) {
         body.setSize(ConstVals.PPM.toFloat())
         body.physics.applyFrictionX = false
         body.physics.applyFrictionY = false
-        body.physics.gravity.y = GRAVITY * ConstVals.PPM
+        body.preProcess.put(ConstKeys.DEFAULT) {
+            val inGust = SandstormZone.pushVelocityXInAnyZone(body.getBounds()) != 0f
+            body.physics.gravity.y = (if (inGust) GUST_GRAVITY else GRAVITY) * ConstVals.PPM
+        }
 
         val debugShapes = Array<() -> IDrawableShape?>()
         debugShapes.add { body.getBounds() }
