@@ -73,6 +73,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         private const val PROBE_INSET = 0.01f
         private const val HEAD_PROBE_INSET = 0.1f
         private const val WALL_PROBE_REACH = 0.07f
+        private const val WALL_SETTLE_DEPTH = 0.1f
         internal const val SIDE_SENSOR_BELOW_CENTER = 0.25f
         internal const val SIDE_SENSOR_ABOVE_CENTER = 0.75f
         private const val STALL_DUR = 0.25f
@@ -296,6 +297,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
             previous == SurfaceState.HOP && !hopTimer.isFinished() -> SurfaceState.HOP
             else -> SurfaceState.FALL
         }
+        if (previous != SurfaceState.CLIMB && state == SurfaceState.CLIMB) settleAgainstWall()
         if (previous == SurfaceState.CLIMB && state == SurfaceState.HOP) {
             hopLiftPending = true
             hopTimer.reset()
@@ -608,6 +610,35 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         resetProgress()
     }
 
+    private fun settleAgainstWall() {
+        travel = travelAxis()
+        val ppm = ConstVals.PPM.toFloat()
+        body.getBounds(bodyBounds)
+        val front = bodyBounds.maxToward(travel)
+        val center = bodyBounds.maxToward(body.direction) - 0.5f * ppm
+        val wallFrame = travel.getOpposite()
+        val face = groundProbe.findGroundSurface(
+            area = setProbeArea(
+                travelMin = front - WALL_SETTLE_DEPTH * ppm,
+                travelMax = front + WALL_PROBE_REACH * ppm,
+                upMin = center - SIDE_SENSOR_BELOW_CENTER * ppm,
+                upMax = center + SIDE_SENSOR_ABOVE_CENTER * ppm
+            ),
+            direction = wallFrame
+        )
+        if (face == GroundProbe.NO_GROUND) return
+        val frontInWallFrame = GravityFrame.toLocal(
+            direction = wallFrame,
+            world = bodyBounds,
+            out = localBounds
+        ).getY()
+        val gap = frontInWallFrame - face
+        body.translate(
+            x = travel.unitX() * gap,
+            y = travel.unitY() * gap
+        )
+    }
+
     private fun lookAheadOnWall(delta: Float) {
         if (!FacingUtils.isFacingBlock(this)) return
 
@@ -890,7 +921,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
             Fixture(
                 body,
                 FixtureType.SIDE,
-                GameRectangle().setSize(ConstVals.PPM / 32f, ConstVals.PPM.toFloat())
+                GameRectangle().setSize(0.1f * ConstVals.PPM, ConstVals.PPM.toFloat())
             )
         leftFixture.offsetFromBodyAttachment.x = -body.getWidth() / 2f
         leftFixture.offsetFromBodyAttachment.y = 0.25f * ConstVals.PPM
