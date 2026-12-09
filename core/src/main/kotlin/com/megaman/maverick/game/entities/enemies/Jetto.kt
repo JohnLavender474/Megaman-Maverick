@@ -32,6 +32,7 @@ import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
 import com.maverick.game.engine.drawables.sprites.setCenter
 import com.maverick.game.engine.drawables.sprites.setPosition
+import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.drawables.sprites.splitAndFlatten
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
