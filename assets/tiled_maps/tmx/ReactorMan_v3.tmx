@@ -1033,7 +1033,7 @@
     <property name="columns" type="int" value="30"/>
     <property name="duration" type="float" value="0.5"/>
     <property name="offset_y" type="float" value="0"/>
-    <property name="parallax_x" type="float" value="0.1"/>
+    <property name="parallax_x" type="float" value="0.3125"/>
     <property name="parallax_y" type="float" value="0"/>
     <property name="region" value="ReactorCityBKG"/>
     <property name="rows" type="int" value="1"/>
