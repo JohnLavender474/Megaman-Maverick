@@ -340,6 +340,28 @@ class MetBlownAwayTest : DescribeSpec({
             withClue("no helmet to blow off") { room.rig.helmets().size shouldBe 0 }
         }
 
+        it("pressed against a downwind block rises straight up its face, then goes on downwind past its top") {
+            room = EnemyStormRoom(solids = listOf(STORM_FLOOR, ROCK))
+            room.spawnZone(STORM_FULL_GUST, 14f, ConstKeys.GUST to 5f)
+            val met = met(8.5f)
+            room.framesUntil(2f) { met.key() == "Blown" }
+            met.key() shouldBe "Blown"
+            room.frame()
+
+            val alongFace = travelInWindow(8) { met.tiles() }
+            withClue("up the face at $MET_RISE tiles/s, with no speed with the wind") {
+                alongFace.y shouldBe (MET_RISE * 8 * MET_DELTA plusOrMinus 0.1f)
+                met.body.getX() / MET_PPM shouldBe (8f plusOrMinus 0.05f)
+                met.body.physics.velocity.x shouldBe 0f
+            }
+
+            room.framesUntil(1f) { met.body.getX() / MET_PPM < 7.5f }
+            met.key() shouldBe "Blown"
+            withClue("past the top of the block at y 4") { met.body.getY() / MET_PPM shouldBeGreaterThan 4f }
+            met.velocityTiles().x shouldBe (-MET_DOWNWIND plusOrMinus 0.01f)
+            met.velocityTiles().y shouldBe (MET_RISE plusOrMinus 0.01f)
+        }
+
         it("is blown once per gust: it walks out from the block face unblown, and the next gust blows it again") {
             room = EnemyStormRoom(solids = listOf(STORM_FLOOR, TALL_WALL))
             room.rig.placePlayer(20f, 1f)

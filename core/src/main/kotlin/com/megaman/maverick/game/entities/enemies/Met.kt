@@ -317,6 +317,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     private var blownIntoBlock = false
     private var blownThisGust = false
     private var risingInStorm = false
+    private var risingAlongWall = false
     private var riseStoppedByFreeze = false
     private val blownVelocity = Vector2()
     private val blockProbe = GameRectangle()
@@ -399,6 +400,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         blownIntoBlock = false
         blownThisGust = false
         risingInStorm = false
+        risingAlongWall = false
         riseStoppedByFreeze = false
         requestedState = null
         judgedShots.clear()
@@ -643,6 +645,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             MetState.BLOWN_AWAY -> {
                 blownIntoBlock = false
                 risingInStorm = true
+                risingAlongWall = touchesBlockDownwind(blownWind)
                 riseStoppedByFreeze = false
                 fetching = false
                 facing = blownWind
@@ -715,7 +718,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             return false
         }
         val wind = if (pushX > 0f) Facing.RIGHT else Facing.LEFT
-        if (blownThisGust || touchesBlockDownwind(wind)) return false
+        if (blownThisGust) return false
         blownThisGust = true
         blownWind = wind
         requestState(MetState.BLOWN_AWAY)
@@ -758,13 +761,17 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             riseStoppedByFreeze = false
             risingInStorm = !blownIntoBlock
         }
-        if (!blownIntoBlock && touchesBlockDownwind(blownWind)) {
-            GameLogger.debug(TAG, "updateBlownAway(): hit a block face")
-            blownIntoBlock = true
-            risingInStorm = false
-        }
         if (risingInStorm && SandstormZone.pushVelocityXInAnyZone(body.getBounds(worldBounds)) == 0f) {
             GameLogger.debug(TAG, "updateBlownAway(): left the storm")
+            risingInStorm = false
+        }
+        if (risingAlongWall && (!risingInStorm || !touchesBlockDownwind(blownWind))) {
+            GameLogger.debug(TAG, "updateBlownAway(): off the wall it was blown up")
+            risingAlongWall = false
+        }
+        if (!risingAlongWall && !blownIntoBlock && touchesBlockDownwind(blownWind)) {
+            GameLogger.debug(TAG, "updateBlownAway(): hit a block face")
+            blownIntoBlock = true
             risingInStorm = false
         }
         val onGround = body.isSensing(BodySense.FEET_ON_GROUND)
@@ -774,7 +781,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             return
         }
 
-        body.physics.velocity.x = blownVelocity.x
+        body.physics.velocity.x = if (risingAlongWall) 0f else blownVelocity.x
         if (risingInStorm) {
             body.physics.velocity.y = blownVelocity.y
             return

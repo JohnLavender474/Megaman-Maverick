@@ -83,6 +83,14 @@ class MetBlownAwayRulesTest : DescribeSpec({
             met.key() shouldBe "Stunned"
             room.framesUntil(3f) { met.key() == "BlownCry" }
         }
+        it("pressed against a block on its downwind side") {
+            fullGustRoom(ROCK)
+            val met = met(8.5f)
+
+            room.framesUntil(2f) { met.key() == "BlownCry" }
+            met.key() shouldBe "BlownCry"
+            met.body.getX() / MET_PPM shouldBe (8f plusOrMinus 0.05f)
+        }
     }
 
     describe("the gust does not blow away") {
@@ -94,14 +102,6 @@ class MetBlownAwayRulesTest : DescribeSpec({
 
             shouldNotBeBlown(met, 2f)
             met.tiles().x shouldBe (x plusOrMinus 0.01f)
-        }
-
-        it("a Met pressed against a block on its downwind side") {
-            fullGustRoom(ROCK)
-            val met = met(8.5f)
-
-            shouldNotBeBlown(met, 2f)
-            met.body.getX() / MET_PPM shouldBe (8f plusOrMinus 0.05f)
         }
 
         it("a Snow Met") {
