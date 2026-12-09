@@ -91,12 +91,14 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
         private const val BOMB_HATCH_OFFSET_X = 19f / ConstVals.PPM
         /** The bomb's art sits 1 game px left of its frame center, so this shift does not flip with [facing]. */
         private const val BOMB_ART_SHIFT_X = 1f / ConstVals.PPM
-        private const val BOMB_SPAWN_OFFSET_Y = -38f / ConstVals.PPM
+        private const val BOMB_SPAWN_OFFSET_Y = -26f / ConstVals.PPM
+        private const val BOMB_DRAW_PRIORITY = -1
         private const val DROP_BOMB_DELAY = 0.2f
 
         private const val BOMB_DROP = "bomb_drop"
-        private const val BOMB_DROP_FRAME_COUNT = 12
-        private const val BOMB_DROP_FRAME_DURATION = DROP_BOMB_DELAY / BOMB_DROP_FRAME_COUNT
+        private const val BOMB_DROP_OFFSET_Y = -38f / ConstVals.PPM
+        private const val BOMB_DROP_FRAME_COUNT = 8
+        private const val BOMB_DROP_FRAME_DURATION = 1f / 60f
 
         private const val FALL_EXPLODE_DELAY = 0.1f
         private const val FALL_BLINK_DELAY = 0.05f
@@ -141,7 +143,6 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
 
     private val cullTimer = Timer(CULL_TIME)
 
-    /** Reset at the update after a drop, not at the drop, so the last bomb drop frame shows in the frame of the drop. */
     private val dropBombDelay = Timer(DROP_BOMB_DELAY)
 
     private val fallExplodeTimer = Timer(FALL_EXPLODE_DELAY)
@@ -268,9 +269,11 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
                         requestToPlaySound(SoundAsset.JET_SOUND, false)
                     }
                 } else {
-                    if (dropBombDelay.isFinished()) dropBombDelay.reset()
                     dropBombDelay.update(delta)
-                    if (dropBombDelay.isFinished()) dropBomb()
+                    if (dropBombDelay.isFinished()) {
+                        dropBomb()
+                        dropBombDelay.reset()
+                    }
                 }
             } else {
                 body.physics.velocity.x = 0f
@@ -379,10 +382,13 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
                 .also { sprite -> sprite.setSize(ConstVals.PPM.toFloat()) }
         )
         .preProcess { _, sprite ->
-            val frame = MathUtils.round(dropBombDelay.time / BOMB_DROP_FRAME_DURATION) - 1
-            sprite.setRegion(bombDropFrames[frame.coerceIn(0, bombDropFrames.size - 1)])
-            sprite.setCenter(bombSpawnCenter())
-            sprite.hidden = damageBlink || state != JettoState.FLY || passes < 2
+            val framesToDrop = MathUtils.round((DROP_BOMB_DELAY - dropBombDelay.time) / BOMB_DROP_FRAME_DURATION)
+            val frame = BOMB_DROP_FRAME_COUNT - framesToDrop
+            sprite.hidden = damageBlink || state != JettoState.FLY || passes < 2 ||
+                frame !in 0 until BOMB_DROP_FRAME_COUNT
+            if (sprite.hidden) return@preProcess
+            sprite.setRegion(bombDropFrames[frame])
+            sprite.setCenter(bombCenter(BOMB_DROP_OFFSET_Y))
         }
         .build()
 
@@ -419,7 +425,7 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
     private fun dropBomb() {
         GameLogger.debug(TAG, "dropBomb()")
 
-        val position = bombSpawnCenter()
+        val position = bombCenter(BOMB_SPAWN_OFFSET_Y)
 
         val impulse = GameObjectPools.fetch(Vector2::class)
             .set(0f, BOMB_DROP_Y)
@@ -430,13 +436,14 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
             props(
                 ConstKeys.OWNER pairTo this,
                 ConstKeys.IMPULSE pairTo impulse,
-                ConstKeys.POSITION pairTo position
+                ConstKeys.POSITION pairTo position,
+                ConstKeys.PRIORITY pairTo BOMB_DRAW_PRIORITY
             )
         )
     }
 
-    private fun bombSpawnCenter() = body.getCenter().add(
+    private fun bombCenter(offsetY: Float) = body.getCenter().add(
         (BOMB_HATCH_OFFSET_X * facing.value + BOMB_ART_SHIFT_X) * ConstVals.PPM,
-        BOMB_SPAWN_OFFSET_Y * ConstVals.PPM
+        offsetY * ConstVals.PPM
     )
 }

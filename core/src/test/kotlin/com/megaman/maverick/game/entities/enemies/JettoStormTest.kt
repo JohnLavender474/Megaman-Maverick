@@ -1,6 +1,5 @@
 package com.megaman.maverick.game.entities.enemies
 
-import com.badlogic.gdx.math.Rectangle
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.Animator
@@ -18,12 +17,14 @@ import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.floats.shouldBeLessThan
+import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 
 private const val JETTO_Y = 8f
 private const val SPEED_FRAMES = 30
 private const val VIEW_LEFT = -20f
-private const val BOMB_DROP_FRAMES = 12
+private const val BOMB_DROP_FRAMES = 8
+private const val DROP_CYCLE_FRAMES = 12
 
 class JettoStormTest : DescribeSpec({
 
@@ -66,6 +67,8 @@ class JettoStormTest : DescribeSpec({
         return sprites.sprites["bomb_drop"]!!
     }
 
+    fun Jetto.jettoSprite() = getComponent(SpritesComponent::class)!!.sprites[Jetto.TAG]!!
+
     fun DeathBomb.sprite(): GameSprite {
         val sprites = getComponent(SpritesComponent::class)!!
         sprites.preProcess(MET_DELTA)
@@ -76,40 +79,32 @@ class JettoStormTest : DescribeSpec({
         MegaGameEntities.getOfTag(DeathBomb.TAG).firstOrNull { (it as DeathBomb).owner === jetto } as DeathBomb?
 
     fun checkBombHandOff(jetto: Jetto, offsetX: Float) {
-        jetto.bombDropSprite().hidden shouldBe false
         val shown = ArrayList<Int>()
         var bomb: DeathBomb? = null
-        val overlay = Rectangle()
         val jettoCenter = Vector2()
-        while (bomb == null && shown.size <= BOMB_DROP_FRAMES) {
+        while (bomb == null && shown.size <= DROP_CYCLE_FRAMES) {
             room.frame()
             val sprite = jetto.bombDropSprite()
-            shown.add(sprite.regionY / sprite.regionHeight)
-            overlay.set(sprite.x, sprite.y, sprite.width, sprite.height)
+            shown.add(if (sprite.hidden) -1 else sprite.regionY / sprite.regionHeight)
             jetto.body.getCenter(jettoCenter)
             room.rig.engine.update(0f)
             bomb = bombOf(jetto)
         }
-        withClue("one pop-out frame per 1/60 s; the last one shows in the frame of the drop") {
-            shown shouldBe (0 until BOMB_DROP_FRAMES).toList()
+        withClue("an empty bay, then 1 pop-out frame per 1/60 s while the bomb is under half out; none at the drop") {
+            shown shouldBe List(DROP_CYCLE_FRAMES - BOMB_DROP_FRAMES - 1) { -1 } + (0 until BOMB_DROP_FRAMES) + -1
         }
         val spawn = bomb!!.body.getCenter(Vector2()).sub(jettoCenter)
-        withClue("the bomb spawns at the body center + ($offsetX, -38) game px") {
+        withClue("the bomb spawns 9 of its 15 rows out of the hatch, at the body center + ($offsetX, -26) game px") {
             spawn.x shouldBe (offsetX plusOrMinus 0.01f)
-            spawn.y shouldBe (-38f plusOrMinus 0.01f)
+            spawn.y shouldBe (-26f plusOrMinus 0.01f)
         }
         val bombSprite = bomb.sprite()
-        withClue("the bomb's sprite starts where the last pop-out frame left it") {
-            bombSprite.x shouldBe (overlay.x plusOrMinus 0.01f)
-            bombSprite.y shouldBe (overlay.y plusOrMinus 0.01f)
-            bombSprite.width shouldBe overlay.width
-            bombSprite.height shouldBe overlay.height
+        withClue("the bomb draws behind Jetto, so the hull hides its top rows") {
+            bombSprite.priority.section shouldBe jetto.jettoSprite().priority.section
+            bombSprite.priority.value shouldBeLessThan jetto.jettoSprite().priority.value
         }
         room.frame()
-        val next = jetto.bombDropSprite()
-        withClue("the next pop-out starts in the frame after the drop") {
-            next.regionY / next.regionHeight shouldBe 0
-        }
+        withClue("the bay is empty in the frame after the drop") { jetto.bombDropSprite().hidden shouldBe true }
     }
 
     fun Jetto.speedOver(frames: Int = SPEED_FRAMES): Float {
@@ -147,7 +142,7 @@ class JettoStormTest : DescribeSpec({
             MegaGameEntities.getOfTag(DeathBomb.TAG).any { (it as DeathBomb).owner === jetto } shouldBe true
         }
 
-        it("pops each bomb out of the hatch facing right, and the bomb spawns where the last frame leaves it") {
+        it("pops each bomb half out of the hatch facing right, then the bomb spawns just below the last frame") {
             room = EnemyStormRoom(cameraTiles = 2f * -VIEW_LEFT)
             room.rig.placePlayer(-10f, 1f)
             val jetto = jetto(10f)
@@ -158,7 +153,7 @@ class JettoStormTest : DescribeSpec({
             checkBombHandOff(jetto, offsetX = 20f)
         }
 
-        it("pops each bomb out of the hatch facing left, and the bomb spawns where the last frame leaves it") {
+        it("pops each bomb half out of the hatch facing left, then the bomb spawns just below the last frame") {
             room = EnemyStormRoom(cameraTiles = 2f * -VIEW_LEFT)
             room.rig.placePlayer(10f, 1f)
             val jetto = jetto(-10f)

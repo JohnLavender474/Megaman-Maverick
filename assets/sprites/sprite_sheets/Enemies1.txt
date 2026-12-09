@@ -201,7 +201,7 @@ BuilderKibbo/stand
   index: -1
 BuilderKibbo/throw
   rotate: false
-  xy: 758, 1366
+  xy: 776, 1366
   size: 64, 144
   orig: 64, 144
   offset: 0, 0
@@ -285,28 +285,28 @@ Cactus/big/squint_right
   index: -1
 Cactus/big/squint_turn_left
   rotate: false
-  xy: 824, 1366
+  xy: 842, 1366
   size: 32, 144
   orig: 32, 144
   offset: 0, 0
   index: -1
 Cactus/big/squint_turn_right
   rotate: false
-  xy: 858, 1366
+  xy: 876, 1366
   size: 32, 144
   orig: 32, 144
   offset: 0, 0
   index: -1
 Cactus/big/turn_left
   rotate: false
-  xy: 892, 1366
+  xy: 910, 1366
   size: 32, 144
   orig: 32, 144
   offset: 0, 0
   index: -1
 Cactus/big/turn_right
   rotate: false
-  xy: 926, 1366
+  xy: 944, 1366
   size: 32, 144
   orig: 32, 144
   offset: 0, 0
@@ -390,7 +390,7 @@ Cactus/small/squint_right
   index: -1
 Cactus/small/squint_turn_left
   rotate: false
-  xy: 960, 1366
+  xy: 978, 1366
   size: 32, 144
   orig: 32, 144
   offset: 0, 0
@@ -1006,9 +1006,9 @@ IcicleTelly/spin
   index: -1
 Jetto/bomb_drop
   rotate: false
-  xy: 336, 1512
-  size: 16, 192
-  orig: 16, 192
+  xy: 176, 1366
+  size: 16, 128
+  orig: 16, 128
   offset: 0, 0
   index: -1
 Jetto/bronze/fall
@@ -1685,14 +1685,14 @@ Penguin/Stand
   index: -1
 Petaspark/move
   rotate: false
-  xy: 176, 1366
+  xy: 194, 1366
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: -1
 Petaspark/shock
   rotate: false
-  xy: 306, 1366
+  xy: 324, 1366
   size: 64, 128
   orig: 64, 128
   offset: 0, 0
@@ -1734,7 +1734,7 @@ PicketJoe/stand
   index: -1
 PicketJoe/throw
   rotate: false
-  xy: 372, 1366
+  xy: 390, 1366
   size: 384, 128
   orig: 384, 128
   offset: 0, 0
@@ -2805,28 +2805,28 @@ Starkner/yellow
   index: -1
 SteamRollerMan/idle
   rotate: false
-  xy: 354, 1512
+  xy: 336, 1512
   size: 112, 192
   orig: 112, 192
   offset: 0, 0
   index: -1
 SteamRollerMan/reverse
   rotate: false
-  xy: 468, 1512
+  xy: 450, 1512
   size: 112, 192
   orig: 112, 192
   offset: 0, 0
   index: -1
 SteamRollerMan/roll
   rotate: false
-  xy: 582, 1512
+  xy: 564, 1512
   size: 112, 192
   orig: 112, 192
   offset: 0, 0
   index: -1
 SteamRollerMan/smash
   rotate: false
-  xy: 696, 1512
+  xy: 678, 1512
   size: 224, 192
   orig: 224, 192
   offset: 0, 0

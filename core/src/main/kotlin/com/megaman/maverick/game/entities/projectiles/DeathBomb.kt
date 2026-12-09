@@ -39,8 +39,11 @@ class DeathBomb(services: MegaServices) : AbstractProjectile(services) {
         private const val GRAVITY = -22.5f
         private const val GUST_GRAVITY = -11.25f
         private const val STORM_PUSH_SCALE = 2f
+        private const val DEFAULT_DRAW_PRIORITY = 1
         private var region: TextureRegion? = null
     }
+
+    private val drawingPriority = DrawingPriority(DrawingSection.PLAYGROUND, DEFAULT_DRAW_PRIORITY)
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -52,6 +55,8 @@ class DeathBomb(services: MegaServices) : AbstractProjectile(services) {
     override fun onSpawn(spawnProps: Properties) {
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
         super.onSpawn(spawnProps)
+
+        drawingPriority.value = spawnProps.getOrDefault(ConstKeys.PRIORITY, DEFAULT_DRAW_PRIORITY, Int::class)
 
         val center = spawnProps.get(ConstKeys.POSITION, Vector2::class)!!
         body.setCenter(center)
@@ -95,7 +100,7 @@ class DeathBomb(services: MegaServices) : AbstractProjectile(services) {
 
     override fun defineSpritesComponent() = SpritesComponentBuilder()
         .sprite(
-            TAG, GameSprite(region!!, DrawingPriority(DrawingSection.PLAYGROUND, 1))
+            TAG, GameSprite(region!!, drawingPriority)
                 .also { sprite -> sprite.setSize(ConstVals.PPM.toFloat()) }
         )
         .preProcess { _, sprite -> sprite.setCenter(body.getCenter()) }
