@@ -9,6 +9,7 @@ import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.animations.Animation
 import com.maverick.game.engine.animations.AnimationsComponentBuilder
 import com.maverick.game.engine.animations.AnimatorBuilder
+import com.maverick.game.engine.animations.IAnimation
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
@@ -85,6 +86,9 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         private const val UNREACHABLE_CONFIRM_DUR = 0.3f
         private const val STARE_MIN_DUR = 0.5f
         private const val STARE_ARRIVE_DIST = 0.1f
+        private const val STARE_LEASH_SLACK = 1.5f
+        private const val WALK_LIFT_FRAME = 2
+        private const val WALK_GROUNDED_FRAMES = 2
         private const val STARE_EYE_OPEN_DUR = 1.4f
         private const val STARE_SQUINT_DUR = 0.05f
         private const val STARE_SHUT_DUR = 0.1f
@@ -185,6 +189,10 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
     private var visitedCount = 0
     private val stareTimer = Timer(STARE_MIN_DUR)
     private var stareSettled = false
+    private var stareLeash = 0f
+    private var stareFinishing = false
+    private var animKey: String? = null
+    private lateinit var walkAnimation: IAnimation
     private var stareEyeClock = 0f
     private var stareLook = 2
 
@@ -242,6 +250,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         realNode = NO_NODE
         visitedCount = 0
         stareSettled = false
+        stareFinishing = false
 
         frozen = false
     }
@@ -402,18 +411,12 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
             gravity = gravityDirection
         )
         if (end == SuctionRollerReachEnd.NO_START) return
-        applyVerdict(
-            reachable = end == SuctionRollerReachEnd.ARRIVE,
-            keyChanged = keyChanged
-        )
+        applyVerdict(end == SuctionRollerReachEnd.ARRIVE)
     }
 
-    private fun applyVerdict(reachable: Boolean, keyChanged: Boolean) {
+    private fun applyVerdict(reachable: Boolean) {
         lastRunReachable = reachable
-        if (state == SurfaceState.STARE) {
-            if (!reachable && keyChanged) stareSettled = false
-            return
-        }
+        if (state == SurfaceState.STARE) return
         when {
             reachable -> {
                 unreachablePending = false
@@ -463,6 +466,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
     private fun enterStare() {
         state = SurfaceState.STARE
         stareSettled = false
+        stareFinishing = false
         stareEyeClock = 0f
         stareTimer.reset()
         unreachablePending = false
@@ -474,6 +478,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
     private fun leaveStare() {
         state = SurfaceState.WALK
         stareSettled = false
+        stareFinishing = false
         resetReachability()
         resetProgress()
     }
@@ -483,22 +488,33 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
             stareSettled = true
             return
         }
+        val ppm = ConstVals.PPM.toFloat()
+        val along = body.direction.getRotatedClockwise()
+        val target = targetPlayer.slot.index
+        val spotX = reach.anchorCenterX(target) * ppm
+        val spotY = reach.anchorCenterY(target) * ppm
+        val center = body.getCenter()
+        val offset = (spotX - center.x) * along.unitX() + (spotY - center.y) * along.unitY()
+        if (stareSettled && abs(offset) > stareLeash) {
+            stareSettled = false
+            stareFinishing = false
+        }
         if (!stareSettled) {
-            val ppm = ConstVals.PPM.toFloat()
-            val along = body.direction.getRotatedClockwise()
-            val target = targetPlayer.slot.index
-            val spotX = reach.anchorCenterX(target) * ppm
-            val spotY = reach.anchorCenterY(target) * ppm
-            val center = body.getCenter()
-            val offset = (spotX - center.x) * along.unitX() + (spotY - center.y) * along.unitY()
             if (abs(offset) < STARE_ARRIVE_DIST * ppm) {
-                stareSettled = true
+                settleStare(offset)
             } else {
                 facing = if (offset > 0f) Facing.RIGHT else Facing.LEFT
-                if (FacingUtils.isFacingBlock(this) || stareStopsAtEdge(delta)) stareSettled = true
+                if (FacingUtils.isFacingBlock(this) || stareStopsAtEdge(delta)) settleStare(offset)
             }
         }
+        if (stareFinishing && walkAnimation.getIndex() < WALK_GROUNDED_FRAMES) stareFinishing = false
         if (stareSettled) facePlayer()
+    }
+
+    private fun settleStare(offset: Float) {
+        stareSettled = true
+        stareLeash = abs(offset) + STARE_LEASH_SLACK * ConstVals.PPM
+        stareFinishing = animKey == "walk" && walkAnimation.getIndex() >= WALK_GROUNDED_FRAMES
     }
 
     private fun updateStareEyes(delta: Float) {
@@ -1045,12 +1061,18 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
                     when {
                         frozen -> "frozen"
                         state == SurfaceState.LATCH -> "latch"
-                        state == SurfaceState.STARE && stareSettled -> stareKey()
+                        state == SurfaceState.STARE && stareSettled && !stareFinishing -> stareKey()
                         else -> "walk"
                     }
                 }
+                .setOnChangeKeyListener { _, oldKey, nextKey ->
+                    animKey = nextKey
+                    if (nextKey == "walk" && (oldKey in STARE_LOOK_KEYS || oldKey in STARE_BLINK_KEYS))
+                        walkAnimation.setIndex(WALK_LIFT_FRAME)
+                }
                 .applyToAnimations { animations ->
                     AnimationUtils.loadAnimationDefs(animDefs, animations, regions)
+                    walkAnimation = animations["walk"]
                     animations.put("latch", Animation(regions["latch"]))
                     STARE_LOOK_KEYS.forEach { key -> animations.put(key, Animation(regions[key])) }
                     STARE_BLINK_KEYS.forEach { key ->
