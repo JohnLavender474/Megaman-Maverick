@@ -70,6 +70,9 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
         }
 
         private val FLY_SQUINT_KEYS = JettoColor.entries.map { color -> "${color.name.lowercase()}/fly_squint" }
+        private val FLY_OPEN_KEYS = JettoColor.entries.map { color -> "${color.name.lowercase()}/fly_open" }
+        private val FLY_SQUINT_OPEN_KEYS =
+            JettoColor.entries.map { color -> "${color.name.lowercase()}/fly_squint_open" }
 
         private const val SPEED = 12f
 
@@ -79,6 +82,10 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
         private const val CULL_TIME = 0.25f
 
         private const val BOMB_DROP_Y = -8f
+        private const val BOMB_HATCH_OFFSET_X = 19f / ConstVals.PPM
+        /** The bomb's art sits 1 game px left of its frame center, so this shift does not flip with [facing]. */
+        private const val BOMB_ART_SHIFT_X = 1f / ConstVals.PPM
+        private const val BOMB_SPAWN_OFFSET_Y = -1f
         private const val DROP_BOMB_DELAY = 0.2f
 
         private const val FALL_EXPLODE_DELAY = 0.1f
@@ -90,6 +97,8 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
         private val animDefs = orderedMapOf(
             "fly" pairTo AnimationDef(3, 1, 0.1f, true),
             "fly_squint" pairTo AnimationDef(3, 1, 0.1f, true),
+            "fly_open" pairTo AnimationDef(3, 1, 0.1f, true),
+            "fly_squint_open" pairTo AnimationDef(3, 1, 0.1f, true),
             "fall" pairTo AnimationDef(),
             "frozen" pairTo AnimationDef()
         )
@@ -361,9 +370,14 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
         .animator(
             AnimatorBuilder()
                 .setKeySupplier {
-                    if (state == JettoState.FLY && pushComponent.pushVelocityX(PushKind.STORM) != 0f)
-                        FLY_SQUINT_KEYS[color.ordinal]
-                    else ANIM_KEYS[color.ordinal][state.ordinal]
+                    val squint = state == JettoState.FLY && pushComponent.pushVelocityX(PushKind.STORM) != 0f
+                    val hatchOpen = state == JettoState.FLY && passes >= 2
+                    when {
+                        squint && hatchOpen -> FLY_SQUINT_OPEN_KEYS[color.ordinal]
+                        squint -> FLY_SQUINT_KEYS[color.ordinal]
+                        hatchOpen -> FLY_OPEN_KEYS[color.ordinal]
+                        else -> ANIM_KEYS[color.ordinal][state.ordinal]
+                    }
                 }
                 .applyToAnimations { animations ->
                     JettoColor.entries.map { it.name.lowercase() }.forEach { color ->
@@ -384,8 +398,10 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
     private fun dropBomb() {
         GameLogger.debug(TAG, "dropBomb()")
 
-        val position = body.getCenter()
-            .add(0.75f * ConstVals.PPM * facing.value, -0.75f * ConstVals.PPM)
+        val position = body.getCenter().add(
+            (BOMB_HATCH_OFFSET_X * facing.value + BOMB_ART_SHIFT_X) * ConstVals.PPM,
+            BOMB_SPAWN_OFFSET_Y * ConstVals.PPM
+        )
 
         val impulse = GameObjectPools.fetch(Vector2::class)
             .set(0f, BOMB_DROP_Y)

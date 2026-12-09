@@ -74,6 +74,23 @@ class JettoStormTest : DescribeSpec({
             jetto.key() shouldBe "gray/fly"
         }
 
+        it("keeps its hatch closed on the first pass and opens it for the bombing pass (fly_open)") {
+            room = EnemyStormRoom(cameraTiles = 2f * -VIEW_LEFT)
+            room.rig.placePlayer(-10f, 1f)
+            val jetto = jetto(10f)
+            room.frame()
+            jetto.key() shouldBe "gray/fly"
+            MegaGameEntities.getOfTag(DeathBomb.TAG).isEmpty shouldBe true
+
+            room.framesUntil(3f) { jetto.facing == Facing.RIGHT }
+            jetto.facing shouldBe Facing.RIGHT
+            jetto.key() shouldBe "gray/fly_open"
+            room.framesUntil(0.5f) {
+                MegaGameEntities.getOfTag(DeathBomb.TAG).any { (it as DeathBomb).owner === jetto }
+            }
+            MegaGameEntities.getOfTag(DeathBomb.TAG).any { (it as DeathBomb).owner === jetto } shouldBe true
+        }
+
         it("races 21 tiles/s with a full gust, squinting (fly_squint)") {
             roomWithZone(offset = STORM_FULL_GUST, playerX = -10f)
             val jetto = jetto(10f)
@@ -110,7 +127,7 @@ class JettoStormTest : DescribeSpec({
                 }
                 ((xs.last() - xs.first()) / ((SPEED_FRAMES - 1) * MET_DELTA)) shouldBe (3f plusOrMinus 0.1f)
             }
-            jetto.key() shouldBe "gray/fly_squint"
+            jetto.key() shouldBe "gray/fly_squint_open"
             room.framesUntil(0.5f) {
                 MegaGameEntities.getOfTag(DeathBomb.TAG).any { (it as DeathBomb).owner === jetto }
             }
