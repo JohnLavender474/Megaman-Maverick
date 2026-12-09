@@ -2,6 +2,7 @@ package com.megaman.maverick.game.entities.enemies
 
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
@@ -25,9 +26,13 @@ import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.cullables.ICullable
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
 import com.maverick.game.engine.drawables.shapes.IDrawableShape
+import com.maverick.game.engine.drawables.sorting.DrawingPriority
+import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
+import com.maverick.game.engine.drawables.sprites.setCenter
 import com.maverick.game.engine.drawables.sprites.setPosition
+import com.maverick.game.engine.drawables.sprites.splitAndFlatten
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
@@ -85,8 +90,12 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
         private const val BOMB_HATCH_OFFSET_X = 19f / ConstVals.PPM
         /** The bomb's art sits 1 game px left of its frame center, so this shift does not flip with [facing]. */
         private const val BOMB_ART_SHIFT_X = 1f / ConstVals.PPM
-        private const val BOMB_SPAWN_OFFSET_Y = -1f
+        private const val BOMB_SPAWN_OFFSET_Y = -38f / ConstVals.PPM
         private const val DROP_BOMB_DELAY = 0.2f
+
+        private const val BOMB_DROP = "bomb_drop"
+        private const val BOMB_DROP_FRAME_COUNT = 12
+        private const val BOMB_DROP_FRAME_DURATION = DROP_BOMB_DELAY / BOMB_DROP_FRAME_COUNT
 
         private const val FALL_EXPLODE_DELAY = 0.1f
         private const val FALL_BLINK_DELAY = 0.05f
@@ -103,6 +112,7 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
             "frozen" pairTo AnimationDef()
         )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val bombDropFrames = Array<TextureRegion>()
     }
 
     private enum class JettoState { FLY, FALL, FROZEN }
@@ -130,6 +140,7 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
 
     private val cullTimer = Timer(CULL_TIME)
 
+    /** Reset at the update after a drop, not at the drop, so the last bomb drop frame shows in the frame of the drop. */
     private val dropBombDelay = Timer(DROP_BOMB_DELAY)
 
     private val fallExplodeTimer = Timer(FALL_EXPLODE_DELAY)
@@ -150,6 +161,7 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
             JettoColor.entries.map { it.name.lowercase() }.forEach { color ->
                 animDefs.keys().forEach { key -> regions.put("$color/$key", atlas.findRegion("$TAG/$color/$key")) }
             }
+            atlas.findRegion("$TAG/$BOMB_DROP").splitAndFlatten(BOMB_DROP_FRAME_COUNT, 1, bombDropFrames)
         }
         super.init()
         addComponent(PushComponent(body, objectMapOf(PushKind.STORM pairTo STORM_PUSH_SCALE)))
@@ -183,7 +195,7 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
             spawnProps.getOrDefault(ConstKeys.COLOR, JettoColor.BRONZE.name, String::class).uppercase()
         )
 
-        dropBombDelay.setToEnd()
+        dropBombDelay.reset()
 
         cullTimer.reset()
         putCullable(ConstKeys.CUSTOM_CULL, this)
@@ -255,11 +267,9 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
                         requestToPlaySound(SoundAsset.JET_SOUND, false)
                     }
                 } else {
+                    if (dropBombDelay.isFinished()) dropBombDelay.reset()
                     dropBombDelay.update(delta)
-                    if (dropBombDelay.isFinished()) {
-                        dropBomb()
-                        dropBombDelay.reset()
-                    }
+                    if (dropBombDelay.isFinished()) dropBomb()
                 }
             } else {
                 body.physics.velocity.x = 0f
@@ -363,6 +373,16 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
             sprite.setFlip(isFacing(Facing.LEFT), false)
             sprite.hidden = damageBlink || (state == JettoState.FALL && fallBlink)
         }
+        .sprite(
+            BOMB_DROP, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 1))
+                .also { sprite -> sprite.setSize(ConstVals.PPM.toFloat()) }
+        )
+        .preProcess { _, sprite ->
+            val frame = MathUtils.round(dropBombDelay.time / BOMB_DROP_FRAME_DURATION) - 1
+            sprite.setRegion(bombDropFrames[frame.coerceIn(0, bombDropFrames.size - 1)])
+            sprite.setCenter(bombSpawnCenter())
+            sprite.hidden = damageBlink || state != JettoState.FLY || passes < 2
+        }
         .build()
 
     private fun defineAnimationsComponent() = AnimationsComponentBuilder(this)
@@ -398,10 +418,7 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
     private fun dropBomb() {
         GameLogger.debug(TAG, "dropBomb()")
 
-        val position = body.getCenter().add(
-            (BOMB_HATCH_OFFSET_X * facing.value + BOMB_ART_SHIFT_X) * ConstVals.PPM,
-            BOMB_SPAWN_OFFSET_Y * ConstVals.PPM
-        )
+        val position = bombSpawnCenter()
 
         val impulse = GameObjectPools.fetch(Vector2::class)
             .set(0f, BOMB_DROP_Y)
@@ -416,4 +433,9 @@ class Jetto(services: MegaServices) : AbstractEnemy(services), IFreezableEntity,
             )
         )
     }
+
+    private fun bombSpawnCenter() = body.getCenter().add(
+        (BOMB_HATCH_OFFSET_X * facing.value + BOMB_ART_SHIFT_X) * ConstVals.PPM,
+        BOMB_SPAWN_OFFSET_Y * ConstVals.PPM
+    )
 }

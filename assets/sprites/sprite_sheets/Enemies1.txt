@@ -1004,6 +1004,13 @@ IcicleTelly/spin
   orig: 64, 96
   offset: 0, 0
   index: -1
+Jetto/bomb_drop
+  rotate: false
+  xy: 336, 1512
+  size: 16, 192
+  orig: 16, 192
+  offset: 0, 0
+  index: -1
 Jetto/bronze/fall
   rotate: false
   xy: 200, 104
@@ -2798,28 +2805,28 @@ Starkner/yellow
   index: -1
 SteamRollerMan/idle
   rotate: false
-  xy: 336, 1512
+  xy: 354, 1512
   size: 112, 192
   orig: 112, 192
   offset: 0, 0
   index: -1
 SteamRollerMan/reverse
   rotate: false
-  xy: 450, 1512
+  xy: 468, 1512
   size: 112, 192
   orig: 112, 192
   offset: 0, 0
   index: -1
 SteamRollerMan/roll
   rotate: false
-  xy: 564, 1512
+  xy: 582, 1512
   size: 112, 192
   orig: 112, 192
   offset: 0, 0
   index: -1
 SteamRollerMan/smash
   rotate: false
-  xy: 678, 1512
+  xy: 696, 1512
   size: 224, 192
   orig: 224, 192
   offset: 0, 0
