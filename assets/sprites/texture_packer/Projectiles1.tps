@@ -283,7 +283,6 @@
                 <key>scale9FromFile</key>
                 <false/>
             </struct>
-            <key type="filename">../frames/Projectiles1/Bullet/lazor.png</key>
             <key type="filename">../frames/Projectiles1/ElecDevilBodyPiece.png</key>
             <key type="filename">../frames/Projectiles1/HomingMissile/angled_flash.png</key>
             <key type="filename">../frames/Projectiles1/HomingMissile/straight_flash.png</key>
@@ -518,6 +517,7 @@
             </struct>
             <key type="filename">../frames/Projectiles1/GachappanBall.png</key>
             <key type="filename">../frames/Projectiles1/ReactorShot/die.png</key>
+            <key type="filename">../frames/Projectiles1/WilyPlasmaPellet/trail.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
                 <point_f>0.5,0.5</point_f>
@@ -715,6 +715,8 @@
                 <false/>
             </struct>
             <key type="filename">../frames/Projectiles1/SubmarineMissile.png</key>
+            <key type="filename">../frames/Projectiles1/WilyPlasmaPellet/burst.png</key>
+            <key type="filename">../frames/Projectiles1/WilyPlasmaPellet/fly.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
                 <point_f>0.5,0.5</point_f>

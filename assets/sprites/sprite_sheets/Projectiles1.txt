@@ -115,13 +115,6 @@ Bullet/default
   orig: 32, 32
   offset: 0, 0
   index: -1
-Bullet/lazor
-  rotate: false
-  xy: 448, 204
-  size: 64, 64
-  orig: 64, 64
-  offset: 0, 0
-  index: -1
 CacaFlame/burst
   rotate: false
   xy: 512, 204
@@ -953,5 +946,26 @@ UFOBomb
   xy: 704, 0
   size: 80, 16
   orig: 80, 16
+  offset: 0, 0
+  index: -1
+WilyPlasmaPellet/burst
+  rotate: false
+  xy: 448, 222
+  size: 64, 16
+  orig: 64, 16
+  offset: 0, 0
+  index: -1
+WilyPlasmaPellet/fly
+  rotate: false
+  xy: 448, 204
+  size: 64, 16
+  orig: 64, 16
+  offset: 0, 0
+  index: -1
+WilyPlasmaPellet/trail
+  rotate: false
+  xy: 448, 240
+  size: 32, 16
+  orig: 32, 16
   offset: 0, 0
   index: -1

@@ -1,0 +1,184 @@
+package com.megaman.maverick.game.entities.projectiles
+
+import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.math.MathUtils
+import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.ObjectMap
+import com.maverick.game.engine.animations.AnimationsComponentBuilder
+import com.maverick.game.engine.animations.AnimatorBuilder
+import com.maverick.game.engine.common.GameLogger
+import com.maverick.game.engine.common.extensions.gdxArrayOf
+import com.maverick.game.engine.common.extensions.getTextureAtlas
+import com.maverick.game.engine.common.extensions.orderedMapOf
+import com.maverick.game.engine.common.extensions.set
+import com.maverick.game.engine.common.objects.Properties
+import com.maverick.game.engine.common.objects.pairTo
+import com.maverick.game.engine.common.time.Timer
+import com.maverick.game.engine.damage.IDamageableEntity
+import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
+import com.maverick.game.engine.drawables.sorting.DrawingPriority
+import com.maverick.game.engine.drawables.sorting.DrawingSection
+import com.maverick.game.engine.drawables.sprites.GameSprite
+import com.maverick.game.engine.drawables.sprites.SpritesComponent
+import com.maverick.game.engine.drawables.sprites.setCenter
+import com.maverick.game.engine.drawables.sprites.setSize
+import com.maverick.game.engine.drawables.sprites.splitAndFlatten
+import com.maverick.game.engine.entities.contracts.IAnimatedEntity
+import com.maverick.game.engine.updatables.UpdatablesComponent
+import com.maverick.game.engine.world.body.Body
+import com.maverick.game.engine.world.body.BodyComponent
+import com.maverick.game.engine.world.body.BodyType
+import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.ConstVals
+import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.animations.AnimationDef
+import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.entities.contracts.AbstractProjectile
+import com.megaman.maverick.game.utils.AnimationUtils
+import com.megaman.maverick.game.world.body.BodyComponentCreator
+import com.megaman.maverick.game.world.body.BodyFixtureDef
+import com.megaman.maverick.game.world.body.FixtureType
+import com.megaman.maverick.game.world.body.getBounds
+import com.megaman.maverick.game.world.body.getCenter
+
+class WilyPlasmaPellet(services: MegaServices) : AbstractProjectile(services), IAnimatedEntity {
+
+    companion object {
+        const val TAG = "WilyPlasmaPellet"
+
+        const val BURST_DUR = 0.16f
+        const val NEAR_EMBER_DISTANCE = 10f
+        const val FAR_EMBER_DISTANCE = 18f
+        const val NEAR_EMBER = "near_ember"
+        const val FAR_EMBER = "far_ember"
+
+        private const val CLAMP = 10f
+        private const val NES_PIXEL = 2f
+
+        private const val FLY = "fly"
+        private const val BURST = "burst"
+        private const val TRAIL = "trail"
+
+        private val animDefs = orderedMapOf(
+            FLY pairTo AnimationDef(1, 4, 0.05f, true),
+            BURST pairTo AnimationDef(1, 4, BURST_DUR / 4f, false)
+        )
+        private val regions = ObjectMap<String, TextureRegion>()
+        private val emberRegions = Array<TextureRegion>()
+    }
+
+    var bursting = false
+        private set
+
+    private val trajectory = Vector2()
+    private val nearEmberOffset = Vector2()
+    private val farEmberOffset = Vector2()
+    private val burstTimer = Timer(BURST_DUR)
+    private val outOfCameraCull = getCullOnOutOfGameCam()
+
+    override fun init(vararg params: Any) {
+        GameLogger.debug(TAG, "init()")
+        if (regions.isEmpty) {
+            val atlas = services.assets.getTextureAtlas(TextureAsset.PROJECTILES_1.source)
+            AnimationUtils.loadRegions(TAG, atlas, animDefs.keys(), regions)
+            val trail = atlas.findRegion("$TAG/$TRAIL") ?: throw IllegalStateException("Region is null: $TRAIL")
+            trail.splitAndFlatten(1, 2, emberRegions)
+        }
+        super.init()
+        addComponent(defineUpdatablesComponent())
+        addComponent(defineAnimationsComponent())
+    }
+
+    override fun onSpawn(spawnProps: Properties) {
+        GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
+        super.onSpawn(spawnProps)
+
+        removeCullOnOutOfGameCam()
+        outOfCameraCull.reset()
+
+        body.setCenter(spawnProps.get(ConstKeys.POSITION, Vector2::class)!!)
+        trajectory.set(spawnProps.get(ConstKeys.TRAJECTORY, Vector2::class)!!)
+        setEmberOffset(nearEmberOffset, NEAR_EMBER_DISTANCE)
+        setEmberOffset(farEmberOffset, FAR_EMBER_DISTANCE)
+
+        bursting = false
+        burstTimer.reset()
+    }
+
+    private fun setEmberOffset(out: Vector2, distance: Float) {
+        out.set(trajectory).nor().scl(-distance)
+        out.set(MathUtils.round(out.x / NES_PIXEL) * NES_PIXEL, MathUtils.round(out.y / NES_PIXEL) * NES_PIXEL)
+    }
+
+    override fun canDamage(damageable: IDamageableEntity) = !bursting && super.canDamage(damageable)
+
+    override fun onDamageInflictedTo(damageable: IDamageableEntity) = explodeAndDie()
+
+    /** Starts the burst; the pellet is destroyed when the burst ends, BURST_DUR later. */
+    override fun explodeAndDie(vararg params: Any?) {
+        if (bursting) return
+        GameLogger.debug(TAG, "explodeAndDie()")
+        bursting = true
+        burstTimer.reset()
+        body.physics.velocity.setZero()
+    }
+
+    private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
+        if (!bursting && outOfCameraCull.shouldBeCulled(delta)) explodeAndDie()
+        if (bursting) {
+            burstTimer.update(delta)
+            if (burstTimer.isFinished()) destroy()
+        }
+    })
+
+    override fun defineBodyComponent(): BodyComponent {
+        val body = Body(BodyType.ABSTRACT)
+        body.setSize(0.5f * ConstVals.PPM, 0.35f * ConstVals.PPM)
+        body.physics.applyFrictionX = false
+        body.physics.applyFrictionY = false
+        body.physics.velocityClamp.set(CLAMP * ConstVals.PPM)
+
+        body.preProcess.put(ConstKeys.DEFAULT) {
+            when {
+                canMove && !bursting -> body.physics.velocity.set(trajectory).scl(movementScalar)
+                else -> body.physics.velocity.setZero()
+            }
+        }
+
+        addComponent(DrawableShapesComponent(debugShapeSuppliers = gdxArrayOf({ body.getBounds() }), debug = true))
+
+        return BodyComponentCreator.create(this, body, BodyFixtureDef.of(FixtureType.PROJECTILE, FixtureType.DAMAGER))
+    }
+
+    override fun defineSpritesComponent(): SpritesComponent {
+        val ball = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 10))
+        ball.setSize(ConstVals.PPM.toFloat())
+        val nearEmber = GameSprite(emberRegions[0], DrawingPriority(DrawingSection.PLAYGROUND, 9))
+        nearEmber.setSize(ConstVals.PPM.toFloat())
+        val farEmber = GameSprite(emberRegions[1], DrawingPriority(DrawingSection.PLAYGROUND, 8))
+        farEmber.setSize(ConstVals.PPM.toFloat())
+
+        val component = SpritesComponent(TAG pairTo ball, NEAR_EMBER pairTo nearEmber, FAR_EMBER pairTo farEmber)
+        component.putPreProcess(TAG) { _, _ -> ball.setCenter(body.getCenter()) }
+        component.putPreProcess(NEAR_EMBER) { _, _ -> drawEmber(nearEmber, nearEmberOffset) }
+        component.putPreProcess(FAR_EMBER) { _, _ -> drawEmber(farEmber, farEmberOffset) }
+        return component
+    }
+
+    private fun drawEmber(sprite: GameSprite, offset: Vector2) {
+        val center = body.getCenter()
+        sprite.setCenter(center.x + offset.x, center.y + offset.y)
+        sprite.hidden = bursting
+    }
+
+    private fun defineAnimationsComponent() = AnimationsComponentBuilder(this)
+        .key(TAG)
+        .animator(
+            AnimatorBuilder()
+                .setKeySupplier { if (bursting) BURST else FLY }
+                .applyToAnimations { AnimationUtils.loadAnimationDefs(animDefs, it, regions) }
+                .build()
+        )
+        .build()
+}

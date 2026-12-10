@@ -65,6 +65,9 @@ import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.F
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.MAX_FLY_BYS
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.OFF_SCREEN_BUFFER
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.STATE_QUEUE_MAX_SIZE
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleyDef
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleyPattern
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleys
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.IFreezableEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
@@ -80,6 +83,7 @@ import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.HomingMissile
 import com.megaman.maverick.game.entities.projectiles.WilyPlaneBomb
+import com.megaman.maverick.game.entities.projectiles.WilyPlasmaPellet
 import com.megaman.maverick.game.entities.special.DrWily
 import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
@@ -726,7 +730,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                                         if (phase1Handler.flyInDecelerating) "tilt" else "fly_by"
 
                                     WilyPhase1State.FIRE_LAZORS ->
-                                        if (phase1Handler.shootBulletsTimer.isFinished()) "hover" else "open_mouth"
+                                        if (phase1Handler.pelletVolleyTimer.isFinished()) "hover" else "open_mouth"
 
                                     WilyPhase1State.DROP_BOMB ->
                                         if (phase1Handler.dropBombHatchOpen) "open_hatch" else "fly_by"
@@ -900,36 +904,36 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val LAZOR_WARM_UP_START = 0.25f
         const val LAZOR_WARM_UP_RATE = 0.5f
 
-        const val SHOOT_BULLETS_DELAY = 1f
-        const val SHOOT_BULLETS_DELAY_HARD = 0.75f
-        const val SHOOT_BULLETS_DUR = 0.5f
-        const val BULLET_SPEED = 10f
-        val BULLET_TRAJECTORIES_1 = gdxArrayOf(
-            Vector2(-1f, -1f),
-            Vector2(-0.75f, -1f),
-            Vector2(0.75f, -1f),
-            Vector2(1f, -1f)
+        const val PELLET_VOLLEY_DUR = 0.5f
+        const val PELLET_SPEED = 10f
+        val PELLET_SPREAD_1 = WilyPlasmaVolleyPattern.Spread(
+            gdxArrayOf(
+                Vector2(-0.75f, -1f),
+                Vector2(-0.5f, -1f),
+                Vector2(-0.05f, -1f),
+                Vector2(0.05f, -1f),
+                Vector2(0.5f, -1f),
+                Vector2(0.75f, -1f)
+            )
         )
-        val BULLET_TRAJECTORIES_2 = gdxArrayOf(
-            Vector2(-1f, -1f),
-            Vector2(0f, -1f),
-            Vector2(1f, -1f)
+        val PELLET_SPREAD_2 = WilyPlasmaVolleyPattern.Spread(
+            gdxArrayOf(
+                Vector2(-1f, -1f),
+                Vector2(-0.75f, -1f),
+                Vector2(-0.5f, -1f),
+                Vector2(0.5f, -1f),
+                Vector2(0.75f, -1f),
+                Vector2(1f, -1f)
+            )
         )
-        val BULLET_TRAJECTORIES_1_HARD = gdxArrayOf(
-            Vector2(-0.75f, -1f),
-            Vector2(-0.5f, -1f),
-            Vector2(-0.05f, -1f),
-            Vector2(0.05f, -1f),
-            Vector2(0.5f, -1f),
-            Vector2(0.75f, -1f)
+        val PELLET_AIMED_AT_PLAYER = WilyPlasmaVolleyPattern.AimedAtPlayer(gdxArrayOf(-15f, 0f, 15f))
+        val PELLET_VOLLEYS = WilyPlasmaVolleyDef(
+            patterns = gdxArrayOf<WilyPlasmaVolleyPattern>(PELLET_SPREAD_1, PELLET_SPREAD_2),
+            delay = 0.75f
         )
-        val BULLET_TRAJECTORIES_2_HARD = gdxArrayOf(
-            Vector2(-1f, -1f),
-            Vector2(-0.75f, -1f),
-            Vector2(-0.5f, -1f),
-            Vector2(0.5f, -1f),
-            Vector2(0.75f, -1f),
-            Vector2(1f, -1f)
+        val PELLET_VOLLEYS_HARD = WilyPlasmaVolleyDef(
+            patterns = gdxArrayOf<WilyPlasmaVolleyPattern>(PELLET_SPREAD_1, PELLET_SPREAD_2, PELLET_AIMED_AT_PLAYER),
+            delay = 0.5f
         )
 
         val MISSILE_ANGLES = gdxArrayOf(225f, 180f, 180f, 135f)
@@ -1015,11 +1019,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         var leftLazor: WilyDeathPlaneLazor? = null
         var rightLazor: WilyDeathPlaneLazor? = null
 
-        var bulletTraj1 = true
-        val shootBulletsDelay = Timer()
-        val shootBulletsTimer = Timer(Phase1ConstVals.SHOOT_BULLETS_DUR)
+        val pelletVolleys = WilyPlasmaVolleys(Phase1ConstVals.PELLET_SPEED)
+        val pelletVolleyDelay = Timer()
+        val pelletVolleyTimer = Timer(Phase1ConstVals.PELLET_VOLLEY_DUR)
             .setToEnd()
-            .addRunnable(TimeMarkedRunnable(0.15f) { shootBullets() })
+            .addRunnable(TimeMarkedRunnable(0.15f) { firePelletVolley() })
 
         val warningSigns = OrderedMap<String, WarningSign>()
 
@@ -1818,13 +1822,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             lazorStartPauseTimer.reset()
             lazorEndPauseTimer.reset()
 
-            shootBulletsDelay.resetDuration(
-                if (services.gameState.hardMode) Phase1ConstVals.SHOOT_BULLETS_DELAY_HARD
-                else Phase1ConstVals.SHOOT_BULLETS_DELAY
-            )
-            shootBulletsTimer.setToEnd()
-
-            bulletTraj1 = true
+            pelletVolleyDelay.resetDuration(pelletVolleyDef().delay)
+            pelletVolleyTimer.setToEnd()
+            pelletVolleys.reset()
         }
 
         fun updateLazors(delta: Float): Boolean {
@@ -1886,49 +1886,34 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             leftLazor?.body?.setTopCenterToPoint(x - 4f * ConstVals.PPM, y - 2f * ConstVals.PPM)
             rightLazor?.body?.setTopCenterToPoint(x + 4f * ConstVals.PPM, y - 2f * ConstVals.PPM)
 
-            shootBulletsDelay.update(delta)
-            if (shootBulletsDelay.isJustFinished()) shootBulletsTimer.reset()
-            if (shootBulletsDelay.isFinished()) {
-                shootBulletsTimer.update(delta)
-                if (shootBulletsTimer.isFinished()) shootBulletsDelay.reset()
+            pelletVolleyDelay.update(delta)
+            if (pelletVolleyDelay.isJustFinished()) pelletVolleyTimer.reset()
+            if (pelletVolleyDelay.isFinished()) {
+                pelletVolleyTimer.update(delta)
+                if (pelletVolleyTimer.isFinished()) pelletVolleyDelay.reset()
             }
 
             return false
         }
 
-        fun shootBullets() {
-            GameLogger.debug(TAG, "Phase1Handler: shootBullets()")
+        private fun pelletVolleyDef() =
+            if (services.gameState.hardMode) Phase1ConstVals.PELLET_VOLLEYS_HARD else Phase1ConstVals.PELLET_VOLLEYS
 
-            val center = body.getCenter().sub(0f, 1.75f * ConstVals.PPM)
+        fun firePelletVolley() {
+            GameLogger.debug(TAG, "Phase1Handler: firePelletVolley()")
 
-            val trajectories = when {
-                services.gameState.hardMode -> when {
-                    bulletTraj1 -> Phase1ConstVals.BULLET_TRAJECTORIES_1_HARD
-                    else -> Phase1ConstVals.BULLET_TRAJECTORIES_2_HARD
-                }
-
-                bulletTraj1 -> Phase1ConstVals.BULLET_TRAJECTORIES_1
-                else -> Phase1ConstVals.BULLET_TRAJECTORIES_2
-            }
-
-            trajectories.forEach {
-                val trajectory = GameObjectPools.fetch(Vector2::class)
-                    .set(it)
-                    .scl(Phase1ConstVals.BULLET_SPEED * ConstVals.PPM)
-
-                val bullet = MegaEntityFactory.fetch(Bullet::class)!!
-                bullet.spawn(
+            val mouth = body.getCenter().sub(0f, 1.75f * ConstVals.PPM)
+            val trajectories = pelletVolleys.next(pelletVolleyDef(), mouth, targetPlayer.body.getCenter())
+            for (i in 0 until trajectories.size) {
+                val pellet = MegaEntityFactory.fetch(WilyPlasmaPellet::class)!!
+                pellet.spawn(
                     props(
-                        ConstKeys.COLLIDE pairTo false,
-                        ConstKeys.POSITION pairTo center,
-                        ConstKeys.TYPE pairTo Bullet.LAZOR,
-                        ConstKeys.TRAJECTORY pairTo trajectory,
+                        ConstKeys.POSITION pairTo mouth,
+                        ConstKeys.TRAJECTORY pairTo trajectories[i],
                         ConstKeys.OWNER pairTo this@WilyFinalBoss,
                     )
                 )
             }
-
-            bulletTraj1 = !bulletTraj1
 
             requestToPlaySound(SoundAsset.SOLAR_BLAZE_SOUND, false)
         }
@@ -2032,8 +2017,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             warningSigns.values().forEach { it.destroy() }
             warningSigns.clear()
 
-            shootBulletsDelay.reset()
-            shootBulletsTimer.setToEnd()
+            pelletVolleyDelay.reset()
+            pelletVolleyTimer.setToEnd()
         }
     }
 
