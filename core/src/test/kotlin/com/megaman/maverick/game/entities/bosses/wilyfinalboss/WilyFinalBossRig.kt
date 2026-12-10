@@ -301,7 +301,7 @@ internal class WilyFinalBossRig(playerCount: Int = 1) {
         while (!queued.isEmpty) {
             check(++count < 500) { "spawn loop: ${queued.first().first}" }
             val (entity, properties) = queued.removeIndex(0)
-            spawned.add(entity)
+            if (!spawned.contains(entity, true)) spawned.add(entity)
             entity.onSpawn(properties)
             entity.existenceState = EntityExistenceState.LIVE
         }
