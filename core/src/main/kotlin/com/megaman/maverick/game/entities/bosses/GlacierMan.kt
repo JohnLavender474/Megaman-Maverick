@@ -223,8 +223,7 @@ class GlacierMan(services: MegaServices) : AbstractBoss(services, defeatDur = DE
     override val damageNegotiator: IDamageNegotiator = object : BossDamageNegotiator() {
         override fun get(damager: IDamagerEntity) = DAMAGE[damager::class]?.get(damager) ?: super.get(damager)
     }
-    override val healthPhases = 2
-    override val healthBarRegions = gdxArrayOf(ConstKeys.STANDARD, BossBitsBar.PHASE_2_BITS)
+    override val healthBarRegionsByGroup = gdxArrayOf(gdxArrayOf(ConstKeys.STANDARD, BossBitsBar.PHASE_2_BITS))
 
     override lateinit var facing: Facing
 

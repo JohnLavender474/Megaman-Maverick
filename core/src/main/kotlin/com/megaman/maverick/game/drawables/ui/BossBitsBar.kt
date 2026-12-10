@@ -3,6 +3,7 @@ package com.megaman.maverick.game.drawables.ui
 import com.badlogic.gdx.assets.AssetManager
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.common.interfaces.Initializable
 import com.maverick.game.engine.drawables.IDrawable
@@ -25,11 +26,17 @@ class BossBitRuns {
     }
 }
 
+/**
+ * @param regionsByGroup every region the bar can draw: init() makes the bit sprites once per distinct region.
+ * @param regionsSupplier the regions of the current health phase group, one of [regionsByGroup]; its size is the
+ *   phase count, read at each draw.
+ */
 class BossBitsBar(
     private val assMan: AssetManager,
-    private val regions: Array<String>,
+    private val regionsByGroup: Array<Array<String>>,
     private val x: Float,
     private val y: Float,
+    private val regionsSupplier: () -> Array<String>,
     private val phaseSupplier: () -> Int,
     private val countSupplier: () -> Int,
     private val maxSupplier: () -> Int
@@ -49,7 +56,7 @@ class BossBitsBar(
     }
 
     private lateinit var blackBackground: GameSprite
-    private val bitSprites = Array<Array<GameSprite>>()
+    private val bitSprites = ObjectMap<String, Array<GameSprite>>()
     private val runs = BossBitRuns()
 
     private var initialized = false
@@ -58,15 +65,20 @@ class BossBitsBar(
         if (initialized) return
 
         try {
-            regions.forEach { region ->
-                val sprites = Array<GameSprite>()
-                for (i in 0 until ConstVals.STANDARD_MAX_STAT_BITS) {
-                    val bit = GameSprite(assMan.getTextureRegion(TextureAsset.BITS.source, region))
-                    bit.setSize(ConstVals.STAT_BIT_WIDTH * ConstVals.PPM, ConstVals.STAT_BIT_HEIGHT * ConstVals.PPM)
-                    bit.setPosition(x, y + i * ConstVals.STAT_BIT_HEIGHT * ConstVals.PPM)
-                    sprites.add(bit)
+            for (group in 0 until regionsByGroup.size) {
+                val regions = regionsByGroup[group]
+                for (index in 0 until regions.size) {
+                    val region = regions[index]
+                    if (bitSprites.containsKey(region)) continue
+                    val sprites = Array<GameSprite>()
+                    for (i in 0 until ConstVals.STANDARD_MAX_STAT_BITS) {
+                        val bit = GameSprite(assMan.getTextureRegion(TextureAsset.BITS.source, region))
+                        bit.setSize(ConstVals.STAT_BIT_WIDTH * ConstVals.PPM, ConstVals.STAT_BIT_HEIGHT * ConstVals.PPM)
+                        bit.setPosition(x, y + i * ConstVals.STAT_BIT_HEIGHT * ConstVals.PPM)
+                        sprites.add(bit)
+                    }
+                    bitSprites.put(region, sprites)
                 }
-                bitSprites.add(sprites)
             }
 
             blackBackground = GameSprite(assMan.getTextureRegion(TextureAsset.COLORS.source, ConstKeys.BLACK))
@@ -74,7 +86,7 @@ class BossBitsBar(
 
             initialized = true
         } catch (e: Exception) {
-            throw Exception("Failed to create boss bits bar for regions=$regions", e)
+            throw Exception("Failed to create boss bits bar for regionsByGroup=$regionsByGroup", e)
         }
     }
 
@@ -86,11 +98,11 @@ class BossBitsBar(
         )
         blackBackground.draw(drawer)
 
-        runs(phaseSupplier(), regions.size, countSupplier(), max, runs)
-        val low = bitSprites[runs.lowRegion]
+        runs(phaseSupplier(), regionsSupplier().size, countSupplier(), max, runs)
+        val low = bitSprites[regionsSupplier()[runs.lowRegion]]!!
         for (i in 0 until runs.lowCount) low[i].draw(drawer)
         if (runs.highRegion != BossBitRuns.NO_REGION) {
-            val high = bitSprites[runs.highRegion]
+            val high = bitSprites[regionsSupplier()[runs.highRegion]]!!
             for (i in runs.lowCount until runs.lowCount + runs.highCount) high[i].draw(drawer)
         }
     }

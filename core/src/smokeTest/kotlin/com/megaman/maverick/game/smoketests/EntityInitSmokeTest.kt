@@ -46,7 +46,11 @@ class EntityInitSmokeTest : DescribeSpec({
         val thrown = runCatching { entity.init() }.exceptionOrNull()
         if (thrown == null && entity is AbstractBoss) {
             val bits = harness.assets.getTextureAtlas(TextureAsset.BITS.source)
-            entity.healthBarRegions.forEach { bits.findRegion(it) }
+            val groups = entity.healthBarRegionsByGroup
+            for (group in 0 until groups.size) {
+                val regions = groups[group]
+                for (index in 0 until regions.size) bits.findRegion(regions[index])
+            }
         }
         val misses = harness.regionMisses
         val tags = entity.getComponent(TagsComponent::class)?.toList()

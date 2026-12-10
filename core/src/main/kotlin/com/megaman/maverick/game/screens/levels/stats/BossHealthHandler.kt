@@ -40,16 +40,21 @@ class BossHealthHandler(private val game: MegamanMaverickGame) : IDrawable<Batch
         timer?.update(delta)
     }
 
+    /**
+     * Builds the bar and starts the intro fill of the first health phase group. Call it once per fight: the fight step
+     * that calls it submits END_BOSS_SPAWN in runOnFinished, and the bar follows a later health phase group by itself.
+     */
     fun set(entity: AbstractBoss, runOnFirstUpdate: () -> Unit, runOnFinished: () -> Unit) {
         this.entity = entity
         temp = 0
-        fillPhase = entity.healthPhases
+        fillPhase = entity.healthBarRegionsByGroup[0].size
 
         bar = BossBitsBar(
             game.assets,
-            entity.healthBarRegions,
+            entity.healthBarRegionsByGroup,
             (ConstVals.VIEW_WIDTH - (ConstVals.HEALTH_BAR_X + ConstVals.STAT_BIT_WIDTH)) * ConstVals.PPM,
             ConstVals.STATS_BAR_Y * ConstVals.PPM,
+            { if (timer?.isFinished() != false) entity.healthBarRegions else entity.healthBarRegionsByGroup[0] },
             { if (timer?.isFinished() != false) entity.healthPhase else fillPhase },
             { health },
             { entity.getMaxHealth() }
@@ -57,7 +62,7 @@ class BossHealthHandler(private val game: MegamanMaverickGame) : IDrawable<Batch
         bar!!.init()
 
         val max = entity.getMaxHealth()
-        val phases = entity.healthPhases
+        val phases = entity.healthBarRegionsByGroup[0].size
         val bits = max * phases
         val timer = Timer(ConstVals.DUR_PER_BIT * bits)
 
