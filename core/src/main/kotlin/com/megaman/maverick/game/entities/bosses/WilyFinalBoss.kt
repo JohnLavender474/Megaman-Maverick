@@ -68,6 +68,7 @@ import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.S
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleyDef
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleyPattern
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleys
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipMotion
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.IFreezableEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
@@ -438,6 +439,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (currentPhase == WilyFinalBossPhase.PHASE_1) {
                 val state = (stateMachines.get(currentPhase) as StateMachine<WilyPhase1State>).getCurrentElement()
                 phase1Handler.updateWarningSigns(state)
+                phase1Handler.shipMotion.update(delta, phase1Handler.bobsIn(state))
             }
 
             if (currentPhase == WilyFinalBossPhase.PHASE_2) {
@@ -555,7 +557,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 }
         )
         .preProcess { _, sprite ->
-            val center = body.getCenter().add(0f, 0.5f * ConstVals.PPM)
+            val center = body.getCenter().add(0f, 0.5f * ConstVals.PPM + phase1Handler.shipMotion.offsetY)
 
             if (currentPhase == WilyFinalBossPhase.PHASE_2 || currentPhase == WilyFinalBossPhase.PHASE_3) sprite.setSize(
                 WILY_PHASE_2_SPRITE_WIDTH * ConstVals.PPM,
@@ -614,6 +616,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     val flipX = when (state) {
                         WilyPhase1State.FLY_BY, WilyPhase1State.DROP_BOMB -> phase1Handler.flyByMovingRight
                         WilyPhase1State.FLY_IN -> phase1Handler.currentFlyInCol == 0
+                        WilyPhase1State.FIRE_LAZORS ->
+                            phase1Handler.lazorBanking() && phase1Handler.lazorSwingMovingRight
+
                         else -> false
                     }
                     sprite.setFlip(flipX, false)
@@ -655,7 +660,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 }
         )
         .preProcess { _, sprite ->
-            val center = body.getCenter().add(0f, 0.5f * ConstVals.PPM)
+            val center = body.getCenter().add(0f, 0.5f * ConstVals.PPM + phase1Handler.shipMotion.offsetY)
             sprite.setCenter(center)
 
             val visible = when {
@@ -729,8 +734,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                                     WilyPhase1State.FLY_IN ->
                                         if (phase1Handler.flyInDecelerating) "tilt" else "fly_by"
 
-                                    WilyPhase1State.FIRE_LAZORS ->
-                                        if (phase1Handler.pelletVolleyTimer.isFinished()) "hover" else "open_mouth"
+                                    WilyPhase1State.FIRE_LAZORS -> when {
+                                        !phase1Handler.pelletVolleyTimer.isFinished() -> "open_mouth"
+                                        phase1Handler.lazorBanking() -> "tilt"
+                                        else -> "hover"
+                                    }
 
                                     WilyPhase1State.DROP_BOMB ->
                                         if (phase1Handler.dropBombHatchOpen) "open_hatch" else "fly_by"
@@ -900,11 +908,14 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val LAZOR_BOB_ANGULAR_SPEED_MULT = 4f
         const val LAZOR_START_PAUSE_TIME = 1f
         const val LAZOR_END_PAUSE_TIME = 0.5f
-        const val LAZOR_NEAR_CENTER_SIN_THRESHOLD = 0.3f
+        const val LAZOR_BANK_COS_THRESHOLD = 0.7f
         const val LAZOR_WARM_UP_START = 0.25f
         const val LAZOR_WARM_UP_RATE = 0.5f
 
         const val PELLET_VOLLEY_DUR = 0.5f
+        const val PELLET_RECOIL_NES_PX = 2
+        const val MISSILE_RECOIL_NES_PX = 2
+        const val BOMB_RECOIL_NES_PX = 1
         const val PELLET_SPEED = 10f
         val PELLET_SPREAD_1 = WilyPlasmaVolleyPattern.Spread(
             gdxArrayOf(
@@ -1010,14 +1021,16 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         var lazorTheta = 0f
         val lazorAnchor = Vector2()
         var lazorDirectionSign = 1f
-        var lazorNearCenter = false
-        var lazorMovingRight = false
+        var lazorSwingFast = false
+        var lazorSwingMovingRight = false
         var lazorCompletionStarted = false
         var lazorWarmUpScalar = Phase1ConstVals.LAZOR_WARM_UP_START
         val lazorStartPauseTimer = Timer(Phase1ConstVals.LAZOR_START_PAUSE_TIME)
         val lazorEndPauseTimer = Timer(Phase1ConstVals.LAZOR_END_PAUSE_TIME)
         var leftLazor: WilyDeathPlaneLazor? = null
         var rightLazor: WilyDeathPlaneLazor? = null
+
+        val shipMotion = WilyShipMotion()
 
         val pelletVolleys = WilyPlasmaVolleys(Phase1ConstVals.PELLET_SPEED)
         val pelletVolleyDelay = Timer()
@@ -1262,14 +1275,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     flyByUnderbellyDamager.setActive(false)
                 }
 
-                val hovering = phaseTransitionHandler.active ||
-                    (state == WilyPhase1State.FLY_IN && phase1Handler.flyInDecelerating) ||
-                    state.equalsAny(
-                        WilyPhase1State.HOVER,
-                        WilyPhase1State.SWOOP,
-                        WilyPhase1State.FIRE_LAZORS,
-                        WilyPhase1State.SHOOT_MISSILES,
-                    )
+                val hovering = isHovering(state)
 
                 if (hovering) {
                     (headDamageable.rawShape as GameCircle).setRadius(2.5f * ConstVals.PPM)
@@ -1334,6 +1340,20 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             BodyComponentCreator.amend(this@WilyFinalBoss, bodyComponent)
         }
+
+        fun isHovering(state: WilyPhase1State) = phaseTransitionHandler.active ||
+            (state == WilyPhase1State.FLY_IN && flyInDecelerating) ||
+            state.equalsAny(
+                WilyPhase1State.HOVER,
+                WilyPhase1State.SWOOP,
+                WilyPhase1State.FIRE_LAZORS,
+                WilyPhase1State.SHOOT_MISSILES,
+            )
+
+        fun bobsIn(state: WilyPhase1State) =
+            isHovering(state) && !state.equalsAny(WilyPhase1State.SWOOP, WilyPhase1State.FIRE_LAZORS)
+
+        fun lazorBanking() = lazorSwingFast && pelletVolleyTimer.isFinished()
 
         fun buildStateMachine() = EnumStateMachineBuilder
             .create<WilyPhase1State>()
@@ -1775,8 +1795,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
                     val position = GameObjectPools.fetch(Vector2::class)
                         .set(body.getPositionPoint(Position.BOTTOM_CENTER))
-                        .add(0.75f * ConstVals.PPM * if (flyByMovingRight) -1f else 1f, -1f * ConstVals.PPM)
+                        .add(
+                            0.75f * ConstVals.PPM * if (flyByMovingRight) -1f else 1f,
+                            -1f * ConstVals.PPM + shipMotion.offsetY
+                        )
                     dropBomb(position)
+                    shipMotion.kick(Phase1ConstVals.BOMB_RECOIL_NES_PX)
 
                     if (flyByMovingRight) bombDropIndex++ else bombDropIndex--
                 }
@@ -1808,8 +1832,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             lazorPasses = 0
             lazorTheta = 0f
-            lazorNearCenter = false
-            lazorMovingRight = false
+            lazorSwingFast = false
+            lazorSwingMovingRight = false
             lazorCompletionStarted = false
             lazorWarmUpScalar = Phase1ConstVals.LAZOR_WARM_UP_START
 
@@ -1865,11 +1889,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             body.setCenter(x, y)
             body.physics.velocity.setZero()
 
-            // Track near-center and direction of travel for the tilt animation
-            val sinTheta = MathUtils.sin(lazorTheta)
-            lazorNearCenter = abs(sinTheta) < Phase1ConstVals.LAZOR_NEAR_CENTER_SIN_THRESHOLD
             val cosTheta = MathUtils.cos(lazorTheta)
-            lazorMovingRight = lazorDirectionSign * cosTheta > 0f
+            lazorSwingFast = abs(cosTheta) > Phase1ConstVals.LAZOR_BANK_COS_THRESHOLD
+            lazorSwingMovingRight = lazorDirectionSign * cosTheta > 0f
 
             lazorPasses = (lazorTheta / MathUtils.PI).toInt()
 
@@ -1883,8 +1905,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             leftLazor?.on = true
             rightLazor?.on = true
 
-            leftLazor?.body?.setTopCenterToPoint(x - 4f * ConstVals.PPM, y - 2f * ConstVals.PPM)
-            rightLazor?.body?.setTopCenterToPoint(x + 4f * ConstVals.PPM, y - 2f * ConstVals.PPM)
+            val beamTopY = y - 2f * ConstVals.PPM + shipMotion.offsetY
+            leftLazor?.body?.setTopCenterToPoint(x - 4f * ConstVals.PPM, beamTopY)
+            rightLazor?.body?.setTopCenterToPoint(x + 4f * ConstVals.PPM, beamTopY)
 
             pelletVolleyDelay.update(delta)
             if (pelletVolleyDelay.isJustFinished()) pelletVolleyTimer.reset()
@@ -1902,7 +1925,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         fun firePelletVolley() {
             GameLogger.debug(TAG, "Phase1Handler: firePelletVolley()")
 
-            val mouth = body.getCenter().sub(0f, 1.75f * ConstVals.PPM)
+            val mouth = body.getCenter().add(0f, -1.75f * ConstVals.PPM + shipMotion.offsetY)
             val trajectories = pelletVolleys.next(pelletVolleyDef(), mouth, targetPlayer.body.getCenter())
             for (i in 0 until trajectories.size) {
                 val pellet = MegaEntityFactory.fetch(WilyPlasmaPellet::class)!!
@@ -1915,6 +1938,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 )
             }
 
+            shipMotion.kick(Phase1ConstVals.PELLET_RECOIL_NES_PX)
             requestToPlaySound(SoundAsset.SOLAR_BLAZE_SOUND, false)
         }
 
@@ -1922,12 +1946,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             for (i in 0 until Phase1ConstVals.MISSILE_ANGLES.size) {
                 val bodyCenter = body.getCenter()
 
-                val offsetY = if (up) -1.5f else -2f
+                val offsetY = (if (up) -1.5f else -2f) * ConstVals.PPM + shipMotion.offsetY
                 val position = when (i) {
-                    0 -> bodyCenter.add(-1f * ConstVals.PPM, offsetY * ConstVals.PPM)
-                    1 -> bodyCenter.add(-0.5f * ConstVals.PPM, offsetY * ConstVals.PPM)
-                    2 -> bodyCenter.add(0.5f * ConstVals.PPM, offsetY * ConstVals.PPM)
-                    3 -> bodyCenter.add(1f * ConstVals.PPM, offsetY * ConstVals.PPM)
+                    0 -> bodyCenter.add(-1f * ConstVals.PPM, offsetY)
+                    1 -> bodyCenter.add(-0.5f * ConstVals.PPM, offsetY)
+                    2 -> bodyCenter.add(0.5f * ConstVals.PPM, offsetY)
+                    3 -> bodyCenter.add(1f * ConstVals.PPM, offsetY)
                     else -> throw IllegalStateException("Index not supported: $i")
                 }
 
@@ -1948,6 +1972,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 )
             }
 
+            val recoil = Phase1ConstVals.MISSILE_RECOIL_NES_PX
+            shipMotion.kick(if (up) -recoil else recoil)
             requestToPlaySound(SoundAsset.BLAST_2_SOUND, false)
         }
 
@@ -2019,6 +2045,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             pelletVolleyDelay.reset()
             pelletVolleyTimer.setToEnd()
+
+            lazorSwingFast = false
+            lazorSwingMovingRight = false
+            shipMotion.reset()
         }
     }
 

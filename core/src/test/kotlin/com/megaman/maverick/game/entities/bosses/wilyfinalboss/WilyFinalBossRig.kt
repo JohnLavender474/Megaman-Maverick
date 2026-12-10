@@ -16,6 +16,8 @@ import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.drawables.sprites.GameSprite
+import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.entities.contracts.IBodyEntity
@@ -35,6 +37,7 @@ import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.hazards.WilyDeathPlaneLazor
 import com.megaman.maverick.game.entities.projectiles.Bullet
+import com.megaman.maverick.game.entities.projectiles.HomingMissile
 import com.megaman.maverick.game.entities.projectiles.WilyPlasmaPellet
 import com.megaman.maverick.game.entities.special.DrWily
 import com.megaman.maverick.game.entities.state.PostActionMomentumComponent
@@ -60,6 +63,9 @@ private const val CLEAR_EVERY = 30
 /** A pellet spawn, with copies of its spawn position and trajectory; [tick] is the index of the tick that spawned it. */
 internal class PelletSpawn(val tick: Int, val position: Vector2, val trajectory: Vector2)
 
+/** A homing missile spawn, with a copy of its spawn position; [tick] is the index of the tick that spawned it. */
+internal class MissileSpawn(val tick: Int, val position: Vector2)
+
 internal class WilyFinalBossRig(playerCount: Int = 1) {
 
     val services: MegaServices
@@ -68,6 +74,7 @@ internal class WilyFinalBossRig(playerCount: Int = 1) {
     val spawnLog = Array<IGameEntity>()
     val events = Array<Event>()
     val pelletSpawns = Array<PelletSpawn>()
+    val missileSpawns = Array<MissileSpawn>()
     lateinit var boss: WilyFinalBoss
 
     private val queued = Array<Pair<IGameEntity, Properties>>()
@@ -107,6 +114,9 @@ internal class WilyFinalBossRig(playerCount: Int = 1) {
                     Vector2(properties.get(ConstKeys.POSITION, Vector2::class)!!),
                     Vector2(properties.get(ConstKeys.TRAJECTORY, Vector2::class)!!)
                 )
+            )
+            if (entity is HomingMissile) missileSpawns.add(
+                MissileSpawn(ticks, Vector2(properties.get(ConstKeys.POSITION, Vector2::class)!!))
             )
             true
         }
@@ -154,6 +164,7 @@ internal class WilyFinalBossRig(playerCount: Int = 1) {
         spawned.clear()
         spawnLog.clear()
         pelletSpawns.clear()
+        missileSpawns.clear()
         queued.clear()
         destroyed.clear()
         MegaEntityFactory.reset()
@@ -272,6 +283,16 @@ internal class WilyFinalBossRig(playerCount: Int = 1) {
 
     val animKey: String?
         get() = (boss.getComponent(AnimationsComponent::class)!!.getAnimator(WilyFinalBoss.TAG) as Animator).currentKey
+
+    val shipSprite: GameSprite
+        get() = boss.getComponent(SpritesComponent::class)!!.sprites[WilyFinalBoss.TAG]
+
+    /** Runs the boss's sprite pre-process and returns the ship sprite's center y minus (body center y + 0.5 tile). */
+    fun drawnShipOffsetY(): Float {
+        boss.getComponent(SpritesComponent::class)!!.preProcess(0f)
+        val sprite = shipSprite
+        return sprite.y + sprite.height / 2f - (boss.body.getCenter(Vector2()).y + 0.5f * T)
+    }
 
     fun drWilySpawns() = spawnLog.count { it is DrWily }
 
