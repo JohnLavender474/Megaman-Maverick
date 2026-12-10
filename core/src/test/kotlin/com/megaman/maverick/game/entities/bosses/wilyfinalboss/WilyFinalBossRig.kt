@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
+import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.animations.AnimationsComponent
@@ -32,6 +33,7 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.special.DrWily
 import com.megaman.maverick.game.entities.state.PostActionMomentumComponent
 import com.megaman.maverick.game.entities.state.TeleportableComponent
@@ -150,8 +152,22 @@ internal class WilyFinalBossRig(playerCount: Int = 1) {
 
     fun killPhase() {
         boss.depleteHealth()
-        if (!points.contains(boss)) points.add(boss)
-        points.update(0f)
+        checkPoints()
+    }
+
+    fun hitWithBullet(): Boolean {
+        val shot = MegaEntityFactory.fetch(Bullet::class)!!
+        shot.spawn(
+            props(
+                ConstKeys.OWNER pairTo players[0],
+                ConstKeys.POSITION pairTo Vector2(),
+                ConstKeys.TRAJECTORY pairTo Vector2()
+            )
+        )
+        processSpawns()
+        val damaged = boss.takeDamageFrom(shot)
+        checkPoints()
+        return damaged
     }
 
     fun untilPhaseStarts(maxSeconds: Float = 10f): Boolean {
@@ -234,6 +250,11 @@ internal class WilyFinalBossRig(playerCount: Int = 1) {
             )
         )
         player.existenceState = EntityExistenceState.LIVE
+    }
+
+    private fun checkPoints() {
+        if (!points.contains(boss)) points.add(boss)
+        points.update(0f)
     }
 
     private fun processSpawns() {

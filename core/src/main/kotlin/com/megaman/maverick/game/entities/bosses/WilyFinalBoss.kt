@@ -59,6 +59,7 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.drawables.ui.BossBitsBar
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.FLY_IN_SLOW_DOWN_DISTANCE
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.MAX_FLY_BYS
@@ -112,6 +113,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private const val WILY_PHASE_2_SPRITE_HEIGHT = 8f
 
         private const val FREEZE_DUR = 0.75f
+
+        private const val PHASE_1_DAMAGE_SCALAR = 2
 
         private val regions = ObjectMap<String, TextureRegion>()
         private val animDefs = orderedMapOf(
@@ -173,6 +176,17 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             return if (actualDamage == 1) 2 else actualDamage
         }
     }
+
+    // TODO: phase 1 health phase 2 starts its roar in onHealthPhaseStart; a freezing hit can start it frozen (#417)
+    /**
+     * One group per WilyFinalBossPhase, in its order: the END of each phase transition starts the next group, so the
+     * group index follows the phase only from that END on (health stays 0 until then).
+     */
+    override val healthBarRegionsByGroup = gdxArrayOf(
+        gdxArrayOf(ConstKeys.STANDARD, BossBitsBar.PHASE_2_BITS),
+        gdxArrayOf(ConstKeys.STANDARD),
+        gdxArrayOf(ConstKeys.STANDARD)
+    )
 
     override var frozen: Boolean
         get() = freezeHandler.isFrozen()
@@ -333,6 +347,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         if (phaseTransitionHandler.active) return false
         if (!super.canBeDamagedBy(damager)) return false
         return damager !is Explosion
+    }
+
+    override fun editDamageFrom(damager: IDamagerEntity, baseDamage: Int): Int {
+        val damage = super.editDamageFrom(damager, baseDamage)
+        return if (currentPhase == WilyFinalBossPhase.PHASE_1) damage * PHASE_1_DAMAGE_SCALAR else damage
     }
 
     override fun shouldTriggerDefeat(health: Int) =
@@ -3343,7 +3362,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
                 WilyPhaseTransState.END -> {
                     active = false
-                    setHealthToMax()
+                    startNextHealthPhaseGroup()
                 }
             }
         }
