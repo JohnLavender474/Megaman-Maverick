@@ -2,7 +2,6 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.math.Vector2
 import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals
 import com.megaman.maverick.game.entities.hazards.WilyDeathPlaneLazor
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -20,6 +19,8 @@ private const val PX_TOLERANCE = 0.01f
 private const val HOVER_KEY = "phase_1/hover"
 private const val TILT_KEY = "phase_1/tilt"
 private const val OPEN_MOUTH_KEY = "phase_1/open_mouth"
+private val SWING_KEYS = setOf(HOVER_KEY, OPEN_MOUTH_KEY)
+private const val PELLET_RECOIL = 1 * NES_PX
 
 private fun Float.isWholeNesPx() = abs(this / NES_PX - Math.round(this / NES_PX)) < 0.001f
 
@@ -28,8 +29,7 @@ private class TickRead(
     val tick: Int,
     val drawnOffsetY: Float,
     val bodyCenter: Vector2,
-    val animKey: String?,
-    val flipX: Boolean
+    val animKey: String?
 )
 
 class WilyFinalBossShipMotionTest : DescribeSpec({
@@ -43,9 +43,7 @@ class WilyFinalBossShipMotionTest : DescribeSpec({
     fun tickAndRead(): TickRead {
         rig.tick()
         val offset = rig.drawnShipOffsetY()
-        return TickRead(
-            rig.tickIndex - 1, offset, rig.boss.body.getCenter(Vector2()), rig.animKey, rig.shipSprite.isFlipX
-        )
+        return TickRead(rig.tickIndex - 1, offset, rig.boss.body.getCenter(Vector2()), rig.animKey)
     }
 
     fun spawnAndLand() {
@@ -80,7 +78,7 @@ class WilyFinalBossShipMotionTest : DescribeSpec({
     }
 
     describe("lazor attack") {
-        it("spawns each pellet at the drawn mouth, then recoils the drawn ship up") {
+        it("spawns each pellet at the drawn mouth, then recoils the drawn ship up by 1 NES px") {
             spawnAndLand()
             withClue("the first lazor attack starts") { rig.untilLazorsOn() shouldBe true }
             val reads = mutableListOf<TickRead>()
@@ -100,8 +98,7 @@ class WilyFinalBossShipMotionTest : DescribeSpec({
                 val at = byTick[tick]!!
                 val next = byTick[tick + 1] ?: return@forEach
                 withClue("recoil after the volley at tick $tick") {
-                    next.drawnOffsetY - at.drawnOffsetY shouldBe
-                        (Phase1ConstVals.PELLET_RECOIL_NES_PX * NES_PX plusOrMinus PX_TOLERANCE)
+                    next.drawnOffsetY - at.drawnOffsetY shouldBe (PELLET_RECOIL plusOrMinus PX_TOLERANCE)
                 }
             }
         }
@@ -112,7 +109,7 @@ class WilyFinalBossShipMotionTest : DescribeSpec({
             withClue("a volley fires") { rig.ticksUntil(5f) { rig.pelletSpawns.size > 0 } shouldBe true }
             val read = tickAndRead()
             withClue("the drawn ship is up by the recoil") {
-                read.drawnOffsetY shouldBe (Phase1ConstVals.PELLET_RECOIL_NES_PX * NES_PX plusOrMinus PX_TOLERANCE)
+                read.drawnOffsetY shouldBe (PELLET_RECOIL plusOrMinus PX_TOLERANCE)
             }
             val lazors = rig.spawned.filterIsInstance<WilyDeathPlaneLazor>().filter { it.existenceState.liveNow }
             lazors.size shouldBe 2
@@ -122,35 +119,20 @@ class WilyFinalBossShipMotionTest : DescribeSpec({
             }
         }
 
-        it("banks with the tilt frame, flipped by the swing direction, when the swing is fast and the mouth closed") {
+        it("never banks during the swing: the key is hover or open_mouth, and open_mouth at each volley") {
             spawnAndLand()
             withClue("the first lazor attack starts") { rig.untilLazorsOn() shouldBe true }
-            var lastX = rig.boss.body.getCenter(Vector2()).x
-            var tilts = 0
-            var hovers = 0
-            var openMouths = 0
+            val keys = mutableListOf<String?>()
             while (rig.lazorsOn) {
                 val read = tickAndRead()
-                val dx = read.bodyCenter.x - lastX
-                lastX = read.bodyCenter.x
+                keys.add(read.animKey)
+                withClue("key at tick ${read.tick}") { (read.animKey in SWING_KEYS) shouldBe true }
                 val volley = rig.pelletSpawns.any { it.tick == read.tick }
-                if (volley) withClue("mouth open wins at tick ${read.tick}") { read.animKey shouldBe OPEN_MOUTH_KEY }
-                when (read.animKey) {
-                    TILT_KEY -> {
-                        tilts++
-                        withClue("tilt at tick ${read.tick}, dx $dx") {
-                            (abs(dx) > 0f) shouldBe true
-                            read.flipX shouldBe (dx > 0f)
-                        }
-                    }
-
-                    HOVER_KEY -> hovers++
-                    OPEN_MOUTH_KEY -> openMouths++
-                }
+                if (volley) withClue("volley at tick ${read.tick}") { read.animKey shouldBe OPEN_MOUTH_KEY }
             }
-            tilts shouldBeGreaterThan 0
-            hovers shouldBeGreaterThan 0
-            openMouths shouldBeGreaterThan 0
+            withClue("the swing never draws $TILT_KEY") { keys.contains(TILT_KEY) shouldBe false }
+            keys.count { it == HOVER_KEY } shouldBeGreaterThan 0
+            keys.count { it == OPEN_MOUTH_KEY } shouldBeGreaterThan 0
         }
     }
 
