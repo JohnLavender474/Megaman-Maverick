@@ -1898,6 +1898,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             val nearCenter = MathUtils.isEqual(x, centerX, Phase1ConstVals.LAZOR_CENTER_EPSILON * ConstVals.PPM)
             if (lazorPasses >= Phase1ConstVals.LAZOR_MAX_PASSES && nearCenter) {
                 body.physics.velocity.setZero()
+                lazorSwingFast = false
                 lazorCompletionStarted = true
                 lazorEndPauseTimer.reset()
             }
