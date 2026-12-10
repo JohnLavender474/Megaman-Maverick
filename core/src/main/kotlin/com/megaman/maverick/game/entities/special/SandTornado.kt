@@ -50,7 +50,6 @@ import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.weather.StormPhase
-import com.megaman.maverick.game.weather.StormRoomMap
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.isSensing
 import kotlin.math.floor
@@ -91,7 +90,7 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         private const val PUFF_FRAMES = 4
         private const val PUFF_SIZE = 1f * ConstVals.PPM
         private const val PUFF_FRAME_TIME = 0.06f
-        private const val GRID = StormRoomMap.GAME_PX_PER_NES_PX
+        private const val GRID = ConstVals.GAME_PX_PER_NES_PX
         private val regions = ObjectMap<String, Array<TextureRegion>>()
 
         private fun snap(value: Float) = floor(value / GRID) * GRID
