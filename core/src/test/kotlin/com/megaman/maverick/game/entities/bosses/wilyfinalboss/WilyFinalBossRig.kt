@@ -33,7 +33,9 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.hazards.WilyDeathPlaneLazor
 import com.megaman.maverick.game.entities.projectiles.Bullet
+import com.megaman.maverick.game.entities.projectiles.WilyPlasmaPellet
 import com.megaman.maverick.game.entities.special.DrWily
 import com.megaman.maverick.game.entities.state.PostActionMomentumComponent
 import com.megaman.maverick.game.entities.state.TeleportableComponent
@@ -43,6 +45,8 @@ import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.TestHealthPlayer
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.world.body.BodySense
+import com.megaman.maverick.game.world.body.setBodySense
 import io.mockk.clearAllMocks
 import io.mockk.clearMocks
 import io.mockk.every
@@ -53,6 +57,9 @@ const val STEP = 1f / 60f
 
 private const val CLEAR_EVERY = 30
 
+/** A pellet spawn, with copies of its spawn position and trajectory; [tick] is the index of the tick that spawned it. */
+internal class PelletSpawn(val tick: Int, val position: Vector2, val trajectory: Vector2)
+
 internal class WilyFinalBossRig(playerCount: Int = 1) {
 
     val services: MegaServices
@@ -60,6 +67,7 @@ internal class WilyFinalBossRig(playerCount: Int = 1) {
     val spawned = Array<IGameEntity>()
     val spawnLog = Array<IGameEntity>()
     val events = Array<Event>()
+    val pelletSpawns = Array<PelletSpawn>()
     lateinit var boss: WilyFinalBoss
 
     private val queued = Array<Pair<IGameEntity, Properties>>()
@@ -93,6 +101,13 @@ internal class WilyFinalBossRig(playerCount: Int = 1) {
             entity.existenceState = EntityExistenceState.SPAWN_QUEUED
             queued.add(entity to properties)
             spawnLog.add(entity)
+            if (entity is WilyPlasmaPellet) pelletSpawns.add(
+                PelletSpawn(
+                    ticks,
+                    Vector2(properties.get(ConstKeys.POSITION, Vector2::class)!!),
+                    Vector2(properties.get(ConstKeys.TRAJECTORY, Vector2::class)!!)
+                )
+            )
             true
         }
         every { engine.destroy(any()) } answers {
@@ -138,6 +153,7 @@ internal class WilyFinalBossRig(playerCount: Int = 1) {
         players.forEach { MegaGameEntities.remove(it) }
         spawned.clear()
         spawnLog.clear()
+        pelletSpawns.clear()
         queued.clear()
         destroyed.clear()
         MegaEntityFactory.reset()
@@ -148,6 +164,17 @@ internal class WilyFinalBossRig(playerCount: Int = 1) {
         boss = WilyFinalBoss(services)
         services.engine.spawn(boss, spawnProps())
         processSpawns()
+    }
+
+    /** Spawns the same boss instance again, as the pool does after a LEVEL_RESET destroy. */
+    fun respawnBoss() {
+        services.engine.spawn(boss, spawnProps())
+        processSpawns()
+    }
+
+    /** Phase 1 starts its first swoop only when every player stands on the ground. */
+    fun landPlayers() {
+        players.forEach { it.body.setBodySense(BodySense.FEET_ON_GROUND, true) }
     }
 
     fun killPhase() {
@@ -174,6 +201,11 @@ internal class WilyFinalBossRig(playerCount: Int = 1) {
         tick()
         return ticksUntil(maxSeconds) { boss.getCurrentHealth() == boss.getMaxHealth() }
     }
+
+    /** Ticks until the phase 1 lazor beams are on; they turn on when the lazor attack's start pause ends. */
+    fun untilLazorsOn(maxSeconds: Float = 240f) = ticksUntil(maxSeconds) { lazorsOn }
+
+    fun untilLazorsOff(maxSeconds: Float = 20f) = ticksUntil(maxSeconds) { !lazorsOn }
 
     fun toPhase3() {
         spawnBoss()
@@ -230,6 +262,13 @@ internal class WilyFinalBossRig(playerCount: Int = 1) {
         }
         return done()
     }
+
+    /** The index of the next tick; after a tick, the index of that tick is [tickIndex] - 1. */
+    val tickIndex: Int
+        get() = ticks
+
+    val lazorsOn: Boolean
+        get() = spawned.any { it is WilyDeathPlaneLazor && it.existenceState.liveNow && it.on }
 
     val animKey: String?
         get() = (boss.getComponent(AnimationsComponent::class)!!.getAnimator(WilyFinalBoss.TAG) as Animator).currentKey
