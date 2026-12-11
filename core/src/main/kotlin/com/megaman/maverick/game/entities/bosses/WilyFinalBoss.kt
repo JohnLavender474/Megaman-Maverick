@@ -1029,6 +1029,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         val SHOOT_MISSILES_STATE_DURS = floatArrayOf(2f, 1.5f, 1.8f, 1.6f)
         const val SECOND_MISSILE_SALVO_TIME = 0.85f
 
+        /** In the second bar, the chance that a bomb run leads to lasers, or a swoop to missiles, at the next hover. */
+        const val COMBO_CHANCE = 0.6f
+
         // The delays are the telegraph windows (arrows, signs): they stop at the first-bar hard values.
         val FLY_IN_STATE_DELAYS = floatArrayOf(1f, 0.75f, 0.75f, 0.75f)
         val FLY_BY_FROM_OUT_SWOOP_STATE_DELAYS = floatArrayOf(1f, 0.75f, 0.75f, 0.75f)
@@ -1124,6 +1127,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /** True from the start of phase 1's second health bar ([onHealthPhaseStart]) to the end of phase 1. */
         var secondBar = false
+
+        /** The attack that the next hover must lead to (a second-bar combo), or null for the usual rolls. */
+        var comboAttack: WilyPhase1State? = null
+
+        /** The next bomb trigger at which the second-bar second fly-by pass drops a pellet, or -1 for none. */
+        var flyByDropIndex = -1
 
         private fun tunedIndex() = (if (secondBar) 2 else 0) + (if (services.gameState.hardMode) 1 else 0)
 
@@ -1584,8 +1593,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             .transition(WilyPhase1State.FLY_BY, WilyPhase1State.SWOOP) { shouldSwoop() }
             .transition(WilyPhase1State.FLY_BY, WilyPhase1State.FLY_IN) { true }
             // hover
-            .transition(WilyPhase1State.HOVER, WilyPhase1State.FIRE_LAZORS) { shouldFireLazors() }
-            .transition(WilyPhase1State.HOVER, WilyPhase1State.SHOOT_MISSILES) { shouldShootMissiles() }
+            .transition(WilyPhase1State.HOVER, WilyPhase1State.FIRE_LAZORS) {
+                comboAttack?.let { it == WilyPhase1State.FIRE_LAZORS } ?: shouldFireLazors()
+            }
+            .transition(WilyPhase1State.HOVER, WilyPhase1State.SHOOT_MISSILES) {
+                comboAttack?.let { it == WilyPhase1State.SHOOT_MISSILES } ?: shouldShootMissiles()
+            }
             .transition(WilyPhase1State.HOVER, WilyPhase1State.FLY_OUT) { shouldFlyOut() }
             .transition(WilyPhase1State.HOVER, WilyPhase1State.FLY_BY) { true }
             // shoot missiles
@@ -1644,6 +1657,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
                     swoopExplosionIndices.clear()
                     pickSwoopExplosions(tuned(Phase1ConstVals.GROUND_WARNING_SIGNS_TO_BLOW))
+                    rollCombo(WilyPhase1State.SHOOT_MISSILES)
 
                     val position = flyInTargetPositions[0, 1]!!
                     body.setCenter(position)
@@ -1683,6 +1697,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                             else -> currentFlyInRow
                         }
                     }
+                    if (comboAttack == WilyPhase1State.FIRE_LAZORS) currentFlyInRow = 1
                     body.setCenter(flyInStartPositions[currentFlyInCol, currentFlyInRow]!!)
                     flyInRetroBurn = false
                 }
@@ -1698,6 +1713,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 }
 
                 WilyPhase1State.FIRE_LAZORS -> {
+                    comboAttack = null
                     resetChance(WilyPhase1State.FIRE_LAZORS, Phase1ConstVals.INIT_LAZOR_CHANCE)
                     incrementChance(WilyPhase1State.SHOOT_MISSILES, Phase1ConstVals.MISSILES_CHANCE_INCR)
                     incrementChance(WilyPhase1State.DROP_BOMB, Phase1ConstVals.DROP_BOMB_CHANCE_INCR)
@@ -1716,6 +1732,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     stateTimers[WilyPhase1State.SHOOT_MISSILES]!!.resetDuration(
                         tuned(Phase1ConstVals.SHOOT_MISSILES_STATE_DURS)
                     )
+                    comboAttack = null
                     resetChance(WilyPhase1State.SHOOT_MISSILES, Phase1ConstVals.INIT_MISSILES_CHANCE)
                     incrementChance(WilyPhase1State.FIRE_LAZORS, Phase1ConstVals.LAZOR_CHANCE_INCR)
                     incrementChance(WilyPhase1State.DROP_BOMB, Phase1ConstVals.DROP_BOMB_CHANCE_INCR)
@@ -1726,6 +1743,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     incrementChance(WilyPhase1State.SHOOT_MISSILES, Phase1ConstVals.MISSILES_CHANCE_INCR)
                     incrementChance(WilyPhase1State.FIRE_LAZORS, Phase1ConstVals.LAZOR_CHANCE_INCR)
                     beginDropBomb()
+                    rollCombo(WilyPhase1State.FIRE_LAZORS)
                 }
             }
 
@@ -1763,8 +1781,14 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         fun shouldFlyBy() = !initSequence && services.random.nextBoolean()
 
+        /** In the second bar, may queue [attack] for the next hover; the fly-in keeps its own arrow. */
+        private fun rollCombo(attack: WilyPhase1State) {
+            if (secondBar && !initSequence && services.random.nextFloat(0f, 1f) <= Phase1ConstVals.COMBO_CHANCE)
+                comboAttack = attack
+        }
+
         fun shouldFlyByAfterSwoop(): Boolean {
-            if (initSequence) return false
+            if (initSequence || comboAttack != null) return false
 
             val chance = when {
                 lastSwoopFollowedByFlyBy -> Phase1ConstVals.FLY_BY_AFTER_SWOOP_REPEAT_CHANCE
@@ -1828,6 +1852,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     val endX = arrowEdgeX(if (flyByMovingRight) 1 else 0)
                     val tailX = if (flyByRenderOnlyOneWarning) row.x else arrowEdgeX(if (flyByMovingRight) 0 else 1)
                     flightArrow?.showLine(tailX, endX, row.y, stop = false)
+                    if (secondBar && flyByCount == 1 && !flyByDone) {
+                        warningSigns["ground_warning_sign_1"]?.on = true
+                        warningSigns["ground_warning_sign_6"]?.on = true
+                        warningSigns["ground_warning_sign_11"]?.on = true
+                    }
                 }
 
                 WilyPhase1State.DROP_BOMB -> if (delayBetweenStates.isFinished()) {
@@ -1936,6 +1965,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     "col=$currentFlyByStartCol, row=$currentFlyByStartRow, movingRight=$flyByMovingRight"
             )
             if (flyByCount != 0) requestToPlaySound(SoundAsset.JET_SOUND, false)
+            flyByDropIndex = when {
+                !secondBar || flyByCount != 1 -> -1
+                flyByMovingRight -> 0
+                else -> bombXTriggers.size - 1
+            }
         }
 
         fun beginDropBomb() {
@@ -1964,6 +1998,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
 
             applyFlyByVelocity()
+            updateFlyByDrops()
 
             val camBounds = services.gameCamera.getRotatedBounds()
             val offScreen = when {
@@ -1989,6 +2024,28 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             beginNextFlyBy()
 
             return false
+        }
+
+        /** Drops a pellet straight down as the ship crosses each bomb trigger (the ground "!" signs). */
+        private fun updateFlyByDrops() {
+            if (flyByDropIndex !in 0 until bombXTriggers.size) return
+            val x = bombXTriggers[flyByDropIndex]
+            val crossed = if (flyByMovingRight) body.getCenter().x >= x else body.getCenter().x <= x
+            if (!crossed) return
+
+            val mouth = body.getCenter().add(0f, -1.75f * ConstVals.PPM + shipMotion.offsetY)
+            val trajectory = GameObjectPools.fetch(Vector2::class).set(0f, -Phase1ConstVals.PELLET_SPEED * ConstVals.PPM)
+            MegaEntityFactory.fetch(WilyPlasmaPellet::class)!!.spawn(
+                props(
+                    ConstKeys.POSITION pairTo mouth,
+                    ConstKeys.TRAJECTORY pairTo trajectory,
+                    ConstKeys.OWNER pairTo this@WilyFinalBoss,
+                    ConstKeys.GROUND pairTo lazorGrounds,
+                )
+            )
+            requestToPlaySound(SoundAsset.SOLAR_BLAZE_SOUND, false)
+
+            if (flyByMovingRight) flyByDropIndex++ else flyByDropIndex--
         }
 
         fun updateDropBomb(delta: Float): Boolean {
@@ -2238,6 +2295,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             GameLogger.debug(TAG, "Phase1Handler: reset()")
 
             secondBar = false
+            comboAttack = null
+            flyByDropIndex = -1
 
             if (lazorRumbling) services.audio.stopSound(SoundAsset.LAZOR_SCRAPE_LOOP_SOUND)
             lazorRumbling = false
