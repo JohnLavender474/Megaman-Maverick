@@ -452,6 +452,8 @@ List of creators and the stages in which their artwork is used. Some stages cont
 - Megaman 6 sounds: https://www.sounds-resource.com/nes/megaman6/sound/3619/
 - Sandstorm sounds (`storm_gust_loop`, `storm_telegraph`, `storm_gust_hit`)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Wily laser ground scrape (`lazor_scrape_loop`)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Megaman 9 sounds: https://www.sounds-resource.com/xbox_360/megaman9/sound/33185/
 - Megaman 10 sounds: https://www.sounds-resource.com/xbox_360/megaman10/sound/33186/
 - `laser_loop.ogg` and `pink_block_explode.ogg`: synthesized NES-style by Claude Opus 5.5, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer

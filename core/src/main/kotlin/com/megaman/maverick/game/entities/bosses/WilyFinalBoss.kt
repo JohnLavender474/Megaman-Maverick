@@ -1506,8 +1506,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         fun updateLazorRumble(delta: Float) {
             val rumble = !defeated && !frozen && !phaseTransitionHandler.active &&
                 currentPhase == WilyFinalBossPhase.PHASE_1 && leftLazor?.on == true
-            if (rumble && !lazorRumbling) services.audio.playSound(SoundAsset.MM3_ELECTRIC_SAW_SOUND, true)
-            if (!rumble && lazorRumbling) services.audio.stopSound(SoundAsset.MM3_ELECTRIC_SAW_SOUND)
+            if (rumble && !lazorRumbling) services.audio.playSound(SoundAsset.LAZOR_SCRAPE_LOOP_SOUND, true)
+            if (!rumble && lazorRumbling) services.audio.stopSound(SoundAsset.LAZOR_SCRAPE_LOOP_SOUND)
             lazorRumbling = rumble
             if (!rumble) {
                 lazorShakeTimer.setToEnd()
@@ -2187,7 +2187,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         override fun reset() {
             GameLogger.debug(TAG, "Phase1Handler: reset()")
 
-            if (lazorRumbling) services.audio.stopSound(SoundAsset.MM3_ELECTRIC_SAW_SOUND)
+            if (lazorRumbling) services.audio.stopSound(SoundAsset.LAZOR_SCRAPE_LOOP_SOUND)
             lazorRumbling = false
             lazorShakeTimer.setToEnd()
 
