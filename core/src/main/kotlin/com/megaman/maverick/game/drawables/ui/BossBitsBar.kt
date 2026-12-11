@@ -59,6 +59,9 @@ class BossBitsBar(
     /** Set before draw(): the bits from the current count up to this exclusive index draw red, as just deducted. */
     var deductedBitsEnd = 0
 
+    /** Set before draw(): false in the off phases of the blink; the deducted bits then draw nothing. */
+    var deductedBitsShown = true
+
     private var initialized = false
 
     override fun init(vararg params: Any) {
@@ -108,7 +111,7 @@ class BossBitsBar(
             low[i].draw(drawer)
         }
         val deductedEnd = min(deductedBitsEnd, max)
-        for (i in runs.lowCount until deductedEnd) {
+        if (deductedBitsShown) for (i in runs.lowCount until deductedEnd) {
             low[i].color = BitsBar.DEDUCTED_BIT_COLOR
             low[i].draw(drawer)
         }

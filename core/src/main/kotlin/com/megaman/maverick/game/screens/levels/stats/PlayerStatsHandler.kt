@@ -358,8 +358,8 @@ class PlayerStatsHandler(
 
     override fun draw(drawer: Batch) {
         healthBar.alpha = healthBarFade.alpha
-        healthBar.deductedBitsEnd =
-            if (healthBarDamageFlash.deductedBitsShown) healthBarDamageFlash.deductedBitsEnd else 0
+        healthBar.deductedBitsEnd = healthBarDamageFlash.deductedBitsEnd
+        healthBar.deductedBitsShown = healthBarDamageFlash.deductedBitsShown
         healthBar.draw(drawer)
         val weaponBar = weaponBarSupplier() ?: return
         weaponBar.alpha = weaponBarFade.alpha

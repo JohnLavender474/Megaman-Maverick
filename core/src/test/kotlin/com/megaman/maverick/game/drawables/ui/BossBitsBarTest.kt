@@ -1,8 +1,18 @@
 package com.megaman.maverick.game.drawables.ui
 
+import com.badlogic.gdx.assets.AssetManager
+import com.badlogic.gdx.graphics.Texture
+import com.badlogic.gdx.graphics.g2d.Batch
+import com.badlogic.gdx.graphics.g2d.TextureAtlas
+import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
+import com.badlogic.gdx.utils.ObjectIntMap
+import com.maverick.game.engine.common.extensions.gdxArrayOf
+import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.screens.levels.stats.BossHealthHandler
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
+import io.mockk.every
+import io.mockk.mockk
 
 private data class Runs(val lowRegion: Int, val lowCount: Int, val highRegion: Int, val highCount: Int)
 
@@ -11,7 +21,94 @@ private fun runs(phase: Int, phases: Int, count: Int, max: Int = 30) =
         Runs(it.lowRegion, it.lowCount, it.highRegion, it.highCount)
     }
 
+private class DrawnBits(val phase1Bits: Int, val phase2Bits: Int)
+
+private fun texture() = mockk<Texture>(relaxed = true).also {
+    every { it.width } returns 64
+    every { it.height } returns 64
+}
+
+private fun drawnBits(phase: Int, count: Int, deductedBitsEnd: Int, deductedBitsShown: Boolean): DrawnBits {
+    val phase1Texture = texture()
+    val phase2Texture = texture()
+    val atlas = mockk<TextureAtlas>()
+    every { atlas.findRegion(ConstKeys.STANDARD) } returns AtlasRegion(phase1Texture, 0, 0, 8, 2)
+    every { atlas.findRegion(BossBitsBar.PHASE_2_BITS) } returns AtlasRegion(phase2Texture, 0, 0, 8, 2)
+    every { atlas.findRegion(ConstKeys.BLACK) } returns AtlasRegion(texture(), 0, 0, 8, 2)
+    val assets = mockk<AssetManager>(relaxed = true)
+    every { assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
+    val bar = BossBitsBar(
+        assMan = assets,
+        regions = gdxArrayOf(ConstKeys.STANDARD, BossBitsBar.PHASE_2_BITS),
+        x = 0f,
+        y = 0f,
+        phaseSupplier = { phase },
+        countSupplier = { count },
+        maxSupplier = { 30 }
+    )
+    bar.init()
+    bar.deductedBitsEnd = deductedBitsEnd
+    bar.deductedBitsShown = deductedBitsShown
+    val draws = ObjectIntMap<Texture>()
+    val batch = mockk<Batch>()
+    every { batch.draw(any<Texture>(), any<FloatArray>(), any(), any()) } answers {
+        draws.getAndIncrement(firstArg(), 0, 1)
+        Unit
+    }
+    bar.draw(batch)
+    return DrawnBits(
+        phase1Bits = draws.get(phase1Texture, 0),
+        phase2Bits = draws.get(phase2Texture, 0)
+    )
+}
+
 class BossBitsBarTest : DescribeSpec({
+
+    describe("the deducted bits of a 2-phase boss") {
+        it("in phase 1 blink red over black, then show the phase-2 bits after the blink") {
+            val on = drawnBits(
+                phase = 1,
+                count = 20,
+                deductedBitsEnd = 24,
+                deductedBitsShown = true
+            )
+            on.phase1Bits shouldBe 24
+            on.phase2Bits shouldBe 6
+            val off = drawnBits(
+                phase = 1,
+                count = 20,
+                deductedBitsEnd = 24,
+                deductedBitsShown = false
+            )
+            off.phase1Bits shouldBe 20
+            off.phase2Bits shouldBe 6
+            val after = drawnBits(
+                phase = 1,
+                count = 20,
+                deductedBitsEnd = 0,
+                deductedBitsShown = false
+            )
+            after.phase1Bits shouldBe 20
+            after.phase2Bits shouldBe 10
+        }
+
+        it("in phase 2 blink red over black, then show black") {
+            val on = drawnBits(
+                phase = 2,
+                count = 20,
+                deductedBitsEnd = 24,
+                deductedBitsShown = true
+            )
+            on.phase2Bits shouldBe 24
+            val off = drawnBits(
+                phase = 2,
+                count = 20,
+                deductedBitsEnd = 24,
+                deductedBitsShown = false
+            )
+            off.phase2Bits shouldBe 20
+        }
+    }
 
     describe("the bit runs of a 1-phase boss") {
         it("draw the health in the phase-1 region over black") {
