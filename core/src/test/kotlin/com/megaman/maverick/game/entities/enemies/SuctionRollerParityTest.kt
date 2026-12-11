@@ -228,6 +228,54 @@ private fun trajectoryMap(pillar: Int): List<String> {
     )
 }
 
+/** The rollout's end for each pillar column of [trajectoryMap], from the ledge top, facing right, in gravity UP. */
+private fun trajectoryRolloutEnds(): Map<Int, SuctionRollerReachEnd> {
+    val ends = LinkedHashMap<Int, SuctionRollerReachEnd>()
+    for (pillar in 0..5) {
+        val rig = MetRig()
+        try {
+            val map = RollerMap(
+                scene = TurnedScene(
+                    rig = rig,
+                    direction = Direction.UP
+                ),
+                rows = trajectoryMap(pillar),
+                x0 = -4,
+                y0 = -1
+            )
+            rig.placePlayer(
+                x = -1000f,
+                y = -1000f
+            )
+            rig.tick()
+            val reach = SuctionRollerReach(SuctionRoller(rig.services).also { it.init() })
+            reach.ensurePlayerCapacity(1)
+            reach.resetPlayers()
+            reach.updatePlayer(
+                index = 0,
+                grounded = true,
+                playerBounds = map.playerBoxPixels('1')
+            )
+            reach.fill(
+                container = rig.container,
+                viewBounds = map.viewPixels()
+            )
+            val center = map.rollerCenterPixels()
+            ends[pillar] = reach.run(
+                centerX = center.x,
+                centerY = center.y,
+                frame = Direction.UP,
+                climbing = false,
+                facing = Facing.RIGHT,
+                gravity = Direction.UP
+            )
+        } finally {
+            rig.dispose()
+        }
+    }
+    return ends
+}
+
 class SuctionRollerParityTest : DescribeSpec({
 
     describe("parity: the rollout's end from the start state is what the real roller does") {
@@ -249,52 +297,12 @@ class SuctionRollerParityTest : DescribeSpec({
     }
 
     describe("trajectory: a fall from a 3-tall ledge lands in the column the rollout gives") {
-        val stuckColumns = ArrayList<Int>()
+        val rolloutEnds by lazy { trajectoryRolloutEnds() }
+        val stuckColumns by lazy { rolloutEnds.filterValues { it == SuctionRollerReachEnd.STUCK }.keys }
 
         it("the rollout lands on exactly one pillar column") {
-            for (pillar in 0..5) {
-                val rig = MetRig()
-                try {
-                    val map = RollerMap(
-                        scene = TurnedScene(
-                            rig = rig,
-                            direction = Direction.UP
-                        ),
-                        rows = trajectoryMap(pillar),
-                        x0 = -4,
-                        y0 = -1
-                    )
-                    rig.placePlayer(
-                        x = -1000f,
-                        y = -1000f
-                    )
-                    rig.tick()
-                    val reach = SuctionRollerReach(SuctionRoller(rig.services).also { it.init() })
-                    reach.ensurePlayerCapacity(1)
-                    reach.resetPlayers()
-                    reach.updatePlayer(
-                        index = 0,
-                        grounded = true,
-                        playerBounds = map.playerBoxPixels('1')
-                    )
-                    reach.fill(
-                        container = rig.container,
-                        viewBounds = map.viewPixels()
-                    )
-                    val center = map.rollerCenterPixels()
-                    val end = reach.run(
-                        centerX = center.x,
-                        centerY = center.y,
-                        frame = Direction.UP,
-                        climbing = false,
-                        facing = Facing.RIGHT,
-                        gravity = Direction.UP
-                    )
-                    if (end == SuctionRollerReachEnd.STUCK) stuckColumns.add(pillar)
-                    else end shouldBe SuctionRollerReachEnd.LOST
-                } finally {
-                    rig.dispose()
-                }
+            for ((pillar, end) in rolloutEnds) if (end != SuctionRollerReachEnd.STUCK) withClue("pillar $pillar") {
+                end shouldBe SuctionRollerReachEnd.LOST
             }
             stuckColumns.size shouldBe 1
         }
