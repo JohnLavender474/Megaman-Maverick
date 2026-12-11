@@ -9,8 +9,10 @@ Read this file before you file, fix or close a bug. Bugs and behavior questions 
   - `verified: yes`: confirmed by reading the code or by a test. `verified: no`: found by reading; needs a check in
     the game. `verified: question`: maybe intended; the owner decides. Each value is also a label.
   - `gameplay-change`: the fix changes how the game plays (also a label).
-- **Any session files a bug at once**, also from a branch.
-- **Choose the home of a new bug** (owner, 2026-11-23):
+- **Ask before you file a bug** (owner, 2026-12-10; `tickets.md`, "Ask before you create a ticket"). Propose the
+  bug ticket to the owner with its title and a recommendation, also from a branch, and keep working. Until the owner
+  approves, the bug goes in `temp/<task>/notes.md`.
+- **Choose the home of a new bug** (owner, 2026-11-23), and propose it to the owner:
   - **Fold it into an item** when the item rewrites the buggy code anyway, so a separate fix would be thrown away.
     Add the bug (what happens, `file:line`, found by) to the item ticket. Make no bug ticket. The branch that does
     the rewrite names the bug in its pull request ("Fix").

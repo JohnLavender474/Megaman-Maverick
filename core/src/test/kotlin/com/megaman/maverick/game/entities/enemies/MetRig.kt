@@ -11,6 +11,8 @@ import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.Animator
 import com.maverick.game.engine.camera.CameraView
 import com.maverick.game.engine.common.objects.Properties
+import com.maverick.game.engine.common.random.GameRandom
+import com.maverick.game.engine.common.random.SeededRandom
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
@@ -63,7 +65,7 @@ import io.mockk.mockk
 const val MET_PPM = ConstVals.PPM.toFloat()
 const val MET_DELTA = 1f / 60f
 
-class MetRig(cameraTiles: Float = 60f) {
+class MetRig(cameraTiles: Float = 60f, random: GameRandom = SeededRandom(1L)) {
 
     val players = MegaPlayers()
     val gravity = WorldGravity(players)
@@ -99,7 +101,9 @@ class MetRig(cameraTiles: Float = 60f) {
             add(PointsSystem())
             add(UpdatablesSystem())
         })
-        services = testServices(engine = engine, players = players, gravity = gravity, gameCamera = CameraView(camera))
+        services = testServices(
+            engine = engine, players = players, gravity = gravity, gameCamera = CameraView(camera), random = random
+        )
         services.levelState.worldContainer = container
         val texture = mockk<Texture>(relaxed = true)
         every { texture.width } returns 1024
@@ -263,3 +267,24 @@ fun MetHelmet.sprite() = getComponent(SpritesComponent::class)!!.let {
 fun MetHelmet.tiles() = body.getCenter(Vector2()).scl(1f / MET_PPM)
 
 fun Met.tiles() = body.getCenter(Vector2()).scl(1f / MET_PPM)
+
+/**
+ * Answers each `nextFloat(-spread, spread)` with the next of [fractions] of that range (the last one repeats), and every
+ * other call from a seeded random: the storm debris draws floats each frame, so a script of every draw would not hold.
+ * With no fractions, every call goes to the seeded random.
+ */
+class SpreadScriptedRandom(
+    private val spread: Float,
+    private vararg val fractions: Float,
+    private val seeded: GameRandom = SeededRandom(1L)
+) : GameRandom by seeded {
+
+    private var next = 0
+
+    override fun nextFloat(min: Float, max: Float): Float {
+        if (fractions.isEmpty() || min != -spread || max != spread) return seeded.nextFloat(min, max)
+        val fraction = fractions[minOf(next, fractions.size - 1)]
+        next++
+        return min + fraction * (max - min)
+    }
+}
