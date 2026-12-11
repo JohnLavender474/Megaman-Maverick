@@ -70,7 +70,8 @@ Two more labels can go on any kind of ticket (owner, 2026-11-30):
 
 - An item is one feature or change. It can need more than one branch. Each item has a 3-digit ID (`001`, `002`, ...).
   Never reuse an ID; a dropped item keeps its ID. `000` is reserved.
-- **A new item is a ticket only.** It gets its ID from the helper, never by hand:
+- **A new item is a ticket only.** Create it only when the owner asks for it or approves it ("Ask before you
+  create a ticket"). It gets its ID from the helper, never by hand:
   `utils/github_board/run.sh new-item --name "<name>" --type <type> [--depends 190] [--goal "..."] [--status planned]`.
   It creates the ticket with the placeholder title `Item ???: <name>`, then gives it one more than the highest item
   ID among the tickets with a lower number (plus one for each placeholder among them) and renames it. GitHub never
@@ -79,18 +80,20 @@ Two more labels can go on any kind of ticket (owner, 2026-11-30):
   delete it. `--dry-run` prints the next ID without creating a ticket.
 - **Item ticket body:** a bulleted list with the type and "Depends on", then the problem, the goal and the branches. When an owner
   decision changes the goal or the scope (for example the merge target, `git.md`), edit the goal.
-- When an item is too big or too vague, split it into new items and drop the old one with a comment that names the new
-  IDs.
+- When an item is too big or too vague, propose a split to the owner. Only after the owner approves it, split it into
+  new items and drop the old one with a comment that names the new IDs.
 - The `Item <id>` prefix keeps the item IDs that the docs, the branch names and the commits use. The GitHub number
   (`#42`) is only the link. In docs and commits, refer to an item by its ID (`after 016`), and add the number where a
   link helps (`016` (#57)).
 - **Pack small follow-ups into one item** (owner, 2026-12-01, item `193`). When small follow-ups come up together
-  (for example the follow-ups of one branch: a tweak to a fight, an art pass, an atlas repack), make one item
+  (for example the follow-ups of one branch: a tweak to a fight, an art pass, an atlas repack), propose one item
   with one ticket, one branch and one pull request for all of them, not one each. This keeps the board and the
-  pull requests few. Split only a part that is large, or that needs a decision the others do not wait for.
-- **A branch ticket is a sub-issue of its item ticket.** Create it when the branch starts, or earlier when the
-  branch is planned ahead (`status:planned` or `status:blocked`). A merged branch closes its ticket; the item ticket
-  closes as completed when its last branch merges and the item needs no more.
+  pull requests few. Propose to split off only a part that is large, or that needs a decision the others do not wait
+  for. Create the tickets only after the owner approves.
+- **A branch ticket is a sub-issue of its item ticket.** Create it only when the owner asks for it or approves it:
+  when the branch starts, or earlier when the branch is planned ahead (`status:planned` or `status:blocked`). One
+  branch does all the work of a ticket unless the owner approves a split. A merged branch closes its ticket; the item
+  ticket closes as completed when its last branch merges and the item needs no more.
 - **List each branch in its ticket** (owner, 2026-12-02). When you create a branch, add its name to the description of
   the ticket it works on (the branch ticket, or the bug or other ticket), as a bullet under a last section
   `## Branches`. Do this before the first push, so that a branch with no pull request yet is still found from its
@@ -100,16 +103,20 @@ Two more labels can go on any kind of ticket (owner, 2026-11-30):
   comma-separated line.
 - **Dropped:** close the branch or item ticket as not planned with `status:dropped`, close its pull request, and give
   the reason in a ticket comment. Move unfinished work of a dropped branch into the item ticket's goal, or into a new
-  ticket.
+  ticket when the owner approves one.
 
 ### Other ticket rules
 
-- **Any session files a ticket at once**, also from a branch: a ticket cannot conflict with another branch. An idea
-  or a bug outside the branch scope becomes a ticket (a new item, or a bug, `bugs.md`), not a note.
+- **Ask before you create a ticket** (owner, 2026-12-10, branch `078p`: three branch tickets #516-#518 were created
+  without asking). Claude creates no ticket (item, branch, bug, sub-issue or other), and splits no work into new
+  tickets or branches, unless the owner asks for it or approves it in the session. This holds for every rule in the
+  docs that says to create, file, make or split a ticket. When a ticket would help (an idea or a bug outside the
+  branch scope, a split, a follow-up), ask the owner: the proposed title and a recommendation. Keep working while
+  you wait. Until the owner approves, the idea goes in `temp/<task>/notes.md`.
 - **One parent issue per kind of bug, one sub-issue per stage** (owner, 2026-12-01). A bug kind that shows up in
   many stages (for example visible background switches, #425) has one parent issue. Each sub-issue covers one whole
-  stage and fixes every case of that kind there. A new case goes into its stage's sub-issue as a comment; make a new
-  sub-issue only for a stage that has none yet.
+  stage and fixes every case of that kind there. A new case goes into its stage's sub-issue as a comment; propose a
+  new sub-issue only for a stage that has none yet.
 
 ## Commands (REST only)
 
