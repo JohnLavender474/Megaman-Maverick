@@ -1227,7 +1227,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             val rightWingHoverShield =
                 Fixture(body, FixtureType.SHIELD, GameRectangle().setSize(3f * ConstVals.PPM, 1.5f * ConstVals.PPM))
-            rightWingHoverShield.offsetFromBodyAttachment.set(-6f * ConstVals.PPM, 0f)
+            rightWingHoverShield.offsetFromBodyAttachment.set(6f * ConstVals.PPM, 0f)
             body.addFixture(rightWingHoverShield)
             debugShapes.add add@{
                 rightWingHoverShield.drawingColor = if (rightWingHoverShield.isActive()) Color.BLUE else Color.GRAY
@@ -1307,10 +1307,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 if (hovering) {
                     leftThrusterDamager.setActive(true)
                     (leftThrusterDamager.rawShape as GameRectangle)
-                        .setCenterX(body.getMaxX())
+                        .setCenterX(body.getX())
                         .setMaxY(body.getMaxY() - 1f * ConstVals.PPM)
                     (leftThrusterShield.rawShape as GameRectangle)
-                        .setCenterX(body.getMaxX())
+                        .setCenterX(body.getX())
                         .setMaxY(body.getMaxY() - 1f * ConstVals.PPM)
 
                     rightThrusterDamager.setActive(true)

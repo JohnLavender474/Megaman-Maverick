@@ -194,18 +194,24 @@ internal class WilyFinalBossRig(playerCount: Int = 1) {
     }
 
     fun hitWithBullet(): Boolean {
+        val shot = spawnBullet(Vector2(), Vector2())
+        val damaged = boss.takeDamageFrom(shot)
+        checkPoints()
+        return damaged
+    }
+
+    /** Spawns a bullet of the first player; the rig does not move it (only the boss and Dr. Wily step). */
+    fun spawnBullet(position: Vector2, trajectory: Vector2): Bullet {
         val shot = MegaEntityFactory.fetch(Bullet::class)!!
         shot.spawn(
             props(
                 ConstKeys.OWNER pairTo players[0],
-                ConstKeys.POSITION pairTo Vector2(),
-                ConstKeys.TRAJECTORY pairTo Vector2()
+                ConstKeys.POSITION pairTo position,
+                ConstKeys.TRAJECTORY pairTo trajectory
             )
         )
         processSpawns()
-        val damaged = boss.takeDamageFrom(shot)
-        checkPoints()
-        return damaged
+        return shot
     }
 
     fun untilPhaseStarts(maxSeconds: Float = 10f): Boolean {
