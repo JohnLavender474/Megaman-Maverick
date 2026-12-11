@@ -1,5 +1,5 @@
 Decorations1.png
-size: 464, 1166
+size: 464, 1200
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
@@ -372,6 +372,13 @@ StarknerTrailSprite/yellow
   xy: 240, 80
   size: 40, 40
   orig: 40, 40
+  offset: 0, 0
+  index: -1
+SteamValve
+  rotate: false
+  xy: 0, 1168
+  size: 96, 32
+  orig: 96, 32
   offset: 0, 0
   index: -1
 SteamVent
