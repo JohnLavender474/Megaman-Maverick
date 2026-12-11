@@ -23,22 +23,27 @@ import com.megaman.maverick.game.world.body.setBodySense
 import io.kotest.matchers.shouldBe
 import kotlin.math.abs
 
-private const val ORIGIN_X = 0f
-private const val ORIGIN_Y = 0f
-
-/** A scene built in the local frame of [direction] (local up is [direction]) and turned into the world. */
-internal class TurnedScene(val rig: MetRig, val direction: Direction) {
+/**
+ * A scene built in the local frame of [direction] (local up is [direction]) and turned into the world, with its local
+ * origin at ([originX], [originY]) in world tiles.
+ */
+internal class TurnedScene(
+    val rig: MetRig,
+    val direction: Direction,
+    val originX: Float = 0f,
+    val originY: Float = 0f
+) {
 
     fun toWorld(localX: Float, localY: Float): Vector2 = when (direction) {
         Direction.UP -> Vector2(localX, localY)
         Direction.LEFT -> Vector2(-localY, localX)
         Direction.DOWN -> Vector2(-localX, -localY)
         Direction.RIGHT -> Vector2(localY, -localX)
-    }.add(ORIGIN_X, ORIGIN_Y)
+    }.add(originX, originY)
 
     fun toLocal(world: Vector2): Vector2 {
-        val x = world.x - ORIGIN_X
-        val y = world.y - ORIGIN_Y
+        val x = world.x - originX
+        val y = world.y - originY
         return when (direction) {
             Direction.UP -> Vector2(x, y)
             Direction.LEFT -> Vector2(y, -x)
