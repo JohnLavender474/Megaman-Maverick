@@ -215,6 +215,9 @@
             </struct>
             <key type="filename">../frames/WilyFinalBoss/defeated/jump.png</key>
             <key type="filename">../frames/WilyFinalBoss/defeated/still.png</key>
+            <key type="filename">../frames/WilyFinalBoss/phase_1/thruster_down_l.png</key>
+            <key type="filename">../frames/WilyFinalBoss/phase_1/thruster_down_m.png</key>
+            <key type="filename">../frames/WilyFinalBoss/phase_1/thruster_down_s.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
                 <point_f>0.5,0.5</point_f>
@@ -241,21 +244,6 @@
                 <rect>64,96,128,192</rect>
                 <key>scale9Paddings</key>
                 <rect>64,96,128,192</rect>
-                <key>scale9FromFile</key>
-                <false/>
-            </struct>
-            <key type="filename">../frames/WilyFinalBoss/phase_1/hover_lazors.png</key>
-            <struct type="IndividualSpriteSettings">
-                <key>pivotPoint</key>
-                <point_f>0.5,0.5</point_f>
-                <key>spriteScale</key>
-                <double>1</double>
-                <key>scale9Enabled</key>
-                <false/>
-                <key>scale9Borders</key>
-                <rect>64,192,128,384</rect>
-                <key>scale9Paddings</key>
-                <rect>64,192,128,384</rect>
                 <key>scale9FromFile</key>
                 <false/>
             </struct>
@@ -334,7 +322,9 @@
                 <key>scale9FromFile</key>
                 <false/>
             </struct>
-            <key type="filename">../frames/WilyFinalBoss/phase_1/tilt_lazors.png</key>
+            <key type="filename">../frames/WilyFinalBoss/phase_1/thruster_side_l.png</key>
+            <key type="filename">../frames/WilyFinalBoss/phase_1/thruster_side_m.png</key>
+            <key type="filename">../frames/WilyFinalBoss/phase_1/thruster_side_s.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
                 <point_f>0.5,0.5</point_f>
@@ -343,9 +333,9 @@
                 <key>scale9Enabled</key>
                 <false/>
                 <key>scale9Borders</key>
-                <rect>64,128,128,256</rect>
+                <rect>16,4,32,8</rect>
                 <key>scale9Paddings</key>
-                <rect>64,128,128,256</rect>
+                <rect>16,4,32,8</rect>
                 <key>scale9FromFile</key>
                 <false/>
             </struct>

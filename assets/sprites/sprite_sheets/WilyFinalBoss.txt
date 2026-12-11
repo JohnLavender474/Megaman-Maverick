@@ -59,13 +59,6 @@ phase_1/hover_frozen
   orig: 256, 256
   offset: 0, 0
   index: -1
-phase_1/hover_lazors
-  rotate: false
-  xy: 640, 640
-  size: 256, 768
-  orig: 256, 768
-  offset: 0, 0
-  index: -1
 phase_1/open_hatch
   rotate: false
   xy: 0, 256
@@ -115,6 +108,48 @@ phase_1/swoop_frozen
   orig: 512, 1280
   offset: 0, 0
   index: -1
+phase_1/thruster_down_l
+  rotate: false
+  xy: 384, 640
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+phase_1/thruster_down_m
+  rotate: false
+  xy: 384, 674
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+phase_1/thruster_down_s
+  rotate: false
+  xy: 384, 708
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+phase_1/thruster_side_l
+  rotate: false
+  xy: 384, 742
+  size: 64, 16
+  orig: 64, 16
+  offset: 0, 0
+  index: -1
+phase_1/thruster_side_m
+  rotate: false
+  xy: 384, 760
+  size: 64, 16
+  orig: 64, 16
+  offset: 0, 0
+  index: -1
+phase_1/thruster_side_s
+  rotate: false
+  xy: 384, 778
+  size: 64, 16
+  orig: 64, 16
+  offset: 0, 0
+  index: -1
 phase_1/tilt
   rotate: false
   xy: 512, 256
@@ -127,13 +162,6 @@ phase_1/tilt_frozen
   xy: 768, 256
   size: 256, 256
   orig: 256, 256
-  offset: 0, 0
-  index: -1
-phase_1/tilt_lazors
-  rotate: false
-  xy: 384, 640
-  size: 256, 512
-  orig: 256, 512
   offset: 0, 0
   index: -1
 phase_2/angry

@@ -68,7 +68,12 @@ import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.S
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleyDef
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleyPattern
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleys
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipFlameStrip
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipFlameTier
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipMotion
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusterCase
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusterFlame
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusters
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.IFreezableEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
@@ -109,6 +114,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val TAG = "WilyFinalBoss"
 
         private const val WILY_DEATH_PLANE_LAZOR_RESIDUAL = "WilyDeathPlaneLazorResidual"
+
+        const val THRUSTER_LEFT_POD = "thruster_left_pod"
+        const val THRUSTER_RIGHT_POD = "thruster_right_pod"
 
         private const val WILY_DEATH_PLANE_SPRITE_WIDTH = 16f
         private const val WILY_DEATH_PLANE_SPRITE_HEIGHT = 16f
@@ -158,6 +166,19 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             "phase_3/orb_glow" pairTo AnimationDef(2, 1, 0.05f, true),
             "phase_3/frozen" pairTo AnimationDef(),
         )
+
+        /** Kept out of [animDefs]: init() adds a `_frozen` def for each key there whose frozen region exists. */
+        private val thrusterAnimDefs = ObjectMap<String, AnimationDef>().also { defs ->
+            for (strip in WilyShipFlameStrip.entries) for (tier in WilyShipFlameTier.entries) defs.put(
+                WilyShipThrusters.animKey(strip, tier),
+                AnimationDef(
+                    rows = 1,
+                    cols = WilyShipThrusters.FRAME_COUNT,
+                    duration = WilyShipThrusters.FRAME_DUR,
+                    loop = true
+                )
+            )
+        }
     }
 
     private enum class WilyFinalBossPhase { PHASE_1, PHASE_2, PHASE_3 }
@@ -212,6 +233,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
     private val phaseTransitionHandler = PhaseTransitionHandler()
 
+    private val shipThrusters = WilyShipThrusters()
+    private var thrusterFlickerClock = 0f
+
     private val phase1Handler = Phase1Handler()
     private val phase2Handler = Phase2Handler()
     private val phase3Handler = Phase3Handler()
@@ -242,6 +266,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 }
             }
 
+            thrusterAnimDefs.keys().forEach { regions.put(it, bossAtlas.findRegion(it)) }
+
             val decorationsAtlas = services.assets.getTextureAtlas(TextureAsset.DECORATIONS_1.source)
             regions.put(WILY_DEATH_PLANE_LAZOR_RESIDUAL, decorationsAtlas.findRegion(WILY_DEATH_PLANE_LAZOR_RESIDUAL))
         }
@@ -257,6 +283,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         super.onSpawn(spawnProps)
 
         frozen = false
+        thrusterFlickerClock = 0f
 
         resetBody()
         phase1Handler.buildBody(body)
@@ -402,6 +429,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     override fun defineUpdatablesComponent(updatablesComponent: UpdatablesComponent) {
         super.defineUpdatablesComponent(updatablesComponent)
         updatablesComponent.add { delta ->
+            thrusterFlickerClock = (thrusterFlickerClock + delta) % (2f * WilyShipThrusters.FRAME_DUR)
+
             if (defeated) {
                 body.physics.velocity.setZero()
                 explodeOnDefeat(delta)
@@ -556,7 +585,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 }
         )
         .preProcess { _, sprite ->
-            val center = body.getCenter().add(0f, 0.5f * ConstVals.PPM + phase1Handler.shipMotion.offsetY)
+            val center = shipDrawCenter(GameObjectPools.fetch(Vector2::class))
 
             if (currentPhase == WilyFinalBossPhase.PHASE_2 || currentPhase == WilyFinalBossPhase.PHASE_3) sprite.setSize(
                 WILY_PHASE_2_SPRITE_WIDTH * ConstVals.PPM,
@@ -568,30 +597,18 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             sprite.setCenter(center)
 
+            sprite.hidden = shipHidden()
+
             if (phaseTransitionHandler.active) {
                 sprite.setFlip(false, false)
                 sprite.priority.section = DrawingSection.PLAYGROUND
                 sprite.priority.value = 3
-                sprite.hidden = when (phaseTransitionHandler.state) {
-                    WilyPhaseTransState.FLY_UP -> damageBlink || body.getY() > room.getMaxY()
-                    WilyPhaseTransState.PAUSE -> true
-                    else -> damageBlink
-                }
                 return@preProcess
             } else when (currentPhase) {
                 WilyFinalBossPhase.PHASE_1 -> {
                     val phase1StateMachine =
                         stateMachines.get(currentPhase) as StateMachine<WilyPhase1State>
                     val state = phase1StateMachine.getCurrentElement()
-
-                    sprite.hidden = damageBlink || phase1Handler.stateTimers[state]?.isFinished() == true
-
-                    if (!sprite.hidden && state == WilyPhase1State.SWOOP)
-                        sprite.hidden = !delayBetweenStates.isFinished() ||
-                            !phase1Handler.swoopEntryDelayTimer.isFinished()
-
-                    if (!sprite.hidden && state == WilyPhase1State.FLY_IN)
-                        sprite.hidden = !delayBetweenStates.isFinished()
 
                     sprite.priority.section = when (state) {
                         WilyPhase1State.SWOOP -> when {
@@ -612,12 +629,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                         else -> 3
                     }
 
-                    val flipX = when (state) {
-                        WilyPhase1State.FLY_BY, WilyPhase1State.DROP_BOMB -> phase1Handler.flyByMovingRight
-                        WilyPhase1State.FLY_IN -> phase1Handler.currentFlyInCol == 0
-                        else -> false
-                    }
-                    sprite.setFlip(flipX, false)
+                    sprite.setFlip(shipFlipX(), false)
 
                     sprite.setAlpha(1f)
                 }
@@ -628,7 +640,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
                     sprite.setFlip(false, false)
 
-                    sprite.hidden = damageBlink
                     sprite.setAlpha(1f)
                 }
 
@@ -637,8 +648,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     sprite.priority.value = 3
 
                     sprite.setFlip(false, false)
-
-                    sprite.hidden = damageBlink
 
                     val alpha = phase3Handler.getSpriteAlpha()
                     sprite.setAlpha(alpha)
@@ -656,8 +665,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 }
         )
         .preProcess { _, sprite ->
-            val center = body.getCenter().add(0f, 0.5f * ConstVals.PPM + phase1Handler.shipMotion.offsetY)
-            sprite.setCenter(center)
+            sprite.setCenter(shipDrawCenter(GameObjectPools.fetch(Vector2::class)))
 
             val visible = when {
                 frozen || phaseTransitionHandler.active -> false
@@ -674,6 +682,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
             sprite.hidden = !visible
         }
+        .sprite(THRUSTER_LEFT_POD, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 2)))
+        .preProcess { _, sprite -> placeThrusterFlame(sprite, selectShipThrusters().leftPod) }
+        .sprite(THRUSTER_RIGHT_POD, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 2)))
+        .preProcess { _, sprite -> placeThrusterFlame(sprite, selectShipThrusters().rightPod) }
         .sprite(
             "phase_2/orb_glow", GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 6))
                 .also {
@@ -707,6 +719,122 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 phase3Handler.cannonOrbPhase != CannonOrbPhase.IDLE ||
                 stateMachines.get(WilyFinalBossPhase.PHASE_3).getCurrentElement() != WilyPhase3State.ATTACK
         }
+        .build()
+
+    /** The center of the ship sprite: body center + 0.5 tile + the phase 1 motion offset (0 in phases 2 and 3). */
+    private fun shipDrawCenter(out: Vector2): Vector2 =
+        body.getCenter(out).add(0f, 0.5f * ConstVals.PPM + phase1Handler.shipMotion.offsetY)
+
+    private fun shipHidden(): Boolean {
+        if (phaseTransitionHandler.active) return when (phaseTransitionHandler.state) {
+            WilyPhaseTransState.FLY_UP -> damageBlink || body.getY() > room.getMaxY()
+            WilyPhaseTransState.PAUSE -> true
+            else -> damageBlink
+        }
+
+        if (currentPhase != WilyFinalBossPhase.PHASE_1) return damageBlink
+
+        val state = stateMachines.get(currentPhase).getCurrentElement() as WilyPhase1State
+        if (damageBlink || phase1Handler.stateTimers[state]?.isFinished() == true) return true
+        return when (state) {
+            WilyPhase1State.SWOOP ->
+                !delayBetweenStates.isFinished() || !phase1Handler.swoopEntryDelayTimer.isFinished()
+
+            WilyPhase1State.FLY_IN -> !delayBetweenStates.isFinished()
+            else -> false
+        }
+    }
+
+    /** Unflipped, the phase 1 ship art faces left; flipped, it moves right. */
+    private fun shipFlipX(): Boolean {
+        if (phaseTransitionHandler.active || currentPhase != WilyFinalBossPhase.PHASE_1) return false
+        return when (stateMachines.get(currentPhase).getCurrentElement() as WilyPhase1State) {
+            WilyPhase1State.FLY_BY, WilyPhase1State.DROP_BOMB -> phase1Handler.flyByMovingRight
+            WilyPhase1State.FLY_IN -> phase1Handler.currentFlyInCol == 0
+            else -> false
+        }
+    }
+
+    private fun shipThrusterCase(): WilyShipThrusterCase {
+        if (phaseTransitionHandler.active) return when (phaseTransitionHandler.state) {
+            WilyPhaseTransState.INIT -> WilyShipThrusterCase.TRANSITION_INIT
+            WilyPhaseTransState.FLY_UP -> WilyShipThrusterCase.TRANSITION_FLY_UP
+            else -> WilyShipThrusterCase.NO_FLAMES
+        }
+
+        if (currentPhase != WilyFinalBossPhase.PHASE_1) return WilyShipThrusterCase.NO_FLAMES
+
+        return when (stateMachines.get(currentPhase).getCurrentElement() as WilyPhase1State) {
+            WilyPhase1State.HOVER, WilyPhase1State.SHOOT_MISSILES -> WilyShipThrusterCase.HOVER
+            WilyPhase1State.FIRE_LAZORS -> when {
+                phase1Handler.lazorBeamsOn() -> WilyShipThrusterCase.LAZOR_BEAMS_ON
+                else -> WilyShipThrusterCase.HOVER
+            }
+
+            WilyPhase1State.FLY_BY -> when {
+                !delayBetweenStates.isFinished() -> WilyShipThrusterCase.FLY_BY_PRE_LAUNCH
+                else -> WilyShipThrusterCase.SIDE_FLIGHT
+            }
+
+            WilyPhase1State.FLY_IN -> when {
+                phase1Handler.flyInDecelerating -> WilyShipThrusterCase.FLY_IN_SLOW_DOWN
+                else -> WilyShipThrusterCase.SIDE_FLIGHT
+            }
+
+            WilyPhase1State.DROP_BOMB -> WilyShipThrusterCase.SIDE_FLIGHT
+            WilyPhase1State.SWOOP, WilyPhase1State.FLY_OUT -> WilyShipThrusterCase.NO_FLAMES
+        }
+    }
+
+    /** Reads only the current state: the sprites and the animators each call it, in any order, for the same flames. */
+    private fun selectShipThrusters(): WilyShipThrusters {
+        val velocity = body.physics.velocity
+        shipThrusters.select(
+            case = shipThrusterCase(),
+            velocityX = velocity.x / ConstVals.PPM,
+            velocityY = velocity.y / ConstVals.PPM,
+            shipFlipX = shipFlipX(),
+            frozen = frozen,
+            inPhase1 = currentPhase == WilyFinalBossPhase.PHASE_1,
+            shipHidden = shipHidden()
+        )
+        return shipThrusters
+    }
+
+    /** 1 art px = 1 NES px: the ship draws its 256 px frame on WILY_DEATH_PLANE_SPRITE_WIDTH tiles (512 game px). */
+    private fun placeThrusterFlame(sprite: GameSprite, flame: WilyShipThrusterFlame) {
+        sprite.hidden = !flame.visible
+        if (!flame.visible) return
+
+        val px = ConstVals.GAME_PX_PER_NES_PX
+        val strip = flame.strip
+        sprite.setSize(strip.frameWidth * px, strip.frameHeight * px)
+        val center = shipDrawCenter(GameObjectPools.fetch(Vector2::class))
+        val frameLeft = center.x - WilyShipThrusters.ART_FRAME_PX * px / 2f
+        val frameTop = center.y + WilyShipThrusters.ART_FRAME_PX * px / 2f
+        sprite.setPosition(
+            frameLeft + (flame.anchorX - flame.pivotCol) * px,
+            frameTop - (flame.anchorY - flame.pivotRow + strip.frameHeight) * px
+        )
+        sprite.setFlip(flame.flipX, false)
+    }
+
+    /**
+     * Both pods take their flicker frame from one clock, so a key change of one pod (a tier, a pose) never puts them in
+     * step; the right pod is one frame late, so the pods alternate big and small. The frame is set in the
+     * shouldUpdateAnimation hook, which then returns false so that the animation's own time does not move it.
+     */
+    private fun thrusterPodAnimator(oneFrameLate: Boolean, pod: () -> WilyShipThrusterFlame) = AnimatorBuilder()
+        .setKeySupplier {
+            val flame = pod()
+            if (flame.visible) flame.animKey else null
+        }
+        .shouldUpdateAnimation { _, animation, _ ->
+            val frame = (thrusterFlickerClock / WilyShipThrusters.FRAME_DUR).toInt() + if (oneFrameLate) 1 else 0
+            animation.setIndex(frame % WilyShipThrusters.FRAME_COUNT)
+            false
+        }
+        .applyToAnimations { animations -> AnimationUtils.loadAnimationDefs(thrusterAnimDefs, animations, regions) }
         .build()
 
     private fun defineAnimationsComponent() = AnimationsComponentBuilder(this)
@@ -808,6 +936,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         )
         .key(WILY_DEATH_PLANE_LAZOR_RESIDUAL)
         .animator(Animator(Animation(regions[WILY_DEATH_PLANE_LAZOR_RESIDUAL], 2, 1, 0.1f, true)))
+        .key(THRUSTER_LEFT_POD)
+        .animator(thrusterPodAnimator(oneFrameLate = false) { selectShipThrusters().leftPod })
+        .key(THRUSTER_RIGHT_POD)
+        .animator(thrusterPodAnimator(oneFrameLate = true) { selectShipThrusters().rightPod })
         .key("phase_2/orb_glow")
         .animator(
             Animator(
@@ -1339,6 +1471,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 WilyPhase1State.FIRE_LAZORS,
                 WilyPhase1State.SHOOT_MISSILES,
             )
+
+        fun lazorBeamsOn() = lazorStartPauseTimer.isFinished() && !lazorCompletionStarted
 
         fun bobsIn(state: WilyPhase1State) =
             isHovering(state) && !state.equalsAny(WilyPhase1State.SWOOP, WilyPhase1State.FIRE_LAZORS)
