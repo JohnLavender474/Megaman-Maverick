@@ -61,26 +61,30 @@ class WilySwoopEruption(services: MegaServices) : MegaGameEntity(services), IBod
         private const val FRAME_ART_HEIGHT = 80
 
         /**
-         * Per active frame, in art px of the frame (x from the left, rows from the top): the pillar's solid column
-         * (left, right inclusive, top row; it reaches the bottom) and the crown circle (center x, center row, radius).
-         * Measured from `WilySwoopEruption.png` by script; redo when the art changes.
+         * Per frame with fire, in art px of the frame (x from the left, y rows from the top, rect bounds inclusive):
+         * the damage shapes. Measured from `WilySwoopEruption.png` by `measure_eruption_shapes.py` in the branch
+         * notes; redo when the art changes. The frames after these are smoke and do no damage.
          */
-        private val ACTIVE_SHAPES = gdxArrayOf(
-            floatArrayOf(6f, 25f, 7f, 16f, 12f, 10f),
-            floatArrayOf(6f, 26f, 8f, 16.5f, 11.5f, 10.5f),
-            floatArrayOf(6f, 25f, 8f, 16f, 11f, 10f),
-            floatArrayOf(6f, 25f, 8f, 16f, 11f, 10f),
-            floatArrayOf(6f, 25f, 9f, 16f, 13f, 10f)
+        private val FIRE_SHAPES = gdxArrayOf(
+            gdxArrayOf(rect(8f, 75f, 23f, 79f)),
+            gdxArrayOf(rect(13f, 18f, 18f, 68f), circle(16f, 82f, 14f)),
+            gdxArrayOf(rect(2f, 7f, 29f, 79f), circle(16f, 7f, 9f)),
+            gdxArrayOf(rect(2f, 8f, 29f, 79f), circle(16f, 8f, 9f)),
+            gdxArrayOf(rect(2f, 8f, 29f, 79f), circle(16f, 8f, 9f)),
+            gdxArrayOf(rect(2f, 8f, 29f, 79f), circle(16f, 8f, 9.5f)),
+            gdxArrayOf(rect(2f, 9f, 29f, 79f), circle(16f, 9f, 9f)),
+            gdxArrayOf(
+                rect(11f, 0f, 27f, 15f), rect(4f, 2f, 9f, 26f), rect(22f, 15f, 27f, 38f), rect(11f, 19f, 20f, 45f),
+                rect(4f, 31f, 9f, 48f), rect(22f, 43f, 27f, 64f), rect(4f, 48f, 26f, 79f)
+            )
         )
 
         private const val FRAMES = 11
         private const val CRACK_FRAMES = 2
         private const val CRACK_FRAME_DUR = 0.04f
         private const val FRAME_DUR = 0.08f
-        private const val ACTIVE_FRAMES = 5
-        private const val ACTIVE_START = CRACK_FRAMES * CRACK_FRAME_DUR
-        private const val ACTIVE_END = ACTIVE_START + ACTIVE_FRAMES * FRAME_DUR
-        private const val DUR = ACTIVE_START + (FRAMES - CRACK_FRAMES) * FRAME_DUR
+        private const val ERUPT_TIME = CRACK_FRAMES * CRACK_FRAME_DUR
+        private const val DUR = ERUPT_TIME + (FRAMES - CRACK_FRAMES) * FRAME_DUR
 
         private const val SHAKE_DUR = 0.4f
         private const val SHAKE_INTERVAL = 0.05f
@@ -88,7 +92,20 @@ class WilySwoopEruption(services: MegaServices) : MegaGameEntity(services), IBod
         private const val SHAKE_Y = 0.02f
 
         private var region: TextureRegion? = null
+
+        private fun rect(left: Float, top: Float, right: Float, bottom: Float) =
+            FireShape(circle = false, a = left, b = top, c = right, d = bottom)
+
+        private fun circle(centerX: Float, centerY: Float, radius: Float) =
+            FireShape(circle = true, a = centerX, b = centerY, c = radius, d = 0f)
+
+        private fun frameAt(time: Float) =
+            if (time < ERUPT_TIME) (time / CRACK_FRAME_DUR).toInt()
+            else CRACK_FRAMES + ((time - ERUPT_TIME) / FRAME_DUR).toInt()
     }
+
+    /** A rect is (left, top, right, bottom) and a circle is (center x, center y, radius), in art px of the frame. */
+    private class FireShape(val circle: Boolean, val a: Float, val b: Float, val c: Float, val d: Float)
 
     override var owner: IGameEntity? = null
 
@@ -127,7 +144,7 @@ class WilySwoopEruption(services: MegaServices) : MegaGameEntity(services), IBod
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
         timer.update(delta)
-        if (!shaken && timer.time >= ACTIVE_START) erupt()
+        if (!shaken && timer.time >= ERUPT_TIME) erupt()
         if (timer.isFinished()) destroy()
     })
 
@@ -152,45 +169,69 @@ class WilySwoopEruption(services: MegaServices) : MegaGameEntity(services), IBod
 
         val debugShapes = Array<() -> IDrawableShape?>()
 
-        val columns = Array<Fixture>()
-        val crowns = Array<Fixture>()
+        var maxRects = 0
+        var maxCircles = 0
+        for (f in 0 until FIRE_SHAPES.size) {
+            val shapes = FIRE_SHAPES[f]
+            var circles = 0
+            for (s in 0 until shapes.size) if (shapes[s].circle) circles++
+            maxRects = maxOf(maxRects, shapes.size - circles)
+            maxCircles = maxOf(maxCircles, circles)
+        }
+
+        val rects = Array<Fixture>()
+        val circles = Array<Fixture>()
         for (type in arrayOf(FixtureType.DAMAGER, FixtureType.EXPLOSION)) {
-            val column = Fixture(body, type, GameRectangle(), attachedToBody = false)
-            val crown = Fixture(body, type, GameCircle(), attachedToBody = false)
-            body.addFixture(column)
-            body.addFixture(crown)
-            columns.add(column)
-            crowns.add(crown)
-            if (type == FixtureType.DAMAGER) {
-                column.drawingColor = Color.RED
-                crown.drawingColor = Color.RED
-                debugShapes.add { if (column.isActive()) column else null }
-                debugShapes.add { if (crown.isActive()) crown else null }
+            for (i in 0 until maxRects + maxCircles) {
+                val isCircle = i >= maxRects
+                val fixture = Fixture(
+                    body, type, if (isCircle) GameCircle() else GameRectangle(), attachedToBody = false
+                )
+                body.addFixture(fixture)
+                if (isCircle) circles.add(fixture) else rects.add(fixture)
+                if (type == FixtureType.DAMAGER) {
+                    fixture.drawingColor = Color.RED
+                    debugShapes.add { if (fixture.isActive()) fixture else null }
+                }
             }
         }
 
         body.preProcess.put(ConstKeys.DEFAULT) {
-            val active = timer.time >= ACTIVE_START && timer.time < ACTIVE_END
-            for (i in 0 until columns.size) {
-                columns[i].setActive(active)
-                crowns[i].setActive(active)
-            }
-            if (!active) return@put
+            for (i in 0 until rects.size) rects[i].setActive(false)
+            for (i in 0 until circles.size) circles[i].setActive(false)
 
-            val frame = ((timer.time - ACTIVE_START) / FRAME_DUR).toInt().coerceIn(0, ACTIVE_FRAMES - 1)
-            val shape = ACTIVE_SHAPES[frame]
+            val frame = frameAt(timer.time)
+            if (frame >= FIRE_SHAPES.size) return@put
+
             val frameLeft = body.getX()
             val frameTop = body.getY() + FRAME_ART_HEIGHT * ART_PX
-            for (i in 0 until columns.size) {
-                (columns[i].rawShape as GameRectangle).set(
-                    frameLeft + shape[0] * ART_PX,
-                    body.getY(),
-                    (shape[1] - shape[0] + 1f) * ART_PX,
-                    (FRAME_ART_HEIGHT - shape[2]) * ART_PX
-                )
-                (crowns[i].rawShape as GameCircle)
-                    .setRadius(shape[5] * ART_PX)
-                    .setCenter(frameLeft + shape[3] * ART_PX, frameTop - shape[4] * ART_PX)
+            val shapes = FIRE_SHAPES[frame]
+            var rectIndex = 0
+            var circleIndex = 0
+            for (s in 0 until shapes.size) {
+                val shape = shapes[s]
+                if (shape.circle) {
+                    for (type in 0 until 2) {
+                        val fixture = circles[type * maxCircles + circleIndex]
+                        fixture.setActive(true)
+                        (fixture.rawShape as GameCircle)
+                            .setRadius(shape.c * ART_PX)
+                            .setCenter(frameLeft + shape.a * ART_PX, frameTop - shape.b * ART_PX)
+                    }
+                    circleIndex++
+                } else {
+                    for (type in 0 until 2) {
+                        val fixture = rects[type * maxRects + rectIndex]
+                        fixture.setActive(true)
+                        (fixture.rawShape as GameRectangle).set(
+                            frameLeft + shape.a * ART_PX,
+                            frameTop - (shape.d + 1f) * ART_PX,
+                            (shape.c - shape.a + 1f) * ART_PX,
+                            (shape.d - shape.b + 1f) * ART_PX
+                        )
+                    }
+                    rectIndex++
+                }
             }
         }
 
