@@ -43,6 +43,10 @@ class WilyFlightArrow(services: MegaServices) : MegaGameEntity(services), ISprit
         private const val STOP_ART_SIZE = 32
         private const val SWOOP_ART_SIZE = 64
 
+        /** Under every playground sprite (the ship's lowest is -1, in its swoop), over the tiles. */
+        private const val PIECE_PRIORITY = -3
+        private const val MARKER_PRIORITY = -2
+
         /** A full fly-by is 14 pieces (448 game px); one spare. */
         private const val MAX_PIECES = 15
 
@@ -116,13 +120,13 @@ class WilyFlightArrow(services: MegaServices) : MegaGameEntity(services), ISprit
         val preProcessFuncs = OrderedMap<Any, UpdateFunction<GameSprite>>()
 
         for (i in 0 until MAX_PIECES) {
-            val sprite = GameSprite(DrawingPriority(DrawingSection.FOREGROUND, 0))
+            val sprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, PIECE_PRIORITY))
             sprite.setSize(PIECE_WIDTH.toFloat(), (PIECE_ART_HEIGHT * ART_PX).toFloat())
             sprites.put(i, sprite)
             preProcessFuncs.put(i) { _, _ -> placePiece(sprite, i) }
         }
 
-        val stopSprite = GameSprite(DrawingPriority(DrawingSection.FOREGROUND, 1))
+        val stopSprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, MARKER_PRIORITY))
         stopSprite.setSize((STOP_ART_SIZE * ART_PX).toFloat())
         sprites.put("stop", stopSprite)
         preProcessFuncs.put("stop") { _, _ ->
@@ -133,7 +137,7 @@ class WilyFlightArrow(services: MegaServices) : MegaGameEntity(services), ISprit
             }
         }
 
-        val swoopSprite = GameSprite(DrawingPriority(DrawingSection.FOREGROUND, 1))
+        val swoopSprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, MARKER_PRIORITY))
         swoopSprite.setSize((SWOOP_ART_SIZE * ART_PX).toFloat())
         sprites.put("swoop", swoopSprite)
         preProcessFuncs.put("swoop") { _, _ ->
