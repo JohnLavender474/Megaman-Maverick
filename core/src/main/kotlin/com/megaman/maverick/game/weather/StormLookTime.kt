@@ -33,6 +33,11 @@ class StormLookTime {
         skyStep = StormSkyStep.CALM
     }
 
+    /** Lets a calm look draw its tail although no gust was seen: the storm fades out from a telegraph. */
+    fun startTail() {
+        gustSeen = true
+    }
+
     fun update(phase: StormPhase, timeInPhase: Float, telegraph: Float, gust: Float) {
         when {
             phase == StormPhase.TELEGRAPH -> {
