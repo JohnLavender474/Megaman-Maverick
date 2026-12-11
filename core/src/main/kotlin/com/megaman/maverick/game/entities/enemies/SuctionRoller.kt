@@ -57,8 +57,10 @@ import com.megaman.maverick.game.utils.misc.FacingUtils
 import com.megaman.maverick.game.world.body.*
 import kotlin.math.abs
 
-class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), IFreezableEntity, IFaceable,
-    IDirectional {
+class SuctionRoller(services: MegaServices) : AbstractEnemy(
+    services = services,
+    size = Size.SMALL
+), IFreezableEntity, IFaceable, IDirectional {
 
     companion object {
         const val TAG = "SuctionRoller"
@@ -996,9 +998,12 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
 
         val leftFixture =
             Fixture(
-                body,
-                FixtureType.SIDE,
-                GameRectangle().setSize(0.1f * ConstVals.PPM, ConstVals.PPM.toFloat())
+                body = body,
+                type = FixtureType.SIDE,
+                rawShape = GameRectangle().setSize(
+                    width = 0.1f * ConstVals.PPM,
+                    height = ConstVals.PPM.toFloat()
+                )
             )
         leftFixture.offsetFromBodyAttachment.x = -body.getWidth() / 2f
         leftFixture.offsetFromBodyAttachment.y = 0.25f * ConstVals.PPM
@@ -1121,7 +1126,11 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
                 }
                 .applyToAnimations { map ->
                     animations = map
-                    AnimationUtils.loadAnimationDefs(animDefs, map, regions)
+                    AnimationUtils.loadAnimationDefs(
+                        animDefs = animDefs,
+                        animations = map,
+                        regions = regions
+                    )
                     map.put("latch", Animation(regions["latch"]))
                     STARE_LOOK_KEYS.forEach { key -> map.put(key, Animation(regions[key])) }
                     STARE_LEFT_LOOK_KEYS.forEach { key -> map.put(key, Animation(regions[key])) }

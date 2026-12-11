@@ -68,8 +68,14 @@ internal class TurnedScene(
             localY = localY + height
         )
         return GameRectangle(
-            x = minOf(a.x, b.x),
-            y = minOf(a.y, b.y),
+            x = minOf(
+                a = a.x,
+                b = b.x
+            ),
+            y = minOf(
+                a = a.y,
+                b = b.y
+            ),
             width = abs(b.x - a.x),
             height = abs(b.y - a.y)
         )
@@ -377,5 +383,8 @@ internal fun MetRig.standPlayer(x: Float, y: Float) {
         x = x,
         y = y
     )
-    playerBody.setBodySense(BodySense.FEET_ON_GROUND, true)
+    playerBody.setBodySense(
+        bodySense = BodySense.FEET_ON_GROUND,
+        value = true
+    )
 }

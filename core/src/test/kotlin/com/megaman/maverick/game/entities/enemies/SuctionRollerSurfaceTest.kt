@@ -175,8 +175,14 @@ class SuctionRollerSurfaceTest : DescribeSpec({
                 var previousX = 0f
                 rig.ticksUntil(3f) {
                     val local = scene.local(roller)
-                    maxY = maxOf(maxY, local.y)
-                    maxX = maxOf(maxX, local.x)
+                    maxY = maxOf(
+                        a = maxY,
+                        b = local.y
+                    )
+                    maxX = maxOf(
+                        a = maxX,
+                        b = local.x
+                    )
                     if (turned) {
                         withClue("never grabs the wall again") { roller.inWallPose().shouldBeFalse() }
                         withClue("never moves back toward the wall") { local.x shouldBeLessThan previousX + 0.001f }
@@ -482,8 +488,16 @@ class SuctionRollerSurfaceTest : DescribeSpec({
                 if (ticksSinceTurn == 2) withClue("feet on the new face") { roller.onGround().shouldBeTrue() }
                 withClue("counts no wall after a frame turn") { roller.inWallPose().shouldBeFalse() }
                 val center = roller.tiles()
-                val dx = maxOf(-6f - center.x, 0f, center.x - 3f)
-                val dy = maxOf(-1f - center.y, 0f, center.y)
+                val dx = maxOf(
+                    a = -6f - center.x,
+                    b = 0f,
+                    c = center.x - 3f
+                )
+                val dy = maxOf(
+                    a = -1f - center.y,
+                    b = 0f,
+                    c = center.y
+                )
                 withClue("never leaves the platform") { (dx * dx + dy * dy) shouldBeLessThan 0.56f * 0.56f }
                 frames.size == 3 && ticksSinceTurn == 6
             }.shouldBeTrue()

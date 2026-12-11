@@ -104,7 +104,11 @@ class MetRig(
             add(PointsSystem())
             add(UpdatablesSystem())
         })
-        services = testServices(engine = engine, players = players, gravity = gravity, gameCamera = CameraView(
+        services = testServices(
+            engine = engine,
+            players = players,
+            gravity = gravity,
+            gameCamera = CameraView(
                 camera = camera,
                 rotation = rotation
             )

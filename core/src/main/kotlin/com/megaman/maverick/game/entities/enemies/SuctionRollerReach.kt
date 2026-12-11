@@ -145,12 +145,30 @@ internal class SuctionRollerReach(private val owner: IBodyEntity) {
             height = (rows + 2) * ppm
         )
         val used = (columns + 2) * (rows + 2)
-        clearCells(solid, used)
-        clearCells(sensing, used)
-        clearCells(slope, used)
-        clearCells(ceiling, used)
-        clearCells(oneWay, used)
-        clearCells(death, used)
+        clearCells(
+            cells = solid,
+            used = used
+        )
+        clearCells(
+            cells = sensing,
+            used = used
+        )
+        clearCells(
+            cells = slope,
+            used = used
+        )
+        clearCells(
+            cells = ceiling,
+            used = used
+        )
+        clearCells(
+            cells = oneWay,
+            used = used
+        )
+        clearCells(
+            cells = death,
+            used = used
+        )
         container.forEachBody(
             minX = originX - 1,
             minY = originY - 1,

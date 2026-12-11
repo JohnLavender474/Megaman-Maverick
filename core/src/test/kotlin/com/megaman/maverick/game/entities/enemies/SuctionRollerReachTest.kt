@@ -303,13 +303,33 @@ class SuctionRollerReachTest : DescribeSpec({
     describe("the view") {
         it("a route up a wall whose top is one row out of view is LOST") {
             val map = rollout(WALL_TO_TOP_ROW)
-            map.run(view = tilesToPixels(0f, 0f, 16f, 6f)) shouldBe SuctionRollerReachEnd.LOST
-            map.run(view = tilesToPixels(0f, 0f, 16f, 7f)) shouldBe SuctionRollerReachEnd.ARRIVE
+            map.run(
+                view = tilesToPixels(
+                    x = 0f,
+                    y = 0f,
+                    width = 16f,
+                    height = 6f
+                )
+            ) shouldBe SuctionRollerReachEnd.LOST
+            map.run(
+                view = tilesToPixels(
+                    x = 0f,
+                    y = 0f,
+                    width = 16f,
+                    height = 7f
+                )
+            ) shouldBe SuctionRollerReachEnd.ARRIVE
         }
 
         it("a start in a cell only partly in view has no start") {
-            rollout(FLOOR_SHUTTLE).run(view = tilesToPixels(2.5f, 0f, 13.5f, 8f)) shouldBe
-                SuctionRollerReachEnd.NO_START
+            rollout(FLOOR_SHUTTLE).run(
+                view = tilesToPixels(
+                    x = 2.5f,
+                    y = 0f,
+                    width = 13.5f,
+                    height = 8f
+                )
+            ) shouldBe SuctionRollerReachEnd.NO_START
         }
 
         it("a walk into a cell only partly in view is LOST") {
@@ -319,7 +339,14 @@ class SuctionRollerReachTest : DescribeSpec({
                     "..R..........1..",
                     "################"
                 )
-            ).run(view = tilesToPixels(0f, 0f, 12.5f, 3f)) shouldBe SuctionRollerReachEnd.LOST
+            ).run(
+                view = tilesToPixels(
+                    x = 0f,
+                    y = 0f,
+                    width = 12.5f,
+                    height = 3f
+                )
+            ) shouldBe SuctionRollerReachEnd.LOST
         }
 
         it("reads a Death in the ring of one cell under the view") {
@@ -329,7 +356,14 @@ class SuctionRollerReachTest : DescribeSpec({
                 "######....######",
                 "......XXXX......"
             )
-            rollout(rows).run(view = tilesToPixels(0f, 1f, 16f, 3f)) shouldBe SuctionRollerReachEnd.DIES
+            rollout(rows).run(
+                view = tilesToPixels(
+                    x = 0f,
+                    y = 1f,
+                    width = 16f,
+                    height = 3f
+                )
+            ) shouldBe SuctionRollerReachEnd.DIES
         }
 
         it("does not read a Death two cells under the view") {
@@ -340,7 +374,14 @@ class SuctionRollerReachTest : DescribeSpec({
                 "................",
                 "......XXXX......"
             )
-            rollout(rows).run(view = tilesToPixels(0f, 2f, 16f, 3f)) shouldBe SuctionRollerReachEnd.LOST
+            rollout(rows).run(
+                view = tilesToPixels(
+                    x = 0f,
+                    y = 2f,
+                    width = 16f,
+                    height = 3f
+                )
+            ) shouldBe SuctionRollerReachEnd.LOST
         }
 
         it("a floor wider than the view is read only in the view") {
@@ -350,7 +391,14 @@ class SuctionRollerReachTest : DescribeSpec({
                     "..R...................1.",
                     "########################"
                 )
-            ).run(view = tilesToPixels(0f, 0f, 16f, 3f)) shouldBe SuctionRollerReachEnd.LOST
+            ).run(
+                view = tilesToPixels(
+                    x = 0f,
+                    y = 0f,
+                    width = 16f,
+                    height = 3f
+                )
+            ) shouldBe SuctionRollerReachEnd.LOST
         }
     }
 
@@ -467,7 +515,12 @@ class SuctionRollerReachTest : DescribeSpec({
             near.reach.updatePlayer(
                 index = 0,
                 grounded = true,
-                playerBounds = tilesToPixels(8.04f, 1f, 0.5f, 1f)
+                playerBounds = tilesToPixels(
+                    x = 8.04f,
+                    y = 1f,
+                    width = 0.5f,
+                    height = 1f
+                )
             )
             near.run() shouldBe SuctionRollerReachEnd.ARRIVE
 
@@ -475,7 +528,12 @@ class SuctionRollerReachTest : DescribeSpec({
             near.reach.updatePlayer(
                 index = 0,
                 grounded = true,
-                playerBounds = tilesToPixels(8.06f, 1f, 0.5f, 1f)
+                playerBounds = tilesToPixels(
+                    x = 8.06f,
+                    y = 1f,
+                    width = 0.5f,
+                    height = 1f
+                )
             )
             near.run() shouldBe SuctionRollerReachEnd.STUCK
         }
@@ -486,7 +544,12 @@ class SuctionRollerReachTest : DescribeSpec({
             pit.reach.updatePlayer(
                 index = 0,
                 grounded = true,
-                playerBounds = tilesToPixels(7.2f, 0.3f, 0.4f, 0.3f)
+                playerBounds = tilesToPixels(
+                    x = 7.2f,
+                    y = 0.3f,
+                    width = 0.4f,
+                    height = 0.3f
+                )
             )
             pit.run() shouldBe SuctionRollerReachEnd.ARRIVE
         }
@@ -499,7 +562,12 @@ class SuctionRollerReachTest : DescribeSpec({
             pillar.reach.updatePlayer(
                 index = 0,
                 grounded = false,
-                playerBounds = tilesToPixels(2f, 6f, 0.8f, 1f)
+                playerBounds = tilesToPixels(
+                    x = 2f,
+                    y = 6f,
+                    width = 0.8f,
+                    height = 1f
+                )
             )
             pillar.reach.anchorCenterX(0) shouldBe ((grounded.getX() + grounded.getMaxX()) / 2f / MET_PPM plusOrMinus 0.001f)
             pillar.reach.playersKey() shouldBe key
@@ -512,7 +580,12 @@ class SuctionRollerReachTest : DescribeSpec({
             pillar.reach.updatePlayer(
                 index = 0,
                 grounded = false,
-                playerBounds = tilesToPixels(2f, 6f, 0.8f, 1f)
+                playerBounds = tilesToPixels(
+                    x = 2f,
+                    y = 6f,
+                    width = 0.8f,
+                    height = 1f
+                )
             )
             pillar.reach.anchorCenterX(0) shouldBe (2.4f plusOrMinus 0.001f)
             pillar.run() shouldNotBe SuctionRollerReachEnd.ARRIVE

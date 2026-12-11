@@ -46,7 +46,10 @@ class KoopaGravityTest : DescribeSpec({
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         MegaEntityFactory.init(services)
         val player = TestBodyPlayer(services)
-        players.register(PlayerSlot(0), player)
+        players.register(
+            slot = PlayerSlot(0),
+            entity = player
+        )
         engine.spawn(
             entity = player,
             spawnProps = props()
