@@ -67,16 +67,10 @@
  </tile>
  <tile id="167">
   <animation>
-   <frame tileid="167" duration="240"/>
    <frame tileid="199" duration="120"/>
    <frame tileid="200" duration="120"/>
    <frame tileid="201" duration="120"/>
    <frame tileid="202" duration="120"/>
-   <frame tileid="167" duration="240"/>
-   <frame tileid="203" duration="120"/>
-   <frame tileid="204" duration="120"/>
-   <frame tileid="205" duration="120"/>
-   <frame tileid="206" duration="120"/>
   </animation>
  </tile>
  <tile id="175">
