@@ -51,8 +51,13 @@ class SandstormDecor(services: MegaServices) : MegaGameEntity(services), ISprite
         private val GUST_SWAY = intArrayOf(0, 1, 2, 1)
         private val SWAYING_DECOR = gdxArrayOf("lee_end", "lee_bloom", "lee_face", "lee_bud")
         private val STILL_DECOR = gdxArrayOf(
-            "drift_1x1", "drift_2x1_a", "drift_2x1_b", "drift_2x2_a", "drift_2x2_c", "drift_2x2_d"
+            "drift_1x1", "drift_2x1_a", "drift_2x1_b", "drift_2x2_a", "drift_2x2_c", "drift_2x2_d", "trickle_pile"
         )
+
+        // A looping decor runs on its own clock and ignores the storm: the sand trickle at the room5 fork has no zone.
+        private const val LOOP_FRAMES = 4
+        private const val LOOP_FRAME_TIME = 0.06f
+        private val LOOPING_DECOR = gdxArrayOf("trickle_pour")
         val PRIORITY = DrawingPriority(DrawingSection.PLAYGROUND, -22)
         private val regions = ObjectMap<String, Array<TextureRegion>>()
     }
@@ -63,6 +68,8 @@ class SandstormDecor(services: MegaServices) : MegaGameEntity(services), ISprite
     private val center = Vector2()
     private lateinit var frames: Array<TextureRegion>
     private var zone: SandstormZone? = null
+    private var looping = false
+    private var loopTime = 0f
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -72,6 +79,11 @@ class SandstormDecor(services: MegaServices) : MegaGameEntity(services), ISprite
                 val name = SWAYING_DECOR[i]
                 val region = services.assets.getTextureRegion(atlas, "$REGION_PREFIX/$name")
                 regions.put(name, region.splitAndFlatten(1, SWAY_FRAMES, Array()))
+            }
+            for (i in 0 until LOOPING_DECOR.size) {
+                val name = LOOPING_DECOR[i]
+                val region = services.assets.getTextureRegion(atlas, "$REGION_PREFIX/$name")
+                regions.put(name, region.splitAndFlatten(1, LOOP_FRAMES, Array()))
             }
             for (i in 0 until STILL_DECOR.size) {
                 val name = STILL_DECOR[i]
@@ -96,22 +108,26 @@ class SandstormDecor(services: MegaServices) : MegaGameEntity(services), ISprite
         val name = spawnProps.get(ConstKeys.REGION, String::class)
         if (name == null || !regions.containsKey(name)) throw IllegalArgumentException(
             "$TAG (id=$mapObjectId) has ${ConstKeys.REGION}=$name. Set it to one of: " +
-                "${SWAYING_DECOR.joinToString()}, ${STILL_DECOR.joinToString()}."
+                "${SWAYING_DECOR.joinToString()}, ${LOOPING_DECOR.joinToString()}, ${STILL_DECOR.joinToString()}."
         )
         frames = regions[name]
+        looping = LOOPING_DECOR.contains(name, false)
+        loopTime = 0f
 
         val spawnBounds = spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!
         val tile = ConstVals.PPM.toFloat()
+        val width = frames[0].regionWidth.toFloat()
+        val height = frames[0].regionHeight.toFloat()
         bounds.set(
             (spawnBounds.getX() / tile).roundToInt() * tile,
             (spawnBounds.getY() / tile).roundToInt() * tile,
-            tile,
-            tile
+            width,
+            height
         )
         bounds.getCenter(center)
 
         val sprite = defaultSprite
-        sprite.setSize(tile)
+        sprite.setSize(width, height)
         sprite.setPosition(bounds.getX(), bounds.getY())
         sprite.setRegion(frames[0])
 
@@ -141,6 +157,7 @@ class SandstormDecor(services: MegaServices) : MegaGameEntity(services), ISprite
     //  room has one (item 078i, #480, see temp/mega-refactor-078i-desert-man-sandstorm/notes.md)
     private fun swayFrame(): Int {
         if (frames.size == 1) return 0
+        if (looping) return (loopTime / LOOP_FRAME_TIME).toInt() % frames.size
         val stormZone = zone
         if (stormZone == null || !stormZone.existenceState.liveNow || !stormZone.contains(center)) return 0
 
@@ -156,7 +173,10 @@ class SandstormDecor(services: MegaServices) : MegaGameEntity(services), ISprite
 
     private fun defineSpritesComponent() = SpritesComponentBuilder()
         .sprite(GameSprite(PRIORITY.copy()))
-        .preProcess { _, sprite -> sprite.setRegion(frames[swayFrame()]) }
+        .preProcess { delta, sprite ->
+            loopTime += delta
+            sprite.setRegion(frames[swayFrame()])
+        }
         .build()
 
     override fun getType() = EntityType.DECORATION

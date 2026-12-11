@@ -94,6 +94,20 @@ Decor/lee_face
   orig: 96, 32
   offset: 0, 0
   index: -1
+Decor/trickle_pile
+  rotate: false
+  xy: 1037, 19
+  size: 64, 32
+  orig: 64, 32
+  offset: 0, 0
+  index: -1
+Decor/trickle_pour
+  rotate: false
+  xy: 1103, 19
+  size: 128, 32
+  orig: 128, 32
+  offset: 0, 0
+  index: -1
 SandTornado/collapse_base_back
   rotate: false
   xy: 167, 1
@@ -222,14 +236,14 @@ Sky/SunSkyStorm2
   index: -1
 Storm/Far
   rotate: false
-  xy: 1037, 19
+  xy: 1233, 19
   size: 256, 112
   orig: 256, 112
   offset: 0, 0
   index: -1
 Storm/Grit
   rotate: false
-  xy: 1295, 19
+  xy: 1491, 19
   size: 256, 112
   orig: 256, 112
   offset: 0, 0

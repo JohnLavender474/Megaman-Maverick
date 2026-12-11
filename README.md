@@ -368,7 +368,7 @@ List of creators and the stages in which their artwork is used. Some stages cont
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by [Super Icon Ltd](https://assetstore.unity.com/publishers/5990) ([Mega 8-Bit Pixel Pack](https://assetstore.unity.com/packages/2d/environments/mega-8-bit-pixel-pack-60158)): the hills
   - Inspired by Capcom: the sunset
-- Desert Man sandstorm (storm streaks, sand tornado, debris, tumbleweed, lee and drift decor)
+- Desert Man sandstorm (storm streaks, sand tornado, debris, tumbleweed, lee and drift decor, sand trickle)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by [Super Icon Ltd](https://assetstore.unity.com/publishers/5990) ([Mega 8-Bit Pixel Pack](https://assetstore.unity.com/packages/2d/environments/mega-8-bit-pixel-pack-60158)): the Desert Man tileset that the decor is drawn for
 - Desert Man storm sky (`DesertSunSky` storm steps)

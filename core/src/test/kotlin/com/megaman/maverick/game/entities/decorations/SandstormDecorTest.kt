@@ -43,6 +43,9 @@ private const val GUST_END = 7f
 private val SWAYING = listOf("lee_end", "lee_bloom", "lee_face", "lee_bud")
 private val STILL = listOf("drift_1x1", "drift_2x1_a", "drift_2x1_b", "drift_2x2_a", "drift_2x2_c", "drift_2x2_d")
 private val NAMES = SWAYING + STILL
+private val TRICKLE = listOf("trickle_pour", "trickle_pile")
+private const val TRICKLE_FRAMES = 4
+private const val TRICKLE_FRAME_TIME = 0.06f
 
 private fun stubDecorAtlas(services: MegaServices) {
     val texture = mockk<Texture>(relaxed = true)
@@ -54,6 +57,9 @@ private fun stubDecorAtlas(services: MegaServices) {
         val width = if (name in SWAYING) 3 * TILE_PX else TILE_PX
         every { atlas.findRegion("Decor/$name") } returns AtlasRegion(texture, 0, row * TILE_PX, width, TILE_PX)
     }
+    every { atlas.findRegion("Decor/trickle_pour") } returns
+        AtlasRegion(texture, 0, 20 * TILE_PX, TRICKLE_FRAMES * TILE_PX, TILE_PX)
+    every { atlas.findRegion("Decor/trickle_pile") } returns AtlasRegion(texture, 0, 21 * TILE_PX, 2 * TILE_PX, TILE_PX)
     every { atlas.regions } returns Array()
     every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
 }
@@ -245,6 +251,40 @@ class SandstormDecorTest : DescribeSpec({
             frame()
             withClue("the zone is live in the gust again") { zone.phase shouldBe StormPhase.GUST }
             decor.swayFrame() shouldBe 0
+        }
+    }
+
+    describe("a trickle decor") {
+
+        it("a trickle decor draws without a storm zone") {
+            val pour = spawnDecor("trickle_pour")
+            val pile = spawnDecor("trickle_pile", x = 8f)
+            frame()
+            MegaGameEntities.getOfTag(SandstormZone.TAG).isEmpty shouldBe true
+            val frames = (0 until 8).map {
+                val frameX = pour.swayFrame()
+                step(TRICKLE_FRAME_TIME)
+                frameX
+            }
+            frames.zipWithNext().all { (a, b) -> b == (a + 1) % TRICKLE_FRAMES } shouldBe true
+            frames.toSet() shouldBe (0 until TRICKLE_FRAMES).toSet()
+            pour.defaultSprite.width shouldBe PPM
+            pour.defaultSprite.height shouldBe PPM
+            pile.swayFrame() shouldBe 0
+            pile.defaultSprite.width shouldBe 2f * PPM
+            pile.defaultSprite.height shouldBe PPM
+        }
+
+        it("keeps its frame clock through a storm gust") {
+            spawnZone(offset = GUST_START + 0.4f)
+            frame()
+            val pour = spawnDecor("trickle_pour")
+            frame()
+            val frames = (0 until 8).map {
+                step(TRICKLE_FRAME_TIME)
+                pour.swayFrame()
+            }
+            frames.toSet() shouldBe (0 until TRICKLE_FRAMES).toSet()
         }
     }
 
