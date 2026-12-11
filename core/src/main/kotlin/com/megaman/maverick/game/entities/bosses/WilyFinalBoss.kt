@@ -433,6 +433,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         updatablesComponent.add { delta ->
             thrusterFlickerClock = (thrusterFlickerClock + delta) % (2f * WilyShipThrusters.FRAME_DUR)
 
+            phase1Handler.updateLazorRumble(delta)
+
             if (defeated) {
                 body.physics.velocity.setZero()
                 explodeOnDefeat(delta)
@@ -1036,6 +1038,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val LAZOR_END_PAUSE_TIME = 0.5f
         const val LAZOR_WARM_UP_START = 0.25f
         const val LAZOR_WARM_UP_RATE = 0.5f
+        const val LAZOR_SHAKE_DUR = 0.2f
+        const val LAZOR_SHAKE_INTERVAL = 0.05f
+        const val LAZOR_SHAKE_X = 0.005f
+        const val LAZOR_SHAKE_Y = 0.01f
 
         const val PELLET_VOLLEY_DUR = 0.5f
         const val PELLET_SPEED = 10f
@@ -1163,6 +1169,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         var rightLazor: WilyDeathPlaneLazor? = null
 
         val shipMotion = WilyShipMotion()
+        private var lazorRumbling = false
+        private val lazorShakeTimer = Timer(Phase1ConstVals.LAZOR_SHAKE_DUR).setToEnd()
 
         val pelletVolleys = WilyPlasmaVolleys(Phase1ConstVals.PELLET_SPEED)
         val pelletVolleyDelay = Timer()
@@ -1488,6 +1496,38 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
          */
         fun hasHoverFixtures(state: WilyPhase1State) =
             inHoverState(state) || (state == WilyPhase1State.FLY_IN && flyInRetroBurn)
+
+        /**
+         * While the beams are on, the room shakes and the beams grind the ground (a looped sound). It reads the lazors'
+         * `on` of the last frame, and runs before the early returns of the update, so a freeze, a defeat or a phase
+         * change stops both; [reset] stops the sound too. The loop goes through the audio service, not the entity's
+         * audio component, so that a stop from onDestroy (through [reset]) still reaches it.
+         */
+        fun updateLazorRumble(delta: Float) {
+            val rumble = !defeated && !frozen && !phaseTransitionHandler.active &&
+                currentPhase == WilyFinalBossPhase.PHASE_1 && leftLazor?.on == true
+            if (rumble && !lazorRumbling) services.audio.playSound(SoundAsset.MM3_ELECTRIC_SAW_SOUND, true)
+            if (!rumble && lazorRumbling) services.audio.stopSound(SoundAsset.MM3_ELECTRIC_SAW_SOUND)
+            lazorRumbling = rumble
+            if (!rumble) {
+                lazorShakeTimer.setToEnd()
+                return
+            }
+
+            lazorShakeTimer.update(delta)
+            if (!lazorShakeTimer.isFinished()) return
+            lazorShakeTimer.reset()
+            services.events.submitEvent(
+                Event(
+                    EventType.SHAKE_CAM, props(
+                        ConstKeys.DURATION pairTo Phase1ConstVals.LAZOR_SHAKE_DUR,
+                        ConstKeys.INTERVAL pairTo Phase1ConstVals.LAZOR_SHAKE_INTERVAL,
+                        ConstKeys.X pairTo Phase1ConstVals.LAZOR_SHAKE_X * ConstVals.PPM,
+                        ConstKeys.Y pairTo Phase1ConstVals.LAZOR_SHAKE_Y * ConstVals.PPM
+                    )
+                )
+            )
+        }
 
         fun lazorBeamsOn() = lazorStartPauseTimer.isFinished() && !lazorCompletionStarted
 
@@ -2146,6 +2186,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         override fun reset() {
             GameLogger.debug(TAG, "Phase1Handler: reset()")
+
+            if (lazorRumbling) services.audio.stopSound(SoundAsset.MM3_ELECTRIC_SAW_SOUND)
+            lazorRumbling = false
+            lazorShakeTimer.setToEnd()
 
             flyInStartPositions.clear()
             flyInTargetPositions.clear()
