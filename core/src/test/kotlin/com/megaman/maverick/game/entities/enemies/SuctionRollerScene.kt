@@ -184,12 +184,22 @@ internal class TurnedScene(
     }
 
     fun roller(localCenterX: Float, localCenterY: Float): SuctionRoller {
+        val roller = MegaEntityFactory.fetch(SuctionRoller::class)!!
+        spawnRoller(
+            roller = roller,
+            localCenterX = localCenterX,
+            localCenterY = localCenterY
+        )
+        return roller
+    }
+
+    /** Spawns [roller] with its bounds centered on the local point, then runs one engine update. */
+    fun spawnRoller(roller: SuctionRoller, localCenterX: Float, localCenterY: Float) {
         val center = toWorld(
             localX = localCenterX,
             localY = localCenterY
         ).scl(MET_PPM)
         val bounds = GameRectangle().setSize(MET_PPM).setCenter(center)
-        val roller = MegaEntityFactory.fetch(SuctionRoller::class)!!
         roller.spawn(
             props(
                 ConstKeys.BOUNDS pairTo bounds,
@@ -198,7 +208,6 @@ internal class TurnedScene(
             )
         ) shouldBe true
         rig.engine.update(0f)
-        return roller
     }
 
     fun local(roller: SuctionRoller) = toLocal(roller.body.getCenter(Vector2()).scl(1f / MET_PPM))

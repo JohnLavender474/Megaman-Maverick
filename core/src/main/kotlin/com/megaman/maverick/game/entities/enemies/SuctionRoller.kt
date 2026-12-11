@@ -278,7 +278,11 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
         realNode = NO_NODE
         visitedCount = 0
         stareSettled = false
+        stareLeash = 0f
+        stareEyeClock = 0f
+        stareLook = 2
         plantKey = null
+        animKey = null
 
         frozen = false
     }

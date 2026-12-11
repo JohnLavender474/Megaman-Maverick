@@ -184,6 +184,30 @@ private class StareScene(val rig: MetRig, rows: List<String>) {
             localCenterY = y + 0.5f
         )
     }
+
+    /** Destroys [roller] and spawns the same instance again at the 'R' cell, as the entity pool does. */
+    fun respawn(roller: SuctionRoller) {
+        roller.destroy() shouldBe true
+        rig.engine.update(0f)
+        val (x, y) = map.find('R')
+        scene.spawnRoller(
+            roller = roller,
+            localCenterX = x + 0.5f,
+            localCenterY = y + 0.5f
+        )
+    }
+}
+
+/** The fields of one life of a roller that a respawn must clear, read by reflection, plus the key it asks for. */
+private fun SuctionRoller.lifeFields(): Map<String, Any?> {
+    val fields = linkedMapOf<String, Any?>()
+    for (name in listOf("state", "animKey", "stareLook", "stareEyeClock", "stareLeash", "stareSettled", "plantKey")) {
+        val field = SuctionRoller::class.java.getDeclaredField(name)
+        field.isAccessible = true
+        fields[name] = field.get(this)?.toString()
+    }
+    fields["key"] = key()
+    return fields
 }
 
 private fun MetRig.step(roller: SuctionRoller) {
@@ -542,6 +566,37 @@ class SuctionRollerStareTest : DescribeSpec({
                 roller = roller,
                 maxSeconds = 0.29f
             ) { roller.settledInStare() }.shouldBeFalse()
+        }
+    }
+
+    describe("respawn") {
+        it("a pooled roller destroyed in the latch after a stare spawns again with the fields of a fresh roller") {
+            val stareScene = stare(SHUTTLE)
+            val roller = stareScene.roller()
+            val fresh = roller.lifeFields()
+            rig.settle(roller).shouldBeTrue()
+            rig.stepUntil(
+                roller = roller,
+                maxSeconds = 1f
+            ) { roller.key() == "stare_up" }.shouldBeTrue()
+            rig.steps(
+                roller = roller,
+                seconds = 0.2f
+            )
+            roller.direction = Direction.LEFT
+            rig.step(roller)
+            val lastLife = roller.lifeFields()
+            withClue("the last life ends in the latch, after a stare: $lastLife") {
+                lastLife["state"] shouldBe "LATCH"
+                lastLife["animKey"] shouldBe "latch"
+                lastLife["stareLook"] shouldBe "0"
+                lastLife["stareEyeClock"] shouldNotBe fresh["stareEyeClock"]
+                lastLife["stareLeash"] shouldNotBe fresh["stareLeash"]
+            }
+
+            stareScene.respawn(roller)
+
+            roller.lifeFields() shouldBe fresh
         }
     }
 
