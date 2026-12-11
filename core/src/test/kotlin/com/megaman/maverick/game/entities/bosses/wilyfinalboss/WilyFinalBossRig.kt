@@ -31,6 +31,7 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.audio.MegaAudioManager
+import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
@@ -66,7 +67,12 @@ internal class PelletSpawn(val tick: Int, val position: Vector2, val trajectory:
 /** A homing missile spawn, with a copy of its spawn position; [tick] is the index of the tick that spawned it. */
 internal class MissileSpawn(val tick: Int, val position: Vector2)
 
-internal class WilyFinalBossRig(playerCount: Int = 1) {
+/** [editSpawnProps] changes the boss's spawn props (map positions) before each spawn. */
+internal class WilyFinalBossRig(
+    playerCount: Int = 1,
+    hardMode: Boolean = false,
+    private val editSpawnProps: (Properties) -> Unit = {}
+) {
 
     val services: MegaServices
     val players = Array<TestHealthPlayer>()
@@ -145,6 +151,7 @@ internal class WilyFinalBossRig(playerCount: Int = 1) {
         every { atlas.findRegion(match { it.endsWith("_frozen_frozen") }) } returns null
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         services.events.addListener(recorder)
+        if (hardMode) services.gameState.setDifficultyMode(DifficultyMode.HARD)
         MegaEntityFactory.init(services)
 
         for (slot in 0 until playerCount) {
@@ -365,6 +372,7 @@ internal class WilyFinalBossRig(playerCount: Int = 1) {
             "wily_upper_target", "wily_lower_target", "low_sway_target_y", "swoop_explosion_bounds"
         )
         keys.forEachIndexed { i, key -> props.put(key, RectangleMapObject((1f + i % 14) * T, (2f + i % 10) * T, T, T)) }
+        editSpawnProps(props)
         return props
     }
 }

@@ -1,7 +1,9 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
+import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.Animator
+import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.megaman.maverick.game.ConstVals
@@ -11,6 +13,7 @@ import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.ints.shouldBeGreaterThanOrEqual
+import io.kotest.matchers.ints.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldStartWith
 import kotlin.math.abs
@@ -24,7 +27,24 @@ private const val DOWN_M = "phase_1/thruster_down_m"
 private const val DOWN_L = "phase_1/thruster_down_l"
 private const val SIDE_L = "phase_1/thruster_side_l"
 private const val FLY_IN_SPEED = WilyFinalBoss.Phase1ConstVals.FLY_IN_SPEED
-private val FRONT_KEYS = setOf("phase_1/hover", "phase_1/shoot_missiles")
+private const val FLY_IN_SPEED_HARD = WilyFinalBoss.Phase1ConstVals.FLY_IN_SPEED_HARD
+private const val FLY_BY = "phase_1/fly_by"
+private const val TILT = "phase_1/tilt"
+private const val HOVER = "phase_1/hover"
+private const val LONG_FLY_IN_TILES = 24f
+private val RETRO_LEAD_TICKS = Math.round(WilyFinalBoss.Phase1ConstVals.FLY_IN_RETRO_LEAD / STEP)
+private val FRONT_KEYS = setOf(HOVER, "phase_1/shoot_missiles")
+
+/** Moves each fly-in start [LONG_FLY_IN_TILES] beside its target: column 0 (fly_in_start_1 and _4) from the left. */
+private fun longFlyIns(props: Properties) {
+    listOf(1 to -1f, 2 to 1f, 3 to 1f, 4 to -1f).forEach { (i, side) ->
+        val target = props.get("fly_in_target_$i", RectangleMapObject::class)!!.rectangle
+        props.put(
+            "fly_in_start_$i",
+            RectangleMapObject(target.x + side * LONG_FLY_IN_TILES * T, target.y, target.width, target.height)
+        )
+    }
+}
 
 /** One drawn sprite after the sprite pre-process: its place, size, flip, and the key and frame of its animator. */
 private class SpriteRead(sprite: GameSprite, val key: String?, val frame: Int?) {
@@ -33,6 +53,11 @@ private class SpriteRead(sprite: GameSprite, val key: String?, val frame: Int?) 
     val y = sprite.y
     val width = sprite.width
     val flipX = sprite.isFlipX
+}
+
+/** The visible, moving ticks of one fly-in, then the ticks of the hover that follows it. */
+private class FlyIn(val ticks: List<ThrusterRead>, val hover: List<ThrusterRead>) {
+    val movingRight = ticks.first().velocityX > 0f
 }
 
 private class ThrusterRead(
@@ -99,6 +124,92 @@ class WilyFinalBossThrustersTest : DescribeSpec({
     }
 
     fun ThrusterRead.bothHidden() = left.hidden && right.hidden && left.key == null && right.key == null
+
+    fun ThrusterRead.inFlight() = !ship.hidden && ship.key in setOf(FLY_BY, TILT) && speed > 0f
+
+    /** Each fly-in that arrived: it ends on the tick the hover starts (key hover, velocity 0). */
+    fun flyIns(reads: List<ThrusterRead>): List<FlyIn> = reads.indices.filter { i ->
+        i > 0 && reads[i].ship.key == HOVER && reads[i].speed == 0f && reads[i - 1].inFlight()
+    }.mapNotNull { arrival ->
+        var start = arrival - 1
+        while (start > 0 && reads[start - 1].inFlight()) start--
+        val hover = reads.subList(arrival, minOf(arrival + 20, reads.size))
+        if (hover.size < 20) null else FlyIn(reads.subList(start, arrival), hover)
+    }
+
+    fun ThrusterRead.retroPod(): SpriteRead =
+        listOf(left, right).single { it.key!!.startsWith("phase_1/thruster_side") }
+
+    /** Checks the retro lead of one long fly-in at [fullSpeed]; tick by tick, and just before and just inside it. */
+    fun checkRetroLead(flyIn: FlyIn, fullSpeed: Float) {
+        val ticks = flyIn.ticks
+        val slowDownStart = ticks.indexOfFirst { it.speed < fullSpeed - TOL }
+        val retroStart = ticks.indexOfFirst { it.ship.key == TILT }
+        withClue("a cruise, a retro lead and a slow-down") {
+            (retroStart > 0 && slowDownStart - RETRO_LEAD_TICKS - 2 >= 0) shouldBe true
+            (slowDownStart > retroStart) shouldBe true
+        }
+        withClue("the retro starts ${slowDownStart - retroStart} ticks before the slow-down") {
+            abs(slowDownStart - retroStart - RETRO_LEAD_TICKS) shouldBeLessThanOrEqual 1
+        }
+
+        fun checkCruise(read: ThrusterRead) {
+            read.ship.key shouldBe FLY_BY
+            read.speed shouldBe (fullSpeed plusOrMinus TOL)
+            read.left.hidden shouldBe true
+            read.right.key shouldBe SIDE_L
+        }
+
+        fun checkRetro(read: ThrusterRead) {
+            read.ship.key shouldBe TILT
+            val retro = read.retroPod()
+            val trailing = listOf(read.left, read.right).single { it !== retro }
+            retro.key shouldBe WilyShipThrusters.animKey(WilyShipFlameStrip.SIDE, WilyShipThrusters.tierFor(read.speed))
+            trailing.key shouldBe DOWN_S
+            withClue("the retro points forward") { retro.flipX shouldBe (read.velocityX < 0f) }
+            val retroCenterX = retro.x + retro.width / 2f
+            val shipCenterX = read.ship.x + WilyShipThrusters.ART_FRAME_PX * NES / 2f
+            withClue("the retro is on the leading side") {
+                (retroCenterX - shipCenterX).sign shouldBe read.velocityX.sign
+            }
+        }
+
+        val justBefore = ticks[slowDownStart - RETRO_LEAD_TICKS - 2]
+        withClue("just before the retro lead, tick ${justBefore.tick}") { checkCruise(justBefore) }
+        val justInside = ticks[slowDownStart - RETRO_LEAD_TICKS + 2]
+        withClue("just inside the retro lead, tick ${justInside.tick}") {
+            checkRetro(justInside)
+            justInside.retroPod().key shouldBe SIDE_L
+        }
+
+        ticks.forEachIndexed { i, read ->
+            withClue("fly-in tick ${read.tick} ($i), v (${read.velocityX}, ${read.velocityY})") {
+                when {
+                    i < retroStart -> checkCruise(read)
+                    i < slowDownStart -> {
+                        read.speed shouldBe (fullSpeed plusOrMinus TOL)
+                        checkRetro(read)
+                        read.retroPod().key shouldBe SIDE_L
+                    }
+
+                    else -> checkRetro(read)
+                }
+            }
+        }
+        withClue("the slow-down still steps the retro down to M and S") {
+            val tiers = ticks.drop(slowDownStart).map { it.retroPod().key }.toSet()
+            tiers.contains(WilyShipThrusters.animKey(WilyShipFlameStrip.SIDE, WilyShipFlameTier.M)) shouldBe true
+            tiers.contains(WilyShipThrusters.animKey(WilyShipFlameStrip.SIDE, WilyShipFlameTier.S)) shouldBe true
+        }
+        flyIn.hover.forEach { read ->
+            withClue("hover after the fly-in, tick ${read.tick}") {
+                read.ship.key shouldBe HOVER
+                read.ship.flipX shouldBe false
+                read.left.key shouldBe DOWN_S
+                read.right.key shouldBe DOWN_S
+            }
+        }
+    }
 
     describe("hover") {
         it("draws both pods down S at a constant, whole NES px offset from the ship, which follows the bob") {
@@ -194,7 +305,7 @@ class WilyFinalBossThrustersTest : DescribeSpec({
             withClue("an L rear flame at fly-by speed") { reads.count { it.right.key == SIDE_L } shouldBeGreaterThan 0 }
         }
 
-        it("tilt standing (fly-by pre-launch): both down M; tilt slowing (fly-in): a retro on the leading pod") {
+        it("tilt standing (fly-by pre-launch): both down M; tilt moving (fly-in retro): a retro on the leading pod") {
             spawnAndLand()
             val reads = mutableListOf<ThrusterRead>()
             fun tilt(read: ThrusterRead) = read.ship.key == "phase_1/tilt" && !read.ship.hidden
@@ -213,9 +324,9 @@ class WilyFinalBossThrustersTest : DescribeSpec({
             }
 
             val slowDown = reads.filter { slowing(it) && abs(it.velocityX) > 0.01f }
-            withClue("a fly-in slow-down") { slowDown.size shouldBeGreaterThan 0 }
+            withClue("a fly-in retro") { slowDown.size shouldBeGreaterThan 0 }
             slowDown.forEach { read ->
-                withClue("slow-down tick ${read.tick}, v (${read.velocityX}, ${read.velocityY})") {
+                withClue("retro tick ${read.tick}, v (${read.velocityX}, ${read.velocityY})") {
                     val pods = listOf(read.left, read.right)
                     val retro = pods.single { it.key!!.startsWith("phase_1/thruster_side") }
                     val trailing = pods.single { it !== retro }
@@ -231,6 +342,33 @@ class WilyFinalBossThrustersTest : DescribeSpec({
                     }
                 }
             }
+        }
+    }
+
+    describe("fly-in retro lead") {
+        it("long fly-ins in both directions: tilt and retro L from the lead before the slow-down, then hover") {
+            rig.dispose()
+            rig = WilyFinalBossRig(editSpawnProps = ::longFlyIns)
+            spawnAndLand()
+            val reads = mutableListOf<ThrusterRead>()
+            fun bothWays() = flyIns(reads).map { it.movingRight }.toSet().size == 2
+            readUntil(240f, reads) { reads.size % 60 == 0 && bothWays() }
+            val flyIns = flyIns(reads)
+            withClue("fly-ins both ways") { flyIns.map { it.movingRight }.toSet() shouldBe setOf(true, false) }
+            flyIns.forEach { flyIn ->
+                withClue("fly-in moving right ${flyIn.movingRight}") { checkRetroLead(flyIn, FLY_IN_SPEED) }
+            }
+        }
+
+        it("hard mode: the lead is the same time at the higher fly-in speed") {
+            rig.dispose()
+            rig = WilyFinalBossRig(hardMode = true, editSpawnProps = ::longFlyIns)
+            spawnAndLand()
+            val reads = mutableListOf<ThrusterRead>()
+            readUntil(30f, reads) { flyIns(reads).isNotEmpty() }
+            val flyIn = flyIns(reads).firstOrNull()
+            withClue("the first fly-in") { (flyIn != null) shouldBe true }
+            checkRetroLead(flyIn!!, FLY_IN_SPEED_HARD)
         }
     }
 

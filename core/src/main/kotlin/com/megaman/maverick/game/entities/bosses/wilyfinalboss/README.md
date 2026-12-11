@@ -25,6 +25,10 @@ flowchart LR
 - The flames are 2 sprites behind the hull, one per pod. `WilyShipThrusters` maps a `WilyShipThrusterCase` (which the
   boss derives from its state), the velocity, the flip, frozen, the phase and "ship hidden" to a strip, a tier, a flip
   and an anchor per pod. The anchors are art pixels of the 256 px ship frame; a flipped ship mirrors them.
+- A fly-in shows the tilt pose and the retro flame from `FLY_IN_RETRO_LEAD` (0.5 s) before its slow-down: the boss
+  compares the distance to the target with the slow-down distance plus the fly-in speed times the lead, so the lead is
+  the same time at every fly-in speed (a shorter fly-in starts with the retro). The speed, the bob and the fixtures
+  follow the slow-down itself (`flyInDecelerating`), not the retro.
 - A sprite pre-process and an animator run in no fixed order. So both call the same functions of the boss (ship
   hidden, ship flip, thruster case) on the current state; neither reads another sprite.
 

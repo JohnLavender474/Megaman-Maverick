@@ -61,6 +61,7 @@ import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.drawables.ui.BossBitsBar
 import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.FLY_IN_RETRO_LEAD
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.FLY_IN_SLOW_DOWN_DISTANCE
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.MAX_FLY_BYS
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.OFF_SCREEN_BUFFER
@@ -777,7 +778,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
 
             WilyPhase1State.FLY_IN -> when {
-                phase1Handler.flyInDecelerating -> WilyShipThrusterCase.FLY_IN_SLOW_DOWN
+                phase1Handler.flyInRetroBurn -> WilyShipThrusterCase.FLY_IN_RETRO
                 else -> WilyShipThrusterCase.SIDE_FLIGHT
             }
 
@@ -856,7 +857,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                                         if (!delayBetweenStates.isFinished()) "tilt" else "fly_by"
 
                                     WilyPhase1State.FLY_IN ->
-                                        if (phase1Handler.flyInDecelerating) "tilt" else "fly_by"
+                                        if (phase1Handler.flyInRetroBurn) "tilt" else "fly_by"
 
                                     WilyPhase1State.FIRE_LAZORS ->
                                         if (phase1Handler.pelletVolleyTimer.isFinished()) "hover" else "open_mouth"
@@ -997,6 +998,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val FLY_IN_SPEED = 18f
         const val FLY_IN_SPEED_HARD = 24f
         const val FLY_IN_SLOW_DOWN_DISTANCE = 1.5f
+        const val FLY_IN_RETRO_LEAD = 0.5f
 
         const val MAX_FLY_BYS = 2
         const val FLY_BY_SPEED = 20f
@@ -1112,6 +1114,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         var currentFlyInCol = 0
         var currentFlyInRow = 1
         var flyInDecelerating = false
+
+        /**
+         * Tilt pose and retro flame of a fly-in: from [FLY_IN_RETRO_LEAD] before the slow-down to the target.
+         * Reset when FLY_IN starts: the sprites read it during FLY_IN's hidden delay, before flyInToTarget sets it.
+         */
+        var flyInRetroBurn = false
 
         var flyByCount = 0
         var flyByDone = false
@@ -1603,6 +1611,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                         }
                     }
                     body.setCenter(flyInStartPositions[currentFlyInCol, currentFlyInRow]!!)
+                    flyInRetroBurn = false
                 }
 
                 WilyPhase1State.HOVER -> {
@@ -1799,6 +1808,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             val flyInSpeed =
                 if (services.gameState.hardMode) Phase1ConstVals.FLY_IN_SPEED_HARD else Phase1ConstVals.FLY_IN_SPEED
+            flyInRetroBurn = distance <= slowDownThreshold + flyInSpeed * FLY_IN_RETRO_LEAD * ConstVals.PPM
             val speed = when {
                 flyInDecelerating -> minOf(
                     flyInSpeed * ConstVals.PPM * (distance / slowDownThreshold),
@@ -2129,6 +2139,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             currentFlyInCol = 0
             currentFlyInRow = 1
+            flyInRetroBurn = false
 
             swoopEntryDelayTimer.reset()
 

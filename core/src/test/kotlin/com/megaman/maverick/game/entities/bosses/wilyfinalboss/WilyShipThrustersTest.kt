@@ -71,21 +71,21 @@ class WilyShipThrustersTest : DescribeSpec({
                 (null to side(L, 190, 150, flipX = false))
         }
 
-        it("fly-in slow-down moving left: the leading left pod fires a retro pointing left, the right pod down S") {
-            WilyShipThrusters().selectFor(WilyShipThrusterCase.FLY_IN_SLOW_DOWN, velocityX = -5f) shouldBe
+        it("fly-in retro moving left: the leading left pod fires a retro pointing left, the right pod down S") {
+            WilyShipThrusters().selectFor(WilyShipThrusterCase.FLY_IN_RETRO, velocityX = -5f) shouldBe
                 (side(M, 54, 166, flipX = true) to down(S, 194, 154))
         }
 
-        it("fly-in slow-down moving right with an unflipped ship: the right pod leads, retro pointing right") {
-            WilyShipThrusters().selectFor(WilyShipThrusterCase.FLY_IN_SLOW_DOWN, velocityX = 5f) shouldBe
+        it("fly-in retro moving right with an unflipped ship: the right pod leads, retro pointing right") {
+            WilyShipThrusters().selectFor(WilyShipThrusterCase.FLY_IN_RETRO, velocityX = 5f) shouldBe
                 (down(S, 68, 168) to side(M, 206, 153, flipX = false))
         }
 
-        it("fly-in slow-down: the retro tier follows the speed, L to S") {
+        it("fly-in retro: the retro tier follows the speed, L to S") {
             val thrusters = WilyShipThrusters()
-            listOf(15f to L, 6f to M, 1f to S, 0f to S).forEach { (speed, tier) ->
+            listOf(24f to L, 18f to L, 15f to L, 6f to M, 1f to S, 0f to S).forEach { (speed, tier) ->
                 withClue("speed $speed") {
-                    thrusters.selectFor(WilyShipThrusterCase.FLY_IN_SLOW_DOWN, velocityX = -speed).first shouldBe
+                    thrusters.selectFor(WilyShipThrusterCase.FLY_IN_RETRO, velocityX = -speed).first shouldBe
                         side(tier, 54, 166, flipX = true)
                 }
             }
@@ -122,8 +122,8 @@ class WilyShipThrustersTest : DescribeSpec({
                 (null to side(L, LAST_ART_PX - 190, 150, flipX = true))
         }
 
-        it("fly-in slow-down on a flipped ship moving right: the mirrored left pod leads, retro pointing right") {
-            WilyShipThrusters().selectFor(WilyShipThrusterCase.FLY_IN_SLOW_DOWN, velocityX = 5f, shipFlipX = true) shouldBe
+        it("fly-in retro on a flipped ship moving right: the mirrored left pod leads, retro pointing right") {
+            WilyShipThrusters().selectFor(WilyShipThrusterCase.FLY_IN_RETRO, velocityX = 5f, shipFlipX = true) shouldBe
                 (side(M, LAST_ART_PX - 54, 166, flipX = false) to down(S, LAST_ART_PX - 194, 154, flipX = true))
         }
     }

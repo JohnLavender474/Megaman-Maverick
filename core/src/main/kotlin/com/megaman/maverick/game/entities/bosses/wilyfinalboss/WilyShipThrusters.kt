@@ -14,8 +14,8 @@ enum class WilyShipThrusterCase {
     /** Tilt pose, standing still before a fly-by starts. */
     FLY_BY_PRE_LAUNCH,
 
-    /** Tilt pose, slowing down at the end of a fly-in. */
-    FLY_IN_SLOW_DOWN,
+    /** Tilt pose, braking at the end of a fly-in: from the boss's retro lead before the slow-down to the target. */
+    FLY_IN_RETRO,
 
     /** Side pose (fly_by, open_hatch): fly-by, fly-in cruise, bomb run. */
     SIDE_FLIGHT,
@@ -175,7 +175,7 @@ class WilyShipThrusters {
                 rightPod.down(WilyShipFlameTier.M, TILT_RIGHT_X, TILT_RIGHT_Y, shipFlipX)
             }
 
-            WilyShipThrusterCase.FLY_IN_SLOW_DOWN -> {
+            WilyShipThrusterCase.FLY_IN_RETRO -> {
                 val tier = tierFor(speed)
                 val artVelocityX = if (shipFlipX) -velocityX else velocityX
                 if (artVelocityX > 0f) {
