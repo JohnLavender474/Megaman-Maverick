@@ -67,6 +67,9 @@ class WilyDeathPlaneLazor(services: MegaServices) : MegaGameEntity(services), IB
 
         /** Frame i holds the beam column of beam frame i, so the impact plays on the beam's frame index. */
         private val impactFrames = Array<TextureRegion>()
+
+        /** Decorative and harmless; same frame layout and pairing as [impactFrames], drawn in front of them. */
+        private val sparkFrames = Array<TextureRegion>()
     }
 
     private class Strip {
@@ -100,6 +103,9 @@ class WilyDeathPlaneLazor(services: MegaServices) : MegaGameEntity(services), IB
             atlas.findRegion("$TAG/impact")
                 .split(IMPACT_FRAME_ART_WIDTH, IMPACT_FRAME_ART_HEIGHT)[0]
                 .forEach { impactFrames.add(it) }
+            atlas.findRegion("$TAG/sparks")
+                .split(IMPACT_FRAME_ART_WIDTH, IMPACT_FRAME_ART_HEIGHT)[0]
+                .forEach { sparkFrames.add(it) }
         }
         super.init()
         addComponent(defineBodyComponent())
@@ -235,7 +241,13 @@ class WilyDeathPlaneLazor(services: MegaServices) : MegaGameEntity(services), IB
             val impactRegion = TextureRegion()
             val key = "impact_$s"
             sprites.put(key, impact)
-            preProcessFuncs.put(key) { _, _ -> placeImpact(impact, impactRegion, s) }
+            preProcessFuncs.put(key) { _, _ -> placeImpact(impact, impactRegion, impactFrames, s) }
+
+            val sparks = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 6))
+            val sparksRegion = TextureRegion()
+            val sparksKey = "sparks_$s"
+            sprites.put(sparksKey, sparks)
+            preProcessFuncs.put(sparksKey) { _, _ -> placeImpact(sparks, sparksRegion, sparkFrames, s) }
         }
 
         return SpritesComponent(sprites = sprites, preProcessFuncs = preProcessFuncs)
@@ -260,7 +272,7 @@ class WilyDeathPlaneLazor(services: MegaServices) : MegaGameEntity(services), IB
         sprite.setPosition(columnLeftX(strip.firstColumn), bottom)
     }
 
-    private fun placeImpact(sprite: GameSprite, region: TextureRegion, stripIndex: Int) {
+    private fun placeImpact(sprite: GameSprite, region: TextureRegion, frames: Array<TextureRegion>, stripIndex: Int) {
         sprite.hidden = !on || stripIndex >= strips.size || !strips[stripIndex].hitsGround
         if (sprite.hidden) return
 
@@ -270,7 +282,7 @@ class WilyDeathPlaneLazor(services: MegaServices) : MegaGameEntity(services), IB
             if (stripIndex == strips.size - 1) IMPACT_FRAME_ART_WIDTH - 1
             else strip.lastColumn + IMPACT_BEAM_COLUMN_OFFSET
         val columns = lastColumn - firstColumn + 1
-        region.setRegion(impactFrames[beamFrame], firstColumn, 0, columns, IMPACT_FRAME_ART_HEIGHT)
+        region.setRegion(frames[beamFrame], firstColumn, 0, columns, IMPACT_FRAME_ART_HEIGHT)
         sprite.setRegion(region)
         sprite.setSize(columns * ART_PX.toFloat(), IMPACT_FRAME_ART_HEIGHT * ART_PX.toFloat())
         sprite.setPosition(beamCenterX + (firstColumn - IMPACT_FRAME_ART_WIDTH / 2) * ART_PX.toFloat(), strip.footY)

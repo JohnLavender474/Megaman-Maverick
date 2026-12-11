@@ -213,7 +213,7 @@ comprehensive listing of the credits for the artwork used in this game.
   - Inspired by [kwad_rat](https://www.fiverr.com/kwad_rat) (Final Boss (Wily)): the thruster puffs
 - Wily Plasma Pellet
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
-- Wily Ship Laser Beam and its ground impact
+- Wily Ship Laser Beam, its ground impact and its sparks
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by the old Wily ship laser beam
 - Wily Bomb Blast

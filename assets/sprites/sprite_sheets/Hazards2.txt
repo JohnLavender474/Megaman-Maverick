@@ -1,18 +1,20 @@
 Hazards2.png
-size: 388, 470
+size: 390, 470
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
 pma: false
 RisingLavaRiver/inner
-  bounds: 1, 1, 128, 384
+  bounds: 131, 85, 128, 384
 RisingLavaRiver/lab/inner
-  bounds: 131, 1, 128, 384
+  bounds: 261, 85, 128, 384
 RisingLavaRiver/lab/top
-  bounds: 1, 387, 128, 48
+  bounds: 259, 35, 128, 48
 RisingLavaRiver/top
-  bounds: 131, 387, 128, 48
+  bounds: 1, 85, 128, 48
 WilyDeathPlaneLazor/beam
-  bounds: 1, 437, 128, 16
+  bounds: 1, 1, 128, 16
 WilyDeathPlaneLazor/impact
-  bounds: 131, 437, 256, 32
+  bounds: 131, 1, 256, 32
+WilyDeathPlaneLazor/sparks
+  bounds: 1, 35, 256, 32
