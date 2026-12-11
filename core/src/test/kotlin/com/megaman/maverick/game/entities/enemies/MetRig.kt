@@ -9,6 +9,7 @@ import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.Animator
+import com.maverick.game.engine.camera.CameraRotation
 import com.maverick.game.engine.camera.CameraView
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
@@ -63,7 +64,11 @@ import io.mockk.mockk
 const val MET_PPM = ConstVals.PPM.toFloat()
 const val MET_DELTA = 1f / 60f
 
-class MetRig(cameraTiles: Float = 60f) {
+class MetRig(
+    cameraTiles: Float = 60f,
+    fixedStep: Float = Performance.MEDIUM.fixedStep,
+    val rotation: CameraRotation? = null
+) {
 
     val players = MegaPlayers()
     val gravity = WorldGravity(players)
@@ -82,7 +87,7 @@ class MetRig(cameraTiles: Float = 60f) {
     init {
         val world = WorldSystem(
             ppm = ConstVals.PPM,
-            fixedStep = Performance.MEDIUM.fixedStep,
+            fixedStep = fixedStep,
             worldContainerSupplier = { container },
             contactListener = ContactRuleDispatcher(megaContactRules(players, gravity, GameMode.SINGLE.rules) { _, _ -> false }),
             collisionHandler = MegaCollisionHandler(),
@@ -99,7 +104,11 @@ class MetRig(cameraTiles: Float = 60f) {
             add(PointsSystem())
             add(UpdatablesSystem())
         })
-        services = testServices(engine = engine, players = players, gravity = gravity, gameCamera = CameraView(camera))
+        services = testServices(engine = engine, players = players, gravity = gravity, gameCamera = CameraView(
+                camera = camera,
+                rotation = rotation
+            )
+        )
         services.levelState.worldContainer = container
         val texture = mockk<Texture>(relaxed = true)
         every { texture.width } returns 1024
@@ -206,6 +215,7 @@ class MetRig(cameraTiles: Float = 60f) {
 
     fun tick() {
         engine.update(MET_DELTA)
+        rotation?.step(MET_DELTA)
         time += MET_DELTA
         MegaGameEntities.getOfTag(Bullet.TAG).forEach { if (it is Bullet) bulletsSeen.add(it) }
     }
