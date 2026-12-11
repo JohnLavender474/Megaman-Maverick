@@ -52,7 +52,11 @@ class Cart(services: MegaServices) : Block(services), ISpritesEntity, IAnimatedE
     companion object {
         const val TAG = "Cart"
 
-        private const val GRAVITY = -22.5f
+        private const val GRAVITY = 22.5f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = 0f,
+            air = GRAVITY
+        )
 
         private const val FRICTION_X = 1.0125f
         private const val FRICTION_Y = 1f
@@ -171,13 +175,11 @@ class Cart(services: MegaServices) : Block(services), ISpritesEntity, IAnimatedE
         rightFixture.drawingColor = Color.YELLOW
         debugShapeSuppliers.add { rightFixture }
 
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
             feetFixture.drawingColor = if (body.isSensing(BodySense.FEET_ON_GROUND)) Color.GREEN else Color.DARK_GRAY
 
-            if (body.isSensing(BodySense.FEET_ON_GROUND)) {
-                body.physics.gravity.y = 0f
-                body.physics.velocity.y = 0f
-            } else body.physics.gravity.y = GRAVITY * ConstVals.PPM
+            if (body.isSensing(BodySense.FEET_ON_GROUND)) body.physics.velocity.y = 0f
 
             HeadUtils.stopJumpingIfHitHead(body)
 

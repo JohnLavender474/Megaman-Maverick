@@ -44,8 +44,12 @@ class Penguin(services: MegaServices) : AbstractEnemy(services, size = Size.MEDI
         private var atlas: TextureAtlas? = null
         private const val STAND_DUR = 1f
         private const val SLIDE_DUR = 0.2f
-        private const val G_GRAV = -0.15f
-        private const val GRAV = -56.25f
+        private const val G_GRAV = 0.15f
+        private const val GRAV = 56.25f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = G_GRAV,
+            air = GRAV
+        )
         private const val JUMP_X = 6f
         private const val JUMP_Y = 14f
         private const val SLIDE_X = 8f
@@ -101,6 +105,7 @@ class Penguin(services: MegaServices) : AbstractEnemy(services, size = Size.MEDI
         val damagerFixture = Fixture(body, FixtureType.DAMAGER, GameRectangle())
         body.addFixture(damagerFixture)
 
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
             val feetBounds = feetFixture.rawShape as GameRectangle
             if (standing || jumping) {
@@ -115,9 +120,6 @@ class Penguin(services: MegaServices) : AbstractEnemy(services, size = Size.MEDI
 
             (damageableFixture.rawShape as GameRectangle).set(body)
             (damagerFixture.rawShape as GameRectangle).set(body)
-
-            body.physics.gravity.y =
-                (if (body.isSensing(BodySense.FEET_ON_GROUND)) G_GRAV else GRAV) * ConstVals.PPM
 
             if (sliding) body.physics.velocity.x = SLIDE_X * ConstVals.PPM * facing.value
         }

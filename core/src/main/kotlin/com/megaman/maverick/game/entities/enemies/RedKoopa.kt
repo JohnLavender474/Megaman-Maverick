@@ -276,13 +276,11 @@ class RedKoopa(services: MegaServices) : AbstractEnemy(services), IFaceable {
         }
 
         body.preProcess.put(ConstKeys.GRAVITY) {
-            body.preProcess.put(ConstKeys.GRAVITY) {
-                val gravity = when {
-                    !body.isSensing(BodySense.FEET_ON_GROUND) || knockedToDeath -> GRAVITY
-                    else -> GROUND_GRAVITY
-                }
-                body.physics.gravity.y = gravity * ConstVals.PPM
+            val gravity = when {
+                !body.isSensing(BodySense.FEET_ON_GROUND) || knockedToDeath -> GRAVITY
+                else -> GROUND_GRAVITY
             }
+            body.physics.gravity.y = gravity * ConstVals.PPM
         }
 
         body.preProcess.put(ConstKeys.SCANNER) {
