@@ -105,6 +105,7 @@ import com.megaman.maverick.game.utils.extensions.getBoundingRectangle
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.utils.extensions.getRotatedBounds
+import com.megaman.maverick.game.utils.extensions.toGameRectangle
 import com.megaman.maverick.game.world.body.*
 import com.megaman.maverick.game.world.body.getCenter
 import kotlin.math.min
@@ -1158,6 +1159,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         var lazorWarmUpScalar = Phase1ConstVals.LAZOR_WARM_UP_START
         val lazorStartPauseTimer = Timer(Phase1ConstVals.LAZOR_START_PAUSE_TIME)
         val lazorEndPauseTimer = Timer(Phase1ConstVals.LAZOR_END_PAUSE_TIME)
+        private val lazorGrounds = Array<GameRectangle>()
         var leftLazor: WilyDeathPlaneLazor? = null
         var rightLazor: WilyDeathPlaneLazor? = null
 
@@ -1189,10 +1191,19 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             leftLazor = MegaEntityFactory.fetch(WilyDeathPlaneLazor::class)!!
             rightLazor = MegaEntityFactory.fetch(WilyDeathPlaneLazor::class)!!
 
-            leftLazor!!.spawn(props(ConstKeys.OWNER pairTo this@WilyFinalBoss))
-            rightLazor!!.spawn(props(ConstKeys.OWNER pairTo this@WilyFinalBoss))
-
             val spawnProps = params[0] as Properties
+
+            lazorGrounds.clear()
+            var groundIndex = 1
+            while (spawnProps.containsKey("lazor_ground_$groundIndex")) {
+                val ground = spawnProps.get("lazor_ground_$groundIndex", RectangleMapObject::class)!!
+                lazorGrounds.add(ground.rectangle.toGameRectangle())
+                groundIndex++
+            }
+            if (lazorGrounds.isEmpty) throw IllegalStateException("$TAG: no lazor_ground_1 in the spawn props")
+
+            leftLazor!!.spawn(props(ConstKeys.OWNER pairTo this@WilyFinalBoss, ConstKeys.GROUND pairTo lazorGrounds))
+            rightLazor!!.spawn(props(ConstKeys.OWNER pairTo this@WilyFinalBoss, ConstKeys.GROUND pairTo lazorGrounds))
 
             Phase1ConstVals.WARNING_SIGN_KEYS.forEach { key ->
                 val center = spawnProps.get(key, RectangleMapObject::class)!!.rectangle.getCenter()
@@ -2041,8 +2052,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             rightLazor?.on = true
 
             val beamTopY = y - 2f * ConstVals.PPM + shipMotion.offsetY
-            leftLazor?.body?.setTopCenterToPoint(x - 4f * ConstVals.PPM, beamTopY)
-            rightLazor?.body?.setTopCenterToPoint(x + 4f * ConstVals.PPM, beamTopY)
+            leftLazor?.aim(x - 4f * ConstVals.PPM, beamTopY)
+            rightLazor?.aim(x + 4f * ConstVals.PPM, beamTopY)
 
             pelletVolleyDelay.update(delta)
             if (pelletVolleyDelay.isJustFinished()) pelletVolleyTimer.reset()

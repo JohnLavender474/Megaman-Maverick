@@ -213,6 +213,12 @@ comprehensive listing of the credits for the artwork used in this game.
   - Inspired by [kwad_rat](https://www.fiverr.com/kwad_rat) (Final Boss (Wily)): the thruster puffs
 - Wily Plasma Pellet
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Wily Ship Laser Beam and its ground impact
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by the old Wily ship laser beam
+- Wily Bomb Blast
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by the Wily ship bomb (its fire colors)
 - Maverick Robot (Intro Boss) - [Ansimuz](https://ansimuz.itch.io/mega-bot)
 - Inferno Dragon and its fireball
   - Original by [Ansimuz](https://ansimuz.itch.io/mega-bot)
