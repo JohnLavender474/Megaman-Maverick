@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.common.interfaces.Initializable
+import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.drawables.IDrawable
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.megaman.maverick.game.ConstKeys
@@ -23,6 +24,9 @@ class BitsBar(
 
     private lateinit var blackBackground: GameSprite
     private val bitSprites = Array<GameSprite>()
+
+    /** Set before draw(): the alpha of the whole bar. */
+    var alpha = 1f
 
     private var initialized = false
 
@@ -46,13 +50,25 @@ class BitsBar(
         }
     }
 
+    fun getUiBounds(out: GameRectangle): GameRectangle = out.set(
+        x = x,
+        y = y,
+        width = ConstVals.STAT_BIT_WIDTH * ConstVals.PPM,
+        height = maxSupplier() * ConstVals.STAT_BIT_HEIGHT * ConstVals.PPM
+    )
+
     override fun draw(drawer: Batch) {
         blackBackground.setSize(
             ConstVals.STAT_BIT_WIDTH * ConstVals.PPM,
             maxSupplier() * ConstVals.STAT_BIT_HEIGHT * ConstVals.PPM
         )
+        blackBackground.setAlpha(alpha)
         blackBackground.draw(drawer)
 
-        for (i in 0 until min(countSupplier(), maxSupplier())) bitSprites[i].draw(drawer)
+        for (i in 0 until min(countSupplier(), maxSupplier())) {
+            val bit = bitSprites[i]
+            bit.setAlpha(alpha)
+            bit.draw(drawer)
+        }
     }
 }

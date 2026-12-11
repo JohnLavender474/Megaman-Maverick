@@ -3,6 +3,7 @@ package com.megaman.maverick.game.screens.levels.stats
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.interfaces.Updatable
+import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.time.TimeMarkedRunnable
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.drawables.IDrawable
@@ -32,8 +33,26 @@ class BossHealthHandler(private val game: MegamanMaverickGame) : IDrawable<Batch
     private var temp = 0
     private var fillPhase = 1
 
+    private val hudBarCover = HudBarCover(
+        camera = game.gameCamera,
+        players = game.players,
+        worldContainer = { game.levelState.worldContainer }
+    )
+    private val barFade = HudBarFade()
+    private val barUiBounds = GameRectangle()
+
+    fun updateBarFade(delta: Float) {
+        val bar = bar
+        barFade.update(
+            delta = delta,
+            covered = bar != null && hudBarCover.covers(bar.getUiBounds(barUiBounds))
+        )
+    }
+
     override fun draw(drawer: Batch) {
-        bar?.draw(drawer)
+        val bar = bar ?: return
+        bar.alpha = barFade.alpha
+        bar.draw(drawer)
     }
 
     override fun update(delta: Float) {

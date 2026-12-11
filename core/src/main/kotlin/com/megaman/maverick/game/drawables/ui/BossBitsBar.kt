@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.common.interfaces.Initializable
+import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.drawables.IDrawable
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.megaman.maverick.game.ConstKeys
@@ -52,6 +53,9 @@ class BossBitsBar(
     private val bitSprites = Array<Array<GameSprite>>()
     private val runs = BossBitRuns()
 
+    /** Set before draw(): the alpha of the whole bar. */
+    var alpha = 1f
+
     private var initialized = false
 
     override fun init(vararg params: Any) {
@@ -78,20 +82,34 @@ class BossBitsBar(
         }
     }
 
+    fun getUiBounds(out: GameRectangle): GameRectangle = out.set(
+        x = x,
+        y = y,
+        width = ConstVals.STAT_BIT_WIDTH * ConstVals.PPM,
+        height = min(maxSupplier(), ConstVals.STANDARD_MAX_STAT_BITS) * ConstVals.STAT_BIT_HEIGHT * ConstVals.PPM
+    )
+
     override fun draw(drawer: Batch) {
         val max = min(maxSupplier(), ConstVals.STANDARD_MAX_STAT_BITS)
         blackBackground.setSize(
             ConstVals.STAT_BIT_WIDTH * ConstVals.PPM,
             max * ConstVals.STAT_BIT_HEIGHT * ConstVals.PPM
         )
+        blackBackground.setAlpha(alpha)
         blackBackground.draw(drawer)
 
         runs(phaseSupplier(), regions.size, countSupplier(), max, runs)
         val low = bitSprites[runs.lowRegion]
-        for (i in 0 until runs.lowCount) low[i].draw(drawer)
+        for (i in 0 until runs.lowCount) {
+            low[i].setAlpha(alpha)
+            low[i].draw(drawer)
+        }
         if (runs.highRegion != BossBitRuns.NO_REGION) {
             val high = bitSprites[runs.highRegion]
-            for (i in runs.lowCount until runs.lowCount + runs.highCount) high[i].draw(drawer)
+            for (i in runs.lowCount until runs.lowCount + runs.highCount) {
+                high[i].setAlpha(alpha)
+                high[i].draw(drawer)
+            }
         }
     }
 }

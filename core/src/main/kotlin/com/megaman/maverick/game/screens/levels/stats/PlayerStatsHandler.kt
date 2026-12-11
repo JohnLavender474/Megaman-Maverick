@@ -9,6 +9,7 @@ import com.maverick.game.engine.common.interfaces.Initializable
 import com.maverick.game.engine.common.interfaces.Updatable
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
+import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.time.TimeMarkedRunnable
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.drawables.IDrawable
@@ -58,6 +59,15 @@ class PlayerStatsHandler(
 
     private lateinit var healthBar: BitsBar
     private lateinit var weaponBarSupplier: () -> BitsBar?
+
+    private val hudBarCover = HudBarCover(
+        camera = game.gameCamera,
+        players = game.players,
+        worldContainer = { game.levelState.worldContainer }
+    )
+    private val healthBarFade = HudBarFade()
+    private val weaponBarFade = HudBarFade()
+    private val barUiBounds = GameRectangle()
 
     private var initialized = false
 
@@ -325,8 +335,23 @@ class PlayerStatsHandler(
         }
     }
 
+    fun updateBarFades(delta: Float) {
+        healthBarFade.update(
+            delta = delta,
+            covered = hudBarCover.covers(healthBar.getUiBounds(barUiBounds))
+        )
+        val weaponBar = weaponBarSupplier()
+        weaponBarFade.update(
+            delta = delta,
+            covered = weaponBar != null && hudBarCover.covers(weaponBar.getUiBounds(barUiBounds))
+        )
+    }
+
     override fun draw(drawer: Batch) {
+        healthBar.alpha = healthBarFade.alpha
         healthBar.draw(drawer)
-        weaponBarSupplier()?.draw(drawer)
+        val weaponBar = weaponBarSupplier() ?: return
+        weaponBar.alpha = weaponBarFade.alpha
+        weaponBar.draw(drawer)
     }
 }
