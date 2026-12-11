@@ -5,6 +5,7 @@ import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.animations.Animation
 import com.maverick.game.engine.animations.AnimationsComponent
+import com.maverick.game.engine.animations.AnimationsComponentBuilder
 import com.maverick.game.engine.animations.IAnimation
 import com.maverick.game.engine.animations.Animator
 import com.maverick.game.engine.common.GameLogger
@@ -102,7 +103,7 @@ class WarningSign(services: MegaServices) : MegaGameEntity(services), ISpritesEn
             "loop" pairTo Animation(regions["loop"], 1, LOOP_FRAMES, FRAME_DUR, true)
         )
         val animator = Animator({ if (introTimer.isFinished()) "loop" else "intro" }, animations)
-        return AnimationsComponent(this, animator)
+        return AnimationsComponentBuilder(this).key(TAG).animator(animator).build()
     }
 
     override fun getType() = EntityType.DECORATION
