@@ -82,7 +82,8 @@ Merges are in `tickets.md` ("Merge").
     ship, or branches that only make sense together).
 - **Small out-of-scope changes.** A very small quality-of-life change that is out of scope (for example a run
   script option or a docs line) may go into the current branch with no new approval. It must not change gameplay.
-  Name it in the pull request ("Fix"). Anything larger, or anything that changes gameplay, is a new ticket.
+  Name it in the pull request ("Fix"). Anything larger, or anything that changes gameplay, needs a new ticket:
+  propose it to the owner (`tickets.md`, "Ask before you create a ticket").
 - **Parallel branches.** Before a branch starts and before it merges, look at the other active branches (the tickets
   with `status:active`, `status:review` or `status:tentative`; their worktrees or pull requests). Look for overlap,
   for example two branches that change the same classes or plan the same feature. Tell the owner of each overlap.
@@ -91,7 +92,7 @@ Merges are in `tickets.md` ("Merge").
   merged). It must not change gameplay or belong to an active branch. It is one commit whose message says that it is
   a direct change to `master`, what it changes and why it did not go through a branch. It passes the build and the
   tests before the commit. A change to code comments only needs no build and no tests (owner, 2026-11-23). Anything
-  larger is a ticket and a branch.
+  larger needs a ticket and a branch, which the owner approves (`tickets.md`).
 
 ## Parent branches
 
