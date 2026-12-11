@@ -1,10 +1,19 @@
 package com.megaman.maverick.game.entities.hazards
 
 import com.maverick.game.engine.common.interfaces.Updatable
+import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.entities.EntityType
+import com.megaman.maverick.game.entities.MegaGameEntities
+import com.megaman.maverick.game.entities.contracts.AbstractBoss
+import com.megaman.maverick.game.entities.state.BossPhase
 import kotlin.math.min
 
-/** Stops while the game is paused and during a room transition, mid-puff and mid-turn included. */
+/**
+ * Stops while the game is paused and during a room transition, mid-puff and mid-turn included. In a boss room it
+ * holds at the start of the cycle from the transition until the boss fights, so that no puff hits the player who
+ * drops in.
+ */
 class SteamClock private constructor(private val services: MegaServices) : Updatable {
 
     companion object {
@@ -65,7 +74,21 @@ class SteamClock private constructor(private val services: MegaServices) : Updat
     }
 
     override fun update(delta: Float) {
-        if (services.clock.paused || services.levelState.roomTransition) return
+        if (services.clock.paused) return
+        if (bossNotFighting()) {
+            time = 0f
+            return
+        }
+        if (services.levelState.roomTransition) return
         time = (time + delta) % CYCLE_DUR
+    }
+
+    private fun bossNotFighting(): Boolean {
+        val room = services.levelState.currentRoom ?: return false
+        if (room.properties.get(ConstKeys.EVENT) != ConstKeys.BOSS) return false
+        if (services.levelState.roomTransition) return true
+        return MegaGameEntities.getOfType(EntityType.BOSS).any {
+            it is AbstractBoss && it.bossComponent.phase != BossPhase.FIGHT
+        }
     }
 }

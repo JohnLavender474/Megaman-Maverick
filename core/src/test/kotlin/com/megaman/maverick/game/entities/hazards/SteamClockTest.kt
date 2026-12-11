@@ -1,13 +1,24 @@
 package com.megaman.maverick.game.entities.hazards
 
+import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.maverick.game.engine.common.interfaces.Updatable
+import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.entities.EntityType
+import com.megaman.maverick.game.entities.MegaGameEntities
+import com.megaman.maverick.game.entities.contracts.AbstractBoss
+import com.megaman.maverick.game.entities.state.BossComponent
+import com.megaman.maverick.game.entities.state.BossPhase
+import com.megaman.maverick.game.entities.state.MapObjectComponent
+import com.megaman.maverick.game.entities.state.TagsComponent
 import com.megaman.maverick.game.testServices
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs
+import io.mockk.every
+import io.mockk.mockk
 
 class SteamClockTest : DescribeSpec({
 
@@ -108,6 +119,77 @@ class SteamClockTest : DescribeSpec({
             services.levelState.roomTransition = true
             clock.update(1f)
             clock.time shouldBe SteamClock.START_TIME
+        }
+    }
+
+    describe("in a boss room") {
+        lateinit var bossComponent: BossComponent
+        val bosses = ArrayList<AbstractBoss>()
+
+        fun enterRoom(event: String?) {
+            val room = RectangleMapObject()
+            if (event != null) room.properties.put(ConstKeys.EVENT, event)
+            services.levelState.currentRoomSupplier = { room }
+        }
+
+        fun spawnBoss(phase: BossPhase) {
+            bossComponent = BossComponent().also { it.phase = phase }
+            val boss = mockk<AbstractBoss>(relaxed = true).also {
+                every { it.getType() } returns EntityType.BOSS
+                every { it.bossComponent } returns bossComponent
+                every { it.getComponent(MapObjectComponent::class) } returns null
+                every { it.getComponent(TagsComponent::class) } returns TagsComponent("TestBoss")
+            }
+            MegaGameEntities.add(boss)
+            bosses.add(boss)
+        }
+
+        afterEach {
+            bosses.forEach { MegaGameEntities.remove(it) }
+            bosses.clear()
+        }
+
+        it("holds at the start of the cycle during the transition into the room") {
+            clock.update(0.3f)
+            enterRoom(ConstKeys.BOSS)
+            services.levelState.roomTransition = true
+            clock.update(1f)
+            clock.time shouldBe 0f
+        }
+
+        it("holds at the start of the cycle while the boss is not ready, and while its intro runs") {
+            enterRoom(ConstKeys.BOSS)
+            spawnBoss(BossPhase.ENTRANCE)
+            clock.update(1f)
+            clock.time shouldBe 0f
+            clock.puffing shouldBe false
+            bossComponent.phase = BossPhase.INTRO
+            clock.update(1f)
+            clock.time shouldBe 0f
+        }
+
+        it("gives the first puff a full rest after the fight starts") {
+            enterRoom(ConstKeys.BOSS)
+            spawnBoss(BossPhase.ENTRANCE)
+            clock.update(1f)
+            bossComponent.phase = BossPhase.FIGHT
+            clock.update(SteamClock.PUFFS_START - 0.01f)
+            clock.puffing shouldBe false
+            clock.update(0.02f)
+            clock.puffing shouldBe true
+        }
+
+        it("runs as usual in a room with no boss event") {
+            enterRoom(null)
+            spawnBoss(BossPhase.ENTRANCE)
+            clock.update(0.2f)
+            clock.time shouldBe (SteamClock.START_TIME + 0.2f plusOrMinus 0.0001f)
+        }
+
+        it("runs once the boss is gone") {
+            enterRoom(ConstKeys.BOSS)
+            clock.update(0.2f)
+            clock.time shouldBe (SteamClock.START_TIME + 0.2f plusOrMinus 0.0001f)
         }
     }
 })
