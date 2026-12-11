@@ -4,14 +4,13 @@ import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
-import com.maverick.game.engine.animations.Animation
-import com.maverick.game.engine.animations.AnimationsComponent
-import com.maverick.game.engine.animations.Animator
+import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.audio.AudioComponent
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.shapes.GameCircle
+import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
@@ -20,8 +19,8 @@ import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
+import com.maverick.game.engine.common.interfaces.UpdateFunction
 import com.maverick.game.engine.entities.IGameEntity
-import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.entities.contracts.IAudioEntity
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
@@ -38,11 +37,11 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.utils.BlockCutout
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.getCenter
 
-class WilyBombBlast(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, IAnimatedEntity,
+class WilyBombBlast(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity,
     IAudioEntity, IDamagerEntity, IOwnable<IGameEntity> {
 
     companion object {
@@ -56,21 +55,30 @@ class WilyBombBlast(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         private const val ACTIVE_DUR = ACTIVE_FRAMES * FRAME_DUR
         private const val DUR = FRAMES * FRAME_DUR
 
-        private var region: TextureRegion? = null
+        private const val ART_PX = 2
+        private const val FRAME_ART_SIZE = 96
+        private const val MAX_PIECES = 16
+
+        private val frames = Array<TextureRegion>()
     }
 
     override var owner: IGameEntity? = null
 
     private val timer = Timer(DUR)
+    private val cutout = BlockCutout(services.levelState, ART_PX)
+    private val bounds = GameRectangle()
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
-        if (region == null) region = services.assets.getTextureRegion(TextureAsset.EXPLOSIONS_1.source, TAG)
+        if (frames.isEmpty) {
+            val strip = services.assets.getTextureRegion(TextureAsset.EXPLOSIONS_1.source, TAG)
+            for (i in 0 until FRAMES)
+                frames.add(TextureRegion(strip, i * FRAME_ART_SIZE, 0, FRAME_ART_SIZE, FRAME_ART_SIZE))
+        }
         super.init()
         addComponent(AudioComponent())
         addComponent(defineBodyComponent())
         addComponent(defineSpritesComponent())
-        addComponent(defineAnimationsComponent())
         addComponent(defineUpdatablesComponent())
     }
 
@@ -99,6 +107,10 @@ class WilyBombBlast(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         if (timer.isFinished()) destroy()
     })
 
+    /**
+     * The damage circle is the art circle: its fire fills the whole radius in the [ACTIVE_FRAMES] frames. The parts the
+     * cutout leaves out lie inside blocks, where nothing can be hit, so the circle needs no cut.
+     */
     private fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)
         body.setSize(2f * RADIUS * ConstVals.PPM)
@@ -124,20 +136,39 @@ class WilyBombBlast(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         return BodyComponentCreator.create(this, body)
     }
 
+    /**
+     * The blast is a full circle around the ground point; [cutout] leaves out the parts inside blocks, so on a narrow
+     * platform the lower half shows only past its edges. Piece sprite 0 updates the cutout for all of them.
+     */
     private fun defineSpritesComponent(): SpritesComponent {
-        val sprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 10))
-        sprite.setSize(2f * RADIUS * ConstVals.PPM, RADIUS * ConstVals.PPM)
-        val component = SpritesComponent(sprite)
-        component.putPreProcess { _, _ ->
-            val center = body.getCenter()
-            sprite.setPosition(center.x - sprite.width / 2f, center.y)
+        val sprites = OrderedMap<Any, GameSprite>()
+        val preProcessFuncs = OrderedMap<Any, UpdateFunction<GameSprite>>()
+        for (i in 0 until MAX_PIECES) {
+            val sprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 10))
+            val region = TextureRegion()
+            sprites.put(i, sprite)
+            preProcessFuncs.put(i) { _, _ ->
+                if (i == 0) {
+                    cutout.update(body.getBounds(bounds))
+                    if (cutout.pieces.size > MAX_PIECES)
+                        GameLogger.error(TAG, "more than $MAX_PIECES pieces: ${cutout.pieces.size}")
+                }
+                placePiece(sprite, region, i)
+            }
         }
-        return component
+        return SpritesComponent(sprites = sprites, preProcessFuncs = preProcessFuncs)
     }
 
-    private fun defineAnimationsComponent(): AnimationsComponent {
-        val animation = Animation(region!!, 1, FRAMES, FRAME_DUR, false)
-        return AnimationsComponent(this, Animator(animation))
+    private fun placePiece(sprite: GameSprite, region: TextureRegion, index: Int) {
+        sprite.hidden = index >= cutout.pieces.size
+        if (sprite.hidden) return
+
+        val piece = cutout.pieces[index]
+        val frame = frames[(timer.time / FRAME_DUR).toInt().coerceAtMost(FRAMES - 1)]
+        region.setRegion(frame, piece.column, FRAME_ART_SIZE - piece.row - piece.rows, piece.columns, piece.rows)
+        sprite.setRegion(region)
+        sprite.setSize(piece.columns * ART_PX.toFloat(), piece.rows * ART_PX.toFloat())
+        sprite.setPosition(body.getX() + piece.column * ART_PX, body.getY() + piece.row * ART_PX)
     }
 
     override fun getType() = EntityType.EXPLOSION
