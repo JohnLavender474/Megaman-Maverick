@@ -202,6 +202,23 @@ class HudBarCoverTest : DescribeSpec({
             cover().covers(HEALTH_BAR) shouldBe false
         }
 
+        it("finds a live player near the bar who does not cover it") {
+            player(
+                bounds = tiles(x = 3f, y = 10f, width = 1f, height = 1.5f),
+                state = EntityExistenceState.LIVE
+            )
+            cover().covers(HEALTH_BAR) shouldBe false
+            cover().playerNear(HEALTH_BAR) shouldBe true
+        }
+
+        it("finds no player near the bar when the player is beyond the near margin") {
+            player(
+                bounds = tiles(x = 5f, y = 10f, width = 1f, height = 1.5f),
+                state = EntityExistenceState.LIVE
+            )
+            cover().playerNear(HEALTH_BAR) shouldBe false
+        }
+
         it("fails when the level has no world container") {
             containerInLevel = null
             shouldThrow<IllegalStateException> { cover().covers(HEALTH_BAR) }

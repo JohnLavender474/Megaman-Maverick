@@ -50,6 +50,7 @@ class HudBarCover(
 
     companion object {
         const val COVER_MARGIN = 0.25f
+        const val PLAYER_NEAR_MARGIN = 3f
     }
 
     private val worldArea = GameRectangle()
@@ -62,22 +63,11 @@ class HudBarCover(
     }
 
     fun covers(uiArea: GameRectangle): Boolean {
-        uiAreaToWorld(
-            camera = camera,
+        setWorldArea(
             uiArea = uiArea,
-            out = worldArea
+            marginInTiles = COVER_MARGIN
         )
-        val margin = COVER_MARGIN * ConstVals.PPM
-        worldArea.set(
-            x = worldArea.getX() - margin,
-            y = worldArea.getY() - margin,
-            width = worldArea.getWidth() + 2f * margin,
-            height = worldArea.getHeight() + 2f * margin
-        )
-
-        players.forEach { player ->
-            if (player.existenceState.liveNow && player.body.getBounds(bodyBounds).overlaps(worldArea)) return true
-        }
+        if (anyLivePlayerInWorldArea()) return true
 
         val container = worldContainer()
             ?: throw IllegalStateException("HudBarCover.covers: the level has no world container")
@@ -90,5 +80,35 @@ class HudBarCover(
             action = findDamager
         )
         return damagerFound
+    }
+
+    fun playerNear(uiArea: GameRectangle): Boolean {
+        setWorldArea(
+            uiArea = uiArea,
+            marginInTiles = PLAYER_NEAR_MARGIN
+        )
+        return anyLivePlayerInWorldArea()
+    }
+
+    private fun setWorldArea(uiArea: GameRectangle, marginInTiles: Float) {
+        uiAreaToWorld(
+            camera = camera,
+            uiArea = uiArea,
+            out = worldArea
+        )
+        val margin = marginInTiles * ConstVals.PPM
+        worldArea.set(
+            x = worldArea.getX() - margin,
+            y = worldArea.getY() - margin,
+            width = worldArea.getWidth() + 2f * margin,
+            height = worldArea.getHeight() + 2f * margin
+        )
+    }
+
+    private fun anyLivePlayerInWorldArea(): Boolean {
+        players.forEach { player ->
+            if (player.existenceState.liveNow && player.body.getBounds(bodyBounds).overlaps(worldArea)) return true
+        }
+        return false
     }
 }

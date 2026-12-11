@@ -43,9 +43,11 @@ class BossHealthHandler(private val game: MegamanMaverickGame) : IDrawable<Batch
 
     fun updateBarFade(delta: Float) {
         val currentBar = bar
+        currentBar?.getUiBounds(barUiBounds)
         barFade.update(
             delta = delta,
-            covered = currentBar != null && hudBarCover.covers(currentBar.getUiBounds(barUiBounds))
+            covered = currentBar != null && hudBarCover.covers(barUiBounds),
+            playerNear = currentBar != null && hudBarCover.playerNear(barUiBounds)
         )
     }
 

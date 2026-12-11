@@ -336,14 +336,18 @@ class PlayerStatsHandler(
     }
 
     fun updateBarFades(delta: Float) {
+        healthBar.getUiBounds(barUiBounds)
         healthBarFade.update(
             delta = delta,
-            covered = hudBarCover.covers(healthBar.getUiBounds(barUiBounds))
+            covered = hudBarCover.covers(barUiBounds),
+            playerNear = hudBarCover.playerNear(barUiBounds)
         )
         val weaponBar = weaponBarSupplier()
+        weaponBar?.getUiBounds(barUiBounds)
         weaponBarFade.update(
             delta = delta,
-            covered = weaponBar != null && hudBarCover.covers(weaponBar.getUiBounds(barUiBounds))
+            covered = weaponBar != null && hudBarCover.covers(barUiBounds),
+            playerNear = weaponBar != null && hudBarCover.playerNear(barUiBounds)
         )
     }
 
