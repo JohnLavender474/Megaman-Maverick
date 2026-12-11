@@ -1093,10 +1093,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 for (i in GROUND_WARNING_SIGN_START_INDEX..GROUND_WARNING_SIGN_END_INDEX) keys
                     .add("ground_warning_sign_$i")
             }
-            .also { keys ->
-                keys.add("bomb_left_warning_sign")
-                keys.add("bomb_right_warning_sign")
-            }
     }
 
     private inner class Phase1Handler : PhaseHandler {
@@ -1819,8 +1815,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 }
 
                 WilyPhase1State.DROP_BOMB -> if (delayBetweenStates.isFinished()) {
-                    warningSigns["bomb_left_warning_sign"]?.on = true
-                    warningSigns["bomb_right_warning_sign"]?.on = true
+                    flightArrow?.showLine(
+                        arrowEdgeX(if (flyByMovingRight) 0 else 1),
+                        arrowEdgeX(if (flyByMovingRight) 1 else 0),
+                        bombStartLeft.y,
+                        stop = false
+                    )
                     warningSigns["ground_warning_sign_1"]?.on = true
                     warningSigns["ground_warning_sign_6"]?.on = true
                     warningSigns["ground_warning_sign_11"]?.on = true
