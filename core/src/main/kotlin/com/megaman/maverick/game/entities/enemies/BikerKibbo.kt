@@ -57,8 +57,12 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
     companion object {
         const val TAG = "BikerKibbo"
 
-        private const val GRAVITY = -56.25f
-        private const val GROUND_GRAVITY = -0.15f
+        private const val GRAVITY = 56.25f
+        private const val GROUND_GRAVITY = 0.15f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAVITY,
+            air = GRAVITY
+        )
 
         private const val X_VEL = 8f
         private const val X_IMPULSE = 10f
@@ -220,12 +224,7 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
         feetFixture.drawingColor = Color.GREEN
         debugShapes.add { feetFixture }
 
-        body.preProcess.put(ConstKeys.DEFAULT) {
-            body.physics.gravity.y = ConstVals.PPM * when {
-                body.isSensing(BodySense.FEET_ON_GROUND) -> GROUND_GRAVITY
-                else -> GRAVITY
-            }
-        }
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 

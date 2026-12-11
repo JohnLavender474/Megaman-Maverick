@@ -46,7 +46,6 @@ import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
 import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
 import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
 import com.megaman.maverick.game.world.body.*
 
@@ -57,6 +56,10 @@ open class Spike(services: MegaServices) : MegaGameEntity(services), IChildEntit
         const val TAG = "Spike"
         private const val GRAVITY = 22.5f
         private const val GROUND_GRAVITY = 1.5f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAVITY,
+            air = GRAVITY
+        )
         private var atlas: TextureAtlas? = null
     }
 
@@ -236,6 +239,7 @@ open class Spike(services: MegaServices) : MegaGameEntity(services), IChildEntit
         deathFixture.drawingColor = Color.RED
         debugShapes.add { deathFixture }
 
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
             body.physics.collisionOn = collisionOn
 
@@ -249,16 +253,6 @@ open class Spike(services: MegaServices) : MegaGameEntity(services), IChildEntit
                 it.body.setCenter(body.getCenter())
                 it.body.physics.collisionOn = body.isSensing(BodySense.FEET_ON_GROUND)
             }
-
-            val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY
-            val gravityVec = GameObjectPools.fetch(Vector2::class)
-            when (direction) {
-                Direction.UP -> gravityVec.set(0f, -gravity)
-                Direction.DOWN -> gravityVec.set(0f, gravity)
-                Direction.LEFT -> gravityVec.set(gravity, 0f)
-                Direction.RIGHT -> gravityVec.set(-gravity, 0f)
-            }.scl(ConstVals.PPM.toFloat())
-            body.physics.gravity.set(gravityVec)
 
             parent?.let { p ->
                 if (!body.physics.gravityOn && p is IBodyEntity) {

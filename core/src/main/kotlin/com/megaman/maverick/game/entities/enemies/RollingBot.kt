@@ -70,8 +70,12 @@ class RollingBot(services: MegaServices) : AbstractEnemy(services, size = Size.M
         private const val SHOOT_DELAY = 0.25f
         private const val BULLETS_TO_SHOOT = 3
 
-        private const val GRAVITY = -22.5f
-        private const val GROUND_GRAVITY = -1.5f
+        private const val GRAVITY = 22.5f
+        private const val GROUND_GRAVITY = 1.5f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAVITY,
+            air = GRAVITY
+        )
 
         private const val SHORT_DMG_DUR = 0.25f
 
@@ -263,6 +267,7 @@ class RollingBot(services: MegaServices) : AbstractEnemy(services, size = Size.M
         body.addFixture(feetFixture)
         debugShapes.add { feetFixture }
 
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
             when (state) {
                 RollingBotState.ROLL -> body.setSize(1.25f * ConstVals.PPM)
@@ -285,9 +290,6 @@ class RollingBot(services: MegaServices) : AbstractEnemy(services, size = Size.M
                 val fixtureShape = fixture.rawShape as GameRectangle
                 fixtureShape.set(body)
             }
-
-            body.physics.gravity.y = ConstVals.PPM *
-                (if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY)
         }
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))

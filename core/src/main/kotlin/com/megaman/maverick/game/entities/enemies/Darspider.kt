@@ -1,7 +1,6 @@
 package com.megaman.maverick.game.entities.enemies
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
-import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.animations.Animation
@@ -41,7 +40,6 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.targetPlayer
-import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
 import com.megaman.maverick.game.world.body.*
@@ -54,8 +52,12 @@ class Darspider(services: MegaServices) : AbstractEnemy(services, size = Size.SM
         private const val STILL_DUR = 0.35f
         private const val CRAWL_SPEED = 6f
         private const val JUMP_IMPULSE = 12f
-        private const val GROUND_GRAVITY = -0.15f
-        private const val GRAVITY = -30.0f
+        private const val GROUND_GRAVITY = 0.15f
+        private const val GRAVITY = 30.0f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAVITY,
+            air = GRAVITY
+        )
         private const val LEFT_FOOT = "${ConstKeys.LEFT}_${ConstKeys.FOOT}"
         private const val RIGHT_FOOT = "${ConstKeys.RIGHT}_${ConstKeys.FOOT}"
         private const val CULL_TIME = 1.5f
@@ -221,19 +223,10 @@ class Darspider(services: MegaServices) : AbstractEnemy(services, size = Size.SM
         body.addFixture(rightFootFixture)
         debugShapes.add { rightFootFixture }
 
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
             body.putProperty(LEFT_FOOT, false)
             body.putProperty(RIGHT_FOOT, false)
-
-            val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY
-            val gravityVec = GameObjectPools.fetch(Vector2::class)
-            when (direction) {
-                Direction.UP -> gravityVec.set(0f, gravity)
-                Direction.DOWN -> gravityVec.set(0f, -gravity)
-                Direction.LEFT -> gravityVec.set(-gravity, 0f)
-                Direction.RIGHT -> gravityVec.set(gravity, 0f)
-            }.scl(ConstVals.PPM.toFloat())
-            body.physics.gravity.set(gravityVec)
 
             if (body.isSensing(BodySense.HEAD_TOUCHING_BLOCK) &&
                 !body.isSensing(BodySense.FEET_ON_GROUND) &&
