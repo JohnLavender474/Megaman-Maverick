@@ -55,7 +55,7 @@ class WilySwoopEruption(services: MegaServices) : MegaGameEntity(services), IBod
         private const val SPRITE_WIDTH = 2f
         private const val SPRITE_HEIGHT = 5f
         private const val DAMAGE_WIDTH = 1.5f
-        private const val DAMAGE_HEIGHT = 5f
+        private const val DAMAGE_HEIGHT = 4.1875f
 
         private const val FRAMES = 11
         private const val CRACK_FRAMES = 2
