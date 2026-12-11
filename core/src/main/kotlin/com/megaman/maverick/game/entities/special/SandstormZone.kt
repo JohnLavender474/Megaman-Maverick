@@ -76,8 +76,8 @@ import kotlin.math.min
  * Outside its rooms it is dormant: calm, nothing drawn, no sound. It wakes in one of its rooms at the end of a
  * transition or at player ready, at the start of its cycle, and goes dormant at the begin of a transition to a room
  * that it does not list. A level reset (the end of a death) makes it dormant. From its spawn and from a level reset
- * until player ready its cycle stays at its start: the respawn sets the room with no transition while the player
- * beams in, and a running cycle would push the body that waits on the ground.
+ * until player ready it stays dormant: the respawn sets the room with no transition while the player beams in, and an
+ * awake storm would push the body that waits on the ground (also a storm whose `phase` offset starts in a gust).
  *
  * A room object can set `storm_gust` (float, seconds) to override the gust length in that room. The zone reads it at
  * the start of each storm (the telegraph), so a storm that blows through a transition keeps the length it started
@@ -357,12 +357,12 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
             EventType.SET_TO_ROOM_NO_TRANS -> {
                 val newRoom = event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)?.name
                 val inRooms = newRoom != null && rooms.contains(newRoom)
-                if (inRooms && !stormOn) wake() else if (!inRooms && stormOn) goDormant()
+                if (inRooms && !stormOn && playerReady) wake() else if (!inRooms && stormOn) goDormant()
             }
 
             EventType.END_ROOM_TRANS -> {
                 val newRoom = event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)?.name
-                if (!stormOn && newRoom != null && rooms.contains(newRoom)) wake()
+                if (!stormOn && playerReady && newRoom != null && rooms.contains(newRoom)) wake()
             }
         }
     }
@@ -513,7 +513,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     }
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
-        if (stormOn && playerReady && !services.levelState.roomTransition) {
+        if (stormOn && !services.levelState.roomTransition) {
             cycle.update(delta, onPhaseChange)
             updateSounds()
             services.gameCamera.toGameRectangle(debrisView)

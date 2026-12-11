@@ -481,6 +481,19 @@ class SandstormZoneTest : DescribeSpec({
             SandstormZone.pushVelocityXInAnyZone(tileBounds(10f)) shouldBe (-5.5f * PPM plusOrMinus 0.01f * PPM)
             SandstormZone.pushVelocityXInAnyZone(tileBounds(25f)) shouldBe 0f
         }
+
+        it("is a full push at 0.99 or more of the zone wind at the actor's scale, only inside a zone") {
+            zone(offset = GUST_START + 0.3f)
+            step(0.1f)
+            val wind = 5.5f * PPM
+
+            SandstormZone.isFullPush(tileBounds(10f), -wind, 1f) shouldBe true
+            SandstormZone.isFullPush(tileBounds(10f), -wind * 0.995f, 1f) shouldBe true
+            SandstormZone.isFullPush(tileBounds(10f), -wind * 0.98f, 1f) shouldBe false
+            SandstormZone.isFullPush(tileBounds(10f), -wind / 2f, 1f) shouldBe false
+            SandstormZone.isFullPush(tileBounds(10f), -wind / 2f, 0.5f) shouldBe true
+            SandstormZone.isFullPush(tileBounds(25f), -wind, 1f) shouldBe false
+        }
     }
 
     describe("the rooms") {
@@ -579,6 +592,7 @@ class SandstormZoneTest : DescribeSpec({
             val recorder = PhaseRecorder()
             services.events.addListener(recorder)
             sleepingZone(offset = GUST_START + 0.3f, rooms = "a")
+            wakeStormZones(services, stormTestRoom("other"))
 
             sendRoomEvent(services, EventType.SET_TO_ROOM_NO_TRANS, stormTestRoom("a"))
             runEvents()
@@ -586,6 +600,52 @@ class SandstormZoneTest : DescribeSpec({
             runEvents()
 
             phases(recorder) shouldBe listOf(StormPhase.GUST, StormPhase.CALM)
+        }
+
+        it("does not wake on a room event before PLAYER_READY, as while the player beams in") {
+            val recorder = PhaseRecorder()
+            services.events.addListener(recorder)
+            sleepingZone(offset = GUST_START + 0.3f, rooms = "a")
+            val drifter = drifter(10f)
+
+            sendRoomEvent(services, EventType.SET_TO_ROOM_NO_TRANS, stormTestRoom("a"))
+            sendRoomEvent(services, EventType.END_ROOM_TRANS, stormTestRoom("a"))
+            step(0.5f)
+            runEvents()
+            recorder.events.size shouldBe 0
+            drifter.tileX() shouldBe (10f plusOrMinus 0.0001f)
+
+            wakeStormZones(services, stormTestRoom("a"))
+            step(0.5f)
+            phases(recorder) shouldBe listOf(StormPhase.GUST)
+            drifter.tileX() shouldBe ((10f - 2.75f) plusOrMinus TOLERANCE)
+        }
+
+        it("goes calm at LEVEL_RESET and stays asleep through the respawn's room event until PLAYER_READY") {
+            val recorder = PhaseRecorder()
+            services.events.addListener(recorder)
+            val player = ZoneTestPlayer(services)
+            services.players.register(PlayerSlot(0), player)
+            player.spawn(props(ConstKeys.POSITION pairTo Vector2(10f * PPM, 2f * PPM))) shouldBe true
+            zone(offset = GUST_START + 0.5f)
+            val drifter = drifter(10f)
+            step(0.1f)
+            runEvents()
+            verify(exactly = 1) { services.audio.playSound(SoundAsset.STORM_GUST_LOOP_SOUND, true) }
+
+            sendRoomEvent(services, EventType.LEVEL_RESET, null)
+            sendRoomEvent(services, EventType.SET_TO_ROOM_NO_TRANS, stormTestRoom())
+            val before = drifter.tileX()
+            step(0.5f)
+            runEvents()
+            phases(recorder) shouldBe listOf(StormPhase.GUST, StormPhase.CALM)
+            verify(exactly = 1) { services.audio.stopSound(SoundAsset.STORM_GUST_LOOP_SOUND) }
+            drifter.tileX() shouldBe (before plusOrMinus 0.0001f)
+
+            wakeStormZones(services)
+            step(0.5f)
+            phases(recorder) shouldBe listOf(StormPhase.GUST, StormPhase.CALM, StormPhase.GUST)
+            drifter.tileX() shouldBe ((before - 2.75f) plusOrMinus TOLERANCE)
         }
 
         it("restarts at its offset at PLAYER_READY, as after a death") {
