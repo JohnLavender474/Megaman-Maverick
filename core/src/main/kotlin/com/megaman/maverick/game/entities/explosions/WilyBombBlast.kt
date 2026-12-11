@@ -109,7 +109,8 @@ class WilyBombBlast(services: MegaServices) : MegaGameEntity(services), IBodyEnt
 
     /**
      * The damage circle is the art circle: its fire fills the whole radius in the [ACTIVE_FRAMES] frames. The parts the
-     * cutout leaves out lie inside blocks, where nothing can be hit, so the circle needs no cut.
+     * cutout leaves out lie inside blocks, where nothing can be hit, so the circle needs no cut. Blocks do not shield
+     * the blast: on a thin platform the art and the damage both reach the far side of it (see [BlockCutout]).
      */
     private fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)

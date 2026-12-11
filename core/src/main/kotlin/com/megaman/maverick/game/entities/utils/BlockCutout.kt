@@ -19,6 +19,11 @@ import com.megaman.maverick.game.world.body.hasBodyLabel
  * draws one cropped piece per rectangle. The pieces are in whole art px of [artPx] game px, from the left and the
  * bottom of the area. A block edge between art px hides the art px it touches.
  *
+ * Only the cells inside a block are cut; a block shields nothing behind it. A sprite on a thin platform shows on both
+ * sides of it, with a gap the height of the platform, so its art seems to pass through the platform. The blocks that
+ * cut are the [Block] bodies with collision on, apart from [CameraEdgeBlock] and the one-way (`COLLIDE_DOWN_ONLY`)
+ * blocks.
+ *
  * [update] queries the world each call, so a moving block cuts the sprite where it is at that moment. Call it after
  * the world step (a sprite pre-process does), or the cut lags one frame behind a moving block.
  */
