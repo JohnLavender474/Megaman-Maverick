@@ -244,13 +244,19 @@ class WilyFinalBossThrustersTest : DescribeSpec({
             withClue("phase 2 starts") { rig.animKey!! shouldStartWith "phase_2" }
 
             val phase1 = reads.filter { it.ship.key == "phase_1/hover" }
-            phase1.forEach { read ->
+            phase1.forEachIndexed { i, read ->
+                val flyUpStartsNext = read.velocityY == 0f && (phase1.getOrNull(i + 1)?.velocityY ?: 0f) > 0f
                 withClue("tick ${read.tick}, ship hidden ${read.ship.hidden}, vy ${read.velocityY}") {
                     when {
                         read.ship.hidden -> read.bothHidden() shouldBe true
                         read.velocityY > 0f -> {
                             read.left.key shouldBe DOWN_L
                             read.right.key shouldBe DOWN_L
+                        }
+
+                        flyUpStartsNext -> withClue("the tick the fly-up starts, before it sets the velocity") {
+                            (read.left.key in setOf(DOWN_S, DOWN_L)) shouldBe true
+                            read.right.key shouldBe read.left.key
                         }
 
                         else -> {
