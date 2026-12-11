@@ -387,6 +387,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         return if (currentPhase == WilyFinalBossPhase.PHASE_1) damage * PHASE_1_DAMAGE_SCALAR else damage
     }
 
+    override fun onHealthPhaseStart(phase: Int) {
+        if (currentPhase == WilyFinalBossPhase.PHASE_1 && phase == 2) phase1Handler.secondBar = true
+    }
+
     override fun shouldTriggerDefeat(health: Int) =
         super.shouldTriggerDefeat(health) && !phaseTransitionHandler.active
 
@@ -984,7 +988,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     }
 
     object Phase1ConstVals {
-        const val MAX_ATTACK_CHANCE = 0.8f
+        /**
+         * The tuned values below hold 4 entries in this order: first health bar normal, first bar hard, second bar
+         * normal, second bar hard ([Phase1Handler.tuned]). The second bar of normal mode is about the first bar of
+         * hard mode; the second bar of hard mode goes further.
+         */
+        val MAX_ATTACK_CHANCES = floatArrayOf(0.8f, 0.8f, 0.9f, 0.9f)
+        val CHANCE_INCR_SCALARS = floatArrayOf(1f, 1f, 1.5f, 1.5f)
 
         const val INIT_SWOOP_CHANCE = 0.2f
         const val INIT_MISSILES_CHANCE = 0.4f
@@ -998,12 +1008,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         const val FLY_IN_SPEED = 18f
         const val FLY_IN_SPEED_HARD = 24f
+        val FLY_IN_SPEEDS = floatArrayOf(FLY_IN_SPEED, FLY_IN_SPEED_HARD, 24f, 28f)
         const val FLY_IN_SLOW_DOWN_DISTANCE = 1.5f
         const val FLY_IN_RETRO_LEAD = 0.5f
 
         const val MAX_FLY_BYS = 2
-        const val FLY_BY_SPEED = 20f
-        const val FLY_BY_SPEED_HARD = 24f
+        val FLY_BY_SPEEDS = floatArrayOf(20f, 24f, 24f, 28f)
         const val FLY_BY_CHANCE = 0.35f
         const val FLY_BY_AFTER_SWOOP_REPEAT_CHANCE = 0.15f
         const val OFF_SCREEN_BUFFER = 4f
@@ -1012,30 +1022,29 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         const val SWOOP_ENTRY_DELAY = 0.75f
         const val SWOOP_STATE_DUR = 0.75f
-        const val HOVER_STATE_DUR = 0.75f
-        const val HOVER_STATE_DUR_HARD = 0.5f
+        val HOVER_STATE_DURS = floatArrayOf(0.75f, 0.5f, 0.5f, 0.35f)
         const val FLY_BY_STATE_DUR = 0.5f
         const val FLY_OUT_STATE_DUR = 0.1f
-        const val SHOOT_MISSILES_STATE_DUR = 2f
-        const val SHOOT_MISSILES_STATE_DUR_HARD = 1.5f
+        /** The second bar fires a second salvo at [SECOND_MISSILE_SALVO_TIME], so its state lasts a bit longer. */
+        val SHOOT_MISSILES_STATE_DURS = floatArrayOf(2f, 1.5f, 1.8f, 1.6f)
+        const val SECOND_MISSILE_SALVO_TIME = 0.85f
 
-        const val FLY_IN_STATE_DELAY = 1.0f
-        const val FLY_IN_STATE_DELAY_HARD = 0.75f
-        const val FLY_BY_FROM_OUT_SWOOP_STATE_DELAY = 1f
-        const val FLY_BY_FROM_OUT_SWOOP_STATE_DELAY_HARD = 0.75f
-        const val SHOOT_MISSILES_STATE_DELAY = 0.4f
-        const val SHOOT_MISSILES_STATE_DELAY_HARD = 0.25f
-        const val DROP_BOMB_STATE_DELAY = 0.75f
-        const val DROP_BOMB_STATE_DELAY_HARD = 0.5f
+        // The delays are the telegraph windows (arrows, signs): they stop at the first-bar hard values.
+        val FLY_IN_STATE_DELAYS = floatArrayOf(1f, 0.75f, 0.75f, 0.75f)
+        val FLY_BY_FROM_OUT_SWOOP_STATE_DELAYS = floatArrayOf(1f, 0.75f, 0.75f, 0.75f)
+        val SHOOT_MISSILES_STATE_DELAYS = floatArrayOf(0.4f, 0.25f, 0.25f, 0.25f)
+        val DROP_BOMB_STATE_DELAYS = floatArrayOf(0.75f, 0.5f, 0.5f, 0.5f)
+        val AFTER_DROP_BOMB_STATE_DELAYS = floatArrayOf(1f, 1f, 0.75f, 0.75f)
         const val BOMB_RUN_DELAY = 0.75f
 
-        const val LAZOR_MAX_PASSES = 3
+        val LAZOR_MAX_PASSES = intArrayOf(3, 3, 4, 4)
         const val LAZOR_CENTER_EPSILON = 0.15f
         const val LAZOR_VERTICAL_BOB = 0.6f
-        const val LAZOR_ANGULAR_SPEED = MathUtils.PI2 / 10f
+        val LAZOR_ANGULAR_SPEEDS =
+            floatArrayOf(MathUtils.PI2 / 10f, MathUtils.PI2 / 10f, MathUtils.PI2 / 8f, MathUtils.PI2 / 7f)
         const val LAZOR_BOB_ANGULAR_SPEED_MULT = 4f
         const val LAZOR_START_PAUSE_TIME = 1f
-        const val LAZOR_END_PAUSE_TIME = 0.5f
+        val LAZOR_END_PAUSE_TIMES = floatArrayOf(0.5f, 0.5f, 0.3f, 0.3f)
         const val LAZOR_WARM_UP_START = 0.25f
         const val LAZOR_WARM_UP_RATE = 0.5f
         const val LAZOR_SHAKE_DUR = 0.2f
@@ -1076,6 +1085,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             patterns = gdxArrayOf<WilyPlasmaVolleyPattern>(PELLET_SPREAD_1, PELLET_SPREAD_2, PELLET_AIMED_AT_PLAYER),
             delay = 0.5f
         )
+        private val PELLET_SECOND_BAR_PATTERNS = gdxArrayOf<WilyPlasmaVolleyPattern>(
+            PELLET_SPREAD_1, PELLET_AIMED_AT_PLAYER, PELLET_SPREAD_2, PELLET_AIMED_AT_PLAYER
+        )
+        val PELLET_VOLLEYS_SECOND_BAR = WilyPlasmaVolleyDef(patterns = PELLET_SECOND_BAR_PATTERNS, delay = 0.6f)
+        val PELLET_VOLLEYS_SECOND_BAR_HARD = WilyPlasmaVolleyDef(patterns = PELLET_SECOND_BAR_PATTERNS, delay = 0.4f)
 
         val MISSILE_ANGLES = gdxArrayOf(225f, 180f, 180f, 135f)
         const val TIME_BEFORE_FIRST_RECALC = 0.75f
@@ -1084,10 +1098,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         const val GROUND_WARNING_SIGN_START_INDEX = 1
         const val GROUND_WARNING_SIGN_END_INDEX = 11
-        const val GROUND_WARNING_SIGNS_TO_BLOW = 4
-        const val GROUND_WARNING_SIGNS_TO_BLOW_HARD = 5
+        val GROUND_WARNING_SIGNS_TO_BLOW = intArrayOf(4, 5, 6, 7)
+
+        /** In the second bar, at least this many neighbouring signs (by x) stay dark: the safe spot. */
+        const val SWOOP_SAFE_GAP_SIGNS = 2
         const val SWOOP_ERUPTION_FIRST_DELAY = 0.5f
-        const val SWOOP_ERUPTION_STAGGER = 0.12f
+        val SWOOP_ERUPTION_STAGGERS = floatArrayOf(0.12f, 0.12f, 0.09f, 0.09f)
         val WARNING_SIGN_KEYS = Array<String>()
             .also { keys ->
                 for (i in GROUND_WARNING_SIGN_START_INDEX..GROUND_WARNING_SIGN_END_INDEX) keys
@@ -1105,6 +1121,16 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         )
 
         var hoverPatternIndex = 0
+
+        /** True from the start of phase 1's second health bar ([onHealthPhaseStart]) to the end of phase 1. */
+        var secondBar = false
+
+        private fun tunedIndex() = (if (secondBar) 2 else 0) + (if (services.gameState.hardMode) 1 else 0)
+
+        /** The entry of a [Phase1ConstVals] tuned array for the current bar and mode. */
+        fun tuned(values: FloatArray) = values[tunedIndex()]
+
+        fun tuned(values: IntArray) = values[tunedIndex()]
 
         val flyInStartPositions = Matrix<Vector2>(2, 2)
         val flyInTargetPositions = Matrix<Vector2>(2, 2)
@@ -1156,7 +1182,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         var lazorCompletionStarted = false
         var lazorWarmUpScalar = Phase1ConstVals.LAZOR_WARM_UP_START
         val lazorStartPauseTimer = Timer(Phase1ConstVals.LAZOR_START_PAUSE_TIME)
-        val lazorEndPauseTimer = Timer(Phase1ConstVals.LAZOR_END_PAUSE_TIME)
+        val lazorEndPauseTimer = Timer(Phase1ConstVals.LAZOR_END_PAUSE_TIMES[0])
         /** Owned rectangles, not pool scratch: the pellets read them long after init. */
         private val lazorGrounds = Array<GameRectangle>()
         var leftLazor: WilyDeathPlaneLazor? = null
@@ -1178,10 +1204,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         val stateQueue = Queue<WilyPhase1State>()
         val stateTimers = orderedMapOf(
             WilyPhase1State.SWOOP pairTo Timer(Phase1ConstVals.SWOOP_STATE_DUR),
-            WilyPhase1State.HOVER pairTo Timer(Phase1ConstVals.HOVER_STATE_DUR),
+            WilyPhase1State.HOVER pairTo Timer(Phase1ConstVals.HOVER_STATE_DURS[0]),
             WilyPhase1State.FLY_BY pairTo Timer(Phase1ConstVals.FLY_BY_STATE_DUR),
             WilyPhase1State.FLY_OUT pairTo Timer(Phase1ConstVals.FLY_OUT_STATE_DUR),
-            WilyPhase1State.SHOOT_MISSILES pairTo Timer(Phase1ConstVals.SHOOT_MISSILES_STATE_DUR)
+            WilyPhase1State.SHOOT_MISSILES pairTo Timer(Phase1ConstVals.SHOOT_MISSILES_STATE_DURS[0])
                 .addRunnable(TimeMarkedRunnable(0.45f) {
                     shootMissiles(currentFlyInRow == 0)
                 })
@@ -1574,17 +1600,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             .build()
 
         private fun getStateDelay(current: WilyPhase1State, previous: WilyPhase1State): Float {
-            val hardMode = services.gameState.hardMode
+            if (previous == WilyPhase1State.DROP_BOMB) return tuned(Phase1ConstVals.AFTER_DROP_BOMB_STATE_DELAYS)
 
-            if (previous == WilyPhase1State.DROP_BOMB) return 1f
-
-            if (current == WilyPhase1State.FLY_IN)
-                return if (hardMode) Phase1ConstVals.FLY_IN_STATE_DELAY_HARD else Phase1ConstVals.FLY_IN_STATE_DELAY
+            if (current == WilyPhase1State.FLY_IN) return tuned(Phase1ConstVals.FLY_IN_STATE_DELAYS)
 
             if (current == WilyPhase1State.FLY_BY) return when {
                 previous.equalsAny(WilyPhase1State.FLY_OUT, WilyPhase1State.SWOOP) ->
-                    if (hardMode) Phase1ConstVals.FLY_BY_FROM_OUT_SWOOP_STATE_DELAY_HARD
-                    else Phase1ConstVals.FLY_BY_FROM_OUT_SWOOP_STATE_DELAY
+                    tuned(Phase1ConstVals.FLY_BY_FROM_OUT_SWOOP_STATE_DELAYS)
 
                 previous.equalsAny(WilyPhase1State.HOVER, WilyPhase1State.SHOOT_MISSILES) -> 0.1f
                 else -> 0.25f
@@ -1592,13 +1614,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             if (current == WilyPhase1State.SWOOP && initSequence) return 0.25f
 
-            if (current == WilyPhase1State.SHOOT_MISSILES)
-                return if (hardMode) Phase1ConstVals.SHOOT_MISSILES_STATE_DELAY_HARD
-                else Phase1ConstVals.SHOOT_MISSILES_STATE_DELAY
+            if (current == WilyPhase1State.SHOOT_MISSILES) return tuned(Phase1ConstVals.SHOOT_MISSILES_STATE_DELAYS)
 
-            if (current == WilyPhase1State.DROP_BOMB)
-                return if (hardMode) Phase1ConstVals.DROP_BOMB_STATE_DELAY_HARD
-                else Phase1ConstVals.DROP_BOMB_STATE_DELAY
+            if (current == WilyPhase1State.DROP_BOMB) return tuned(Phase1ConstVals.DROP_BOMB_STATE_DELAYS)
 
             if (current == WilyPhase1State.SWOOP)
                 return 0.1f
@@ -1622,12 +1640,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     resetChance(WilyPhase1State.SWOOP, Phase1ConstVals.INIT_SWOOP_CHANCE)
 
                     swoopExplosionIndices.clear()
-                    val signsToBlow = if (services.gameState.hardMode) Phase1ConstVals.GROUND_WARNING_SIGNS_TO_BLOW_HARD
-                    else Phase1ConstVals.GROUND_WARNING_SIGNS_TO_BLOW
-                    swoopSignIndices.clear()
-                    (Phase1ConstVals.GROUND_WARNING_SIGN_START_INDEX..Phase1ConstVals.GROUND_WARNING_SIGN_END_INDEX)
-                        .forEach { swoopSignIndices.add(it) }
-                    swoopExplosionIndices.addAll(swoopSignIndices.getRandomElements(services.random, signsToBlow, swoopSignPicks))
+                    pickSwoopExplosions(tuned(Phase1ConstVals.GROUND_WARNING_SIGNS_TO_BLOW))
 
                     val position = flyInTargetPositions[0, 1]!!
                     body.setCenter(position)
@@ -1673,7 +1686,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
                 WilyPhase1State.HOVER -> {
                     stateTimers[WilyPhase1State.HOVER]!!.resetDuration(
-                        if (services.gameState.hardMode) Phase1ConstVals.HOVER_STATE_DUR_HARD else Phase1ConstVals.HOVER_STATE_DUR
+                        tuned(Phase1ConstVals.HOVER_STATE_DURS)
                     )
                     if (initSequence) {
                         GameLogger.debug(TAG, "onChangeState(): end init sequence")
@@ -1698,8 +1711,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
                 WilyPhase1State.SHOOT_MISSILES -> {
                     stateTimers[WilyPhase1State.SHOOT_MISSILES]!!.resetDuration(
-                        if (services.gameState.hardMode) Phase1ConstVals.SHOOT_MISSILES_STATE_DUR_HARD
-                        else Phase1ConstVals.SHOOT_MISSILES_STATE_DUR
+                        tuned(Phase1ConstVals.SHOOT_MISSILES_STATE_DURS)
                     )
                     resetChance(WilyPhase1State.SHOOT_MISSILES, Phase1ConstVals.INIT_MISSILES_CHANCE)
                     incrementChance(WilyPhase1State.FIRE_LAZORS, Phase1ConstVals.LAZOR_CHANCE_INCR)
@@ -1783,7 +1795,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         fun incrementChance(state: WilyPhase1State, amount: Float) {
-            attackChances.put(state, min(Phase1ConstVals.MAX_ATTACK_CHANCE, attackChances[state]!! + amount))
+            val scaled = amount * tuned(Phase1ConstVals.CHANCE_INCR_SCALARS)
+            attackChances.put(state, min(tuned(Phase1ConstVals.MAX_ATTACK_CHANCES), attackChances[state]!! + scaled))
         }
 
         fun rollChance(state: WilyPhase1State) = services.random.nextFloat(0f, 1f) <= attackChances[state]!!
@@ -1875,7 +1888,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             flyInDecelerating = distance <= slowDownThreshold
 
             val flyInSpeed =
-                if (services.gameState.hardMode) Phase1ConstVals.FLY_IN_SPEED_HARD else Phase1ConstVals.FLY_IN_SPEED
+                tuned(Phase1ConstVals.FLY_IN_SPEEDS)
             flyInRetroBurn = distance <= slowDownThreshold + flyInSpeed * FLY_IN_RETRO_LEAD * ConstVals.PPM
             val speed = when {
                 flyInDecelerating -> minOf(
@@ -1892,7 +1905,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         private fun applyFlyByVelocity() {
             val flyBySpeed =
-                if (services.gameState.hardMode) Phase1ConstVals.FLY_BY_SPEED_HARD else Phase1ConstVals.FLY_BY_SPEED
+                tuned(Phase1ConstVals.FLY_BY_SPEEDS)
             body.physics.velocity.x = if (flyByMovingRight) flyBySpeed * ConstVals.PPM else -flyBySpeed * ConstVals.PPM
             body.physics.velocity.y = 0f
         }
@@ -2073,7 +2086,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             lazorWarmUpScalar = minOf(1f, lazorWarmUpScalar + Phase1ConstVals.LAZOR_WARM_UP_RATE * delta)
 
             // Continue sine movement
-            lazorTheta += Phase1ConstVals.LAZOR_ANGULAR_SPEED * delta
+            lazorTheta += tuned(Phase1ConstVals.LAZOR_ANGULAR_SPEEDS) * delta
 
             val halfSpan = (lazorRightBound.x - lazorLeftBound.x) / 2f
             val centerX = (lazorLeftBound.x + lazorRightBound.x) / 2f
@@ -2089,10 +2102,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             lazorPasses = (lazorTheta / MathUtils.PI).toInt()
 
             val nearCenter = MathUtils.isEqual(x, centerX, Phase1ConstVals.LAZOR_CENTER_EPSILON * ConstVals.PPM)
-            if (lazorPasses >= Phase1ConstVals.LAZOR_MAX_PASSES && nearCenter) {
+            if (lazorPasses >= tuned(Phase1ConstVals.LAZOR_MAX_PASSES) && nearCenter) {
                 body.physics.velocity.setZero()
                 lazorCompletionStarted = true
-                lazorEndPauseTimer.reset()
+                lazorEndPauseTimer.resetDuration(tuned(Phase1ConstVals.LAZOR_END_PAUSE_TIMES))
             }
 
             leftLazor?.on = true
@@ -2113,7 +2126,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         private fun pelletVolleyDef() =
-            if (services.gameState.hardMode) Phase1ConstVals.PELLET_VOLLEYS_HARD else Phase1ConstVals.PELLET_VOLLEYS
+            when {
+                secondBar && services.gameState.hardMode -> Phase1ConstVals.PELLET_VOLLEYS_SECOND_BAR_HARD
+                secondBar -> Phase1ConstVals.PELLET_VOLLEYS_SECOND_BAR
+                services.gameState.hardMode -> Phase1ConstVals.PELLET_VOLLEYS_HARD
+                else -> Phase1ConstVals.PELLET_VOLLEYS
+            }
 
         fun firePelletVolley() {
             GameLogger.debug(TAG, "Phase1Handler: firePelletVolley()")
@@ -2168,6 +2186,26 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             requestToPlaySound(SoundAsset.BLAST_2_SOUND, false)
         }
 
+        /**
+         * Picks [count] ground signs to erupt. In the second bar, [Phase1ConstVals.SWOOP_SAFE_GAP_SIGNS] neighbouring
+         * signs (by x) stay out of the pick first, so the denser swoop always leaves a safe spot.
+         */
+        private fun pickSwoopExplosions(count: Int) {
+            swoopSignIndices.clear()
+            (Phase1ConstVals.GROUND_WARNING_SIGN_START_INDEX..Phase1ConstVals.GROUND_WARNING_SIGN_END_INDEX)
+                .forEach { swoopSignIndices.add(it) }
+            if (secondBar) {
+                swoopSignIndices.sort { a, b ->
+                    warningSigns.get("ground_warning_sign_$a").center.x
+                        .compareTo(warningSigns.get("ground_warning_sign_$b").center.x)
+                }
+                val gapStart =
+                    services.random.nextInt(0, swoopSignIndices.size - Phase1ConstVals.SWOOP_SAFE_GAP_SIGNS)
+                repeat(Phase1ConstVals.SWOOP_SAFE_GAP_SIGNS) { swoopSignIndices.removeIndex(gapStart) }
+            }
+            swoopExplosionIndices.addAll(swoopSignIndices.getRandomElements(services.random, count, swoopSignPicks))
+        }
+
         fun loadSwoopExplosions() {
             swoopExplosionIndices.sort { a, b ->
                 warningSigns.get("ground_warning_sign_$a").center.x
@@ -2179,7 +2217,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 val key = "ground_warning_sign_${swoopExplosionIndices[order]}"
                 val warningSign = warningSigns.get(key)
                 val groundPoint = Vector2(warningSign.center.x, warningSign.center.y - 0.5f * ConstVals.PPM)
-                val delay = Phase1ConstVals.SWOOP_ERUPTION_FIRST_DELAY + order * Phase1ConstVals.SWOOP_ERUPTION_STAGGER
+                val delay = Phase1ConstVals.SWOOP_ERUPTION_FIRST_DELAY + order * tuned(Phase1ConstVals.SWOOP_ERUPTION_STAGGERS)
 
                 MegaUtilMethods.delayRun(services, delay) {
                     val eruption = MegaEntityFactory.fetch(WilySwoopEruption::class)!!
@@ -2195,6 +2233,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         override fun reset() {
             GameLogger.debug(TAG, "Phase1Handler: reset()")
+
+            secondBar = false
 
             if (lazorRumbling) services.audio.stopSound(SoundAsset.LAZOR_SCRAPE_LOOP_SOUND)
             lazorRumbling = false
