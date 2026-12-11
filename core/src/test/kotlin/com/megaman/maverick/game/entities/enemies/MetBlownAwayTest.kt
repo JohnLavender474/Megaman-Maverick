@@ -8,6 +8,7 @@ import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.hazards.MetHelmet
 import com.megaman.maverick.game.weather.StormPhase
 import com.megaman.maverick.game.world.body.BodySense
+import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.isSensing
 import com.megaman.maverick.game.world.push.PushComponent
 import com.megaman.maverick.game.world.push.PushKind
@@ -484,6 +485,25 @@ class MetBlownAwayTest : DescribeSpec({
 
     describe("the helmet that the gust blows off") {
 
+        it("is lost from its launch: no block collision and no shots; it falls through the floor") {
+            room = EnemyStormRoom()
+            room.spawnZone(STORM_FULL_GUST, 14f, ConstKeys.GUST to 1f)
+            val met = met()
+            room.framesUntil(1f) { met.key() == "BlownCry" }
+            room.frame()
+            val helmet = blownOffHelmet()
+
+            room.framesUntil(4f) {
+                withClue("at y ${helmet.tiles().y}") {
+                    helmet.status shouldBe MetHelmet.HelmetStatus.LOST
+                    helmet.owner.shouldBeNull()
+                    helmet.body.physics.collisionOn shouldBe false
+                    helmet.body.fixtures.get(FixtureType.SHIELD).first().isActive() shouldBe false
+                }
+                helmet.tiles().y < -1f
+            }
+        }
+
         it("takes the storm push only while it rises in the storm, and never seats on the Met") {
             room = EnemyStormRoom()
             room.spawnZone(STORM_FULL_GUST, 6f, ConstKeys.GUST to 5f)
@@ -507,7 +527,7 @@ class MetBlownAwayTest : DescribeSpec({
                     helmet.status shouldNotBe MetHelmet.HelmetStatus.SEATED
                     met.key() shouldNotBe "HelmetLand"
                 }
-                !helmet.existenceState.liveNow
+                helmet.tiles().y < 0f
             }
         }
 

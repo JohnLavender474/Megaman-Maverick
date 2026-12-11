@@ -168,6 +168,7 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         if (shot == null) {
             val riseSpeed = tiltWindLaunch(speed, spawnProps.getOrDefault(ConstKeys.ANGLE, 0f, Float::class))
             GravityFrame.velocityToWorld(direction, 0f, riseSpeed, body.physics.velocity)
+            release()
             return
         }
         val shotLocal = GravityFrame.toLocal(direction, shot.body.getBounds(world), local)
@@ -347,8 +348,8 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
             body.physics.collisionOn = !helmetLost
             feetFixture.setActive(!helmetLost)
             headFixture.setActive(!helmetLost)
+            // The body fixture stays on when lost: the storm push reaches the helmet through it, and shots pass it
             body.fixtures.get(FixtureType.SHIELD).first().setActive(!helmetLost)
-            body.fixtures.get(FixtureType.BODY).first().setActive(!helmetLost)
             val stormPushed = !riding && !homesToOwner && windFlight != WindFlight.FALLING
             pushComponent.setScale(PushKind.STORM, if (stormPushed) windPushScale else 0f)
             val gravity = if (!helmetLost && body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY

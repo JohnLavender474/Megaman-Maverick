@@ -156,7 +156,6 @@ class MetHelmetTest : DescribeSpec({
             met.destroy()
             rig.tick()
             helmet.body.fixtures.get(FixtureType.SHIELD).first().isActive() shouldBe false
-            helmet.body.fixtures.get(FixtureType.BODY).first().isActive() shouldBe false
             val center = helmet.tiles()
             val shot = rig.chargedShot(false, center.x - 1.5f, center.y, 1f)
             rig.ticks(0.3f)

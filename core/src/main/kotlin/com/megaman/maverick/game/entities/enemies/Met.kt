@@ -495,7 +495,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         else launchProps.put(ConstKeys.ANGLE, randomBlownAngleOffset())
         launched.spawn(launchProps)
         wearingHelmet = false
-        if (shot != null) helmet = launched else launched.release()
+        if (shot != null) helmet = launched
     }
 
     private fun randomBlownAngleOffset() =
