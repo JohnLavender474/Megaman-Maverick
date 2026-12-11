@@ -106,7 +106,8 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         private const val STARE_LOOK_SLANT_DEG = 22.5f
         private val STARE_BLINK_KEYS = arrayOf(
             "stare_blink",
-            "stare_blink_flat"
+            "stare_blink_flat",
+            "stare_blink_left"
         )
         private val STARE_LOOK_KEYS = arrayOf(
             "stare_up",
@@ -114,6 +115,13 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
             "stare_forward",
             "stare_down_forward",
             "stare_down"
+        )
+        // The slanted and forward looks with the glint on the right while the eye looks left (the roller unflipped).
+        // Look i (1 to 3) of STARE_LOOK_KEYS has its left-looking twin at index i - 1 here. The flat looks have no twin.
+        private val STARE_LEFT_LOOK_KEYS = arrayOf(
+            "stare_up_forward_left",
+            "stare_forward_left",
+            "stare_down_forward_left"
         )
         private val FLAT_STARE_KEYS = arrayOf("stare_up", "stare_down", "stare_blink_flat")
         private const val VISITED_NODES = 64
@@ -216,6 +224,12 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
             regions.put("latch", TextureRegion(walk, 0, 0, walk.regionWidth / WALK_FRAMES, walk.regionHeight))
             STARE_BLINK_KEYS.forEach { key -> regions.put(key, atlas.findRegion("$TAG/$key")) }
             PLANT_KEYS.forEach { key -> regions.put(key, atlas.findRegion("$TAG/$key")) }
+            val stareLeft = atlas.findRegion("$TAG/stare_left")
+            val leftWidth = stareLeft.regionWidth / STARE_LEFT_LOOK_KEYS.size
+            for (look in STARE_LEFT_LOOK_KEYS.indices) regions.put(
+                STARE_LEFT_LOOK_KEYS[look],
+                TextureRegion(stareLeft, look * leftWidth, 0, leftWidth, stareLeft.regionHeight)
+            )
             val stare = atlas.findRegion("$TAG/stare")
             val lookWidth = stare.regionWidth / STARE_LOOKS
             for (look in 0 until STARE_LOOKS) regions.put(
@@ -551,10 +565,19 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         }
     }
 
-    private fun stareKey() = when {
-        stareEyeClock < STARE_EYE_OPEN_DUR -> STARE_LOOK_KEYS[stareLook]
-        stareLook == 0 || stareLook == STARE_LOOKS - 1 -> "stare_blink_flat"
-        else -> "stare_blink"
+    // Settled, the glint stays on the roller's right: facing left draws the left-looking art unflipped, and facing
+    // right draws the plain art flipped (see the sprite pre-process). The flat looks are always flipped.
+    private fun stareKey(): String {
+        val flat = stareLook == 0 || stareLook == STARE_LOOKS - 1
+        val left = facing == Facing.LEFT
+        return when {
+            stareEyeClock < STARE_EYE_OPEN_DUR ->
+                if (left && !flat) STARE_LEFT_LOOK_KEYS[stareLook - 1] else STARE_LOOK_KEYS[stareLook]
+
+            flat -> "stare_blink_flat"
+            left -> "stare_blink_left"
+            else -> "stare_blink"
+        }
     }
 
     private fun stareStopsAtEdge(delta: Float): Boolean {
@@ -1082,7 +1105,8 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
                 .setOnChangeKeyListener { _, oldKey, nextKey ->
                     animKey = nextKey
                     if (oldKey == plantKey) plantKey = null
-                    val fromStill = oldKey in STARE_LOOK_KEYS || oldKey in STARE_BLINK_KEYS || oldKey in PLANT_KEYS
+                    val fromStill = oldKey in STARE_LOOK_KEYS || oldKey in STARE_LEFT_LOOK_KEYS ||
+                        oldKey in STARE_BLINK_KEYS || oldKey in PLANT_KEYS
                     if (nextKey == "walk" && fromStill) animations["walk"].setIndex(WALK_LIFT_FRAME)
                 }
                 .applyToAnimations { map ->
@@ -1090,6 +1114,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
                     AnimationUtils.loadAnimationDefs(animDefs, map, regions)
                     map.put("latch", Animation(regions["latch"]))
                     STARE_LOOK_KEYS.forEach { key -> map.put(key, Animation(regions[key])) }
+                    STARE_LEFT_LOOK_KEYS.forEach { key -> map.put(key, Animation(regions[key])) }
                     STARE_BLINK_KEYS.forEach { key ->
                         map.put(
                             key,
