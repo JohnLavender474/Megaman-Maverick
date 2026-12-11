@@ -58,8 +58,8 @@ class BossHealthHandler(private val game: MegamanMaverickGame) : IDrawable<Batch
 
     override fun draw(drawer: Batch) {
         val currentBar = bar ?: return
-        currentBar.alpha = if (barDamageFlash.active) 1f else barFade.alpha
-        currentBar.deductedBitsEnd = barDamageFlash.deductedBitsEnd
+        currentBar.alpha = barFade.alpha
+        currentBar.deductedBitsEnd = if (barDamageFlash.deductedBitsShown) barDamageFlash.deductedBitsEnd else 0
         currentBar.draw(drawer)
     }
 

@@ -7,6 +7,7 @@ class HudBarDamageFlash {
 
     companion object {
         const val FLASH_TIME = 0.5f
+        const val BLINK_TIME = 0.1f
     }
 
     /** The exclusive end index of the deducted bits; they run from the current count to this index. */
@@ -15,6 +16,10 @@ class HudBarDamageFlash {
 
     val active: Boolean
         get() = deductedBitsEnd > lastCount
+
+    /** False during the off phases of the blink: the deducted bits are not drawn then. */
+    val deductedBitsShown: Boolean
+        get() = active && (time / BLINK_TIME).toInt() % 2 == 0
 
     private var lastCount = 0
     private var hasCount = false

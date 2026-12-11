@@ -96,5 +96,22 @@ class HudBarDamageFlashTest : DescribeSpec({
             flash.active shouldBe false
             flash.deductedBitsEnd shouldBe 0
         }
+
+        it("blinks the deducted bits: shown, hidden after one blink time, shown again after two") {
+            val flash = HudBarDamageFlash()
+            flash.step(count = 20)
+            flash.step(count = 16)
+            flash.deductedBitsShown shouldBe true
+            flash.run(
+                seconds = HudBarDamageFlash.BLINK_TIME,
+                count = 16
+            )
+            flash.deductedBitsShown shouldBe false
+            flash.run(
+                seconds = HudBarDamageFlash.BLINK_TIME,
+                count = 16
+            )
+            flash.deductedBitsShown shouldBe true
+        }
     }
 })
