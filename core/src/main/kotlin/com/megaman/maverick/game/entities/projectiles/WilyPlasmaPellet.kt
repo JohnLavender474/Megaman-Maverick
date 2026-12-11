@@ -54,7 +54,6 @@ class WilyPlasmaPellet(services: MegaServices) : AbstractProjectile(services), I
         const val FAR_EMBER = "far_ember"
 
         private const val CLAMP = 10f
-        private const val NES_PIXEL = 2f
 
         private const val FLY = "fly"
         private const val BURST = "burst"
@@ -108,14 +107,14 @@ class WilyPlasmaPellet(services: MegaServices) : AbstractProjectile(services), I
 
     private fun setEmberOffset(out: Vector2, distance: Float) {
         out.set(trajectory).nor().scl(-distance)
-        out.set(MathUtils.round(out.x / NES_PIXEL) * NES_PIXEL, MathUtils.round(out.y / NES_PIXEL) * NES_PIXEL)
+        val nesPx = ConstVals.GAME_PX_PER_NES_PX
+        out.set(MathUtils.round(out.x / nesPx) * nesPx, MathUtils.round(out.y / nesPx) * nesPx)
     }
 
     override fun canDamage(damageable: IDamageableEntity) = !bursting && super.canDamage(damageable)
 
     override fun onDamageInflictedTo(damageable: IDamageableEntity) = explodeAndDie()
 
-    /** Starts the burst; the pellet is destroyed when the burst ends, BURST_DUR later. */
     override fun explodeAndDie(vararg params: Any?) {
         if (bursting) return
         GameLogger.debug(TAG, "explodeAndDie()")

@@ -722,7 +722,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
         .build()
 
-    /** The center of the ship sprite: body center + 0.5 tile + the phase 1 motion offset (0 in phases 2 and 3). */
     private fun shipDrawCenter(out: Vector2): Vector2 =
         body.getCenter(out).add(0f, 0.5f * ConstVals.PPM + phase1Handler.shipMotion.offsetY)
 
@@ -802,7 +801,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         return shipThrusters
     }
 
-    /** 1 art px = 1 NES px: the ship draws its 256 px frame on WILY_DEATH_PLANE_SPRITE_WIDTH tiles (512 game px). */
     private fun placeThrusterFlame(sprite: GameSprite, flame: WilyShipThrusterFlame) {
         sprite.hidden = !flame.visible
         if (!flame.visible) return
@@ -1114,7 +1112,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         var currentFlyInCol = 0
         var currentFlyInRow = 1
 
-        /** The slow-down of a fly-in: its speed and the bob follow it. */
         var flyInDecelerating = false
 
         /**

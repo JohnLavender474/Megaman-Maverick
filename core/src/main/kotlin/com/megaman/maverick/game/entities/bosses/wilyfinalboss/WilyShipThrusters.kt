@@ -3,30 +3,14 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 import com.badlogic.gdx.utils.Array
 import kotlin.math.sqrt
 
-/** What the Wily ship (phase 1) does, as far as its thruster flames care. The boss maps its states to these. */
 enum class WilyShipThrusterCase {
-    /** Front pose, no beams: hover, missiles, the pauses of the lazor attack. */
     HOVER,
-
-    /** Front pose while the lazor beams are on. */
     LAZOR_BEAMS_ON,
-
-    /** Tilt pose, standing still before a fly-by starts. */
     FLY_BY_PRE_LAUNCH,
-
-    /** Tilt pose, braking at the end of a fly-in: from the boss's retro lead before the slow-down to the target. */
     FLY_IN_RETRO,
-
-    /** Side pose (fly_by, open_hatch): fly-by, fly-in cruise, bomb run. */
     SIDE_FLIGHT,
-
-    /** Phase transition, exploding in place (front pose). */
     TRANSITION_INIT,
-
-    /** Phase transition, flying up out of the room (front pose). */
     TRANSITION_FLY_UP,
-
-    /** Swoop, fly-out, the transition pause: no flames. */
     NO_FLAMES
 }
 
@@ -38,10 +22,7 @@ enum class WilyShipFlameStrip(
     val pivotCol: Int,
     val pivotRow: Int
 ) {
-    /** Points down. */
     DOWN("down", 16, 32, 7, 0),
-
-    /** Points +x (right); flipped, it points -x. */
     SIDE("side", 32, 16, 0, 7)
 }
 
@@ -131,7 +112,6 @@ class WilyShipThrusters {
                 keys.add("phase_1/thruster_${strip.key}_${tier.key}")
         }
 
-        /** The atlas region and animation key of a strip and tier, for example `phase_1/thruster_down_s`. */
         fun animKey(strip: WilyShipFlameStrip, tier: WilyShipFlameTier): String =
             ANIM_KEYS[strip.ordinal * WilyShipFlameTier.entries.size + tier.ordinal]
 
