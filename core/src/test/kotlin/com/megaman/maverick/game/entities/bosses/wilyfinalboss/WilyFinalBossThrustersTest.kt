@@ -1,15 +1,22 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.maps.objects.RectangleMapObject
+import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.Animator
 import com.maverick.game.engine.common.objects.Properties
+import com.maverick.game.engine.common.shapes.GameCircle
+import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
+import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
+import com.megaman.maverick.game.world.body.FixtureType
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.ints.shouldBeGreaterThanOrEqual
@@ -60,13 +67,21 @@ private class FlyIn(val ticks: List<ThrusterRead>, val hover: List<ThrusterRead>
     val movingRight = ticks.first().velocityX > 0f
 }
 
+/**
+ * The boss's active fixtures after a tick: each as its type and size in tiles ("SHIELD 4.0x4.0", "DAMAGEABLE r2.5"),
+ * sorted, and the head (the one damageable circle): its radius and its x offset from the body center, in tiles (NaN
+ * with no such head).
+ */
+private class FixturesRead(val boxes: List<String>, val headRadius: Float, val headOffsetX: Float)
+
 private class ThrusterRead(
     val tick: Int,
     val ship: SpriteRead,
     val left: SpriteRead,
     val right: SpriteRead,
     val velocityX: Float,
-    val velocityY: Float
+    val velocityY: Float,
+    val fixtures: FixturesRead
 ) {
     val speed: Float
         get() = kotlin.math.sqrt(velocityX * velocityX + velocityY * velocityY)
@@ -96,6 +111,24 @@ class WilyFinalBossThrustersTest : DescribeSpec({
         return SpriteRead(sprite, animator.currentKey, animator.currentAnimation?.getIndex())
     }
 
+    fun readFixtures(): FixturesRead {
+        val body = rig.boss.body
+        val out = Array<IFixture>()
+        body.getFixtures(out, FixtureType.DAMAGER, FixtureType.SHIELD, FixtureType.DAMAGEABLE, FixtureType.BODY)
+        val active = out.filter { it.isActive() }
+        val boxes = active.map { fixture ->
+            when (val shape = fixture.getShape()) {
+                is GameRectangle -> "${fixture.getType()} ${shape.getWidth() / T}x${shape.getHeight() / T}"
+                is GameCircle -> "${fixture.getType()} r${shape.getRadius() / T}"
+                else -> "${fixture.getType()} $shape"
+            }
+        }.sorted()
+        // Phase 2 and the swoop have no head circle: NaN, which fails any head check
+        val head = active.singleOrNull { it.getType() == FixtureType.DAMAGEABLE }?.getShape() as? GameCircle
+            ?: return FixturesRead(boxes, Float.NaN, Float.NaN)
+        return FixturesRead(boxes, head.getRadius() / T, (head.getX() - body.getCenter(Vector2()).x) / T)
+    }
+
     fun tickAndRead(): ThrusterRead {
         rig.tick()
         rig.boss.getComponent(SpritesComponent::class)!!.preProcess(0f)
@@ -106,7 +139,8 @@ class WilyFinalBossThrustersTest : DescribeSpec({
             readSprite(WilyFinalBoss.THRUSTER_LEFT_POD),
             readSprite(WilyFinalBoss.THRUSTER_RIGHT_POD),
             velocity.x / ConstVals.PPM,
-            velocity.y / ConstVals.PPM
+            velocity.y / ConstVals.PPM,
+            readFixtures()
         )
     }
 
@@ -135,6 +169,24 @@ class WilyFinalBossThrustersTest : DescribeSpec({
         while (start > 0 && reads[start - 1].inFlight()) start--
         val hover = reads.subList(arrival, minOf(arrival + 20, reads.size))
         if (hover.size < 20) null else FlyIn(reads.subList(start, arrival), hover)
+    }
+
+    /** Fly-by fixtures: head r 3, 2 tiles to the front; the fly-by body shield, tail and underbelly; no pod or wing. */
+    fun checkFlyByFixtures(fixtures: FixturesRead, velocityX: Float) {
+        fixtures.headRadius shouldBe (3f plusOrMinus TOL)
+        fixtures.headOffsetX shouldBe ((2f * velocityX.sign) plusOrMinus TOL)
+        fixtures.boxes.shouldContainAll("SHIELD 4.0x4.0", "DAMAGER 2.0x4.0", "DAMAGER 6.0x1.0")
+        fixtures.boxes.none { it.endsWith(" 2.0x3.0") || it.endsWith(" 3.0x1.5") } shouldBe true
+    }
+
+    /** Hover fixtures: head r 2.5 centered; a shield and a damager on each pod and each wing; no fly-by parts. */
+    fun checkHoverFixtures(fixtures: FixturesRead) {
+        fixtures.headRadius shouldBe (2.5f plusOrMinus TOL)
+        fixtures.headOffsetX shouldBe (0f plusOrMinus TOL)
+        for (box in listOf("SHIELD 2.0x3.0", "DAMAGER 2.0x3.0", "SHIELD 3.0x1.5", "DAMAGER 3.0x1.5")) {
+            withClue(box) { fixtures.boxes.count { it == box } shouldBe 2 }
+        }
+        fixtures.boxes.none { it in setOf("SHIELD 4.0x4.0", "DAMAGER 2.0x4.0", "DAMAGER 6.0x1.0") } shouldBe true
     }
 
     fun ThrusterRead.retroPod(): SpriteRead =
@@ -175,11 +227,31 @@ class WilyFinalBossThrustersTest : DescribeSpec({
         }
 
         val justBefore = ticks[slowDownStart - RETRO_LEAD_TICKS - 2]
-        withClue("just before the retro lead, tick ${justBefore.tick}") { checkCruise(justBefore) }
+        withClue("just before the retro lead, tick ${justBefore.tick}") {
+            checkCruise(justBefore)
+            checkFlyByFixtures(justBefore.fixtures, justBefore.velocityX)
+        }
         val justInside = ticks[slowDownStart - RETRO_LEAD_TICKS + 2]
+        val midSlowDown = ticks[(slowDownStart + ticks.size) / 2]
         withClue("just inside the retro lead, tick ${justInside.tick}") {
             checkRetro(justInside)
             justInside.retroPod().key shouldBe SIDE_L
+            checkHoverFixtures(justInside.fixtures)
+            withClue("the same fixtures as in the slow-down (tick ${midSlowDown.tick}) and the hover after it") {
+                justInside.fixtures.boxes shouldBe midSlowDown.fixtures.boxes
+                justInside.fixtures.boxes shouldBe flyIn.hover.last().fixtures.boxes
+            }
+        }
+
+        // A frame runs the body's pre-process (the fixtures) before the boss's update (the state, the pose), so the
+        // fixtures of a tick follow the pose drawn on the tick before; the first tick follows the hidden delay.
+        for (i in 1 until ticks.size) {
+            val read = ticks[i]
+            val drawnBefore = ticks[i - 1]
+            withClue("fly-in tick ${read.tick} ($i): fixtures follow the pose drawn on tick ${drawnBefore.tick}") {
+                if (drawnBefore.ship.key == TILT) checkHoverFixtures(read.fixtures)
+                else checkFlyByFixtures(read.fixtures, read.velocityX)
+            }
         }
 
         ticks.forEachIndexed { i, read ->
@@ -207,6 +279,7 @@ class WilyFinalBossThrustersTest : DescribeSpec({
                 read.ship.flipX shouldBe false
                 read.left.key shouldBe DOWN_S
                 read.right.key shouldBe DOWN_S
+                checkHoverFixtures(read.fixtures)
             }
         }
     }
@@ -346,7 +419,7 @@ class WilyFinalBossThrustersTest : DescribeSpec({
     }
 
     describe("fly-in retro lead") {
-        it("long fly-ins in both directions: tilt and retro L from the lead before the slow-down, then hover") {
+        it("long fly-ins in both directions: tilt, retro L and hover fixtures from the lead before the slow-down") {
             rig.dispose()
             rig = WilyFinalBossRig(editSpawnProps = ::longFlyIns)
             spawnAndLand()

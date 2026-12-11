@@ -27,8 +27,10 @@ flowchart LR
   and an anchor per pod. The anchors are art pixels of the 256 px ship frame; a flipped ship mirrors them.
 - A fly-in shows the tilt pose and the retro flame from `FLY_IN_RETRO_LEAD` (0.5 s) before its slow-down: the boss
   compares the distance to the target with the slow-down distance plus the fly-in speed times the lead, so the lead is
-  the same time at every fly-in speed (a shorter fly-in starts with the retro). The speed, the bob and the fixtures
-  follow the slow-down itself (`flyInDecelerating`), not the retro.
+  the same time at every fly-in speed (a shorter fly-in starts with the retro). One field, `flyInRetroBurn`, says that
+  the tilt is drawn: the hull key, the thruster case and the fixtures (the hover set, as in the slow-down) all read it,
+  so the hitboxes match the drawn hull (owner, 2026-12-11). The speed and the bob follow the slow-down itself
+  (`flyInDecelerating`).
 - A sprite pre-process and an animator run in no fixed order. So both call the same functions of the boss (ship
   hidden, ship flip, thruster case) on the current state; neither reads another sprite.
 

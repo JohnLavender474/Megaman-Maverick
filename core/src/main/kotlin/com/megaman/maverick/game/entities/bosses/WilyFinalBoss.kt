@@ -1113,11 +1113,15 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         val flyInTargetPositions = Matrix<Vector2>(2, 2)
         var currentFlyInCol = 0
         var currentFlyInRow = 1
+
+        /** The slow-down of a fly-in: its speed and the bob follow it. */
         var flyInDecelerating = false
 
         /**
-         * Tilt pose and retro flame of a fly-in: from [FLY_IN_RETRO_LEAD] before the slow-down to the target.
-         * Reset when FLY_IN starts: the sprites read it during FLY_IN's hidden delay, before flyInToTarget sets it.
+         * Tilt pose of a fly-in, from [FLY_IN_RETRO_LEAD] before the slow-down to the target: the one answer to "is the
+         * tilt drawn", read by the hull key, the thruster case (retro flame) and the fixtures ([hasHoverFixtures]), so
+         * the hitboxes match the drawn hull. Reset when FLY_IN starts: the sprites and the fixtures read it during
+         * FLY_IN's hidden delay, before flyInToTarget sets it.
          */
         var flyInRetroBurn = false
 
@@ -1387,7 +1391,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 } else body.forEachFixture { it.setActive(true) }
 
                 if ((state == WilyPhase1State.FLY_BY && delayBetweenStates.isFinished()) ||
-                    (state == WilyPhase1State.FLY_IN && !phase1Handler.flyInDecelerating) ||
+                    (state == WilyPhase1State.FLY_IN && !phase1Handler.flyInRetroBurn) ||
                     state == WilyPhase1State.DROP_BOMB
                 ) {
                     bodyDamager.offsetFromBodyAttachment.setZero()
@@ -1405,7 +1409,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     flyByUnderbellyDamager.setActive(false)
                 }
 
-                val hovering = isHovering(state)
+                val hovering = hasHoverFixtures(state)
 
                 if (hovering) {
                     (headDamageable.rawShape as GameCircle).setRadius(2.5f * ConstVals.PPM)
@@ -1471,19 +1475,27 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             BodyComponentCreator.amend(this@WilyFinalBoss, bodyComponent)
         }
 
-        fun isHovering(state: WilyPhase1State) = phaseTransitionHandler.active ||
-            (state == WilyPhase1State.FLY_IN && flyInDecelerating) ||
+        /**
+         * The hover fixture set (centered head, pod and wing shields and damagers, no fly-by shield, tail or underbelly):
+         * the hover states, and a fly-in from its tilt pose ([flyInRetroBurn], as the hull key).
+         */
+        fun hasHoverFixtures(state: WilyPhase1State) =
+            inHoverState(state) || (state == WilyPhase1State.FLY_IN && flyInRetroBurn)
+
+        fun lazorBeamsOn() = lazorStartPauseTimer.isFinished() && !lazorCompletionStarted
+
+        /** A fly-in bobs from its slow-down ([flyInDecelerating]), not from its tilt lead. */
+        fun bobsIn(state: WilyPhase1State) =
+            (inHoverState(state) || (state == WilyPhase1State.FLY_IN && flyInDecelerating)) &&
+                !state.equalsAny(WilyPhase1State.SWOOP, WilyPhase1State.FIRE_LAZORS)
+
+        private fun inHoverState(state: WilyPhase1State) = phaseTransitionHandler.active ||
             state.equalsAny(
                 WilyPhase1State.HOVER,
                 WilyPhase1State.SWOOP,
                 WilyPhase1State.FIRE_LAZORS,
                 WilyPhase1State.SHOOT_MISSILES,
             )
-
-        fun lazorBeamsOn() = lazorStartPauseTimer.isFinished() && !lazorCompletionStarted
-
-        fun bobsIn(state: WilyPhase1State) =
-            isHovering(state) && !state.equalsAny(WilyPhase1State.SWOOP, WilyPhase1State.FIRE_LAZORS)
 
         fun buildStateMachine() = EnumStateMachineBuilder
             .create<WilyPhase1State>()
