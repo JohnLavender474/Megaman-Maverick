@@ -80,6 +80,7 @@ import com.megaman.maverick.game.entities.contracts.IFreezableEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.damaged
 import com.megaman.maverick.game.entities.decorations.WarningSign
+import com.megaman.maverick.game.entities.decorations.WilyFlightArrow
 import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.explosions.WilySwoopEruption
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacle
@@ -1089,11 +1090,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val SWOOP_ERUPTION_STAGGER = 0.12f
         val WARNING_SIGN_KEYS = Array<String>()
             .also { keys ->
-                Position.getDiagonalPositions().forEach {
-                    keys.add("${it.name.lowercase()}_warning_sign")
-                }
-            }
-            .also { keys ->
                 for (i in GROUND_WARNING_SIGN_START_INDEX..GROUND_WARNING_SIGN_END_INDEX) keys
                     .add("ground_warning_sign_$i")
             }
@@ -1181,6 +1177,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             .addRunnable(TimeMarkedRunnable(0.15f) { firePelletVolley() })
 
         val warningSigns = OrderedMap<String, WarningSign>()
+        var flightArrow: WilyFlightArrow? = null
 
         val stateQueue = Queue<WilyPhase1State>()
         val stateTimers = orderedMapOf(
@@ -1213,6 +1210,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             leftLazor!!.spawn(props(ConstKeys.OWNER pairTo this@WilyFinalBoss, ConstKeys.GROUND pairTo lazorGrounds))
             rightLazor!!.spawn(props(ConstKeys.OWNER pairTo this@WilyFinalBoss, ConstKeys.GROUND pairTo lazorGrounds))
+
+            flightArrow = MegaEntityFactory.fetch(WilyFlightArrow::class)!!
+            flightArrow!!.spawn(props())
 
             Phase1ConstVals.WARNING_SIGN_KEYS.forEach { key ->
                 val center = spawnProps.get(key, RectangleMapObject::class)!!.rectangle.getCenter()
@@ -1792,27 +1792,31 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         fun rollChance(state: WilyPhase1State) = services.random.nextFloat(0f, 1f) <= attackChances[state]!!
 
-        private fun getGridSignKey(col: Int, row: Int) = when {
-            col == 0 && row == 0 -> "bottom_left_warning_sign"
-            col == 1 && row == 0 -> "bottom_right_warning_sign"
-            col == 0 && row == 1 -> "top_left_warning_sign"
-            else -> "top_right_warning_sign"
-        }
+        /**
+         * The x where a flight arrow meets a side of the room (column 0 is the left), 1 tile in from the wall. A fly-in
+         * arrow runs from there to the fly-in target; a fly-by from hover runs from the ship to the far side.
+         */
+        private fun arrowEdgeX(col: Int) =
+            if (col == 0) room.getX() + ConstVals.PPM else room.getMaxX() - ConstVals.PPM
 
         fun updateWarningSigns(state: WilyPhase1State) {
             warningSigns.values().forEach { it.on = false }
+            flightArrow?.hide()
 
             if (initSequence) return
 
             when (state) {
-                WilyPhase1State.FLY_IN ->
-                    warningSigns[getGridSignKey(currentFlyInCol, currentFlyInRow)]?.on = true
+                WilyPhase1State.FLY_IN -> {
+                    val target = flyInTargetPositions[currentFlyInCol, currentFlyInRow]!!
+                    flightArrow?.showLine(arrowEdgeX(currentFlyInCol), target.x, target.y, stop = true)
+                }
 
-                WilyPhase1State.FLY_BY ->
-                    if (flyByRenderOnlyOneWarning) {
-                        val destCol = if (flyByMovingRight) 1 else 0
-                        warningSigns[getGridSignKey(destCol, currentFlyByStartRow)]?.on = true
-                    } else for (col in 0..1) warningSigns[getGridSignKey(col, currentFlyByStartRow)]?.on = true
+                WilyPhase1State.FLY_BY -> {
+                    val row = flyInTargetPositions[0, currentFlyByStartRow]!!
+                    val endX = arrowEdgeX(if (flyByMovingRight) 1 else 0)
+                    val tailX = if (flyByRenderOnlyOneWarning) row.x else arrowEdgeX(if (flyByMovingRight) 0 else 1)
+                    flightArrow?.showLine(tailX, endX, row.y, stop = false)
+                }
 
                 WilyPhase1State.DROP_BOMB -> if (delayBetweenStates.isFinished()) {
                     warningSigns["bomb_left_warning_sign"]?.on = true
@@ -1822,8 +1826,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     warningSigns["ground_warning_sign_11"]?.on = true
                 }
 
-                WilyPhase1State.SWOOP ->
+                WilyPhase1State.SWOOP -> {
                     swoopExplosionIndices.forEach { i -> warningSigns["ground_warning_sign_$i"]?.on = true }
+                    if (!delayBetweenStates.isFinished() || !swoopEntryDelayTimer.isFinished())
+                        flightArrow?.showSwoop(shipDrawCenter(GameObjectPools.fetch(Vector2::class)))
+                }
 
                 else -> {}
             }
@@ -2232,6 +2239,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             warningSigns.values().forEach { it.destroy() }
             warningSigns.clear()
+            flightArrow?.destroy()
+            flightArrow = null
 
             pelletVolleyDelay.reset()
             pelletVolleyTimer.setToEnd()

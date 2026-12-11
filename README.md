@@ -224,6 +224,8 @@ comprehensive listing of the credits for the artwork used in this game.
   - Inspired by the ground explosion of the game
 - Wily Warning Sign
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Wily Flight Arrows (the fly-by, fly-in and swoop telegraphs)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by the old Wily warning sign
 - Maverick Robot (Intro Boss) - [Ansimuz](https://ansimuz.itch.io/mega-bot)
 - Inferno Dragon and its fireball

@@ -124,6 +124,7 @@ decorations.Whack: Whack
 decorations.WhiteArrowPool: WhiteArrowPool
 decorations.WhiteArrow: WhiteArrow
 decorations.WhiteBurst: WhiteBurst
+decorations.WilyFlightArrow: WilyFlightArrow
 decorations.WilyGenerator: WilyGenerator
 decorations.WilySkullHead: WilySkullHead
 decorations.WindyGrass: WindyGrass
