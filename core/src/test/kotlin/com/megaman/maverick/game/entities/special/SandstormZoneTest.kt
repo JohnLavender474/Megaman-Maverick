@@ -521,6 +521,7 @@ class SandstormZoneTest : DescribeSpec({
             services.events.addListener(recorder)
             sleepingZone(offset = GUST_START + 0.3f, rooms = "a,b")
             val drifter = drifter(10f)
+            wakeStormZones(services, stormTestRoom("other"))
 
             sendRoomEvent(services, EventType.BEGIN_ROOM_TRANS, stormTestRoom("a"))
             step(0.5f)
