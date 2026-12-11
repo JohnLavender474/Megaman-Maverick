@@ -103,7 +103,7 @@ enum class SoundAsset(
     JET_SOUND("jet.ogg", 1f),
     LASER_BEAM_SOUND("laser_beam.ogg", 1f),
     LASER_LOOP_SOUND("laser_loop.ogg", 0.4f, volume = 0.5f),
-    LAZOR_SCRAPE_LOOP_SOUND("lazor_scrape_loop.ogg", 3.22f),
+    LAZOR_SCRAPE_LOOP_SOUND("lazor_scrape_loop.ogg", 3.2f),
     PINK_BLOCK_EXPLODE_SOUND("pink_block_explode.ogg", 0.75f),
     SMB3_BUMP_SOUND("smb3_bump.ogg", 0.2f),
     SMB3_KICK_SOUND("smb3_kick.ogg", 0.2f),
