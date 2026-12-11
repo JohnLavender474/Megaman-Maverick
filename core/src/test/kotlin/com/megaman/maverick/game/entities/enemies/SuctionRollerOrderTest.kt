@@ -86,15 +86,14 @@ private class OrderScene(val rig: MetRig, surface: Direction) {
         y = 5f
     )
 
-    /** On the tick of the switch the key of the first roller may still show the walk: it reads the change next tick. */
-    fun shouldMatch(keys: Boolean = true) {
+    fun shouldMatch() {
         val a = first.local(firstRoller)
         val b = second.local(secondRoller)
         withClue("x") { b.x shouldBe (a.x plusOrMinus 0.001f) }
         withClue("y") { b.y shouldBe (a.y plusOrMinus 0.001f) }
         withClue("facing") { secondRoller.facing shouldBe firstRoller.facing }
         withClue("frame") { secondRoller.direction shouldBe firstRoller.direction }
-        if (keys) withClue("key") { secondRoller.key() shouldBe firstRoller.key() }
+        withClue("key") { secondRoller.key() shouldBe firstRoller.key() }
     }
 }
 
@@ -103,7 +102,7 @@ class SuctionRollerOrderTest : DescribeSpec({
     for (turn in listOf(false, true)) for (surface in listOf(Direction.UP, Direction.DOWN)) {
         val surfaceName = if (surface == Direction.UP) "floor" else "ceiling"
         val turnName = if (turn) "with a camera turn" else "with no camera turn"
-        it("$surfaceName, $turnName: the rollers before and after the switch match in position, facing and frame on every tick, and in key from the tick after the switch") {
+        it("$surfaceName, $turnName: the rollers before and after the switch match in position, facing, frame and key on every tick") {
             val rig = if (turn) MetRig(rotation = CameraRotation()) else MetRig()
             try {
                 val order = OrderScene(
@@ -124,8 +123,8 @@ class SuctionRollerOrderTest : DescribeSpec({
                     val switchTick = !changed && rig.gravity.direction != before
                     if (switchTick) {
                         changed = true
-                        withClue("the roller after the switch latches on the switch tick") {
-                            order.secondRoller.key() shouldBe "latch"
+                        withClue("both rollers show the latch on the switch tick") {
+                            order.firstRoller.key() shouldBe "latch"
                         }
                         if (turn) rig.rotation!!.start(
                             direction = rig.gravity.direction,
@@ -133,7 +132,7 @@ class SuctionRollerOrderTest : DescribeSpec({
                         )
                     }
                     if (order.firstRoller.key() == "latch") latched = true
-                    order.shouldMatch(keys = !switchTick)
+                    order.shouldMatch()
                 }
                 withClue("the switch turned the gravity") { changed.shouldBeTrue() }
                 withClue("the rollers latched") { latched.shouldBeTrue() }

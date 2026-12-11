@@ -600,6 +600,16 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
     private fun holdsSurface() =
         state == SurfaceState.WALK || state == SurfaceState.CLIMB || state == SurfaceState.STARE
 
+    /**
+     * A world gravity change that this roller will latch on in its next body pre-process. A roller that updates before
+     * the gravity switch in update order reads the change one tick later than one that updates after it; without this
+     * its key would show the walk for that tick.
+     */
+    private fun latchPending(): Boolean {
+        val worldGravity = services.gravity.direction
+        return holdsSurface() && worldGravity != lastWorldGravity && worldGravity != gravityDirection
+    }
+
     private fun keepsMasterRules() = body.direction == Direction.UP && gravityDirection == Direction.UP
 
     private fun syncWorldGravity(sensesOfThisStepStale: Boolean) {
@@ -1097,7 +1107,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
                 .setKeySupplier {
                     when {
                         frozen -> "frozen"
-                        state == SurfaceState.LATCH -> "latch"
+                        state == SurfaceState.LATCH || latchPending() -> "latch"
                         state == SurfaceState.STARE && stareSettled -> settledStareKey()
                         else -> "walk"
                     }
