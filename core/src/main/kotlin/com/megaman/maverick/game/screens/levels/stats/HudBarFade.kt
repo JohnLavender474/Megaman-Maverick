@@ -6,7 +6,7 @@ import kotlin.math.min
 class HudBarFade {
 
     companion object {
-        const val FADED_ALPHA = 0.35f
+        const val FADED_ALPHA = 0.1f
         const val FADE_TIME = 0.15f
     }
 
