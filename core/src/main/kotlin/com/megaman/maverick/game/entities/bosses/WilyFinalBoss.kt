@@ -1038,9 +1038,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val LAZOR_WARM_UP_RATE = 0.5f
 
         const val PELLET_VOLLEY_DUR = 0.5f
-        const val PELLET_RECOIL_NES_PX = 1
-        const val MISSILE_RECOIL_NES_PX = 2
-        const val BOMB_RECOIL_NES_PX = 1
         const val PELLET_SPEED = 10f
         val PELLET_SPREAD_1 = WilyPlasmaVolleyPattern.Spread(
             gdxArrayOf(
@@ -1954,7 +1951,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                             -1f * ConstVals.PPM + shipMotion.offsetY
                         )
                     dropBomb(position)
-                    shipMotion.kick(Phase1ConstVals.BOMB_RECOIL_NES_PX)
 
                     if (flyByMovingRight) bombDropIndex++ else bombDropIndex--
                 }
@@ -2086,7 +2082,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 )
             }
 
-            shipMotion.kick(Phase1ConstVals.PELLET_RECOIL_NES_PX)
             requestToPlaySound(SoundAsset.SOLAR_BLAZE_SOUND, false)
         }
 
@@ -2120,8 +2115,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 )
             }
 
-            val recoil = Phase1ConstVals.MISSILE_RECOIL_NES_PX
-            shipMotion.kick(if (up) -recoil else recoil)
             requestToPlaySound(SoundAsset.BLAST_2_SOUND, false)
         }
 
