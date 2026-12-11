@@ -105,7 +105,6 @@ import com.megaman.maverick.game.utils.extensions.getBoundingRectangle
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.utils.extensions.getRotatedBounds
-import com.megaman.maverick.game.utils.extensions.toGameRectangle
 import com.megaman.maverick.game.world.body.*
 import com.megaman.maverick.game.world.body.getCenter
 import kotlin.math.min
@@ -1166,6 +1165,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         var lazorWarmUpScalar = Phase1ConstVals.LAZOR_WARM_UP_START
         val lazorStartPauseTimer = Timer(Phase1ConstVals.LAZOR_START_PAUSE_TIME)
         val lazorEndPauseTimer = Timer(Phase1ConstVals.LAZOR_END_PAUSE_TIME)
+        /** Owned rectangles, not pool scratch: the pellets read them long after init. */
         private val lazorGrounds = Array<GameRectangle>()
         var leftLazor: WilyDeathPlaneLazor? = null
         var rightLazor: WilyDeathPlaneLazor? = null
@@ -1206,7 +1206,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             var groundIndex = 1
             while (spawnProps.containsKey("lazor_ground_$groundIndex")) {
                 val ground = spawnProps.get("lazor_ground_$groundIndex", RectangleMapObject::class)!!
-                lazorGrounds.add(ground.rectangle.toGameRectangle())
+                lazorGrounds.add(GameRectangle().set(ground.rectangle))
                 groundIndex++
             }
             if (lazorGrounds.isEmpty) throw IllegalStateException("$TAG: no lazor_ground_1 in the spawn props")
