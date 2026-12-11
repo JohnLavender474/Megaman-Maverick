@@ -115,6 +115,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
             "stare_down_forward",
             "stare_down"
         )
+        private val FLAT_STARE_KEYS = arrayOf("stare_up", "stare_down", "stare_blink_flat")
         private const val VISITED_NODES = 64
         private const val NO_NODE = -1
 
@@ -1033,7 +1034,7 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(services, size = Siz
         sprite.setSize(2f * ConstVals.PPM)
         val component = SpritesComponent(TAG pairTo sprite)
         component.putPreProcess(TAG) { _, _ ->
-            sprite.setFlip(facing == Facing.RIGHT, false)
+            sprite.setFlip(facing == Facing.RIGHT || animKey in FLAT_STARE_KEYS, false)
             sprite.hidden = damageBlink
 
             val position = when {
