@@ -1211,6 +1211,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 .addRunnable(TimeMarkedRunnable(0.45f) {
                     shootMissiles(currentFlyInRow == 0)
                 })
+                .addRunnable(TimeMarkedRunnable(Phase1ConstVals.SECOND_MISSILE_SALVO_TIME) {
+                    if (secondBar) shootMissiles(currentFlyInRow == 0)
+                })
         )
 
         override fun init(vararg params: Any) {
