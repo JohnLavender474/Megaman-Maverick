@@ -81,7 +81,7 @@ import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.damaged
 import com.megaman.maverick.game.entities.decorations.WarningSign
 import com.megaman.maverick.game.entities.explosions.Explosion
-import com.megaman.maverick.game.entities.explosions.GroundExplosion
+import com.megaman.maverick.game.entities.explosions.WilySwoopEruption
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacle
 import com.megaman.maverick.game.entities.hazards.WilyDeathPlaneLazor
 import com.megaman.maverick.game.entities.hazards.WilyFakeCapsule
@@ -1081,6 +1081,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val GROUND_WARNING_SIGN_END_INDEX = 11
         const val GROUND_WARNING_SIGNS_TO_BLOW = 4
         const val GROUND_WARNING_SIGNS_TO_BLOW_HARD = 5
+        const val SWOOP_ERUPTION_FIRST_DELAY = 0.5f
+        const val SWOOP_ERUPTION_STAGGER = 0.12f
         val WARNING_SIGN_KEYS = Array<String>()
             .also { keys ->
                 Position.getDiagonalPositions().forEach {
@@ -2124,26 +2126,27 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         fun loadSwoopExplosions() {
-            for (i in swoopExplosionIndices) {
-                val key = "ground_warning_sign_$i"
+            swoopExplosionIndices.sort { a, b ->
+                warningSigns.get("ground_warning_sign_$a").center.x
+                    .compareTo(warningSigns.get("ground_warning_sign_$b").center.x)
+            }
+            if (services.random.nextBoolean()) swoopExplosionIndices.reverse()
 
+            for (order in 0 until swoopExplosionIndices.size) {
+                val key = "ground_warning_sign_${swoopExplosionIndices[order]}"
                 val warningSign = warningSigns.get(key)
-
-                val bottomCenter = Vector2(warningSign.center.x, warningSign.center.y - 0.5f * ConstVals.PPM)
-
-                val delay = services.random.nextFloat(0.5f, 0.75f)
+                val groundPoint = Vector2(warningSign.center.x, warningSign.center.y - 0.5f * ConstVals.PPM)
+                val delay = Phase1ConstVals.SWOOP_ERUPTION_FIRST_DELAY + order * Phase1ConstVals.SWOOP_ERUPTION_STAGGER
 
                 MegaUtilMethods.delayRun(services, delay) {
-                    val explosion = MegaEntityFactory.fetch(GroundExplosion::class)!!
-                    explosion.spawn(
+                    val eruption = MegaEntityFactory.fetch(WilySwoopEruption::class)!!
+                    eruption.spawn(
                         props(
-                            ConstKeys.POSITION pairTo bottomCenter,
+                            ConstKeys.POSITION pairTo groundPoint,
                             ConstKeys.OWNER pairTo this@WilyFinalBoss
                         )
                     )
                 }
-
-                MegaUtilMethods.delayRun(services, delay) { requestToPlaySound(SoundAsset.ASTEROID_EXPLODE_SOUND, false) }
             }
         }
 

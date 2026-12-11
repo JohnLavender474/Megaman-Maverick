@@ -37,8 +37,11 @@ import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.utils.OwnedArray
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
-import com.megaman.maverick.game.world.body.getCenter
 
+/**
+ * Each art column of the beam ends on the ground under it; neighbouring columns with the same foot form one strip,
+ * with its own segments, impact blast and damager. Columns past [MAX_STRIPS] strips join the last strip.
+ */
 class WilyDeathPlaneLazor(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity,
     IHazard, IDamagerEntity, IOwnable<WilyFinalBoss>, IActivatable {
 
@@ -50,29 +53,42 @@ class WilyDeathPlaneLazor(services: MegaServices) : MegaGameEntity(services), IB
         private const val BEAM_FRAME_ART_WIDTH = 32
         private const val BEAM_FRAME_ART_HEIGHT = 16
         private const val BEAM_FRAME_DUR = 0.05f
+        private const val BEAM_FIRST_COLUMN = 8
+        private const val BEAM_LAST_COLUMN = 23
 
         private const val IMPACT_FRAME_ART_WIDTH = 64
         private const val IMPACT_FRAME_ART_HEIGHT = 32
+        private const val IMPACT_BEAM_COLUMN_OFFSET = (IMPACT_FRAME_ART_WIDTH - BEAM_FRAME_ART_WIDTH) / 2
 
-        private const val DAMAGER_WIDTH = 1f
+        private const val MAX_STRIPS = 3
         private const val MAX_LENGTH = 12f
 
         private val beamFrames = Array<TextureRegion>()
+
         /** Frame i holds the beam column of beam frame i, so the impact plays on the beam's frame index. */
         private val impactFrames = Array<TextureRegion>()
+    }
+
+    private class Strip {
+        var firstColumn = 0
+        var lastColumn = 0
+        var footY = 0f
+        var hitsGround = false
     }
 
     override var owner: WilyFinalBoss? = null
     override var on = false
 
     private val grounds = OwnedArray { GameRectangle() }
+    private val strips = OwnedArray { Strip() }
 
     private var beamFrame = 0
     private val beamFrameTimer = Timer(BEAM_FRAME_DUR)
 
-    private var hitsGround = false
+    private var beamCenterX = 0f
+    private var beamTopY = 0f
 
-    private lateinit var damager: Fixture
+    private val damagers = Array<Fixture>()
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -101,10 +117,11 @@ class WilyDeathPlaneLazor(services: MegaServices) : MegaGameEntity(services), IB
         val groundRects = spawnProps.get(ConstKeys.GROUND) as Array<*>
         for (i in 0 until groundRects.size) grounds.add().set(groundRects[i] as GameRectangle)
 
+        strips.clear()
+
         beamFrame = 0
         beamFrameTimer.reset()
 
-        hitsGround = false
         on = false
     }
 
@@ -114,23 +131,61 @@ class WilyDeathPlaneLazor(services: MegaServices) : MegaGameEntity(services), IB
         owner = null
     }
 
-    /**
-     * Puts the beam's top at ([x], [topY]) and its foot on the top of the highest ground below that holds [x];
-     * with no ground there, the beam is [MAX_LENGTH] tiles long.
-     */
+    /** Puts the beam's top center at ([x], [topY]) and ends each art column on the ground under it. */
     fun aim(x: Float, topY: Float) {
-        var footY = topY - MAX_LENGTH * ConstVals.PPM
-        hitsGround = false
+        beamCenterX = x
+        beamTopY = topY
+
+        val noGroundFootY = topY - MAX_LENGTH * ConstVals.PPM
+        strips.clear()
+        var lowestFootY = topY
+        for (column in BEAM_FIRST_COLUMN..BEAM_LAST_COLUMN) {
+            val footY = footYUnder(columnCenterX(column), topY, noGroundFootY)
+            lowestFootY = minOf(lowestFootY, footY)
+
+            if (!strips.isEmpty) {
+                val last = strips[strips.size - 1]
+                if (last.footY == footY || strips.size == MAX_STRIPS) {
+                    last.lastColumn = column
+                    last.footY = maxOf(last.footY, footY)
+                    continue
+                }
+            }
+
+            val strip = strips.add()
+            strip.firstColumn = column
+            strip.lastColumn = column
+            strip.footY = footY
+            strip.hitsGround = footY > noGroundFootY
+        }
+
+        body.setSize(BEAM_FRAME_ART_WIDTH * ART_PX.toFloat(), topY - lowestFootY)
+        body.setTopCenterToPoint(x, topY)
+
+        for (i in 0 until strips.size) {
+            val strip = strips[i]
+            (damagers[i].rawShape as GameRectangle).set(
+                columnLeftX(strip.firstColumn),
+                strip.footY,
+                (strip.lastColumn - strip.firstColumn + 1) * ART_PX.toFloat(),
+                topY - strip.footY
+            )
+        }
+    }
+
+    private fun footYUnder(x: Float, topY: Float, noGroundFootY: Float): Float {
+        var footY = noGroundFootY
         grounds.forEach { ground ->
             val groundTop = ground.getMaxY()
             if (x < ground.getX() || x > ground.getMaxX() || groundTop > topY || groundTop <= footY) return@forEach
             footY = groundTop
-            hitsGround = true
         }
-        body.setSize(DAMAGER_WIDTH * ConstVals.PPM, topY - footY)
-        body.setTopCenterToPoint(x, topY)
-        (damager.rawShape as GameRectangle).setSize(body.getWidth(), body.getHeight())
+        return footY
     }
+
+    private fun columnLeftX(column: Int) = beamCenterX + (column - BEAM_FRAME_ART_WIDTH / 2) * ART_PX.toFloat()
+
+    private fun columnCenterX(column: Int) = columnLeftX(column) + ART_PX / 2f
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
         beamFrameTimer.update(delta)
@@ -142,15 +197,20 @@ class WilyDeathPlaneLazor(services: MegaServices) : MegaGameEntity(services), IB
 
     private fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)
-        body.setSize(DAMAGER_WIDTH * ConstVals.PPM, MAX_LENGTH * ConstVals.PPM)
-
-        damager = Fixture(body, FixtureType.DAMAGER, GameRectangle(body))
-        body.addFixture(damager)
-
-        body.preProcess.put(ConstKeys.DEFAULT) { damager.setActive(on) }
+        body.setSize(BEAM_FRAME_ART_WIDTH * ART_PX.toFloat(), MAX_LENGTH * ConstVals.PPM)
 
         val debugShapes = Array<() -> IDrawableShape?>()
-        debugShapes.add { if (on) damager else null }
+        for (i in 0 until MAX_STRIPS) {
+            val damager = Fixture(body, FixtureType.DAMAGER, GameRectangle(), attachedToBody = false)
+            body.addFixture(damager)
+            damagers.add(damager)
+            debugShapes.add { if (damager.isActive()) damager else null }
+        }
+
+        body.preProcess.put(ConstKeys.DEFAULT) {
+            for (i in 0 until MAX_STRIPS) damagers[i].setActive(on && i < strips.size)
+        }
+
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 
         return BodyComponentCreator.create(this, body)
@@ -162,41 +222,58 @@ class WilyDeathPlaneLazor(services: MegaServices) : MegaGameEntity(services), IB
 
         val segmentHeight = BEAM_FRAME_ART_HEIGHT * ART_PX.toFloat()
         val segments = MathUtils.ceil(MAX_LENGTH * ConstVals.PPM / segmentHeight)
-        for (i in 0 until segments) {
-            val sprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 4))
-            val region = TextureRegion()
-            sprites.put(i, sprite)
-
-            preProcessFuncs.put(i) { _, _ ->
-                val bottom = body.getY() + i * segmentHeight
-                val visibleArtRows = ((body.getMaxY() - bottom) / ART_PX).toInt().coerceAtMost(BEAM_FRAME_ART_HEIGHT)
-                sprite.hidden = !on || visibleArtRows <= 0
-                if (sprite.hidden) return@put
-
-                val frame = beamFrames[beamFrame]
-                region.setRegion(
-                    frame,
-                    0,
-                    BEAM_FRAME_ART_HEIGHT - visibleArtRows,
-                    BEAM_FRAME_ART_WIDTH,
-                    visibleArtRows
-                )
-                sprite.setRegion(region)
-                sprite.setSize(BEAM_FRAME_ART_WIDTH * ART_PX.toFloat(), visibleArtRows * ART_PX.toFloat())
-                sprite.setPosition(body.getCenter().x - sprite.width / 2f, bottom)
+        for (s in 0 until MAX_STRIPS) {
+            for (i in 0 until segments) {
+                val sprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 4))
+                val region = TextureRegion()
+                val key = "beam_${s}_$i"
+                sprites.put(key, sprite)
+                preProcessFuncs.put(key) { _, _ -> placeSegment(sprite, region, s, i, segmentHeight) }
             }
-        }
 
-        val impact = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 5))
-        impact.setSize(IMPACT_FRAME_ART_WIDTH * ART_PX.toFloat(), IMPACT_FRAME_ART_HEIGHT * ART_PX.toFloat())
-        sprites.put("impact", impact)
-        preProcessFuncs.put("impact") { _, _ ->
-            impact.hidden = !on || !hitsGround
-            impact.setRegion(impactFrames[beamFrame])
-            impact.setPosition(body.getCenter().x - impact.width / 2f, body.getY())
+            val impact = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 5))
+            val impactRegion = TextureRegion()
+            val key = "impact_$s"
+            sprites.put(key, impact)
+            preProcessFuncs.put(key) { _, _ -> placeImpact(impact, impactRegion, s) }
         }
 
         return SpritesComponent(sprites = sprites, preProcessFuncs = preProcessFuncs)
+    }
+
+    private fun placeSegment(sprite: GameSprite, region: TextureRegion, stripIndex: Int, index: Int, height: Float) {
+        sprite.hidden = !on || stripIndex >= strips.size
+        if (sprite.hidden) return
+
+        val strip = strips[stripIndex]
+        val bottom = strip.footY + index * height
+        val visibleRows = ((beamTopY - bottom) / ART_PX).toInt().coerceAtMost(BEAM_FRAME_ART_HEIGHT)
+        sprite.hidden = visibleRows <= 0
+        if (sprite.hidden) return
+
+        val columns = strip.lastColumn - strip.firstColumn + 1
+        region.setRegion(
+            beamFrames[beamFrame], strip.firstColumn, BEAM_FRAME_ART_HEIGHT - visibleRows, columns, visibleRows
+        )
+        sprite.setRegion(region)
+        sprite.setSize(columns * ART_PX.toFloat(), visibleRows * ART_PX.toFloat())
+        sprite.setPosition(columnLeftX(strip.firstColumn), bottom)
+    }
+
+    private fun placeImpact(sprite: GameSprite, region: TextureRegion, stripIndex: Int) {
+        sprite.hidden = !on || stripIndex >= strips.size || !strips[stripIndex].hitsGround
+        if (sprite.hidden) return
+
+        val strip = strips[stripIndex]
+        val firstColumn = if (stripIndex == 0) 0 else strip.firstColumn + IMPACT_BEAM_COLUMN_OFFSET
+        val lastColumn =
+            if (stripIndex == strips.size - 1) IMPACT_FRAME_ART_WIDTH - 1
+            else strip.lastColumn + IMPACT_BEAM_COLUMN_OFFSET
+        val columns = lastColumn - firstColumn + 1
+        region.setRegion(impactFrames[beamFrame], firstColumn, 0, columns, IMPACT_FRAME_ART_HEIGHT)
+        sprite.setRegion(region)
+        sprite.setSize(columns * ART_PX.toFloat(), IMPACT_FRAME_ART_HEIGHT * ART_PX.toFloat())
+        sprite.setPosition(beamCenterX + (firstColumn - IMPACT_FRAME_ART_WIDTH / 2) * ART_PX.toFloat(), strip.footY)
     }
 
     override fun getType() = EntityType.HAZARD

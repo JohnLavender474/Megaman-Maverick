@@ -279,6 +279,7 @@ explosions.StarExplosion: StarExplosion
 explosions.ToxicGoopSplash: ToxicGoopSplash
 explosions.TubeBeamExplosion: TubeBeamExplosion
 explosions.WilyBombBlast: WilyBombBlast
+explosions.WilySwoopEruption: WilySwoopEruption
 hazards.AcidGoop: AcidGoop
 hazards.AcidGoopSupplier: AcidGoopSupplier
 hazards.AsteroidsSpawner: AsteroidsSpawner
