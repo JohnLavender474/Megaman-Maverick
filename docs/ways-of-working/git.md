@@ -37,6 +37,18 @@ Read this file before you commit, start or merge a branch, run Gradle or stop a 
   folder is your worktree, and act on those PIDs. Never use `pkill -f <name>`, and never take `pgrep ... | head -1`
   as yours. (A `pkill -f` on 2026-11-11 stopped the test JVMs of other sessions.) A `pgrep -f` pattern also matches
   the shell whose command line holds it. A Gradle daemon's folder is `~/.gradle/daemon/<version>`, not the worktree.
+- **CI runs the test suite of a pushed branch** (owner, 2026-12-05, branch `078i`). On a branch with a pull
+  request, commit, push, and wait for CI with `utils/github_board/run.sh ci-wait <sha>` in the background. Do not run
+  the full suite (`engine:test`, `core:test`) locally as well: CI runs it on each push. Run tests locally only when a
+  result is needed before the push, and then only the target specs (see the next rule). A result is needed:
+  - for a mutation check;
+  - when the commit writes or changes a test, or fixes a failing CI check (owner, 2026-12-08, `078n`: a test fix was
+    pushed with no local run). Run the specs that the commit touches, or the spec that failed in CI, and see them
+    pass before the push. CI then runs the rest of the suite.
+
+  When a push starts a new CI run, stop any local run of an older commit: its result no longer counts. The full
+  automated checks before a merge or after a play-test round (`tickets.md`, `gameplay.md`) are the CI run of the last
+  push.
 - **Mutation checks: few, batched runs** (owner, 2026-11-16). A mutation check shows that a new test fails when its
   rule breaks. Each run recompiles `core`, so the cost is the number of Gradle runs, not the number of tests:
   - Scope: one mutation per rule (or per group of asserts on one rule), only for new or changed rules. Rules that a
@@ -76,7 +88,8 @@ Merges are in `tickets.md` ("Merge").
     ship, or branches that only make sense together).
 - **Small out-of-scope changes.** A very small quality-of-life change that is out of scope (for example a run
   script option or a docs line) may go into the current branch with no new approval. It must not change gameplay.
-  Name it in the pull request ("Fix"). Anything larger, or anything that changes gameplay, is a new ticket.
+  Name it in the pull request ("Fix"). Anything larger, or anything that changes gameplay, needs a new ticket:
+  propose it to the owner (`tickets.md`, "Ask before you create a ticket").
 - **Parallel branches.** Before a branch starts and before it merges, look at the other active branches (the tickets
   with `status:active`, `status:review` or `status:tentative`; their worktrees or pull requests). Look for overlap,
   for example two branches that change the same classes or plan the same feature. Tell the owner of each overlap.
@@ -85,7 +98,7 @@ Merges are in `tickets.md` ("Merge").
   merged). It must not change gameplay or belong to an active branch. It is one commit whose message says that it is
   a direct change to `master`, what it changes and why it did not go through a branch. It passes the build and the
   tests before the commit. A change to code comments only needs no build and no tests (owner, 2026-11-23). Anything
-  larger is a ticket and a branch.
+  larger needs a ticket and a branch, which the owner approves (`tickets.md`).
 
 ## Parent branches
 

@@ -1,0 +1,651 @@
+package com.megaman.maverick.game.entities.special
+
+import com.badlogic.gdx.graphics.g2d.Batch
+import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.maps.objects.RectangleMapObject
+import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.ObjectSet
+import com.maverick.game.engine.common.GameLogger
+import com.maverick.game.engine.common.enums.Facing
+import com.maverick.game.engine.common.extensions.getTextureRegion
+import com.maverick.game.engine.common.extensions.objectSetOf
+import com.maverick.game.engine.common.objects.Properties
+import com.maverick.game.engine.common.objects.pairTo
+import com.maverick.game.engine.common.objects.props
+import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.drawables.pixels.PixelBuffer
+import com.maverick.game.engine.drawables.sorting.DrawingPriority
+import com.maverick.game.engine.drawables.sorting.DrawingSection
+import com.maverick.game.engine.drawables.sprites.GameSprite
+import com.maverick.game.engine.drawables.sprites.SpritesComponent
+import com.maverick.game.engine.drawables.sprites.splitAndFlatten
+import com.maverick.game.engine.entities.body
+import com.maverick.game.engine.entities.contracts.IBodyEntity
+import com.maverick.game.engine.events.Event
+import com.maverick.game.engine.events.IEventListener
+import com.maverick.game.engine.players.forEach
+import com.maverick.game.engine.updatables.UpdatablesComponent
+import com.maverick.game.engine.world.body.Body
+import com.maverick.game.engine.world.body.BodyComponent
+import com.maverick.game.engine.world.body.BodyType
+import com.maverick.game.engine.world.body.Fixture
+import com.maverick.game.engine.world.body.IBody
+import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.ConstVals
+import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.SoundAsset
+import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.entities.EntityType
+import com.megaman.maverick.game.entities.MegaGameEntities
+import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.enemies.Met
+import com.megaman.maverick.game.entities.state.mapObjectId
+import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.screens.levels.spawns.SpawnType
+import com.megaman.maverick.game.state.Performance
+import com.megaman.maverick.game.utils.GameObjectPools
+import com.megaman.maverick.game.utils.VelocityAlteration
+import com.megaman.maverick.game.utils.VelocityAlterationType
+import com.megaman.maverick.game.weather.STORM_PUSH_SPEED
+import com.megaman.maverick.game.weather.ShelterField
+import com.megaman.maverick.game.weather.StormActorCaps
+import com.megaman.maverick.game.weather.StormColumns
+import com.megaman.maverick.game.weather.StormCycle
+import com.megaman.maverick.game.weather.StormLayerFill
+import com.megaman.maverick.game.weather.StormLookTime
+import com.megaman.maverick.game.weather.StormPhase
+import com.megaman.maverick.game.weather.StormRoomMap
+import com.megaman.maverick.game.weather.StormSkyStep
+import com.megaman.maverick.game.world.body.BodyComponentCreator
+import com.megaman.maverick.game.world.body.FixtureType
+import com.megaman.maverick.game.world.body.Receivers
+import com.megaman.maverick.game.world.body.getBody
+import com.megaman.maverick.game.world.body.getCenter
+import com.megaman.maverick.game.world.body.setReceiver
+import com.megaman.maverick.game.world.push.PushKind
+import com.megaman.maverick.game.world.push.setPushKind
+import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.min
+
+/**
+ * A storm over the rooms that its map object lists in `room`: one object for an area, spawned with
+ * `spawn_type=spawn_now`, so that the storm lives through the transitions between its rooms (as [DarknessV2]).
+ * Outside its rooms it is dormant: calm, nothing drawn, no sound. It wakes in one of its rooms at the end of a
+ * transition or at player ready, at the start of its cycle, and goes dormant at the begin of a transition to a room
+ * that it does not list. A level reset (the end of a death) makes it dormant. From its spawn and from a level reset
+ * until player ready it stays dormant: the respawn sets the room with no transition while the player beams in, and an
+ * awake storm would push the body that waits on the ground (also a storm whose `phase` offset starts in a gust).
+ *
+ * A room object can set `storm_gust` (float, seconds) to override the gust length in that room. The zone reads it at
+ * the start of each storm (the telegraph), so a storm that blows through a transition keeps the length it started
+ * with.
+ */
+class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEntity, IEventListener {
+
+    companion object {
+        const val TAG = "SandstormZone"
+        const val ROOM_GUST_KEY = "storm_gust"
+        private const val CALM_DURATION = 3f
+        private const val TELEGRAPH_DURATION = 1.5f
+        private const val GUST_DURATION = 2.5f
+        private const val RAMP_DURATION = 0.3f
+        private const val TELEGRAPH_PUSH_SCALE = 0.5f
+        private const val HIT_SHAKE_DURATION = 0.4f
+        private const val HIT_SHAKE_INTERVAL = 0.04f
+        private const val HIT_SHAKE_X = 2f * StormRoomMap.GAME_PX_PER_NES_PX / ConstVals.PPM
+        private const val HIT_SHAKE_Y = 1f * StormRoomMap.GAME_PX_PER_NES_PX / ConstVals.PPM
+        private const val MAX_DUST_CAPPED_ACTORS = 16
+        private const val PLAYER_DUST_INNER = 14f
+        private const val PLAYER_DUST_OUTER = 30f
+        private const val PLAYER_DUST_CAP = 0.25f
+        private const val MET_DUST_INNER = 13f
+        private const val MET_DUST_OUTER = 26f
+        private const val MET_DUST_CAP = 0.10f
+        private const val FULL_PUSH_ABOVE_EXPOSED = 0.75f
+        private const val PARTIAL_SHELTER_SCALE = 0.5f
+        private const val FULL_PUSH_MIN_RATIO = 0.99f
+        private const val MAX_DUST_FREE_COLUMNS = 8
+        private const val CHIP_FRAMES = 4
+        private const val TUMBLEWEED_FRAMES = 2
+        private const val PUFF_FRAMES = 4
+        private const val CHIPS_REGION = "Debris/Chips"
+        private const val TUMBLEWEED_REGION = "Debris/Tumbleweed"
+        private const val PUFF_REGION = "Debris/DustPuff"
+        val VEIL_PRIORITY = DrawingPriority(DrawingSection.BACKGROUND, -10)
+        val BACK_STRIPS_PRIORITY = DrawingPriority(DrawingSection.PLAYGROUND, -21)
+        val SHINE_PRIORITY = DrawingPriority(DrawingSection.PLAYGROUND, -20)
+        val FRONT_STRIPS_PRIORITY = DrawingPriority(DrawingSection.FOREGROUND, 20)
+        val DEBRIS_PRIORITY = DrawingPriority(DrawingSection.FOREGROUND, 25)
+        val FRONT_PRIORITY = DrawingPriority(DrawingSection.FOREGROUND, 30)
+        private val chipFrames = Array<TextureRegion>()
+        private val tumbleweedFrames = Array<TextureRegion>()
+        private val puffFrames = Array<TextureRegion>()
+
+        fun containing(point: Vector2): SandstormZone? {
+            val zones = MegaGameEntities.getOfTag(TAG).orderedItems()
+            for (i in 0 until zones.size) {
+                val zone = zones[i] as SandstormZone
+                if (zone.contains(point)) return zone
+            }
+            return null
+        }
+
+        fun pushVelocityXInAnyZone(actorBounds: GameRectangle): Float {
+            val zone = containing(actorBounds.getCenter(GameObjectPools.fetch(Vector2::class))) ?: return 0f
+            return zone.pushVelocityXAt(actorBounds)
+        }
+
+        fun isFullPush(actorBounds: GameRectangle, pushVelocityX: Float, pushScale: Float): Boolean {
+            val zone = containing(actorBounds.getCenter(GameObjectPools.fetch(Vector2::class))) ?: return false
+            val fullPushX = abs(zone.windVelocityX) * pushScale
+            return fullPushX > 0f && abs(pushVelocityX) >= fullPushX * FULL_PUSH_MIN_RATIO
+        }
+    }
+
+    private enum class StormLayer { VEIL, BACK_STRIPS, SHINE, FRONT_STRIPS, FRONT, DEBRIS }
+
+    private inner class StormLayerSprite(priority: DrawingPriority, private val layer: StormLayer) :
+        GameSprite(priority, hidden = true) {
+
+        override fun draw(drawer: Batch) {
+            if (layer == StormLayer.VEIL) refreshLayers()
+            if (hidden) return
+            if (layer == StormLayer.DEBRIS) {
+                debris.draw(drawer)
+                return
+            }
+
+            services.gameCamera.toGameRectangle(drawView)
+            val scaleX = drawView.getWidth() / StormLayerFill.WIDTH
+            val scaleY = drawView.getHeight() / StormLayerFill.HEIGHT
+            when (layer) {
+                StormLayer.VEIL -> drawBuffer(drawer, services.stormLayers.veil, 0, 0, scaleX, scaleY)
+                StormLayer.SHINE -> drawBuffer(
+                    drawer, services.stormLayers.shine, StormLayerFill.SHINE_X, StormLayerFill.SHINE_Y, scaleX, scaleY
+                )
+                StormLayer.FRONT -> drawBuffer(drawer, services.stormLayers.front, 0, 0, scaleX, scaleY)
+                StormLayer.BACK_STRIPS -> drawBuffer(drawer, services.stormLayers.backStrips, 0, 0, scaleX, scaleY)
+                StormLayer.FRONT_STRIPS -> drawBuffer(drawer, services.stormLayers.frontStrips, 0, 0, scaleX, scaleY)
+                StormLayer.DEBRIS -> Unit
+            }
+        }
+
+        private fun drawBuffer(drawer: Batch, buffer: PixelBuffer, x: Int, y: Int, scaleX: Float, scaleY: Float) {
+            val width = buffer.width * scaleX
+            val height = buffer.height * scaleY
+            val left = drawView.getX() + x * scaleX
+            drawer.draw(buffer.region, left, drawView.getMaxY() - y * scaleY - height, width, height)
+        }
+    }
+
+    override val eventKeyMask = objectSetOf<Any>(
+        EventType.LEVEL_RESET,
+        EventType.PLAYER_READY,
+        EventType.BEGIN_ROOM_TRANS,
+        EventType.SET_TO_ROOM_NO_TRANS,
+        EventType.END_ROOM_TRANS
+    )
+
+    private val bounds = GameRectangle()
+    private val rooms = ObjectSet<String>()
+    private var stormOn = false
+    private var playerReady = false
+    private var calm = 0f
+    private var telegraph = 0f
+    private var gust = 0f
+    private var offset = 0f
+    private val cycle = StormCycle()
+    val shelterField = ShelterField()
+    val phase: StormPhase
+        get() = cycle.phase
+    val windVelocityX: Float
+        get() = wind.value * push
+    val timeInPhase: Float
+        get() = cycle.timeInPhase
+    val skyStep: StormSkyStep
+        get() = lookTime.skyStep
+    val inGustTail: Boolean
+        get() = cycle.phase == StormPhase.CALM && lookTime.visible
+    val stormVisible: Boolean
+        get() = lookTime.visible
+
+    private var wind = Facing.LEFT
+    private var push = 0f
+    private val pushAlteration = VelocityAlteration(
+        actionX = VelocityAlterationType.TRANSLATE,
+        actionY = VelocityAlterationType.TRANSLATE
+    )
+    private lateinit var pushFixture: Fixture
+
+    private val bodyBounds = GameRectangle()
+    private val bodyCenter = Vector2()
+
+    private val onPhaseChange: (StormPhase) -> Unit = { phase ->
+        if (phase == StormPhase.TELEGRAPH) cycle.setGust(gustOfCurrentRoom())
+        submitPhaseEvent(phase)
+        if (phase == StormPhase.TELEGRAPH) {
+            if (anyPlayerInZone()) {
+                services.audio.playSound(SoundAsset.STORM_TELEGRAPH_SOUND, false)
+                soundsPlaying = true
+            }
+        } else if (phase == StormPhase.GUST) {
+            submitHitShake()
+            debris.startGust(cycle.gust)
+            if (anyPlayerInZone()) {
+                services.audio.playSound(SoundAsset.STORM_GUST_HIT_SOUND, false)
+                playLoop()
+            }
+        } else {
+            debris.endGust()
+            stopStormSounds()
+        }
+    }
+
+    private val lookTime = StormLookTime()
+    private val roomMap = StormRoomMap()
+    private val actorCaps = StormActorCaps(MAX_DUST_CAPPED_ACTORS)
+    private val dustFreeColumns = StormColumns(MAX_DUST_FREE_COLUMNS)
+    private val debrisView = GameRectangle()
+    private lateinit var debris: SandstormDebris
+    private val fillView = GameRectangle()
+    private val tailView = GameRectangle()
+    private val drawView = GameRectangle()
+    private var fillDue = false
+    private var soundsPlaying = false
+    private var loopPlaying = false
+    private var skipFillThisFrame = false
+
+    private lateinit var veilSprite: StormLayerSprite
+    private lateinit var shineSprite: StormLayerSprite
+    private lateinit var frontSprite: StormLayerSprite
+    private lateinit var backStripsSprite: StormLayerSprite
+    private lateinit var frontStripsSprite: StormLayerSprite
+    private lateinit var debrisSprite: StormLayerSprite
+
+    override fun init(vararg params: Any) {
+        GameLogger.debug(TAG, "init()")
+        if (chipFrames.isEmpty) {
+            val atlas = TextureAsset.SANDSTORM.source
+            services.assets.getTextureRegion(atlas, CHIPS_REGION).splitAndFlatten(1, CHIP_FRAMES, chipFrames)
+            services.assets.getTextureRegion(atlas, TUMBLEWEED_REGION)
+                .splitAndFlatten(1, TUMBLEWEED_FRAMES, tumbleweedFrames)
+            services.assets.getTextureRegion(atlas, PUFF_REGION).splitAndFlatten(1, PUFF_FRAMES, puffFrames)
+        }
+        super.init()
+        debris = SandstormDebris(services.random, chipFrames, tumbleweedFrames, puffFrames)
+        addComponent(defineBodyComponent())
+        addComponent(defineUpdatablesComponent())
+        addComponent(defineSpritesComponent())
+    }
+
+    override fun onSpawn(spawnProps: Properties) {
+        GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
+        super.onSpawn(spawnProps)
+
+        val spawnType = spawnProps.get(ConstKeys.SPAWN_TYPE, String::class)
+        if (spawnType != SpawnType.SPAWN_NOW) throw IllegalArgumentException(
+            "$TAG (id=$mapObjectId) has ${ConstKeys.SPAWN_TYPE}=$spawnType. Set it to ${SpawnType.SPAWN_NOW}: the " +
+                "zone lives through the level and wakes in the rooms of its ${ConstKeys.ROOM} property."
+        )
+        val roomNames = spawnProps.get(ConstKeys.ROOM, String::class) ?: throw IllegalArgumentException(
+            "$TAG (id=$mapObjectId) has no ${ConstKeys.ROOM}. List the rooms of the storm, separated by commas."
+        )
+        rooms.clear()
+        roomNames.split(",").forEach { room -> if (room.isNotBlank()) rooms.add(room.trim()) }
+
+        bounds.set(spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!)
+        body.set(bounds)
+        (pushFixture.rawShape as GameRectangle).set(bounds)
+        wind = when (val direction = spawnProps.getOrDefault(ConstKeys.DIRECTION, ConstKeys.LEFT, String::class)) {
+            ConstKeys.LEFT -> Facing.LEFT
+            ConstKeys.RIGHT -> Facing.RIGHT
+            else -> throw IllegalArgumentException(
+                "$TAG (id=$mapObjectId) has ${ConstKeys.DIRECTION}=$direction. " +
+                    "Set it to ${ConstKeys.LEFT} or ${ConstKeys.RIGHT}, or remove it for ${ConstKeys.LEFT}."
+            )
+        }
+        push = spawnProps.getOrDefault(ConstKeys.PUSH, STORM_PUSH_SPEED, Float::class) * ConstVals.PPM
+        calm = spawnProps.getOrDefault(ConstKeys.CALM, CALM_DURATION, Float::class)
+        if (calm < StormLookTime.TAIL_DURATION) throw IllegalArgumentException(
+            "$TAG (id=$mapObjectId) has ${ConstKeys.CALM}=$calm. Set it to ${StormLookTime.TAIL_DURATION} or more, " +
+                "so that the dust of a gust clears before the next telegraph."
+        )
+        telegraph = spawnProps.getOrDefault(ConstKeys.TELEGRAPH, TELEGRAPH_DURATION, Float::class)
+        gust = spawnProps.getOrDefault(ConstKeys.GUST, GUST_DURATION, Float::class)
+        offset = spawnProps.getOrDefault(ConstKeys.PHASE, 0f, Float::class)
+        cycle.reset(calm = calm, telegraph = telegraph, gust = gust, offset = 0f)
+        shelterField.load(services.levelState.tiledMapLoadResult!!.map, bounds, wind)
+        roomMap.build(shelterField, bounds, wind)
+        soundsPlaying = false
+        loopPlaying = false
+        stormOn = false
+        playerReady = false
+        clearLook()
+
+        services.events.addListener(this)
+    }
+
+    override fun onDestroy() {
+        GameLogger.debug(TAG, "onDestroy()")
+        super.onDestroy()
+        services.events.removeListener(this)
+        stopStormSounds()
+        stormOn = false
+    }
+
+    override fun onEvent(event: Event) {
+        when (event.key) {
+            EventType.LEVEL_RESET -> {
+                playerReady = false
+                if (stormOn) goDormant()
+            }
+
+            EventType.PLAYER_READY -> {
+                playerReady = true
+                val room = services.levelState.currentRoom?.name
+                if (room != null && rooms.contains(room)) wake() else if (stormOn) goDormant()
+            }
+
+            EventType.BEGIN_ROOM_TRANS -> {
+                val newRoom = event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)?.name
+                if (stormOn && (newRoom == null || !rooms.contains(newRoom))) goDormant()
+            }
+
+            EventType.SET_TO_ROOM_NO_TRANS -> {
+                val newRoom = event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)?.name
+                val inRooms = newRoom != null && rooms.contains(newRoom)
+                if (inRooms && !stormOn && playerReady) wake() else if (!inRooms && stormOn) goDormant()
+            }
+
+            EventType.END_ROOM_TRANS -> {
+                val newRoom = event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)?.name
+                if (!stormOn && playerReady && newRoom != null && rooms.contains(newRoom)) wake()
+            }
+        }
+    }
+
+    private fun wake() {
+        GameLogger.debug(TAG, "wake(): id=$mapObjectId, room=${services.levelState.currentRoom?.name}")
+        stormOn = true
+        cycle.reset(calm = calm, telegraph = telegraph, gust = gustOfCurrentRoom(), offset = offset)
+        clearLook()
+        stopStormSounds()
+        submitPhaseEvent(cycle.phase)
+    }
+
+    private fun goDormant() {
+        GameLogger.debug(TAG, "goDormant(): id=$mapObjectId")
+        stormOn = false
+        val wasCalm = cycle.phase == StormPhase.CALM
+        cycle.reset(calm = calm, telegraph = telegraph, gust = gust, offset = 0f)
+        clearLook()
+        stopStormSounds()
+        if (!wasCalm) submitPhaseEvent(cycle.phase)
+    }
+
+    private fun clearLook() {
+        lookTime.reset()
+        debris.reset(roomMap, bounds, wind)
+        fillDue = false
+        skipFillThisFrame = false
+        hideLayers()
+    }
+
+    private fun gustOfCurrentRoom(): Float {
+        val room = services.levelState.currentRoom ?: return gust
+        val value = room.properties.get(ROOM_GUST_KEY) ?: return gust
+        if (value !is Float) throw IllegalArgumentException(
+            "Room ${room.name} has $ROOM_GUST_KEY=$value. Make it a float property: the gust length in seconds."
+        )
+        return value
+    }
+
+    fun contains(point: Vector2) = bounds.contains(point)
+
+    fun isTailPast(worldX: Float): Boolean {
+        if (!inGustTail) return false
+        services.gameCamera.toGameRectangle(tailView)
+        val viewX = (worldX - tailView.getX()) / StormRoomMap.GAME_PX_PER_NES_PX
+        val formulaX = if (wind == Facing.RIGHT) StormLayerFill.WIDTH - viewX else viewX
+        return formulaX >= StormLayerFill.veilTailAt(lookTime.tailTime) - StormLayerFill.RAMP / 2f
+    }
+
+    private fun pushVelocityX(body: IBody): Float {
+        val velocityX = pushVelocityXAt(body.getBounds(bodyBounds))
+        if (velocityX == 0f) return velocityX
+
+        val tornadoes = MegaGameEntities.getOfTag(SandTornado.TAG).orderedItems()
+        for (i in 0 until tornadoes.size) if ((tornadoes[i] as SandTornado).holdsBody(body)) return 0f
+
+        return velocityX
+    }
+
+    fun pushVelocityXAt(actorBounds: GameRectangle): Float {
+        val phaseScale = when (cycle.phase) {
+            StormPhase.CALM -> return 0f
+            StormPhase.TELEGRAPH -> if (lookTime.visible) TELEGRAPH_PUSH_SCALE else return 0f
+            StormPhase.GUST ->
+                TELEGRAPH_PUSH_SCALE + (1f - TELEGRAPH_PUSH_SCALE) * min(cycle.timeInPhase / RAMP_DURATION, 1f)
+        }
+
+        if (!bounds.contains(actorBounds.getCenter(bodyCenter))) return 0f
+
+        return windVelocityX * phaseScale * shelterScale(actorBounds)
+    }
+
+    private fun shelterScale(bounds: GameRectangle): Float {
+        val exposed = shelterField.exposedFraction(bounds)
+        return when {
+            exposed < ShelterField.SHELTERED_BELOW -> 0f
+            exposed <= FULL_PUSH_ABOVE_EXPOSED -> PARTIAL_SHELTER_SCALE
+            else -> 1f
+        }
+    }
+
+    private fun anyPlayerInZone(): Boolean {
+        val players = services.players
+        var inZone = false
+        players.forEach { player ->
+            if (players.isLive(player) && bounds.contains(player.body.getCenter())) inZone = true
+        }
+        return inZone
+    }
+
+    private fun playLoop() {
+        services.audio.playSound(SoundAsset.STORM_GUST_LOOP_SOUND, true)
+        soundsPlaying = true
+        loopPlaying = true
+    }
+
+    private fun updateSounds() {
+        if (!anyPlayerInZone()) stopStormSounds()
+        else if (cycle.phase == StormPhase.GUST && !loopPlaying) playLoop()
+    }
+
+    private fun stopStormSounds() {
+        if (!soundsPlaying) return
+        soundsPlaying = false
+        loopPlaying = false
+        services.audio.stopSound(SoundAsset.STORM_GUST_LOOP_SOUND)
+        services.audio.stopSound(SoundAsset.STORM_GUST_HIT_SOUND)
+        services.audio.stopSound(SoundAsset.STORM_TELEGRAPH_SOUND)
+    }
+
+    private fun submitPhaseEvent(phase: StormPhase) {
+        GameLogger.debug(TAG, "submitPhaseEvent(): phase=$phase")
+        services.events.submitEvent(
+            Event(
+                EventType.STORM_PHASE,
+                props(ConstKeys.ENTITY pairTo this, ConstKeys.PHASE pairTo phase, ConstKeys.DIRECTION pairTo wind)
+            )
+        )
+    }
+
+    private fun submitHitShake() {
+        services.events.submitEvent(
+            Event(
+                EventType.SHAKE_CAM, props(
+                    ConstKeys.DURATION pairTo HIT_SHAKE_DURATION,
+                    ConstKeys.INTERVAL pairTo HIT_SHAKE_INTERVAL,
+                    ConstKeys.X pairTo HIT_SHAKE_X,
+                    ConstKeys.Y pairTo HIT_SHAKE_Y
+                )
+            )
+        )
+    }
+
+    private fun defineBodyComponent(): BodyComponent {
+        val body = Body(BodyType.ABSTRACT)
+        body.physics.collisionOn = false
+        body.physics.gravityOn = false
+        pushFixture = Fixture(body, FixtureType.FORCE, GameRectangle())
+        pushFixture.setPushKind(PushKind.STORM)
+        pushFixture.setReceiver(Receivers.VELOCITY_ALTERATION) { fixture, delta, _ ->
+            pushAlteration.forceX = pushVelocityX(fixture.getBody()) * delta
+            pushAlteration.forceY = 0f
+            pushAlteration
+        }
+        body.addFixture(pushFixture)
+        return BodyComponentCreator.create(this, body, doUpdate = { true })
+    }
+
+    private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
+        if (stormOn && !services.levelState.roomTransition) {
+            cycle.update(delta, onPhaseChange)
+            updateSounds()
+            services.gameCamera.toGameRectangle(debrisView)
+            debris.update(delta, debrisView, debrisGroundHintY())
+        }
+        updateLook()
+    })
+
+    private fun debrisGroundHintY(): Float {
+        val player = services.players.firstLive() ?: return Float.NaN
+        return player.body.getY()
+    }
+
+    private fun defineSpritesComponent(): SpritesComponent {
+        veilSprite = StormLayerSprite(VEIL_PRIORITY.copy(), StormLayer.VEIL)
+        backStripsSprite = StormLayerSprite(BACK_STRIPS_PRIORITY.copy(), StormLayer.BACK_STRIPS)
+        shineSprite = StormLayerSprite(SHINE_PRIORITY.copy(), StormLayer.SHINE)
+        frontStripsSprite = StormLayerSprite(FRONT_STRIPS_PRIORITY.copy(), StormLayer.FRONT_STRIPS)
+        debrisSprite = StormLayerSprite(DEBRIS_PRIORITY.copy(), StormLayer.DEBRIS)
+        frontSprite = StormLayerSprite(FRONT_PRIORITY.copy(), StormLayer.FRONT)
+        debrisSprite.hidden = false
+        return SpritesComponent(
+            StormLayer.VEIL pairTo veilSprite,
+            StormLayer.BACK_STRIPS pairTo backStripsSprite,
+            StormLayer.SHINE pairTo shineSprite,
+            StormLayer.FRONT_STRIPS pairTo frontStripsSprite,
+            StormLayer.DEBRIS pairTo debrisSprite,
+            StormLayer.FRONT pairTo frontSprite
+        )
+    }
+
+    private fun updateLook() {
+        lookTime.update(cycle.phase, cycle.timeInPhase, cycle.telegraph, cycle.gust)
+        if (!lookTime.visible) {
+            fillDue = false
+            hideLayers()
+            return
+        }
+        val halfRate = services.settings.performance == Performance.LOW
+        skipFillThisFrame = halfRate && !skipFillThisFrame
+        fillDue = !skipFillThisFrame || veilSprite.hidden
+    }
+
+    private fun hideLayers() {
+        veilSprite.hidden = true
+        backStripsSprite.hidden = true
+        shineSprite.hidden = true
+        frontStripsSprite.hidden = true
+        frontSprite.hidden = true
+    }
+
+    // TODO: the layers are fixed to an upright view, so a turned camera shows them unturned; no storm room turns the
+    //  camera (item 078i, #480)
+    private fun refreshLayers() {
+        if (!fillDue) return
+        fillDue = false
+
+        services.gameCamera.toGameRectangle(fillView)
+        val viewLeft = floor(fillView.getX() / StormRoomMap.GAME_PX_PER_NES_PX).toInt()
+        val viewTop = floor(fillView.getMaxY() / StormRoomMap.GAME_PX_PER_NES_PX).toInt()
+        gatherDustCappedActors(viewLeft, viewTop)
+        gatherDustFreeColumns(viewLeft, viewTop)
+
+        // TODO: all zones share one set of buffers, so with 2 awake zones in view the last fill wins; a zone wakes only
+        //  in its own rooms, and no 2 zones list the same room (item 078i, #480)
+        val layers = services.stormLayers
+        val fill = layers.fill
+        val diagnostics = services.diagnostics
+        diagnostics?.beginEntry("storm.fill")
+        fill.fill(
+            lookTime, roomMap, viewLeft, viewTop, actorCaps, dustFreeColumns, layers.stripArt(services.assets),
+            layers.pixels
+        )
+        diagnostics?.endEntry()
+
+        diagnostics?.beginEntry("storm.upload")
+        if (fill.veilVisible) {
+            layers.veil.upload()
+            layers.backStrips.upload()
+            layers.shine.upload()
+            layers.frontStrips.upload()
+        }
+        if (fill.frontVisible) layers.front.upload()
+        diagnostics?.endEntry()
+
+        veilSprite.hidden = !fill.veilVisible
+        backStripsSprite.hidden = !fill.veilVisible
+        shineSprite.hidden = !fill.veilVisible
+        frontStripsSprite.hidden = !fill.veilVisible
+        frontSprite.hidden = !fill.frontVisible
+    }
+
+    private fun gatherDustCappedActors(viewLeft: Int, viewTop: Int) {
+        actorCaps.clear()
+        val players = services.players
+        players.forEach { player ->
+            if (players.isLive(player)) addDustCappedActor(
+                player.body.getCenter(), viewLeft, viewTop, PLAYER_DUST_INNER, PLAYER_DUST_OUTER, PLAYER_DUST_CAP
+            )
+        }
+        val mets = MegaGameEntities.getOfTag(Met.TAG).orderedItems()
+        for (i in 0 until mets.size) addDustCappedActor(
+            (mets[i] as IBodyEntity).body.getCenter(), viewLeft, viewTop, MET_DUST_INNER, MET_DUST_OUTER, MET_DUST_CAP
+        )
+    }
+
+    private fun gatherDustFreeColumns(viewLeft: Int, viewTop: Int) {
+        dustFreeColumns.clear()
+        val tornadoes = MegaGameEntities.getOfTag(SandTornado.TAG).orderedItems()
+        for (i in 0 until tornadoes.size) {
+            val column = (tornadoes[i] as SandTornado).activeColumn ?: continue
+            dustFreeColumns.add(
+                left = floor(column.getX() / StormRoomMap.GAME_PX_PER_NES_PX).toInt() - viewLeft,
+                top = viewTop - ceil(column.getMaxY() / StormRoomMap.GAME_PX_PER_NES_PX).toInt(),
+                right = ceil(column.getMaxX() / StormRoomMap.GAME_PX_PER_NES_PX).toInt() - viewLeft,
+                bottom = viewTop - floor(column.getY() / StormRoomMap.GAME_PX_PER_NES_PX).toInt()
+            )
+        }
+    }
+
+    private fun addDustCappedActor(
+        center: Vector2,
+        viewLeft: Int,
+        viewTop: Int,
+        inner: Float,
+        outer: Float,
+        cap: Float
+    ) {
+        val x = center.x / StormRoomMap.GAME_PX_PER_NES_PX - viewLeft
+        val y = viewTop - center.y / StormRoomMap.GAME_PX_PER_NES_PX
+        actorCaps.add(x, y, inner, outer, cap)
+    }
+
+    override fun getType() = EntityType.SPECIAL
+}

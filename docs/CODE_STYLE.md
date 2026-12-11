@@ -54,6 +54,18 @@ them.
   (a draw offset, a link to the body whose offset a sprite uses) goes on the draw side (`SpritesComponent`,
   `GameSprite`, the sprites system), not on the body (owner, 2026-11-09, `134b`). When a design puts state of one
   concern on a type of another concern, ask the owner in the brief.
+- **A generic name holds no tunings of one use** (owner, 2026-12-05, branch `078i`). A class or file whose name sounds
+  generic (`DebrisPieces`, `StormDebrisHelpers.kt`) holds only the mechanism: helper functions, or a small class, that
+  take the sizes, speeds, counts and timings as parameters or as a def (`FallingPieceDef`). The class that uses the
+  mechanism owns its tunings and calls the helpers with them, so that another class can reuse the helpers with its own
+  tunings. A class that does hold the tunings of one use has a specific name (`SandstormDebris`, not `StormDebris`).
+
+  ```kotlin
+  // weather/: the mechanism, with no tumbleweed values
+  fun DebrisPieces.hop(i: Int, delta: Float, map: StormRoomMap, wind: Facing, def: StormDebrisDef, ...): Boolean
+  // entities/special/SandstormDebris.kt: the tunings of the sandstorm
+  val TUMBLEWEED = StormDebrisDef(capacity = 4, size = 48f, hopHeight = 44f, hopTime = 0.3125f, ...)
+  ```
 
 ## Calls
 
@@ -117,6 +129,17 @@ them.
   val speed = if (services.gameState.hardMode) SPEED_HARD else SPEED
   // not: private var hard = false; onSpawn { hard = ... == DifficultyMode.HARD }
   // not: private fun isHardMode() = services.gameState.getDifficultyMode() == DifficultyMode.HARD
+  ```
+
+- **Call a hook at each use; do not keep its result** (owner, 2026-12-07, PR #503). A parameter or field of a
+  function type that gives a value (a hook, such as `drawsOnWholeUnits: () -> Boolean`) is called again at each
+  place that needs the value, also inside a loop. Do not store its result in a local or a field for later uses: the
+  value can change between uses, and the hook is the single source of it.
+
+  ```kotlin
+  private fun drawOffsetFor(position: Float, offset: Float) =
+      if (drawsOnWholeUnits()) MathUtils.round(position + offset) - position else offset
+  // not: val onWholeUnits = drawsOnWholeUnits() at the top of process(), then passed down
   ```
 
 - **Search for a shared helper before you write a private one.** When the same check or formula is in more than one

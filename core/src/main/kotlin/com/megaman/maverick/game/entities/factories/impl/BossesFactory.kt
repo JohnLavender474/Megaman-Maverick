@@ -24,7 +24,6 @@ class BossesFactory(private val services: MegaServices) : EntityFactory() {
     }
 
     override fun init(vararg params: Any) {
-        // pools.put(REACTOR_MAN, GameEntityPoolCreator.create { ReactorMan_OLD(game) })
         pools.put(GLACIER_MAN, GameEntityPoolCreator.create { GlacierMan(services) })
         pools.put(DESERT_MAN, GameEntityPoolCreator.create { DesertMan(services) })
         pools.put(INFERNO_MAN, GameEntityPoolCreator.create { InfernoMan(services) })

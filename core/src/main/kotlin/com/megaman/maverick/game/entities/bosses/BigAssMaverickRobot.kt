@@ -86,7 +86,7 @@ import com.megaman.maverick.game.entities.projectiles.Needle
 import com.megaman.maverick.game.entities.projectiles.PreciousGem
 import com.megaman.maverick.game.entities.projectiles.PreciousShard
 import com.megaman.maverick.game.entities.projectiles.ProtoBuster
-import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
+import com.megaman.maverick.game.entities.projectiles.ReactorShot
 import com.megaman.maverick.game.entities.projectiles.SlashWave
 import com.megaman.maverick.game.entities.state.BossPhase
 import com.megaman.maverick.game.events.EventType
@@ -184,8 +184,8 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
             Axe::class pairTo dmgNeg(4),
             Needle::class pairTo dmgNeg(3),
             SlashWave::class pairTo dmgNeg(3),
-            ReactorManProjectile::class pairTo dmgNeg {
-                it as ReactorManProjectile
+            ReactorShot::class pairTo dmgNeg {
+                it as ReactorShot
                 if (it.big) 6 else 3
             },
             ReactorExplosion::class pairTo dmgNeg(3)

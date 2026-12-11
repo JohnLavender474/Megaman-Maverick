@@ -36,9 +36,10 @@ import com.megaman.maverick.game.utils.VelocityAlteration
 import com.megaman.maverick.game.utils.VelocityAlterationType
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.Receivers
-import com.megaman.maverick.game.world.body.getBody
 import com.megaman.maverick.game.world.body.setEntity
 import com.megaman.maverick.game.world.body.setReceiver
+import com.megaman.maverick.game.world.push.PushKind
+import com.megaman.maverick.game.world.push.setPushKind
 
 class ConveyorBelt(services: MegaServices) : Block(services), ISpritesEntity, IAnimatedEntity, IDrawableShapesEntity,
     IDirectional {
@@ -48,8 +49,7 @@ class ConveyorBelt(services: MegaServices) : Block(services), ISpritesEntity, IA
         const val DEFAULT_TYPE = "default"
         const val GREEN_TYPE = "green"
         const val LAB_TYPE = "lab"
-        private const val FORCE_IMPULSE = 20f
-        private const val FORCE_MAX = 30f
+        private const val BELT_SPEED = 2.3f
         private val regions = ObjectMap<String, TextureRegion>()
         private val animDefs = ObjectMap<String, AnimationDef>()
     }
@@ -61,6 +61,11 @@ class ConveyorBelt(services: MegaServices) : Block(services), ISpritesEntity, IA
         }
 
     private var forceFixture: Fixture? = null
+    private var movesLeft = false
+    private val beltPush = VelocityAlteration(
+        actionX = VelocityAlterationType.TRANSLATE,
+        actionY = VelocityAlterationType.TRANSLATE
+    )
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -100,6 +105,21 @@ class ConveyorBelt(services: MegaServices) : Block(services), ISpritesEntity, IA
         forceFixture = Fixture(body, FixtureType.FORCE, GameRectangle())
         forceFixture!!.offsetFromBodyAttachment.y = ConstVals.PPM / 8f
         forceFixture!!.setEntity(this)
+        forceFixture!!.setPushKind(PushKind.CONVEYOR)
+        forceFixture!!.setReceiver(Receivers.VELOCITY_ALTERATION) { _, delta, _ ->
+            val distance = BELT_SPEED * ConstVals.PPM * delta * if (movesLeft) -1f else 1f
+            beltPush.forceX = when (direction) {
+                Direction.UP -> distance
+                Direction.DOWN -> -distance
+                Direction.LEFT, Direction.RIGHT -> 0f
+            }
+            beltPush.forceY = when (direction) {
+                Direction.LEFT -> distance
+                Direction.RIGHT -> -distance
+                Direction.UP, Direction.DOWN -> 0f
+            }
+            beltPush
+        }
         body.addFixture(forceFixture!!)
         addDebugShapeSupplier debug@{
             forceFixture!!.drawingColor = if (forceFixture!!.isActive()) Color.BLUE else Color.GRAY
@@ -119,22 +139,7 @@ class ConveyorBelt(services: MegaServices) : Block(services), ISpritesEntity, IA
         )
 
         val left = spawnProps.get(ConstKeys.LEFT, Boolean::class)!!
-
-        var forceX = FORCE_IMPULSE * ConstVals.PPM
-        if (left) forceX = -forceX
-
-        forceFixture!!.setReceiver(Receivers.VELOCITY_ALTERATION) { fixture, delta, _ ->
-            val body = fixture.getBody()
-            if (direction == Direction.UP) when {
-                (left && body.physics.velocity.x <= -FORCE_MAX * ConstVals.PPM) ||
-                    (!left && body.physics.velocity.x >= FORCE_MAX * ConstVals.PPM) -> VelocityAlteration.addNone()
-                else -> VelocityAlteration(forceX = forceX * delta, actionX = VelocityAlterationType.ADD)
-            } else when {
-                (left && body.physics.velocity.x >= FORCE_MAX * ConstVals.PPM) ||
-                    (!left && body.physics.velocity.x <= -FORCE_MAX * ConstVals.PPM) -> VelocityAlteration.addNone()
-                else -> VelocityAlteration(forceX = -forceX * delta, actionX = VelocityAlterationType.ADD)
-            }
-        }
+        movesLeft = left
 
         val type = spawnProps.getOrDefault(ConstKeys.TYPE, DEFAULT_TYPE, String::class)
 

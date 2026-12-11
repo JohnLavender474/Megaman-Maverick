@@ -32,7 +32,7 @@ object ConstVals {
     const val DEFAULT_PATHFINDING_MAX_DISTANCE = 100
     const val DEFAULT_RETURN_BEST_PATH = true
     const val GAME_CAM_ROTATE_TIME = 0.75f
-    const val DEFAULT_PARALLAX_X = 0.25f
+    const val DEFAULT_PARALLAX_X = 5f / 16f
     const val DEFAULT_PARALLAX_Y = 0f
     const val DUR_PER_BIT = 0.075f
     const val EMPTY_STRING = ""
@@ -393,6 +393,7 @@ object ConstKeys {
     const val EVENT = "event"
     const val SPAWN_TYPE = "spawn_type"
     const val SPAWNERS = "spawners"
+    const val LOAD_RUNNABLES = "load_runnables"
     const val READY = "ready"
     const val TYPE = "type"
     const val COLLECTION = "collection"
@@ -455,6 +456,18 @@ object ConstKeys {
     const val CONTACT_WATER = "contact_water"
     const val SPRITE_WIDTH = "sprite_width"
     const val SPRITE_HEIGHT = "sprite_height"
+    const val PHASE = "phase"
+    const val CALM = "calm"
+    const val TELEGRAPH = "telegraph"
+    const val GUST = "gust"
+    const val PUSH = "push"
+    const val STORM_COVER = "storm_cover"
+    const val STORM_SHELTER = "storm_shelter"
+    const val STORM = "storm"
+    const val ALWAYS = "always"
+    const val LIFT = "lift"
+    const val THROW = "throw"
+    const val SHELTER = "shelter"
 }
 
 object ConstFuncs {

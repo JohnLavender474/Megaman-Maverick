@@ -40,6 +40,11 @@ import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.Receivers
 import com.megaman.maverick.game.world.body.receiver
 import com.megaman.maverick.game.world.body.setBodySense
+import com.maverick.game.engine.common.extensions.objectMapOf
+import com.maverick.game.engine.common.objects.pairTo
+import com.megaman.maverick.game.entities.state.WeaponWindupComponent
+import com.megaman.maverick.game.world.push.PushComponent
+import com.megaman.maverick.game.world.push.PushKind
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every
@@ -137,6 +142,21 @@ class MegamanBodyFixturesTest : DescribeSpec({
             val axe = rig.fixtures().first { it.getType() == FixtureType.SHIELD && it.hasProperty(ConstKeys.AXE) }
             (axe as Fixture).offsetFromBodyAttachment.x shouldBe 0.5f * ConstVals.PPM
             rig.body.physics.velocity.x shouldBe 0f
+        }
+
+        it("places the axe shield at the brace guard while a storm pushes him and he faces upwind") {
+            val rig = rig()
+            rig.megaman.currentWeapon = MegamanWeapons.AXE_SWINGER
+            rig.megaman.addComponent(WeaponWindupComponent())
+            val push = PushComponent(rig.body, objectMapOf(PushKind.STORM pairTo 1f))
+            rig.megaman.addComponent(push)
+            rig.body.setBodySense(BodySense.FEET_ON_GROUND, true)
+            push.record(PushKind.STORM, -5.5f * ConstVals.PPM)
+
+            rig.body.preProcess()
+
+            val axe = rig.fixtures().first { it.getType() == FixtureType.SHIELD && it.hasProperty(ConstKeys.AXE) }
+            (axe as Fixture).offsetFromBodyAttachment.x shouldBe 0.875f * ConstVals.PPM
         }
 
         it("sets the jump task and plays the land sound once on a feet block contact") {

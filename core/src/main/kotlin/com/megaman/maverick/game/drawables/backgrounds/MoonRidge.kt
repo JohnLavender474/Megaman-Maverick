@@ -20,7 +20,7 @@ class MoonRidge(game: MegamanMaverickGame, it: RectangleMapObject) : Background(
     rows = 1,
     columns = 8,
     priority = DrawingPriority(DrawingSection.BACKGROUND, 4),
-    parallaxX = 0.25f,
+    parallaxX = 5f / 16f,
     parallaxY = 0f,
     initPos = Vector2(
         it.rectangle.x + 16f * ConstVals.PPM,

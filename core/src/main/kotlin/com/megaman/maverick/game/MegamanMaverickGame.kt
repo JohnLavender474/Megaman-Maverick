@@ -139,6 +139,7 @@ import com.megaman.maverick.game.state.GameSettings
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.state.Performance
 import com.megaman.maverick.game.utils.AsyncFileWriter
+import com.megaman.maverick.game.weather.StormLayers
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getMusics
 import com.megaman.maverick.game.utils.extensions.getSounds
@@ -498,6 +499,8 @@ class MegamanMaverickGame(
             launch.rules,
             @Suppress("ForbiddenMethodCall") SeededRandom(launch.randSeed ?: System.currentTimeMillis()),
             EntityClassResolver(),
+            diagnostics,
+            StormLayers(),
             PathServices(getSystem(WorldSystem::class)!!)
         )
 
@@ -865,6 +868,7 @@ class MegamanMaverickGame(
         }
         disposeActions.add { debugWindow?.dispose() }
         disposeActions.add { logFileWriter?.dispose() }
+        disposeActions.add { if (this::services.isInitialized) services.stormLayers.dispose() }
         disposeActions.add { diagnostics?.dispose() }
 
         disposeActions.forEach {
@@ -1039,7 +1043,13 @@ class MegamanMaverickGame(
                 UpdatablesSystem(diagnostics),
                 FontsSystem(this::addDrawable),
                 AnimationsSystem(diagnostics),
-                SpritesSystem(this::addDrawable, diagnostics, bodyInterpolation, worldWrap),
+                SpritesSystem(
+                    this::addDrawable,
+                    diagnostics,
+                    bodyInterpolation,
+                    worldWrap,
+                    drawsOnWholeUnits = this::isPixelPerfect
+                ),
                 DrawableShapesSystem(
                     shapesCollector = { shapes.add(it) },
                     debug = params.debugShapes,

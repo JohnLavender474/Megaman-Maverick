@@ -26,7 +26,7 @@ import com.megaman.maverick.game.entities.projectiles.Needle
 import com.megaman.maverick.game.entities.projectiles.PreciousGem
 import com.megaman.maverick.game.entities.projectiles.PreciousShard
 import com.megaman.maverick.game.entities.projectiles.ProtoBuster
-import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
+import com.megaman.maverick.game.entities.projectiles.ReactorShot
 import com.megaman.maverick.game.entities.projectiles.SlashWave
 import com.megaman.maverick.game.entities.projectiles.Snowhead
 import com.megaman.maverick.game.entities.projectiles.SpitFireball
@@ -137,8 +137,8 @@ class GlacierManDamageTest : DescribeSpec({
             Triple("Fireball", { Fireball(services()) }, 8),
             Triple("MagmaWave", { MagmaWave(services()) }, 8),
             Triple("MagmaFlame", { MagmaFlame(services()) }, 8),
-            Triple("small ReactorManProjectile", { ReactorManProjectile(services()) }, 6),
-            Triple("big ReactorManProjectile", { ReactorManProjectile(services()).also { it.big = true } }, 6),
+            Triple("small ReactorShot", { ReactorShot(services()) }, 6),
+            Triple("big ReactorShot", { ReactorShot(services()).also { it.big = true } }, 6),
             Triple("MoonScythe", { MoonScythe(services()) }, 2),
             Triple("SmallIceCube", { SmallIceCube(services()) }, 2),
             Triple("Axe", { Axe(services()) }, 2),

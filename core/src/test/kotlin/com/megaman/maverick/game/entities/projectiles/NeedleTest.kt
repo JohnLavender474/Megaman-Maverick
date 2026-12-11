@@ -28,9 +28,12 @@ import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
 import com.megaman.maverick.game.world.contacts.MegaContactFilter
 import com.megaman.maverick.game.world.contacts.megaContactRules
+import com.megaman.maverick.game.world.push.PushComponent
+import com.megaman.maverick.game.world.push.PushKind
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeSameInstanceAs
 import io.mockk.clearAllMocks
 import io.mockk.every
 import io.mockk.mockk
@@ -162,6 +165,23 @@ class NeedleTest : DescribeSpec({
             val velocity = needle.body.physics.velocity
             velocity.len() shouldBe (SPEED plusOrMinus 0.01f)
             velocity.angleDeg() shouldBe (37f plusOrMinus 0.01f)
+        }
+    }
+
+    describe("the storm push scale") {
+
+        it("is 1 at each spawn, also for a pooled needle whose last flight ended at 0") {
+            val needle = shoot(0f)
+            step()
+            needle.getComponent(PushComponent::class)!!.scale(PushKind.STORM) shouldBe 1f
+
+            needle.getComponent(PushComponent::class)!!.setScale(PushKind.STORM, 0f)
+            needle.destroy()
+            step()
+            val again = shoot(0f)
+            again shouldBeSameInstanceAs needle
+            step()
+            again.getComponent(PushComponent::class)!!.scale(PushKind.STORM) shouldBe 1f
         }
     }
 })

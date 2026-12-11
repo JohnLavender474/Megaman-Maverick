@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.entities.megaman.components
 
 import com.badlogic.gdx.graphics.Color
+import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.animations.AnimationsComponent
@@ -28,10 +29,13 @@ import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
 import com.megaman.maverick.game.world.body.getCenter
 import com.megaman.maverick.game.world.body.getPositionPoint
+import com.megaman.maverick.game.world.push.PushComponent
+import com.megaman.maverick.game.world.push.PushKind
 import com.megaman.maverick.game.entities.megaman.weapons.currentLook
 
 const val MEGAMAN_SPRITE_KEY = "Megaman"
 const val MEGAMAN_SPRITE_SIZE = 3f
+const val MEGAMAN_SQUINT_SPRITE_KEY = "MegamanSquint"
 
 const val JETPACK_FLAME_SPRITE_KEY = "JetpackFlame"
 const val JETPACK_FLAME_SPRITE_SIZE = 1f
@@ -111,6 +115,8 @@ internal fun Megaman.defineMegamanSprite(component: SpritesComponent) {
     val priority = DrawingPriority()
     val sprite = GameSprite(getMegamanSpritePriority(priority))
     component.putSprite(MEGAMAN_SPRITE_KEY, sprite)
+    val squint = GameSprite(getMegamanSpritePriority(DrawingPriority()), hidden = true)
+    component.putSprite(MEGAMAN_SQUINT_SPRITE_KEY, squint)
     component.putPreProcess(MEGAMAN_SPRITE_KEY) { _, player ->
         player.setSize(MEGAMAN_SPRITE_SIZE * ConstVals.PPM)
         val direction = getSpriteDirection()
@@ -124,7 +130,27 @@ internal fun Megaman.defineMegamanSprite(component: SpritesComponent) {
         // TODO: a debug marker for the second player, for now; a real marker is an open choice in item 047
         if ((playerSlot?.index ?: 0) > 0) player.setColor(SECOND_PLAYER_TINT)
         applyHideAndFlash(player)
+        updateSquintSprite(squint, player)
     }
+}
+
+private fun Megaman.updateSquintSprite(squint: GameSprite, player: GameSprite) {
+    val patch = currentSquintPatch()
+    if (player.hidden || patch == null) {
+        squint.hidden = true
+        return
+    }
+    squint.hidden = false
+    squint.set(player)
+    squint.setRegion(patch)
+    squint.setFlip(player.isFlipX, player.isFlipY)
+}
+
+private fun Megaman.currentSquintPatch(): TextureRegion? {
+    if (require(PushComponent::class).pushVelocityX(PushKind.STORM) == 0f) return null
+    val animator = require(AnimationsComponent::class).getAnimator(MEGAMAN_SPRITE_KEY) as Animator
+    val frame = animator.currentAnimation?.getCurrentRegion() ?: return null
+    return squintRegions[frame]
 }
 
 internal fun Megaman.defineJetpackFlameSprite(component: SpritesComponent) {

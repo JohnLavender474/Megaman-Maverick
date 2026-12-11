@@ -13,6 +13,9 @@ fun Vector2.rotateAroundOrigin(degrees: Float, originX: Float, originY: Float): 
     return set(newX, newY)
 }
 
+/** Rounds x and y to the nearest whole number, for drawing on whole world units. */
+fun Vector2.roundToWholeUnits(): Vector2 = set(MathUtils.round(x).toFloat(), MathUtils.round(y).toFloat())
+
 fun Vector2.toIntPair(out: IntPair): IntPair = out.set(x.toInt(), y.toInt())
 
 fun Vector2.swapped(): Vector2 = set(y, x)
