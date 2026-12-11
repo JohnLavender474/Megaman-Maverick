@@ -1039,9 +1039,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val LAZOR_WARM_UP_START = 0.25f
         const val LAZOR_WARM_UP_RATE = 0.5f
         const val LAZOR_SHAKE_DUR = 0.2f
-        const val LAZOR_SHAKE_INTERVAL = 0.05f
-        const val LAZOR_SHAKE_X = 0.005f
-        const val LAZOR_SHAKE_Y = 0.01f
+        const val LAZOR_SHAKE_INTERVAL = 0.1f
+        const val LAZOR_SHAKE_X = 0f
+
+        /** Times PPM is the shake event's Y; the camera shake scales it by PPM again: 0.002 is about 2 game px. */
+        const val LAZOR_SHAKE_Y = 0.002f
 
         const val PELLET_VOLLEY_DUR = 0.5f
         const val PELLET_SPEED = 10f
