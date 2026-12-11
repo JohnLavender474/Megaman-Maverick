@@ -41,8 +41,11 @@ def _parse_atlas(name):
             cur[k.strip()] = v.strip()
     out = {}
     for rname, r in regions.items():
-        x, y = (int(v) for v in r['xy'].split(','))
-        w, h = (int(v) for v in r['size'].split(','))
+        if 'bounds' in r:   # the newer libGDX atlas format (e.g. SMB3_Specials.txt)
+            x, y, w, h = (int(v) for v in r['bounds'].split(','))
+        else:
+            x, y = (int(v) for v in r['xy'].split(','))
+            w, h = (int(v) for v in r['size'].split(','))
         if r.get('rotate', 'false') != 'false':
             raise ValueError(f'rotated region {rname} in {name} is not supported')
         idx = int(r.get('index', '-1'))

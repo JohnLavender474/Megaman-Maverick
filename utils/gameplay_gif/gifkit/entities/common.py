@@ -4,13 +4,46 @@ Kotlin sources:
 - core/.../entities/contracts/AbstractEnemy.kt, AbstractHealthEntity.kt (30 hp, 0.1 s damage time with blink,
   disintegrate on death, cull out of camera after DEFAULT_CULL_TIME);
 - damage/StandardDamageNegotiator.kt (a Bullet does 5 to a Size.MEDIUM enemy);
-- entities/projectiles/Bullet.kt (body 0.5 x 0.35, clamp 10 tiles/s, sprite 2 tiles, region Bullet/default);
+- entities/projectiles/Bullet.kt (body 0.5 x 0.35, clamp 10 tiles/s, sprite 2 tiles, region Bullet/default); an
+  enemy's Bullet (owner not a player) hurts players and passes enemies;
 - entities/explosions/Disintegration.kt (0.275 s, 1x3 frames of 0.005 s, 1 tile).
 """
 from .. import physics
 from ..assets import Animation, frames, region
 from ..sources import S
 from ..world import DrawItem, Entity, PLAYGROUND, Timer, register
+
+
+def block_contacts(entity, feet_w, feet_h, head_w, head_h, accepts=None):
+    """Contacts and collisions of a DYNAMIC enemy body with the blocks (ENEMY_BODY_BLOCKS): feet and head fixtures
+    centered on the body bottom and top. Returns (feet blocks, head touching, side left, side right)."""
+    b = entity.body
+    feet = physics.Rect(b.cx - feet_w / 2, b.y - feet_h / 2, feet_w, feet_h)
+    head = physics.Rect(b.cx - head_w / 2, b.max_y - head_h / 2, head_w, head_h)
+    feet_blocks, head_hit, left, right = [], False, False, False
+    for blk in entity.world.blocks:
+        owner = getattr(blk, 'owner', None)
+        if accepts is not None and not accepts(blk):
+            continue
+        if owner is not None and hasattr(owner, 'accepts') and not owner.accepts(entity):
+            continue
+        if feet.overlaps(blk.body) and not (blk.one_way and b.vy > 0):
+            feet_blocks.append(blk)
+        if head.overlaps(blk.body) and not blk.one_way:
+            head_hit = True
+        if not b.overlaps(blk.body):
+            continue
+        if blk.one_way and physics.one_way_collision(b, blk.body, blk in feet_blocks):
+            continue
+        o = physics.intersection(b, blk.body)
+        if o is not None and o.w <= o.h:
+            if b.x > blk.body.x:
+                left = True
+            else:
+                right = True
+        physics.standard_collision(b, blk.body)
+    entity.world.touch(approx=['ENEMY_BODY_BLOCKS'])
+    return feet_blocks, head_hit, left, right
 
 
 class Enemy(Entity):
@@ -66,18 +99,32 @@ class Bullet(Entity):
         b.apply_fric_x = b.apply_fric_y = False
         b.clamp_x = b.clamp_y = S('BULLET_CLAMP') * ppm
         self.facing = self.props['facing']
-        b.vx = S('MM_BULLET_VEL') * ppm * self.facing
+        owner = self.props.get('owner')
+        self.by_player = owner is None or owner is self.world.player
+        self.is_damager = not self.by_player
+        if 'trajectory' in self.props:
+            b.vx, b.vy = self.props['trajectory']
+        else:
+            b.vx = S('MM_BULLET_VEL') * ppm * self.facing
         self.body = b
 
+    def on_damage_inflicted(self, player):
+        self.destroy()
+
     def after_step(self, dt):
+        if not self.by_player:
+            for blk in self.world.blocks:
+                if not blk.one_way and blk.body.overlaps(self.body) and getattr(blk, 'hits_shots', True):
+                    self.destroy()
+            return
         for e in self.world.entities:
             if e.is_enemy and not e.dead and e.body is not None and e.body.overlaps(self.body):
-                if e.take_damage(S('BULLET_DMG_MEDIUM'), self):
+                if e.take_damage(getattr(e, 'BULLET_DAMAGE', None) or S('BULLET_DMG_MEDIUM'), self):
                     e.log(f'hit by buster, hp={e.hp}')
                 self.destroy()
                 return
         for blk in self.world.blocks:
-            if not blk.one_way and blk.body.overlaps(self.body):
+            if not blk.one_way and blk.body.overlaps(self.body) and getattr(blk, 'hits_shots', True):
                 self.destroy()
                 return
 

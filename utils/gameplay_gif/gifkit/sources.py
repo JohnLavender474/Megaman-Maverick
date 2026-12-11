@@ -250,3 +250,114 @@ src('BIT_SPEED', 8, BI, 'MockingBit.SPEED', 'tiles/s', 'straight at the player c
 src('BIT_BODY', 0.25, BI, 'MockingBit body', 'tiles', pattern='body.setSize(0.25f * ConstVals.PPM)')
 src('BIT_SPRITE', 1.5, BI, 'MockingBit sprite', 'tiles', pattern='sprite.setSize(1.5f * ConstVals.PPM)')
 src('BIT_ANIM_SPIN', 0.1, BI, 'MockingBit "spin"', 's', pattern='"spin" pairTo AnimationDef(2, 1, 0.1f, true)')
+
+# ---- Mega Man: water, swim, stun ----------------------------------------------------------------------------------
+for _n, _v, _u, _note in (
+    ('WATER_RUN_MAX_SPEED_SCALAR', 0.5, 'ratio', 'maxRunSpeed: RUN_MAX_SPEED x this while IN_WATER (Run.kt)'),
+    ('WATER_GRAVITY_SCALAR', 0.5, 'ratio', 'gravityScalar while IN_WATER (PlayerBody water listener)'),
+    ('WATER_GRAVITY', -37.5, 'tiles/s^2', 'gravity while IN_WATER (before ground/jump/fall), x the scalar: -18.75'),
+    ('SWIM_VEL_Y', 18, 'tiles/s', 'a stroke ADDS this to vy (PlayerSwim init)'),
+    ('SWIM_TIMER', 0.25, 's', 'SWIMMING stays active this long; a new stroke needs a new A press'),
+    ('STUN_DUR', 0.25, 's', 'default stun; a STUN_PLAYER event may give its own duration'),
+    ('STUN_IMPULSE_X', 2.5, 'tiles/s', 'vx = this x -facing on stun (backwards)'),
+    ('STUN_IMPULSE_Y', 2, 'tiles/s', 'vy on stun'),
+):
+    src('MM_' + _n, _v, MV, 'MegamanValues.' + _n, _u, _note)
+src('MM_ANIM_SWIM', 1, MA, '"swim"', 'frames', 'shown only while SWIMMING (0.25 s per stroke)',
+    pattern='"swim" pairTo AnimationDef()')
+src('MM_ANIM_STUNNED', 0.05, MA, '"stunned"', 's', '2x1 frames', pattern='"stunned" pairTo AnimationDef(2, 1, 0.05f)')
+src('PB_WATER_ENTRY_STOP', 0, PB, 'water listener BEGIN', 'flag', 'entering water from dry sets vy = 0',
+    pattern='if (player.direction.isVertical()) body.physics.velocity.y = 0f')
+src('PB_NO_STICK_IN_WATER', 1, PB, 'feet STICK_TO_BLOCK', 'flag', 'feet are not carried by a moving block in water',
+    pattern='feetFixture.setReceiver(Receivers.STICK_TO_BLOCK) { _, _ -> !body.isSensing(BodySense.IN_WATER) }')
+src('PA_SWIM_TASK', 1, CORE + 'players/PlayerAButton.kt', 'aButtonTaskOnWater', 'flag',
+    'in water with the feet off the ground, A becomes SWIM; a feet-block contact sets JUMP (Megaman.kt)',
+    pattern='!body.isSensing(BodySense.FEET_ON_GROUND) && !isBehaviorActive(BehaviorType.WALL_SLIDING)')
+src('STUN_ONLY_GROUNDED', 1, CORE + 'entities/state/StunComponent.kt', 'StunComponent.update', 'flag',
+    'the stun timer runs only while the feet are on the ground', pattern='if (grounded) timer.update(delta)')
+src('STUN_IF_ON_SURFACE', 1, CORE + 'entities/state/Stuns.kt', 'onStunPlayerEvent', 'flag',
+    'STUN_BOUNCE_IF_ON_SURFACE skips a player who is not on a surface',
+    pattern='if (stunType == StunType.STUN_BOUNCE_IF_ON_SURFACE && !stun.onSurface())')
+
+# ---- camera shake (engine CameraShake, the unit is PPM) ------------------------------------------------------------
+CS = ENGINE + 'camera/CameraShake.kt'
+src('CAM_SHAKE_TOGGLE', 1, CS, 'CameraShake.update', 'flag',
+    'each interval the camera moves by +(x, y) * unit, then back by -(x, y) * unit',
+    pattern='camera.position.x += shakeX * unit')
+src('CAM_SHAKE_UNIT', 32, CORE + 'screens/levels/MegaLevelScreen.kt', 'CameraShake(ConstVals.PPM)', 'px',
+    pattern='cameraShake = CameraShake(ConstVals.PPM.toFloat())')
+
+# ---- Water + Splash ------------------------------------------------------------------------------------------------
+WA = CORE + 'entities/special/Water.kt'
+src('WATER_ANIM', 0.1, WA, 'SPRITE_DEFS surface', 's', '2x2 frames per surface sprite, 0.1 s',
+    pattern='"surface_waves_outline" pairTo WaterSpriteDef(\n                AnimationDef(2, 2, 0.1f), DrawingPriority(DrawingSection.FOREGROUND, 20), 1f')
+src('WATER_UNDER_ALPHA', 0.2, WA, 'SPRITE_DEFS under', 'alpha', 'FOREGROUND 10, translucent overlay',
+    pattern='"under" pairTo WaterSpriteDef(\n                AnimationDef(), DrawingPriority(DrawingSection.FOREGROUND, 10), 0.2f')
+SP = CORE + 'entities/decorations/Splash.kt'
+src('SPLASH_CULL_TIME', 0.375, SP, 'Splash.CULL_TIME', 's')
+src('SPLASH_ANIM', 0.075, SP, 'Splash animation', 's', '1x5 frames, 0.075 s, once',
+    pattern='Animation(regions[t.name], 1, 5, 0.075f, false)')
+src('SPLASH_SIZE', 2, SP, 'SplashType.BLUE size', 'tiles',
+    pattern='BLUE(0.5f, DrawingSection.PLAYGROUND, -1, 2f * ConstVals.PPM, "Water/Splash_v2")')
+src('SPLASH_PER_TILE', 1, SP, 'splashOnWaterSurface', 'count', 'one splash per tile of the splasher width',
+    pattern='val numSplashes = ceil(splasher.getWidth() / ConstVals.PPM).toInt()')
+
+# ---- SpringBouncer -------------------------------------------------------------------------------------------------
+SB = CORE + 'entities/special/SpringBouncer.kt'
+src('SPRING_BOUNCE_DUR', 0.5, SB, 'SpringBouncer.BOUNCE_DUR', 's', 'bounce animation time')
+src('SPRING_BOUNCE_IMPULSE', 25, SB, 'SpringBouncer.BOUNCE_IMPULSE', 'tiles/s', 'UP: vy SET, vx ADD 0')
+src('SPRING_UP_X2', 2, SB, 'bounce()', 'ratio', 'UP held doubles the impulse (then CLAMP_Y 40 cuts 50)',
+    pattern='impulse.forceY *= 2f')
+src('SPRING_ANIM', 0.05, SB, '"bounce" animation', 's', '1x5 frames, looping while a bounce timer runs',
+    pattern='"bounce" pairTo Animation(regions["bounce"], 1, 5, 0.05f, true)')
+src('BOUNCER_RULE_BEGIN', 1, CORE + 'world/contacts/MegaContactRules.kt', 'ContactRuleIds.BOUNCER', 'flag',
+    'the bounce runs on BEGIN of BOUNCER vs BODY/FEET/HEAD/SIDE',
+    pattern='sets(ContactRuleIds.BOUNCER, setOf(BOUNCER), setOf(BODY, FEET, HEAD, SIDE), BouncerRule, BEGIN)')
+src('BOUNCE_ENDS_SWIM', 1, PB, 'PLAYER_BEHAVIORS_TO_END_ON_BOUNCE', 'flag', 'a bounce ends swim, slide, etc. (not JUMPING)',
+    pattern='BehaviorType.SWIMMING,\n    BehaviorType.JETPACKING')
+
+# ---- FeetRiseSinkBlock ---------------------------------------------------------------------------------------------
+FR = CORE + 'entities/blocks/FeetRiseSinkBlock.kt'
+src('FRS_MOVE', 1, FR, 'preProcess MOVE', 'flag', 'feet on it: vy = fall until minY; none: vy = rise until maxY',
+    pattern='body.getY() > minY -> body.physics.velocity.y = fallingSpeed * ConstVals.PPM')
+src('FRS_LISTEN', 1, FR, 'shouldListenToFeet', 'flag', 'only players and PushableBlock weigh it down',
+    pattern='entity.asPlayer != null || entity is PushableBlock')
+src('BLOCK_SELF_FRICTION', 1, ENGINE + 'world/body/PhysicsData.kt', 'PhysicsData.frictionOnSelf', '1/s',
+    'default friction of every body (a moving block too)', pattern='var frictionOnSelf: Vector2 = Vector2(1f, 1f)')
+src('FEET_STICK', 1, CORE + 'world/contacts/rules/FeetBlockRule.kt', 'FeetBlockRule', 'flag',
+    'feet on a moving block are translated by its position delta (unless STICK_TO_BLOCK says no)',
+    pattern='val posDelta = blockFixture.getBody().getPositionDelta()')
+
+# ---- CanonHopper ---------------------------------------------------------------------------------------------------
+CH = CORE + 'entities/enemies/CanonHopper.kt'
+for _n, _v, _u, _note in (
+    ('STAND_DUR', 1, 's', 'STAND, faces the player'),
+    ('SHOOT_TIME', 0.5, 's', 'the shot inside STAND'),
+    ('GRAVITY', -22.5, 'tiles/s^2', 'in the air; no friction'),
+    ('GROUND_GRAVITY', -1.5, 'tiles/s^2', 'feet on ground'),
+    ('BULLET_SPEED', 10, 'tiles/s', 'enemy Bullet trajectory'),
+    ('JUMP_X', 5, 'tiles/s', 'HOP: vx = this x facing'),
+    ('JUMP_Y', 8, 'tiles/s', 'HOP: vy'),
+):
+    src('CH_' + _n, _v, CH, 'CanonHopper.' + _n, _u, _note)
+src('CH_BODY_W', 1.5, CH, 'CanonHopper body', 'tiles', '1.5 x 1', pattern='body.setSize(1.5f * ConstVals.PPM, ConstVals.PPM.toFloat())')
+src('CH_FEET_W', 1.25, CH, 'feet fixture', 'tiles', '1.25 x 0.1 on the body bottom',
+    pattern='Fixture(body, FixtureType.FEET, GameRectangle().setSize(1.25f * ConstVals.PPM, 0.1f * ConstVals.PPM))')
+src('CH_SPRITE', 2, CH, 'CanonHopper sprite', 'tiles', 'STAND bottom center, HOP center',
+    pattern='sprite.setSize(2f * ConstVals.PPM)')
+src('CH_SHOT_OFFSET', 0.75, CH, 'shoot()', 'tiles', 'spawn = center + (0.75 x facing, 0.25)',
+    pattern='body.getCenter().add(0.75f * ConstVals.PPM * facing.value, 0.25f * ConstVals.PPM)')
+src('CH_LAND_STOPS_X', 1, CH, 'preProcess', 'flag', 'vy <= 0 and feet on ground: vx = 0',
+    pattern='if (body.physics.velocity.y <= 0f && body.isSensing(BodySense.FEET_ON_GROUND))\n                body.physics.velocity.x = 0f')
+src('BULLET_DMG_SMALL', 15, CORE + 'damage/StandardDamageNegotiator.kt', 'SMALL_DMG_NEGS[Bullet]', 'hp',
+    'CanonHopper is Size.SMALL: two buster shots', pattern='SMALL_DMG_NEGS = objectMapOf<KClass<out IDamagerEntity>, DamageNegotiation>(\n            Bullet::class pairTo dmgNeg(15)')
+
+# ---- values that spec entities reuse from shipped code (cited by the spec files) -----------------------------------
+src('MINI_BOSS_DMG_DURATION', 0.5, CORE + 'entities/contracts/AbstractBoss.kt',
+    'AbstractBoss.DEFAULT_MINI_BOSS_DMG_DURATION', 's', 'hit invulnerability of a mini boss')
+MH = CORE + 'entities/bosses/MoonHead.kt'
+src('MOONHEAD_SHAKE_DUR', 0.5, MH, 'MoonHead.SLAM_SHAKE_DUR', 's')
+src('MOONHEAD_SHAKE_INTERVAL', 0.1, MH, 'MoonHead.SLAM_SHAKE_INTERVAL', 's')
+src('MOONHEAD_SHAKE_X', 0.001, MH, 'MoonHead.SLAM_SHAKE_X', 'PPM', 'x PPM in the event, x PPM again in CameraShake: 1 px')
+src('MOONHEAD_SHAKE_Y', 0.005, MH, 'MoonHead.SLAM_SHAKE_Y', 'PPM', '5 px')
+src('MOONHEAD_STUN_DUR', 0.5, MH, 'MoonHead.SLAM_STUN_DUR', 's', 'STUN_BOUNCE_IF_ON_SURFACE')

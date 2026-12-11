@@ -86,6 +86,10 @@ class DrawItem:
     rotation: float = 0.0      # degrees, counter-clockwise (libGDX)
     priority: tuple = (PLAYGROUND, 0)
     alpha: float = 1.0
+    # a custom pass instead of an image: fn(canvas, placed, to_screen) where `placed` is the list of
+    # (DrawItem, sprite image, px, py) drawn before it (see render.py); used for the mud silhouette pass of a plugin
+    custom: Any = None
+    tint: Any = None           # (r, g, b): every opaque pixel drawn in this color (flat silhouettes, hit flashes)
 
 
 class Entity:
@@ -158,8 +162,42 @@ class Camera(Rect):
         super().__init__(0, 0, S('VIEW_WIDTH') * ppm, S('VIEW_HEIGHT') * ppm)
         self.world = world
         self.fixed = None
+        # engine CameraShake: each interval the position moves by +(x, y) * unit, the next interval back by -(x, y)
+        self.shake_dur = Timer(0).set_to_end()
+        self.shake_interval = Timer(0).set_to_end()
+        self.shake_xy = (0.0, 0.0)
+        self.shake_left = False
+        self.shake_offset = (0.0, 0.0)
 
-    def update(self):
+    def start_shake(self, duration, interval, x, y):
+        """CameraShake.startShake(duration, interval, shakeX, shakeY); x and y in PPM (the event props), the shaker
+        multiplies them by its unit (PPM again)."""
+        if not self.shake_dur.finished():
+            return   # MegaLevelScreen starts a shake only when the last one is finished
+        self.world.touch(['CAM_SHAKE_TOGGLE', 'CAM_SHAKE_UNIT'], ['CAMERA_SHAKE_OFFSET'])
+        self.shake_xy = (x, y)
+        self.shake_left = False
+        self.shake_dur = Timer(duration)
+        self.shake_interval = Timer(interval)
+
+    def _shake(self, dt):
+        if self.shake_dur.finished():
+            self.shake_offset = (0.0, 0.0)
+            return
+        self.shake_dur.update(dt)
+        if self.shake_dur.finished():
+            self.shake_offset = (0.0, 0.0)
+            return
+        self.shake_interval.update(dt)
+        if self.shake_interval.finished():
+            unit = S('CAM_SHAKE_UNIT')
+            sx, sy = self.shake_xy[0] * unit, self.shake_xy[1] * unit
+            ox, oy = self.shake_offset
+            self.shake_offset = (ox - sx, oy - sy) if self.shake_left else (ox + sx, oy + sy)
+            self.shake_interval.reset()
+            self.shake_left = not self.shake_left
+
+    def update(self, dt=0.0):
         w = self.world
         if self.fixed is not None:
             cx, cy = self.fixed
@@ -171,7 +209,8 @@ class Camera(Rect):
             cx, cy = self.w / 2, self.h / 2
         cx = min(max(cx, self.w / 2), max(self.w / 2, w.room_w - self.w / 2))
         cy = min(max(cy, self.h / 2), max(self.h / 2, w.room_h - self.h / 2))
-        self.x, self.y = cx - self.w / 2, cy - self.h / 2
+        self._shake(dt)
+        self.x, self.y = cx - self.w / 2 + self.shake_offset[0], cy - self.h / 2 + self.shake_offset[1]
 
 
 @dataclass
@@ -181,6 +220,8 @@ class Block:
     one_way: bool = False
     name: str = 'Block'
     sprite: Any = None   # (image, size) drawn centered, e.g. WoodCrate
+    owner: Any = None    # the entity of a special block (FeetRiseSinkBlock): accepts(entity), hit_by_feet(...)
+    delta: tuple = (0.0, 0.0)   # position delta of the last world step (Body.getPositionDelta)
 
 
 @dataclass
@@ -296,7 +337,7 @@ class World:
         for e in list(self.entities):
             if not e.dead:
                 e.update(dt)
-        self.camera.update()
+        self.camera.update(dt)
         items = []
         for e in list(self.entities):
             if not e.dead:

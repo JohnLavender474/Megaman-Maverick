@@ -55,6 +55,10 @@ class MegamanHandle:
         """Fire the buster (B pressed and released)."""
         return self._add('shoot', 'shoot', at)
 
+    def hold(self, button, at, until):
+        """Hold another button ('up', 'down') from `at` to `until` (UP doubles a spring bounce)."""
+        return self._add(f'hold {button} until {until}', 'hold', at, button=button, until=until)
+
     def face(self, direction, at):
         return self._add(f'face {direction}', 'face', at, direction=direction)
 

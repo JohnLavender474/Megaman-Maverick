@@ -52,8 +52,9 @@ _a('CAMERA_DIRECT', 'simplified',
 _a('ONLY_MOVES_RUN_JUMP', 'not ported',
    'Megaman behaviors: wall slide, air dash, ground slide, crouch, climb, swim, jetpack; post-action momentum; '
    'ice and snow; A-button task switching (jump, air dash, swim).',
-   'Only run, jump (with release cut), fall, land, shoot, hurt. A jump may start only while bodyOverGround.',
-   'A scenario cannot show a slide or an air dash.')
+   'Only run, jump (with release cut), fall, land, shoot, hurt, swim (water), stun, bounce. A jump may start only '
+   'while bodyOverGround.',
+   'A scenario cannot show a slide, an air dash, a climb or a wall slide.')
 _a('BUSTER_UNCHARGED', 'simplified',
    'MegamanWeaponFire.fireMegaBuster: charge levels, shoot-down, movement scalar, max shots on screen.',
    'Uncharged shots only, at the real spawn offset and speed (clamp 10 tiles/s), cooldown 0.1 s.',
@@ -103,3 +104,45 @@ _a('SPEC_ENTITY', 'choreographed',
    'The entity does not exist in Kotlin yet.',
    'Its behavior and numbers come from a spec file (Spec records).',
    'It shows the design intent, not shipped behavior.')
+_a('WATER_SIMPLE', 'simplified',
+   'WaterRule + the PlayerBody water listener (the whole body): IN_WATER sense, vy = 0 on entry from dry, gravity '
+   'WATER_GRAVITY x WATER_GRAVITY_SCALAR, run cap x0.5, A = SWIM with the feet off the ground, splash on entry and '
+   'exit, no stick to moving blocks; Water clamps its body to the camera; bubbles (BubbleEmitterComponent).',
+   'Same rules per world step with the body rectangle as the listener. No under-water bubbles; the splash on exit is '
+   'placed at the water the body just left.',
+   'No bubbles rise from a swimmer.')
+_a('SWIM_STROKE', 'simplified',
+   'PlayerSwim: SWIMMING starts on a new A press while IN_WATER and aButtonTask == SWIM, adds SWIM_VEL_Y to vy, '
+   'lasts SWIM_TIMER; JUMP_BOOST enhancement scales it.',
+   'Same, without enhancements; the scenario presses A (jump action) for each stroke.',
+   'None for the default loadout.')
+_a('STUN_SIMPLE', 'simplified',
+   'STUN_PLAYER event -> Stuns.onStunPlayerEvent -> StunComponent (bounce (2.5 x -facing, 2), the timer counts '
+   'only while the feet are on the ground, controls locked, "stunned" animation).',
+   'The same rules, started by the entity that sends the event.',
+   'None.')
+_a('CAMERA_SHAKE_OFFSET', 'simplified',
+   'CameraShake moves camera.position by +(x, y) * PPM, then back, each interval; other camera parts also move the '
+   'camera each frame.',
+   'The offset is added on top of the follow/pinned position: it alternates between +(x, y) * PPM and 0 each interval.',
+   'The shake amplitude reads the same; its phase against other camera moves may differ.')
+_a('SPLASH_DECOR', 'simplified',
+   'Splash.splashOnWaterSurface: one Splash per tile of the splasher width on the water top; 5 frames x 0.075 s; '
+   'cull after 0.375 s.',
+   'The same; the splash is drawn at its type\'s priority and alpha.',
+   'None.')
+_a('BOUNCER_SIMPLE', 'simplified',
+   'BouncerRule on BEGIN of the BOUNCER fixture with BODY, FEET, HEAD or SIDE: VelocityAlterator (vy SET, vx ADD 0), '
+   'then the RUNNABLE receivers (end swim/slide/air dash, A = air dash out of water); DINK sound.',
+   'A bounce when the body plus feet rectangle starts to overlap the bouncer; the same velocity and behavior ends.',
+   'None.')
+_a('MOVING_BLOCK', 'simplified',
+   'A block body moves in Body.process (STATIC bodies move too); FeetBlockRule translates the feet owner by the '
+   'block\'s position delta; collisions then push.',
+   'The block moves in the same world step before the player\'s contacts; the player is translated by its delta.',
+   'Under 1 px of difference at a contact edge.')
+_a('ENEMY_BODY_BLOCKS', 'simplified',
+   'An enemy body collides with blocks through the WorldSystem handlers and senses FEET_ON_GROUND, '
+   'HEAD_TOUCHING_BLOCK and the sides through fixtures.',
+   'The feet and head fixture rectangles are tested against the blocks each step; collisions resolve in block order.',
+   'Corner cases may differ by a pixel.')

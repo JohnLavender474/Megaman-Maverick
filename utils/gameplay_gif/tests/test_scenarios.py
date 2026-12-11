@@ -61,4 +61,5 @@ def test_room13_cycle_events(tmp_path):
     for ev in ('SLEEP -> AWAKEN', 'LEAVE_NEST -> RISE', '(hover 1)', 'drops an egg', 'MockingBit: hatches',
                '(hover 3)', 'HOVER -> DIVE', 'DIVE -> RETURN_TO_NEST', 'FALL_ASLEEP -> SLEEP'):
         assert ev in text, ev
-    assert 'Megaman: hurt' not in text   # the choreography dodges everything
+    # the choreography dodges the byte family (the room's CanonHopper is ported now and may shoot at the end)
+    assert 'Megaman: hurt by Mocking' not in text

@@ -17,6 +17,13 @@ CAPTION_H = 28
 def _sprite_image(item):
     w, h = max(1, int(round(item.size[0]))), max(1, int(round(item.size[1])))
     im = item.image.resize((w, h), Image.NEAREST)
+    if item.tint is not None:
+        flat = Image.new('RGBA', im.size, tuple(item.tint) + (255,))
+        flat.putalpha(im.getchannel('A'))
+        im = flat
+    if item.alpha < 1.0:
+        im = im.copy()
+        im.putalpha(im.getchannel('A').point(lambda a: int(a * item.alpha)))
     if item.flip_x:
         im = im.transpose(Image.FLIP_LEFT_RIGHT)
     if item.rotation:
@@ -39,7 +46,16 @@ def render_frame(world, info, record, caption=None):
         top = int(round(world.room_h - (cam_y + ch)))
         img.alpha_composite(info.tiles.crop((left, top, left + cw, top + ch)))
     items = sorted(enumerate(record.items), key=lambda p: (p[1].priority, p[0]))
+    placed = []
+
+    def to_screen(x, y):
+        """Room game px (y up) to canvas px (y down)."""
+        return x - cam_x, ch - (y - cam_y)
+
     for _, it in items:
+        if it.custom is not None:
+            it.custom(img, placed, to_screen)
+            continue
         if it.alpha <= 0:
             continue
         w, h = it.size
@@ -53,6 +69,7 @@ def render_frame(world, info, record, caption=None):
         layer = Image.new('RGBA', img.size, (0, 0, 0, 0))
         layer.paste(sp, (px, py))
         img.alpha_composite(layer)
+        placed.append((it, sp, px, py))
     if caption is not None:
         out = Image.new('RGBA', (cw, ch + CAPTION_H), (0, 0, 0, 255))
         out.paste(img, (0, 0))

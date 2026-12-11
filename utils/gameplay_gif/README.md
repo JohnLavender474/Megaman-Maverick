@@ -55,6 +55,7 @@ def build(s):
     mm.jump(at=5.68, hold=0.1)           # short hop: A released after 0.1 s
     mm.run('left', at=6.0, until=6.5)    # hold a direction for a time
     mm.face('right', at=7.0)
+    mm.hold('up', at=7.0, until=8.0)    # hold another button (UP doubles a SpringBouncer bounce)
     mm.shoot(at=7.1)                     # buster shot (cooldown 0.1 s)
     s.spawn('MockingByteNest', 4, 8, rise=3, id='n1', return_positions=[(128, 480)])  # Tiled-style props; points in game px
     s.camera(x=8, y=7)                   # pin the camera; default: follow Mega Man in the room
@@ -89,7 +90,9 @@ choreography), the computed event log, and the map objects that were drawn still
   against the sim: the full jump apex (about 3.5 tiles) and air time, the jump cut on release, the ground run speed
   (about 4.4 tiles/s: friction holds it under `RUN_MAX_SPEED`), the stop on release, the egg fall time, the
   MockingByte state durations and rise height, the bit and bullet speeds (the bullet moves at its clamp, 10), the
-  2/3 world steps per frame.
+  2/3 world steps per frame. `tests/test_ported_entities.py` does the same for water (entry stop, sink at the water
+  terminal speed, one stroke per press, half run cap), the spring bounce peak, FeetRiseSinkBlock (sink, carry, rise),
+  the CanonHopper hop (3.56 tiles) and shot time, the stun, and the camera shake.
 - Each entity class lists the source ids it relies on in `SOURCES` and the approximation ids in `APPROX`. A run
   collects them for the sidecar. A new simplification gets a record in `approximations.py` with its kind
   (`simplified`, `choreographed` or `not ported`).
@@ -109,6 +112,17 @@ choreography), the computed event log, and the map objects that were drawn still
 Entities of a map with no port draw one still frame if `maps.STATIC_LOOKS` has their look, else they are listed as
 not drawn.
 
+Hooks a new entity can use (Mega Man's port calls them; see `entities/megaman.py`):
+
+- `is_water = True` with `water_rect()`, `apply_friction(body)`, `splash(body)`: an IWater (Water; a spec Mud).
+- `affect_player(mm, step)`: called each world step after Mega Man's contacts, before his collisions; it may set
+  `mm.body.fric_x/fric_y` (as a contact rule does) or `mm.jump_scalar` (read by his next jump start).
+- A block with `owner` (`world.add_block` then `block.owner = self`): `owner.accepts(entity)` can refuse a body,
+  `owner.hit_by_feet(state, entity)` gets BEGIN/CONTINUE/END, `owner.step_delta()` carries feet (FeetBlockRule).
+- `DrawItem(custom=fn)`: a draw pass `fn(canvas, placed, to_screen)` at its priority, after the items drawn before
+  it (`placed` = (item, image, x, y)); `DrawItem(tint=(r, g, b))` draws a flat color.
+- `mm.bounce(vy, source)`, `mm.stun(duration)`, `world.camera.start_shake(duration, interval, x, y)`.
+
 ## Spec entities
 
 For an entity that is only a design (a gator, a mother mini boss, mud, a sinking log, a lily pad), extend
@@ -119,9 +133,15 @@ Draft art that is not in an atlas yet can be read with `spec_entity.strip_frames
 
 ## Ported and not ported
 
-Ported: the body physics and world step; Mega Man's run, jump (with the release cut), fall, land, uncharged buster
-and hurt (knockback, damage time, flashing); static and one-way blocks; MockingByteNest, MockingByte (the full state
-machine), MockingByteEgg and its shatter pieces, MockingBit; the enemy death puff; the camera inside one room.
+Ported: the body physics and world step; Mega Man's run, jump (with the release cut), fall, land, uncharged buster,
+hurt (knockback, damage time, flashing), swim in water (entry stop, water gravity, half run cap, the A-button
+JUMP/SWIM task, one stroke per press), stun, spring bounce and riding moving blocks; static and one-way blocks;
+Water and Splash; SpringBouncer; FeetRiseSinkBlock; CanonHopper (STAND, shot, HOP) and enemy Bullets;
+MockingByteNest, MockingByte (the full state machine), MockingByteEgg and its shatter pieces, MockingBit; the enemy
+death puff; the camera inside one room and the camera shake.
 
-Not ported yet: slide, air dash, climb, swim and the other moves; CanonHopper, SpringBouncer, FeetRiseSinkBlock,
-Water, QuickSand, GrowingVine and ladders, LumberJoe and Axe; room transitions. See `approximations.py`.
+Not ported yet: slide, air dash, climb, wall slide and the other moves; QuickSand, GrowingVine and ladders,
+LumberJoe and Axe; freezing; room transitions. See `approximations.py`.
+
+Spec plugins that use these hooks (mud, sinking log, lily pad, CanonHopper on mud, the gator, Mother MockingByte) live
+in the task's `temp/` folder, not here.
