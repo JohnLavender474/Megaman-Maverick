@@ -40,9 +40,15 @@ Read this file before you commit, start or merge a branch, run Gradle or stop a 
 - **CI runs the test suite of a pushed branch** (owner, 2026-12-05, branch `078i`). On a branch with a pull
   request, commit, push, and wait for CI with `utils/github_board/run.sh ci-wait <sha>` in the background. Do not run
   the full suite (`engine:test`, `core:test`) locally as well: CI runs it on each push. Run tests locally only when a
-  result is needed before the push (a mutation check), and then only the target specs (see the next rule). When a
-  push starts a new CI run, stop any local run of an older commit: its result no longer counts. The full automated
-  checks before a merge or after a play-test round (`tickets.md`, `gameplay.md`) are the CI run of the last push.
+  result is needed before the push, and then only the target specs (see the next rule). A result is needed:
+  - for a mutation check;
+  - when the commit writes or changes a test, or fixes a failing CI check (owner, 2026-12-08, `078n`: a test fix was
+    pushed with no local run). Run the specs that the commit touches, or the spec that failed in CI, and see them
+    pass before the push. CI then runs the rest of the suite.
+
+  When a push starts a new CI run, stop any local run of an older commit: its result no longer counts. The full
+  automated checks before a merge or after a play-test round (`tickets.md`, `gameplay.md`) are the CI run of the last
+  push.
 - **Mutation checks: few, batched runs** (owner, 2026-11-16). A mutation check shows that a new test fails when its
   rule breaks. Each run recompiles `core`, so the cost is the number of Gradle runs, not the number of tests:
   - Scope: one mutation per rule (or per group of asserts on one rule), only for new or changed rules. Rules that a

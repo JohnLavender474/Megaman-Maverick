@@ -23,7 +23,6 @@ import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.floats.shouldBeGreaterThan
-import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 
 class MetShelterTest : DescribeSpec({
@@ -116,7 +115,7 @@ class MetShelterTest : DescribeSpec({
             keysFor(met, 0.2f) shouldContain "PopUp"
         }
 
-        it("shields in place with no lee in reach and is carried by the telegraph and the gust") {
+        it("shields in place with no lee in reach, is carried by the telegraph and is blown away in the gust") {
             val met = shelteringMet(-5f)
             framesUntil(1f) { zone.phase == StormPhase.TELEGRAPH }
             val startX = met.x()
@@ -132,14 +131,17 @@ class MetShelterTest : DescribeSpec({
             val gustStartX = met.x()
             val gustKeys = keysFor(met, 1f)
             gustKeys shouldNotContain "PopUp"
-            (gustStartX - met.x()) shouldBeGreaterThan 3.5f
-            (gustStartX - met.x()) shouldBeLessThan 5.1f
+            gustKeys shouldContain "BlownCry"
+            gustKeys shouldContain "Blown"
+            withClue("carried in the ramp, held in the cry, then blown with the wind") {
+                (gustStartX - met.x()) shouldBeGreaterThan 1.5f
+            }
         }
     }
 
     describe("a Met with no shelter property") {
 
-        it("does not seek a lee and is carried by the telegraph and the gust") {
+        it("does not seek a lee, is carried by the telegraph and is blown away in the gust") {
             val met = rig.met(0f, 1f, Met.RUNNING_ALLOWED to false)
             framesUntil(1f) { zone.phase == StormPhase.TELEGRAPH }
             val startX = met.x()
@@ -151,8 +153,8 @@ class MetShelterTest : DescribeSpec({
 
             framesUntil(0.2f) { zone.phase == StormPhase.GUST }
             val gustStartX = met.x()
-            keysFor(met, 1f)
-            (gustStartX - met.x()) shouldBeGreaterThan 3.5f
+            keysFor(met, 1f) shouldContain "Blown"
+            (gustStartX - met.x()) shouldBeGreaterThan 1.5f
         }
     }
 })
