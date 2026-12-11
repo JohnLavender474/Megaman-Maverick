@@ -19,6 +19,7 @@ import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.ints.shouldBeInRange
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
@@ -55,7 +56,7 @@ class MetBlownAwayTest : DescribeSpec({
         return met
     }
 
-    fun helmetOf(met: Met) = room.rig.helmets().single { it.owner === met }
+    fun blownOffHelmet() = room.rig.helmets().single { it.status == MetHelmet.HelmetStatus.LOST }
 
     fun travelInWindow(frames: Int = WINDOW_FRAMES, tiles: () -> Vector2): Vector2 {
         val start = tiles()
@@ -116,7 +117,7 @@ class MetBlownAwayTest : DescribeSpec({
                 val met = met()
                 room.framesUntil(1f) { met.key() == "BlownCry" }
                 room.frame()
-                val helmet = helmetOf(met)
+                val helmet = blownOffHelmet()
                 room.frame()
 
                 val helmetLaunch = Vector2(HELMET_DOWNWIND, HELMET_RISE).rotateDeg(helmetTilt)
@@ -146,7 +147,7 @@ class MetBlownAwayTest : DescribeSpec({
             val met = met()
             room.framesUntil(1f) { met.key() == "BlownCry" }
             room.frame()
-            val helmet = helmetOf(met)
+            val helmet = blownOffHelmet()
             room.frame()
 
             val helmetRise = helmet.body.physics.velocity.y / MET_PPM
@@ -166,7 +167,7 @@ class MetBlownAwayTest : DescribeSpec({
             room = EnemyStormRoom()
             room.spawnZone(2.5f)
             val met = blownMet()
-            val helmet = helmetOf(met)
+            val helmet = blownOffHelmet()
             room.frames(6)
 
             repeat(2) { window ->
@@ -292,7 +293,7 @@ class MetBlownAwayTest : DescribeSpec({
             MegaGameEntities.getOfType(EntityType.EXPLOSION).size shouldBe 0
         }
 
-        it("stops at a downwind block face, drops to the ground and fetches its helmet (WorriedRun)") {
+        it("stops at a downwind block face, drops to the ground and cries: its helmet is lost (Cry)") {
             room = EnemyStormRoom(solids = listOf(STORM_FLOOR, TALL_WALL))
             room.spawnZone(STORM_FULL_GUST, 14f, ConstKeys.GUST to 5f)
             val met = met()
@@ -303,10 +304,10 @@ class MetBlownAwayTest : DescribeSpec({
                     withClue("no speed with the wind at the face") { met.body.physics.velocity.x shouldBe 0f }
                 met.key() !in BLOWN_KEYS
             }
-            met.key() shouldBe "WorriedRun"
+            met.key() shouldBe "Cry"
             withClue("stopped at most 0.1 tile from the face") { met.body.getX() / MET_PPM shouldBe (3.05f plusOrMinus 0.05f) }
             met.body.isSensing(BodySense.FEET_ON_GROUND) shouldBe true
-            room.rig.helmetOf(met).shouldNotBeNull()
+            room.rig.helmetOf(met).shouldBeNull()
         }
 
         it("whose helmet broke in the air drops into the desperate run at the block face") {
@@ -489,7 +490,7 @@ class MetBlownAwayTest : DescribeSpec({
             val met = met()
             room.framesUntil(1f) { met.key() == "BlownCry" }
             room.frame()
-            val helmet = helmetOf(met)
+            val helmet = blownOffHelmet()
             val push = helmet.getComponent(PushComponent::class)!!
             room.frame()
 
@@ -506,7 +507,7 @@ class MetBlownAwayTest : DescribeSpec({
                     helmet.status shouldNotBe MetHelmet.HelmetStatus.SEATED
                     met.key() shouldNotBe "HelmetLand"
                 }
-                helmet.status == MetHelmet.HelmetStatus.RESTING
+                !helmet.existenceState.liveNow
             }
         }
 
@@ -516,14 +517,14 @@ class MetBlownAwayTest : DescribeSpec({
             val met = met()
             room.framesUntil(1f) { met.key() == "BlownCry" }
             room.frame()
-            val helmet = helmetOf(met)
+            val helmet = blownOffHelmet()
             room.frame()
 
             var rotation = helmet.sprite().rotation
             var steps = 0
             repeat(30) {
                 room.frame()
-                helmet.status shouldBe MetHelmet.HelmetStatus.FLYING
+                helmet.status shouldBe MetHelmet.HelmetStatus.LOST
                 val next = helmet.sprite().rotation
                 if (next != rotation) steps++
                 rotation = next
@@ -534,7 +535,8 @@ class MetBlownAwayTest : DescribeSpec({
         it("falls in an arc once its body leaves the top of the storm, with the drift of the gust and no second push") {
             room = EnemyStormRoom()
             room.spawnZone(2.5f, 6f, ConstKeys.GUST to 5f)
-            val helmet = helmetOf(blownMet())
+            blownMet()
+            val helmet = blownOffHelmet()
 
             room.framesUntil(1f) { helmet.tiles().y > 6f }
             val afterExit = travelInWindow { helmet.tiles() }
@@ -552,20 +554,19 @@ class MetBlownAwayTest : DescribeSpec({
                 backInStorm.y shouldBeLessThan 0f
                 backInStorm.x shouldBe (-HELMET_DOWNWIND * WINDOW plusOrMinus 0.2f)
             }
-            room.framesUntil(1f) { helmet.status == MetHelmet.HelmetStatus.RESTING }
         }
 
         it("falls in an arc when the gust ends while it is in the storm") {
             room = EnemyStormRoom()
             room.spawnZone(2.5f, 14f, ConstKeys.GUST to 1f)
-            val helmet = helmetOf(blownMet())
+            blownMet()
+            val helmet = blownOffHelmet()
 
             room.framesUntil(1f) { room.zone.phase == StormPhase.CALM }
             withClue("still inside the zone when the gust ends") { helmet.tiles().y shouldBeLessThan 14f }
             val afterGust = travelInWindow { helmet.tiles() }
             afterGust.y shouldBeLessThan HELMET_RISE * WINDOW - 0.15f
             afterGust.x shouldBe (-HELMET_DOWNWIND * WINDOW plusOrMinus 0.25f)
-            room.framesUntil(2f) { helmet.status == MetHelmet.HelmetStatus.RESTING }
         }
     }
 

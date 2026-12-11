@@ -2,7 +2,6 @@ package com.megaman.maverick.game.entities.hazards
 
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
-import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.GameLogger
@@ -59,7 +58,7 @@ import kotlin.math.sqrt
 class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, ICullableEntity,
     IOwnable<Met> {
 
-    enum class HelmetStatus { FLYING, SEATED, RESTING }
+    enum class HelmetStatus { FLYING, SEATED, RESTING, LOST }
 
     private enum class WindFlight { NONE, RISING, FALLING }
 
@@ -81,12 +80,7 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         private const val SPIN_STEP_DEGREES = 45f
         private const val SPIN_STEP_TIME = 0.05f
         private const val WIND_SPIN_STEP_TIME = 0.025f
-        private const val GLOW_PERIOD = 1.2f
-        private const val GLOW_MIN_BRIGHTNESS = 0.6f
-        private const val DRAW_PRIORITY_IN_PLAY = 5
-        private const val DRAW_PRIORITY_IDLE = -2
-        private const val REGION_ROWS = 16f
-        private const val HELMET_ROWS = 11f
+        private const val DRAW_PRIORITY = 5
         private const val STORM_PUSH_SCALE = 7f / STORM_PUSH_SPEED
 
         const val HITS_TO_BREAK = 3
@@ -128,7 +122,6 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
     private lateinit var pushComponent: PushComponent
     private var spinSteps = 0
     private var spinTime = 0f
-    private var glowTime = 0f
     private val local = GameRectangle()
     private val world = GameRectangle()
     private val ownerLocal = GameRectangle()
@@ -169,7 +162,6 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         status = HelmetStatus.FLYING
         spinSteps = 0
         spinTime = 0f
-        glowTime = 0f
         seatOnOwner()
         val speed = launchSpeed(spawnProps.get(ConstKeys.HEIGHT, Float::class)!!) * ConstVals.PPM
         val shot = launcher
@@ -204,11 +196,6 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         lostBy?.onHelmetLost(this)
     }
 
-    fun claim(met: Met) {
-        GameLogger.debug(TAG, "claim()")
-        owner = met
-    }
-
     fun consume() {
         owner = null
         destroy()
@@ -219,10 +206,14 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         homesToOwner = false
     }
 
+    /**
+     * Lets the helmet go for good: it turns LOST, never lands again (no block collision), takes no shots, and flies
+     * on until the camera culls it.
+     */
     fun release() {
         GameLogger.debug(TAG, "release()")
         owner = null
-        if (status == HelmetStatus.SEATED) status = HelmetStatus.FLYING
+        status = HelmetStatus.LOST
     }
 
     private fun update(delta: Float) {
@@ -235,14 +226,16 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
             return
         }
 
-        if (body.isSensing(BodySense.FEET_ON_GROUND)) {
-            status = HelmetStatus.RESTING
-            windFlight = WindFlight.NONE
-            setLateralVelocity(0f)
-            return
+        if (status != HelmetStatus.LOST) {
+            if (body.isSensing(BodySense.FEET_ON_GROUND)) {
+                status = HelmetStatus.RESTING
+                windFlight = WindFlight.NONE
+                setLateralVelocity(0f)
+                return
+            }
+            status = HelmetStatus.FLYING
         }
 
-        status = HelmetStatus.FLYING
         if (windFlight == WindFlight.RISING) {
             val pushX = SandstormZone.pushVelocityXInAnyZone(body.getBounds(world))
             if (pushX != 0f) {
@@ -280,7 +273,7 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
     }
 
     private fun updateLook(delta: Float) {
-        if (status == HelmetStatus.FLYING) {
+        if (status == HelmetStatus.FLYING || status == HelmetStatus.LOST) {
             val stepTime = if (windFlight == WindFlight.NONE) SPIN_STEP_TIME else WIND_SPIN_STEP_TIME
             spinTime += delta
             while (spinTime >= stepTime) {
@@ -288,10 +281,7 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
                 spinSteps = (spinSteps + 1) % (360f / SPIN_STEP_DEGREES).toInt()
             }
         } else spinSteps = 0
-        glowTime = if (idle()) (glowTime + delta) % GLOW_PERIOD else 0f
     }
-
-    private fun idle() = owner == null && status == HelmetStatus.RESTING
 
     private fun seatOnOwner() {
         val met = owner!!
@@ -317,7 +307,8 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
     }
 
     private fun onHitByProjectile(projectile: IProjectileEntity) {
-        if (projectile !is ChargedShot || projectile === launcher || status == HelmetStatus.SEATED) return
+        if (projectile !is ChargedShot || projectile === launcher) return
+        if (status == HelmetStatus.SEATED || status == HelmetStatus.LOST) return
         hits++
         if (hits < HITS_TO_BREAK) return
         GameLogger.debug(TAG, "onHitByProjectile(): broken")
@@ -351,14 +342,16 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
 
         body.preProcess.put(ConstKeys.DEFAULT) {
             val riding = status == HelmetStatus.SEATED && owner != null
+            val helmetLost = status == HelmetStatus.LOST
             body.physics.gravityOn = !riding && windFlight != WindFlight.RISING
-            val solidToShots = !idle()
-            body.fixtures.get(FixtureType.SHIELD).first().setActive(solidToShots)
-            val bodyFixture = body.fixtures.get(FixtureType.BODY).first()
-            bodyFixture.setActive(solidToShots)
+            body.physics.collisionOn = !helmetLost
+            feetFixture.setActive(!helmetLost)
+            headFixture.setActive(!helmetLost)
+            body.fixtures.get(FixtureType.SHIELD).first().setActive(!helmetLost)
+            body.fixtures.get(FixtureType.BODY).first().setActive(!helmetLost)
             val stormPushed = !riding && !homesToOwner && windFlight != WindFlight.FALLING
             pushComponent.setScale(PushKind.STORM, if (stormPushed) windPushScale else 0f)
-            val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY
+            val gravity = if (!helmetLost && body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY
             val gravityVec = GameObjectPools.fetch(Vector2::class)
             GravityFrame.velocityToWorld(direction, 0f, -gravity * ConstVals.PPM, gravityVec)
             body.physics.gravity.set(gravityVec)
@@ -376,15 +369,13 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
     }
 
     private fun defineSpritesComponent(): SpritesComponent {
-        val sprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, DRAW_PRIORITY_IN_PLAY))
+        val sprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, DRAW_PRIORITY))
         val component = SpritesComponent(sprite)
         component.putPreProcess { _, _ ->
             owner?.let { facing = it.facing }
             sprite.setRegion(regions[if (snowLook) "SnowMet" else "Met"])
             sprite.setSize(2f * ConstVals.PPM, ConstVals.PPM.toFloat())
-            val idle = idle()
-            sprite.priority.value = if (idle) DRAW_PRIORITY_IDLE else DRAW_PRIORITY_IN_PLAY
-            sprite.setFlip(facing == Facing.LEFT, (direction == Direction.DOWN) != idle)
+            sprite.setFlip(facing == Facing.LEFT, direction == Direction.DOWN)
             sprite.setOriginCenter()
             val spin = spinSteps * SPIN_STEP_DEGREES * if (facing == Facing.LEFT) 1f else -1f
             sprite.rotation = spin + when (direction) {
@@ -392,10 +383,6 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
                 Direction.LEFT -> 90f
                 Direction.RIGHT -> 270f
             }
-            val brightness = if (idle)
-                GLOW_MIN_BRIGHTNESS + (1f - GLOW_MIN_BRIGHTNESS) * (0.5f + 0.5f * MathUtils.sin(MathUtils.PI2 * glowTime / GLOW_PERIOD))
-            else 1f
-            sprite.setColor(brightness, brightness, brightness, 1f)
             val position = when (direction) {
                 Direction.UP -> Position.BOTTOM_CENTER
                 Direction.DOWN -> Position.TOP_CENTER
@@ -403,11 +390,6 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
                 Direction.RIGHT -> Position.CENTER_LEFT
             }
             sprite.setPosition(body.getPositionPoint(position), position)
-            if (idle) {
-                val drop = (REGION_ROWS - HELMET_ROWS) / REGION_ROWS * sprite.height
-                val offset = GravityFrame.velocityToWorld(direction, 0f, -drop, GameObjectPools.fetch(Vector2::class))
-                sprite.translate(offset.x, offset.y)
-            }
         }
         return component
     }

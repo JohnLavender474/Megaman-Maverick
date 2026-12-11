@@ -211,12 +211,8 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             ),
             MetState.PICKUP_HELMET pairTo gdxArrayOf(MetState.SHIELDING, MetState.STUNNED, MetState.DESPERATE_RUN),
             MetState.CRY pairTo gdxArrayOf(MetState.DESPERATE_RUN, MetState.BLOWN_AWAY),
-            MetState.DESPERATE_RUN pairTo gdxArrayOf(
-                MetState.DESPERATE_PAUSE, MetState.JUMPING, MetState.PICKUP_HELMET, MetState.BLOWN_AWAY
-            ),
-            MetState.DESPERATE_PAUSE pairTo gdxArrayOf(
-                MetState.DESPERATE_RUN, MetState.JUMPING, MetState.PICKUP_HELMET, MetState.BLOWN_AWAY
-            ),
+            MetState.DESPERATE_RUN pairTo gdxArrayOf(MetState.DESPERATE_PAUSE, MetState.JUMPING, MetState.BLOWN_AWAY),
+            MetState.DESPERATE_PAUSE pairTo gdxArrayOf(MetState.DESPERATE_RUN, MetState.JUMPING, MetState.BLOWN_AWAY),
             MetState.SHELTERING pairTo gdxArrayOf(
                 MetState.POP_UP, MetState.SHIELDING, MetState.STUNNED, MetState.DESPERATE_RUN, MetState.BLOWN_AWAY
             ),
@@ -498,8 +494,8 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         if (shot != null) launchProps.put(ConstKeys.SOURCE, shot)
         else launchProps.put(ConstKeys.ANGLE, randomBlownAngleOffset())
         launched.spawn(launchProps)
-        helmet = launched
         wearingHelmet = false
+        if (shot != null) helmet = launched else launched.release()
     }
 
     private fun randomBlownAngleOffset() =
@@ -512,19 +508,6 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         fetching = false
         worn.consume()
         helmet = null
-    }
-
-    private fun claimFreeHelmet(): Boolean {
-        body.getBounds(worldBounds)
-        for (entity in MegaGameEntities.getOfTag(MetHelmet.TAG)) {
-            if (entity !is MetHelmet || entity.owner != null || entity.status == MetHelmet.HelmetStatus.SEATED) continue
-            if (!entity.existenceState.liveAfterUpdate) continue
-            if (!entity.body.getBounds(helmetBounds).overlaps(worldBounds)) continue
-            entity.claim(this)
-            helmet = entity
-            return true
-        }
-        return false
     }
 
     private fun breakHelmet() {
@@ -987,10 +970,6 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
     private fun updateDesperateRun(delta: Float) {
         if (!body.isSensing(BodySense.FEET_ON_GROUND)) return
-        if (claimFreeHelmet()) {
-            requestState(MetState.PICKUP_HELMET)
-            return
-        }
 
         jumpCheckTimer.update(delta)
         val planNow = jumpCheckTimer.isFinished()
@@ -1014,10 +993,6 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
     private fun updateDesperatePause(delta: Float) {
         stopRunning()
-        if (claimFreeHelmet()) {
-            requestState(MetState.PICKUP_HELMET)
-            return
-        }
         facePlayer()
         stateTimer.update(delta)
         if (stateTimer.isFinished()) requestState(MetState.DESPERATE_RUN)
