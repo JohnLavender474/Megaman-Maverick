@@ -547,15 +547,21 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         if (stormOn && !services.levelState.roomTransition) {
             cycle.update(delta, onPhaseChange)
             updateSounds()
-            services.gameCamera.toGameRectangle(debrisView)
-            debris.update(delta, debrisView, debrisGroundHintY())
+            updateDebris(delta)
         }
         if (fading) {
+            // The pieces in the air keep moving through the tail; the gust has ended, so no piece spawns.
+            updateDebris(delta)
             fadeTime += delta
             if (fadeTime >= StormLookTime.TAIL_DURATION) goDormant()
         }
         updateLook()
     })
+
+    private fun updateDebris(delta: Float) {
+        services.gameCamera.toGameRectangle(debrisView)
+        debris.update(delta, debrisView, debrisGroundHintY())
+    }
 
     private fun debrisGroundHintY(): Float {
         val player = services.players.firstLive() ?: return Float.NaN

@@ -1,11 +1,13 @@
 package com.megaman.maverick.game.entities.special
 
+import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.maps.tiled.TiledMap
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.GameEngine
+import com.maverick.game.engine.camera.CameraView
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.extensions.objectSetOf
@@ -43,6 +45,7 @@ import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.state.Performance
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.weather.DebrisPieces
 import com.megaman.maverick.game.weather.StormLookTime
 import com.megaman.maverick.game.weather.StormPhase
 import com.megaman.maverick.game.weather.mapLayer
@@ -129,6 +132,7 @@ class SandstormZoneTest : DescribeSpec({
 
     lateinit var engine: GameEngine
     lateinit var services: MegaServices
+    lateinit var camera: OrthographicCamera
 
     fun step(seconds: Float) = repeat(Math.round(seconds / STEP)) { engine.update(STEP) }
 
@@ -154,7 +158,10 @@ class SandstormZoneTest : DescribeSpec({
             add(worldSystem)
             add(UpdatablesSystem())
         })
-        services = testServices(engine = engine, players = players, gravity = gravity)
+        camera = OrthographicCamera()
+        services = testServices(
+            engine = engine, players = players, gravity = gravity, gameCamera = CameraView(camera)
+        )
         stubStormAtlas(services)
         useMap(tiledMap())
     }
@@ -668,6 +675,29 @@ class SandstormZoneTest : DescribeSpec({
                 step(StormLookTime.TAIL_DURATION + 0.1f)
                 zone.phase shouldBe StormPhase.CALM
                 zone.stormVisible shouldBe false
+            }
+
+            it("keeps the debris in the air moving through the tail") {
+                camera.viewportWidth = 16f * PPM
+                camera.viewportHeight = 14f * PPM
+                camera.position.set(8f * PPM, 7f * PPM, 0f)
+                // Wakes just before the gust, so that the gust starts and its chips fly.
+                val zone = fadingZone(GUST_START - 0.05f)
+                step(0.3f)
+                val debris = SandstormZone::class.java.getDeclaredField("debris")
+                    .apply { isAccessible = true }.get(zone)
+                val chips = debris.javaClass.getDeclaredField("chips").apply { isAccessible = true }.get(debris)
+                    as DebrisPieces
+                chips.count shouldNotBe 0
+
+                sendRoomEvent(services, EventType.BEGIN_ROOM_TRANS, stormTestRoom("other"))
+                val before = chips.x[0]
+                val count = chips.count
+                step(0.1f)
+
+                zone.stormVisible shouldBe true
+                chips.x[0] shouldNotBe before
+                chips.count shouldBe count
             }
 
             it("at a level reset during the fade goes dormant at once") {
