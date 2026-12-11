@@ -787,4 +787,51 @@ class SuctionRollerSurfaceTest : DescribeSpec({
             roller.direction shouldBe Direction.UP
         }
     }
+
+    describe("stale senses") {
+        it("a frame turn in the contact phase marks that step's senses stale: no decision reads them") {
+            rig.dispose()
+            rig = MetRig(fixedStep = MET_DELTA)
+            val scene = scene()
+            scene.block(
+                localX = -10f,
+                localY = -1f,
+                width = 20f,
+                height = 1f
+            )
+            scene.gravityZone(
+                localX = -10f,
+                localY = -0.5f,
+                width = 20f,
+                height = 0.53f,
+                zoneDirection = Direction.LEFT
+            )
+            scene.block(
+                localX = 7f,
+                localY = -6f,
+                width = 3f,
+                height = 1f
+            )
+            rig.standPlayer(
+                x = 8f,
+                y = -5f
+            )
+            val roller = scene.roller(
+                localCenterX = 0f,
+                localCenterY = 4.5f
+            )
+            roller.facing shouldBe Facing.RIGHT
+            rig.ticksUntil(2f) { roller.direction != Direction.UP }.shouldBeTrue()
+            withClue("the zone turns the frame in the step that lands on the floor") {
+                roller.direction shouldBe Direction.LEFT
+                roller.onGround().shouldBeTrue()
+            }
+            withClue("the landing step's feet would make it walk the new frame and face the player below") {
+                repeat(10) {
+                    roller.facing shouldBe Facing.RIGHT
+                    rig.tick()
+                }
+            }
+        }
+    }
 })

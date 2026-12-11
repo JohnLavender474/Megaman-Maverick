@@ -114,6 +114,39 @@ private val WIDE_PLATFORM = view(
     "################"
 )
 
+private val DOWN_BELOW = view(
+    "#.........R.....",
+    "#############...",
+    "#############...",
+    "................",
+    "................",
+    "..1.............",
+    "#############XXX"
+)
+
+private val DOWN_FORWARD_RIGHT = view(
+    "....R...........",
+    "#######.........",
+    "#######.........",
+    "................",
+    "............1...",
+    "............##..",
+    "#######XXXXX##XX"
+)
+
+private val DOWN_FORWARD_LEFT = DOWN_FORWARD_RIGHT.map { it.reversed() }
+
+/** The player stands on the floating block, centered 0.2 tile right of its own cell, so the spot is at x 3.2. */
+private val NODE_ENTRY = view(
+    "..1.............",
+    "..##............",
+    "..##............",
+    "................",
+    "................",
+    "................",
+    "################"
+)
+
 private class StareScene(val rig: MetRig, rows: List<String>) {
 
     val scene = TurnedScene(
@@ -617,6 +650,53 @@ class SuctionRollerStareTest : DescribeSpec({
         }
     }
 
+    describe("the eyes looking down") {
+        fun lookOf(rows: List<String>): SuctionRoller {
+            val roller = stare(rows).roller()
+            rig.settle(
+                roller = roller,
+                maxSeconds = 6f
+            ).shouldBeTrue()
+            rig.stepUntil(
+                roller = roller,
+                maxSeconds = 1f
+            ) { roller.key().startsWith("stare_") }.shouldBeTrue()
+            return roller
+        }
+
+        it("player straight below, facing left: the flat down look and flat blink, flipped") {
+            val roller = lookOf(DOWN_BELOW)
+            roller.facing shouldBe Facing.LEFT
+            roller.tiles().y shouldBe (6.5f plusOrMinus 0.02f)
+            roller.key() shouldBe "stare_down"
+            roller.sprite().isFlipX.shouldBeTrue()
+            rig.stepUntil(
+                roller = roller,
+                maxSeconds = 2f
+            ) { roller.key() == "stare_blink_flat" }.shouldBeTrue()
+            roller.sprite().isFlipX.shouldBeTrue()
+        }
+
+        it("player down and forward, facing right: the plain slanted down look, flipped") {
+            val roller = lookOf(DOWN_FORWARD_RIGHT)
+            roller.facing shouldBe Facing.RIGHT
+            roller.key() shouldBe "stare_down_forward"
+            roller.sprite().isFlipX.shouldBeTrue()
+        }
+
+        it("player down and forward, facing left: the left-looking slanted down art, unflipped") {
+            val roller = lookOf(DOWN_FORWARD_LEFT)
+            roller.facing shouldBe Facing.LEFT
+            roller.key() shouldBe "stare_down_forward_left"
+            roller.sprite().isFlipX.shouldBeFalse()
+            rig.stepUntil(
+                roller = roller,
+                maxSeconds = 2f
+            ) { roller.key() == "stare_blink_left" }.shouldBeTrue()
+            roller.sprite().isFlipX.shouldBeFalse()
+        }
+    }
+
     describe("the cadence") {
         it("no rollout while frozen") {
             val roller = stare(SHUTTLE).roller()
@@ -665,6 +745,43 @@ class SuctionRollerStareTest : DescribeSpec({
                 roller = roller,
                 maxSeconds = 0.28f
             ) { roller.settledInStare() }.shouldBeFalse()
+        }
+    }
+
+    describe("the cadence before the 0.5 s refresh") {
+        it("a real node entry runs a rollout: the confirm comes on entering the next cell") {
+            val stareScene = stare(NODE_ENTRY)
+            rig.standPlayer(
+                x = 2.8f,
+                y = 6f
+            )
+            val roller = stareScene.scene.roller(
+                localCenterX = 2.05f,
+                localCenterY = 1.5f
+            )
+            roller.facing shouldBe Facing.RIGHT
+            rig.stepUntil(
+                roller = roller,
+                maxSeconds = 0.48f
+            ) { roller.settledInStare() }.shouldBeTrue()
+            roller.tiles().x shouldBe (3.2f plusOrMinus 0.12f)
+        }
+
+        it("a view cell origin change runs a rollout") {
+            val roller = pressed()
+            rig.steps(
+                roller = roller,
+                seconds = 0.35f
+            )
+            roller.settledInStare().shouldBeFalse()
+            rig.lookAt(
+                x = VIEW_WIDTH / 2f + 1f,
+                y = VIEW_HEIGHT / 2f
+            )
+            rig.stepUntil(
+                roller = roller,
+                maxSeconds = 0.1f
+            ) { roller.settledInStare() }.shouldBeTrue()
         }
     }
 
