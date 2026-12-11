@@ -2078,6 +2078,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                         ConstKeys.POSITION pairTo mouth,
                         ConstKeys.TRAJECTORY pairTo trajectories[i],
                         ConstKeys.OWNER pairTo this@WilyFinalBoss,
+                        ConstKeys.GROUND pairTo lazorGrounds,
                     )
                 )
             }

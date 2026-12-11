@@ -14,6 +14,7 @@ import com.maverick.game.engine.common.extensions.orderedMapOf
 import com.maverick.game.engine.common.extensions.set
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
+import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.damage.IDamageableEntity
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
@@ -36,12 +37,17 @@ import com.megaman.maverick.game.animations.AnimationDef
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.utils.AnimationUtils
+import com.megaman.maverick.game.utils.OwnedArray
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.BodyFixtureDef
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 
+/**
+ * Flies through blocks; it bursts only on the rectangles of [ConstKeys.GROUND] in its spawn props (the Wily room passes
+ * its floor blocks, not the mid-air platforms), on a hit, or off camera.
+ */
 class WilyPlasmaPellet(services: MegaServices) : AbstractProjectile(services), IAnimatedEntity {
 
     companion object {
@@ -71,6 +77,7 @@ class WilyPlasmaPellet(services: MegaServices) : AbstractProjectile(services), I
         private set
 
     private val trajectory = Vector2()
+    private val grounds = OwnedArray { GameRectangle() }
     private val nearEmberOffset = Vector2()
     private val farEmberOffset = Vector2()
     private val burstTimer = Timer(BURST_DUR)
@@ -98,6 +105,10 @@ class WilyPlasmaPellet(services: MegaServices) : AbstractProjectile(services), I
 
         body.setCenter(spawnProps.get(ConstKeys.POSITION, Vector2::class)!!)
         trajectory.set(spawnProps.get(ConstKeys.TRAJECTORY, Vector2::class)!!)
+
+        grounds.clear()
+        val groundRects = spawnProps.get(ConstKeys.GROUND) as Array<*>?
+        if (groundRects != null) for (i in 0 until groundRects.size) grounds.add().set(groundRects[i] as GameRectangle)
         setEmberOffset(nearEmberOffset, NEAR_EMBER_DISTANCE)
         setEmberOffset(farEmberOffset, FAR_EMBER_DISTANCE)
 
@@ -125,6 +136,10 @@ class WilyPlasmaPellet(services: MegaServices) : AbstractProjectile(services), I
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
         if (!bursting && outOfCameraCull.shouldBeCulled(delta)) explodeAndDie()
+        if (!bursting) {
+            val bounds = body.getBounds()
+            if (grounds.any { it.overlaps(bounds) }) explodeAndDie()
+        }
         if (bursting) {
             burstTimer.update(delta)
             if (burstTimer.isFinished()) destroy()
