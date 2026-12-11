@@ -81,7 +81,10 @@ class HudBarCoverTest : DescribeSpec({
         )
         it.addComponent(BodyComponent(body))
         it.existenceState = state
-        players.register(PlayerSlot(0), it)
+        players.register(
+            slot = PlayerSlot(0),
+            entity = it
+        )
     }
 
     fun fixture(type: FixtureType, bounds: GameRectangle, active: Boolean) {
@@ -181,10 +184,19 @@ class HudBarCoverTest : DescribeSpec({
             cover().covers(HEALTH_BAR) shouldBe false
         }
 
-        it("is not covered by an active damager in the bar's grid cell that does not overlap the bar") {
+        it("is covered by an active damager that touches the bar's edge, as a wall vent next to the bar") {
             fixture(
                 type = FixtureType.DAMAGER,
-                bounds = tiles(x = 0.05f, y = 10f, width = 0.3f, height = 0.5f),
+                bounds = tiles(x = 1f, y = 10f, width = 1.25f, height = 0.5f),
+                active = true
+            )
+            cover().covers(HEALTH_BAR) shouldBe true
+        }
+
+        it("is not covered by an active damager in the bar's grid cell that is beyond the cover margin") {
+            fixture(
+                type = FixtureType.DAMAGER,
+                bounds = tiles(x = 0f, y = 10f, width = 0.2f, height = 0.5f),
                 active = true
             )
             cover().covers(HEALTH_BAR) shouldBe false

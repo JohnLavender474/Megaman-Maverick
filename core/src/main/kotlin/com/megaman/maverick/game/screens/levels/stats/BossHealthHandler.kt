@@ -42,17 +42,17 @@ class BossHealthHandler(private val game: MegamanMaverickGame) : IDrawable<Batch
     private val barUiBounds = GameRectangle()
 
     fun updateBarFade(delta: Float) {
-        val bar = bar
+        val currentBar = bar
         barFade.update(
             delta = delta,
-            covered = bar != null && hudBarCover.covers(bar.getUiBounds(barUiBounds))
+            covered = currentBar != null && hudBarCover.covers(currentBar.getUiBounds(barUiBounds))
         )
     }
 
     override fun draw(drawer: Batch) {
-        val bar = bar ?: return
-        bar.alpha = barFade.alpha
-        bar.draw(drawer)
+        val currentBar = bar ?: return
+        currentBar.alpha = barFade.alpha
+        currentBar.draw(drawer)
     }
 
     override fun update(delta: Float) {

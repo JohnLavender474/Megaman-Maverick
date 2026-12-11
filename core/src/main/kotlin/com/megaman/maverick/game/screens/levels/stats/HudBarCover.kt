@@ -48,6 +48,10 @@ class HudBarCover(
     private val worldContainer: () -> IWorldContainer?
 ) {
 
+    companion object {
+        const val COVER_MARGIN = 0.25f
+    }
+
     private val worldArea = GameRectangle()
     private val bodyBounds = GameRectangle()
     private var damagerFound = false
@@ -58,7 +62,18 @@ class HudBarCover(
     }
 
     fun covers(uiArea: GameRectangle): Boolean {
-        uiAreaToWorld(camera, uiArea, worldArea)
+        uiAreaToWorld(
+            camera = camera,
+            uiArea = uiArea,
+            out = worldArea
+        )
+        val margin = COVER_MARGIN * ConstVals.PPM
+        worldArea.set(
+            x = worldArea.getX() - margin,
+            y = worldArea.getY() - margin,
+            width = worldArea.getWidth() + 2f * margin,
+            height = worldArea.getHeight() + 2f * margin
+        )
 
         players.forEach { player ->
             if (player.existenceState.liveNow && player.body.getBounds(bodyBounds).overlaps(worldArea)) return true
