@@ -4,11 +4,7 @@ import com.maverick.game.engine.common.interfaces.Updatable
 import com.megaman.maverick.game.MegaServices
 import kotlin.math.min
 
-/**
- * One steam cycle for every [PipePuff] and [com.megaman.maverick.game.entities.decorations.SteamValve], so that all
- * the valves and puffs of a level move in lockstep. It runs on game time: it stops while the game is paused and
- * during a room transition.
- */
+/** Stops while the game is paused and during a room transition, mid-puff and mid-turn included. */
 class SteamClock private constructor(private val services: MegaServices) : Updatable {
 
     companion object {
