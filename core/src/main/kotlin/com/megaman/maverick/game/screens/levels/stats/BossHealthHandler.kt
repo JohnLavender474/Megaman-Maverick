@@ -39,10 +39,15 @@ class BossHealthHandler(private val game: MegamanMaverickGame) : IDrawable<Batch
         worldContainer = { game.levelState.worldContainer }
     )
     private val barFade = HudBarFade()
+    private val barDamageFlash = HudBarDamageFlash()
     private val barUiBounds = GameRectangle()
 
-    fun updateBarFade(delta: Float) {
+    fun updateHudBar(delta: Float) {
         val currentBar = bar
+        if (currentBar != null && finished) barDamageFlash.update(
+            delta = delta,
+            count = health
+        )
         currentBar?.getUiBounds(barUiBounds)
         barFade.update(
             delta = delta,
@@ -53,7 +58,8 @@ class BossHealthHandler(private val game: MegamanMaverickGame) : IDrawable<Batch
 
     override fun draw(drawer: Batch) {
         val currentBar = bar ?: return
-        currentBar.alpha = barFade.alpha
+        currentBar.alpha = if (barDamageFlash.active) 1f else barFade.alpha
+        currentBar.deductedBitsEnd = barDamageFlash.deductedBitsEnd
         currentBar.draw(drawer)
     }
 
@@ -64,6 +70,7 @@ class BossHealthHandler(private val game: MegamanMaverickGame) : IDrawable<Batch
     fun set(entity: AbstractBoss, runOnFirstUpdate: () -> Unit, runOnFinished: () -> Unit) {
         this.entity = entity
         temp = 0
+        barDamageFlash.reset()
         fillPhase = entity.healthPhases
 
         bar = BossBitsBar(

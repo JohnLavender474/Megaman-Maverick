@@ -56,6 +56,9 @@ class BossBitsBar(
     /** Set before draw(): the alpha of the whole bar. */
     var alpha = 1f
 
+    /** Set before draw(): the bits from the current count up to this exclusive index draw red, as just deducted. */
+    var deductedBitsEnd = 0
+
     private var initialized = false
 
     override fun init(vararg params: Any) {
@@ -101,13 +104,18 @@ class BossBitsBar(
         runs(phaseSupplier(), regions.size, countSupplier(), max, runs)
         val low = bitSprites[runs.lowRegion]
         for (i in 0 until runs.lowCount) {
-            low[i].setAlpha(alpha)
+            low[i].setColor(1f, 1f, 1f, alpha)
+            low[i].draw(drawer)
+        }
+        val deductedEnd = min(deductedBitsEnd, max)
+        for (i in runs.lowCount until deductedEnd) {
+            low[i].color = BitsBar.DEDUCTED_BIT_COLOR
             low[i].draw(drawer)
         }
         if (runs.highRegion != BossBitRuns.NO_REGION) {
             val high = bitSprites[runs.highRegion]
-            for (i in runs.lowCount until runs.lowCount + runs.highCount) {
-                high[i].setAlpha(alpha)
+            for (i in kotlin.math.max(runs.lowCount, deductedEnd) until runs.lowCount + runs.highCount) {
+                high[i].setColor(1f, 1f, 1f, alpha)
                 high[i].draw(drawer)
             }
         }

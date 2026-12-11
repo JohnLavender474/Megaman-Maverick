@@ -66,6 +66,7 @@ class PlayerStatsHandler(
         worldContainer = { game.levelState.worldContainer }
     )
     private val healthBarFade = HudBarFade()
+    private val healthBarDamageFlash = HudBarDamageFlash()
     private val weaponBarFade = HudBarFade()
     private val barUiBounds = GameRectangle()
 
@@ -335,7 +336,11 @@ class PlayerStatsHandler(
         }
     }
 
-    fun updateBarFades(delta: Float) {
+    fun updateHudBars(delta: Float) {
+        healthBarDamageFlash.update(
+            delta = delta,
+            count = player.currentHealth
+        )
         healthBar.getUiBounds(barUiBounds)
         healthBarFade.update(
             delta = delta,
@@ -352,7 +357,8 @@ class PlayerStatsHandler(
     }
 
     override fun draw(drawer: Batch) {
-        healthBar.alpha = healthBarFade.alpha
+        healthBar.alpha = if (healthBarDamageFlash.active) 1f else healthBarFade.alpha
+        healthBar.deductedBitsEnd = healthBarDamageFlash.deductedBitsEnd
         healthBar.draw(drawer)
         val weaponBar = weaponBarSupplier() ?: return
         weaponBar.alpha = weaponBarFade.alpha

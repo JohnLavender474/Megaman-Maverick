@@ -925,8 +925,8 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
             game.levelState.timeSinceLastFloatingPoints = timeSinceLastFloatingPoints + delta
         }
 
-        playerStatsHandler.updateBarFades(delta)
-        bossHealthHandler.updateBarFade(delta)
+        playerStatsHandler.updateHudBars(delta)
+        bossHealthHandler.updateHudBar(delta)
 
         val gameCamDeltaX = gameCamera.position.x - gameCameraPriorPosition.x
         val gameCamDeltaY = gameCamera.position.y - gameCameraPriorPosition.y
