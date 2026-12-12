@@ -28,14 +28,9 @@ private fun runs(phase: Int, phases: Int, count: Int, max: Int = 30) =
         Runs(it.lowRegion, it.lowCount, it.highRegion, it.highCount)
     }
 
-private class DrawnBits(val phase1Bits: Int, val phase2Bits: Int)
+private class DeductedDrawnBits(val phase1Bits: Int, val phase2Bits: Int)
 
-private fun texture() = mockk<Texture>(relaxed = true).also {
-    every { it.width } returns 64
-    every { it.height } returns 64
-}
-
-private fun drawnBits(phase: Int, count: Int, deductedBitsEnd: Int, deductedBitsShown: Boolean): DrawnBits {
+private fun drawnBits(phase: Int, count: Int, deductedBitsEnd: Int, deductedBitsShown: Boolean): DeductedDrawnBits {
     val phase1Texture = texture()
     val phase2Texture = texture()
     val atlas = mockk<TextureAtlas>()
@@ -65,7 +60,7 @@ private fun drawnBits(phase: Int, count: Int, deductedBitsEnd: Int, deductedBits
         Unit
     }
     bar.draw(batch)
-    return DrawnBits(
+    return DeductedDrawnBits(
         phase1Bits = draws.get(phase1Texture, 0),
         phase2Bits = draws.get(phase2Texture, 0)
     )
