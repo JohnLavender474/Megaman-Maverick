@@ -46,8 +46,12 @@ class SuicideBummer(services: MegaServices) : AbstractEnemy(services, size = Siz
 
     companion object {
         const val TAG = "SuicideBummer"
-        private const val GRAVITY = -56.25f
-        private const val GROUND_GRAVITY = -0.225f
+        private const val GRAVITY = 56.25f
+        private const val GROUND_GRAVITY = 0.225f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAVITY,
+            air = GRAVITY
+        )
         private const val GROUND_X_VEL = 4f
         private const val AIR_X_VEL = 2.5f
         private const val JUMP_IMPULSE = 12f
@@ -147,11 +151,10 @@ class SuicideBummer(services: MegaServices) : AbstractEnemy(services, size = Siz
         feetFixture.drawingColor = Color.GREEN
         debugShapes.add { feetFixture}
 
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
             body.physics.velocity.x =
                 facing.value * ConstVals.PPM * if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_X_VEL else AIR_X_VEL
-            body.physics.gravity.y = ConstVals.PPM * if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY
-            else GRAVITY
         }
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))

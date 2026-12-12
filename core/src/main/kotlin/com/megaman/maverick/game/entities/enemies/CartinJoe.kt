@@ -64,8 +64,12 @@ class CartinJoe(services: MegaServices) : AbstractEnemy(services), IFreezableEnt
         private const val VEL_X = 5f
         private const val MAX_VEL_Y = 8f
 
-        private const val GROUND_GRAV = -0.15f
-        private const val GRAVITY = -37.5f
+        private const val GROUND_GRAV = 0.15f
+        private const val GRAVITY = 37.5f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAV,
+            air = GRAVITY
+        )
 
         private const val WAIT_DUR = 0.75f
         private const val SHOOT_DUR = 0.25f
@@ -214,9 +218,8 @@ class CartinJoe(services: MegaServices) : AbstractEnemy(services), IFreezableEnt
         body.addFixture(rightFixture)
         debugShapes.add { rightFixture }
 
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
-            body.physics.gravity.y =
-                ConstVals.PPM * if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAV else GRAVITY
             body.physics.velocity.x = if (frozen) 0f else VEL_X * ConstVals.PPM * facing.value
         }
 

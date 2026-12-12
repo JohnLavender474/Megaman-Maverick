@@ -62,6 +62,10 @@ class RatRobot(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         private const val HARD_SPEED = 6f
 
         private const val GRAVITY = 56.25f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = 0f,
+            air = GRAVITY
+        )
 
         private val animDefs = orderedMapOf(
             "run" pairTo AnimationDef(3, 1, 0.1f, true),
@@ -219,13 +223,13 @@ class RatRobot(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         body.addFixture(rightFootFixture)
         debugShapes.add { rightFootFixture }
 
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
             leftFootFixture.putProperty(ConstKeys.BLOCK, false)
             leftFootFixture.putProperty(ConstKeys.DEATH, false)
             rightFootFixture.putProperty(ConstKeys.BLOCK, false)
             rightFootFixture.putProperty(ConstKeys.DEATH, false)
 
-            body.physics.gravity.y = if (body.isSensing(BodySense.FEET_ON_GROUND)) 0f else -GRAVITY * ConstVals.PPM
             body.physics.gravityOn = triggered
 
             body.physics.velocity.x = when {

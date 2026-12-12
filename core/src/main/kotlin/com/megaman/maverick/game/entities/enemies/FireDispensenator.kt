@@ -69,8 +69,12 @@ class FireDispensenator(services: MegaServices) : AbstractEnemy(services, size =
         private const val FIRE_DUR = 1f
         private const val SLEEP_DUR = 0.25f
         private const val FIRE_TRAJ_X = 8f
-        private const val GROUND_GRAVITY = -1.5f
-        private const val GRAVITY = -22.5f
+        private const val GROUND_GRAVITY = 1.5f
+        private const val GRAVITY = 22.5f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAVITY,
+            air = GRAVITY
+        )
         private val regions = ObjectMap<String, TextureRegion>()
     }
 
@@ -189,10 +193,7 @@ class FireDispensenator(services: MegaServices) : AbstractEnemy(services, size =
         feetFixture.drawingColor = Color.GREEN
         debugShapes.add { feetFixture }
 
-        body.preProcess.put(ConstKeys.GRAVITY) {
-            val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY
-            body.physics.gravity.y = gravity * ConstVals.PPM
-        }
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 

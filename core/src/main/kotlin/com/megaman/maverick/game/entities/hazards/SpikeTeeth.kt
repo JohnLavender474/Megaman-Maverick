@@ -55,8 +55,12 @@ class SpikeTeeth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
     companion object {
         const val TAG = "SpikeTeeth"
 
-        private const val GRAVITY = -22.5f
-        private const val GROUND_GRAVITY = -1.5f
+        private const val GRAVITY = 22.5f
+        private const val GROUND_GRAVITY = 1.5f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAVITY,
+            air = GRAVITY
+        )
 
         private val PROJECTILES = objectSetOf(ChargedShot.TAG)
 
@@ -127,10 +131,7 @@ class SpikeTeeth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
         feetFixture.drawingColor = Color.GREEN
         debugShapes.add { feetFixture }
 
-        body.preProcess.put(ConstKeys.DEFAULT) {
-            body.physics.gravity.y =
-                (if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY) * ConstVals.PPM
-        }
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 

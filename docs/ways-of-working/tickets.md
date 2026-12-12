@@ -70,7 +70,8 @@ Two more labels can go on any kind of ticket (owner, 2026-11-30):
 
 - An item is one feature or change. It can need more than one branch. Each item has a 3-digit ID (`001`, `002`, ...).
   Never reuse an ID; a dropped item keeps its ID. `000` is reserved.
-- **A new item is a ticket only.** It gets its ID from the helper, never by hand:
+- **A new item is a ticket only.** Create it only when the owner asks for it or approves it ("Ask before you
+  create a ticket"). It gets its ID from the helper, never by hand:
   `utils/github_board/run.sh new-item --name "<name>" --type <type> [--depends 190] [--goal "..."] [--status planned]`.
   It creates the ticket with the placeholder title `Item ???: <name>`, then gives it one more than the highest item
   ID among the tickets with a lower number (plus one for each placeholder among them) and renames it. GitHub never
@@ -79,18 +80,20 @@ Two more labels can go on any kind of ticket (owner, 2026-11-30):
   delete it. `--dry-run` prints the next ID without creating a ticket.
 - **Item ticket body:** a bulleted list with the type and "Depends on", then the problem, the goal and the branches. When an owner
   decision changes the goal or the scope (for example the merge target, `git.md`), edit the goal.
-- When an item is too big or too vague, split it into new items and drop the old one with a comment that names the new
-  IDs.
+- When an item is too big or too vague, propose a split to the owner. Only after the owner approves it, split it into
+  new items and drop the old one with a comment that names the new IDs.
 - The `Item <id>` prefix keeps the item IDs that the docs, the branch names and the commits use. The GitHub number
   (`#42`) is only the link. In docs and commits, refer to an item by its ID (`after 016`), and add the number where a
   link helps (`016` (#57)).
 - **Pack small follow-ups into one item** (owner, 2026-12-01, item `193`). When small follow-ups come up together
-  (for example the follow-ups of one branch: a tweak to a fight, an art pass, an atlas repack), make one item
+  (for example the follow-ups of one branch: a tweak to a fight, an art pass, an atlas repack), propose one item
   with one ticket, one branch and one pull request for all of them, not one each. This keeps the board and the
-  pull requests few. Split only a part that is large, or that needs a decision the others do not wait for.
-- **A branch ticket is a sub-issue of its item ticket.** Create it when the branch starts, or earlier when the
-  branch is planned ahead (`status:planned` or `status:blocked`). A merged branch closes its ticket; the item ticket
-  closes as completed when its last branch merges and the item needs no more.
+  pull requests few. Propose to split off only a part that is large, or that needs a decision the others do not wait
+  for. Create the tickets only after the owner approves.
+- **A branch ticket is a sub-issue of its item ticket.** Create it only when the owner asks for it or approves it:
+  when the branch starts, or earlier when the branch is planned ahead (`status:planned` or `status:blocked`). One
+  branch does all the work of a ticket unless the owner approves a split. A merged branch closes its ticket; the item
+  ticket closes as completed when its last branch merges and the item needs no more.
 - **List each branch in its ticket** (owner, 2026-12-02). When you create a branch, add its name to the description of
   the ticket it works on (the branch ticket, or the bug or other ticket), as a bullet under a last section
   `## Branches`. Do this before the first push, so that a branch with no pull request yet is still found from its
@@ -100,16 +103,20 @@ Two more labels can go on any kind of ticket (owner, 2026-11-30):
   comma-separated line.
 - **Dropped:** close the branch or item ticket as not planned with `status:dropped`, close its pull request, and give
   the reason in a ticket comment. Move unfinished work of a dropped branch into the item ticket's goal, or into a new
-  ticket.
+  ticket when the owner approves one.
 
 ### Other ticket rules
 
-- **Any session files a ticket at once**, also from a branch: a ticket cannot conflict with another branch. An idea
-  or a bug outside the branch scope becomes a ticket (a new item, or a bug, `bugs.md`), not a note.
+- **Ask before you create a ticket** (owner, 2026-12-10, branch `078p`: three branch tickets #516-#518 were created
+  without asking). Claude creates no ticket (item, branch, bug, sub-issue or other), and splits no work into new
+  tickets or branches, unless the owner asks for it or approves it in the session. This holds for every rule in the
+  docs that says to create, file, make or split a ticket. When a ticket would help (an idea or a bug outside the
+  branch scope, a split, a follow-up), ask the owner: the proposed title and a recommendation. Keep working while
+  you wait. Until the owner approves, the idea goes in `temp/<task>/notes.md`.
 - **One parent issue per kind of bug, one sub-issue per stage** (owner, 2026-12-01). A bug kind that shows up in
   many stages (for example visible background switches, #425) has one parent issue. Each sub-issue covers one whole
-  stage and fixes every case of that kind there. A new case goes into its stage's sub-issue as a comment; make a new
-  sub-issue only for a stage that has none yet.
+  stage and fixes every case of that kind there. A new case goes into its stage's sub-issue as a comment; propose a
+  new sub-issue only for a stage that has none yet.
 
 ## Commands (REST only)
 
@@ -141,50 +148,37 @@ gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=tr
 - The first line of the body links the ticket: `Closes #<branch or bug ticket>`. A pull request of an item that has
   no branch ticket uses `Part of #<item ticket>`. GitHub closes the ticket only when the pull request merges into
   `master`; for a merge into a parent branch, close the ticket in the same step.
-- The rest of the body follows the template below, and nothing more (owner, 2026-11-30: PR bodies were long reports).
-  Keep it very concise: a few lines per section, one line per play check. Review findings and process notes go in a
-  PR comment or in `temp/<branch>/`, not in the body. Update the body when the fix, the tests or the play checks
-  change.
+- The rest of the body follows the template in `.github/pull_request_template.md`, and nothing more (owner,
+  2026-12-12: the owner reads no PR descriptions, only copies the play-test commands). Three parts:
 
-  | Section | Holds |
+  | Part | Holds |
   |---|---|
-  | `## Problem` | What is wrong or missing, as the player or the developer sees it. |
-  | `## Fix` | What the branch changed to solve it, and why it was done this way (the owner decisions and the options not taken, one line each). |
-  | `## Tests` | An overview of what the automated tests cover (the new or changed test classes), and the CI result. While the branch has test debt, a `Test debt:` line with one bullet per open item (see "Test debt" below). |
-  | `## Play checks` | One command per check, each followed by what it covers. No worktree `cd`. A branch with no play check says so and why. Each `--room` holds a player spawn: check the TMX by script first (`gameplay.md`; owner accepted the recommendation, 2026-11-30, PR #413). |
+  | Summary | 2-3 sentences: what the pull request does. No list of new tests, files or classes; the owner reads the code. |
+  | `## Notes` | Only on request: something specific the owner asked to have in the description. Otherwise the section does not exist. |
+  | `## Play test` | One command per check, each followed by what to look at (`gameplay.md`). No worktree `cd`. Left out when the pull request has no play test. |
+
+  Review findings, process notes, the CI result and the reasons for a design go in a PR comment or in
+  `temp/<branch>/`, not in the body. Update the body when the play checks change.
 
   Example:
 
   ````markdown
   Closes #391
 
-  ## Problem
+  A falling `LavaDrop` is now destroyed 1 s after it leaves the camera view, and a hanging drop gets the standard
+  event cull. Before, a drop that fell into a pit updated for the rest of the session.
 
-  A `LavaDrop` that falls past all blocks (into a pit) never splats and is never culled: it falls and updates for the
-  rest of the session.
-
-  ## Fix
-
-  - A falling drop is destroyed 1 s after it leaves the camera view. A drop above the view counts as in view, so it
-    still falls into it.
-  - A hanging drop gets the standard event cull, the same as its `LavaDropSupplier`.
-
-  ## Tests
-
-  - `LavaDropCullTest`: in view, out of view, above the view, a hanging drop off camera, the cull removed on respawn.
-  - CI: pass.
-
-  ## Play checks
+  ## Play test
 
   - `./run-game-debug.sh --level FIX_TEST_LAVA_DROP_CULL --room ground --debugShapes`: a drop over the
-    floor hangs, falls and splats as before; the supplier keeps its rate.
+    floor hangs, falls and splats as before.
   - `./run-game-debug.sh --level FIX_TEST_LAVA_DROP_CULL --room pit --debugShapes --logTags MegaGameEntity`:
     a drop that falls into the pit logs `onDestroy()` about 1 s after it leaves the view.
   ````
 - **Test debt.** Test debt is a test that the branch still owes: a rule of behavior with no test yet, or an
   existing test that the branch broke (`gameplay.md`, "Iterate fast; test when the design is final"). While the
   branch has test debt:
-  - the `## Tests` section of the body has a `Test debt:` line, with one bullet per open item, so that the debt
+  - the body has a `Test debt:` line right after the summary, with one bullet per open item, so that the debt
     shows on GitHub and not only in `temp/<branch>/test-debt.md`;
   - the pull request stays a draft, also when a play-test round is handed over.
 
@@ -193,12 +187,10 @@ gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=tr
   back to a draft (`gh pr ready <n> --undo` on the laptop; in a cloud session, ask the owner to convert it).
 
   ```markdown
-  ## Tests
+  Test debt:
 
-  - `MechaDragonChargeTest`: the charge stops at a wall.
-  - Test debt:
-    - the fireball is not spawned inside a wall;
-    - `MechaDragonPhaseTest` broke: the phase 2 health threshold changed.
+  - the fireball is not spawned inside a wall;
+  - `MechaDragonPhaseTest` broke: the phase 2 health threshold changed.
   ```
 - When the work is ready for the owner, and the body has no `Test debt:` line, do the review before the play test
   (`gameplay.md`), mark the pull request ready for review (`POST .../pulls/<n>/ccr/ready_for_review` in cloud sessions; the workflow then sets its tickets

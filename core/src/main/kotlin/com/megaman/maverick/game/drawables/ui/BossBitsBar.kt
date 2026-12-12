@@ -6,6 +6,7 @@ import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.common.interfaces.Initializable
+import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.drawables.IDrawable
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.megaman.maverick.game.ConstKeys
@@ -59,6 +60,15 @@ class BossBitsBar(
     private val bitSprites = ObjectMap<String, Array<GameSprite>>()
     private val runs = BossBitRuns()
 
+    /** Set before draw(): the alpha of the whole bar. */
+    var alpha = 1f
+
+    /** Set before draw(): the bits from the current count up to this exclusive index draw red, as just deducted. */
+    var deductedBitsEnd = 0
+
+    /** Set before draw(): false in the off phases of the blink; the deducted bits then draw nothing. */
+    var deductedBitsShown = true
+
     private var initialized = false
 
     override fun init(vararg params: Any) {
@@ -90,20 +100,39 @@ class BossBitsBar(
         }
     }
 
+    fun getUiBounds(out: GameRectangle): GameRectangle = out.set(
+        x = x,
+        y = y,
+        width = ConstVals.STAT_BIT_WIDTH * ConstVals.PPM,
+        height = min(maxSupplier(), ConstVals.STANDARD_MAX_STAT_BITS) * ConstVals.STAT_BIT_HEIGHT * ConstVals.PPM
+    )
+
     override fun draw(drawer: Batch) {
         val max = min(maxSupplier(), ConstVals.STANDARD_MAX_STAT_BITS)
         blackBackground.setSize(
             ConstVals.STAT_BIT_WIDTH * ConstVals.PPM,
             max * ConstVals.STAT_BIT_HEIGHT * ConstVals.PPM
         )
+        blackBackground.setAlpha(alpha)
         blackBackground.draw(drawer)
 
         runs(phaseSupplier(), regionsSupplier().size, countSupplier(), max, runs)
         val low = bitSprites[regionsSupplier()[runs.lowRegion]]!!
-        for (i in 0 until runs.lowCount) low[i].draw(drawer)
+        for (i in 0 until runs.lowCount) {
+            low[i].setColor(1f, 1f, 1f, alpha)
+            low[i].draw(drawer)
+        }
+        val deductedEnd = min(deductedBitsEnd, max)
+        if (deductedBitsShown) for (i in runs.lowCount until deductedEnd) {
+            low[i].color = BitsBar.DEDUCTED_BIT_COLOR
+            low[i].draw(drawer)
+        }
         if (runs.highRegion != BossBitRuns.NO_REGION) {
             val high = bitSprites[regionsSupplier()[runs.highRegion]]!!
-            for (i in runs.lowCount until runs.lowCount + runs.highCount) high[i].draw(drawer)
+            for (i in kotlin.math.max(runs.lowCount, deductedEnd) until runs.lowCount + runs.highCount) {
+                high[i].setColor(1f, 1f, 1f, alpha)
+                high[i].draw(drawer)
+            }
         }
     }
 }

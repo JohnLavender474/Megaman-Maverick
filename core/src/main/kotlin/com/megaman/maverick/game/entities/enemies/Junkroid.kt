@@ -55,6 +55,7 @@ import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.FixtureType
+import com.megaman.maverick.game.world.body.StandardGravity
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.getCenter
@@ -77,8 +78,12 @@ class Junkroid(services: MegaServices) : AbstractEnemy(services, size = Size.MED
         private const val HURT_HEIGHT = 1.5625f
         const val ORIGIN_ABOVE_FEET = 1.1875f
         private const val MAP_POINT_ABOVE_FEET = 0.75f
-        private const val GRAVITY = -30f
-        private const val GROUND_GRAVITY = -0.01f
+        private const val GRAVITY = 30f
+        private const val GROUND_GRAVITY = 0.01f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAVITY,
+            air = GRAVITY
+        )
         private const val FALL_MAX = 12f
         const val HURL_X = 12f
         const val HURL_Y = 3f
@@ -240,10 +245,7 @@ class Junkroid(services: MegaServices) : AbstractEnemy(services, size = Size.MED
         feetFixture.offsetFromBodyAttachment.y = -body.getHeight() / 2f
         body.addFixture(feetFixture)
 
-        body.preProcess.put(ConstKeys.DEFAULT) {
-            val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY
-            body.physics.gravity.y = gravity * ConstVals.PPM
-        }
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
 
         addComponent(
             DrawableShapesComponent(

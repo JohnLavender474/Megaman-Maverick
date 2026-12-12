@@ -47,8 +47,12 @@ class FlyBoy(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIU
         const val STAND_DUR = 0.75f
         const val FLY_DUR = 2f
         const val FLY_VEL = 6f
-        const val GRAV = -30.0f
-        const val G_GRAV = -2.25f
+        const val GRAV = 30.0f
+        const val G_GRAV = 2.25f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = G_GRAV,
+            air = GRAV
+        )
     }
 
     override lateinit var facing: Facing
@@ -120,9 +124,9 @@ class FlyBoy(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIU
         body.addFixture(damageableFixture)
         debugShapes.add { damageableFixture}
 
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
             body.physics.gravityOn = standing
-            body.physics.gravity.y = (if (body.isSensing(BodySense.FEET_ON_GROUND)) G_GRAV else GRAV) * ConstVals.PPM
         }
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))

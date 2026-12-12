@@ -51,8 +51,12 @@ class HoneyDrip(services: MegaServices) : AbstractProjectile(services), IAnimate
 
         private const val DRIP_DELAY = 0.25f
 
-        private const val GRAVITY = -22.5f
-        private const val GROUND_GRAV = -1.5f
+        private const val GRAVITY = 22.5f
+        private const val GROUND_GRAV = 1.5f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAV,
+            air = GRAVITY
+        )
 
         private val animDefs = orderedMapOf(
             "drip" pairTo AnimationDef(),
@@ -134,10 +138,7 @@ class HoneyDrip(services: MegaServices) : AbstractProjectile(services), IAnimate
         feetFixture.drawingColor = Color.GREEN
         debugShapes.add { feetFixture }
 
-        body.preProcess.put(ConstKeys.DEFAULT) {
-            val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAV else GRAVITY
-            body.physics.gravity.y = gravity * ConstVals.PPM
-        }
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 

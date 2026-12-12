@@ -78,8 +78,12 @@ class LumberJoe(services: MegaServices) : AbstractEnemy(services, size = Size.ME
 
         private const val JUMP_IMPULSE = 15f
 
-        private const val GRAVITY = -22.5f
-        private const val GROUND_GRAVITY = -1.5f
+        private const val GRAVITY = 22.5f
+        private const val GROUND_GRAVITY = 1.5f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAVITY,
+            air = GRAVITY
+        )
 
         private const val GROUND_FRICTION_X = 5f
         private const val AIR_FRICTION_X = 1f
@@ -294,12 +298,10 @@ class LumberJoe(services: MegaServices) : AbstractEnemy(services, size = Size.ME
         shieldFixture.drawingColor = Color.BLUE
         debugShapes.add { if (shieldFixture.isActive()) shieldFixture else null }
 
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
             shieldFixture.setActive(isShielded())
             shieldFixture.offsetFromBodyAttachment.x = SHIELD_OFFSET * ConstVals.PPM * facing.value
-
-            val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY
-            body.physics.gravity.y = gravity * ConstVals.PPM
 
             if (body.isSensing(BodySense.HEAD_TOUCHING_BLOCK) && body.physics.velocity.y > 0f)
                 body.physics.velocity.y = 0f
