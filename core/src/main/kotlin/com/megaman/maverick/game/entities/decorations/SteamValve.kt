@@ -30,6 +30,7 @@ import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.hazards.SteamClock
 import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
 import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.events.readEventTypes
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 
 /**
@@ -91,13 +92,7 @@ class SteamValve(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
     private fun readEvents(spawnProps: Properties, key: String, out: ObjectSet<EventType>) {
         out.clear()
         val listed = spawnProps.get(key, String::class) ?: return
-        listed.split(",").forEach { name ->
-            val type = EventType.entries.firstOrNull { it.name == name.trim().uppercase() }
-                ?: throw IllegalArgumentException(
-                    "$TAG (id=${spawnProps.get(ConstKeys.ID)}) has an unknown event in $key: $name"
-                )
-            out.add(type)
-        }
+        readEventTypes(listed, "$TAG (id=${spawnProps.get(ConstKeys.ID)}, $key)", out)
     }
 
     override fun onEvent(event: Event) {

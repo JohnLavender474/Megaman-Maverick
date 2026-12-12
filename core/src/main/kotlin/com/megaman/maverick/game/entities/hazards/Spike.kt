@@ -11,7 +11,6 @@ import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.extensions.objectSetOf
-import com.maverick.game.engine.common.extensions.toObjectSet
 import com.maverick.game.engine.common.interfaces.IDirectional
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
@@ -46,6 +45,7 @@ import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
 import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
 import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.events.readEventTypes
 import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
 import com.megaman.maverick.game.world.body.*
 
@@ -157,11 +157,12 @@ open class Spike(services: MegaServices) : MegaGameEntity(services), IChildEntit
 
         when {
             !cullOutOfBounds && spawnProps.containsKey(ConstKeys.CULL_EVENTS) -> {
-                val cullEvents: ObjectSet<Any> =
-                    spawnProps.get(ConstKeys.CULL_EVENTS, String::class)!!
-                        .split(",")
-                        .map { EventType.valueOf(it.uppercase()) }
-                        .toObjectSet()
+                val cullEvents = ObjectSet<Any>()
+                readEventTypes(
+                    spawnProps.get(ConstKeys.CULL_EVENTS, String::class)!!,
+                    "$TAG (id=${spawnProps.get(ConstKeys.ID)}, ${ConstKeys.CULL_EVENTS})",
+                    cullEvents
+                )
                 val cullOnEvents = when {
                     cullEvents.isEmpty -> getStandardEventCullingLogic(this)
                     else -> getStandardEventCullingLogic(this, cullEvents)
