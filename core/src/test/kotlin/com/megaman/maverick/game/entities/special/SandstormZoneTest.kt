@@ -1,11 +1,15 @@
 package com.megaman.maverick.game.entities.special
 
+import com.badlogic.gdx.graphics.OrthographicCamera
+import com.badlogic.gdx.graphics.g2d.Batch
+import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.maps.tiled.TiledMap
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.GameEngine
+import com.maverick.game.engine.camera.CameraView
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.extensions.objectSetOf
@@ -14,6 +18,7 @@ import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
+import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
@@ -63,7 +68,10 @@ import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs
+import io.mockk.every
+import io.mockk.mockk
 import io.mockk.verify
 
 private const val PPM = ConstVals.PPM.toFloat()
@@ -128,6 +136,11 @@ class SandstormZoneTest : DescribeSpec({
 
     lateinit var engine: GameEngine
     lateinit var services: MegaServices
+    lateinit var camera: OrthographicCamera
+
+    fun SandstormZone.drawLayer(priority: DrawingPriority, batch: Batch) {
+        getComponent(SpritesComponent::class)!!.sprites.values().first { it.priority == priority }.draw(batch)
+    }
 
     fun step(seconds: Float) = repeat(Math.round(seconds / STEP)) { engine.update(STEP) }
 
@@ -153,7 +166,10 @@ class SandstormZoneTest : DescribeSpec({
             add(worldSystem)
             add(UpdatablesSystem())
         })
-        services = testServices(engine = engine, players = players, gravity = gravity)
+        camera = OrthographicCamera()
+        services = testServices(
+            engine = engine, players = players, gravity = gravity, gameCamera = CameraView(camera)
+        )
         stubStormAtlas(services)
         useMap(tiledMap())
     }
@@ -586,6 +602,125 @@ class SandstormZoneTest : DescribeSpec({
             verify(exactly = 1) { services.audio.stopSound(SoundAsset.STORM_GUST_LOOP_SOUND) }
             drifter.tileX() shouldBe (before plusOrMinus 0.0001f)
             drifter.getComponent(PushComponent::class)!!.pushVelocityX(PushKind.STORM) shouldBe 0f
+        }
+
+        describe("leaving its rooms") {
+
+            fun SandstormZone.exposed() = GameRectangle(10f * PPM, PPM, PPM, 1.5f * PPM)
+
+            fun fadingZone(offset: Float): SandstormZone {
+                val zone = sleepingZone(offset = offset, rooms = "a")
+                wakeStormZones(services, stormTestRoom("a"))
+                runEvents()
+                step(0.1f)
+                return zone
+            }
+
+            it("in the gust stops the push at once") {
+                val zone = fadingZone(GUST_START + 0.5f)
+                zone.pushVelocityXAt(zone.exposed()) shouldNotBe 0f
+
+                sendRoomEvent(services, EventType.BEGIN_ROOM_TRANS, stormTestRoom("other"))
+
+                zone.pushVelocityXAt(zone.exposed()) shouldBe 0f
+            }
+
+            it("in the gust draws the tail, then goes dormant") {
+                val zone = fadingZone(GUST_START + 0.5f)
+
+                sendRoomEvent(services, EventType.BEGIN_ROOM_TRANS, stormTestRoom("other"))
+                step(0.1f)
+                zone.stormVisible shouldBe true
+                step(StormLookTime.TAIL_DURATION - 0.3f)
+                zone.stormVisible shouldBe true
+
+                step(0.4f)
+                zone.stormVisible shouldBe false
+                zone.phase shouldBe StormPhase.CALM
+                zone.pushVelocityXAt(zone.exposed()) shouldBe 0f
+                step(CALM + TELEGRAPH)
+                zone.phase shouldBe StormPhase.CALM
+            }
+
+            it("in the telegraph also fades") {
+                val recorder = PhaseRecorder()
+                services.events.addListener(recorder)
+                val zone = fadingZone(GUST_START - 1f)
+                zone.stormVisible shouldBe true
+
+                sendRoomEvent(services, EventType.BEGIN_ROOM_TRANS, stormTestRoom("other"))
+                step(0.1f)
+                zone.stormVisible shouldBe true
+                zone.pushVelocityXAt(zone.exposed()) shouldBe 0f
+
+                step(StormLookTime.TAIL_DURATION + 0.05f)
+                zone.stormVisible shouldBe false
+                phases(recorder) shouldBe listOf(StormPhase.TELEGRAPH, StormPhase.CALM)
+            }
+
+            it("in a clear calm goes dormant at once") {
+                val zone = fadingZone(0f)
+                zone.stormVisible shouldBe false
+
+                sendRoomEvent(services, EventType.BEGIN_ROOM_TRANS, stormTestRoom("other"))
+                step(CALM + TELEGRAPH + 0.5f)
+
+                zone.phase shouldBe StormPhase.CALM
+                zone.stormVisible shouldBe false
+            }
+
+            it("coming back during the fade restarts the cycle at calm") {
+                val zone = fadingZone(GUST_START + 0.5f)
+                sendRoomEvent(services, EventType.BEGIN_ROOM_TRANS, stormTestRoom("other"))
+                step(0.3f)
+                zone.stormVisible shouldBe true
+
+                sendRoomEvent(services, EventType.END_ROOM_TRANS, stormTestRoom("a"))
+                step(0.1f)
+
+                zone.phase shouldBe StormPhase.CALM
+                zone.stormVisible shouldBe false
+                step(StormLookTime.TAIL_DURATION + 0.1f)
+                zone.phase shouldBe StormPhase.CALM
+                zone.stormVisible shouldBe false
+            }
+
+            it("keeps the debris in the air moving through the tail") {
+                camera.viewportWidth = 16f * PPM
+                camera.viewportHeight = 14f * PPM
+                camera.position.set(8f * PPM, 7f * PPM, 0f)
+                val zone = fadingZone(GUST_START - 0.05f)
+                step(0.3f)
+                val batch = mockk<Batch>(relaxed = true)
+                val chipXs = mutableListOf<Float>()
+                every {
+                    batch.draw(any<TextureRegion>(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+                } answers { chipXs.add(secondArg<Float>()) }
+                zone.drawLayer(SandstormZone.DEBRIS_PRIORITY, batch)
+                val before = chipXs.toList()
+                before.isNotEmpty() shouldBe true
+
+                sendRoomEvent(services, EventType.BEGIN_ROOM_TRANS, stormTestRoom("other"))
+                step(0.1f)
+                chipXs.clear()
+                zone.drawLayer(SandstormZone.DEBRIS_PRIORITY, batch)
+
+                zone.stormVisible shouldBe true
+                chipXs.size shouldBe before.size
+                chipXs[0] shouldNotBe before[0]
+            }
+
+            it("at a level reset during the fade goes dormant at once") {
+                val zone = fadingZone(GUST_START + 0.5f)
+                sendRoomEvent(services, EventType.BEGIN_ROOM_TRANS, stormTestRoom("other"))
+                step(0.3f)
+                zone.stormVisible shouldBe true
+
+                sendRoomEvent(services, EventType.LEVEL_RESET, null)
+                step(0.1f)
+
+                zone.stormVisible shouldBe false
+            }
         }
 
         it("wakes and sleeps on a room change with no transition") {

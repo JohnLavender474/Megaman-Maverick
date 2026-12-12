@@ -74,10 +74,14 @@ import kotlin.math.min
  * A storm over the rooms that its map object lists in `room`: one object for an area, spawned with
  * `spawn_type=spawn_now`, so that the storm lives through the transitions between its rooms (as [DarknessV2]).
  * Outside its rooms it is dormant: calm, nothing drawn, no sound. It wakes in one of its rooms at the end of a
- * transition or at player ready, at the start of its cycle, and goes dormant at the begin of a transition to a room
- * that it does not list. A level reset (the end of a death) makes it dormant. From its spawn and from a level reset
- * until player ready it stays dormant: the respawn sets the room with no transition while the player beams in, and an
- * awake storm would push the body that waits on the ground (also a storm whose `phase` offset starts in a gust).
+ * transition or at player ready, at the start of its cycle. At the begin of a transition to a room that it does not
+ * list, a storm that shows (a telegraph, a gust or a tail) fades out: the push and the cycle stop at once, the look
+ * plays its tail ([StormLookTime.TAIL_DURATION]) and clears, and then the zone goes dormant; coming back into its
+ * rooms during the fade wakes it at the start of its cycle. A storm that does not show goes dormant at once. A level
+ * reset (the end of a death) or a room change with no transition makes it dormant at once. From its spawn and from a
+ * level reset until player ready it stays dormant: the respawn sets the room with no transition while the player beams
+ * in, and an awake storm would push the body that waits on the ground (also a storm whose `phase` offset starts in a
+ * gust).
  *
  * A room object can set `storm_gust` (float, seconds) to override the gust length in that room. The zone reads it at
  * the start of each storm (the telegraph), so a storm that blows through a transition keeps the length it started
@@ -192,6 +196,8 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     private val bounds = GameRectangle()
     private val rooms = ObjectSet<String>()
     private var stormOn = false
+    private var fading = false
+    private var fadeTime = 0f
     private var playerReady = false
     private var calm = 0f
     private var telegraph = 0f
@@ -322,6 +328,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         soundsPlaying = false
         loopPlaying = false
         stormOn = false
+        fading = false
         playerReady = false
         clearLook()
 
@@ -340,24 +347,24 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         when (event.key) {
             EventType.LEVEL_RESET -> {
                 playerReady = false
-                if (stormOn) goDormant()
+                if (stormOn || fading) goDormant()
             }
 
             EventType.PLAYER_READY -> {
                 playerReady = true
                 val room = services.levelState.currentRoom?.name
-                if (room != null && rooms.contains(room)) wake() else if (stormOn) goDormant()
+                if (room != null && rooms.contains(room)) wake() else if (stormOn || fading) goDormant()
             }
 
             EventType.BEGIN_ROOM_TRANS -> {
                 val newRoom = event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)?.name
-                if (stormOn && (newRoom == null || !rooms.contains(newRoom))) goDormant()
+                if (stormOn && (newRoom == null || !rooms.contains(newRoom))) fadeOut()
             }
 
             EventType.SET_TO_ROOM_NO_TRANS -> {
                 val newRoom = event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)?.name
                 val inRooms = newRoom != null && rooms.contains(newRoom)
-                if (inRooms && !stormOn && playerReady) wake() else if (!inRooms && stormOn) goDormant()
+                if (inRooms && !stormOn && playerReady) wake() else if (!inRooms && (stormOn || fading)) goDormant()
             }
 
             EventType.END_ROOM_TRANS -> {
@@ -367,10 +374,13 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         }
     }
 
+    /** A storm that comes back during its fade restarts at calm, not at its offset: it was running. */
     private fun wake() {
         GameLogger.debug(TAG, "wake(): id=$mapObjectId, room=${services.levelState.currentRoom?.name}")
+        val startAt = if (fading) 0f else offset
         stormOn = true
-        cycle.reset(calm = calm, telegraph = telegraph, gust = gustOfCurrentRoom(), offset = offset)
+        fading = false
+        cycle.reset(calm = calm, telegraph = telegraph, gust = gustOfCurrentRoom(), offset = startAt)
         clearLook()
         stopStormSounds()
         submitPhaseEvent(cycle.phase)
@@ -379,10 +389,34 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     private fun goDormant() {
         GameLogger.debug(TAG, "goDormant(): id=$mapObjectId")
         stormOn = false
-        val wasCalm = cycle.phase == StormPhase.CALM
-        cycle.reset(calm = calm, telegraph = telegraph, gust = gust, offset = 0f)
+        fading = false
+        stopCycle()
         clearLook()
         stopStormSounds()
+    }
+
+    /**
+     * The storm leaves its rooms: a storm that shows plays the tail of its look, with no push and no cycle, and then
+     * goes dormant; one that does not show goes dormant at once.
+     */
+    private fun fadeOut() {
+        if (!lookTime.visible) {
+            goDormant()
+            return
+        }
+        GameLogger.debug(TAG, "fadeOut(): id=$mapObjectId")
+        fadeTime = if (cycle.phase == StormPhase.CALM) cycle.timeInPhase else 0f
+        stormOn = false
+        fading = true
+        stopCycle()
+        lookTime.startTail()
+        debris.endGust()
+        stopStormSounds()
+    }
+
+    private fun stopCycle() {
+        val wasCalm = cycle.phase == StormPhase.CALM
+        cycle.reset(calm = calm, telegraph = telegraph, gust = gust, offset = 0f)
         if (!wasCalm) submitPhaseEvent(cycle.phase)
     }
 
@@ -516,11 +550,20 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         if (stormOn && !services.levelState.roomTransition) {
             cycle.update(delta, onPhaseChange)
             updateSounds()
-            services.gameCamera.toGameRectangle(debrisView)
-            debris.update(delta, debrisView, debrisGroundHintY())
+            updateDebris(delta)
+        }
+        if (fading) {
+            updateDebris(delta)
+            fadeTime += delta
+            if (fadeTime >= StormLookTime.TAIL_DURATION) goDormant()
         }
         updateLook()
     })
+
+    private fun updateDebris(delta: Float) {
+        services.gameCamera.toGameRectangle(debrisView)
+        debris.update(delta, debrisView, debrisGroundHintY())
+    }
 
     private fun debrisGroundHintY(): Float {
         val player = services.players.firstLive() ?: return Float.NaN
@@ -546,7 +589,8 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     }
 
     private fun updateLook() {
-        lookTime.update(cycle.phase, cycle.timeInPhase, cycle.telegraph, cycle.gust)
+        if (fading) lookTime.update(StormPhase.CALM, fadeTime, cycle.telegraph, cycle.gust)
+        else lookTime.update(cycle.phase, cycle.timeInPhase, cycle.telegraph, cycle.gust)
         if (!lookTime.visible) {
             fillDue = false
             hideLayers()
