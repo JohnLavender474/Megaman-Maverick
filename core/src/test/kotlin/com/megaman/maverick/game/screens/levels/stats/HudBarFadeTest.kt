@@ -3,6 +3,8 @@ package com.megaman.maverick.game.screens.levels.stats
 import com.badlogic.gdx.utils.FloatArray
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
+import io.kotest.matchers.floats.shouldBeGreaterThan
+import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 
 private const val STEP = 1f / 60f
@@ -74,10 +76,69 @@ class HudBarFadeTest : DescribeSpec({
             fade.alpha shouldBe (HudBarFade.FADED_ALPHA plusOrMinus 0.001f)
         }
 
-        it("holds the faded alpha for the hold time once nothing covers the bar") {
+        it("after a long cover, holds the faded alpha for the max hold time once nothing covers the bar") {
             val fade = fadedOut()
             fade.run(
-                seconds = HudBarFade.HOLD_TIME - 0.05f,
+                seconds = HudBarFade.MAX_HOLD_TIME - 0.05f,
+                covered = false
+            )
+            fade.alpha shouldBe (HudBarFade.FADED_ALPHA plusOrMinus 0.001f)
+        }
+
+        it("after a short cover, holds for the min hold time, then fades in") {
+            val fade = HudBarFade()
+            fade.run(
+                seconds = 0.05f,
+                covered = true
+            )
+            fade.run(
+                seconds = HudBarFade.MIN_HOLD_TIME - 0.05f,
+                covered = false
+            )
+            val heldAlpha = fade.alpha
+            heldAlpha shouldBeLessThan 1f
+            fade.run(
+                seconds = 0.1f + HudBarFade.FADE_IN_TIME,
+                covered = false
+            )
+            fade.alpha shouldBe 1f
+        }
+
+        it("holds for as long as the bar was covered, between the min and the max hold time") {
+            val coverTime = 0.5f
+            val fade = HudBarFade()
+            fade.run(
+                seconds = coverTime,
+                covered = true
+            )
+            fade.run(
+                seconds = coverTime - 0.05f,
+                covered = false
+            )
+            fade.alpha shouldBe (HudBarFade.FADED_ALPHA plusOrMinus 0.001f)
+            fade.run(
+                seconds = 0.05f + HudBarFade.FADE_IN_TIME / 2f,
+                covered = false
+            )
+            fade.alpha shouldBeGreaterThan HudBarFade.FADED_ALPHA + 0.001f
+        }
+
+        it("adds a cover during the hold to the cover time") {
+            val fade = HudBarFade()
+            fade.run(
+                seconds = 0.3f,
+                covered = true
+            )
+            fade.run(
+                seconds = 0.2f,
+                covered = false
+            )
+            fade.run(
+                seconds = 0.2f,
+                covered = true
+            )
+            fade.run(
+                seconds = 0.45f,
                 covered = false
             )
             fade.alpha shouldBe (HudBarFade.FADED_ALPHA plusOrMinus 0.001f)
@@ -86,7 +147,7 @@ class HudBarFadeTest : DescribeSpec({
         it("starts the hold again when the bar is covered during it") {
             val fade = fadedOut()
             fade.run(
-                seconds = HudBarFade.HOLD_TIME - 0.05f,
+                seconds = HudBarFade.MAX_HOLD_TIME - 0.05f,
                 covered = false
             )
             fade.run(
@@ -94,7 +155,7 @@ class HudBarFadeTest : DescribeSpec({
                 covered = true
             )
             fade.run(
-                seconds = HudBarFade.HOLD_TIME - 0.05f,
+                seconds = HudBarFade.MAX_HOLD_TIME - 0.05f,
                 covered = false
             )
             fade.alpha shouldBe (HudBarFade.FADED_ALPHA plusOrMinus 0.001f)
@@ -104,7 +165,7 @@ class HudBarFadeTest : DescribeSpec({
             val fade = fadedOut()
             val alphas = FloatArray()
             fade.run(
-                seconds = HudBarFade.HOLD_TIME + HudBarFade.FADE_IN_TIME + 2f * STEP,
+                seconds = HudBarFade.MAX_HOLD_TIME + HudBarFade.FADE_IN_TIME + 2f * STEP,
                 covered = false,
                 alphas = alphas
             )
@@ -124,7 +185,7 @@ class HudBarFadeTest : DescribeSpec({
                 covered = true
             )
             fade.run(
-                seconds = HudBarFade.HOLD_TIME + 1f,
+                seconds = HudBarFade.MAX_HOLD_TIME + 1f,
                 covered = false,
                 playerNear = true
             )
