@@ -34,3 +34,5 @@
 - 2026-12-12: theme_poc_r2 done (one agent, 4 screens, style study + modular style tiles + new vine bracket).
 - 2026-12-12 15:35 owner: likes the original Ansimuz tileset too; Fable to bridge the gap: integrate the new tech tiles into the old set -> art/theme_bridge/. README credits Timber Woman tiles to Ansimuz (mega-bot pack, likely pipe_forest).
 - 2026-12-12: theme_bridge done. Finding: live map places 0 tiles of Ansimuz's pipe_forest.png; his art in the stage is the background ForestBKG_v2 + palette; foreground = Anokolisa (recolored) + Tileset1 planks (Tileset1 credit unconfirmed). Expansion tileset pipe_forest_expansion.png/.tsx.
+- 2026-12-12 15:59 owner: bridge looks better; wooden fortress tiles (Tileset1, not Ansimuz) look cheap -> custom replacement tiles by Fable, refined from Fable's earlier wood pieces to fit the Ansimuz set -> art/wood_tiles/.
+- 2026-12-12: wood_tiles done: map uses 6 Tileset1 tiles (plank beam 122-124 x980 cells incl. turned, ladder 130, spikes 99, black 870); 1:1 replacements TimberWood (+ Tileset1-layout drop-in), 10 extras. Finding: render_room.py ignores Tiled's D (diagonal) flip flag.
