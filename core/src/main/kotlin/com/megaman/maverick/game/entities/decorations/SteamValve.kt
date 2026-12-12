@@ -81,8 +81,8 @@ class SteamValve(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
             )
         }
         eventKeyMask.clear()
-        eventKeyMask.addAll(onEvents)
-        eventKeyMask.addAll(offEvents)
+        onEvents.forEach { eventKeyMask.add(it) }
+        offEvents.forEach { eventKeyMask.add(it) }
         turning = true
         services.events.addListener(this)
         steamClock = SteamClock.join(services)
