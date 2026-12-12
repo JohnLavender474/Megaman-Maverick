@@ -45,6 +45,12 @@ machines:
 The first mockups (`art/theme_poc/edge_stilts`, `village_mill`) keep their good ideas (birdhouse nests, bark doors,
 cable trays, flume, water wheel, sunset yard), redone in this techier style.
 
+## Art is made for the future level design (owner, 2026-12-12)
+
+Owner (verbatim): "it's already planned to improve the level design. The new artwork should be designed with that in mind:
+the current level design is only temporary". So tilesets and kits are general building kits for the redesigned
+rooms, not fitted to today's block footprints; renders over live rooms are previews only.
+
 ## The one rule
 
 **Tech is built WITH wood, not under it.** Every machine looks made on purpose: steel frames and plating with wood panels
