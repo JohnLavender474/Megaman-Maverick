@@ -1,0 +1,275 @@
+=== room1 (117×14) ===
+X                                                                                                                   X
+X                                                                                                                   X
+X                                    E    E                          E                                              X
+X                           E           E    E                                E            E                        X
+X                                                                                        E  E        E              \
+X                 E     XXXXXXXXX                                    E                             XXXXX      E     \
+X                               E                          E                     E                                  \
+X                         E         XXXXXX                XX     XX             XXXXXX                              \
+X                                   XXXXXX                XX     XX             XXXXXX                       XX     \
+X                  XXXXXXXXX        XXXXXX         XXXXXXXXXXXXXXXXX      E     XXXXXX                       XX     \
+X  0                   E            XXXXXXXXXXX      E            E    XXXXXX   XXXXXX  XX          XXXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXX                     XXXXXXXXXXX                        XXXXXX   XXXXXX  XX                     XXXXXX
+XXXXXXXXXXXXXXX                     XXXXXXXXXXX                        XXXXXX   XXXXXXXXXXXXXXXXX              XXXXXX
+XXXXXXXXXXXXXXXDDDDDDDDDDDDDDDDDDDDDXXXXXXXXXXXDDDDDDDDDDDDDDDDDDDDDDDDXXXXXXDDDXXXXXXXXXXXXXXXXXDDDDDDDDDDDDDDXXXXXX
+
+=== room2 ===
+XXXXXXXXXXXXXX\X
+XX            LX
+XX            LX
+X             LX
+\             LX
+\             LX
+\             LX
+\             LX
+\             LX
+\ 1           LX
+XXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXX
+
+=== room3 ===
+X\XXXXXXXXXXXXXX
+XL  X   XXXXXXXX
+XL  X    XXXXXXX
+XL  X  E XXXX  X
+XL  X    X     X
+XL  X    X     X
+XL  X    X     X
+XL       X     X
+XX             X
+XX          XXLX
+XX    XX    XXLX
+XX    XX    XXLX
+XXXXXXXXXXXXXXLX
+XXXXXXXXXXXXXX\X
+
+=== room4 ===
+X\XXXXXXXXXXXXXX
+XL           XXX
+XL           XXX
+XL          EXXX
+XL           XXX
+XXXXXXXXXX   XXX
+X            XXX
+X            XXX
+X        E   XXX
+X            XXX
+X  XX         XX
+X  XX         XX
+XLXXXXXXXXXXXXXX
+X\XXXXXXXXXXXXXX
+
+=== room5 (58×14) ===
+X                                    XXX         XXXXXXXXX
+X                                                XXXXXXXXX
+X            XXXXXXXXX   E                       XXXXXXXXX
+X                                        E       XXXXXXXXX
+X                                     E          XXXXXXXXX
+X                E                     E         XXXXXXXXX
+X                        XXX              XX             \
+X                              E          XX             \
+X                E                    XXXXXXX            \
+X  2         XXXXXXXXX          XXX              XXXXXXXXX
+XLXXXXXXXXXXXXXXXX                               XXXXXXXXX
+XLXXXXXXXXXXXXXXXX                               XXXXXXXXX
+XLXXXXXXXXXXXXXXXX                               XXXXXXXXX
+X\XXXXXXXXXXXXXXXX                               XXXXXXXXX
+
+=== room6 (32×25) ===
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+XXXXXX                         X
+XXXXXX                 E       X
+XXXXXX                         X
+XXXXXX                         X
+XXXXXX E              XX       X
+XXXXXX    XXXXXXXXXXXXXX       X
+XXXXXX      XXXXXXXXXXXXX      X
+XXXXXX                  X     EX
+XXXXXXXX                X      X
+XXXXXXXX                XXXX   X
+XXXXXXXXXXXXXXXXXX      X      X
+XXXXXX                  X      X
+XXXXXX                  X E    X
+XXXXXX                  X      X
+XXXXXX           E      X   XXXX
+\                     XXX      X
+\         XX          XXX      X
+\         XXXXXXXXXXXXXXX      X
+XXXXXXXXXXXXXXXXXXXXXXXXX      X
+XXXXXXXXXXXXXXXXXXXXXXXXXXXX  LX
+XXXXXXXXXXXXXXXXXXXXXXXXX     LX
+XXXXXXXXXXXXXXXXXXXXXXXXX     LX
+XXXXXXXXXXXXXXXXXXXXXXXXX\\\\\\X
+
+=== room7 (16×16) ===
+XXXXXXXXX\\\\\\X
+XXXXDXXXX     LX
+X             LX
+X             LX
+X             LX
+X             LX
+X             LX
+X     XDXXXXXXXX
+X E            X
+X              X
+X              \
+X              \
+XXX   XX       \
+XXX   XX       \
+XXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXX
+
+=== room8 (110×14) ===
+XXXX                                                                                                       XXX
+XXXX                                      XDX                                                              XXX
+XXXX                         E                           E                         XDX                     XXX
+XXXX             E     E                                                       E                           XXX
+XXXX                     XXXXX                                      XXXXX                        XXXXXXXXXLXXX
+XXXX                                  XXXXX           EXXXXX                E             XXXXX  XXXXXXXXXLXXX
+XXXX         XXXXX             XXXXX                                                             XXXXXXXXXLXXX
+XXXX                 XXXX                      XXXXX         XXXXX  XXXXX             XXXXX    E XXXXXXXXXLXXX
+\                                      XXXXX          XXXXX                                      XXXXXXXXXLXXX
+\      XXXXX  XXXXX                                                        XXXXX  XXXXX          XXXXXXXXXLXXX
+\                                            XXX             XXXXX  XXXXX                     XXXXXXXXXXXXLXXX
+\ 3                                               XXXXX                                          XXXXXXXXXLXXX
+XXXXXXXXXXXXXXXXXXXXXX                                                                           XXXXXXXXXLXXX
+XXXXXXXXXXXXXXXXXXXXXXDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDXXXXXXXXX\XXX
+
+=== room9 ===
+XXXXXXXXXXXX\XXX
+XXXXXXXXXXXXLXXX
+XXXXXXXXXXXXLXXX
+XXXXXXXXXXXXLXXX
+XXX         LXXX
+XXX         LXXX
+XXX         LXXX
+XXX         LXXX
+XXX         LXXX
+XXX       4 LXXX
+XXXLXXXXXXXXXXXX
+XXXLXXXXXXXXXXXX
+XXXLXXXXXXXXXXXX
+XXX\XXXXXXXXXXXX
+
+=== room10 (92×21) ===
+XXX\XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+XXXLXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX           XDX  XX               \
+XXXL         XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX                XX               \
+XXXL         XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX                XX               \
+XXXL         XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX                XX         XXXXXXX
+XXXL         XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX E                XDX      XXXXXXX
+XXXL         XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXDX                        XXXXXXX
+XXXL                            E  E    XDX      E   E           XDX                 XXXXXXX
+XXXL                                                                                 XXXXXXX
+XXXL                                                                   XDX           XXXXXXX
+XXXL  XX  XX                                                 XXX                     XXXXXXX
+XXXL  XX  XX                                        XX                         XDXXDXXXXXXXX
+XXXXXXXXXXXXXXXXX  XX   XX                          XX                               XXXXXXX
+XXXXXXXXXXXXXXXXX  XX   XX                     XXXXXXXXXX                            XXXXXXX
+XXXXXXXXXXXXXXXXXXXXXXXXXXX  XX   XX    XDX    XXXXXXXXXXXDX      XDX    XDX         XXXXXXX
+XXXXXXXXXXXXXXXXXXXXXXXXXXXWWXXWWWXXWWWWWWWWWWWXXXXXXXXXXWWWWWWWWWWWWWWWWWWWWWWWWWWWWXXXXXXX
+XXXXXXXXXXXXXXXXXXXXXXXXXXXWWWWWWWWWWWWWWWWWWWWXXXXXXXXXXWWWWWWWWWWWWWWWWWWWWWWWWWWWWXXXXXXX
+XXXXXXXXXXXXXXXXXXXXXXXXXXXWWWWWWWWWWWWWWWWWWWWXXXXXXXXXXWWWWWWWWWWWWWWWWWWWWWWWWWWWWXXXXXXX
+XXXXXXXXXXXXXXXXXXXXXXXXXXXWWWWWWWWWWWWWWWWWWWWXXXXXXXXXXDDDDDDDDDDDDDDDDDDDDDDDDDDDDXXXXXXX
+XXXXXXXXXXXXXXXXXXXXXXXXXXXDDDDDDDDDDDDDDDDDDDDXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+
+=== room11 ===
+XXXXXXXXXXXXXX\X
+\        XX   LX
+\        XX E LX
+\        XXXXXLX
+XXXXX    XX   LX
+XXXXX    XX   LX
+XXXXX    XX   LX
+XXXXX    XX   XX
+XXXXXXX       XX
+XXXXXXXWWWWWWWXX
+XXXXXWWWWXWWWWXX
+XXXXXWWWWWWWWWXX
+XXXXXWWWWWWWWWXX
+XXXXX\\\\\\\\\XX
+
+=== heart_room ===
+XXXXX\\\\\\\\\XX
+XXXXXWWWWWWWWWXX
+XXXXXWWWWWWWWWXX
+XXXXXWWWWWWWWWXX
+XXXXXWWWWWWWWWXX
+XXXXXDWWWWWWWDXX
+XXXXXWWWWWWWWWXX
+XXXXXWWWWWWWWWXX
+XXXXXWWWWWWWWWXX
+XXXXXWWWWDWWWWXX
+XXXXXWWWWWWWWWXX
+XXXXXWWWWIWWWWXX
+XXXXXWWWWWWWWWXX
+XXXXXXXXXXXXXXXX
+
+=== room12 ===
+XX\XXXXXXXXXXXXX
+XXLXXXXXXXXXXXXX
+XXLXXXXXXXXXXXXX
+XXL            X
+XXL            X
+XXL   E        X
+XXL            X
+XXL      E     X
+XXXXXXXXXXXXXXLX
+XXXXXXXXXXXXXXLX
+XXXXXXXXXXXXXXLX
+XXXXXXXXXXXXXXLX
+XXXXXXXXXXXXXXLX
+XXXXXXXXXXXXXX\X
+
+=== room13 (76×14) ===
+XX                                                              XXXXXXXXXXXX
+XX                       E                              E       X         XX
+XX                                         E                    X  E      XX
+XX                   E                     E                   EX    E    XX
+XX                                             XX       XX      X         XX
+XX                                             XX       XX      X  E      XX
+XX                       E                  XXXXXXXXXXXXXXXX         XX   XX
+XX                                 E        XXXXXXXXXXXXXXXX         XX   XX
+XX        XX       XX     XXXXXXXXXXX      EXXXXXXXXXXXXXXXX         XX   XX
+XX  5     XX       XX     XXXXXXXXXXX       XXXXXXXXXXXXXXXX         XX    \
+XXLXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX     XXXX    \
+XXLXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX     XXXX    \
+XXLXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+XX\XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+
+=== room14 ===
+XXXXXXXXXXXXXXXX
+XX            XX
+XX            XX
+XX            XX
+XX            XX
+XX            XX
+XX            XX
+XX            XX
+XX            XX
+\              \
+\              \
+\       6      \
+XXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXX
+
+=== boss_room ===
+XXXXXXXXXXXXXXXX
+X              X
+X              X
+X              X
+X              X
+X              X
+X              X
+X              X
+X              X
+\              X
+\              X
+\              X
+XXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXX

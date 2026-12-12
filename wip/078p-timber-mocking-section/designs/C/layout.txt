@@ -1,0 +1,110 @@
+# Design C "The Mocking Snag" - schematic layout (render with render_schematic.py)
+legend: M=MotherMockingByte (mini boss)
+legend: G=great nest (MotherMockingByte perch)
+legend: Q=CannoHoney + Scanner
+# 5 = section start (as today), 7 = new mid checkpoint at the foot of the snag.
+# B = BabyMockingByte copycat chick (new entity). All nests in room13_snag are breakable (MockingByteNest breakable=true).
+# World placement: room12's top ladder exits into room13_hollow col 2; hollow right gate rows 7-9 -> snag left gate rows 37-39;
+# snag right gate rows 8-10 -> crown left gate rows 8-10 (same world rows); crown right -> felled left (rows 8-10);
+# felled right gate rows 9-11 (floor row 12) -> room14 left gate rows 9-11.
+
+# room13_hollow (48x14): ladder up from room12 at col 2; teaches copycat chicks, then the first mocking byte.
+# hard: K at (24,4) and (40,5); a 4th chick at (26,9).
+=== room13_hollow ===
+XX                         r            r     XX
+XX                                           rXX
+XX        r                       N           XX
+XX    T            T     T       ---       n  XX
+XX    T            T     T                --- XX
+XX    T   n        T     T                    XX
+XX    T  ---       T     T                    XX
+XX    T            T     T    B                \
+XX    T            T     T XXXXX               \
+XX  5 T       B B  T     T XXXXX               \
+XXLXXXXXXXXXXXXXXXXXX   XXXXXXXXXXXXX   XXXXXXXX
+XXLXXXXXXXXXXXXXXXXXX^^^XXXXXXXXXXXXX^^^XXXXXXXX
+XXLXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+XX\XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+
+# room13_snag (16x42): climb up inside the hollow snag; checkpoint 7; nests are breakable here; LumberJoe's axes hit the flock.
+# hard: K at (8,26) and (6,14); a CanonHopper on the ledge at (12,36).
+=== room13_snag ===
+XXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXX
+X             rX
+X      r       X
+X              \
+X              \
+X n            \
+XXXXX   -------X
+X              X
+X       r    n X
+X          XXXXX
+X              X
+X      ----    X
+X              X
+X N            X
+X-----         X
+X              X
+X           J  X
+X       XXXXXXXX
+Xr             X
+X  H           X
+XLXXX          X
+XL      r      X
+XL             X
+XL     ----    X
+XL             X
+XL           N X
+X-----    XXXXXX
+X              X
+X              X
+X  -----       X
+X             rX
+X              X
+\        XXXXXXX
+\              X
+\ 7            X
+XXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXX
+
+# room13_crown (16x14): the Mother Mocking Byte on her great nest; gates lock until she is routed (AbstractBoss mini=true).
+# hard: perches shrink to 2 tiles; she calls both bytes at once.
+=== room13_crown ===
+X      r       X
+Xr            rX
+X              X
+X              X
+X      MM      X
+X     GGGG     X
+X  N        N  X
+X ---      --- X
+\              \
+\              \
+\              \
+XXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXX
+
+# room13_felled (32x14): run down the felled trunk over a bramble floor; last chicks, a byte, the logging camp; right gate into room14.
+# hard: AxeJoe on the fort top (26,5) in place of Q; a K at (11,4).
+=== room13_felled ===
+X        r            r       rX
+X                              X
+X   T             T         n  X
+X   T             T        --- X
+X   T             T            X
+X   T          N  T     Q      X
+X   T        ---- T     WW     X
+X   T             T     WW     X
+\   T             T     WW     X
+\   T             T     WW     \
+\    B B       B        WW     \
+XWWWWWWWWW  WWWWWWWWX J WW   C \
+X                   XXXXXXXXXXXX
+X^^^^^^^^^^^^^^^^^^^XXXXXXXXXXXX
+

@@ -1,0 +1,18 @@
+legend: Q=CannoHoney
+legend: S=Stump (solid block)
+=== flume_base ===
+X        r        r        r        r        r        r    X
+X                                                          X
+X                                                          X
+X            n                 N                 n         X
+X            T        n        T         n       T         X
+X            T        T        T    J    T       T         X
+X            T        T   K    T   ----  T       T         X
+\            T        T        T         T       T         \
+\            T        T        T         T       T         \
+\    Wmmmmmmmmmmmmmmmmmm       T         T       T         \
+XXXXXWWWWWWWWWWWWWWWWWWW       T         T       T    XXXXXX
+XXXXXWWWWWWWWWWWWWWWWWWWmmmmmmmmmmmmmmmmmmmmCmmmmmmmmmXXXXXX
+XXXXXWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXXXXXX
+XXXXXWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXXXXXX
+

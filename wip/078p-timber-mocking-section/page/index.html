@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timber Woman: MockingByte section redesigns</title>
+<meta name="claude:search" content="Three pitched redesigns of the MockingBit and MockingByte section of Timber Woman's stage in the Mega Man fan game Mega Man Maverick. Each option has an NES-style mockup, an animated GIF of its key moment, room layout renders, the code and art cost, and risks. Reads like a level-design pitch deck on a dark bayou background.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a level-design pitch to the game's owner: direct, concrete, numbers from the code.
+   IDEA: an NES cartridge manual's "stage guide" spread: big screenshot, short captions.
+   PICTURE: each option's painted NES mockup and its live GIF carry the page.
+   COLOUR and TYPE: bayou night #0f1a12 ground, moss #58d854, plank orange #fca044 accent; Press Start 2P for titles only, Work Sans body.
+   LAYOUT: one band per option: title, art pair, facts, then a sideways scroller of room renders. */
+:root{color-scheme:light dark;--bg:light-dark(#f3efe4,#0f1a12);--ink:light-dark(#1b2418,#e9efe2);--mute:light-dark(#55604f,#9fb096);--card:light-dark(#fffaf0,#16241a);--line:light-dark(#d8d0bd,#2a3d2e);--moss:light-dark(#007800,#58d854);--plank:light-dark(#a85a10,#fca044)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Press Start 2P",monospace;font-weight:400;line-height:1.35;text-wrap:balance;margin:0 0 14px}
+h1{font-size:clamp(18px,3.4vw,30px)}h2{font-size:clamp(15px,2.6vw,22px);color:var(--plank)}
+h3{font-size:17px;margin:22px 0 6px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px);max-width:1240px;margin:auto}
+img{image-rendering:pixelated;display:block;max-width:100%;height:auto;border-radius:4px}
+p{max-width:70ch}.mute{color:var(--mute)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-bottom:1px solid var(--line)}
+.top .lead{font-size:18px}
+.cmp{width:100%;border-collapse:collapse;margin-top:18px;font-size:15px}
+.cmp th,.cmp td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp th{color:var(--mute);font-weight:600}
+.cmp td:first-child{font-weight:600;white-space:nowrap}
+.cmp a{color:var(--plank)}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.t0{background:#00a800;color:#fff}.t1{background:#ac7c00;color:#fff}.t2{background:#a81000;color:#fff}
+@media(max-width:600px){.cmp{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}}
+</style>
+<section class="band top">
+  <h1>The MockingByte section, three ways</h1>
+  <p class="lead">Item 078p (#512). Three designers each redrew the last section of Timber Woman's stage from a different angle. Each option has a painted NES mockup of its key moment, a GIF that animates the real behavior, and its room layouts with real tiles.</p>
+  <table class="cmp stack">
+    <thead><tr><th>Option</th><th>The idea</th><th>Rooms</th><th>Width</th><th>Code</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#a">A. Pecking Order</a></td><td>No new code. The bytes' own rules become the level: you steer the flock by where you stand, into a LumberJoe's axes.</td><td>3 (one tall climb)</td><td>96 tiles</td><td><span class="tag t0">none</span></td></tr>
+      <tr><td><a href="#b">B. Gator Hollow</a></td><td>The bayou set pieces from the 078 plan: mud, sinking lily pads and a log flume while bytes leapfrog ahead of you.</td><td>3</td><td>140 tiles</td><td><span class="tag t1">medium</span></td></tr>
+      <tr><td><a href="#c">C. The Mocking Snag</a></td><td>The birds mock you: chicks copy your moves, bytes replay your path, and the Mother Mocking Byte (a mini boss) sweeps your own jumps back at you.</td><td>4 (one tall climb)</td><td>112 tiles</td><td><span class="tag t2">large</span></td></tr>
+    </tbody>
+  </table>
+  <h3>Today (room13, 76 tiles)</h3>
+  <div class="scroll"><img src="img/before-room13.png" alt="Today's room13: flat forest with nests up in the canopy" style="max-width:none;height:224px;width:auto"></div>
+  <p class="mute">8 nests and 3 bytes up in the canopy. The bytes swoop while you walk under them, and that is all.</p>
+</section>
+
+<style>
+.opt{border-bottom:1px solid var(--line)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.pair figure{margin:0}.pair figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+@media(max-width:700px){.pair{grid-template-columns:minmax(0,1fr)}}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 28px}
+@media(max-width:800px){.facts{grid-template-columns:minmax(0,1fr)}}
+.facts ul{margin:6px 0 0;padding-left:20px}.facts li{margin:4px 0}
+.rooms{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;margin-top:10px}
+.rooms figure{margin:0;flex:none;scroll-snap-align:start}
+.rooms img{height:240px;width:auto;max-width:none}
+.rooms img.tall{height:480px}
+.rooms figcaption{font-size:13px;color:var(--mute);margin-top:4px}
+.pending{display:grid;place-items:center;aspect-ratio:8/7;background:var(--card);border:1px dashed var(--line);color:var(--mute);border-radius:4px;padding:16px;text-align:center}
+</style>
+
+<section class="band opt" id="a">
+  <h2>A. Pecking Order</h2>
+  <p><b>No new code: the nests are the level.</b> Two bytes follow you nest to nest through each room. An empty nest is a turret that only switches on when a byte lands in it. Where it sits decides where its egg hatches, and where its return points sit decides the line the byte comes home on. The section ends with you luring the flock into a LumberJoe's axes.</p>
+  <div class="pair">
+    <figure><img src="img/A-mockup.png" alt="Mockup: an axe from a LumberJoe on a log deck chops a MockingByte mid-hover while Mega Man jumps a hatchling"><figcaption>Mockup (Claude Fable 5.2): the Lumber Lure. Joe's axe chops a byte that you lured to his nest.</figcaption></figure>
+    <figure><img src="img/A-loop.gif" alt="Animated: a byte homes to the nest beside LumberJoe and his axe clears it"><figcaption>The real behavior, animated over the room layout.</figcaption></figure>
+  </div>
+  <div class="facts">
+    <div>
+      <h3>Rooms</h3>
+      <ul>
+        <li><b>Misty Hollow (32x14).</b> Teaches the rules: the egg falls straight down the nest column, and the hatch height sets the angle the bit flies at you. A "skimmer" byte on a stump has one return point at chest height, so it strafes along the floor.</li>
+        <li><b>The Snag (16x28 climb).</b> Solid ledges are umbrellas, because eggs hatch on them. One-way branches are not: eggs fall through them (confirmed in code). The return points are in the bramble pit, so the bytes burst up the shaft from below.</li>
+        <li><b>The Rookery (48x14, mid checkpoint).</b> A dud nest over a bottomless pit, whose eggs never hatch, and a lure nest inside LumberJoe's axe arcs.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Cost and risks</h3>
+      <ul>
+        <li>Code: none. It uses <code>rise</code>, return positions, one-way blocks, <code>Death</code> and <code>hard_mode_only</code>.</li>
+        <li>Art: moss-hung one-way branch, fallen log and stump, snag trunk, bramble pit, lumber deck.</li>
+        <li>The lure depends on timing. Joe aims at your feet, so whether an axe hits a byte needs tuning in Tiled.</li>
+        <li>The climb room moves room14 and the boss room by (+20, -14) tiles. That space is empty.</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Layouts</h3>
+  <div class="rooms">
+    <figure><img src="img/A-room13.png" alt="Misty Hollow layout"><figcaption>Misty Hollow</figcaption></figure>
+    <figure><img class="tall" src="img/A-room13b.png" alt="The Snag layout"><figcaption>The Snag</figcaption></figure>
+    <figure><img src="img/A-room13c.png" alt="The Rookery layout"><figcaption>The Rookery</figcaption></figure>
+  </div>
+</section>
+
+<section class="band opt" id="b">
+  <h2>B. Gator Hollow</h2>
+  <p><b>The bayou fights back.</b> You meet the bytes while mud slows you and halves your jump, while a lily pad sinks under you toward the brambles, and on a log flume. On the flume a byte that misses flies to the next snag nest ahead of you, so the flock keeps chasing you. The chase needs no new code: a byte always takes the free nest nearest you.</p>
+  <div class="pair">
+    <figure><img src="img/B-mockup.png" alt="Mockup: Mega Man rides a log down a mud flume while bytes dive and an egg bobs ahead"><figcaption>Mockup (Claude Fable 5.2): the flume ride.</figcaption></figure>
+    <figure><img src="img/B-loop.gif" alt="Animated: a byte drops an egg that floats on the channel and hatches while Mega Man rides the log"><figcaption>An egg floats on the channel and hatches ahead of the log.</figcaption></figure>
+  </div>
+  <div class="facts">
+    <div>
+      <h3>Rooms</h3>
+      <ul>
+        <li><b>Mist Shallows (48x14).</b> One byte over dry ground, then one over a mud pool, then a lily-pad pond over brambles. Mid checkpoint at the end.</li>
+        <li><b>The Flume (60x14).</b> A log ride past five snag nests, with a 2-tile drop. A LumberJoe's axes also hit the birds, and the log rams a CanonHopper.</li>
+        <li><b>Stilt Fort (32x14).</b> A dry high walkway past LumberJoe, or the slow low bog under the bytes. Both lead to today's fort and the gate.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Cost and risks</h3>
+      <ul>
+        <li>Reuses: the flume log is the existing <code>Cart</code>, which already kills enemies it rams while moving. The lily pads are <code>FeetRiseSinkBlock</code>.</li>
+        <li>New code (medium): a <code>mud</code> property on <code>Water</code> (no swim, about half the jump). Also a nest <code>hovers</code> count, eggs that float 0.5 s on water, a small <code>LilyPad</code> and a log sprite for <code>Cart</code>.</li>
+        <li><code>Cart</code> falls at most 6 tiles/s, so Mega Man may miss the log on the 2-tile drop. If that happens, make the drop a slope.</li>
+        <li>A log left behind off camera respawns at its start.</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Layouts</h3>
+  <div class="rooms">
+    <figure><img src="img/B-room13a.png" alt="Mist Shallows layout"><figcaption>Mist Shallows</figcaption></figure>
+    <figure><img src="img/B-room13b.png" alt="The Flume layout"><figcaption>The Flume</figcaption></figure>
+    <figure><img src="img/B-room13c.png" alt="Stilt Fort layout"><figcaption>Stilt Fort</figcaption></figure>
+  </div>
+</section>
+
+<section class="band opt" id="c">
+  <h2>C. The Mocking Snag</h2>
+  <p><b>The birds live up to their name.</b> Loggers are cutting the bayou's last giant dead cypress, and its flock fights back by mocking Mega Man. Chicks copy his runs and jumps, bytes replay the path he just took, and at the crown the Mother Mocking Byte sweeps his own moves back at him. Once she is routed, the loggers drop the tree, and you run down its trunk to room14.</p>
+  <div class="pair">
+    <figure id="c-mock"><img src="img/C-mockup.png" alt="Mockup: the Mother Mocking Byte sweeps along pink afterimages and feathers of Mega Man's last jump while he leaps clear"><figcaption>Mockup (Claude Fable 5.2): the Mother sweeps your own jump, traced by feathers and pink afterimages.</figcaption></figure>
+    <figure><img src="img/C-loop.gif" alt="Animated: the Mother records Mega Man's path, then sweeps along it marked by falling feathers"><figcaption>The Mother's mock sweep. She and the feathers are placeholders here.</figcaption></figure>
+  </div>
+  <div class="facts">
+    <div>
+      <h3>Rooms</h3>
+      <ul>
+        <li><b>Hollow (48x14).</b> Copycat chicks follow you, so walk them into a bramble pit. The first mocking byte retraces your path, with feathers marking the line first.</li>
+        <li><b>Snag (16x42 climb, checkpoint).</b> A climb inside the trunk with nests you can shoot down. A byte that finds no free nest flees for good, and a LumberJoe chops the notch.</li>
+        <li><b>Crown (16x14, gates lock).</b> The Mother's loop: she calls the perch bytes, throws an egg arc, sweeps your recorded path, then pants on her nest, which is when you hit her.</li>
+        <li><b>Felled (32x14).</b> You run down the fallen trunk into the logging camp and on to room14.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Cost and risks</h3>
+      <ul>
+        <li>New code (large): a MOCK state for MockingByte (opt-in by property), nests you can break, and bytes that flee. Two new enemies: BabyMockingByte (art exists) and the Mother mini boss. Plus a feather decoration.</li>
+        <li>Art: a Mother sprite set (48x48 frames), chick jump and crouch frames, a squawk frame, and the snag interior and felled-trunk tiles.</li>
+        <li>That would be two mini bosses in one stage, the Timber Walker (#220) and the Mother, right before Timber Woman herself.</li>
+        <li>Bytes pass through walls, so a replayed path in the climb can come out of a wall.</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Layouts</h3>
+  <div class="rooms">
+    <figure><img src="img/C-room13_hollow.png" alt="Hollow layout"><figcaption>Hollow</figcaption></figure>
+    <figure><img class="tall" src="img/C-room13_snag.png" alt="Snag climb layout" style="height:720px"><figcaption>Snag</figcaption></figure>
+    <figure><img src="img/C-room13_crown.png" alt="Crown arena layout"><figcaption>Crown</figcaption></figure>
+    <figure><img src="img/C-room13_felled.png" alt="Felled trunk layout"><figcaption>Felled</figcaption></figure>
+  </div>
+</section>
+
+<style>.rec p{font-size:17px}</style>
+<section class="band rec">
+  <h2>Recommendation</h2>
+  <p><b>A as the base, with B's flume in the middle.</b> A answers the complaint directly. It makes the existing byte rules (nest hopping, egg columns, return lines, axe infighting) into the gameplay, and it can be built in Tiled now. The flume is the most fun single room here, and the 078 plan already lists it for this stage, so it isn't wasted work. That gives Misty Hollow, then The Flume, then The Rookery.</p>
+  <p>C has the strongest identity, but it is a separate large item and would put a second mini boss in front of Timber Woman. Its smaller ideas (nests you can shoot down, bytes that replay your path) can be added later.</p>
+  <p class="mute">Nothing here has been built or played. The layouts are draft drawings, and all the numbers come from the current code.</p>
+</section>
+
+</body>
+</html>

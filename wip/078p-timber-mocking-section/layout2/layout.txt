@@ -1,0 +1,63 @@
+# layout2: new end of Timber Woman (bayou -> Mother arena -> pre-boss hall -> boss_room)
+# 1 char = 1 tile. Rows 0..13. Gates rows 9-11 as today. See design.md.
+# = is a SinkingLog (3x0.5, top 0.25 above the mud at rest, FeetRiseSinkBlock subclass): bobs, sinks while stood on, rises when left (no legend line: the parser splits on =)
+legend: m=mud (Water+friction): top m row = surface, flush with the bank; rows below = body
+legend: o=LilyPad (2x0.5 on the mud surface, SpringBouncer bounce; o is drawn per tile)
+legend: V=climbable vine (GrowingVine, LADDER fixture)
+legend: G=gator asleep (body 2x1, sprite 3x2)
+legend: z=gator overhead Zzz sprite (snore)
+legend: M=Mother MockingByte (mini boss, body 2x1.75, sprite 4x4) at nest_point
+legend: w=great nest (decoration 4x1.5)
+legend: p=sticky poop puddle (example, dynamic)
+legend: k=Bat (hard_mode_only)
+legend: c=CanonHopper (hard_mode_only)
+legend: Q=MockingByteNest with a byte (hard_mode_only)
+legend: -=floating one-way platform (pass-through)
+
+=== room14 (136x14, bayou, was the pre-boss hall) ===
+XX                                                                                         r   r                       r   r           X
+XX                                                                                                                                     X
+XX                                                                                          N                H  Q       N              X
+XX                              k                                                           T           V---------      T              X
+XX                                                                                          T           V               T              X
+XX                                                                                 VXXXXXXX T           V               T              X
+XX                                             H                                   VXXXXXXX T           V               T              X
+XX                                            ---                      7        z  VXXXXXXX T           V               T  z           X
+XX                                                                    XXXX         VXXXXXXX T           V           X   T     X        X
+\                                                               C  c  XXXX      GG VXXXXXXX T===  oo ===      ===   X      GG X oo     \
+\                          ===  ===        oo oo oo oo   XXmmmmmmmmmmXXXXXXXXXXXXXXXXXXXXXXmmmmmmmmmmmmmmXXXmmmmmmmXXXXXXXXXXXXmmmmX   \
+\  6         XXmmmmmmmmXXXmmmmmmmmmmmmXXXmmmmmmmmmmmmmmXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXmmmmmmmmmmmmXXXXXmmmmmXXXXXXXXXXXXXXXXXXX8 \
+XXXXXXXmmmmXXXXXXXXXXXXXXXXmmmmmmmmmmXXXXXmmmmmmmmmmmmXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+
+=== mother_room (16x14, Mother MockingByte arena) ===
+XXXXXXXXXXXXXXXX
+Xr     MM     rX
+X      MM      X
+X     wwww     X
+X              X
+X              X
+X              X
+X              X
+Xn            nX
+\---        ---\
+\              \
+\    ppp       \
+XXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXX
+
+=== room15 (16x14, pre-boss hall) ===
+XXXXXXXXXXXXXXXX
+XX            XX
+XX            XX
+XX            XX
+XX            XX
+XX            XX
+XX            XX
+XX            XX
+XX            XX
+\              \
+\              \
+\       9      \
+XXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXX

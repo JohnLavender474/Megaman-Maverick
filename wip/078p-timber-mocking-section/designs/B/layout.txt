@@ -1,0 +1,52 @@
+# Design B "Gator Hollow" -- the bayou fights back. 1 char = 1 tile (32 px). Screen = 16x14.
+# Chars: see render_schematic.py. Custom: Q = CannoHoney (+ its Scanner), S = snag/stump top (decor block).
+legend: Q=CannoHoney
+legend: S=Stump (solid block)
+
+=== room13a ===
+XX    r          r  r        r r      r        X
+XX                                             X
+XX                                             X
+XX                      N        K             X
+XX           N          T         n            X
+XX           T          T         T            X
+XX           T          T         T            X
+XX           T          T         T            \
+XX           T          T         T            \
+XX  5        T         ST         T         6  \
+XXLXXXXXXXXXXXmmmmmmmmXXXXmmoommoommoomoomXXXXXX
+XXLXXXXXXXXXXXmmmmmmmXXXXXmmmmmmmmmmmmmmmmXXXXXX
+XXLXXXXXXXXXXXXXXXXXXXXXXXmmmmmmmmmmmmmmmmXXXXXX
+XX\XXXXXXXXXXXXXXXXXXXXXXX^^^^^^^^^^^^^^^^XXXXXX
+
+=== room13b ===
+X        r        r        r        r        r        r    X
+X                                                          X
+X                                                          X
+X            N                 N                 n         X
+X            T        n        T         n       T         X
+X            T        T        T    J    T       T         X
+X            T        T   K    T   ----  T       T         X
+\            T        T        T         T       T         \
+\            T        T        T         T       T         \
+\    W==mmmmmmmmmmmmmmmm       T         T       T         \
+XXXXXWWWWWWWWWWWWWWWWWWW       T         T       T    XXXXXX
+XXXXXWWWWWWWWWWWWWWWWWWWmmmmmmmmmmmmmmmmmmmmCmmmmmmmmmXXXXXX
+XXXXXWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXXXXXX
+XXXXXWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXXXXXX
+
+=== room13c ===
+X     r       r     WWWWWWWWWWWW
+X                   WWWWWWWWWWWW
+X         N      n   W         W
+X         T      T   W   Q     W
+X         T      T   W         W
+X         T   J  T   W         W
+X         T ---- T   W         W
+\      ---T  T   T   W         W
+\       T T  T   T   ------    W
+\       T T  T   T             \
+XXXXXmmmmmmmmmmmmmm         WW \
+XXXXXmmmmmmmmmmmmmmS    A   WW \
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX

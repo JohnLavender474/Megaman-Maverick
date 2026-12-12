@@ -1,0 +1,26 @@
+{
+  "id": "C",
+  "title": "The Mocking Snag",
+  "pitch": "The loggers are notching the bayou's last giant snag, and its flock fights back by mocking Mega Man: chicks copy his jumps and runs, bytes replay the path he just took, and at the crown the Mother Mocking Byte sweeps his own moves back at him, until the felled snag becomes the road to Timber Woman.",
+  "rooms": ["room13_hollow", "room13_snag", "room13_crown", "room13_felled"],
+  "tiles_wide_total": 112,
+  "code_changes": "large",
+  "code_change_list": [
+    "MockingByte: new opt-in MOCK state (record 1.2 s of player path, 0.5 s feather tell, retrace at 1.25x) - medium",
+    "MockingByte: a byte with no free nest flees off screen instead of looping HOVER/DIVE - small",
+    "MockingByteNest: breakable=true, 1 hit, falls and shatters, wakes its byte - medium",
+    "BabyMockingByte: new copycat chick enemy (mimics jump and run direction 0.2 s late) - medium",
+    "MotherMockingByte: new mini boss (AbstractBoss mini=true): CALL, EGG_ARC, MOCK_SWEEP, PANT - large",
+    "MockingFeather: new decoration that marks a mock path - small"
+  ],
+  "art_needed": [
+    "MockingByte mock/squawk frames (2)",
+    "BabyMockingByte jump and crouch frames",
+    "MotherMockingByte 48x48 sprite set (perch, call, throw, sweep, pant, routed)",
+    "MockingFeather 8x8 NES px, 2 frames",
+    "Broken nest pieces",
+    "Hollow snag interior tiles, axe notch, great nest, felled trunk top and cut stump"
+  ],
+  "signature_gif": "signature.gif",
+  "hero_render": "renders/room13_snag.png"
+}

@@ -1,0 +1,64 @@
+from lib import *
+SKULL = """
+...........KKKK.....
+.........KKWWWWK....
+........KWWSSSSSK...
+........KKKKKKNSK...
+.KKK....KWRRKSKNK...
+KLLGK.KKKRRRKSKSKK..
+KLGGGKLLLKKKKKKGGGK.
+KGKKGGGGGGGLLGGGSGDK
+KGGGGGGGGKGGGGGGKKDK
+KDDDDDDDDKDDDDDKSSKK
+KWWKKWWKKWWKKWWKSWSK
+"""
+JAW = """
+KKKWWKKWWKKWWKKKSSK.
+.KSSSSSSSSSSSSNKKK..
+..KWWSSSSSSSNNK.....
+...KKKKKKKKKKK......
+"""
+TORSO = """
+..KKKK.............
+..KWSK.............
+..KKKK...K......K..
+..KWSK..KWK....KWK.
+.KKKKKKKKWSKKKKKWSK
+KSKLLLLGGKKKLLLGGKK
+KWKLGGGGGGKLLGGGGGK
+KSKGGGGGGGKLGGGGGGK
+KSKGKKGGGWKGGGGGGDK
+KWKKYYKGGGKGGGGDDDK
+KSKKYKKGDDKGDDDDDK.
+KKKDKKDDDDKDDDKKK..
+.KKKKKKKKKKKKKK....
+..KYYSYYSYYSYK.....
+...KKKKKKKKKK......
+"""
+TAIL = """
+....K.......
+...KWK......
+KKKKWSKK....
+LLGGKKLLKK..
+GGGGGKGGGGK.
+GGGGDKGDDSWK
+DDDDKKKKKKK.
+KKKK........
+"""
+LEG = """
+..KKKK..
+.KGLLGK.
+.KGGGDK.
+.KKSSKK.
+..KWSK..
+.KKWSKK.
+KWWWWWSK
+KWKWKSKK
+"""
+f = frame()
+stamp(f, TAIL, 36, 18); stamp(f, LEG, 30, 24)
+stamp(f, TORSO, 20, 13)
+stamp(f, JAW, 2, 25); stamp(f, SKULL, 2, 14)
+stamp(f, LEG, 20, 24)
+ch = ref('Enemies1/CanonHopper/stand.png', 32, 32)
+row_sheet([('p3', f), ('CanonHopper', ch)], 8, OUT + '/study/pass3.png', cols=2)
