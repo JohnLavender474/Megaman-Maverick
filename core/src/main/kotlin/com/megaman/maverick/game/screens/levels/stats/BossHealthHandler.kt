@@ -49,10 +49,12 @@ class BossHealthHandler(private val game: MegamanMaverickGame) : IDrawable<Batch
             count = health
         )
         currentBar?.getUiBounds(barUiBounds)
+        // No fade while the bar fills during the boss intro.
+        val barCanFade = currentBar != null && finished
         barFade.update(
             delta = delta,
-            covered = currentBar != null && hudBarCover.covers(barUiBounds),
-            playerNear = currentBar != null && hudBarCover.playerNear(barUiBounds)
+            covered = barCanFade && hudBarCover.covers(barUiBounds),
+            playerNear = barCanFade && hudBarCover.playerNear(barUiBounds)
         )
     }
 
