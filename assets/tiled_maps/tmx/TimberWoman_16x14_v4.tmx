@@ -1383,7 +1383,6 @@
    </properties>
   </object>
   <object id="431" name="CanonHopper" x="13848" y="1360" width="16" height="16"/>
-  <object id="434" name="LumberJoe" x="14104" y="1368" width="16" height="16"/>
   <object id="435" name="CannoHoney" x="12928" y="1728" width="32" height="32">
    <properties>
     <property name="scanner" type="object" value="437"/>
@@ -1495,11 +1494,6 @@
    </properties>
   </object>
   <object id="496" name="LumberJoe" x="11680" y="2176" width="32" height="32">
-   <properties>
-    <property name="hard_mode_only" type="bool" value="true"/>
-   </properties>
-  </object>
-  <object id="499" name="LumberJoe" x="13520" y="1312" width="32" height="32">
    <properties>
     <property name="hard_mode_only" type="bool" value="true"/>
    </properties>

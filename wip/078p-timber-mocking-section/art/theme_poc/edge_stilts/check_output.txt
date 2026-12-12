@@ -1,0 +1,34 @@
+edge: 512x448, 2 px grid violations: 0
+  colors: 32; NES but outside the THEME table: 004058 008888 E45C10
+  not NES (all from reused game / draft sprites): 000102 2A6AE7 2AD6CE 707070 7F4427 B3581B B8B8B8 D77241 DF7643 E5C591 F9FAFB
+  16x16 cells with more than 3 colors + backdrop: 96 of 224 (worst 12 colors)
+stilts: 512x448, 2 px grid violations: 0
+  colors: 35; NES but outside the THEME table: 004058 007800 008888 B8F8B8 E45C10 F8F8F8
+  not NES (all from reused game / draft sprites): 2A6AE7 2AD6CE 43DB28 C3C3C3 CEF3B6 DA0707 E5C591 F9FAFB FFC90E FFF200 FFFFFF
+  16x16 cells with more than 3 colors + backdrop: 106 of 224 (worst 14 colors)
+pieces:
+  bark_door_closed        20x24   6 colors
+  bark_door_open          26x24  13 colors
+  birdhouse               40x36  10 colors
+  brace                   29x20   4 colors
+  brass_tag_07            11x10   6 colors
+  cable_tray_32           32x9    7 colors  outside THEME: 007800
+  deck_16                 16x8    6 colors
+  deck_64                 64x8    6 colors
+  end_post                 8x15   5 colors
+  gator_painted_sleep     48x32  11 colors  outside THEME: B8F8B8
+  lantern                  8x12   5 colors
+  lashing                  8x4    3 colors
+  limb_cut                 5x14   3 colors
+  plank_stack             22x8    4 colors
+  post_capped_32           6x32   5 colors
+  raft                    48x8    5 colors  outside THEME: E45C10
+  sap_tap                 22x32   9 colors  outside THEME: E45C10
+  sign                    28x40  11 colors
+  stilt_32                 6x32   4 colors
+  stump_sapling           26x21   8 colors
+  trellis_clip             9x3    5 colors
+  trellis_run_32          15x32  10 colors  outside THEME: 007800
+  vine_top_bracket        16x16  11 colors  outside THEME: B8F8B8
+  vine_top_pulley         16x16  11 colors  outside THEME: B8F8B8
+ALL OK

@@ -1,0 +1,30 @@
+{
+ "id": "B",
+ "title": "Gator Hollow",
+ "pitch": "The old bayou fights back: you meet the MockingBytes while mud slows you and halves your jump, while lily pads sink toward the brambles, and on a log flume where every missed dive sends a byte to the next snag nest ahead of you.",
+ "rooms": [
+  "room13a (Mist Shallows, 48x14)",
+  "room13b (The Flume, 60x14)",
+  "room13c (Stilt Fort, 32x14)"
+ ],
+ "tiles_wide_total": 140,
+ "code_changes": "medium",
+ "code_change_list": [
+  "Water property mud=true: no swim, gravity scalar 2 (about half jump), half run (existing water scalar) - medium",
+  "MockingByteNest property hovers (int, default 3) read by MockingByte.shouldDive() - small",
+  "MockingByteEgg floats 0.5 s on water then hatches (WATER_LISTENER fixture) - small",
+  "LilyPad: FeetRiseSinkBlock subclass with a sprite - small/medium",
+  "FlumeLog: Cart with type=log sprite and optional drift speed - small"
+ ],
+ "art_needed": [
+  "mud water tiles + mud splash",
+  "lily pad sprite (float, half-sunk)",
+  "flume log sprite + flume plank tiles",
+  "cypress knees, mossy dead snags, hollow trunk tiles",
+  "bramble floor under mud",
+  "stilt walkway posts",
+  "morning mist background band"
+ ],
+ "signature_gif": "signature.gif",
+ "hero_render": "renders/room13b.png"
+}

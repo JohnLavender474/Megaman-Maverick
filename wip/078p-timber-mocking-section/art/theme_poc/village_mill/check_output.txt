@@ -1,0 +1,12 @@
+village.png 2 px grid: OK
+mill.png 2 px grid: OK
+village environment colors: 24 non-NES: none
+village extra colors from the real game sprites: ['0067DA', '0070EC', '00E8D8', '2A6AE7', '707070', '93948E', 'B8B8B8', 'BE653A', 'DA0707', 'E04080', 'F89838', 'FAEE0C', 'FCD8A8', 'FFF300'] (non-NES: ['0067DA', '0070EC', '2A6AE7', '707070', '93948E', 'B8B8B8', 'BE653A', 'DA0707', 'E04080', 'F89838', 'FAEE0C', 'FCD8A8', 'FFF300'])
+village 16x16 cells with more than 3 colors + backdrop: 122 of 224 (worst cell 14 colors)
+mill environment colors: 21 non-NES: none
+mill extra colors from the real game sprites: ['0070EC', '00E8D8', 'FCD8A8'] (non-NES: ['0070EC', 'FCD8A8'])
+mill 16x16 cells with more than 3 colors + backdrop: 105 of 224 (worst cell 12 colors)
+style tiles colors non-NES: none
+mill_anim.gif frames 8 local color tables 0 (one shared palette)
+village_anim.gif frames 8 local color tables 0 (one shared palette)
+ALL OK

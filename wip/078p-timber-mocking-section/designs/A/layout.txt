@@ -1,0 +1,93 @@
+# Design A "Pecking Order" - layout schematic for render_schematic.py
+# Rooms left to right: room13 (32x14) -> room13b (16x28, tall) -> room13c (48x14) -> room14 (unchanged)
+
+=== room13 ===
+XX         r    r     r      r X
+XX                             X
+XX              K        n     X
+XX           N          ---    X
+XX                             X
+XX                             X
+XX                             X
+XX                     XXXXXX  \
+XX      XX          N  X      r\
+XX  5   XX         XX  X       \
+XXLXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+XXLXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+XXLXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+XX\XXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+# N1 (13,3) MockingByte, nest rise=3: egg falls the open column 13 and hatches on the floor -> bit flies flat at you.
+# N2 (20,8) MockingByte on a 1-tile stump, rise=1: low hover, egg hatches on the stump at once; its only return
+#    position r(30,8) is at chest height off the right edge, so each return is a floor-skimming strafe (jump it).
+# n3 (25,2) empty nest, rise=2, over a one-way branch '-' (CollideDownOnlyBlock) and the solid log: the egg drops
+#    through the branch and hatches on the log top (row 5), the bit fires down-left. First landing pad ahead of you.
+# r on row 0 = return position 3 tiles above the room top (y=-3.2 as today).
+# K (16,2) Bat hard_mode_only. Hard: extra empty nest n(6,3) hard_mode_only (pulls a byte back over the ladder).
+
+=== room13b ===
+XXXXXXXXXXXXXXXX
+X      TTr   r X
+X      TT      X
+X      TT   n  X
+X      TT  ----X
+X  n   TT      X
+X      TT      X
+X      TT      \
+X      TT      \
+X      TT      \
+X      TTXXXXXXX
+X K    TT      X
+XXXXXXXTT      X
+X      TT      X
+X      TT    n X
+X      TTXXXXXXX
+X      TT      X
+X  N   TT      X
+X--------      X
+X      TT      X
+X      TT   N  X
+\      TT  XXXXX
+\      TT      X
+\      TT      X
+XXXXXXrr rXXXXXX
+XXXXXX^^^^XXXXXX
+XXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXX
+# One tall room (16x28), camera scrolls up; LEFT/RIGHT gates only (co-op rule). Climb: floor 24 -> 21 -> 18 -> 15 -> 12 -> 10.
+# Sa (12,20) byte on step 1, rise=3: egg falls back onto step 1 -> it 'seeds' the ledge you need with a bit.
+# Sb (3,17) byte hanging over the open left shaft, rise=3: nothing solid under it until the floor, so its egg falls
+#    past you and hatches on the floor -> the bit comes UP at you. Counter: be on a solid ledge, not the branch.
+# Sc (13,14) empty on step 3 (solid): eggs hatch above your head while you stand on the branch at row 18.
+# Sd (3,5) empty, ONLY return position r(6,24) in the bramble pit: a byte homing to it flies ~19 tiles up the
+#    left side (through step 4) -> when you are high it comes from below the screen; step off columns 3-5.
+# Sb/Sc return out of the pit too (r row 24): the flock comes up the shaft after you. Sa/Se return from the top
+#    (r on row 1 = 3 tiles above the ceiling in Tiled).
+# Se (12,3) empty on the high branch. Hard: Se gets a hard_mode_only MockingByte.
+# K (2,11) Bat hard_mode_only.
+
+=== room13c ===
+X               r   r    r  r         r    r   X
+X                                              X
+X                         K            N       X
+X               n                              X
+X           --        N                        X
+X                    ---    n     J            X
+X                          ---  WWWWW          X
+\                               WWWWWWWWW      X
+\                             WWWWWWWWWWWW     X
+\  6      J                   WWWWWWWWWWWW     \
+XXXXXXXXXXXXXX    XXXXXXXXXXXXXXXXXXXXXXXX     \
+XXXXXXXXXXXXXX    XXXXXXXXXXXXXXXXXXXXXXXX     \
+XXXXXXXXXXXXXX    XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXX    XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+# 6 (3,9) = mid checkpoint, a player spawn named '5b' in Tiled (sorts after 5, before room14's 6).
+# Pit cols 14-17 bottomless (Death instant=true 1.5 tiles under the room). n(16,3) is a DUD nest, rise=2:
+#    its egg falls into the pit and is culled off screen, never hatches. Stand at the pit lip when a byte comes
+#    home and it takes the dud (free nest nearest you).
+# R1 (22,4) byte on a one-way branch, rise=3: egg drops through the branch, hatches on the floor at the landing.
+# J (34,5) LumberJoe on the deck facing left. Lure nest n(28,5), rise=2: a byte that homes here hovers in the
+#    band where Joe's axes arc (apex ~2-3 tiles over his head) -> Axe.canBeDamagedBy -> infighting kill.
+# R2 (39,2) byte behind the deck, rise=3: egg hatches on the deck stairs; its bit flies over Joe at you.
+# End: deck stairs down to floor row 12, gate rows 9-11 -> room14 (its left gate rows 9-11, floor row 12).
+# J (10,9) LumberJoe hard_mode_only; K (26,2) Bat hard_mode_only.
+

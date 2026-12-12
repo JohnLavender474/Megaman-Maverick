@@ -1,0 +1,108 @@
+files
+  edited tileset copy: 2 px grid, equal to round 1                           ok
+  TimberRoboTrees_new.png (256, 384): 2 px grid                              ok
+  rows 0-4 (ids 0-39) equal to round 1                                       ok
+  background copy equal to round 1                                           ok
+palette and colors per tile (incl. black; rule: 3 + backdrop; see the exceptions)
+  peel_vine_l      12 colors                                                 ok
+      decorative: no climbable cord color, no shine                          ok
+  peel_vine_r      12 colors                                                 ok
+      decorative: no climbable cord color, no shine                          ok
+  plug_l            7 colors                                                 ok
+      decorative: no climbable cord color, no shine                          ok
+  plug_r           15 colors                                                 ok
+      decorative: no climbable cord color, no shine                          ok
+  wrap1_l           8 colors                                                 ok
+      decorative: no climbable cord color, no shine                          ok
+  wrap1_r           8 colors                                                 ok
+      decorative: no climbable cord color, no shine                          ok
+  wrap2_l           9 colors                                                 ok
+      decorative: no climbable cord color, no shine                          ok
+  wrap2_r           8 colors                                                 ok
+      decorative: no climbable cord color, no shine                          ok
+  join_l_over       8 colors                                                 ok
+      decorative: no climbable cord color, no shine                          ok
+  join_r_over       7 colors                                                 ok
+      decorative: no climbable cord color, no shine                          ok
+  branch_over       8 colors                                                 ok
+      decorative: no climbable cord color, no shine                          ok
+  branch_vine      12 colors                                                 ok
+      anchor: has the climbable cord colors ['0058F8', '00A800', 'B8F8B8']   ok
+  branch_tuck       6 colors                                                 ok
+      decorative: no climbable cord color, no shine                          ok
+  branch_end_over  10 colors                                                 ok
+      decorative: no climbable cord color, no shine                          ok
+  stub_vine_r      12 colors                                                 ok
+      anchor: has the climbable cord colors ['0058F8', '00A800', 'B8F8B8']   ok
+  deco_hang         5 colors                                                 ok
+      decorative: no climbable cord color, no shine                          ok
+  deco_loop         4 colors                                                 ok
+      decorative: no climbable cord color, no shine                          ok
+  anchor_l         10 colors                                                 ok
+      anchor: has the climbable cord colors ['0058F8', '00A800']             ok
+  anchor_r         10 colors                                                 ok
+      anchor: has the climbable cord colors ['0058F8', '00A800']             ok
+  anchor_r_trunk   10 colors                                                 ok
+      anchor: has the climbable cord colors ['0058F8', '00A800']             ok
+  branch_run        5 colors                                                 ok
+      decorative: no climbable cord color, no shine                          ok
+  deco_hang uses only the decorative palette + copper: ['0000BC', '004058', '005800', '007800', 'E45C10'] ok
+  deco_loop uses only the decorative palette + copper: ['0000BC', '004058', '005800', '007800'] ok
+seams of the trunk variants (edges of the edited 13|14 they stand in for)
+  wrap1_l      vs edited tile 13 (tbl)                                       ok
+  wrap1_r      vs edited tile 14 (tbr)                                       ok
+  wrap2_l      vs edited tile 13 (tbl)                                       ok
+  wrap2_r      vs edited tile 14 (tbr)                                       ok
+  peel_vine_l  vs edited tile 13 (tl)                                        ok
+  peel_vine_r  vs edited tile 14 (tbr)                                       ok
+  plug_l       vs edited tile 13 (tbl)                                       ok
+  plug_r       vs edited tile 14 (tbr)                                       ok
+  join_l_over  vs edited tile 13 (tbr)                                       ok
+  join_r_over  vs edited tile 14 (tbl)                                       ok
+  peel_vine_l row 15 = peel_l row 15 (the hanging bark strip of round 1)     ok
+  join_l_over  silhouette = join_l (opaque px)                               ok
+  join_r_over  silhouette = join_r (opaque px)                               ok
+  branch_over  silhouette = branch_mid (opaque px)                           ok
+  branch_run   silhouette = branch_mid (opaque px)                           ok
+  branch_tuck  silhouette = branch_mid (opaque px)                           ok
+limb-cord contract: body row 4, shadow row 5 at the shared edge; everything else at the edge = branch_mid
+  branch_over      l edge rows 3-6 #deb                                      ok
+  branch_over      r edge rows 3-6 #deb                                      ok
+  branch_run       l edge rows 3-6 #deb                                      ok
+  branch_run       r edge rows 3-6 #deb                                      ok
+  branch_vine      l edge rows 3-6 #de#                                      ok
+  branch_vine      r edge rows 3-6 #de#                                      ok
+  stub_vine_r      l edge rows 3-6 #de#                                      ok
+  branch_tuck      r edge rows 3-6 #deb                                      ok
+  branch_tuck      l edge (flipped) rows 3-6 #deb                            ok
+  branch_end_over  r edge rows 3-6 #deb                                      ok
+  branch_end_over  l edge (flipped) rows 3-6 #deb                            ok
+  join_l_over      l edge rows 3-6 #deb                                      ok
+  join_r_over      r edge rows 3-6 #deb                                      ok
+  branch_over      l edge: bark rows unchanged outside rows 4-5              ok
+  branch_over      r edge: bark rows unchanged outside rows 4-5              ok
+  branch_run       l edge: bark rows unchanged outside rows 4-5              ok
+  branch_run       r edge: bark rows unchanged outside rows 4-5              ok
+  branch_tuck      r edge: bark rows unchanged outside rows 4-5              ok
+  branch_end_over  r edge: bark rows unchanged outside rows 4-5              ok
+  join_l_over      l edge: bark rows unchanged outside rows 4-5              ok
+  join_r_over      r edge: bark rows unchanged outside rows 4-5              ok
+vine-top seams with vine_r4 (all states, all frames)
+  branch_vine    row 15 = `top` row 0, px by px (color and position)         ok
+  branch_vine    rows 12-15 are equal (the cords run straight into the seam) ok
+  stub_vine_r    row 15 = `top` row 0, px by px (color and position)         ok
+  stub_vine_r    rows 12-15 are equal (the cords run straight into the seam) ok
+  branch_cable   row 15 = `top` row 0, px by px (color and position)         ok
+  branch_cable   rows 12-15 are equal (the cords run straight into the seam) ok
+  anchor_l       edge column = `top_wall_l` column 0: rows 0-10 in every frame, rows 11-12 in idle ok
+      note: in 5 moving frames vine_r4 itself shifts its lowest cord 1 px off the wall (rows 11-12): [('brushed_l', 2), ('brushed_r', 0), ('brushed_r', 1), ('rustled', 2), ('settle', 0)]
+  anchor_r       edge column = `top_wall_r` column 15: rows 0-10 in every frame, rows 11-12 in idle ok
+      note: in 5 moving frames vine_r4 itself shifts its lowest cord 1 px off the wall (rows 11-12): [('brushed_l', 0), ('brushed_l', 1), ('brushed_r', 2), ('rustled', 0), ('settle', 1)]
+  anchor_r_trunk edge column = `top_wall_r` column 15: rows 0-10 in every frame, rows 11-12 in idle ok
+      note: in 5 moving frames vine_r4 itself shifts its lowest cord 1 px off the wall (rows 11-12): [('brushed_l', 0), ('brushed_l', 1), ('brushed_r', 2), ('rustled', 0), ('settle', 1)]
+TSX
+  image size and tile count                                                  ok
+  tiles 0-39 as in round 1 (ids, types, animations)                          ok
+  round 2 tiles: types, start frames, loops divide 4800 ms                   ok
+  frames/ holds every animated step and every round 2 static tile            ok
+ALL OK

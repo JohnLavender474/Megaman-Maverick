@@ -1,0 +1,22 @@
+{
+  "id": "A",
+  "title": "Pecking Order",
+  "pitch": "No new code: the nests are the level. Three bayou rooms turn the MockingByte's own rules (8-tile wake, rise, the egg that hatches on the first block under its nest, 'fly home to the free nest nearest you', the 2-alive cap) into a readable, steerable threat, ending with a lure that feeds the flock to a LumberJoe's axes.",
+  "rooms": [
+    "room13 (Misty Hollow, 32x14)",
+    "room13b (The Snag, 16x28)",
+    "room13c (The Rookery, 48x14)"
+  ],
+  "tiles_wide_total": 96,
+  "code_changes": "none",
+  "art_needed": [
+    "moss-hung one-way cypress branch tiles",
+    "fallen cypress log with root ball + stump top",
+    "dead snag trunk column (16x28 room)",
+    "recessed bramble pit tile",
+    "lumber deck / stairs plank tileset",
+    "optional: perched nest using unused MockingByte/nest.png"
+  ],
+  "signature_gif": "signature.gif",
+  "hero_render": "renders/room13c.png"
+}
