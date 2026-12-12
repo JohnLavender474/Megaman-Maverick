@@ -9,6 +9,7 @@ of the task's `temp/mega-refactor-078p-timber-mocking-section/`. That conflicts 
 
 | Folder or file | What |
 |---|---|
+| `THEME.md` | The stage theme guide (owner, 2026-12-12): a bayou lumber village, tech built with wood. Every art and level pass works from it. |
 | `notes.md` | Working notes: the owner's decisions with dates, findings, open points. Start here. |
 | `BRIEF.md`, `BRIEF2.md` | Briefs given to the agents, with the owner's direction verbatim. |
 | `designs/A`, `B`, `C` | Round 1: three pitched redesigns of the section (layouts, renders, first GIFs, Fable mockups). |
