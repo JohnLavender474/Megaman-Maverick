@@ -23,3 +23,6 @@
 - 2026-12-11 22:52 owner: vine — teal -> blue; plugs at the BOTTOM (not top); the top joins the branch as a "tangle of splitting wiring". Gator r5 — near hind leg looks like front leg flipped; lifted toes too flat, add claw pixels; eyes more like CanonHopper's, no red unless angry/charging; plus my recs: less noise, fewer greens/more contrast, ground shadow, redraw dizzy head.
 - 2026-12-11/12: vine_r2 (wire, salmon) -> vine_r3 (twisted pair, plug top) -> vine_r4 (blue cord, wire tangle into branch at top, plug at bottom; optional top_grip overlay). Gator r3 (Dredge Gator) -> r4 (4 legs, 3/4 view) -> r5 (own hind leg, claws, CanonHopper-style lens eye, red only angry incl. submerge (owner to confirm), 9 colors, contact shadow). Mother r2 and screech still awaiting owner review.
 - 2026-12-12 09:13 owner: push all work, notes and ideas to GitHub; next-step ideas in the PR description. Next step idea (owner): redo the tree art with a more robotic look (peeled bark revealing flashing lights and metal skin underneath).
+- 2026-12-12 09:16 owner: the wip/ folder is a good idea; keep it as is.
+- 2026-12-12 09:16 owner: wip/ stays on the branch but is removed before merging.
+- 2026-12-12 10:22 owner: start robotic tree art (small lift: edit existing tree tiles + some new variants), Fable -> art/trees_r1.
