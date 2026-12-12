@@ -51,6 +51,33 @@ Owner (verbatim): "it's already planned to improve the level design. The new art
 the current level design is only temporary". So tilesets and kits are general building kits for the redesigned
 rooms, not fitted to today's block footprints; renders over live rooms are previews only.
 
+## Why the vines are wires: the facility runs on tree power (proposal, 2026-12-12)
+
+The owner asked (verbatim): "There's still no core theme or explanation for why the vines appear to be wires with
+plugs". The lead's proposal, to confirm with the owner:
+
+- **Generator trees.** The lumber facility does not cut every tree: the biggest, oldest trees are tended as living
+  power stations. A trunk access panel is a generator meter (a gauge, a few lights, a socket strip); the tree's sap
+  and leaves make the power (a cartoon "bio-dynamo", the optimistic Mega Man idea of tech and nature working
+  together).
+- **Grown wiring.** The facility does not lay cable, it GROWS it: the cable-vines are engineered creepers trained from
+  the generator trees along trellis brackets and branch anchors to the machines, nest pods and lights that need power.
+  That is why they have insulation, a twist and leaves at once.
+- **The plug.** A cable-vine ends in a plug because its job is to be plugged in. Plugged vines run in trays to a
+  socket on a machine or a nest pod (decorative, dark, not climbable). A vine that hangs free, plug dangling, is
+  unplugged slack the robots left hanging to plug in later: bright, full leaves, climbable.
+- **Visible clues that tell the story without text:** generator panels on the trees that the cables leave from; a
+  socket on each machine, pod and lamp with a cable-vine plugged in; a few empty sockets near the hanging plugs; the
+  same cord colors on generator panels, trays and vines.
+
+## The whole stage is in the woods (owner, 2026-12-12)
+
+Owner (verbatim): "Not sure why some of the PNGs you shared have the sunset hills background since the whole stage
+takes place in the woods, unless you mean for it to represent the cleared or felled sections of the woods". The
+sunset came from the old 078 plan ("sunset in the boss room"). Rule from now on: every room is under the forest
+(canopy, trunks, the Ansimuz forest background); sky shows only through a gap in the canopy where trees were felled,
+and only if the owner wants a clearing.
+
 ## The one rule
 
 **Tech is built WITH wood, not under it.** Every machine looks made on purpose: steel frames and plating with wood panels
