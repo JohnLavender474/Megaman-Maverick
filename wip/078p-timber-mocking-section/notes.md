@@ -26,3 +26,5 @@
 - 2026-12-12 09:16 owner: the wip/ folder is a good idea; keep it as is.
 - 2026-12-12 09:16 owner: wip/ stays on the branch but is removed before merging.
 - 2026-12-12 10:22 owner: start robotic tree art (small lift: edit existing tree tiles + some new variants), Fable -> art/trees_r1.
+- 2026-12-12 11:20 owner: trees r1 looks good; vine tops must look integrated into trees: add bits of wire vine on tree and branch tiles (overgrown look); non-climbable vines subtly distinct, slightly more shadowy -> art/trees_r2.
+- 2026-12-12: trees_r2 done (overgrown trunk/branch tiles, vine anchors joining vine_r4 top, decorative vs climbable rule: decorative darker, no shine, thin). Open: vine_r4 top_wall_l/r lowest cord shifts 1 px in 5 frames.
