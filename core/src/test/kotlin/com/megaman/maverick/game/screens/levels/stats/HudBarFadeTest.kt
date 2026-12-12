@@ -88,7 +88,7 @@ class HudBarFadeTest : DescribeSpec({
         it("after a short cover, holds for the min hold time, then fades in") {
             val fade = HudBarFade()
             fade.run(
-                seconds = 0.05f,
+                seconds = 0.1f,
                 covered = true
             )
             fade.run(
