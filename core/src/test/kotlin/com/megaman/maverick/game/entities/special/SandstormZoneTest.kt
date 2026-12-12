@@ -48,8 +48,6 @@ import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.state.Performance
 import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.weather.StormLayerFill
-import com.megaman.maverick.game.weather.StormLayers
 import com.megaman.maverick.game.weather.StormLookTime
 import com.megaman.maverick.game.weather.StormPhase
 import com.megaman.maverick.game.weather.mapLayer
@@ -139,7 +137,6 @@ class SandstormZoneTest : DescribeSpec({
     lateinit var engine: GameEngine
     lateinit var services: MegaServices
     lateinit var camera: OrthographicCamera
-    val frontTimes = mutableListOf<Float>()
 
     fun SandstormZone.drawLayer(priority: DrawingPriority, batch: Batch) {
         getComponent(SpritesComponent::class)!!.sprites.values().first { it.priority == priority }.draw(batch)
@@ -170,16 +167,8 @@ class SandstormZoneTest : DescribeSpec({
             add(UpdatablesSystem())
         })
         camera = OrthographicCamera()
-        frontTimes.clear()
-        val fill = mockk<StormLayerFill>(relaxed = true)
-        every { fill.fill(any(), any(), any(), any(), any(), any(), any(), any()) } answers {
-            frontTimes.add(firstArg<StormLookTime>().frontTime)
-        }
-        val layers = mockk<StormLayers>(relaxed = true)
-        every { layers.fill } returns fill
         services = testServices(
-            engine = engine, players = players, gravity = gravity, gameCamera = CameraView(camera),
-            stormLayers = layers
+            engine = engine, players = players, gravity = gravity, gameCamera = CameraView(camera)
         )
         stubStormAtlas(services)
         useMap(tiledMap())
@@ -719,28 +708,6 @@ class SandstormZoneTest : DescribeSpec({
                 zone.stormVisible shouldBe true
                 chipXs.size shouldBe before.size
                 chipXs[0] shouldNotBe before[0]
-            }
-
-            it("keeps the look time at the start of the fade in a room with its own gust length") {
-                camera.viewportWidth = 16f * PPM
-                camera.viewportHeight = 14f * PPM
-                camera.position.set(8f * PPM, 7f * PPM, 0f)
-                val longGust = stormTestRoom("a", SandstormZone.ROOM_GUST_KEY to 3f)
-                val zone = sleepingZone(offset = GUST_START + 2.8f, rooms = "a")
-                wakeStormZones(services, longGust)
-                runEvents()
-                step(0.4f)
-                val batch = mockk<Batch>(relaxed = true)
-                zone.drawLayer(SandstormZone.VEIL_PRIORITY, batch)
-                val before = frontTimes.last()
-
-                sendRoomEvent(services, EventType.BEGIN_ROOM_TRANS, stormTestRoom("other"))
-                step(STEP)
-                zone.drawLayer(SandstormZone.VEIL_PRIORITY, batch)
-                val after = frontTimes.last()
-
-                zone.stormVisible shouldBe true
-                (after - before) shouldBe (STEP plusOrMinus 0.001f)
             }
 
             it("at a level reset during the fade goes dormant at once") {

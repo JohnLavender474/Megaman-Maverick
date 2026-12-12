@@ -198,7 +198,6 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     private var stormOn = false
     private var fading = false
     private var fadeTime = 0f
-    private var fadeGust = 0f
     private var playerReady = false
     private var calm = 0f
     private var telegraph = 0f
@@ -398,8 +397,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
 
     /**
      * The storm leaves its rooms: a storm that shows plays the tail of its look, with no push and no cycle, and then
-     * goes dormant; one that does not show goes dormant at once. The look keeps the gust length in use at the start of
-     * the fade ([fadeGust]): [stopCycle] resets the cycle to the default gust length.
+     * goes dormant; one that does not show goes dormant at once.
      */
     private fun fadeOut() {
         if (!lookTime.visible) {
@@ -408,7 +406,6 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         }
         GameLogger.debug(TAG, "fadeOut(): id=$mapObjectId")
         fadeTime = if (cycle.phase == StormPhase.CALM) cycle.timeInPhase else 0f
-        fadeGust = cycle.gust
         stormOn = false
         fading = true
         stopCycle()
@@ -592,7 +589,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     }
 
     private fun updateLook() {
-        if (fading) lookTime.update(StormPhase.CALM, fadeTime, cycle.telegraph, fadeGust)
+        if (fading) lookTime.update(StormPhase.CALM, fadeTime, cycle.telegraph, cycle.gust)
         else lookTime.update(cycle.phase, cycle.timeInPhase, cycle.telegraph, cycle.gust)
         if (!lookTime.visible) {
             fillDue = false
