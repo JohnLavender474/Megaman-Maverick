@@ -1026,7 +1026,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         const val SWOOP_ENTRY_DELAY = 0.75f
         const val SWOOP_STATE_DUR = 0.75f
-        val HOVER_STATE_DURS = floatArrayOf(0.75f, 0.5f, 0.5f, 0.35f)
+        val HOVER_STATE_DURS = floatArrayOf(0.75f, 0.5f, 0.65f, 0.35f)
         const val FLY_BY_STATE_DUR = 0.5f
         const val FLY_OUT_STATE_DUR = 0.1f
         /** The second bar fires a second salvo at [SECOND_MISSILE_SALVO_TIME], so its state lasts a bit longer. */
@@ -1042,12 +1042,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /** In the second bar, the chance that a bomb run leads to lasers, or a swoop to missiles, at the next hover. */
         const val COMBO_CHANCE = 0.6f
 
-        // The delays are the telegraph windows (arrows, signs): they stop at the first-bar hard values.
-        val FLY_IN_STATE_DELAYS = floatArrayOf(1f, 0.75f, 0.75f, 0.75f)
-        val FLY_BY_FROM_OUT_SWOOP_STATE_DELAYS = floatArrayOf(1f, 0.75f, 0.75f, 0.75f)
-        val SHOOT_MISSILES_STATE_DELAYS = floatArrayOf(0.4f, 0.25f, 0.25f, 0.25f)
-        val DROP_BOMB_STATE_DELAYS = floatArrayOf(0.75f, 0.5f, 0.5f, 0.5f)
-        val AFTER_DROP_BOMB_STATE_DELAYS = floatArrayOf(1f, 1f, 0.75f, 0.75f)
+        // The delays are the telegraph windows (arrows, signs). The second bar of normal mode has 0.15 s more than
+        // the first bar of hard mode (owner, play test), so normal mode keeps some rest between attacks.
+        val FLY_IN_STATE_DELAYS = floatArrayOf(1f, 0.75f, 0.9f, 0.75f)
+        val FLY_BY_FROM_OUT_SWOOP_STATE_DELAYS = floatArrayOf(1f, 0.75f, 0.9f, 0.75f)
+        val SHOOT_MISSILES_STATE_DELAYS = floatArrayOf(0.4f, 0.25f, 0.4f, 0.25f)
+        val DROP_BOMB_STATE_DELAYS = floatArrayOf(0.75f, 0.5f, 0.65f, 0.5f)
+        val AFTER_DROP_BOMB_STATE_DELAYS = floatArrayOf(1f, 1f, 0.9f, 0.75f)
         const val BOMB_RUN_DELAY = 0.75f
 
         val LAZOR_MAX_PASSES = intArrayOf(3, 3, 4, 4)
@@ -1151,9 +1152,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /** The attack that the next hover must lead to (a second-bar combo), or null for the usual rolls. */
         var comboAttack: WilyPhase1State? = null
-
-        /** The next bomb trigger at which the second-bar second fly-by pass drops a pellet, or -1 for none. */
-        var flyByDropIndex = -1
 
         private fun tunedIndex() = (if (secondBar) 2 else 0) + (if (services.gameState.hardMode) 1 else 0)
 
@@ -1894,11 +1892,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     val endX = arrowEdgeX(if (flyByMovingRight) 1 else 0)
                     val tailX = if (flyByRenderOnlyOneWarning) row.x else arrowEdgeX(if (flyByMovingRight) 0 else 1)
                     flightArrow?.showLine(tailX, endX, row.y, stop = false)
-                    if (secondBar && flyByCount == 1 && !flyByDone) {
-                        warningSigns["ground_warning_sign_1"]?.on = true
-                        warningSigns["ground_warning_sign_6"]?.on = true
-                        warningSigns["ground_warning_sign_11"]?.on = true
-                    }
                 }
 
                 WilyPhase1State.DROP_BOMB -> if (delayBetweenStates.isFinished()) {
@@ -2014,11 +2007,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     "col=$currentFlyByStartCol, row=$currentFlyByStartRow, movingRight=$flyByMovingRight"
             )
             if (flyByCount != 0) requestToPlaySound(SoundAsset.JET_SOUND, false)
-            flyByDropIndex = when {
-                !secondBar || flyByCount != 1 -> -1
-                flyByMovingRight -> 0
-                else -> bombXTriggers.size - 1
-            }
         }
 
         fun beginDropBomb() {
@@ -2047,7 +2035,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
 
             applyFlyByVelocity()
-            updateFlyByDrops()
 
             val camBounds = services.gameCamera.getRotatedBounds()
             val offScreen = when {
@@ -2073,28 +2060,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             beginNextFlyBy()
 
             return false
-        }
-
-        /** Drops a pellet straight down as the ship crosses each bomb trigger (the ground "!" signs). */
-        private fun updateFlyByDrops() {
-            if (flyByDropIndex !in 0 until bombXTriggers.size) return
-            val x = bombXTriggers[flyByDropIndex]
-            val crossed = if (flyByMovingRight) body.getCenter().x >= x else body.getCenter().x <= x
-            if (!crossed) return
-
-            val mouth = body.getCenter().add(0f, -1.75f * ConstVals.PPM + shipMotion.offsetY)
-            val trajectory = GameObjectPools.fetch(Vector2::class).set(0f, -Phase1ConstVals.PELLET_SPEED * ConstVals.PPM)
-            MegaEntityFactory.fetch(WilyPlasmaPellet::class)!!.spawn(
-                props(
-                    ConstKeys.POSITION pairTo mouth,
-                    ConstKeys.TRAJECTORY pairTo trajectory,
-                    ConstKeys.OWNER pairTo this@WilyFinalBoss,
-                    ConstKeys.GROUND pairTo lazorGrounds,
-                )
-            )
-            requestToPlaySound(SoundAsset.SOLAR_BLAZE_SOUND, false)
-
-            if (flyByMovingRight) flyByDropIndex++ else flyByDropIndex--
         }
 
         fun updateDropBomb(delta: Float): Boolean {
@@ -2346,7 +2311,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             secondBar = false
             roarPending = false
             comboAttack = null
-            flyByDropIndex = -1
 
             if (lazorRumbling) services.audio.stopSound(SoundAsset.LAZOR_SCRAPE_LOOP_SOUND)
             lazorRumbling = false
