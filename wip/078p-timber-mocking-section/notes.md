@@ -31,3 +31,4 @@
 - 2026-12-12 13:23 owner: theme agreed (bayou lumber village, harmonious tech + woods, woodworking central) -> THEME.md; Fable POC mockups next (art/theme_poc/).
 - 2026-12-12: theme POC mockups done (art/theme_poc/edge_stilts, village_mill). Palette drift to align: far layer 004058/008888, sunset colors; POC wood ramp lighter/orange than today's trunks.
 - 2026-12-12 14:00 owner: POC tiles look cheap, like a generic fantasy platformer; mill and wood structures need a techy futuristic Mega Man look -> THEME.md draft 2, theme_poc_r2.
+- 2026-12-12: theme_poc_r2 done (one agent, 4 screens, style study + modular style tiles + new vine bracket).
