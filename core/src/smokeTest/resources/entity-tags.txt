@@ -115,6 +115,7 @@ decorations.Snow: Snow
 decorations.SpaceSatellite: SpaceSatellite
 decorations.Splash: Splash
 decorations.StarknerTrailSprite: StarknerTrailSprite
+decorations.SteamValve: SteamValve
 decorations.SteamVent: SteamVent
 decorations.ToxicWaterfall: ToxicWaterfall
 decorations.Tree: Tree
