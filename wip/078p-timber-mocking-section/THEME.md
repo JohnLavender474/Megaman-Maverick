@@ -1,4 +1,4 @@
-# Timber Woman's stage: theme guide (draft 1)
+# Timber Woman's stage: theme guide (draft 2)
 
 Agreed with the owner on 2026-12-12 (branch 078p, #512). Every art, level and enemy pass of the stage works from this
 page. It replaces the 078 line "a logging camp eats an old bayou", which the owner has not yet changed in ticket #235
@@ -16,10 +16,39 @@ and woods, which might be better fitting for the Mega Man universe's more optimi
 things." And: "it's worth keeping in mind that this is Timber Woman's stage. Her name is 'timber', so woodworking is a
 central part of the theme."
 
+## Correction after the first mockups (owner, 2026-12-12 14:00)
+
+Owner (verbatim): "Ideas are there, but the new tile artwork seems cheap. It looks more like dime-a-dozen fantasy
+platformer than artwork that would appear in a Mega Man game. The mill and other wood structures need more of a techy
+futuristic look".
+
+So the balance moves toward **Mega Man tech**: the village is a high-tech lumber facility in the bayou, not a rustic
+fairy-tale village. Wood stays the material and the theme (timber, lumber, woodworking), but the STRUCTURES are Mega Man
+machines:
+
+- **Buildings and walkways**: metal frameworks (girders, riveted plates, panel seams in neat grids, pipes, vents, light
+  strips) with wood as the panels, decks and inlays between them. Think Dr. Light lab or a Robot Master stage built for
+  a lumber job, not a cabin.
+- **Woodworking as technology**: the mill is a processing plant: conveyor belts carrying logs, hydraulic presses, a big
+  circular saw in a steel housing, robot arms, laser cutters, gauges and screens; the flume is a steel channel with a
+  wooden lining; cranes are steel booms with hooks.
+- **Trees**: the tech fitted to them is sleek and clean (metal collars with light strips, sensor pods, access panels in
+  the trunk with a screen), still on purpose and in harmony, never damage.
+- **Shapes**: hard edges, bevels and plating, bold outlines, Capcom-style metal shading (a bright specular line, a mid
+  tone, a dark edge). Avoid soft rustic shapes: shingled roofs, cottage windows, flower boxes, fairy-tale birdhouses,
+  hand-carved ornaments.
+- **References in the repo** (style only, never copy): `assets/tiled_maps/png/MM2wood_01.png` (Wood Man's stage),
+  `PlantManTileset.png`, `mm9plug.png`, `mm10blade.png`, `Mega Man 7 Backgrounds.png`, `SprBGTomahawk.png`,
+  `TileSet_Factory_stage_1.png`, `GearTrolley.png`, and the stage tilesets of this game (Reactor Man, Inferno Man,
+  Glacier Man, Desert Man).
+
+The first mockups (`art/theme_poc/edge_stilts`, `village_mill`) keep their good ideas (birdhouse nests, bark doors,
+cable trays, flume, water wheel, sunset yard), redone in this techier style.
+
 ## The one rule
 
-**Tech is built WITH wood, not under it.** Every machine looks made on purpose by a woodworker: joinery, carved casings,
-brass fittings, painted panels, rope and pulleys. Tech is fitted to things, trained along things, housed in things. No
+**Tech is built WITH wood, not under it.** Every machine looks made on purpose: steel frames and plating with wood panels
+and decks, brass fittings, painted panels, cables in trays. Tech is fitted to things, trained along things, housed in things. No
 metal skin showing through peeled bark, no wires stuck on as an afterthought, no rust, grime or decay.
 
 Test for any piece: "Would a cheerful robot carpenter have built this on purpose?" If it looks like damage, an invasion
