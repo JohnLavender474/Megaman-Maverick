@@ -1764,12 +1764,16 @@
  <objectgroup id="14" name="decorations">
   <object id="504" name="SteamValve" x="2240" y="3488" width="32" height="32">
    <properties>
+    <property name="off_events" value="boss_defeated"/>
+    <property name="on_events" value="level_reset"/>
     <property name="spawn_room" value="rodent_man_room"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
   <object id="505" name="SteamValve" x="2624" y="3264" width="32" height="32">
    <properties>
+    <property name="off_events" value="boss_defeated"/>
+    <property name="on_events" value="level_reset"/>
     <property name="rotation" type="float" value="90"/>
     <property name="spawn_room" value="rodent_man_room"/>
     <property name="spawn_type" value="spawn_room"/>
@@ -1854,6 +1858,8 @@
   </object>
   <object id="519" name="SteamValve" x="2144" y="3136" width="32" height="32">
    <properties>
+    <property name="off_events" value="boss_defeated"/>
+    <property name="on_events" value="level_reset"/>
     <property name="rotation" type="float" value="90"/>
     <property name="spawn_room" value="rodent_man_room"/>
     <property name="spawn_type" value="spawn_room"/>
