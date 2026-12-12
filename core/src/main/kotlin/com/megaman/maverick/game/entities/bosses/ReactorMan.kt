@@ -140,8 +140,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         SLAM_CHARGE, SLAM_PUNCH, GIGA_STAND, GIGA_RISE, GIGA_DIVE
     }
 
-    override val healthPhases = 2
-    override val healthBarRegions = gdxArrayOf(ConstKeys.STANDARD, BossBitsBar.PHASE_2_BITS)
+    override val healthBarRegionsByGroup = gdxArrayOf(gdxArrayOf(ConstKeys.STANDARD, BossBitsBar.PHASE_2_BITS))
 
     override lateinit var facing: Facing
 

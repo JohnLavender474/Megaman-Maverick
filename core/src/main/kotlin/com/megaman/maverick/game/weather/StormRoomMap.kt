@@ -20,7 +20,6 @@ class StormRoomMap {
         const val POCKET: Byte = 3
         const val FULL_FACTOR = 255
         const val LIP_STEPS = 8f
-        const val GAME_PX_PER_NES_PX = 2f
         const val NES_PX_PER_TILE = ConstVals.PPM / 2
         const val EDGE_PX = 2
         const val LEE_PX = 48
@@ -95,10 +94,10 @@ class StormRoomMap {
         top = tileTop * NES_PX_PER_TILE
         width = tilesWide * NES_PX_PER_TILE
         height = tilesHigh * NES_PX_PER_TILE
-        zoneLeft = zone.getX() / GAME_PX_PER_NES_PX
-        zoneRight = zone.getMaxX() / GAME_PX_PER_NES_PX
-        zoneBottom = zone.getY() / GAME_PX_PER_NES_PX
-        zoneTop = zone.getMaxY() / GAME_PX_PER_NES_PX
+        zoneLeft = zone.getX() / ConstVals.GAME_PX_PER_NES_PX
+        zoneRight = zone.getMaxX() / ConstVals.GAME_PX_PER_NES_PX
+        zoneBottom = zone.getY() / ConstVals.GAME_PX_PER_NES_PX
+        zoneTop = zone.getMaxY() / ConstVals.GAME_PX_PER_NES_PX
 
         ensureCapacity()
         kinds.fill(OPEN, 0, width * height)
@@ -122,8 +121,8 @@ class StormRoomMap {
     }
 
     fun kindAtWorld(worldX: Float, worldY: Float): Byte {
-        val x = floor(worldX / GAME_PX_PER_NES_PX).toInt() - left
-        val y = top - 1 - floor(worldY / GAME_PX_PER_NES_PX).toInt()
+        val x = floor(worldX / ConstVals.GAME_PX_PER_NES_PX).toInt() - left
+        val y = top - 1 - floor(worldY / ConstVals.GAME_PX_PER_NES_PX).toInt()
         if (x < 0 || x >= width || y < 0 || y >= height) return OPEN
         return kinds[y * width + x]
     }
@@ -134,15 +133,15 @@ class StormRoomMap {
     }
 
     fun floorTopBelow(worldX: Float, fromWorldY: Float, depth: Float): Float {
-        val x = floor(worldX / GAME_PX_PER_NES_PX).toInt() - left
+        val x = floor(worldX / ConstVals.GAME_PX_PER_NES_PX).toInt() - left
         if (x < 0 || x >= width) return Float.NaN
-        val first = max(top - 1 - floor(fromWorldY / GAME_PX_PER_NES_PX).toInt(), 0)
-        val last = min(first + ceil(depth / GAME_PX_PER_NES_PX).toInt(), height - 1)
+        val first = max(top - 1 - floor(fromWorldY / ConstVals.GAME_PX_PER_NES_PX).toInt(), 0)
+        val last = min(first + ceil(depth / ConstVals.GAME_PX_PER_NES_PX).toInt(), height - 1)
         for (y in first..last) {
             val kind = kinds[y * width + x]
             if (kind != BLOCK && kind != BLOCK_EDGE) continue
             if (y == first) return Float.NaN
-            return (top - y) * GAME_PX_PER_NES_PX
+            return (top - y) * ConstVals.GAME_PX_PER_NES_PX
         }
         return Float.NaN
     }
@@ -167,10 +166,10 @@ class StormRoomMap {
     }
 
     private fun addRaggedPocketEnd(pocket: GameRectangle) {
-        val pocketLeft = (pocket.getX() / GAME_PX_PER_NES_PX).roundToInt() - left
-        val pocketRight = (pocket.getMaxX() / GAME_PX_PER_NES_PX).roundToInt() - left
-        val rockTop = top - (pocket.getMaxY() / GAME_PX_PER_NES_PX).roundToInt()
-        val floor = top - (pocket.getY() / GAME_PX_PER_NES_PX).roundToInt()
+        val pocketLeft = (pocket.getX() / ConstVals.GAME_PX_PER_NES_PX).roundToInt() - left
+        val pocketRight = (pocket.getMaxX() / ConstVals.GAME_PX_PER_NES_PX).roundToInt() - left
+        val rockTop = top - (pocket.getMaxY() / ConstVals.GAME_PX_PER_NES_PX).roundToInt()
+        val floor = top - (pocket.getY() / ConstVals.GAME_PX_PER_NES_PX).roundToInt()
         val leeWidth = pocketRight - pocketLeft
         val face = if (wind == Facing.RIGHT) width - pocketLeft else pocketRight
         val boundaryRow = ceil(rockTop + boundary(leeWidth.toFloat(), (floor - rockTop).toFloat())).toInt()
@@ -214,10 +213,10 @@ class StormRoomMap {
     }
 
     private fun rasterize(bounds: GameRectangle, kind: Byte, onlyOver: Byte?) {
-        val x0 = max(floor(bounds.getX() / GAME_PX_PER_NES_PX).toInt() - left, 0)
-        val x1 = min(ceil(bounds.getMaxX() / GAME_PX_PER_NES_PX).toInt() - left, width)
-        val y0 = max(top - ceil(bounds.getMaxY() / GAME_PX_PER_NES_PX).toInt(), 0)
-        val y1 = min(top - floor(bounds.getY() / GAME_PX_PER_NES_PX).toInt(), height)
+        val x0 = max(floor(bounds.getX() / ConstVals.GAME_PX_PER_NES_PX).toInt() - left, 0)
+        val x1 = min(ceil(bounds.getMaxX() / ConstVals.GAME_PX_PER_NES_PX).toInt() - left, width)
+        val y0 = max(top - ceil(bounds.getMaxY() / ConstVals.GAME_PX_PER_NES_PX).toInt(), 0)
+        val y1 = min(top - floor(bounds.getY() / ConstVals.GAME_PX_PER_NES_PX).toInt(), height)
         for (y in y0 until y1) {
             val row = y * width
             for (x in x0 until x1) {
@@ -261,12 +260,12 @@ class StormRoomMap {
     private fun windX(x: Int) = if (wind == Facing.RIGHT) width - 1 - x else x
 
     private fun addPocket(pocket: GameRectangle) {
-        val pocketLeft = (pocket.getX() / GAME_PX_PER_NES_PX).roundToInt() - left
-        val pocketRight = (pocket.getMaxX() / GAME_PX_PER_NES_PX).roundToInt() - left
+        val pocketLeft = (pocket.getX() / ConstVals.GAME_PX_PER_NES_PX).roundToInt() - left
+        val pocketRight = (pocket.getMaxX() / ConstVals.GAME_PX_PER_NES_PX).roundToInt() - left
         addPocket(
             face = if (wind == Facing.RIGHT) width - pocketLeft else pocketRight,
-            rockTop = top - (pocket.getMaxY() / GAME_PX_PER_NES_PX).roundToInt(),
-            floor = top - (pocket.getY() / GAME_PX_PER_NES_PX).roundToInt(),
+            rockTop = top - (pocket.getMaxY() / ConstVals.GAME_PX_PER_NES_PX).roundToInt(),
+            floor = top - (pocket.getY() / ConstVals.GAME_PX_PER_NES_PX).roundToInt(),
             leeWidth = pocketRight - pocketLeft
         )
     }

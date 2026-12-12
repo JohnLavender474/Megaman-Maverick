@@ -124,6 +124,7 @@ decorations.Whack: Whack
 decorations.WhiteArrowPool: WhiteArrowPool
 decorations.WhiteArrow: WhiteArrow
 decorations.WhiteBurst: WhiteBurst
+decorations.WilyFlightArrow: WilyFlightArrow
 decorations.WilyGenerator: WilyGenerator
 decorations.WilySkullHead: WilySkullHead
 decorations.WindyGrass: WindyGrass
@@ -278,6 +279,8 @@ explosions.SpreadExplosion: SpreadExplosion
 explosions.StarExplosion: StarExplosion
 explosions.ToxicGoopSplash: ToxicGoopSplash
 explosions.TubeBeamExplosion: TubeBeamExplosion
+explosions.WilyBombBlast: WilyBombBlast
+explosions.WilySwoopEruption: WilySwoopEruption
 hazards.AcidGoop: AcidGoop
 hazards.AcidGoopSupplier: AcidGoopSupplier
 hazards.AsteroidsSpawner: AsteroidsSpawner
@@ -418,6 +421,7 @@ projectiles.ToxicGoopShot: ToxicGoopShot
 projectiles.TubeBeam: TubeBeam
 projectiles.UFOBomb: UFOBomb
 projectiles.WilyPlaneBomb: WilyPlaneBomb
+projectiles.WilyPlasmaPellet: WilyPlasmaPellet
 protoman.Protoman: Protoman
 sensors.Death: Death
 sensors.FixtureTypeOverlapSpawn: FixtureTypeOverlapSpawn

@@ -23,10 +23,13 @@ import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
 
-private class PhasedBoss(services: MegaServices, override val healthPhases: Int) : AbstractBoss(services) {
+private fun regions(phases: Int): Array<String> =
+    if (phases == 2) gdxArrayOf(ConstKeys.STANDARD, BossBitsBar.PHASE_2_BITS) else gdxArrayOf(ConstKeys.STANDARD)
 
-    override val healthBarRegions: Array<String> =
-        if (healthPhases == 2) gdxArrayOf(ConstKeys.STANDARD, BossBitsBar.PHASE_2_BITS) else gdxArrayOf(ConstKeys.STANDARD)
+private class PhasedBoss(
+    services: MegaServices,
+    override val healthBarRegionsByGroup: Array<Array<String>>
+) : AbstractBoss(services) {
 
     var damage = 1
     val phaseStarts = Array<Int>()
@@ -39,6 +42,8 @@ private class PhasedBoss(services: MegaServices, override val healthPhases: Int)
         phaseStarts.add(phase)
     }
 
+    fun nextGroup() = startNextHealthPhaseGroup()
+
     override fun isReady(delta: Float) = true
 
     override fun defineBodyComponent() =
@@ -47,9 +52,10 @@ private class PhasedBoss(services: MegaServices, override val healthPhases: Int)
     override fun defineSpritesComponent() = SpritesComponent()
 }
 
-private class BadPhasedBoss(services: MegaServices) : AbstractBoss(services) {
-
-    override val healthPhases = 2
+private class BadPhasedBoss(
+    services: MegaServices,
+    override val healthBarRegionsByGroup: Array<Array<String>>
+) : AbstractBoss(services) {
 
     override fun isReady(delta: Float) = true
 
@@ -67,8 +73,10 @@ class BossHealthPhasesTest : DescribeSpec({
 
     afterEach { rig.dispose() }
 
-    fun spawn(phases: Int): PhasedBoss {
-        val boss = PhasedBoss(rig.services, phases)
+    fun spawn(vararg phasesByGroup: Int): PhasedBoss {
+        val groups = Array<Array<String>>()
+        phasesByGroup.forEach { groups.add(regions(it)) }
+        val boss = PhasedBoss(rig.services, groups)
         boss.spawn(props()) shouldBe true
         rig.processSpawns()
         return boss
@@ -178,9 +186,94 @@ class BossHealthPhasesTest : DescribeSpec({
         }
     }
 
-    describe("the bar regions") {
-        it("fail fast when they do not match the phases") {
-            shouldThrow<IllegalStateException> { BadPhasedBoss(rig.services).init() }
+    describe("a boss with health phase groups of 2, 1 and 1 phases") {
+        it("starts in group 0 with the phases of that group") {
+            val boss = spawn(2, 1, 1)
+            boss.healthPhaseGroup shouldBe 0
+            boss.healthPhases shouldBe 2
+            boss.healthBarRegions shouldBe regions(2)
+        }
+
+        it("restarts at health phase 1 with full health in the next group, from any phase of the group") {
+            listOf(0, 30).forEach { damage ->
+                val boss = spawn(2, 1, 1)
+                if (damage > 0) boss.hit(damage)
+                boss.hit(25)
+                boss.nextGroup()
+                withClue("after $damage + 25 damage") {
+                    boss.healthPhaseGroup shouldBe 1
+                    boss.healthPhase shouldBe 1
+                    boss.healthPhases shouldBe 1
+                    boss.healthBarRegions shouldBe regions(1)
+                    boss.getCurrentHealth() shouldBe 30
+                }
+            }
+        }
+
+        it("starts the next group from 0 health, with no roll-over and no onHealthPhaseStart") {
+            val boss = spawn(2, 1, 1)
+            boss.depleteHealth()
+            boss.healthPhase shouldBe 1
+            boss.nextGroup()
+            boss.healthPhaseGroup shouldBe 1
+            boss.healthPhase shouldBe 1
+            boss.getCurrentHealth() shouldBe 30
+            boss.phaseStarts.size shouldBe 0
+        }
+
+        it("gives the ratio within the current group only") {
+            val boss = spawn(2, 1, 1)
+            boss.hit(45)
+            boss.getHealthRatio() shouldBe (0.25f plusOrMinus 0.0001f)
+            boss.nextGroup()
+            boss.getHealthRatio() shouldBe (1f plusOrMinus 0.0001f)
+            boss.hit(15)
+            boss.getHealthRatio() shouldBe (0.5f plusOrMinus 0.0001f)
+        }
+
+        it("is defeated at 0 in a 1-phase group, with no roll-over") {
+            val boss = spawn(2, 1, 1)
+            boss.nextGroup()
+            boss.hit(30)
+            boss.healthPhase shouldBe 1
+            boss.defeated shouldBe true
+            rig.eventsOf(EventType.BOSS_DEFEATED) shouldBe 1
+        }
+
+        it("fails fast when no group follows the last one") {
+            val boss = spawn(2, 1, 1)
+            boss.nextGroup()
+            boss.nextGroup()
+            boss.healthPhaseGroup shouldBe 2
+            shouldThrow<IllegalStateException> { boss.nextGroup() }
+        }
+
+        it("starts in group 0, phase 1, with full health when it spawns again after a level reset") {
+            val boss = spawn(2, 1, 1)
+            boss.nextGroup()
+            boss.hit(10)
+            rig.services.events.submitEvent(Event(EventType.LEVEL_RESET, Properties()))
+            rig.runEvents()
+            rig.destroyed.contains(boss, true) shouldBe true
+            boss.onDestroy()
+            boss.spawn(props()) shouldBe true
+            rig.processSpawns()
+            boss.healthPhaseGroup shouldBe 0
+            boss.healthPhase shouldBe 1
+            boss.healthPhases shouldBe 2
+            boss.getCurrentHealth() shouldBe 30
+        }
+    }
+
+    describe("the health phase groups") {
+        it("fail fast when there is none") {
+            shouldThrow<IllegalStateException> { BadPhasedBoss(rig.services, Array()).init() }
+        }
+
+        it("fail fast when a group has no bar region") {
+            shouldThrow<IllegalStateException> {
+                BadPhasedBoss(rig.services, gdxArrayOf(regions(2), Array())).init()
+            }
         }
     }
 })

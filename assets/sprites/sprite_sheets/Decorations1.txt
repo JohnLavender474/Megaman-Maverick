@@ -1,11 +1,11 @@
 Decorations1.png
-size: 464, 1166
+size: 512, 1344
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
 AirConditioner/machine
   rotate: false
-  xy: 106, 128
+  xy: 122, 146
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
@@ -19,49 +19,49 @@ AirConditioner/pipe
   index: -1
 BlinkingArrow
   rotate: false
-  xy: 80, 128
+  xy: 96, 146
   size: 26, 52
   orig: 26, 52
   offset: 0, 0
   index: -1
 BreathBubbles
   rotate: false
-  xy: 406, 80
+  xy: 0, 146
   size: 16, 48
   orig: 16, 48
   offset: 0, 0
   index: -1
 BulletResidual
   rotate: false
-  xy: 112, 16
+  xy: 80, 16
   size: 12, 24
   orig: 12, 24
   offset: 0, 0
   index: -1
 Candle
   rotate: false
-  xy: 280, 80
+  xy: 376, 104
   size: 126, 42
   orig: 126, 42
   offset: 0, 0
   index: -1
 ChargedShot_Residual_Half
   rotate: false
-  xy: 170, 128
+  xy: 186, 146
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 ChargedShot_Residual_Half_diagonal
   rotate: false
-  xy: 202, 128
+  xy: 218, 146
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 CrystalConveyorBKG
   rotate: false
-  xy: 0, 654
+  xy: 0, 832
   size: 128, 384
   orig: 128, 384
   offset: 0, 0
@@ -82,14 +82,14 @@ DecorLaserTube/mid
   index: -1
 DesertTornado
   rotate: false
-  xy: 160, 192
+  xy: 0, 338
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
   index: -1
 DrippingToxicGoop
   rotate: false
-  xy: 174, 16
+  xy: 26, 40
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
@@ -117,35 +117,35 @@ FloatingEmber/lab/FloatingEmber
   index: -1
 FullChargedShotResidual
   rotate: false
-  xy: 234, 128
+  xy: 250, 146
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 FullChargedShotResidual_diagonal
   rotate: false
-  xy: 298, 128
+  xy: 314, 146
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 Furnace
   rotate: false
-  xy: 206, 16
+  xy: 58, 40
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 GravitySwitchAura
   rotate: false
-  xy: 362, 128
+  xy: 378, 146
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 GravitySwitchAura/lab/GravitySwitchAura
   rotate: false
-  xy: 0, 192
+  xy: 442, 146
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
@@ -180,35 +180,35 @@ GroundSnow/right
   index: -1
 JetpackFlame
   rotate: false
-  xy: 302, 16
+  xy: 154, 40
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 Lantern
   rotate: false
-  xy: 64, 192
+  xy: 0, 210
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 LavaFall
   rotate: false
-  xy: 208, 192
+  xy: 48, 338
   size: 16, 96
   orig: 16, 96
   offset: 0, 0
   index: -1
 MegamanDamageBurst
   rotate: false
-  xy: 398, 16
+  xy: 250, 40
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 MockingByteNest
   rotate: false
-  xy: 124, 16
+  xy: 92, 16
   size: 24, 24
   orig: 24, 24
   offset: 0, 0
@@ -222,119 +222,119 @@ MuzzleFlash
   index: -1
 PunkCityLampPost/alight
   rotate: false
-  xy: 208, 304
+  xy: 0, 482
   size: 192, 150
   orig: 192, 150
   offset: 0, 0
   index: -1
 PunkCityLampPost/broken
   rotate: false
-  xy: 400, 304
+  xy: 192, 482
   size: 64, 150
   orig: 64, 150
   offset: 0, 0
   index: -1
 RainDrop/blue
   rotate: false
-  xy: 0, 16
+  xy: 452, 0
   size: 16, 16
   orig: 16, 16
   offset: 0, 0
   index: -1
 RainDrop/purple
   rotate: false
-  xy: 16, 16
+  xy: 468, 0
   size: 16, 16
   orig: 16, 16
   offset: 0, 0
   index: -1
 RainSplash
   rotate: false
-  xy: 32, 16
+  xy: 0, 16
   size: 80, 16
   orig: 80, 16
   offset: 0, 0
   index: -1
 SandSplash
   rotate: false
-  xy: 0, 48
+  xy: 282, 40
   size: 160, 32
   orig: 160, 32
   offset: 0, 0
   index: -1
 SlashDissipation
   rotate: false
-  xy: 144, 304
+  xy: 448, 338
   size: 64, 144
   orig: 64, 144
   offset: 0, 0
   index: -1
 SmallGrass/brush
   rotate: false
-  xy: 160, 48
+  xy: 442, 40
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 SmallGrass/still
   rotate: false
-  xy: 192, 48
+  xy: 474, 40
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Smoke/0
   rotate: false
-  xy: 224, 192
+  xy: 64, 338
   size: 48, 112
   orig: 48, 112
   offset: 0, 0
   index: -1
 Smoke/0_gray
   rotate: false
-  xy: 272, 192
+  xy: 112, 338
   size: 48, 112
   orig: 48, 112
   offset: 0, 0
   index: -1
 Smoke/1
   rotate: false
-  xy: 320, 192
+  xy: 160, 338
   size: 48, 112
   orig: 48, 112
   offset: 0, 0
   index: -1
 Smoke/1_gray
   rotate: false
-  xy: 368, 192
+  xy: 208, 338
   size: 48, 112
   orig: 48, 112
   offset: 0, 0
   index: -1
 Smoke/2
   rotate: false
-  xy: 416, 192
+  xy: 256, 338
   size: 48, 112
   orig: 48, 112
   offset: 0, 0
   index: -1
 Smoke/2_gray
   rotate: false
-  xy: 0, 304
+  xy: 304, 338
   size: 48, 112
   orig: 48, 112
   offset: 0, 0
   index: -1
 Smoke/3
   rotate: false
-  xy: 48, 304
+  xy: 352, 338
   size: 48, 112
   orig: 48, 112
   offset: 0, 0
   index: -1
 Smoke/3_gray
   rotate: false
-  xy: 96, 304
+  xy: 400, 338
   size: 48, 112
   orig: 48, 112
   offset: 0, 0
@@ -348,100 +348,135 @@ Snow
   index: -1
 SpaceSatellite
   rotate: false
-  xy: 0, 454
+  xy: 0, 632
   size: 400, 200
   orig: 400, 200
   offset: 0, 0
   index: -1
 StarknerTrailSprite/blue
   rotate: false
-  xy: 160, 80
+  xy: 256, 104
   size: 40, 40
   orig: 40, 40
   offset: 0, 0
   index: -1
 StarknerTrailSprite/red
   rotate: false
-  xy: 200, 80
+  xy: 296, 104
   size: 40, 40
   orig: 40, 40
   offset: 0, 0
   index: -1
 StarknerTrailSprite/yellow
   rotate: false
-  xy: 240, 80
+  xy: 336, 104
   size: 40, 40
   orig: 40, 40
   offset: 0, 0
   index: -1
 SteamVent
   rotate: false
-  xy: 224, 48
+  xy: 0, 72
   size: 128, 32
   orig: 128, 32
   offset: 0, 0
   index: -1
 Thread
   rotate: false
-  xy: 352, 48
+  xy: 128, 72
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 ToxicWaterfall
   rotate: false
-  xy: 384, 48
+  xy: 160, 72
   size: 64, 32
   orig: 64, 32
   offset: 0, 0
   index: -1
 ToxicWaterfallJoin
   rotate: false
-  xy: 0, 128
+  xy: 16, 146
   size: 64, 48
   orig: 64, 48
   offset: 0, 0
   index: -1
 ToxicWaterSplash
   rotate: false
-  xy: 0, 80
+  xy: 224, 72
   size: 160, 32
   orig: 160, 32
   offset: 0, 0
   index: -1
 UnderWaterBubble
   rotate: false
-  xy: 96, 192
+  xy: 32, 210
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
   index: -1
 WarningSign
   rotate: false
-  xy: 128, 192
-  size: 32, 64
-  orig: 32, 64
+  xy: 384, 72
+  size: 64, 32
+  orig: 64, 32
   offset: 0, 0
   index: -1
 WhiteArrow
   rotate: false
-  xy: 148, 16
+  xy: 0, 40
   size: 26, 26
   orig: 26, 26
   offset: 0, 0
   index: -1
 WhiteBurst
   rotate: false
-  xy: 64, 128
+  xy: 80, 146
   size: 16, 48
   orig: 16, 48
   offset: 0, 0
   index: -1
 WilyDeathPlaneLazorResidual
   rotate: false
-  xy: 128, 654
+  xy: 128, 832
   size: 256, 512
   orig: 256, 512
+  offset: 0, 0
+  index: -1
+WilyFlightArrow/head
+  rotate: false
+  xy: 116, 16
+  size: 128, 24
+  orig: 128, 24
+  offset: 0, 0
+  index: -1
+WilyFlightArrow/shaft
+  rotate: false
+  xy: 244, 16
+  size: 128, 24
+  orig: 128, 24
+  offset: 0, 0
+  index: -1
+WilyFlightArrow/stop
+  rotate: false
+  xy: 0, 104
+  size: 256, 32
+  orig: 256, 32
+  offset: 0, 0
+  index: -1
+WilyFlightArrow/swoop
+  rotate: false
+  xy: 0, 274
+  size: 512, 64
+  orig: 512, 64
+  offset: 0, 0
+  index: -1
+WilyFlightArrow/tail
+  rotate: false
+  xy: 372, 16
+  size: 128, 24
+  orig: 128, 24
   offset: 0, 0
   index: -1
 WoodCratePiece/0

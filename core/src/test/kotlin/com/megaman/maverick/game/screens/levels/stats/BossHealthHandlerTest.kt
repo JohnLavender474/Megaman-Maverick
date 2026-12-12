@@ -4,6 +4,7 @@ import com.badlogic.gdx.assets.AssetManager
 import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
+import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
@@ -33,20 +34,26 @@ class BossHealthHandlerTest : DescribeSpec({
         return BossHealthHandler(game)
     }
 
-    fun boss(phases: Int) = mockk<AbstractBoss>(relaxed = true).also {
-        every { it.healthPhases } returns phases
+    fun regions(phases: Int) =
+        if (phases == 1) gdxArrayOf(ConstKeys.STANDARD) else gdxArrayOf(ConstKeys.STANDARD, BossBitsBar.PHASE_2_BITS)
+
+    fun boss(phasesByGroup: List<Int>) = mockk<AbstractBoss>(relaxed = true).also {
+        val groups = Array<Array<String>>()
+        phasesByGroup.forEach { phases -> groups.add(regions(phases)) }
+        every { it.healthBarRegionsByGroup } returns groups
+        every { it.healthPhaseGroup } returns 0
+        every { it.healthPhases } returns phasesByGroup[0]
         every { it.healthPhase } returns 1
-        every { it.healthBarRegions } returns
-            if (phases == 1) gdxArrayOf(ConstKeys.STANDARD) else gdxArrayOf(ConstKeys.STANDARD, BossBitsBar.PHASE_2_BITS)
+        every { it.healthBarRegions } returns groups[0]
         every { it.getMaxHealth() } returns ConstVals.MAX_HEALTH
         every { it.getCurrentHealth() } returns ConstVals.MAX_HEALTH
     }
 
-    fun runFill(phases: Int) {
+    fun runFill(phases: Int, phasesByGroup: List<Int> = listOf(phases)) {
         val handler = handler()
         var started = 0
         var ended = 0
-        handler.set(boss(phases), { started++ }, { ended++ })
+        handler.set(boss(phasesByGroup), { started++ }, { ended++ })
         val fill = ConstVals.MAX_HEALTH * phases * ConstVals.DUR_PER_BIT
         handler.finished shouldBe false
         var time = 0f
@@ -69,6 +76,10 @@ class BossHealthHandlerTest : DescribeSpec({
 
         it("of a 2-phase boss takes max x 2 x DUR_PER_BIT, one pass per phase") {
             runFill(phases = 2)
+        }
+
+        it("of a boss with health phase groups of 2, 1 and 1 phases fills the first group only") {
+            runFill(phases = 2, phasesByGroup = listOf(2, 1, 1))
         }
     }
 })

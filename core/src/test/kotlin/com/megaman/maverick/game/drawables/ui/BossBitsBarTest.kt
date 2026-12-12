@@ -16,19 +16,21 @@ import io.mockk.mockk
 
 private data class Runs(val lowRegion: Int, val lowCount: Int, val highRegion: Int, val highCount: Int)
 
+private data class DrawnBits(val standard: Int, val phase2: Int)
+
+private fun texture() = mockk<Texture>(relaxed = true).also {
+    every { it.width } returns 1024
+    every { it.height } returns 1024
+}
+
 private fun runs(phase: Int, phases: Int, count: Int, max: Int = 30) =
     BossBitsBar.runs(phase, phases, count, max, BossBitRuns()).let {
         Runs(it.lowRegion, it.lowCount, it.highRegion, it.highCount)
     }
 
-private class DrawnBits(val phase1Bits: Int, val phase2Bits: Int)
+private class DeductedDrawnBits(val phase1Bits: Int, val phase2Bits: Int)
 
-private fun texture() = mockk<Texture>(relaxed = true).also {
-    every { it.width } returns 64
-    every { it.height } returns 64
-}
-
-private fun drawnBits(phase: Int, count: Int, deductedBitsEnd: Int, deductedBitsShown: Boolean): DrawnBits {
+private fun drawnBits(phase: Int, count: Int, deductedBitsEnd: Int, deductedBitsShown: Boolean): DeductedDrawnBits {
     val phase1Texture = texture()
     val phase2Texture = texture()
     val atlas = mockk<TextureAtlas>()
@@ -37,11 +39,13 @@ private fun drawnBits(phase: Int, count: Int, deductedBitsEnd: Int, deductedBits
     every { atlas.findRegion(ConstKeys.BLACK) } returns AtlasRegion(texture(), 0, 0, 8, 2)
     val assets = mockk<AssetManager>(relaxed = true)
     every { assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
+    val regions = gdxArrayOf(ConstKeys.STANDARD, BossBitsBar.PHASE_2_BITS)
     val bar = BossBitsBar(
         assMan = assets,
-        regions = gdxArrayOf(ConstKeys.STANDARD, BossBitsBar.PHASE_2_BITS),
+        regionsByGroup = gdxArrayOf(regions),
         x = 0f,
         y = 0f,
+        regionsSupplier = { regions },
         phaseSupplier = { phase },
         countSupplier = { count },
         maxSupplier = { 30 }
@@ -56,7 +60,7 @@ private fun drawnBits(phase: Int, count: Int, deductedBitsEnd: Int, deductedBits
         Unit
     }
     bar.draw(batch)
-    return DrawnBits(
+    return DeductedDrawnBits(
         phase1Bits = draws.get(phase1Texture, 0),
         phase2Bits = draws.get(phase2Texture, 0)
     )
@@ -152,6 +156,50 @@ class BossBitsBarTest : DescribeSpec({
 
         it("of a 1-phase boss fills the phase-1 color over black, one bit at each step") {
             fill(phases = 1) shouldBe (1..30).map { Runs(0, it, BossBitRuns.NO_REGION, 0) }
+        }
+    }
+    describe("the drawn bits") {
+        it("follow the regions of the current health phase group after the phase count goes from 2 to 1") {
+            val standard = texture()
+            val phase2 = texture()
+            val atlas = mockk<TextureAtlas>()
+            every { atlas.findRegion(ConstKeys.STANDARD) } returns AtlasRegion(standard, 0, 0, 8, 2)
+            every { atlas.findRegion(BossBitsBar.PHASE_2_BITS) } returns AtlasRegion(phase2, 0, 0, 8, 2)
+            every { atlas.findRegion(ConstKeys.BLACK) } returns AtlasRegion(texture(), 0, 0, 8, 2)
+            val assets = mockk<AssetManager>(relaxed = true)
+            every { assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
+
+            val groups = gdxArrayOf(
+                gdxArrayOf(ConstKeys.STANDARD, BossBitsBar.PHASE_2_BITS),
+                gdxArrayOf(ConstKeys.STANDARD)
+            )
+            var group = 0
+            var phase = 1
+            var count = 18
+            val bar = BossBitsBar(assets, groups, 0f, 0f, { groups[group] }, { phase }, { count }, { 30 })
+            bar.init()
+
+            val drawn = mutableMapOf<Texture, Int>()
+            val batch = mockk<Batch>(relaxed = true)
+            every { batch.draw(any<Texture>(), any<FloatArray>(), any<Int>(), any<Int>()) } answers {
+                val texture = firstArg<Texture>()
+                drawn[texture] = (drawn[texture] ?: 0) + 1
+            }
+
+            fun draw(): DrawnBits {
+                drawn.clear()
+                bar.draw(batch)
+                return DrawnBits(drawn[standard] ?: 0, drawn[phase2] ?: 0)
+            }
+
+            draw() shouldBe DrawnBits(standard = 18, phase2 = 12)
+            phase = 2
+            count = 10
+            draw() shouldBe DrawnBits(standard = 0, phase2 = 10)
+            group = 1
+            phase = 1
+            count = 18
+            draw() shouldBe DrawnBits(standard = 18, phase2 = 0)
         }
     }
 })

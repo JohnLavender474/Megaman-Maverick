@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
+import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.animations.AnimationsComponent
@@ -15,6 +16,8 @@ import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.drawables.sprites.GameSprite
+import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.entities.contracts.IBodyEntity
@@ -28,10 +31,15 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.audio.MegaAudioManager
+import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.hazards.WilyDeathPlaneLazor
+import com.megaman.maverick.game.entities.projectiles.Bullet
+import com.megaman.maverick.game.entities.projectiles.HomingMissile
+import com.megaman.maverick.game.entities.projectiles.WilyPlasmaPellet
 import com.megaman.maverick.game.entities.special.DrWily
 import com.megaman.maverick.game.entities.state.PostActionMomentumComponent
 import com.megaman.maverick.game.entities.state.TeleportableComponent
@@ -41,6 +49,8 @@ import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.TestHealthPlayer
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.world.body.BodySense
+import com.megaman.maverick.game.world.body.setBodySense
 import io.mockk.clearAllMocks
 import io.mockk.clearMocks
 import io.mockk.every
@@ -51,13 +61,26 @@ const val STEP = 1f / 60f
 
 private const val CLEAR_EVERY = 30
 
-internal class WilyFinalBossRig(playerCount: Int = 1) {
+/** A pellet spawn, with copies of its spawn position and trajectory; [tick] is the index of the tick that spawned it. */
+internal class PelletSpawn(val tick: Int, val position: Vector2, val trajectory: Vector2)
+
+/** A homing missile spawn, with a copy of its spawn position; [tick] is the index of the tick that spawned it. */
+internal class MissileSpawn(val tick: Int, val position: Vector2)
+
+/** [editSpawnProps] changes the boss's spawn props (map positions) before each spawn. */
+internal class WilyFinalBossRig(
+    playerCount: Int = 1,
+    hardMode: Boolean = false,
+    private val editSpawnProps: (Properties) -> Unit = {}
+) {
 
     val services: MegaServices
     val players = Array<TestHealthPlayer>()
     val spawned = Array<IGameEntity>()
     val spawnLog = Array<IGameEntity>()
     val events = Array<Event>()
+    val pelletSpawns = Array<PelletSpawn>()
+    val missileSpawns = Array<MissileSpawn>()
     lateinit var boss: WilyFinalBoss
 
     private val queued = Array<Pair<IGameEntity, Properties>>()
@@ -91,6 +114,16 @@ internal class WilyFinalBossRig(playerCount: Int = 1) {
             entity.existenceState = EntityExistenceState.SPAWN_QUEUED
             queued.add(entity to properties)
             spawnLog.add(entity)
+            if (entity is WilyPlasmaPellet) pelletSpawns.add(
+                PelletSpawn(
+                    ticks,
+                    Vector2(properties.get(ConstKeys.POSITION, Vector2::class)!!),
+                    Vector2(properties.get(ConstKeys.TRAJECTORY, Vector2::class)!!)
+                )
+            )
+            if (entity is HomingMissile) missileSpawns.add(
+                MissileSpawn(ticks, Vector2(properties.get(ConstKeys.POSITION, Vector2::class)!!))
+            )
             true
         }
         every { engine.destroy(any()) } answers {
@@ -118,6 +151,7 @@ internal class WilyFinalBossRig(playerCount: Int = 1) {
         every { atlas.findRegion(match { it.endsWith("_frozen_frozen") }) } returns null
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         services.events.addListener(recorder)
+        if (hardMode) services.gameState.setDifficultyMode(DifficultyMode.HARD)
         MegaEntityFactory.init(services)
 
         for (slot in 0 until playerCount) {
@@ -136,6 +170,8 @@ internal class WilyFinalBossRig(playerCount: Int = 1) {
         players.forEach { MegaGameEntities.remove(it) }
         spawned.clear()
         spawnLog.clear()
+        pelletSpawns.clear()
+        missileSpawns.clear()
         queued.clear()
         destroyed.clear()
         MegaEntityFactory.reset()
@@ -148,16 +184,52 @@ internal class WilyFinalBossRig(playerCount: Int = 1) {
         processSpawns()
     }
 
+    /** Spawns the same boss instance again, as the pool does after a LEVEL_RESET destroy. */
+    fun respawnBoss() {
+        services.engine.spawn(boss, spawnProps())
+        processSpawns()
+    }
+
+    /** Phase 1 starts its first swoop only when every player stands on the ground. */
+    fun landPlayers() {
+        players.forEach { it.body.setBodySense(BodySense.FEET_ON_GROUND, true) }
+    }
+
     fun killPhase() {
         boss.depleteHealth()
-        if (!points.contains(boss)) points.add(boss)
-        points.update(0f)
+        checkPoints()
+    }
+
+    fun hitWithBullet(): Boolean {
+        val shot = spawnBullet(Vector2(), Vector2())
+        val damaged = boss.takeDamageFrom(shot)
+        checkPoints()
+        return damaged
+    }
+
+    /** Spawns a bullet of the first player; the rig does not move it (only the boss and Dr. Wily step). */
+    fun spawnBullet(position: Vector2, trajectory: Vector2): Bullet {
+        val shot = MegaEntityFactory.fetch(Bullet::class)!!
+        shot.spawn(
+            props(
+                ConstKeys.OWNER pairTo players[0],
+                ConstKeys.POSITION pairTo position,
+                ConstKeys.TRAJECTORY pairTo trajectory
+            )
+        )
+        processSpawns()
+        return shot
     }
 
     fun untilPhaseStarts(maxSeconds: Float = 10f): Boolean {
         tick()
         return ticksUntil(maxSeconds) { boss.getCurrentHealth() == boss.getMaxHealth() }
     }
+
+    /** Ticks until the phase 1 lazor beams are on; they turn on when the lazor attack's start pause ends. */
+    fun untilLazorsOn(maxSeconds: Float = 240f) = ticksUntil(maxSeconds) { lazorsOn }
+
+    fun untilLazorsOff(maxSeconds: Float = 20f) = ticksUntil(maxSeconds) { !lazorsOn }
 
     fun toPhase3() {
         spawnBoss()
@@ -215,8 +287,25 @@ internal class WilyFinalBossRig(playerCount: Int = 1) {
         return done()
     }
 
+    /** The index of the next tick; after a tick, the index of that tick is [tickIndex] - 1. */
+    val tickIndex: Int
+        get() = ticks
+
+    val lazorsOn: Boolean
+        get() = spawned.any { it is WilyDeathPlaneLazor && it.existenceState.liveNow && it.on }
+
     val animKey: String?
         get() = (boss.getComponent(AnimationsComponent::class)!!.getAnimator(WilyFinalBoss.TAG) as Animator).currentKey
+
+    val shipSprite: GameSprite
+        get() = boss.getComponent(SpritesComponent::class)!!.sprites[WilyFinalBoss.TAG]
+
+    /** Runs the boss's sprite pre-process and returns the ship sprite's center y minus (body center y + 0.5 tile). */
+    fun drawnShipOffsetY(): Float {
+        boss.getComponent(SpritesComponent::class)!!.preProcess(0f)
+        val sprite = shipSprite
+        return sprite.y + sprite.height / 2f - (boss.body.getCenter(Vector2()).y + 0.5f * T)
+    }
 
     fun drWilySpawns() = spawnLog.count { it is DrWily }
 
@@ -236,12 +325,17 @@ internal class WilyFinalBossRig(playerCount: Int = 1) {
         player.existenceState = EntityExistenceState.LIVE
     }
 
+    private fun checkPoints() {
+        if (!points.contains(boss)) points.add(boss)
+        points.update(0f)
+    }
+
     private fun processSpawns() {
         var count = 0
         while (!queued.isEmpty) {
             check(++count < 500) { "spawn loop: ${queued.first().first}" }
             val (entity, properties) = queued.removeIndex(0)
-            spawned.add(entity)
+            if (!spawned.contains(entity, true)) spawned.add(entity)
             entity.onSpawn(properties)
             entity.existenceState = EntityExistenceState.LIVE
         }
@@ -278,6 +372,7 @@ internal class WilyFinalBossRig(playerCount: Int = 1) {
             "wily_upper_target", "wily_lower_target", "low_sway_target_y", "swoop_explosion_bounds"
         )
         keys.forEachIndexed { i, key -> props.put(key, RectangleMapObject((1f + i % 14) * T, (2f + i % 10) * T, T, T)) }
+        editSpawnProps(props)
         return props
     }
 }
