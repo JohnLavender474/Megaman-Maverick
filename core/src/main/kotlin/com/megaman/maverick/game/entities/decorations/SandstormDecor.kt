@@ -54,9 +54,13 @@ class SandstormDecor(services: MegaServices) : MegaGameEntity(services), ISprite
             "drift_1x1", "drift_2x1_a", "drift_2x1_b", "drift_2x2_a", "drift_2x2_c", "drift_2x2_d", "trickle_pile"
         )
 
-        // A looping decor runs on its own clock and ignores the storm: the sand trickle at the room5 fork has no zone.
         private const val LOOP_FRAMES = 4
         private const val LOOP_FRAME_TIME = 0.06f
+
+        /**
+         * A looping decor runs on its own clock and ignores the storm: the sand trickle at the room5 fork has no
+         * zone.
+         */
         private val LOOPING_DECOR = gdxArrayOf("trickle_pour")
         val PRIORITY = DrawingPriority(DrawingSection.PLAYGROUND, -22)
         private val regions = ObjectMap<String, Array<TextureRegion>>()

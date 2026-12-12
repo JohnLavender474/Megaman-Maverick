@@ -78,9 +78,10 @@ import kotlin.math.min
  * list, a storm that shows (a telegraph, a gust or a tail) fades out: the push and the cycle stop at once, the look
  * plays its tail ([StormLookTime.TAIL_DURATION]) and clears, and then the zone goes dormant; coming back into its
  * rooms during the fade wakes it at the start of its cycle. A storm that does not show goes dormant at once. A level
- * reset (the end of a death) or a room change with no transition makes it dormant at once. From its spawn and from a level reset
- * until player ready it stays dormant: the respawn sets the room with no transition while the player beams in, and an
- * awake storm would push the body that waits on the ground (also a storm whose `phase` offset starts in a gust).
+ * reset (the end of a death) or a room change with no transition makes it dormant at once. From its spawn and from a
+ * level reset until player ready it stays dormant: the respawn sets the room with no transition while the player beams
+ * in, and an awake storm would push the body that waits on the ground (also a storm whose `phase` offset starts in a
+ * gust).
  *
  * A room object can set `storm_gust` (float, seconds) to override the gust length in that room. The zone reads it at
  * the start of each storm (the telegraph), so a storm that blows through a transition keeps the length it started
@@ -197,6 +198,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     private var stormOn = false
     private var fading = false
     private var fadeTime = 0f
+    private var fadeGust = 0f
     private var playerReady = false
     private var calm = 0f
     private var telegraph = 0f
@@ -373,9 +375,9 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         }
     }
 
+    /** A storm that comes back during its fade restarts at calm, not at its offset: it was running. */
     private fun wake() {
         GameLogger.debug(TAG, "wake(): id=$mapObjectId, room=${services.levelState.currentRoom?.name}")
-        // A storm that comes back during its fade restarts at calm, not at its offset: it was running.
         val startAt = if (fading) 0f else offset
         stormOn = true
         fading = false
@@ -394,8 +396,11 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         stopStormSounds()
     }
 
-    // The storm leaves its rooms: a storm that shows plays the tail of its look, with no push and no cycle, and then
-    // goes dormant; one that does not show goes dormant at once.
+    /**
+     * The storm leaves its rooms: a storm that shows plays the tail of its look, with no push and no cycle, and then
+     * goes dormant; one that does not show goes dormant at once. The look keeps the gust length in use at the start of
+     * the fade ([fadeGust]): [stopCycle] resets the cycle to the default gust length.
+     */
     private fun fadeOut() {
         if (!lookTime.visible) {
             goDormant()
@@ -403,6 +408,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         }
         GameLogger.debug(TAG, "fadeOut(): id=$mapObjectId")
         fadeTime = if (cycle.phase == StormPhase.CALM) cycle.timeInPhase else 0f
+        fadeGust = cycle.gust
         stormOn = false
         fading = true
         stopCycle()
@@ -550,7 +556,6 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
             updateDebris(delta)
         }
         if (fading) {
-            // The pieces in the air keep moving through the tail; the gust has ended, so no piece spawns.
             updateDebris(delta)
             fadeTime += delta
             if (fadeTime >= StormLookTime.TAIL_DURATION) goDormant()
@@ -587,7 +592,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     }
 
     private fun updateLook() {
-        if (fading) lookTime.update(StormPhase.CALM, fadeTime, cycle.telegraph, cycle.gust)
+        if (fading) lookTime.update(StormPhase.CALM, fadeTime, cycle.telegraph, fadeGust)
         else lookTime.update(cycle.phase, cycle.timeInPhase, cycle.telegraph, cycle.gust)
         if (!lookTime.visible) {
             fillDue = false

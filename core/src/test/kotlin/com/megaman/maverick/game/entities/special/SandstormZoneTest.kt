@@ -1,6 +1,8 @@
 package com.megaman.maverick.game.entities.special
 
 import com.badlogic.gdx.graphics.OrthographicCamera
+import com.badlogic.gdx.graphics.g2d.Batch
+import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.maps.tiled.TiledMap
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
@@ -16,6 +18,7 @@ import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
+import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
@@ -45,7 +48,8 @@ import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.state.Performance
 import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.weather.DebrisPieces
+import com.megaman.maverick.game.weather.StormLayerFill
+import com.megaman.maverick.game.weather.StormLayers
 import com.megaman.maverick.game.weather.StormLookTime
 import com.megaman.maverick.game.weather.StormPhase
 import com.megaman.maverick.game.weather.mapLayer
@@ -68,6 +72,8 @@ import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs
+import io.mockk.every
+import io.mockk.mockk
 import io.mockk.verify
 
 private const val PPM = ConstVals.PPM.toFloat()
@@ -133,6 +139,11 @@ class SandstormZoneTest : DescribeSpec({
     lateinit var engine: GameEngine
     lateinit var services: MegaServices
     lateinit var camera: OrthographicCamera
+    val frontTimes = mutableListOf<Float>()
+
+    fun SandstormZone.drawLayer(priority: DrawingPriority, batch: Batch) {
+        getComponent(SpritesComponent::class)!!.sprites.values().first { it.priority == priority }.draw(batch)
+    }
 
     fun step(seconds: Float) = repeat(Math.round(seconds / STEP)) { engine.update(STEP) }
 
@@ -159,8 +170,16 @@ class SandstormZoneTest : DescribeSpec({
             add(UpdatablesSystem())
         })
         camera = OrthographicCamera()
+        frontTimes.clear()
+        val fill = mockk<StormLayerFill>(relaxed = true)
+        every { fill.fill(any(), any(), any(), any(), any(), any(), any(), any()) } answers {
+            frontTimes.add(firstArg<StormLookTime>().frontTime)
+        }
+        val layers = mockk<StormLayers>(relaxed = true)
+        every { layers.fill } returns fill
         services = testServices(
-            engine = engine, players = players, gravity = gravity, gameCamera = CameraView(camera)
+            engine = engine, players = players, gravity = gravity, gameCamera = CameraView(camera),
+            stormLayers = layers
         )
         stubStormAtlas(services)
         useMap(tiledMap())
@@ -681,23 +700,47 @@ class SandstormZoneTest : DescribeSpec({
                 camera.viewportWidth = 16f * PPM
                 camera.viewportHeight = 14f * PPM
                 camera.position.set(8f * PPM, 7f * PPM, 0f)
-                // Wakes just before the gust, so that the gust starts and its chips fly.
                 val zone = fadingZone(GUST_START - 0.05f)
                 step(0.3f)
-                val debris = SandstormZone::class.java.getDeclaredField("debris")
-                    .apply { isAccessible = true }.get(zone)
-                val chips = debris.javaClass.getDeclaredField("chips").apply { isAccessible = true }.get(debris)
-                    as DebrisPieces
-                chips.count shouldNotBe 0
+                val batch = mockk<Batch>(relaxed = true)
+                val chipXs = mutableListOf<Float>()
+                every {
+                    batch.draw(any<TextureRegion>(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+                } answers { chipXs.add(secondArg<Float>()) }
+                zone.drawLayer(SandstormZone.DEBRIS_PRIORITY, batch)
+                val before = chipXs.toList()
+                before.isNotEmpty() shouldBe true
 
                 sendRoomEvent(services, EventType.BEGIN_ROOM_TRANS, stormTestRoom("other"))
-                val before = chips.x[0]
-                val count = chips.count
                 step(0.1f)
+                chipXs.clear()
+                zone.drawLayer(SandstormZone.DEBRIS_PRIORITY, batch)
 
                 zone.stormVisible shouldBe true
-                chips.x[0] shouldNotBe before
-                chips.count shouldBe count
+                chipXs.size shouldBe before.size
+                chipXs[0] shouldNotBe before[0]
+            }
+
+            it("keeps the look time at the start of the fade in a room with its own gust length") {
+                camera.viewportWidth = 16f * PPM
+                camera.viewportHeight = 14f * PPM
+                camera.position.set(8f * PPM, 7f * PPM, 0f)
+                val longGust = stormTestRoom("a", SandstormZone.ROOM_GUST_KEY to 3f)
+                val zone = sleepingZone(offset = GUST_START + 2.8f, rooms = "a")
+                wakeStormZones(services, longGust)
+                runEvents()
+                step(0.4f)
+                val batch = mockk<Batch>(relaxed = true)
+                zone.drawLayer(SandstormZone.VEIL_PRIORITY, batch)
+                val before = frontTimes.last()
+
+                sendRoomEvent(services, EventType.BEGIN_ROOM_TRANS, stormTestRoom("other"))
+                step(STEP)
+                zone.drawLayer(SandstormZone.VEIL_PRIORITY, batch)
+                val after = frontTimes.last()
+
+                zone.stormVisible shouldBe true
+                (after - before) shouldBe (STEP plusOrMinus 0.001f)
             }
 
             it("at a level reset during the fade goes dormant at once") {
