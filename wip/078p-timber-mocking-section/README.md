@@ -22,6 +22,7 @@ of the task's `temp/mega-refactor-078p-timber-mocking-section/`. That conflicts 
 | `art/vine_r1` .. `vine_r4/` | The bayou wire-vine rounds; `vine_r4` is the latest (blue cord, cable tangle at the branch, plug at the bottom). |
 | `art/trees_r1/`, `art/trees_r2/` | Robotic trees: edited swamp-tileset tree tiles, new variant tiles with blinking lights, before/after renders. r2 adds wire-vine overgrowth and the anchors of the climbable vine (latest). |
 | `art/theme_poc/`, `art/theme_poc_r2/` | Proof-of-concept screens of the theme (THEME.md): bayou edge, mud and stilts, village, sawmill at sunset, with style tile sheets. r2 is the techier Mega Man version (latest). |
+| `art/theme_bridge/` | The bridge: an expansion tileset in Ansimuz's style (yellow metal, his palette) joining the old set and the tech pieces; four screens and a room13 before/after (latest theme work). |
 | `sound/` | The Mother's screech: three synthesized variants; the pick is `mother_screech.ogg`. |
 | `gif_specs/` | GIF plugins for entities that exist only as specs (mud, log, lily pad, gator, Mother) for `utils/gameplay_gif`. |
 | `gifs2/` | The code-based gameplay GIFs (bayou intro, gator, Mother, bytes return), each with its `.sources.md`. |

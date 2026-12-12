@@ -32,3 +32,5 @@
 - 2026-12-12: theme POC mockups done (art/theme_poc/edge_stilts, village_mill). Palette drift to align: far layer 004058/008888, sunset colors; POC wood ramp lighter/orange than today's trunks.
 - 2026-12-12 14:00 owner: POC tiles look cheap, like a generic fantasy platformer; mill and wood structures need a techy futuristic Mega Man look -> THEME.md draft 2, theme_poc_r2.
 - 2026-12-12: theme_poc_r2 done (one agent, 4 screens, style study + modular style tiles + new vine bracket).
+- 2026-12-12 15:35 owner: likes the original Ansimuz tileset too; Fable to bridge the gap: integrate the new tech tiles into the old set -> art/theme_bridge/. README credits Timber Woman tiles to Ansimuz (mega-bot pack, likely pipe_forest).
+- 2026-12-12: theme_bridge done. Finding: live map places 0 tiles of Ansimuz's pipe_forest.png; his art in the stage is the background ForestBKG_v2 + palette; foreground = Anokolisa (recolored) + Tileset1 planks (Tileset1 credit unconfirmed). Expansion tileset pipe_forest_expansion.png/.tsx.
