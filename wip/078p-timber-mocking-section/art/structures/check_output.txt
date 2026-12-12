@@ -1,0 +1,31 @@
+OK   1. StructureKit.png 320x320: every aligned 2x2 block is one color (0 bad)
+OK      no half-transparent pixel
+OK   2. palette: 16 colors, all of the stage (Ansimuz + Anokolisa): 000000 306141 3C3C3C 49A269 71E392 794100 8A8A00 A0A0A0 A23000 C37100 C8913E E35100 EBD320 FEFFFF FF7930 FFF392
+NOTE    colors that are exact NES master colors: 1 of 16 (exception 1: the brief asks for Ansimuz's palette)
+NOTE 3. tiles with more than 3 colors + black: 68 of 99 (exception 2): post_collar 6, post_cap 6, post_base 6, post_pend 9, node 6, beam_l 6, beam_m 5, beam_m2 6, beam_r 6, beam_m3 5, sign_l 7, sign_m 4, sign_r 7, truss_a 4, truss_b 4, pvb 4, pvb_l 5, pvb_r 5, cap_l 6, cap_m 5, cap_r 6, roof_l 6, roof_m 6, roof_r 6, deck_l 6, deck_m 5, deck_r 6, deck_clamp 5, sill_l 6, sill_m 5, sill_r 6, sill_lamp 7, foot_l 6, foot_m 5, foot_r 6, logs_strap 6, vent 5, lamp 8, haz_band 5, emblem_s 10, post_emblem 10, emblem_tl 10, emblem_tr 12, emblem_bl 12, emblem_br 11, win_tl 4, win_tr 6, win_ml 4, win_mr 5, win_bl 6, win_br 5, win_s 8, door_tl 4, door_tr 4, crate 6, crate_tl 5, crate_tr 6, crate_bl 6, crate_br 5, ladder 6, ladder_top 6, lamp_hang 6, pulley 7, hook 4, awn_l 5, awn_m 5, awn_r 5, back_win 4
+OK   4. seams: 115 edge checks: every member of a family has the edge of its base tile on the side where it joins; bases are periodic (no failure)
+NOTE    cut from one drawing, so seamless by construction: sign_l/m/r, emblem 2x2, window 2x3, door 2x2, big crate 2x2
+NOTE    closed parts (metal edge or black gap on every side), free to stand beside anything: node, post_haz, post_emblem, emblem_s, beam_haz, crate, biglog
+OK   5. plan errors: none
+OK      solid kit tiles sit on exactly the 980 cells that hold a plank tile today (Tileset1 122-124, flat or turned)
+OK      every tile on a plank cell is of kind solid (0 wrong)
+OK      ladder tiles sit on exactly the 106 ladder cells of today (Tileset1 130)
+OK      162 decor cells: none on a plank cell, each in a cell that is empty in its layer today
+NOTE    decor cells that use a tile of kind solid (exception 4): emblem_tl@481,38, emblem_bl@481,39, emblem_tr@482,38, emblem_br@482,39
+OK      no decor cell lies inside a plain block object (0 do)
+NOTE    plank cells of today that no plain block object covers fully (as before, not changed): 0 []
+OK   6. room13_fort: no pixel changes outside plank / ladder / decor cells (0 cells differ)
+OK      room13_fort: 2 px grid blocks broken after 0, before 0 (the kit adds none)
+OK   6. room14_hall: no pixel changes outside plank / ladder / decor cells (0 cells differ)
+OK      room14_hall: 2 px grid blocks broken after 0, before 0 (the kit adds none)
+OK   6. boss_room: no pixel changes outside plank / ladder / decor cells (0 cells differ)
+OK      boss_room: 2 px grid blocks broken after 0, before 0 (the kit adds none)
+OK   6. room6_mill: no pixel changes outside plank / ladder / decor cells (0 cells differ)
+OK      room6_mill: 2 px grid blocks broken after 0, before 0 (the kit adds none)
+OK   6. room5_mill_west: no pixel changes outside plank / ladder / decor cells (0 cells differ)
+OK      room5_mill_west: 2 px grid blocks broken after 0, before 0 (the kit adds none)
+OK   6. mill_facade: no pixel changes outside plank / ladder / decor cells (0 cells differ)
+OK      mill_facade: 2 px grid blocks broken after 0, before 0 (the kit adds none)
+OK   6. room5_stilt: no pixel changes outside plank / ladder / decor cells (0 cells differ)
+OK      room5_stilt: 2 px grid blocks broken after 0, before 0 (the kit adds none)
+ALL OK

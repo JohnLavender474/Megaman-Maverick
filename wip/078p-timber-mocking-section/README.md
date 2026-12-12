@@ -24,6 +24,7 @@ of the task's `temp/mega-refactor-078p-timber-mocking-section/`. That conflicts 
 | `art/theme_poc/`, `art/theme_poc_r2/` | Proof-of-concept screens of the theme (THEME.md): bayou edge, mud and stilts, village, sawmill at sunset, with style tile sheets. r2 is the techier Mega Man version (latest). |
 | `art/theme_bridge/` | The bridge: an expansion tileset in Ansimuz's style (yellow metal, his palette) joining the old set and the tech pieces; four screens and a room13 before/after (latest theme work). |
 | `art/wood_tiles/` | Custom 1:1 replacements for the Tileset1 wood tiles (plank beam, ladder, spikes) in Ansimuz's style, extras, before/after renders of every room. |
+| `art/structures/` | Designed wooden structures: design language, StructureKit tileset (99 tiles), rebuilt fort, hall, mill and boss crane with unchanged footprints, tile grids per structure (latest). |
 | `sound/` | The Mother's screech: three synthesized variants; the pick is `mother_screech.ogg`. |
 | `gif_specs/` | GIF plugins for entities that exist only as specs (mud, log, lily pad, gator, Mother) for `utils/gameplay_gif`. |
 | `gifs2/` | The code-based gameplay GIFs (bayou intro, gator, Mother, bytes return), each with its `.sources.md`. |
