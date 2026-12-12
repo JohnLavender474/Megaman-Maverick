@@ -88,7 +88,8 @@ class SteamValveTest : DescribeSpec({
 
     fun midTurn() {
         val clock = services.updatables.get(SteamClock.KEY) as SteamClock
-        clock.time = SteamClock.REST_DUR + SteamClock.VALVE_TURN_DUR * 0.75f
+        val midTurnTime = SteamClock.REST_DUR + SteamClock.VALVE_TURN_DUR * 0.75f
+        clock.update((midTurnTime - clock.time + SteamClock.CYCLE_DUR) % SteamClock.CYCLE_DUR)
     }
 
     fun submit(type: EventType) {
