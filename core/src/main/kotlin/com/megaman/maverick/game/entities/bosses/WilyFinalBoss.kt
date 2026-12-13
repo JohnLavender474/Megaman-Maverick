@@ -1113,6 +1113,16 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 Vector2(0.75f, -1f)
             )
         )
+        /** [PELLET_SPREAD_1] with one straight-down pellet in place of the 2 middle ones: second bar, normal mode. */
+        val PELLET_SPREAD_1_SECOND_BAR = WilyPlasmaVolleyPattern.Spread(
+            gdxArrayOf(
+                Vector2(-0.75f, -1f),
+                Vector2(-0.5f, -1f),
+                Vector2(0f, -1f),
+                Vector2(0.5f, -1f),
+                Vector2(0.75f, -1f)
+            )
+        )
         val PELLET_SPREAD_2 = WilyPlasmaVolleyPattern.Spread(
             gdxArrayOf(
                 Vector2(-1f, -1f),
@@ -1126,6 +1136,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         val PELLET_AIMED_AT_PLAYER = WilyPlasmaVolleyPattern.AimedAtPlayer(gdxArrayOf(-15f, 0f, 15f))
         val PELLET_VOLLEYS = WilyPlasmaVolleyDef(
             patterns = gdxArrayOf<WilyPlasmaVolleyPattern>(PELLET_SPREAD_1, PELLET_SPREAD_2),
+            delay = 0.75f
+        )
+        val PELLET_VOLLEYS_SECOND_BAR = WilyPlasmaVolleyDef(
+            patterns = gdxArrayOf<WilyPlasmaVolleyPattern>(PELLET_SPREAD_1_SECOND_BAR, PELLET_SPREAD_2),
             delay = 0.75f
         )
         val PELLET_VOLLEYS_HARD = WilyPlasmaVolleyDef(
@@ -2358,8 +2372,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             return false
         }
 
-        private fun pelletVolleyDef() =
-            if (services.gameState.hardMode) Phase1ConstVals.PELLET_VOLLEYS_HARD else Phase1ConstVals.PELLET_VOLLEYS
+        private fun pelletVolleyDef() = when {
+            services.gameState.hardMode -> Phase1ConstVals.PELLET_VOLLEYS_HARD
+            secondBar -> Phase1ConstVals.PELLET_VOLLEYS_SECOND_BAR
+            else -> Phase1ConstVals.PELLET_VOLLEYS
+        }
 
         private fun barrageVolleyDef() =
             if (services.gameState.hardMode) Phase1ConstVals.BARRAGE_VOLLEY_DEF_HARD
