@@ -1694,13 +1694,14 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             .transition(WilyPhase1State.FLY_BY, WilyPhase1State.FLY_IN) { true }
             // hover
             .transition(WilyPhase1State.HOVER, WilyPhase1State.ROAR) { roarPending }
+            // Rolled before the lasers and missiles, whose chances climb to 0.9 and would else leave it almost no turn.
+            .transition(WilyPhase1State.HOVER, WilyPhase1State.PELLET_BARRAGE) { shouldPelletBarrage() }
             .transition(WilyPhase1State.HOVER, WilyPhase1State.FIRE_LAZORS) {
                 comboAttack?.let { it == WilyPhase1State.FIRE_LAZORS } ?: shouldFireLazors()
             }
             .transition(WilyPhase1State.HOVER, WilyPhase1State.SHOOT_MISSILES) {
                 comboAttack?.let { it == WilyPhase1State.SHOOT_MISSILES } ?: shouldShootMissiles()
             }
-            .transition(WilyPhase1State.HOVER, WilyPhase1State.PELLET_BARRAGE) { shouldPelletBarrage() }
             .transition(WilyPhase1State.HOVER, WilyPhase1State.FLY_OUT) { shouldFlyOut() }
             .transition(WilyPhase1State.HOVER, WilyPhase1State.FLY_BY) { true }
             // roar
@@ -1932,7 +1933,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         fun shouldPelletBarrage() =
-            secondBar && hoverPatternIndex % 2 == 1 && currentFlyInRow == 1 &&
+            secondBar && comboAttack == null && hoverPatternIndex % 2 == 1 && currentFlyInRow == 1 &&
                 !stateQueue.contains(WilyPhase1State.PELLET_BARRAGE) &&
                 services.random.nextFloat(0f, 1f) <= Phase1ConstVals.BARRAGE_CHANCE
 
