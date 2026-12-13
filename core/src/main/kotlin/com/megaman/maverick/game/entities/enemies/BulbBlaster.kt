@@ -39,20 +39,17 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.IBossListener
 import com.megaman.maverick.game.entities.contracts.IFreezableEntity
-import com.megaman.maverick.game.entities.contracts.ILightSource
 import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
 import com.megaman.maverick.game.entities.utils.SpriteSkin
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.utils.misc.LightSourceBatch
-import com.megaman.maverick.game.utils.misc.LightSourceUtils
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getCenter
 
 // implements `IBossListener` to ensure is destroyed after 2nd Desert Man fight
-class BulbBlaster(services: MegaServices) : AbstractEnemy(services), IFreezableEntity, ILightSource, IAnimatedEntity, IMotionEntity,
+class BulbBlaster(services: MegaServices) : AbstractEnemy(services), IFreezableEntity, IAnimatedEntity, IMotionEntity,
     IBossListener, IEventListener {
 
     companion object {
@@ -92,15 +89,7 @@ class BulbBlaster(services: MegaServices) : AbstractEnemy(services), IFreezableE
 
     private val freezeHandler = FreezableEntityHandler(this)
 
-    override val lightSourceKeys = ObjectSet<Int>()
-    override val lightSourceBatch = LightSourceBatch(
-        owner = this,
-        events = services.events
-    )
-    override var lightSourceRadius = RADIUS
-    override var lightSourceRadiance = RADIANCE
-    override val lightSourceCenter: Vector2
-        get() = body.getCenter()
+    private val lightSourceKeys = ObjectSet<Int>()
 
     private lateinit var spawnRoom: String
     private val timer = Timer(STATE_DUR)
@@ -145,7 +134,12 @@ class BulbBlaster(services: MegaServices) : AbstractEnemy(services), IFreezableE
             .forEach { lightSourceKeys.add(it.toInt()) }
         timer.reset()
 
-        if (light) LightSourceUtils.sendLightSourceEvent(this)
+        if (light) services.lights.add(
+            keys = lightSourceKeys,
+            center = body.getCenter(),
+            radius = RADIUS * ConstVals.PPM,
+            radiance = RADIANCE
+        )
 
         if (spawnProps.containsKey(ConstKeys.TRAJECTORY)) {
             val text = spawnProps.get(ConstKeys.TRAJECTORY) as String
@@ -203,7 +197,12 @@ class BulbBlaster(services: MegaServices) : AbstractEnemy(services), IFreezableE
                 timer.reset()
             }
 
-            if (light) LightSourceUtils.sendLightSourceEvent(this)
+            if (light) services.lights.add(
+                keys = lightSourceKeys,
+                center = body.getCenter(),
+                radius = RADIUS * ConstVals.PPM,
+                radiance = RADIANCE
+            )
         }
     }
 

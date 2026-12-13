@@ -41,19 +41,16 @@ import com.megaman.maverick.game.entities.bosses.ElecDevilConstants.BODY_SPRITE_
 import com.megaman.maverick.game.entities.bosses.ElecDevilConstants.BODY_SPRITE_FACING_RIGHT_OFFSET_X
 import com.megaman.maverick.game.entities.bosses.elecdevil.ClawPhase
 import com.megaman.maverick.game.entities.bosses.elecdevil.EyePattern
-import com.megaman.maverick.game.entities.contracts.ILightSource
 import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.utils.AnimationUtils
-import com.megaman.maverick.game.utils.misc.LightSourceBatch
-import com.megaman.maverick.game.utils.misc.LightSourceUtils
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 import com.megaman.maverick.game.world.body.getPositionPoint
 
 class ElecDevilBody(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, IAnimatedEntity,
-    IActivatable, IFaceable, IDamagerEntity, IOwnable<ElecDevil>, ILightSource {
+    IActivatable, IFaceable, IDamagerEntity, IOwnable<ElecDevil> {
 
     companion object {
         const val TAG = "ElecDevilBody"
@@ -98,15 +95,7 @@ class ElecDevilBody(services: MegaServices) : MegaGameEntity(services), IBodyEnt
             GameLogger.debug(TAG, "facing=$facing, on=$field")
         }
 
-    override val lightSourceKeys = ObjectSet<Int>()
-    override val lightSourceBatch = LightSourceBatch(
-        owner = this,
-        events = services.events
-    )
-    override val lightSourceCenter: Vector2
-        get() = body.getCenter()
-    override var lightSourceRadius = LIGHT_SOURCE_RADIUS
-    override var lightSourceRadiance = LIGHT_SOURCE_RADIANCE
+    private val lightSourceKeys = ObjectSet<Int>()
 
     private val lightSourceSendEventDelay = Timer(ElecDevilConstants.LIGHT_SOURCE_SEND_EVENT_DELAY)
 
@@ -164,7 +153,12 @@ class ElecDevilBody(services: MegaServices) : MegaGameEntity(services), IBodyEnt
             on -> {
                 lightSourceSendEventDelay.update(delta)
                 if (lightSourceSendEventDelay.isFinished()) {
-                    LightSourceUtils.sendLightSourceEvent(this)
+                    services.lights.add(
+                        keys = lightSourceKeys,
+                        center = body.getCenter(),
+                        radius = LIGHT_SOURCE_RADIUS * ConstVals.PPM,
+                        radiance = LIGHT_SOURCE_RADIANCE
+                    )
                     lightSourceSendEventDelay.reset()
                 }
             }

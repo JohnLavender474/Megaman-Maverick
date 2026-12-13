@@ -55,8 +55,6 @@ import com.megaman.maverick.game.utils.AnimationUtils
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.utils.misc.FacingUtils
-import com.megaman.maverick.game.utils.misc.LightSourceBatch
-import com.megaman.maverick.game.utils.misc.LightSourceUtils
 import com.megaman.maverick.game.world.body.*
 
 class LampeonBandito(services: MegaServices) : AbstractEnemy(services), IFreezableEntity, IAnimatedEntity,
@@ -109,10 +107,6 @@ class LampeonBandito(services: MegaServices) : AbstractEnemy(services), IFreezab
             freezeHandler.setFrozen(value)
         }
 
-    private val lightSourceBatch = LightSourceBatch(
-        owner = this,
-        events = services.events
-    )
     private val freezeHandler = FreezableEntityHandler(this, onFrozen = { stateMachine.next() })
 
     private lateinit var stateMachine: StateMachine<LampeonBanditoState>
@@ -306,12 +300,11 @@ class LampeonBandito(services: MegaServices) : AbstractEnemy(services), IFreezab
 
         if (overlapsGameCamera()) requestToPlaySound(SoundAsset.BLAST_2_SOUND, false)
 
-        LightSourceUtils.sendLightSourceEvent(
-            batch = lightSourceBatch,
+        services.lights.add(
             keys = LIGHT_KEYS,
             center = body.getCenter(),
-            radiance = LIGHT_RADIANCE,
-            radius = LIGHT_RADIUS
+            radius = LIGHT_RADIUS * ConstVals.PPM,
+            radiance = LIGHT_RADIANCE
         )
     }
 }

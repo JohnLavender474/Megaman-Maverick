@@ -1,7 +1,6 @@
 package com.megaman.maverick.game.entities.decorations
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
-import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.animations.Animation
 import com.maverick.game.engine.animations.AnimationsComponent
@@ -28,16 +27,14 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.contracts.ILightSource
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.utils.misc.LightSourceBatch
 import com.megaman.maverick.game.utils.misc.LightSourceUtils
 
-class Lantern(services: MegaServices) : MegaGameEntity(services), ILightSource, ICullableEntity, ISpritesEntity,
+class Lantern(services: MegaServices) : MegaGameEntity(services), ICullableEntity, ISpritesEntity,
     IAnimatedEntity {
 
     companion object {
@@ -47,15 +44,7 @@ class Lantern(services: MegaServices) : MegaGameEntity(services), ILightSource, 
         private var region: TextureRegion? = null
     }
 
-    override val lightSourceKeys = ObjectSet<Int>()
-    override val lightSourceBatch = LightSourceBatch(
-        owner = this,
-        events = services.events
-    )
-    override val lightSourceCenter: Vector2
-        get() = bounds.getCenter()
-    override var lightSourceRadius = RADIUS
-    override var lightSourceRadiance = RADIANCE
+    private val lightSourceKeys = ObjectSet<Int>()
 
     private lateinit var spritePos: Position
 
@@ -77,7 +66,7 @@ class Lantern(services: MegaServices) : MegaGameEntity(services), ILightSource, 
 
         bounds.set(spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!)
 
-        LightSourceUtils.loadLightSourceKeysFromProps(this, spawnProps)
+        LightSourceUtils.loadLightSourceKeysFromProps(lightSourceKeys, spawnProps)
 
         val rawSpritePos = spawnProps.get("${ConstKeys.SPRITE}_${ConstKeys.POSITION}")
         spritePos = when (rawSpritePos) {
@@ -99,7 +88,14 @@ class Lantern(services: MegaServices) : MegaGameEntity(services), ILightSource, 
         lightSourceKeys.clear()
     }
 
-    private fun defineUpdatablesComponent() = UpdatablesComponent({ LightSourceUtils.sendLightSourceEvent(this) })
+    private fun defineUpdatablesComponent() = UpdatablesComponent({
+        services.lights.add(
+            keys = lightSourceKeys,
+            center = bounds.getCenter(),
+            radius = RADIUS * ConstVals.PPM,
+            radiance = RADIANCE
+        )
+    })
 
     private fun defineSpritesComponent(): SpritesComponent {
         val sprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, -1))

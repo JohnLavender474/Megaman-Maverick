@@ -68,7 +68,6 @@ import com.megaman.maverick.game.utils.MegaUtilMethods
 import com.megaman.maverick.game.utils.OwnedArray
 import com.megaman.maverick.game.utils.extensions.*
 import com.megaman.maverick.game.utils.misc.LightSourceBatch
-import com.megaman.maverick.game.utils.misc.LightSourceUtils
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureLabel
 import com.megaman.maverick.game.world.body.FixtureType
@@ -138,7 +137,7 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
 
         private fun toArtPixels(value: Float) = (value / ART_PIXEL).roundToInt()
 
-        internal fun sendBeamLights(line: GameLine, batch: LightSourceBatch, keys: ObjectSet<Int>) {
+        internal fun sendBeamLights(line: GameLine, lights: LightSourceBatch, keys: ObjectSet<Int>) {
             val (worldPoint1, worldPoint2) = line.getWorldPoints()
 
             val parts = line.getLength().div(LIGHT_SOURCE_OFFSET * ConstVals.PPM).toInt()
@@ -150,12 +149,11 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
                     delta = fraction
                 )
 
-                LightSourceUtils.sendLightSourceEvent(
-                    batch = batch,
+                lights.add(
                     keys = keys,
                     center = position,
-                    radiance = LIGHT_SOURCE_RADIANCE,
-                    radius = LIGHT_SOURCE_RADIUS
+                    radius = LIGHT_SOURCE_RADIUS * ConstVals.PPM,
+                    radiance = LIGHT_SOURCE_RADIANCE
                 )
             }
         }
@@ -199,10 +197,6 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
 
     private var lightSourceKeyString = ""
     private val lightSourceKeys = ObjectSet<Int>()
-    private val lightSourceBatch = LightSourceBatch(
-        owner = this,
-        events = services.events
-    )
 
     // This is the "actual" end point after accounting for any blocks or other entities
     // in the path of this laser's "line".
@@ -687,7 +681,7 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
 
     private fun sendLightSourceEvents() = sendBeamLights(
         line = damagerFixture.getShape() as GameLine,
-        batch = lightSourceBatch,
+        lights = services.lights,
         keys = lightSourceKeys
     )
 

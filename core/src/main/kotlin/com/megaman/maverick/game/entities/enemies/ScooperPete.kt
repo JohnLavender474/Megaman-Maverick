@@ -41,17 +41,15 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.IFreezableEntity
-import com.megaman.maverick.game.entities.contracts.ILightSource
 import com.megaman.maverick.game.entities.projectiles.GroundPebble
 import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.utils.misc.FacingUtils
-import com.megaman.maverick.game.utils.misc.LightSourceBatch
 import com.megaman.maverick.game.utils.misc.LightSourceUtils
 import com.megaman.maverick.game.world.body.*
 
-class ScooperPete(services: MegaServices) : AbstractEnemy(services), IFreezableEntity, IAnimatedEntity, IFaceable, ILightSource {
+class ScooperPete(services: MegaServices) : AbstractEnemy(services), IFreezableEntity, IAnimatedEntity, IFaceable {
 
     companion object {
         const val TAG = "ScooperPete"
@@ -103,15 +101,7 @@ class ScooperPete(services: MegaServices) : AbstractEnemy(services), IFreezableE
         }
     )
 
-    override val lightSourceKeys = ObjectSet<Int>()
-    override val lightSourceBatch = LightSourceBatch(
-        owner = this,
-        events = services.events
-    )
-    override val lightSourceCenter: Vector2
-        get() = body.getCenter()
-    override var lightSourceRadius = RADIUS
-    override var lightSourceRadiance = RADIANCE
+    private val lightSourceKeys = ObjectSet<Int>()
 
     private val loop = Loop(ProspectorJoeState.entries.toGdxArray())
     private val currentState: ProspectorJoeState
@@ -151,7 +141,7 @@ class ScooperPete(services: MegaServices) : AbstractEnemy(services), IFreezableE
 
         FacingUtils.setFacingOf(this)
 
-        LightSourceUtils.loadLightSourceKeysFromProps(this, spawnProps)
+        LightSourceUtils.loadLightSourceKeysFromProps(lightSourceKeys, spawnProps)
 
         frozen = false
     }
@@ -178,7 +168,12 @@ class ScooperPete(services: MegaServices) : AbstractEnemy(services), IFreezableE
                 currentStateTimer.reset()
             }
 
-            LightSourceUtils.sendLightSourceEvent(this)
+            services.lights.add(
+                keys = lightSourceKeys,
+                center = body.getCenter(),
+                radius = RADIUS * ConstVals.PPM,
+                radiance = RADIANCE
+            )
         }
     }
 

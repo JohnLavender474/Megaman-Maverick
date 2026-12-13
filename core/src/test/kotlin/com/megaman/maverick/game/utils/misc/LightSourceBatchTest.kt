@@ -4,149 +4,99 @@ import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.common.extensions.objectSetOf
-import com.maverick.game.engine.entities.IGameEntity
-import com.maverick.game.engine.events.Event
-import com.maverick.game.engine.events.EventsManager
-import com.maverick.game.engine.events.IEventListener
-import com.megaman.maverick.game.ConstKeys
-import com.megaman.maverick.game.events.EventType
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs
-import io.mockk.mockk
 
-private class ReceivedLight(val center: Vector2, val radius: Int, val radiance: Float)
+private class ReadLight(val keys: ObjectSet<Int>, val center: Vector2, val radius: Int, val radiance: Float)
 
-private class LightRecorder : IEventListener {
-
-    override val eventKeyMask = objectSetOf<Any>(EventType.ADD_LIGHT_SOURCE)
-
-    val events = Array<Event>()
-    val lightsPerEvent = Array<Array<ReceivedLight>>()
-
-    override fun onEvent(event: Event) {
-        events.add(event)
-        val batch = event.getProperty(
-            key = ConstKeys.SOURCE,
-            type = LightSourceBatch::class
-        )!!
-        val lights = Array<ReceivedLight>()
-        for (i in 0 until batch.size) {
-            val light = batch[i]
-            lights.add(
-                ReceivedLight(
-                    center = Vector2(light.center),
-                    radius = light.radius,
-                    radiance = light.radiance
-                )
+private fun LightSourceBatch.read(): Array<ReadLight> {
+    val out = Array<ReadLight>()
+    forEachLight { keys, center, radius, radiance ->
+        out.add(
+            ReadLight(
+                keys = keys,
+                center = Vector2(center),
+                radius = radius,
+                radiance = radiance
             )
-        }
-        lightsPerEvent.add(lights)
+        )
     }
+    return out
 }
 
 class LightSourceBatchTest : DescribeSpec({
 
-    val keys: ObjectSet<Int> = objectSetOf(1)
-
     describe("a light-source batch") {
 
-        it("submits its event once for two adds in one run and delivers both lights") {
-            val events = EventsManager()
-            val recorder = LightRecorder()
-            events.addListener(recorder)
-            val owner = mockk<IGameEntity>(relaxed = true)
-            val batch = LightSourceBatch(
-                owner = owner,
-                events = events
-            )
+        it("copies the center at add, so a later change to the caller's vector does not move the light") {
+            val batch = LightSourceBatch()
             val scratch = Vector2(1f, 2f)
 
             batch.add(
-                keys = keys,
+                keys = objectSetOf(1),
                 center = scratch,
                 radius = 32,
                 radiance = 1f
             )
             scratch.set(-9f, -9f)
+
+            batch.read()[0].center shouldBe Vector2(1f, 2f)
+        }
+
+        it("visits the lights in add order with their keys, radius and radiance") {
+            val batch = LightSourceBatch()
+            val keys1: ObjectSet<Int> = objectSetOf(1)
+            val keys2: ObjectSet<Int> = objectSetOf(2)
+
             batch.add(
-                keys = keys,
+                keys = keys1,
+                center = Vector2(1f, 2f),
+                radius = 32,
+                radiance = 1f
+            )
+            batch.add(
+                keys = keys2,
                 center = Vector2(3f, 4f),
                 radius = 64,
                 radiance = 2f
             )
-            events.run()
 
-            recorder.events.size shouldBe 1
-            recorder.events[0].getProperty(ConstKeys.OWNER) shouldBeSameInstanceAs owner
-            val lights = recorder.lightsPerEvent[0]
+            val lights = batch.read()
             lights.size shouldBe 2
+            lights[0].keys shouldBeSameInstanceAs keys1
             lights[0].center shouldBe Vector2(1f, 2f)
             lights[0].radius shouldBe 32
             lights[0].radiance shouldBe 1f
+            lights[1].keys shouldBeSameInstanceAs keys2
             lights[1].center shouldBe Vector2(3f, 4f)
             lights[1].radius shouldBe 64
             lights[1].radiance shouldBe 2f
         }
 
-        it("clears its lights and submits again on the first add after a run") {
-            val events = EventsManager()
-            val recorder = LightRecorder()
-            events.addListener(recorder)
-            val batch = LightSourceBatch(
-                owner = mockk(relaxed = true),
-                events = events
-            )
-
+        it("visits nothing after clear, and reuses its lights for the next adds") {
+            val batch = LightSourceBatch()
             batch.add(
-                keys = keys,
+                keys = objectSetOf(1),
                 center = Vector2(1f, 2f),
                 radius = 32,
                 radiance = 1f
             )
+
+            batch.clear()
+            batch.read().size shouldBe 0
+
             batch.add(
-                keys = keys,
-                center = Vector2(3f, 4f),
-                radius = 64,
-                radiance = 2f
-            )
-            events.run()
-            batch.add(
-                keys = keys,
+                keys = objectSetOf(1),
                 center = Vector2(5f, 6f),
                 radius = 96,
                 radiance = 3f
             )
-            events.run()
-
-            recorder.events.size shouldBe 2
-            batch.size shouldBe 1
-            val lights = recorder.lightsPerEvent[1]
+            val lights = batch.read()
             lights.size shouldBe 1
             lights[0].center shouldBe Vector2(5f, 6f)
             lights[0].radius shouldBe 96
             lights[0].radiance shouldBe 3f
-        }
-
-        it("submits nothing in a run with no add") {
-            val events = EventsManager()
-            val recorder = LightRecorder()
-            events.addListener(recorder)
-            val batch = LightSourceBatch(
-                owner = mockk(relaxed = true),
-                events = events
-            )
-
-            batch.add(
-                keys = keys,
-                center = Vector2(1f, 2f),
-                radius = 32,
-                radiance = 1f
-            )
-            events.run()
-            events.run()
-
-            recorder.events.size shouldBe 1
         }
     }
 })

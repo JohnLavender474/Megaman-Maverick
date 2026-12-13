@@ -21,11 +21,13 @@ import com.megaman.maverick.game.state.GameClock
 import com.megaman.maverick.game.state.GameSettings
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.state.SessionRules
+import com.megaman.maverick.game.utils.misc.LightSourceBatch
 import com.megaman.maverick.game.weather.StormLayers
 
 class MegaServices(
     val engine: GameEngine,
     val events: EventsManager,
+    val lights: LightSourceBatch,
     val assets: AssetManager,
     val audio: MegaAudioManager,
     val gameState: GameState,

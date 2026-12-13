@@ -138,7 +138,11 @@ class BossRig(random: GameRandom? = null) {
         points.update(0f)
     }
 
-    fun runEvents() = services.events.run()
+    /** Runs the events, then clears the frame's lights, as the game does after each run. */
+    fun runEvents() {
+        services.events.run()
+        services.lights.clear()
+    }
 
     val step: Float
         get() = services.settings.performance.fixedStep

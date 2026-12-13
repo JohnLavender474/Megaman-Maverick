@@ -85,12 +85,14 @@ import com.megaman.maverick.game.drawables.fonts.CachedIntText
 import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
 import com.megaman.maverick.game.entities.EntityClassResolver
 import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.decorations.UnderWaterBubble
 import com.megaman.maverick.game.entities.factories.EntityFactories
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megamanx.MegamanX
 import com.megaman.maverick.game.entities.protoman.Protoman
+import com.megaman.maverick.game.entities.special.Darkness
 import com.megaman.maverick.game.entities.state.PlayerProgressComponent
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.input.GamepadInput
@@ -147,6 +149,7 @@ import com.megaman.maverick.game.utils.extensions.getSounds
 import com.megaman.maverick.game.utils.extensions.setToDefaultPosition
 import com.megaman.maverick.game.utils.extensions.stopSmoothFollow
 import com.megaman.maverick.game.utils.interfaces.IShapeDebuggable
+import com.megaman.maverick.game.utils.misc.LightSourceBatch
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getEntity
 import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
@@ -200,6 +203,7 @@ class MegamanMaverickGame(
         private const val LOADING = "LOADING"
         private const val LOG_FILE_NAME = "logs.txt"
         private const val NOTIFICATION_DUR = 5f
+        private const val LIGHTS_UPDATABLE_KEY = "lights"
         /**
          * Debug and log messages print only for a tag in this set or in --logTags (GameLogger.filterByTag). Errors
          * always print.
@@ -296,6 +300,8 @@ class MegamanMaverickGame(
     private var notificationColor = Color.WHITE
 
     private val autoPerformance = AutoPerformance()
+
+    private val lightsEvent = Event(EventType.ADD_LIGHT_SOURCE)
 
     private var logFileWriter: AsyncFileWriter? = null
     private var debugWindow: DebugWindow? = null
@@ -486,6 +492,7 @@ class MegamanMaverickGame(
         services = MegaServices(
             engine,
             events,
+            LightSourceBatch(),
             assets,
             audio,
             gameState,
@@ -506,6 +513,14 @@ class MegamanMaverickGame(
             StormLayers(),
             PathServices(getSystem(WorldSystem::class)!!)
         )
+
+        // Runs each frame right after events.run(), and first among the updatables. The event goes out in the next
+        // frame's run, which delivers the lights that the senders add during that frame's engine update
+        // (lights/README.md).
+        updatables.put(LIGHTS_UPDATABLE_KEY, Updatable {
+            services.lights.clear()
+            if (MegaGameEntities.getOfTag(Darkness.TAG).size > 0) events.submitEvent(lightsEvent)
+        })
 
         MegaEntityFactory.init(services)
 

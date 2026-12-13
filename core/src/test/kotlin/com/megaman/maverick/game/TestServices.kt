@@ -26,6 +26,7 @@ import com.megaman.maverick.game.state.GameSettings
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.state.Performance
 import com.megaman.maverick.game.state.SessionRules
+import com.megaman.maverick.game.utils.misc.LightSourceBatch
 import com.megaman.maverick.game.weather.StormLayers
 import io.mockk.mockk
 import java.util.Random
@@ -37,6 +38,7 @@ import java.util.Random
 fun testServices(
     engine: GameEngine = mockk(relaxed = true),
     events: EventsManager = EventsManager(),
+    lights: LightSourceBatch = LightSourceBatch(),
     assets: AssetManager = mockk(relaxed = true),
     audio: MegaAudioManager = mockk(relaxed = true),
     gameState: GameState = GameState(),
@@ -58,6 +60,7 @@ fun testServices(
 ) = MegaServices(
     engine,
     events,
+    lights,
     assets,
     audio,
     gameState,

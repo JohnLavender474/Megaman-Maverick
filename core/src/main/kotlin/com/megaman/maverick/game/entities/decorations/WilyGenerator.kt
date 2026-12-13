@@ -31,8 +31,6 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
-import com.megaman.maverick.game.utils.misc.LightSourceBatch
-import com.megaman.maverick.game.utils.misc.LightSourceUtils
 
 class WilyGenerator(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, ICullableEntity {
 
@@ -114,10 +112,6 @@ class WilyGenerator(services: MegaServices) : MegaGameEntity(services), ISprites
     }
 
     private val lightKeys = ObjectSet<Int>()
-    private val lightSourceBatch = LightSourceBatch(
-        owner = this,
-        events = services.events
-    )
     private val bounds = GameRectangle().setSize(BODY_SIZE * ConstVals.PPM)
     private val anchor = Vector2()
     private val core = Vector2()
@@ -199,14 +193,12 @@ class WilyGenerator(services: MegaServices) : MegaGameEntity(services), ISprites
     private fun powerDownFrame() =
         (stateTime / POWER_DOWN_FRAME_DURATION).toInt().coerceAtMost(POWER_DOWN_FRAMES - 1)
 
-    private fun sendLight(center: Vector2, radiance: Float, radius: Int) =
-        LightSourceUtils.sendLightSourceEvent(
-            batch = lightSourceBatch,
-            keys = lightKeys,
-            center = center,
-            radiance = radiance,
-            radius = radius
-        )
+    private fun sendLight(center: Vector2, radiance: Float, radius: Int) = services.lights.add(
+        keys = lightKeys,
+        center = center,
+        radius = radius * ConstVals.PPM,
+        radiance = radiance
+    )
 
     private fun bodyRegion() = when (state) {
         GeneratorState.ON -> onFrames[(stateTime / ON_FRAME_DURATION).toInt() % ON_FRAMES]

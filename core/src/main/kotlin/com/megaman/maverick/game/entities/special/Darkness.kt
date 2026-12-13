@@ -49,7 +49,7 @@ import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.players.PlayerLight
 import com.megaman.maverick.game.players.lightOrNull
 import com.megaman.maverick.game.utils.extensions.getRotatedBounds
-import com.megaman.maverick.game.utils.misc.LightSourceBatch
+import com.megaman.maverick.game.utils.misc.LightConsumer
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 import kotlin.reflect.KClass
@@ -205,6 +205,27 @@ class Darkness(services: MegaServices) : MegaGameEntity(services), ISpritesEntit
 
     private val reusableEntitiesSet = ObjectSet<MegaGameEntity>()
 
+    // queues a copy of each light of this darkness's key that the camera sees; the batch reuses its centers
+    private val addLight = LightConsumer { keys, center, radius, radiance ->
+        if (!keys.contains(key)) return@LightConsumer
+
+        if (GameLogger.tagsToLog.contains(TAG))
+            GameLogger.debug(TAG, "onEvent(): ADD_LIGHT_SOURCE: keys=$key")
+
+        reusableCircle.setRadius(radius.toFloat()).setCenter(center)
+        if (!reusableCircle.overlaps(services.gameCamera.getRotatedBounds())) return@LightConsumer
+
+        val lightSourceDef = lightSourcePool.fetch()
+        lightSourceDef.center.set(center)
+        lightSourceDef.radius = radius
+        lightSourceDef.radiance = radiance
+
+        lightSourceQueue.add(lightSourceDef)
+
+        // TODO: If MAX is specified and adding new light source exceeds MAX,
+        //  then remove oldest element here...
+    }
+
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (region == null) region = services.assets.getTextureRegion(TextureAsset.COLORS.source, ConstKeys.BLACK)
@@ -296,32 +317,7 @@ class Darkness(services: MegaServices) : MegaGameEntity(services), ISpritesEntit
                 darkMode = updated
             }
 
-            EventType.ADD_LIGHT_SOURCE -> {
-                val batch = event.getProperty(
-                    key = ConstKeys.SOURCE,
-                    type = LightSourceBatch::class
-                )!!
-                for (i in 0 until batch.size) {
-                    val light = batch[i]
-                    if (!light.keys.contains(key)) continue
-
-                    if (GameLogger.tagsToLog.contains(TAG))
-                        GameLogger.debug(TAG, "onEvent(): ADD_LIGHT_SOURCE: keys=$key")
-
-                    reusableCircle.setRadius(light.radius.toFloat()).setCenter(light.center)
-                    if (!reusableCircle.overlaps(services.gameCamera.getRotatedBounds())) continue
-
-                    val lightSourceDef = lightSourcePool.fetch()
-                    lightSourceDef.center.set(light.center)
-                    lightSourceDef.radius = light.radius
-                    lightSourceDef.radiance = light.radiance
-
-                    lightSourceQueue.add(lightSourceDef)
-
-                    // TODO: If MAX is specified and adding new light source exceeds MAX,
-                    //  then remove oldest element here...
-                }
-            }
+            EventType.ADD_LIGHT_SOURCE -> services.lights.forEachLight(addLight)
         }
     }
 

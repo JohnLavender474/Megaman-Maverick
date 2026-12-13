@@ -52,8 +52,6 @@ import com.megaman.maverick.game.entities.contracts.IHazard
 import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.utils.misc.LightSourceBatch
-import com.megaman.maverick.game.utils.misc.LightSourceUtils
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
@@ -88,10 +86,6 @@ class ElecDevilBodyPieces(services: MegaServices) : MegaGameEntity(services), IB
     }
 
     private val lightSourceKeys = ObjectSet<Int>()
-    private val lightSourceBatch = LightSourceBatch(
-        owner = this,
-        events = services.events
-    )
     private val lightSourceSendEventDelay = Timer(ElecDevilConstants.LIGHT_SOURCE_SEND_EVENT_DELAY)
 
     private val standByBlinkTimer = Timer(STAND_BY_BLINK_DELAY)
@@ -168,15 +162,14 @@ class ElecDevilBodyPieces(services: MegaServices) : MegaGameEntity(services), IB
         ElecDevilConstants.forEachCell { row, column -> setStateOfPiece(row, column, state) }
 
     private fun lightUp(row: Int, column: Int, bright: Boolean) {
-        LightSourceUtils.sendLightSourceEvent(
-            batch = lightSourceBatch,
+        services.lights.add(
             keys = lightSourceKeys,
             center = owner!!.getPositionOf(row, column, GameObjectPools.fetch(Vector2::class)).add(
                 ElecDevilConstants.PIECE_WIDTH * ConstVals.PPM / 2f,
                 ElecDevilConstants.PIECE_HEIGHT * ConstVals.PPM / 2f
             ),
-            radiance = if (bright) BRIGHT_SOURCE_RADIANCE else DIM_SOURCE_RADIANCE,
-            radius = if (bright) BRIGHT_SOURCE_RADIUS else DIM_SOURCE_RADIUS
+            radius = (if (bright) BRIGHT_SOURCE_RADIUS else DIM_SOURCE_RADIUS) * ConstVals.PPM,
+            radiance = if (bright) BRIGHT_SOURCE_RADIANCE else DIM_SOURCE_RADIANCE
         )
     }
 
