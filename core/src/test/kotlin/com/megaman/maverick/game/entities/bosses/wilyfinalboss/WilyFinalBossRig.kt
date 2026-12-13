@@ -59,7 +59,6 @@ import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.setBodySense
 import io.mockk.clearAllMocks
-import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockk
 import java.util.Random
@@ -315,10 +314,9 @@ internal class WilyFinalBossRig(
         services.events.run()
         processSpawns()
         processDestroys()
-        if (++ticks % CLEAR_EVERY == 0) clearMocks(
-            texture, atlas, engine, audio, assets, answers = false, recordedCalls = true, childMocks = false,
-            verificationMarks = false, exclusionRules = false
-        )
+        // All mocks, not only the rig's: entity companions cache texture regions from an earlier spec's mock
+        // Texture (ProjectConfig), and each sprite update records a call on it.
+        if (++ticks % CLEAR_EVERY == 0) clearAllMocks(answers = false, recordedCalls = true, childMocks = false)
     }
 
     fun ticks(seconds: Float) {
