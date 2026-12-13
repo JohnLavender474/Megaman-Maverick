@@ -98,6 +98,7 @@ private fun runPhase1(hardMode: Boolean, secondBar: Boolean, seconds: Float): Ph
             // The game reclaims the scratch pools each frame; without it a long run fills the heap.
             GameObjectPools.performNextReclaim()
             if (rig.tickIndex % RELEASE_EVERY == 0) rig.releaseShots()
+            if (rig.tickIndex % 600 == 0) heapCheck(rig)
             when (rig.phase1State) {
                 SHOOT_MISSILES -> missileAnim.add(animTime(rig))
                 SWOOP -> swoopAnim.add(animTime(rig))
@@ -129,6 +130,24 @@ private fun repeatEachTick(seconds: Float, step: () -> Unit) {
         step()
         elapsed += STEP
     }
+}
+
+// TODO: temporary diagnostic of the CI heap; remove before the merge
+private fun heapCheck(rig: WilyFinalBossRig) {
+    System.gc()
+    val runtime = Runtime.getRuntime()
+    val usedMb = (runtime.totalMemory() - runtime.freeMemory()) / (1024 * 1024)
+    if (usedMb < 500) return
+    var entities = 0
+    com.megaman.maverick.game.entities.MegaGameEntities.forEach { entities++ }
+    val byClass = (0 until rig.spawned.size).groupBy { rig.spawned[it]::class.simpleName }.mapValues { it.value.size }
+    error(
+        "heap $usedMb MB at tick ${rig.tickIndex}, state ${rig.phase1State}: spawned ${rig.spawned.size} $byClass, " +
+            "spawnLog ${rig.spawnLog.size}, events ${rig.events.size}, entities $entities, " +
+            "updatables ${rig.services.updatables.size}, runQueue ${rig.services.runQueue.size}, " +
+            "pellets ${rig.pelletSpawns.size}, missiles ${rig.missileSpawns.size}, changes ${rig.phase1Changes.size}, " +
+            "sounds ${rig.soundRequests().size}"
+    )
 }
 
 private fun mode(hardMode: Boolean) = if (hardMode) "hard" else "normal"
