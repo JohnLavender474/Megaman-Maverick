@@ -82,8 +82,10 @@ class ElecDevilBodyPieces(services: MegaServices) : MegaGameEntity(services), IB
     override lateinit var facing: Facing
     override var on = false
 
-    private val standByPieces = OrderedSet<IntPair>()
-    private val activePieces = OrderedSet<IntPair>()
+    /** One state per cell, indexed `row * PIECE_COLUMNS + column`; an index that is not a cell stays INACTIVE. */
+    private val pieceStates = kotlin.Array(ElecDevilConstants.PIECE_ROWS * ElecDevilConstants.PIECE_COLUMNS) {
+        ElecDevilBodyPieceState.INACTIVE
+    }
 
     private val lightSourceKeys = ObjectSet<Int>()
     private val lightSourceBatch = LightSourceBatch(owner = this, events = services.events)
@@ -143,31 +145,17 @@ class ElecDevilBodyPieces(services: MegaServices) : MegaGameEntity(services), IB
         GameLogger.debug(TAG, "onDestroy(): hashcode=${hashCode()}")
         super.onDestroy()
 
-        activePieces.clear()
+        for (i in pieceStates.indices)
+            if (pieceStates[i] == ElecDevilBodyPieceState.ACTIVE) pieceStates[i] = ElecDevilBodyPieceState.INACTIVE
         lightSourceKeys.clear()
     }
 
-    internal fun isPieceActive(row: Int, column: Int) = activePieces.contains(row pairTo column)
+    private fun stateOf(row: Int, column: Int) = pieceStates[row * ElecDevilConstants.PIECE_COLUMNS + column]
+
+    internal fun isPieceActive(row: Int, column: Int) = stateOf(row, column) == ElecDevilBodyPieceState.ACTIVE
 
     internal fun setStateOfPiece(row: Int, column: Int, state: ElecDevilBodyPieceState) {
-        val key = row pairTo column
-
-        when (state) {
-            ElecDevilBodyPieceState.INACTIVE -> {
-                standByPieces.remove(key)
-                activePieces.remove(key)
-            }
-
-            ElecDevilBodyPieceState.STANDBY -> {
-                standByPieces.add(key)
-                activePieces.remove(key)
-            }
-
-            ElecDevilBodyPieceState.ACTIVE -> {
-                standByPieces.remove(key)
-                activePieces.add(key)
-            }
-        }
+        pieceStates[row * ElecDevilConstants.PIECE_COLUMNS + column] = state
     }
 
     internal fun setStateOfAllPieces(state: ElecDevilBodyPieceState) =
@@ -186,6 +174,14 @@ class ElecDevilBodyPieces(services: MegaServices) : MegaGameEntity(services), IB
         )
     }
 
+    private fun lightUpPieces(state: ElecDevilBodyPieceState, bright: Boolean) {
+        for (i in pieceStates.indices) if (pieceStates[i] == state) lightUp(
+            row = i / ElecDevilConstants.PIECE_COLUMNS,
+            column = i % ElecDevilConstants.PIECE_COLUMNS,
+            bright = bright
+        )
+    }
+
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
         standByBlinkTimer.update(delta)
         if (standByBlinkTimer.isFinished()) {
@@ -198,9 +194,9 @@ class ElecDevilBodyPieces(services: MegaServices) : MegaGameEntity(services), IB
                 lightSourceSendEventDelay.update(delta)
 
                 if (lightSourceSendEventDelay.isFinished()) {
-                    if (standByBlink) standByPieces.forEach { (row, column) -> lightUp(row, column, false) }
+                    if (standByBlink) lightUpPieces(state = ElecDevilBodyPieceState.STANDBY, bright = false)
 
-                    activePieces.forEach { (row, column) -> lightUp(row, column, true) }
+                    lightUpPieces(state = ElecDevilBodyPieceState.ACTIVE, bright = true)
 
                     lightSourceSendEventDelay.reset()
                 }
@@ -261,12 +257,13 @@ class ElecDevilBodyPieces(services: MegaServices) : MegaGameEntity(services), IB
                 builder.sprite(key, sprite)
 
                 builder.preProcess { _, sprite ->
-                    val visible = on && (activePieces.contains(row pairTo column) ||
-                        (standByPieces.contains(row pairTo column) && standByBlink))
+                    val state = stateOf(row, column)
+                    val visible = on && (state == ElecDevilBodyPieceState.ACTIVE ||
+                        (state == ElecDevilBodyPieceState.STANDBY && standByBlink))
                     sprite.hidden = !visible
 
                     sprite.color = if (owner!!.owner!!.isPhaseFlashOn()) ElecDevil.PHASE_FLASH_COLOR else Color.WHITE
-                    sprite.setAlpha(if (activePieces.contains(row pairTo column)) 1f else STAND_BY_ALPHA)
+                    sprite.setAlpha(if (state == ElecDevilBodyPieceState.ACTIVE) 1f else STAND_BY_ALPHA)
 
                     sprite.setFlip(isFacing(Facing.LEFT), false)
 
@@ -298,10 +295,10 @@ class ElecDevilBodyPieces(services: MegaServices) : MegaGameEntity(services), IB
                     .animator(
                         AnimatorBuilder()
                             .setKeySupplier {
-                                when {
-                                    standByPieces.contains(row pairTo column) -> ConstKeys.STAND_BY
-                                    activePieces.contains(row pairTo column) -> ConstKeys.ACTIVE
-                                    else -> null
+                                when (stateOf(row, column)) {
+                                    ElecDevilBodyPieceState.STANDBY -> ConstKeys.STAND_BY
+                                    ElecDevilBodyPieceState.ACTIVE -> ConstKeys.ACTIVE
+                                    ElecDevilBodyPieceState.INACTIVE -> null
                                 }
                             }
                             .applyToAnimations { animations ->
@@ -316,15 +313,19 @@ class ElecDevilBodyPieces(services: MegaServices) : MegaGameEntity(services), IB
 
     override fun getType() = EntityType.OTHER
 
+    private fun activePiecesText(): String {
+        val active = OrderedSet<IntPair>()
+        for (i in pieceStates.indices) if (pieceStates[i] == ElecDevilBodyPieceState.ACTIVE)
+            active.add(i / ElecDevilConstants.PIECE_COLUMNS pairTo i % ElecDevilConstants.PIECE_COLUMNS)
+        return if (active.isEmpty) "[]" else "\n\t\t${active.toString("\n\t\t")}"
+    }
+
     override fun toString() =
         "{ ElecDevilBodyPieces:[" + when {
             existenceState.liveNow ->
                 "\n\t\tfacing=$facing," +
                     "\n\t\tbounds=${body.getBounds()}," +
-                    "\n\t\tactivePieces=" + when {
-                    activePieces.isEmpty -> "[]"
-                    else -> "\n\t\t${activePieces.toString("\n\t\t")}"
-                } + "\n\t] }"
+                    "\n\t\tactivePieces=" + activePiecesText() + "\n\t] }"
 
             else -> "not spawned] }"
         }
