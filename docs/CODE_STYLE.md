@@ -18,6 +18,15 @@ them.
   class SabreParams(val moves: ObjectMap<SabreState, Array<SabreMove>>)   // not Map<SabreState, List<SabreMove>>
   ```
 
+- **`ObjectSet.addAll` of a set with another element type adds the set itself.** `ObjectSet.addAll(ObjectSet<T>)`
+  takes only the same `T`, so `ObjectSet<Any>.addAll(ObjectSet<EventType>)` resolves to `addAll(vararg T)` and adds
+  one element: the set. It compiles with no warning. Add the elements one by one, or declare both sets with the same
+  element type.
+
+  ```kotlin
+  onEvents.forEach { eventKeyMask.add(it) }   // not eventKeyMask.addAll(onEvents)
+  ```
+
 - **Iterate a shared LibGDX `Array` by index.** A LibGDX `Array` reuses one iterator, so a second `for (x in array)`,
   `forEach` or `forEachIndexed` over the same `Array` while the first one runs throws
   `GdxRuntimeException: #iterator() cannot be used nested`. The second walk can be far away: a spawn inside the loop
