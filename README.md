@@ -227,6 +227,9 @@ comprehensive listing of the credits for the artwork used in this game.
 - Wily Flight Arrows (the fly-by, fly-in and swoop telegraphs)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by the old Wily warning sign
+- Wily Ship Missile Launch (the missiles loading into the larger holes, the launch fire, and the up-facing frames)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Edits [kwad_rat](https://www.fiverr.com/kwad_rat)'s missile frames of the Final Boss (Wily)
 - Maverick Robot (Intro Boss) - [Ansimuz](https://ansimuz.itch.io/mega-bot)
 - Inferno Dragon and its fireball
   - Original by [Ansimuz](https://ansimuz.itch.io/mega-bot)

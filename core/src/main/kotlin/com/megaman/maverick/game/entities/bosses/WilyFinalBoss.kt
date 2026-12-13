@@ -132,16 +132,27 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private const val PHASE_1_DAMAGE_SCALAR = 2
 
         private val regions = ObjectMap<String, TextureRegion>()
+
+        /**
+         * Jaw opens (frames 0-4), the 4 missiles load one by one (5-9), push out (10), fire and embers (11-12), the
+         * empty holes hold (13), the jaw closes (14-17). The real missiles spawn as frame 11 starts, at
+         * [Phase1ConstVals.MISSILE_SPAWN_TIME]; the second bar replays frames 5-12 for its second salvo.
+         */
+        private fun missileAnimDef() = AnimationDef(
+            rows = 3,
+            cols = 6,
+            durations = gdxFilledArrayOf(18, 0.05f).also {
+                it[13] = 0.75f
+                for (i in 14 until 18) it[i] = 0.1f
+            },
+            loop = false
+        )
         private val animDefs = orderedMapOf(
             "phase_1/fly_by" pairTo AnimationDef(),
             "phase_1/hover" pairTo AnimationDef(),
             "phase_1/open_hatch" pairTo AnimationDef(),
-            "phase_1/shoot_missiles" pairTo AnimationDef(
-                rows = 3,
-                cols = 3,
-                durations = gdxFilledArrayOf(9, 0.1f).also { it[4] = 1f },
-                loop = false
-            ),
+            "phase_1/shoot_missiles" pairTo missileAnimDef(),
+            "phase_1/shoot_missiles_up" pairTo missileAnimDef(),
             "phase_1/swoop" pairTo AnimationDef(
                 rows = 5,
                 cols = 2,
@@ -248,6 +259,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
     private val room = GameRectangle()
     private val spawnCenter = Vector2()
+
+    private lateinit var shipAnimator: Animator
 
     private var cachedSpawnProps: Properties? = null
 
@@ -878,6 +891,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
                                     WilyPhase1State.ROAR -> "open_mouth"
 
+                                    WilyPhase1State.SHOOT_MISSILES ->
+                                        if (phase1Handler.currentFlyInRow == 0) "shoot_missiles_up" else "shoot_missiles"
+
                                     WilyPhase1State.PELLET_BARRAGE ->
                                         if (phase1Handler.barrageFiring()) "open_mouth" else "hover"
 
@@ -950,6 +966,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     AnimationUtils.loadAnimationDefs(animDefs, animations, regions)
                 }
                 .build()
+                .also { shipAnimator = it }
         )
         .key(WILY_DEATH_PLANE_LAZOR_RESIDUAL)
         .animator(Animator(Animation(regions[WILY_DEATH_PLANE_LAZOR_RESIDUAL], 2, 1, 0.1f, true)))
@@ -1037,8 +1054,15 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val FLY_BY_STATE_DUR = 0.5f
         const val FLY_OUT_STATE_DUR = 0.1f
         /** The second bar fires a second salvo at [SECOND_MISSILE_SALVO_TIME], so its state lasts a bit longer. */
-        val SHOOT_MISSILES_STATE_DURS = floatArrayOf(2f, 1.5f, 1.8f, 1.6f)
-        const val SECOND_MISSILE_SALVO_TIME = 0.85f
+        val SHOOT_MISSILES_STATE_DURS = floatArrayOf(2f, 1.5f, 2.2f, 2f)
+        /** Start of frame 11 of the missile animation: the drawn missiles have just pushed out of the holes. */
+        const val MISSILE_SPAWN_TIME = 0.55f
+        /** End of the fire frames: the second bar sets the missile animation back to [MISSILE_LOAD_TIME] here. */
+        const val MISSILE_REPLAY_TIME = 0.65f
+        /** Start of frame 5 of the missile animation, the first loading frame. */
+        const val MISSILE_LOAD_TIME = 0.25f
+        /** The replayed frame 11: [MISSILE_REPLAY_TIME] + [MISSILE_SPAWN_TIME] - [MISSILE_LOAD_TIME]. */
+        const val SECOND_MISSILE_SALVO_TIME = 0.95f
 
         /** The roar that opens the second bar lasts as long as its sound. */
         const val ROAR_DUR = 1.25f
@@ -1125,6 +1149,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val MEGA_BOMB_RUN_GAP = 0.35f
 
         val MISSILE_ANGLES = gdxArrayOf(225f, 180f, 180f, 135f)
+        /**
+         * The hole centers of the missile frames, in tiles from the body center; the same with the missiles up or
+         * down. The frame draws each missile pushed out at its hole, so a change here needs new art.
+         */
+        val MISSILE_SPAWN_OFFSETS_X = floatArrayOf(-36f / 32f, -12f / 32f, 12f / 32f, 36f / 32f)
+        const val MISSILE_SPAWN_OFFSET_Y = -66f / 32f
         const val TIME_BEFORE_FIRST_RECALC = 0.75f
 
         const val FLY_IN_ALT_ROW_CHANCE = 0.67f
@@ -1268,8 +1298,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             WilyPhase1State.FLY_OUT pairTo Timer(Phase1ConstVals.FLY_OUT_STATE_DUR),
             WilyPhase1State.ROAR pairTo Timer(Phase1ConstVals.ROAR_DUR),
             WilyPhase1State.SHOOT_MISSILES pairTo Timer(Phase1ConstVals.SHOOT_MISSILES_STATE_DURS[0])
-                .addRunnable(TimeMarkedRunnable(0.45f) {
+                .addRunnable(TimeMarkedRunnable(Phase1ConstVals.MISSILE_SPAWN_TIME) {
                     shootMissiles(currentFlyInRow == 0)
+                })
+                .addRunnable(TimeMarkedRunnable(Phase1ConstVals.MISSILE_REPLAY_TIME) {
+                    if (secondBar) replayMissileLoad()
                 })
                 .addRunnable(TimeMarkedRunnable(Phase1ConstVals.SECOND_MISSILE_SALVO_TIME) {
                     if (secondBar) shootMissiles(currentFlyInRow == 0)
@@ -2330,18 +2363,21 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             requestToPlaySound(SoundAsset.SOLAR_BLAZE_SOUND, false)
         }
 
+        /** Sets the missile animation (and its frozen copy) back to the first loading frame for the second salvo. */
+        private fun replayMissileLoad() {
+            val key = if (currentFlyInRow == 0) "phase_1/shoot_missiles_up" else "phase_1/shoot_missiles"
+            shipAnimator.animations[key]?.setCurrentTime(Phase1ConstVals.MISSILE_LOAD_TIME)
+            shipAnimator.animations["${key}_frozen"]?.setCurrentTime(Phase1ConstVals.MISSILE_LOAD_TIME)
+        }
+
         fun shootMissiles(up: Boolean) {
             for (i in 0 until Phase1ConstVals.MISSILE_ANGLES.size) {
                 val bodyCenter = body.getCenter()
 
-                val offsetY = (if (up) -1.5f else -2f) * ConstVals.PPM + shipMotion.offsetY
-                val position = when (i) {
-                    0 -> bodyCenter.add(-1f * ConstVals.PPM, offsetY)
-                    1 -> bodyCenter.add(-0.5f * ConstVals.PPM, offsetY)
-                    2 -> bodyCenter.add(0.5f * ConstVals.PPM, offsetY)
-                    3 -> bodyCenter.add(1f * ConstVals.PPM, offsetY)
-                    else -> throw IllegalStateException("Index not supported: $i")
-                }
+                val position = bodyCenter.add(
+                    Phase1ConstVals.MISSILE_SPAWN_OFFSETS_X[i] * ConstVals.PPM,
+                    Phase1ConstVals.MISSILE_SPAWN_OFFSET_Y * ConstVals.PPM + shipMotion.offsetY
+                )
 
                 var angle = Phase1ConstVals.MISSILE_ANGLES[if (up) 3 - i else i].toInt()
                 if (up) angle = (angle + 180) % 360

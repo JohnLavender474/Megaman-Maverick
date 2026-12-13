@@ -40,7 +40,7 @@ private const val TILT = "phase_1/tilt"
 private const val HOVER = "phase_1/hover"
 private const val LONG_FLY_IN_TILES = 24f
 private val RETRO_LEAD_TICKS = Math.round(WilyFinalBoss.Phase1ConstVals.FLY_IN_RETRO_LEAD / STEP)
-private val FRONT_KEYS = setOf(HOVER, "phase_1/shoot_missiles")
+private val FRONT_KEYS = setOf(HOVER, "phase_1/shoot_missiles", "phase_1/shoot_missiles_up")
 
 /** Moves each fly-in start [LONG_FLY_IN_TILES] beside its target: column 0 (fly_in_start_1 and _4) from the left. */
 private fun longFlyIns(props: Properties) {
