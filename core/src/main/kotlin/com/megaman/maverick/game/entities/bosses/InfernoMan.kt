@@ -130,6 +130,7 @@ class InfernoMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         private const val FROZEN_DUR = 0.75f
 
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = InfernoManState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class InfernoManState { INIT, STAND, JUMP, WALLSLIDE, FLAMEHEAD }
@@ -479,7 +480,7 @@ class InfernoMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                         else -> ""
                     }
 
-                    else -> currentState.name.lowercase()
+                    else -> STATE_KEYS[currentState.ordinal]
                 }
             }
         }

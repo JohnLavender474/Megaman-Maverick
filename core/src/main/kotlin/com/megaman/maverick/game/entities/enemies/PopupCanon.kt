@@ -72,6 +72,7 @@ class PopupCanon(services: MegaServices) : AbstractEnemy(services, size = Size.M
         private const val DEFAULT_BALL_GRAVITY_SCALAR = 1f
 
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = PopupCanonState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class PopupCanonState { REST, RISE, SHOOT, FALL }
@@ -261,7 +262,7 @@ class PopupCanon(services: MegaServices) : AbstractEnemy(services, size = Size.M
     }
 
     private fun defineAnimationsComponent(): AnimationsComponent {
-        val keySupplier: (String?) -> String? = { loop.getCurrent().name.lowercase() }
+        val keySupplier: (String?) -> String? = { STATE_KEYS[loop.getCurrent().ordinal] }
         val animations = objectMapOf<String, IAnimation>(
             "frozen" pairTo Animation(regions.get("rest")),
             "rest" pairTo Animation(regions.get("rest")),

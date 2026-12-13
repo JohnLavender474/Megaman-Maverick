@@ -81,6 +81,7 @@ class ScooperPete(services: MegaServices) : AbstractEnemy(services), IFreezableE
             "dig" pairTo AnimationDef(2, 2, 0.1f, false)
         )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = ProspectorJoeState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class ProspectorJoeState { IDLE, DIG }
@@ -215,7 +216,7 @@ class ScooperPete(services: MegaServices) : AbstractEnemy(services), IFreezableE
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { if (frozen) "frozen" else currentState.name.lowercase() }
+                .setKeySupplier { if (frozen) "frozen" else STATE_KEYS[currentState.ordinal] }
                 .applyToAnimations { animations ->
                     animDefs.forEach { entry ->
                         val key = entry.key

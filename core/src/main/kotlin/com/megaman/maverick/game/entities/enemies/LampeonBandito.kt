@@ -94,6 +94,7 @@ class LampeonBandito(services: MegaServices) : AbstractEnemy(services), IFreezab
             "stand_shoot" pairTo AnimationDef(2, 2, gdxArrayOf(0.35f, 0.1f, 0.1f, 0.1f), false),
         )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = LampeonBanditoState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class LampeonBanditoState { STAND, STAND_SHOOT, FROZEN }
@@ -234,7 +235,7 @@ class LampeonBandito(services: MegaServices) : AbstractEnemy(services), IFreezab
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { currentState.name.lowercase() }
+                .setKeySupplier { STATE_KEYS[currentState.ordinal] }
                 .applyToAnimations { animations ->
                     AnimationUtils.loadAnimationDefs(animDefs, animations, regions)
                 }

@@ -208,6 +208,7 @@ class GlacierMan(services: MegaServices) : AbstractBoss(services, defeatDur = DE
         )
 
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = GlacierManState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class GlacierManState {
@@ -742,7 +743,7 @@ class GlacierMan(services: MegaServices) : AbstractBoss(services, defeatDur = DE
 
                     GlacierManState.SLED_RAM -> "sled"
                     GlacierManState.PHASE_START -> "fist_flash"
-                    else -> state.name.lowercase()
+                    else -> STATE_KEYS[state.ordinal]
                 }
 
                 when {

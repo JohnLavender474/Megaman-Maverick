@@ -151,6 +151,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             "phase_3/orb_glow" pairTo AnimationDef(2, 1, 0.05f, true),
             "phase_3/frozen" pairTo AnimationDef(),
         )
+
+        private val PHASE_1_STATE_KEYS = WilyPhase1State.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class WilyFinalBossPhase { PHASE_1, PHASE_2, PHASE_3 }
@@ -712,7 +714,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                                     WilyPhase1State.DROP_BOMB ->
                                         if (phase1Handler.dropBombHatchOpen) "open_hatch" else "fly_by"
 
-                                    else -> (state as Enum<*>).name.lowercase()
+                                    else -> PHASE_1_STATE_KEYS[(state as WilyPhase1State).ordinal]
                                 }
                             }
 

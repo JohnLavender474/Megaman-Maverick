@@ -68,6 +68,7 @@ class SnowheadThrower(services: MegaServices) : AbstractEnemy(services, size = S
             SnowheadThrowerState.THROW_HEAD pairTo AnimationDef(1, 5, 0.1f, false)
         )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = SnowheadThrowerState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class SnowheadThrowerState { HEADLESS, SPAWN_HEAD, THROW_HEAD }
@@ -240,10 +241,10 @@ class SnowheadThrower(services: MegaServices) : AbstractEnemy(services, size = S
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { state.name.lowercase() }
+                .setKeySupplier { STATE_KEYS[state.ordinal] }
                 .applyToAnimations { animations ->
                     animDefs.forEach { entry ->
-                        val key = entry.key.name.lowercase()
+                        val key = STATE_KEYS[entry.key.ordinal]
                         val def = entry.value
                         val region = regions[key]
                         try {

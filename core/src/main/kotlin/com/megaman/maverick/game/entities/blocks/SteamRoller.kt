@@ -93,6 +93,7 @@ class SteamRoller(services: MegaServices) : MegaGameEntity(services), IBodyEntit
             "smash" pairTo AnimationDef(3, 1, 0.1f, false)
         )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = SteamRollerState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     enum class SteamRollerState { IDLE, ROLL, SMASH, REVERSE }
@@ -305,7 +306,7 @@ class SteamRoller(services: MegaServices) : MegaGameEntity(services), IBodyEntit
                 .setKeySupplier {
                     when (state) {
                         SteamRollerState.SMASH -> if (!smashTimer.isFinished()) "smash" else "roll"
-                        else -> state.name.lowercase()
+                        else -> STATE_KEYS[state.ordinal]
                     }
                 }
                 .applyToAnimations { animations ->

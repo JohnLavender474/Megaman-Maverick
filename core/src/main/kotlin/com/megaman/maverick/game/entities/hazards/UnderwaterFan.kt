@@ -80,6 +80,7 @@ class UnderwaterFan(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         private const val SPAWN_BUBBLE_MAX_DELAY = 0.5f
 
         private val regions = ObjectMap<String, TextureRegion>()
+        private val COLOR_KEYS = UnderwaterFanColor.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     enum class UnderwaterFanColor { GRAY, GREEN }
@@ -288,9 +289,9 @@ class UnderwaterFan(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { color.name.lowercase() }
+                .setKeySupplier { COLOR_KEYS[color.ordinal] }
                 .applyToAnimations { animations ->
-                    UnderwaterFanColor.entries.map { it.name.lowercase() }.forEach {
+                    COLOR_KEYS.forEach {
                         val animation = Animation(regions[it], 2, 2, 0.05f, true)
                         animations.put(it, animation)
                     }

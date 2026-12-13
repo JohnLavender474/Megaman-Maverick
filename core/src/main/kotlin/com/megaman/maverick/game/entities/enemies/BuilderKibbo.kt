@@ -76,6 +76,7 @@ class BuilderKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedE
             "throw" pairTo AnimationDef(3, 1, 0.1f, false)
         )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = BuilderKibboState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class BuilderKibboState { STAND, PRE_THROW, THROW }
@@ -208,7 +209,7 @@ class BuilderKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedE
                 .setKeySupplier {
                     when (currentState) {
                         BuilderKibboState.STAND -> if (body.isSensing(BodySense.FEET_ON_GROUND)) "stand" else "jump"
-                        else -> currentState.name.lowercase()
+                        else -> STATE_KEYS[currentState.ordinal]
                     }
                 }
                 .applyToAnimations { animations ->

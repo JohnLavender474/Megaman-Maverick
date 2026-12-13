@@ -78,6 +78,7 @@ class HeliMet(services: MegaServices) : AbstractEnemy(services, size = Size.SMAL
         private const val SIDE_TO_SIDE_DUR = 6f
 
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = HeliMetState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class HeliMetState { SHIELD, POP_UP, FLY }
@@ -312,7 +313,7 @@ class HeliMet(services: MegaServices) : AbstractEnemy(services, size = Size.SMAL
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { state.name.lowercase() }
+                .setKeySupplier { STATE_KEYS[state.ordinal] }
                 .addAnimations(
                     "fly" pairTo Animation(regions["fly"], 1, 2, 0.1f, true),
                     "shield" pairTo Animation(regions["shield"], 2, 2, 0.1f, true),
