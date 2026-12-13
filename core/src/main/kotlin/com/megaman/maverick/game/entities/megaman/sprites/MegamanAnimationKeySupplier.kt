@@ -1,5 +1,7 @@
 package com.megaman.maverick.game.entities.megaman.sprites
 
+import com.badlogic.gdx.utils.ObjectMap
+import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.components.require
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.entities.input
@@ -30,6 +32,22 @@ import com.megaman.maverick.game.entities.megaman.weapons.currentLook
 
 const val MEGAMAN_ANIM_KEY_SUPPLIER_TAG = "MEGA_MAN_ANIM_KEY_SUPPLIER"
 
+internal class SuffixedAnimationKeys(private val suffix: String) {
+
+    private val keys = ObjectMap<String, String>()
+
+    fun keyFor(baseKey: String): String = keys.get(baseKey) ?: (baseKey + suffix).also { keys.put(baseKey, it) }
+}
+
+private val SHOOT_KEYS = SuffixedAnimationKeys("_shoot")
+private val CHARGE_FULL_KEYS = SuffixedAnimationKeys("_charge_full")
+private val CHARGE_HALF_KEYS = SuffixedAnimationKeys("_charge_half")
+
+private val PIPE_PORTAL_ENTERING_KEYS =
+    Direction.entries.map { "pipe_portal_entering_${it.name.lowercase()}" }.toTypedArray()
+private val PIPE_PORTAL_EXITING_KEYS =
+    Direction.entries.map { "pipe_portal_exiting_${it.name.lowercase()}" }.toTypedArray()
+
 fun Megaman.getAnimationKey(priorAnimKey: String?) = when {
     roomTransitionPaused -> null
 
@@ -56,15 +74,15 @@ fun Megaman.getAnimationKey(priorAnimKey: String?) = when {
     teleporting && teleporter is PipePortal -> {
         val pipePortal = teleporter as PipePortal
 
-        val action = when {
-            pipePortal.isEntering(this) -> "entering"
-            pipePortal.isExiting(this) -> "exiting"
-            else -> "entering"
+        val keys = when {
+            pipePortal.isEntering(this) -> PIPE_PORTAL_ENTERING_KEYS
+            pipePortal.isExiting(this) -> PIPE_PORTAL_EXITING_KEYS
+            else -> PIPE_PORTAL_ENTERING_KEYS
         }
 
         val direction = pipePortal.direction.getOpposite()
 
-        "pipe_portal_${action}_${direction.name.lowercase()}"
+        keys[direction.ordinal]
     }
 
     isBehaviorActive(BehaviorType.JETPACKING) -> amendKey("jetpack")
@@ -116,7 +134,7 @@ private fun Megaman.braceKey() = when {
 fun Megaman.amendKey(baseKey: String) = when {
     shooting || holdingAxe -> currentLook.shootKey?.invoke(this, baseKey)
         ?: if (baseKey == "jump" && isProperty("${ConstKeys.SHOOT}_${ConstKeys.DOWN}", true)) "jump_shoot_down"
-        else "${baseKey}_shoot"
+        else SHOOT_KEYS.keyFor(baseKey)
 
     baseKey == "jump" &&
         input.isPressed(MegaControllerButton.DOWN) &&
@@ -125,8 +143,8 @@ fun Megaman.amendKey(baseKey: String) = when {
         else if (halfCharged) "jump_down_charge_half"
         else "jump_down"
     }
-    fullyCharged -> "${baseKey}_charge_full"
-    halfCharged -> "${baseKey}_charge_half"
+    fullyCharged -> CHARGE_FULL_KEYS.keyFor(baseKey)
+    halfCharged -> CHARGE_HALF_KEYS.keyFor(baseKey)
     else -> baseKey
 }
 
