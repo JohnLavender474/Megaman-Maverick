@@ -372,6 +372,7 @@ internal class WilyFinalBossRig(
             "wily_upper_target", "wily_lower_target", "low_sway_target_y", "swoop_explosion_bounds"
         )
         keys.forEachIndexed { i, key -> props.put(key, RectangleMapObject((1f + i % 14) * T, (2f + i % 10) * T, T, T)) }
+        props.put("lazor_ground_1", RectangleMapObject(0f, 0f, 16f * T, T))
         editSpawnProps(props)
         return props
     }
