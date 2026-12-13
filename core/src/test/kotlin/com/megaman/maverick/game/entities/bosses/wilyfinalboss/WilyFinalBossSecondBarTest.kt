@@ -31,7 +31,6 @@ private const val RELEASE_EVERY = 60
 
 private const val FIRST_BAR_SECONDS = 120f
 private const val SECOND_BAR_SECONDS = 240f
-private const val BARRAGE_RUN_SECONDS = 120f
 
 private const val HOVER = "HOVER"
 private const val ROAR = "ROAR"
@@ -79,15 +78,9 @@ private fun animTime(rig: WilyFinalBossRig): ShipAnimSample {
 
 /**
  * Spawns Wily in [hardMode] and runs phase 1 for [seconds]. With [secondBar], 15 bullets first roll the boss over
- * into the second health bar, before the first swoop. With [noRolledLazorsOrMissiles], the lasers' and the missiles'
- * attack chances are held at 0 (combos still lead to them), so a hover reaches the barrage roll more often.
+ * into the second health bar, before the first swoop.
  */
-private fun runPhase1(
-    hardMode: Boolean,
-    secondBar: Boolean,
-    seconds: Float,
-    noRolledLazorsOrMissiles: Boolean = false
-): Phase1Run {
+private fun runPhase1(hardMode: Boolean, secondBar: Boolean, seconds: Float): Phase1Run {
     val rig = WilyFinalBossRig(hardMode = hardMode)
     try {
         rig.landPlayers()
@@ -100,10 +93,6 @@ private fun runPhase1(
         var freezableInRoar = true
         var elapsed = 0f
         while (elapsed < seconds) {
-            if (noRolledLazorsOrMissiles) {
-                rig.setAttackChance(stateName = FIRE_LAZORS, chance = 0f)
-                rig.setAttackChance(stateName = SHOOT_MISSILES, chance = 0f)
-            }
             rig.tick()
             elapsed += STEP
             // The game reclaims the scratch pools each frame; without it a long run fills the heap.
@@ -228,15 +217,6 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
 
         describe("the second bar in ${mode(hardMode)} mode") {
             val run by lazy { runPhase1(hardMode = hardMode, secondBar = true, seconds = SECOND_BAR_SECONDS) }
-            // With the attacks rolled as in the game the barrage is rare: lasers and missiles roll first.
-            val barrageRun by lazy {
-                runPhase1(
-                    hardMode = hardMode,
-                    secondBar = true,
-                    seconds = BARRAGE_RUN_SECONDS,
-                    noRolledLazorsOrMissiles = true
-                )
-            }
 
             it("ends its first hover in the roar, once, which lasts the roar time and goes back to hover") {
                 val firstHoverEnd = run.changes.first { it.from == HOVER }
@@ -288,14 +268,26 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
                 val volleys = if (hardMode) Phase1ConstVals.BARRAGE_VOLLEYS_HARD else Phase1ConstVals.BARRAGE_VOLLEYS
                 val def = if (hardMode) Phase1ConstVals.BARRAGE_VOLLEY_DEF_HARD else Phase1ConstVals.BARRAGE_VOLLEY_DEF
                 val gapTicks = (def.delay / STEP).toInt()
-                val barrages = barrageRun.windows(PELLET_BARRAGE).filter { it.second != null }
-                withClue("the run has barrages") { barrages.size shouldBeGreaterThan 0 }
+                val barrages = run.windows(PELLET_BARRAGE).filter { it.second != null }
+                // A hover may roll the barrage in the second bar, with no combo pending, on an odd hover in the low row.
+                var comboAtHover: String? = null
+                var eligibleHovers = 0
+                run.changes.forEach { change ->
+                    val index = change.hoverPatternIndex - 1
+                    if (change.from == HOVER && change.secondBar && comboAtHover == null && index % 2 == 1 &&
+                        change.currentFlyInRow == 1
+                    ) eligibleHovers++
+                    if (change.to == HOVER) comboAtHover = change.comboAttack
+                }
+                withClue("the run has barrages; hovers that may roll one: $eligibleHovers") {
+                    barrages.size shouldBeGreaterThan 0
+                }
                 barrages.forEach { (start, end) ->
                     withClue("barrage at tick ${start.tick}") {
                         start.from shouldBe HOVER
                         start.currentFlyInRow shouldBe 1
                         end!!.to shouldBe FLY_OUT
-                        val volleyTicks = barrageRun.pellets
+                        val volleyTicks = run.pellets
                             .filter { it.tick > start.tick && it.tick <= end.tick }
                             .groupBy { it.tick }
                         volleyTicks.size shouldBe volleys
