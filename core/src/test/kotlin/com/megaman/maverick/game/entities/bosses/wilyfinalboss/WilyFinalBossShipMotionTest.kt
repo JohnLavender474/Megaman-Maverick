@@ -2,6 +2,7 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.math.Vector2
 import com.megaman.maverick.game.ConstVals
+import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals
 import com.megaman.maverick.game.entities.hazards.WilyDeathPlaneLazor
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -20,7 +21,6 @@ private const val HOVER_KEY = "phase_1/hover"
 private const val TILT_KEY = "phase_1/tilt"
 private const val OPEN_MOUTH_KEY = "phase_1/open_mouth"
 private val SWING_KEYS = setOf(HOVER_KEY, OPEN_MOUTH_KEY)
-private const val PELLET_RECOIL = 1 * NES_PX
 
 private fun Float.isWholeNesPx() = abs(this / NES_PX - Math.round(this / NES_PX)) < 0.001f
 
@@ -78,7 +78,8 @@ class WilyFinalBossShipMotionTest : DescribeSpec({
     }
 
     describe("lazor attack") {
-        it("spawns each pellet at the drawn mouth, then recoils the drawn ship up by 1 NES px") {
+        // The ship has no recoil since play-test round 4 (owner): a volley does not move the drawn ship.
+        it("spawns each pellet at the drawn mouth, and the drawn ship keeps its bob at each volley") {
             spawnAndLand()
             withClue("the first lazor attack starts") { rig.untilLazorsOn() shouldBe true }
             val reads = mutableListOf<TickRead>()
@@ -96,21 +97,25 @@ class WilyFinalBossShipMotionTest : DescribeSpec({
             }
             volleyTicks.forEach { tick ->
                 val at = byTick[tick]!!
-                val next = byTick[tick + 1] ?: return@forEach
-                withClue("recoil after the volley at tick $tick") {
-                    next.drawnOffsetY - at.drawnOffsetY shouldBe (PELLET_RECOIL plusOrMinus PX_TOLERANCE)
+                withClue("no recoil at the volley at tick $tick") {
+                    at.drawnOffsetY.isWholeNesPx() shouldBe true
+                    abs(at.drawnOffsetY) shouldBeLessThanOrEqual BOB_MAX + PX_TOLERANCE
                 }
             }
         }
 
-        it("keeps the beam tops on the drawn ship during a recoil") {
+        it("keeps the beam tops on the drawn ship while it bobs") {
             spawnAndLand()
             withClue("the first lazor attack starts") { rig.untilLazorsOn() shouldBe true }
-            withClue("a volley fires") { rig.ticksUntil(5f) { rig.pelletSpawns.size > 0 } shouldBe true }
-            val read = tickAndRead()
-            withClue("the drawn ship is up by the recoil") {
-                read.drawnOffsetY shouldBe (PELLET_RECOIL plusOrMinus PX_TOLERANCE)
+            withClue("the drawn ship is off its rest place") {
+                rig.ticksUntil(5f) { rig.drawnShipOffsetY() != 0f } shouldBe true
             }
+            val read = TickRead(
+                tick = rig.tickIndex - 1,
+                drawnOffsetY = rig.drawnShipOffsetY(),
+                bodyCenter = rig.boss.body.getCenter(Vector2()),
+                animKey = rig.animKey
+            )
             val lazors = rig.spawned.filterIsInstance<WilyDeathPlaneLazor>().filter { it.existenceState.liveNow }
             lazors.size shouldBe 2
             lazors.forEach { lazor ->
@@ -137,12 +142,12 @@ class WilyFinalBossShipMotionTest : DescribeSpec({
     }
 
     describe("missiles") {
-        it("spawn at the drawn missile holes while the ship bobs, and kick the ship away from the shot") {
+        it("spawn at the drawn missile holes while the ship bobs, up or down alike") {
             spawnAndLand()
             val reads = mutableMapOf<Int, TickRead>()
             fun offRestVolley() = rig.missileSpawns.any { spawn ->
                 val read = reads[spawn.tick]
-                read != null && read.drawnOffsetY != 0f && reads.containsKey(spawn.tick + 1)
+                read != null && read.drawnOffsetY != 0f
             }
 
             var elapsed = 0f
@@ -156,13 +161,8 @@ class WilyFinalBossShipMotionTest : DescribeSpec({
             rig.missileSpawns.forEach { spawn ->
                 val read = reads[spawn.tick]!!
                 val holeY = spawn.position.y - read.drawnOffsetY - read.bodyCenter.y
-                val firedDown = abs(holeY + 2f * ConstVals.PPM) < PX_TOLERANCE
-                val firedUp = abs(holeY + 1.5f * ConstVals.PPM) < PX_TOLERANCE
-                withClue("missile at tick ${spawn.tick}, hole y $holeY") { (firedDown || firedUp) shouldBe true }
-                val next = reads[spawn.tick + 1] ?: return@forEach
-                val kick = next.drawnOffsetY - read.drawnOffsetY
-                withClue("kick $kick after the missile at tick ${spawn.tick}") {
-                    (if (firedUp) kick < 0f else kick > 0f) shouldBe true
+                withClue("missile at tick ${spawn.tick}, hole y $holeY") {
+                    holeY shouldBe (Phase1ConstVals.MISSILE_SPAWN_OFFSET_Y * ConstVals.PPM plusOrMinus PX_TOLERANCE)
                 }
             }
         }
