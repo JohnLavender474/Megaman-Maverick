@@ -104,6 +104,7 @@ decorations.PunkCityLampPost: PunkCityLampPost
 decorations.RainDrop: RainDrop
 decorations.RainFall: RainFall
 decorations.ReactorMonkeyDebris: ReactorMonkeyDebris
+decorations.RiftBackdrop: RiftBackdrop
 decorations.SandstormDecor: SandstormDecor
 decorations.SandTrickle: SandTrickle
 decorations.SlashDissipation: SlashDissipation

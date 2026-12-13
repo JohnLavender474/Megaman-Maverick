@@ -1,67 +1,88 @@
 Sandstorm.png
-size: 1800, 1032
+size: 1544, 1516
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
+Debris/CalmClumpA
+  rotate: false
+  xy: 241, 1
+  size: 64, 16
+  orig: 64, 16
+  offset: 0, 0
+  index: -1
+Debris/CalmClumpB
+  rotate: false
+  xy: 307, 1
+  size: 64, 16
+  orig: 64, 16
+  offset: 0, 0
+  index: -1
+Debris/CalmClumpSmall
+  rotate: false
+  xy: 107, 1
+  size: 32, 8
+  orig: 32, 8
+  offset: 0, 0
+  index: -1
 Debris/Chips
   rotate: false
-  xy: 9, 1
+  xy: 141, 1
   size: 32, 8
   orig: 32, 8
   offset: 0, 0
   index: -1
 Debris/DustPuff
   rotate: false
-  xy: 109, 1
+  xy: 373, 1
   size: 64, 16
   orig: 64, 16
   offset: 0, 0
   index: -1
 Debris/Tumbleweed
   rotate: false
-  xy: 391, 19
+  xy: 911, 19
   size: 48, 24
   orig: 48, 24
   offset: 0, 0
   index: -1
 Decor/drift_1x1
   rotate: false
-  xy: 441, 19
+  xy: 961, 19
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Decor/drift_2x1_a
   rotate: false
-  xy: 475, 19
+  xy: 995, 19
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Decor/drift_2x1_b
   rotate: false
-  xy: 509, 19
+  xy: 1029, 19
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Decor/drift_2x2_a
   rotate: false
-  xy: 543, 19
+  xy: 1063, 19
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Decor/drift_2x2_c
   rotate: false
-  xy: 577, 19
+  xy: 1097, 19
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
   index: -1
 Decor/drift_2x2_d
   rotate: false
-  xy: 611, 19
+  xy: 1131, 19
   size: 32, 32
   orig: 32, 32
   offset: 0, 0
@@ -73,198 +94,226 @@ Decor/grain
   orig: 6, 2
   offset: 0, 0
   index: -1
+Decor/grain_cluster
+  rotate: false
+  xy: 9, 1
+  size: 96, 6
+  orig: 96, 6
+  offset: 0, 0
+  index: -1
 Decor/lee_bloom
   rotate: false
-  xy: 645, 19
+  xy: 1165, 19
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 Decor/lee_bud
   rotate: false
-  xy: 743, 19
+  xy: 1263, 19
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 Decor/lee_end
   rotate: false
-  xy: 841, 19
+  xy: 1361, 19
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 Decor/lee_face
   rotate: false
-  xy: 939, 19
+  xy: 1, 53
   size: 96, 32
   orig: 96, 32
   offset: 0, 0
   index: -1
 SandTornado/collapse_base_back
   rotate: false
-  xy: 175, 1
+  xy: 439, 1
   size: 96, 16
   orig: 96, 16
   offset: 0, 0
   index: -1
 SandTornado/collapse_base_front
   rotate: false
-  xy: 273, 1
+  xy: 537, 1
   size: 96, 16
   orig: 96, 16
   offset: 0, 0
   index: -1
 SandTornado/collapse_mid_back
   rotate: false
-  xy: 371, 1
+  xy: 635, 1
   size: 96, 16
   orig: 96, 16
   offset: 0, 0
   index: -1
 SandTornado/collapse_mid_front
   rotate: false
-  xy: 469, 1
+  xy: 733, 1
   size: 96, 16
   orig: 96, 16
   offset: 0, 0
   index: -1
 SandTornado/collapse_top_back
   rotate: false
-  xy: 567, 1
+  xy: 831, 1
   size: 96, 16
   orig: 96, 16
   offset: 0, 0
   index: -1
 SandTornado/collapse_top_front
   rotate: false
-  xy: 665, 1
+  xy: 929, 1
   size: 96, 16
   orig: 96, 16
   offset: 0, 0
   index: -1
 SandTornado/forming_back
   rotate: false
-  xy: 763, 1
+  xy: 1027, 1
   size: 192, 16
   orig: 192, 16
   offset: 0, 0
   index: -1
 SandTornado/forming_front
   rotate: false
-  xy: 957, 1
+  xy: 1221, 1
   size: 192, 16
   orig: 192, 16
   offset: 0, 0
   index: -1
 SandTornado/loop_base_back
   rotate: false
-  xy: 1151, 1
+  xy: 1415, 1
   size: 128, 16
   orig: 128, 16
   offset: 0, 0
   index: -1
 SandTornado/loop_base_front
   rotate: false
-  xy: 1281, 1
+  xy: 1, 19
   size: 128, 16
   orig: 128, 16
   offset: 0, 0
   index: -1
 SandTornado/loop_mid_alt_back
   rotate: false
-  xy: 1411, 1
+  xy: 131, 19
   size: 128, 16
   orig: 128, 16
   offset: 0, 0
   index: -1
 SandTornado/loop_mid_alt_front
   rotate: false
-  xy: 1541, 1
+  xy: 261, 19
   size: 128, 16
   orig: 128, 16
   offset: 0, 0
   index: -1
 SandTornado/loop_mid_back
   rotate: false
-  xy: 1671, 1
+  xy: 391, 19
   size: 128, 16
   orig: 128, 16
   offset: 0, 0
   index: -1
 SandTornado/loop_mid_front
   rotate: false
-  xy: 1, 19
+  xy: 521, 19
   size: 128, 16
   orig: 128, 16
   offset: 0, 0
   index: -1
 SandTornado/loop_top_back
   rotate: false
-  xy: 131, 19
+  xy: 651, 19
   size: 128, 16
   orig: 128, 16
   offset: 0, 0
   index: -1
 SandTornado/loop_top_front
   rotate: false
-  xy: 261, 19
+  xy: 781, 19
   size: 128, 16
   orig: 128, 16
   offset: 0, 0
   index: -1
+Sky/RiftHazeA
+  rotate: false
+  xy: 99, 53
+  size: 384, 32
+  orig: 384, 32
+  offset: 0, 0
+  index: -1
+Sky/RiftHazeB
+  rotate: false
+  xy: 485, 53
+  size: 256, 32
+  orig: 256, 32
+  offset: 0, 0
+  index: -1
+Sky/SunSkyCalmHaze
+  rotate: false
+  xy: 517, 167
+  size: 1024, 448
+  orig: 1024, 448
+  offset: 0, 0
+  index: -1
 Sky/SunSkyStorm1
   rotate: false
-  xy: 775, 133
+  xy: 1, 617
   size: 1024, 448
   orig: 1024, 448
   offset: 0, 0
   index: -1
 Sky/SunSkyStorm2
   rotate: false
-  xy: 1, 583
+  xy: 1, 1067
   size: 1024, 448
   orig: 1024, 448
   offset: 0, 0
   index: -1
 Storm/Far
   rotate: false
-  xy: 1037, 19
+  xy: 743, 53
   size: 256, 112
   orig: 256, 112
   offset: 0, 0
   index: -1
 Storm/Grit
   rotate: false
-  xy: 1295, 19
+  xy: 1001, 53
   size: 256, 112
   orig: 256, 112
   offset: 0, 0
   index: -1
 Storm/Gust
   rotate: false
-  xy: 1, 133
+  xy: 1259, 53
   size: 256, 112
   orig: 256, 112
   offset: 0, 0
   index: -1
 Storm/Mid
   rotate: false
-  xy: 259, 133
+  xy: 1, 167
   size: 256, 112
   orig: 256, 112
   offset: 0, 0
   index: -1
 Storm/Near
   rotate: false
-  xy: 517, 133
+  xy: 259, 167
   size: 256, 112
   orig: 256, 112
   offset: 0, 0
   index: -1
 Storm/SandSheet
   rotate: false
-  xy: 43, 1
+  xy: 175, 1
   size: 64, 8
   orig: 64, 8
   offset: 0, 0

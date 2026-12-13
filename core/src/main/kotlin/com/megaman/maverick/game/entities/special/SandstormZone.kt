@@ -83,6 +83,9 @@ import kotlin.math.min
  * in, and an awake storm would push the body that waits on the ground (also a storm whose `phase` offset starts in a
  * gust).
  *
+ * In its storm area ([inStormArea]) it always draws the calm dust ([SandstormCalmDust]) over the whole view, also while
+ * dormant and also where a room reaches past its bounds; the push stays inside its bounds.
+ *
  * A room object can set `storm_gust` (float, seconds) to override the gust length in that room. The zone reads it at
  * the start of each storm (the telegraph), so a storm that blows through a transition keeps the length it started
  * with.
@@ -118,6 +121,10 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         private const val CHIPS_REGION = "Debris/Chips"
         private const val TUMBLEWEED_REGION = "Debris/Tumbleweed"
         private const val PUFF_REGION = "Debris/DustPuff"
+        val CALM_DUST_PRIORITY = DrawingPriority(
+            section = DrawingSection.BACKGROUND,
+            value = -13
+        )
         val VEIL_PRIORITY = DrawingPriority(DrawingSection.BACKGROUND, -10)
         val BACK_STRIPS_PRIORITY = DrawingPriority(DrawingSection.PLAYGROUND, -21)
         val SHINE_PRIORITY = DrawingPriority(DrawingSection.PLAYGROUND, -20)
@@ -149,7 +156,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         }
     }
 
-    private enum class StormLayer { VEIL, BACK_STRIPS, SHINE, FRONT_STRIPS, FRONT, DEBRIS }
+    private enum class StormLayer { CALM_DUST, VEIL, BACK_STRIPS, SHINE, FRONT_STRIPS, FRONT, DEBRIS }
 
     private inner class StormLayerSprite(priority: DrawingPriority, private val layer: StormLayer) :
         GameSprite(priority, hidden = true) {
@@ -159,6 +166,15 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
             if (hidden) return
             if (layer == StormLayer.DEBRIS) {
                 debris.draw(drawer)
+                return
+            }
+            if (layer == StormLayer.CALM_DUST) {
+                if (!calmDustOn) return
+                services.gameCamera.toGameRectangle(drawView)
+                calmDust.draw(
+                    batch = drawer,
+                    view = drawView
+                )
                 return
             }
 
@@ -173,7 +189,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
                 StormLayer.FRONT -> drawBuffer(drawer, services.stormLayers.front, 0, 0, scaleX, scaleY)
                 StormLayer.BACK_STRIPS -> drawBuffer(drawer, services.stormLayers.backStrips, 0, 0, scaleX, scaleY)
                 StormLayer.FRONT_STRIPS -> drawBuffer(drawer, services.stormLayers.frontStrips, 0, 0, scaleX, scaleY)
-                StormLayer.DEBRIS -> Unit
+                StormLayer.DEBRIS, StormLayer.CALM_DUST -> Unit
             }
         }
 
@@ -218,6 +234,15 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     val stormVisible: Boolean
         get() = lookTime.visible
 
+    /**
+     * True from the begin of a transition into one of the zone's rooms to the end of a transition out of them (a room
+     * set with no transition changes it at once), also while the zone is dormant, so that a change of the sky and the
+     * calm dust falls where the pan shows rock on the side of the other room. Not the push area: a room can reach past
+     * the zone's bounds ([contains]).
+     */
+    var inStormArea = false
+        private set
+
     private var wind = Facing.LEFT
     private var push = 0f
     private val pushAlteration = VelocityAlteration(
@@ -256,6 +281,9 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     private val dustFreeColumns = StormColumns(MAX_DUST_FREE_COLUMNS)
     private val debrisView = GameRectangle()
     private lateinit var debris: SandstormDebris
+    private lateinit var calmDust: SandstormCalmDust
+    private var calmDustOn = false
+    private val calmDustView = GameRectangle()
     private val fillView = GameRectangle()
     private val tailView = GameRectangle()
     private val drawView = GameRectangle()
@@ -264,6 +292,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     private var loopPlaying = false
     private var skipFillThisFrame = false
 
+    private lateinit var calmDustSprite: StormLayerSprite
     private lateinit var veilSprite: StormLayerSprite
     private lateinit var shineSprite: StormLayerSprite
     private lateinit var frontSprite: StormLayerSprite
@@ -280,8 +309,10 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
                 .splitAndFlatten(1, TUMBLEWEED_FRAMES, tumbleweedFrames)
             services.assets.getTextureRegion(atlas, PUFF_REGION).splitAndFlatten(1, PUFF_FRAMES, puffFrames)
         }
+        SandstormCalmDust.loadFrames(services.assets)
         super.init()
         debris = SandstormDebris(services.random, chipFrames, tumbleweedFrames, puffFrames)
+        calmDust = SandstormCalmDust(services.random)
         addComponent(defineBodyComponent())
         addComponent(defineUpdatablesComponent())
         addComponent(defineSpritesComponent())
@@ -330,6 +361,8 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         stormOn = false
         fading = false
         playerReady = false
+        inStormArea = listsCurrentRoom()
+        calmDustOn = false
         clearLook()
 
         services.events.addListener(this)
@@ -352,23 +385,27 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
 
             EventType.PLAYER_READY -> {
                 playerReady = true
+                inStormArea = listsCurrentRoom()
                 val room = services.levelState.currentRoom?.name
                 if (room != null && rooms.contains(room)) wake() else if (stormOn || fading) goDormant()
             }
 
             EventType.BEGIN_ROOM_TRANS -> {
                 val newRoom = event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)?.name
+                if (newRoom != null && rooms.contains(newRoom)) inStormArea = true
                 if (stormOn && (newRoom == null || !rooms.contains(newRoom))) fadeOut()
             }
 
             EventType.SET_TO_ROOM_NO_TRANS -> {
                 val newRoom = event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)?.name
                 val inRooms = newRoom != null && rooms.contains(newRoom)
+                inStormArea = inRooms
                 if (inRooms && !stormOn && playerReady) wake() else if (!inRooms && (stormOn || fading)) goDormant()
             }
 
             EventType.END_ROOM_TRANS -> {
                 val newRoom = event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)?.name
+                inStormArea = newRoom != null && rooms.contains(newRoom)
                 if (!stormOn && playerReady && newRoom != null && rooms.contains(newRoom)) wake()
             }
         }
@@ -438,6 +475,11 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     }
 
     fun contains(point: Vector2) = bounds.contains(point)
+
+    private fun listsCurrentRoom(): Boolean {
+        val room = services.levelState.currentRoom?.name
+        return room != null && rooms.contains(room)
+    }
 
     fun isTailPast(worldX: Float): Boolean {
         if (!inGustTail) return false
@@ -558,7 +600,30 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
             if (fadeTime >= StormLookTime.TAIL_DURATION) goDormant()
         }
         updateLook()
+        updateCalmDust(delta)
     })
+
+    private fun updateCalmDust(delta: Float) {
+        if (!inStormArea) {
+            calmDustOn = false
+            return
+        }
+        services.gameCamera.toGameRectangle(calmDustView)
+        if (calmDustOn) {
+            calmDust.update(
+                delta = delta,
+                viewWidth = calmDustView.getWidth(),
+                viewHeight = calmDustView.getHeight()
+            )
+            return
+        }
+        calmDustOn = true
+        calmDust.start(
+            wind = wind,
+            viewWidth = calmDustView.getWidth(),
+            viewHeight = calmDustView.getHeight()
+        )
+    }
 
     private fun updateDebris(delta: Float) {
         services.gameCamera.toGameRectangle(debrisView)
@@ -571,6 +636,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     }
 
     private fun defineSpritesComponent(): SpritesComponent {
+        calmDustSprite = StormLayerSprite(CALM_DUST_PRIORITY.copy(), StormLayer.CALM_DUST)
         veilSprite = StormLayerSprite(VEIL_PRIORITY.copy(), StormLayer.VEIL)
         backStripsSprite = StormLayerSprite(BACK_STRIPS_PRIORITY.copy(), StormLayer.BACK_STRIPS)
         shineSprite = StormLayerSprite(SHINE_PRIORITY.copy(), StormLayer.SHINE)
@@ -578,7 +644,9 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         debrisSprite = StormLayerSprite(DEBRIS_PRIORITY.copy(), StormLayer.DEBRIS)
         frontSprite = StormLayerSprite(FRONT_PRIORITY.copy(), StormLayer.FRONT)
         debrisSprite.hidden = false
+        calmDustSprite.hidden = false
         return SpritesComponent(
+            StormLayer.CALM_DUST pairTo calmDustSprite,
             StormLayer.VEIL pairTo veilSprite,
             StormLayer.BACK_STRIPS pairTo backStripsSprite,
             StormLayer.SHINE pairTo shineSprite,

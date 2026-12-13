@@ -75,4 +75,16 @@ fun drawDebrisPiece(
     batch.draw(region, left, bottom, half, half, size, size, scaleX, 1f, rotation)
 }
 
+fun drawDebrisRect(
+    batch: Batch,
+    region: TextureRegion,
+    left: Float,
+    bottom: Float,
+    width: Float,
+    height: Float,
+    scaleX: Float
+) {
+    batch.draw(region, snapToGrid(left), snapToGrid(bottom), width / 2f, height / 2f, width, height, scaleX, 1f, 0f)
+}
+
 private fun snapToGrid(value: Float) = floor(value / GRID) * GRID
