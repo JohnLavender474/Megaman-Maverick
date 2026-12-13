@@ -30,9 +30,9 @@ import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
 import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.lights.LightSourceUtils
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.utils.misc.LightSourceUtils
 
 class Lantern(services: MegaServices) : MegaGameEntity(services), ICullableEntity, ISpritesEntity,
     IAnimatedEntity {

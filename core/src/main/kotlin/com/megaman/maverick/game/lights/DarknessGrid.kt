@@ -1,10 +1,11 @@
-package com.megaman.maverick.game.entities.special
+package com.megaman.maverick.game.lights
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.objects.Matrix
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.shapes.MinsAndMaxes
-import com.megaman.maverick.game.entities.special.DarknessGrid.Companion.MIN_ALPHA
+import com.megaman.maverick.game.entities.special.Darkness
+import com.megaman.maverick.game.lights.DarknessGrid.Companion.MIN_ALPHA
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.min

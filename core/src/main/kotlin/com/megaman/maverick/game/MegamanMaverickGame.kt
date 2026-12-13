@@ -104,6 +104,7 @@ import com.megaman.maverick.game.levels.LevelOverride
 import com.megaman.maverick.game.levels.LevelState
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.levels.WeaponRewardListener
+import com.megaman.maverick.game.lights.LightSourceBatch
 import com.megaman.maverick.game.pathfinding.PathDebugShapes
 import com.megaman.maverick.game.pathfinding.PathServices
 import com.megaman.maverick.game.players.MegaPlayers
@@ -149,7 +150,6 @@ import com.megaman.maverick.game.utils.extensions.getSounds
 import com.megaman.maverick.game.utils.extensions.setToDefaultPosition
 import com.megaman.maverick.game.utils.extensions.stopSmoothFollow
 import com.megaman.maverick.game.utils.interfaces.IShapeDebuggable
-import com.megaman.maverick.game.utils.misc.LightSourceBatch
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getEntity
 import com.megaman.maverick.game.world.collisions.MegaCollisionHandler

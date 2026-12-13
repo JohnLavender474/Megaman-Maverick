@@ -62,12 +62,12 @@ import com.megaman.maverick.game.entities.projectiles.PreciousShard.PreciousShar
 import com.megaman.maverick.game.entities.projectiles.PreciousShard.PreciousShardSize
 import com.megaman.maverick.game.entities.special.Darkness
 import com.megaman.maverick.game.entities.state.mapObjectId
+import com.megaman.maverick.game.lights.LightSourceBatch
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.MegaUtilMethods
 import com.megaman.maverick.game.utils.OwnedArray
 import com.megaman.maverick.game.utils.extensions.*
-import com.megaman.maverick.game.utils.misc.LightSourceBatch
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureLabel
 import com.megaman.maverick.game.world.body.FixtureType

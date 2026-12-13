@@ -7,8 +7,8 @@ import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.lights.LightSourceUtils
 import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.utils.misc.LightSourceUtils
 
 class GoldBlock(services: MegaServices) : AnimatedBlock(services) {
 

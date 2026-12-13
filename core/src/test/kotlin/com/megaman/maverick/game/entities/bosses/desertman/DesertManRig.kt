@@ -51,9 +51,9 @@ import com.megaman.maverick.game.entities.state.BossPhase
 import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.PlayPhaseComponent
 import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.lights.LightConsumer
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.testServices
-import com.megaman.maverick.game.utils.misc.LightConsumer
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.setBodySense

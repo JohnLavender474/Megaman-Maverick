@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.special
+package com.megaman.maverick.game.lights
 
 import com.badlogic.gdx.utils.ObjectSet
 import io.kotest.core.spec.style.DescribeSpec

@@ -1,6 +1,7 @@
-package com.megaman.maverick.game.entities.special
+package com.megaman.maverick.game.lights
 
 import com.badlogic.gdx.utils.ObjectSet
+import com.megaman.maverick.game.entities.special.Darkness
 
 /**
  * The rules deciding whether a [Darkness] is currently darkening, split out from the entity's event handling so

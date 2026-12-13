@@ -46,10 +46,14 @@ import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.projectiles.*
 import com.megaman.maverick.game.entities.state.inPlay
 import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.lights.DarknessGrid
+import com.megaman.maverick.game.lights.LightConsumer
+import com.megaman.maverick.game.lights.darkModeOnPlayerReady
+import com.megaman.maverick.game.lights.darkModeOnRoomTransBegin
+import com.megaman.maverick.game.lights.darkModeOnRoomTransEnd
 import com.megaman.maverick.game.players.PlayerLight
 import com.megaman.maverick.game.players.lightOrNull
 import com.megaman.maverick.game.utils.extensions.getRotatedBounds
-import com.megaman.maverick.game.utils.misc.LightConsumer
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 import kotlin.reflect.KClass

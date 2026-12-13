@@ -5,7 +5,7 @@ import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.shapes.GameLine
 import com.megaman.maverick.game.ConstVals
-import com.megaman.maverick.game.utils.misc.LightSourceBatch
+import com.megaman.maverick.game.lights.LightSourceBatch
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 

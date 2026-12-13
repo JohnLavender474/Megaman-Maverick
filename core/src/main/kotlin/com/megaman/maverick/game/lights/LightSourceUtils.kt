@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.utils.misc
+package com.megaman.maverick.game.lights
 
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.common.extensions.toInt
