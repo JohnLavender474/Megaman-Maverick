@@ -85,8 +85,12 @@ class SteamRollerMan(services: MegaServices) : AbstractEnemy(services), IAnimate
         private const val SMASH_ROCKS_MIN_Y_IMPULSE = 2f
         private const val SMASH_ROCKS_MAX_Y_IMPULSE = 6f
 
-        private const val GRAVITY = -22.5f
-        private const val GROUND_GRAV = -1.5f
+        private const val GRAVITY = 22.5f
+        private const val GROUND_GRAV = 1.5f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAV,
+            air = GRAVITY
+        )
 
         private val animDefs = orderedMapOf(
             "idle" pairTo AnimationDef(2, 1, gdxArrayOf(0.4f, 0.1f), true),
@@ -304,10 +308,8 @@ class SteamRollerMan(services: MegaServices) : AbstractEnemy(services), IAnimate
         damageableFixture.drawingColor = Color.PURPLE
         debugShapes.add { damageableFixture }
 
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
-            val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAV else GRAVITY
-            body.physics.gravity.y = gravity * ConstVals.PPM
-
             damageableFixture.offsetFromBodyAttachment.set(
                 1f * ConstVals.PPM * -facing.value,
                 0.35f * ConstVals.PPM

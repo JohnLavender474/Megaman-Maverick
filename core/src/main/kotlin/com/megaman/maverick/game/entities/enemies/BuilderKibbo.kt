@@ -62,8 +62,12 @@ class BuilderKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedE
         private const val HAMMER_IMPULSE_Y = 14f
         private const val HAMMER_MIN_IMPULSE_Y = 1f
 
-        private const val GRAVITY = -22.5f
-        private const val GROUND_GRAV = -1.5f
+        private const val GRAVITY = 22.5f
+        private const val GROUND_GRAV = 1.5f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAV,
+            air = GRAVITY
+        )
 
         private val animDefs = orderedMapOf(
             "stand" pairTo AnimationDef(),
@@ -171,10 +175,8 @@ class BuilderKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedE
         shieldFixture.drawingColor = Color.BLUE
         debugShapes.add { if (shieldFixture.isActive()) shieldFixture else null }
 
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
-            val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAV else GRAVITY
-            body.physics.gravity.y = gravity * ConstVals.PPM
-
             shieldFixture.offsetFromBodyAttachment.x = 0.85f * ConstVals.PPM * facing.value
             shieldFixture.offsetFromBodyAttachment.y = 0.2f * ConstVals.PPM
             shieldFixture.setActive(currentState != BuilderKibboState.THROW)

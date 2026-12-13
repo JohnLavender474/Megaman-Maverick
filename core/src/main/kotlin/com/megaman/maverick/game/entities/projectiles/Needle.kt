@@ -40,12 +40,15 @@ import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
 import com.megaman.maverick.game.entities.decorations.MuzzleFlash
 import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
 import com.megaman.maverick.game.entities.players.PlayerSabreSlash
+import com.megaman.maverick.game.entities.special.SandstormZone
 import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.weather.STORM_SHOT_PUSH_SCALE
+import com.megaman.maverick.game.weather.STORM_PUSH_SPEED
 import com.megaman.maverick.game.world.body.*
 import com.megaman.maverick.game.world.push.PushComponent
 import com.megaman.maverick.game.world.push.PushKind
+import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.math.sign
 import kotlin.reflect.KClass
 
 class Needle(services: MegaServices) : AbstractProjectile(services), IHealthEntity, IDamageableEntity {
@@ -66,10 +69,18 @@ class Needle(services: MegaServices) : AbstractProjectile(services), IHealthEnti
             ReactorShot::class pairTo ConstVals.MAX_HEALTH
         )
         private const val SPRITE_ANGLE_OFFSET = 270f
+        private const val STORM_PUSH_SCALE = 1f
+        private const val WIND_RISE_SPEED = STORM_PUSH_SPEED
+        private const val WIND_ANGLE_SPREAD_DEGREES = 6f
+        private const val WIND_SPIN_STEP_DEGREES = 45f
+        private const val WIND_SPIN_STEP_TIME = 0.025f
+        private const val WIND_FALL_GRAVITY = 15f
         private val regions = ObjectMap<NeedleType, Array<TextureRegion>>()
     }
 
     enum class NeedleType { DEFAULT, ICE }
+
+    private enum class WindFlight { NONE, RISING, FALLING }
 
     override val invincible: Boolean
         get() = !damageTimer.isFinished()
@@ -82,6 +93,12 @@ class Needle(services: MegaServices) : AbstractProjectile(services), IHealthEnti
 
     private val ownerCollisionDelay = Timer(OWNER_COLLISION_DELAY)
     private val drawDirection = NeedleDrawDirection()
+    private lateinit var pushComponent: PushComponent
+    private var windFlight = WindFlight.NONE
+    private var windFallSpeedX = 0f
+    private var windSpinAngle = 0f
+    private var windSpinStepDegrees = 0f
+    private var windSpinTime = 0f
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -100,7 +117,8 @@ class Needle(services: MegaServices) : AbstractProjectile(services), IHealthEnti
         super.init()
         addComponent(defineUpdatablesComponent())
         addComponent(definePointsComponent())
-        addComponent(PushComponent(body, objectMapOf(PushKind.STORM pairTo STORM_SHOT_PUSH_SCALE)))
+        pushComponent = PushComponent(body, objectMapOf(PushKind.STORM pairTo STORM_PUSH_SCALE))
+        addComponent(pushComponent)
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -114,6 +132,7 @@ class Needle(services: MegaServices) : AbstractProjectile(services), IHealthEnti
             spawnProps.getOrDefault("${ConstKeys.BODY}_${ConstKeys.POSITION}", Position.CENTER, Position::class)
         body.positionOnPoint(spawn, bodyPosition)
 
+        body.physics.gravityOn = true
         body.physics.gravity.set(
             when (val gravityProp = spawnProps.get(ConstKeys.GRAVITY)) {
                 is Vector2 -> gravityProp
@@ -138,6 +157,13 @@ class Needle(services: MegaServices) : AbstractProjectile(services), IHealthEnti
         } else NeedleType.DEFAULT
 
         ownerCollisionDelay.reset()
+
+        pushComponent.setScale(PushKind.STORM, STORM_PUSH_SCALE)
+        windFlight = WindFlight.NONE
+        windFallSpeedX = 0f
+        windSpinAngle = 0f
+        windSpinStepDegrees = 0f
+        windSpinTime = 0f
     }
 
     override fun onDestroy() {
@@ -189,9 +215,59 @@ class Needle(services: MegaServices) : AbstractProjectile(services), IHealthEnti
         destroy()
     }
 
+    private fun updateWindFlight(delta: Float) {
+        val pushX = pushComponent.pushVelocityX(PushKind.STORM)
+        when (windFlight) {
+            WindFlight.NONE -> if (isFullStormPush(pushX)) startWindRise(pushX)
+            WindFlight.RISING -> if (pushX != 0f) {
+                windFallSpeedX = pushX
+                spinInWind(delta)
+            } else startWindFall()
+            WindFlight.FALLING -> {}
+        }
+    }
+
+    private fun isFullStormPush(pushX: Float) =
+        pushX != 0f && SandstormZone.isFullPush(body.getBounds(), pushX, STORM_PUSH_SCALE)
+
+    private fun startWindRise(pushX: Float) {
+        windSpinAngle = body.physics.velocity.angleDeg() + SPRITE_ANGLE_OFFSET
+        windSpinStepDegrees = -pushX.sign * WIND_SPIN_STEP_DEGREES
+        windSpinTime = 0f
+        windFallSpeedX = pushX
+        val tiltDegrees = services.random.nextFloat(-WIND_ANGLE_SPREAD_DEGREES, WIND_ANGLE_SPREAD_DEGREES)
+        val tilted = GameObjectPools.fetch(Vector2::class)
+            .set(abs(pushX), WIND_RISE_SPEED * ConstVals.PPM)
+            .rotateDeg(tiltDegrees)
+        pushComponent.setScale(PushKind.STORM, STORM_PUSH_SCALE * tilted.x / abs(pushX))
+        body.physics.gravityOn = false
+        body.physics.velocity.set(0f, tilted.y)
+        windFlight = WindFlight.RISING
+        GameLogger.debug(TAG, "startWindRise(): pushX=$pushX, tiltDegrees=$tiltDegrees")
+    }
+
+    private fun spinInWind(delta: Float) {
+        windSpinTime += delta
+        while (windSpinTime >= WIND_SPIN_STEP_TIME) {
+            windSpinTime -= WIND_SPIN_STEP_TIME
+            windSpinAngle = (windSpinAngle + windSpinStepDegrees + 360f) % 360f
+        }
+    }
+
+    private fun startWindFall() {
+        GameLogger.debug(TAG, "startWindFall(): speedX=$windFallSpeedX")
+        windFlight = WindFlight.FALLING
+        pushComponent.setScale(PushKind.STORM, 0f)
+        val fallGravity = WIND_FALL_GRAVITY * ConstVals.PPM
+        if (body.physics.gravity.len2() < fallGravity * fallGravity) body.physics.gravity.set(0f, -fallGravity)
+        body.physics.gravityOn = true
+        body.physics.velocity.x = windFallSpeedX
+    }
+
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
         damageTimer.update(delta)
         ownerCollisionDelay.update(delta)
+        updateWindFlight(delta)
     })
 
     private fun definePointsComponent(): PointsComponent {
@@ -230,7 +306,10 @@ class Needle(services: MegaServices) : AbstractProjectile(services), IHealthEnti
         sprite.setSize(ConstVals.PPM.toFloat())
         val spritesComponent = SpritesComponent(sprite)
         spritesComponent.putPreProcess { _, _ ->
-            drawDirection.set(body.physics.velocity.angleDeg() + SPRITE_ANGLE_OFFSET)
+            drawDirection.set(
+                if (windFlight == WindFlight.RISING) windSpinAngle
+                else body.physics.velocity.angleDeg() + SPRITE_ANGLE_OFFSET
+            )
             sprite.setRegion(regions[type][drawDirection.frame])
             sprite.setFlip(drawDirection.flipX, false)
             sprite.setCenter(body.getCenter())

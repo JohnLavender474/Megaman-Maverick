@@ -44,6 +44,7 @@ import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 import com.megaman.maverick.game.state.Performance
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.VelocityAlteration
 import com.megaman.maverick.game.utils.VelocityAlterationType
 import com.megaman.maverick.game.weather.STORM_PUSH_SPEED
@@ -64,6 +65,7 @@ import com.megaman.maverick.game.world.body.getCenter
 import com.megaman.maverick.game.world.body.setReceiver
 import com.megaman.maverick.game.world.push.PushKind
 import com.megaman.maverick.game.world.push.setPushKind
+import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.min
@@ -73,7 +75,9 @@ import kotlin.math.min
  * `spawn_type=spawn_now`, so that the storm lives through the transitions between its rooms (as [DarknessV2]).
  * Outside its rooms it is dormant: calm, nothing drawn, no sound. It wakes in one of its rooms at the end of a
  * transition or at player ready, at the start of its cycle, and goes dormant at the begin of a transition to a room
- * that it does not list.
+ * that it does not list. A level reset (the end of a death) makes it dormant. From its spawn and from a level reset
+ * until player ready it stays dormant: the respawn sets the room with no transition while the player beams in, and an
+ * awake storm would push the body that waits on the ground (also a storm whose `phase` offset starts in a gust).
  *
  * A room object can set `storm_gust` (float, seconds) to override the gust length in that room. The zone reads it at
  * the start of each storm (the telegraph), so a storm that blows through a transition keeps the length it started
@@ -102,6 +106,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         private const val MET_DUST_CAP = 0.10f
         private const val FULL_PUSH_ABOVE_EXPOSED = 0.75f
         private const val PARTIAL_SHELTER_SCALE = 0.5f
+        private const val FULL_PUSH_MIN_RATIO = 0.99f
         private const val MAX_DUST_FREE_COLUMNS = 8
         private const val CHIP_FRAMES = 4
         private const val TUMBLEWEED_FRAMES = 2
@@ -118,6 +123,26 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         private val chipFrames = Array<TextureRegion>()
         private val tumbleweedFrames = Array<TextureRegion>()
         private val puffFrames = Array<TextureRegion>()
+
+        fun containing(point: Vector2): SandstormZone? {
+            val zones = MegaGameEntities.getOfTag(TAG).orderedItems()
+            for (i in 0 until zones.size) {
+                val zone = zones[i] as SandstormZone
+                if (zone.contains(point)) return zone
+            }
+            return null
+        }
+
+        fun pushVelocityXInAnyZone(actorBounds: GameRectangle): Float {
+            val zone = containing(actorBounds.getCenter(GameObjectPools.fetch(Vector2::class))) ?: return 0f
+            return zone.pushVelocityXAt(actorBounds)
+        }
+
+        fun isFullPush(actorBounds: GameRectangle, pushVelocityX: Float, pushScale: Float): Boolean {
+            val zone = containing(actorBounds.getCenter(GameObjectPools.fetch(Vector2::class))) ?: return false
+            val fullPushX = abs(zone.windVelocityX) * pushScale
+            return fullPushX > 0f && abs(pushVelocityX) >= fullPushX * FULL_PUSH_MIN_RATIO
+        }
     }
 
     private enum class StormLayer { VEIL, BACK_STRIPS, SHINE, FRONT_STRIPS, FRONT, DEBRIS }
@@ -157,6 +182,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     }
 
     override val eventKeyMask = objectSetOf<Any>(
+        EventType.LEVEL_RESET,
         EventType.PLAYER_READY,
         EventType.BEGIN_ROOM_TRANS,
         EventType.SET_TO_ROOM_NO_TRANS,
@@ -166,6 +192,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     private val bounds = GameRectangle()
     private val rooms = ObjectSet<String>()
     private var stormOn = false
+    private var playerReady = false
     private var calm = 0f
     private var telegraph = 0f
     private var gust = 0f
@@ -295,6 +322,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         soundsPlaying = false
         loopPlaying = false
         stormOn = false
+        playerReady = false
         clearLook()
 
         services.events.addListener(this)
@@ -310,7 +338,13 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
 
     override fun onEvent(event: Event) {
         when (event.key) {
+            EventType.LEVEL_RESET -> {
+                playerReady = false
+                if (stormOn) goDormant()
+            }
+
             EventType.PLAYER_READY -> {
+                playerReady = true
                 val room = services.levelState.currentRoom?.name
                 if (room != null && rooms.contains(room)) wake() else if (stormOn) goDormant()
             }
@@ -323,12 +357,12 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
             EventType.SET_TO_ROOM_NO_TRANS -> {
                 val newRoom = event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)?.name
                 val inRooms = newRoom != null && rooms.contains(newRoom)
-                if (inRooms && !stormOn) wake() else if (!inRooms && stormOn) goDormant()
+                if (inRooms && !stormOn && playerReady) wake() else if (!inRooms && stormOn) goDormant()
             }
 
             EventType.END_ROOM_TRANS -> {
                 val newRoom = event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)?.name
-                if (!stormOn && newRoom != null && rooms.contains(newRoom)) wake()
+                if (!stormOn && playerReady && newRoom != null && rooms.contains(newRoom)) wake()
             }
         }
     }
@@ -380,6 +414,16 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     }
 
     private fun pushVelocityX(body: IBody): Float {
+        val velocityX = pushVelocityXAt(body.getBounds(bodyBounds))
+        if (velocityX == 0f) return velocityX
+
+        val tornadoes = MegaGameEntities.getOfTag(SandTornado.TAG).orderedItems()
+        for (i in 0 until tornadoes.size) if ((tornadoes[i] as SandTornado).holdsBody(body)) return 0f
+
+        return velocityX
+    }
+
+    fun pushVelocityXAt(actorBounds: GameRectangle): Float {
         val phaseScale = when (cycle.phase) {
             StormPhase.CALM -> return 0f
             StormPhase.TELEGRAPH -> if (lookTime.visible) TELEGRAPH_PUSH_SCALE else return 0f
@@ -387,13 +431,9 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
                 TELEGRAPH_PUSH_SCALE + (1f - TELEGRAPH_PUSH_SCALE) * min(cycle.timeInPhase / RAMP_DURATION, 1f)
         }
 
-        body.getBounds(bodyBounds)
-        if (!bounds.contains(bodyBounds.getCenter(bodyCenter))) return 0f
+        if (!bounds.contains(actorBounds.getCenter(bodyCenter))) return 0f
 
-        val tornadoes = MegaGameEntities.getOfTag(SandTornado.TAG).orderedItems()
-        for (i in 0 until tornadoes.size) if ((tornadoes[i] as SandTornado).holdsBody(body)) return 0f
-
-        return windVelocityX * phaseScale * shelterScale(bodyBounds)
+        return windVelocityX * phaseScale * shelterScale(actorBounds)
     }
 
     private fun shelterScale(bounds: GameRectangle): Float {

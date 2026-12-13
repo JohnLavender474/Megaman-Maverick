@@ -291,6 +291,9 @@ comprehensive listing of the credits for the artwork used in this game.
 - Met and Snow Met: helmet, stunned with stars, helmet landing, worried run, helmet pickup, crying, no helmet, jump and helmet pieces
   - Original by Capcom, sourced from https://www.spriters-resource.com/
   - Updated by Claude Opus 5.5, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Suction Roller
+  - Original by Capcom, sourced from https://www.spriters-resource.com/
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Bulb Blaster (Wily Stage 1 skin)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by the earlier Bulb Blaster sprite of this game (the frame layout and the wing flap)
@@ -302,6 +305,12 @@ comprehensive listing of the credits for the artwork used in this game.
   - Original sprites by the artists credited in this section for each enemy
   - Lab skins of the Inferno Oven, Rising Lava River and Floating Ember hazards redrawn by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer, on the original hazard sprites of this game
   - Lab skins of the Gravity Switcharoo and its Gravity Switch Aura redrawn by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer, on the original Gravity Switcharoo sprites of this game
+- Sandstorm frames of Jetto (squint) and Cactus (squint); Jetto's bomb hatch (closed and open) and its bomb popping out of it
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Original sprites: Jetto by MegaRed225 and Cactus by Samuel_X7, credited above; the pop-out frames reuse the pixels of this game's Death Bomb sprite
+- Met and Snow Met: jump crouch and jump; Met blown away by the sandstorm (cry and tumble)
+  - Original by Capcom, sourced from https://www.spriters-resource.com/
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - All other enemy sprites made by Capcom and sourced from https://www.spriters-resource.com/
 
 #### Blocks / Platforms
@@ -341,7 +350,12 @@ List of creators and the stages in which their artwork is used. Some stages cont
     - Original by [SamuelX4](https://www.deviantart.com/samuelx4)
     - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - [Gektorne](https://gektorne.itch.io/)
-  - [Wily Stage 2](https://gektorne.itch.io/8bit-tileset-for-action-platformer)
+  - Wily Stage 2
+    - Original by [Gektorne](https://gektorne.itch.io/) ([8bit Tileset for Action Platformer](https://gektorne.itch.io/8bit-tileset-for-action-platformer))
+    - Updated by Claude Opus 5.5, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Wily Stage 2 Background Fans
+    - Made by Claude Opus 5.5, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+    - Inspired by [Gektorne](https://gektorne.itch.io/) ([8bit Tileset for Action Platformer](https://gektorne.itch.io/8bit-tileset-for-action-platformer)): the factory pipes and palette
 - [Anokolisa](https://anokolisa.itch.io)
   - Timber Woman:
     - [Forest Tiles](https://anokolisa.itch.io/legacy-classic-vlii-swamp)

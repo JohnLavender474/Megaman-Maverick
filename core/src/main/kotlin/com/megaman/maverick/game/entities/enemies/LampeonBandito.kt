@@ -69,8 +69,12 @@ class LampeonBandito(services: MegaServices) : AbstractEnemy(services), IFreezab
         private const val BULLETS = 5
         private const val BULLET_SPEED = 12f
 
-        private const val GRAVITY = -37.5f
-        private const val GROUND_GRAVITY = -1.5f
+        private const val GRAVITY = 37.5f
+        private const val GROUND_GRAVITY = 1.5f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAVITY,
+            air = GRAVITY
+        )
 
         private const val SHOOT_DUR = 0.75f
         private const val SHOOT_DELAY = 1f
@@ -207,10 +211,7 @@ class LampeonBandito(services: MegaServices) : AbstractEnemy(services), IFreezab
         feetFixture.drawingColor = Color.GREEN
         debugShapes.add { feetFixture }
 
-        body.preProcess.put(ConstKeys.GRAVITY) {
-            val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY
-            body.physics.gravity.y = gravity * ConstVals.PPM
-        }
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 

@@ -50,8 +50,12 @@ class Robbit(services: MegaServices) : AbstractEnemy(services, size = Size.LARGE
         private const val CROUCH_DUR = 0.25f
         private const val JUMP_DUR = 0.25f
 
-        private const val G_GRAV = -0.15f
-        private const val GRAV = -22.5f
+        private const val G_GRAV = 0.15f
+        private const val GRAV = 22.5f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = G_GRAV,
+            air = GRAV
+        )
 
         private const val JUMP_X = 6f
         private const val JUMP_Y = 10f
@@ -115,14 +119,12 @@ class Robbit(services: MegaServices) : AbstractEnemy(services, size = Size.LARGE
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
             if (!body.isSensing(BodySense.FEET_ON_GROUND) &&
                 body.isSensing(BodySense.HEAD_TOUCHING_BLOCK) &&
                 body.physics.velocity.y > 0f
             ) body.physics.velocity.y = 0f
-
-            body.physics.gravity.y =
-                ConstVals.PPM * (if (body.isSensing(BodySense.FEET_ON_GROUND)) G_GRAV else GRAV)
         }
 
         return BodyComponentCreator.create(this, body)
