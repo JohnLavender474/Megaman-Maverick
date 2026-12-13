@@ -42,8 +42,8 @@ private const val FIRE_LAZORS = "FIRE_LAZORS"
 private const val SHOOT_MISSILES = "SHOOT_MISSILES"
 private const val PELLET_BARRAGE = "PELLET_BARRAGE"
 
-/** One tick of the missile animation while the boss is in SHOOT_MISSILES. */
-private class MissileAnimSample(val tick: Int, val key: String?, val time: Float)
+/** One tick of the ship animation, read after the tick. */
+private class ShipAnimSample(val tick: Int, val key: String?, val time: Float)
 
 /** What one long run of phase 1 left: copies of the rig's logs, read after the rig is gone. */
 private class Phase1Run(
@@ -51,7 +51,8 @@ private class Phase1Run(
     val changes: List<Phase1Change>,
     val pellets: List<PelletSpawn>,
     val missiles: List<MissileSpawn>,
-    val missileAnim: List<MissileAnimSample>,
+    val missileAnim: List<ShipAnimSample>,
+    val swoopAnim: List<ShipAnimSample>,
     val sounds: List<Any>,
     val freezableInHover: Boolean,
     val freezableInRoar: Boolean
@@ -65,9 +66,9 @@ private class Phase1Run(
         .map { changes[it] to changes.getOrNull(it + 1) }
 }
 
-private fun animTime(rig: WilyFinalBossRig): MissileAnimSample {
+private fun animTime(rig: WilyFinalBossRig): ShipAnimSample {
     val animator = rig.boss.getComponent(AnimationsComponent::class)!!.getAnimator(WilyFinalBoss.TAG) as Animator
-    return MissileAnimSample(rig.tickIndex - 1, animator.currentKey, animator.currentAnimation!!.getCurrentTime())
+    return ShipAnimSample(rig.tickIndex - 1, animator.currentKey, animator.currentAnimation!!.getCurrentTime())
 }
 
 /**
@@ -81,7 +82,8 @@ private fun runPhase1(hardMode: Boolean, secondBar: Boolean, seconds: Float): Ph
         rig.spawnBoss()
         if (secondBar) repeat(15) { check(rig.hitWithBullet()) { "the bullet did not hit" } }
 
-        val missileAnim = mutableListOf<MissileAnimSample>()
+        val missileAnim = mutableListOf<ShipAnimSample>()
+        val swoopAnim = mutableListOf<ShipAnimSample>()
         var freezableInHover = true
         var freezableInRoar = true
         var elapsed = 0f
@@ -93,6 +95,7 @@ private fun runPhase1(hardMode: Boolean, secondBar: Boolean, seconds: Float): Ph
             if (rig.tickIndex % RELEASE_EVERY == 0) rig.releaseShots()
             when (rig.phase1State) {
                 SHOOT_MISSILES -> missileAnim.add(animTime(rig))
+                SWOOP -> swoopAnim.add(animTime(rig))
                 HOVER -> freezableInHover = freezableInHover && rig.bossCanBeFrozen()
                 ROAR -> freezableInRoar = freezableInRoar && rig.bossCanBeFrozen()
             }
@@ -104,6 +107,7 @@ private fun runPhase1(hardMode: Boolean, secondBar: Boolean, seconds: Float): Ph
             pellets = List(rig.pelletSpawns.size) { rig.pelletSpawns[it] },
             missiles = List(rig.missileSpawns.size) { rig.missileSpawns[it] },
             missileAnim = missileAnim,
+            swoopAnim = swoopAnim,
             sounds = rig.soundRequests(),
             freezableInHover = freezableInHover,
             freezableInRoar = freezableInRoar
@@ -301,6 +305,18 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
                         next.map { it.megaSwoopsLeft to it.megaBombRunsLeft } shouldBe
                             listOf(1 to 2, 0 to 2, 0 to 1, 0 to 0, 0 to 0)
                         next[3].currentFlyByStartCol shouldBe 1 - next[2].currentFlyByStartCol
+                    }
+                }
+            }
+
+            it("restarts the swoop animation on each swoop that follows a swoop") {
+                val repeats = run.changes.filter { it.from == SWOOP && it.to == SWOOP }
+                withClue("the run has back-to-back swoops") { repeats.size shouldBeGreaterThan 0 }
+                repeats.forEach { change ->
+                    withClue("swoop after a swoop at tick ${change.tick}") {
+                        val first = run.swoopAnim.first { it.tick > change.tick }
+                        first.key shouldBe "phase_1/swoop"
+                        first.time shouldBeLessThanOrEqual STEP
                     }
                 }
             }
