@@ -38,7 +38,12 @@ class LightSourceBatch {
     fun forEachLight(consumer: LightConsumer) {
         for (i in 0 until lights.size) {
             val light = lights[i]
-            consumer.accept(light.keys, light.center, light.radius, light.radiance)
+            consumer.accept(
+                keys = light.keys,
+                center = light.center,
+                radius = light.radius,
+                radiance = light.radiance
+            )
         }
     }
 
