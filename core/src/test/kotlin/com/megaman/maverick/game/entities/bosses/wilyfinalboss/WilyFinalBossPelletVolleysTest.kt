@@ -37,7 +37,7 @@ private fun FiredVolley.isSpread(directions: Array<Vector2>): Boolean {
 }
 
 private fun FiredVolley.isAimedAt(player: Vector2): Boolean {
-    val offsets = Phase1ConstVals.PELLET_AIMED_AT_PLAYER.angleOffsetsDeg
+    val offsets = Phase1ConstVals.PELLET_AIMED_WIDE.angleOffsetsDeg
     if (trajectories.size != offsets.size) return false
     for (i in 0 until offsets.size) {
         val expected = Vector2(player).sub(mouth).nor().scl(PELLET_SPEED_PX).rotateDeg(offsets[i])

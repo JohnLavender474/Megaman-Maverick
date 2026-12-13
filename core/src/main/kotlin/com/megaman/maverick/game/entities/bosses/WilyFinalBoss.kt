@@ -1123,12 +1123,17 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             )
         )
         val PELLET_AIMED_AT_PLAYER = WilyPlasmaVolleyPattern.AimedAtPlayer(gdxArrayOf(-15f, 0f, 15f))
+        /**
+         * The aimed volley of the hard laser attack. The side pellets fly 30 degrees off the aim and leave a lane on
+         * each side of the middle pellet, also when the ship pins the player near a wall; at 15 degrees there was none.
+         */
+        val PELLET_AIMED_WIDE = WilyPlasmaVolleyPattern.AimedAtPlayer(gdxArrayOf(-30f, 0f, 30f))
         val PELLET_VOLLEYS = WilyPlasmaVolleyDef(
             patterns = gdxArrayOf<WilyPlasmaVolleyPattern>(PELLET_SPREAD_1, PELLET_SPREAD_2),
             delay = 0.75f
         )
         val PELLET_VOLLEYS_HARD = WilyPlasmaVolleyDef(
-            patterns = gdxArrayOf<WilyPlasmaVolleyPattern>(PELLET_SPREAD_1, PELLET_SPREAD_2, PELLET_AIMED_AT_PLAYER),
+            patterns = gdxArrayOf<WilyPlasmaVolleyPattern>(PELLET_SPREAD_1, PELLET_SPREAD_2, PELLET_AIMED_WIDE),
             delay = 0.5f
         )
 
@@ -2152,7 +2157,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (flyByCount != 0) requestToPlaySound(SoundAsset.JET_SOUND, false)
         }
 
-        /** @param alternate a second run of the mega attack comes from the other side. */
         /**
          * Restarts the current ship animation and its frozen copy. A state that follows itself (the mega attack's
          * swoops) keeps its animator key, and the animator resets only the key it leaves, so the non-looping swoop
@@ -2164,6 +2168,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             shipAnimator.animations["${key}_frozen"]?.reset()
         }
 
+        /** @param alternate a second run of the mega attack comes from the other side. */
         fun beginDropBomb(alternate: Boolean = false) {
             currentFlyByStartCol = if (alternate) 1 - currentFlyByStartCol else services.random.nextInt(0, 1)
             currentFlyByStartRow = 1

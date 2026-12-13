@@ -24,7 +24,7 @@ private fun OwnedArray<Vector2>.shouldBeSpread(xs: List<Float>) {
 
 private fun OwnedArray<Vector2>.shouldBeAimedAt(player: Vector2) {
     size shouldBe 3
-    val offsets = listOf(-15f, 0f, 15f)
+    val offsets = listOf(-30f, 0f, 30f)
     for (i in offsets.indices) {
         val expected = Vector2(player).sub(MOUTH).nor().scl(SPEED).rotateDeg(offsets[i])
         this[i].x shouldBe (expected.x plusOrMinus 0.01f)
