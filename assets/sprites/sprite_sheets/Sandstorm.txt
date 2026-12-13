@@ -1,5 +1,5 @@
 Sandstorm.png
-size: 1800, 1032
+size: 1876, 1032
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
@@ -104,8 +104,8 @@ Decor/trickle_pile
 Decor/trickle_pour
   rotate: false
   xy: 1103, 19
-  size: 128, 32
-  orig: 128, 32
+  size: 256, 32
+  orig: 256, 32
   offset: 0, 0
   index: -1
 SandTornado/collapse_base_back
@@ -236,14 +236,14 @@ Sky/SunSkyStorm2
   index: -1
 Storm/Far
   rotate: false
-  xy: 1233, 19
+  xy: 1361, 19
   size: 256, 112
   orig: 256, 112
   offset: 0, 0
   index: -1
 Storm/Grit
   rotate: false
-  xy: 1491, 19
+  xy: 1619, 19
   size: 256, 112
   orig: 256, 112
   offset: 0, 0

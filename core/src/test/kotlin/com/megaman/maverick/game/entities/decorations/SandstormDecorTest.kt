@@ -44,8 +44,8 @@ private val SWAYING = listOf("lee_end", "lee_bloom", "lee_face", "lee_bud")
 private val STILL = listOf("drift_1x1", "drift_2x1_a", "drift_2x1_b", "drift_2x2_a", "drift_2x2_c", "drift_2x2_d")
 private val NAMES = SWAYING + STILL
 private val TRICKLE = listOf("trickle_pour", "trickle_pile")
-private const val TRICKLE_FRAMES = 4
-private const val TRICKLE_FRAME_TIME = 0.06f
+private const val TRICKLE_FRAMES = 8
+private const val TRICKLE_FRAME_TIME = 0.125f
 
 private fun stubDecorAtlas(services: MegaServices) {
     val texture = mockk<Texture>(relaxed = true)
@@ -261,7 +261,7 @@ class SandstormDecorTest : DescribeSpec({
             val pile = spawnDecor("trickle_pile", x = 8f)
             frame()
             MegaGameEntities.getOfTag(SandstormZone.TAG).isEmpty shouldBe true
-            val frames = (0 until 8).map {
+            val frames = (0 until 2 * TRICKLE_FRAMES).map {
                 val frameX = pour.swayFrame()
                 step(TRICKLE_FRAME_TIME)
                 frameX
@@ -280,7 +280,7 @@ class SandstormDecorTest : DescribeSpec({
             frame()
             val pour = spawnDecor("trickle_pour")
             frame()
-            val frames = (0 until 8).map {
+            val frames = (0 until 2 * TRICKLE_FRAMES).map {
                 step(TRICKLE_FRAME_TIME)
                 pour.swayFrame()
             }

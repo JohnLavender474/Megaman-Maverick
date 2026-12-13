@@ -54,8 +54,8 @@ class SandstormDecor(services: MegaServices) : MegaGameEntity(services), ISprite
             "drift_1x1", "drift_2x1_a", "drift_2x1_b", "drift_2x2_a", "drift_2x2_c", "drift_2x2_d", "trickle_pile"
         )
 
-        private const val LOOP_FRAMES = 4
-        private const val LOOP_FRAME_TIME = 0.06f
+        private const val LOOP_FRAMES = 8
+        private const val LOOP_FRAME_TIME = 0.125f
 
         /**
          * A looping decor runs on its own clock and ignores the storm: the sand trickle at the room5 fork has no
