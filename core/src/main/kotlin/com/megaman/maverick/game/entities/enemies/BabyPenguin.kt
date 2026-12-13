@@ -40,8 +40,12 @@ class BabyPenguin(services: MegaServices) : AbstractEnemy(services, size = Size.
     companion object {
         const val TAG = "BabyPenguin"
         private const val X_VEL = 8f
-        private const val GRAVITY = -22.5f
-        private const val GROUND_GRAVITY = -0.225f
+        private const val GRAVITY = 22.5f
+        private const val GROUND_GRAVITY = 0.225f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAVITY,
+            air = GRAVITY
+        )
         private var region: TextureRegion? = null
     }
 
@@ -107,10 +111,7 @@ class BabyPenguin(services: MegaServices) : AbstractEnemy(services, size = Size.
         body.addFixture(rightFixture)
         debugShapes.add { rightFixture}
 
-        body.preProcess.put(ConstKeys.DEFAULT) {
-            val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY
-            body.physics.gravity.y = gravity * ConstVals.PPM
-        }
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 

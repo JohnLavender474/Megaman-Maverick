@@ -148,50 +148,37 @@ gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=tr
 - The first line of the body links the ticket: `Closes #<branch or bug ticket>`. A pull request of an item that has
   no branch ticket uses `Part of #<item ticket>`. GitHub closes the ticket only when the pull request merges into
   `master`; for a merge into a parent branch, close the ticket in the same step.
-- The rest of the body follows the template below, and nothing more (owner, 2026-11-30: PR bodies were long reports).
-  Keep it very concise: a few lines per section, one line per play check. Review findings and process notes go in a
-  PR comment or in `temp/<branch>/`, not in the body. Update the body when the fix, the tests or the play checks
-  change.
+- The rest of the body follows the template in `.github/pull_request_template.md`, and nothing more (owner,
+  2026-12-12: the owner reads no PR descriptions, only copies the play-test commands). Three parts:
 
-  | Section | Holds |
+  | Part | Holds |
   |---|---|
-  | `## Problem` | What is wrong or missing, as the player or the developer sees it. |
-  | `## Fix` | What the branch changed to solve it, and why it was done this way (the owner decisions and the options not taken, one line each). |
-  | `## Tests` | An overview of what the automated tests cover (the new or changed test classes), and the CI result. While the branch has test debt, a `Test debt:` line with one bullet per open item (see "Test debt" below). |
-  | `## Play checks` | One command per check, each followed by what it covers. No worktree `cd`. A branch with no play check says so and why. Each `--room` holds a player spawn: check the TMX by script first (`gameplay.md`; owner accepted the recommendation, 2026-11-30, PR #413). |
+  | Summary | 2-3 sentences: what the pull request does. No list of new tests, files or classes; the owner reads the code. |
+  | `## Notes` | Only on request: something specific the owner asked to have in the description. Otherwise the section does not exist. |
+  | `## Play test` | One command per check, each followed by what to look at (`gameplay.md`). No worktree `cd`. Left out when the pull request has no play test. |
+
+  Review findings, process notes, the CI result and the reasons for a design go in a PR comment or in
+  `temp/<branch>/`, not in the body. Update the body when the play checks change.
 
   Example:
 
   ````markdown
   Closes #391
 
-  ## Problem
+  A falling `LavaDrop` is now destroyed 1 s after it leaves the camera view, and a hanging drop gets the standard
+  event cull. Before, a drop that fell into a pit updated for the rest of the session.
 
-  A `LavaDrop` that falls past all blocks (into a pit) never splats and is never culled: it falls and updates for the
-  rest of the session.
-
-  ## Fix
-
-  - A falling drop is destroyed 1 s after it leaves the camera view. A drop above the view counts as in view, so it
-    still falls into it.
-  - A hanging drop gets the standard event cull, the same as its `LavaDropSupplier`.
-
-  ## Tests
-
-  - `LavaDropCullTest`: in view, out of view, above the view, a hanging drop off camera, the cull removed on respawn.
-  - CI: pass.
-
-  ## Play checks
+  ## Play test
 
   - `./run-game-debug.sh --level FIX_TEST_LAVA_DROP_CULL --room ground --debugShapes`: a drop over the
-    floor hangs, falls and splats as before; the supplier keeps its rate.
+    floor hangs, falls and splats as before.
   - `./run-game-debug.sh --level FIX_TEST_LAVA_DROP_CULL --room pit --debugShapes --logTags MegaGameEntity`:
     a drop that falls into the pit logs `onDestroy()` about 1 s after it leaves the view.
   ````
 - **Test debt.** Test debt is a test that the branch still owes: a rule of behavior with no test yet, or an
   existing test that the branch broke (`gameplay.md`, "Iterate fast; test when the design is final"). While the
   branch has test debt:
-  - the `## Tests` section of the body has a `Test debt:` line, with one bullet per open item, so that the debt
+  - the body has a `Test debt:` line right after the summary, with one bullet per open item, so that the debt
     shows on GitHub and not only in `temp/<branch>/test-debt.md`;
   - the pull request stays a draft, also when a play-test round is handed over.
 
@@ -200,12 +187,10 @@ gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=tr
   back to a draft (`gh pr ready <n> --undo` on the laptop; in a cloud session, ask the owner to convert it).
 
   ```markdown
-  ## Tests
+  Test debt:
 
-  - `MechaDragonChargeTest`: the charge stops at a wall.
-  - Test debt:
-    - the fireball is not spawned inside a wall;
-    - `MechaDragonPhaseTest` broke: the phase 2 health threshold changed.
+  - the fireball is not spawned inside a wall;
+  - `MechaDragonPhaseTest` broke: the phase 2 health threshold changed.
   ```
 - When the work is ready for the owner, and the body has no `Test debt:` line, do the review before the play test
   (`gameplay.md`), mark the pull request ready for review (`POST .../pulls/<n>/ccr/ready_for_review` in cloud sessions; the workflow then sets its tickets

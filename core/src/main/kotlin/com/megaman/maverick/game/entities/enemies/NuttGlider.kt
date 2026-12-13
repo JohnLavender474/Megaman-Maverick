@@ -75,8 +75,12 @@ class NuttGlider(services: MegaServices) : AbstractEnemy(services, size = Size.S
         private const val JUMP_IMPULSE_X = 6f
         private const val JUMP_IMPULSE_Y = 14f
 
-        private const val GRAVITY = -22.5f
-        private const val GROUND_GRAVITY = -1.5f
+        private const val GRAVITY = 22.5f
+        private const val GROUND_GRAVITY = 1.5f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAVITY,
+            air = GRAVITY
+        )
 
         private const val DEFAULT_FRICTION_X = 1.25f
         private const val GROUND_FRICTION_X = 5f
@@ -285,6 +289,7 @@ class NuttGlider(services: MegaServices) : AbstractEnemy(services, size = Size.S
         debugShapes.add { rightFixture }
 
         val outFixtures = Array<IFixture>()
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
             val bodySize = GameObjectPools.fetch(Vector2::class)
 
@@ -318,9 +323,6 @@ class NuttGlider(services: MegaServices) : AbstractEnemy(services, size = Size.S
                 bounds.setSize(bodySize)
             }
             outFixtures.clear()
-
-            val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY
-            body.physics.gravity.y = gravity * ConstVals.PPM
 
             if (frozen) body.physics.velocity.x = 0f
 

@@ -3,6 +3,7 @@ package com.megaman.maverick.game.screens.levels.stats
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.interfaces.Updatable
+import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.time.TimeMarkedRunnable
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.drawables.IDrawable
@@ -32,8 +33,37 @@ class BossHealthHandler(private val game: MegamanMaverickGame) : IDrawable<Batch
     private var temp = 0
     private var fillPhase = 1
 
+    private val hudBarCover = HudBarCover(
+        camera = game.gameCamera,
+        players = game.players,
+        worldContainer = { game.levelState.worldContainer }
+    )
+    private val barFade = HudBarFade()
+    private val barDamageFlash = HudBarDamageFlash()
+    private val barUiBounds = GameRectangle()
+
+    fun updateHudBar(delta: Float) {
+        val currentBar = bar
+        if (currentBar != null && finished) barDamageFlash.update(
+            delta = delta,
+            count = health
+        )
+        currentBar?.getUiBounds(barUiBounds)
+        // No fade while the bar fills during the boss intro.
+        val barCanFade = currentBar != null && finished
+        barFade.update(
+            delta = delta,
+            covered = barCanFade && hudBarCover.covers(barUiBounds),
+            playerNear = barCanFade && hudBarCover.playerNear(barUiBounds)
+        )
+    }
+
     override fun draw(drawer: Batch) {
-        bar?.draw(drawer)
+        val currentBar = bar ?: return
+        currentBar.alpha = barFade.alpha
+        currentBar.deductedBitsEnd = barDamageFlash.deductedBitsEnd
+        currentBar.deductedBitsShown = barDamageFlash.deductedBitsShown
+        currentBar.draw(drawer)
     }
 
     override fun update(delta: Float) {
@@ -43,6 +73,7 @@ class BossHealthHandler(private val game: MegamanMaverickGame) : IDrawable<Batch
     fun set(entity: AbstractBoss, runOnFirstUpdate: () -> Unit, runOnFinished: () -> Unit) {
         this.entity = entity
         temp = 0
+        barDamageFlash.reset()
         fillPhase = entity.healthPhases
 
         bar = BossBitsBar(

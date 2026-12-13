@@ -51,8 +51,12 @@ class Ratton(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIU
 
         private const val STAND_DUR = 0.75f
 
-        private const val G_GRAV = -1.5f
-        private const val GRAV = -22.5f
+        private const val G_GRAV = 1.5f
+        private const val GRAV = 22.5f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = G_GRAV,
+            air = GRAV
+        )
 
         private const val JUMP_X = 5f
         private const val JUMP_Y = 8f
@@ -134,9 +138,8 @@ class Ratton(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIU
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
-            body.physics.gravity.y = ConstVals.PPM * (if (body.isSensing(BodySense.FEET_ON_GROUND)) G_GRAV else GRAV)
-
             val frictionX = if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_FRICTION_X else DEFAULT_FRICTION_X
             body.physics.defaultFrictionOnSelf.x = frictionX
 

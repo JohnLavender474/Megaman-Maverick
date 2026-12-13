@@ -34,7 +34,10 @@ class EnemyStormRoom(
 ) {
 
     val random: GameRandom = SpreadScriptedRandom(BLOWN_SPREAD_DEGREES, *angleFractions)
-    val rig = MetRig(cameraTiles, random)
+    val rig = MetRig(
+        cameraTiles = cameraTiles,
+        random = random
+    )
     lateinit var zone: SandstormZone
 
     val time: Float

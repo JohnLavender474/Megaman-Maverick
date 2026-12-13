@@ -50,6 +50,7 @@ import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.FixtureType
+import com.megaman.maverick.game.world.body.StandardGravity
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 import com.megaman.maverick.game.world.body.isSensing
@@ -64,8 +65,12 @@ class MetaWheelF(services: MegaServices) : AbstractEnemy(services, size = Size.L
         private const val SIZE = 1.875f
         private const val CONTACT_SIZE = 1.25f
         private const val HURT_SIZE = 1.4375f
-        private const val GRAVITY = -14f
-        private const val GROUND_GRAVITY = -0.01f
+        private const val GRAVITY = 14f
+        private const val GROUND_GRAVITY = 0.01f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAVITY,
+            air = GRAVITY
+        )
         private const val FALL_MAX = 12f
         private const val ACCELERATION = 5.3f
         private const val MAX_SPEED = 1.4f
@@ -241,10 +246,7 @@ class MetaWheelF(services: MegaServices) : AbstractEnemy(services, size = Size.L
         rightFixture.offsetFromBodyAttachment.x = SIZE * ConstVals.PPM / 2f
         body.addFixture(rightFixture)
 
-        body.preProcess.put(ConstKeys.DEFAULT) {
-            val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY
-            body.physics.gravity.y = gravity * ConstVals.PPM
-        }
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
 
         addComponent(
             DrawableShapesComponent(
