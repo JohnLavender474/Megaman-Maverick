@@ -21,6 +21,7 @@ private const val NES_PX = ConstVals.GAME_PX_PER_NES_PX
 private const val BOB_MAX = WilyShipMotion.BOB_AMPLITUDE_NES_PX * NES_PX
 private const val PX_TOLERANCE = 0.01f
 private const val TICK_TOLERANCE = 3
+private const val RELEASE_EVERY = 60
 
 private const val FIRST_BAR_SECONDS = 120f
 private const val SECOND_BAR_SECONDS = 240f
@@ -81,6 +82,7 @@ private fun runPhase1(hardMode: Boolean, secondBar: Boolean, seconds: Float): Ph
         while (elapsed < seconds) {
             rig.tick()
             elapsed += STEP
+            if (rig.tickIndex % RELEASE_EVERY == 0) rig.releaseShots()
             when (rig.phase1State) {
                 SHOOT_MISSILES -> missileAnim.add(animTime(rig))
                 HOVER -> freezableInHover = freezableInHover && rig.bossCanBeFrozen()

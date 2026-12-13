@@ -40,9 +40,12 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.explosions.Explosion
+import com.megaman.maverick.game.entities.explosions.WilySwoopEruption
 import com.megaman.maverick.game.entities.hazards.WilyDeathPlaneLazor
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.HomingMissile
+import com.megaman.maverick.game.entities.projectiles.WilyPlaneBomb
 import com.megaman.maverick.game.entities.projectiles.WilyPlasmaPellet
 import com.megaman.maverick.game.entities.special.DrWily
 import com.megaman.maverick.game.entities.state.PostActionMomentumComponent
@@ -304,7 +307,7 @@ internal class WilyFinalBossRig(
         processSpawns()
         processDestroys()
         if (++ticks % CLEAR_EVERY == 0) clearMocks(
-            texture, engine, audio, assets, answers = false, recordedCalls = true, childMocks = false,
+            texture, atlas, engine, audio, assets, answers = false, recordedCalls = true, childMocks = false,
             verificationMarks = false, exclusionRules = false
         )
     }
@@ -364,6 +367,27 @@ internal class WilyFinalBossRig(
         )
         player.existenceState = EntityExistenceState.LIVE
     }
+
+    /**
+     * Destroys the live shots and blasts and frees them to their pools, so that a long run reuses them and keeps a
+     * small heap. The spawn logs keep their copies.
+     */
+    fun releaseShots() {
+        for (i in 0 until spawned.size) {
+            val entity = spawned[i]
+            if (entity.isShot() && entity.existenceState.liveNow) services.engine.destroy(entity)
+        }
+        processDestroys()
+        for (i in spawned.size - 1 downTo 0) {
+            val entity = spawned[i]
+            if (!entity.isShot() || entity.existenceState != EntityExistenceState.UNSPAWNED) continue
+            spawned.removeIndex(i)
+            MegaEntityFactory.free(entity as MegaGameEntity)
+        }
+    }
+
+    private fun IGameEntity.isShot() = this is WilyPlasmaPellet || this is HomingMissile || this is WilyPlaneBomb ||
+        this is WilySwoopEruption || this is Explosion || this is Bullet
 
     /** The name of the phase 1 state machine's current state. */
     val phase1State: String
