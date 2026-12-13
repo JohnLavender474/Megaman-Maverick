@@ -73,10 +73,17 @@ private const val CLEAR_EVERY = 30
 internal class PelletSpawn(val tick: Int, val position: Vector2, val trajectory: Vector2)
 
 /**
- * A homing missile spawn, with copies of its spawn position and of the boss's body center at the spawn; [tick] is the
- * index of the tick that spawned it.
+ * A homing missile spawn, with copies of its spawn position and of the boss's body center at the spawn, its angle and
+ * its block grace; [tick] is the index of the tick that spawned it.
  */
-internal class MissileSpawn(val tick: Int, val position: Vector2, val bossCenter: Vector2, val angle: Int)
+internal class MissileSpawn(
+    val tick: Int,
+    val position: Vector2,
+    val bossCenter: Vector2,
+    val angle: Int,
+    val blockGrace: Float,
+    val missile: HomingMissile
+)
 
 /**
  * A change of the phase 1 state machine, read just after the boss's own change callback: [from] and [to] are state
@@ -156,7 +163,9 @@ internal class WilyFinalBossRig(
                     tick = ticks,
                     position = Vector2(properties.get(ConstKeys.POSITION, Vector2::class)!!),
                     bossCenter = boss.body.getCenter(Vector2()),
-                    angle = properties.get(ConstKeys.ANGLE, Int::class)!!
+                    angle = properties.get(ConstKeys.ANGLE, Int::class)!!,
+                    blockGrace = properties.getOrDefault("${ConstKeys.BLOCK}_${ConstKeys.DELAY}", 0f, Float::class),
+                    missile = entity
                 )
             )
             true

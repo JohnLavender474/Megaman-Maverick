@@ -2,6 +2,10 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.Animator
+import com.maverick.game.engine.common.shapes.IGameShape2D
+import com.maverick.game.engine.entities.EntityExistenceState
+import com.maverick.game.engine.updatables.UpdatablesComponent
+import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.difficulty.DifficultyMode
@@ -16,6 +20,7 @@ import io.kotest.matchers.floats.shouldBeLessThanOrEqual
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.ints.shouldBeInRange
 import io.kotest.matchers.shouldBe
+import io.mockk.mockk
 import kotlin.math.abs
 
 private const val NES_PX = ConstVals.GAME_PX_PER_NES_PX
@@ -108,6 +113,15 @@ private fun runPhase1(hardMode: Boolean, secondBar: Boolean, seconds: Float): Ph
     }
 }
 
+/** Runs [step] once per tick of [STEP] for [seconds], with no rig tick. */
+private fun repeatEachTick(seconds: Float, step: () -> Unit) {
+    var elapsed = 0f
+    while (elapsed < seconds - STEP / 2f) {
+        step()
+        elapsed += STEP
+    }
+}
+
 private fun mode(hardMode: Boolean) = if (hardMode) "hard" else "normal"
 
 class WilyFinalBossSecondBarTest : DescribeSpec({
@@ -131,6 +145,35 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
                 rig.setPhase1Field("secondBar", secondBar)
                 rig.services.gameState.setDifficultyMode(difficulty)
                 withClue("second bar $secondBar, $difficulty") { rig.phase1Tuned(values) shouldBe expected }
+            }
+        }
+
+        it("gives each missile a block grace: a block touched in the grace is passed, one touched after it is hit") {
+            rig.landPlayers()
+            rig.spawnBoss()
+            var elapsed = 0f
+            while (rig.missileSpawns.isEmpty && elapsed < 240f) {
+                rig.tick()
+                GameObjectPools.performNextReclaim()
+                elapsed += STEP
+            }
+            withClue("a salvo spawns") { rig.missileSpawns.isEmpty shouldBe false }
+            val missile = rig.missileSpawns.first().missile
+            val block = mockk<IFixture>(relaxed = true)
+            val shape = mockk<IGameShape2D>(relaxed = true)
+            val updatables = missile.getComponent(UpdatablesComponent::class)!!.updatables.values().toList()
+
+            missile.hitBlock(block, shape, shape)
+            withClue("a block at the spawn") { missile.existenceState shouldBe EntityExistenceState.LIVE }
+            repeatEachTick(Phase1ConstVals.MISSILE_BLOCK_GRACE - 2f * STEP) { updatables.forEach { it.update(STEP) } }
+            missile.hitBlock(block, shape, shape)
+            withClue("a block just before the grace ends") {
+                missile.existenceState shouldBe EntityExistenceState.LIVE
+            }
+            repeatEachTick(3f * STEP) { updatables.forEach { it.update(STEP) } }
+            missile.hitBlock(block, shape, shape)
+            withClue("a block after the grace") {
+                missile.existenceState shouldBe EntityExistenceState.DESTROY_QUEUED
             }
         }
 
@@ -336,6 +379,7 @@ private suspend fun DescribeSpecContainerScope.missileTests(run: () -> Phase1Run
                         var angle = Phase1ConstVals.MISSILE_ANGLES[if (up) 3 - i else i].toInt()
                         if (up) angle = (angle + 180) % 360
                         missile.angle shouldBe angle
+                        missile.blockGrace shouldBe Phase1ConstVals.MISSILE_BLOCK_GRACE
                         missile.position.x shouldBe (missile.bossCenter.x +
                             Phase1ConstVals.MISSILE_SPAWN_OFFSETS_X[i] * ConstVals.PPM plusOrMinus PX_TOLERANCE)
                         val bob = missile.position.y - missile.bossCenter.y -
