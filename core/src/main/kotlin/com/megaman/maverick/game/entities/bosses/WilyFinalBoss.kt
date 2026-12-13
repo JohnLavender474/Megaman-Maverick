@@ -891,8 +891,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
                                     WilyPhase1State.ROAR -> "open_mouth"
 
-                                    WilyPhase1State.SHOOT_MISSILES ->
-                                        if (phase1Handler.currentFlyInRow == 0) "shoot_missiles_up" else "shoot_missiles"
+                                    // The missile spawn timer starts after the delay, so the art waits too.
+                                    WilyPhase1State.SHOOT_MISSILES -> when {
+                                        !delayBetweenStates.isFinished() -> "hover"
+                                        phase1Handler.currentFlyInRow == 0 -> "shoot_missiles_up"
+                                        else -> "shoot_missiles"
+                                    }
 
                                     WilyPhase1State.PELLET_BARRAGE ->
                                         if (phase1Handler.barrageFiring()) "open_mouth" else "hover"
@@ -952,15 +956,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     }
                 }
                 .shouldUpdateAnimation { key, _, _ -> !key.contains("_frozen") }
+                // The animator resets the key it leaves, so the time is carried into and out of the frozen copy.
                 .setOnChangeKeyListener { animator, curr, next ->
-                    if (next?.contains("_frozen") == true) {
-                        try {
-                            val time = animator.animations[curr].getCurrentTime()
-                            animator.animations[next].setCurrentTime(time)
-                        } catch (e: Exception) {
-                            GameLogger.error(TAG, "defineAnimationsComponent(): setOnChangeKeyListener: error=$e")
-                        }
-                    }
+                    if (curr == null || next == null || curr == next) return@setOnChangeKeyListener
+                    if (curr.removeSuffix("_frozen") != next.removeSuffix("_frozen")) return@setOnChangeKeyListener
+                    val time = animator.animations[curr]?.getCurrentTime() ?: return@setOnChangeKeyListener
+                    animator.animations[next]?.setCurrentTime(time)
                 }
                 .applyToAnimations { animations ->
                     AnimationUtils.loadAnimationDefs(animDefs, animations, regions)
@@ -1054,7 +1055,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val FLY_BY_STATE_DUR = 0.5f
         const val FLY_OUT_STATE_DUR = 0.1f
         /** The second bar fires a second salvo at [SECOND_MISSILE_SALVO_TIME], so its state lasts a bit longer. */
-        val SHOOT_MISSILES_STATE_DURS = floatArrayOf(2f, 1.5f, 2.2f, 2f)
+        val SHOOT_MISSILES_STATE_DURS = floatArrayOf(2f, 1.75f, 2.2f, 2.2f)
         /** Start of frame 11 of the missile animation: the drawn missiles have just pushed out of the holes. */
         const val MISSILE_SPAWN_TIME = 0.55f
         /** End of the fire frames: the second bar sets the missile animation back to [MISSILE_LOAD_TIME] here. */
