@@ -269,7 +269,7 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
                 val def = if (hardMode) Phase1ConstVals.BARRAGE_VOLLEY_DEF_HARD else Phase1ConstVals.BARRAGE_VOLLEY_DEF
                 val gapTicks = (def.delay / STEP).toInt()
                 val barrages = run.windows(PELLET_BARRAGE).filter { it.second != null }
-                // A hover may roll the barrage in the second bar, with no combo pending, on an odd hover in the low row.
+                // A hover may roll the barrage in the second bar, with no combo pending, on an odd low-row hover.
                 var comboAtHover: String? = null
                 var eligibleHovers = 0
                 run.changes.forEach { change ->
