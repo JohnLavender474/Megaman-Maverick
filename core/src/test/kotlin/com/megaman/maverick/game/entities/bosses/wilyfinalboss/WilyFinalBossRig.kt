@@ -416,10 +416,10 @@ internal class WilyFinalBossRig(
     private fun phase1StateMachine(): StateMachine<Any?> {
         val field = WilyFinalBoss::class.java.getDeclaredField("stateMachines")
         field.isAccessible = true
-        val machines = field.get(boss) as OrderedMap<*, *>
-        val key = machines.orderedKeys().first { (it as Enum<*>).name == "PHASE_1" }
         @Suppress("UNCHECKED_CAST")
-        return machines.get(key) as StateMachine<Any?>
+        val machines = field.get(boss) as OrderedMap<Any, StateMachine<Any?>>
+        val key = machines.orderedKeys().first { (it as Enum<*>).name == "PHASE_1" }
+        return machines.get(key)
     }
 
     /** Wraps the phase 1 change callback once, so each change lands in [phase1Changes]. */
