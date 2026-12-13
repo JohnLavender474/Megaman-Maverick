@@ -30,7 +30,10 @@ open class LightSourceEntity(services: MegaServices) : MegaGameEntity(services),
     }
 
     override val lightSourceKeys = ObjectSet<Int>()
-    override val lightSourceBatch = LightSourceBatch(owner = this, events = services.events)
+    override val lightSourceBatch = LightSourceBatch(
+        owner = this,
+        events = services.events
+    )
     override val lightSourceCenter: Vector2
         get() = bounds.getCenter()
     override var lightSourceRadius = 0

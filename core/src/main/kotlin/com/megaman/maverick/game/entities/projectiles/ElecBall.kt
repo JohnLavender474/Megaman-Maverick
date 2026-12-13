@@ -76,19 +76,30 @@ class ElecBall(services: MegaServices) : AbstractProjectile(services), IAnimated
         private val COLOR_ORB_KEYS = ObjectMap<String, String>().also { keys ->
             for (i in 0 until COLORS.size) {
                 val color = COLORS[i]
-                keys.put(color, colorKey("orb", color))
+                val key = colorKey(
+                    base = "orb",
+                    color = color
+                )
+                keys.put(color, key)
             }
         }
         private val COLOR_HIT_KEYS = ObjectMap<String, String>().also { keys ->
             for (i in 0 until COLORS.size) {
                 val color = COLORS[i]
-                keys.put(color, colorKey("hit", color))
+                val key = colorKey(
+                    base = "hit",
+                    color = color
+                )
+                keys.put(color, key)
             }
         }
     }
 
     override val lightSourceKeys = ObjectSet<Int>()
-    override val lightSourceBatch = LightSourceBatch(owner = this, events = services.events)
+    override val lightSourceBatch = LightSourceBatch(
+        owner = this,
+        events = services.events
+    )
     override val lightSourceCenter: Vector2
         get() = body.getCenter()
     override var lightSourceRadius = LIGHT_SOURCE_RADIUS

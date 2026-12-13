@@ -114,7 +114,10 @@ class WilyGenerator(services: MegaServices) : MegaGameEntity(services), ISprites
     }
 
     private val lightKeys = ObjectSet<Int>()
-    private val lightSourceBatch = LightSourceBatch(owner = this, events = services.events)
+    private val lightSourceBatch = LightSourceBatch(
+        owner = this,
+        events = services.events
+    )
     private val bounds = GameRectangle().setSize(BODY_SIZE * ConstVals.PPM)
     private val anchor = Vector2()
     private val core = Vector2()
@@ -197,7 +200,13 @@ class WilyGenerator(services: MegaServices) : MegaGameEntity(services), ISprites
         (stateTime / POWER_DOWN_FRAME_DURATION).toInt().coerceAtMost(POWER_DOWN_FRAMES - 1)
 
     private fun sendLight(center: Vector2, radiance: Float, radius: Int) =
-        LightSourceUtils.sendLightSourceEvent(lightSourceBatch, lightKeys, center, radiance, radius)
+        LightSourceUtils.sendLightSourceEvent(
+            batch = lightSourceBatch,
+            keys = lightKeys,
+            center = center,
+            radiance = radiance,
+            radius = radius
+        )
 
     private fun bodyRegion() = when (state) {
         GeneratorState.ON -> onFrames[(stateTime / ON_FRAME_DURATION).toInt() % ON_FRAMES]

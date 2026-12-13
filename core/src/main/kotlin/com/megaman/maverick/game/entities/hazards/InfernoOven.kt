@@ -80,9 +80,19 @@ class InfernoOven(services: MegaServices) : MegaGameEntity(services), IBodyEntit
         private val regions = ObjectMap<String, TextureRegion>()
 
         private val ANIMATION_KEYS = SpriteSkin.entries.map { skin ->
-            InfernoOvenState.entries.map { state -> skin.regionName(TAG, state.name.lowercase()) }.toTypedArray()
+            InfernoOvenState.entries.map { state ->
+                skin.regionName(
+                    tag = TAG,
+                    key = state.name.lowercase()
+                )
+            }.toTypedArray()
         }.toTypedArray()
-        private val FLAME_KEYS = SpriteSkin.entries.map { it.regionName(TAG, FLAME) }.toTypedArray()
+        private val FLAME_KEYS = SpriteSkin.entries.map {
+            it.regionName(
+                tag = TAG,
+                key = FLAME
+            )
+        }.toTypedArray()
 
         private fun animationKey(skin: SpriteSkin, state: InfernoOvenState) =
             ANIMATION_KEYS[skin.ordinal][state.ordinal]

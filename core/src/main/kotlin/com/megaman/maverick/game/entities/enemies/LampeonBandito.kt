@@ -109,7 +109,10 @@ class LampeonBandito(services: MegaServices) : AbstractEnemy(services), IFreezab
             freezeHandler.setFrozen(value)
         }
 
-    private val lightSourceBatch = LightSourceBatch(owner = this, events = services.events)
+    private val lightSourceBatch = LightSourceBatch(
+        owner = this,
+        events = services.events
+    )
     private val freezeHandler = FreezableEntityHandler(this, onFrozen = { stateMachine.next() })
 
     private lateinit var stateMachine: StateMachine<LampeonBanditoState>
@@ -304,11 +307,11 @@ class LampeonBandito(services: MegaServices) : AbstractEnemy(services), IFreezab
         if (overlapsGameCamera()) requestToPlaySound(SoundAsset.BLAST_2_SOUND, false)
 
         LightSourceUtils.sendLightSourceEvent(
-            lightSourceBatch,
-            LIGHT_KEYS,
-            body.getCenter(),
-            LIGHT_RADIANCE,
-            LIGHT_RADIUS
+            batch = lightSourceBatch,
+            keys = LIGHT_KEYS,
+            center = body.getCenter(),
+            radiance = LIGHT_RADIANCE,
+            radius = LIGHT_RADIUS
         )
     }
 }

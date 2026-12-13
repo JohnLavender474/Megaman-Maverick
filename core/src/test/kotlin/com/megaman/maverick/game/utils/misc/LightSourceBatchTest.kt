@@ -26,7 +26,10 @@ private class LightRecorder : IEventListener {
 
     override fun onEvent(event: Event) {
         events.add(event)
-        val batch = event.getProperty(ConstKeys.SOURCE, LightSourceBatch::class)!!
+        val batch = event.getProperty(
+            key = ConstKeys.SOURCE,
+            type = LightSourceBatch::class
+        )!!
         val lights = Array<ReceivedLight>()
         for (i in 0 until batch.size) {
             val light = batch[i]
@@ -53,7 +56,10 @@ class LightSourceBatchTest : DescribeSpec({
             val recorder = LightRecorder()
             events.addListener(recorder)
             val owner = mockk<IGameEntity>(relaxed = true)
-            val batch = LightSourceBatch(owner = owner, events = events)
+            val batch = LightSourceBatch(
+                owner = owner,
+                events = events
+            )
             val scratch = Vector2(1f, 2f)
 
             batch.add(
@@ -87,7 +93,10 @@ class LightSourceBatchTest : DescribeSpec({
             val events = EventsManager()
             val recorder = LightRecorder()
             events.addListener(recorder)
-            val batch = LightSourceBatch(owner = mockk(relaxed = true), events = events)
+            val batch = LightSourceBatch(
+                owner = mockk(relaxed = true),
+                events = events
+            )
 
             batch.add(
                 keys = keys,
@@ -123,7 +132,10 @@ class LightSourceBatchTest : DescribeSpec({
             val events = EventsManager()
             val recorder = LightRecorder()
             events.addListener(recorder)
-            val batch = LightSourceBatch(owner = mockk(relaxed = true), events = events)
+            val batch = LightSourceBatch(
+                owner = mockk(relaxed = true),
+                events = events
+            )
 
             batch.add(
                 keys = keys,

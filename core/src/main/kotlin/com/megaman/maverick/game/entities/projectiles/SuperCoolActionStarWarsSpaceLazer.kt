@@ -44,8 +44,18 @@ class SuperCoolActionStarWarsSpaceLazer(services: MegaServices) : AbstractProjec
         private val SKINS = objectSetOf(SpriteSkin.DEFAULT, SpriteSkin.LAB)
         private const val BURST_DUR = 0.2f
         private val regions = ObjectMap<String, TextureRegion>()
-        private val LAZER_KEYS = SpriteSkin.entries.map { it.regionName(TAG, "lazer") }.toTypedArray()
-        private val BURST_KEYS = SpriteSkin.entries.map { it.regionName(TAG, "burst") }.toTypedArray()
+        private val LAZER_KEYS = SpriteSkin.entries.map {
+            it.regionName(
+                tag = TAG,
+                key = "lazer"
+            )
+        }.toTypedArray()
+        private val BURST_KEYS = SpriteSkin.entries.map {
+            it.regionName(
+                tag = TAG,
+                key = "burst"
+            )
+        }.toTypedArray()
     }
 
     private var burst = false

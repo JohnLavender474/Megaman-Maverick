@@ -297,7 +297,10 @@ class DarknessV2(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
             }
 
             EventType.ADD_LIGHT_SOURCE -> {
-                val batch = event.getProperty(ConstKeys.SOURCE, LightSourceBatch::class)!!
+                val batch = event.getProperty(
+                    key = ConstKeys.SOURCE,
+                    type = LightSourceBatch::class
+                )!!
                 for (i in 0 until batch.size) {
                     val light = batch[i]
                     if (!light.keys.contains(key)) continue

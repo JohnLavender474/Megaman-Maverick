@@ -62,7 +62,10 @@ class DarkSerketClaw(services: MegaServices) : AbstractHealthEntity(services), I
     override var size = Size.SMALL
 
     override val lightSourceKeys = ObjectSet<Int>()
-    override val lightSourceBatch = LightSourceBatch(owner = this, events = services.events)
+    override val lightSourceBatch = LightSourceBatch(
+        owner = this,
+        events = services.events
+    )
     override val lightSourceCenter: Vector2
         get() = body.getCenter()
     override var lightSourceRadius = LIGHT_RADIUS

@@ -80,10 +80,20 @@ class StagedMoonLandingFlag(services: MegaServices) : AbstractEnemy(services, si
         private const val SHIELD_LEVELS = 3
 
         private val ANIMATION_KEYS = SpriteSkin.entries.map { skin ->
-            FlagState.entries.map { state -> skin.regionName(TAG, state.name.lowercase()) }.toTypedArray()
+            FlagState.entries.map { state ->
+                skin.regionName(
+                    tag = TAG,
+                    key = state.name.lowercase()
+                )
+            }.toTypedArray()
         }.toTypedArray()
         private val SHIELD_KEYS = SpriteSkin.entries.map { skin ->
-            kotlin.Array(SHIELD_LEVELS) { index -> skin.regionName(TAG, "${ConstKeys.SHIELD}${index + 1}") }
+            kotlin.Array(SHIELD_LEVELS) { index ->
+                skin.regionName(
+                    tag = TAG,
+                    key = "${ConstKeys.SHIELD}${index + 1}"
+                )
+            }
         }.toTypedArray()
 
         private fun animationKey(skin: SpriteSkin, state: FlagState) = ANIMATION_KEYS[skin.ordinal][state.ordinal]

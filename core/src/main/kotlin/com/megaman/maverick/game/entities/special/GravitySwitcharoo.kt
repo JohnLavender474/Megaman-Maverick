@@ -84,8 +84,18 @@ class GravitySwitcharoo(services: MegaServices) : Switch(services), IBodyEntity,
 
         private val SKINS = objectSetOf(SpriteSkin.DEFAULT, SpriteSkin.LAB)
         private val regions = ObjectMap<String, TextureRegion>()
-        private val ARROW_KEYS = SpriteSkin.entries.map { it.regionName(TAG, ConstKeys.ARROW) }.toTypedArray()
-        private val DEACTIVATED_KEYS = SpriteSkin.entries.map { it.regionName(TAG, ConstKeys.DEACTIVATED) }.toTypedArray()
+        private val ARROW_KEYS = SpriteSkin.entries.map {
+            it.regionName(
+                tag = TAG,
+                key = ConstKeys.ARROW
+            )
+        }.toTypedArray()
+        private val DEACTIVATED_KEYS = SpriteSkin.entries.map {
+            it.regionName(
+                tag = TAG,
+                key = ConstKeys.DEACTIVATED
+            )
+        }.toTypedArray()
     }
 
     override var direction: Direction

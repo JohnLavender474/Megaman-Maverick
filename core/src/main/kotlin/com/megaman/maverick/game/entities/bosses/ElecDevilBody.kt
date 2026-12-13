@@ -99,7 +99,10 @@ class ElecDevilBody(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         }
 
     override val lightSourceKeys = ObjectSet<Int>()
-    override val lightSourceBatch = LightSourceBatch(owner = this, events = services.events)
+    override val lightSourceBatch = LightSourceBatch(
+        owner = this,
+        events = services.events
+    )
     override val lightSourceCenter: Vector2
         get() = body.getCenter()
     override var lightSourceRadius = LIGHT_SOURCE_RADIUS

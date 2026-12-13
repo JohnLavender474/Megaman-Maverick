@@ -67,8 +67,18 @@ class BulbBlaster(services: MegaServices) : AbstractEnemy(services), IFreezableE
         private const val FROZEN = "frozen"
         private val regions = ObjectMap<String, TextureRegion>()
         private val FROZEN_KEYS = SpriteSkin.entries.map { "$FROZEN/${it.name}" }.toTypedArray()
-        private val LIGHT_KEYS = SpriteSkin.entries.map { it.regionName(TAG, LIGHT) }.toTypedArray()
-        private val DARK_KEYS = SpriteSkin.entries.map { it.regionName(TAG, DARK) }.toTypedArray()
+        private val LIGHT_KEYS = SpriteSkin.entries.map {
+            it.regionName(
+                tag = TAG,
+                key = LIGHT
+            )
+        }.toTypedArray()
+        private val DARK_KEYS = SpriteSkin.entries.map {
+            it.regionName(
+                tag = TAG,
+                key = DARK
+            )
+        }.toTypedArray()
     }
 
     override val eventKeyMask = objectSetOf<Any>(EventType.END_ROOM_TRANS)
@@ -83,7 +93,10 @@ class BulbBlaster(services: MegaServices) : AbstractEnemy(services), IFreezableE
     private val freezeHandler = FreezableEntityHandler(this)
 
     override val lightSourceKeys = ObjectSet<Int>()
-    override val lightSourceBatch = LightSourceBatch(owner = this, events = services.events)
+    override val lightSourceBatch = LightSourceBatch(
+        owner = this,
+        events = services.events
+    )
     override var lightSourceRadius = RADIUS
     override var lightSourceRadiance = RADIANCE
     override val lightSourceCenter: Vector2
@@ -228,7 +241,11 @@ class BulbBlaster(services: MegaServices) : AbstractEnemy(services), IFreezableE
         }
         val animations = objectMapOf<String, IAnimation>()
         SKINS.forEach { skin ->
-            animations.put(FROZEN_KEYS[skin.ordinal], Animation(regions[skin.regionName(TAG, DARK)]))
+            val frozenRegionName = skin.regionName(
+                tag = TAG,
+                key = DARK
+            )
+            animations.put(FROZEN_KEYS[skin.ordinal], Animation(regions[frozenRegionName]))
             gdxArrayOf(LIGHT, DARK).forEach { key ->
                 val name = skin.regionName(TAG, key)
                 animations.put(name, Animation(regions[name], 1, 4, 0.1f, true))

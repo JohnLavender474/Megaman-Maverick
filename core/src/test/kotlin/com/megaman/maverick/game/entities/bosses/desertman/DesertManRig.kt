@@ -129,7 +129,10 @@ internal class DesertManRig(hard: Boolean = false) {
         override fun onEvent(event: Event) {
             events.add(event)
             if (event.key == EventType.ADD_LIGHT_SOURCE) {
-                val batch = event.properties.get(ConstKeys.SOURCE, LightSourceBatch::class)!!
+                val batch = event.properties.get(
+                    key = ConstKeys.SOURCE,
+                    type = LightSourceBatch::class
+                )!!
                 for (i in 0 until batch.size) lights.add(state to Vector2(batch[i].center))
             }
         }

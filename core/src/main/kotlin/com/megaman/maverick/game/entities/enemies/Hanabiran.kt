@@ -204,7 +204,10 @@ class Hanabiran(services: MegaServices) : AbstractEnemy(services, size = Size.SM
                 HanabiranState.PETAL_0 -> 0.85f
             }
             val fixturesWidth = if (hanabiranState == HanabiranState.SLEEPING) 0f else 0.75f
-            fixturesRectangle.setSize(fixturesWidth * ConstVals.PPM, fixturesHeight * ConstVals.PPM)
+            fixturesRectangle.setSize(
+                width = fixturesWidth * ConstVals.PPM,
+                height = fixturesHeight * ConstVals.PPM
+            )
 
             fixturesRectangle.positionOnPoint(body.getPositionPoint(Position.BOTTOM_CENTER), Position.BOTTOM_CENTER)
 

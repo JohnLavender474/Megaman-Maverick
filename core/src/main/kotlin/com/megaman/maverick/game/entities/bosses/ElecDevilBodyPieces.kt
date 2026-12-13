@@ -88,7 +88,10 @@ class ElecDevilBodyPieces(services: MegaServices) : MegaGameEntity(services), IB
     }
 
     private val lightSourceKeys = ObjectSet<Int>()
-    private val lightSourceBatch = LightSourceBatch(owner = this, events = services.events)
+    private val lightSourceBatch = LightSourceBatch(
+        owner = this,
+        events = services.events
+    )
     private val lightSourceSendEventDelay = Timer(ElecDevilConstants.LIGHT_SOURCE_SEND_EVENT_DELAY)
 
     private val standByBlinkTimer = Timer(STAND_BY_BLINK_DELAY)
@@ -152,7 +155,10 @@ class ElecDevilBodyPieces(services: MegaServices) : MegaGameEntity(services), IB
 
     private fun stateOf(row: Int, column: Int) = pieceStates[row * ElecDevilConstants.PIECE_COLUMNS + column]
 
-    internal fun isPieceActive(row: Int, column: Int) = stateOf(row, column) == ElecDevilBodyPieceState.ACTIVE
+    internal fun isPieceActive(row: Int, column: Int) = stateOf(
+        row = row,
+        column = column
+    ) == ElecDevilBodyPieceState.ACTIVE
 
     internal fun setStateOfPiece(row: Int, column: Int, state: ElecDevilBodyPieceState) {
         pieceStates[row * ElecDevilConstants.PIECE_COLUMNS + column] = state
@@ -163,14 +169,14 @@ class ElecDevilBodyPieces(services: MegaServices) : MegaGameEntity(services), IB
 
     private fun lightUp(row: Int, column: Int, bright: Boolean) {
         LightSourceUtils.sendLightSourceEvent(
-            lightSourceBatch,
-            lightSourceKeys,
-            owner!!.getPositionOf(row, column, GameObjectPools.fetch(Vector2::class)).add(
+            batch = lightSourceBatch,
+            keys = lightSourceKeys,
+            center = owner!!.getPositionOf(row, column, GameObjectPools.fetch(Vector2::class)).add(
                 ElecDevilConstants.PIECE_WIDTH * ConstVals.PPM / 2f,
                 ElecDevilConstants.PIECE_HEIGHT * ConstVals.PPM / 2f
             ),
-            if (bright) BRIGHT_SOURCE_RADIANCE else DIM_SOURCE_RADIANCE,
-            if (bright) BRIGHT_SOURCE_RADIUS else DIM_SOURCE_RADIUS
+            radiance = if (bright) BRIGHT_SOURCE_RADIANCE else DIM_SOURCE_RADIANCE,
+            radius = if (bright) BRIGHT_SOURCE_RADIUS else DIM_SOURCE_RADIUS
         )
     }
 
@@ -194,9 +200,15 @@ class ElecDevilBodyPieces(services: MegaServices) : MegaGameEntity(services), IB
                 lightSourceSendEventDelay.update(delta)
 
                 if (lightSourceSendEventDelay.isFinished()) {
-                    if (standByBlink) lightUpPieces(state = ElecDevilBodyPieceState.STANDBY, bright = false)
+                    if (standByBlink) lightUpPieces(
+                        state = ElecDevilBodyPieceState.STANDBY,
+                        bright = false
+                    )
 
-                    lightUpPieces(state = ElecDevilBodyPieceState.ACTIVE, bright = true)
+                    lightUpPieces(
+                        state = ElecDevilBodyPieceState.ACTIVE,
+                        bright = true
+                    )
 
                     lightSourceSendEventDelay.reset()
                 }
@@ -257,7 +269,10 @@ class ElecDevilBodyPieces(services: MegaServices) : MegaGameEntity(services), IB
                 builder.sprite(key, sprite)
 
                 builder.preProcess { _, sprite ->
-                    val state = stateOf(row, column)
+                    val state = stateOf(
+                        row = row,
+                        column = column
+                    )
                     val visible = on && (state == ElecDevilBodyPieceState.ACTIVE ||
                         (state == ElecDevilBodyPieceState.STANDBY && standByBlink))
                     sprite.hidden = !visible
@@ -295,7 +310,11 @@ class ElecDevilBodyPieces(services: MegaServices) : MegaGameEntity(services), IB
                     .animator(
                         AnimatorBuilder()
                             .setKeySupplier {
-                                when (stateOf(row, column)) {
+                                val state = stateOf(
+                                    row = row,
+                                    column = column
+                                )
+                                when (state) {
                                     ElecDevilBodyPieceState.STANDBY -> ConstKeys.STAND_BY
                                     ElecDevilBodyPieceState.ACTIVE -> ConstKeys.ACTIVE
                                     ElecDevilBodyPieceState.INACTIVE -> null

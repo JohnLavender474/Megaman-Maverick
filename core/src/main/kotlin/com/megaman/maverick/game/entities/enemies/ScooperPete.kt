@@ -104,7 +104,10 @@ class ScooperPete(services: MegaServices) : AbstractEnemy(services), IFreezableE
     )
 
     override val lightSourceKeys = ObjectSet<Int>()
-    override val lightSourceBatch = LightSourceBatch(owner = this, events = services.events)
+    override val lightSourceBatch = LightSourceBatch(
+        owner = this,
+        events = services.events
+    )
     override val lightSourceCenter: Vector2
         get() = body.getCenter()
     override var lightSourceRadius = RADIUS

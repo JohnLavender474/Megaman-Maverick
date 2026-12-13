@@ -90,7 +90,12 @@ class SpikeCopter(services: MegaServices) : AbstractEnemy(services, size = Size.
             if (key == FROZEN) key else skin.regionName(TAG, key)
 
         private val ANIMATION_KEYS = SpriteSkin.entries.map { skin ->
-            SpikeCopterState.entries.map { state -> skin.regionName(TAG, state.name.lowercase()) }.toTypedArray()
+            SpikeCopterState.entries.map { state ->
+                skin.regionName(
+                    tag = TAG,
+                    key = state.name.lowercase()
+                )
+            }.toTypedArray()
         }.toTypedArray()
 
         private fun animationKey(skin: SpriteSkin, state: SpikeCopterState) =

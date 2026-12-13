@@ -27,7 +27,10 @@ data class LevelDefinition(
     override val assClass: Class<*>
         get() = TiledMap::class.java
 
-    private val formattedName = name.replace("_", " ")
+    private val formattedName = name.replace(
+        oldValue = "_",
+        newValue = " "
+    )
 
     fun getFormattedName() = formattedName
 

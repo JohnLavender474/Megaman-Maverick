@@ -77,9 +77,24 @@ class BunbyTank(services: MegaServices) : AbstractEnemy(services, size = Size.ME
         private const val ROCKET_SPEED = 10f
 
         private val regions = ObjectMap<String, TextureRegion>()
-        private val STILL_KEYS = SpriteSkin.entries.map { it.regionName(TAG, "Still") }.toTypedArray()
-        private val SHOOT_KEYS = SpriteSkin.entries.map { it.regionName(TAG, "Shoot") }.toTypedArray()
-        private val ROLL_KEYS = SpriteSkin.entries.map { it.regionName(TAG, "Roll") }.toTypedArray()
+        private val STILL_KEYS = SpriteSkin.entries.map {
+            it.regionName(
+                tag = TAG,
+                key = "Still"
+            )
+        }.toTypedArray()
+        private val SHOOT_KEYS = SpriteSkin.entries.map {
+            it.regionName(
+                tag = TAG,
+                key = "Shoot"
+            )
+        }.toTypedArray()
+        private val ROLL_KEYS = SpriteSkin.entries.map {
+            it.regionName(
+                tag = TAG,
+                key = "Roll"
+            )
+        }.toTypedArray()
     }
 
     override var direction: Direction

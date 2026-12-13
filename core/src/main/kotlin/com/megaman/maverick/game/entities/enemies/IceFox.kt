@@ -80,7 +80,12 @@ class IceFox(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity,
         private val regions = ObjectMap<String, TextureRegion>()
 
         private val ANIMATION_KEYS = SpriteSkin.entries.map { skin ->
-            IceFoxState.entries.map { state -> skin.regionName(TAG, state.name.lowercase()) }.toTypedArray()
+            IceFoxState.entries.map { state ->
+                skin.regionName(
+                    tag = TAG,
+                    key = state.name.lowercase()
+                )
+            }.toTypedArray()
         }.toTypedArray()
 
         private fun animationKey(skin: SpriteSkin, state: IceFoxState) = ANIMATION_KEYS[skin.ordinal][state.ordinal]

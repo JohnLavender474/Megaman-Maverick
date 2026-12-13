@@ -100,7 +100,12 @@ class Bat(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             }
         }
         private val SKIN_STATE_KEYS = SpriteSkin.entries.map { skin ->
-            BatState.entries.map { state -> skin.regionName(TAG, state.region) }.toTypedArray()
+            BatState.entries.map { state ->
+                skin.regionName(
+                    tag = TAG,
+                    key = state.region
+                )
+            }.toTypedArray()
         }.toTypedArray()
 
         private fun skinStateKey(skin: SpriteSkin, state: BatState) = SKIN_STATE_KEYS[skin.ordinal][state.ordinal]

@@ -76,8 +76,18 @@ class ShieldAttacker(services: MegaServices) : AbstractEnemy(services, size = Si
         private fun animationKey(skin: SpriteSkin, key: String) =
             if (key == FROZEN) key else skin.regionName(TAG, key)
 
-        private val TURN_KEYS = SpriteSkin.entries.map { it.regionName(TAG, "turn") }.toTypedArray()
-        private val ATTACK_KEYS = SpriteSkin.entries.map { it.regionName(TAG, "attack") }.toTypedArray()
+        private val TURN_KEYS = SpriteSkin.entries.map {
+            it.regionName(
+                tag = TAG,
+                key = "turn"
+            )
+        }.toTypedArray()
+        private val ATTACK_KEYS = SpriteSkin.entries.map {
+            it.regionName(
+                tag = TAG,
+                key = "attack"
+            )
+        }.toTypedArray()
     }
 
     override var frozen: Boolean
