@@ -26,6 +26,16 @@ class StormLayerFill {
 
         const val EDGE = 28f
         const val RAMP = 80f
+        private const val VEIL_IN_LEAD = 18f
+        private const val VEIL_IN_BACK = 30f
+        private const val VEIL_OUT_LEAD = 12f
+        private const val VEIL_OUT_BACK = 22f
+        private const val VEIL_MIN_DEPTH = 8f
+        private const val FRONT_LEAD = 18f
+        private const val FRONT_BACK = 72f
+        private const val FRONT_MIN_DEPTH = 6f
+        private const val LAG_CONTRAST = 1.5f
+        private const val STREAK_CONTRAST = 2.2f
         const val VEIL_IN_SPEED = 272f
         const val VEIL_OUT_SPEED = 320f
         const val SUN_X = 150.5f
@@ -90,6 +100,12 @@ class StormLayerFill {
             hash % (2 * SPAN_JITTER + 1) - SPAN_JITTER
         }
 
+        private const val STREAK_ROWS = 2
+        private val ROW_STREAK = FloatArray(HEIGHT) { y ->
+            val hash = ((y / STREAK_ROWS + 1) * 1103515245 + 12345) ushr 16 and 0x7FFF
+            hash / 0x7FFF.toFloat() * 2f - 1f
+        }
+
         private const val SINE_SIZE = 4096
         private const val SINE_MASK = SINE_SIZE - 1
         private const val SINE_SCALE = (SINE_SIZE / (2.0 * PI)).toFloat()
@@ -103,8 +119,6 @@ class StormLayerFill {
         }
 
         private const val QUARTER_TURN = SINE_SIZE / 4f
-        private const val INV_RAMP = 1f / RAMP
-        private const val INV_FRONT_ENVELOPE = 1f / FRONT_ENVELOPE
         private const val INV_FRONT_BANK = 1f / FRONT_BANK
         private const val INV_SURGE_LENGTH = 1f / SURGE_LENGTH
         private const val INV_SURGE_EDGE = 1f / SURGE_EDGE
@@ -174,6 +188,10 @@ class StormLayerFill {
     private val edgeOut = FloatArray(HEIGHT)
     private val edgeFront = FloatArray(HEIGHT)
     private val edgeTail = FloatArray(HEIGHT)
+    private val inverseDepthIn = FloatArray(HEIGHT)
+    private val inverseDepthOut = FloatArray(HEIGHT)
+    private val inverseDepthFront = FloatArray(HEIGHT)
+    private val inverseDepthTail = FloatArray(HEIGHT)
     private val wobble = FloatArray(HEIGHT)
     private val crest = FloatArray(WIDTH * 4)
 
@@ -374,6 +392,8 @@ class StormLayerFill {
         val glowRow = glow[y]
         val edgeInRow = edgeIn[y]
         val edgeOutRow = edgeOut[y]
+        val inverseDepthInRow = inverseDepthIn[y]
+        val inverseDepthOutRow = inverseDepthOut[y]
         val b1s = band1.rowSin[y]
         val b1c = band1.rowCos[y]
         val b2s = band2.rowSin[y]
@@ -392,8 +412,8 @@ class StormLayerFill {
                 b2s * band2.columnCos[x] + b2c * band2.columnSin[x] +
                 b3s * band3.columnCos[x] + b3c * band3.columnSin[x]
             val fingers = 30f * (band - 0.5f)
-            var density = clamp01((fx - veilFront + edgeInRow + fingers) * INV_RAMP)
-            if (tailOn) density = min(density, clamp01((veilTail - fx + edgeOutRow + fingers) * INV_RAMP))
+            var density = clamp01((fx - veilFront + edgeInRow + fingers) * inverseDepthInRow)
+            if (tailOn) density = min(density, clamp01((veilTail - fx + edgeOutRow + fingers) * inverseDepthOutRow))
 
             var sunDistance = Float.MAX_VALUE
             var shineIndex = -1
@@ -441,6 +461,8 @@ class StormLayerFill {
         val y8 = (y and 7) * 8
         val y4 = ((y - 1) and 3) * 4
         val crestRow = (y and 3) * WIDTH
+        val edgeFrontRow = edgeFront[y]
+        val inverseDepthFrontRow = inverseDepthFront[y]
         val c1s = cloud1.rowSin[y]
         val c1c = cloud1.rowCos[y]
         val c2s = cloud2.rowSin[y]
@@ -469,10 +491,11 @@ class StormLayerFill {
             if (p < 0f) p += 1f
             var surge = if (p < SURGE_EDGE) p * INV_SURGE_EDGE
             else clamp01(1f - (p - SURGE_EDGE) * INV_SURGE_TAIL)
-            if (fx >= dustFront - FRONT_ENVELOPE)
-                surge = max(surge, clamp01(1f - (fx - dustFront) * INV_FRONT_BANK))
-            var envelope = clamp01((fx - dustFront + edgeFront[y]) * INV_FRONT_ENVELOPE)
-            if (tailOn) envelope = min(envelope, clamp01((veilTail - TAIL_LEAD - fx + edgeTail[y]) * INV_RAMP))
+            val behindFront = fx - dustFront + edgeFrontRow
+            if (behindFront >= -FRONT_ENVELOPE) surge = max(surge, clamp01(1f - behindFront * INV_FRONT_BANK))
+            var envelope = clamp01(behindFront * inverseDepthFrontRow)
+            if (tailOn)
+                envelope = min(envelope, clamp01((veilTail - TAIL_LEAD - fx + edgeTail[y]) * inverseDepthTail[y]))
 
             var dust = min(envelope * (BASE * cloud + surge * (0.2f + 0.8f * cloud)) * low[y], PEAK)
             val factor = when (kind) {
@@ -541,10 +564,50 @@ class StormLayerFill {
             zoneRow[y] = worldY >= map.zoneBottom && worldY <= map.zoneTop
             glow[y] = if (y < SUN_Y) 0.15f + 0.55f * (y / SUN_Y) * (y / SUN_Y) else 0.30f
             low[y] = 0.8f + 0.4f * y / HEIGHT
-            edgeIn[y] = edge(y, motion, 0f)
-            edgeOut[y] = edge(y, motion, 1.3f)
-            edgeFront[y] = edge(y, motion, 0.6f)
-            edgeTail[y] = edge(y, motion, 2.1f)
+            setEdge(
+                offsets = edgeIn,
+                inverseDepths = inverseDepthIn,
+                y = y,
+                motion = motion,
+                phase = 0f,
+                ramp = RAMP,
+                lead = VEIL_IN_LEAD,
+                back = VEIL_IN_BACK,
+                minDepth = VEIL_MIN_DEPTH
+            )
+            setEdge(
+                offsets = edgeOut,
+                inverseDepths = inverseDepthOut,
+                y = y,
+                motion = motion,
+                phase = 1.3f,
+                ramp = RAMP,
+                lead = VEIL_OUT_LEAD,
+                back = VEIL_OUT_BACK,
+                minDepth = VEIL_MIN_DEPTH
+            )
+            setEdge(
+                offsets = edgeFront,
+                inverseDepths = inverseDepthFront,
+                y = y,
+                motion = motion,
+                phase = 0.6f,
+                ramp = FRONT_ENVELOPE,
+                lead = FRONT_LEAD,
+                back = FRONT_BACK,
+                minDepth = FRONT_MIN_DEPTH
+            )
+            setEdge(
+                offsets = edgeTail,
+                inverseDepths = inverseDepthTail,
+                y = y,
+                motion = motion,
+                phase = 2.1f,
+                ramp = RAMP,
+                lead = VEIL_OUT_LEAD,
+                back = VEIL_OUT_BACK,
+                minDepth = VEIL_MIN_DEPTH
+            )
             wobble[y] = 14f * sine(0.05f * y + 2f * motion) + 6f * sine(0.17f * y - 3.1f * motion)
             band1.setRow(y, 0.21f * y)
             band2.setRow(y, 0.47f * y)
@@ -555,8 +618,34 @@ class StormLayerFill {
         }
     }
 
-    private fun edge(y: Int, motion: Float, phase: Float) =
-        18f * sine(0.045f * y + 1.1f * motion + phase) + 9f * sine(0.13f * y - 1.7f * motion + 2f + phase)
+    /**
+     * Keeps each row inside a timing envelope: its first grain at most [lead] ahead of the front line and its full
+     * density at most [ramp] + [back] behind it. The veil leads and backs are measured so that the veil covers the
+     * view before the gust starts (frontTime [StormLookTime.ART_TELEGRAPH]) and clears it by
+     * [StormLookTime.TAIL_DURATION], with no veil on the first telegraph frame and no hole on the first tail frame;
+     * a larger lead or back breaks one of these.
+     */
+    private fun setEdge(
+        offsets: FloatArray,
+        inverseDepths: FloatArray,
+        y: Int,
+        motion: Float,
+        phase: Float,
+        ramp: Float,
+        lead: Float,
+        back: Float,
+        minDepth: Float
+    ) {
+        val maxDepth = ramp + lead + back
+        val wave = 0.75f * sine(0.1f * y + 0.7f * motion + phase) +
+            0.25f * sine(0.23f * y - 1.1f * motion + 2f + phase)
+        val lag = clamp01(0.5f + 0.5f * LAG_CONTRAST * wave)
+        val mix = 0.65f * ROW_STREAK[y] + 0.35f * sine(0.07f * y + 0.4f * motion + phase)
+        val streak = clamp01(0.5f + 0.5f * STREAK_CONTRAST * mix)
+        val depth = minDepth + (maxDepth - minDepth) * streak
+        offsets[y] = lead - lag * (maxDepth - depth)
+        inverseDepths[y] = 1f / depth
+    }
 
     private fun prepareActorCaps(actors: StormActorCaps) {
         actorCap.fill(PEAK)
