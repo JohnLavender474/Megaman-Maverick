@@ -7,14 +7,17 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.animations.AnimationsComponent
+import com.maverick.game.engine.audio.AudioComponent
 import com.maverick.game.engine.animations.AnimationsSystem
 import com.maverick.game.engine.animations.Animator
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
+import com.maverick.game.engine.common.random.SeededRandom
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
@@ -26,6 +29,7 @@ import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.locks.LocksComponent
 import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.points.PointsSystem
+import com.maverick.game.engine.state.StateMachine
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
@@ -55,6 +59,7 @@ import io.mockk.clearAllMocks
 import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockk
+import java.util.Random
 
 const val T = ConstVals.PPM.toFloat()
 const val STEP = 1f / 60f
@@ -64,13 +69,34 @@ private const val CLEAR_EVERY = 30
 /** A pellet spawn, with copies of its spawn position and trajectory; [tick] is the index of the tick that spawned it. */
 internal class PelletSpawn(val tick: Int, val position: Vector2, val trajectory: Vector2)
 
-/** A homing missile spawn, with a copy of its spawn position; [tick] is the index of the tick that spawned it. */
-internal class MissileSpawn(val tick: Int, val position: Vector2)
+/**
+ * A homing missile spawn, with copies of its spawn position and of the boss's body center at the spawn; [tick] is the
+ * index of the tick that spawned it.
+ */
+internal class MissileSpawn(val tick: Int, val position: Vector2, val bossCenter: Vector2, val angle: Int)
+
+/**
+ * A change of the phase 1 state machine, read just after the boss's own change callback: [from] and [to] are state
+ * names; the other fields copy the phase 1 handler fields of the same names at that moment.
+ */
+internal class Phase1Change(
+    val tick: Int,
+    val from: String,
+    val to: String,
+    val secondBar: Boolean,
+    val comboAttack: String?,
+    val megaSwoopsLeft: Int,
+    val megaBombRunsLeft: Int,
+    val currentFlyInRow: Int,
+    val currentFlyByStartCol: Int,
+    val swoopExplosionIndices: List<Int>
+)
 
 /** [editSpawnProps] changes the boss's spawn props (map positions) before each spawn. */
 internal class WilyFinalBossRig(
     playerCount: Int = 1,
     hardMode: Boolean = false,
+    seed: Long = 1L,
     private val editSpawnProps: (Properties) -> Unit = {}
 ) {
 
@@ -81,6 +107,7 @@ internal class WilyFinalBossRig(
     val events = Array<Event>()
     val pelletSpawns = Array<PelletSpawn>()
     val missileSpawns = Array<MissileSpawn>()
+    val phase1Changes = Array<Phase1Change>()
     lateinit var boss: WilyFinalBoss
 
     private val queued = Array<Pair<IGameEntity, Properties>>()
@@ -122,7 +149,12 @@ internal class WilyFinalBossRig(
                 )
             )
             if (entity is HomingMissile) missileSpawns.add(
-                MissileSpawn(ticks, Vector2(properties.get(ConstKeys.POSITION, Vector2::class)!!))
+                MissileSpawn(
+                    tick = ticks,
+                    position = Vector2(properties.get(ConstKeys.POSITION, Vector2::class)!!),
+                    bossCenter = boss.body.getCenter(Vector2()),
+                    angle = properties.get(ConstKeys.ANGLE, Int::class)!!
+                )
             )
             true
         }
@@ -144,7 +176,13 @@ internal class WilyFinalBossRig(
             entity.onDestroyQueued()
             true
         }
-        services = testServices(engine = engine, assets = assets, audio = audio, players = MegaPlayers(playerCount))
+        services = testServices(
+            engine = engine,
+            assets = assets,
+            audio = audio,
+            players = MegaPlayers(playerCount),
+            random = SeededRandom(Random(seed))
+        )
         every { texture.width } returns 1024
         every { texture.height } returns 1024
         every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 64, 64)
@@ -172,6 +210,7 @@ internal class WilyFinalBossRig(
         spawnLog.clear()
         pelletSpawns.clear()
         missileSpawns.clear()
+        phase1Changes.clear()
         queued.clear()
         destroyed.clear()
         MegaEntityFactory.reset()
@@ -181,6 +220,7 @@ internal class WilyFinalBossRig(
     fun spawnBoss() {
         boss = WilyFinalBoss(services)
         services.engine.spawn(boss, spawnProps())
+        logPhase1Changes()
         processSpawns()
     }
 
@@ -323,6 +363,88 @@ internal class WilyFinalBossRig(
             )
         )
         player.existenceState = EntityExistenceState.LIVE
+    }
+
+    /** The name of the phase 1 state machine's current state. */
+    val phase1State: String
+        get() = (phase1StateMachine().getCurrentElement() as Enum<*>).name
+
+    /** Reads the phase 1 handler's field [name] (private to the boss, so by reflection). */
+    fun phase1Field(name: String): Any? {
+        val field = phase1Handler().javaClass.getDeclaredField(name)
+        field.isAccessible = true
+        return field.get(phase1Handler())
+    }
+
+    /** Sets the phase 1 handler's field [name] (private to the boss, so by reflection). */
+    fun setPhase1Field(name: String, value: Any?) {
+        val field = phase1Handler().javaClass.getDeclaredField(name)
+        field.isAccessible = true
+        field.set(phase1Handler(), value)
+    }
+
+    /** The phase 1 handler's `tuned` entry of [values] for the current bar and mode. */
+    fun phase1Tuned(values: FloatArray): Float {
+        val method = phase1Handler().javaClass.getDeclaredMethod("tuned", FloatArray::class.java)
+        method.isAccessible = true
+        return method.invoke(phase1Handler(), values) as Float
+    }
+
+    /** The boss's freeze rule: false while a freeze must not start. */
+    fun bossCanBeFrozen(): Boolean {
+        val handlerField = WilyFinalBoss::class.java.getDeclaredField("freezeHandler")
+        handlerField.isAccessible = true
+        val handler = handlerField.get(boss)
+        val ruleField = handler.javaClass.getDeclaredField("canBeFrozen")
+        ruleField.isAccessible = true
+        @Suppress("UNCHECKED_CAST")
+        return (ruleField.get(handler) as () -> Boolean).invoke()
+    }
+
+    /** The sounds the boss has requested since its spawn; the rig runs no audio system, so none is drained. */
+    fun soundRequests(): List<Any> {
+        val requests = boss.getComponent(AudioComponent::class)!!.playSoundRequests
+        return List(requests.size) { requests[it].source }
+    }
+
+    private fun phase1Handler(): Any {
+        val field = WilyFinalBoss::class.java.getDeclaredField("phase1Handler")
+        field.isAccessible = true
+        return field.get(boss)
+    }
+
+    private fun phase1StateMachine(): StateMachine<Any?> {
+        val field = WilyFinalBoss::class.java.getDeclaredField("stateMachines")
+        field.isAccessible = true
+        val machines = field.get(boss) as OrderedMap<*, *>
+        val key = machines.orderedKeys().first { (it as Enum<*>).name == "PHASE_1" }
+        @Suppress("UNCHECKED_CAST")
+        return machines.get(key) as StateMachine<Any?>
+    }
+
+    /** Wraps the phase 1 change callback once, so each change lands in [phase1Changes]. */
+    private fun logPhase1Changes() {
+        val machine = phase1StateMachine()
+        val bossCallback = machine.onChangeState!!
+        machine.onChangeState = { current, previous ->
+            bossCallback(current, previous)
+            @Suppress("UNCHECKED_CAST")
+            val indices = phase1Field("swoopExplosionIndices") as Array<Int>
+            phase1Changes.add(
+                Phase1Change(
+                    tick = ticks,
+                    from = (previous as Enum<*>).name,
+                    to = (current as Enum<*>).name,
+                    secondBar = phase1Field("secondBar") as Boolean,
+                    comboAttack = (phase1Field("comboAttack") as Enum<*>?)?.name,
+                    megaSwoopsLeft = phase1Field("megaSwoopsLeft") as Int,
+                    megaBombRunsLeft = phase1Field("megaBombRunsLeft") as Int,
+                    currentFlyInRow = phase1Field("currentFlyInRow") as Int,
+                    currentFlyByStartCol = phase1Field("currentFlyByStartCol") as Int,
+                    swoopExplosionIndices = List(indices.size) { indices[it] }
+                )
+            )
+        }
     }
 
     private fun checkPoints() {
