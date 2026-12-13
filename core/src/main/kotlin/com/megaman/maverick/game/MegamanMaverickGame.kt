@@ -81,6 +81,7 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.controllers.ScreenController
+import com.megaman.maverick.game.drawables.fonts.CachedIntText
 import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
 import com.megaman.maverick.game.entities.EntityClassResolver
 import com.megaman.maverick.game.entities.MegaEntityFactory
@@ -284,6 +285,7 @@ class MegamanMaverickGame(
     private var screenController: ScreenController? = null
 
     private lateinit var debugText: MegaFontHandle
+    private val fpsTextCache = CachedIntText { fps -> "FPS: $fps" }
     private lateinit var loadingText: MegaFontHandle
     private var finishedLoadingAssets = false
 
@@ -428,6 +430,7 @@ class MegamanMaverickGame(
             positionY = 0.75f * ConstVals.PPM,
             centerX = false
         )
+        if (params.debugText) setDebugTextSupplier { fpsTextCache.get(Gdx.graphics.framesPerSecond) }
 
         notificationFont = BitmapFontHandle(
             textSupplier = { notificationText },
@@ -592,8 +595,6 @@ class MegamanMaverickGame(
         diagnostics?.endEntry()
 
         val delta = Gdx.graphics.deltaTime
-
-        setDebugText("FPS: ${Gdx.graphics.framesPerSecond}")
 
         diagnostics?.beginEntry("runQueue")
         while (!runQueue.isEmpty) {
