@@ -11,10 +11,10 @@ import kotlin.math.min
 import kotlin.math.sqrt
 
 /**
- * The tile simulation behind [DarknessV2], split out from the entity so that it can be exercised on its own.
+ * The tile simulation behind [Darkness], split out from the entity so that it can be exercised on its own.
  *
  * This holds no reference to the game, the camera, the entity system or a [com.badlogic.gdx.graphics.g2d.Batch] - it
- * is arithmetic over a grid of alphas, and depends only on pure engine types. [DarknessV2] keeps everything that does
+ * is arithmetic over a grid of alphas, and depends only on pure engine types. [Darkness] keeps everything that does
  * touch the game: the ECS lifecycle, the sprite that draws this grid, event handling, and collecting light sources
  * from entities.
  *

@@ -60,7 +60,7 @@ import com.megaman.maverick.game.entities.projectiles.PreciousGemBomb
 import com.megaman.maverick.game.entities.projectiles.PreciousShard
 import com.megaman.maverick.game.entities.projectiles.PreciousShard.PreciousShardColor
 import com.megaman.maverick.game.entities.projectiles.PreciousShard.PreciousShardSize
-import com.megaman.maverick.game.entities.special.DarknessV2
+import com.megaman.maverick.game.entities.special.Darkness
 import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
@@ -681,8 +681,8 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
         owner = reflector
     }
 
-    private fun shouldSendLightSourceEvents() = MegaGameEntities.getOfTag(DarknessV2.TAG).any {
-        (it as DarknessV2).overlaps(damagerFixture.getShape())
+    private fun shouldSendLightSourceEvents() = MegaGameEntities.getOfTag(Darkness.TAG).any {
+        (it as Darkness).overlaps(damagerFixture.getShape())
     }
 
     private fun sendLightSourceEvents() = sendBeamLights(

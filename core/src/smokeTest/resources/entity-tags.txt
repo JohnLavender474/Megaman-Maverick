@@ -428,7 +428,7 @@ sensors.InstantDeath: InstantDeath,Death
 sensors.PlayerDeath: PlayerDeath
 special.CapsuleTeleporter: CapsuleTeleporter
 special.Cart: Cart,Block
-special.DarknessV2: DarknessV2
+special.Darkness: Darkness
 special.DecoratedGravityForce: GravityForce
 special.DisappearingBlocks: DisappearingBlocks
 special.DrWily: DrWily

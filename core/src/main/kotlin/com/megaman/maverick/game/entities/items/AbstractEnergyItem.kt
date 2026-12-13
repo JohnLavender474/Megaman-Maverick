@@ -19,7 +19,7 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.ILightSource
-import com.megaman.maverick.game.entities.special.DarknessV2
+import com.megaman.maverick.game.entities.special.Darkness
 import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
 import com.megaman.maverick.game.utils.misc.LightSourceBatch
 import com.megaman.maverick.game.utils.misc.LightSourceUtils
@@ -125,10 +125,10 @@ abstract class AbstractEnergyItem(services: MegaServices) : AbstractItem(service
     override fun defineUpdatablesComponent(component: UpdatablesComponent) {
         super.defineUpdatablesComponent(component)
         component.add { delta ->
-            val darknesses = MegaGameEntities.getOfTag(DarknessV2.TAG)
+            val darknesses = MegaGameEntities.getOfTag(Darkness.TAG)
             if (!darknesses.isEmpty) {
                 lightSourceKeys.clear()
-                darknesses.forEach { darkness -> lightSourceKeys.add((darkness as DarknessV2).key) }
+                darknesses.forEach { darkness -> lightSourceKeys.add((darkness as Darkness).key) }
                 LightSourceUtils.sendLightSourceEvent(this)
             }
 

@@ -3,7 +3,7 @@ package com.megaman.maverick.game.entities.special
 import com.badlogic.gdx.utils.ObjectSet
 
 /**
- * The rules deciding whether a [DarknessV2] is currently darkening, split out from the entity's event handling so
+ * The rules deciding whether a [Darkness] is currently darkening, split out from the entity's event handling so
  * they can be exercised directly. They take room *names* rather than map objects, so nothing here needs a
  * [com.badlogic.gdx.maps.objects.RectangleMapObject].
  *

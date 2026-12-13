@@ -55,11 +55,11 @@ import com.megaman.maverick.game.world.body.getCenter
 import kotlin.reflect.KClass
 import kotlin.math.ceil
 
-class DarknessV2(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, IEventListener,
+class Darkness(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, IEventListener,
     IGameShapeOverlappable {
 
     companion object {
-        const val TAG = "DarknessV2"
+        const val TAG = "Darkness"
 
         private const val CAM_BOUNDS_BUFFER = 2f
 

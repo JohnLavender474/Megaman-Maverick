@@ -40,7 +40,7 @@ import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.AbstractHealthEntity
 import com.megaman.maverick.game.entities.contracts.ILightSource
 import com.megaman.maverick.game.entities.contracts.IProjectileEntity
-import com.megaman.maverick.game.entities.special.DarknessV2
+import com.megaman.maverick.game.entities.special.Darkness
 import com.megaman.maverick.game.utils.misc.LightSourceBatch
 import com.megaman.maverick.game.utils.misc.LightSourceUtils
 import com.megaman.maverick.game.world.body.*
@@ -99,8 +99,8 @@ class DarkSerketClaw(services: MegaServices) : AbstractHealthEntity(services), I
 
         facing = spawnProps.get(ConstKeys.FACING, Facing::class)!!
 
-        MegaGameEntities.getOfTag(DarknessV2.TAG).forEach { darkness ->
-            darkness as DarknessV2
+        MegaGameEntities.getOfTag(Darkness.TAG).forEach { darkness ->
+            darkness as Darkness
             lightSourceKeys.add(darkness.key)
         }
     }
