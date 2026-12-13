@@ -27,6 +27,7 @@ of the task's `temp/mega-refactor-078p-timber-mocking-section/`. That conflicts 
 | `art/structures/` | Designed wooden structures: design language, StructureKit tileset (99 tiles), rebuilt fort, hall, mill and boss crane with unchanged footprints, tile grids per structure (latest). |
 | `art/structures_v2/` | Kit v2, level-design-ready: read rules (solid, background, one-way, climbable, hazard), stretchable modules, terrain sets; mockups of room14 S1-S3 and S6, mother_room and room15 with debug tints (latest). |
 | `art/structures_v3/` | Kit v3: depth pass, roofs, tinted glass doors, framed windows, woods only, tree-power clues, mud in the Water_v2 layout, mockups and ambient GIFs (latest). |
+| `art/structures_v3_1/` | Kit v3.1: v3 with the generator-tree meter redrawn as a clear gauge (latest). |
 | `sound/` | The Mother's screech: three synthesized variants; the pick is `mother_screech.ogg`. |
 | `gif_specs/` | GIF plugins for entities that exist only as specs (mud, log, lily pad, gator, Mother) for `utils/gameplay_gif`. |
 | `gifs2/` | The code-based gameplay GIFs (bayou intro, gator, Mother, bytes return), each with its `.sources.md`. |

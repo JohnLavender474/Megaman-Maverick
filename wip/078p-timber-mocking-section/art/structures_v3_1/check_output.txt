@@ -1,0 +1,96 @@
+OK   2 px grid: StructureKit_v3.png
+OK   2 px grid: mockups/mother_room_2x.png
+OK   2 px grid: mockups/room14_s1-3_2x.png
+OK   2 px grid: mockups/room14_s6_2x.png
+OK   2 px grid: mockups/room15_2x.png
+OK   palette: the kit uses 24 colors: v1's 16 + 8 added in v3 (000000 0000BC 00262D 004058 005800 007800 105C68 306141 3C3C3C 495900 49A269 503000 71E392 794100 8A8A00 A0A0A0 A23000 C37100 C8913E E35100 EBD320 FEFFFF FF7930 FFF392)
+     added color 503000 deep brown (THEME wood dark): seams and shade of the back plane, cast shadows on wood: in 135 tiles
+     added color 007800 decorative green cord: in 17 tiles
+     added color 005800 its shadow: in 17 tiles
+     added color 0000BC decorative blue cord: in 17 tiles
+     added color 004058 its shadow: in 17 tiles
+     added color 00262D black-tinted glass: in 19 tiles
+     added color 105C68 the sheen on the glass (the stage's water color): in 12 tiles
+     added color 495900 Ansimuz leaf dark (canopy tiles only): in 10 tiles
+OK   v2 tiles: ids 0-186 keep their ids; 183 keep their names; renamed (same id): bg_saw_a -> bg_up_a, bg_saw_b -> bg_up_b, bg_door_t -> bg_shutter_t, bg_door_b -> bg_shutter_b
+     v2 -> v3: 98 of the 187 old tiles changed their pixels (depth pass and redraws); 98 tiles are new (ids 187-284)
+     exception (as v1): 188 of 285 tiles hold more than 3 colors + black
+     exception (as v1): Ansimuz palette, not the NES master palette
+OK   role background: 101 built tiles use only the tones 58BCGHLTWcdekoqrt 
+OK   role foreground: 5 built tiles use only the tones deko 
+OK   background: lights and instrument faces (green, grey, white) take at most 38 px of a tile (limit 56; most: gen_bl)
+OK   exception (v3.1, owner 2026-12-12): the generator meter's top row (9 tiles: steel box, white dial, lamps) may carry up to 128 px of green, grey, white (most: 108, gen_tl_f2); it uses only background tones
+OK   no built background or foreground tile holds yellow metal, light or mid wood or light red 
+     mean luminance of background tiles:  57.3 (min  33.2 gen_br_on, max  81.1 bg_gdoor_ml, n 89)
+     mean luminance of climb      tiles: 139.7 (min 136.3 ladder, max 144.8 ladder_top, n 3)
+     mean luminance of foreground tiles:  39.0 (min  35.7 fg_post_band, max  46.8 fg_post_base, n 5)
+     mean luminance of hazard     tiles: 135.3 (min 130.0 saw_up, max 140.6 saw_dn, n 2)
+     mean luminance of nature     tiles:  58.9 (min  25.8 trunk_top_r, max 117.4 can_f0b, n 24)
+     mean luminance of oneway     tiles: 157.2 (min 123.9 ow_pod_l, max 173.7 ow_l, n 9)
+     mean luminance of solid      tiles: 122.5 (min  87.5 biglog, max 174.9 door_ml, n 119)
+     mean luminance of trim       tiles:  97.0 (min  76.5 pod_off, max 157.1 hook, n 14)
+     exception (v3.1): the meter's top row is not in the background mean (its white dial): mean luminance 53.1 to 100.5, max gen_tl_f2; it holds no yellow metal and no light wood (the signs of a solid), and no lit line along its top wider than the box
+OK   the brightest built background tile (81.1, bg_gdoor_ml) is darker than the darkest solid tile (87.5, biglog)
+OK   weak spot of v2 fixed: the brightest trunk or limb tile (56.6, trunk_base_l) is darker than the darkest solid tile (87.5)
+OK   the brightest foreground tile (46.8) is darker than the darkest solid tile
+OK   glass: 19 tiles hold black-tinted glass; it is one flat color (00262D, 1620 px in all) and the sheen (105C68) lies only inside it: a clean region for the reflection
+OK   one-way: every tile has the lip on row 0, pass lights on row 2 and is at least 35% open
+OK   solid tops: row 0 of every walkable top is the yellow rail or a metal plate (crates: light wood between metal corners) 
+     tiles with a yellow-black stripe that are neither hazard nor warning: none
+OK   foreground posts are at most 6 px wide (2 px of color inside black edges)
+OK   seams: 480 legal joins in 169 runs; every seam continues pixel for pixel, keeps its material, or ends in a gap or a closed metal edge
+OK   every v2 and v3 tile appears in at least one legal run 
+OK   .tsx: 285 tiles, each with piece and role
+OK   .tsx image size matches the PNG (320 x 928)
+OK   terrain set "Mass, standing (plinth)" (corner): 13 tiles, no two share a terrain id
+OK   terrain set "Mass, hanging (soffit)" (corner): 13 tiles, no two share a terrain id
+OK   terrain set "Floor (deck)" (corner): 9 tiles, no two share a terrain id
+OK   terrain set "Background facade" (corner): 9 tiles, no two share a terrain id
+OK   terrain set "Lines (beams and posts)" (edge): 15 tiles, no two share a terrain id
+OK   terrain set "Catwalk (one-way)" (edge): 3 tiles, no two share a terrain id
+OK   terrain sets "Mass": the mockups' autotiler and the corner sets agree on 10215 cells of 400 random masses (24 cells need a tile the sets do not have: 1-thick parts and two masses that touch at a corner; there the Lines rule applies)
+OK   room14_s1-3: solid art (kit 56 cells + ground 57 cells) = the 113 block cells of the layout
+OK   room14_s1-3: one-way art = the 3 one-way cells of the layout
+OK   room14_s1-3: climbable vine art = the 0 vine cells of the layout
+OK   room14_s1-3: every tile sits in a layer of its role 
+OK   room14_s1-3: no trim tile in a block cell (but socket plates, which are overlays on a wall)
+OK   room14_s1-3: the front canopy layer holds canopy tiles only
+     room14_s1-3: role map px: background 65393, solid 28873, oneway 354, foreground 1460, trim 221, mud 12392, moving 744, bounce 856, entity 2426
+OK   room14_s6: solid art (kit 37 cells + ground 106 cells) = the 143 block cells of the layout
+OK   room14_s6: one-way art = the 9 one-way cells of the layout
+OK   room14_s6: climbable vine art = the 11 vine cells of the layout
+OK   room14_s6: every tile sits in a layer of its role 
+OK   room14_s6: no trim tile in a block cell (but socket plates, which are overlays on a wall)
+OK   room14_s6: the front canopy layer holds canopy tiles only
+     room14_s6: role map px: background 28029, solid 36341, oneway 1064, climb 1589, trim 316, mud 7772, moving 1116, bounce 220, entity 1939
+OK   mother_room: solid art (kit 64 cells + ground 0 cells) = the 64 block cells of the layout
+OK   mother_room: one-way art = the 6 one-way cells of the layout
+OK   mother_room: climbable vine art = the 0 vine cells of the layout
+OK   mother_room: every tile sits in a layer of its role 
+OK   mother_room: no trim tile in a block cell (but socket plates, which are overlays on a wall)
+OK   mother_room: the front canopy layer holds canopy tiles only
+     mother_room: role map px: background 33122, solid 16384, oneway 684, trim 515, entity 4590
+OK   room15: solid art (kit 85 cells + ground 0 cells) = the 85 block cells of the layout
+OK   room15: one-way art = the 0 one-way cells of the layout
+OK   room15: climbable vine art = the 0 vine cells of the layout
+OK   room15: every tile sits in a layer of its role 
+OK   room15: no trim tile in a block cell (but socket plates, which are overlays on a wall)
+OK   room15: the front canopy layer holds canopy tiles only
+     room15: layout change: room15: 5 solid cells added for the sign gantry (cols 10-13 row 2, col 10 row 3), 8 tiles above the floor
+     room15: role map px: background 31344, solid 21700, trim 132, entity 1878
+OK   mockups use no v1-only tile 
+OK   mockups use no warning stripe (nothing in these rooms hurts but enemies) 
+OK   Mud/surface_waves_outline.png: 32 x 32, the size of Water_v2/surface_waves_outline.png
+OK   Mud/surface_background.png: 32 x 32, the size of Water_v2/surface_background.png
+OK   Mud/surface_foreground.png: 32 x 32, the size of Water_v2/surface_foreground.png
+OK   Mud/under.png: 16 x 16, the size of Water_v2/under.png
+OK   Mud: the wave line is the water's wave line, pixel for pixel, in all 4 frames (same rhythm: 2 x 2 frames, 0.1 s each)
+OK   Mud: 3 colors, all NES (503000 AC7C00 F8D878); frames are 1 art px = 1 NES px, as the water
+OK   Mud: the body covers the same pixels as the water's body, and is opaque
+OK   gifs/mother_room.gif: 8 frames, 2.4 s loop, one shared (global) palette, no local color table
+OK   gifs/mud_vs_water.gif: 24 frames, 2.4 s loop, one shared (global) palette, no local color table
+OK   gifs/room14_s1-3.gif: 24 frames, 2.4 s loop, one shared (global) palette, no local color table
+OK   gifs/room14_s6.gif: 24 frames, 2.4 s loop, one shared (global) palette, no local color table
+OK   gifs/room15.gif: 4 frames, 2.4 s loop, one shared (global) palette, no local color table
+
+ALL OK
