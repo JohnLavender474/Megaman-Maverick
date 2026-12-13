@@ -149,7 +149,11 @@ private fun heapCheck(rig: WilyFinalBossRig) {
             "spawnLog ${rig.spawnLog.size}, events ${rig.events.size}, entities $entities, " +
             "updatables ${rig.services.updatables.size}, runQueue ${rig.services.runQueue.size}, " +
             "pellets ${rig.pelletSpawns.size}, missiles ${rig.missileSpawns.size}, changes ${rig.phase1Changes.size}, " +
-            "sounds ${rig.soundRequests().size}, heap by 10 s: $heapSeries"
+            "sounds ${rig.soundRequests().size}, heap by 10 s: $heapSeries, stubs: " +
+            io.mockk.impl.JvmMockKGateway.defaultImplementation.stubRepo.allStubs
+                .map { "${it.name}/${it.type.simpleName}=${it.allRecordedCalls().size}" }
+                .sortedByDescending { it.substringAfterLast('=').toInt() }
+                .take(8)
     )
 }
 
