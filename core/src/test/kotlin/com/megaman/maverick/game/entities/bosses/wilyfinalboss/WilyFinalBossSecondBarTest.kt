@@ -7,6 +7,7 @@ import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals
+import com.megaman.maverick.game.utils.GameObjectPools
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.core.spec.style.scopes.DescribeSpecContainerScope
@@ -82,6 +83,8 @@ private fun runPhase1(hardMode: Boolean, secondBar: Boolean, seconds: Float): Ph
         while (elapsed < seconds) {
             rig.tick()
             elapsed += STEP
+            // The game reclaims the scratch pools each frame; without it a long run fills the heap.
+            GameObjectPools.performNextReclaim()
             if (rig.tickIndex % RELEASE_EVERY == 0) rig.releaseShots()
             when (rig.phase1State) {
                 SHOOT_MISSILES -> missileAnim.add(animTime(rig))
@@ -308,7 +311,8 @@ private suspend fun DescribeSpecContainerScope.swoopPickTests(run: () -> Phase1R
 
 /**
  * The missile salvos: one salvo per missile state in the first bar, two in the second, at the tuned times; each salvo
- * spawns at the hole centers, aimed up from the high row and down from the low row.
+ * spawns at the hole centers, aimed up from the high row and down from the low row; the missile art starts with the
+ * spawn timer.
  */
 private suspend fun DescribeSpecContainerScope.missileTests(run: () -> Phase1Run) {
     it("fires the salvos of each missile state at their times, from the hole centers, aimed by the fly-in row") {
@@ -340,6 +344,26 @@ private suspend fun DescribeSpecContainerScope.missileTests(run: () -> Phase1Run
                         abs(bob / NES_PX - Math.round(bob / NES_PX)) shouldBeLessThanOrEqual 0.001f
                     }
                 }
+            }
+        }
+    }
+
+    it("draws the hover during the missile delay, then the missile art by the fly-in row, in time with the spawn") {
+        val windows = run().windows(SHOOT_MISSILES).filter { it.second != null }
+        withClue("the run has missile states") { windows.size shouldBeGreaterThan 0 }
+        val delayTicks = (Phase1ConstVals.SHOOT_MISSILES_STATE_DELAYS[run().tunedIndex] / STEP).toInt()
+        windows.forEach { (start, end) ->
+            withClue("missile state at tick ${start.tick}, row ${start.currentFlyInRow}") {
+                val samples = run().missileAnim.filter { it.tick > start.tick && it.tick < end!!.tick }
+                val missileKey =
+                    if (start.currentFlyInRow == 0) "phase_1/shoot_missiles_up" else "phase_1/shoot_missiles"
+                samples.filter { it.tick <= start.tick + delayTicks - TICK_TOLERANCE }
+                    .forEach { withClue("tick ${it.tick}") { it.key shouldBe "phase_1/hover" } }
+                samples.filter { it.tick >= start.tick + delayTicks + TICK_TOLERANCE }
+                    .forEach { withClue("tick ${it.tick}") { it.key shouldBe missileKey } }
+                val firstSalvoTick = run().missiles.first { it.tick > start.tick }.tick
+                val atSpawn = samples.single { it.tick == firstSalvoTick }
+                atSpawn.time shouldBe (Phase1ConstVals.MISSILE_SPAWN_TIME plusOrMinus 2f * STEP)
             }
         }
     }
