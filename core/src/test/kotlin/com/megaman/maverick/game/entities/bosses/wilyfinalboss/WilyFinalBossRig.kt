@@ -414,6 +414,13 @@ internal class WilyFinalBossRig(
         field.set(phase1Handler(), value)
     }
 
+    /** Sets the phase 1 attack chance of the state named [stateName] (the map's keys are private to the boss). */
+    fun setAttackChance(stateName: String, chance: Float) {
+        @Suppress("UNCHECKED_CAST")
+        val chances = phase1Field("attackChances") as OrderedMap<Any, Float>
+        chances.put(chances.orderedKeys().first { (it as Enum<*>).name == stateName }, chance)
+    }
+
     /** The phase 1 handler's `tuned` entry of [values] for the current bar and mode. */
     fun phase1Tuned(values: FloatArray): Float {
         val method = phase1Handler().javaClass.getDeclaredMethod("tuned", FloatArray::class.java)
