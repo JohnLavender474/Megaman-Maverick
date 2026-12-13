@@ -52,6 +52,13 @@ class BigAssMaverickRobotOrb(services: MegaServices) : AbstractProjectile(servic
             "ball" pairTo AnimationDef(2, 1, 0.1f, true)
         )
         private val regions = ObjectMap<String, TextureRegion>()
+
+        private val ANIMATION_KEYS = OrbColor.entries.map { color ->
+            val key = color.name.lowercase()
+            arrayOf("$key/ball", "$key/hit")
+        }.toTypedArray()
+
+        private fun animationKey(color: OrbColor, hit: Boolean) = ANIMATION_KEYS[color.ordinal][if (hit) 1 else 0]
     }
 
     enum class OrbColor { ORANGE, PURPLE }
@@ -245,7 +252,12 @@ class BigAssMaverickRobotOrb(services: MegaServices) : AbstractProjectile(servic
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { color.name.lowercase() + "/" + if (hit) "hit" else "ball" }
+                .setKeySupplier {
+                    animationKey(
+                        color = color,
+                        hit = hit
+                    )
+                }
                 .applyToAnimations { animations ->
                     animDefs.forEach { entry ->
                         val key = entry.key

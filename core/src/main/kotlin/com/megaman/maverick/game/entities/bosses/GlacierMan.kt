@@ -729,6 +729,12 @@ class GlacierMan(services: MegaServices) : AbstractBoss(services, defeatDur = DE
             "aim_up" pairTo Animation(regions["aim_up"], IceThrow.AIM_UP.frames, 1, 0.1f, false),
             "pound" pairTo Animation(regions["pound"], POUND_FRAMES, 1, POUND_FRAME_DUR, false)
         )
+        val shootKeys = ObjectMap<String, String>()
+        val shootUpKeys = ObjectMap<String, String>()
+        animations.keys().forEach { key ->
+            if (key.endsWith("_shoot")) shootKeys.put(key.removeSuffix("_shoot"), key)
+            if (key.endsWith("_shoot_up")) shootUpKeys.put(key.removeSuffix("_shoot_up"), key)
+        }
         val keySupplier: (String?) -> String? = {
             if (defeated) defeatKey() else if (fired) "fired" else {
                 val state = stateMachine.getCurrentElement()
@@ -747,10 +753,7 @@ class GlacierMan(services: MegaServices) : AbstractBoss(services, defeatDur = DE
                 }
 
                 when {
-                    !timers["shoot_anim"].isFinished() -> {
-                        val shootKey = if (shootUp) "${key}_shoot_up" else "${key}_shoot"
-                        if (animations.containsKey(shootKey)) shootKey else key
-                    }
+                    !timers["shoot_anim"].isFinished() -> (if (shootUp) shootUpKeys else shootKeys).get(key) ?: key
 
                     else -> key
                 }

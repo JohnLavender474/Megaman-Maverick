@@ -153,6 +153,16 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         )
 
         private val PHASE_1_STATE_KEYS = WilyPhase1State.entries.map { it.name.lowercase() }.toTypedArray()
+        private val ANIMATION_KEYS = WilyFinalBossPhase.entries.map { ObjectMap<String, String>() }.toTypedArray()
+        private val FROZEN_SUFFIXES = ObjectMap<String, String>()
+
+        private fun animationKey(phase: WilyFinalBossPhase, suffix: String): String {
+            val keys = ANIMATION_KEYS[phase.ordinal]
+            return keys.get(suffix) ?: "${phase.name.lowercase()}/$suffix".also { keys.put(suffix, it) }
+        }
+
+        private fun frozenSuffix(suffix: String) =
+            FROZEN_SUFFIXES.get(suffix) ?: "${suffix}_frozen".also { FROZEN_SUFFIXES.put(suffix, it) }
     }
 
     private enum class WilyFinalBossPhase { PHASE_1, PHASE_2, PHASE_3 }
@@ -692,11 +702,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         .animator(
             AnimatorBuilder()
                 .setKeySupplier keySupplier@{
-                    val prefix = currentPhase.name.lowercase()
-
                     val suffix = when (currentPhase) {
                         WilyFinalBossPhase.PHASE_1 -> {
-                            var temp = when {
+                            val pose = when {
                                 phaseTransitionHandler.active -> "hover"
 
                                 else -> when (
@@ -718,9 +726,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                                 }
                             }
 
-                            if (frozen) temp += "_frozen"
-
-                            temp
+                            if (frozen) frozenSuffix(pose) else pose
                         }
 
                         WilyFinalBossPhase.PHASE_2 -> when {
@@ -748,7 +754,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                         }
                     }
 
-                    return@keySupplier "${prefix}/${suffix}"
+                    return@keySupplier animationKey(
+                        phase = currentPhase,
+                        suffix = suffix
+                    )
                 }
                 .shouldAnimate shouldAnimate@{
                     if (phaseTransitionHandler.active) return@shouldAnimate true

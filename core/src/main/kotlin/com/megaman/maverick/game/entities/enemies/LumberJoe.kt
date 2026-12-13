@@ -107,6 +107,14 @@ class LumberJoe(services: MegaServices) : AbstractEnemy(services, size = Size.ME
         )
 
         private val regions = ObjectMap<String, TextureRegion>()
+
+        private val ANIMATION_KEYS = LumberJoeState.entries.map { state ->
+            val key = state.name.lowercase()
+            arrayOf(key, "${key}${SHIELDED_REGION_SUFFIX}")
+        }.toTypedArray()
+
+        private fun animationKey(state: LumberJoeState, hasShield: Boolean) =
+            ANIMATION_KEYS[state.ordinal][if (hasShield) 1 else 0]
     }
 
     private enum class LumberJoeState { STAND, JUMP, THROW, COOLDOWN, BURN }
@@ -344,8 +352,10 @@ class LumberJoe(services: MegaServices) : AbstractEnemy(services, size = Size.ME
                         else -> "burn_jump"
                     }
 
-                    val key = currentState.name.lowercase()
-                    return@keySupplier if (hasShield) "${key}${SHIELDED_REGION_SUFFIX}" else key
+                    return@keySupplier animationKey(
+                        state = currentState,
+                        hasShield = hasShield
+                    )
                 }
                 .applyToAnimations { animations ->
                     animDefs.forEach { entry ->
