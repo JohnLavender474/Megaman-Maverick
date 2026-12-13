@@ -51,6 +51,7 @@ import com.megaman.maverick.game.players.PlayerLight
 import com.megaman.maverick.game.players.lightOrNull
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getRotatedBounds
+import com.megaman.maverick.game.utils.misc.LightSourceBatch
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 import kotlin.math.abs
@@ -365,24 +366,21 @@ class DarknessV4(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
             }
 
             EventType.ADD_LIGHT_SOURCE -> {
-                val keys = event.getProperty(ConstKeys.KEYS) as ObjectSet<Int>
-                if (keys.contains(key)) {
+                val owner = event.getProperty(ConstKeys.OWNER, MegaGameEntity::class)
+                val batch = event.getProperty(ConstKeys.SOURCE, LightSourceBatch::class)!!
+                for (i in 0 until batch.size) {
+                    val light = batch[i]
+                    if (!light.keys.contains(key)) continue
+
                     GameLogger.debug(TAG, "onEvent(): ADD_LIGHT_SOURCE: keys=$key")
 
-                    val center = event.getProperty(ConstKeys.CENTER, Vector2::class)!!
-                    val radius = event.getProperty(ConstKeys.RADIUS, Int::class)!!
-
-                    reusableCircle.setRadius(radius.toFloat()).setCenter(center)
-                    if (!reusableCircle.overlaps(services.gameCamera.getRotatedBounds())) return
-
-                    val radiance = event.getProperty(ConstKeys.RADIANCE, Float::class)!!
+                    reusableCircle.setRadius(light.radius.toFloat()).setCenter(light.center)
+                    if (!reusableCircle.overlaps(services.gameCamera.getRotatedBounds())) continue
 
                     val lightSourceDef = lightSourcePool.fetch()
-                    lightSourceDef.center.set(center)
-                    lightSourceDef.radius = radius
-                    lightSourceDef.radiance = radiance
-
-                    val owner = event.getProperty(ConstKeys.OWNER, MegaGameEntity::class)
+                    lightSourceDef.center.set(light.center)
+                    lightSourceDef.radius = light.radius
+                    lightSourceDef.radiance = light.radiance
 
                     if (!lightSourceQueue.containsKey(owner)) lightSourceQueue.put(owner, lightSourceDef)
                 }

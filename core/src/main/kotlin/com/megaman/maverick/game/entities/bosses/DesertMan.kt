@@ -86,6 +86,7 @@ import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.utils.MegaUtilMethods
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
+import com.megaman.maverick.game.utils.misc.LightSourceBatch
 import com.megaman.maverick.game.utils.misc.LightSourceUtils
 import com.megaman.maverick.game.world.body.*
 import kotlin.math.abs
@@ -280,6 +281,7 @@ class DesertMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntit
 
     override lateinit var facing: Facing
     override val lightSourceKeys = ObjectSet<Int>()
+    override val lightSourceBatch = LightSourceBatch(owner = this, events = services.events)
     override val lightSourceCenter: Vector2
         get() = body.getCenter()
     override var lightSourceRadius = LIGHT_SOURCE_RADIUS
@@ -1300,7 +1302,7 @@ class DesertMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntit
         if (!inDarkness) return
         burrowLightCenter.set(burrowX, burrowY + BURROW_LIGHT_Y_OFFSET * ConstVals.PPM)
         LightSourceUtils.sendLightSourceEvent(
-            this, lightSourceKeys, burrowLightCenter, lightSourceRadiance, lightSourceRadius
+            lightSourceBatch, lightSourceKeys, burrowLightCenter, lightSourceRadiance, lightSourceRadius
         )
     }
 

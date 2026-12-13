@@ -45,6 +45,7 @@ import com.megaman.maverick.game.entities.utils.SpriteSkin
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 import com.megaman.maverick.game.utils.extensions.getCenter
+import com.megaman.maverick.game.utils.misc.LightSourceBatch
 import com.megaman.maverick.game.utils.misc.LightSourceUtils
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
@@ -82,6 +83,7 @@ class BulbBlaster(services: MegaServices) : AbstractEnemy(services), IFreezableE
     private val freezeHandler = FreezableEntityHandler(this)
 
     override val lightSourceKeys = ObjectSet<Int>()
+    override val lightSourceBatch = LightSourceBatch(owner = this, events = services.events)
     override var lightSourceRadius = RADIUS
     override var lightSourceRadiance = RADIANCE
     override val lightSourceCenter: Vector2

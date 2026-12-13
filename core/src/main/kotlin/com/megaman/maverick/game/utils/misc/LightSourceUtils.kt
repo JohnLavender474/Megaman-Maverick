@@ -5,14 +5,10 @@ import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.common.extensions.toInt
 import com.maverick.game.engine.common.extensions.toObjectSet
 import com.maverick.game.engine.common.objects.Properties
-import com.maverick.game.engine.common.objects.pairTo
-import com.maverick.game.engine.common.objects.props
-import com.maverick.game.engine.events.Event
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.entities.contracts.ILightSource
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.events.EventType
 
 object LightSourceUtils {
 
@@ -39,28 +35,23 @@ object LightSourceUtils {
     }
 
     fun <T> sendLightSourceEvent(lightSource: T) where T : MegaGameEntity, T : ILightSource = sendLightSourceEvent(
-        lightSource,
-        lightSource.lightSourceKeys,
-        lightSource.lightSourceCenter,
-        lightSource.lightSourceRadiance,
-        lightSource.lightSourceRadius
+        batch = lightSource.lightSourceBatch,
+        keys = lightSource.lightSourceKeys,
+        center = lightSource.lightSourceCenter,
+        radiance = lightSource.lightSourceRadiance,
+        radius = lightSource.lightSourceRadius
     )
 
     fun sendLightSourceEvent(
-        entity: MegaGameEntity,
+        batch: LightSourceBatch,
         keys: ObjectSet<Int>,
         center: Vector2,
         radiance: Float,
         radius: Int
-    ) = entity.services.events.submitEvent(
-        Event(
-            EventType.ADD_LIGHT_SOURCE, props(
-                ConstKeys.OWNER pairTo entity,
-                ConstKeys.KEYS pairTo keys,
-                ConstKeys.CENTER pairTo center,
-                ConstKeys.RADIANCE pairTo radiance,
-                ConstKeys.RADIUS pairTo radius * ConstVals.PPM
-            )
-        )
+    ) = batch.add(
+        keys = keys,
+        center = center,
+        radius = radius * ConstVals.PPM,
+        radiance = radiance
     )
 }

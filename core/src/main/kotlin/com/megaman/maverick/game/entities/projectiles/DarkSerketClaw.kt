@@ -41,6 +41,7 @@ import com.megaman.maverick.game.entities.contracts.AbstractHealthEntity
 import com.megaman.maverick.game.entities.contracts.ILightSource
 import com.megaman.maverick.game.entities.contracts.IProjectileEntity
 import com.megaman.maverick.game.entities.special.DarknessV2
+import com.megaman.maverick.game.utils.misc.LightSourceBatch
 import com.megaman.maverick.game.utils.misc.LightSourceUtils
 import com.megaman.maverick.game.world.body.*
 
@@ -61,6 +62,7 @@ class DarkSerketClaw(services: MegaServices) : AbstractHealthEntity(services), I
     override var size = Size.SMALL
 
     override val lightSourceKeys = ObjectSet<Int>()
+    override val lightSourceBatch = LightSourceBatch(owner = this, events = services.events)
     override val lightSourceCenter: Vector2
         get() = body.getCenter()
     override var lightSourceRadius = LIGHT_RADIUS

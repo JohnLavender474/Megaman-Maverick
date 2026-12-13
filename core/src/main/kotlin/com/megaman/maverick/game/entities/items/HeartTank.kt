@@ -40,6 +40,7 @@ import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.toProps
 import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
+import com.megaman.maverick.game.utils.misc.LightSourceBatch
 import com.megaman.maverick.game.utils.misc.LightSourceUtils
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.Receivers
@@ -65,6 +66,7 @@ class HeartTank(services: MegaServices) : AbstractItem(services), ISpritesEntity
     }
 
     override val lightSourceKeys = ObjectSet<Int>()
+    override val lightSourceBatch = LightSourceBatch(owner = this, events = services.events)
     override val lightSourceCenter: Vector2
         get() = body.getCenter()
     override var lightSourceRadius = LIGHT_RADIUS

@@ -39,6 +39,7 @@ import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.contracts.ILightSource
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.utils.AnimationUtils
+import com.megaman.maverick.game.utils.misc.LightSourceBatch
 import com.megaman.maverick.game.utils.misc.LightSourceUtils
 import com.megaman.maverick.game.world.body.*
 
@@ -87,6 +88,7 @@ class ElecBall(services: MegaServices) : AbstractProjectile(services), IAnimated
     }
 
     override val lightSourceKeys = ObjectSet<Int>()
+    override val lightSourceBatch = LightSourceBatch(owner = this, events = services.events)
     override val lightSourceCenter: Vector2
         get() = body.getCenter()
     override var lightSourceRadius = LIGHT_SOURCE_RADIUS

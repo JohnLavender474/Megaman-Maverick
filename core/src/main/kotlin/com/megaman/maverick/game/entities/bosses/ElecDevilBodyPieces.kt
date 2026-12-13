@@ -52,6 +52,7 @@ import com.megaman.maverick.game.entities.contracts.IHazard
 import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.utils.GameObjectPools
+import com.megaman.maverick.game.utils.misc.LightSourceBatch
 import com.megaman.maverick.game.utils.misc.LightSourceUtils
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
@@ -85,6 +86,7 @@ class ElecDevilBodyPieces(services: MegaServices) : MegaGameEntity(services), IB
     private val activePieces = OrderedSet<IntPair>()
 
     private val lightSourceKeys = ObjectSet<Int>()
+    private val lightSourceBatch = LightSourceBatch(owner = this, events = services.events)
     private val lightSourceSendEventDelay = Timer(ElecDevilConstants.LIGHT_SOURCE_SEND_EVENT_DELAY)
 
     private val standByBlinkTimer = Timer(STAND_BY_BLINK_DELAY)
@@ -173,7 +175,7 @@ class ElecDevilBodyPieces(services: MegaServices) : MegaGameEntity(services), IB
 
     private fun lightUp(row: Int, column: Int, bright: Boolean) {
         LightSourceUtils.sendLightSourceEvent(
-            this,
+            lightSourceBatch,
             lightSourceKeys,
             owner!!.getPositionOf(row, column, GameObjectPools.fetch(Vector2::class)).add(
                 ElecDevilConstants.PIECE_WIDTH * ConstVals.PPM / 2f,

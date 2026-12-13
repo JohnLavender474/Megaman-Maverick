@@ -49,6 +49,7 @@ import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.players.PlayerLight
 import com.megaman.maverick.game.players.lightOrNull
 import com.megaman.maverick.game.utils.extensions.getRotatedBounds
+import com.megaman.maverick.game.utils.misc.LightSourceBatch
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 import kotlin.reflect.KClass
@@ -117,7 +118,7 @@ class DarknessV2(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
 
         private const val DEBUG_THRESHOLD_SECS = 0.025f
 
-        private fun debugTime(start: Long, messageOnTooLong: (Float) -> String) {
+        private inline fun debugTime(start: Long, messageOnTooLong: (Float) -> String) {
             val end = System.currentTimeMillis()
             val totalTime = (end - start) / 1000f
             if (totalTime > DEBUG_THRESHOLD_SECS) GameLogger.debug(TAG, messageOnTooLong.invoke(totalTime))
@@ -296,23 +297,21 @@ class DarknessV2(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
             }
 
             EventType.ADD_LIGHT_SOURCE -> {
-                val keys = event.getProperty(ConstKeys.KEYS) as ObjectSet<Int>
-                if (keys.contains(key)) {
+                val batch = event.getProperty(ConstKeys.SOURCE, LightSourceBatch::class)!!
+                for (i in 0 until batch.size) {
+                    val light = batch[i]
+                    if (!light.keys.contains(key)) continue
+
                     if (GameLogger.tagsToLog.contains(TAG))
                         GameLogger.debug(TAG, "onEvent(): ADD_LIGHT_SOURCE: keys=$key")
 
-                    val center = event.getProperty(ConstKeys.CENTER, Vector2::class)!!
-                    val radius = event.getProperty(ConstKeys.RADIUS, Int::class)!!
-
-                    reusableCircle.setRadius(radius.toFloat()).setCenter(center)
-                    if (!reusableCircle.overlaps(services.gameCamera.getRotatedBounds())) return
-
-                    val radiance = event.getProperty(ConstKeys.RADIANCE, Float::class)!!
+                    reusableCircle.setRadius(light.radius.toFloat()).setCenter(light.center)
+                    if (!reusableCircle.overlaps(services.gameCamera.getRotatedBounds())) continue
 
                     val lightSourceDef = lightSourcePool.fetch()
-                    lightSourceDef.center.set(center)
-                    lightSourceDef.radius = radius
-                    lightSourceDef.radiance = radiance
+                    lightSourceDef.center.set(light.center)
+                    lightSourceDef.radius = light.radius
+                    lightSourceDef.radiance = light.radiance
 
                     lightSourceQueue.add(lightSourceDef)
 

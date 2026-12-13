@@ -44,6 +44,7 @@ import com.megaman.maverick.game.players.PlayerLight
 import com.megaman.maverick.game.players.lightOrNull
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.toGameRectangle
+import com.megaman.maverick.game.utils.misc.LightSourceBatch
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 import java.util.*
@@ -214,16 +215,14 @@ class Darkness(services: MegaServices) : MegaGameEntity(services), ISpritesEntit
 
         when (event.key) {
             EventType.ADD_LIGHT_SOURCE -> {
-                val keys = event.getProperty(ConstKeys.KEYS) as ObjectSet<Int>
-                if (keys.contains(key)) {
-                    val light = event.getProperty(ConstKeys.LIGHT, Boolean::class)!!
-                    val center = event.getProperty(ConstKeys.CENTER, Vector2::class)!!
-                    val radius = event.getProperty(ConstKeys.RADIUS, Int::class)!!
-                    val radiance = event.getProperty(ConstKeys.RADIANCE, Float::class)!!
+                val batch = event.getProperty(ConstKeys.SOURCE, LightSourceBatch::class)!!
+                for (i in 0 until batch.size) {
+                    val light = batch[i]
+                    if (!light.keys.contains(key)) continue
                     lightEventQueue.add(
                         LightEvent(
                             LightEventType.LIGHT_SOURCE,
-                            LightEventDef(light, center, radius, radiance)
+                            LightEventDef(true, Vector2(light.center), light.radius, light.radiance)
                         )
                     )
                 }

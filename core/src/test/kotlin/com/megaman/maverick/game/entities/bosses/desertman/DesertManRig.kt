@@ -53,6 +53,7 @@ import com.megaman.maverick.game.entities.state.PlayPhaseComponent
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.utils.misc.LightSourceBatch
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.setBodySense
@@ -127,8 +128,10 @@ internal class DesertManRig(hard: Boolean = false) {
 
         override fun onEvent(event: Event) {
             events.add(event)
-            if (event.key == EventType.ADD_LIGHT_SOURCE)
-                lights.add(state to Vector2(event.properties.get(ConstKeys.CENTER, Vector2::class)!!))
+            if (event.key == EventType.ADD_LIGHT_SOURCE) {
+                val batch = event.properties.get(ConstKeys.SOURCE, LightSourceBatch::class)!!
+                for (i in 0 until batch.size) lights.add(state to Vector2(batch[i].center))
+            }
         }
     }
 

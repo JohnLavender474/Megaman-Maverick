@@ -67,6 +67,7 @@ import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.MegaUtilMethods
 import com.megaman.maverick.game.utils.OwnedArray
 import com.megaman.maverick.game.utils.extensions.*
+import com.megaman.maverick.game.utils.misc.LightSourceBatch
 import com.megaman.maverick.game.utils.misc.LightSourceUtils
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureLabel
@@ -176,6 +177,7 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
 
     private var lightSourceKeyString = ""
     private val lightSourceKeys = ObjectSet<Int>()
+    private val lightSourceBatch = LightSourceBatch(owner = this, events = services.events)
 
     // This is the "actual" end point after accounting for any blocks or other entities
     // in the path of this laser's "line".
@@ -667,7 +669,7 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
             val position = MegaUtilMethods.interpolate(worldPoint1, worldPoint2, point.toFloat() / parts.toFloat())
 
             LightSourceUtils.sendLightSourceEvent(
-                this,
+                lightSourceBatch,
                 lightSourceKeys,
                 position,
                 LIGHT_SOURCE_RADIANCE,

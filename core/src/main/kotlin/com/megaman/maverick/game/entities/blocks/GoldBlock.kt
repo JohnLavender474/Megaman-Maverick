@@ -9,6 +9,7 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.contracts.ILightSource
 import com.megaman.maverick.game.utils.extensions.getCenter
+import com.megaman.maverick.game.utils.misc.LightSourceBatch
 import com.megaman.maverick.game.utils.misc.LightSourceUtils
 
 class GoldBlock(services: MegaServices) : AnimatedBlock(services), ILightSource {
@@ -20,6 +21,7 @@ class GoldBlock(services: MegaServices) : AnimatedBlock(services), ILightSource 
     }
 
     override val lightSourceKeys = ObjectSet<Int>()
+    override val lightSourceBatch = LightSourceBatch(owner = this, events = services.events)
     override val lightSourceCenter: Vector2
         get() = body.getCenter()
     override var lightSourceRadius = LIGHT_RADIUS

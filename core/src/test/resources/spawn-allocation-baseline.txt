@@ -30,7 +30,7 @@ hazards/IceCubeMaker.kt 1
 hazards/InfernoMeteorShower.kt 2
 hazards/Spike.kt 1
 special/CapsuleTeleporter.kt 1
-special/Darkness.kt 3
+special/Darkness.kt 4
 special/FlipperPlatform.kt 1
 special/RailTrack.kt 9
 special/RoomShaker.kt 1
