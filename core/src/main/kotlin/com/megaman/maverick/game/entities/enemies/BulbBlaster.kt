@@ -134,7 +134,7 @@ class BulbBlaster(services: MegaServices) : AbstractEnemy(services), IFreezableE
             val definition = trajectoryDefinition?.also { (it.motion as Trajectory).set(text) }
                 ?: MotionDefinition(
                     motion = Trajectory(text, ConstVals.PPM),
-                    function = { value, _ -> if (!frozen) body.physics.velocity.set(value) },
+                    function = { _, value -> if (!frozen) body.physics.velocity.set(value) },
                     doUpdate = { !frozen },
                     onReset = { body.setCenter(spawnPosition) }
                 ).also { trajectoryDefinition = it }

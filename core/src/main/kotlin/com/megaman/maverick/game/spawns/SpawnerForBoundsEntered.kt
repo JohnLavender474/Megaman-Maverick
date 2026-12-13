@@ -1,15 +1,16 @@
 package com.megaman.maverick.game.spawns
 
+import com.maverick.game.engine.common.interfaces.UpdatePredicate
 import com.maverick.game.engine.common.shapes.IGameShape2D
 
 class SpawnerForBoundsEntered(
     var spawnSupplier: () -> Spawn,
     var thisBounds: () -> IGameShape2D,
     var otherBounds: () -> IGameShape2D,
-    shouldBeCulled: (Float) -> Boolean = { false },
+    shouldBeCulled: UpdatePredicate = UpdatePredicate { false },
     onCull: () -> Unit = {},
     respawnable: Boolean = true,
-    shouldTestPred: (Float) -> Boolean = { true },
+    shouldTestPred: UpdatePredicate = UpdatePredicate.ALWAYS_TRUE,
     var rearmBounds: () -> IGameShape2D = otherBounds,
     var rearmsOnLevelReset: Boolean = false
 ) : Spawner(shouldBeCulled, onCull, respawnable, shouldTestPred) {

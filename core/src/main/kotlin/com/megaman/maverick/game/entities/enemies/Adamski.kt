@@ -61,7 +61,7 @@ class Adamski(services: MegaServices) : AbstractEnemy(services, size = Size.SMAL
 
     private val sinePosition = Vector2()
     private val sineWave = SineWave(sinePosition, 0f, 0f, 0f)
-    private val sineDefinition = MotionDefinition(sineWave, { position, _ -> body.setCenter(position) })
+    private val sineDefinition = MotionDefinition(sineWave, { _, position -> body.setCenter(position) })
 
     override fun init(vararg params: Any) {
         if (purpleRegion == null || blueRegion == null || orangeRegion == null) {
