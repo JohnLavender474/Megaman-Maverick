@@ -1156,6 +1156,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
          */
         val MISSILE_SPAWN_OFFSETS_X = floatArrayOf(-36f / 32f, -12f / 32f, 12f / 32f, 36f / 32f)
         const val MISSILE_SPAWN_OFFSET_Y = -66f / 32f
+        /**
+         * On the low row the outer missiles leave the holes over the corners of the floor steps (`lazor_ground_2`
+         * and `_3`) and touch them about 0.1 to 0.2 s after the spawn; the grace lets them pass.
+         */
+        const val MISSILE_BLOCK_GRACE = 0.25f
         const val TIME_BEFORE_FIRST_RECALC = 0.75f
 
         const val FLY_IN_ALT_ROW_CHANCE = 0.67f
@@ -2392,7 +2397,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                         ConstKeys.ANGLE pairTo angle,
                         ConstKeys.POSITION pairTo position,
                         ConstKeys.OWNER pairTo this@WilyFinalBoss,
-                        "${ConstKeys.INIT}_${ConstKeys.DELAY}" pairTo initDelay
+                        "${ConstKeys.INIT}_${ConstKeys.DELAY}" pairTo initDelay,
+                        "${ConstKeys.BLOCK}_${ConstKeys.DELAY}" pairTo Phase1ConstVals.MISSILE_BLOCK_GRACE
                     )
                 )
             }
