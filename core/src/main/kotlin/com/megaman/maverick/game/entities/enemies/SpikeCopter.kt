@@ -88,6 +88,13 @@ class SpikeCopter(services: MegaServices) : AbstractEnemy(services, size = Size.
 
         private fun animationKey(skin: SpriteSkin, key: String) =
             if (key == FROZEN) key else skin.regionName(TAG, key)
+
+        private val ANIMATION_KEYS = SpriteSkin.entries.map { skin ->
+            SpikeCopterState.entries.map { state -> skin.regionName(TAG, state.name.lowercase()) }.toTypedArray()
+        }.toTypedArray()
+
+        private fun animationKey(skin: SpriteSkin, state: SpikeCopterState) =
+            ANIMATION_KEYS[skin.ordinal][state.ordinal]
     }
 
     private enum class SpikeCopterState { FLY, DROP_TEETH, DROP }
@@ -265,7 +272,12 @@ class SpikeCopter(services: MegaServices) : AbstractEnemy(services, size = Size.
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { if (frozen) FROZEN else skin.regionName(TAG, state.name.lowercase()) }
+                .setKeySupplier {
+                    if (frozen) FROZEN else animationKey(
+                        skin = skin,
+                        state = state
+                    )
+                }
                 .applyToAnimations { animations ->
                     SKINS.forEach { skin ->
                         animDefs.forEach { entry ->

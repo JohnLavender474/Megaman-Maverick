@@ -66,6 +66,8 @@ class BulbBlaster(services: MegaServices) : AbstractEnemy(services), IFreezableE
         private const val FROZEN = "frozen"
         private val regions = ObjectMap<String, TextureRegion>()
         private val FROZEN_KEYS = SpriteSkin.entries.map { "$FROZEN/${it.name}" }.toTypedArray()
+        private val LIGHT_KEYS = SpriteSkin.entries.map { it.regionName(TAG, LIGHT) }.toTypedArray()
+        private val DARK_KEYS = SpriteSkin.entries.map { it.regionName(TAG, DARK) }.toTypedArray()
     }
 
     override val eventKeyMask = objectSetOf<Any>(EventType.END_ROOM_TRANS)
@@ -218,8 +220,8 @@ class BulbBlaster(services: MegaServices) : AbstractEnemy(services), IFreezableE
         val keySupplier: (String?) -> String? = {
             when {
                 frozen -> FROZEN_KEYS[skin.ordinal]
-                light -> skin.regionName(TAG, LIGHT)
-                else -> skin.regionName(TAG, DARK)
+                light -> LIGHT_KEYS[skin.ordinal]
+                else -> DARK_KEYS[skin.ordinal]
             }
         }
         val animations = objectMapOf<String, IAnimation>()

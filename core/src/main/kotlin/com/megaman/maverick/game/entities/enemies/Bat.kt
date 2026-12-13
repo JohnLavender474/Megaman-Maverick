@@ -84,6 +84,26 @@ class Bat(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         private const val HARD_MODE_FLY_SCALAR = 1.5f
         private const val DEFAULT_FLY_TO_RETREAT_SPEED = 8f
         private const val HANG_AFTER_DAMAGED_INFLICTED = "hang_after_damage_inflicted"
+
+        private const val FROZEN = "frozen"
+        private val TYPES = gdxArrayOf("", "Snow")
+        private val TYPE_STATE_KEYS = ObjectMap<String, kotlin.Array<String>>().also { keys ->
+            for (i in 0 until TYPES.size) {
+                val type = TYPES[i]
+                keys.put(type, BatState.entries.map { type + it.region }.toTypedArray())
+            }
+        }
+        private val TYPE_FROZEN_KEYS = ObjectMap<String, String>().also { keys ->
+            for (i in 0 until TYPES.size) {
+                val type = TYPES[i]
+                keys.put(type, type + FROZEN)
+            }
+        }
+        private val SKIN_STATE_KEYS = SpriteSkin.entries.map { skin ->
+            BatState.entries.map { state -> skin.regionName(TAG, state.region) }.toTypedArray()
+        }.toTypedArray()
+
+        private fun skinStateKey(skin: SpriteSkin, state: BatState) = SKIN_STATE_KEYS[skin.ordinal][state.ordinal]
     }
 
     private enum class BatState(val region: String) {
@@ -121,6 +141,8 @@ class Bat(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         get() = !services.gameCamera.rotating && !frozen
 
     private lateinit var type: String
+    private lateinit var typeStateKeys: kotlin.Array<String>
+    private lateinit var typeFrozenKey: String
     private var skin = SpriteSkin.DEFAULT
     private lateinit var state: BatState
     private lateinit var animations: ObjectMap<String, IAnimation>
@@ -169,6 +191,10 @@ class Bat(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         body.setTopCenterToPoint(bounds.getPositionPoint(Position.TOP_CENTER))
 
         type = spawnProps.getOrDefault(ConstKeys.TYPE, "", String::class)
+        typeStateKeys = TYPE_STATE_KEYS[type] ?: throw IllegalArgumentException(
+            "Bat has no animations for type '$type'. Use one of ${TYPES.joinToString { "'$it'" }}."
+        )
+        typeFrozenKey = TYPE_FROZEN_KEYS[type]
         skin = SpriteSkin.of(TAG, spawnProps, SKINS)
         if (type.isNotEmpty() && skin != SpriteSkin.DEFAULT) throw IllegalArgumentException(
             "Bat of type '$type' has no sprite skin '${skin.name.lowercase()}'. Leave '${ConstKeys.COLOR}' out."
@@ -367,8 +393,12 @@ class Bat(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     private fun defineAnimationsComponent(): AnimationsComponent {
         val keySupplier: (String?) -> String? = {
             when {
-                frozen || skin == SpriteSkin.DEFAULT -> type + if (frozen) "frozen" else state.region
-                else -> skin.regionName(TAG, state.region)
+                frozen -> typeFrozenKey
+                skin == SpriteSkin.DEFAULT -> typeStateKeys[state.ordinal]
+                else -> skinStateKey(
+                    skin = skin,
+                    state = state
+                )
             }
         }
         animations = objectMapOf(

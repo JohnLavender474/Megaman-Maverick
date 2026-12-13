@@ -71,6 +71,19 @@ class ElecBall(services: MegaServices) : AbstractProjectile(services), IAnimated
         }
 
         private fun colorKey(base: String, color: String) = if (color == BLUE) base else "${base}_$color"
+
+        private val COLOR_ORB_KEYS = ObjectMap<String, String>().also { keys ->
+            for (i in 0 until COLORS.size) {
+                val color = COLORS[i]
+                keys.put(color, colorKey("orb", color))
+            }
+        }
+        private val COLOR_HIT_KEYS = ObjectMap<String, String>().also { keys ->
+            for (i in 0 until COLORS.size) {
+                val color = COLORS[i]
+                keys.put(color, colorKey("hit", color))
+            }
+        }
     }
 
     override val lightSourceKeys = ObjectSet<Int>()
@@ -83,6 +96,8 @@ class ElecBall(services: MegaServices) : AbstractProjectile(services), IAnimated
     private var hit = false
 
     private var color = BLUE
+    private lateinit var orbKey: String
+    private lateinit var hitKey: String
     private var stallMoveDur = 0f
     private var stallPauseDur = 0f
     private var dartSpeed = 0f
@@ -116,6 +131,8 @@ class ElecBall(services: MegaServices) : AbstractProjectile(services), IAnimated
 
         color = spawnProps.getOrDefault(ConstKeys.COLOR, BLUE, String::class)
         if (!COLORS.contains(color, false)) throw IllegalArgumentException("ElecBall has no color $color")
+        orbKey = COLOR_ORB_KEYS[color]
+        hitKey = COLOR_HIT_KEYS[color]
         stallMoveDur = spawnProps.getOrDefault(ConstKeys.DELAY, 0f, Float::class)
         stallPauseDur = spawnProps.getOrDefault(ConstKeys.PAUSE, 0f, Float::class)
         dartSpeed = spawnProps.getOrDefault(DART_SPEED, 0f, Float::class)
@@ -227,7 +244,7 @@ class ElecBall(services: MegaServices) : AbstractProjectile(services), IAnimated
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { colorKey(if (hit) "hit" else "orb", color) }
+                .setKeySupplier { if (hit) hitKey else orbKey }
                 .applyToAnimations { animations ->
                     AnimationUtils.loadAnimationDefs(animDefs, animations, regions)
                 }

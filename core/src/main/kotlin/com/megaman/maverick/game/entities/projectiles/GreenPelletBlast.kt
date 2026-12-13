@@ -54,6 +54,8 @@ class GreenPelletBlast(services: MegaServices) : AbstractProjectile(services, si
             BURST pairTo AnimationDef(3, 1, 0.05f, false)
         )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val BLAST_KEYS = SpriteSkin.entries.map { it.regionName(TAG, BLAST) }.toTypedArray()
+        private val BURST_KEYS = SpriteSkin.entries.map { it.regionName(TAG, BURST) }.toTypedArray()
     }
 
     private val burstTimer = Timer(BURST_DUR)
@@ -165,7 +167,7 @@ class GreenPelletBlast(services: MegaServices) : AbstractProjectile(services, si
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { skin.regionName(TAG, if (burst) BURST else BLAST) }
+                .setKeySupplier { if (burst) BURST_KEYS[skin.ordinal] else BLAST_KEYS[skin.ordinal] }
                 .applyToAnimations { animations ->
                     SKINS.forEach { skin ->
                         animDefs.forEach { entry ->

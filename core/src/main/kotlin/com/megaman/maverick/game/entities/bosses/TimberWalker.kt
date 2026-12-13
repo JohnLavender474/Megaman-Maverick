@@ -141,6 +141,11 @@ class TimberWalker(services: MegaServices) :
         private const val GUARD_CRACK_STAGES = 3
         private const val SHADOW_REGION = "hop_shadow"
         private const val DAMAGED_PREFIX = "damaged_"
+        private val DAMAGED_KEYS = ObjectMap<String, String>().also { damagedKeys ->
+            for (key in ObjectMap.Keys(TimberWalkerFrames.ANIMATIONS)) {
+                if (key.startsWith(DAMAGED_PREFIX)) damagedKeys.put(key.removePrefix(DAMAGED_PREFIX), key)
+            }
+        }
         private val STANCE_ANIMATIONS = gdxArrayOf("idle")
 
         private val regions = ObjectMap<String, TextureRegion>()
@@ -644,8 +649,7 @@ class TimberWalker(services: MegaServices) :
 
     private fun animKey(key: String): String {
         if (!lowHealth()) return key
-        val damaged = "$DAMAGED_PREFIX$key"
-        return if (TimberWalkerFrames.ANIMATIONS.containsKey(damaged)) damaged else key
+        return DAMAGED_KEYS[key] ?: key
     }
 
     private fun setAnimation(key: String, restart: Boolean = false) {

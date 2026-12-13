@@ -78,6 +78,14 @@ class InfernoOven(services: MegaServices) : MegaGameEntity(services), IBodyEntit
 
         private val SKINS = objectSetOf(SpriteSkin.DEFAULT, SpriteSkin.LAB)
         private val regions = ObjectMap<String, TextureRegion>()
+
+        private val ANIMATION_KEYS = SpriteSkin.entries.map { skin ->
+            InfernoOvenState.entries.map { state -> skin.regionName(TAG, state.name.lowercase()) }.toTypedArray()
+        }.toTypedArray()
+        private val FLAME_KEYS = SpriteSkin.entries.map { it.regionName(TAG, FLAME) }.toTypedArray()
+
+        private fun animationKey(skin: SpriteSkin, state: InfernoOvenState) =
+            ANIMATION_KEYS[skin.ordinal][state.ordinal]
         private val animDefs = ObjectMap<String, AnimationDef>()
     }
 
@@ -250,11 +258,19 @@ class InfernoOven(services: MegaServices) : MegaGameEntity(services), IBodyEntit
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { skin.regionName(TAG, currentState.name.lowercase()) }
+                .setKeySupplier {
+                    animationKey(
+                        skin = skin,
+                        state = currentState
+                    )
+                }
                 .applyToAnimations { animations ->
                     SKINS.forEach { entry ->
                         InfernoOvenState.entries.forEach { state ->
-                            val key = entry.regionName(TAG, state.name.lowercase())
+                            val key = animationKey(
+                                skin = entry,
+                                state = state
+                            )
                             val region = regions[key]
                             val animDef = animDefs[state.name.lowercase()]
                             animations.put(
@@ -269,11 +285,11 @@ class InfernoOven(services: MegaServices) : MegaGameEntity(services), IBodyEntit
         .key(FLAME)
         .animator(
             Animator(
-                keySupplier = { skin.regionName(TAG, FLAME) },
+                keySupplier = { FLAME_KEYS[skin.ordinal] },
                 animations = ObjectMap<String, IAnimation>().also { animations ->
                     val animDef = animDefs[FLAME]
                     SKINS.forEach { entry ->
-                        val key = entry.regionName(TAG, FLAME)
+                        val key = FLAME_KEYS[entry.ordinal]
                         animations.put(
                             key,
                             Animation(regions[key], animDef.rows, animDef.cols, animDef.durations, animDef.loop)
