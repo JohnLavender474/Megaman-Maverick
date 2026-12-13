@@ -1754,6 +1754,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             if (stateTimers.containsKey(previous)) stateTimers[previous].reset()
 
+            if (current == previous) restartShipAnimation()
+
             if (stateQueue.isEmpty) stateQueue.addFirst(current)
             stateQueue.addLast(current)
             if (stateQueue.size > STATE_QUEUE_MAX_SIZE) stateQueue.removeFirst()
@@ -2152,12 +2154,26 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         /** @param alternate a second run of the mega attack comes from the other side. */
+        /**
+         * Restarts the current ship animation and its frozen copy. A state that follows itself (the mega attack's
+         * swoops) keeps its animator key, and the animator resets only the key it leaves, so the non-looping swoop
+         * would start on its last (foreground) frame.
+         */
+        private fun restartShipAnimation() {
+            val key = shipAnimator.currentKey?.removeSuffix("_frozen") ?: return
+            shipAnimator.animations[key]?.reset()
+            shipAnimator.animations["${key}_frozen"]?.reset()
+        }
+
         fun beginDropBomb(alternate: Boolean = false) {
             currentFlyByStartCol = if (alternate) 1 - currentFlyByStartCol else services.random.nextInt(0, 1)
             currentFlyByStartRow = 1
 
             dropBombHatchOpen = false
             bombDropIndex = if (currentFlyByStartCol == 1) 2 else 0
+
+            // The mega attack's back-to-back run already waits MEGA_BOMB_RUN_GAP, so it skips the run delay.
+            if (alternate) bombDelay.setToEnd() else bombDelay.reset()
 
             flyByMovingRight = currentFlyByStartCol == 0
 
