@@ -137,6 +137,28 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
         }
 
         private fun toArtPixels(value: Float) = (value / ART_PIXEL).roundToInt()
+
+        internal fun sendBeamLights(line: GameLine, batch: LightSourceBatch, keys: ObjectSet<Int>) {
+            val (worldPoint1, worldPoint2) = line.getWorldPoints()
+
+            val parts = line.getLength().div(LIGHT_SOURCE_OFFSET * ConstVals.PPM).toInt()
+            for (point in 0..parts) {
+                val fraction = if (parts == 0) 0f else point.toFloat() / parts.toFloat()
+                val position = MegaUtilMethods.interpolate(
+                    start = worldPoint1,
+                    target = worldPoint2,
+                    delta = fraction
+                )
+
+                LightSourceUtils.sendLightSourceEvent(
+                    batch = batch,
+                    keys = keys,
+                    center = position,
+                    radiance = LIGHT_SOURCE_RADIANCE,
+                    radius = LIGHT_SOURCE_RADIUS
+                )
+            }
+        }
     }
 
     override var on: Boolean
@@ -663,23 +685,11 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
         (it as DarknessV2).overlaps(damagerFixture.getShape())
     }
 
-    private fun sendLightSourceEvents() {
-        val line = damagerFixture.getShape() as GameLine
-        val (worldPoint1, worldPoint2) = line.getWorldPoints()
-
-        val parts = line.getLength().div(LIGHT_SOURCE_OFFSET * ConstVals.PPM).toInt()
-        for (point in 0..parts) {
-            val position = MegaUtilMethods.interpolate(worldPoint1, worldPoint2, point.toFloat() / parts.toFloat())
-
-            LightSourceUtils.sendLightSourceEvent(
-                batch = lightSourceBatch,
-                keys = lightSourceKeys,
-                center = position,
-                radiance = LIGHT_SOURCE_RADIANCE,
-                radius = LIGHT_SOURCE_RADIUS
-            )
-        }
-    }
+    private fun sendLightSourceEvents() = sendBeamLights(
+        line = damagerFixture.getShape() as GameLine,
+        batch = lightSourceBatch,
+        keys = lightSourceKeys
+    )
 
     private fun loadFrames(out: Array<TextureRegion>, name: String, width: Int, height: Int) {
         val region = services.assets.getTextureRegion(TextureAsset.HAZARDS_1.source, "$TAG/$name")
