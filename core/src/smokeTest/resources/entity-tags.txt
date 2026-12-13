@@ -90,9 +90,8 @@ decorations.ForceDecoration: ForceDecoration
 decorations.Furnace: Furnace
 decorations.GravitySwitchAura: GravitySwitchAura
 decorations.KoopaShellTrailSprite: KoopaShellTrailSprite
-decorations.Lantern: LightSource
+decorations.Lantern: Lantern
 decorations.LavaFall: LavaFall
-decorations.LightSourceEntity: LightSource
 decorations.MapSprite: MapSprite
 decorations.MechaDragonDebris: MechaDragonDebris
 decorations.MechaDragonFx: MechaDragonFx
