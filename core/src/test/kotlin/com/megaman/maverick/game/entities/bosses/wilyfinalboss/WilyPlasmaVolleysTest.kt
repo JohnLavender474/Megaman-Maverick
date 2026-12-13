@@ -10,7 +10,7 @@ import io.kotest.matchers.shouldBe
 
 private const val PPM = ConstVals.PPM.toFloat()
 private const val SPEED = 10f * PPM
-private val SPREAD_1_X = listOf(-0.75f, -0.5f, -0.05f, 0.05f, 0.5f, 0.75f)
+private val SPREAD_1_X = listOf(-0.75f, -0.5f, 0f, 0.5f, 0.75f)
 private val SPREAD_2_X = listOf(-1f, -0.75f, -0.5f, 0.5f, 0.75f, 1f)
 private val MOUTH = Vector2(8f * PPM, 10f * PPM)
 
@@ -45,7 +45,7 @@ class WilyPlasmaVolleysTest : DescribeSpec({
             normal.delay shouldBe 0.75f
         }
 
-        it("alternates the two 6-pellet spreads at 10 tiles/s down") {
+        it("alternates the 5-pellet and the 6-pellet spread at 10 tiles/s down") {
             val volleys = volleys()
             repeat(2) {
                 volleys.next(normal, MOUTH, player).shouldBeSpread(SPREAD_1_X)

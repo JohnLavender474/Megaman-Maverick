@@ -68,7 +68,12 @@ private class Phase1Run(
 
 private fun animTime(rig: WilyFinalBossRig): ShipAnimSample {
     val animator = rig.boss.getComponent(AnimationsComponent::class)!!.getAnimator(WilyFinalBoss.TAG) as Animator
-    return ShipAnimSample(rig.tickIndex - 1, animator.currentKey, animator.currentAnimation!!.getCurrentTime())
+    // Before its first animated tick (a swoop waits out its delays) the animator has no key.
+    return ShipAnimSample(
+        tick = rig.tickIndex - 1,
+        key = animator.currentKey,
+        time = animator.currentAnimation?.getCurrentTime() ?: 0f
+    )
 }
 
 /**

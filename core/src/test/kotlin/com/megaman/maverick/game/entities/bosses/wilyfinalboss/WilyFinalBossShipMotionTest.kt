@@ -104,18 +104,12 @@ class WilyFinalBossShipMotionTest : DescribeSpec({
             }
         }
 
-        it("keeps the beam tops on the drawn ship while it bobs") {
+        // The ship does not bob during the lazor attack (bobsIn), so the drawn offset is 0 here.
+        it("keeps the beam tops on the drawn ship") {
             spawnAndLand()
             withClue("the first lazor attack starts") { rig.untilLazorsOn() shouldBe true }
-            withClue("the drawn ship is off its rest place") {
-                rig.ticksUntil(5f) { rig.drawnShipOffsetY() != 0f } shouldBe true
-            }
-            val read = TickRead(
-                tick = rig.tickIndex - 1,
-                drawnOffsetY = rig.drawnShipOffsetY(),
-                bodyCenter = rig.boss.body.getCenter(Vector2()),
-                animKey = rig.animKey
-            )
+            withClue("a volley fires") { rig.ticksUntil(5f) { rig.pelletSpawns.size > 0 } shouldBe true }
+            val read = tickAndRead()
             val lazors = rig.spawned.filterIsInstance<WilyDeathPlaneLazor>().filter { it.existenceState.liveNow }
             lazors.size shouldBe 2
             lazors.forEach { lazor ->
