@@ -62,7 +62,7 @@ class Asteroid(services: MegaServices) : AbstractProjectile(services), IOwnable<
 
         private const val VARIANTS = 3
         private const val FRAMES = 12
-        private const val FRAME_DUR = 0.04f
+        private const val FRAME_DUR = 0.1f
         private const val CHIPS = 6
         private const val FORM_FRAMES = 5
         private const val FORM_FRAME_DUR = 0.05f
@@ -189,6 +189,7 @@ class Asteroid(services: MegaServices) : AbstractProjectile(services), IOwnable<
         val spawn = when {
             spawnProps.containsKey(ConstKeys.BOUNDS) ->
                 spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!.getCenter()
+
             else -> spawnProps.get(ConstKeys.POSITION, Vector2::class)!!
         }
         body.setCenter(spawn)
