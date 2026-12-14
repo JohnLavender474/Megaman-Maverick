@@ -104,6 +104,10 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
         const val RECOIL_DUR = 0.3f
         const val RECOIL_HOLD = 0.4f
         const val RETURN_MAX_SPEED = 7f
+
+        /** The hand spring trails a drifting slot by up to 1.4 tiles: less than this can hold a hand in RETURN. */
+        const val DRIFT_ARRIVED = 1.5f
+
         const val FALL_SPEED = 13.5f
         const val FEET_OVER_BOTTOM = 0.5f
         const val SLAM_SHAKE_DUR = 0.3f
@@ -505,7 +509,9 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
             HandState.RETURN -> {
                 slotTarget(target)
                 moveTo(MotionKind.SPRING, target, RETURN_MAX_SPEED)
-                if (arrived(target, BigAssMaverickRobotMotion.ARRIVED_DISTANCE)) goTo(HandState.IDLE)
+                val distance = if (owner!!.motionMode == MotionMode.HOVER) DRIFT_ARRIVED
+                else BigAssMaverickRobotMotion.ARRIVED_DISTANCE
+                if (arrived(target, distance)) goTo(HandState.IDLE)
             }
 
             HandState.DEFEATED -> {

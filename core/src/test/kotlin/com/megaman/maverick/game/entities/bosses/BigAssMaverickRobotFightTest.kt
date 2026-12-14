@@ -361,7 +361,7 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
                 if (left.state == HandState.CLAP_IMPACT && right.state == HandState.CLAP_IMPACT) met = true
             })
             withClue("both hands reached CLAP_IMPACT during the stun") { met shouldBe true }
-            rig.ticksUntil(20f) { left.state == HandState.IDLE && right.state == HandState.IDLE } shouldBe true
+            rig.ticksUntil(10f) { left.state == HandState.IDLE && right.state == HandState.IDLE } shouldBe true
         }
 
         it("never claps while a player stands on a hand") {
@@ -606,6 +606,16 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
             val armOrbs = rig.spawned.filterIsInstance<BigAssMaverickRobotOrb>().filter { it.owner is BigAssMaverickRobotHand }
             armOrbs.size shouldBe 8
             armOrbs.forEach { it.color shouldBe OrbColor.ORANGE }
+        }
+
+        it("frees a hand that returns during the drift") {
+            boss.bossComponent.phase = BossPhase.FIGHT
+            hit(30)
+            val left = hand(HandSide.LEFT)
+            left.punch(Vector2(322f * T, 56f * T), BigAssMaverickRobotTuning.NORMAL_PHASE_2)
+            rig.ticksUntil(3f) { left.state == HandState.RETURN } shouldBe true
+            withClue("drift") { boss.motionMode shouldBe MotionMode.HOVER }
+            rig.ticksUntil(2f) { left.state == HandState.IDLE } shouldBe true
         }
     }
 
