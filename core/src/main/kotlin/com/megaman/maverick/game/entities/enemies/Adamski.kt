@@ -55,13 +55,16 @@ class Adamski(services: MegaServices) : AbstractEnemy(services, size = Size.SMAL
         private var purpleRegion: TextureRegion? = null
         private var blueRegion: TextureRegion? = null
         private var orangeRegion: TextureRegion? = null
+
+        private const val TYPE_COUNT = 3
+        private val TYPE_KEYS = kotlin.Array(TYPE_COUNT) { it.toString() }
     }
 
     private var type = 0
 
     private val sinePosition = Vector2()
     private val sineWave = SineWave(sinePosition, 0f, 0f, 0f)
-    private val sineDefinition = MotionDefinition(sineWave, { position, _ -> body.setCenter(position) })
+    private val sineDefinition = MotionDefinition(sineWave, { _, position -> body.setCenter(position) })
 
     override fun init(vararg params: Any) {
         if (purpleRegion == null || blueRegion == null || orangeRegion == null) {
@@ -82,6 +85,9 @@ class Adamski(services: MegaServices) : AbstractEnemy(services, size = Size.SMAL
         body.setCenter(spawn)
 
         type = spawnProps.getOrDefault(ConstKeys.TYPE, 0, Int::class)
+        if (type !in 0 until TYPE_COUNT) throw IllegalArgumentException(
+            "$TAG has no animation for type $type. Use a type from 0 to ${TYPE_COUNT - 1}."
+        )
 
         val left = spawnProps.getOrDefault(ConstKeys.LEFT, targetPlayer.body.getX() <= body.getX(), Boolean::class)
         val flip = spawnProps.getOrDefault(ConstKeys.FLIP, false, Boolean::class)
@@ -140,7 +146,7 @@ class Adamski(services: MegaServices) : AbstractEnemy(services, size = Size.SMAL
     }
 
     private fun defineAnimationsComponent(): AnimationsComponent {
-        val keySupplier: (String?) -> String? = { "$type" }
+        val keySupplier: (String?) -> String? = { TYPE_KEYS[type] }
         val animations = objectMapOf<String, IAnimation>(
             "0" pairTo Animation(purpleRegion!!, 1, 2, 0.1f, true),
             "1" pairTo Animation(blueRegion!!, 1, 2, 0.1f, true),

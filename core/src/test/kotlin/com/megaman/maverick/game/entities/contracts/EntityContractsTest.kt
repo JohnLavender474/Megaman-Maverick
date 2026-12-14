@@ -15,7 +15,6 @@ class EntityContractsTest : DescribeSpec({
             IFireEntity::class,
             IFireableEntity::class,
             IScalableGravityEntity::class,
-            ILightSource::class,
             IBossListener::class,
             IHazard::class,
             IOwnable::class,

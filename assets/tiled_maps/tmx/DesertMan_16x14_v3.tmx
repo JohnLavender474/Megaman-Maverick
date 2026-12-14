@@ -1109,7 +1109,7 @@
     <property name="spawn_type" value="spawn_now"/>
    </properties>
   </object>
-  <object id="358" name="DarknessV2" x="7008" y="1760" width="3712" height="448">
+  <object id="358" name="Darkness" x="7008" y="1760" width="3712" height="448">
    <properties>
     <property name="key" type="int" value="1"/>
     <property name="room" value="room5"/>
@@ -1182,7 +1182,7 @@
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
-  <object id="585" name="DarknessV2" x="18656" y="864" width="8608" height="1344">
+  <object id="585" name="Darkness" x="18656" y="864" width="8608" height="1344">
    <properties>
     <property name="key" type="int" value="2"/>
     <property name="room" value="room8,room9,room10,room11"/>

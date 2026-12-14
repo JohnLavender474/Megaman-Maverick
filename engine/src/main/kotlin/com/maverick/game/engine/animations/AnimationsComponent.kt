@@ -3,6 +3,7 @@ package com.maverick.game.engine.animations
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.OrderedMap
+import com.maverick.game.engine.common.interfaces.UpdatePredicate
 import com.maverick.game.engine.common.objects.GamePair
 import com.maverick.game.engine.components.IGameComponent
 import com.maverick.game.engine.drawables.sprites.GameSprite
@@ -16,7 +17,7 @@ class AnimationsComponent() : IGameComponent {
         const val DEFAULT_KEY = "default_key"
     }
 
-    var shouldAnimate: (Float) -> Boolean = { true }
+    var shouldAnimate: UpdatePredicate = UpdatePredicate.ALWAYS_TRUE
 
     internal val sprites = ObjectMap<Any, GameSprite>()
     internal val animators = OrderedMap<Any, IAnimator>()

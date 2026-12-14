@@ -8,9 +8,6 @@ import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameLine
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
-import com.maverick.game.engine.events.Event
-import com.maverick.game.engine.events.IEventListener
-import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
@@ -24,7 +21,6 @@ import com.megaman.maverick.game.entities.bosses.ElecDevilState
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.OrbAim
 import com.megaman.maverick.game.entities.decorations.WilyGenerator
 import com.megaman.maverick.game.entities.projectiles.ElecBall
-import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.world.body.FixtureType
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -122,24 +118,22 @@ class ElecDevilFightTest : DescribeSpec({
                 (ElecDevilTuning.NORMAL_PHASE_2.appearDur plusOrMinus durationTolerance())
         }
 
-        it("powers down each generator at the phase-2 start: no light events and no sparks after it") {
+        it("powers down each generator at the phase-2 start: no lights and no sparks after it") {
             fight = ElecDevilRig()
             val generator = MegaEntityFactory.fetch(WilyGenerator::class)!!
             generator.spawn(
-                props(ConstKeys.BOUNDS pairTo GameRectangle(6f * T, T, 9f * T, 9f * T), ConstKeys.KEYS pairTo "1")
+                props(ConstKeys.BOUNDS pairTo GameRectangle(6f * T, T, 9f * T, 9f * T), ConstKeys.KEYS pairTo "2")
             ) shouldBe true
             fight.rig.processSpawns()
+            // the boss's lights use key 1, so a light with key 2 is the generator's
             var lights = 0
-            fight.rig.services.events.addListener(object : IEventListener {
-                override val eventKeyMask = objectSetOf<Any>(EventType.ADD_LIGHT_SOURCE)
-
-                override fun onEvent(event: Event) {
-                    if (event.properties.get(ConstKeys.OWNER) == generator) lights++
-                }
-            })
+            fun runEvents() {
+                fight.rig.services.lights.forEachLight { keys, _, _, _ -> if (keys.contains(2)) lights++ }
+                fight.rig.runEvents()
+            }
             val sprites = generator.getComponent(SpritesComponent::class)!!
             fun tickAndDraw(seconds: Float) = fight.rig.ticks(seconds) {
-                fight.rig.runEvents()
+                runEvents()
                 sprites.preProcess(fight.rig.step)
             }
 
@@ -152,14 +146,14 @@ class ElecDevilFightTest : DescribeSpec({
             generator.state shouldBe WilyGenerator.GeneratorState.POWER_DOWN
             tickAndDraw(1f)
             generator.state shouldBe WilyGenerator.GeneratorState.OFF
-            fight.rig.runEvents()
+            runEvents()
             lights = 0
             var sparks = 0
             tickAndDraw(3f)
             sprites.sprites.forEach { entry ->
                 if (entry.key.toString().startsWith("spark") && !entry.value.hidden) sparks++
             }
-            fight.rig.runEvents()
+            runEvents()
             lights shouldBe 0
             sparks shouldBe 0
         }

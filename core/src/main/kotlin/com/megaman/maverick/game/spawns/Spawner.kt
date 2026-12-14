@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.spawns
 
+import com.maverick.game.engine.common.interfaces.UpdatePredicate
 import com.megaman.maverick.game.ConstKeys
 
 /**
@@ -7,10 +8,10 @@ import com.megaman.maverick.game.ConstKeys
  * can take the spawn with [get]. A subclass implements [trySpawn] to decide when to make a new spawn.
  */
 abstract class Spawner(
-    protected val shouldBeCulled: (Float) -> Boolean = { false },
+    protected val shouldBeCulled: UpdatePredicate = UpdatePredicate { false },
     protected val onCull: () -> Unit = {},
     override var respawnable: Boolean = true,
-    protected val shouldTestPred: (Float) -> Boolean = { true },
+    protected val shouldTestPred: UpdatePredicate = UpdatePredicate.ALWAYS_TRUE,
 ) : ISpawner {
 
     companion object {
@@ -28,7 +29,7 @@ abstract class Spawner(
 
     override fun get(): Spawn? = spawn
 
-    override fun shouldTest(delta: Float) = this.shouldTestPred.invoke(delta)
+    override fun shouldTest(delta: Float) = this.shouldTestPred.test(delta)
 
     final override fun test(delta: Float): Boolean {
         if (spawned) return false
@@ -44,7 +45,7 @@ abstract class Spawner(
      */
     protected abstract fun trySpawn(delta: Float): Spawn?
 
-    override fun shouldBeCulled(delta: Float) = shouldBeCulled.invoke(delta)
+    override fun shouldBeCulled(delta: Float) = shouldBeCulled.test(delta)
 
     /**
      * Called when the entity of the held spawn gets a destroy call, after the spawner has let go of it.

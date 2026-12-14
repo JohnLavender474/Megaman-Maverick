@@ -65,6 +65,7 @@ class Petaspark(services: MegaServices) : AbstractEnemy(services), IAnimatedEnti
             PetasparkState.SHOCK pairTo AnimationDef(2, 1, 0.1f, true)
         )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = PetasparkState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class PetasparkState { MOVE, SHOCK }
@@ -267,10 +268,10 @@ class Petaspark(services: MegaServices) : AbstractEnemy(services), IAnimatedEnti
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { currentState.name.lowercase() }
+                .setKeySupplier { STATE_KEYS[currentState.ordinal] }
                 .applyToAnimations { animations ->
                     animDefs.forEach { entry ->
-                        val key = entry.key.name.lowercase()
+                        val key = STATE_KEYS[entry.key.ordinal]
                         val (rows, columns, durations, loop) = entry.value
                         animations.put(key, Animation(regions[key], rows, columns, durations, loop))
                     }

@@ -50,6 +50,7 @@ class SwitchGate(services: MegaServices) : Block(services), ISpritesEntity, IAni
         private const val SWITCH_DUR = 0.5f
         private val REGION_PREFIX = GateType.STANDARD.name.lowercase()
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = SwitchGateState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class SwitchGateState { OPENING, OPEN, CLOSING, CLOSED }
@@ -175,7 +176,7 @@ class SwitchGate(services: MegaServices) : Block(services), ISpritesEntity, IAni
     }
 
     private fun defineAnimationsComponent(): AnimationsComponent {
-        val keySupplier: (String?) -> String? = { if (state == SwitchGateState.OPEN) null else state.name.lowercase() }
+        val keySupplier: (String?) -> String? = { if (state == SwitchGateState.OPEN) null else STATE_KEYS[state.ordinal] }
         val animation = objectMapOf<String, IAnimation>(
             "closed" pairTo Animation(regions["closed"]),
             "opening" pairTo Animation(regions["opening"], 1, 5, 0.125f, false),

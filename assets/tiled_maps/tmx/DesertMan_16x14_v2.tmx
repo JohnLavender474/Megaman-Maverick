@@ -462,7 +462,7 @@
     <property name="event_type" value="hide_backgrounds"/>
    </properties>
   </object>
-  <object id="66" name="DarknessV2" x="2624" y="1152" width="3520" height="448">
+  <object id="66" name="Darkness" x="2624" y="1152" width="3520" height="448">
    <properties>
     <property name="key" type="int" value="1"/>
     <property name="room" value="room2"/>

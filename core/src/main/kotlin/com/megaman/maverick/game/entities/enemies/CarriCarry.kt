@@ -99,7 +99,7 @@ class CarriCarry(services: MegaServices) : AbstractEnemy(services, size = Size.M
     private val sine = SineWave(Vector2(0f, 1f), SINE_SPEED, SINE_AMPLITUDE * ConstVals.PPM, SINE_FREQUENCY)
     private val sineDefinition = MotionDefinition(
         motion = sine,
-        function = { value, _ ->
+        function = { _, value ->
             if (frozen) return@MotionDefinition
             body.setCenterX(centerX + value.y)
             GameLogger.debug(TAG, "set to center x = ${body.getCenter().x}")

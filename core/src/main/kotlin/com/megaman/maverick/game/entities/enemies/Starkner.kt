@@ -108,6 +108,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             "blackhole_disappear" pairTo AnimationDef(2, 1, 0.1f, false)
         )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = StarknerState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     enum class StarknerState { SLEEP, BLUE, YELLOW, RED, BLACKHOLE }
@@ -428,13 +429,12 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         .animator(
             AnimatorBuilder()
                 .setKeySupplier key@{
-                    var key = state.name.lowercase()
                     if (state == StarknerState.BLACKHOLE) {
                         val time = stateTimer.time
-                        if (time < BLACKHOLE_FADE_DUR) key += "_appear"
-                        else if (time > STATE_DURS[state] - BLACKHOLE_FADE_DUR) key += "_disappear"
+                        if (time < BLACKHOLE_FADE_DUR) return@key "blackhole_appear"
+                        if (time > STATE_DURS[state] - BLACKHOLE_FADE_DUR) return@key "blackhole_disappear"
                     }
-                    return@key key
+                    return@key STATE_KEYS[state.ordinal]
                 }
                 .applyToAnimations { animations ->
                     animDefs.forEach { entry ->

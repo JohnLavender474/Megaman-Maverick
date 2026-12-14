@@ -83,6 +83,7 @@ class CannoHoney(services: MegaServices) : AbstractEnemy(services), IFreezableEn
             "frozen" pairTo AnimationDef()
         )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = CannoHoneyState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class CannoHoneyState { IDLE, SQUEEZE }
@@ -273,7 +274,7 @@ class CannoHoney(services: MegaServices) : AbstractEnemy(services), IFreezableEn
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { if (frozen) "frozen" else currentState.name.lowercase() }
+                .setKeySupplier { if (frozen) "frozen" else STATE_KEYS[currentState.ordinal] }
                 .applyToAnimations { animations ->
                     AnimationUtils.loadAnimationDefs(animDefs, animations, regions)
                 }

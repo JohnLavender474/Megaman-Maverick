@@ -134,6 +134,48 @@ class Cactus(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity,
             FROZEN_KEY pairTo AnimationDef()
         )
         private val regions = ObjectMap<String, TextureRegion>()
+
+        private val ANIMATION_KEYS = CactusType.entries.map { type ->
+            CactusState.entries.map { state ->
+                Facing.entries.map { facing ->
+                    arrayOf(
+                        buildAnimationKey(
+                            type = type,
+                            state = state,
+                            facing = facing,
+                            exposedToStorm = false
+                        ),
+                        buildAnimationKey(
+                            type = type,
+                            state = state,
+                            facing = facing,
+                            exposedToStorm = true
+                        )
+                    )
+                }.toTypedArray()
+            }.toTypedArray()
+        }.toTypedArray()
+
+        private fun animationKey(type: CactusType, state: CactusState, facing: Facing, exposedToStorm: Boolean) =
+            ANIMATION_KEYS[type.ordinal][state.ordinal][facing.ordinal][if (exposedToStorm) 1 else 0]
+
+        private fun buildAnimationKey(
+            type: CactusType,
+            state: CactusState,
+            facing: Facing,
+            exposedToStorm: Boolean
+        ): String {
+            val part1 = type.name.lowercase()
+            val part2 = when (state) {
+                CactusState.IDLE -> "idle"
+                CactusState.TURN -> "turn_${facing.opposite().name.lowercase()}"
+                CactusState.FLASH -> "flash_${facing.name.lowercase()}"
+                CactusState.FROZEN -> FROZEN_KEY
+                else -> facing.name.lowercase()
+            }
+            val squint = exposedToStorm && part2 != FROZEN_KEY
+            return if (squint) "$part1/$SQUINT_PREFIX$part2" else "$part1/$part2"
+        }
     }
 
     private enum class CactusState { IDLE, TURN, FACING, FLASH, FROZEN }
@@ -315,17 +357,13 @@ class Cactus(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity,
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier keySupplier@{
-                    val part1 = type.name.lowercase()
-                    val part2 = when (currentState) {
-                        CactusState.IDLE -> "idle"
-                        CactusState.TURN -> "turn_${facing.opposite().name.lowercase()}"
-                        CactusState.FLASH -> "flash_${facing.name.lowercase()}"
-                        CactusState.FROZEN -> FROZEN_KEY
-                        else -> facing.name.lowercase()
-                    }
-                    val squint = exposedToStorm && part2 != FROZEN_KEY
-                    return@keySupplier if (squint) "$part1/$SQUINT_PREFIX$part2" else "$part1/$part2"
+                .setKeySupplier {
+                    animationKey(
+                        type = type,
+                        state = currentState,
+                        facing = facing,
+                        exposedToStorm = exposedToStorm
+                    )
                 }
                 .applyToAnimations { animations ->
                     animKeys().forEach { key ->

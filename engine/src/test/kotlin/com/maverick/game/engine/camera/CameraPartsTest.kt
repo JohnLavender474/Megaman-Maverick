@@ -6,6 +6,7 @@ import com.badlogic.gdx.math.Rectangle
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.interfaces.Resettable
+import com.maverick.game.engine.common.interfaces.Updatable
 import com.maverick.game.engine.common.shapes.GameRectangle
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
@@ -239,7 +240,7 @@ class CameraPartsTest : DescribeSpec({
         fun transition(log: MutableList<String>) =
             CameraRoomTransition(20f, 0.2f, 0.4f).also {
                 it.onBegin = { log.add("begin") }
-                it.onContinue = { log.add("continue") }
+                it.onContinue = Updatable { log.add("continue") }
                 it.onEnd = { log.add("end") }
             }
 

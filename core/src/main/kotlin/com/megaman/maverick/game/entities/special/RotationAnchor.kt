@@ -87,7 +87,7 @@ open class RotationAnchor(services: MegaServices) : MegaGameEntity(services), IB
             val childKey = childProps.get(ConstKeys.CHILD_KEY)!!
             putMotionDefinition(
                 childKey,
-                MotionComponent.MotionDefinition(rotation, { target, _ ->
+                MotionComponent.MotionDefinition(rotation, { _, target ->
                     // TODO: child.body.setCenter(target)
                     childTargets.put(child, target)
                 })

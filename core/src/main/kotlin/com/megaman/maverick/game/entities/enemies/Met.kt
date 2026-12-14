@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.animations.Animation
 import com.maverick.game.engine.animations.AnimationsComponent
@@ -218,6 +219,21 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             ),
             MetState.BLOWN_AWAY pairTo gdxArrayOf(MetState.FETCH_HELMET, MetState.CRY, MetState.DESPERATE_RUN)
         )
+
+        private val TYPES = gdxArrayOf("", "Snow")
+        private val TYPE_POSE_KEYS = ObjectMap<String, kotlin.Array<String>>().also { keys ->
+            for (i in 0 until TYPES.size) {
+                val type = TYPES[i]
+                keys.put(type, MetPose.entries.map { type + it.suffix }.toTypedArray())
+            }
+        }
+    }
+
+    private enum class MetPose(val suffix: String) {
+        LAY_DOWN("LayDown"), POP_UP("PopUp"), RUN("Run"), JUMP_CROUCH("JumpCrouch"), JUMP("Jump"),
+        NO_HELMET_JUMP("NoHelmetJump"), STUNNED("Stunned"), HELMET_LAND("HelmetLand"), WORRIED_RUN("WorriedRun"),
+        PICKUP("Pickup"), CRY("Cry"), NO_HELMET_STAND("NoHelmetStand"), NO_HELMET_RUN("NoHelmetRun"),
+        BLOWN("Blown"), BLOWN_CRY("BlownCry")
     }
 
     override val eventKeyMask = objectSetOf<Any>(EventType.STORM_PHASE)
@@ -286,6 +302,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     private val shotsToForget = Array<MegaGameEntity>()
 
     private lateinit var type: String
+    private lateinit var typePoseKeys: kotlin.Array<String>
     private var runOnly = false
     private var runningAllowed = false
     private var runSpeed = RUN_SPEED
@@ -365,6 +382,9 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         runSpeed = spawnProps.getOrDefault(ConstKeys.SPEED, RUN_SPEED, Float::class)
 
         type = spawnProps.getOrDefault(ConstKeys.TYPE, "", String::class)
+        typePoseKeys = TYPE_POSE_KEYS[type] ?: throw IllegalArgumentException(
+            "$TAG (id=$mapObjectId) has no animations for type '$type'. Use one of ${TYPES.joinToString { "'$it'" }}."
+        )
 
         val sheltersFromStorm = spawnProps.getOrDefault(ConstKeys.SHELTER, false, Boolean::class)
         if (sheltersFromStorm && runOnly) throw IllegalArgumentException(
@@ -1227,24 +1247,25 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     private fun defineAnimationsComponent(): AnimationsComponent {
         val keySupplier: (String?) -> String? = {
             if (frozen) "frozen"
-            else "$type${
-                when (state) {
-                    MetState.SHIELDING -> "LayDown"
-                    MetState.POP_UP -> "PopUp"
-                    MetState.RUNNING -> "Run"
-                    MetState.JUMP_CROUCH -> "JumpCrouch"
-                    MetState.JUMPING -> if (wearingHelmet) "Jump" else "NoHelmetJump"
-                    MetState.STUNNED -> "Stunned"
-                    MetState.HELMET_LAND -> "HelmetLand"
-                    MetState.FETCH_HELMET -> "WorriedRun"
-                    MetState.PICKUP_HELMET -> "Pickup"
-                    MetState.CRY -> "Cry"
-                    MetState.DESPERATE_RUN -> if (blockedAhead) "NoHelmetStand" else "NoHelmetRun"
-                    MetState.DESPERATE_PAUSE -> "NoHelmetStand"
-                    MetState.SHELTERING -> if (runningToLee) "Run" else "LayDown"
-                    MetState.BLOWN_AWAY -> if (stateTimer.isFinished()) "Blown" else "BlownCry"
+            else {
+                val pose = when (state) {
+                    MetState.SHIELDING -> MetPose.LAY_DOWN
+                    MetState.POP_UP -> MetPose.POP_UP
+                    MetState.RUNNING -> MetPose.RUN
+                    MetState.JUMP_CROUCH -> MetPose.JUMP_CROUCH
+                    MetState.JUMPING -> if (wearingHelmet) MetPose.JUMP else MetPose.NO_HELMET_JUMP
+                    MetState.STUNNED -> MetPose.STUNNED
+                    MetState.HELMET_LAND -> MetPose.HELMET_LAND
+                    MetState.FETCH_HELMET -> MetPose.WORRIED_RUN
+                    MetState.PICKUP_HELMET -> MetPose.PICKUP
+                    MetState.CRY -> MetPose.CRY
+                    MetState.DESPERATE_RUN -> if (blockedAhead) MetPose.NO_HELMET_STAND else MetPose.NO_HELMET_RUN
+                    MetState.DESPERATE_PAUSE -> MetPose.NO_HELMET_STAND
+                    MetState.SHELTERING -> if (runningToLee) MetPose.RUN else MetPose.LAY_DOWN
+                    MetState.BLOWN_AWAY -> if (stateTimer.isFinished()) MetPose.BLOWN else MetPose.BLOWN_CRY
                 }
-            }"
+                typePoseKeys[pose.ordinal]
+            }
         }
         val animations = objectMapOf<String, IAnimation>("frozen" pairTo Animation(atlas!!.findRegion("Met/frozen"), loop = false))
         // TODO: the SnowMet frames are not NES palette colors (art.md); recolor them in a future art branch

@@ -3,6 +3,7 @@ package com.maverick.game.engine.drawables.sprites
 import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.common.interfaces.UpdateFunction
+import com.maverick.game.engine.common.interfaces.UpdatePredicate
 import com.maverick.game.engine.common.objects.GamePair
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.components.IGameComponent
@@ -12,7 +13,7 @@ class SpritesComponent(
     var sprites: OrderedMap<Any, GameSprite> = OrderedMap(),
     var preProcessFuncs: ObjectMap<Any, UpdateFunction<GameSprite>> = ObjectMap(),
     var postProcessFuncs: ObjectMap<Any, UpdateFunction<GameSprite>> = ObjectMap(),
-    var doUpdateAndDraw: (Float) -> Boolean = { true }
+    var doUpdateAndDraw: UpdatePredicate = UpdatePredicate.ALWAYS_TRUE
 ) : IGameComponent {
 
     companion object {

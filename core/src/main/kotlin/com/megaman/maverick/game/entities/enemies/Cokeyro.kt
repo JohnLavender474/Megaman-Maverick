@@ -81,6 +81,7 @@ class Cokeyro(services: MegaServices) : AbstractEnemy(services), IFreezableEntit
             "frozen" pairTo AnimationDef()
         )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = CokeyroState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class CokeyroState { IDLE, SHAKE, DIE }
@@ -289,7 +290,7 @@ class Cokeyro(services: MegaServices) : AbstractEnemy(services), IFreezableEntit
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { if (frozen) "frozen" else state.name.lowercase() }
+                .setKeySupplier { if (frozen) "frozen" else STATE_KEYS[state.ordinal] }
                 .applyToAnimations { animations -> AnimationUtils.loadAnimationDefs(animDefs, animations, regions) }
                 .build()
         )

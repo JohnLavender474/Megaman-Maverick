@@ -82,6 +82,7 @@ class Coldier(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity
         )
 
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = ColdierState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class ColdierState { STAND, SMALL_BLOW, BIG_BLOW, COOLDOWN }
@@ -266,7 +267,7 @@ class Coldier(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity
                     when (currentState) {
                         ColdierState.BIG_BLOW -> if (beforeBigBlow) "before_big_blow" else "big_blow"
                         ColdierState.SMALL_BLOW -> if (beforeSmallBlow) "before_small_blow" else "small_blow"
-                        else -> currentState.name.lowercase()
+                        else -> STATE_KEYS[currentState.ordinal]
                     }
                 }
                 .applyToAnimations { animations ->

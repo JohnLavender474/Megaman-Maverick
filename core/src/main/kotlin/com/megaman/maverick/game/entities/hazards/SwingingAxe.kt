@@ -74,7 +74,7 @@ class SwingingAxe(services: MegaServices) : MegaGameEntity(services), ISpritesEn
         pendulum = Pendulum(
             LENGTH * ConstVals.PPM, PENDULUM_GRAVITY * ConstVals.PPM, anchor, 1 / 60f, services.random
         )
-        pendulumDefinition = MotionComponent.MotionDefinition(motion = pendulum, function = { value, _ ->
+        pendulumDefinition = MotionComponent.MotionDefinition(motion = pendulum, function = { _, value ->
             deathCircle.setCenter(value)
             shieldCircle.setCenter(value)
         })

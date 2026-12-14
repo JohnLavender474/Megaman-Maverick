@@ -133,6 +133,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         private val slamAtomsDef = AnimationDef(6, 1, ReactorManTuning.SLAM_ATOMS_FRAME_DUR, true)
         private val slamGlowDef = AnimationDef(12, 1, ReactorManTuning.SLAM_GLOW_FRAME_DURS, true)
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = ReactorManState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class ReactorManState {
@@ -602,7 +603,7 @@ class ReactorMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                         ReactorManState.CORE_ORBIT -> if (isCoreOrbitFiring()) "orbit_fire" else "orbit_charge"
                         // TODO: a dive pose; the tell keeps the rise pose, the fall uses the jump (item 077, #233)
                         ReactorManState.GIGA_DIVE -> if (stateTimers[currentState].isFinished()) "jump" else "giga_rise"
-                        else -> currentState.name.lowercase()
+                        else -> STATE_KEYS[currentState.ordinal]
                     }
                 }
                 .applyToAnimations { animations ->

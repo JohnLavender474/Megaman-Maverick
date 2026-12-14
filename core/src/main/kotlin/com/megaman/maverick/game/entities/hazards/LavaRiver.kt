@@ -78,10 +78,19 @@ class LavaRiver(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
             "${FALL}_${ConstKeys.FROZEN}" pairTo AnimationDef(),
         )
         private val regions = ObjectMap<String, TextureRegion>()
+
+        private val TYPES = gdxArrayOf(TOP, INNER, FALL_START, FALL)
+        private val TYPE_FROZEN_KEYS = ObjectMap<String, String>().also { keys ->
+            for (i in 0 until TYPES.size) {
+                val type = TYPES[i]
+                keys.put(type, "${type}_${ConstKeys.FROZEN}")
+            }
+        }
     }
 
     private lateinit var spawnRooms: HashSet<String>
     private lateinit var type: String
+    private lateinit var typeFrozenKey: String
 
     private val bounds = GameRectangle()
 
@@ -116,6 +125,9 @@ class LavaRiver(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
             .split(",").map { it.trim() }.toHashSet()
 
         type = spawnProps.get(ConstKeys.TYPE, String::class)!!
+        typeFrozenKey = TYPE_FROZEN_KEYS[type] ?: throw IllegalArgumentException(
+            "$TAG has no animations for type '$type'. Use one of ${TYPES.joinToString { "'$it'" }}."
+        )
         left = spawnProps.getOrDefault(ConstKeys.LEFT, false, Boolean::class)
         frozen = spawnProps.getOrDefault(
             ConstKeys.FROZEN, LevelUtils.isInfernoManLevelFrozen(services.gameState), Boolean::class
@@ -195,11 +207,7 @@ class LavaRiver(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier keySupplier@{
-                    var key = type
-                    if (frozen) key = "${key}_${ConstKeys.FROZEN}"
-                    return@keySupplier key
-                }
+                .setKeySupplier { if (frozen) typeFrozenKey else type }
                 .applyToAnimations { animations ->
                     animDefs.forEach { entry ->
                         val key = entry.key
