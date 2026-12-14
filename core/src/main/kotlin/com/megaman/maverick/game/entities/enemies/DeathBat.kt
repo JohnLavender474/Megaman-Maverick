@@ -69,6 +69,7 @@ class DeathBat(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
 
         private val animDefs = ObjectMap<DeathBatState, AnimationDef>()
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = DeathBatState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class DeathBatState { HANG, OPEN, FLY_ATTACK, FLY_RETREAT }
@@ -290,10 +291,10 @@ class DeathBat(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { currentState.name.lowercase() }
+                .setKeySupplier { STATE_KEYS[currentState.ordinal] }
                 .applyToAnimations { animations ->
                     animDefs.forEach {
-                        val key = it.key.name.lowercase()
+                        val key = STATE_KEYS[it.key.ordinal]
                         val region = regions[key]
                         val def = it.value
                         animations.put(key, Animation(region, def.rows, def.cols, def.durations, def.loop))

@@ -17,7 +17,7 @@ class AnimationsSystem(
         for (entity in entities) {
             try {
                 val component = entity.getComponent(AnimationsComponent::class)!!
-                if (component.shouldAnimate.invoke(delta)) component.animators.forEach { e ->
+                if (component.shouldAnimate.test(delta)) component.animators.forEach { e ->
                     val animator = e.value
                     if (!animator.shouldAnimate(delta)) return@forEach
 

@@ -77,6 +77,14 @@ class PreciousGemCanon(services: MegaServices) : AbstractEnemy(services), IFreez
         private const val SHOOT_SUFFIX = "_shoot"
 
         private val regions = ObjectMap<String, TextureRegion>()
+
+        private val ANIMATION_KEYS = PreciousGemCanonDirection.entries.map { direction ->
+            val key = direction.name.lowercase()
+            arrayOf(key, "${key}${SHOOT_SUFFIX}")
+        }.toTypedArray()
+
+        private fun animationKey(direction: PreciousGemCanonDirection, shooting: Boolean) =
+            ANIMATION_KEYS[direction.ordinal][if (shooting) 1 else 0]
     }
 
     private enum class PreciousGemCanonDirection { STRAIGHT, UP }
@@ -265,18 +273,25 @@ class PreciousGemCanon(services: MegaServices) : AbstractEnemy(services), IFreez
                 .setKeySupplier keySupplier@{
                     if (frozen) return@keySupplier "frozen"
 
-                    var key = canonDirection.name.lowercase()
-                    if (shooting) key = "${key}${SHOOT_SUFFIX}"
-                    return@keySupplier key
+                    return@keySupplier animationKey(
+                        direction = canonDirection,
+                        shooting = shooting
+                    )
                 }
                 .applyToAnimations { animations ->
                     animations.put("frozen", Animation(regions["frozen"]))
 
                     PreciousGemCanonDirection.entries.forEach { direction ->
-                        val key = direction.name.lowercase()
+                        val key = animationKey(
+                            direction = direction,
+                            shooting = false
+                        )
                         animations.put(key, Animation(regions[key]))
 
-                        val shootingKey = "${key}${SHOOT_SUFFIX}"
+                        val shootingKey = animationKey(
+                            direction = direction,
+                            shooting = true
+                        )
                         animations.put(shootingKey, Animation(regions[shootingKey], 2, 1, 0.1f, false))
                     }
                 }

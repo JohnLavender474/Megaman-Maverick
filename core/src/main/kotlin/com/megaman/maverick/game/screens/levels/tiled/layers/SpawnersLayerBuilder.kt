@@ -6,6 +6,7 @@ import com.badlogic.gdx.utils.Disposable
 import com.badlogic.gdx.utils.ObjectSet
 import com.badlogic.gdx.utils.OrderedSet
 import com.maverick.game.engine.common.GameLogger
+import com.maverick.game.engine.common.interfaces.UpdatePredicate
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.screens.levels.tiledmap.builders.ITiledMapLayerBuilder
 import com.megaman.maverick.game.ConstKeys
@@ -31,8 +32,6 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
     companion object {
         const val TAG = "SpawnersLayerBuilder"
 
-        private val ALWAYS_TRUE_PRED: (Float) -> Boolean = { true }
-
         fun rearmMargin(spawnProps: Properties, name: String): Float {
             val tiles = spawnProps.getOrDefault(ConstKeys.REARM_MARGIN, 0f, Float::class)
             if (tiles < 0f) throw IllegalArgumentException(
@@ -55,8 +54,8 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
             return events
         }
 
-        private fun predBasedOnRoomTrans(game: MegamanMaverickGame): (Float) -> Boolean {
-            return { !game.levelState.roomTransition }
+        private fun predBasedOnRoomTrans(game: MegamanMaverickGame): UpdatePredicate {
+            return UpdatePredicate { !game.levelState.roomTransition }
         }
     }
 
@@ -97,8 +96,8 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
 
         GameLogger.debug(TAG, "build(): layerName=${layer.name}, entityType=$entityType")
 
-        val shouldTestSpawnerPredicate: (Float) -> Boolean = when (entityType) {
-            EntityType.BLOCK, EntityType.HAZARD, EntityType.SPECIAL, EntityType.DECORATION -> ALWAYS_TRUE_PRED
+        val shouldTestSpawnerPredicate: UpdatePredicate = when (entityType) {
+            EntityType.BLOCK, EntityType.HAZARD, EntityType.SPECIAL, EntityType.DECORATION -> UpdatePredicate.ALWAYS_TRUE
             else -> predBasedOnRoomTrans(game)
         }
 

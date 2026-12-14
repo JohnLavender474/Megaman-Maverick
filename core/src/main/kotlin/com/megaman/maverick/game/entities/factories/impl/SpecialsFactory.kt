@@ -44,7 +44,7 @@ class SpecialsFactory(private val services: MegaServices) : EntityFactory() {
         pools.put(ROTATION_ANCHOR, GameEntityPoolCreator.create { RotationAnchor(services) })
         pools.put(PORTAL_HOPPER, GameEntityPoolCreator.create { PortalHopper(services) })
         pools.put(FIXTURE_TYPE_OVERLAP_SPAWN, GameEntityPoolCreator.create { FixtureTypeOverlapSpawn(services) })
-        pools.put(DARKNESS, GameEntityPoolCreator.create { /* Darkness(game) */ DarknessV2(services) })
+        pools.put(DARKNESS, GameEntityPoolCreator.create { Darkness(services) })
         pools.put(FLIPPER_PLATFORM, GameEntityPoolCreator.create { FlipperPlatform(services) })
         pools.put(RAIL_TRACK, GameEntityPoolCreator.create { RailTrack(services) })
         pools.put(FORCE, GameEntityPoolCreator.create { Force(services) })

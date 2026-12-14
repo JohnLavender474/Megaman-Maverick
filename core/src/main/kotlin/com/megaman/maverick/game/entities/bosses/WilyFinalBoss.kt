@@ -181,6 +181,18 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             "phase_3/frozen" pairTo AnimationDef(),
         )
 
+        private val PHASE_1_STATE_KEYS = WilyPhase1State.entries.map { it.name.lowercase() }.toTypedArray()
+        private val ANIMATION_KEYS = WilyFinalBossPhase.entries.map { ObjectMap<String, String>() }.toTypedArray()
+        private val FROZEN_SUFFIXES = ObjectMap<String, String>()
+
+        private fun animationKey(phase: WilyFinalBossPhase, suffix: String): String {
+            val keys = ANIMATION_KEYS[phase.ordinal]
+            return keys.get(suffix) ?: "${phase.name.lowercase()}/$suffix".also { keys.put(suffix, it) }
+        }
+
+        private fun frozenSuffix(suffix: String) =
+            FROZEN_SUFFIXES.get(suffix) ?: "${suffix}_frozen".also { FROZEN_SUFFIXES.put(suffix, it) }
+
         /** Kept out of [animDefs]: init() adds a `_frozen` def for each key there whose frozen region exists. */
         private val thrusterAnimDefs = ObjectMap<String, AnimationDef>().also { defs ->
             for (strip in WilyShipFlameStrip.entries) for (tier in WilyShipFlameTier.entries) defs.put(
@@ -867,11 +879,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         .animator(
             AnimatorBuilder()
                 .setKeySupplier keySupplier@{
-                    val prefix = currentPhase.name.lowercase()
-
                     val suffix = when (currentPhase) {
                         WilyFinalBossPhase.PHASE_1 -> {
-                            var temp = when {
+                            val pose = when {
                                 phaseTransitionHandler.active -> "hover"
 
                                 else -> when (
@@ -901,13 +911,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                                     WilyPhase1State.PELLET_BARRAGE ->
                                         if (phase1Handler.barrageFiring()) "open_mouth" else "hover"
 
-                                    else -> (state as Enum<*>).name.lowercase()
+                                    else -> PHASE_1_STATE_KEYS[(state as WilyPhase1State).ordinal]
                                 }
                             }
 
-                            if (frozen) temp += "_frozen"
-
-                            temp
+                            if (frozen) frozenSuffix(pose) else pose
                         }
 
                         WilyFinalBossPhase.PHASE_2 -> when {
@@ -935,7 +943,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                         }
                     }
 
-                    return@keySupplier "${prefix}/${suffix}"
+                    return@keySupplier animationKey(
+                        phase = currentPhase,
+                        suffix = suffix
+                    )
                 }
                 .shouldAnimate shouldAnimate@{
                     if (phaseTransitionHandler.active) return@shouldAnimate true

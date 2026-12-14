@@ -66,7 +66,16 @@ class Screwie(services: MegaServices) : AbstractEnemy(services, size = Size.SMAL
             Vector2(BULLET_VEL, BULLET_VEL),
             Vector2(BULLET_VEL, 0f),
         )
+        private val TYPES = gdxArrayOf(ConstKeys.RED, ConstKeys.BLUE)
+        private val TYPE_POSE_KEYS = ObjectMap<String, kotlin.Array<String>>().also { keys ->
+            for (i in 0 until TYPES.size) {
+                val type = TYPES[i]
+                keys.put(type, ScrewiePose.entries.map { "$type-${it.key}" }.toTypedArray())
+            }
+        }
     }
+
+    private enum class ScrewiePose(val key: String) { DOWN("down"), SHOOT("shoot"), RISE("rise"), DROP("drop") }
 
     override var frozen: Boolean
         get() = freezeHandler.isFrozen()
@@ -85,6 +94,7 @@ class Screwie(services: MegaServices) : AbstractEnemy(services, size = Size.SMAL
 
     private var upsideDown = false
     private var type = ""
+    private lateinit var typePoseKeys: kotlin.Array<String>
 
     private val down: Boolean
         get() = !downTimer.isFinished()
@@ -112,6 +122,9 @@ class Screwie(services: MegaServices) : AbstractEnemy(services, size = Size.SMAL
         super.onSpawn(spawnProps)
 
         type = spawnProps.getOrDefault(ConstKeys.TYPE, ConstKeys.BLUE, String::class)
+        typePoseKeys = TYPE_POSE_KEYS[type] ?: throw IllegalArgumentException(
+            "$TAG has no animations for type '$type'. Use one of ${TYPES.joinToString { "'$it'" }}."
+        )
         upsideDown = spawnProps.getOrDefault(ConstKeys.DOWN, false, Boolean::class)
 
         downTimer.reset()
@@ -223,14 +236,14 @@ class Screwie(services: MegaServices) : AbstractEnemy(services, size = Size.SMAL
         val keySupplier: (String?) -> String? = key@{
             if (frozen) return@key "frozen"
 
-            val key = when {
-                down -> "down"
-                shooting -> "shoot"
-                rising -> "rise"
-                else -> "drop"
+            val pose = when {
+                down -> ScrewiePose.DOWN
+                shooting -> ScrewiePose.SHOOT
+                rising -> ScrewiePose.RISE
+                else -> ScrewiePose.DROP
             }
 
-            return@key if (frozen) "frozen_$key" else "$type-$key"
+            return@key typePoseKeys[pose.ordinal]
         }
         animations = objectMapOf(
             "frozen_down" pairTo Animation(atlas!!.findRegion("Screwie/frozen_down")),

@@ -58,6 +58,7 @@ class PunkCityLampPost(services: MegaServices) : MegaGameEntity(services), ISpri
             LampPostState.BROKEN pairTo AnimationDef()
         )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = LampPostState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     internal enum class LampPostState { ALIGHT, BROKEN }
@@ -139,10 +140,10 @@ class PunkCityLampPost(services: MegaServices) : MegaGameEntity(services), ISpri
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { state.name.lowercase() }
+                .setKeySupplier { STATE_KEYS[state.ordinal] }
                 .applyToAnimations { animations ->
                     animDefs.forEach { entry ->
-                        val key = entry.key.name.lowercase()
+                        val key = STATE_KEYS[entry.key.ordinal]
                         val (rows, columns, durations, loop) = entry.value
                         animations.put(key, Animation(regions[key], rows, columns, durations, loop))
                     }

@@ -47,6 +47,7 @@ class PenguinBot(services: MegaServices): AbstractEnemy(services, size = Size.ME
         private const val THROW_BOMB_DUR = 0.5f
         private const val VEL_CLAMP = 10f
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = PenguinBotState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class PenguinBotState { WADDLE, THROW_BOMB, RISE, FLY }
@@ -127,7 +128,7 @@ class PenguinBot(services: MegaServices): AbstractEnemy(services, size = Size.ME
     }
 
     private fun defineAnimationsComponent(): AnimationsComponent {
-        val keySupplier: (String?) -> String? = { penguinBotState.name.lowercase() }
+        val keySupplier: (String?) -> String? = { STATE_KEYS[penguinBotState.ordinal] }
         val animations = objectMapOf<String, IAnimation>(
             "waddle" pairTo Animation(regions["waddle"], 2, 2, 0.1f, true),
             "throw_bomb" pairTo Animation(regions["throw_bomb"], 3, 1, 0.1f, false),

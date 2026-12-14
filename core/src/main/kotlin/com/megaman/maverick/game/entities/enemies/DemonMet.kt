@@ -79,6 +79,7 @@ class DemonMet(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         private const val X_OSCILLATION = 1.75f
         private const val ALPHA_OSCILLATION_DUR = 0.5f
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = DemonMetState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class DemonMetState { STAND, FLY, ANGEL }
@@ -265,7 +266,7 @@ class DemonMet(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     }
 
     private fun defineAnimationsComponent(): AnimationsComponent {
-        val keySupplier: (String?) -> String? = { if (frozen) "frozen" else state.name.lowercase() }
+        val keySupplier: (String?) -> String? = { if (frozen) "frozen" else STATE_KEYS[state.ordinal] }
         val animations = objectMapOf<String, IAnimation>(
             "frozen" pairTo Animation(regions["frozen"]),
             "stand" pairTo Animation(regions["stand"]),

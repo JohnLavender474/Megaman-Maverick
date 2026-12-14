@@ -81,15 +81,18 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.controllers.ScreenController
+import com.megaman.maverick.game.drawables.fonts.CachedIntText
 import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
 import com.megaman.maverick.game.entities.EntityClassResolver
 import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.decorations.UnderWaterBubble
 import com.megaman.maverick.game.entities.factories.EntityFactories
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megamanx.MegamanX
 import com.megaman.maverick.game.entities.protoman.Protoman
+import com.megaman.maverick.game.entities.special.Darkness
 import com.megaman.maverick.game.entities.state.PlayerProgressComponent
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.input.GamepadInput
@@ -101,6 +104,7 @@ import com.megaman.maverick.game.levels.LevelOverride
 import com.megaman.maverick.game.levels.LevelState
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.levels.WeaponRewardListener
+import com.megaman.maverick.game.lights.LightSourceBatch
 import com.megaman.maverick.game.pathfinding.PathDebugShapes
 import com.megaman.maverick.game.pathfinding.PathServices
 import com.megaman.maverick.game.players.MegaPlayers
@@ -199,6 +203,7 @@ class MegamanMaverickGame(
         private const val LOADING = "LOADING"
         private const val LOG_FILE_NAME = "logs.txt"
         private const val NOTIFICATION_DUR = 5f
+        private const val LIGHTS_UPDATABLE_KEY = "lights"
         /**
          * Debug and log messages print only for a tag in this set or in --logTags (GameLogger.filterByTag). Errors
          * always print.
@@ -284,6 +289,7 @@ class MegamanMaverickGame(
     private var screenController: ScreenController? = null
 
     private lateinit var debugText: MegaFontHandle
+    private val fpsTextCache = CachedIntText { fps -> "FPS: $fps" }
     private lateinit var loadingText: MegaFontHandle
     private var finishedLoadingAssets = false
 
@@ -294,6 +300,8 @@ class MegamanMaverickGame(
     private var notificationColor = Color.WHITE
 
     private val autoPerformance = AutoPerformance()
+
+    private val lightsEvent = Event(EventType.ADD_LIGHT_SOURCE)
 
     private var logFileWriter: AsyncFileWriter? = null
     private var debugWindow: DebugWindow? = null
@@ -428,6 +436,7 @@ class MegamanMaverickGame(
             positionY = 0.75f * ConstVals.PPM,
             centerX = false
         )
+        if (params.debugText) setDebugTextSupplier { fpsTextCache.get(Gdx.graphics.framesPerSecond) }
 
         notificationFont = BitmapFontHandle(
             textSupplier = { notificationText },
@@ -483,6 +492,7 @@ class MegamanMaverickGame(
         services = MegaServices(
             engine,
             events,
+            LightSourceBatch(),
             assets,
             audio,
             gameState,
@@ -503,6 +513,14 @@ class MegamanMaverickGame(
             StormLayers(),
             PathServices(getSystem(WorldSystem::class)!!)
         )
+
+        // Runs each frame right after events.run(), and first among the updatables. The event goes out in the next
+        // frame's run, which delivers the lights that the senders add during that frame's engine update
+        // (lights/README.md).
+        updatables.put(LIGHTS_UPDATABLE_KEY, Updatable {
+            services.lights.clear()
+            if (MegaGameEntities.getOfTag(Darkness.TAG).size > 0) events.submitEvent(lightsEvent)
+        })
 
         MegaEntityFactory.init(services)
 
@@ -592,8 +610,6 @@ class MegamanMaverickGame(
         diagnostics?.endEntry()
 
         val delta = Gdx.graphics.deltaTime
-
-        setDebugText("FPS: ${Gdx.graphics.framesPerSecond}")
 
         diagnostics?.beginEntry("runQueue")
         while (!runQueue.isEmpty) {

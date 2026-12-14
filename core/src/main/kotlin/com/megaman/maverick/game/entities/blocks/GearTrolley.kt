@@ -65,7 +65,7 @@ class GearTrolley(services: MegaServices) : Block(services), IMotionEntity, ISpr
 
         val trajectory = Trajectory(spawnProps.get(ConstKeys.TRAJECTORY) as String, ConstVals.PPM)
         val motionDefinition = MotionDefinition(motion = trajectory,
-            function = { value, _ -> body.physics.velocity.set(value) },
+            function = { _, value -> body.physics.velocity.set(value) },
             onReset = { body.set(bounds) })
 
         putMotionDefinition(ConstKeys.TRAJECTORY, motionDefinition)

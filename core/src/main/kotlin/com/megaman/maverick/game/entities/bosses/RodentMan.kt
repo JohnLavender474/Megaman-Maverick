@@ -159,6 +159,7 @@ class RodentMan(services: MegaServices) : AbstractBoss(services), IParentEntity<
             "stunned" pairTo AnimationDef(3, 1, 0.1f, true)
         )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = RodentManState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class RodentManState { INIT, STAND, JUMP, RUN, SHIELDED }
@@ -660,7 +661,7 @@ class RodentMan(services: MegaServices) : AbstractBoss(services), IParentEntity<
                                     else -> "jump_down_look_down"
                                 }
                             }
-                            else -> currentState.name.lowercase()
+                            else -> STATE_KEYS[currentState.ordinal]
                         }
                     }
                 }

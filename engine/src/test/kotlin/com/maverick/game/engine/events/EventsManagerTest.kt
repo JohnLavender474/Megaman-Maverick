@@ -1,5 +1,6 @@
 package com.maverick.game.engine.events
 
+import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.Properties
@@ -110,7 +111,38 @@ class EventsManagerTest :
 
                 // then
                 eventHandled shouldBe true
-                eventsManager.eventsMap.shouldBeEmpty()
+                eventsManager.eventsMap["testEvent"].shouldBeEmpty()
+            }
+
+            it("reuses a key's array across runs and does not deliver an event twice") {
+                // if
+                val received = Array<Event>()
+                val listener =
+                    object : IEventListener {
+                        override val eventKeyMask = objectSetOf<Any>("testEvent")
+
+                        override fun onEvent(event: Event) {
+                            received.add(event)
+                        }
+                    }
+                eventsManager.addListener(listener)
+                val firstEvent = Event("testEvent", Properties())
+                val secondEvent = Event("testEvent", Properties())
+
+                // when
+                eventsManager.submitEvent(firstEvent)
+                val arrayOfFirstRun = eventsManager.eventsMap["testEvent"]
+                eventsManager.run()
+                eventsManager.submitEvent(secondEvent)
+                val arrayOfSecondRun = eventsManager.eventsMap["testEvent"]
+                eventsManager.run()
+                eventsManager.run()
+
+                // then
+                (arrayOfSecondRun === arrayOfFirstRun) shouldBe true
+                received.size shouldBe 2
+                (received[0] === firstEvent) shouldBe true
+                (received[1] === secondEvent) shouldBe true
             }
 
             it("should handle multiple listeners") {

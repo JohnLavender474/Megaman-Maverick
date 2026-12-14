@@ -87,6 +87,7 @@ class RollingBot(services: MegaServices) : AbstractEnemy(services, size = Size.M
             "close" pairTo AnimationDef(3, 1, 0.1f, false)
         )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = RollingBotState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     override lateinit var facing: Facing
@@ -315,7 +316,7 @@ class RollingBot(services: MegaServices) : AbstractEnemy(services, size = Size.M
     }
 
     private fun defineAnimationsComponent(): AnimationsComponent {
-        val keySupplier: (String?) -> String? = { if (frozen) "frozen" else state.name.lowercase() }
+        val keySupplier: (String?) -> String? = { if (frozen) "frozen" else STATE_KEYS[state.ordinal] }
         val animations = ObjectMap<String, IAnimation>()
         animDefs.forEach { entry ->
             val key = entry.key

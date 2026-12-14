@@ -76,6 +76,29 @@ class StagedMoonLandingFlag(services: MegaServices) : AbstractEnemy(services, si
         private const val SHIELD_INVINCIBLE_DUR = 0.1f
 
         private val regions = ObjectMap<String, TextureRegion>()
+
+        private const val SHIELD_LEVELS = 3
+
+        private val ANIMATION_KEYS = SpriteSkin.entries.map { skin ->
+            FlagState.entries.map { state ->
+                skin.regionName(
+                    tag = TAG,
+                    key = state.name.lowercase()
+                )
+            }.toTypedArray()
+        }.toTypedArray()
+        private val SHIELD_KEYS = SpriteSkin.entries.map { skin ->
+            kotlin.Array(SHIELD_LEVELS) { index ->
+                skin.regionName(
+                    tag = TAG,
+                    key = "${ConstKeys.SHIELD}${index + 1}"
+                )
+            }
+        }.toTypedArray()
+
+        private fun animationKey(skin: SpriteSkin, state: FlagState) = ANIMATION_KEYS[skin.ordinal][state.ordinal]
+
+        private fun shieldKey(skin: SpriteSkin, shieldIndex: Int) = SHIELD_KEYS[skin.ordinal][shieldIndex]
     }
 
     private enum class FlagState { HIDDEN, RISE, STAND, FALL }
@@ -401,7 +424,12 @@ class StagedMoonLandingFlag(services: MegaServices) : AbstractEnemy(services, si
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { skin.regionName(TAG, currentState.name.lowercase()) }
+                .setKeySupplier {
+                    animationKey(
+                        skin = skin,
+                        state = currentState
+                    )
+                }
                 .applyToAnimations { animations ->
                     SKINS.forEach { skin ->
                         val stand = skin.regionName(TAG, "stand")
@@ -423,17 +451,23 @@ class StagedMoonLandingFlag(services: MegaServices) : AbstractEnemy(services, si
         .animator(
             AnimatorBuilder()
                 .setKeySupplier {
-                    val key = when {
-                        shield1Health.current >= 75 -> "${ConstKeys.SHIELD}1"
-                        shield1Health.current >= 25 -> "${ConstKeys.SHIELD}2"
-                        else -> "${ConstKeys.SHIELD}3"
+                    val shieldIndex = when {
+                        shield1Health.current >= 75 -> 0
+                        shield1Health.current >= 25 -> 1
+                        else -> 2
                     }
-                    skin.regionName(TAG, key)
+                    shieldKey(
+                        skin = skin,
+                        shieldIndex = shieldIndex
+                    )
                 }
                 .applyToAnimations { animations ->
                     SKINS.forEach { skin ->
-                        for (i in 1..3) {
-                            val key = skin.regionName(TAG, "${ConstKeys.SHIELD}$i")
+                        for (shieldIndex in 0 until SHIELD_LEVELS) {
+                            val key = shieldKey(
+                                skin = skin,
+                                shieldIndex = shieldIndex
+                            )
                             animations.put(key, Animation(regions[key], 3, 1, 0.1f, true))
                         }
                     }
@@ -445,17 +479,23 @@ class StagedMoonLandingFlag(services: MegaServices) : AbstractEnemy(services, si
         .animator(
             AnimatorBuilder()
                 .setKeySupplier {
-                    val key = when {
-                        shield2Health.current >= 75 -> "${ConstKeys.SHIELD}1"
-                        shield2Health.current >= 25 -> "${ConstKeys.SHIELD}2"
-                        else -> "${ConstKeys.SHIELD}3"
+                    val shieldIndex = when {
+                        shield2Health.current >= 75 -> 0
+                        shield2Health.current >= 25 -> 1
+                        else -> 2
                     }
-                    skin.regionName(TAG, key)
+                    shieldKey(
+                        skin = skin,
+                        shieldIndex = shieldIndex
+                    )
                 }
                 .applyToAnimations { animations ->
                     SKINS.forEach { skin ->
-                        for (i in 1..3) {
-                            val key = skin.regionName(TAG, "${ConstKeys.SHIELD}$i")
+                        for (shieldIndex in 0 until SHIELD_LEVELS) {
+                            val key = shieldKey(
+                                skin = skin,
+                                shieldIndex = shieldIndex
+                            )
                             animations.put(key, Animation(regions[key], 3, 1, 0.1f, true))
                         }
                     }

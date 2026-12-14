@@ -9,6 +9,7 @@ import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.Animator
 import com.maverick.game.engine.animations.IAnimation
 import com.maverick.game.engine.common.GameLogger
+import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.extensions.isAny
 import com.maverick.game.engine.common.extensions.objectSetOf
@@ -106,6 +107,20 @@ class Asteroid(services: MegaServices) : AbstractProjectile(services), IOwnable<
 
         private val regions = ObjectMap<String, TextureRegion>()
         private val formRegions = ObjectMap<String, TextureRegion>()
+
+        private val TYPES = gdxArrayOf(REGULAR, BLUE)
+        private val TYPE_TUMBLE_KEYS = ObjectMap<String, kotlin.Array<String>>().also { keys ->
+            for (i in 0 until TYPES.size) {
+                val type = TYPES[i]
+                keys.put(type, kotlin.Array(VARIANTS) { variant -> "${type}_$variant" })
+            }
+        }
+        private val TYPE_FORM_KEYS = ObjectMap<String, kotlin.Array<String>>().also { keys ->
+            for (i in 0 until TYPES.size) {
+                val type = TYPES[i]
+                keys.put(type, kotlin.Array(VARIANTS) { variant -> "$type${FORM_SUFFIX}_$variant" })
+            }
+        }
     }
 
     override var owner: IGameEntity? = null
@@ -117,6 +132,8 @@ class Asteroid(services: MegaServices) : AbstractProjectile(services), IOwnable<
 
     private lateinit var type: String
     private var variant = 0
+    private lateinit var tumbleKey: String
+    private lateinit var formKey: String
 
     private val animations = ObjectMap<String, IAnimation>()
 
@@ -167,7 +184,12 @@ class Asteroid(services: MegaServices) : AbstractProjectile(services), IOwnable<
         if (forming && type != BLUE) throw IllegalArgumentException("Only a $BLUE asteroid can form: type=$type")
 
         variant = services.random.nextInt(0, VARIANTS - 1)
-        val tumble = animations.get(tumbleKey())
+        val tumbleKeys = TYPE_TUMBLE_KEYS[type] ?: throw IllegalArgumentException(
+            "$TAG has no animations for type '$type'. Use one of ${TYPES.joinToString { "'$it'" }}."
+        )
+        tumbleKey = tumbleKeys[variant]
+        formKey = TYPE_FORM_KEYS[type][variant]
+        val tumble = animations.get(tumbleKey)
         if (forming) tumble.setIndex(0) else tumble.setIndex(services.random.nextInt(0, FRAMES - 1))
 
         val delay = spawnProps.get(ConstKeys.DELAY, Float::class)
@@ -317,9 +339,7 @@ class Asteroid(services: MegaServices) : AbstractProjectile(services), IOwnable<
         return component
     }
 
-    private fun tumbleKey() = "${type}_$variant"
-
-    private fun animationKey() = if (forming) "$type${FORM_SUFFIX}_$variant" else tumbleKey()
+    private fun animationKey() = if (forming) formKey else tumbleKey
 
     private fun defineAnimationsComponent(): AnimationsComponent {
         regions.forEach { animations.put(it.key, Animation(it.value, 1, FRAMES, FRAME_DUR, true)) }

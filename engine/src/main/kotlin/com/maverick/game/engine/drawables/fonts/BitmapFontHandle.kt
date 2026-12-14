@@ -53,7 +53,10 @@ class BitmapFontHandle(
         }
     }
 
+    /** Holds the glyph colors too, so [draw] lays it out again when the text, [drawingColor] or [alpha] changes. */
     private val layout = GlyphLayout()
+    private var laidOutText: String? = null
+    private var laidOutColorBits = 0f
     private val out = Vector2()
 
     constructor(
@@ -190,9 +193,15 @@ class BitmapFontHandle(
 
     override fun draw(drawer: Batch) {
         if (hidden) return
-        layout.setText(font, textSupplier())
+        val text = textSupplier()
+        val colorBits = Color.toFloatBits(drawingColor.r, drawingColor.g, drawingColor.b, alpha)
+        if (text != laidOutText || colorBits != laidOutColorBits) {
+            font.setColor(drawingColor.r, drawingColor.g, drawingColor.b, alpha)
+            layout.setText(font, text)
+            laidOutText = text
+            laidOutColorBits = colorBits
+        }
         val position = getFontPosition(out)
-        font.setColor(drawingColor.r, drawingColor.g, drawingColor.b, alpha)
         font.draw(drawer, layout, position.x, position.y)
     }
 

@@ -71,6 +71,7 @@ class WalrusBot(services: MegaServices) : AbstractEnemy(services, size = Size.ME
         private const val SNOWBALL_X = 8f
         private const val SNOWBALL_Y = 5f
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = WalrusBotState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class WalrusBotState { STAND, SLIDE, SHOOT, JET }
@@ -215,7 +216,7 @@ class WalrusBot(services: MegaServices) : AbstractEnemy(services, size = Size.ME
     }
 
     private fun defineAnimationsComponent(): AnimationsComponent {
-        val keySupplier: (String?) -> String? = { walrusBotState.name.lowercase() }
+        val keySupplier: (String?) -> String? = { STATE_KEYS[walrusBotState.ordinal] }
         val animations = objectMapOf<String, IAnimation>(
             "stand" pairTo Animation(regions["stand"], 2, 1, gdxArrayOf(1f, 0.15f), true),
             "shoot" pairTo Animation(regions["shoot"], 7, 1, 0.1f, false),

@@ -30,6 +30,8 @@ class HealthBulb(services: MegaServices) : AbstractEnergyItem(services), IAnimat
             "small" pairTo AnimationDef(2, 2, 0.15f, true)
         )
         private val regions = ObjectMap<String, ObjectMap<String, TextureRegion>>()
+        private const val LARGE_KEY = "$TAG/large"
+        private const val SMALL_KEY = "$TAG/small"
     }
 
     override fun init(vararg params: Any) {
@@ -58,7 +60,7 @@ class HealthBulb(services: MegaServices) : AbstractEnergyItem(services), IAnimat
     }
 
     private fun defineAnimationsComponent(): AnimationsComponent {
-        val keySupplier: (String?) -> String? = { "${TAG}/${if (large) "large" else "small"}" }
+        val keySupplier: (String?) -> String? = { if (large) LARGE_KEY else SMALL_KEY }
 
         val animations = ObjectMap<String, IAnimation>()
         animDefs.forEach { entry ->

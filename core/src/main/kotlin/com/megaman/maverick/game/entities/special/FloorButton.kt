@@ -65,6 +65,7 @@ class FloorButton(services: MegaServices) : Switch(services), IBodyEntity, ISpri
         const val TAG = "FloorButton"
         private const val SWITCH_DUR = 0.2f
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = SwitchState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private val switchTimer = Timer(SWITCH_DUR)
@@ -217,7 +218,7 @@ class FloorButton(services: MegaServices) : Switch(services), IBodyEntity, ISpri
     }
 
     private fun defineAnimationsComponent(): AnimationsComponent {
-        val keySupplier: (String?) -> String? = { state.name.lowercase() }
+        val keySupplier: (String?) -> String? = { STATE_KEYS[state.ordinal] }
         val animations = objectMapOf<String, IAnimation>(
             "up" pairTo Animation(regions["up"]),
             "down" pairTo Animation(regions["down"]),

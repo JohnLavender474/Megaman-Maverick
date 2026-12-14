@@ -1,10 +1,12 @@
 package com.maverick.game.engine.controller.buttons
 
+import com.maverick.game.engine.common.interfaces.Updatable
+
 class ButtonActuator(
     var onJustPressed: (() -> Unit)? = null,
-    var onPressContinued: ((Float) -> Unit)? = null,
+    var onPressContinued: Updatable? = null,
     var onJustReleased: (() -> Unit)? = null,
-    var onReleaseContinued: ((Float) -> Unit)? = null
+    var onReleaseContinued: Updatable? = null
 ) : IButtonActuator {
 
     override fun onJustPressed() {
@@ -12,7 +14,7 @@ class ButtonActuator(
     }
 
     override fun onPressContinued(delta: Float) {
-        onPressContinued?.invoke(delta)
+        onPressContinued?.update(delta)
     }
 
     override fun onJustReleased() {
@@ -20,6 +22,6 @@ class ButtonActuator(
     }
 
     override fun onReleaseContinued(delta: Float) {
-        onReleaseContinued?.invoke(delta)
+        onReleaseContinued?.update(delta)
     }
 }

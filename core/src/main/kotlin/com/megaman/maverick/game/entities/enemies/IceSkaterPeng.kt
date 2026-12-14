@@ -83,6 +83,7 @@ class IceSkaterPeng(services: MegaServices) : AbstractEnemy(services), IFreezabl
             "frozen" pairTo AnimationDef()
         )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = IceSkaterPengState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class IceSkaterPengState { SKATE, BRAKE, JUMP }
@@ -277,7 +278,7 @@ class IceSkaterPeng(services: MegaServices) : AbstractEnemy(services), IFreezabl
                 .setKeySupplier {
                     if (frozen) "frozen" else when (currentState) {
                         IceSkaterPengState.JUMP -> if (jumpDelay.isFinished()) "jump2" else "jump1"
-                        else -> currentState.name.lowercase()
+                        else -> STATE_KEYS[currentState.ordinal]
                     }
                 }
                 .applyToAnimations { animations ->

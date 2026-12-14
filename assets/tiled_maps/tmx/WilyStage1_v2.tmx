@@ -988,7 +988,7 @@
     <property name="spawn_type" value="spawn_now"/>
    </properties>
   </object>
-  <object id="349" name="DarknessV2" x="14208" y="1440" width="3680" height="896">
+  <object id="349" name="Darkness" x="14208" y="1440" width="3680" height="896">
    <properties>
     <property name="key" type="int" value="1"/>
     <property name="room" value="room8,room9,desert_man_room,room10,boss_room"/>

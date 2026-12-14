@@ -76,6 +76,7 @@ class FireDispensenator(services: MegaServices) : AbstractEnemy(services, size =
             air = GRAVITY
         )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = FireDispensenatorState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class FireDispensenatorState { OPEN, CLOSE, FIRE, SLEEP }
@@ -217,7 +218,7 @@ class FireDispensenator(services: MegaServices) : AbstractEnemy(services, size =
     }
 
     private fun defineAnimationsComponent(): AnimationsComponent {
-        val keySupplier: (String?) -> String? = { if (frozen) "frozen" else stateMachine.getCurrentElement().name.lowercase() }
+        val keySupplier: (String?) -> String? = { if (frozen) "frozen" else STATE_KEYS[stateMachine.getCurrentElement().ordinal] }
         val animations = objectMapOf<String, IAnimation>(
             "sleep" pairTo Animation(regions["sleep"]),
             "open" pairTo Animation(regions["open"], 2, 1, 0.1f, false),

@@ -14,6 +14,7 @@ import com.maverick.game.engine.audio.AudioComponent
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Position
 import com.maverick.game.engine.common.extensions.*
+import com.maverick.game.engine.common.interfaces.UpdatePredicate
 import com.maverick.game.engine.common.objects.Matrix
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
@@ -274,8 +275,8 @@ class RisingLavaRiver(services: MegaServices) : MegaGameEntity(services), IBodyE
                 animDef.loop
             )
             val animator = Animator(animation)
-            animator.shouldAnimatePredicate = shouldAnimate@{
-                return@shouldAnimate state.equalsAny(
+            animator.shouldAnimatePredicate = UpdatePredicate {
+                state.equalsAny(
                     RisingLavaRiverState.RISING,
                     RisingLavaRiverState.FALLING,
                     RisingLavaRiverState.STOPPED

@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.special
+package com.megaman.maverick.game.lights
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.shapes.GameRectangle

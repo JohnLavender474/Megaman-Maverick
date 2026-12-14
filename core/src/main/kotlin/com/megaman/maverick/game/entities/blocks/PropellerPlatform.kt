@@ -91,7 +91,7 @@ class PropellerPlatform(services: MegaServices) : Block(services), IMotionEntity
         val trajectory = Trajectory(spawnProps.get(ConstKeys.TRAJECTORY) as String, ConstVals.PPM)
         val motionDefinition = MotionComponent.MotionDefinition(
             motion = trajectory,
-            function = { value, _ -> body.physics.velocity.set(value) },
+            function = { _, value -> body.physics.velocity.set(value) },
             onReset = { body.set(bounds) },
             doUpdate = bodyComponent.doUpdate
         )
