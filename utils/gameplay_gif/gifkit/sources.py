@@ -333,8 +333,8 @@ CH = CORE + 'entities/enemies/CanonHopper.kt'
 for _n, _v, _u, _note in (
     ('STAND_DUR', 1, 's', 'STAND, faces the player'),
     ('SHOOT_TIME', 0.5, 's', 'the shot inside STAND'),
-    ('GRAVITY', -22.5, 'tiles/s^2', 'in the air; no friction'),
-    ('GROUND_GRAVITY', -1.5, 'tiles/s^2', 'feet on ground'),
+    ('GRAVITY', 22.5, 'tiles/s^2', 'downward, in the air (StandardGravity); no friction'),
+    ('GROUND_GRAVITY', 1.5, 'tiles/s^2', 'downward, feet on ground (StandardGravity)'),
     ('BULLET_SPEED', 10, 'tiles/s', 'enemy Bullet trajectory'),
     ('JUMP_X', 5, 'tiles/s', 'HOP: vx = this x facing'),
     ('JUMP_Y', 8, 'tiles/s', 'HOP: vy'),

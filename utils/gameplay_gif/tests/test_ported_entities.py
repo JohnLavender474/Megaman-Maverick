@@ -124,7 +124,7 @@ def test_canon_hopper_hop_length_and_cycle():
     ev = [t for t, e in s.world.events if 'HOP -> STAND' in e]
     assert ev, 'the hopper lands'
     hop_len = (h.body.cx - x0) / PPM
-    t_air = 2 * S('CH_JUMP_Y') / -S('CH_GRAVITY')                # 0.71 s
+    t_air = 2 * S('CH_JUMP_Y') / S('CH_GRAVITY')                 # 0.71 s
     assert hop_len == pytest.approx(S('CH_JUMP_X') * t_air, abs=0.15)   # 3.56 tiles
     shots = [t for t, e in s.world.events if 'shoots' in e]
     assert shots[0] == pytest.approx(S('CH_SHOOT_TIME'), abs=2 * FRAME)

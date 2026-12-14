@@ -55,7 +55,7 @@ class CanonHopper(Enemy):
 
     def pre_step(self, dt):
         b, ppm = self.body, self.ppm
-        b.gy = (S('CH_GROUND_GRAVITY') if self.on_ground else S('CH_GRAVITY')) * ppm
+        b.gy = -(S('CH_GROUND_GRAVITY') if self.on_ground else S('CH_GRAVITY')) * ppm
         if self.head_touching and b.vy > 0:
             b.vy = 0.0
         if b.vy <= 0 and self.on_ground:
