@@ -11,7 +11,10 @@ enum class FallingPieceDef(
     val spin: FallingPieceSpin?,
     val blink: Float?,
     val life: Float = FallingPiece.DEFAULT_LIFE,
-    val cullable: Boolean = false
+    val cullable: Boolean = false,
+    val poses: Int = 1,
+    val showDelay: Float = 0f,
+    val blinkDelay: Float = 0f
 ) {
     DEBRIS(
         gravity = -35f,
@@ -30,6 +33,27 @@ enum class FallingPieceDef(
         size = FallingPieceSize.Tiles(1f),
         spin = FallingPieceSpin(step = 45f, delay = 0.1f),
         blink = null
+    ),
+    BLOCK_CHIP(
+        gravity = -37.5f,
+        fallClamp = null,
+        frictionX = true,
+        jitter = 0f,
+        size = FallingPieceSize.Tiles(1f),
+        spin = FallingPieceSpin(step = 45f, delay = 0.1f),
+        blink = null,
+        poses = 8
+    ),
+    ASTEROID_CHIP(
+        gravity = -35f,
+        fallClamp = 12f,
+        frictionX = false,
+        jitter = 0.1875f,
+        size = FallingPieceSize.Tiles(1f),
+        spin = FallingPieceSpin(step = 90f, delay = 0.1f),
+        blink = 0.066f,
+        showDelay = 0.048f,
+        blinkDelay = 0.3f
     ),
     WOOD_CRATE(
         gravity = -37.5f,

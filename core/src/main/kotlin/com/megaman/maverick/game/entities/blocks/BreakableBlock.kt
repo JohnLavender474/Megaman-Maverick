@@ -60,8 +60,19 @@ open class BreakableBlock(services: MegaServices) : Block(services), ISpritesEnt
             }
         }
 
+        fun throwChips(center: Vector2, color: BlockPieceColor) {
+            val column = (center.x / ConstVals.PPM).toInt()
+            for (i in 0 until BRICK_PIECE_IMPULSES.size) {
+                val impulse = BRICK_PIECE_IMPULSES[i].cpy().scl(ConstVals.PPM.toFloat())
+                val chip = (column * 2 + CHIP_ORDER[i] + column / 3) % color.chipKeys.size
+                val angle = (column + 3 * i) % 4 * 90f
+                FallingPiece.spawn(FallingPieceDef.BLOCK_CHIP, color.chipKeys[chip], center, impulse, angle)
+            }
+        }
+
         private val BRICK_PIECE_IMPULSES =
             gdxArrayOf(Vector2(-5f, 3f), Vector2(-3f, 5f), Vector2(3f, 5f), Vector2(5f, 3f))
+        private val CHIP_ORDER = intArrayOf(0, 3, 1, 4)
 
         private const val PRECIOUS_EXPLOSIONS = 2
         private val PRECIOUS_EXPLOSION_OFFSETS = floatArrayOf(-0.5f, 0f, 0.5f)
@@ -130,7 +141,11 @@ open class BreakableBlock(services: MegaServices) : Block(services), ISpritesEnt
     private fun breakWithConnectedBlocks() {
         if (!existenceState.liveAfterUpdate) return
         destroy()
-        if (type == PRECIOUS_TYPE) burstApart() else breakApart(body.getCenter(), color)
+        when {
+            type == PRECIOUS_TYPE -> burstApart()
+            type == BRICK_TYPE && color.chipKeys.isNotEmpty() -> throwChips(body.getCenter(), color)
+            else -> breakApart(body.getCenter(), color)
+        }
         connectedBlockIds.forEach { id ->
             val set = MegaGameEntities.getOfId(id)
             if (set.isEmpty) return@forEach

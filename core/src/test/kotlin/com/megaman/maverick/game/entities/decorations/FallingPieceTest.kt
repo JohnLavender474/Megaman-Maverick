@@ -140,13 +140,14 @@ class FallingPieceTest : DescribeSpec({
     fun keyOf(def: FallingPieceDef) = when (def) {
         FallingPieceDef.DEBRIS -> DEBRIS_KEY
         FallingPieceDef.BLOCK -> BlockPieceColor.GOLD.regionKey
+        FallingPieceDef.BLOCK_CHIP, FallingPieceDef.ASTEROID_CHIP -> BlockPieceColor.GOLD.chipKeys[0]
         FallingPieceDef.WOOD_CRATE -> FallingPiece.WOOD_CRATE_REGIONS[3]
         FallingPieceDef.MOON_HEAD_LARGE, FallingPieceDef.MOON_HEAD_SMALL -> DEBRIS_KEY
     }
 
     fun expectedSize(def: FallingPieceDef) = when (def) {
         FallingPieceDef.DEBRIS -> REGION_WIDTH * 2f to REGION_HEIGHT * 2f
-        FallingPieceDef.BLOCK -> PPM to PPM
+        FallingPieceDef.BLOCK, FallingPieceDef.BLOCK_CHIP, FallingPieceDef.ASTEROID_CHIP -> PPM to PPM
         FallingPieceDef.WOOD_CRATE -> 6f to 6f
         FallingPieceDef.MOON_HEAD_LARGE, FallingPieceDef.MOON_HEAD_SMALL -> REGION_WIDTH * 2f to REGION_HEIGHT * 2f
     }
@@ -162,7 +163,7 @@ class FallingPieceTest : DescribeSpec({
         (abs(center.y - 5f * PPM) <= def.jitter * PPM) shouldBe true
         piece.sprite().width to piece.sprite().height shouldBe expectedSize(def)
         piece.sprite().rotation shouldBe 0f
-        piece.sprite().hidden shouldBe false
+        piece.sprite().hidden shouldBe (def.showDelay > 0f)
         piece.sprite().color.a shouldBe 1f
         piece.key shouldBe keyOf(def)
     }

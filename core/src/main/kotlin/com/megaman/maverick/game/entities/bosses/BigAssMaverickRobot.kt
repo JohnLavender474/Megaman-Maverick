@@ -52,7 +52,6 @@ import com.megaman.maverick.game.damage.dmgNeg
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.drawables.ui.BossBitsBar
 import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.blocks.BreakableBlock
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.BigAssMaverickRobotMotion
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.BigAssMaverickRobotTuning
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.ClapAim
@@ -65,7 +64,7 @@ import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.MotionMode
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.OrbAim
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.targetPlayer
-import com.megaman.maverick.game.entities.decorations.BlockPieceColor
+import com.megaman.maverick.game.entities.decorations.IntroCeilingDebris
 import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
 import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.explosions.IceBombExplosion
@@ -322,17 +321,18 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
 
         facing = if (targetPlayer.body.getCenter().x < body.getCenter().x) Facing.LEFT else Facing.RIGHT
 
-        spawnProps.forEach { key, value ->
-            if (key.toString().contains(ConstKeys.PIECE) && value is RectangleMapObject) {
-                val center = value.rectangle.getCenter()
-                BreakableBlock.breakApart(center, BlockPieceColor.BROWN)
-            }
-        }
+        if (spawnProps.containsKey(IntroCeilingDebris.MARKER_KEYS[0])) burstCeiling(spawnProps)
 
         spawnHands(spawnProps)
 
         requestToPlaySound(SoundAsset.THUMP_SOUND, false)
         requestToPlaySound(SoundAsset.SHAKE_SOUND, false)
+    }
+
+    private fun burstCeiling(spawnProps: Properties) {
+        val debrisProps = props()
+        IntroCeilingDebris.MARKER_KEYS.forEach { debrisProps.put(it, spawnProps.get(it)) }
+        MegaEntityFactory.fetch(IntroCeilingDebris::class)!!.spawn(debrisProps)
     }
 
     override fun preReady(delta: Float) {
