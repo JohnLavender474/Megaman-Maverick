@@ -231,8 +231,8 @@ gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=tr
    it on the GitHub page ("Squash and merge"). The one exception is the merge of an item's parent branch into
    `master`, which uses a merge commit (`git.md`, "Parent branches"). Rebase merge is off. Merge with the pull request's squash merge, not
    a local `git merge --squash`, so that GitHub records the pull request as merged and closes its ticket:
-   `gh api $R/pulls/<n>/merge -X PUT -f merge_method=squash -f commit_title='<branch goal> (#<n>)' -f commit_message=@msg.txt`.
-   The commit message lists the main changes.
+   `gh api $R/pulls/<n>/merge -X PUT -f merge_method=squash -f commit_title='<branch goal> (#<n>)' -F commit_message=@msg.txt`.
+   The commit message lists the main changes. `-F` reads the file; `-f` sends the path as the message.
 5. **Update the main checkout** and nothing more:
    `git fetch --depth=50 origin master && git merge --ff-only origin/master` (no depth in a full clone). Do not run
    the build or the tests on `master`: CI on the `master` push runs them (owner, 2026-12-02, #436). If that CI run
