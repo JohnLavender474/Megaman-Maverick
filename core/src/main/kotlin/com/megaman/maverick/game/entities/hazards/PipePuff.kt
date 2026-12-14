@@ -13,13 +13,10 @@ import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.extensions.objectSetOf
-import com.maverick.game.engine.common.extensions.toGdxArray
 import com.maverick.game.engine.common.interfaces.IDirectional
-import com.maverick.game.engine.common.objects.Loop
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.shapes.GameRectangle
-import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.cullables.CullablesComponent
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
@@ -66,26 +63,13 @@ class PipePuff(services: MegaServices) : MegaGameEntity(services), IBodyEntity, 
         private const val HORIZ_BODY_WIDTH = 1.25f
         private const val HORIZ_BODY_HEIGHT = 0.5f
 
-        private const val PUFF_SHORT_DELAY = 0.5f
-        private const val PUFF_LONG_DELAY = 1.5f
-        private const val PUFF_DUR = 0.3f
-        private const val PUFFS_BETWEEN_REST = 3
-
         private var region: TextureRegion? = null
     }
 
-    private enum class PipePuffState { DELAY, PUFF }
-
     override lateinit var direction: Direction
 
-    private val loop = Loop(PipePuffState.entries.toGdxArray())
-    private val currentState: PipePuffState
-        get() = loop.getCurrent()
-
-    private val puffTimer = Timer(PUFF_DUR)
-    private var puffs = 0
-
-    private val delayTimer = Timer()
+    private lateinit var steamClock: SteamClock
+    private var wasPuffing = false
 
     private lateinit var spawnRoom: String
 
@@ -115,51 +99,21 @@ class PipePuff(services: MegaServices) : MegaGameEntity(services), IBodyEntity, 
         val spawn = spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!.getPositionPoint(position)
         body.positionOnPoint(spawn, position.opposite())
 
-        loop.reset()
-
-        puffTimer.reset()
-        puffs = 0
-
-        delayTimer.resetDuration(PUFF_SHORT_DELAY)
-
+        steamClock = SteamClock.join(services)
+        wasPuffing = steamClock.puffing
         spawnRoom = spawnProps.get(SpawnType.SPAWN_ROOM, String::class)!!
     }
 
     override fun onDestroy() {
         GameLogger.debug(TAG, "onDestroy()")
         super.onDestroy()
+        steamClock.leave()
     }
 
-    private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
-        when (currentState) {
-            PipePuffState.PUFF -> {
-                puffTimer.update(delta)
-
-                if (puffTimer.isFinished()) {
-                    puffTimer.reset()
-
-                    puffs++
-                    when {
-                        puffs >= PUFFS_BETWEEN_REST -> {
-                            puffs = 0
-                            delayTimer.resetDuration(PUFF_LONG_DELAY)
-                        }
-                        else -> delayTimer.resetDuration(PUFF_SHORT_DELAY)
-                    }
-
-                    loop.next()
-                }
-            }
-            PipePuffState.DELAY -> {
-                if (!services.levelState.roomTransition) delayTimer.update(delta)
-
-                if (delayTimer.isFinished()) {
-                    if (overlapsGameCamera()) requestToPlaySound(SoundAsset.WHOOSH_SOUND, false)
-
-                    loop.next()
-                }
-            }
-        }
+    private fun defineUpdatablesComponent() = UpdatablesComponent({
+        val puffing = steamClock.puffing
+        if (puffing && !wasPuffing && overlapsGameCamera()) requestToPlaySound(SoundAsset.WHOOSH_SOUND, loop = false)
+        wasPuffing = puffing
     })
 
     private fun defineCullablesComponent() = CullablesComponent(
@@ -189,8 +143,7 @@ class PipePuff(services: MegaServices) : MegaGameEntity(services), IBodyEntity, 
         body.preProcess.put(ConstKeys.DEFAULT) {
             (damagerFixture.rawShape as GameRectangle).set(body)
 
-            val active = currentState == PipePuffState.PUFF
-            damagerFixture.setActive(active)
+            damagerFixture.setActive(steamClock.puffing)
         }
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
@@ -210,7 +163,7 @@ class PipePuff(services: MegaServices) : MegaGameEntity(services), IBodyEntity, 
             val position = DirectionPositionMapper.getInvertedPosition(direction)
             sprite.setPosition(body.getPositionPoint(position), position)
 
-            sprite.hidden = currentState != PipePuffState.PUFF
+            sprite.hidden = !steamClock.puffing
         }
         .build()
 
@@ -218,7 +171,7 @@ class PipePuff(services: MegaServices) : MegaGameEntity(services), IBodyEntity, 
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { if (currentState == PipePuffState.PUFF) "puff" else null }
+                .setKeySupplier { if (steamClock.puffing) "puff" else null }
                 .addAnimation("puff", Animation(region!!, 2, 3, 0.05f, false))
                 .build()
         )
