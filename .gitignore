@@ -80,6 +80,7 @@ www-test/
 /headless/bin/
 /server/bin/
 /shared/bin/
+/engine/bin/
 *.tmp
 *.bak
 *.swp
