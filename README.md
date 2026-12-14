@@ -313,6 +313,19 @@ comprehensive listing of the credits for the artwork used in this game.
   - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - All other enemy sprites made by Capcom and sourced from https://www.spriters-resource.com/
 
+#### Hazards and Effects
+
+- Lava River and Rising Lava River
+  - Updated by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer, on the original hazard sprites of this game
+- Moon Man asteroids and their rock fragments
+  - Updated by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer, on the original asteroid sprites of this game
+- Desert Man and Rodent Man block fragments
+  - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+  - Inspired by the earlier block piece sprites of this game
+- Intro boss ceiling debris
+  - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+  - Inspired by [Ansimuz](https://ansimuz.itch.io/mega-bot): the intro stage arena
+
 #### Blocks / Platforms
 
 - [Samuel_X7](https://www.deviantart.com/samuelx4):
