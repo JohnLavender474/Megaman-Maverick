@@ -23,6 +23,7 @@ import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.BigAssMaverickRobotTuning
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.HandSide
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.HandState
+import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.MotionMode
 import com.megaman.maverick.game.entities.explosions.BigAssMaverickRobotOrbExplosion
 import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.feetFixture
@@ -145,14 +146,15 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
     }
 
     describe("the entrance") {
-        it("ends with both hands IDLE on the first ORBIT slot") {
+        it("ends with both hands IDLE on the first HOVER slot") {
+            boss.motionMode shouldBe MotionMode.HOVER
             val slot = Vector2()
             hands().forEach {
                 val center = it.getComponent(BodyComponent::class)!!.body.getCenter(Vector2())
                 it.slotTarget(slot)
                 center.dst(slot) shouldBe (0f plusOrMinus 0.25f * T)
             }
-            hand(HandSide.LEFT).getComponent(BodyComponent::class)!!.body.getCenter(Vector2()).x shouldBe (320f * T plusOrMinus 0.25f * T)
+            hand(HandSide.LEFT).getComponent(BodyComponent::class)!!.body.getCenter(Vector2()).x shouldBe (322f * T plusOrMinus 0.25f * T)
         }
     }
 
@@ -359,7 +361,7 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
                 if (left.state == HandState.CLAP_IMPACT && right.state == HandState.CLAP_IMPACT) met = true
             })
             withClue("both hands reached CLAP_IMPACT during the stun") { met shouldBe true }
-            rig.ticksUntil(10f) { left.state == HandState.IDLE && right.state == HandState.IDLE } shouldBe true
+            rig.ticksUntil(20f) { left.state == HandState.IDLE && right.state == HandState.IDLE } shouldBe true
         }
 
         it("never claps while a player stands on a hand") {

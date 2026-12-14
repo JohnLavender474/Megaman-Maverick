@@ -230,23 +230,23 @@ class BigAssMaverickRobotPartsTest : DescribeSpec({
             launchMinSpeed, launchMaxSpeed
         )
 
-        it("hold the values of 2026-11-15 for normal 1, normal 2, hard 1 and hard 2") {
+        it("hold the values of 2026-12-14 for normal 1, normal 2, hard 1 and hard 2") {
             BigAssMaverickRobotTuning.NORMAL.timings() shouldBe
-                listOf(3f, 0.75f, 0.5f, 1.2f, 0.5f, 12f, 1f, 4f, 3f, 6f, 9f)
+                listOf(2f, 0.75f, 0.5f, 1.2f, 0.5f, 12f, 1f, 4f, 3f, 6f, 9f)
             BigAssMaverickRobotTuning.NORMAL_PHASE_2.timings() shouldBe
-                listOf(2.25f, 0.6f, 0.45f, 1f, 0.6f, 12f, 0.9f, 3f, 2f, 6f, 9f)
+                listOf(1.5f, 0.6f, 0.45f, 1f, 0.6f, 12f, 0.9f, 3f, 2f, 6f, 9f)
             BigAssMaverickRobotTuning.HARD.timings() shouldBe
-                listOf(1.75f, 0.55f, 0.4f, 0.9f, 0.6f, 14f, 0.6f, 2f, 2f, 8f, 12f)
+                listOf(1.5f, 0.55f, 0.4f, 0.9f, 0.6f, 14f, 0.6f, 2f, 2f, 8f, 12f)
             BigAssMaverickRobotTuning.HARD_PHASE_2.timings() shouldBe
-                listOf(1.25f, 0.45f, 0.35f, 0.7f, 0.8f, 14f, 0.4f, 2f, 1.5f, 8f, 12f)
+                listOf(1f, 0.45f, 0.35f, 0.7f, 0.8f, 14f, 0.4f, 2f, 1.5f, 8f, 12f)
         }
 
-        it("hold the attack weights and the wave pairs of 2026-11-15") {
+        it("hold the attack weights and the wave pairs of 2026-12-14") {
             fun BigAssMaverickRobotTuning.counts() = listOf(punchWeight, slamWeight, clapWeight, shockWavePairs)
             BigAssMaverickRobotTuning.NORMAL.counts() shouldBe listOf(2, 1, 0, 1)
-            BigAssMaverickRobotTuning.NORMAL_PHASE_2.counts() shouldBe listOf(2, 2, 1, 1)
+            BigAssMaverickRobotTuning.NORMAL_PHASE_2.counts() shouldBe listOf(1, 2, 2, 1)
             BigAssMaverickRobotTuning.HARD.counts() shouldBe listOf(2, 1, 0, 1)
-            BigAssMaverickRobotTuning.HARD_PHASE_2.counts() shouldBe listOf(2, 2, 2, 2)
+            BigAssMaverickRobotTuning.HARD_PHASE_2.counts() shouldBe listOf(1, 2, 2, 2)
         }
     }
 })

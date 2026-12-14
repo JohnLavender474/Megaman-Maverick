@@ -7,7 +7,7 @@ The work is ticket #117 (item `077`, branch `077a`). The old branch notes (the s
 ## Why this shape
 
 - The boss is the conductor. It chooses the target, the attack and the hand, and each frame it tells the other hand how to react. The hands never reference each other, so there is no update order between the hands, and the choreography is in one table that a test can call.
-- The hands move by mode slots. The boss runs one motion mode for both hands (`ORBIT`, `HOVER`, `BLEND`), and an idle hand follows the slot of its mode. An attack leaves the slot and comes back to the slot where it is at that time.
+- The hands move by mode slots. The boss runs one motion mode for both hands (`ORBIT`, `HOVER`, `BLEND`), and an idle hand follows the slot of its mode. The fight starts in the first mode of the phase 1 schedule. An attack leaves the slot and comes back to the slot where it is at that time.
 - The values are in one tuning row per difficulty and health phase, so a play-test tweak is one field.
 - Every hand motion is by velocity, applied in the body pre-process, so the platform on the hand and the draw interpolation stay smooth.
 

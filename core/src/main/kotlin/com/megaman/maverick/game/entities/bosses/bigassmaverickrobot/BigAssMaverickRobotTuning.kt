@@ -3,6 +3,47 @@ package com.megaman.maverick.game.entities.bosses.bigassmaverickrobot
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 
+/**
+ * The fight values of the intro boss. There is one row per difficulty and phase: [NORMAL], [NORMAL_PHASE_2], [HARD]
+ * and [HARD_PHASE_2]. The boss reads the row again at each new attack and volley, so a row only affects its own fight
+ * state. All durations are in seconds, all speeds in tiles per second.
+ *
+ * HOW THE BOSS PICKS A HAND ATTACK
+ *
+ * When no attack runs, the boss waits [attackWait] and then makes one random pick. [punchWeight], [slamWeight] and
+ * [clapWeight] are tickets in a lottery, not percentages or seconds:
+ *
+ *     chance of an attack = its weight / (punchWeight + slamWeight + clapWeight)
+ *
+ * With punch 2, slam 2, clap 1 there are 5 tickets: punch 40%, slam 40%, clap 20%. Only the ratio counts: 4/4/2 is
+ * the same as 2/2/1. A weight of 0 turns the attack off. Weights are whole numbers. Each pick is independent, so the
+ * same attack can come several times in a row.
+ *
+ * The clap needs two free hands. A hand that a player stands on is not free; then the clap has no tickets and the
+ * pick is between punch and slam only.
+ *
+ * HOW TO TUNE
+ *
+ * The slam is the attack that makes the shock waves.
+ *
+ * - More slams or claps in place of punches: raise [slamWeight] or [clapWeight], or lower [punchWeight].
+ *   Example: 1/2/2 gives punch 20%, slam 40%, clap 40%.
+ * - All three attacks more often: lower [attackWait]. The wait starts when the last attack ends, so the time from
+ *   one attack to the next is the attack itself plus [attackWait]. [windUpDur], [lockDur] and [restDur] make each
+ *   attack shorter or longer.
+ * - More shock waves from each slam: set [shockWavePairs] to 2. A second pair then starts while the hand rests
+ *   (higher values add nothing). [restDur] must be long enough for the second pair to start.
+ * - Shock waves that travel further: raise [waveLife].
+ * - A faster clap: raise [clapSpeed].
+ *
+ * [schedule] is the order of the hand motions: ORBIT is the circle, HOVER is the idle drift. The list repeats, and
+ * the fight starts with the first entry of the phase 1 row.
+ *
+ * The orb volley has its own timer and does not use the weights. It pauses during a clap, so more claps also mean
+ * fewer volleys.
+ *
+ * BigAssMaverickRobotPartsTest holds the values of each row: update it with each change here.
+ */
 class BigAssMaverickRobotTuning(
     val attackWait: Float,
     val punchWeight: Int,
@@ -48,10 +89,10 @@ class BigAssMaverickRobotTuning(
     }
 
     companion object {
-        const val ATTACK_WAIT = 3f
-        const val ATTACK_WAIT_PHASE_2 = 2.25f
-        const val ATTACK_WAIT_HARD = 1.75f
-        const val ATTACK_WAIT_HARD_PHASE_2 = 1.25f
+        const val ATTACK_WAIT = 2f
+        const val ATTACK_WAIT_PHASE_2 = 1.5f
+        const val ATTACK_WAIT_HARD = 1.5f
+        const val ATTACK_WAIT_HARD_PHASE_2 = 1f
         const val WIND_UP_DUR = 0.75f
         const val WIND_UP_DUR_PHASE_2 = 0.6f
         const val WIND_UP_DUR_HARD = 0.55f
@@ -101,7 +142,7 @@ class BigAssMaverickRobotTuning(
         const val PHASE_2_HOVER_AMPLITUDE_SCALE = 1.3f
         const val PHASE_2_PARTNER_SCALE = 1.25f
 
-        private val SCHEDULE = gdxArrayOf(MotionMode.ORBIT, MotionMode.ORBIT, MotionMode.HOVER)
+        private val SCHEDULE = gdxArrayOf(MotionMode.HOVER, MotionMode.ORBIT, MotionMode.ORBIT)
         private val SCHEDULE_PHASE_2 = gdxArrayOf(MotionMode.ORBIT, MotionMode.HOVER, MotionMode.HOVER)
 
         val NORMAL = BigAssMaverickRobotTuning(
@@ -114,8 +155,8 @@ class BigAssMaverickRobotTuning(
             hoverAmplitudeScale = 1f, partnerScale = 1f, schedule = SCHEDULE
         )
         val NORMAL_PHASE_2 = BigAssMaverickRobotTuning(
-            attackWait = ATTACK_WAIT_PHASE_2, punchWeight = 2, slamWeight = 2,
-            clapWeight = 1, windUpDur = WIND_UP_DUR_PHASE_2, launchMinSpeed = LAUNCH_MIN_SPEED,
+            attackWait = ATTACK_WAIT_PHASE_2, punchWeight = 1, slamWeight = 2,
+            clapWeight = 2, windUpDur = WIND_UP_DUR_PHASE_2, launchMinSpeed = LAUNCH_MIN_SPEED,
             launchMaxSpeed = LAUNCH_MAX_SPEED, lockDur = LOCK_DUR_PHASE_2, restDur = REST_DUR_PHASE_2,
             shockWavePairs = 1, waveLife = WAVE_LIFE_PHASE_2, clapSpeed = CLAP_SPEED,
             orbAims = gdxArrayOf(OrbAim.LEAD, OrbAim.CURRENT, OrbAim.NEAR), orbGap = ORB_GAP_PHASE_2,
@@ -137,7 +178,7 @@ class BigAssMaverickRobotTuning(
             schedule = SCHEDULE
         )
         val HARD_PHASE_2 = BigAssMaverickRobotTuning(
-            attackWait = ATTACK_WAIT_HARD_PHASE_2, punchWeight = 2, slamWeight = 2,
+            attackWait = ATTACK_WAIT_HARD_PHASE_2, punchWeight = 1, slamWeight = 2,
             clapWeight = 2, windUpDur = WIND_UP_DUR_HARD_PHASE_2, launchMinSpeed = LAUNCH_MIN_SPEED_HARD,
             launchMaxSpeed = LAUNCH_MAX_SPEED_HARD, lockDur = LOCK_DUR_HARD_PHASE_2, restDur = REST_DUR_HARD_PHASE_2,
             shockWavePairs = 2, waveLife = WAVE_LIFE_HARD_PHASE_2, clapSpeed = CLAP_SPEED_HARD,

@@ -297,7 +297,7 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
 
         shakeTimer.reset()
 
-        motion.reset()
+        motion.reset(tuning.schedule.first())
         attack = null
         attacker = null
         partner = null
@@ -711,7 +711,8 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
                 damageTimer.reset()
             }
 
-            if (!stunned) facing = if (targetPlayer.body.getCenter().x < body.getCenter().x) Facing.LEFT else Facing.RIGHT
+            if (!stunned) facing =
+                if (targetPlayer.body.getCenter().x < body.getCenter().x) Facing.LEFT else Facing.RIGHT
 
             turnHeadDelay.update(delta)
 
@@ -842,7 +843,5 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
                 ConstKeys.COLOR pairTo OrbColor.ORANGE
             )
         )
-
-        requestToPlaySound(SoundAsset.BLAST_2_SOUND, loop = false)
     }
 }
