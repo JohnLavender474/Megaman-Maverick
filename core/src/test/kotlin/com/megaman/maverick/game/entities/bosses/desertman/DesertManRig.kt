@@ -51,6 +51,7 @@ import com.megaman.maverick.game.entities.state.BossPhase
 import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.PlayPhaseComponent
 import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.lights.LightConsumer
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.body.BodySense
@@ -123,14 +124,14 @@ internal class DesertManRig(hard: Boolean = false) {
     private var ticks = 0
 
     private val recorder = object : IEventListener {
-        override val eventKeyMask = objectSetOf<Any>(EventType.SHAKE_CAM, EventType.ADD_LIGHT_SOURCE)
+        override val eventKeyMask = objectSetOf<Any>(EventType.SHAKE_CAM)
 
         override fun onEvent(event: Event) {
             events.add(event)
-            if (event.key == EventType.ADD_LIGHT_SOURCE)
-                lights.add(state to Vector2(event.properties.get(ConstKeys.CENTER, Vector2::class)!!))
         }
     }
+
+    private val recordLight = LightConsumer { _, center, _, _ -> lights.add(state to Vector2(center)) }
 
     init {
         every { engine.spawn(any(), any()) } answers {
@@ -285,6 +286,9 @@ internal class DesertManRig(hard: Boolean = false) {
         animations.update(STEP)
         boss.getComponent(SpritesComponent::class)!!.preProcess(STEP)
         services.events.run()
+        // the game delivers the frame's lights in this run and clears them after it
+        services.lights.forEachLight(recordLight)
+        services.lights.clear()
         processSpawns()
         if (++ticks % CLEAR_EVERY == 0) clearMocks(
             texture, engine, audio, assets, answers = false, recordedCalls = true, childMocks = false,

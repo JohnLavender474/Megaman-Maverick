@@ -64,6 +64,7 @@ import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.drawables.backgrounds.Background
+import com.megaman.maverick.game.drawables.fonts.CachedIntText
 import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
@@ -243,6 +244,8 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
 
     private lateinit var levelPointsText: MegaFontHandle
     private lateinit var coinsText: MegaFontHandle
+    private val levelPointsTextCache = CachedIntText { points -> "POINTS: $points" }
+    private val coinsTextCache = CachedIntText { coins -> "COINS: $coins" }
 
     private val gameCameraPriorPosition = Vector3()
     private var camerasSetToGameCamera = false
@@ -434,14 +437,14 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         EntityFactories.init()
 
         levelPointsText = MegaFontHandle(
-            { "POINTS: " + game.levelState.levelPoints.toString() },
+            { levelPointsTextCache.get(game.levelState.levelPoints) },
             positionX = (ConstVals.VIEW_WIDTH - 0.5f) * ConstVals.PPM,
             positionY = ConstVals.VIEW_HEIGHT * ConstVals.PPM
         )
         levelPointsText.attachment = Position.TOP_RIGHT
 
         coinsText = MegaFontHandle(
-            { "COINS: " + game.levelState.coins.toString() },
+            { coinsTextCache.get(game.levelState.coins) },
             positionX = 0.5f * ConstVals.PPM,
             positionY = ConstVals.VIEW_HEIGHT * ConstVals.PPM
         )

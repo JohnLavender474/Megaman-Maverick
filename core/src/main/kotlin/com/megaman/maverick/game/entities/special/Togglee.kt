@@ -75,6 +75,9 @@ class Togglee(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
         private const val SWITCHAROO_ARROW_SWITCH_DUR = 0.1f
         private const val SWITCHAROO_ARROW_BLINK_DUR = 0.1f
         private val regions = ObjectMap<String, TextureRegion>()
+        private const val LEVER_ON_KEY = "$LEVER_TYPE/on"
+        private const val LEVER_OFF_KEY = "$LEVER_TYPE/off"
+        private val ENEMY_STATE_KEYS = ToggleeState.entries.map { "$ENEMY_TYPE/${it.name}" }.toTypedArray()
     }
 
     override var direction = Direction.UP
@@ -310,8 +313,8 @@ class Togglee(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
     private fun defineAnimationsComponent(): AnimationsComponent {
         val keySupplier: (String?) -> String? = {
             when (type) {
-                ENEMY_TYPE -> "${type}/${state.name}"
-                LEVER_TYPE -> "${type}/${if (on) "on" else "off"}"
+                ENEMY_TYPE -> ENEMY_STATE_KEYS[state.ordinal]
+                LEVER_TYPE -> if (on) LEVER_ON_KEY else LEVER_OFF_KEY
                 SWITCHAROO_ARROW_TYPE -> SWITCHAROO_ARROW_TYPE
                 else -> throw IllegalStateException("Invalid type: $type")
             }

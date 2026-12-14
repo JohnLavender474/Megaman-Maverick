@@ -77,6 +77,24 @@ class BunbyTank(services: MegaServices) : AbstractEnemy(services, size = Size.ME
         private const val ROCKET_SPEED = 10f
 
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STILL_KEYS = SpriteSkin.entries.map {
+            it.regionName(
+                tag = TAG,
+                key = "Still"
+            )
+        }.toTypedArray()
+        private val SHOOT_KEYS = SpriteSkin.entries.map {
+            it.regionName(
+                tag = TAG,
+                key = "Shoot"
+            )
+        }.toTypedArray()
+        private val ROLL_KEYS = SpriteSkin.entries.map {
+            it.regionName(
+                tag = TAG,
+                key = "Roll"
+            )
+        }.toTypedArray()
     }
 
     override var direction: Direction
@@ -405,15 +423,15 @@ class BunbyTank(services: MegaServices) : AbstractEnemy(services, size = Size.ME
     private fun defineAnimationsComponent(): AnimationsComponent {
         val keySupplier: (String?) -> String? = {
             if (frozen) FROZEN
-            else if (!afterShootDelayTimer.isFinished()) skin.regionName(TAG, "Still")
-            else if (!shootTimer.isFinished()) skin.regionName(TAG, "Shoot")
-            else skin.regionName(TAG, "Roll")
+            else if (!afterShootDelayTimer.isFinished()) STILL_KEYS[skin.ordinal]
+            else if (!shootTimer.isFinished()) SHOOT_KEYS[skin.ordinal]
+            else ROLL_KEYS[skin.ordinal]
         }
         animations = objectMapOf(FROZEN pairTo Animation(regions.get(FROZEN)))
         SKINS.forEach { skin ->
-            val still = skin.regionName(TAG, "Still")
-            val shoot = skin.regionName(TAG, "Shoot")
-            val roll = skin.regionName(TAG, "Roll")
+            val still = STILL_KEYS[skin.ordinal]
+            val shoot = SHOOT_KEYS[skin.ordinal]
+            val roll = ROLL_KEYS[skin.ordinal]
             animations.put(still, Animation(regions.get(still)))
             animations.put(shoot, Animation(regions.get(shoot), 3, 1, 0.15f, false))
             animations.put(roll, Animation(regions.get(roll), 2, 1, 0.1f, true))

@@ -14,6 +14,7 @@ import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.components.RUN_AXE_HOLD_KEY
 import com.megaman.maverick.game.entities.megaman.components.holdingAxe
 import com.megaman.maverick.game.entities.megaman.sprites.MEGAMAN_ANIM_KEY_SUPPLIER_TAG
+import com.megaman.maverick.game.entities.megaman.sprites.SuffixedAnimationKeys
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.players.CharacterLoadout
 import com.megaman.maverick.game.players.PlayerCharacter
@@ -23,6 +24,10 @@ import com.megaman.maverick.game.weapons.WeaponLook
 
 private const val PAUSE_REGION_PREFIX = "weapons"
 private const val GET_WEAPON_REGION_PREFIX = "megaman"
+private const val RODENT_CLAWS_SLASH_COUNT = 3
+
+private val AXE_THROW_KEYS = SuffixedAnimationKeys("_axe_throw")
+private val RODENT_CLAWS_SLASH_KEYS = kotlin.Array(RODENT_CLAWS_SLASH_COUNT) { SuffixedAnimationKeys("_slash${it + 1}") }
 
 private fun weaponWithLook(
     weapon: WeaponDef<Megaman>,
@@ -58,8 +63,11 @@ private fun rodentClawsShootKey(megaman: Megaman, baseKey: String): String {
     val clawsAtlas = MEGAMAN_LOADOUT.lookOf(MegamanWeapons.RODENT_CLAWS).atlas
     val atlas = megaman.services.assets.getTextureAtlas(clawsAtlas.source)
 
-    return if (atlas.containsRegion("${newBaseKey}_slash$slashIndex")) "${newBaseKey}_slash$slashIndex"
-    else if (atlas.containsRegion("${newBaseKey}_slash1")) "${newBaseKey}_slash1"
+    val slashKey = RODENT_CLAWS_SLASH_KEYS[slashIndex - 1].keyFor(newBaseKey)
+    val firstSlashKey = RODENT_CLAWS_SLASH_KEYS[0].keyFor(newBaseKey)
+
+    return if (atlas.containsRegion(slashKey)) slashKey
+    else if (atlas.containsRegion(firstSlashKey)) firstSlashKey
     else "stand_slash1"
 }
 
@@ -75,7 +83,7 @@ val MEGAMAN_LOADOUT: CharacterLoadout<Megaman> = CharacterLoadout(
             MegamanWeapons.AXE_SWINGER,
             TextureAsset.MEGAMAN_AXE_THROW,
             shootKey = { megaman, baseKey ->
-                if (baseKey == "run" && megaman.holdingAxe) RUN_AXE_HOLD_KEY else "${baseKey}_axe_throw"
+                if (baseKey == "run" && megaman.holdingAxe) RUN_AXE_HOLD_KEY else AXE_THROW_KEYS.keyFor(baseKey)
             },
             keepsAnimTimeAcrossKeys = true,
             hudBitRegion = "axe"

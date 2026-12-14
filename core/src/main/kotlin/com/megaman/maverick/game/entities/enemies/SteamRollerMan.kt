@@ -99,6 +99,7 @@ class SteamRollerMan(services: MegaServices) : AbstractEnemy(services), IAnimate
             "smash" pairTo AnimationDef(2, 2, 0.1f, false)
         )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = SteamRollerManState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class SteamRollerManState { IDLE, ROLL, SMASH, REVERSE }
@@ -351,7 +352,7 @@ class SteamRollerMan(services: MegaServices) : AbstractEnemy(services), IAnimate
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { currentState.name.lowercase() }
+                .setKeySupplier { STATE_KEYS[currentState.ordinal] }
                 .applyToAnimations { animations ->
                     AnimationUtils.loadAnimationDefs(animDefs, animations, regions)
                 }

@@ -2,6 +2,7 @@ package com.maverick.game.engine.animations
 
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.extensions.objectMapOf
+import com.maverick.game.engine.common.interfaces.UpdatePredicate
 import com.maverick.game.engine.common.objects.GamePair
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.drawables.sprites.GameSprite
@@ -11,8 +12,8 @@ open class Animator(
     val animations: ObjectMap<String, IAnimation>,
     var updateScalar: Float = 1f,
     var onChangeKey: ((Animator, String?, String?) -> Unit)? = null,
-    var shouldAnimatePredicate: (Float) -> Boolean = { true },
-    var shouldUpdateAnimationPredicate: (String, IAnimation, Float) -> Boolean = { _, _, _ -> true },
+    var shouldAnimatePredicate: UpdatePredicate = UpdatePredicate.ALWAYS_TRUE,
+    var shouldUpdateAnimationPredicate: AnimationUpdatePredicate = AnimationUpdatePredicate.ALWAYS_TRUE,
     var postProcessKey: ((Animator, String?, String?) -> String?)? = null,
     var shouldEqualKeysTriggerChange: (String?) -> Boolean = { false }
 ) : IAnimator {
@@ -29,7 +30,7 @@ open class Animator(
 
     constructor(animation: IAnimation) : this({ DEFAULT_KEY }, objectMapOf(DEFAULT_KEY pairTo animation))
 
-    override fun shouldAnimate(delta: Float) = shouldAnimatePredicate.invoke(delta)
+    override fun shouldAnimate(delta: Float) = shouldAnimatePredicate.test(delta)
 
     override fun animate(sprite: GameSprite, delta: Float) {
         val nextKey = keySupplier(currentKey)
@@ -47,7 +48,7 @@ open class Animator(
         }
 
         currentAnimation?.let {
-            if (shouldUpdateAnimationPredicate.invoke(currentKey!!, it, delta))
+            if (shouldUpdateAnimationPredicate.test(currentKey!!, it, delta))
                 it.update(delta * updateScalar)
             it.getCurrentRegion()?.let { region -> sprite.setRegion(region) }
         }
@@ -66,8 +67,8 @@ class AnimatorBuilder {
     private val animations: ObjectMap<String, IAnimation> = ObjectMap()
     private var updateScalar: Float = 1f
     private var onChangeKey: ((Animator, String?, String?) -> Unit)? = null
-    private var shouldAnimatePredicate: (Float) -> Boolean = { true }
-    private var shouldUpdateAnimationPredicate: (String, IAnimation, Float) -> Boolean = { _, _, _ -> true }
+    private var shouldAnimatePredicate: UpdatePredicate = UpdatePredicate.ALWAYS_TRUE
+    private var shouldUpdateAnimationPredicate: AnimationUpdatePredicate = AnimationUpdatePredicate.ALWAYS_TRUE
 
     fun setKeySupplier(supplier: (String?) -> String?) = apply {
         this.keySupplier = supplier
@@ -99,11 +100,11 @@ class AnimatorBuilder {
         this.onChangeKey = listener
     }
 
-    fun shouldAnimate(shouldAnimatePredicate: (Float) -> Boolean) = apply {
+    fun shouldAnimate(shouldAnimatePredicate: UpdatePredicate) = apply {
         this.shouldAnimatePredicate = shouldAnimatePredicate
     }
 
-    fun shouldUpdateAnimation(shouldUpdateAnimationPredicate: (String, IAnimation, Float) -> Boolean) = apply {
+    fun shouldUpdateAnimation(shouldUpdateAnimationPredicate: AnimationUpdatePredicate) = apply {
         this.shouldUpdateAnimationPredicate = shouldUpdateAnimationPredicate
     }
 

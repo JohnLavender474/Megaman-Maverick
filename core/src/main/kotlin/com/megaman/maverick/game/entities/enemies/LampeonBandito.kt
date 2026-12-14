@@ -55,7 +55,6 @@ import com.megaman.maverick.game.utils.AnimationUtils
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.utils.misc.FacingUtils
-import com.megaman.maverick.game.utils.misc.LightSourceUtils
 import com.megaman.maverick.game.world.body.*
 
 class LampeonBandito(services: MegaServices) : AbstractEnemy(services), IFreezableEntity, IAnimatedEntity,
@@ -87,6 +86,7 @@ class LampeonBandito(services: MegaServices) : AbstractEnemy(services), IFreezab
 
         private const val LIGHT_RADIUS = 5
         private const val LIGHT_RADIANCE = 1.025f
+        private val LIGHT_KEYS = objectSetOf(1, 2, 3)
 
         private val animDefs = orderedMapOf(
             "frozen" pairTo AnimationDef(),
@@ -94,6 +94,7 @@ class LampeonBandito(services: MegaServices) : AbstractEnemy(services), IFreezab
             "stand_shoot" pairTo AnimationDef(2, 2, gdxArrayOf(0.35f, 0.1f, 0.1f, 0.1f), false),
         )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = LampeonBanditoState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class LampeonBanditoState { STAND, STAND_SHOOT, FROZEN }
@@ -234,7 +235,7 @@ class LampeonBandito(services: MegaServices) : AbstractEnemy(services), IFreezab
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { currentState.name.lowercase() }
+                .setKeySupplier { STATE_KEYS[currentState.ordinal] }
                 .applyToAnimations { animations ->
                     AnimationUtils.loadAnimationDefs(animDefs, animations, regions)
                 }
@@ -299,12 +300,11 @@ class LampeonBandito(services: MegaServices) : AbstractEnemy(services), IFreezab
 
         if (overlapsGameCamera()) requestToPlaySound(SoundAsset.BLAST_2_SOUND, false)
 
-        LightSourceUtils.sendLightSourceEvent(
-            this,
-            objectSetOf(1, 2, 3),
-            body.getCenter(),
-            LIGHT_RADIANCE,
-            LIGHT_RADIUS
+        services.lights.add(
+            keys = LIGHT_KEYS,
+            center = body.getCenter(),
+            radius = LIGHT_RADIUS * ConstVals.PPM,
+            radiance = LIGHT_RADIANCE
         )
     }
 }

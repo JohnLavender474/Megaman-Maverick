@@ -1,20 +1,21 @@
-package com.megaman.maverick.game.entities.special
+package com.megaman.maverick.game.lights
 
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.objects.Matrix
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.shapes.MinsAndMaxes
-import com.megaman.maverick.game.entities.special.DarknessGrid.Companion.MIN_ALPHA
+import com.megaman.maverick.game.entities.special.Darkness
+import com.megaman.maverick.game.lights.DarknessGrid.Companion.MIN_ALPHA
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.min
 import kotlin.math.sqrt
 
 /**
- * The tile simulation behind [DarknessV2], split out from the entity so that it can be exercised on its own.
+ * The tile simulation behind [Darkness], split out from the entity so that it can be exercised on its own.
  *
  * This holds no reference to the game, the camera, the entity system or a [com.badlogic.gdx.graphics.g2d.Batch] - it
- * is arithmetic over a grid of alphas, and depends only on pure engine types. [DarknessV2] keeps everything that does
+ * is arithmetic over a grid of alphas, and depends only on pure engine types. [Darkness] keeps everything that does
  * touch the game: the ECS lifecycle, the sprite that draws this grid, event handling, and collecting light sources
  * from entities.
  *

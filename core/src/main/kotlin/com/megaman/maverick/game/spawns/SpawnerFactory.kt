@@ -2,6 +2,7 @@ package com.megaman.maverick.game.spawns
 
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.common.GameLogger
+import com.maverick.game.engine.common.interfaces.UpdatePredicate
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.shapes.IGameShape2D
 import com.maverick.game.engine.events.Event
@@ -15,7 +16,7 @@ object SpawnerFactory {
         spawnShape: IGameShape2D,
         spawnSupplier: () -> Spawn,
         respawnable: Boolean = true,
-        shouldTest: (Float) -> Boolean = { true },
+        shouldTest: UpdatePredicate = UpdatePredicate.ALWAYS_TRUE,
         rearmMargin: Float = 0f
     ): SpawnerForBoundsEntered {
         GameLogger.debug(TAG, "spawnerForWhenEnteringCamera(): creating spawner for cameraBounds=$cameraBounds")
@@ -43,7 +44,7 @@ object SpawnerFactory {
         events: ObjectSet<Any>,
         spawnSupplier: () -> Spawn,
         respawnable: Boolean = true,
-        shouldTest: (Float) -> Boolean = { true }
+        shouldTest: UpdatePredicate = UpdatePredicate.ALWAYS_TRUE
     ): SpawnerForEvent {
         GameLogger.debug(TAG, "spawnerForWhenEventCalled(): creating spawner for events=$events")
 
@@ -61,7 +62,7 @@ object SpawnerFactory {
         eventKeyMask: ObjectSet<Any>,
         spawnSupplier: () -> Spawn,
         respawnable: Boolean = true,
-        shouldTest: (Float) -> Boolean = { true }
+        shouldTest: UpdatePredicate = UpdatePredicate.ALWAYS_TRUE
     ): SpawnerForEvent {
         GameLogger.debug(TAG, "spawnerForOnEvent(): creating spawner for eventKeyMask=$eventKeyMask")
 

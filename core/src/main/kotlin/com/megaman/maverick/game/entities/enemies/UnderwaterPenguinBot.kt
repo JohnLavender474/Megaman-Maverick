@@ -52,6 +52,7 @@ class UnderwaterPenguinBot(services: MegaServices) : AbstractEnemy(services, siz
         private const val SWIM_SPEED = 8f
         private const val GRAVITY = -15.0f
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = UnderwaterPenguinBotState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class UnderwaterPenguinBotState { WAIT, SWIM, BENT }
@@ -180,7 +181,7 @@ class UnderwaterPenguinBot(services: MegaServices) : AbstractEnemy(services, siz
 
     private fun defineAnimationsComponent(): AnimationsComponent {
         val keySupplier: (String?) -> String? =
-            { if (state == UnderwaterPenguinBotState.WAIT) null else state.name.lowercase() }
+            { if (state == UnderwaterPenguinBotState.WAIT) null else STATE_KEYS[state.ordinal] }
         val animations = objectMapOf<String, IAnimation>(
             "swim" pairTo Animation(regions["swim"], 3, 1, 0.1f, true),
             "bent" pairTo Animation(regions["bent"])

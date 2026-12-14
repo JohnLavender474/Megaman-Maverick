@@ -26,7 +26,7 @@ class MotionSystem(
                             motion.update(delta)
 
                             val value = motion.getMotionValue(out)
-                            if (value != null) definition.function(value, delta)
+                            if (value != null) definition.function.update(delta, value)
                         }
                     }
                 }

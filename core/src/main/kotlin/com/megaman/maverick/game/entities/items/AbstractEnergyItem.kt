@@ -1,6 +1,5 @@
 package com.megaman.maverick.game.entities.items
 
-import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.objects.Properties
@@ -18,14 +17,12 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.MegaGameEntities
-import com.megaman.maverick.game.entities.contracts.ILightSource
-import com.megaman.maverick.game.entities.special.DarknessV2
+import com.megaman.maverick.game.entities.special.Darkness
 import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
-import com.megaman.maverick.game.utils.misc.LightSourceUtils
 import com.megaman.maverick.game.world.body.getCenter
 import com.megaman.maverick.game.world.body.getPositionPoint
 
-abstract class AbstractEnergyItem(services: MegaServices) : AbstractItem(services), ILightSource, ISpritesEntity {
+abstract class AbstractEnergyItem(services: MegaServices) : AbstractItem(services), ISpritesEntity {
 
     companion object {
         const val TAG = "AbstractItem"
@@ -46,11 +43,7 @@ abstract class AbstractEnergyItem(services: MegaServices) : AbstractItem(service
         private const val LIGHT_SOURCE_RADIANCE = 1.25f
     }
 
-    override val lightSourceKeys = ObjectSet<Int>()
-    override val lightSourceCenter: Vector2
-        get() = body.getCenter()
-    override var lightSourceRadius = LIGHT_SOURCE_RADIUS
-    override var lightSourceRadiance = LIGHT_SOURCE_RADIANCE
+    private val lightSourceKeys = ObjectSet<Int>()
 
     protected var large = false
 
@@ -120,11 +113,16 @@ abstract class AbstractEnergyItem(services: MegaServices) : AbstractItem(service
     override fun defineUpdatablesComponent(component: UpdatablesComponent) {
         super.defineUpdatablesComponent(component)
         component.add { delta ->
-            val darknesses = MegaGameEntities.getOfTag(DarknessV2.TAG)
+            val darknesses = MegaGameEntities.getOfTag(Darkness.TAG)
             if (!darknesses.isEmpty) {
                 lightSourceKeys.clear()
-                darknesses.forEach { darkness -> lightSourceKeys.add((darkness as DarknessV2).key) }
-                LightSourceUtils.sendLightSourceEvent(this)
+                darknesses.forEach { darkness -> lightSourceKeys.add((darkness as Darkness).key) }
+                services.lights.add(
+                    keys = lightSourceKeys,
+                    center = body.getCenter(),
+                    radius = LIGHT_SOURCE_RADIUS * ConstVals.PPM,
+                    radiance = LIGHT_SOURCE_RADIANCE
+                )
             }
 
             if (timeCull) {

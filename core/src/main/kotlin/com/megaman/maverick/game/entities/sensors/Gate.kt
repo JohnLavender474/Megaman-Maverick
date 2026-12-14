@@ -77,6 +77,12 @@ class Gate(services: MegaServices) : MegaGameEntity(services), IBodyEntity, IAud
             GateState.CLOSED pairTo AnimationDef()
         )
         private val regions = ObjectMap<String, TextureRegion>()
+
+        private val ANIMATION_KEYS = GateType.entries.map { type ->
+            GateState.entries.map { state -> "${type.name.lowercase()}/${state.name.lowercase()}" }.toTypedArray()
+        }.toTypedArray()
+
+        private fun animationKey(type: GateType, state: GateState) = ANIMATION_KEYS[type.ordinal][state.ordinal]
     }
 
     private enum class GateState { OPENABLE, OPENING, OPEN, CLOSING, CLOSED }
@@ -396,20 +402,21 @@ class Gate(services: MegaServices) : MegaGameEntity(services), IBodyEntity, IAud
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier supplier@{
-                    val prefix = type.name.lowercase()
-                    val key = state.name.lowercase()
-                    return@supplier "$prefix/$key"
+                .setKeySupplier {
+                    animationKey(
+                        type = type,
+                        state = state
+                    )
                 }
                 .applyToAnimations { animations ->
                     GateType.entries.forEach { type ->
-                        val prefix = type.name.lowercase()
-
                         animDefs.forEach { entry ->
-                            val key = entry.key.name.lowercase()
                             val def = entry.value
 
-                            val fullKey = "$prefix/$key"
+                            val fullKey = animationKey(
+                                type = type,
+                                state = entry.key
+                            )
 
                             val animation = Animation(regions[fullKey], def.rows, def.cols, def.durations, def.loop)
                             animations.put(fullKey, animation)

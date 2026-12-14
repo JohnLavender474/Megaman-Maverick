@@ -177,7 +177,7 @@
   <object id="40" name="IceBlock" x="832" y="64" width="32" height="384"/>
  </objectgroup>
  <objectgroup id="6" name="specials">
-  <object id="23" name="DarknessV2" x="128" y="160" width="512" height="896">
+  <object id="23" name="Darkness" x="128" y="160" width="512" height="896">
    <properties>
     <property name="key" type="int" value="1"/>
     <property name="room" value="elec_devil,elec_devil_boss"/>

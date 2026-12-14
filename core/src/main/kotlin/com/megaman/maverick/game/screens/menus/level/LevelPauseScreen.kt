@@ -32,6 +32,7 @@ import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.audio.MegaAudioManager
+import com.megaman.maverick.game.drawables.fonts.CachedIntText
 import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
 import com.megaman.maverick.game.entities.currentHealth
 import com.megaman.maverick.game.entities.maxHealth
@@ -130,6 +131,7 @@ class LevelPauseScreen(game: MegamanMaverickGame) :
     private val buttonSprites = OrderedMap<String, GameSprite>()
     private val bitsBars = Array<LevelPauseScreenBitsBar>()
     private val fontHandles = Array<MegaFontHandle>()
+    private val livesTextCache = CachedIntText { lives -> "0$lives" }
 
     private val slideTimer = Timer(SLIDE_DUR)
     private var closing = false
@@ -242,7 +244,7 @@ class LevelPauseScreen(game: MegamanMaverickGame) :
 
         fontHandles.addAll(
             MegaFontHandle(
-                textSupplier = { "0${game.gameState.getLives(PlayerSlot(0))}" },
+                textSupplier = { livesTextCache.get(game.gameState.getLives(PlayerSlot(0))) },
                 positionX = LIVES_X * ConstVals.PPM,
                 positionY = LIVES_Y * ConstVals.PPM,
                 centerX = false,

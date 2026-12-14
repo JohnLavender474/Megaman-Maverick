@@ -25,6 +25,7 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.drawables.fonts.CachedIntText
 import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.state.Performance
@@ -65,6 +66,8 @@ class GameSettingsPanel(
     val buttons = ObjectMap<String, IMenuButton>()
 
     private val fontHandles = Array<MegaFontHandle>()
+    private val musicVolumeTextCache = CachedIntText { volume -> volume.toString() }
+    private val soundVolumeTextCache = CachedIntText { volume -> volume.toString() }
     private val blinkArrows = ObjectMap<String, BlinkingArrow>()
     private val settingsArrows = Array<GameSprite>()
     private val settingsArrowBlinkTimer = Timer(ConstVals.UI_ARROW_BLINK_DUR)
@@ -117,14 +120,14 @@ class GameSettingsPanel(
 
         fontHandles.add(
             MegaFontHandle(
-                { (game.audio.musicVolume * 10f).toInt().toString() },
+                { musicVolumeTextCache.get((game.audio.musicVolume * 10f).toInt()) },
                 positionX = 25.2f * ConstVals.PPM,
                 positionY = 10.45f * ConstVals.PPM,
             )
         )
         fontHandles.add(
             MegaFontHandle(
-                { (game.audio.soundVolume * 10f).toInt().toString() },
+                { soundVolumeTextCache.get((game.audio.soundVolume * 10f).toInt()) },
                 positionX = 25.2f * ConstVals.PPM,
                 positionY = 9.625f * ConstVals.PPM
             )

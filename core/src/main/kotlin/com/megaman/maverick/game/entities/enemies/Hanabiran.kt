@@ -1,7 +1,6 @@
 package com.megaman.maverick.game.entities.enemies
 
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.animations.Animation
 import com.maverick.game.engine.animations.AnimationsComponent
@@ -193,28 +192,21 @@ class Hanabiran(services: MegaServices) : AbstractEnemy(services, size = Size.SM
         debugShapes.add { if (damageableFixture.isActive()) damageableFixture.getShape() else null }
 
         body.preProcess.put(ConstKeys.DEFAULT) {
+            val time = riseDropTimer.time
+            val fixturesHeight = when (hanabiranState) {
+                HanabiranState.SLEEPING -> 0f
+                HanabiranState.RISING -> if (time >= 0.3f) 0.75f else if (time >= 0.15f) 0.5f else 0.25f
+                HanabiranState.DROPPING -> if (time >= 0.3f) 0.25f else if (time >= 0.15f) 0.5f else 0.75f
+                HanabiranState.PETAL_4,
+                HanabiranState.PETAL_3,
+                HanabiranState.PETAL_2,
+                HanabiranState.PETAL_1,
+                HanabiranState.PETAL_0 -> 0.85f
+            }
+            val fixturesWidth = if (hanabiranState == HanabiranState.SLEEPING) 0f else 0.75f
             fixturesRectangle.setSize(
-                (when (hanabiranState) {
-                    HanabiranState.SLEEPING -> Vector2.Zero
-                    HanabiranState.RISING -> {
-                        if (riseDropTimer.time >= 0.3f) Vector2(0.75f, 0.75f)
-                        else if (riseDropTimer.time >= 0.15f) Vector2(0.75f, 0.5f)
-                        else Vector2(0.75f, 0.25f)
-                    }
-
-                    HanabiranState.DROPPING -> {
-                        if (riseDropTimer.time >= 0.3f) Vector2(0.75f, 0.25f)
-                        else if (riseDropTimer.time >= 0.15f) Vector2(0.75f, 0.5f)
-                        else Vector2(0.75f, 0.75f)
-                    }
-
-                    HanabiranState.PETAL_4,
-                    HanabiranState.PETAL_3,
-                    HanabiranState.PETAL_2,
-                    HanabiranState.PETAL_1,
-                    HanabiranState.PETAL_0 -> Vector2(0.75f, 0.85f)
-                })
-                    .scl(ConstVals.PPM.toFloat())
+                width = fixturesWidth * ConstVals.PPM,
+                height = fixturesHeight * ConstVals.PPM
             )
 
             fixturesRectangle.positionOnPoint(body.getPositionPoint(Position.BOTTOM_CENTER), Position.BOTTOM_CENTER)
