@@ -90,7 +90,10 @@ class BreakupChipsTest : DescribeSpec({
 
         it("throws 4 pieces of the block color, each with its own chip and start pose") {
             FallingPiece.load(services, emptyArray())
-            BreakableBlock.throwChips(Vector2(PPM / 2f, PPM / 2f), BlockPieceColor.RED)
+            BreakableBlock.throwChips(
+                center = Vector2(PPM / 2f, PPM / 2f),
+                color = BlockPieceColor.RED
+            )
             engine.update(0f)
             val pieces = chips()
             pieces.map { it.key } shouldBe listOf(1, 4, 2, 5).map { "BlockPiece/red/chip$it" }
@@ -99,7 +102,10 @@ class BreakupChipsTest : DescribeSpec({
 
         it("steps through the drawn poses of the strip and never turns the sprite") {
             FallingPiece.load(services, emptyArray())
-            BreakableBlock.throwChips(Vector2(PPM / 2f, PPM / 2f), BlockPieceColor.GOLD)
+            BreakableBlock.throwChips(
+                center = Vector2(PPM / 2f, PPM / 2f),
+                color = BlockPieceColor.GOLD
+            )
             engine.update(0f)
             val piece = chips().first()
             val seen = mutableSetOf<Int>()

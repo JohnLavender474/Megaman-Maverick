@@ -90,8 +90,18 @@ class RisingLavaRiver(services: MegaServices) : MegaGameEntity(services), IBodyE
         private const val EMBER_SPAWN_Y_BUFFER = ConstVals.VIEW_HEIGHT + 12
         private const val EMBER_CULL_TIME = 3f
 
-        private val FLOW_ANIM = AnimationDef(8, 1, 0.075f, true)
-        private val LAB_ANIM = AnimationDef(3, 1, 0.1f, true)
+        private val FLOW_ANIM = AnimationDef(
+            rows = 8,
+            cols = 1,
+            duration = 0.075f,
+            loop = true
+        )
+        private val LAB_ANIM = AnimationDef(
+            rows = 3,
+            cols = 1,
+            duration = 0.1f,
+            loop = true
+        )
         private val SKINS = objectSetOf(SpriteSkin.DEFAULT, SpriteSkin.LAB)
         private val regions = ObjectMap<String, TextureRegion>()
     }

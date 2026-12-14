@@ -99,7 +99,12 @@ class CrumblingBlock(services: MegaServices) : Block(services), ISpritesEntity {
 
         destroy()
 
-        cells.forEach { _, _, bounds -> BreakableBlock.throwChips(bounds!!.getCenter(), BlockPieceColor.GOLD) }
+        cells.forEach { _, _, bounds ->
+            BreakableBlock.throwChips(
+                center = bounds!!.getCenter(),
+                color = BlockPieceColor.GOLD
+            )
+        }
 
         services.audio.playSound(SoundAsset.THUMP_SOUND, false)
     }

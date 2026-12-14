@@ -63,10 +63,18 @@ open class BreakableBlock(services: MegaServices) : Block(services), ISpritesEnt
         fun throwChips(center: Vector2, color: BlockPieceColor) {
             val column = (center.x / ConstVals.PPM).toInt()
             for (i in 0 until BRICK_PIECE_IMPULSES.size) {
-                val impulse = BRICK_PIECE_IMPULSES[i].cpy().scl(ConstVals.PPM.toFloat())
+                val impulse = GameObjectPools.fetch(Vector2::class)
+                    .set(BRICK_PIECE_IMPULSES[i])
+                    .scl(ConstVals.PPM.toFloat())
                 val chip = (column * 2 + CHIP_ORDER[i] + column / 3) % color.chipKeys.size
                 val angle = (column + 3 * i) % 4 * 90f
-                FallingPiece.spawn(FallingPieceDef.BLOCK_CHIP, color.chipKeys[chip], center, impulse, angle)
+                FallingPiece.spawn(
+                    def = FallingPieceDef.BLOCK_CHIP,
+                    key = color.chipKeys[chip],
+                    position = center,
+                    velocity = impulse,
+                    angle = angle
+                )
             }
         }
 
@@ -143,7 +151,10 @@ open class BreakableBlock(services: MegaServices) : Block(services), ISpritesEnt
         destroy()
         when {
             type == PRECIOUS_TYPE -> burstApart()
-            type == BRICK_TYPE && color.chipKeys.isNotEmpty() -> throwChips(body.getCenter(), color)
+            type == BRICK_TYPE && color.chipKeys.isNotEmpty() -> throwChips(
+                center = body.getCenter(),
+                color = color
+            )
             else -> breakApart(body.getCenter(), color)
         }
         connectedBlockIds.forEach { id ->

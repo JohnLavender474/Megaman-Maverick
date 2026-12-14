@@ -68,16 +68,36 @@ class LavaRiver(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         private const val FLOW_FRAME_DUR = 0.075f
 
         private val animDefs = orderedMapOf(
-            TOP pairTo AnimationDef(FLOW_FRAMES, 1, FLOW_FRAME_DUR, true),
+            TOP pairTo AnimationDef(
+                rows = FLOW_FRAMES,
+                cols = 1,
+                duration = FLOW_FRAME_DUR,
+                loop = true
+            ),
             "${TOP}_${ConstKeys.FROZEN}" pairTo AnimationDef(),
 
-            INNER pairTo AnimationDef(FLOW_FRAMES, 1, FLOW_FRAME_DUR, true),
+            INNER pairTo AnimationDef(
+                rows = FLOW_FRAMES,
+                cols = 1,
+                duration = FLOW_FRAME_DUR,
+                loop = true
+            ),
             "${INNER}_${ConstKeys.FROZEN}" pairTo AnimationDef(),
 
-            FALL_START pairTo AnimationDef(FLOW_FRAMES, 1, FLOW_FRAME_DUR, true),
+            FALL_START pairTo AnimationDef(
+                rows = FLOW_FRAMES,
+                cols = 1,
+                duration = FLOW_FRAME_DUR,
+                loop = true
+            ),
             "${FALL_START}_${ConstKeys.FROZEN}" pairTo AnimationDef(),
 
-            FALL pairTo AnimationDef(FLOW_FRAMES, 1, FLOW_FRAME_DUR, true),
+            FALL pairTo AnimationDef(
+                rows = FLOW_FRAMES,
+                cols = 1,
+                duration = FLOW_FRAME_DUR,
+                loop = true
+            ),
             "${FALL}_${ConstKeys.FROZEN}" pairTo AnimationDef(),
         )
         private val regions = ObjectMap<String, TextureRegion>()

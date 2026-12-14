@@ -50,30 +50,294 @@ class IntroCeilingDebris(services: MegaServices) : MegaGameEntity(services), ISp
         val MARKER_KEYS = Array(MARKERS) { "${ConstKeys.PIECE}_${it + 1}" }
 
         private val SHARDS = gdxArrayOf(
-            Shard(2, PANEL, 48f, 0.0f, -6.5f, -8f, 33f, 0.1f, 0, 1),
-            Shard(3, GIRDER, 48f, 0.0f, 6f, -7f, 31f, 0.08f, 1, -1),
-            Shard(2, STRIP, 32f, 0.0f, -12f, -4f, 26f, 0.06f, 3, -1),
-            Shard(3, BOLT, 32f, 0.0f, 10f, -10f, 36f, 0.06f, 6, 1),
-            Shard(2, FLAKE, 16f, 0.0f, 4f, -12f, 33f, 0.04f, 7, -1),
-            Shard(3, STRIP, 32f, 0.02f, -3f, -10f, 30f, 0.06f, 6, 1),
-            Shard(1, CORNER, 48f, 0.04f, -3.5f, -4f, 31f, 0.12f, 1, -1),
-            Shard(4, PANEL, 48f, 0.04f, 3.5f, -4.5f, 29f, 0.1f, 5, 1),
-            Shard(1, BOLT, 32f, 0.04f, 2f, -9f, 37f, 0.06f, 1, 1),
-            Shard(4, STRIP, 32f, 0.06f, -4f, -8f, 36f, 0.08f, 3, -1),
-            Shard(1, FLAKE, 16f, 0.06f, -8f, -5f, 30f, 0.04f, 5, 1),
-            Shard(4, FLAKE, 16f, 0.06f, 9f, -7f, 30f, 0.06f, 4, -1),
-            Shard(0, GIRDER, 48f, 0.12f, 1.6f, -2f, 27f, 0.14f, 7, -1),
-            Shard(5, CORNER, 48f, 0.1f, -2f, -1.5f, 25f, 0.12f, 4, 1),
-            Shard(0, STRIP, 32f, 0.1f, 6f, -6f, 28f, 0.08f, 2, 1),
-            Shard(5, BOLT, 32f, 0.14f, -4f, -3f, 38f, 0.08f, 3, 1),
-            Shard(0, FLAKE, 16f, 0.16f, -2f, -6f, 23f, 0.06f, 4, -1),
-            Shard(5, STRIP, 32f, 0.16f, 1.5f, -7f, 28f, 0.06f, 1, -1),
-            Shard(2, BOLT, 32f, 0.24f, -8f, 1f, 26f, 0.08f, 1, 1),
-            Shard(3, FLAKE, 16f, 0.26f, 7f, 1f, 27f, 0.04f, 6, -1),
-            Shard(1, PANEL, 48f, 0.3f, -1f, -1f, 26f, 0.16f, 2, 1),
-            Shard(4, GIRDER, 48f, 0.34f, 1f, -2f, 24f, 0.14f, 7, -1),
-            Shard(0, BOLT, 32f, 0.42f, 1f, -2f, 28f, 0.06f, 0, -1),
-            Shard(5, FLAKE, 16f, 0.48f, -1f, -1f, 29f, 0.06f, 2, 1)
+            Shard(
+                marker = 2,
+                region = PANEL,
+                size = 48f,
+                delay = 0.0f,
+                speedX = -6.5f,
+                speedY = -8f,
+                gravity = 33f,
+                poseDuration = 0.1f,
+                firstPose = 0,
+                direction = 1
+            ),
+            Shard(
+                marker = 3,
+                region = GIRDER,
+                size = 48f,
+                delay = 0.0f,
+                speedX = 6f,
+                speedY = -7f,
+                gravity = 31f,
+                poseDuration = 0.08f,
+                firstPose = 1,
+                direction = -1
+            ),
+            Shard(
+                marker = 2,
+                region = STRIP,
+                size = 32f,
+                delay = 0.0f,
+                speedX = -12f,
+                speedY = -4f,
+                gravity = 26f,
+                poseDuration = 0.06f,
+                firstPose = 3,
+                direction = -1
+            ),
+            Shard(
+                marker = 3,
+                region = BOLT,
+                size = 32f,
+                delay = 0.0f,
+                speedX = 10f,
+                speedY = -10f,
+                gravity = 36f,
+                poseDuration = 0.06f,
+                firstPose = 6,
+                direction = 1
+            ),
+            Shard(
+                marker = 2,
+                region = FLAKE,
+                size = 16f,
+                delay = 0.0f,
+                speedX = 4f,
+                speedY = -12f,
+                gravity = 33f,
+                poseDuration = 0.04f,
+                firstPose = 7,
+                direction = -1
+            ),
+            Shard(
+                marker = 3,
+                region = STRIP,
+                size = 32f,
+                delay = 0.02f,
+                speedX = -3f,
+                speedY = -10f,
+                gravity = 30f,
+                poseDuration = 0.06f,
+                firstPose = 6,
+                direction = 1
+            ),
+            Shard(
+                marker = 1,
+                region = CORNER,
+                size = 48f,
+                delay = 0.04f,
+                speedX = -3.5f,
+                speedY = -4f,
+                gravity = 31f,
+                poseDuration = 0.12f,
+                firstPose = 1,
+                direction = -1
+            ),
+            Shard(
+                marker = 4,
+                region = PANEL,
+                size = 48f,
+                delay = 0.04f,
+                speedX = 3.5f,
+                speedY = -4.5f,
+                gravity = 29f,
+                poseDuration = 0.1f,
+                firstPose = 5,
+                direction = 1
+            ),
+            Shard(
+                marker = 1,
+                region = BOLT,
+                size = 32f,
+                delay = 0.04f,
+                speedX = 2f,
+                speedY = -9f,
+                gravity = 37f,
+                poseDuration = 0.06f,
+                firstPose = 1,
+                direction = 1
+            ),
+            Shard(
+                marker = 4,
+                region = STRIP,
+                size = 32f,
+                delay = 0.06f,
+                speedX = -4f,
+                speedY = -8f,
+                gravity = 36f,
+                poseDuration = 0.08f,
+                firstPose = 3,
+                direction = -1
+            ),
+            Shard(
+                marker = 1,
+                region = FLAKE,
+                size = 16f,
+                delay = 0.06f,
+                speedX = -8f,
+                speedY = -5f,
+                gravity = 30f,
+                poseDuration = 0.04f,
+                firstPose = 5,
+                direction = 1
+            ),
+            Shard(
+                marker = 4,
+                region = FLAKE,
+                size = 16f,
+                delay = 0.06f,
+                speedX = 9f,
+                speedY = -7f,
+                gravity = 30f,
+                poseDuration = 0.06f,
+                firstPose = 4,
+                direction = -1
+            ),
+            Shard(
+                marker = 0,
+                region = GIRDER,
+                size = 48f,
+                delay = 0.12f,
+                speedX = 1.6f,
+                speedY = -2f,
+                gravity = 27f,
+                poseDuration = 0.14f,
+                firstPose = 7,
+                direction = -1
+            ),
+            Shard(
+                marker = 5,
+                region = CORNER,
+                size = 48f,
+                delay = 0.1f,
+                speedX = -2f,
+                speedY = -1.5f,
+                gravity = 25f,
+                poseDuration = 0.12f,
+                firstPose = 4,
+                direction = 1
+            ),
+            Shard(
+                marker = 0,
+                region = STRIP,
+                size = 32f,
+                delay = 0.1f,
+                speedX = 6f,
+                speedY = -6f,
+                gravity = 28f,
+                poseDuration = 0.08f,
+                firstPose = 2,
+                direction = 1
+            ),
+            Shard(
+                marker = 5,
+                region = BOLT,
+                size = 32f,
+                delay = 0.14f,
+                speedX = -4f,
+                speedY = -3f,
+                gravity = 38f,
+                poseDuration = 0.08f,
+                firstPose = 3,
+                direction = 1
+            ),
+            Shard(
+                marker = 0,
+                region = FLAKE,
+                size = 16f,
+                delay = 0.16f,
+                speedX = -2f,
+                speedY = -6f,
+                gravity = 23f,
+                poseDuration = 0.06f,
+                firstPose = 4,
+                direction = -1
+            ),
+            Shard(
+                marker = 5,
+                region = STRIP,
+                size = 32f,
+                delay = 0.16f,
+                speedX = 1.5f,
+                speedY = -7f,
+                gravity = 28f,
+                poseDuration = 0.06f,
+                firstPose = 1,
+                direction = -1
+            ),
+            Shard(
+                marker = 2,
+                region = BOLT,
+                size = 32f,
+                delay = 0.24f,
+                speedX = -8f,
+                speedY = 1f,
+                gravity = 26f,
+                poseDuration = 0.08f,
+                firstPose = 1,
+                direction = 1
+            ),
+            Shard(
+                marker = 3,
+                region = FLAKE,
+                size = 16f,
+                delay = 0.26f,
+                speedX = 7f,
+                speedY = 1f,
+                gravity = 27f,
+                poseDuration = 0.04f,
+                firstPose = 6,
+                direction = -1
+            ),
+            Shard(
+                marker = 1,
+                region = PANEL,
+                size = 48f,
+                delay = 0.3f,
+                speedX = -1f,
+                speedY = -1f,
+                gravity = 26f,
+                poseDuration = 0.16f,
+                firstPose = 2,
+                direction = 1
+            ),
+            Shard(
+                marker = 4,
+                region = GIRDER,
+                size = 48f,
+                delay = 0.34f,
+                speedX = 1f,
+                speedY = -2f,
+                gravity = 24f,
+                poseDuration = 0.14f,
+                firstPose = 7,
+                direction = -1
+            ),
+            Shard(
+                marker = 0,
+                region = BOLT,
+                size = 32f,
+                delay = 0.42f,
+                speedX = 1f,
+                speedY = -2f,
+                gravity = 28f,
+                poseDuration = 0.06f,
+                firstPose = 0,
+                direction = -1
+            ),
+            Shard(
+                marker = 5,
+                region = FLAKE,
+                size = 16f,
+                delay = 0.48f,
+                speedX = -1f,
+                speedY = -1f,
+                gravity = 29f,
+                poseDuration = 0.06f,
+                firstPose = 2,
+                direction = 1
+            )
         )
 
         private val regions = ObjectMap<String, TextureRegion>()
@@ -129,7 +393,12 @@ class IntroCeilingDebris(services: MegaServices) : MegaGameEntity(services), ISp
         for (i in 0 until SHARDS.size) {
             val shard = SHARDS[i]
             val key = "${TAG}_$i"
-            val sprite = GameSprite(DrawingPriority(DrawingSection.FOREGROUND, 1))
+            val sprite = GameSprite(
+                DrawingPriority(
+                    section = DrawingSection.FOREGROUND,
+                    value = 1
+                )
+            )
             sprite.setSize(shard.size)
             component.sprites.put(key, sprite)
             component.putPreProcess(key) { _, _ -> place(sprite, shard) }

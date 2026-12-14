@@ -171,7 +171,11 @@ class Asteroid(services: MegaServices) : AbstractProjectile(services), IOwnable<
                 "$BLUE${FORM_SUFFIX}_$i", atlas.findRegion("$TAG/$BLUE$FORM_SUFFIX", i)
             )
         }
-        for (i in 0 until TYPES.size) FallingPiece.load(services, TYPE_CHIP_KEYS[TYPES[i]], TextureAsset.PROJECTILES_1)
+        for (i in 0 until TYPES.size) FallingPiece.load(
+            services = services,
+            keys = TYPE_CHIP_KEYS[TYPES[i]],
+            asset = TextureAsset.PROJECTILES_1
+        )
         super.init()
         addComponent(defineUpdatablesComponent())
         addComponent(defineAnimationsComponent())
@@ -317,7 +321,13 @@ class Asteroid(services: MegaServices) : AbstractProjectile(services), IOwnable<
         for (i in 0 until CHIP_VELOCITIES.size) {
             val position = GameObjectPools.fetch(Vector2::class).set(body.getCenter())
             val velocity = GameObjectPools.fetch(Vector2::class).set(CHIP_VELOCITIES[i]).scl(ConstVals.PPM.toFloat())
-            FallingPiece.spawn(FallingPieceDef.ASTEROID_CHIP, keys[i], position, velocity, i % 4 * 90f)
+            FallingPiece.spawn(
+                def = FallingPieceDef.ASTEROID_CHIP,
+                key = keys[i],
+                position = position,
+                velocity = velocity,
+                angle = i % 4 * 90f
+            )
         }
     }
 
