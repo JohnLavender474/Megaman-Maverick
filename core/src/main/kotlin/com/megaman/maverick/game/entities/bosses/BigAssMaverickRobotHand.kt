@@ -102,7 +102,6 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
 
         const val ARRIVED = 0.1f
         const val WIND_UP_BACK = 1f
-        const val ROCKET_TELL = 0.2f
         const val RECOIL_OVERSHOOT = 0.5f
         const val RECOIL_OVERSHOOT_DUR = 0.15f
         const val RECOIL_DUR = 0.3f
@@ -755,10 +754,7 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier {
-                    val tell = state == HandState.WIND_UP && stateTime >= attackTuning.windUpDur - ROCKET_TELL
-                    if (state.rocket || tell) "rocket" else "still"
-                }
+                .setKeySupplier { if (state.damager) "rocket" else "still" }
                 .applyToAnimations { animations ->
                     animDefs.forEach { entry ->
                         val key = entry.key

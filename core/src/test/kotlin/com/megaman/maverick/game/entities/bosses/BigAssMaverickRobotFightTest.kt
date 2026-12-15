@@ -78,6 +78,12 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
     fun damager(hand: BigAssMaverickRobotHand): IFixture =
         hand.getComponent(BodyComponent::class)!!.body.fixtures[FixtureType.DAMAGER].first()
 
+    fun glows(hand: BigAssMaverickRobotHand): Boolean {
+        val animator =
+            hand.getComponent(AnimationsComponent::class)!!.getAnimator(BigAssMaverickRobotHand.TAG) as Animator
+        return animator.keySupplier(animator.currentKey) == "rocket"
+    }
+
     fun soundsOf(entity: IGameEntity, sound: SoundAsset) =
         entity.getComponent(AudioComponent::class)!!.playSoundRequests.count { it.source == sound }
 
@@ -127,6 +133,7 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
             seen.add(hand.state)
             each()
             withClue("${hand.state} damager") { damager(hand).isActive() shouldBe hand.state.damager }
+            withClue("${hand.state} glow") { glows(hand) shouldBe damager(hand).isActive() }
             withClue("${hand.state} platform") {
                 block.getComponent(BodyComponent::class)!!.body.physics.collisionOn shouldBe hand.state.platform
             }
@@ -312,6 +319,7 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
             rig.ticksUntil(15f, each = {
                 hands().forEach { hand ->
                     seen.add(hand.state)
+                    withClue("${hand.state} glow") { glows(hand) shouldBe damager(hand).isActive() }
                     withClue("${hand.side} ${hand.state} damager") { damager(hand).isActive() shouldBe hand.state.damager }
                 }
                 if (left.state.name.startsWith("CLAP") || right.state.name.startsWith("CLAP"))
