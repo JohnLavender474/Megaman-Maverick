@@ -146,15 +146,24 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
     }
 
     describe("the entrance") {
-        it("ends with both hands IDLE on the first HOVER slot") {
+        it("holds both hands at their opening positions until the fight starts in HOVER") {
+            val left = hand(HandSide.LEFT).getComponent(BodyComponent::class)!!.body
+            val right = hand(HandSide.RIGHT).getComponent(BodyComponent::class)!!.body
+            val leftStart = Vector2(320f * T, 59.5f * T)
+            val rightStart = Vector2(330f * T, 59.5f * T)
+
+            left.getCenter(Vector2()) shouldBe leftStart
+            right.getCenter(Vector2()) shouldBe rightStart
+            rig.ticks(0.5f)
+            boss.bossComponent.phase shouldBe BossPhase.INTRO
+            left.getCenter(Vector2()) shouldBe leftStart
+            right.getCenter(Vector2()) shouldBe rightStart
+
+            boss.bossComponent.phase = BossPhase.FIGHT
+            rig.tick()
             boss.motionMode shouldBe MotionMode.HOVER
-            val slot = Vector2()
-            hands().forEach {
-                val center = it.getComponent(BodyComponent::class)!!.body.getCenter(Vector2())
-                it.slotTarget(slot)
-                center.dst(slot) shouldBe (0f plusOrMinus 0.25f * T)
-            }
-            hand(HandSide.LEFT).getComponent(BodyComponent::class)!!.body.getCenter(Vector2()).x shouldBe (322f * T plusOrMinus 0.25f * T)
+            (left.getCenter(Vector2()).x > leftStart.x) shouldBe true
+            (right.getCenter(Vector2()).x < rightStart.x) shouldBe true
         }
     }
 

@@ -396,8 +396,23 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
         allHands.add(hand)
     }
 
-    internal fun slotOf(origin: Vector2, side: HandSide, out: Vector2) =
-        motion.slot(origin, side, tuning.hoverAmplitudeScale, out)
+    internal fun slotOf(origin: Vector2, side: HandSide, out: Vector2): Vector2 {
+        if (bossComponent.phase != BossPhase.FIGHT) {
+            return BigAssMaverickRobotMotion.orbitSlot(
+                origin = origin,
+                side = side,
+                traveledDegrees = 0f,
+                out = out
+            )
+        }
+
+        return motion.slot(
+            origin = origin,
+            side = side,
+            amplitudeScale = tuning.hoverAmplitudeScale,
+            out = out
+        )
+    }
 
     internal fun flashAt(point: Vector2) {
         val flash = MegaEntityFactory.fetch(BigAssMaverickRobotOrb::class)!!
