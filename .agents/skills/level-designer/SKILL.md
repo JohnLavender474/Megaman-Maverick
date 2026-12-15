@@ -280,7 +280,7 @@ based on the user's input for level name.
 with more rooms in later sessions.
 
 **Level-design philosophy:**
-Ask the user whether to apply philosophy rules on a room-by-room basis or if Claude should
+Ask the user whether to apply philosophy rules on a room-by-room basis or if the agent should
 generate rooms of various philosophies at will (with minimal guidance from the user). A room
 can have one or more philosophies applied, or none - none meaning either no edits made to the
 room or no content in the room besides the entrance(s)/exit(s) and borders of the room.
