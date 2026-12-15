@@ -658,6 +658,9 @@ class SandTornadoTest : DescribeSpec({
     describe("other bodies") {
 
         it("are not carried by the storm inside an active column, and are not lifted") {
+            camera.viewportWidth = 20f * PPM
+            camera.viewportHeight = 14f * PPM
+            camera.position.set(10f * PPM, 7f * PPM, 0f)
             spawnZone(offset = GUST_START + 0.3f)
             spawnTornado(ConstKeys.GUST)
             frame()
