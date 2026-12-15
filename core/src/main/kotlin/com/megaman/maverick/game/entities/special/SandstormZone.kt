@@ -68,6 +68,7 @@ import com.megaman.maverick.game.world.push.setPushKind
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.max
 import kotlin.math.min
 
 /**
@@ -105,6 +106,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         private const val HIT_SHAKE_X = 2f * StormRoomMap.GAME_PX_PER_NES_PX / ConstVals.PPM
         private const val HIT_SHAKE_Y = 1f * StormRoomMap.GAME_PX_PER_NES_PX / ConstVals.PPM
         private const val MAX_DUST_CAPPED_ACTORS = 16
+        private const val PUSH_VIEW_BUFFER = 2f * ConstVals.PPM
         private const val PLAYER_DUST_INNER = 14f
         private const val PLAYER_DUST_OUTER = 30f
         private const val PLAYER_DUST_CAP = 0.25f
@@ -262,6 +264,8 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
 
     private val bodyBounds = GameRectangle()
     private val bodyCenter = Vector2()
+    private val pushView = GameRectangle()
+    private val pushRegion = GameRectangle()
 
     private val onPhaseChange: (StormPhase) -> Unit = { phase ->
         if (phase == StormPhase.TELEGRAPH) cycle.setGust(gustOfCurrentRoom())
@@ -594,7 +598,11 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
             pushAlteration
         }
         body.addFixture(pushFixture)
-        return BodyComponentCreator.create(this, body, doUpdate = { true })
+        return BodyComponentCreator.create(
+            entity = this,
+            body = body,
+            doUpdate = { updatePushRegion() }
+        )
     }
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
@@ -626,6 +634,27 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         diagnostics?.endEntry()
         diagnostics?.endEntry()
     })
+
+    /**
+     * The body and its push fixture are in the world container only while the storm pushes, and only over the camera
+     * view plus a buffer. A body that covers the whole zone adds one grid cell per 32 px square to the container in each
+     * physics cycle, which costs several ms per frame in a zone of thousands of cells. [pushVelocityXAt] tests the zone
+     * bounds itself, so the clip changes no push. This is the body's `doUpdate`, which the world system asks at the
+     * start of its frame, so that the body has the phase and the view that its first cycle needs.
+     */
+    private fun updatePushRegion(): Boolean {
+        if (!stormOn || cycle.phase == StormPhase.CALM) return false
+        services.gameCamera.toGameRectangle(pushView)
+        val left = max(bounds.getX(), pushView.getX() - PUSH_VIEW_BUFFER)
+        val bottom = max(bounds.getY(), pushView.getY() - PUSH_VIEW_BUFFER)
+        val right = min(bounds.getMaxX(), pushView.getMaxX() + PUSH_VIEW_BUFFER)
+        val top = min(bounds.getMaxY(), pushView.getMaxY() + PUSH_VIEW_BUFFER)
+        if (right <= left || top <= bottom) return false
+        pushRegion.set(left, bottom, right - left, top - bottom)
+        body.set(pushRegion)
+        (pushFixture.rawShape as GameRectangle).set(pushRegion)
+        return true
+    }
 
     private fun updateCalmDust(delta: Float) {
         if (!inStormArea) {

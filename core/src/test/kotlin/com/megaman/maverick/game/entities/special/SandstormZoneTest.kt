@@ -29,6 +29,7 @@ import com.maverick.game.engine.systems.GameSystem
 import com.maverick.game.engine.updatables.UpdatablesSystem
 import com.maverick.game.engine.world.WorldSystem
 import com.maverick.game.engine.world.body.Body
+import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.contacts.ContactRuleDispatcher
 import com.maverick.game.engine.world.container.SimpleGridWorldContainer
@@ -167,6 +168,9 @@ class SandstormZoneTest : DescribeSpec({
             add(UpdatablesSystem())
         })
         camera = OrthographicCamera()
+        camera.viewportWidth = 20f * PPM
+        camera.viewportHeight = 14f * PPM
+        camera.position.set(10f * PPM, 7f * PPM, 0f)
         services = testServices(
             engine = engine, players = players, gravity = gravity, gameCamera = CameraView(camera)
         )
@@ -280,6 +284,57 @@ class SandstormZoneTest : DescribeSpec({
         it("throws at spawn for a calm shorter than the dust tail, and spawns with a calm as long as it") {
             shouldThrowAtSpawn(zoneProps(0f, STORM_TEST_ROOM, arrayOf(ConstKeys.CALM to 1.2f)))
             zone(offset = 0f, ConstKeys.CALM to StormLookTime.TAIL_DURATION).phase shouldBe StormPhase.CALM
+        }
+    }
+
+    describe("the push body") {
+
+        fun SandstormZone.pushBodyInWorld() = getComponent(BodyComponent::class)!!.doUpdate()
+
+        it("is in the world in a telegraph and a gust, and out of it in the calm and while asleep") {
+            sleepingZone(offset = GUST_START + 0.3f).pushBodyInWorld() shouldBe false
+            engine.reset()
+            zone(offset = 0f).pushBodyInWorld() shouldBe false
+            engine.reset()
+            zone(offset = CALM + 0.1f).pushBodyInWorld() shouldBe true
+            engine.reset()
+            zone(offset = GUST_START + 0.3f).pushBodyInWorld() shouldBe true
+        }
+
+        it("covers the camera view and a 2-tile buffer, not the whole zone") {
+            camera.viewportWidth = 6f * PPM
+            camera.viewportHeight = 4f * PPM
+            camera.position.set(10f * PPM, 7f * PPM, 0f)
+            val zone = zone(offset = GUST_START + 0.3f)
+
+            zone.pushBodyInWorld() shouldBe true
+
+            val bounds = zone.body.getBounds(GameRectangle())
+            bounds.getX() shouldBe (5f * PPM plusOrMinus 0.01f)
+            bounds.getMaxX() shouldBe (15f * PPM plusOrMinus 0.01f)
+            bounds.getY() shouldBe (3f * PPM plusOrMinus 0.01f)
+            bounds.getMaxY() shouldBe (11f * PPM plusOrMinus 0.01f)
+        }
+
+        it("stays inside the zone when the view reaches past it") {
+            camera.viewportWidth = 40f * PPM
+            camera.viewportHeight = 30f * PPM
+            camera.position.set(10f * PPM, 7f * PPM, 0f)
+            val zone = zone(offset = GUST_START + 0.3f)
+
+            zone.pushBodyInWorld() shouldBe true
+
+            val bounds = zone.body.getBounds(GameRectangle())
+            bounds.getX() shouldBe (0f plusOrMinus 0.01f)
+            bounds.getMaxX() shouldBe (20f * PPM plusOrMinus 0.01f)
+            bounds.getY() shouldBe (0f plusOrMinus 0.01f)
+            bounds.getMaxY() shouldBe (14f * PPM plusOrMinus 0.01f)
+        }
+
+        it("is out of the world while the view and its buffer do not reach the zone") {
+            camera.position.set(100f * PPM, 7f * PPM, 0f)
+
+            zone(offset = GUST_START + 0.3f).pushBodyInWorld() shouldBe false
         }
     }
 
