@@ -2,6 +2,7 @@ package com.megaman.maverick.game.entities.bosses
 
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
@@ -12,7 +13,9 @@ import com.maverick.game.engine.audio.AudioComponent
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.UtilMethods
 import com.maverick.game.engine.common.enums.Position
+import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.getTextureAtlas
+import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.extensions.orderedMapOf
 import com.maverick.game.engine.common.objects.Properties
@@ -49,6 +52,7 @@ import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.ArenaPerimeter
+import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.ArenaSide
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.BigAssMaverickRobotMotion
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.BigAssMaverickRobotTuning
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.HandChoreography
@@ -110,7 +114,13 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
 
         const val FALL_SPEED = 13.5f
         const val FEET_OVER_BOTTOM = 0.5f
-        const val SLAM_SHAKE_DUR = 0.3f
+        private const val SLAM_IMPACT = "SlamImpact"
+        private const val SLAM_IMPACT_DUR = 0.4f
+        private const val SLAM_IMPACT_HALF_WIDTH = 48
+        private const val NES_PIXEL = 2f
+        private const val SLAM_SHAKE_DUR = 0.3f
+        private val SLAM_IMPACT_HOLDS = gdxArrayOf(0.04f, 0.04f, 0.04f, 0.04f, 0.06f, 0.06f, 0.06f, 0.06f)
+        private var slamImpactRegion: TextureRegion? = null
         const val SECOND_WAVE_DELAY = 0.5f
         const val IMPACT_DUR = 0.3f
         const val DEFEAT_BOUNCE = 6f
@@ -179,6 +189,9 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
     private var chainPopped = 0
 
     private val shockWaves = ShockWaveRow()
+    private val spawnShockWavePillar = ::spawnPillar
+    private val slamImpactTimer = Timer(SLAM_IMPACT_DUR).setToEnd()
+    private lateinit var slamImpactAnimation: Animation
 
     private val blinkDelay = Timer(BLINK_DELAY)
     private var blink = false
@@ -189,6 +202,19 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
             val atlas = services.assets.getTextureAtlas(TextureAsset.BOSSES_3.source)
             animDefs.keys().forEach { regions.put(it, atlas.findRegion("$TAG/$it")) }
         }
+        if (slamImpactRegion == null) {
+            slamImpactRegion = services.assets.getTextureRegion(
+                atlas = TextureAsset.EXPLOSIONS_1.source,
+                region = "${BigAssMaverickRobotOrbExplosion.TAG}/$SLAM_IMPACT"
+            )
+        }
+        slamImpactAnimation = Animation(
+            region = slamImpactRegion!!,
+            rows = 1,
+            columns = SLAM_IMPACT_HOLDS.size,
+            durations = SLAM_IMPACT_HOLDS,
+            loop = false
+        )
         super.init()
         addComponent(AudioComponent())
         addComponent(defineBodyComponent())
@@ -217,6 +243,7 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
         attackDirection.setZero()
         partnerOffset.setZero()
         secondWaveSpawned = false
+        slamImpactTimer.setToEnd()
         bounced = false
         motionKind = MotionKind.STILL
 
@@ -349,7 +376,7 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
 
             HandState.REST -> {
                 secondWaveSpawned = false
-                startShockWaves()
+                startShockWaves(surfaceImpact = true)
             }
 
             HandState.DEFEATED -> {
@@ -373,25 +400,35 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
         motionSpeed = speed
     }
 
-    private fun startShockWaves() {
+    private fun startShockWaves(surfaceImpact: Boolean) {
         val offset = ArenaPerimeter.offsetOf(owner!!.arena, slamPlan.hit, slamPlan.surface)
         shockWaves.start(offset, -1f, attackTuning.waveLife)
         shockWaves.start(offset, 1f, attackTuning.waveLife)
         requestToPlaySound(SoundAsset.POUND_SOUND, loop = false)
+        if (surfaceImpact) {
+            slamImpactTimer.reset()
+            requestToPlaySound(SoundAsset.REACTOR_SLAM_SOUND, loop = false)
+        }
+        val wallImpact = surfaceImpact && slamPlan.surface != ArenaSide.FLOOR
+        val shakeY = when {
+            wallImpact -> 0.002f
+            surfaceImpact -> 0.007f
+            else -> 0.005f
+        }
         services.events.submitEvent(
             Event(
                 EventType.SHAKE_CAM, props(
                     ConstKeys.DURATION pairTo SLAM_SHAKE_DUR,
-                    ConstKeys.INTERVAL pairTo 0.1f,
-                    ConstKeys.X pairTo 0f,
-                    ConstKeys.Y pairTo 0.005f * ConstVals.PPM
+                    ConstKeys.INTERVAL pairTo (if (surfaceImpact) 0.05f else 0.1f),
+                    ConstKeys.X pairTo (if (wallImpact) 0.007f * ConstVals.PPM else 0f),
+                    ConstKeys.Y pairTo (shakeY * ConstVals.PPM)
                 )
             )
         )
         GameLogger.debug(TAG, "startShockWaves(): hit=${slamPlan.hit}, surface=${slamPlan.surface}")
     }
 
-    private fun spawnPillar(offset: Float) {
+    private fun spawnPillar(offset: Float, decreasing: Boolean) {
         val point = GameObjectPools.fetch(Vector2::class)
         val side = ArenaPerimeter.pointAt(owner!!.arena, offset, point)
         requestToPlaySound(SoundAsset.SHOCK_WAVE_HIT_SOUND, loop = false)
@@ -400,7 +437,8 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
             props(
                 ConstKeys.OWNER pairTo this,
                 ConstKeys.POSITION pairTo point,
-                ConstKeys.DIRECTION pairTo side.outward
+                ConstKeys.DIRECTION pairTo side.outward,
+                ConstKeys.FLIP pairTo decreasing
             )
         )
     }
@@ -488,7 +526,7 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
                 moveTo(MotionKind.STILL, body.getCenter())
                 if (!secondWaveSpawned && attackTuning.shockWavePairs >= 2 && stateTime >= SECOND_WAVE_DELAY) {
                     secondWaveSpawned = true
-                    startShockWaves()
+                    startShockWaves(surfaceImpact = false)
                 }
                 if (stateTime >= attackTuning.restDur) goTo(HandState.RETURN)
             }
@@ -541,10 +579,18 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
             armOrbs[i].body.setCenter(center)
         }
 
+        slamImpactTimer.update(delta)
         updateState(delta)
 
         val arena = owner?.arena
-        if (arena != null) shockWaves.update(delta, 0f, ArenaPerimeter.length(arena)) { spawnPillar(it) }
+        if (arena != null) {
+            shockWaves.update(
+                delta = delta,
+                minX = 0f,
+                maxX = ArenaPerimeter.length(arena),
+                spawn = spawnShockWavePillar
+            )
+        }
     })
 
     private fun applyMotion(step: Float) {
@@ -651,12 +697,59 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
                 sprite.translateX(HandChoreography.shake(stateTime))
             sprite.hidden = state == HandState.DEFEATED && blink
         }
+        .sprite(
+            key = SLAM_IMPACT,
+            sprite = GameSprite(
+                priority = DrawingPriority(DrawingSection.PLAYGROUND, 1),
+                hidden = true
+            )
+        )
+        .preProcess { _, sprite -> placeSlamImpact(sprite) }
         .build()
         .also { component ->
             component.drawOffsetBody = {
                 if (state == HandState.FOLLOW) owner!!.body else null
             }
         }
+
+    private fun placeSlamImpact(sprite: GameSprite) {
+        sprite.hidden = slamImpactTimer.isFinished()
+        if (sprite.hidden) return
+
+        val arena = owner!!.arena
+        val x = MathUtils.round(slamPlan.hit.x / NES_PIXEL) * NES_PIXEL
+        val y = MathUtils.round(slamPlan.hit.y / NES_PIXEL) * NES_PIXEL
+        val leftSpace: Float
+        val rightSpace: Float
+        when (slamPlan.surface) {
+            ArenaSide.FLOOR -> {
+                leftSpace = x - arena.getX()
+                rightSpace = arena.getMaxX() - x
+            }
+
+            ArenaSide.LEFT_WALL -> {
+                leftSpace = arena.getMaxY() - y
+                rightSpace = y - arena.getY()
+            }
+
+            ArenaSide.RIGHT_WALL -> {
+                leftSpace = y - arena.getY()
+                rightSpace = arena.getMaxY() - y
+            }
+        }
+        val left = (leftSpace / NES_PIXEL).toInt().coerceIn(0, SLAM_IMPACT_HALF_WIDTH)
+        val right = (rightSpace / NES_PIXEL).toInt().coerceIn(0, SLAM_IMPACT_HALF_WIDTH)
+        val width = left + right
+
+        slamImpactAnimation.setCurrentTime(slamImpactTimer.time)
+        val frame = slamImpactAnimation.getCurrentRegion()
+        sprite.setRegion(frame, SLAM_IMPACT_HALF_WIDTH - left, 0, width, frame.regionHeight)
+        sprite.setSize(width * NES_PIXEL, frame.regionHeight * NES_PIXEL)
+        val originX = left * NES_PIXEL
+        sprite.setOrigin(originX, 0f)
+        sprite.setPosition(x - originX, y)
+        sprite.rotation = slamPlan.surface.outward.rotation
+    }
 
     private fun defineAnimationsComponent() = AnimationsComponentBuilder(this)
         .key(TAG)

@@ -174,11 +174,11 @@ class BigAssMaverickRobotPartsTest : DescribeSpec({
             val spawns = Array<Float>()
             row.start(325f * PPM, 1f, life = 10f)
             row.start(325f * PPM, -1f, life = 10f)
-            row.update(0.01f, 319f * PPM, 331f * PPM) { spawns.add(it / PPM) }
+            row.update(0.01f, 319f * PPM, 331f * PPM) { offset, _ -> spawns.add(offset / PPM) }
             spawns.toList() shouldBe listOf(326f, 324f)
             var time = 0.01f
             while (time < 1f) {
-                row.update(0.01f, 319f * PPM, 331f * PPM) { spawns.add(it / PPM) }
+                row.update(0.01f, 319f * PPM, 331f * PPM) { offset, _ -> spawns.add(offset / PPM) }
                 time += 0.01f
             }
             spawns.toList().sorted() shouldBe listOf(319f, 320f, 321f, 322f, 323f, 324f, 326f, 327f, 328f, 329f, 330f, 331f)
@@ -188,7 +188,7 @@ class BigAssMaverickRobotPartsTest : DescribeSpec({
             val row = ShockWaveRow()
             var count = 0
             row.start(320f * PPM, 1f, life = 10f)
-            repeat(20) { row.update(0.01f, 0f, 1000f * PPM) { count++ } }
+            repeat(20) { row.update(0.01f, 0f, 1000f * PPM) { _, _ -> count++ } }
             count shouldBe 3
         }
 
@@ -206,7 +206,7 @@ class BigAssMaverickRobotPartsTest : DescribeSpec({
                 row.start(500f * PPM, 1f, tuning.waveLife)
                 repeat(200) {
                     time += delta
-                    row.update(delta, 0f, 1000f * PPM) { times.add(time) }
+                    row.update(delta, 0f, 1000f * PPM) { _, _ -> times.add(time) }
                 }
                 withClue("wave life ${tuning.waveLife}: pillar times ${times.toList()}") {
                     times.size shouldBe pillars
@@ -219,7 +219,7 @@ class BigAssMaverickRobotPartsTest : DescribeSpec({
             val row = ShockWaveRow()
             var count = 0
             row.start(320f * PPM, 1f, life = 10f)
-            repeat(300) { row.update(0.01f, 0f, 324f * PPM) { count++ } }
+            repeat(300) { row.update(0.01f, 0f, 324f * PPM) { _, _ -> count++ } }
             count shouldBe 4
         }
     }

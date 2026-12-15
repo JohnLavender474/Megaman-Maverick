@@ -322,6 +322,9 @@ comprehensive listing of the credits for the artwork used in this game.
 - Desert Man and Rodent Man block fragments
   - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
   - Inspired by the earlier block piece sprites of this game
+- Intro boss slam impact and shock waves
+  - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+  - Inspired by the original electric shock waves of this game
 - Intro boss ceiling debris
   - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
   - Inspired by [Ansimuz](https://ansimuz.itch.io/mega-bot): the intro stage arena
