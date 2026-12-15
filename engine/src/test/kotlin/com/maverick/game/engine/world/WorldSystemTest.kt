@@ -295,6 +295,188 @@ class WorldSystemTest : DescribeSpec({
         }
     }
 
+    describe("collision off") {
+
+        class CollisionRig(
+            beginContactAction: (IFixture, IFixture) -> Unit = { _, _ -> }
+        ) {
+            val collisions = ArrayList<Pair<IBody, IBody>>()
+            val begins = ArrayList<Pair<IBody, IBody>>()
+            private val container = SimpleGridWorldContainer(ppm = 1)
+            val system = WorldSystem(
+                ppm = 1,
+                fixedStep = fixedStep,
+                worldContainerSupplier = { container },
+                contactListener = object : IContactListener {
+                    override fun beginContact(fixture1: IFixture, fixture2: IFixture, delta: Float) {
+                        begins.add((fixture1 as Fixture).body to (fixture2 as Fixture).body)
+                        beginContactAction(fixture1, fixture2)
+                    }
+
+                    override fun continueContact(fixture1: IFixture, fixture2: IFixture, delta: Float) = Unit
+
+                    override fun endContact(fixture1: IFixture, fixture2: IFixture, delta: Float) = Unit
+                },
+                collisionHandler = object : ICollisionHandler {
+                    override fun handleCollision(body1: IBody, body2: IBody): Boolean {
+                        collisions.add(body1 to body2)
+                        return false
+                    }
+                },
+                contactFilter = object : IContactFilter {
+                    override fun shouldProceedFiltering(fixture: IFixture) = fixture.getType() == TestFixtureType.TYPE1
+
+                    override fun filter(fixture1: IFixture, fixture2: IFixture) = fixture1 !== fixture2
+                }
+            )
+
+            fun add(
+                type: BodyType,
+                fixtureType: IFixtureType,
+                collisionOn: Boolean = true
+            ): Body {
+                val body = Body(
+                    type = type,
+                    x = 0f,
+                    y = 0f,
+                    width = 1f,
+                    height = 1f
+                )
+                body.physics.collisionOn = collisionOn
+                body.addFixture(
+                    Fixture(
+                        body = body,
+                        type = fixtureType,
+                        rawShape = GameRectangle(
+                            x = 0f,
+                            y = 0f,
+                            width = 1f,
+                            height = 1f
+                        )
+                    )
+                )
+                system.add(MockGameEntity().apply { addComponent(BodyComponent(body)) })
+                return body
+            }
+        }
+
+        it("is not a candidate of the resolve query of another body") {
+            // given
+            val rig = CollisionRig()
+            rig.add(
+                type = BodyType.DYNAMIC,
+                fixtureType = TestFixtureType.TYPE2
+            )
+            rig.add(
+                type = BodyType.STATIC,
+                fixtureType = TestFixtureType.TYPE2,
+                collisionOn = false
+            )
+
+            // when
+            rig.system.update(fixedStep)
+
+            // then
+            rig.collisions shouldBe emptyList()
+        }
+
+        it("is a candidate of the resolve query of another body when it is on") {
+            // given
+            val rig = CollisionRig()
+            val mover = rig.add(
+                type = BodyType.DYNAMIC,
+                fixtureType = TestFixtureType.TYPE2
+            )
+            val block = rig.add(
+                type = BodyType.STATIC,
+                fixtureType = TestFixtureType.TYPE2
+            )
+
+            // when
+            rig.system.update(fixedStep)
+
+            // then
+            rig.collisions shouldBe listOf<Pair<IBody, IBody>>(mover to block)
+        }
+
+        it("runs no resolve query of its own") {
+            // given
+            val rig = CollisionRig()
+            rig.add(
+                type = BodyType.DYNAMIC,
+                fixtureType = TestFixtureType.TYPE2,
+                collisionOn = false
+            )
+            rig.add(
+                type = BodyType.STATIC,
+                fixtureType = TestFixtureType.TYPE2
+            )
+
+            // when
+            rig.system.update(fixedStep)
+
+            // then
+            rig.collisions shouldBe emptyList()
+        }
+
+        it("keeps the contacts of its fixtures, as the searching fixture and as a candidate") {
+            // given
+            val searchingOff = CollisionRig()
+            val searching = searchingOff.add(
+                type = BodyType.STATIC,
+                fixtureType = TestFixtureType.TYPE1,
+                collisionOn = false
+            )
+            val passive = searchingOff.add(
+                type = BodyType.STATIC,
+                fixtureType = TestFixtureType.TYPE2
+            )
+            val passiveOff = CollisionRig()
+            val searchingOn = passiveOff.add(
+                type = BodyType.STATIC,
+                fixtureType = TestFixtureType.TYPE1
+            )
+            val passiveOffBody = passiveOff.add(
+                type = BodyType.STATIC,
+                fixtureType = TestFixtureType.TYPE2,
+                collisionOn = false
+            )
+
+            // when
+            searchingOff.system.update(fixedStep)
+            passiveOff.system.update(fixedStep)
+
+            // then
+            searchingOff.begins shouldBe listOf<Pair<IBody, IBody>>(searching to passive)
+            passiveOff.begins shouldBe listOf<Pair<IBody, IBody>>(searchingOn to passiveOffBody)
+        }
+
+        it("joins the resolve queries in the cycle after a contact listener turns it on") {
+            // given
+            lateinit var block: Body
+            val rig = CollisionRig(beginContactAction = { _, _ -> block.physics.collisionOn = true })
+            val mover = rig.add(
+                type = BodyType.DYNAMIC,
+                fixtureType = TestFixtureType.TYPE1
+            )
+            block = rig.add(
+                type = BodyType.STATIC,
+                fixtureType = TestFixtureType.TYPE2,
+                collisionOn = false
+            )
+
+            // when
+            rig.system.update(fixedStep)
+            val firstCycle = ArrayList(rig.collisions)
+            rig.collisions.clear()
+            rig.system.update(fixedStep)
+
+            // then
+            firstCycle shouldBe emptyList()
+            rig.collisions shouldBe listOf<Pair<IBody, IBody>>(mover to block)
+        }
+    }
+
     describe("cell lines") {
 
         fun beginsOf(passiveShape: GameRectangle, searchingShape: GameRectangle): List<String> {
@@ -369,7 +551,10 @@ class WorldSystemTest : DescribeSpec({
             .filter { it.startsWith("# ") }
             .associate { it.removePrefix("# ").substringBefore(": ") to it.substringAfter(": ").toLong() }
 
-        fun countersOfFrames(frameTimes: List<Float>): String {
+        fun countersOfFrames(
+            frameTimes: List<Float>,
+            withLargeBodyCollisionOff: Boolean = false
+        ): String {
             val file = File.createTempFile("world-counters", ".txt")
             file.deleteOnExit()
             val diagnostics = RuntimeDiagnostics(file.absolutePath)
@@ -391,6 +576,16 @@ class WorldSystemTest : DescribeSpec({
                 val staticBody = Body(BodyType.STATIC, width = 2f, height = 2f)
                 staticBody.addFixture(Fixture(staticBody, TestFixtureType.TYPE, GameRectangle(0f, 0f, 2f, 2f)))
                 system.add(MockGameEntity().apply { addComponent(BodyComponent(staticBody)) })
+            }
+            if (withLargeBodyCollisionOff) {
+                val largeBody = Body(
+                    type = BodyType.STATIC,
+                    width = 8f,
+                    height = 8f
+                )
+                largeBody.physics.collisionOn = false
+                largeBody.addFixture(Fixture(largeBody, TestFixtureType.TYPE, GameRectangle(0f, 0f, 8f, 8f)))
+                system.add(MockGameEntity().apply { addComponent(BodyComponent(largeBody)) })
             }
             frameTimes.forEach { frameTime ->
                 diagnostics.beginFrame()
@@ -418,8 +613,20 @@ class WorldSystemTest : DescribeSpec({
                 WorldSystemCounters.NARROW_PHASE_TESTS,
                 WorldSystemCounters.CONTACTS,
                 WorldSystemCounters.SEARCH_ORDER_LOOKUPS,
-                WorldSystemCounters.PAIR_LOOKUPS_AND_RECORDS
+                WorldSystemCounters.PAIR_LOOKUPS_AND_RECORDS,
+                WorldSystemCounters.CYCLES,
+                WorldSystemCounters.BODIES_ADDED,
+                WorldSystemCounters.BODY_CELLS,
+                WorldSystemCounters.FIXTURES_ADDED,
+                WorldSystemCounters.FIXTURE_CELLS,
+                WorldSystemCounters.LARGE_INSERTS
             )
+            frame0[WorldSystemCounters.CYCLES] shouldBe 1L
+            frame0[WorldSystemCounters.BODIES_ADDED] shouldBe 2L
+            frame0[WorldSystemCounters.BODY_CELLS] shouldBe 18L
+            frame0[WorldSystemCounters.FIXTURES_ADDED] shouldBe 2L
+            frame0[WorldSystemCounters.FIXTURE_CELLS] shouldBe 18L
+            frame0[WorldSystemCounters.LARGE_INSERTS] shouldBe 0L
             frame0[WorldSystemCounters.QUERIES] shouldBe 2L
             frame0[WorldSystemCounters.CANDIDATES] shouldBe 4L
             frame0[WorldSystemCounters.FILTER_CALLS] shouldBe 3L
@@ -428,6 +635,22 @@ class WorldSystemTest : DescribeSpec({
             frame0[WorldSystemCounters.CONTACTS] shouldBe 1L
             frame0[WorldSystemCounters.SEARCH_ORDER_LOOKUPS] shouldBe 6L
             frame0[WorldSystemCounters.PAIR_LOOKUPS_AND_RECORDS] shouldBe 2L
+        }
+
+        it("counts the fixtures of a body with collision off, and not its body") {
+            // when
+            val text = countersOfFrames(
+                frameTimes = listOf(fixedStep),
+                withLargeBodyCollisionOff = true
+            )
+
+            // then
+            val frame0 = counterLines(text, 0)
+            frame0[WorldSystemCounters.BODIES_ADDED] shouldBe 2L
+            frame0[WorldSystemCounters.BODY_CELLS] shouldBe 18L
+            frame0[WorldSystemCounters.FIXTURES_ADDED] shouldBe 3L
+            frame0[WorldSystemCounters.FIXTURE_CELLS] shouldBe 99L
+            frame0[WorldSystemCounters.LARGE_INSERTS] shouldBe 1L
         }
 
         it("sums the counters of all cycles of a frame") {

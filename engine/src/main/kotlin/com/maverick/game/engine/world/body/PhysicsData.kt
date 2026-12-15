@@ -12,6 +12,12 @@ class PhysicsData(
     var frictionOnSelf: Vector2 = Vector2(1f, 1f),
     var defaultFrictionOnSelf: Vector2 = Vector2(1f, 1f),
     var gravityOn: Boolean = true,
+    /**
+     * WorldSystem reads this flag when it fills the container in each cycle, after preProcess and process. A body
+     * with it off is not in the container's body cells for that cycle, so no other body resolves against it, and it
+     * runs no resolve query of its own. Its active fixtures are in the container, so its contacts still run. A change
+     * made after the insert (by a contact listener, for example) reaches the other bodies in the next cycle.
+     */
     var collisionOn: Boolean = true,
     var applyFrictionX: Boolean = true,
     var applyFrictionY: Boolean = true,
