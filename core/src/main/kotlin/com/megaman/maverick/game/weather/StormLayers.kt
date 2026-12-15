@@ -52,11 +52,17 @@ class StormLayers : Disposable {
         return art
     }
 
+    /** Level loading runs on the render thread. The first upload creates each buffer's pixmap and texture. */
     fun warmUp() {
         if (warmedUp) return
-        warmedUp = true
         val start = System.nanoTime()
         StormFillWarmUp.run(StormLayerFill())
+        veil.upload()
+        shine.upload()
+        backStrips.upload()
+        front.upload()
+        frontStrips.upload()
+        warmedUp = true
         GameLogger.log(TAG, "warmUp(): ${(System.nanoTime() - start) / 1_000_000} ms")
     }
 

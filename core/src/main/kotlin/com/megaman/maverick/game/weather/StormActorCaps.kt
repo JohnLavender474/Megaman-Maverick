@@ -11,6 +11,12 @@ class StormActorCaps(val capacity: Int) {
 
     private val values = FloatArray(capacity * STRIDE)
 
+    internal fun matches(other: StormActorCaps): Boolean {
+        if (size != other.size) return false
+        for (i in 0 until size * STRIDE) if (values[i] != other.values[i]) return false
+        return true
+    }
+
     fun clear() {
         size = 0
     }

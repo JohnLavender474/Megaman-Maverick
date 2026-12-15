@@ -26,6 +26,8 @@ class StormLayerFill {
 
         const val EDGE = 28f
         const val RAMP = 80f
+        /** Both terms of each band are at most its amplitude. Allow a pixel beyond 30 * 2 * (0.25 + 0.15 + 0.10). */
+        private const val MAX_FINGERS = 31f
         private const val VEIL_IN_LEAD = 18f
         private const val VEIL_IN_BACK = 30f
         private const val VEIL_OUT_LEAD = 12f
@@ -68,6 +70,7 @@ class StormLayerFill {
         const val LIP_LIGHT = 0.42f
         const val LIP_MID = 0.05f
         const val ZONE_RAMP = 24f
+        private const val CACHED_ACTORS = 16
         const val ACTOR_Y_SCALE = 0.8f
         const val LIP_ENVELOPE_SCALE = 1.5f
 
@@ -169,9 +172,7 @@ class StormLayerFill {
 
     private val formulaX = FloatArray(WIDTH)
     private val formulaColumn = IntArray(WIDTH)
-    private val rowColumnLeft = IntArray(MAX_COLUMNS_PER_ROW)
-    private val rowColumnRight = IntArray(MAX_COLUMNS_PER_ROW)
-    private var rowColumnCount = 0
+    private val columnMask = BooleanArray(WIDTH)
     private val spanLow = IntArray(STRIP_COUNT)
     private val spanHigh = IntArray(STRIP_COUNT)
     private val baseLow = FloatArray(STRIP_COUNT)
@@ -195,7 +196,9 @@ class StormLayerFill {
     private val wobble = FloatArray(HEIGHT)
     private val crest = FloatArray(WIDTH * 4)
 
-    private val actorCap = FloatArray(WIDTH * HEIGHT)
+    private val actorCap = FloatArray(WIDTH * HEIGHT) { PEAK }
+    private val previousActors = StormActorCaps(CACHED_ACTORS)
+    private var actorMaskValid = true
 
     init {
         for (y in 0 until 4) for (x in 0 until WIDTH)
@@ -293,8 +296,8 @@ class StormLayerFill {
             setSpan(GUST_STRIP, dustFront, dustHigh)
             setSpan(GRIT_STRIP, dustFront, dustHigh)
         } else {
-            setSpan(GUST_STRIP, noEnd, noEnd)
-            setSpan(GRIT_STRIP, noEnd, noEnd)
+            setSpan(GUST_STRIP, noEnd, -noEnd)
+            setSpan(GRIT_STRIP, noEnd, -noEnd)
         }
     }
 
@@ -304,19 +307,17 @@ class StormLayerFill {
     }
 
     private fun prepareColumnRow(y: Int) {
-        rowColumnCount = 0
         val columns = columns!!
+        columnMask.fill(false)
+        var count = 0
         for (c in 0 until columns.size) {
-            if (y < columns.top(c) || y >= columns.bottom(c) || rowColumnCount == MAX_COLUMNS_PER_ROW) continue
-            rowColumnLeft[rowColumnCount] = columns.left(c)
-            rowColumnRight[rowColumnCount] = columns.right(c)
-            rowColumnCount++
+            if (y < columns.top(c) || y >= columns.bottom(c)) continue
+            val left = columns.left(c).coerceAtLeast(0)
+            val right = columns.right(c).coerceAtMost(WIDTH)
+            if (left < right) java.util.Arrays.fill(columnMask, left, right, true)
+            count++
+            if (count == MAX_COLUMNS_PER_ROW) break
         }
-    }
-
-    private fun inColumn(x: Int): Boolean {
-        for (c in 0 until rowColumnCount) if (x >= rowColumnLeft[c] && x < rowColumnRight[c]) return true
-        return false
     }
 
     private fun fillStripRow(y: Int, backStrips: IntArray, frontStrips: IntArray) {
@@ -342,7 +343,16 @@ class StormLayerFill {
         val gritLow = spanLow[GRIT_STRIP]
         val gritHigh = spanHigh[GRIT_STRIP]
 
-        for (x in 0 until WIDTH) {
+        val first = minOf(minOf(farLow, midLow, nearLow), dustLow, gritLow).coerceIn(0, WIDTH)
+        val end = maxOf(maxOf(farHigh, midHigh, nearHigh), dustHigh, gritHigh).coerceIn(0, WIDTH)
+        val left = if (mirrored) WIDTH - end else first
+        val right = if (mirrored) WIDTH - first else end
+        if (left > 0 || right < WIDTH || rowBase < 0) {
+            java.util.Arrays.fill(backStrips, row, row + WIDTH, CLEAR)
+            java.util.Arrays.fill(frontStrips, row, row + WIDTH, CLEAR)
+            if (rowBase < 0) return
+        }
+        for (x in left until right) {
             val i = row + x
             val mapIndex = mapIndex(rowBase, x)
             if (mapIndex < 0 || stripClip[mapIndex] != StormRoomMap.STRIPS_ON) {
@@ -359,7 +369,7 @@ class StormLayerFill {
             backStrips[i] = back
 
             var strip = CLEAR
-            if (!inColumn(x)) {
+            if (!columnMask[x]) {
                 if (fx >= gritLow && fx < gritHigh) strip = art.grit[gritRow + ((fx + gritOffset) and STRIP_MASK)]
                 val inDust = fx >= dustLow && fx < dustHigh
                 if (strip == CLEAR && inDust) strip = art.gust[stripRow + ((fx + gustOffset) and STRIP_MASK)]
@@ -394,6 +404,18 @@ class StormLayerFill {
         val edgeOutRow = edgeOut[y]
         val inverseDepthInRow = inverseDepthIn[y]
         val inverseDepthOutRow = inverseDepthOut[y]
+        val first = floor(veilFront - edgeInRow - MAX_FINGERS).toInt().coerceIn(0, WIDTH)
+        val end = if (tailOn) (veilTail + edgeOutRow + MAX_FINGERS + 1f).toInt().coerceIn(0, WIDTH) else WIDTH
+        val left = if (mirrored) WIDTH - end else first
+        val right = if (mirrored) WIDTH - first else end
+        if (left > 0 || right < WIDTH) {
+            java.util.Arrays.fill(veil, row, row + WIDTH, CLEAR)
+            if (inShineRows) {
+                val start = (y - SHINE_Y) * SHINE_WIDTH
+                java.util.Arrays.fill(shine, start, start + SHINE_WIDTH, CLEAR)
+            }
+        }
+        val opaqueRow = !inShineRows && veilFront + RAMP + VEIL_IN_BACK + MAX_FINGERS <= 0f && !tailOn
         val b1s = band1.rowSin[y]
         val b1c = band1.rowCos[y]
         val b2s = band2.rowSin[y]
@@ -401,7 +423,7 @@ class StormLayerFill {
         val b3s = band3.rowSin[y]
         val b3c = band3.rowCos[y]
 
-        for (x in 0 until WIDTH) {
+        for (x in left until right) {
             val i = row + x
             val fx = formulaX[x]
             val mapIndex = mapIndex(rowBase, x)
@@ -411,6 +433,12 @@ class StormLayerFill {
                 b1s * band1.columnCos[x] + b1c * band1.columnSin[x] +
                 b2s * band2.columnCos[x] + b2c * band2.columnSin[x] +
                 b3s * band3.columnCos[x] + b3c * band3.columnSin[x]
+            val tone = bayer4[y4 + ((x - 2) and 3)]
+            if (opaqueRow) {
+                val bright = clamp01(glowRow + 0.7f * (band - 0.5f))
+                veil[i] = if (kind == StormRoomMap.POCKET || 1f - bright > tone) DARK else MID
+                continue
+            }
             val fingers = 30f * (band - 0.5f)
             var density = clamp01((fx - veilFront + edgeInRow + fingers) * inverseDepthInRow)
             if (tailOn) density = min(density, clamp01((veilTail - fx + edgeOutRow + fingers) * inverseDepthOutRow))
@@ -426,7 +454,6 @@ class StormLayerFill {
             }
 
             val veilOn = density > bayer8[y8 + (x and 7)]
-            val tone = bayer4[y4 + ((x - 2) and 3)]
             if (!veilOn) veil[i] = CLEAR
             else {
                 val bright = clamp01(glowRow + 0.7f * (band - 0.5f))
@@ -470,16 +497,28 @@ class StormLayerFill {
         val c3s = cloud3.rowSin[y]
         val c3c = cloud3.rowCos[y]
 
+        java.util.Arrays.fill(front, row, row + WIDTH, CLEAR)
+        if (!inZoneRow || rowBase < 0) return
         for (x in 0 until WIDTH) {
             val i = row + x
-            val mapIndex = mapIndex(rowBase, x)
-            val zone = if (inZoneRow && mapIndex >= 0) zoneColumn[x] else 0f
-            if (zone <= 0f || inColumn(x)) {
-                front[i] = CLEAR
-                continue
-            }
+            val zone = zoneColumn[x]
+            if (zone <= 0f || columnMask[x]) continue
             val fx = formulaX[x]
+            val behindFront = fx - dustFront + edgeFrontRow
+            if (behindFront <= 0f) continue
+            var envelope = clamp01(behindFront * inverseDepthFrontRow)
+            if (tailOn) {
+                envelope = min(envelope, clamp01((veilTail - TAIL_LEAD - fx + edgeTail[y]) * inverseDepthTail[y]))
+                if (envelope <= 0f) continue
+            }
+            val mapIndex = mapIndex(rowBase, x)
+            if (mapIndex < 0) continue
             val kind = kinds[mapIndex]
+            val threshold = bayer8[y8 + (x and 7)]
+            if (actorCap[i] <= threshold || kind == StormRoomMap.BLOCK_EDGE ||
+                (kind == StormRoomMap.BLOCK && threshold >= BLOCK_CAP) ||
+                (kind == StormRoomMap.POCKET && lips[mapIndex] <= 0)
+            ) continue
 
             val cloud = clamp01(
                 0.5f + c1s * cloud1.columnCos[x] + c1c * cloud1.columnSin[x] +
@@ -491,11 +530,7 @@ class StormLayerFill {
             if (p < 0f) p += 1f
             var surge = if (p < SURGE_EDGE) p * INV_SURGE_EDGE
             else clamp01(1f - (p - SURGE_EDGE) * INV_SURGE_TAIL)
-            val behindFront = fx - dustFront + edgeFrontRow
-            if (behindFront >= -FRONT_ENVELOPE) surge = max(surge, clamp01(1f - behindFront * INV_FRONT_BANK))
-            var envelope = clamp01(behindFront * inverseDepthFrontRow)
-            if (tailOn)
-                envelope = min(envelope, clamp01((veilTail - TAIL_LEAD - fx + edgeTail[y]) * inverseDepthTail[y]))
+            surge = max(surge, clamp01(1f - behindFront * INV_FRONT_BANK))
 
             var dust = min(envelope * (BASE * cloud + surge * (0.2f + 0.8f * cloud)) * low[y], PEAK)
             val factor = when (kind) {
@@ -514,17 +549,11 @@ class StormLayerFill {
                     clamp01(envelope * LIP_ENVELOPE_SCALE)
                 dust = max(dust, lipDust)
             }
-            if (kind == StormRoomMap.BLOCK_EDGE) dust = 0f
-            else if (kind == StormRoomMap.BLOCK) dust = min(dust, BLOCK_CAP)
             dust = min(dust, actorCap[i])
-
-            if (dust <= bayer8[y8 + (x and 7)]) {
-                front[i] = CLEAR
-                continue
-            }
+            if (dust <= threshold) continue
             val tone = bayer4[y4 + ((x - 2) and 3)]
             front[i] = when {
-                kind == StormRoomMap.BLOCK || kind == StormRoomMap.BLOCK_EDGE -> MID
+                kind == StormRoomMap.BLOCK -> MID
                 lipDust > LIP_LIGHT -> LIGHT
                 lipDust > LIP_MID -> MID
                 clamp01(2.4f * (cloud - 0.66f)) > crest[crestRow + x] -> LIGHT
@@ -648,6 +677,9 @@ class StormLayerFill {
     }
 
     private fun prepareActorCaps(actors: StormActorCaps) {
+        if (actorMaskValid && previousActors.matches(actors)) return
+        actorMaskValid = actors.size <= previousActors.capacity
+        previousActors.clear()
         actorCap.fill(PEAK)
         for (a in 0 until actors.size) {
             val ax = actors.x(a)
@@ -655,6 +687,13 @@ class StormLayerFill {
             val inner = actors.innerRadius(a)
             val outer = actors.outerRadius(a)
             val cap = actors.cap(a)
+            if (actorMaskValid) previousActors.add(
+                x = ax,
+                y = ay,
+                innerRadius = inner,
+                outerRadius = outer,
+                cap = cap
+            )
             val reachY = outer / ACTOR_Y_SCALE
             val x0 = max(floor(ax - outer).toInt(), 0)
             val x1 = min(floor(ax + outer).toInt() + 1, WIDTH)

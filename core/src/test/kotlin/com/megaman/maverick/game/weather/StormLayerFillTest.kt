@@ -166,6 +166,28 @@ class StormLayerFillTest : DescribeSpec({
             }
         }
 
+        it("uses the capped density for the shade of surviving dust in the actor's outer ring") {
+            val actors = StormActorCaps(1)
+            actors.add(
+                x = 60f,
+                y = 190f,
+                innerRadius = 14f,
+                outerRadius = 30f,
+                cap = 0.25f
+            )
+            fill.fill(
+                time = gust(0.18f),
+                map = roomMap(),
+                viewLeft = VIEW_LEFT,
+                viewTop = VIEW_TOP,
+                actors = actors,
+                columns = noColumns,
+                art = blankArt,
+                pixels = pixels
+            )
+            front[158 * W + 69] shouldBe StormLayerFill.MID
+        }
+
         fun countThroughGust(map: StormRoomMap, kind: Byte, label: String): Pair<Int, Int> {
             var checked = 0
             var dustInOpen = 0
@@ -383,6 +405,77 @@ class StormLayerFillTest : DescribeSpec({
     }
 
     describe("the fill") {
+
+        it("drops an actor mask when the same list is cleared and refilled") {
+            val map = roomMap()
+            val actors = StormActorCaps(1)
+            fun draw() = fill.fill(
+                time = gust(1f),
+                map = map,
+                viewLeft = VIEW_LEFT,
+                viewTop = VIEW_TOP,
+                actors = actors,
+                columns = noColumns,
+                art = blankArt,
+                pixels = pixels
+            )
+            draw()
+            val uncovered = front.copyOf()
+            fun maskAt(x: Float) {
+                actors.clear()
+                actors.add(
+                    x = x,
+                    y = 150f,
+                    innerRadius = 30f,
+                    outerRadius = 40f,
+                    cap = 0f
+                )
+                draw()
+            }
+            maskAt(60f)
+            front.contentEquals(uncovered).shouldBeFalse()
+            maskAt(400f)
+            front.contentEquals(uncovered).shouldBeTrue()
+            maskAt(60f)
+            actors.clear()
+            draw()
+            front.contentEquals(uncovered).shouldBeTrue()
+        }
+
+        it("clears skipped spans in reused layers, leaving a hidden front untouched") {
+            val map = roomMap()
+            val time = StormLookTime()
+            fun draw() = fill.fill(
+                time = time,
+                map = map,
+                viewLeft = VIEW_LEFT,
+                viewTop = VIEW_TOP,
+                actors = noActors,
+                columns = noColumns,
+                art = allArt,
+                pixels = pixels
+            )
+            time.update(
+                phase = StormPhase.GUST,
+                timeInPhase = 1f,
+                telegraph = 1.5f,
+                gust = 2.5f
+            )
+            draw()
+            val previousFront = front.copyOf()
+            time.update(
+                phase = StormPhase.TELEGRAPH,
+                timeInPhase = 0.001f,
+                telegraph = 1.5f,
+                gust = 2.5f
+            )
+            draw()
+            veil.all { it == StormLayerFill.CLEAR }.shouldBeTrue()
+            pixels.shine.all { it == StormLayerFill.CLEAR }.shouldBeTrue()
+            backStrips.all { it == StormLayerFill.CLEAR }.shouldBeTrue()
+            frontStrips.indices.all { it % W >= W - 10 || frontStrips[it] == StormLayerFill.CLEAR }.shouldBeTrue()
+            front.contentEquals(previousFront).shouldBeTrue()
+        }
 
         it("makes no new objects") {
             val threads = ManagementFactory.getThreadMXBean() as com.sun.management.ThreadMXBean
