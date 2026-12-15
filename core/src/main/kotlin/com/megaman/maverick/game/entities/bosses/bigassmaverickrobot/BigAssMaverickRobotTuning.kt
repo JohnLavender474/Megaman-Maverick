@@ -34,7 +34,8 @@ import com.maverick.game.engine.common.extensions.gdxArrayOf
  * - More shock waves from each slam: set [shockWavePairs] to 2. A second pair then starts while the hand rests
  *   (higher values add nothing). [restDur] must be long enough for the second pair to start.
  * - Shock waves that travel further: raise [waveLife].
- * - A faster clap: raise [clapSpeed].
+ * - Track the player longer during clap alignment: raise [clapTrackingDur]. The hands stop tracking before the
+ *   lock flash. [lockDur] and [clapSpeed] control the remaining time to dodge.
  *
  * [schedule] is the order of the hand motions: ORBIT is the circle, HOVER is the idle drift. The list repeats, and
  * the fight starts with the first entry of the phase 1 row.
@@ -57,6 +58,7 @@ class BigAssMaverickRobotTuning(
     val shockWavePairs: Int,
     val waveLife: Float,
     val clapSpeed: Float,
+    val clapTrackingDur: Float,
     val orbAims: Array<OrbAim>,
     val orbGap: Float,
     val volleyDur: Float,
@@ -111,6 +113,8 @@ class BigAssMaverickRobotTuning(
         const val REST_DUR_HARD_PHASE_2 = 0.7f
         const val CLAP_SPEED = 12f
         const val CLAP_SPEED_HARD = 14f
+        private const val CLAP_TRACKING_DUR = 0.55f
+        private const val CLAP_TRACKING_DUR_HARD = 0.9f
         const val WAVE_LIFE = 0.5f
         const val WAVE_LIFE_PHASE_2 = 0.6f
         const val WAVE_LIFE_HARD = 0.6f
@@ -149,6 +153,7 @@ class BigAssMaverickRobotTuning(
             attackWait = ATTACK_WAIT, punchWeight = 2, slamWeight = 1, clapWeight = 0,
             windUpDur = WIND_UP_DUR, launchMinSpeed = LAUNCH_MIN_SPEED, launchMaxSpeed = LAUNCH_MAX_SPEED,
             lockDur = LOCK_DUR, restDur = REST_DUR, shockWavePairs = 1, waveLife = WAVE_LIFE, clapSpeed = CLAP_SPEED,
+            clapTrackingDur = CLAP_TRACKING_DUR,
             orbAims = gdxArrayOf(OrbAim.CURRENT, OrbAim.LEAD), orbGap = ORB_GAP, volleyDur = VOLLEY_DUR,
             volleyDelay = VOLLEY_DELAY, orbMinHold = ORB_MIN_HOLD, orbMaxHold = ORB_MAX_HOLD,
             orbMinSpeed = ORB_MIN_SPEED, orbMaxSpeed = ORB_MAX_SPEED, orbitSpeedScale = 1f, hoverTimeScale = 1f,
@@ -159,6 +164,7 @@ class BigAssMaverickRobotTuning(
             clapWeight = 2, windUpDur = WIND_UP_DUR_PHASE_2, launchMinSpeed = LAUNCH_MIN_SPEED,
             launchMaxSpeed = LAUNCH_MAX_SPEED, lockDur = LOCK_DUR_PHASE_2, restDur = REST_DUR_PHASE_2,
             shockWavePairs = 1, waveLife = WAVE_LIFE_PHASE_2, clapSpeed = CLAP_SPEED,
+            clapTrackingDur = CLAP_TRACKING_DUR,
             orbAims = gdxArrayOf(OrbAim.LEAD, OrbAim.CURRENT, OrbAim.NEAR), orbGap = ORB_GAP_PHASE_2,
             volleyDur = VOLLEY_DUR_PHASE_2, volleyDelay = VOLLEY_DELAY_PHASE_2, orbMinHold = ORB_HOLD_PHASE_2,
             orbMaxHold = ORB_HOLD_PHASE_2, orbMinSpeed = ORB_MIN_SPEED, orbMaxSpeed = ORB_MAX_SPEED,
@@ -171,6 +177,7 @@ class BigAssMaverickRobotTuning(
             windUpDur = WIND_UP_DUR_HARD, launchMinSpeed = LAUNCH_MIN_SPEED_HARD,
             launchMaxSpeed = LAUNCH_MAX_SPEED_HARD, lockDur = LOCK_DUR_HARD, restDur = REST_DUR_HARD,
             shockWavePairs = 1, waveLife = WAVE_LIFE_HARD, clapSpeed = CLAP_SPEED_HARD,
+            clapTrackingDur = CLAP_TRACKING_DUR_HARD,
             orbAims = gdxArrayOf(OrbAim.LEAD, OrbAim.CURRENT, OrbAim.NEAR), orbGap = ORB_GAP_HARD,
             volleyDur = VOLLEY_DUR_HARD, volleyDelay = VOLLEY_DELAY_HARD, orbMinHold = ORB_MIN_HOLD_HARD,
             orbMaxHold = ORB_MAX_HOLD_HARD, orbMinSpeed = ORB_MIN_SPEED_HARD, orbMaxSpeed = ORB_MAX_SPEED_HARD,
@@ -182,6 +189,7 @@ class BigAssMaverickRobotTuning(
             clapWeight = 2, windUpDur = WIND_UP_DUR_HARD_PHASE_2, launchMinSpeed = LAUNCH_MIN_SPEED_HARD,
             launchMaxSpeed = LAUNCH_MAX_SPEED_HARD, lockDur = LOCK_DUR_HARD_PHASE_2, restDur = REST_DUR_HARD_PHASE_2,
             shockWavePairs = 2, waveLife = WAVE_LIFE_HARD_PHASE_2, clapSpeed = CLAP_SPEED_HARD,
+            clapTrackingDur = CLAP_TRACKING_DUR_HARD,
             orbAims = gdxArrayOf(OrbAim.LEAD, OrbAim.CURRENT, OrbAim.NEAR, OrbAim.WIDE),
             orbGap = ORB_GAP_HARD_PHASE_2, volleyDur = VOLLEY_DUR_HARD_PHASE_2,
             volleyDelay = VOLLEY_DELAY_HARD_PHASE_2, orbMinHold = ORB_HOLD_HARD_PHASE_2,

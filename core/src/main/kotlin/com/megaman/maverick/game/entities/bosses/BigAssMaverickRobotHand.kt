@@ -55,6 +55,7 @@ import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.ArenaPerime
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.ArenaSide
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.BigAssMaverickRobotMotion
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.BigAssMaverickRobotTuning
+import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.ClapPlan
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.HandChoreography
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.HandSide
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.HandState
@@ -336,11 +337,16 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
         goTo(HandState.RISE)
     }
 
-    internal fun clap(start: Vector2, stop: Vector2, tuning: BigAssMaverickRobotTuning) {
+    internal fun clap(plan: ClapPlan, tuning: BigAssMaverickRobotTuning) {
         attackTuning = tuning
-        attackTarget.set(start)
-        clapStop.set(stop)
+        aimClap(plan)
         goTo(HandState.CLAP_ALIGN)
+    }
+
+    internal fun aimClap(plan: ClapPlan) {
+        val isLeftHand = side == HandSide.LEFT
+        attackTarget.set(if (isLeftHand) plan.leftStart else plan.rightStart)
+        clapStop.set(if (isLeftHand) plan.leftStop else plan.rightStop)
     }
 
     internal fun advanceClap() = goTo(

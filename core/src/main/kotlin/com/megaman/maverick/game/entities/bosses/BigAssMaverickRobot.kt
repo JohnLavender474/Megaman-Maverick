@@ -595,30 +595,44 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
     }
 
     private fun startClap(target: IPlayer) {
-        val fist = allHands.first().body
-        ClapAim.plan(
-            target.body.getCenter(),
-            arena,
-            fist.getWidth() / 2f,
-            fist.getHeight() / 2f - BigAssMaverickRobotHand.FEET_OVER_BOTTOM * ConstVals.PPM,
-            clapPlan
-        )
+        planClap(target)
         GameLogger.debug(TAG, "startClap(): meet=${clapPlan.meet}")
         allHands.forEach {
-            if (it.side == HandSide.LEFT) it.clap(clapPlan.leftStart, clapPlan.leftStop, attackTuning)
-            else it.clap(clapPlan.rightStart, clapPlan.rightStop, attackTuning)
+            it.clap(
+                plan = clapPlan,
+                tuning = attackTuning
+            )
         }
     }
 
+    private fun planClap(target: IPlayer) {
+        val fist = allHands.first().body
+        ClapAim.plan(
+            target = target.body.getCenter(),
+            arena = arena,
+            fistHalfWidth = fist.getWidth() / 2f,
+            floorReach = fist.getHeight() / 2f - BigAssMaverickRobotHand.FEET_OVER_BOTTOM * ConstVals.PPM,
+            out = clapPlan
+        )
+    }
+
     private fun conductClap() {
+        val first = allHands.first()
+        if (first.state == HandState.CLAP_ALIGN && first.stateTime < attackTuning.clapTrackingDur) {
+            val target = handTarget!!
+            if (players.isLive(target)) {
+                planClap(target)
+                allHands.forEach { it.aimClap(clapPlan) }
+            }
+        }
         if (!allHands.all { it.clapStepDone }) return
-        if (allHands.first().state == HandState.CLAP_IMPACT) {
+        if (first.state == HandState.CLAP_IMPACT) {
             clapsDone++
             if (clapsDone < CLAPS) startClap(handTarget!!) else allHands.forEach { it.returnToSlot() }
             return
         }
         allHands.forEach { it.advanceClap() }
-        if (allHands.first().state == HandState.CLAP_IMPACT) {
+        if (first.state == HandState.CLAP_IMPACT) {
             flashAt(GameObjectPools.fetch(Vector2::class).set(clapPlan.meet))
             shakeCamera(CLAP_SHAKE_DUR)
         }
