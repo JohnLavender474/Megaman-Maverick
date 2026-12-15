@@ -178,6 +178,20 @@ them.
   }
   ```
 
+- **Class-level properties go together at the top** (owner, 2026-12-15, PR #535). Declare all properties of a class
+  (`val`, `var`, and lambdas held in a field) in one group above its functions, after the companion object and the
+  `init` blocks. Do not put a new property next to the function that uses it.
+
+  ```kotlin
+  class WorldSystem(...) {
+      private val counters = WorldSystemCounters()
+      private val countBounds = GameRectangle()
+      private val countFixture: (IFixture) -> Unit = { ... }   // not below cellsOf(), next to its user
+
+      private fun cellsOf(bounds: GameRectangle): Int { ... }
+  }
+  ```
+
 - **A guard is its own statement.** Do not put a `?: return`, `?: continue` or `?: break` inside a loop header, a
   condition or a call argument. Put the null check on its own line before the code that uses the value. Then the
   jump target is easy to see, and a `return` in a lambda cannot end the outer function by mistake.

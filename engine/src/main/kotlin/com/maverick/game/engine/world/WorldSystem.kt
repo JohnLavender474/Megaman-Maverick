@@ -102,6 +102,16 @@ class WorldSystem(
     // Work counts of the broad and narrow phase, written to the diagnostics once per frame (see WorldSystemCounters).
     private val counters = WorldSystemCounters()
 
+    private val countBounds = GameRectangle()
+    private val countFixture: (IFixture) -> Unit = { fixture ->
+        if (fixture.isActive()) {
+            val cells = cellsOf(fixture.getShape().getBoundingRectangle(countBounds))
+            counters.fixturesAdded++
+            counters.fixtureCells += cells
+            if (cells >= LARGE_INSERT_CELLS) counters.largeInserts++
+        }
+    }
+
     private val contactPool = ContactPool()
 
     // The contacts of the last cycle and of this cycle. Both are ordered sets: the listener gets BEGIN and CONTINUE
@@ -358,16 +368,6 @@ class WorldSystem(
                 "fixtures to the container during a cycle"
         )
         return order
-    }
-
-    private val countBounds = GameRectangle()
-    private val countFixture: (IFixture) -> Unit = { fixture ->
-        if (fixture.isActive()) {
-            val cells = cellsOf(fixture.getShape().getBoundingRectangle(countBounds))
-            counters.fixturesAdded++
-            counters.fixtureCells += cells
-            if (cells >= LARGE_INSERT_CELLS) counters.largeInserts++
-        }
     }
 
     /**
