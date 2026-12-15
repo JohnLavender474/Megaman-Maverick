@@ -161,9 +161,18 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     private inner class StormLayerSprite(priority: DrawingPriority, private val layer: StormLayer) :
         GameSprite(priority, hidden = true) {
 
+        private val drawEntry = "storm.draw." + layer.name.lowercase()
+
         override fun draw(drawer: Batch) {
             if (layer == StormLayer.VEIL) refreshLayers()
             if (hidden) return
+            val diagnostics = services.diagnostics
+            diagnostics?.beginEntry(drawEntry)
+            drawLayer(drawer)
+            diagnostics?.endEntry()
+        }
+
+        private fun drawLayer(drawer: Batch) {
             if (layer == StormLayer.DEBRIS) {
                 debris.draw(drawer)
                 return
@@ -589,18 +598,33 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     }
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
+        val diagnostics = services.diagnostics
+        diagnostics?.beginEntry("storm.update")
         if (stormOn && !services.levelState.roomTransition) {
+            diagnostics?.beginEntry("storm.cycle")
             cycle.update(delta, onPhaseChange)
+            diagnostics?.endEntry()
+            diagnostics?.beginEntry("storm.sounds")
             updateSounds()
+            diagnostics?.endEntry()
+            diagnostics?.beginEntry("storm.debris.update")
             updateDebris(delta)
+            diagnostics?.endEntry()
         }
         if (fading) {
+            diagnostics?.beginEntry("storm.debris.update")
             updateDebris(delta)
+            diagnostics?.endEntry()
             fadeTime += delta
             if (fadeTime >= StormLookTime.TAIL_DURATION) goDormant()
         }
+        diagnostics?.beginEntry("storm.look")
         updateLook()
+        diagnostics?.endEntry()
+        diagnostics?.beginEntry("storm.calmDust.update")
         updateCalmDust(delta)
+        diagnostics?.endEntry()
+        diagnostics?.endEntry()
     })
 
     private fun updateCalmDust(delta: Float) {
@@ -683,17 +707,20 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         if (!fillDue) return
         fillDue = false
 
+        val diagnostics = services.diagnostics
+        diagnostics?.beginEntry("storm.refresh")
+        diagnostics?.beginEntry("storm.gather")
         services.gameCamera.toGameRectangle(fillView)
         val viewLeft = floor(fillView.getX() / StormRoomMap.GAME_PX_PER_NES_PX).toInt()
         val viewTop = floor(fillView.getMaxY() / StormRoomMap.GAME_PX_PER_NES_PX).toInt()
         gatherDustCappedActors(viewLeft, viewTop)
         gatherDustFreeColumns(viewLeft, viewTop)
+        diagnostics?.endEntry()
 
         // TODO: all zones share one set of buffers, so with 2 awake zones in view the last fill wins; a zone wakes only
         //  in its own rooms, and no 2 zones list the same room (item 078i, #480)
         val layers = services.stormLayers
         val fill = layers.fill
-        val diagnostics = services.diagnostics
         diagnostics?.beginEntry("storm.fill")
         fill.fill(
             lookTime, roomMap, viewLeft, viewTop, actorCaps, dustFreeColumns, layers.stripArt(services.assets),
@@ -703,12 +730,24 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
 
         diagnostics?.beginEntry("storm.upload")
         if (fill.veilVisible) {
+            diagnostics?.beginEntry("storm.upload.veil")
             layers.veil.upload()
+            diagnostics?.endEntry()
+            diagnostics?.beginEntry("storm.upload.backStrips")
             layers.backStrips.upload()
+            diagnostics?.endEntry()
+            diagnostics?.beginEntry("storm.upload.shine")
             layers.shine.upload()
+            diagnostics?.endEntry()
+            diagnostics?.beginEntry("storm.upload.frontStrips")
             layers.frontStrips.upload()
+            diagnostics?.endEntry()
         }
-        if (fill.frontVisible) layers.front.upload()
+        if (fill.frontVisible) {
+            diagnostics?.beginEntry("storm.upload.front")
+            layers.front.upload()
+            diagnostics?.endEntry()
+        }
         diagnostics?.endEntry()
 
         veilSprite.hidden = !fill.veilVisible
@@ -716,6 +755,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         shineSprite.hidden = !fill.veilVisible
         frontStripsSprite.hidden = !fill.veilVisible
         frontSprite.hidden = !fill.frontVisible
+        diagnostics?.endEntry()
     }
 
     private fun gatherDustCappedActors(viewLeft: Int, viewTop: Int) {
