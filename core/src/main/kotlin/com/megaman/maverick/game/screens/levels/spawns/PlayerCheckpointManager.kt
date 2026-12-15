@@ -35,17 +35,19 @@ class PlayerCheckpointManager(
     }
 
     fun startAt(spawn: RectangleMapObject) {
-        // TODO: every spawn whose name sorts before the start spawn counts as passed. This uses the
-        //  string order of the names ("10" sorts before "2"), not the checkpoint ranks planned in item
-        //  036, and it drops forked checkpoints that share a rank with the start spawn. Replace it with
-        //  the rank rule when item 036 changes how checkpoints activate.
+        // TODO: use checkpoint ranks for direct room starts when item 036 changes checkpoint activation.
+        val startOrder = launchOrder(spawn)
         val iter = spawns.iterator()
         while (iter.hasNext()) {
             val other = iter.next()
-            if (other == spawn || other.name < spawn.name) iter.remove()
+            if (other == spawn || launchOrder(other) < startOrder) iter.remove()
         }
         current = spawn
     }
+
+    /** Uses string order ("10" sorts before "2"). Maps can preserve the order when renaming checkpoints. */
+    private fun launchOrder(spawn: RectangleMapObject) =
+        spawn.properties.get(ConstKeys.CHECKPOINT_LAUNCH_ORDER, spawn.name, String::class.java)
 
     private fun popFirstSpawn(): RectangleMapObject {
         reusableArray.clear()

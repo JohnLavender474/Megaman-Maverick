@@ -44,6 +44,11 @@ class SandstormDecor(services: MegaServices) : MegaGameEntity(services), ISprite
     companion object {
         const val TAG = "SandstormDecor"
         private const val REGION_PREFIX = "Decor"
+        private const val WINDBREAK_FRAMES = 8
+        private const val CALM_FRAME_TIME = 0.18f
+        private const val WARNING_FRAME_TIME = 0.10f
+        private const val GUST_FRAME_TIME = 0.06f
+        private val WINDBREAKS = gdxArrayOf("windbreak_3x3", "windbreak_4x3", "windbreak_5x3", "windbreak_5x2")
         private const val SWAY_FRAMES = 3
         private const val SLOW_SWAY_FRAME_TIME = 0.3f
         private const val GUST_SWAY_FRAME_TIME = 0.2f
@@ -62,6 +67,8 @@ class SandstormDecor(services: MegaServices) : MegaGameEntity(services), ISprite
     private val bounds = GameRectangle()
     private val center = Vector2()
     private lateinit var frames: Array<TextureRegion>
+    private var isWindbreak = false
+    private var windbreakFrame = 0f
     private var zone: SandstormZone? = null
 
     override fun init(vararg params: Any) {
@@ -72,6 +79,11 @@ class SandstormDecor(services: MegaServices) : MegaGameEntity(services), ISprite
                 val name = SWAYING_DECOR[i]
                 val region = services.assets.getTextureRegion(atlas, "$REGION_PREFIX/$name")
                 regions.put(name, region.splitAndFlatten(1, SWAY_FRAMES, Array()))
+            }
+            for (i in 0 until WINDBREAKS.size) {
+                val name = WINDBREAKS[i]
+                val region = services.assets.getTextureRegion(TextureAsset.WINDBREAKS.source, "$REGION_PREFIX/$name")
+                regions.put(name, region.splitAndFlatten(rows = 3, columns = WINDBREAK_FRAMES, out = Array()))
             }
             for (i in 0 until STILL_DECOR.size) {
                 val name = STILL_DECOR[i]
@@ -96,9 +108,11 @@ class SandstormDecor(services: MegaServices) : MegaGameEntity(services), ISprite
         val name = spawnProps.get(ConstKeys.REGION, String::class)
         if (name == null || !regions.containsKey(name)) throw IllegalArgumentException(
             "$TAG (id=$mapObjectId) has ${ConstKeys.REGION}=$name. Set it to one of: " +
-                "${SWAYING_DECOR.joinToString()}, ${STILL_DECOR.joinToString()}."
+                "${SWAYING_DECOR.joinToString()}, ${STILL_DECOR.joinToString()}, ${WINDBREAKS.joinToString()}."
         )
         frames = regions[name]
+        isWindbreak = WINDBREAKS.contains(name, false)
+        windbreakFrame = 0f
 
         val spawnBounds = spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!
         val tile = ConstVals.PPM.toFloat()
@@ -156,10 +170,30 @@ class SandstormDecor(services: MegaServices) : MegaGameEntity(services), ISprite
         }
     }
 
+    private fun flapFrame(delta: Float): Int {
+        val storm = zone?.takeIf { it.existenceState.liveNow && it.contains(center) }
+        val row = when {
+            storm == null -> 0
+            storm.phase == StormPhase.GUST -> 2
+            storm.phase == StormPhase.TELEGRAPH || storm.inGustTail -> 1
+            else -> 0
+        }
+        val frameTime = when (row) {
+            2 -> GUST_FRAME_TIME
+            1 -> WARNING_FRAME_TIME
+            else -> CALM_FRAME_TIME
+        }
+        val step = (delta / frameTime) % WINDBREAK_FRAMES
+        val advance = if (storm != null && storm.windVelocityX > 0f) -step else step
+        windbreakFrame = (windbreakFrame + advance + WINDBREAK_FRAMES) % WINDBREAK_FRAMES
+        return row * WINDBREAK_FRAMES + windbreakFrame.toInt()
+    }
+
     private fun defineSpritesComponent() = SpritesComponentBuilder()
         .sprite(GameSprite(PRIORITY.copy()))
-        .preProcess { _, sprite ->
-            sprite.setRegion(frames[swayFrame()])
+        .preProcess { delta, sprite ->
+            val frame = if (isWindbreak) flapFrame(delta) else swayFrame()
+            sprite.setRegion(frames[frame])
         }
         .build()
 

@@ -1,0 +1,117 @@
+Pumpworks.png
+size: 3556, 408
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+Decor/beam
+  rotate: false
+  xy: 1, 317
+  size: 548, 86
+  orig: 548, 86
+  offset: 0, 0
+  index: -1
+Decor/cup0
+  rotate: false
+  xy: 2081, 1
+  size: 638, 72
+  orig: 638, 72
+  offset: 0, 0
+  index: -1
+Decor/cup1
+  rotate: false
+  xy: 2721, 1
+  size: 638, 72
+  orig: 638, 72
+  offset: 0, 0
+  index: -1
+Decor/cup2
+  rotate: false
+  xy: 1, 75
+  size: 638, 72
+  orig: 638, 72
+  offset: 0, 0
+  index: -1
+Decor/daisy0
+  rotate: false
+  xy: 641, 75
+  size: 638, 72
+  orig: 638, 72
+  offset: 0, 0
+  index: -1
+Decor/daisy1
+  rotate: false
+  xy: 1281, 75
+  size: 638, 72
+  orig: 638, 72
+  offset: 0, 0
+  index: -1
+Decor/daisy2
+  rotate: false
+  xy: 1921, 75
+  size: 638, 72
+  orig: 638, 72
+  offset: 0, 0
+  index: -1
+Decor/lamp
+  rotate: false
+  xy: 11, 1
+  size: 20, 10
+  orig: 20, 10
+  offset: 0, 0
+  index: -1
+Decor/mirror
+  rotate: false
+  xy: 33, 1
+  size: 1276, 54
+  orig: 1276, 54
+  offset: 0, 0
+  index: -1
+Decor/spray0
+  rotate: false
+  xy: 1, 149
+  size: 1776, 82
+  orig: 1776, 82
+  offset: 0, 0
+  index: -1
+Decor/spray1
+  rotate: false
+  xy: 1779, 149
+  size: 1776, 82
+  orig: 1776, 82
+  offset: 0, 0
+  index: -1
+Decor/spray2
+  rotate: false
+  xy: 1, 233
+  size: 1776, 82
+  orig: 1776, 82
+  offset: 0, 0
+  index: -1
+Decor/spray3
+  rotate: false
+  xy: 1779, 233
+  size: 1776, 82
+  orig: 1776, 82
+  offset: 0, 0
+  index: -1
+Decor/water
+  rotate: false
+  xy: 1, 1
+  size: 8, 2
+  orig: 8, 2
+  offset: 0, 0
+  index: -1
+Decor/wheel
+  rotate: false
+  xy: 551, 317
+  size: 2160, 90
+  orig: 2160, 90
+  offset: 0, 0
+  index: -1
+Decor/wheel_small
+  rotate: false
+  xy: 1311, 1
+  size: 768, 64
+  orig: 768, 64
+  offset: 0, 0
+  index: -1

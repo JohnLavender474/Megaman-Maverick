@@ -101,6 +101,7 @@ decorations.MuzzleFlash: MuzzleFlash
 decorations.PipiEggShatter: PipiEggShatter
 decorations.PunkCityLampPostBlock: PunkCityLampPostBlock,Block
 decorations.PunkCityLampPost: PunkCityLampPost
+decorations.PumpworksDecor: PumpworksDecor
 decorations.RainDrop: RainDrop
 decorations.RainFall: RainFall
 decorations.ReactorMonkeyDebris: ReactorMonkeyDebris

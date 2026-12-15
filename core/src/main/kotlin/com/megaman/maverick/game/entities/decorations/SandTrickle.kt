@@ -8,7 +8,6 @@ import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.common.extensions.objectMapOf
-import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.shapes.GameRectangle
@@ -18,7 +17,6 @@ import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.drawables.sprites.splitAndFlatten
 import com.maverick.game.engine.entities.contracts.ICullableEntity
-import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.MegaServices
@@ -26,8 +24,7 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.state.mapObjectId
-import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
-import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.entities.utils.getRoomListCullingLogic
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 import com.megaman.maverick.game.weather.DebrisPieces
 import com.megaman.maverick.game.weather.drawDebrisPiece
@@ -179,22 +176,11 @@ class SandTrickle(services: MegaServices) : MegaGameEntity(services), ICullableE
         return top
     }
 
-    private fun shouldCullOn(event: Event): Boolean {
-        if (event.key == EventType.LEVEL_RESET) return true
-        val room = event.getProperty(ConstKeys.ROOM, RectangleMapObject::class)?.name
-        return room == null || !rooms.contains(room)
-    }
-
     private fun defineCullablesComponent() = CullablesComponent(
         objectMapOf(
-            ConstKeys.CULL_EVENTS pairTo getStandardEventCullingLogic(
+            ConstKeys.CULL_EVENTS pairTo getRoomListCullingLogic(
                 entity = this,
-                cullEvents = objectSetOf(
-                    EventType.END_ROOM_TRANS,
-                    EventType.SET_TO_ROOM_NO_TRANS,
-                    EventType.LEVEL_RESET
-                ),
-                additionalPredicates = *arrayOf<(Event) -> Boolean>({ event -> shouldCullOn(event) })
+                rooms = rooms
             )
         )
     )
