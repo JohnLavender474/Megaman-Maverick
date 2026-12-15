@@ -328,6 +328,10 @@ comprehensive listing of the credits for the artwork used in this game.
 - Intro boss ceiling debris
   - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
   - Inspired by [Ansimuz](https://ansimuz.itch.io/mega-bot): the intro stage arena
+- Intro boss defeat fragments
+  - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+  - Inspired by [Ansimuz](https://ansimuz.itch.io/mega-bot) for the Maverick Robot's fists and head
+  - Inspired by the varied mechanical debris of this game's Junkroid
 
 #### Blocks / Platforms
 

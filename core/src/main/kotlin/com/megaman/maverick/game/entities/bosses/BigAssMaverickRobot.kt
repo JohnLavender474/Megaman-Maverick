@@ -64,6 +64,8 @@ import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.MotionMode
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.OrbAim
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.targetPlayer
+import com.megaman.maverick.game.entities.decorations.FallingPiece
+import com.megaman.maverick.game.entities.decorations.FallingPieceDef
 import com.megaman.maverick.game.entities.decorations.IntroCeilingDebris
 import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
 import com.megaman.maverick.game.entities.explosions.Explosion
@@ -103,6 +105,14 @@ import kotlin.reflect.KClass
 
 class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defeatDur = DEFEAT_DUR), IAnimatedEntity,
     IFaceable {
+
+    private class DefeatShard(
+        val key: String,
+        val offsetX: Float,
+        val offsetY: Float,
+        val speedX: Float,
+        val speedY: Float
+    )
 
     companion object {
         const val TAG = "BigAssMaverickRobot"
@@ -146,6 +156,157 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
         const val DEFEAT_SHAKE = 2f
         const val DEFEAT_BLINK = 0.05f
         const val LAST_BLAST_SPREAD = 0.75f
+
+        /** The ink center is 32 game px below the sprite top, which is 8 px above the hand's body. */
+        private const val HAND_SHARD_CENTER_BELOW_BODY_TOP = 24f
+        private const val KNUCKLES = "$TAG/Defeat/knuckles"
+        private const val FINGER = "$TAG/Defeat/finger"
+        private const val CUFF = "$TAG/Defeat/cuff"
+        private const val SHELL = "$TAG/Defeat/shell"
+        private const val STUD = "$TAG/Defeat/stud"
+        private const val TEMPLE = "$TAG/Defeat/temple"
+        private const val BAND = "$TAG/Defeat/band"
+        private const val LENS = "$TAG/Defeat/lens"
+        private const val BROW = "$TAG/Defeat/brow"
+        private const val VISOR = "$TAG/Defeat/visor"
+        private const val GUARD = "$TAG/Defeat/guard"
+        private const val CHEEK = "$TAG/Defeat/cheek"
+        private const val JAW = "$TAG/Defeat/jaw"
+        private val DEFEAT_SHARD_REGIONS = arrayOf(
+            KNUCKLES, FINGER, CUFF, SHELL, STUD, TEMPLE, BAND, LENS, BROW, VISOR, GUARD, CHEEK, JAW
+        )
+        private val LEFT_HAND_SHARDS = gdxArrayOf(
+            DefeatShard(
+                key = KNUCKLES,
+                offsetX = -12f,
+                offsetY = 16f,
+                speedX = -1.5f,
+                speedY = 12.75f
+            ),
+            DefeatShard(
+                key = FINGER,
+                offsetX = 16f,
+                offsetY = 6f,
+                speedX = 1.25f,
+                speedY = 8f
+            ),
+            DefeatShard(
+                key = CUFF,
+                offsetX = -30f,
+                offsetY = 8f,
+                speedX = -4f,
+                speedY = 7f
+            ),
+            DefeatShard(
+                key = SHELL,
+                offsetX = 16f,
+                offsetY = -18f,
+                speedX = -2f,
+                speedY = 7.25f
+            ),
+            DefeatShard(
+                key = STUD,
+                offsetX = 32f,
+                offsetY = -8f,
+                speedX = 3.25f,
+                speedY = 6f
+            )
+        )
+        private val RIGHT_HAND_SHARDS = gdxArrayOf(
+            DefeatShard(
+                key = KNUCKLES,
+                offsetX = -12f,
+                offsetY = 10f,
+                speedX = 2.5f,
+                speedY = 10f
+            ),
+            DefeatShard(
+                key = FINGER,
+                offsetX = 18f,
+                offsetY = 2f,
+                speedX = 2.75f,
+                speedY = 12.25f
+            ),
+            DefeatShard(
+                key = CUFF,
+                offsetX = -30f,
+                offsetY = 4f,
+                speedX = -5.75f,
+                speedY = 5f
+            ),
+            DefeatShard(
+                key = SHELL,
+                offsetX = 16f,
+                offsetY = -18f,
+                speedX = 2.5f,
+                speedY = 8f
+            ),
+            DefeatShard(
+                key = STUD,
+                offsetX = 32f,
+                offsetY = -8f,
+                speedX = 4.75f,
+                speedY = 8f
+            )
+        )
+        private val HEAD_SHARDS = gdxArrayOf(
+            DefeatShard(
+                key = TEMPLE,
+                offsetX = -46f,
+                offsetY = 44f,
+                speedX = -8.5f,
+                speedY = 5.5f
+            ),
+            DefeatShard(
+                key = BAND,
+                offsetX = -24f,
+                offsetY = 54f,
+                speedX = -7.75f,
+                speedY = 11.75f
+            ),
+            DefeatShard(
+                key = LENS,
+                offsetX = 4f,
+                offsetY = 42f,
+                speedX = 7.75f,
+                speedY = 12f
+            ),
+            DefeatShard(
+                key = BROW,
+                offsetX = 40f,
+                offsetY = 32f,
+                speedX = 8.75f,
+                speedY = 8.5f
+            ),
+            DefeatShard(
+                key = VISOR,
+                offsetX = -26f,
+                offsetY = 8f,
+                speedX = -7.5f,
+                speedY = 2f
+            ),
+            DefeatShard(
+                key = GUARD,
+                offsetX = 50f,
+                offsetY = 0f,
+                speedX = 8.5f,
+                speedY = 4f
+            ),
+            DefeatShard(
+                key = CHEEK,
+                offsetX = -30f,
+                offsetY = -30f,
+                speedX = -5.5f,
+                speedY = 1f
+            ),
+            DefeatShard(
+                key = JAW,
+                offsetX = 10f,
+                offsetY = -34f,
+                speedX = 7.25f,
+                speedY = 1.75f
+            )
+        )
 
         private var headAnimDefs = orderedMapOf(
             "defeated" pairTo AnimationDef(2, 1, 0.1f, true),
@@ -263,6 +424,11 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
             val atlas = services.assets.getTextureAtlas(TextureAsset.BOSSES_3.source)
             headAnimDefs.keys().forEach { key -> regions.put(key, atlas.findRegion("$TAG/$HEAD/$key")) }
         }
+        FallingPiece.load(
+            services = services,
+            keys = DEFEAT_SHARD_REGIONS,
+            asset = TextureAsset.INTRO_BOSS_DEFEAT
+        )
         super.init()
         addComponent(defineAnimationsComponent())
     }
@@ -449,6 +615,42 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
         attack = null
         defeatTime = 0f
         lastBlast = false
+    }
+
+    override fun onDefeatEnd() {
+        super.onDefeatEnd()
+
+        for (i in 0 until allHands.size) {
+            val hand = allHands[i]
+            val center = hand.body.getPositionPoint(Position.TOP_CENTER).sub(0f, HAND_SHARD_CENTER_BELOW_BODY_TOP)
+            val shards = if (hand.side == HandSide.LEFT) LEFT_HAND_SHARDS else RIGHT_HAND_SHARDS
+            spawnDefeatShards(
+                center = center,
+                shards = shards
+            )
+        }
+        val headCenter = body.getPositionPoint(Position.TOP_CENTER)
+            .sub(0f, (HEAD_SPRITE_SIZE / 2f + DEFEAT_SINK) * ConstVals.PPM)
+        spawnDefeatShards(
+            center = headCenter,
+            shards = HEAD_SHARDS
+        )
+    }
+
+    private fun spawnDefeatShards(center: Vector2, shards: Array<DefeatShard>) {
+        for (i in 0 until shards.size) {
+            val shard = shards[i]
+            val position = GameObjectPools.fetch(Vector2::class).set(center).add(shard.offsetX, shard.offsetY)
+            val velocity = GameObjectPools.fetch(Vector2::class)
+                .set(shard.speedX, shard.speedY)
+                .scl(ConstVals.PPM.toFloat())
+            FallingPiece.spawn(
+                def = FallingPieceDef.INTRO_BOSS_SHARD,
+                key = shard.key,
+                position = position,
+                velocity = velocity
+            )
+        }
     }
 
     override fun spawnExplosionOrbs(spawn: Vector2) {

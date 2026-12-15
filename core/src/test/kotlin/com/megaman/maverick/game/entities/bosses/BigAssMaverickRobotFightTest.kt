@@ -13,6 +13,7 @@ import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.IGameEntity
+import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
@@ -24,8 +25,10 @@ import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.BigAssMaver
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.HandSide
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.HandState
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.MotionMode
+import com.megaman.maverick.game.entities.decorations.FallingPiece
 import com.megaman.maverick.game.entities.explosions.BigAssMaverickRobotOrbExplosion
 import com.megaman.maverick.game.entities.explosions.Explosion
+import com.megaman.maverick.game.entities.explosions.ExplosionOrb
 import com.megaman.maverick.game.entities.feetFixture
 import com.megaman.maverick.game.entities.megamanx.MegamanX
 import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
@@ -664,6 +667,58 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
             rig.destroyed.contains(boss, true) shouldBe false
             rig.ticks(0.5f)
             rig.destroyed.contains(boss, true) shouldBe true
+        }
+
+        it("releases one burst from both live fists and the sunk head with the four-second orb ring") {
+            boss.bossComponent.phase = BossPhase.FIGHT
+            hit(60)
+            boss.defeated shouldBe true
+            hands().forEach { it.onBossDefeated(boss) }
+            val defeatedAt = rig.time
+            rig.ticks(4f - 2f * rig.step)
+            rig.spawned.none { it is FallingPiece || it is ExplosionOrb } shouldBe true
+            rig.queued.none { (entity, _) -> entity is FallingPiece || entity is ExplosionOrb } shouldBe true
+
+            val leftBody = hand(HandSide.LEFT).body
+            val rightBody = hand(HandSide.RIGHT).body
+            val leftCenter = leftBody.getCenter(Vector2())
+            val rightCenter = rightBody.getCenter(Vector2())
+            leftBody.setCenter(
+                x = rightCenter.x + T,
+                y = leftCenter.y
+            )
+            val leftTop = Vector2()
+            val rightTop = Vector2()
+            val headTop = Vector2()
+            rig.ticksUntil(
+                maxSeconds = 5f * rig.step,
+                each = {
+                    leftBody.getPositionPoint(Position.TOP_CENTER, leftTop)
+                    rightBody.getPositionPoint(Position.TOP_CENTER, rightTop)
+                    boss.body.getPositionPoint(Position.TOP_CENTER, headTop)
+                },
+                done = { rig.destroyed.contains(boss, true) }
+            ) shouldBe true
+            (rig.time - defeatedAt) shouldBe (4f plusOrMinus 2f * rig.step)
+            withClue("crossed fists at release: LEFT $leftTop, RIGHT $rightTop") {
+                (leftTop.x > rightTop.x) shouldBe true
+            }
+
+            rig.processSpawns()
+            val pieces = rig.spawned.filterIsInstance<FallingPiece>()
+            pieces.size shouldBe 18
+            val knuckles = pieces.filter { it.key == "${BigAssMaverickRobot.TAG}/Defeat/knuckles" }
+            knuckles.map { it.body.getCenter(Vector2()) } shouldBe listOf(
+                Vector2(leftTop.x - 12f, leftTop.y - 24f + 16f),
+                Vector2(rightTop.x - 12f, rightTop.y - 24f + 10f)
+            )
+            val lens = pieces.single { it.key == "${BigAssMaverickRobot.TAG}/Defeat/lens" }
+            lens.body.getCenter(Vector2()) shouldBe Vector2(headTop.x + 4f, headTop.y - 112f + 42f)
+            rig.spawned.count { it is ExplosionOrb } shouldBe 8
+
+            rig.ticks(0.2f)
+            rig.spawned.count { it is FallingPiece } shouldBe 18
+            rig.spawned.count { it is ExplosionOrb } shouldBe 8
         }
 
         it("shows the defeated face, blinks the head each 0.05 s and keeps the explosions coming for the whole 4 s") {

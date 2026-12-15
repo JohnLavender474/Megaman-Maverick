@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.entities.decorations
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.GameLogger
@@ -32,6 +33,7 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.utils.TickFrames
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
 import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
 import com.megaman.maverick.game.events.EventType
@@ -103,6 +105,7 @@ class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private var poses = 1
     private var showDelay = 0f
     private var blinkDelay = 0f
+    private var snapToNesGrid = false
 
     private val cullOnRoomTransition = getStandardEventCullingLogic(this, objectSetOf(EventType.BEGIN_ROOM_TRANS))
     private val cullOffScreen = getGameCameraCullingLogic(this)
@@ -140,6 +143,7 @@ class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         poses = def?.poses ?: 1
         showDelay = def?.showDelay ?: 0f
         blinkDelay = def?.blinkDelay ?: 0f
+        snapToNesGrid = def?.snapToNesGrid == true
         spin?.let { spinTimer.resetDuration(it.delay) }
         lifeTimer.resetDuration(def?.life ?: DEFAULT_LIFE)
         elapsed = 0f
@@ -183,12 +187,18 @@ class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         ?: throw IllegalArgumentException("$TAG spawn property '$key' is null: it needs a value")
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
+        val previousElapsed = elapsed
         elapsed += delta
         spin?.let { spin ->
-            spinTimer.update(delta)
-            if (spinTimer.isFinished()) {
-                angle += spin.step
-                spinTimer.reset()
+            if (spin.usesElapsedTime) {
+                val turns = (elapsed / spin.delay).toInt() - (previousElapsed / spin.delay).toInt()
+                angle += turns * spin.step
+            } else {
+                spinTimer.update(delta)
+                if (spinTimer.isFinished()) {
+                    angle += spin.step
+                    spinTimer.reset()
+                }
             }
         }
         lifeTimer.update(delta)
@@ -216,7 +226,12 @@ class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 is FallingPieceSize.RegionScale ->
                     sprite.setSize(region.regionWidth * size.scale, region.regionHeight * size.scale)
             }
-            sprite.setCenter(body.getCenter())
+            val center = body.getCenter()
+            if (snapToNesGrid) {
+                val pixel = TickFrames.SCALE
+                center.set(MathUtils.round(center.x / pixel) * pixel, MathUtils.round(center.y / pixel) * pixel)
+            }
+            sprite.setCenter(center)
             sprite.setOriginCenter()
             sprite.rotation = if (poses > 1) 0f else angle
             sprite.setAlpha(1f)

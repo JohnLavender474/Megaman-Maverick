@@ -138,7 +138,7 @@ class FallingPieceTest : DescribeSpec({
         )
 
     fun keyOf(def: FallingPieceDef) = when (def) {
-        FallingPieceDef.DEBRIS -> DEBRIS_KEY
+        FallingPieceDef.DEBRIS, FallingPieceDef.INTRO_BOSS_SHARD -> DEBRIS_KEY
         FallingPieceDef.BLOCK -> BlockPieceColor.GOLD.regionKey
         FallingPieceDef.BLOCK_CHIP, FallingPieceDef.ASTEROID_CHIP -> BlockPieceColor.GOLD.chipKeys[0]
         FallingPieceDef.WOOD_CRATE -> FallingPiece.WOOD_CRATE_REGIONS[3]
@@ -146,7 +146,7 @@ class FallingPieceTest : DescribeSpec({
     }
 
     fun expectedSize(def: FallingPieceDef) = when (def) {
-        FallingPieceDef.DEBRIS -> REGION_WIDTH * 2f to REGION_HEIGHT * 2f
+        FallingPieceDef.DEBRIS, FallingPieceDef.INTRO_BOSS_SHARD -> REGION_WIDTH * 2f to REGION_HEIGHT * 2f
         FallingPieceDef.BLOCK, FallingPieceDef.BLOCK_CHIP, FallingPieceDef.ASTEROID_CHIP -> PPM to PPM
         FallingPieceDef.WOOD_CRATE -> 6f to 6f
         FallingPieceDef.MOON_HEAD_LARGE, FallingPieceDef.MOON_HEAD_SMALL -> REGION_WIDTH * 2f to REGION_HEIGHT * 2f
@@ -210,6 +210,32 @@ class FallingPieceTest : DescribeSpec({
                 val most = (1f / def.spin!!.delay).toInt()
                 withClue("turns in 1 s") { (turns in most * 3 / 4..most) shouldBe true }
             }
+        }
+
+        it("snaps only the intro boss shard sprite and turns it about the center by 90 degrees") {
+            val position = Vector2(161.25f, 158.75f)
+            val piece = spawn(
+                def = FallingPieceDef.INTRO_BOSS_SHARD,
+                key = DEBRIS_KEY,
+                position = position
+            )
+            val sprite = piece.sprite()
+            piece.body().getCenter(Vector2()) shouldBe position
+            (sprite.x + sprite.originX) shouldBe 162f
+            (sprite.y + sprite.originY) shouldBe 158f
+            sprite.originX shouldBe sprite.width / 2f
+            sprite.originY shouldBe sprite.height / 2f
+            piece.body().physics.collisionOn shouldBe false
+            step(piece, delta = 0.099f)
+            sprite.rotation shouldBe 0f
+            step(piece, delta = 0.002f)
+            sprite.rotation shouldBe 90f
+            ((sprite.x + sprite.originX) % 2f) shouldBe 0f
+            ((sprite.y + sprite.originY) % 2f) shouldBe 0f
+            step(piece, delta = 0.098f)
+            sprite.rotation shouldBe 90f
+            step(piece, delta = 0.0015f)
+            sprite.rotation shouldBe 180f
         }
 
         it("blinks debris on odd 0.033 s steps and never turns it") {
@@ -372,7 +398,8 @@ class FallingPieceTest : DescribeSpec({
         }
 
         val moonDefs = listOf(FallingPieceDef.MOON_HEAD_LARGE, FallingPieceDef.MOON_HEAD_SMALL)
-        val otherDefs = FallingPieceDef.entries - moonDefs.toSet()
+        val culledDefs = moonDefs + FallingPieceDef.INTRO_BOSS_SHARD
+        val otherDefs = FallingPieceDef.entries - culledDefs.toSet()
 
         moonDefs.forEach { def ->
             it("blinks $def on odd 0.05 s steps") {
@@ -387,7 +414,9 @@ class FallingPieceTest : DescribeSpec({
                 }
                 seen shouldBe setOf(true, false)
             }
+        }
 
+        culledDefs.forEach { def ->
             it("destroys $def at BEGIN_ROOM_TRANS") {
                 val piece = spawn(def, keyOf(def))
                 step(piece)
