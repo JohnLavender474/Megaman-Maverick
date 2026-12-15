@@ -215,6 +215,16 @@ them.
   val runQueue = Queue<() -> Unit>()
   ```
 
+- **A trap KDoc goes where the code that causes the trap lives** (owner, 2026-12-15, PR #535). Put the KDoc on the
+  declaration of the code that creates the trap or enforces the rule, not on the data or the type that other code
+  reads (a flag, a field, a contract). A note on the data drifts when that code changes. The data declaration can stay
+  with no note, or name the place in a short line.
+
+  ```kotlin
+  /** `physics.collisionOn` is read once per cycle, at the insert ... */   // on WorldSystem.cycle()
+  var collisionOn: Boolean = true                                           // in PhysicsData: no note about WorldSystem
+  ```
+
 ## Timing and units
 
 - **Seconds and tiles.** Timings are `Timer`s in seconds, updated with `delta`. Sizes and speeds are in tiles, scaled

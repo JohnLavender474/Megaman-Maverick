@@ -12,10 +12,6 @@ class PhysicsData(
     var frictionOnSelf: Vector2 = Vector2(1f, 1f),
     var defaultFrictionOnSelf: Vector2 = Vector2(1f, 1f),
     var gravityOn: Boolean = true,
-    /**
-     * WorldSystem reads it at the insert of each cycle: a body with it off has no body cells (nothing resolves against
-     * it, and it runs no resolve query), but its fixtures are in. A later change reaches the others the next cycle.
-     */
     var collisionOn: Boolean = true,
     var applyFrictionX: Boolean = true,
     var applyFrictionY: Boolean = true,
