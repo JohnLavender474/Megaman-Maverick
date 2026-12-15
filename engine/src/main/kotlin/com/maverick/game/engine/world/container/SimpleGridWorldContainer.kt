@@ -9,11 +9,7 @@ import com.maverick.game.engine.common.shapes.MinsAndMaxes
 import com.maverick.game.engine.world.body.IBody
 import com.maverick.game.engine.world.body.IFixture
 
-/**
- * A cell is an `Array` in insertion order and has no guard against a second add. Add each body and each fixture once
- * between two `clear()` calls: a second add lists it twice in the queries of one cell (a range query still visits it
- * once).
- */
+/** A cell is an `Array` in insertion order with no duplicate guard: add a body or a fixture once between clears. */
 class SimpleGridWorldContainer(
     var ppm: Int,
     var bufferOffset: Int = 0,

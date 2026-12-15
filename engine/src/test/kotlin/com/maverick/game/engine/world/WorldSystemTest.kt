@@ -584,7 +584,18 @@ class WorldSystemTest : DescribeSpec({
                     height = 8f
                 )
                 largeBody.physics.collisionOn = false
-                largeBody.addFixture(Fixture(largeBody, TestFixtureType.TYPE, GameRectangle(0f, 0f, 8f, 8f)))
+                largeBody.addFixture(
+                    Fixture(
+                        body = largeBody,
+                        type = TestFixtureType.TYPE,
+                        rawShape = GameRectangle(
+                            x = 0f,
+                            y = 0f,
+                            width = 8f,
+                            height = 8f
+                        )
+                    )
+                )
                 system.add(MockGameEntity().apply { addComponent(BodyComponent(largeBody)) })
             }
             frameTimes.forEach { frameTime ->

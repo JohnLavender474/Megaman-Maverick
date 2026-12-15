@@ -542,13 +542,30 @@ class SimpleGridWorldContainerTest : DescribeSpec({
             grid.getOccupiedBodyCellCount() shouldBe bodyCells
         }
 
+        fun gridBody(x: Float, y: Float, width: Float, height: Float) = Body(
+            type = BodyType.DYNAMIC,
+            x = x,
+            y = y,
+            width = width,
+            height = height
+        )
+
+        fun gridFixture(type: IFixtureType, x: Float, y: Float, width: Float, height: Float) = Fixture(
+            body = mockk<Body>(),
+            type = type,
+            rawShape = GameRectangle(
+                x = x,
+                y = y,
+                width = width,
+                height = height
+            ),
+            attachedToBody = false
+        )
+
         it("lists the bodies and the fixtures of a cell in insertion order") {
             // given
-            val body = mockk<Body>()
-            val bodies = (1..3).map { Body(BodyType.DYNAMIC, 10f, 10f, 10f, 10f) }
-            val fixtures = (1..3).map {
-                Fixture(body, TestFixtureType.F, GameRectangle(10f, 10f, 10f, 10f), attachedToBody = false)
-            }
+            val bodies = (1..3).map { gridBody(10f, 10f, 10f, 10f) }
+            val fixtures = (1..3).map { gridFixture(TestFixtureType.F, 10f, 10f, 10f, 10f) }
 
             // when
             bodies.forEach { grid.addBody(it) }
@@ -565,16 +582,12 @@ class SimpleGridWorldContainerTest : DescribeSpec({
 
         it("visits a body or a fixture of many cells once per range query, in the order of its first cell") {
             // given - the first one covers 3 cells of a row, the others sit in the first and in the second cell
-            val body = mockk<Body>()
-            val wideBody = Body(BodyType.DYNAMIC, 5f, 5f, 20f, 2f)
-            val secondCellBody = Body(BodyType.DYNAMIC, 15f, 5f, 2f, 2f)
-            val firstCellBody = Body(BodyType.DYNAMIC, 5f, 5f, 2f, 2f)
-            val wideFixture =
-                Fixture(body, TestFixtureType.F1, GameRectangle(5f, 5f, 20f, 2f), attachedToBody = false)
-            val secondCellFixture =
-                Fixture(body, TestFixtureType.F2, GameRectangle(15f, 5f, 2f, 2f), attachedToBody = false)
-            val firstCellFixture =
-                Fixture(body, TestFixtureType.F, GameRectangle(5f, 5f, 2f, 2f), attachedToBody = false)
+            val wideBody = gridBody(5f, 5f, 20f, 2f)
+            val secondCellBody = gridBody(15f, 5f, 2f, 2f)
+            val firstCellBody = gridBody(5f, 5f, 2f, 2f)
+            val wideFixture = gridFixture(TestFixtureType.F1, 5f, 5f, 20f, 2f)
+            val secondCellFixture = gridFixture(TestFixtureType.F2, 15f, 5f, 2f, 2f)
+            val firstCellFixture = gridFixture(TestFixtureType.F, 5f, 5f, 2f, 2f)
             listOf(wideBody, secondCellBody, firstCellBody).forEach { grid.addBody(it) }
             listOf(wideFixture, secondCellFixture, firstCellFixture).forEach { grid.addFixture(it) }
 
@@ -591,11 +604,10 @@ class SimpleGridWorldContainerTest : DescribeSpec({
 
         it("lists a cell in the order of the adds after a clear, when the cell is reused") {
             // given
-            val body = mockk<Body>()
-            val first = Body(BodyType.DYNAMIC, 10f, 10f, 10f, 10f)
-            val second = Body(BodyType.DYNAMIC, 10f, 10f, 10f, 10f)
-            val firstFixture = Fixture(body, TestFixtureType.F1, GameRectangle(10f, 10f, 10f, 10f), attachedToBody = false)
-            val secondFixture = Fixture(body, TestFixtureType.F2, GameRectangle(10f, 10f, 10f, 10f), attachedToBody = false)
+            val first = gridBody(10f, 10f, 10f, 10f)
+            val second = gridBody(10f, 10f, 10f, 10f)
+            val firstFixture = gridFixture(TestFixtureType.F1, 10f, 10f, 10f, 10f)
+            val secondFixture = gridFixture(TestFixtureType.F2, 10f, 10f, 10f, 10f)
             grid.addBody(first)
             grid.addBody(second)
             grid.addFixture(firstFixture)
