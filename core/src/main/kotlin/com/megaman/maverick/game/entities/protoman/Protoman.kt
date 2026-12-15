@@ -739,9 +739,9 @@ class Protoman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, I
             sabre.active -> sabre.move!!.bodyRegion
             crouchShooting -> "crouch_shoot"
             buster.shooting -> SHOOT_KEYS[pose] ?: throw IllegalStateException("No shoot key for the pose $pose")
-            pullingOutGuard -> guardKey(pose) + "_start"
+            pullingOutGuard -> guardStartKey(pose)
             guarding -> guardKey(pose)
-            puttingAwayGuard -> guardKey(pose) + "_end"
+            puttingAwayGuard -> guardEndKey(pose)
             else -> pose
         }
     }
@@ -751,6 +751,20 @@ class Protoman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, I
         "airdash" -> "airdash_guard"
         "jump", "swim" -> "guard_jump"
         else -> "guard_crouch"
+    }
+
+    private fun guardStartKey(pose: String) = when (pose) {
+        "wallslide" -> "wallslide_guard_start"
+        "airdash" -> "airdash_guard_start"
+        "jump", "swim" -> "guard_jump_start"
+        else -> "guard_crouch_start"
+    }
+
+    private fun guardEndKey(pose: String) = when (pose) {
+        "wallslide" -> "wallslide_guard_end"
+        "airdash" -> "airdash_guard_end"
+        "jump", "swim" -> "guard_jump_end"
+        else -> "guard_crouch_end"
     }
 
     private fun poseKey(current: String?, playing: IAnimation?): String? = when {

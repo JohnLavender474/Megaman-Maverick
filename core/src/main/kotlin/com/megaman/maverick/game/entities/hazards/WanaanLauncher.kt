@@ -65,6 +65,18 @@ class WanaanLauncher(services: MegaServices) : AbstractHealthEntity(services), I
         private const val LAUNCH_DELAY = 1f
         private const val IMPULSE = 16.5f
         private val regions = ObjectMap<String, TextureRegion>()
+        private val LAUNCHER_KEYS = SpriteSkin.entries.map {
+            it.regionName(
+                tag = TAG,
+                key = "launcher"
+            )
+        }.toTypedArray()
+        private val BUST_KEYS = SpriteSkin.entries.map {
+            it.regionName(
+                tag = TAG,
+                key = "bust"
+            )
+        }.toTypedArray()
     }
 
     override lateinit var direction: Direction
@@ -187,7 +199,7 @@ class WanaanLauncher(services: MegaServices) : AbstractHealthEntity(services), I
         val component = SpritesComponent(sprite)
         component.putPreProcess { _, _ ->
             val bust = this.isHealthDepleted()
-            val region = regions[skin.regionName(TAG, if (bust) "bust" else "launcher")]
+            val region = regions[if (bust) BUST_KEYS[skin.ordinal] else LAUNCHER_KEYS[skin.ordinal]]
             sprite.setRegion(region)
             sprite.setCenter(body.getCenter())
         }

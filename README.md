@@ -350,7 +350,12 @@ List of creators and the stages in which their artwork is used. Some stages cont
     - Original by [SamuelX4](https://www.deviantart.com/samuelx4)
     - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - [Gektorne](https://gektorne.itch.io/)
-  - [Wily Stage 2](https://gektorne.itch.io/8bit-tileset-for-action-platformer)
+  - Wily Stage 2
+    - Original by [Gektorne](https://gektorne.itch.io/) ([8bit Tileset for Action Platformer](https://gektorne.itch.io/8bit-tileset-for-action-platformer))
+    - Updated by Claude Opus 5.5, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Wily Stage 2 Background Fans
+    - Made by Claude Opus 5.5, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+    - Inspired by [Gektorne](https://gektorne.itch.io/) ([8bit Tileset for Action Platformer](https://gektorne.itch.io/8bit-tileset-for-action-platformer)): the factory pipes and palette
 - [Anokolisa](https://anokolisa.itch.io)
   - Timber Woman:
     - [Forest Tiles](https://anokolisa.itch.io/legacy-classic-vlii-swamp)

@@ -96,6 +96,7 @@ class MoonEyeStone(services: MegaServices) : AbstractEnemy(services), IFreezable
             "throw" pairTo AnimationDef(2, 1, 0.1f, true),
         )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = MoonEyeStoneState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class MoonEyeStoneState { SLEEP, AWAKEN, SEEK }
@@ -372,7 +373,7 @@ class MoonEyeStone(services: MegaServices) : AbstractEnemy(services), IFreezable
 
                     when (currentState) {
                         MoonEyeStoneState.SEEK -> if (throwing) "throw" else "seek"
-                        else -> currentState.name.lowercase()
+                        else -> STATE_KEYS[currentState.ordinal]
                     }
                 }
                 .applyToAnimations { animations ->

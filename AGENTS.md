@@ -22,10 +22,18 @@ flowchart LR
 | `utils/` | Python tools (each with a `run.sh` and a `run_tests.sh`) and Tiled editor extensions. |
 | `docs/` | The code style and the ways of working. |
 | `temp/` | Working notes and one-time scripts, one folder per task. Git-ignored. |
-| `.claude/skills/` | Agent skills: levels, sprites, diagnostics. |
+| `.agents/skills/` | Shared agent skills: levels, sprites, diagnostics. |
 
 The versions are in `gradle.properties`. The run scripts and the build commands are in `README.md`; the test tasks are
 in `engine/README.md` and `core/README.md`.
+
+## Skills
+
+Repository skills are model- and provider-agnostic. Add and edit them under `.agents/skills/<skill-name>/`.
+Use relative symlinks for provider discovery paths that need an alias. Each `.claude/skills/<skill-name>` links
+to `../../.agents/skills/<skill-name>`, and `.codex/skills` links to `../.agents/skills`. Add the matching Claude
+symlink when you add a skill. Codex discovers `.agents/skills/` directly. The links require a checkout with
+Git symlink support.
 
 ## Docs
 

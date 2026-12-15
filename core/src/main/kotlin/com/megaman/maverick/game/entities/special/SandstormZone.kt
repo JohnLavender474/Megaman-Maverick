@@ -72,7 +72,7 @@ import kotlin.math.min
 
 /**
  * A storm over the rooms that its map object lists in `room`: one object for an area, spawned with
- * `spawn_type=spawn_now`, so that the storm lives through the transitions between its rooms (as [DarknessV2]).
+ * `spawn_type=spawn_now`, so that the storm lives through the transitions between its rooms (as [Darkness]).
  * Outside its rooms it is dormant: calm, nothing drawn, no sound. It wakes in one of its rooms at the end of a
  * transition or at player ready, at the start of its cycle. At the begin of a transition to a room that it does not
  * list, a storm that shows (a telegraph, a gust or a tail) fades out: the push and the cycle stop at once, the look

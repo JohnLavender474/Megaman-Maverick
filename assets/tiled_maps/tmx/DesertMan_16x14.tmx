@@ -836,7 +836,7 @@
   </object>
   <object id="82" name="Ladder" x="3296" y="1056" width="32" height="160"/>
   <object id="109" name="Cart" x="5632" y="1152" width="32" height="32"/>
-  <object id="111" name="DarknessV2" x="2752" y="64" width="10592" height="1632">
+  <object id="111" name="Darkness" x="2752" y="64" width="10592" height="1632">
    <properties>
     <property name="key" type="int" value="1"/>
     <property name="room" value="room2,room3,room4,room5,room6,room7"/>

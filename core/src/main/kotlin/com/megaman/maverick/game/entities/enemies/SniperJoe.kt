@@ -118,6 +118,12 @@ class SniperJoe(services: MegaServices) : AbstractEnemy(services), IAnimatedEnti
             )
         )
         private val regions = ObjectMap<String, TextureRegion>()
+
+        private val ANIMATION_KEYS = SniperJoeType.entries.map { type ->
+            SniperJoeState.entries.map { state -> "${type.name.lowercase()}/${state.name.lowercase()}" }.toTypedArray()
+        }.toTypedArray()
+
+        private fun animationKey(type: SniperJoeType, state: SniperJoeState) = ANIMATION_KEYS[type.ordinal][state.ordinal]
     }
 
     private enum class SniperJoeType { ORANGE, SNOW, FIRE }
@@ -361,10 +367,11 @@ class SniperJoe(services: MegaServices) : AbstractEnemy(services), IAnimatedEnti
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier keySupplier@{
-                    val suffix = if (frozen) "frozen" else currentState.name.lowercase()
-                    val key = "${type.name.lowercase()}/$suffix"
-                    return@keySupplier key
+                .setKeySupplier {
+                    animationKey(
+                        type = type,
+                        state = if (frozen) SniperJoeState.FROZEN else currentState
+                    )
                 }
                 .setOnChangeKeyListener { _, oldKey, currentKey ->
                     GameLogger.debug(TAG, "defineAnimationsComponent(): currentKey=$currentKey, oldKey=$oldKey")

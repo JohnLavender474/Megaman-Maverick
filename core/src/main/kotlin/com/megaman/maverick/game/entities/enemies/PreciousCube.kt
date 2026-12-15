@@ -67,6 +67,20 @@ class PreciousCube(services: MegaServices) : AbstractEnemy(services), IAnimatedE
             "blink_out" pairTo AnimationDef(2, 2, 0.1f, false)
         )
         private val regions = ObjectMap<String, TextureRegion>()
+
+        private val ANIMATION_KEYS = PreciousCubeState.entries.map { state ->
+            PreciousCubeColor.entries.map { color ->
+                "${
+                    when (state) {
+                        PreciousCubeState.INIT, PreciousCubeState.FLOAT -> "float"
+                        else -> state.name.lowercase()
+                    }
+                }_${color.name.lowercase()}"
+            }.toTypedArray()
+        }.toTypedArray()
+
+        private fun animationKey(state: PreciousCubeState, color: PreciousCubeColor) =
+            ANIMATION_KEYS[state.ordinal][color.ordinal]
     }
 
     enum class PreciousCubeColor { BLUE, GREEN, PINK, PURPLE }
@@ -239,12 +253,10 @@ class PreciousCube(services: MegaServices) : AbstractEnemy(services), IAnimatedE
         .animator(
             AnimatorBuilder()
                 .setKeySupplier {
-                    "${
-                        when (state) {
-                            PreciousCubeState.INIT, PreciousCubeState.FLOAT -> "float"
-                            else -> state.name.lowercase()
-                        }
-                    }_${color.name.lowercase()}"
+                    animationKey(
+                        state = state,
+                        color = color
+                    )
                 }
                 .applyToAnimations { animations ->
                     animDefs.forEach { entry ->

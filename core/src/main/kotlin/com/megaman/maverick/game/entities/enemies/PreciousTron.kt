@@ -98,6 +98,7 @@ class PreciousTron(services: MegaServices) : AbstractEnemy(services, size = Size
             "fall" pairTo AnimationDef()
         )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = PreciousTronState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class PreciousTronState { APPEAR, STAND, SHOOT, DISAPPEAR, FALL }
@@ -289,7 +290,7 @@ class PreciousTron(services: MegaServices) : AbstractEnemy(services, size = Size
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { if (frozen) "frozen" else currentState.name.lowercase() }
+                .setKeySupplier { if (frozen) "frozen" else STATE_KEYS[currentState.ordinal] }
                 .applyToAnimations { animations ->
                     AnimationUtils.loadAnimationDefs(animDefs, animations, regions)
                 }

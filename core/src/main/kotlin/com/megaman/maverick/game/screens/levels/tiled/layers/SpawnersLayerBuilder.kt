@@ -6,6 +6,7 @@ import com.badlogic.gdx.utils.Disposable
 import com.badlogic.gdx.utils.ObjectSet
 import com.badlogic.gdx.utils.OrderedSet
 import com.maverick.game.engine.common.GameLogger
+import com.maverick.game.engine.common.interfaces.UpdatePredicate
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.screens.levels.tiledmap.builders.ITiledMapLayerBuilder
 import com.megaman.maverick.game.ConstKeys
@@ -17,6 +18,7 @@ import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.special.SandstormZone
 import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.events.readEventTypes
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 import com.megaman.maverick.game.spawns.ISpawner
 import com.megaman.maverick.game.spawns.Spawn
@@ -29,8 +31,6 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
 
     companion object {
         const val TAG = "SpawnersLayerBuilder"
-
-        private val ALWAYS_TRUE_PRED: (Float) -> Boolean = { true }
 
         fun rearmMargin(spawnProps: Properties, name: String): Float {
             val tiles = spawnProps.getOrDefault(ConstKeys.REARM_MARGIN, 0f, Float::class)
@@ -45,7 +45,7 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
             val events = ObjectSet<Any>()
             val listed = spawnProps.get(ConstKeys.EVENTS, String::class)
             if (listed != null) {
-                listed.split(",").forEach { str -> events.add(EventType.valueOf(str.uppercase())) }
+                readEventTypes(listed, "Map object (id=${spawnProps.get(ConstKeys.ID)}, ${ConstKeys.EVENTS})", events)
                 return events
             }
             events.addAll(EventType.PLAYER_READY, EventType.BEGIN_ROOM_TRANS, EventType.SET_TO_ROOM_NO_TRANS)
@@ -54,8 +54,8 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
             return events
         }
 
-        private fun predBasedOnRoomTrans(game: MegamanMaverickGame): (Float) -> Boolean {
-            return { !game.levelState.roomTransition }
+        private fun predBasedOnRoomTrans(game: MegamanMaverickGame): UpdatePredicate {
+            return UpdatePredicate { !game.levelState.roomTransition }
         }
     }
 
@@ -96,8 +96,8 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
 
         GameLogger.debug(TAG, "build(): layerName=${layer.name}, entityType=$entityType")
 
-        val shouldTestSpawnerPredicate: (Float) -> Boolean = when (entityType) {
-            EntityType.BLOCK, EntityType.HAZARD, EntityType.SPECIAL, EntityType.DECORATION -> ALWAYS_TRUE_PRED
+        val shouldTestSpawnerPredicate: UpdatePredicate = when (entityType) {
+            EntityType.BLOCK, EntityType.HAZARD, EntityType.SPECIAL, EntityType.DECORATION -> UpdatePredicate.ALWAYS_TRUE
             else -> predBasedOnRoomTrans(game)
         }
 
@@ -184,11 +184,11 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
                 SpawnType.SPAWN_EVENT -> {
                     val events = ObjectSet<Any>()
 
-                    val eventNames = spawnProps.get(ConstKeys.EVENTS, String::class)!!.split(",")
-                    eventNames.forEach { eventName ->
-                        val eventType = EventType.valueOf(eventName.uppercase())
-                        events.add(eventType)
-                    }
+                    readEventTypes(
+                        spawnProps.get(ConstKeys.EVENTS, String::class)!!,
+                        "$name (id=${spawnProps.get(ConstKeys.ID)}, ${ConstKeys.EVENTS})",
+                        events
+                    )
 
                     val spawner = SpawnerFactory.spawnerForWhenEventCalled(
                         events = events,

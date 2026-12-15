@@ -79,7 +79,7 @@ class PreciousBlock(services: MegaServices) : ShieldBlock(services), ISpritesEnt
                 ConstKeys.TRAJECTORY, MotionDefinition(
                     motion = trajectory,
                     onReset = { spawn?.let { body.setCenter(it) } },
-                    function = { value, _ -> body.physics.velocity.set(value) }
+                    function = { _, value -> body.physics.velocity.set(value) }
                 )
             )
         }

@@ -17,6 +17,7 @@ import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.entities.EntityClassResolver
 import com.megaman.maverick.game.levels.LevelState
 import com.megaman.maverick.game.levels.MaverickLevels
+import com.megaman.maverick.game.lights.LightSourceBatch
 import com.megaman.maverick.game.pathfinding.PathServices
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
@@ -37,6 +38,7 @@ import java.util.Random
 fun testServices(
     engine: GameEngine = mockk(relaxed = true),
     events: EventsManager = EventsManager(),
+    lights: LightSourceBatch = LightSourceBatch(),
     assets: AssetManager = mockk(relaxed = true),
     audio: MegaAudioManager = mockk(relaxed = true),
     gameState: GameState = GameState(),
@@ -58,6 +60,7 @@ fun testServices(
 ) = MegaServices(
     engine,
     events,
+    lights,
     assets,
     audio,
     gameState,

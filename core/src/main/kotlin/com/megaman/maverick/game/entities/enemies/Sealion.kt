@@ -277,8 +277,8 @@ class Sealion(services: MegaServices) : AbstractEnemy(services, size = Size.MEDI
             if (frozen) "frozen" else when (sealionState) {
                 SealionState.THROW -> if (ballInHands) "before_throw_ball" else "after_throw_ball"
                 else -> when (sealionState) {
-                    SealionState.WAIT -> "wait_${if (ballInHands) "with_ball" else "no_ball"}"
-                    SealionState.TAUNT -> "taunt_${if (ballInHands) "with_ball" else "no_ball"}"
+                    SealionState.WAIT -> if (ballInHands) "wait_with_ball" else "wait_no_ball"
+                    SealionState.TAUNT -> if (ballInHands) "taunt_with_ball" else "taunt_no_ball"
                     else -> "pout"
                 }
             }

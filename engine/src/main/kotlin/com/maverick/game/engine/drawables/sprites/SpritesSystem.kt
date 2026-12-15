@@ -40,7 +40,7 @@ class SpritesSystem(
         entities.forEach { entity ->
             try {
                 val component = entity.getComponent(SpritesComponent::class)!!
-                if (component.doUpdateAndDraw.invoke(delta)) {
+                if (component.doUpdateAndDraw.test(delta)) {
                     component.preProcess(delta)
                     getDrawOffset(entity, component)
                     val entityWrapRegion = getEntityWrapRegion(wrapRegion, entity)

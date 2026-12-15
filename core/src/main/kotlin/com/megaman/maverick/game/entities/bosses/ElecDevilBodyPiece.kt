@@ -38,13 +38,11 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.bosses.elecdevil.LiveWireArcSprites
-import com.megaman.maverick.game.entities.contracts.ILightSource
 import com.megaman.maverick.game.entities.explosions.ElecExplosion
 import com.megaman.maverick.game.utils.extensions.pooledCopy
-import com.megaman.maverick.game.utils.misc.LightSourceUtils
 import com.megaman.maverick.game.world.body.*
 
-class ElecDevilBodyPiece(services: MegaServices) : AbstractProjectile(services), IAnimatedEntity, ILightSource {
+class ElecDevilBodyPiece(services: MegaServices) : AbstractProjectile(services), IAnimatedEntity {
 
     companion object {
         const val TAG = "ElecDevilBodyPiece"
@@ -63,11 +61,7 @@ class ElecDevilBodyPiece(services: MegaServices) : AbstractProjectile(services),
         private var region: TextureRegion? = null
     }
 
-    override val lightSourceKeys = ObjectSet<Int>()
-    override val lightSourceCenter: Vector2
-        get() = body.getCenter()
-    override var lightSourceRadius = LIGHT_SOURCE_RADIUS
-    override var lightSourceRadiance = LIGHT_SOURCE_RADIANCE
+    private val lightSourceKeys = ObjectSet<Int>()
 
     private val lightSourceSendEventDelay = Timer(ElecDevilConstants.LIGHT_SOURCE_SEND_EVENT_DELAY)
 
@@ -159,7 +153,12 @@ class ElecDevilBodyPiece(services: MegaServices) : AbstractProjectile(services),
 
         lightSourceSendEventDelay.update(delta)
         if (lightSourceSendEventDelay.isFinished()) {
-            LightSourceUtils.sendLightSourceEvent(this)
+            services.lights.add(
+                keys = lightSourceKeys,
+                center = body.getCenter(),
+                radius = LIGHT_SOURCE_RADIUS * ConstVals.PPM,
+                radiance = LIGHT_SOURCE_RADIANCE
+            )
             lightSourceSendEventDelay.reset()
         }
 

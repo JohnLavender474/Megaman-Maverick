@@ -3,6 +3,7 @@ package com.maverick.game.engine.drawables.sprites
 import com.badlogic.gdx.utils.OrderedMap
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.MockGameEntity
+import com.maverick.game.engine.common.interfaces.UpdatePredicate
 import com.maverick.game.engine.entities.GameEntity
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldContain
@@ -34,7 +35,7 @@ class SpriteSystemTest :
                 map.put("3", mockSprite3)
                 mockSpritesComponent = mockk {
                     every { sprites } returns map
-                    every { doUpdateAndDraw } returns { true }
+                    every { doUpdateAndDraw } returns UpdatePredicate.ALWAYS_TRUE
                     every { preProcess(any()) } just Runs
                     every { postProcess(any()) } just Runs
                 }

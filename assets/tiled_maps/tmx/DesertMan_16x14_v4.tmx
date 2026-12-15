@@ -3409,7 +3409,7 @@
   </object>
   <object id="162" name="Ladder" x="6656" y="3296" width="32" height="320"/>
   <object id="165" name="Ladder" x="6656" y="2848" width="32" height="256"/>
-  <object id="194" name="DarknessV2" x="6752" y="1280" width="11840" height="2720">
+  <object id="194" name="Darkness" x="6752" y="1280" width="11840" height="2720">
    <properties>
     <property name="key" type="int" value="1"/>
     <property name="room" value="room6,room7,room8,room9,room10,room11,room12,room13,room14"/>

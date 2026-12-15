@@ -78,6 +78,17 @@ class IceFox(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity,
             "shoot" pairTo AnimationDef()
         )
         private val regions = ObjectMap<String, TextureRegion>()
+
+        private val ANIMATION_KEYS = SpriteSkin.entries.map { skin ->
+            IceFoxState.entries.map { state ->
+                skin.regionName(
+                    tag = TAG,
+                    key = state.name.lowercase()
+                )
+            }.toTypedArray()
+        }.toTypedArray()
+
+        private fun animationKey(skin: SpriteSkin, state: IceFoxState) = ANIMATION_KEYS[skin.ordinal][state.ordinal]
     }
 
     private enum class IceFoxState { STAND, SHOOT }
@@ -195,7 +206,12 @@ class IceFox(services: MegaServices) : AbstractEnemy(services), IAnimatedEntity,
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { skin.regionName(TAG, currentState.name.lowercase()) }
+                .setKeySupplier {
+                    animationKey(
+                        skin = skin,
+                        state = currentState
+                    )
+                }
                 .applyToAnimations { animations ->
                     SKINS.forEach { skin ->
                         animDefs.forEach { entry ->

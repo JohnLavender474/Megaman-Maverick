@@ -99,7 +99,7 @@ class SwingingPlatform(services: MegaServices) : Block(services), IParentEntity<
         )
         pendulumDefinition = MotionDefinition(
             motion = pendulum,
-            function = { value, _ ->
+            function = { _, value ->
                 target.set(value)
                 hasTarget = true
             }

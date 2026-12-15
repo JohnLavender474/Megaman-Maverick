@@ -84,6 +84,7 @@ class PreciousGem(services: MegaServices) : AbstractHealthEntity(services), IPro
         )
         private val NO_SHIELD_SHATTER_CLASSES = ObjectSet<KClass<out IGameEntity>>()
         private val regions = ObjectMap<PreciousGemColor, TextureRegion>()
+        private val COLOR_KEYS = PreciousGemColor.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     enum class PreciousGemColor { PURPLE, BLUE, PINK, GREEN }
@@ -411,11 +412,11 @@ class PreciousGem(services: MegaServices) : AbstractHealthEntity(services), IPro
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { color.name.lowercase() }
+                .setKeySupplier { COLOR_KEYS[color.ordinal] }
                 .applyToAnimations { animations ->
                     PreciousGemColor.entries.forEach { color ->
                         val animation = Animation(regions[color], 2, 2, 0.1f, false)
-                        animations.put(color.name.lowercase(), animation)
+                        animations.put(COLOR_KEYS[color.ordinal], animation)
                     }
                 }
                 .build()
