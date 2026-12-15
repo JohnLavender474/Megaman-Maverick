@@ -3387,7 +3387,7 @@
    </properties>
   </object>
  </objectgroup>
- <objectgroup id="8" name="specials" visible="0">
+ <objectgroup id="8" name="specials">
   <object id="30" name="QuickSand" x="1952" y="3744" width="224" height="96">
    <properties>
     <property name="fall" type="float" value="-0.5"/>
@@ -4347,7 +4347,7 @@
    </properties>
   </object>
  </objectgroup>
- <objectgroup id="22" name="storm_shelter" visible="0">
+ <objectgroup id="22" name="storm_shelter">
   <object id="978" name="StormLee" x="14912" y="896" width="160" height="96"/>
   <object id="979" name="StormLee" x="15552" y="896" width="544" height="128"/>
   <object id="980" name="StormLee" x="15584" y="576" width="240" height="320"/>
