@@ -393,11 +393,6 @@ class WorldSystem(
         }
     }
 
-    /**
-     * `physics.collisionOn` is read once per cycle, at the insert: a body with it off has no body cells (nothing
-     * resolves against it, and it runs no resolve query), but its fixtures are in. A later change reaches the other
-     * bodies in the next cycle.
-     */
     internal fun cycle(bodies: Array<IBody>, delta: Float, worldContainer: IWorldContainer) {
         diagnostics?.beginEntry("preProcess")
         bodies.forEach { body ->
@@ -418,6 +413,8 @@ class WorldSystem(
         diagnostics?.endEntry()
 
         diagnostics?.beginEntry("addBody")
+        // This world system assumes that a body without collision does not need to be accounted for in collision
+        // handling. The body's fixtures are still added for contact handling. This is an optimization trick.
         bodies.forEach { body -> if (body.physics.collisionOn) worldContainer.addBody(body) }
         diagnostics?.endEntry()
 
