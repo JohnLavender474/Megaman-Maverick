@@ -484,8 +484,7 @@ class SimpleGridWorldContainerTest : DescribeSpec({
             grid.addBody(stale)
 
             // when - clear, then repopulate the same cell with a *different* body. using a different
-            // body matters: re-adding the same one would be collapsed by the cell's dedup and so would
-            // pass even if `clear` had done nothing
+            // body matters: a cell that `clear` left alone would still list the stale one
             grid.clear()
 
             val fresh = Body(BodyType.DYNAMIC, 10f, 10f, 10f, 10f)
@@ -543,25 +542,79 @@ class SimpleGridWorldContainerTest : DescribeSpec({
             grid.getOccupiedBodyCellCount() shouldBe bodyCells
         }
 
-        it("cells should collapse duplicate adds") {
+        it("lists the bodies and the fixtures of a cell in insertion order") {
             // given
-            val body = Body(BodyType.DYNAMIC, 10f, 10f, 10f, 10f)
-            val fixture = Fixture(mockk<Body>(), TestFixtureType.F1, GameRectangle(10f, 10f, 10f, 10f), attachedToBody = false)
-
-            // when - added repeatedly without an intervening clear
-            repeat(3) {
-                grid.addBody(body)
-                grid.addFixture(fixture)
+            val body = mockk<Body>()
+            val bodies = (1..3).map { Body(BodyType.DYNAMIC, 10f, 10f, 10f, 10f) }
+            val fixtures = (1..3).map {
+                Fixture(body, TestFixtureType.F, GameRectangle(10f, 10f, 10f, 10f), attachedToBody = false)
             }
 
-            // then - visited once, not once per add
+            // when
+            bodies.forEach { grid.addBody(it) }
+            fixtures.forEach { grid.addFixture(it) }
+
+            // then
             val visitedBodies = mutableListOf<IBody>()
             grid.forEachBody(1, 1) { b, _ -> visitedBodies.add(b); true }
-            visitedBodies.size shouldBe 1
-
+            visitedBodies shouldBe bodies
             val visitedFixtures = mutableListOf<IFixture>()
             grid.forEachFixture(1, 1) { f, _ -> visitedFixtures.add(f); true }
-            visitedFixtures.size shouldBe 1
+            visitedFixtures shouldBe fixtures
+        }
+
+        it("visits a body or a fixture of many cells once per range query, in the order of its first cell") {
+            // given - the first one covers 3 cells of a row, the others sit in the first and in the second cell
+            val body = mockk<Body>()
+            val wideBody = Body(BodyType.DYNAMIC, 5f, 5f, 20f, 2f)
+            val secondCellBody = Body(BodyType.DYNAMIC, 15f, 5f, 2f, 2f)
+            val firstCellBody = Body(BodyType.DYNAMIC, 5f, 5f, 2f, 2f)
+            val wideFixture =
+                Fixture(body, TestFixtureType.F1, GameRectangle(5f, 5f, 20f, 2f), attachedToBody = false)
+            val secondCellFixture =
+                Fixture(body, TestFixtureType.F2, GameRectangle(15f, 5f, 2f, 2f), attachedToBody = false)
+            val firstCellFixture =
+                Fixture(body, TestFixtureType.F, GameRectangle(5f, 5f, 2f, 2f), attachedToBody = false)
+            listOf(wideBody, secondCellBody, firstCellBody).forEach { grid.addBody(it) }
+            listOf(wideFixture, secondCellFixture, firstCellFixture).forEach { grid.addFixture(it) }
+
+            // when
+            val visitedBodies = mutableListOf<IBody>()
+            grid.forEachBody(0, 0, 2, 0) { b, _ -> visitedBodies.add(b); true }
+            val visitedFixtures = mutableListOf<IFixture>()
+            grid.forEachFixture(0, 0, 2, 0) { f, _ -> visitedFixtures.add(f); true }
+
+            // then
+            visitedBodies shouldBe listOf(wideBody, firstCellBody, secondCellBody)
+            visitedFixtures shouldBe listOf(wideFixture, firstCellFixture, secondCellFixture)
+        }
+
+        it("lists a cell in the order of the adds after a clear, when the cell is reused") {
+            // given
+            val body = mockk<Body>()
+            val first = Body(BodyType.DYNAMIC, 10f, 10f, 10f, 10f)
+            val second = Body(BodyType.DYNAMIC, 10f, 10f, 10f, 10f)
+            val firstFixture = Fixture(body, TestFixtureType.F1, GameRectangle(10f, 10f, 10f, 10f), attachedToBody = false)
+            val secondFixture = Fixture(body, TestFixtureType.F2, GameRectangle(10f, 10f, 10f, 10f), attachedToBody = false)
+            grid.addBody(first)
+            grid.addBody(second)
+            grid.addFixture(firstFixture)
+            grid.addFixture(secondFixture)
+
+            // when
+            grid.clear()
+            grid.addBody(second)
+            grid.addBody(first)
+            grid.addFixture(secondFixture)
+            grid.addFixture(firstFixture)
+
+            // then
+            val visitedBodies = mutableListOf<IBody>()
+            grid.forEachBody(1, 1) { b, _ -> visitedBodies.add(b); true }
+            visitedBodies shouldBe listOf(second, first)
+            val visitedFixtures = mutableListOf<IFixture>()
+            grid.forEachFixture(1, 1) { f, _ -> visitedFixtures.add(f); true }
+            visitedFixtures shouldBe listOf(secondFixture, firstFixture)
         }
 
         it("forEachFixture stops early when action returns false") {
