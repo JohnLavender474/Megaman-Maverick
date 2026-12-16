@@ -11,6 +11,9 @@ sealed interface WilyPlasmaVolleyPattern {
     class Spread(val directions: Array<Vector2>) : WilyPlasmaVolleyPattern
 
     class AimedAtPlayer(val angleOffsetsDeg: Array<Float>) : WilyPlasmaVolleyPattern
+
+    /** A slot of the cycle with no pellets: a breather for the player. */
+    data object Rest : WilyPlasmaVolleyPattern
 }
 
 class WilyPlasmaVolleyDef(val patterns: Array<WilyPlasmaVolleyPattern>, val delay: Float)
@@ -23,6 +26,13 @@ class WilyPlasmaVolleys(private val speed: Float) {
 
     fun reset() {
         volleyIndex = 0
+    }
+
+    /** Takes the next slot of the cycle if it is a rest, and tells whether it did. */
+    fun takeRest(def: WilyPlasmaVolleyDef): Boolean {
+        if (def.patterns[volleyIndex % def.patterns.size] != WilyPlasmaVolleyPattern.Rest) return false
+        advance(def)
+        return true
     }
 
     /** The returned list is reused (cleared) by the next call. */
@@ -40,8 +50,14 @@ class WilyPlasmaVolleys(private val speed: Float) {
                 for (i in 0 until pattern.angleOffsetsDeg.size)
                     trajectories.add().set(aim).rotateDeg(pattern.angleOffsetsDeg[i])
             }
+
+            WilyPlasmaVolleyPattern.Rest -> {}
         }
-        volleyIndex = (volleyIndex + 1) % def.patterns.size
+        advance(def)
         return trajectories
+    }
+
+    private fun advance(def: WilyPlasmaVolleyDef) {
+        volleyIndex = (volleyIndex + 1) % def.patterns.size
     }
 }

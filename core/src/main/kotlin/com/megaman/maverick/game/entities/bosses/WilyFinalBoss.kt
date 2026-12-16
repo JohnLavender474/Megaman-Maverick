@@ -1093,7 +1093,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                                         if (phase1Handler.flyInRetroBurn) "tilt" else "fly_by"
 
                                     WilyPhase1State.FIRE_LAZORS ->
-                                        if (phase1Handler.pelletVolleyTimer.isFinished()) "hover" else "open_mouth"
+                                        if (phase1Handler.pelletMouthOpen()) "open_mouth" else "hover"
 
                                     WilyPhase1State.DROP_BOMB ->
                                         if (phase1Handler.dropBombHatchOpen) "open_hatch" else "fly_by"
@@ -1335,17 +1335,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             )
         )
         val PELLET_AIMED_AT_PLAYER = WilyPlasmaVolleyPattern.AimedAtPlayer(gdxArrayOf(-15f, 0f, 15f))
-        /**
-         * The aimed volley of the hard laser attack. The side pellets fly 30 degrees off the aim and leave a lane on
-         * each side of the middle pellet, also when the ship pins the player near a wall; at 15 degrees there was none.
-         */
-        val PELLET_AIMED_WIDE = WilyPlasmaVolleyPattern.AimedAtPlayer(gdxArrayOf(-30f, 0f, 30f))
         val PELLET_VOLLEYS = WilyPlasmaVolleyDef(
-            patterns = gdxArrayOf<WilyPlasmaVolleyPattern>(PELLET_SPREAD_1, PELLET_SPREAD_2),
+            patterns = gdxArrayOf(PELLET_SPREAD_1, PELLET_SPREAD_2, WilyPlasmaVolleyPattern.Rest),
             delay = 0.75f
         )
         val PELLET_VOLLEYS_HARD = WilyPlasmaVolleyDef(
-            patterns = gdxArrayOf<WilyPlasmaVolleyPattern>(PELLET_SPREAD_1, PELLET_SPREAD_2, PELLET_AIMED_WIDE),
+            patterns = gdxArrayOf(PELLET_SPREAD_1, PELLET_SPREAD_2, WilyPlasmaVolleyPattern.Rest),
             delay = 0.5f
         )
 
@@ -1508,7 +1503,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         val pelletVolleyDelay = Timer()
         val pelletVolleyTimer = Timer(Phase1ConstVals.PELLET_VOLLEY_DUR)
             .setToEnd()
-            .addRunnable(TimeMarkedRunnable(0.15f) { firePelletVolley() })
+            .addRunnable(TimeMarkedRunnable(0.15f) { if (!pelletVolleyResting) firePelletVolley() })
+        private var pelletVolleyResting = false
+
+        /** A rest slot runs the volley timer with the mouth closed, so it lasts as long as a volley. */
+        fun pelletMouthOpen() = !pelletVolleyTimer.isFinished() && !pelletVolleyResting
 
         val warningSigns = OrderedMap<String, WarningSign>()
         var flightArrow: WilyFlightArrow? = null
@@ -2569,7 +2568,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             rightLazor?.aim(x + 4f * ConstVals.PPM, beamTopY)
 
             pelletVolleyDelay.update(delta)
-            if (pelletVolleyDelay.isJustFinished()) pelletVolleyTimer.reset()
+            if (pelletVolleyDelay.isJustFinished()) {
+                pelletVolleyResting = pelletVolleys.takeRest(pelletVolleyDef())
+                pelletVolleyTimer.reset()
+            }
             if (pelletVolleyDelay.isFinished()) {
                 pelletVolleyTimer.update(delta)
                 if (pelletVolleyTimer.isFinished()) pelletVolleyDelay.reset()

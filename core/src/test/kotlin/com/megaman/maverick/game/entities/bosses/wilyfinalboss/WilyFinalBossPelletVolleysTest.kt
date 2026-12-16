@@ -17,11 +17,12 @@ private const val FIRE_MARK = 0.15f
 private const val TIME_TOLERANCE = 3.5f * STEP
 private const val SPREAD_1 = "spread 1"
 private const val SPREAD_2 = "spread 2"
-private const val AIMED = "aimed"
 
 private class FiredVolley(val tick: Int, val mouth: Vector2, val trajectories: List<Vector2>)
 
-private class VolleyCase(val mode: DifficultyMode, val delay: Float, val order: List<String>)
+private class VolleyCase(val mode: DifficultyMode, val delay: Float)
+
+private val ORDER = listOf(SPREAD_1, SPREAD_2)
 
 private fun WilyFinalBossRig.firedVolleys(): List<FiredVolley> = pelletSpawns
     .groupBy { it.tick }
@@ -36,20 +37,9 @@ private fun FiredVolley.isSpread(directions: Array<Vector2>): Boolean {
     return true
 }
 
-private fun FiredVolley.isAimedAt(player: Vector2): Boolean {
-    val offsets = Phase1ConstVals.PELLET_AIMED_WIDE.angleOffsetsDeg
-    if (trajectories.size != offsets.size) return false
-    for (i in 0 until offsets.size) {
-        val expected = Vector2(player).sub(mouth).nor().scl(PELLET_SPEED_PX).rotateDeg(offsets[i])
-        if (!trajectories[i].near(expected)) return false
-    }
-    return true
-}
-
-private fun FiredVolley.pattern(player: Vector2) = when {
+private fun FiredVolley.pattern() = when {
     isSpread(Phase1ConstVals.PELLET_SPREAD_1.directions) -> SPREAD_1
     isSpread(Phase1ConstVals.PELLET_SPREAD_2.directions) -> SPREAD_2
-    isAimedAt(player) -> AIMED
     else -> "unknown: $trajectories"
 }
 
@@ -61,7 +51,7 @@ class WilyFinalBossPelletVolleysTest : DescribeSpec({
 
     afterEach { rig.dispose() }
 
-    fun playerCenter() = rig.players[0].body.getCenter(Vector2())
+    fun mouthOpen() = rig.animKey!!.contains("open_mouth")
 
     fun secondsBetween(fromTick: Int, toTick: Int) = (toTick - fromTick) * STEP
 
@@ -75,14 +65,15 @@ class WilyFinalBossPelletVolleysTest : DescribeSpec({
     }
 
     val cases = listOf(
-        VolleyCase(DifficultyMode.NORMAL, delay = 0.75f, order = listOf(SPREAD_1, SPREAD_2)),
-        VolleyCase(DifficultyMode.HARD, delay = 0.5f, order = listOf(SPREAD_1, SPREAD_2, AIMED))
+        VolleyCase(DifficultyMode.NORMAL, delay = 0.75f),
+        VolleyCase(DifficultyMode.HARD, delay = 0.5f)
     )
 
     cases.forEach { case ->
         describe("${case.mode}") {
             it("fires the first volley ${case.delay} s + $FIRE_MARK s after the beams turn on, " +
-                "then one each ${case.delay} s + ${Phase1ConstVals.PELLET_VOLLEY_DUR} s (the mouth-open time)") {
+                "then one per slot of ${case.delay} s + ${Phase1ConstVals.PELLET_VOLLEY_DUR} s, with a rest slot " +
+                "after each $SPREAD_2") {
                 val onTick = startFirstLazorAttack(case.mode)
                 rig.untilLazorsOff() shouldBe true
                 val volleys = rig.firedVolleys()
@@ -91,17 +82,39 @@ class WilyFinalBossPelletVolleysTest : DescribeSpec({
                     secondsBetween(onTick, volleys[0].tick) shouldBe (case.delay + FIRE_MARK plusOrMinus TIME_TOLERANCE)
                 }
                 for (i in 1 until volleys.size) withClue("volley ${i + 1}") {
+                    val slots = if (volleys[i - 1].pattern() == SPREAD_2) 2 else 1
                     secondsBetween(volleys[i - 1].tick, volleys[i].tick) shouldBe
-                        (case.delay + Phase1ConstVals.PELLET_VOLLEY_DUR plusOrMinus TIME_TOLERANCE)
+                        (slots * (case.delay + Phase1ConstVals.PELLET_VOLLEY_DUR) plusOrMinus slots * TIME_TOLERANCE)
                 }
             }
 
-            it("fires the patterns in the order ${case.order}, over and over") {
+            it("fires the patterns in the order $ORDER, over and over") {
                 startFirstLazorAttack(case.mode)
                 rig.untilLazorsOff() shouldBe true
-                val patterns = rig.firedVolleys().map { it.pattern(playerCenter()) }
-                patterns.size shouldBeGreaterThan case.order.size
-                patterns shouldBe List(patterns.size) { case.order[it % case.order.size] }
+                val patterns = rig.firedVolleys().map { it.pattern() }
+                patterns.size shouldBeGreaterThan ORDER.size
+                patterns shouldBe List(patterns.size) { ORDER[it % ORDER.size] }
+            }
+
+            it("keeps the mouth closed through the rest slot") {
+                startFirstLazorAttack(case.mode)
+                withClue("both spreads fire") {
+                    rig.ticksUntil(6f) { rig.firedVolleys().size == 2 } shouldBe true
+                }
+                withClue("the mouth of the second spread closes") {
+                    rig.ticksUntil(2f) { !mouthOpen() } shouldBe true
+                }
+                var openedInRest = false
+                // the rest slot and the next delay end where the next first spread opens the mouth
+                val quiet = 2 * case.delay + Phase1ConstVals.PELLET_VOLLEY_DUR - 4 * STEP
+                repeat((quiet / STEP).toInt()) {
+                    rig.tick()
+                    openedInRest = openedInRest || mouthOpen()
+                }
+                openedInRest shouldBe false
+                withClue("the next first spread opens it") {
+                    rig.ticksUntil(1f) { mouthOpen() } shouldBe true
+                }
             }
 
             it("starts a new lazor attack after a respawn with the first pattern and the first delay") {
@@ -109,7 +122,7 @@ class WilyFinalBossPelletVolleysTest : DescribeSpec({
                 withClue("the interrupted attack fires one volley") {
                     rig.ticksUntil(3f) { rig.pelletSpawns.size > 0 } shouldBe true
                 }
-                rig.firedVolleys().map { it.pattern(playerCenter()) } shouldBe listOf(SPREAD_1)
+                rig.firedVolleys().map { it.pattern() } shouldBe listOf(SPREAD_1)
                 rig.levelReset()
                 rig.respawnBoss()
                 withClue("the next lazor attack starts") { rig.untilLazorsOn() shouldBe true }
@@ -117,7 +130,7 @@ class WilyFinalBossPelletVolleysTest : DescribeSpec({
                 rig.firedVolleys().size shouldBe 1
                 rig.ticksUntil(3f) { rig.firedVolleys().size > 1 } shouldBe true
                 val first = rig.firedVolleys()[1]
-                first.pattern(playerCenter()) shouldBe SPREAD_1
+                first.pattern() shouldBe SPREAD_1
                 secondsBetween(onTick, first.tick) shouldBe (case.delay + FIRE_MARK plusOrMinus TIME_TOLERANCE)
             }
         }

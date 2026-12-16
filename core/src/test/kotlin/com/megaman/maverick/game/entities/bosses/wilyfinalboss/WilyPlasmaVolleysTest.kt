@@ -22,16 +22,6 @@ private fun OwnedArray<Vector2>.shouldBeSpread(xs: List<Float>) {
     }
 }
 
-private fun OwnedArray<Vector2>.shouldBeAimedAt(player: Vector2) {
-    size shouldBe 3
-    val offsets = listOf(-30f, 0f, 30f)
-    for (i in offsets.indices) {
-        val expected = Vector2(player).sub(MOUTH).nor().scl(SPEED).rotateDeg(offsets[i])
-        this[i].x shouldBe (expected.x plusOrMinus 0.01f)
-        this[i].y shouldBe (expected.y plusOrMinus 0.01f)
-    }
-}
-
 class WilyPlasmaVolleysTest : DescribeSpec({
 
     val normal = WilyFinalBoss.Phase1ConstVals.PELLET_VOLLEYS
@@ -45,11 +35,14 @@ class WilyPlasmaVolleysTest : DescribeSpec({
             normal.delay shouldBe 0.75f
         }
 
-        it("alternates the 5-pellet and the 6-pellet spread at 10 tiles/s down") {
+        it("cycles the 5-pellet spread, the 6-pellet spread and a rest at 10 tiles/s down") {
             val volleys = volleys()
             repeat(2) {
+                volleys.takeRest(normal) shouldBe false
                 volleys.next(normal, MOUTH, player).shouldBeSpread(SPREAD_1_X)
+                volleys.takeRest(normal) shouldBe false
                 volleys.next(normal, MOUTH, player).shouldBeSpread(SPREAD_2_X)
+                volleys.takeRest(normal) shouldBe true
             }
         }
     }
@@ -59,27 +52,13 @@ class WilyPlasmaVolleysTest : DescribeSpec({
             hard.delay shouldBe 0.5f
         }
 
-        it("cycles the two spreads and a volley aimed at the player") {
+        it("cycles the two spreads and a rest") {
             val volleys = volleys()
             repeat(2) {
                 volleys.next(hard, MOUTH, player).shouldBeSpread(SPREAD_1_X)
                 volleys.next(hard, MOUTH, player).shouldBeSpread(SPREAD_2_X)
-                volleys.next(hard, MOUTH, player).shouldBeAimedAt(player)
+                volleys.takeRest(hard) shouldBe true
             }
-        }
-
-        it("aims the middle pellet at the player's center where the player is at that volley") {
-            val volleys = volleys()
-            volleys.next(hard, MOUTH, player)
-            volleys.next(hard, MOUTH, player)
-            val moved = Vector2(13f * PPM, 1f * PPM)
-
-            val aimed = volleys.next(hard, MOUTH, moved)
-
-            aimed.shouldBeAimedAt(moved)
-            aimed[1].len() shouldBe (SPEED plusOrMinus 0.01f)
-            val toPlayer = Vector2(moved).sub(MOUTH)
-            (aimed[1].x * toPlayer.y - aimed[1].y * toPlayer.x) shouldBe (0f plusOrMinus 0.5f)
         }
     }
 
