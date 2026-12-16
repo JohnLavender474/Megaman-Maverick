@@ -220,6 +220,9 @@ comprehensive listing of the credits for the artwork used in this game.
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Wily Ship Laser Fire Sound
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Wily Ship Flight Effects (launch boom, shock arc, speed streaks and afterimages)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - The afterimages are silhouettes of [kwad_rat](https://www.fiverr.com/kwad_rat)'s hull frames
 - Wily Bomb Blast
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by the Wily ship bomb (its fire colors)

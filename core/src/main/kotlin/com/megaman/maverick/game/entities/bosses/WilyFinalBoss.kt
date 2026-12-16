@@ -72,6 +72,8 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleyP
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleys
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipFlameStrip
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipFlameTier
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipFlightFx
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipFxStrip
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipMotion
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusterCase
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusterFlame
@@ -109,6 +111,7 @@ import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.utils.extensions.getRotatedBounds
 import com.megaman.maverick.game.world.body.*
 import com.megaman.maverick.game.world.body.getCenter
+import kotlin.math.abs
 import kotlin.math.min
 
 class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedEntity, IFreezableEntity {
@@ -123,6 +126,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private const val LAZOR_MUZZLE_SUSTAIN = "muzzle_sustain"
         private const val LAZOR_MUZZLE_FRAMES = 4
         private const val LAZOR_MUZZLE_FRAME_DUR = 0.05f
+        private val flightFxFrames = ObjectMap<WilyShipFxStrip, Array<TextureRegion>>()
+        private const val FX_BOOM = "fx_boom"
+        private const val FX_SHOCK_ARC = "fx_shock_arc"
+        private val FX_AFTERIMAGES = List(WilyShipFlightFx.AFTERIMAGE_COUNT) { "fx_afterimage_$it" }
+        private val FX_STREAKS = List(WilyShipFlightFx.STREAK_COUNT) { "fx_streak_$it" }
 
         const val THRUSTER_LEFT_POD = "thruster_left_pod"
         const val THRUSTER_RIGHT_POD = "thruster_right_pod"
@@ -268,6 +276,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
     private val shipThrusters = WilyShipThrusters()
     private var thrusterFlickerClock = 0f
+    private val flightFx = WilyShipFlightFx()
 
     private val phase1Handler = Phase1Handler()
     private val phase2Handler = Phase2Handler()
@@ -307,6 +316,16 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             gdxArrayOf(LAZOR_MUZZLE_CHARGE, LAZOR_MUZZLE_IGNITE, LAZOR_MUZZLE_SUSTAIN).forEach {
                 regions.put(it, hazardsAtlas.findRegion("${WilyDeathPlaneLazor.TAG}/$it"))
             }
+
+            WilyShipFxStrip.entries.forEach { strip ->
+                val region = bossAtlas.findRegion(strip.key)
+                val frames = Array<TextureRegion>()
+                for (i in 0 until strip.frames) {
+                    val x = i * strip.frameWidth
+                    frames.add(TextureRegion(region, x, 0, strip.frameWidth, strip.frameHeight))
+                }
+                flightFxFrames.put(strip, frames)
+            }
         }
         super.init()
         buildStateMachines()
@@ -321,6 +340,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         frozen = false
         thrusterFlickerClock = 0f
+        flightFx.reset()
 
         resetBody()
         phase1Handler.buildBody(body)
@@ -470,6 +490,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     override fun defineUpdatablesComponent(updatablesComponent: UpdatablesComponent) {
         super.defineUpdatablesComponent(updatablesComponent)
         updatablesComponent.add { delta ->
+            updateFlightFx(delta)
             thrusterFlickerClock = (thrusterFlickerClock + delta) % (2f * WilyShipThrusters.FRAME_DUR)
 
             phase1Handler.updateLazorRumble(delta)
@@ -552,7 +573,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                         }
 
                         WilyPhase1State.FLY_BY -> {
-                            if (delayBetweenStates.isJustFinished()) requestToPlaySound(SoundAsset.JET_SOUND, false)
+                            if (delayBetweenStates.isJustFinished()) {
+                                requestToPlaySound(SoundAsset.JET_SOUND, false)
+                                launchBoom()
+                            }
                             if (phase1Handler.updateFlyBy(delta)) phase1StateMachine.next()
                         }
 
@@ -700,6 +724,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 }
             }
         }
+        .also { builder -> addFlightFxSprites(builder) }
         .sprite(LAZOR_MUZZLE_LEFT, lazorMuzzleSprite())
         .preProcess { _, sprite -> placeLazorMuzzle(sprite, -1f) }
         .sprite(LAZOR_MUZZLE_RIGHT, lazorMuzzleSprite())
@@ -775,7 +800,107 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         .build()
 
     private fun shipDrawCenter(out: Vector2): Vector2 =
-        body.getCenter(out).add(0f, 0.5f * ConstVals.PPM + phase1Handler.shipMotion.offsetY)
+        body.getCenter(out).add(flyByPullBack(), 0.5f * ConstVals.PPM + phase1Handler.shipMotion.offsetY)
+
+    private fun flyByPullBack(): Float {
+        if (currentPhase != WilyFinalBossPhase.PHASE_1 || phaseTransitionHandler.active) return 0f
+        if (delayBetweenStates.isFinished()) return 0f
+        if (stateMachines.get(currentPhase).getCurrentElement() != WilyPhase1State.FLY_BY) return 0f
+        val px = WilyShipFlightFx.pullBack(delayBetweenStates.getRatio(), phase1Handler.flyByMovingRight)
+        return px * ConstVals.GAME_PX_PER_NES_PX
+    }
+
+    /** True while the hull shows its tilt pose in flight: before a fly-by launches and in a fly-in's retro burn. */
+    private fun shipTilted(state: WilyPhase1State) = when (state) {
+        WilyPhase1State.FLY_BY -> !delayBetweenStates.isFinished()
+        WilyPhase1State.FLY_IN -> phase1Handler.flyInRetroBurn
+        else -> false
+    }
+
+    private fun updateFlightFx(delta: Float) {
+        if (currentPhase != WilyFinalBossPhase.PHASE_1 || phaseTransitionHandler.active || frozen) {
+            flightFx.reset()
+            return
+        }
+        val state = stateMachines.get(currentPhase).getCurrentElement() as WilyPhase1State
+        val sideFlight = state == WilyPhase1State.FLY_BY || state == WilyPhase1State.FLY_IN ||
+            state == WilyPhase1State.DROP_BOMB
+        val speed = abs(body.physics.velocity.x) / ConstVals.PPM
+        val flying = sideFlight && speed >= WilyShipThrusters.TIER_L_MIN_SPEED && !shipHidden()
+        val center = shipDrawCenter(GameObjectPools.fetch(Vector2::class))
+        flightFx.update(delta, flying, center.x, center.y, shipFlipX(), shipTilted(state))
+    }
+
+    /** A boom stays behind a fly-by that starts on screen; the later passes start outside the room. */
+    private fun launchBoom() {
+        val center = shipDrawCenter(GameObjectPools.fetch(Vector2::class))
+        if (!room.contains(center)) return
+        val behind = WilyShipFlightFx.BOOM_BEHIND_PX * ConstVals.GAME_PX_PER_NES_PX
+        val x = center.x + if (phase1Handler.flyByMovingRight) -behind else behind
+        flightFx.launch(x, center.y, shipFlipX())
+    }
+
+    private fun addFlightFxSprites(builder: SpritesComponentBuilder) {
+        for (i in 0 until WilyShipFlightFx.AFTERIMAGE_COUNT) {
+            // Below the player, so that an afterimage never hides him.
+            builder.sprite(FX_AFTERIMAGES[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 0)))
+            builder.preProcess { _, sprite ->
+                val ghost = flightFx.afterimages[i]
+                val strip =
+                    if (ghost.tilt) WilyShipFxStrip.AFTERIMAGE_TILT else WilyShipFxStrip.AFTERIMAGE_FLY
+                sprite.hidden = !flightFx.visible(ghost)
+                if (!sprite.hidden) placeFx(sprite, strip, flightFx.frame(ghost), ghost.x, ghost.y, ghost.flipX)
+            }
+        }
+
+        builder.sprite(FX_BOOM, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 2)))
+        builder.preProcess { _, sprite ->
+            val boom = flightFx.boom
+            sprite.hidden = !flightFx.boomVisible
+            if (!sprite.hidden) {
+                val strip = WilyShipFxStrip.LAUNCH_BOOM
+                placeFx(sprite, strip, flightFx.boomFrame, boom.x, boom.y, boom.flipX)
+            }
+        }
+
+        builder.sprite(FX_SHOCK_ARC, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 4)))
+        builder.preProcess { _, sprite ->
+            val offset =
+                if (flyInRetroShown()) WilyShipFlightFx.SHOCK_ARC_TILT else WilyShipFlightFx.SHOCK_ARC_FLY
+            sprite.hidden = !flightFx.flying || shipHidden()
+            if (!sprite.hidden) placeFxAtShip(sprite, WilyShipFxStrip.SHOCK_ARC, flightFx.loopFrame(), offset)
+        }
+
+        for (i in 0 until WilyShipFlightFx.STREAK_COUNT) {
+            builder.sprite(FX_STREAKS[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 2)))
+            builder.preProcess { _, sprite ->
+                val offset = WilyShipFlightFx.streakOffset(i, flyInRetroShown())
+                sprite.hidden = !flightFx.flying || shipHidden() || offset == null
+                if (!sprite.hidden)
+                    placeFxAtShip(sprite, WilyShipFxStrip.SPEED_STREAK, flightFx.loopFrame(i), offset!!)
+            }
+        }
+    }
+
+    /** In flight, only a fly-in's retro burn shows the tilt pose. */
+    private fun flyInRetroShown() = phase1Handler.flyInRetroBurn &&
+        stateMachines.get(currentPhase).getCurrentElement() == WilyPhase1State.FLY_IN
+
+    private fun placeFxAtShip(sprite: GameSprite, strip: WilyShipFxStrip, frame: Int, offset: IntArray) {
+        val center = shipDrawCenter(GameObjectPools.fetch(Vector2::class))
+        val flipX = shipFlipX()
+        val px = ConstVals.GAME_PX_PER_NES_PX
+        val x = center.x + (if (flipX) -offset[0] else offset[0]) * px
+        placeFx(sprite, strip, frame, x, center.y + offset[1] * px, flipX)
+    }
+
+    private fun placeFx(sprite: GameSprite, strip: WilyShipFxStrip, frame: Int, x: Float, y: Float, flipX: Boolean) {
+        val px = ConstVals.GAME_PX_PER_NES_PX
+        sprite.setRegion(flightFxFrames[strip][frame])
+        sprite.setSize(strip.frameWidth * px, strip.frameHeight * px)
+        sprite.setCenter(x, y)
+        sprite.setFlip(flipX, false)
+    }
 
     private fun shipHidden(): Boolean {
         if (phaseTransitionHandler.active) return when (phaseTransitionHandler.state) {

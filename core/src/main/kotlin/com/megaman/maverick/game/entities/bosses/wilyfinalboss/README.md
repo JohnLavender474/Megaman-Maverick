@@ -12,6 +12,7 @@ flowchart LR
     Boss["WilyFinalBoss<br/>states, body, sprites"] --> Volleys["WilyPlasmaVolleys<br/>pellet directions of a volley"]
     Boss --> Motion["WilyShipMotion<br/>bob and recoil: one draw offset"]
     Boss --> Thrusters["WilyShipThrusters<br/>which flame each pod shows"]
+    Boss --> Fx["WilyShipFlightFx<br/>boom, arc, streaks, afterimages"]
     Motion -. offsetY .-> Draw["ship draw center"]
     Draw --> Hull["hull sprite"]
     Draw --> Flames["2 flame sprites"]
@@ -33,6 +34,10 @@ flowchart LR
   (`flyInDecelerating`).
 - A sprite pre-process and an animator run in no fixed order. So both call the same functions of the boss (ship
   hidden, ship flip, thruster case) on the current state; neither reads another sprite.
+
+- `WilyShipFlightFx` holds the effects of the fast side flight. The arc and the streaks ride on the ship; the boom and
+  the afterimages stay where they spawned. The pull-back before a fly-by is part of the ship draw center, so the body
+  and the fixtures do not move with it.
 
 ## Rules a change must keep
 
