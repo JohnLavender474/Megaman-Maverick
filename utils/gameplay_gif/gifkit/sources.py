@@ -305,8 +305,9 @@ src('SPLASH_PER_TILE', 1, SP, 'splashOnWaterSurface', 'count', 'one splash per t
 # ---- SpringBouncer -------------------------------------------------------------------------------------------------
 SB = CORE + 'entities/special/SpringBouncer.kt'
 src('SPRING_BOUNCE_DUR', 0.5, SB, 'SpringBouncer.BOUNCE_DUR', 's', 'bounce animation time')
-src('SPRING_BOUNCE_IMPULSE', 25, SB, 'SpringBouncer.BOUNCE_IMPULSE', 'tiles/s', 'UP: vy SET, vx ADD 0')
-src('SPRING_UP_X2', 2, SB, 'bounce()', 'ratio', 'UP held doubles the impulse (then CLAMP_Y 40 cuts 50)',
+SBF = CORE + 'entities/special/SpringBounce.kt'
+src('SPRING_BOUNCE_IMPULSE', 25, SBF, 'SPRING_BOUNCE_IMPULSE', 'tiles/s', 'UP: vy SET, vx ADD 0')
+src('SPRING_UP_X2', 2, SBF, 'springBounce()', 'ratio', 'UP held doubles the impulse (then CLAMP_Y 40 cuts 50)',
     pattern='impulse.forceY *= 2f')
 src('SPRING_ANIM', 0.05, SB, '"bounce" animation', 's', '1x5 frames, looping while a bounce timer runs',
     pattern='"bounce" pairTo Animation(regions["bounce"], 1, 5, 0.05f, true)')
@@ -347,8 +348,8 @@ src('CH_SPRITE', 2, CH, 'CanonHopper sprite', 'tiles', 'STAND bottom center, HOP
     pattern='sprite.setSize(2f * ConstVals.PPM)')
 src('CH_SHOT_OFFSET', 0.75, CH, 'shoot()', 'tiles', 'spawn = center + (0.75 x facing, 0.25)',
     pattern='body.getCenter().add(0.75f * ConstVals.PPM * facing.value, 0.25f * ConstVals.PPM)')
-src('CH_LAND_STOPS_X', 1, CH, 'preProcess', 'flag', 'vy <= 0 and feet on ground: vx = 0',
-    pattern='if (body.physics.velocity.y <= 0f && body.isSensing(BodySense.FEET_ON_GROUND))\n                body.physics.velocity.x = 0f')
+src('CH_LAND_STOPS_X', 1, CH, 'preProcess', 'flag', 'vy <= 0 and feet on ground (not mud): vx = 0',
+    pattern='if (body.physics.velocity.y <= 0f && body.isSensing(BodySense.FEET_ON_GROUND) && !isOnMud())\n                body.physics.velocity.x = 0f')
 src('BULLET_DMG_SMALL', 15, CORE + 'damage/StandardDamageNegotiator.kt', 'SMALL_DMG_NEGS[Bullet]', 'hp',
     'CanonHopper is Size.SMALL: two buster shots', pattern='SMALL_DMG_NEGS = objectMapOf<KClass<out IDamagerEntity>, DamageNegotiation>(\n            Bullet::class pairTo dmgNeg(15)')
 
