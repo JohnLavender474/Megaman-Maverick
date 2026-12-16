@@ -4,12 +4,12 @@ import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.LongMap
 import com.badlogic.gdx.utils.ObjectIntMap
-import com.badlogic.gdx.utils.OrderedSet
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.shapes.MinsAndMaxes
 import com.maverick.game.engine.world.body.IBody
 import com.maverick.game.engine.world.body.IFixture
 
+/** A cell is an `Array` in insertion order with no duplicate guard: add a body or a fixture once between clears. */
 class SimpleGridWorldContainer(
     var ppm: Int,
     var bufferOffset: Int = 0,
@@ -17,8 +17,12 @@ class SimpleGridWorldContainer(
     var floatRoundingError: Float = MathUtils.FLOAT_ROUNDING_ERROR
 ) : IWorldContainer {
 
-    private val bodyMap = LongMap<OrderedSet<IBody>>()
-    private val fixtureMap = LongMap<OrderedSet<IFixture>>()
+    private companion object {
+        const val INITIAL_CELL_CAPACITY = 4
+    }
+
+    private val bodyMap = LongMap<Array<IBody>>()
+    private val fixtureMap = LongMap<Array<IFixture>>()
 
     private val reusableGameRect = GameRectangle()
     private val reusableMnMs = MinsAndMaxes()
@@ -28,8 +32,8 @@ class SimpleGridWorldContainer(
     private var bodyStamp = 0
     private var fixtureStamp = 0
 
-    private val bodyCellPool = Array<OrderedSet<IBody>>()
-    private val fixtureCellPool = Array<OrderedSet<IFixture>>()
+    private val bodyCellPool = Array<Array<IBody>>()
+    private val fixtureCellPool = Array<Array<IFixture>>()
 
     // cells are addressed by signed coordinates that can go negative, so both halves of the key must
     // survive round-tripping; a `Long` covers the full `Int` range on each axis with no offset games
@@ -62,7 +66,7 @@ class SimpleGridWorldContainer(
             val key = packKey(column, row)
             var cell = bodyMap.get(key)
             if (cell == null) {
-                cell = if (bodyCellPool.isEmpty) OrderedSet() else bodyCellPool.pop()
+                cell = if (bodyCellPool.isEmpty) Array<IBody>(INITIAL_CELL_CAPACITY) else bodyCellPool.pop()
                 bodyMap.put(key, cell)
             }
             cell.add(body)
@@ -77,7 +81,7 @@ class SimpleGridWorldContainer(
             val key = packKey(column, row)
             var cell = fixtureMap.get(key)
             if (cell == null) {
-                cell = if (fixtureCellPool.isEmpty) OrderedSet() else fixtureCellPool.pop()
+                cell = if (fixtureCellPool.isEmpty) Array<IFixture>(INITIAL_CELL_CAPACITY) else fixtureCellPool.pop()
                 fixtureMap.put(key, cell)
             }
             cell.add(fixture)
@@ -86,7 +90,7 @@ class SimpleGridWorldContainer(
     }
 
     override fun forEachBody(x: Int, y: Int, action: (IBody, IWorldContainer) -> Boolean): Boolean {
-        val bodies = bodyMap.get(packKey(x, y))?.orderedItems() ?: return true
+        val bodies = bodyMap.get(packKey(x, y)) ?: return true
         for (i in 0 until bodies.size) if (!action(bodies[i], this)) return false
         return true
     }
@@ -100,7 +104,7 @@ class SimpleGridWorldContainer(
     ): Boolean {
         val stamp = ++bodyStamp
         for (column in minX..maxX) for (row in minY..maxY) {
-            val bodies = bodyMap.get(packKey(column, row))?.orderedItems() ?: continue
+            val bodies = bodyMap.get(packKey(column, row)) ?: continue
             for (i in 0 until bodies.size) {
                 val body = bodies[i]
                 if (bodyStamps.get(body, 0) == stamp) continue
@@ -112,7 +116,7 @@ class SimpleGridWorldContainer(
     }
 
     override fun forEachFixture(x: Int, y: Int, action: (IFixture, IWorldContainer) -> Boolean): Boolean {
-        val fixtures = fixtureMap.get(packKey(x, y))?.orderedItems() ?: return true
+        val fixtures = fixtureMap.get(packKey(x, y)) ?: return true
         for (i in 0 until fixtures.size) if (!action(fixtures[i], this)) return false
         return true
     }
@@ -126,7 +130,7 @@ class SimpleGridWorldContainer(
     ): Boolean {
         val stamp = ++fixtureStamp
         for (column in minX..maxX) for (row in minY..maxY) {
-            val fixtures = fixtureMap.get(packKey(column, row))?.orderedItems() ?: continue
+            val fixtures = fixtureMap.get(packKey(column, row)) ?: continue
             for (i in 0 until fixtures.size) {
                 val fixture = fixtures[i]
                 if (fixtureStamps.get(fixture, 0) == stamp) continue
@@ -162,7 +166,7 @@ class SimpleGridWorldContainer(
         out: MutableCollection<IBody>,
         filter: ((body: IBody, container: IWorldContainer) -> Boolean)?
     ): Boolean {
-        val bodies = bodyMap.get(packKey(x, y))?.orderedItems() ?: return true
+        val bodies = bodyMap.get(packKey(x, y)) ?: return true
         for (i in 0 until bodies.size) {
             val body = bodies[i]
             if (filter == null || filter(body, this)) out.add(body)
