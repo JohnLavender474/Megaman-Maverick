@@ -69,6 +69,10 @@ flowchart TD
 
 ## Rules a change must keep
 
+- The first hand attack of each health phase is a slam, so each phase shows the shock waves early. The weights pick
+  each later attack.
+- A returning hand turns free when it is near its moving slot, not on it: the spring trails a moving slot. Each
+  motion mode has its own arrival distance in `BigAssMaverickRobotHand`.
 - No attack with a hand that a player stands on. The boss filters the free hands; a ridden partner reacts at 0.25 scale.
 - A hand does not read another hand. A new pair reaction goes in `HandChoreography`, and the boss sets it.
 - A pincer clap step changes for both hands at the same time: the boss calls `advanceClap` only when each hand reports `clapStepDone`. A hand never goes to the next clap step by itself.

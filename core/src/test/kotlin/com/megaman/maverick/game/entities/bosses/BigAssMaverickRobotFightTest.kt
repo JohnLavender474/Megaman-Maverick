@@ -545,7 +545,7 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
             boss.bossComponent.phase = BossPhase.FIGHT
             var rightAttacked = false
             var braced = false
-            rig.ticks(20f, each = {
+            rig.ticks(30f, each = {
                 standOn(rig.player, left)
                 withClue("left hand state") { left.state shouldBe HandState.IDLE }
                 if (right.state != HandState.IDLE) rightAttacked = true
@@ -587,6 +587,39 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
             }
         }
 
+        it("opens each health phase with a slam, also when the roll would pick a punch") {
+            rig.randomSource.setSeed(3L)
+            boss.bossComponent.phase = BossPhase.FIGHT
+            fun attacking() = hands().firstOrNull { it.state != HandState.IDLE }
+            withClue("phase 1") {
+                rig.ticksUntil(5f) { attacking() != null } shouldBe true
+                attacking()!!.state shouldBe HandState.RISE
+            }
+            hit(30)
+            boss.healthPhase shouldBe 2
+            rig.ticksUntil(15f) { attacking() == null } shouldBe true
+            withClue("phase 2") {
+                rig.ticksUntil(5f) { attacking() != null } shouldBe true
+                attacking()!!.state shouldBe HandState.RISE
+            }
+        }
+
+        it("frees a hand that returns during the orbit") {
+            val second = rig.addPlayer(1)
+            val left = hand(HandSide.LEFT)
+            val right = hand(HandSide.RIGHT)
+            boss.bossComponent.phase = BossPhase.FIGHT
+            rig.ticksUntil(10f, each = {
+                standOn(rig.player, left)
+                standOn(second, right)
+            }) { boss.motionMode == MotionMode.ORBIT } shouldBe true
+            left.punch(Vector2(320f * T, 57f * T), BigAssMaverickRobotTuning.NORMAL)
+            rig.ticksUntil(3f, each = { standOn(second, right) }) { left.state == HandState.RETURN } shouldBe true
+            withClue("orbit at the return") { boss.motionMode shouldBe MotionMode.ORBIT }
+            rig.ticksUntil(1.5f, each = { standOn(second, right) }) { left.state == HandState.IDLE } shouldBe true
+            withClue("orbit at the arrival") { boss.motionMode shouldBe MotionMode.ORBIT }
+        }
+
         it("blocks a second hit in the same frame as a health phase roll-over") {
             boss.bossComponent.phase = BossPhase.FIGHT
             hit(27)
@@ -607,7 +640,7 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
             boss.bossComponent.phase = BossPhase.FIGHT
             place(318.5f, 55f)
             rig.ticks(6.5f)
-            val orbs = rig.spawned.filterIsInstance<BigAssMaverickRobotOrb>().filter { it.owner == boss }
+            val orbs = rig.spawned.filterIsInstance<BigAssMaverickRobotOrb>().filter { it.owner == boss && !it.hit }
             orbs.size shouldBe 2
             orbs.count { !it.getComponent(BodyComponent::class)!!.body.physics.velocity.isZero } shouldBeGreaterThan 0
         }

@@ -241,12 +241,12 @@ class BigAssMaverickRobotPartsTest : DescribeSpec({
                 listOf(1f, 0.45f, 0.35f, 0.7f, 0.8f, 14f, 0.4f, 2f, 1.5f, 8f, 12f)
         }
 
-        it("hold the attack weights and the wave pairs of 2026-12-14") {
+        it("hold the attack weights of 2026-12-16 and the wave pairs of 2026-12-14") {
             fun BigAssMaverickRobotTuning.counts() = listOf(punchWeight, slamWeight, clapWeight, shockWavePairs)
-            BigAssMaverickRobotTuning.NORMAL.counts() shouldBe listOf(2, 1, 0, 1)
-            BigAssMaverickRobotTuning.NORMAL_PHASE_2.counts() shouldBe listOf(1, 2, 2, 1)
-            BigAssMaverickRobotTuning.HARD.counts() shouldBe listOf(2, 1, 0, 1)
-            BigAssMaverickRobotTuning.HARD_PHASE_2.counts() shouldBe listOf(1, 2, 2, 2)
+            BigAssMaverickRobotTuning.NORMAL.counts() shouldBe listOf(1, 2, 0, 1)
+            BigAssMaverickRobotTuning.NORMAL_PHASE_2.counts() shouldBe listOf(1, 4, 3, 1)
+            BigAssMaverickRobotTuning.HARD.counts() shouldBe listOf(1, 2, 0, 1)
+            BigAssMaverickRobotTuning.HARD_PHASE_2.counts() shouldBe listOf(1, 4, 3, 2)
         }
     }
 })

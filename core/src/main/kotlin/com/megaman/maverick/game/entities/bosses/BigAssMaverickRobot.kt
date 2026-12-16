@@ -381,6 +381,7 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
     private var partner: BigAssMaverickRobotHand? = null
     private var attackTuning = BigAssMaverickRobotTuning.NORMAL
     private val attackWait = Timer()
+    private var lastSlamHealthPhase = 0
     private var handTarget: IPlayer? = null
     private val clapPlan = ClapPlan()
     private var clapsDone = 0
@@ -470,6 +471,7 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
         handTarget = null
         orbTarget = null
         clapsDone = 0
+        lastSlamHealthPhase = 0
         attackTuning = tuning
         attackWait.resetDuration(attackTuning.attackWait)
 
@@ -763,7 +765,11 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
         allHands.forEach { if (it.state == HandState.IDLE && !it.isBeingStoodUpon()) free.add(it) }
 
         val total = tuning.totalWeight(free.size)
-        val kind = if (total <= 0) null else tuning.attackFor(services.random.nextInt(0, total - 1), free.size)
+        val kind = when {
+            total <= 0 -> null
+            lastSlamHealthPhase < healthPhase -> HandAttack.SLAM
+            else -> tuning.attackFor(services.random.nextInt(0, total - 1), free.size)
+        }
         if (kind == null) {
             attackWait.resetDuration(tuning.attackWait)
             return
@@ -782,6 +788,7 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
             }
 
             HandAttack.SLAM -> {
+                lastSlamHealthPhase = healthPhase
                 val hand = nearestHand(free, target)
                 attacker = hand
                 hand.slam(center, tuning)

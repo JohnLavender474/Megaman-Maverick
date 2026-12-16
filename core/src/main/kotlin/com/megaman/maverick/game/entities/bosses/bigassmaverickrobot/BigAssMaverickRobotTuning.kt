@@ -10,8 +10,9 @@ import com.maverick.game.engine.common.extensions.gdxArrayOf
  *
  * HOW THE BOSS PICKS A HAND ATTACK
  *
- * When no attack runs, the boss waits [attackWait] and then makes one random pick. [punchWeight], [slamWeight] and
- * [clapWeight] are tickets in a lottery, not percentages or seconds:
+ * When no attack runs, the boss waits [attackWait] and then picks an attack. The first hand attack of each health
+ * phase is always a slam, so each phase shows the shock waves early. Each later pick is random. [punchWeight],
+ * [slamWeight] and [clapWeight] are tickets in a lottery, not percentages or seconds:
  *
  *     chance of an attack = its weight / (punchWeight + slamWeight + clapWeight)
  *
@@ -150,7 +151,7 @@ class BigAssMaverickRobotTuning(
         private val SCHEDULE_PHASE_2 = gdxArrayOf(MotionMode.ORBIT, MotionMode.HOVER, MotionMode.HOVER)
 
         val NORMAL = BigAssMaverickRobotTuning(
-            attackWait = ATTACK_WAIT, punchWeight = 2, slamWeight = 1, clapWeight = 0,
+            attackWait = ATTACK_WAIT, punchWeight = 1, slamWeight = 2, clapWeight = 0,
             windUpDur = WIND_UP_DUR, launchMinSpeed = LAUNCH_MIN_SPEED, launchMaxSpeed = LAUNCH_MAX_SPEED,
             lockDur = LOCK_DUR, restDur = REST_DUR, shockWavePairs = 1, waveLife = WAVE_LIFE, clapSpeed = CLAP_SPEED,
             clapTrackingDur = CLAP_TRACKING_DUR,
@@ -160,8 +161,8 @@ class BigAssMaverickRobotTuning(
             hoverAmplitudeScale = 1f, partnerScale = 1f, schedule = SCHEDULE
         )
         val NORMAL_PHASE_2 = BigAssMaverickRobotTuning(
-            attackWait = ATTACK_WAIT_PHASE_2, punchWeight = 1, slamWeight = 2,
-            clapWeight = 2, windUpDur = WIND_UP_DUR_PHASE_2, launchMinSpeed = LAUNCH_MIN_SPEED,
+            attackWait = ATTACK_WAIT_PHASE_2, punchWeight = 1, slamWeight = 4,
+            clapWeight = 3, windUpDur = WIND_UP_DUR_PHASE_2, launchMinSpeed = LAUNCH_MIN_SPEED,
             launchMaxSpeed = LAUNCH_MAX_SPEED, lockDur = LOCK_DUR_PHASE_2, restDur = REST_DUR_PHASE_2,
             shockWavePairs = 1, waveLife = WAVE_LIFE_PHASE_2, clapSpeed = CLAP_SPEED,
             clapTrackingDur = CLAP_TRACKING_DUR,
@@ -173,7 +174,7 @@ class BigAssMaverickRobotTuning(
             schedule = SCHEDULE_PHASE_2
         )
         val HARD = BigAssMaverickRobotTuning(
-            attackWait = ATTACK_WAIT_HARD, punchWeight = 2, slamWeight = 1, clapWeight = 0,
+            attackWait = ATTACK_WAIT_HARD, punchWeight = 1, slamWeight = 2, clapWeight = 0,
             windUpDur = WIND_UP_DUR_HARD, launchMinSpeed = LAUNCH_MIN_SPEED_HARD,
             launchMaxSpeed = LAUNCH_MAX_SPEED_HARD, lockDur = LOCK_DUR_HARD, restDur = REST_DUR_HARD,
             shockWavePairs = 1, waveLife = WAVE_LIFE_HARD, clapSpeed = CLAP_SPEED_HARD,
@@ -185,8 +186,8 @@ class BigAssMaverickRobotTuning(
             schedule = SCHEDULE
         )
         val HARD_PHASE_2 = BigAssMaverickRobotTuning(
-            attackWait = ATTACK_WAIT_HARD_PHASE_2, punchWeight = 1, slamWeight = 2,
-            clapWeight = 2, windUpDur = WIND_UP_DUR_HARD_PHASE_2, launchMinSpeed = LAUNCH_MIN_SPEED_HARD,
+            attackWait = ATTACK_WAIT_HARD_PHASE_2, punchWeight = 1, slamWeight = 4,
+            clapWeight = 3, windUpDur = WIND_UP_DUR_HARD_PHASE_2, launchMinSpeed = LAUNCH_MIN_SPEED_HARD,
             launchMaxSpeed = LAUNCH_MAX_SPEED_HARD, lockDur = LOCK_DUR_HARD_PHASE_2, restDur = REST_DUR_HARD_PHASE_2,
             shockWavePairs = 2, waveLife = WAVE_LIFE_HARD_PHASE_2, clapSpeed = CLAP_SPEED_HARD,
             clapTrackingDur = CLAP_TRACKING_DUR_HARD,
