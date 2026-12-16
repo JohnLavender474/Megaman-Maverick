@@ -1,32 +1,36 @@
 IntroBossDefeat.png
-size: 56, 64
+size: 674, 180
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
 pma: false
 BigAssMaverickRobot/Defeat/band
-  bounds: 1, 11, 24, 16
+  bounds: 177, 1, 24, 16
+BigAssMaverickRobot/Defeat/blast_hand
+  bounds: 203, 1, 320, 64
+BigAssMaverickRobot/Defeat/blast_head
+  bounds: 1, 67, 672, 112
 BigAssMaverickRobot/Defeat/brow
   bounds: 1, 1, 8, 8
 BigAssMaverickRobot/Defeat/cheek
-  bounds: 27, 11, 16, 16
+  bounds: 51, 1, 16, 16
 BigAssMaverickRobot/Defeat/cuff
-  bounds: 45, 11, 8, 16
+  bounds: 11, 1, 8, 16
 BigAssMaverickRobot/Defeat/finger
-  bounds: 1, 29, 8, 16
+  bounds: 21, 1, 8, 16
 BigAssMaverickRobot/Defeat/guard
-  bounds: 11, 29, 8, 16
+  bounds: 31, 1, 8, 16
 BigAssMaverickRobot/Defeat/jaw
-  bounds: 21, 29, 16, 16
+  bounds: 69, 1, 16, 16
 BigAssMaverickRobot/Defeat/knuckles
-  bounds: 39, 29, 16, 16
+  bounds: 87, 1, 16, 16
 BigAssMaverickRobot/Defeat/lens
-  bounds: 1, 47, 16, 16
+  bounds: 105, 1, 16, 16
 BigAssMaverickRobot/Defeat/shell
-  bounds: 11, 1, 16, 8
+  bounds: 123, 1, 16, 8
 BigAssMaverickRobot/Defeat/stud
-  bounds: 29, 1, 8, 8
+  bounds: 41, 1, 8, 8
 BigAssMaverickRobot/Defeat/temple
-  bounds: 19, 47, 16, 16
+  bounds: 141, 1, 16, 16
 BigAssMaverickRobot/Defeat/visor
-  bounds: 39, 1, 16, 8
+  bounds: 159, 1, 16, 8

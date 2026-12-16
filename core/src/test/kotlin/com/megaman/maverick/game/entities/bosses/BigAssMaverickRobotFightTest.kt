@@ -25,6 +25,7 @@ import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.BigAssMaver
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.HandSide
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.HandState
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.MotionMode
+import com.megaman.maverick.game.entities.decorations.DefeatBlast
 import com.megaman.maverick.game.entities.decorations.FallingPiece
 import com.megaman.maverick.game.entities.explosions.BigAssMaverickRobotOrbExplosion
 import com.megaman.maverick.game.entities.explosions.Explosion
@@ -743,6 +744,8 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
             rig.processSpawns()
             val pieces = rig.spawned.filterIsInstance<FallingPiece>()
             pieces.size shouldBe 18
+            rig.spawned.filterIsInstance<DefeatBlast>().map { it.key.substringAfterLast('/') } shouldBe
+                listOf("blast_hand", "blast_hand", "blast_head")
             val knuckles = pieces.filter { it.key == "${BigAssMaverickRobot.TAG}/Defeat/knuckles" }
             knuckles.map { it.body.getCenter(Vector2()) } shouldBe listOf(
                 Vector2(leftTop.x - 12f, leftTop.y - 24f + 16f),

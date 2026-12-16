@@ -64,6 +64,7 @@ import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.MotionMode
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.OrbAim
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.targetPlayer
+import com.megaman.maverick.game.entities.decorations.DefeatBlast
 import com.megaman.maverick.game.entities.decorations.FallingPiece
 import com.megaman.maverick.game.entities.decorations.FallingPieceDef
 import com.megaman.maverick.game.entities.decorations.IntroCeilingDebris
@@ -184,6 +185,10 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
         private const val GUARD = "$TAG/Defeat/guard"
         private const val CHEEK = "$TAG/Defeat/cheek"
         private const val JAW = "$TAG/Defeat/jaw"
+        private const val HEAD_BLAST = "$TAG/Defeat/blast_head"
+        private const val HAND_BLAST = "$TAG/Defeat/blast_hand"
+        private const val DEFEAT_BLAST_SHAKE_DUR = 0.5f
+        private const val DEFEAT_BLAST_SHAKE_X = 0.001f
         private val DEFEAT_SHARD_REGIONS = arrayOf(
             KNUCKLES, FINGER, CUFF, SHELL, STUD, TEMPLE, BAND, LENS, BROW, VISOR, GUARD, CHEEK, JAW
         )
@@ -659,6 +664,10 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
             val hand = allHands[i]
             val center = hand.body.getPositionPoint(Position.TOP_CENTER).sub(0f, HAND_SHARD_CENTER_BELOW_BODY_TOP)
             val shards = if (hand.side == HandSide.LEFT) LEFT_HAND_SHARDS else RIGHT_HAND_SHARDS
+            spawnDefeatBlast(
+                key = HAND_BLAST,
+                center = center
+            )
             spawnDefeatShards(
                 center = center,
                 shards = shards
@@ -666,9 +675,29 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
         }
         val headCenter = body.getPositionPoint(Position.TOP_CENTER)
             .sub(0f, (HEAD_SPRITE_SIZE / 2f + DEFEAT_SINK) * ConstVals.PPM)
+        spawnDefeatBlast(
+            key = HEAD_BLAST,
+            center = headCenter
+        )
         spawnDefeatShards(
             center = headCenter,
             shards = HEAD_SHARDS
+        )
+
+        services.audio.playSound(SoundAsset.EXPLOSION_2_SOUND, false)
+        services.audio.playSound(SoundAsset.QUAKE_SOUND, false)
+        shakeCamera(
+            duration = DEFEAT_BLAST_SHAKE_DUR,
+            x = DEFEAT_BLAST_SHAKE_X
+        )
+    }
+
+    private fun spawnDefeatBlast(key: String, center: Vector2) {
+        MegaEntityFactory.fetch(DefeatBlast::class)!!.spawn(
+            props(
+                ConstKeys.KEY pairTo key,
+                ConstKeys.POSITION pairTo center
+            )
         )
     }
 
