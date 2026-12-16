@@ -42,12 +42,16 @@ import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.explosions.WilySwoopEruption
+import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacle
+import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleJoint
+import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleScissor
 import com.megaman.maverick.game.entities.hazards.WilyDeathPlaneLazor
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.HomingMissile
 import com.megaman.maverick.game.entities.projectiles.WilyPlaneBomb
 import com.megaman.maverick.game.entities.projectiles.WilyPlasmaPellet
 import com.megaman.maverick.game.entities.special.DrWily
+import com.megaman.maverick.game.entities.special.WavyTentacleOfJoints
 import com.megaman.maverick.game.entities.state.PostActionMomentumComponent
 import com.megaman.maverick.game.entities.state.TeleportableComponent
 import com.megaman.maverick.game.events.EventType
@@ -102,6 +106,21 @@ internal class Phase1Change(
     val swoopExplosionIndices: List<Int>
 )
 
+/**
+ * A change of the phase 2 state machine, read just after the boss's own change callback: [from] and [to] are state
+ * names; [bossCenter] copies the body center, and the tips and anchors copy those of the left and right claws.
+ */
+internal class Phase2Change(
+    val tick: Int,
+    val from: String,
+    val to: String,
+    val bossCenter: Vector2,
+    val leftTip: Vector2,
+    val leftAnchor: Vector2,
+    val rightTip: Vector2,
+    val rightAnchor: Vector2
+)
+
 /** [editSpawnProps] changes the boss's spawn props (map positions) before each spawn. */
 internal class WilyFinalBossRig(
     playerCount: Int = 1,
@@ -118,6 +137,7 @@ internal class WilyFinalBossRig(
     val pelletSpawns = Array<PelletSpawn>()
     val missileSpawns = Array<MissileSpawn>()
     val phase1Changes = Array<Phase1Change>()
+    val phase2Changes = Array<Phase2Change>()
     lateinit var boss: WilyFinalBoss
 
     private val queued = Array<Pair<IGameEntity, Properties>>()
@@ -223,6 +243,7 @@ internal class WilyFinalBossRig(
         pelletSpawns.clear()
         missileSpawns.clear()
         phase1Changes.clear()
+        phase2Changes.clear()
         queued.clear()
         destroyed.clear()
         MegaEntityFactory.reset()
@@ -233,6 +254,7 @@ internal class WilyFinalBossRig(
         boss = WilyFinalBoss(services)
         services.engine.spawn(boss, spawnProps())
         logPhase1Changes()
+        logPhase2Changes()
         processSpawns()
     }
 
@@ -283,6 +305,12 @@ internal class WilyFinalBossRig(
 
     fun untilLazorsOff(maxSeconds: Float = 20f) = ticksUntil(maxSeconds) { !lazorsOn }
 
+    fun toPhase2() {
+        spawnBoss()
+        killPhase()
+        check(untilPhaseStarts()) { "phase 2 did not start" }
+    }
+
     fun toPhase3() {
         spawnBoss()
         killPhase()
@@ -298,7 +326,7 @@ internal class WilyFinalBossRig(
 
     fun tick() {
         processSpawns()
-        val stepped = spawned.filter { it.existenceState.liveNow && (it === boss || it is DrWily) }
+        val stepped = spawned.filter { it.existenceState.liveNow && (it === boss || it is DrWily || it.isClawPart()) }
         stepped.forEach {
             val body = (it as? IBodyEntity)?.body ?: return@forEach
             body.preProcess()
@@ -394,6 +422,21 @@ internal class WilyFinalBossRig(
         }
     }
 
+    private fun IGameEntity.isClawPart() = this is WilyCapsuleTentacle || this is WavyTentacleOfJoints ||
+        this is WilyCapsuleTentacleScissor || this is WilyCapsuleTentacleJoint
+
+    /** The live phase 2 claws in spawn order: the left one, then the right one. */
+    fun claws(): List<WilyCapsuleTentacle> =
+        spawned.filter { it is WilyCapsuleTentacle && it.existenceState.liveNow }.map { it as WilyCapsuleTentacle }
+
+    fun scissors(): List<WilyCapsuleTentacleScissor> = spawned
+        .filter { it is WilyCapsuleTentacleScissor && it.existenceState.liveNow }
+        .map { it as WilyCapsuleTentacleScissor }
+
+    /** The name of the phase 2 state machine's current state. */
+    val phase2State: String
+        get() = (stateMachine("PHASE_2").getCurrentElement() as Enum<*>).name
+
     private fun IGameEntity.isShot() = this is WilyPlasmaPellet || this is HomingMissile || this is WilyPlaneBomb ||
         this is WilySwoopEruption || this is Explosion || this is Bullet
 
@@ -445,13 +488,37 @@ internal class WilyFinalBossRig(
         return field.get(boss)
     }
 
-    private fun phase1StateMachine(): StateMachine<Any?> {
+    private fun phase1StateMachine() = stateMachine("PHASE_1")
+
+    private fun stateMachine(phase: String): StateMachine<Any?> {
         val field = WilyFinalBoss::class.java.getDeclaredField("stateMachines")
         field.isAccessible = true
         @Suppress("UNCHECKED_CAST")
         val machines = field.get(boss) as OrderedMap<Any, StateMachine<Any?>>
-        val key = machines.orderedKeys().first { (it as Enum<*>).name == "PHASE_1" }
+        val key = machines.orderedKeys().first { (it as Enum<*>).name == phase }
         return machines.get(key)
+    }
+
+    /** Wraps the phase 2 change callback once, so each change lands in [phase2Changes]. */
+    private fun logPhase2Changes() {
+        val machine = stateMachine("PHASE_2")
+        val bossCallback = machine.onChangeState!!
+        machine.onChangeState = { current, previous ->
+            bossCallback(current, previous)
+            val claws = claws()
+            phase2Changes.add(
+                Phase2Change(
+                    tick = ticks,
+                    from = (previous as Enum<*>).name,
+                    to = (current as Enum<*>).name,
+                    bossCenter = boss.body.getCenter(Vector2()),
+                    leftTip = claws[0].getTarget(Vector2())!!,
+                    leftAnchor = claws[0].getAnchor(Vector2())!!,
+                    rightTip = claws[1].getTarget(Vector2())!!,
+                    rightAnchor = claws[1].getAnchor(Vector2())!!
+                )
+            )
+        }
     }
 
     /** Wraps the phase 1 change callback once, so each change lands in [phase1Changes]. */

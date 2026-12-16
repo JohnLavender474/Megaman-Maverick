@@ -1,0 +1,63 @@
+package com.megaman.maverick.game.entities.bosses.wilyfinalboss
+
+import com.badlogic.gdx.math.Vector2
+import com.megaman.maverick.game.assets.SoundAsset
+
+/**
+ * What the phase 2 capsule shows during the tell (PREPARE) of each card: a claw pose, a cockpit face and a sound. The
+ * rest card has no tell: its pose is the hang the claws keep between attacks.
+ */
+object WilyCapsuleTells {
+
+    /** The rest pose of the left claw, in tiles from its anchor; the right claw mirrors it. */
+    private const val HANG_X = 0f
+    private const val HANG_Y = -2f
+
+    private const val COIL_X = -3f
+    private const val COIL_Y = 1.5f
+    private const val LIFT_X = -1.5f
+    private const val LIFT_Y = 3f
+    private const val RAISE_X = -0.5f
+    private const val RAISE_Y = 3.5f
+    private const val TUCK_X = 1f
+    private const val TUCK_Y = -1f
+    private const val SPREAD_X = -3.5f
+    private const val SPREAD_Y = -0.5f
+
+    /** A suffix of the phase 2 animation keys; null for the rest card. */
+    fun face(card: WilyCapsuleCard) = when (card) {
+        WilyCapsuleCard.DIVE, WilyCapsuleCard.CHARGE, WilyCapsuleCard.LOW_SWAY -> "angry"
+        WilyCapsuleCard.LUNGE, WilyCapsuleCard.PIN -> "laugh"
+        WilyCapsuleCard.REST -> null
+    }
+
+    fun sound(card: WilyCapsuleCard) = when (card) {
+        WilyCapsuleCard.LUNGE -> SoundAsset.WHIP_SOUND
+        WilyCapsuleCard.PIN -> SoundAsset.CHOMP_SOUND
+        WilyCapsuleCard.DIVE -> SoundAsset.SHAKE_SOUND
+        WilyCapsuleCard.CHARGE -> SoundAsset.MM3_ELECTRIC_SAW_SOUND
+        WilyCapsuleCard.LOW_SWAY -> SoundAsset.WHIP_V2_SOUND
+        WilyCapsuleCard.REST -> null
+    }
+
+    /**
+     * The idle offset of one claw, in tiles from its anchor. A lunge coils back and a pin lifts only the claw on
+     * [attackerLeft]'s side; a dive raises both high, a charge tucks both under the hull, a low sway spreads both.
+     */
+    fun pose(card: WilyCapsuleCard, leftClaw: Boolean, attackerLeft: Boolean, out: Vector2): Vector2 {
+        when (card) {
+            WilyCapsuleCard.LUNGE ->
+                if (leftClaw == attackerLeft) out.set(COIL_X, COIL_Y) else out.set(HANG_X, HANG_Y)
+
+            WilyCapsuleCard.PIN ->
+                if (leftClaw == attackerLeft) out.set(LIFT_X, LIFT_Y) else out.set(HANG_X, HANG_Y)
+
+            WilyCapsuleCard.DIVE -> out.set(RAISE_X, RAISE_Y)
+            WilyCapsuleCard.CHARGE -> out.set(TUCK_X, TUCK_Y)
+            WilyCapsuleCard.LOW_SWAY -> out.set(SPREAD_X, SPREAD_Y)
+            WilyCapsuleCard.REST -> out.set(HANG_X, HANG_Y)
+        }
+        if (!leftClaw) out.x = -out.x
+        return out
+    }
+}

@@ -1,11 +1,11 @@
 WilyFinalBoss-0.png
-size: 3856, 3072
+size: 3888, 3072
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
 defeated/beg
   rotate: false
-  xy: 448, 0
+  xy: 496, 0
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
@@ -26,84 +26,84 @@ defeated/still
   index: -1
 phase_1/afterimage_fly_by
   rotate: false
-  xy: 1152, 256
+  xy: 1408, 256
   size: 416, 112
   orig: 416, 112
   offset: 0, 0
   index: -1
 phase_1/afterimage_tilt
   rotate: false
-  xy: 1568, 256
+  xy: 1824, 256
   size: 496, 112
   orig: 496, 112
   offset: 0, 0
   index: -1
 phase_1/fly_by
   rotate: false
-  xy: 1808, 0
+  xy: 2096, 0
   size: 256, 256
   orig: 256, 256
   offset: 0, 0
   index: -1
 phase_1/fly_by_frozen
   rotate: false
-  xy: 2064, 0
+  xy: 2352, 0
   size: 256, 256
   orig: 256, 256
   offset: 0, 0
   index: -1
 phase_1/fly_out
   rotate: false
-  xy: 2064, 256
+  xy: 2320, 256
   size: 256, 512
   orig: 256, 512
   offset: 0, 0
   index: -1
 phase_1/hover
   rotate: false
-  xy: 2320, 0
+  xy: 2608, 0
   size: 256, 256
   orig: 256, 256
   offset: 0, 0
   index: -1
 phase_1/hover_frozen
   rotate: false
-  xy: 2576, 0
+  xy: 2864, 0
   size: 256, 256
   orig: 256, 256
   offset: 0, 0
   index: -1
 phase_1/launch_boom
   rotate: false
-  xy: 1104, 0
+  xy: 1264, 0
   size: 192, 96
   orig: 192, 96
   offset: 0, 0
   index: -1
 phase_1/open_hatch
   rotate: false
-  xy: 2832, 0
+  xy: 3120, 0
   size: 256, 256
   orig: 256, 256
   offset: 0, 0
   index: -1
 phase_1/open_hatch_frozen
   rotate: false
-  xy: 3088, 0
+  xy: 3376, 0
   size: 256, 256
   orig: 256, 256
   offset: 0, 0
   index: -1
 phase_1/open_mouth
   rotate: false
-  xy: 2320, 256
+  xy: 2576, 256
   size: 256, 1280
   orig: 256, 1280
   offset: 0, 0
   index: -1
 phase_1/shock_arc
   rotate: false
-  xy: 528, 0
+  xy: 656, 0
   size: 128, 64
   orig: 128, 64
   offset: 0, 0
@@ -138,21 +138,21 @@ phase_1/shoot_missiles_up_frozen
   index: -1
 phase_1/speed_streak
   rotate: false
-  xy: 656, 0
+  xy: 784, 0
   size: 192, 16
   orig: 192, 16
   offset: 0, 0
   index: -1
 phase_1/swoop
   rotate: false
-  xy: 2576, 256
+  xy: 2832, 256
   size: 512, 1280
   orig: 512, 1280
   offset: 0, 0
   index: -1
 phase_1/swoop_frozen
   rotate: false
-  xy: 3088, 256
+  xy: 3344, 256
   size: 512, 1280
   orig: 512, 1280
   offset: 0, 0
@@ -201,35 +201,63 @@ phase_1/thruster_side_s
   index: -1
 phase_1/tilt
   rotate: false
-  xy: 3344, 0
+  xy: 3632, 0
   size: 256, 256
   orig: 256, 256
   offset: 0, 0
   index: -1
 phase_1/tilt_frozen
   rotate: false
-  xy: 3600, 0
+  xy: 0, 256
   size: 256, 256
   orig: 256, 256
   offset: 0, 0
   index: -1
 phase_2/angry
   rotate: false
-  xy: 768, 256
+  xy: 256, 256
   size: 128, 384
   orig: 128, 384
   offset: 0, 0
   index: -1
+phase_2/collapse
+  rotate: false
+  xy: 1456, 0
+  size: 128, 256
+  orig: 128, 256
+  offset: 0, 0
+  index: -1
 phase_2/frozen
   rotate: false
-  xy: 848, 0
+  xy: 1008, 0
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: -1
+phase_2/fx/claw_dust
+  rotate: false
+  xy: 608, 0
+  size: 48, 96
+  orig: 48, 96
+  offset: 0, 0
+  index: -1
+phase_2/fx/claw_spark
+  rotate: false
+  xy: 576, 0
+  size: 32, 96
+  orig: 32, 96
+  offset: 0, 0
+  index: -1
+phase_2/fx/steam
+  rotate: false
+  xy: 976, 0
+  size: 32, 192
+  orig: 32, 192
+  offset: 0, 0
+  index: -1
 phase_2/hover
   rotate: false
-  xy: 896, 256
+  xy: 384, 256
   size: 128, 384
   orig: 128, 384
   offset: 0, 0
@@ -257,28 +285,28 @@ phase_2/joints/2
   index: -1
 phase_2/laugh
   rotate: false
-  xy: 1296, 0
+  xy: 1584, 0
   size: 128, 256
   orig: 128, 256
   offset: 0, 0
   index: -1
 phase_2/orb_glow
   rotate: false
-  xy: 1424, 0
+  xy: 1712, 0
   size: 128, 256
   orig: 128, 256
   offset: 0, 0
   index: -1
 phase_2/scared
   rotate: false
-  xy: 1552, 0
+  xy: 1840, 0
   size: 128, 256
   orig: 128, 256
   offset: 0, 0
   index: -1
 phase_2/scissors/chop
   rotate: false
-  xy: 480, 0
+  xy: 528, 0
   size: 48, 64
   orig: 48, 64
   offset: 0, 0
@@ -290,79 +318,86 @@ phase_2/scissors/closed
   orig: 48, 32
   offset: 0, 0
   index: -1
+phase_2/scissors/plant
+  rotate: false
+  xy: 448, 0
+  size: 48, 32
+  orig: 48, 32
+  offset: 0, 0
+  index: -1
 phase_3/angry
   rotate: false
-  xy: 768, 256
+  xy: 256, 256
   size: 128, 384
   orig: 128, 384
   offset: 0, 0
   index: -1
 phase_3/fake/bounce
   rotate: false
-  xy: 0, 256
+  xy: 512, 256
   size: 256, 256
   orig: 256, 256
   offset: 0, 0
   index: -1
 phase_3/fake/hover
   rotate: false
-  xy: 1024, 256
+  xy: 768, 256
   size: 128, 384
   orig: 128, 384
   offset: 0, 0
   index: -1
 phase_3/fake/missiles
   rotate: false
-  xy: 976, 0
+  xy: 1136, 0
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: -1
 phase_3/frozen
   rotate: false
-  xy: 848, 0
+  xy: 1008, 0
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: -1
 phase_3/hover
   rotate: false
-  xy: 896, 256
+  xy: 384, 256
   size: 128, 384
   orig: 128, 384
   offset: 0, 0
   index: -1
 phase_3/laugh
   rotate: false
-  xy: 1296, 0
+  xy: 1584, 0
   size: 128, 256
   orig: 128, 256
   offset: 0, 0
   index: -1
 phase_3/orb_glow
   rotate: false
-  xy: 1680, 0
+  xy: 1968, 0
   size: 128, 256
   orig: 128, 256
   offset: 0, 0
   index: -1
 phase_3/scared
   rotate: false
-  xy: 1552, 0
+  xy: 1840, 0
   size: 128, 256
   orig: 128, 256
   offset: 0, 0
   index: -1
 WilyPlaneBody
   rotate: false
-  xy: 256, 256
+  xy: 896, 256
   size: 256, 256
   orig: 256, 256
   offset: 0, 0
   index: -1
 WilySkullHead
   rotate: false
-  xy: 512, 256
+  xy: 1152, 256
   size: 256, 256
   orig: 256, 256
   offset: 0, 0

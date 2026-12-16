@@ -68,7 +68,12 @@ import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.F
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.MAX_FLY_BYS
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.OFF_SCREEN_BUFFER
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.STATE_QUEUE_MAX_SIZE
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleAttackDeck
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleCard
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleHullMotion
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleLight
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleStations
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleTells
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleyDef
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleyPattern
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleys
@@ -231,7 +236,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         SWOOP, HOVER, FLY_IN, FLY_BY, FLY_OUT, FIRE_LAZORS, SHOOT_MISSILES, DROP_BOMB, ROAR, PELLET_BARRAGE
     }
 
-    private enum class WilyPhase2State { HOVER, PREPARE, LUNGE, DIVE, PIN, CHARGE, LOW_SWAY }
+    private enum class WilyPhase2State { HOVER, REST, PREPARE, LUNGE, DIVE, PIN, CHARGE, LOW_SWAY }
 
     private enum class WilyPhase3State { WAIT, APPEAR, ATTACK, VANISH }
 
@@ -1149,8 +1154,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                                 else -> "angry"
                             }
 
-                            targetPlayer.damaged -> "laugh"
-                            else -> "hover"
+                            phase2Handler.gloating || targetPlayer.damaged -> "laugh"
+                            else -> phase2Handler.tellFace() ?: "hover"
                         }
 
                         WilyFinalBossPhase.PHASE_3 -> when {
@@ -2784,26 +2789,33 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
     }
 
-    private object Phase2ConstVals {
+    object Phase2ConstVals {
         const val TENTACLE_OFFSET_X = 1.5f
         const val TENTACLE_OFFSET_Y = -1.5f
-        const val TENTACLE_IDLE_OFFSET_X = 0f
-        const val TENTACLE_IDLE_OFFSET_Y = -2f
 
-        const val HOVER_DURATION = 3.25f
-        const val HOVER_DURATOIN_HARD = 2.5f
+        // A hover is a hop to the next station, then a settle there
+        const val HOP_DURATION = 0.5f
+        const val HOP_DURATION_HARD = 0.4f
+        const val SETTLE_DURATION = 1.25f
+        const val SETTLE_DURATION_HARD = 1f
 
+        // The rest card of the attack deck
+        const val REST_DURATION = 2.5f
+        const val REST_DURATION_HARD = 1.75f
+
+        // The tell of the coming attack
         const val PREPARE_DURATION = 1.5f
         const val PREPARE_DURATION_HARD = 1f
 
-        // Sine-based lateral body oscillation (similar to lazor phase)
-        const val SWAY_AMPLITUDE = 4f
-        const val SWAY_ANGULAR_SPEED = MathUtils.PI2 / 8f
-        const val VERTICAL_BOB_AMPLITUDE = 1f
-        const val VERTICAL_BOB_SPEED_MULT = 4f
+        // The stop and laugh after Mega Man is hit
+        const val GLOAT_DURATION = 1f
+        const val GLOAT_DURATION_HARD = 0.75f
 
-        // Capsule dive / pin (special attacks)
-        const val ATTACKS_PER_SPECIAL = 2
+        // The pull of the hull toward a claw stuck in the floor
+        const val STUCK_PULL_DOWN = 2f
+        const val STUCK_PULL_SIDE_SCALE = 0.25f
+        const val STUCK_PULL_SIDE_MAX = 1f
+        const val STUCK_HULL_FLOOR_CLEARANCE = 2.5f
 
         const val DIVE_SPEED = 10f
         const val DIVE_ASCEND_SPEED = 8f
@@ -2811,7 +2823,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val DIVE_HOLD_DURATION = 0.75f
         const val DIVE_LUNGE_REACH = 3f
         const val DIVE_PINCER_SPREAD = 1f
-        const val DIVE_CHECK_X_OFFSET = 5f
 
         // Cannon orb firing
         const val CANNON_OFFSET_X = 3f
@@ -2825,18 +2836,18 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val ORB_LAUNCH_SPEED = 10f
         const val ORB_LAUNCH_SPEED_HARD = 12f
 
-        const val CHARGE_CHANCE = 0.15f
         const val CHARGE_SPEED = 6f
         const val CHARGE_SPEED_HARD = 8f
         const val CHARGE_RETURN_SPEED = 8f
         const val CHARGE_HOLD_DURATION = 0.5f
         const val CHARGE_TARGET_ROOM_BUFFER = 2f
 
-        const val LOW_SWAY_CHANCE = 0.15f
+        // The low sweep goes to the far one of these columns (tiles from the room's left), eased in and out
+        const val LOW_SWAY_SWEEP_LEFT_X = 4f
+        const val LOW_SWAY_SWEEP_RIGHT_X = 12f
         const val LOW_SWAY_DURATION = 2f
-        const val LOW_SWAY_SPEED_MULT = 1.25f
-        const val LOW_SWAY_SPEED_MULT_HARD = 1.75f
-        const val LOW_SWAY_DESCEND_SPEED =10f
+        const val LOW_SWAY_DURATION_HARD = 1.45f
+        const val LOW_SWAY_DESCEND_SPEED = 10f
         const val LOW_SWAY_ASCEND_SPEED = 8f
     }
 
@@ -2848,6 +2859,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
     private enum class LowSwayPhase { DESCEND, SWEEP, ASCEND }
 
+    /**
+     * Phase 2, the capsule with two claws. Each cycle: a hover (a hop to a station, then a settle), then the card that
+     * the attack deck dealt at the hover start: a rest, or a tell (PREPARE: claw pose, face, sound) and its attack. A
+     * claw that stabs the floor sticks there and pulls the hull down; a hit on Mega Man stops the capsule for a gloat.
+     * The cannon orbs keep their own clock.
+     */
     private inner class Phase2Handler : PhaseHandler, Updatable {
 
         var leftTentacle: WilyCapsuleTentacle? = null
@@ -2855,16 +2872,27 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         private var orbLaunchSpeed = 0f
 
-        private val prepareTimer = Timer()
+        private val hullMotion = WilyCapsuleHullMotion()
+        private val attackDeck = WilyCapsuleAttackDeck()
+        private var card = WilyCapsuleCard.REST
+        private var station = -1
+        private var started = false
+        private var attackerLeft = true
 
         private val hoverTimer = Timer()
+        private val restTimer = Timer()
+        private val prepareTimer = Timer()
+        private val gloatTimer = Timer().setToEnd()
+        private var megamanWasDamaged = false
+
+        private var leftWasStuck = false
+        private var rightWasStuck = false
+        private val pullGoal = Vector2()
+
         private val cannonTimer = Timer(Phase2ConstVals.CANNON_FIRE_INTERVAL)
         private val orbPauseTimer = Timer(Phase2ConstVals.ORB_PAUSE_DURATION)
         private val diveHoldTimer = Timer(Phase2ConstVals.DIVE_HOLD_DURATION)
 
-        private var attackCount = 0
-
-        private var lungeLeft = true
         private var lungeLaunched = false
 
         private var divePhase = DivePhase.DESCEND
@@ -2872,7 +2900,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private var diveTargetY = 0f
         private var diveLaunchedTentacles = false
 
-        private var pinLeft = false
         private var pinLaunched = false
 
         // Cannon orb state
@@ -2881,11 +2908,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private var rightOrb: BigAssMaverickRobotOrb? = null
         private val leftOrbTarget = Vector2()
         private val rightOrbTarget = Vector2()
-
-        // Sway state
-        private var swayTheta = 0f
-        private var swayAnchor: Vector2? = null
-        private val swayAnchorPosition = Vector2()
 
         // Charge state
         private var chargePhase = ChargePhase.APPROACH
@@ -2896,17 +2918,21 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         // Low-sway state
         private var lowSwayPhase = LowSwayPhase.DESCEND
         private var lowSwayReturnY = 0f
-        private val lowSwaySweepTimer = Timer(Phase2ConstVals.LOW_SWAY_DURATION)
+
+        val gloating: Boolean
+            get() = !gloatTimer.isFinished()
 
         fun buildStateMachine() = EnumStateMachineBuilder
             .create<WilyPhase2State>()
             .initialState(WilyPhase2State.HOVER)
+            .transition(WilyPhase2State.HOVER, WilyPhase2State.REST) { card == WilyCapsuleCard.REST }
             .transition(WilyPhase2State.HOVER, WilyPhase2State.PREPARE) { true }
-            .transition(WilyPhase2State.PREPARE, WilyPhase2State.CHARGE) { shouldCharge() }
-            .transition(WilyPhase2State.PREPARE, WilyPhase2State.LOW_SWAY) { shouldLowSway() }
-            .transition(WilyPhase2State.PREPARE, WilyPhase2State.DIVE) { shouldDive() }
-            .transition(WilyPhase2State.PREPARE, WilyPhase2State.PIN) { shouldPin() }
-            .transition(WilyPhase2State.PREPARE, WilyPhase2State.LUNGE) { true }
+            .transition(WilyPhase2State.REST, WilyPhase2State.HOVER) { true }
+            .transition(WilyPhase2State.PREPARE, WilyPhase2State.LUNGE) { card == WilyCapsuleCard.LUNGE }
+            .transition(WilyPhase2State.PREPARE, WilyPhase2State.PIN) { card == WilyCapsuleCard.PIN }
+            .transition(WilyPhase2State.PREPARE, WilyPhase2State.DIVE) { card == WilyCapsuleCard.DIVE }
+            .transition(WilyPhase2State.PREPARE, WilyPhase2State.CHARGE) { card == WilyCapsuleCard.CHARGE }
+            .transition(WilyPhase2State.PREPARE, WilyPhase2State.LOW_SWAY) { card == WilyCapsuleCard.LOW_SWAY }
             .transition(WilyPhase2State.LUNGE, WilyPhase2State.HOVER) { true }
             .transition(WilyPhase2State.DIVE, WilyPhase2State.HOVER) { true }
             .transition(WilyPhase2State.PIN, WilyPhase2State.HOVER) { true }
@@ -2915,118 +2941,140 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             .onChangeState(this::onChangeState)
             .build()
 
-        private fun shouldDive(): Boolean {
-            if (!services.random.nextBoolean()) return false
-            if (targetPlayer.body.getMaxY() >= body.getY()) return false
+        private fun currentState() =
+            (stateMachines.get(WilyFinalBossPhase.PHASE_2) as StateMachine<WilyPhase2State>).getCurrentElement()
 
-            val minX = targetPlayer.body.getX() - Phase2ConstVals.DIVE_CHECK_X_OFFSET * ConstVals.PPM
-            val maxX = targetPlayer.body.getMaxX() + Phase2ConstVals.DIVE_CHECK_X_OFFSET * ConstVals.PPM
-            return body.getCenter().x.isBetween(minX, maxX)
-        }
-
-        private fun shouldPin() = attackCount % Phase2ConstVals.ATTACKS_PER_SPECIAL == 0
-
-        private fun shouldCharge() = services.random.nextFloat(0f, 1f) < Phase2ConstVals.CHARGE_CHANCE
-
-        private fun shouldLowSway() = services.random.nextFloat(0f, 1f) < Phase2ConstVals.LOW_SWAY_CHANCE
+        /** The face of the tell during PREPARE; null otherwise. */
+        fun tellFace() = if (currentState() == WilyPhase2State.PREPARE) WilyCapsuleTells.face(card) else null
 
         private fun onChangeState(current: WilyPhase2State, previous: WilyPhase2State) {
-            GameLogger.debug(TAG, "Phase2Handler: current=$current, previous=$previous")
+            GameLogger.debug(TAG, "Phase2Handler: current=$current, previous=$previous, card=$card")
 
             when (current) {
-                WilyPhase2State.HOVER -> hoverTimer.reset()
-                WilyPhase2State.PREPARE -> prepareTimer.reset()
+                WilyPhase2State.HOVER -> beginHover()
+                WilyPhase2State.REST -> restTimer.resetDuration(
+                    if (services.gameState.hardMode) Phase2ConstVals.REST_DURATION_HARD
+                    else Phase2ConstVals.REST_DURATION
+                )
+
+                WilyPhase2State.PREPARE -> beginTell()
                 WilyPhase2State.LUNGE -> {
                     lungeLaunched = false
-                    lungeLeft = !lungeLeft
-                    attackCount++
+                    poseClaws(WilyCapsuleCard.REST)
                 }
 
                 WilyPhase2State.DIVE -> {
                     divePhase = DivePhase.DESCEND
-                    diveReturnY = swayAnchor!!.y
+                    diveReturnY = hullMotion.anchor.y
                     diveTargetY = targetPlayer.body.getCenter().y + Phase2ConstVals.DIVE_TARGET_OFFSET_Y * ConstVals.PPM
                     diveLaunchedTentacles = false
+                    poseClaws(WilyCapsuleCard.REST)
                 }
 
                 WilyPhase2State.PIN -> {
                     pinLaunched = false
-                    pinLeft = !pinLeft
+                    poseClaws(WilyCapsuleCard.REST)
                 }
 
                 WilyPhase2State.CHARGE -> {
                     chargePhase = ChargePhase.APPROACH
-                    returnAnchor.set(swayAnchor!!)
+                    returnAnchor.set(hullMotion.anchor)
 
                     chargeTarget.set(targetPlayer.body.getCenter())
                     clampChargeTarget(chargeTarget)
 
-                    // Tentacles keep their normal idle hang, but chomp while charging.
+                    // Tentacles keep their tucked pose, but chomp while charging.
                     leftTentacle?.chomping = true
                     rightTentacle?.chomping = true
                 }
 
                 WilyPhase2State.LOW_SWAY -> {
                     lowSwayPhase = LowSwayPhase.DESCEND
-                    lowSwayReturnY = swayAnchor!!.y
+                    lowSwayReturnY = hullMotion.anchor.y
                 }
             }
         }
 
-        override fun init(vararg params: Any) {
-            GameLogger.debug(TAG, "Phase2Handler: init()")
+        private fun hopDuration() =
+            if (services.gameState.hardMode) Phase2ConstVals.HOP_DURATION_HARD else Phase2ConstVals.HOP_DURATION
 
+        /** Deals the next card, and hops to the station it needs. */
+        private fun beginHover() {
+            card = attackDeck.draw(services.random)
+            station = WilyCapsuleStations.next(
+                current = station,
+                card = card,
+                megamanX = targetPlayer.body.getCenter().x,
+                room = room,
+                random = services.random
+            )
+            hullMotion.startHop(
+                to = WilyCapsuleStations.position(station, room, GameObjectPools.fetch(Vector2::class)),
+                duration = hopDuration()
+            )
             hoverTimer.resetDuration(
-                if (services.gameState.hardMode) Phase2ConstVals.HOVER_DURATOIN_HARD
-                else Phase2ConstVals.HOVER_DURATION
+                hopDuration() + if (services.gameState.hardMode) Phase2ConstVals.SETTLE_DURATION_HARD
+                else Phase2ConstVals.SETTLE_DURATION
             )
-            cannonTimer.resetDuration(
-                if (services.gameState.hardMode) Phase2ConstVals.CANNON_FIRE_INTERVAL_HARD
-                else Phase2ConstVals.CANNON_FIRE_INTERVAL
-            )
+            poseClaws(WilyCapsuleCard.REST)
+            requestToPlaySound(SoundAsset.WHOOSH_SOUND, false)
+        }
+
+        private fun beginTell() {
             prepareTimer.resetDuration(
                 if (services.gameState.hardMode) Phase2ConstVals.PREPARE_DURATION_HARD
                 else Phase2ConstVals.PREPARE_DURATION
+            )
+            attackerLeft = targetPlayer.body.getCenter().x < body.getCenter().x
+            poseClaws(card)
+            WilyCapsuleTells.sound(card)?.let { requestToPlaySound(it, false) }
+        }
+
+        private fun poseClaws(pose: WilyCapsuleCard) {
+            val offset = GameObjectPools.fetch(Vector2::class)
+            leftTentacle?.setIdlePose(
+                WilyCapsuleTells.pose(
+                    card = pose,
+                    leftClaw = true,
+                    attackerLeft = attackerLeft,
+                    out = offset
+                ).scl(ConstVals.PPM.toFloat())
+            )
+            rightTentacle?.setIdlePose(
+                WilyCapsuleTells.pose(
+                    card = pose,
+                    leftClaw = false,
+                    attackerLeft = attackerLeft,
+                    out = offset
+                ).scl(ConstVals.PPM.toFloat())
+            )
+        }
+
+        /** The floor under a grounded Mega Man, where a downward stab sticks; null while he is in the air. */
+        private fun floorUnderMegaman() =
+            if (targetPlayer.body.isSensing(BodySense.FEET_ON_GROUND)) targetPlayer.body.getY() else null
+
+        override fun init(vararg params: Any) {
+            GameLogger.debug(TAG, "Phase2Handler: init()")
+
+            cannonTimer.resetDuration(
+                if (services.gameState.hardMode) Phase2ConstVals.CANNON_FIRE_INTERVAL_HARD
+                else Phase2ConstVals.CANNON_FIRE_INTERVAL
             )
 
             orbLaunchSpeed =
                 if (services.gameState.hardMode) Phase2ConstVals.ORB_LAUNCH_SPEED_HARD else Phase2ConstVals.ORB_LAUNCH_SPEED
 
-            lungeLeft = true
-            lungeLaunched = false
-
-            attackCount = 0
-
-            divePhase = DivePhase.DESCEND
-            diveReturnY = 0f
-            diveTargetY = 0f
-            diveLaunchedTentacles = false
-
-            chargePhase = ChargePhase.APPROACH
-            chargeTarget.setZero()
-            returnAnchor.setZero()
-            chargeHoldTimer.reset()
-
-            lowSwayPhase = LowSwayPhase.DESCEND
-            lowSwayReturnY = 0f
-            lowSwaySweepTimer.reset()
-
-            pinLeft = false
-            pinLaunched = false
-
-            cannonOrbPhase = CannonOrbPhase.IDLE
-            leftOrb = null
-            rightOrb = null
-
-            swayTheta = 0f
-
-            swayAnchor = null
+            resetCycle()
 
             val center = body.getCenter()
 
-            val idleOffset = GameObjectPools.fetch(Vector2::class)
-                .set(Phase2ConstVals.TENTACLE_IDLE_OFFSET_X, Phase2ConstVals.TENTACLE_IDLE_OFFSET_Y)
-                .scl(ConstVals.PPM.toFloat())
+            val idleOffset = WilyCapsuleTells.pose(
+                card = WilyCapsuleCard.REST,
+                leftClaw = true,
+                attackerLeft = true,
+                out = GameObjectPools.fetch(Vector2::class)
+            ).scl(ConstVals.PPM.toFloat())
 
             val leftBounds = GameRectangle().setCenter(
                 center.x - Phase2ConstVals.TENTACLE_OFFSET_X * ConstVals.PPM,
@@ -3048,9 +3096,45 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             rightTentacle!!.spawn(
                 props(
                     ConstKeys.BOUNDS pairTo rightBounds,
-                    ConstKeys.OFFSET pairTo idleOffset
+                    ConstKeys.OFFSET pairTo GameObjectPools.fetch(Vector2::class).set(-idleOffset.x, idleOffset.y)
                 )
             )
+        }
+
+        /** Clears the state of the attack cycle; init() and reset() share it. */
+        private fun resetCycle() {
+            attackDeck.reset()
+            card = WilyCapsuleCard.REST
+            station = -1
+            started = false
+            attackerLeft = true
+            gloatTimer.setToEnd()
+            megamanWasDamaged = false
+            leftWasStuck = false
+            rightWasStuck = false
+            pullGoal.setZero()
+            hullMotion.reset(body.getCenter())
+
+            lungeLaunched = false
+            pinLaunched = false
+
+            divePhase = DivePhase.DESCEND
+            diveReturnY = 0f
+            diveTargetY = 0f
+            diveLaunchedTentacles = false
+            diveHoldTimer.reset()
+
+            chargePhase = ChargePhase.APPROACH
+            chargeTarget.setZero()
+            returnAnchor.setZero()
+            chargeHoldTimer.reset()
+
+            lowSwayPhase = LowSwayPhase.DESCEND
+            lowSwayReturnY = 0f
+
+            cannonOrbPhase = CannonOrbPhase.IDLE
+            leftOrb = null
+            rightOrb = null
         }
 
         override fun buildBody(body: Body) {
@@ -3143,45 +3227,106 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         override fun update(delta: Float) {
-            // Sine-based lateral sway (like lazor phase)
-            if (swayAnchor == null)
-                swayAnchor = swayAnchorPosition.set(body.getCenter())
-
             val phase2StateMachine =
                 stateMachines.get(WilyFinalBossPhase.PHASE_2) as StateMachine<WilyPhase2State>
-            val currentState = phase2StateMachine.getCurrentElement()
 
-            // Freeze sway during PREPARE/DIVE/CHARGE; boost it during LOW_SWAY's sweep; else normal
-            when (currentState) {
-                WilyPhase2State.PREPARE, WilyPhase2State.DIVE, WilyPhase2State.CHARGE -> {}
-                WilyPhase2State.LOW_SWAY -> {
-                    val multiplier = when {
-                        services.gameState.hardMode -> Phase2ConstVals.LOW_SWAY_SPEED_MULT_HARD
-                        else -> Phase2ConstVals.LOW_SWAY_SPEED_MULT
-                    }
-                    swayTheta += Phase2ConstVals.SWAY_ANGULAR_SPEED *
-                        (if (lowSwayPhase == LowSwayPhase.SWEEP) multiplier else 1f) * delta
-                }
-                else -> swayTheta += Phase2ConstVals.SWAY_ANGULAR_SPEED * delta
+            if (!started) {
+                started = true
+                hullMotion.reset(body.getCenter())
+                beginHover()
             }
 
-            val swayX = swayAnchor!!.x +
-                Phase2ConstVals.SWAY_AMPLITUDE * ConstVals.PPM * MathUtils.sin(swayTheta)
-            val swayY = swayAnchor!!.y +
-                Phase2ConstVals.VERTICAL_BOB_AMPLITUDE * ConstVals.PPM *
-                MathUtils.sin(swayTheta * Phase2ConstVals.VERTICAL_BOB_SPEED_MULT)
+            updateGloat(delta)
+            updateStuckClaws()
+            updateCannonOrbs(delta)
 
-            body.setCenter(swayX, swayY)
+            if (!gloating) {
+                hullMotion.updateHop(delta)
+                updateState(phase2StateMachine, delta)
+            }
+
+            val anyClawStuck = leftTentacle?.stuckInFloor == true || rightTentacle?.stuckInFloor == true
+            hullMotion.updateBobAndPull(
+                delta = delta,
+                bobOn = !gloating && !anyClawStuck && bobsIn(phase2StateMachine.getCurrentElement()),
+                pullGoal = pullGoal
+            )
+
+            body.setCenter(hullMotion.hullCenter(GameObjectPools.fetch(Vector2::class)))
             body.physics.velocity.setZero()
 
             updateAnchors()
+        }
 
-            updateCannonOrbs(delta)
+        private fun bobsIn(state: WilyPhase2State) = when (state) {
+            WilyPhase2State.HOVER, WilyPhase2State.REST, WilyPhase2State.LUNGE, WilyPhase2State.PIN -> true
+            else -> false
+        }
 
-            when (currentState) {
+        /** A new hit on Mega Man starts the gloat; while it runs, the capsule holds still and no claw stays stuck. */
+        private fun updateGloat(delta: Float) {
+            val megamanDamaged = targetPlayer.damaged
+            if (megamanDamaged && !megamanWasDamaged) gloatTimer.resetDuration(
+                if (services.gameState.hardMode) Phase2ConstVals.GLOAT_DURATION_HARD
+                else Phase2ConstVals.GLOAT_DURATION
+            )
+            megamanWasDamaged = megamanDamaged
+
+            if (!gloating) return
+            leftTentacle?.releaseFromFloor()
+            rightTentacle?.releaseFromFloor()
+            gloatTimer.update(delta)
+        }
+
+        /** Thumps when a claw sticks in the floor, and sets the pull of the hull toward the stuck claws. */
+        private fun updateStuckClaws() {
+            val leftStuck = leftTentacle?.stuckInFloor == true
+            val rightStuck = rightTentacle?.stuckInFloor == true
+            if ((leftStuck && !leftWasStuck) || (rightStuck && !rightWasStuck))
+                requestToPlaySound(SoundAsset.THUMP_SOUND, false)
+            leftWasStuck = leftStuck
+            rightWasStuck = rightStuck
+
+            pullGoal.setZero()
+            if (!leftStuck && !rightStuck) return
+
+            var count = 0
+            var floorY = Float.MAX_VALUE
+            if (leftStuck) {
+                addSidePull(leftTentacle!!)
+                floorY = minOf(floorY, leftTentacle!!.stuckFloorY)
+                count++
+            }
+            if (rightStuck) {
+                addSidePull(rightTentacle!!)
+                floorY = minOf(floorY, rightTentacle!!.stuckFloorY)
+                count++
+            }
+            pullGoal.x /= count
+
+            val lowestCenterY = floorY + Phase2ConstVals.STUCK_HULL_FLOOR_CLEARANCE * ConstVals.PPM
+            pullGoal.y = (-Phase2ConstVals.STUCK_PULL_DOWN * ConstVals.PPM)
+                .coerceAtLeast(lowestCenterY - hullMotion.anchor.y)
+                .coerceAtMost(0f)
+        }
+
+        private fun addSidePull(claw: WilyCapsuleTentacle) {
+            val tip = claw.getTarget(GameObjectPools.fetch(Vector2::class)) ?: return
+            val maxSide = Phase2ConstVals.STUCK_PULL_SIDE_MAX * ConstVals.PPM
+            pullGoal.x += ((tip.x - hullMotion.anchor.x) * Phase2ConstVals.STUCK_PULL_SIDE_SCALE)
+                .coerceIn(-maxSide, maxSide)
+        }
+
+        private fun updateState(phase2StateMachine: StateMachine<WilyPhase2State>, delta: Float) {
+            when (phase2StateMachine.getCurrentElement()) {
                 WilyPhase2State.HOVER -> {
                     hoverTimer.update(delta)
                     if (hoverTimer.isFinished()) phase2StateMachine.next()
+                }
+
+                WilyPhase2State.REST -> {
+                    restTimer.update(delta)
+                    if (restTimer.isFinished()) phase2StateMachine.next()
                 }
 
                 WilyPhase2State.PREPARE -> {
@@ -3190,121 +3335,134 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 }
 
                 WilyPhase2State.LUNGE -> {
-                    val attacker = if (lungeLeft) leftTentacle else rightTentacle
+                    val attacker = if (attackerLeft) leftTentacle else rightTentacle
                     if (!lungeLaunched) {
-                        attacker?.lunge()
+                        attacker?.lunge(floorY = floorUnderMegaman())
                         lungeLaunched = true
                     } else if (attacker?.isIdle() == true) phase2StateMachine.next()
                 }
 
-                WilyPhase2State.DIVE -> {
-                    when (divePhase) {
-                        DivePhase.DESCEND -> {
-                            if (swayAnchor!!.y <= diveTargetY) {
-                                swayAnchor!!.y = diveTargetY
-                                divePhase = DivePhase.HOLD
-                                diveHoldTimer.reset()
-                            } else swayAnchor!!.y -= Phase2ConstVals.DIVE_SPEED * ConstVals.PPM * delta
-
-                            if (!diveLaunchedTentacles) {
-                                val center = body.getCenter()
-                                val megaX = targetPlayer.body.getCenter().x
-                                val reachY =
-                                    (Phase2ConstVals.TENTACLE_OFFSET_Y - Phase2ConstVals.DIVE_LUNGE_REACH) * ConstVals.PPM
-                                leftTentacle?.lunge(
-                                    target = GameObjectPools.fetch(Vector2::class).set(
-                                        megaX - Phase2ConstVals.DIVE_PINCER_SPREAD * ConstVals.PPM,
-                                        center.y + reachY
-                                    ),
-                                    lungeType = WilyCapsuleTentacle.LungeType.SIMPLE
-                                )
-                                rightTentacle?.lunge(
-                                    target = GameObjectPools.fetch(Vector2::class).set(
-                                        megaX + Phase2ConstVals.DIVE_PINCER_SPREAD * ConstVals.PPM,
-                                        center.y + reachY
-                                    ),
-                                    lungeType = WilyCapsuleTentacle.LungeType.SIMPLE
-                                )
-                                diveLaunchedTentacles = true
-                            }
-                        }
-
-                        DivePhase.HOLD -> {
-                            diveHoldTimer.update(delta)
-                            if (diveHoldTimer.isFinished()) divePhase = DivePhase.ASCEND
-                        }
-
-                        DivePhase.ASCEND -> {
-                            if (swayAnchor!!.y >= diveReturnY) {
-                                swayAnchor!!.y = diveReturnY
-                                phase2StateMachine.next()
-                            } else swayAnchor!!.y += Phase2ConstVals.DIVE_ASCEND_SPEED * ConstVals.PPM * delta
-                        }
-                    }
-                }
+                WilyPhase2State.DIVE -> updateDive(phase2StateMachine, delta)
 
                 WilyPhase2State.PIN -> {
-                    val pinner = if (pinLeft) leftTentacle else rightTentacle
-                    val lunger = if (pinLeft) rightTentacle else leftTentacle
+                    val pinner = if (attackerLeft) leftTentacle else rightTentacle
+                    val lunger = if (attackerLeft) rightTentacle else leftTentacle
                     if (!pinLaunched) {
-                        pinner?.pin()
+                        pinner?.pin(floorY = floorUnderMegaman())
                         lunger?.lunge()
                         pinLaunched = true
                     } else if (pinner?.isIdle() == true) phase2StateMachine.next()
                 }
 
-                WilyPhase2State.CHARGE -> {
-                    when (chargePhase) {
-                        ChargePhase.APPROACH -> {
-                            val speed = when {
-                                services.gameState.hardMode -> Phase2ConstVals.CHARGE_SPEED_HARD
-                                else -> Phase2ConstVals.CHARGE_SPEED
-                            }
-                            if (stepAnchorToward(chargeTarget, speed, delta)) {
-                                chargePhase = ChargePhase.HOLD
-                                chargeHoldTimer.reset()
-                            }
-                        }
+                WilyPhase2State.CHARGE -> updateCharge(phase2StateMachine, delta)
+                WilyPhase2State.LOW_SWAY -> updateLowSway(phase2StateMachine, delta)
+            }
+        }
 
-                        ChargePhase.HOLD -> {
-                            chargeHoldTimer.update(delta)
-                            if (chargeHoldTimer.isFinished()) chargePhase = ChargePhase.RETURN
-                        }
+        private fun updateDive(phase2StateMachine: StateMachine<WilyPhase2State>, delta: Float) {
+            val anchor = hullMotion.anchor
+            when (divePhase) {
+                DivePhase.DESCEND -> {
+                    if (anchor.y <= diveTargetY) {
+                        anchor.y = diveTargetY
+                        divePhase = DivePhase.HOLD
+                        diveHoldTimer.reset()
+                    } else anchor.y -= Phase2ConstVals.DIVE_SPEED * ConstVals.PPM * delta
 
-                        ChargePhase.RETURN -> {
-                            if (stepAnchorToward(returnAnchor, Phase2ConstVals.CHARGE_RETURN_SPEED, delta)) {
-                                leftTentacle?.chomping = false
-                                rightTentacle?.chomping = false
-                                phase2StateMachine.next()
-                            }
-                        }
+                    if (!diveLaunchedTentacles) {
+                        val center = body.getCenter()
+                        val megaX = targetPlayer.body.getCenter().x
+                        val reachY =
+                            (Phase2ConstVals.TENTACLE_OFFSET_Y - Phase2ConstVals.DIVE_LUNGE_REACH) * ConstVals.PPM
+                        leftTentacle?.lunge(
+                            target = GameObjectPools.fetch(Vector2::class).set(
+                                megaX - Phase2ConstVals.DIVE_PINCER_SPREAD * ConstVals.PPM,
+                                center.y + reachY
+                            ),
+                            lungeType = WilyCapsuleTentacle.LungeType.SIMPLE
+                        )
+                        rightTentacle?.lunge(
+                            target = GameObjectPools.fetch(Vector2::class).set(
+                                megaX + Phase2ConstVals.DIVE_PINCER_SPREAD * ConstVals.PPM,
+                                center.y + reachY
+                            ),
+                            lungeType = WilyCapsuleTentacle.LungeType.SIMPLE
+                        )
+                        diveLaunchedTentacles = true
                     }
                 }
 
-                WilyPhase2State.LOW_SWAY -> {
-                    when (lowSwayPhase) {
-                        LowSwayPhase.DESCEND -> {
-                            val step = Phase2ConstVals.LOW_SWAY_DESCEND_SPEED * ConstVals.PPM * delta
-                            if (swayAnchor!!.y - step <= lowSwayTargetY) {
-                                swayAnchor!!.y = lowSwayTargetY
-                                lowSwayPhase = LowSwayPhase.SWEEP
-                                lowSwaySweepTimer.reset()
-                            } else swayAnchor!!.y -= step
-                        }
+                DivePhase.HOLD -> {
+                    diveHoldTimer.update(delta)
+                    if (diveHoldTimer.isFinished()) divePhase = DivePhase.ASCEND
+                }
 
-                        LowSwayPhase.SWEEP -> {
-                            lowSwaySweepTimer.update(delta)
-                            if (lowSwaySweepTimer.isFinished()) lowSwayPhase = LowSwayPhase.ASCEND
-                        }
+                DivePhase.ASCEND -> {
+                    if (anchor.y >= diveReturnY) {
+                        anchor.y = diveReturnY
+                        phase2StateMachine.next()
+                    } else anchor.y += Phase2ConstVals.DIVE_ASCEND_SPEED * ConstVals.PPM * delta
+                }
+            }
+        }
 
-                        LowSwayPhase.ASCEND -> {
-                            val step = Phase2ConstVals.LOW_SWAY_ASCEND_SPEED * ConstVals.PPM * delta
-                            if (swayAnchor!!.y + step >= lowSwayReturnY) {
-                                swayAnchor!!.y = lowSwayReturnY
-                                phase2StateMachine.next()
-                            } else swayAnchor!!.y += step
-                        }
+        private fun updateCharge(phase2StateMachine: StateMachine<WilyPhase2State>, delta: Float) {
+            when (chargePhase) {
+                ChargePhase.APPROACH -> {
+                    val speed = when {
+                        services.gameState.hardMode -> Phase2ConstVals.CHARGE_SPEED_HARD
+                        else -> Phase2ConstVals.CHARGE_SPEED
                     }
+                    if (stepAnchorToward(chargeTarget, speed, delta)) {
+                        chargePhase = ChargePhase.HOLD
+                        chargeHoldTimer.reset()
+                    }
+                }
+
+                ChargePhase.HOLD -> {
+                    chargeHoldTimer.update(delta)
+                    if (chargeHoldTimer.isFinished()) chargePhase = ChargePhase.RETURN
+                }
+
+                ChargePhase.RETURN -> {
+                    if (stepAnchorToward(returnAnchor, Phase2ConstVals.CHARGE_RETURN_SPEED, delta)) {
+                        leftTentacle?.chomping = false
+                        rightTentacle?.chomping = false
+                        phase2StateMachine.next()
+                    }
+                }
+            }
+        }
+
+        /** Drops to the low line, sweeps to the far side with an eased hop, and rises there. */
+        private fun updateLowSway(phase2StateMachine: StateMachine<WilyPhase2State>, delta: Float) {
+            val anchor = hullMotion.anchor
+            when (lowSwayPhase) {
+                LowSwayPhase.DESCEND -> {
+                    val step = Phase2ConstVals.LOW_SWAY_DESCEND_SPEED * ConstVals.PPM * delta
+                    if (anchor.y - step <= lowSwayTargetY) {
+                        anchor.y = lowSwayTargetY
+                        lowSwayPhase = LowSwayPhase.SWEEP
+                        val sweepX = room.getX() + ConstVals.PPM * when {
+                            anchor.x < room.getX() + room.getWidth() / 2f -> Phase2ConstVals.LOW_SWAY_SWEEP_RIGHT_X
+                            else -> Phase2ConstVals.LOW_SWAY_SWEEP_LEFT_X
+                        }
+                        hullMotion.startHop(
+                            to = GameObjectPools.fetch(Vector2::class).set(sweepX, anchor.y),
+                            duration = if (services.gameState.hardMode) Phase2ConstVals.LOW_SWAY_DURATION_HARD
+                            else Phase2ConstVals.LOW_SWAY_DURATION
+                        )
+                    } else anchor.y -= step
+                }
+
+                LowSwayPhase.SWEEP -> if (!hullMotion.hopping) lowSwayPhase = LowSwayPhase.ASCEND
+
+                LowSwayPhase.ASCEND -> {
+                    val step = Phase2ConstVals.LOW_SWAY_ASCEND_SPEED * ConstVals.PPM * delta
+                    if (anchor.y + step >= lowSwayReturnY) {
+                        anchor.y = lowSwayReturnY
+                        phase2StateMachine.next()
+                    } else anchor.y += step
                 }
             }
         }
@@ -3317,7 +3475,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         private fun stepAnchorToward(target: Vector2, speed: Float, delta: Float): Boolean {
-            val anchor = swayAnchor!!
+            val anchor = hullMotion.anchor
             val dx = target.x - anchor.x
             val dy = target.y - anchor.y
             val dist = kotlin.math.sqrt((dx * dx + dy * dy).toDouble()).toFloat()
@@ -3331,13 +3489,14 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             return false
         }
 
+        /** The orb clock and the pause before a launch stop during a gloat; orbs that fly out go on. */
         private fun updateCannonOrbs(delta: Float) {
             if (leftOrb != null && !leftOrb!!.existenceState.liveNow) leftOrb = null
             if (rightOrb != null && !rightOrb!!.existenceState.liveNow) rightOrb = null
 
             when (cannonOrbPhase) {
                 CannonOrbPhase.IDLE -> {
-                    cannonTimer.update(delta)
+                    if (!gloating) cannonTimer.update(delta)
                     if (cannonTimer.isFinished()) {
                         cannonTimer.reset()
                         spawnCannonOrbs()
@@ -3367,7 +3526,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 }
 
                 CannonOrbPhase.PAUSING -> {
-                    orbPauseTimer.update(delta)
+                    if (!gloating) orbPauseTimer.update(delta)
                     if (orbPauseTimer.isFinished()) {
                         launchOrbs()
                         cannonOrbPhase = CannonOrbPhase.IDLE
@@ -3486,37 +3645,16 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         override fun reset() {
             GameLogger.debug(TAG, "Phase2Handler: reset()")
 
-            swayTheta = 0f
-            swayAnchor = null
-
-            attackCount = 0
-
-            divePhase = DivePhase.DESCEND
-            diveReturnY = 0f
-            diveTargetY = 0f
-            diveLaunchedTentacles = false
-            diveHoldTimer.reset()
-
-            chargePhase = ChargePhase.APPROACH
-            chargeTarget.setZero()
-            returnAnchor.setZero()
-            chargeHoldTimer.reset()
-
-            lowSwayPhase = LowSwayPhase.DESCEND
-            lowSwayReturnY = 0f
-            lowSwaySweepTimer.reset()
-
             leftTentacle?.explodeAndDestroy()
             leftTentacle = null
 
             rightTentacle?.explodeAndDestroy()
             rightTentacle = null
 
-            cannonOrbPhase = CannonOrbPhase.IDLE
             leftOrb?.destroy()
-            leftOrb = null
             rightOrb?.destroy()
-            rightOrb = null
+
+            resetCycle()
         }
     }
 

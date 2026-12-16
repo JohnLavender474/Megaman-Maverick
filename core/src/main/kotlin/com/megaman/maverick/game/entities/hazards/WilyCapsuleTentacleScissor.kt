@@ -44,8 +44,9 @@ import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
-import kotlin.math.abs
 import kotlin.math.roundToInt
+
+private const val NES_PX = ConstVals.GAME_PX_PER_NES_PX
 
 class WilyCapsuleTentacleScissor(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity,
     IAnimatedEntity, IDamagerEntity, IHazard, IOwnable<WilyCapsuleTentacle> {
@@ -75,7 +76,31 @@ class WilyCapsuleTentacleScissor(services: MegaServices) : MegaGameEntity(servic
         private const val CLOSED_KEY = "closed"
         private const val CHOP_KEY = "chop"
 
+        const val DUST = "claw_dust"
+        const val SPARK = "claw_spark"
+
+        /** Vertical strips, one frame per row; the dust's floor line is its bottom edge. */
+        private const val DUST_FRAMES = 4
+        private const val DUST_FRAME_WIDTH = 48
+        private const val DUST_FRAME_HEIGHT = 24
+        private const val DUST_FRAME_DUR = 0.06f
+        private const val SPARK_FRAMES = 3
+        private const val SPARK_FRAME_SIZE = 32
+        private const val SPARK_FRAME_DUR = 0.05f
+
+        /** The spark sits this far above the floor, where the blade bites in. */
+        private const val SPARK_FLOOR_HEIGHT = 0.25f
+
+        /** A stuck claw shakes 1 NES px to each side, one step per this time. */
+        private const val SHAKE_STEP_DUR = 0.05f
+
         private val regions = ObjectMap<String, TextureRegion>()
+        private val dustFrames = Array<TextureRegion>()
+        private val sparkFrames = Array<TextureRegion>()
+
+        private fun loadFrames(out: Array<TextureRegion>, strip: TextureRegion, count: Int, width: Int, height: Int) {
+            for (i in 0 until count) out.add(TextureRegion(strip, 0, i * height, width, height))
+        }
     }
 
     override var owner: WilyCapsuleTentacle? = null
@@ -89,6 +114,20 @@ class WilyCapsuleTentacleScissor(services: MegaServices) : MegaGameEntity(servic
             val atlas = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source)
             regions.put(CLOSED_KEY, atlas.findRegion("phase_2/scissors/closed"))
             regions.put(CHOP_KEY, atlas.findRegion("phase_2/scissors/chop"))
+            loadFrames(
+                out = dustFrames,
+                strip = atlas.findRegion("phase_2/fx/claw_dust"),
+                count = DUST_FRAMES,
+                width = DUST_FRAME_WIDTH,
+                height = DUST_FRAME_HEIGHT
+            )
+            loadFrames(
+                out = sparkFrames,
+                strip = atlas.findRegion("phase_2/fx/claw_spark"),
+                count = SPARK_FRAMES,
+                width = SPARK_FRAME_SIZE,
+                height = SPARK_FRAME_SIZE
+            )
         }
         super.init(*params)
         addComponent(defineBodyComponent())
@@ -208,8 +247,37 @@ class WilyCapsuleTentacleScissor(services: MegaServices) : MegaGameEntity(servic
             sprite.setCenter(body.getCenter())
             sprite.setOriginCenter()
             sprite.rotation = rotation
+            if (owner?.stuckInFloor == true) sprite.translateX(shakeOffset())
+        }
+        .sprite(
+            DUST, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 7))
+                .also { it.setSize(DUST_FRAME_WIDTH * NES_PX, DUST_FRAME_HEIGHT * NES_PX) }
+        )
+        .preProcess { _, sprite ->
+            val claw = owner
+            val frame = if (claw == null) DUST_FRAMES else (claw.stuckTime / DUST_FRAME_DUR).toInt()
+            sprite.hidden = claw == null || !claw.stuckInFloor || frame >= DUST_FRAMES
+            if (sprite.hidden) return@preProcess
+            sprite.setRegion(dustFrames[frame])
+            sprite.setPosition(body.getCenter().x - sprite.width / 2f, claw!!.stuckFloorY)
+        }
+        .sprite(
+            SPARK, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 7))
+                .also { it.setSize(SPARK_FRAME_SIZE * NES_PX, SPARK_FRAME_SIZE * NES_PX) }
+        )
+        .preProcess { _, sprite ->
+            val claw = owner
+            sprite.hidden = claw == null || !claw.stuckInFloor
+            if (sprite.hidden) return@preProcess
+            sprite.setRegion(sparkFrames[(claw!!.stuckTime / SPARK_FRAME_DUR).toInt() % SPARK_FRAMES])
+            sprite.setCenter(body.getCenter().x, claw.stuckFloorY + SPARK_FLOOR_HEIGHT * ConstVals.PPM)
         }
         .build()
+
+    private fun shakeOffset(): Float {
+        val step = (owner!!.stuckTime / SHAKE_STEP_DUR).toInt()
+        return if (step % 2 == 0) NES_PX else -NES_PX
+    }
 
     private fun defineAnimationsComponent(): AnimationsComponent {
         val animator = AnimatorBuilder()

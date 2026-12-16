@@ -39,6 +39,9 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     companion object {
         const val TAG = "WilyCapsuleTentacle"
 
+        /** How long a stab that reaches the floor keeps the claw stuck there. */
+        const val STICK_DURATION = 1f
+
         private const val SEGMENT_COUNT = 3
         private const val LINE_THICKNESS = 0.1f * ConstVals.PPM
 
@@ -70,6 +73,13 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
         // Pin hold
         private const val PIN_DURATION = 0.5f
+
+        // Floor stab: the tip stops this far above the floor, so the blade bites into it
+        private const val FLOOR_TIP_HEIGHT = 0.75f
+        private const val FLOOR_STAB_MIN_DROP = 1f
+
+        // Idle pose change
+        private const val POSE_SPEED = 10f
 
         // Multi-step: pull 2nd lunge slightly toward anchor so it's not directly at Mega Man
         private const val MULTI_STEP_PULL_TOWARD_ANCHOR = 0.2f
@@ -111,6 +121,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
     private val anchor = Vector2()
     private val idleOffset = Vector2()
+    private val idleOffsetGoal = Vector2()
 
     // --- Time and drift ---
 
@@ -138,6 +149,15 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
     private var pinned = false
     private var pinTimer = 0f
+
+    private var stabsFloor = false
+
+    var stuckInFloor = false
+        private set
+    var stuckTime = 0f
+        private set
+    var stuckFloorY = 0f
+        private set
 
     // Cycles SIMPLE → MULTI_STEP → LUNGE_PAST_AND_SWIPE → SIMPLE → …
     // setIndex(-1) before first use so that the first next() returns SIMPLE.
@@ -177,6 +197,11 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         pinned = false
         pinTimer = 0f
 
+        stabsFloor = false
+        stuckInFloor = false
+        stuckTime = 0f
+        stuckFloorY = 0f
+
         coilingBack = false
 
         lungePhase = 0
@@ -188,6 +213,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
         val offset = spawnProps.get(ConstKeys.OFFSET, Vector2::class)
         if (offset != null) idleOffset.set(offset) else idleOffset.set(0f, -DEFAULT_IDLE_OFFSET * ConstVals.PPM)
+        idleOffsetGoal.set(idleOffset)
 
         currentIdleTarget.set(anchor).add(idleOffset)
         currentTipTarget.set(currentIdleTarget)
@@ -249,22 +275,40 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         return out.set(jointPositions[jointCount - 2])
     }
 
+    /** The idle offset from the anchor (game px) that the claw moves to at [POSE_SPEED]; a tell sets it. */
+    fun setIdlePose(offset: Vector2) {
+        idleOffsetGoal.set(offset)
+    }
+
+    /**
+     * @param floorY the floor under the target. A SIMPLE stab that points down then goes on to the floor at the
+     * target's x and sticks there for [STICK_DURATION]; other lunge types ignore it.
+     */
     fun lunge(
         target: Vector2 = targetPlayer.body.getCenter(),
         lungeType: LungeType = when {
             services.gameState.hardMode -> services.random.pick(LungeType.entries)
             else -> services.random.pickOf(LungeType.SIMPLE, LungeType.MULTI_STEP)
-        }
+        },
+        floorY: Float? = null
     ) {
         if (tentacle == null || tentacle!!.getState() != TentacleState.IDLE) return
 
         lungePhase = 0
         coilingBack = false
         currentLungeType = lungeType
-        GameLogger.debug(TAG, "lunge(): type=$currentLungeType, target=$target")
+        stabsFloor = lungeType == LungeType.SIMPLE && floorY != null &&
+            floorY < anchor.y - FLOOR_STAB_MIN_DROP * ConstVals.PPM
+        GameLogger.debug(TAG, "lunge(): type=$currentLungeType, target=$target, stabsFloor=$stabsFloor")
 
         when (currentLungeType) {
-            LungeType.SIMPLE -> lungeTarget.set(target)
+            LungeType.SIMPLE -> {
+                if (stabsFloor) {
+                    stuckFloorY = floorY!!
+                    lungeTarget.set(target.x, floorY + FLOOR_TIP_HEIGHT * ConstVals.PPM)
+                } else lungeTarget.set(target)
+            }
+
             LungeType.MULTI_STEP -> lungeTarget.set(target)
             LungeType.LUNGE_PAST_AND_SWIPE -> {
                 // Overshoot past the target in the anchor→target direction
@@ -286,7 +330,8 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         tentacle!!.setState(TentacleState.LUNGING)
     }
 
-    fun pin(target: Vector2 = targetPlayer.body.getCenter()) {
+    /** @param floorY as in [lunge]; a pin that sticks in the floor holds for [STICK_DURATION], not the pin time. */
+    fun pin(target: Vector2 = targetPlayer.body.getCenter(), floorY: Float? = null) {
         if (tentacle == null || tentacle!!.getState() != TentacleState.IDLE) {
             GameLogger.error(TAG, "pin(): failed to pin")
             return
@@ -295,7 +340,19 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         pinned = true
         pinTimer = 0f
 
-        lunge(target = target, lungeType = LungeType.SIMPLE)
+        lunge(
+            target = target,
+            lungeType = LungeType.SIMPLE,
+            floorY = floorY
+        )
+    }
+
+    /** Pulls a claw stuck in the floor out at once; it returns to its idle point. */
+    fun releaseFromFloor() {
+        if (!stuckInFloor) return
+        stuckInFloor = false
+        pinned = false
+        tentacle!!.setState(TentacleState.RETURNING)
     }
 
     fun explodeAndDestroy() {
@@ -388,6 +445,13 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         wanderOffset.x = MathUtils.lerp(wanderOffset.x, wanderGoal.x, WANDER_LERP_SPEED * delta)
         wanderOffset.y = MathUtils.lerp(wanderOffset.y, wanderGoal.y, WANDER_LERP_SPEED * delta)
 
+        val poseDx = idleOffsetGoal.x - idleOffset.x
+        val poseDy = idleOffsetGoal.y - idleOffset.y
+        val poseDistance = sqrt(poseDx * poseDx + poseDy * poseDy)
+        val poseStep = POSE_SPEED * ConstVals.PPM * delta
+        if (poseDistance <= poseStep) idleOffset.set(idleOffsetGoal)
+        else idleOffset.add(poseDx / poseDistance * poseStep, poseDy / poseDistance * poseStep)
+
         // Compute idle target = anchor + idleOffset + sine drift + random wander
         currentIdleTarget.set(anchor).add(idleOffset)
         currentIdleTarget.x += MathUtils.sin(time * TIP_DRIFT_SPEED_X + tipDriftPhaseX) * TIP_DRIFT_RADIUS
@@ -423,6 +487,11 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
                         // Stay in LUNGING — next frame will chase lungeTarget
                     } else {
                         pauseTimer = 0f
+                        if (stabsFloor) {
+                            stabsFloor = false
+                            stuckInFloor = true
+                            stuckTime = 0f
+                        }
                         tentacle!!.setState(TentacleState.PAUSING)
                     }
                 } else {
@@ -433,7 +502,14 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             }
 
             TentacleState.PAUSING -> {
-                if (pinned) {
+                if (stuckInFloor) {
+                    stuckTime += delta
+                    if (stuckTime >= STICK_DURATION) {
+                        stuckInFloor = false
+                        pinned = false
+                        tentacle!!.setState(TentacleState.RETURNING)
+                    }
+                } else if (pinned) {
                     pinTimer += delta
                     if (pinTimer >= PIN_DURATION) {
                         pinned = false
