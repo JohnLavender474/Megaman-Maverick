@@ -5,6 +5,7 @@ import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.animations.Animation
+import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.AnimationsComponentBuilder
 import com.maverick.game.engine.animations.Animator
 import com.maverick.game.engine.animations.IAnimation
@@ -42,6 +43,7 @@ import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getRotatedBounds
 import kotlin.math.max
+import kotlin.random.Random
 
 class FloatingEmber(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, IAnimatedEntity,
     ICullableEntity {
@@ -64,6 +66,10 @@ class FloatingEmber(services: MegaServices) : MegaGameEntity(services), ISprites
         private const val MIN_RISE_SPEED = 4f
         private const val MAX_RISE_SPEED = 6f
 
+        private const val DEFAULT_FRAME_COUNT = 6
+        private const val DEFAULT_FRAME_DURATION = 0.08f
+        private val DEFAULT_VARIANTS = arrayOf("curl", "tumble", "fork", "glint")
+
         private val SKINS = objectSetOf(SpriteSkin.DEFAULT, SpriteSkin.LAB)
         private val regions = ObjectMap<SpriteSkin, TextureRegion>()
 
@@ -82,6 +88,8 @@ class FloatingEmber(services: MegaServices) : MegaGameEntity(services), ISprites
     private var maxY = 0f
     private val out = Vector2()
     private var skin = SpriteSkin.DEFAULT
+    private var defaultVariant = 0
+    private var defaultStartFrame = 0
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -101,6 +109,11 @@ class FloatingEmber(services: MegaServices) : MegaGameEntity(services), ISprites
         super.onSpawn(spawnProps)
 
         skin = SpriteSkin.of(TAG, spawnProps, SKINS)
+        if (skin == SpriteSkin.DEFAULT) {
+            val pose = Random.nextInt(DEFAULT_VARIANTS.size * DEFAULT_FRAME_COUNT)
+            defaultVariant = pose / DEFAULT_FRAME_COUNT
+            defaultStartFrame = pose % DEFAULT_FRAME_COUNT
+        }
 
         val center = spawnProps.get(ConstKeys.POSITION, Vector2::class)!!
         position.set(center)
@@ -178,16 +191,42 @@ class FloatingEmber(services: MegaServices) : MegaGameEntity(services), ISprites
         }
         .build()
 
-    private fun defineAnimationsComponent() = AnimationsComponentBuilder(this)
-        .key(TAG).animator(
-            Animator(
-                keySupplier = { skin.name },
-                animations = ObjectMap<String, IAnimation>().also { animations ->
-                    SKINS.forEach { entry -> animations.put(entry.name, Animation(regions[entry], 2, 1, 0.1f, true)) }
-                }
+    private fun defineAnimationsComponent(): AnimationsComponent {
+        val sheet = Animation(
+            region = regions[SpriteSkin.DEFAULT],
+            rows = DEFAULT_VARIANTS.size,
+            columns = DEFAULT_FRAME_COUNT,
+            frameDuration = DEFAULT_FRAME_DURATION
+        )
+        val animations = ObjectMap<String, IAnimation>()
+        for (row in DEFAULT_VARIANTS.indices) {
+            val start = row * DEFAULT_FRAME_COUNT
+            animations.put(
+                DEFAULT_VARIANTS[row],
+                sheet.slice(
+                    start = start,
+                    end = start + DEFAULT_FRAME_COUNT
+                )
+            )
+        }
+        animations.put(
+            SpriteSkin.LAB.name,
+            Animation(
+                region = regions[SpriteSkin.LAB],
+                rows = 2,
+                columns = 1,
+                frameDuration = 0.1f
             )
         )
-        .build()
+        val animator = Animator(
+            keySupplier = { if (skin == SpriteSkin.DEFAULT) DEFAULT_VARIANTS[defaultVariant] else skin.name },
+            animations = animations,
+            onChangeKey = { _, _, nextKey ->
+                if (skin == SpriteSkin.DEFAULT) animations[nextKey!!].setIndex(defaultStartFrame)
+            }
+        )
+        return AnimationsComponentBuilder(this).key(TAG).animator(animator).build()
+    }
 
     override fun getType() = EntityType.DECORATION
 }

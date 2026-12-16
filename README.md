@@ -315,7 +315,7 @@ comprehensive listing of the credits for the artwork used in this game.
 
 #### Hazards and Effects
 
-- Lava River and Rising Lava River
+- Lava River, Rising Lava River and default Floating Ember
   - Updated by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer, on the original hazard sprites of this game
 - Moon Man asteroids and their rock fragments
   - Updated by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer, on the original asteroid sprites of this game

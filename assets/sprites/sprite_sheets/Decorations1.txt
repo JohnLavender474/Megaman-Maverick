@@ -12,7 +12,7 @@ AirConditioner/machine
   index: -1
 AirConditioner/pipe
   rotate: false
-  xy: 156, 0
+  xy: 152, 0
   size: 64, 16
   orig: 64, 16
   offset: 0, 0
@@ -75,7 +75,7 @@ DecorLaserTube/cap
   index: -1
 DecorLaserTube/mid
   rotate: false
-  xy: 220, 0
+  xy: 216, 0
   size: 64, 16
   orig: 64, 16
   offset: 0, 0
@@ -96,21 +96,21 @@ DrippingToxicGoop
   index: -1
 DustPuff
   rotate: false
-  xy: 284, 0
+  xy: 280, 0
   size: 120, 16
   orig: 120, 16
   offset: 0, 0
   index: -1
 FloatingEmber
   rotate: false
-  xy: 76, 0
-  size: 4, 8
-  orig: 4, 8
+  xy: 400, 0
+  size: 24, 16
+  orig: 24, 16
   offset: 0, 0
   index: -1
 FloatingEmber/lab/FloatingEmber
   rotate: false
-  xy: 80, 0
+  xy: 76, 0
   size: 4, 8
   orig: 4, 8
   offset: 0, 0
@@ -152,28 +152,28 @@ GravitySwitchAura/lab/GravitySwitchAura
   index: -1
 GroundSnow/back
   rotate: false
-  xy: 404, 0
+  xy: 424, 0
   size: 16, 16
   orig: 16, 16
   offset: 0, 0
   index: -1
 GroundSnow/left
   rotate: false
-  xy: 420, 0
+  xy: 440, 0
   size: 16, 16
   orig: 16, 16
   offset: 0, 0
   index: -1
 GroundSnow/middle
   rotate: false
-  xy: 436, 0
+  xy: 456, 0
   size: 16, 16
   orig: 16, 16
   offset: 0, 0
   index: -1
 GroundSnow/right
   rotate: false
-  xy: 452, 0
+  xy: 472, 0
   size: 16, 16
   orig: 16, 16
   offset: 0, 0
@@ -194,7 +194,7 @@ IntroCeilingDebris/corner
   index: -1
 IntroCeilingDebris/flake
   rotate: false
-  xy: 84, 0
+  xy: 80, 0
   size: 64, 8
   orig: 64, 8
   offset: 0, 0
@@ -383,7 +383,7 @@ Smoke/3_gray
   index: -1
 Snow
   rotate: false
-  xy: 148, 0
+  xy: 144, 0
   size: 8, 8
   orig: 8, 8
   offset: 0, 0
