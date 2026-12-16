@@ -121,6 +121,7 @@ decorations.SteamValve: SteamValve
 decorations.SteamVent: SteamVent
 decorations.ToxicWaterfall: ToxicWaterfall
 decorations.Tree: Tree
+decorations.Tumbleweed: Tumbleweed
 decorations.UnderWaterBubble: UnderWaterBubble
 decorations.WarningSign: WarningSign
 decorations.Whack: Whack

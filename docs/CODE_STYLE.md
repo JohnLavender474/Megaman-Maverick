@@ -71,9 +71,9 @@ them.
 
   ```kotlin
   // weather/: the mechanism, with no tumbleweed values
-  fun DebrisPieces.hop(i: Int, delta: Float, map: StormRoomMap, wind: Facing, def: StormDebrisDef, ...): Boolean
-  // entities/special/SandstormDebris.kt: the tunings of the sandstorm
-  val TUMBLEWEED = StormDebrisDef(capacity = 4, size = 48f, hopHeight = 44f, hopTime = 0.3125f, ...)
+  fun hasClearRun(map: StormRoomMap, x: Float, floorY: Float, wind: Facing, run: Float, def: StormDebrisDef): Boolean
+  // entities/decorations/Tumbleweed.kt: the tunings of the sandstorm tumbleweed
+  val DEF = StormDebrisDef(capacity = 4, size = 48f, hopHeight = 44f, hopTime = 0.3125f, ...)
   ```
 
 - **React to what reaches the body, not to the entity that makes it** (owner, 2026-12-16, branch `078o`). An entity

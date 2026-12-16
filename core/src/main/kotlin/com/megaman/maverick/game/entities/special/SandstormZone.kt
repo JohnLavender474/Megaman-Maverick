@@ -37,13 +37,16 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
+import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.decorations.Tumbleweed
 import com.megaman.maverick.game.entities.enemies.Met
 import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 import com.megaman.maverick.game.state.Performance
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.VelocityAlteration
 import com.megaman.maverick.game.utils.VelocityAlterationType
 import com.megaman.maverick.game.weather.STORM_PUSH_SPEED
@@ -118,11 +121,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         private const val PARTIAL_SHELTER_SCALE = 0.5f
         private const val MAX_DUST_FREE_COLUMNS = 8
         private const val CHIP_FRAMES = 4
-        private const val TUMBLEWEED_FRAMES = 2
-        private const val PUFF_FRAMES = 4
         private const val CHIPS_REGION = "Debris/Chips"
-        private const val TUMBLEWEED_REGION = "Debris/Tumbleweed"
-        private const val PUFF_REGION = "Debris/DustPuff"
         val CALM_DUST_PRIORITY = DrawingPriority(
             section = DrawingSection.BACKGROUND,
             value = -13
@@ -134,8 +133,6 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         val DEBRIS_PRIORITY = DrawingPriority(DrawingSection.FOREGROUND, 25)
         val FRONT_PRIORITY = DrawingPriority(DrawingSection.FOREGROUND, 30)
         private val chipFrames = Array<TextureRegion>()
-        private val tumbleweedFrames = Array<TextureRegion>()
-        private val puffFrames = Array<TextureRegion>()
     }
 
     private enum class StormLayer { CALM_DUST, VEIL, BACK_STRIPS, SHINE, FRONT_STRIPS, FRONT, DEBRIS }
@@ -300,13 +297,15 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         if (chipFrames.isEmpty) {
             val atlas = TextureAsset.SANDSTORM.source
             services.assets.getTextureRegion(atlas, CHIPS_REGION).splitAndFlatten(1, CHIP_FRAMES, chipFrames)
-            services.assets.getTextureRegion(atlas, TUMBLEWEED_REGION)
-                .splitAndFlatten(1, TUMBLEWEED_FRAMES, tumbleweedFrames)
-            services.assets.getTextureRegion(atlas, PUFF_REGION).splitAndFlatten(1, PUFF_FRAMES, puffFrames)
         }
         SandstormCalmDust.loadFrames(services.assets)
         super.init()
-        debris = SandstormDebris(services.random, chipFrames, tumbleweedFrames, puffFrames)
+        debris = SandstormDebris(
+            random = services.random,
+            chipFrames = chipFrames,
+            tumbleweedCount = { MegaGameEntities.getOfTag(Tumbleweed.TAG).size },
+            spawnTumbleweed = { x, floorY -> spawnTumbleweed(x = x, floorY = floorY) }
+        )
         calmDust = SandstormCalmDust(services.random)
         addComponent(defineBodyComponent())
         addComponent(defineUpdatablesComponent())
@@ -669,6 +668,17 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
             wind = wind,
             viewWidth = calmDustView.getWidth(),
             viewHeight = calmDustView.getHeight()
+        )
+    }
+
+    private fun spawnTumbleweed(x: Float, floorY: Float) {
+        MegaEntityFactory.fetch(Tumbleweed::class)!!.spawn(
+            props(
+                ConstKeys.SOURCE pairTo this,
+                ConstKeys.GRID pairTo roomMap,
+                ConstKeys.POSITION pairTo GameObjectPools.fetch(Vector2::class).set(x, floorY),
+                ConstKeys.DIRECTION pairTo wind
+            )
         )
     }
 
