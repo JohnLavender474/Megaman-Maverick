@@ -232,18 +232,23 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
             rested()
         }
 
-        it("a slam at a player on the floor aligns, locks with a flash, dives to the floor, and sends waves both ways around the room") {
+        it("a slam at a player on the floor aligns, locks with a glow, dives to the floor, and sends waves both ways around the room") {
             val right = hand(HandSide.RIGHT)
             var rest: GameRectangle? = null
+            val sprites = right.getComponent(SpritesComponent::class)!!
             val seen = runAttack(right, each = {
                 checkRest(right) { rest = right.getComponent(BodyComponent::class)!!.body.getBounds(GameRectangle()) }
+                sprites.preProcess(rig.step)
+                withClue("${right.state} slam glow") {
+                    sprites.sprites["SlamGlow"].hidden shouldBe (right.state != HandState.HANG)
+                }
             }) { right.slam(Vector2(327f * T, 55.75f * T), BigAssMaverickRobotTuning.NORMAL_PHASE_2) }
             seen shouldContainAll setOf(HandState.RISE, HandState.HANG, HandState.FALL, HandState.REST, HandState.RETURN)
             withClue("the fist rested with its feet on the floor") {
                 rest!!.getY() shouldBe (54.5f * T plusOrMinus 0.01f)
             }
-            withClue("the lock flash") {
-                rig.spawned.filterIsInstance<BigAssMaverickRobotOrb>().count { it.owner == boss && it.hit } shouldBe 1
+            withClue("no orb of the boss at the lock") {
+                rig.spawned.filterIsInstance<BigAssMaverickRobotOrb>().count { it.owner == boss && it.hit } shouldBe 0
             }
             rig.ticks(3f)
             val pillars = checkPillars()
@@ -445,9 +450,8 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
                 rig.spawned.any { it is BigAssMaverickRobotOrb && it.owner == boss && !it.hit }
             } shouldBe true
             val orbs = rig.spawned.filterIsInstance<BigAssMaverickRobotOrb>()
-            withClue("an orb of the head, a lock flash and an arm orb") {
+            withClue("an orb of the head and an arm orb") {
                 orbs.any { it.owner == boss && !it.hit } shouldBe true
-                orbs.any { it.owner == boss && it.hit } shouldBe true
                 orbs.any { it.owner is BigAssMaverickRobotHand } shouldBe true
             }
             val damagers = listOf<IDamagerEntity>(boss) + hands() + orbs +

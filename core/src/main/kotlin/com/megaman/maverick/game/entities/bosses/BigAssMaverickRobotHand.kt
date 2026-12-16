@@ -139,6 +139,12 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
         private const val CLAP_BUMP_SPARK_FRAME = 3
         private const val CLAP_BUMP_SPARK_INSET = 2f
         private var clapLockRegion: TextureRegion? = null
+        private const val SLAM_GLOW = "SlamGlow"
+        private const val SLAM_GLOW_SIZE = 128f
+        private const val SLAM_GLOW_RISE = -8f
+        private val SLAM_GLOW_HOLDS = gdxArrayOf(0.04f, 0.04f, 0.04f, 0.05f, 0.06f, 0.05f, 0.05f)
+        private const val SLAM_GLOW_DUR = 0.33f
+        private var slamGlowRegion: TextureRegion? = null
         const val SECOND_WAVE_DELAY = 0.5f
         const val IMPACT_DUR = 0.5f
         const val DEFEAT_BOUNCE = 6f
@@ -224,6 +230,8 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
     private val clapLockTimer = Timer(CLAP_LOCK_TELL_FRAMES * CLAP_LOCK_TELL_FRAME_DUR).setToEnd()
     private lateinit var clapLockAnimation: Animation
 
+    private lateinit var slamGlowAnimation: Animation
+
     private val blinkDelay = Timer(BLINK_DELAY)
     private var blink = false
 
@@ -257,6 +265,19 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
             rows = 1,
             columns = CLAP_LOCK_TELL_FRAMES,
             frameDuration = CLAP_LOCK_TELL_FRAME_DUR,
+            loop = false
+        )
+        if (slamGlowRegion == null) {
+            slamGlowRegion = services.assets.getTextureRegion(
+                atlas = TextureAsset.EXPLOSIONS_1.source,
+                region = "${BigAssMaverickRobotOrbExplosion.TAG}/$SLAM_GLOW"
+            )
+        }
+        slamGlowAnimation = Animation(
+            region = slamGlowRegion!!,
+            rows = 1,
+            columns = SLAM_GLOW_HOLDS.size,
+            durations = SLAM_GLOW_HOLDS,
             loop = false
         )
         super.init()
@@ -448,7 +469,7 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
                 orbRevealTimer.reset()
             }
 
-            HandState.HANG -> owner!!.flashAt(GameObjectPools.fetch(Vector2::class).set(body.getCenter()))
+            HandState.HANG -> requestToPlaySound(SoundAsset.SMB3_BUMP_SOUND, loop = false)
 
             HandState.CLAP_LOCK -> {
                 clapLockTimer.reset()
@@ -809,6 +830,14 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
             )
         )
         .preProcess { _, sprite -> placeClapLockTell(sprite) }
+        .sprite(
+            key = SLAM_GLOW,
+            sprite = GameSprite(
+                priority = DrawingPriority(DrawingSection.PLAYGROUND, 1),
+                hidden = true
+            )
+        )
+        .preProcess { _, sprite -> placeSlamGlow(sprite) }
         .build()
         .also { component ->
             component.drawOffsetBody = {
@@ -830,6 +859,17 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
         sprite.setSize(CLAP_LOCK_TELL_SIZE, CLAP_LOCK_TELL_SIZE)
         sprite.setCenter(x, center.y + CLAP_LOCK_TELL_RISE)
         sprite.setFlip(side != HandSide.LEFT, false)
+    }
+
+    private fun placeSlamGlow(sprite: GameSprite) {
+        sprite.hidden = state != HandState.HANG
+        if (sprite.hidden) return
+
+        val center = body.getCenter()
+        slamGlowAnimation.setCurrentTime(stateTime / attackTuning.lockDur * SLAM_GLOW_DUR)
+        sprite.setRegion(slamGlowAnimation.getCurrentRegion())
+        sprite.setSize(SLAM_GLOW_SIZE, SLAM_GLOW_SIZE)
+        sprite.setCenter(center.x + HandChoreography.shake(stateTime), center.y + SLAM_GLOW_RISE)
     }
 
     private fun placeSlamImpact(sprite: GameSprite) {

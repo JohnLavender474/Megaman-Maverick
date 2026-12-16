@@ -622,21 +622,6 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
         )
     }
 
-    internal fun flashAt(point: Vector2) {
-        val flash = MegaEntityFactory.fetch(BigAssMaverickRobotOrb::class)!!
-        flash.spawn(
-            props(
-                ConstKeys.OWNER pairTo this,
-                ConstKeys.POSITION pairTo point,
-                ConstKeys.ACTIVE pairTo false,
-                ConstKeys.HIT pairTo true,
-                ConstKeys.CULL_OUT_OF_BOUNDS pairTo false,
-                ConstKeys.COLOR pairTo OrbColor.ORANGE
-            )
-        )
-        requestToPlaySound(SoundAsset.SMB3_BUMP_SOUND, loop = false)
-    }
-
     override fun isReady(delta: Float) =
         fallTargetReached && !allHands.isEmpty && allHands.all { it.state == HandState.IDLE }
 
