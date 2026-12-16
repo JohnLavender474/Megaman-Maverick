@@ -68,6 +68,7 @@ import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.F
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.MAX_FLY_BYS
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.OFF_SCREEN_BUFFER
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.STATE_QUEUE_MAX_SIZE
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleLight
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleyDef
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleyPattern
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleys
@@ -279,6 +280,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
     private val shipThrusters = WilyShipThrusters()
     private var thrusterFlickerClock = 0f
+    private var capsuleLightClock = 0f
     private val flightFx = WilyShipFlightFx()
     private val lightKeys = ObjectSet<Int>()
 
@@ -344,6 +346,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         frozen = false
         thrusterFlickerClock = 0f
+        capsuleLightClock = 0f
         flightFx.reset()
         lightKeys.clear()
         LightSourceUtils.loadLightSourceKeysFromProps(lightKeys, spawnProps)
@@ -499,6 +502,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             updateFlightFx(delta)
             addShipLights()
             thrusterFlickerClock = (thrusterFlickerClock + delta) % (2f * WilyShipThrusters.FRAME_DUR)
+            capsuleLightClock = (capsuleLightClock + delta) % WilyCapsuleLight.LOOP_DUR
 
             phase1Handler.updateLazorRumble(delta)
 
@@ -823,8 +827,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         if (!phaseTransitionHandler.active && currentPhase != WilyFinalBossPhase.PHASE_1) {
             // A light on the real capsule of phase 3 would show which ones are fake.
-            if (currentPhase == WilyFinalBossPhase.PHASE_2 && !shipHidden())
-                addLight(body.getCenter(), WilyShipLight.CAPSULE_RADIUS, WilyShipLight.CAPSULE_CAP)
+            if (currentPhase == WilyFinalBossPhase.PHASE_2 && !shipHidden()) addCapsuleLight()
             return
         }
 
@@ -849,6 +852,27 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         val thrusters = selectShipThrusters()
         addFlameLight(thrusters.leftPod)
         addFlameLight(thrusters.rightPod)
+    }
+
+    private fun addCapsuleLight() {
+        val px = ConstVals.GAME_PX_PER_NES_PX
+        val bodyCenter = body.getCenter()
+        val center = GameObjectPools.fetch(Vector2::class)
+        val step = WilyCapsuleLight.step(capsuleLightClock)
+        for (circle in 0 until WilyCapsuleLight.CIRCLES) {
+            center.set(
+                bodyCenter.x + WilyCapsuleLight.x(circle) * px,
+                bodyCenter.y - WilyCapsuleLight.y(circle) * px
+            )
+            addLight(
+                center = center,
+                radius = WilyCapsuleLight.radius(
+                    circle = circle,
+                    step = step
+                ),
+                cap = WilyCapsuleLight.CAP
+            )
+        }
     }
 
     private fun addFlameLight(flame: WilyShipThrusterFlame) {

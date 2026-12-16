@@ -42,6 +42,20 @@ class WilyFinalBossShipLightTest : DescribeSpec({
             tickLights() shouldBe listOf(160 to 3, 160 to 3)
         }
 
+        it("flickers as several dim circles around the capsule in phase 2") {
+            rig.spawnBoss()
+            rig.killPhase()
+            rig.untilPhaseStarts() shouldBe true
+            rig.ticks(1f)
+
+            val frames = List(60) { tickLights() }
+            frames.forEach { lights ->
+                lights.size shouldBe WilyCapsuleLight.CIRCLES
+                lights.all { it.second == WilyCapsuleLight.CAP } shouldBe true
+            }
+            (frames.distinct().size >= 10) shouldBe true
+        }
+
         it("gives no light in phase 3") {
             rig.toPhase3()
             rig.ticks(1f)

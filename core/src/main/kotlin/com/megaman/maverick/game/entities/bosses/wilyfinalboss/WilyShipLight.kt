@@ -9,8 +9,6 @@ import kotlin.math.max
 object WilyShipLight {
 
     const val FULL_CAP = 3
-    const val CAPSULE_RADIUS = 64
-    const val CAPSULE_CAP = 2
 
     /** The hover nozzles from the ship draw center: this far to each side and this far down. */
     const val NOZZLE_X = 64

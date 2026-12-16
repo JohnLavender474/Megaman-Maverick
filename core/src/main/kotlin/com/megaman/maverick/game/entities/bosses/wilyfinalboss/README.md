@@ -13,6 +13,8 @@ flowchart LR
     Boss --> Motion["WilyShipMotion<br/>bob and recoil: one draw offset"]
     Boss --> Thrusters["WilyShipThrusters<br/>which flame each pod shows"]
     Boss --> Fx["WilyShipFlightFx<br/>boom, arc, streaks, afterimages"]
+    Boss --> ShipLight["WilyShipLight<br/>thruster light on the hangar, phase 1"]
+    Boss --> CapsuleLight["WilyCapsuleLight<br/>flickering glow on the hangar, phase 2"]
     Motion -. offsetY .-> Draw["ship draw center"]
     Draw --> Hull["hull sprite"]
     Draw --> Flames["2 flame sprites"]
@@ -45,6 +47,8 @@ flowchart LR
 - The ship frames keep the hull registered (top row 75, cols 5-251); art animates only local parts. Whole-hull motion
   comes from `WilyShipMotion`, never from the frames.
 - Flames are decorative: no fixtures, no damage.
+- The capsule light is several overlapping circles, so its count stays within `HangarLights.CAPACITY`. Phase 3 adds no
+  light: one on the real capsule would show which ones are fake.
 - Flame animation defs stay out of the boss's `animDefs`: its `init()` adds a `_frozen` def for each key there.
 - Both pods take their flicker frame from one clock in the boss, the right pod one frame late, so a key change of one
   pod never puts them in step.
