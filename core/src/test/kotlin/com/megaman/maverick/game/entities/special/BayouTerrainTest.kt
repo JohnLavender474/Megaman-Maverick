@@ -1,7 +1,9 @@
 package com.megaman.maverick.game.entities.special
 
+import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.graphics.Texture
+import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.utils.Array
@@ -11,6 +13,7 @@ import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.players.PlayerSlot
@@ -222,6 +225,37 @@ class BayouTerrainTest : DescribeSpec({
         }
     }
 
+    describe("the mud silhouette") {
+        fun silhouettes(mud: Mud, log: SinkingLog): Array<FloatArray> {
+            log.getComponent(SpritesComponent::class)!!.preProcess(0f)
+            val drawn = Array<FloatArray>()
+            val batch = mockk<Batch>(relaxed = true)
+            every { batch.draw(any<Texture>(), any<FloatArray>(), any(), any()) } answers {
+                drawn.add(secondArg<FloatArray>().copyOf())
+            }
+            mud.sprites[Mud.TAG]!!.draw(batch)
+            return drawn
+        }
+
+        it("draws in black only the part of a body below the mud trough") {
+            block(-10f, -1f, 20f, 1f)
+            val mud = mud(-5f, 0f, 10f, 3f)
+            val log = log(0f, 3.25f)
+            tick()
+
+            val atRest = silhouettes(mud, log)
+            atRest.size shouldBe 1
+            (atRest[0][6] - atRest[0][1]) shouldBe 2f
+            atRest[0][2] shouldBe Color.toFloatBits(0f, 0f, 0f, 1f)
+
+            walker.place(1f, 3.3f)
+            ticks(3f)
+            val sunk = silhouettes(mud, log)
+            sunk.size shouldBe 1
+            (sunk[0][6] - sunk[0][1]) shouldBe 0.5f * PPM
+        }
+    }
+
     describe("the canon hopper") {
         fun hopDistance(onMud: Boolean, seconds: Float): Float {
             if (onMud) {
@@ -284,6 +318,20 @@ class BayouTerrainTest : DescribeSpec({
             lilyPad(0f, 0f)
             walker.place(0.5f, 2f)
             peakSpeedY(0.5f) shouldBeGreaterThan 20f * PPM
+        }
+
+        it("does not bounce an enemy that lands on it") {
+            block(-10f, -2f, 20f, 1f)
+            lilyPad(0f, 0f)
+            val hopper = hopper(1f, 1f)
+            var peak = hopper.body.physics.velocity.y
+            val end = time + 0.5f
+            while (time < end) {
+                tick()
+                peak = maxOf(peak, hopper.body.physics.velocity.y)
+            }
+            hopper.body.getY() shouldBeLessThan 0f
+            peak shouldBeLessThan PPM
         }
 
         it("does not bounce a player who rises through it") {
