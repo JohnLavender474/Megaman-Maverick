@@ -137,6 +137,9 @@ private fun repeatEachTick(seconds: Float, step: () -> Unit) {
     }
 }
 
+/** The hard second bar waits 0.1 s longer before each attack. */
+private fun extraDelay(tunedIndex: Int) = if (tunedIndex == 3) 0.1f else 0f
+
 private fun mode(hardMode: Boolean) = if (hardMode) "hard" else "normal"
 
 class WilyFinalBossSecondBarTest : DescribeSpec({
@@ -297,6 +300,11 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
                             .filter { it.tick > start.tick && it.tick <= end.tick }
                             .groupBy { it.tick }
                         volleyTicks.size shouldBe volleys
+                        // the extra delay of the hard second bar, the glide to the top middle, then one gap
+                        val firstVolley = start.tick + ((extraDelay(run.tunedIndex) +
+                            Phase1ConstVals.BARRAGE_MOVE_TIME + def.delay) / STEP).toInt()
+                        volleyTicks.keys.min() shouldBeInRange
+                            (firstVolley - TICK_TOLERANCE)..(firstVolley + TICK_TOLERANCE)
                         volleyTicks.values.forEach {
                             it.size shouldBe Phase1ConstVals.PELLET_AIMED_AT_PLAYER.angleOffsetsDeg.size
                         }
@@ -410,7 +418,7 @@ private suspend fun DescribeSpecContainerScope.missileTests(run: () -> Phase1Run
     it("fires the salvos of each missile state at their times, from the hole centers, aimed by the fly-in row") {
         val windows = run().windows(SHOOT_MISSILES).filter { it.second != null }
         withClue("the run has missile states") { windows.size shouldBeGreaterThan 0 }
-        val delay = Phase1ConstVals.SHOOT_MISSILES_STATE_DELAYS[run().tunedIndex]
+        val delay = Phase1ConstVals.SHOOT_MISSILES_STATE_DELAYS[run().tunedIndex] + extraDelay(run().tunedIndex)
         val salvoTimes = listOf(Phase1ConstVals.MISSILE_SPAWN_TIME)
         windows.forEach { (start, end) ->
             withClue("missile state at tick ${start.tick}, row ${start.currentFlyInRow}") {
@@ -442,7 +450,8 @@ private suspend fun DescribeSpecContainerScope.missileTests(run: () -> Phase1Run
     it("draws the hover during the missile delay, then the missile art by the fly-in row, in time with the spawn") {
         val windows = run().windows(SHOOT_MISSILES).filter { it.second != null }
         withClue("the run has missile states") { windows.size shouldBeGreaterThan 0 }
-        val delayTicks = (Phase1ConstVals.SHOOT_MISSILES_STATE_DELAYS[run().tunedIndex] / STEP).toInt()
+        val delay = Phase1ConstVals.SHOOT_MISSILES_STATE_DELAYS[run().tunedIndex] + extraDelay(run().tunedIndex)
+        val delayTicks = (delay / STEP).toInt()
         windows.forEach { (start, end) ->
             withClue("missile state at tick ${start.tick}, row ${start.currentFlyInRow}") {
                 val samples = run().missileAnim.filter { it.tick > start.tick && it.tick < end!!.tick }

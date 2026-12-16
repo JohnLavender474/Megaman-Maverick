@@ -1287,6 +1287,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         val DROP_BOMB_STATE_DELAYS = floatArrayOf(0.75f, 0.5f, 0.65f, 0.5f)
         val AFTER_DROP_BOMB_STATE_DELAYS = floatArrayOf(1f, 1f, 0.9f, 0.75f)
         const val BOMB_RUN_DELAY = 0.75f
+        /** Added to the delay before each attack: a longer breather in the hard second bar. */
+        val EXTRA_ATTACK_DELAYS = floatArrayOf(0f, 0f, 0f, 0.1f)
 
         const val LAZOR_MAX_PASSES = 3
         const val LAZOR_CENTER_EPSILON = 0.15f
@@ -1928,6 +1930,14 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             // build
             .build()
 
+        private fun extraAttackDelay(current: WilyPhase1State) = when (current) {
+            WilyPhase1State.SWOOP, WilyPhase1State.FLY_BY, WilyPhase1State.FIRE_LAZORS,
+            WilyPhase1State.SHOOT_MISSILES, WilyPhase1State.DROP_BOMB, WilyPhase1State.PELLET_BARRAGE ->
+                tuned(Phase1ConstVals.EXTRA_ATTACK_DELAYS)
+
+            else -> 0f
+        }
+
         private fun getStateDelay(current: WilyPhase1State, previous: WilyPhase1State): Float {
             if (current == WilyPhase1State.DROP_BOMB && previous == WilyPhase1State.DROP_BOMB)
                 return Phase1ConstVals.MEGA_BOMB_RUN_GAP
@@ -1959,7 +1969,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         fun onChangeState(current: WilyPhase1State, previous: WilyPhase1State) {
             GameLogger.debug(TAG, "Phase1Handler: onChangeState(): current=$current, previous=$previous")
 
-            delayBetweenStates.resetDuration(getStateDelay(current, previous))
+            delayBetweenStates.resetDuration(getStateDelay(current, previous) + extraAttackDelay(current))
 
             if (stateTimers.containsKey(previous)) stateTimers[previous].reset()
 
