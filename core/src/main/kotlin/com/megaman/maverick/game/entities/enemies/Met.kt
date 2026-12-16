@@ -57,6 +57,7 @@ import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.bosses.GutsTankFist
+import com.megaman.maverick.game.entities.blocks.GroundSlope
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.IFreezableEntity
 import com.megaman.maverick.game.entities.contracts.IProjectileEntity
@@ -151,14 +152,11 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
         private const val BLOWN_SPEED_X = 6.5f
         private const val BLOWN_RISE_SPEED = 8f
-        private const val BLOWN_BOUNCE_SPEED = 5f
         private const val BLOWN_GRAVITY = 12f
         private const val BLOWN_MAX_FALL_SPEED = 5f
         private const val BLOWN_HELMET_APEX = 2f
         private const val BLOWN_ANGLE_SPREAD_DEGREES = 6f
         private const val BLOWN_CRY_DURATION = 0.45f
-        private const val BLOCK_PROBE_WIDTH = 0.1f
-        private const val BLOCK_PROBE_INSET = 0.1f
         private const val BLOWN_FRAMES = 8
         private const val BLOWN_FRAME_DURATION = 0.075f
         private const val BLOWN_CRY_FRAMES = 2
@@ -184,38 +182,35 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
         private val TRANSITIONS = objectMapOf(
             MetState.SHIELDING pairTo gdxArrayOf(
-                MetState.POP_UP, MetState.RUNNING, MetState.STUNNED, MetState.DESPERATE_RUN, MetState.SHELTERING,
-                MetState.BLOWN_AWAY
+                MetState.POP_UP, MetState.RUNNING, MetState.STUNNED, MetState.DESPERATE_RUN, MetState.SHELTERING
             ),
             MetState.POP_UP pairTo gdxArrayOf(
                 MetState.SHIELDING, MetState.RUNNING, MetState.JUMP_CROUCH, MetState.JUMPING, MetState.STUNNED,
-                MetState.DESPERATE_RUN, MetState.SHELTERING, MetState.BLOWN_AWAY
+                MetState.DESPERATE_RUN, MetState.SHELTERING
             ),
             MetState.RUNNING pairTo gdxArrayOf(
                 MetState.SHIELDING, MetState.JUMP_CROUCH, MetState.JUMPING, MetState.STUNNED, MetState.DESPERATE_RUN,
-                MetState.SHELTERING, MetState.BLOWN_AWAY
+                MetState.SHELTERING
             ),
             MetState.JUMP_CROUCH pairTo gdxArrayOf(
-                MetState.JUMPING, MetState.RUNNING, MetState.SHIELDING, MetState.STUNNED, MetState.DESPERATE_RUN,
-                MetState.BLOWN_AWAY
+                MetState.JUMPING, MetState.RUNNING, MetState.SHIELDING, MetState.STUNNED, MetState.DESPERATE_RUN
             ),
             MetState.JUMPING pairTo gdxArrayOf(
-                MetState.SHIELDING, MetState.STUNNED, MetState.DESPERATE_RUN, MetState.FETCH_HELMET, MetState.CRY,
-                MetState.BLOWN_AWAY
+                MetState.SHIELDING, MetState.STUNNED, MetState.DESPERATE_RUN, MetState.FETCH_HELMET, MetState.CRY
             ),
             MetState.STUNNED pairTo gdxArrayOf(
                 MetState.HELMET_LAND, MetState.FETCH_HELMET, MetState.CRY, MetState.DESPERATE_RUN
             ),
             MetState.HELMET_LAND pairTo gdxArrayOf(MetState.SHIELDING, MetState.STUNNED, MetState.DESPERATE_RUN),
             MetState.FETCH_HELMET pairTo gdxArrayOf(
-                MetState.PICKUP_HELMET, MetState.JUMPING, MetState.CRY, MetState.BLOWN_AWAY
+                MetState.PICKUP_HELMET, MetState.JUMPING, MetState.CRY
             ),
             MetState.PICKUP_HELMET pairTo gdxArrayOf(MetState.SHIELDING, MetState.STUNNED, MetState.DESPERATE_RUN),
-            MetState.CRY pairTo gdxArrayOf(MetState.DESPERATE_RUN, MetState.BLOWN_AWAY),
-            MetState.DESPERATE_RUN pairTo gdxArrayOf(MetState.DESPERATE_PAUSE, MetState.JUMPING, MetState.BLOWN_AWAY),
-            MetState.DESPERATE_PAUSE pairTo gdxArrayOf(MetState.DESPERATE_RUN, MetState.JUMPING, MetState.BLOWN_AWAY),
+            MetState.CRY pairTo gdxArrayOf(MetState.DESPERATE_RUN),
+            MetState.DESPERATE_RUN pairTo gdxArrayOf(MetState.DESPERATE_PAUSE, MetState.JUMPING),
+            MetState.DESPERATE_PAUSE pairTo gdxArrayOf(MetState.DESPERATE_RUN, MetState.JUMPING),
             MetState.SHELTERING pairTo gdxArrayOf(
-                MetState.POP_UP, MetState.SHIELDING, MetState.STUNNED, MetState.DESPERATE_RUN, MetState.BLOWN_AWAY
+                MetState.POP_UP, MetState.SHIELDING, MetState.STUNNED, MetState.DESPERATE_RUN
             ),
             MetState.BLOWN_AWAY pairTo gdxArrayOf(MetState.FETCH_HELMET, MetState.CRY, MetState.DESPERATE_RUN)
         )
@@ -326,14 +321,9 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     private val shelterTarget = GameRectangle()
     private val metCenter = Vector2()
     private lateinit var pushComponent: PushComponent
-    private var blownWind = Facing.LEFT
-    private var blownIntoBlock = false
-    private var blownThisGust = false
-    private var risingInStorm = false
-    private var risingAlongWall = false
-    private var riseStoppedByFreeze = false
+    private var launchStormZone: SandstormZone? = null
+    private var stormFlightCanRise = false
     private val blownVelocity = Vector2()
-    private val blockProbe = GameRectangle()
 
     private val shielded: Boolean
         get() = state == MetState.SHIELDING || state == MetState.HELMET_LAND ||
@@ -413,11 +403,8 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         helmet = null
         stunShot = null
         leftGround = false
-        blownIntoBlock = false
-        blownThisGust = false
-        risingInStorm = false
-        risingAlongWall = false
-        riseStoppedByFreeze = false
+        launchStormZone = null
+        stormFlightCanRise = false
         requestedState = null
         judgedShots.clear()
         jumpCheckTimer.resetDuration(JUMP_CHECK_DELAY)
@@ -430,6 +417,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         super.onDestroy()
         services.events.removeListener(this)
         stormZone = null
+        launchStormZone = null
         frozen = false
         judgedShots.clear()
         helmet?.release()
@@ -485,7 +473,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     }
 
     private fun onChargedHit(shot: ChargedShot) {
-        if (runOnly || frozen || !wearingHelmet) return
+        if (runOnly || frozen || !wearingHelmet || state == MetState.BLOWN_AWAY) return
         GameLogger.debug(TAG, "onChargedHit(): fullyCharged=${shot.fullyCharged}")
         helmetHits++
         if (helmetHits >= MetHelmet.HITS_TO_BREAK) breakHelmet() else stun(shot)
@@ -566,9 +554,19 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             .onChangeState { current, _ -> enterState(current) }
         TRANSITIONS.forEach { entry ->
             entry.value.forEach { to -> builder.transition(entry.key, to) { requestedState == to } }
+            if (canStartStormFlight(entry.key)) {
+                builder.transition(
+                    fromState = entry.key,
+                    toState = MetState.BLOWN_AWAY,
+                    condition = { requestedState == MetState.BLOWN_AWAY }
+                )
+            }
         }
         return builder.build()
     }
+
+    private fun canStartStormFlight(state: MetState) =
+        state != MetState.STUNNED && state != MetState.BLOWN_AWAY
 
     private fun requestState(next: MetState) {
         val previous = state
@@ -646,22 +644,16 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 if (runningToLee) faceTarget(shelterTarget) else stopRunning()
             }
             MetState.BLOWN_AWAY -> {
-                blownIntoBlock = false
-                risingInStorm = true
-                risingAlongWall = touchesBlockDownwind(blownWind)
-                riseStoppedByFreeze = false
+                stormFlightCanRise = true
                 fetching = false
-                facing = blownWind
                 helmet?.stopHomingToOwner()
                 if (wearingHelmet) {
-                    helmetBroken = false
-                    launchHelmet(shot = null, apex = BLOWN_HELMET_APEX)
+                    body.physics.velocity.setZero()
+                    stateTimer.resetDuration(BLOWN_CRY_DURATION)
+                } else {
+                    stateTimer.setToEnd()
+                    liftOff()
                 }
-                blownVelocity.set(blownWind.value * BLOWN_SPEED_X, BLOWN_RISE_SPEED)
-                    .rotateDeg(randomBlownAngleOffset())
-                    .scl(ConstVals.PPM.toFloat())
-                body.physics.velocity.setZero()
-                stateTimer.resetDuration(BLOWN_CRY_DURATION)
             }
         }
     }
@@ -677,6 +669,8 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 return@add
             }
 
+            val gust = launchStormZone
+            if (gust != null && (!gust.existenceState.liveNow || gust.phase != StormPhase.GUST)) launchStormZone = null
             if (state == MetState.BLOWN_AWAY) {
                 updateBlownAway(delta)
                 return@add
@@ -713,31 +707,38 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     }
 
     private fun startBlownAwayIfFullStormPush(): Boolean {
-        if (type.isNotEmpty() || direction != Direction.UP) return false
-        if (!TRANSITIONS[state]!!.contains(MetState.BLOWN_AWAY, true)) return false
-        val pushX = pushComponent.pushVelocityX(PushKind.STORM)
-        if (pushX == 0f || !isFullStormPush(pushX)) {
-            blownThisGust = false
+        if (type.isNotEmpty() || direction != Direction.UP || !canStartStormFlight(state) || launchStormZone != null)
             return false
-        }
-        val wind = if (pushX > 0f) Facing.RIGHT else Facing.LEFT
-        if (blownThisGust) return false
-        blownThisGust = true
-        blownWind = wind
+
+        val pushX = pushComponent.pushVelocityX(PushKind.STORM)
+        if (pushX == 0f) return false
+        body.getBounds(worldBounds)
+        val fullPush = SandstormZone.isFullPush(
+            actorBounds = worldBounds,
+            pushVelocityX = pushX,
+            pushScale = STORM_PUSH_SCALE
+        )
+        if (!fullPush) return false
+        val gust = SandstormZone.containing(worldBounds.getCenter(metCenter)) ?: return false
+        if (gust.phase != StormPhase.GUST) return false
+        launchStormZone = gust
+        facing = if (pushX > 0f) Facing.RIGHT else Facing.LEFT
         requestState(MetState.BLOWN_AWAY)
         return true
     }
 
-    private fun isFullStormPush(pushX: Float) =
-        SandstormZone.isFullPush(body.getBounds(worldBounds), pushX, STORM_PUSH_SCALE)
-
-    private fun touchesBlockDownwind(wind: Facing): Boolean {
-        body.getBounds(worldBounds)
-        val probeWidth = BLOCK_PROBE_WIDTH * ConstVals.PPM
-        val inset = BLOCK_PROBE_INSET * ConstVals.PPM
-        val probeX = if (wind == Facing.RIGHT) worldBounds.getMaxX() else worldBounds.getX() - probeWidth
-        blockProbe.set(probeX, worldBounds.getY() + inset, probeWidth, worldBounds.getHeight() - 2f * inset)
-        return groundProbe.overlapsBlockingSolid(blockProbe)
+    private fun liftOff() {
+        if (wearingHelmet) {
+            helmetBroken = false
+            launchHelmet(
+                shot = null,
+                apex = BLOWN_HELMET_APEX
+            )
+        }
+        blownVelocity.set(facing.value * BLOWN_SPEED_X, BLOWN_RISE_SPEED)
+            .rotateDeg(randomBlownAngleOffset())
+            .scl(ConstVals.PPM.toFloat())
+        body.physics.velocity.set(blownVelocity)
     }
 
     private fun updateBlownAway(delta: Float) {
@@ -746,50 +747,36 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             destroy()
             return
         }
+
+        if (stormFlightCanRise) {
+            val pushX = launchStormZone?.pushVelocityXAt(body.getBounds(worldBounds)) ?: 0f
+            if (pushX == 0f) stormFlightCanRise = false
+        }
         if (!stateTimer.isFinished()) {
             if (!frozen) stateTimer.update(delta)
-            if (!stateTimer.isFinished()) {
-                body.physics.velocity.setZero()
-                return
-            }
-            body.physics.velocity.set(blownVelocity)
-        }
-
-        if (frozen && risingInStorm) {
-            GameLogger.debug(TAG, "updateBlownAway(): frozen, falls out of the rise")
-            risingInStorm = false
-            riseStoppedByFreeze = true
-        } else if (!frozen && riseStoppedByFreeze) {
-            GameLogger.debug(TAG, "updateBlownAway(): thawed, rises again if the storm still pushes it")
-            riseStoppedByFreeze = false
-            risingInStorm = !blownIntoBlock
-        }
-        if (risingInStorm && SandstormZone.pushVelocityXInAnyZone(body.getBounds(worldBounds)) == 0f) {
-            GameLogger.debug(TAG, "updateBlownAway(): left the storm")
-            risingInStorm = false
-        }
-        if (risingAlongWall && (!risingInStorm || !touchesBlockDownwind(blownWind))) {
-            GameLogger.debug(TAG, "updateBlownAway(): off the wall it was blown up")
-            risingAlongWall = false
-        }
-        if (!risingAlongWall && !blownIntoBlock && touchesBlockDownwind(blownWind)) {
-            GameLogger.debug(TAG, "updateBlownAway(): hit a block face")
-            blownIntoBlock = true
-            risingInStorm = false
-        }
-        val onGround = body.isSensing(BodySense.FEET_ON_GROUND)
-        if (blownIntoBlock) {
-            body.physics.velocity.x = 0f
-            if (onGround) requestState(stateWithoutHelmet())
+            if (stateTimer.isFinished()) liftOff()
             return
         }
 
-        body.physics.velocity.x = if (risingAlongWall) 0f else blownVelocity.x
-        if (risingInStorm) {
-            body.physics.velocity.y = blownVelocity.y
-            return
+        if (!stormFlightCanRise && landedFromStormFlight()) {
+            body.physics.velocity.setZero()
+            requestState(stateWithoutHelmet())
         }
-        if (onGround && body.physics.velocity.y <= 0f) body.physics.velocity.y = BLOWN_BOUNCE_SPEED * ConstVals.PPM
+    }
+
+    /** A wall face can touch the feet fixture before collision resolution pushes the Met out sideways. */
+    private fun landedFromStormFlight(): Boolean {
+        if (body.physics.velocity.y > 0f || !body.isSensing(BodySense.FEET_ON_GROUND)) return false
+        val footY = body.getY()
+        val centerX = body.getX() + body.getWidth() / 2f
+        val tolerance = LANDING_FLOOR_TOLERANCE * ConstVals.PPM
+        for (block in body.getFeetBlocks()) {
+            val support = block.body
+            if (body.getX() >= support.getMaxX() || body.getMaxX() <= support.getX()) continue
+            val floorY = if (block is GroundSlope) block.surfaceAt(centerX) else support.getMaxY()
+            if (abs(footY - floorY) <= tolerance) return true
+        }
+        return false
     }
 
     private fun stateWithoutHelmet() = when {
@@ -1178,10 +1165,12 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 }
             ).scl(ConstVals.PPM.toFloat())
 
+            val waitingForLiftOff = blownAway && !stateTimer.isFinished()
+            val poweredRise = blownAway && stormFlightCanRise && !frozen
             val gravity = when {
-                blownAway && risingInStorm -> 0f
-                body.isSensing(BodySense.FEET_ON_GROUND) -> GRAVITY_ON_GROUND
+                waitingForLiftOff || poweredRise -> 0f
                 blownAway -> BLOWN_GRAVITY
+                body.isSensing(BodySense.FEET_ON_GROUND) -> GRAVITY_ON_GROUND
                 else -> GRAVITY_IN_AIR
             }
             val gravityVec = GameObjectPools.fetch(Vector2::class)
@@ -1192,8 +1181,11 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 Direction.RIGHT -> gravityVec.set(-gravity, 0f)
             }.scl(ConstVals.PPM.toFloat())
             body.physics.gravity.set(gravityVec)
-            if (blownAway)
-                body.physics.velocity.y = maxOf(body.physics.velocity.y, -BLOWN_MAX_FALL_SPEED * ConstVals.PPM)
+            if (blownAway && !waitingForLiftOff) {
+                body.physics.velocity.x = blownVelocity.x
+                body.physics.velocity.y = if (poweredRise) blownVelocity.y
+                else maxOf(body.physics.velocity.y, -BLOWN_MAX_FALL_SPEED * ConstVals.PPM)
+            }
 
             pushComponent.setScale(PushKind.STORM, if (blownAway) 0f else STORM_PUSH_SCALE)
             body.fixtures.get(FixtureType.SHIELD).first().setActive(shielded)

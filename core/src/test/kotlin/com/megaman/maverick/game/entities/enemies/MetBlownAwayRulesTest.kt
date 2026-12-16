@@ -81,7 +81,7 @@ class MetBlownAwayRulesTest : DescribeSpec({
 
             shouldNotBeBlown(met, 0.45f)
             met.key() shouldBe "Stunned"
-            room.framesUntil(3f) { met.key() == "BlownCry" }
+            room.framesUntil(3f) { met.key() in BLOWN_KEYS }
         }
         it("pressed against a block on its downwind side") {
             fullGustRoom(ROCK)
