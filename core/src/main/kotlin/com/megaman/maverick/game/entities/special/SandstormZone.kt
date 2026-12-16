@@ -48,6 +48,7 @@ import com.megaman.maverick.game.utils.VelocityAlteration
 import com.megaman.maverick.game.utils.VelocityAlterationType
 import com.megaman.maverick.game.weather.STORM_PUSH_SPEED
 import com.megaman.maverick.game.weather.ShelterField
+import com.megaman.maverick.game.weather.ShelterSeeker
 import com.megaman.maverick.game.weather.StormActorCaps
 import com.megaman.maverick.game.weather.StormColumns
 import com.megaman.maverick.game.weather.StormCycle
@@ -62,6 +63,7 @@ import com.megaman.maverick.game.world.body.Receivers
 import com.megaman.maverick.game.world.body.getBody
 import com.megaman.maverick.game.world.body.getCenter
 import com.megaman.maverick.game.world.body.setReceiver
+import com.megaman.maverick.game.world.push.PushHazard
 import com.megaman.maverick.game.world.push.PushKind
 import com.megaman.maverick.game.world.push.setFullPushSpeedX
 import com.megaman.maverick.game.world.push.setPushKind
@@ -90,7 +92,7 @@ import kotlin.math.min
  * the start of each storm (the telegraph), so a storm that blows through a transition keeps the length it started
  * with.
  */
-class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEntity, IEventListener {
+class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEntity, IEventListener, PushHazard {
 
     companion object {
         const val TAG = "SandstormZone"
@@ -210,6 +212,8 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     private var offset = 0f
     private val cycle = StormCycle()
     val shelterField = ShelterField()
+    private val shelterSeeker = ShelterSeeker()
+    override val pushKind = PushKind.STORM
     val phase: StormPhase
         get() = cycle.phase
     val windVelocityX: Float
@@ -466,7 +470,14 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         return value
     }
 
-    fun contains(point: Vector2) = bounds.contains(point)
+    override fun covers(point: Vector2) = bounds.contains(point)
+
+    override fun findNearestCover(bounds: GameRectangle, out: GameRectangle) =
+        shelterSeeker.findNearestLee(
+            field = shelterField,
+            body = bounds,
+            out = out
+        )
 
     private fun listsCurrentRoom(): Boolean {
         val room = services.levelState.currentRoom?.name
@@ -546,8 +557,12 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         GameLogger.debug(TAG, "submitPhaseEvent(): phase=$phase")
         services.events.submitEvent(
             Event(
-                EventType.STORM_PHASE,
-                props(ConstKeys.ENTITY pairTo this, ConstKeys.PHASE pairTo phase, ConstKeys.DIRECTION pairTo wind)
+                EventType.PUSH_HAZARD_PHASE,
+                props(
+                    ConstKeys.SOURCE pairTo this,
+                    ConstKeys.PHASE pairTo phase.hazardPhase,
+                    ConstKeys.DIRECTION pairTo wind
+                )
             )
         )
     }
@@ -570,7 +585,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         body.physics.collisionOn = false
         body.physics.gravityOn = false
         pushFixture = Fixture(body, FixtureType.FORCE, GameRectangle())
-        pushFixture.setPushKind(PushKind.STORM)
+        pushFixture.setPushKind(pushKind)
         pushFixture.setReceiver(Receivers.VELOCITY_ALTERATION) { fixture, delta, _ ->
             pushAlteration.forceX = pushVelocityX(fixture.getBody()) * delta
             pushAlteration.forceY = 0f

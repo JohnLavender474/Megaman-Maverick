@@ -63,6 +63,7 @@ import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
 import com.megaman.maverick.game.world.contacts.MegaContactFilter
 import com.megaman.maverick.game.world.contacts.megaContactRules
 import com.megaman.maverick.game.world.push.PushComponent
+import com.megaman.maverick.game.world.push.PushHazardPhase
 import com.megaman.maverick.game.world.push.PushKind
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
@@ -123,7 +124,7 @@ private class ZoneTestPlayer(services: MegaServices) : MegaGameEntity(services),
     override fun getType() = EntityType.SPECIAL
 }
 
-private class PhaseRecorder(key: EventType = EventType.STORM_PHASE) : IEventListener {
+private class PhaseRecorder(key: EventType = EventType.PUSH_HAZARD_PHASE) : IEventListener {
 
     override val eventKeyMask: ObjectSet<Any> = objectSetOf(key)
     val events = Array<Event>()
@@ -239,9 +240,9 @@ class SandstormZoneTest : DescribeSpec({
             }
 
             recorder.events.map { it.getProperty(ConstKeys.PHASE) } shouldBe
-                listOf(StormPhase.CALM, StormPhase.TELEGRAPH, StormPhase.GUST, StormPhase.CALM)
+                listOf(PushHazardPhase.CLEAR, PushHazardPhase.WARNING, PushHazardPhase.ACTIVE, PushHazardPhase.CLEAR)
             recorder.events.forEach { event ->
-                event.getProperty(ConstKeys.ENTITY) shouldBeSameInstanceAs zone
+                event.getProperty(ConstKeys.SOURCE) shouldBeSameInstanceAs zone
                 event.getProperty(ConstKeys.DIRECTION) shouldBe Facing.LEFT
             }
         }
@@ -254,7 +255,7 @@ class SandstormZoneTest : DescribeSpec({
             services.events.run()
 
             recorder.events.size shouldBe 1
-            recorder.events[0].getProperty(ConstKeys.PHASE) shouldBe StormPhase.GUST
+            recorder.events[0].getProperty(ConstKeys.PHASE) shouldBe PushHazardPhase.ACTIVE
             recorder.events[0].getProperty(ConstKeys.DIRECTION) shouldBe Facing.RIGHT
         }
 
@@ -629,7 +630,7 @@ class SandstormZoneTest : DescribeSpec({
             wakeStormZones(services, stormTestRoom("b"))
             runEvents()
             step(0.5f)
-            phases(recorder) shouldBe listOf(StormPhase.GUST)
+            phases(recorder) shouldBe listOf(PushHazardPhase.ACTIVE)
             drifter.tileX() shouldBe ((10f - 2.75f) plusOrMinus TOLERANCE)
         }
 
@@ -647,7 +648,7 @@ class SandstormZoneTest : DescribeSpec({
             sendRoomEvent(services, EventType.END_ROOM_TRANS, stormTestRoom("a"))
             runEvents()
             step(0.5f)
-            phases(recorder) shouldBe listOf(StormPhase.GUST)
+            phases(recorder) shouldBe listOf(PushHazardPhase.ACTIVE)
             drifter.tileX() shouldBe ((10f - 2.75f) plusOrMinus TOLERANCE)
         }
 
@@ -665,7 +666,7 @@ class SandstormZoneTest : DescribeSpec({
             step(TELEGRAPH)
             runEvents()
 
-            phases(recorder) shouldBe listOf(StormPhase.CALM, StormPhase.TELEGRAPH, StormPhase.GUST)
+            phases(recorder) shouldBe listOf(PushHazardPhase.CLEAR, PushHazardPhase.WARNING, PushHazardPhase.ACTIVE)
         }
 
         it("goes calm at the start of a transition out of its rooms: the event, the sounds, the push") {
@@ -686,7 +687,7 @@ class SandstormZoneTest : DescribeSpec({
             runEvents()
             step(0.5f)
 
-            phases(recorder) shouldBe listOf(StormPhase.GUST, StormPhase.CALM)
+            phases(recorder) shouldBe listOf(PushHazardPhase.ACTIVE, PushHazardPhase.CLEAR)
             verify(exactly = 1) { services.audio.stopSound(SoundAsset.STORM_GUST_LOOP_SOUND) }
             drifter.tileX() shouldBe (before plusOrMinus 0.0001f)
             drifter.getComponent(PushComponent::class)!!.pushVelocityX(PushKind.STORM) shouldBe 0f
@@ -743,7 +744,7 @@ class SandstormZoneTest : DescribeSpec({
 
                 step(StormLookTime.TAIL_DURATION + 0.05f)
                 zone.stormVisible shouldBe false
-                phases(recorder) shouldBe listOf(StormPhase.TELEGRAPH, StormPhase.CALM)
+                phases(recorder) shouldBe listOf(PushHazardPhase.WARNING, PushHazardPhase.CLEAR)
             }
 
             it("in a clear calm goes dormant at once") {
@@ -822,7 +823,7 @@ class SandstormZoneTest : DescribeSpec({
             sendRoomEvent(services, EventType.SET_TO_ROOM_NO_TRANS, stormTestRoom("other"))
             runEvents()
 
-            phases(recorder) shouldBe listOf(StormPhase.GUST, StormPhase.CALM)
+            phases(recorder) shouldBe listOf(PushHazardPhase.ACTIVE, PushHazardPhase.CLEAR)
         }
 
         it("does not wake on a room event before PLAYER_READY, as while the player beams in") {
@@ -840,7 +841,7 @@ class SandstormZoneTest : DescribeSpec({
 
             wakeStormZones(services, stormTestRoom("a"))
             step(0.5f)
-            phases(recorder) shouldBe listOf(StormPhase.GUST)
+            phases(recorder) shouldBe listOf(PushHazardPhase.ACTIVE)
             drifter.tileX() shouldBe ((10f - 2.75f) plusOrMinus TOLERANCE)
         }
 
@@ -861,13 +862,13 @@ class SandstormZoneTest : DescribeSpec({
             val before = drifter.tileX()
             step(0.5f)
             runEvents()
-            phases(recorder) shouldBe listOf(StormPhase.GUST, StormPhase.CALM)
+            phases(recorder) shouldBe listOf(PushHazardPhase.ACTIVE, PushHazardPhase.CLEAR)
             verify(exactly = 1) { services.audio.stopSound(SoundAsset.STORM_GUST_LOOP_SOUND) }
             drifter.tileX() shouldBe (before plusOrMinus 0.0001f)
 
             wakeStormZones(services)
             step(0.5f)
-            phases(recorder) shouldBe listOf(StormPhase.GUST, StormPhase.CALM, StormPhase.GUST)
+            phases(recorder) shouldBe listOf(PushHazardPhase.ACTIVE, PushHazardPhase.CLEAR, PushHazardPhase.ACTIVE)
             drifter.tileX() shouldBe ((before - 2.75f) plusOrMinus TOLERANCE)
         }
 
@@ -882,7 +883,7 @@ class SandstormZoneTest : DescribeSpec({
             wakeStormZones(services)
             runEvents()
 
-            phases(recorder) shouldBe listOf(StormPhase.CALM, StormPhase.TELEGRAPH, StormPhase.CALM)
+            phases(recorder) shouldBe listOf(PushHazardPhase.CLEAR, PushHazardPhase.WARNING, PushHazardPhase.CLEAR)
         }
 
         it("takes the gust length of the room where the telegraph starts, not of a room it enters later") {
@@ -903,7 +904,7 @@ class SandstormZoneTest : DescribeSpec({
             runEvents()
 
             phases(recorder) shouldBe
-                listOf(StormPhase.CALM, StormPhase.TELEGRAPH, StormPhase.GUST, StormPhase.CALM)
+                listOf(PushHazardPhase.CLEAR, PushHazardPhase.WARNING, PushHazardPhase.ACTIVE, PushHazardPhase.CLEAR)
         }
 
         it("throws for a storm_gust that is not a float") {

@@ -1,3 +1,9 @@
 package com.megaman.maverick.game.weather
 
-enum class StormPhase { CALM, TELEGRAPH, GUST }
+import com.megaman.maverick.game.world.push.PushHazardPhase
+
+enum class StormPhase(val hazardPhase: PushHazardPhase) {
+    CALM(PushHazardPhase.CLEAR),
+    TELEGRAPH(PushHazardPhase.WARNING),
+    GUST(PushHazardPhase.ACTIVE)
+}

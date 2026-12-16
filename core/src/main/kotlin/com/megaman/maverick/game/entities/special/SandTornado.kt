@@ -141,7 +141,7 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
 
     private enum class SandTornadoMode { GUST, STORM }
 
-    override val eventKeyMask: ObjectSet<Any> = objectSetOf(EventType.STORM_PHASE)
+    override val eventKeyMask: ObjectSet<Any> = objectSetOf(EventType.PUSH_HAZARD_PHASE)
 
     private val column = GameRectangle()
     private var mode = SandTornadoMode.GUST
@@ -245,9 +245,9 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
     }
 
     override fun onEvent(event: Event) {
-        if (event.key != EventType.STORM_PHASE) return
-        val eventZone = event.getProperty(ConstKeys.ENTITY, SandstormZone::class)!!
-        if (eventZone.mapObjectId == stormId) zone = eventZone
+        if (event.key != EventType.PUSH_HAZARD_PHASE) return
+        val eventZone = event.getProperty(ConstKeys.SOURCE)
+        if (eventZone is SandstormZone && eventZone.mapObjectId == stormId) zone = eventZone
     }
 
     fun holdsBody(body: IBody): Boolean {

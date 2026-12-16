@@ -87,7 +87,7 @@ class DesertSunSky(game: MegamanMaverickGame, it: RectangleMapObject) : Animated
             if (!zone.existenceState.liveNow) continue
             val step = zone.skyStep
             if (zone.inStormArea) return if (step == StormSkyStep.CALM) StormSkyStep.STORM_1 else step
-            if (zone.contains(viewCenter.set(position.x, position.y))) return step
+            if (zone.covers(viewCenter.set(position.x, position.y))) return step
         }
         return StormSkyStep.CALM
     }

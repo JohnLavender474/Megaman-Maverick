@@ -69,7 +69,6 @@ import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.ChargedShot
 import com.megaman.maverick.game.entities.projectiles.PurpleBlast
-import com.megaman.maverick.game.entities.special.SandstormZone
 import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
 import com.megaman.maverick.game.entities.utils.GravityFrame
@@ -83,11 +82,10 @@ import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.weather.STORM_PUSH_SPEED
-import com.megaman.maverick.game.weather.ShelterField
-import com.megaman.maverick.game.weather.ShelterSeeker
-import com.megaman.maverick.game.weather.StormPhase
 import com.megaman.maverick.game.world.body.*
 import com.megaman.maverick.game.world.push.PushComponent
+import com.megaman.maverick.game.world.push.PushHazard
+import com.megaman.maverick.game.world.push.PushHazardPhase
 import com.megaman.maverick.game.world.push.PushKind
 import kotlin.math.abs
 
@@ -232,7 +230,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         BLOWN("Blown"), BLOWN_CRY("BlownCry")
     }
 
-    override val eventKeyMask = objectSetOf<Any>(EventType.STORM_PHASE)
+    override val eventKeyMask = objectSetOf<Any>(EventType.PUSH_HAZARD_PHASE)
 
     override lateinit var facing: Facing
 
@@ -312,11 +310,10 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     private val judgedShots = ObjectSet<MegaGameEntity>()
     private val shotsToForget = Array<MegaGameEntity>()
 
-    private var stormShelterField: ShelterField? = null
+    private var shelterHazard: PushHazard? = null
     private var shelterTelegraph = false
     private var runningToLee = false
     private val shelterHoldTimer = Timer(SHELTER_HOLD_AFTER_GUST)
-    private val shelterSeeker = ShelterSeeker()
     private val shelterTarget = GameRectangle()
     private val metCenter = Vector2()
 
@@ -379,7 +376,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             "$TAG (id=$mapObjectId) has ${ConstKeys.SHELTER}=true and $RUN_ONLY=true. A run-only Met does not " +
                 "shelter: remove one of the two."
         )
-        stormShelterField = null
+        shelterHazard = null
         shelterTelegraph = false
         runningToLee = false
         shelterHoldTimer.setToEnd()
@@ -414,7 +411,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         GameLogger.debug(TAG, "onDestroy()")
         super.onDestroy()
         services.events.removeListener(this)
-        stormShelterField = null
+        shelterHazard = null
         frozen = false
         judgedShots.clear()
         helmet?.release()
@@ -434,19 +431,20 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     }
 
     override fun onEvent(event: Event) {
-        if (event.key != EventType.STORM_PHASE) return
-        val zone = event.getProperty(ConstKeys.ENTITY, SandstormZone::class)!!
-        when (event.getProperty(ConstKeys.PHASE, StormPhase::class)!!) {
-            StormPhase.TELEGRAPH -> if (zone.contains(body.getBounds(worldBounds).getCenter(metCenter))) {
-                stormShelterField = zone.shelterField
+        if (event.key != EventType.PUSH_HAZARD_PHASE) return
+        val hazard = event.getProperty(ConstKeys.SOURCE, PushHazard::class)!!
+        if (hazard.pushKind != BLOW_AWAY_KIND) return
+        when (event.getProperty(ConstKeys.PHASE, PushHazardPhase::class)!!) {
+            PushHazardPhase.WARNING -> if (hazard.covers(body.getBounds(worldBounds).getCenter(metCenter))) {
+                shelterHazard = hazard
                 shelterTelegraph = true
                 shelterHoldTimer.setToEnd()
             }
-            StormPhase.CALM -> if (zone.shelterField === stormShelterField) {
+            PushHazardPhase.CLEAR -> if (hazard === shelterHazard) {
                 shelterTelegraph = false
                 shelterHoldTimer.reset()
             }
-            StormPhase.GUST -> if (zone.shelterField === stormShelterField) shelterTelegraph = false
+            PushHazardPhase.ACTIVE -> if (hazard === shelterHazard) shelterTelegraph = false
         }
     }
 
@@ -643,7 +641,10 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             }
             MetState.SHELTERING -> {
                 runningToLee = shelterTelegraph &&
-                    shelterSeeker.findNearestLee(stormShelterField!!, body.getBounds(worldBounds), shelterTarget) &&
+                    shelterHazard!!.findNearestCover(
+                        bounds = body.getBounds(worldBounds),
+                        out = shelterTarget
+                    ) &&
                     shelterTarget.getX() != body.getX()
                 if (runningToLee) faceTarget(shelterTarget) else stopRunning()
             }
@@ -687,7 +688,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
             if (blowAwayIfFullPush()) return@add
             if (hardMode) dodgeIncomingShots()
-            if (stormShelterField != null) updateStormShelter(delta)
+            if (shelterHazard != null) updateStormShelter(delta)
 
             when (state) {
                 MetState.SHIELDING -> updateShielding(delta)
@@ -774,7 +775,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         if (!shelterHoldTimer.isFinished()) {
             shelterHoldTimer.update(delta)
             if (!shelterHoldTimer.isFinished()) return
-            stormShelterField = null
+            shelterHazard = null
             if (state == MetState.SHELTERING) requestState(MetState.POP_UP)
             return
         }

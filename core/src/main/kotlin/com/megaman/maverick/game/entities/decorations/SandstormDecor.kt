@@ -62,7 +62,7 @@ class SandstormDecor(services: MegaServices) : MegaGameEntity(services), ISprite
         private val regions = ObjectMap<String, Array<TextureRegion>>()
     }
 
-    override val eventKeyMask: ObjectSet<Any> = objectSetOf(EventType.STORM_PHASE)
+    override val eventKeyMask: ObjectSet<Any> = objectSetOf(EventType.PUSH_HAZARD_PHASE)
 
     private val bounds = GameRectangle()
     private val center = Vector2()
@@ -135,7 +135,7 @@ class SandstormDecor(services: MegaServices) : MegaGameEntity(services), ISprite
         val zones = MegaGameEntities.getOfTag(SandstormZone.TAG).orderedItems()
         for (i in 0 until zones.size) {
             val candidate = zones[i] as SandstormZone
-            if (candidate.contains(center)) zone = candidate
+            if (candidate.covers(center)) zone = candidate
         }
         services.events.addListener(this)
     }
@@ -148,9 +148,9 @@ class SandstormDecor(services: MegaServices) : MegaGameEntity(services), ISprite
     }
 
     override fun onEvent(event: Event) {
-        if (event.key != EventType.STORM_PHASE) return
-        val eventZone = event.getProperty(ConstKeys.ENTITY, SandstormZone::class)!!
-        if (eventZone.contains(center)) zone = eventZone
+        if (event.key != EventType.PUSH_HAZARD_PHASE) return
+        val eventZone = event.getProperty(ConstKeys.SOURCE)
+        if (eventZone is SandstormZone && eventZone.covers(center)) zone = eventZone
     }
 
     // TODO: the decor art faces a wind from the right; a decor in a zone with wind right draws unflipped, and no storm
@@ -158,7 +158,7 @@ class SandstormDecor(services: MegaServices) : MegaGameEntity(services), ISprite
     private fun swayFrame(): Int {
         if (frames.size == 1) return 0
         val stormZone = zone
-        if (stormZone == null || !stormZone.existenceState.liveNow || !stormZone.contains(center)) return 0
+        if (stormZone == null || !stormZone.existenceState.liveNow || !stormZone.covers(center)) return 0
 
         val phase = stormZone.phase
         val time = stormZone.timeInPhase
@@ -171,7 +171,7 @@ class SandstormDecor(services: MegaServices) : MegaGameEntity(services), ISprite
     }
 
     private fun flapFrame(delta: Float): Int {
-        val storm = zone?.takeIf { it.existenceState.liveNow && it.contains(center) }
+        val storm = zone?.takeIf { it.existenceState.liveNow && it.covers(center) }
         val row = when {
             storm == null -> 0
             storm.phase == StormPhase.GUST -> 2
