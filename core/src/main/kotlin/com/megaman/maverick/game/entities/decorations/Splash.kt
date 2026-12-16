@@ -40,6 +40,7 @@ import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.special.Mud
 import com.megaman.maverick.game.utils.GameObjectPools
+import com.megaman.maverick.game.world.body.getBounds
 import kotlin.math.ceil
 import kotlin.math.round
 
