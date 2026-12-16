@@ -109,7 +109,8 @@ class LilyPad(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
         MegaEntityFactory.fetch(Splash::class)!!.spawn(
             props(
                 ConstKeys.POSITION pairTo position,
-                ConstKeys.TYPE pairTo SplashType.MUD
+                ConstKeys.TYPE pairTo SplashType.MUD,
+                ConstKeys.SOUND pairTo true
             )
         )
     }

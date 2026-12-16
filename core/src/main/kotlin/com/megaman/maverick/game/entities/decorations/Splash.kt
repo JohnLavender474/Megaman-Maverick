@@ -89,14 +89,15 @@ class Splash(services: MegaServices) : MegaGameEntity(services), ISpritesEntity,
                     water.getY() + water.getHeight()
                 )
 
-                val splash = MegaEntityFactory.fetch(Splash::class)!!
-                splash.spawn(
-                    props(
-                        ConstKeys.TYPE pairTo type,
-                        ConstKeys.POSITION pairTo spawn,
-                        // TODO: ConstKeys.SOUND pairTo makeSound,
-                    )
+                val spawnProps = props(
+                    ConstKeys.TYPE pairTo type,
+                    ConstKeys.POSITION pairTo spawn
                 )
+                // TODO: pass makeSound for every type; the other types ignore it and keep their default sound
+                if (type == SplashType.MUD) spawnProps.put(ConstKeys.SOUND, makeSound)
+
+                val splash = MegaEntityFactory.fetch(Splash::class)!!
+                splash.spawn(spawnProps)
             }
         }
     }
@@ -166,6 +167,13 @@ class Splash(services: MegaServices) : MegaGameEntity(services), ISpritesEntity,
                 requestToPlaySound(SoundAsset.SPLASH_SOUND, false)
 
             SplashType.SAND -> requestToPlaySound(SoundAsset.BRUSH_SOUND, false)
+
+            SplashType.MUD -> requestToPlaySound(
+                source = SoundAsset.MUD_SPLASH_SOUND,
+                loop = false,
+                allowOverlap = false
+            )
+
             else -> {}
         }
     }

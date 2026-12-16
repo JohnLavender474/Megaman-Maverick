@@ -34,6 +34,7 @@ enum class SoundAsset(
     BOSS_DOOR_SOUND("boss_door.ogg", 1f),
     CURSOR_MOVE_BLOOP_SOUND("cursor_move_bloop.ogg", 0.25f),
     SPLASH_SOUND("water_splash.ogg", 1f),
+    MUD_SPLASH_SOUND("mud_splash.ogg", 0.5f),
     BEAM_SOUND("beam_in.ogg", 1f),
     MEGA_BUSTER_CHARGING_SOUND("buster_charging_fadeout.ogg", 4.5f),
     AIR_SHOOTER_SOUND("air_shooter.ogg", 1f),
