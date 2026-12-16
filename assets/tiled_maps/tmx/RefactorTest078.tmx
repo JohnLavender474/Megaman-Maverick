@@ -124,6 +124,10 @@
     <property name="cull_out_of_bounds" type="bool" value="false"/>
    </properties>
   </object>
+  <object id="184" name="SinkingLog" x="11328" y="440" width="96" height="16"/>
+  <object id="185" name="SinkingLog" x="11520" y="440" width="96" height="16"/>
+  <object id="186" name="SinkingLog" x="11712" y="440" width="96" height="16"/>
+  <object id="187" name="SinkingLog" x="13440" y="440" width="96" height="16"/>
  </objectgroup>
  <objectgroup id="3" name="player">
   <object id="9" name="0" x="128" y="512" width="32" height="32"/>
@@ -272,6 +276,14 @@
     <property name="storm" type="object" value="61"/>
    </properties>
   </object>
+  <object id="179" name="Mud" x="10400" y="448" width="320" height="96"/>
+  <object id="180" name="Mud" x="10720" y="448" width="128" height="32"/>
+  <object id="181" name="Mud" x="11264" y="448" width="704" height="96"/>
+  <object id="182" name="Mud" x="12288" y="448" width="576" height="96"/>
+  <object id="183" name="Mud" x="13312" y="448" width="896" height="96"/>
+  <object id="188" name="LilyPad" x="12384" y="432" width="64" height="16"/>
+  <object id="189" name="LilyPad" x="12544" y="432" width="64" height="16"/>
+  <object id="190" name="LilyPad" x="12736" y="432" width="64" height="16"/>
  </objectgroup>
  <objectgroup id="15" name="storm_points">
   <object id="69" name="min_x" x="6080" y="512" width="32" height="32"/>
@@ -589,19 +601,5 @@
     <property name="region" value="lee_face"/>
    </properties>
   </object>
- </objectgroup>
- <objectgroup id="18" name="TODO">
-  <object id="179" name="Mud" x="10400" y="448" width="320" height="96"/>
-  <object id="180" name="Mud" x="10720" y="448" width="128" height="32"/>
-  <object id="181" name="Mud" x="11264" y="448" width="704" height="96"/>
-  <object id="182" name="Mud" x="12288" y="448" width="576" height="96"/>
-  <object id="183" name="Mud" x="13312" y="448" width="896" height="96"/>
-  <object id="184" name="SinkingLog" x="11328" y="440" width="96" height="16"/>
-  <object id="185" name="SinkingLog" x="11520" y="440" width="96" height="16"/>
-  <object id="186" name="SinkingLog" x="11712" y="440" width="96" height="16"/>
-  <object id="187" name="SinkingLog" x="13440" y="440" width="96" height="16"/>
-  <object id="188" name="LilyPad" x="12384" y="432" width="64" height="16"/>
-  <object id="189" name="LilyPad" x="12544" y="432" width="64" height="16"/>
-  <object id="190" name="LilyPad" x="12736" y="432" width="64" height="16"/>
  </objectgroup>
 </map>
