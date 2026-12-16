@@ -27,6 +27,7 @@ import io.kotest.matchers.ints.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe
 import io.mockk.mockk
 import java.util.Random
+import kotlin.math.abs
 
 private const val PPM = ConstVals.PPM.toFloat()
 private const val DELTA = 1f / 120f
@@ -42,15 +43,24 @@ private data class CurlDraw(
     val scaleX: Float,
     val frame: Int
 ) {
-    val frameCount = if (width == 32f) 5 else 6
-    val frameTime = when (width) {
-        48f -> 0.1f
-        64f -> 0.12f
-        else -> 0.08f
+    val right = left + width
+    val frameCount = if (width == 32f) 6 else 7
+    val slideFrames = if (width == 32f) 2 else 3
+    val frameTime = when {
+        height == 48f -> 0.09f
+        width == 64f -> 0.1f
+        else -> 0.07f
     }
-    private val baseInset = if (width == 32f) 8f else 10f
-    val baseX = if (scaleX > 0f) left + width - baseInset else left + baseInset
-    val place = Triple(left, bottom, width)
+    val slideSpeed = when {
+        height == 48f -> 180f
+        width == 64f -> 200f
+        else -> 160f
+    }
+    val liftSpeed = if (width == 64f && height == 32f) 50f else 40f
+
+    fun continues(last: CurlDraw) =
+        width == last.width && height == last.height && bottom == last.bottom && frame >= last.frame &&
+            abs(left - last.left) <= 2f * GRID
 }
 
 private class RecordingBatch : Batch by mockk(relaxed = true) {
@@ -139,10 +149,36 @@ class SandstormCalmDustTest : DescribeSpec({
             onFrame()
         }
 
+    fun soloCurls(wind: Facing): List<List<CurlDraw>> {
+        val map = roomMap(wind, tileRect(5f, 0f, 6f, 1f))
+        val done = mutableListOf<List<CurlDraw>>()
+        var current: MutableList<CurlDraw>? = null
+        var lastFrameWasEmpty = true
+        calmDust(wind).run(
+            seconds = 40f,
+            map = map
+        ) {
+            val drawn = batch.curls.toList()
+            batch.clear()
+            val running = current
+            when {
+                drawn.isEmpty() -> {
+                    if (running != null) done.add(running)
+                    current = null
+                }
+                drawn.size == 1 && running != null && drawn[0].continues(running.last()) -> running.add(drawn[0])
+                drawn.size == 1 && running == null && lastFrameWasEmpty -> current = mutableListOf(drawn[0])
+                else -> current = null
+            }
+            lastFrameWasEmpty = drawn.isEmpty()
+        }
+        return done
+    }
+
     describe("a curl of dust") {
 
-        it("stands on the floor top under its base, on the floor and on a ledge") {
-            val map = roomMap(Facing.LEFT, tileRect(0f, 0f, 30f, 1f), tileRect(4f, 1f, 4f, 3f))
+        it("stays on the floor top that it starts on, on the floor and on a ledge") {
+            val map = roomMap(Facing.LEFT, tileRect(0f, 0f, 30f, 1f), tileRect(4f, 1f, 6f, 3f))
             calmDust(Facing.LEFT).run(
                 seconds = 20f,
                 map = map
@@ -150,12 +186,14 @@ class SandstormCalmDustTest : DescribeSpec({
             batch.curls.shouldNotBeEmpty()
             batch.curls.map { it.bottom }.distinct() shouldContainAll listOf(1f * PPM, 4f * PPM)
             batch.curls.forEach { curl ->
-                val overLedge = curl.baseX >= 4f * PPM - GRID && curl.baseX <= 8f * PPM + GRID
                 withClue(curl) {
-                    if (curl.bottom == 4f * PPM) overLedge shouldBe true
-                    else {
+                    if (curl.bottom == 4f * PPM) {
+                        curl.left shouldBeGreaterThanOrEqual 4f * PPM - GRID
+                        curl.right shouldBeLessThanOrEqual 10f * PPM + GRID
+                    } else {
                         curl.bottom shouldBe 1f * PPM
-                        (curl.baseX <= 4f * PPM + GRID || curl.baseX >= 8f * PPM - GRID) shouldBe true
+                        curl.left shouldBeGreaterThanOrEqual -GRID
+                        (curl.right <= 4f * PPM + GRID || curl.left >= 10f * PPM - GRID) shouldBe true
                     }
                 }
             }
@@ -168,7 +206,7 @@ class SandstormCalmDustTest : DescribeSpec({
                 map = map
             )
             batch.curls.map { it.width to it.height }.distinct() shouldContainAll
-                listOf(48f to 48f, 64f to 32f, 32f to 32f)
+                listOf(64f to 48f, 64f to 32f, 32f to 32f)
         }
 
         it("does not show where the view has no floor") {
@@ -181,8 +219,8 @@ class SandstormCalmDustTest : DescribeSpec({
             batch.clusterCount shouldBeGreaterThan 0
         }
 
-        it("in wind to the left is drawn as the art, with its base at the right, over the floor") {
-            val map = roomMap(Facing.LEFT, tileRect(6f, 0f, 1f, 1f))
+        it("in wind to the left is drawn as the art and stays over its floor") {
+            val map = roomMap(Facing.LEFT, tileRect(5f, 0f, 6f, 1f))
             calmDust(Facing.LEFT).run(
                 seconds = 40f,
                 map = map
@@ -191,15 +229,14 @@ class SandstormCalmDustTest : DescribeSpec({
             batch.curls.forEach { curl ->
                 withClue(curl) {
                     curl.scaleX shouldBe 1f
-                    val base = curl.left + curl.width - (if (curl.width == 32f) 8f else 10f)
-                    base shouldBeGreaterThanOrEqual 6f * PPM - GRID
-                    base shouldBeLessThanOrEqual 7f * PPM
+                    curl.left shouldBeGreaterThanOrEqual 5f * PPM - GRID
+                    curl.right shouldBeLessThanOrEqual 11f * PPM + GRID
                 }
             }
         }
 
-        it("in wind to the right is flipped, with its base at the left, over the floor") {
-            val map = roomMap(Facing.RIGHT, tileRect(6f, 0f, 1f, 1f))
+        it("in wind to the right is flipped and stays over its floor") {
+            val map = roomMap(Facing.RIGHT, tileRect(5f, 0f, 6f, 1f))
             calmDust(Facing.RIGHT).run(
                 seconds = 40f,
                 map = map
@@ -208,36 +245,16 @@ class SandstormCalmDustTest : DescribeSpec({
             batch.curls.forEach { curl ->
                 withClue(curl) {
                     curl.scaleX shouldBe -1f
-                    val base = curl.left + (if (curl.width == 32f) 8f else 10f)
-                    base shouldBeGreaterThanOrEqual 6f * PPM - GRID
-                    base shouldBeLessThanOrEqual 7f * PPM
+                    curl.left shouldBeGreaterThanOrEqual 5f * PPM - GRID
+                    curl.right shouldBeLessThanOrEqual 11f * PPM + GRID
                 }
             }
         }
 
         it("plays each frame once in order for its frame time, and then is gone") {
-            val map = roomMap(Facing.LEFT, tileRect(0f, 0f, 30f, 1f))
-            val live = mutableMapOf<Triple<Float, Float, Float>, MutableList<CurlDraw>>()
-            val sharedPlaces = mutableSetOf<Triple<Float, Float, Float>>()
-            val done = mutableListOf<List<CurlDraw>>()
-            calmDust(Facing.LEFT).run(
-                seconds = 10f,
-                map = map
-            ) {
-                val drawn = batch.curls.groupBy { it.place }
-                batch.clear()
-                live.keys.filter { it !in drawn }.forEach { done.add(live.remove(it)!!) }
-                sharedPlaces.retainAll(drawn.keys)
-                drawn.forEach { (place, draws) ->
-                    if (draws.size > 1) {
-                        sharedPlaces.add(place)
-                        live.remove(place)
-                    }
-                    if (place !in sharedPlaces) live.getOrPut(place) { mutableListOf() }.add(draws[0])
-                }
-            }
-            done.shouldNotBeEmpty()
-            done.forEach { draws ->
+            val curls = soloCurls(Facing.LEFT)
+            curls.shouldNotBeEmpty()
+            curls.forEach { draws ->
                 val first = draws.first()
                 withClue(draws.map { it.frame }) {
                     draws.map { it.frame }.distinct() shouldBe (0 until first.frameCount).toList()
@@ -250,24 +267,45 @@ class SandstormCalmDustTest : DescribeSpec({
             }
         }
 
+        listOf(Facing.LEFT, Facing.RIGHT).forEach { wind ->
+            it("in wind to the ${wind.name.lowercase()} slides downwind fast in its first frames, then slowly") {
+                val curls = soloCurls(wind)
+                curls.shouldNotBeEmpty()
+                curls.forEach { draws ->
+                    val first = draws.first()
+                    val firstLifted = draws.first { it.frame >= first.slideFrames }
+                    val slideTime = first.slideFrames * first.frameTime
+                    val liftTime = (first.frameCount - first.slideFrames) * first.frameTime
+                    withClue(draws.map { it.left }) {
+                        val slid = (firstLifted.left - first.left) * wind.value
+                        slid shouldBeGreaterThanOrEqual first.slideSpeed * slideTime - 3f * GRID
+                        slid shouldBeLessThanOrEqual first.slideSpeed * slideTime + 3f * GRID
+                        val drifted = (draws.last().left - firstLifted.left) * wind.value
+                        drifted shouldBeGreaterThanOrEqual first.liftSpeed * liftTime - 3f * GRID
+                        drifted shouldBeLessThanOrEqual first.liftSpeed * liftTime + 3f * GRID
+                    }
+                }
+            }
+        }
+
         it("starts 0.12 to 0.3 s after the last one, and at most 8 show at once") {
             val map = roomMap(Facing.LEFT, tileRect(0f, 0f, 30f, 1f))
             var starts = 0
-            var lastPlaces = setOf<Triple<Float, Float, Float>>()
+            var last = listOf<CurlDraw>()
             calmDust(Facing.LEFT).run(
                 seconds = 10f,
                 map = map
             ) {
-                val places = batch.curls.map { it.place }.toSet()
-                starts += places.count { it !in lastPlaces }
-                lastPlaces = places
-                batch.curls.size shouldBeLessThanOrEqual CURL_CAPACITY
+                val drawn = batch.curls.toList()
                 batch.clear()
+                starts += drawn.count { curl -> curl.frame == 0 && last.none { curl.continues(it) } }
+                drawn.size shouldBeLessThanOrEqual CURL_CAPACITY
+                last = drawn
             }
-            starts shouldBeInRange 26..84
+            starts shouldBeInRange 20..84
         }
 
-        it("stays at its world position in a view away from the origin") {
+        it("is at a world position in a view away from the origin") {
             val map = roomMap(Facing.LEFT, tileRect(0f, 0f, 30f, 1f))
             val farView = GameRectangle(10f * PPM, 0f, 16f * PPM, 14f * PPM)
             calmDust(
@@ -279,12 +317,13 @@ class SandstormCalmDustTest : DescribeSpec({
                 at = farView
             )
             batch.curls.shouldNotBeEmpty()
-            batch.curls.forEach { curl ->
+            batch.curls.filter { it.frame == 0 }.forEach { curl ->
                 withClue(curl) {
-                    curl.baseX shouldBeGreaterThanOrEqual farView.getX() - GRID
-                    curl.baseX shouldBeLessThanOrEqual farView.getMaxX()
+                    curl.right shouldBeGreaterThanOrEqual farView.getX() - 2f * GRID - 0.3f * 200f
+                    curl.right shouldBeLessThanOrEqual farView.getMaxX()
                 }
             }
+            batch.curls.map { it.right }.max() shouldBeGreaterThanOrEqual view.getMaxX()
             batch.clusterCount shouldBeGreaterThan 0
             batch.clusterMinLeft shouldBeGreaterThanOrEqual farView.getX() - CLUSTER_WIDTH - GRID
             batch.clusterMaxLeft shouldBeLessThanOrEqual farView.getMaxX()

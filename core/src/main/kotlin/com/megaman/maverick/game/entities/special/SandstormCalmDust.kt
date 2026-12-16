@@ -22,7 +22,8 @@ import kotlin.math.min
 /**
  * The blown sand that a sandstorm area always shows, in calm and under the storm: grain clusters in a band fixed to
  * the view, so that they fill each view of the area, and a few short curls of dust at world positions on the floor
- * tops in view. [loadFrames] runs before the first instance is made.
+ * tops in view. A curl slides downwind on its floor and then slows while its head lifts. [loadFrames] runs before the
+ * first instance is made.
  */
 class SandstormCalmDust(private val random: GameRandom) {
 
@@ -62,27 +63,33 @@ class SandstormCalmDust(private val random: GameRandom) {
         private val CURL_KINDS = gdxArrayOf(
             CalmCurlKind(
                 region = "Debris/CalmCurlA",
-                frameCount = 6,
-                width = 48f,
+                frameCount = 7,
+                width = 64f,
                 height = 48f,
-                baseInset = 10f,
-                frameTime = 0.1f
+                frameTime = 0.09f,
+                slideFrames = 3,
+                slideSpeed = 180f,
+                liftSpeed = 40f
             ),
             CalmCurlKind(
                 region = "Debris/CalmCurlB",
-                frameCount = 6,
+                frameCount = 7,
                 width = 64f,
                 height = 32f,
-                baseInset = 10f,
-                frameTime = 0.12f
+                frameTime = 0.1f,
+                slideFrames = 3,
+                slideSpeed = 200f,
+                liftSpeed = 50f
             ),
             CalmCurlKind(
                 region = "Debris/CalmCurlSmall",
-                frameCount = 5,
+                frameCount = 6,
                 width = 32f,
                 height = 32f,
-                baseInset = 8f,
-                frameTime = 0.08f
+                frameTime = 0.07f,
+                slideFrames = 2,
+                slideSpeed = 160f,
+                liftSpeed = 40f
             )
         )
 
@@ -125,18 +132,26 @@ class SandstormCalmDust(private val random: GameRandom) {
     }
 
     /**
-     * @param baseInset the distance in game px from the upwind edge of the frame to the column where the dust leaves
-     * the ground. The art is drawn for wind to the left, so that edge is the right edge of the art.
+     * The art is drawn for wind to the left: the tail of the dust is at the right edge of the frame and its head at
+     * the left.
+     *
+     * @param slideFrames the first frames, in which the dust is flat on the ground and moves at [slideSpeed]; after
+     * them its head lifts and it moves at [liftSpeed]. Speeds are in game px per second.
      */
     private class CalmCurlKind(
         val region: String,
         val frameCount: Int,
         val width: Float,
         val height: Float,
-        val baseInset: Float,
-        val frameTime: Float
+        val frameTime: Float,
+        slideFrames: Int,
+        val slideSpeed: Float,
+        val liftSpeed: Float
     ) {
         val frames = Array<TextureRegion>()
+        val slideTime = slideFrames * frameTime
+        val lifeTime = frameCount * frameTime
+        val run = slideSpeed * slideTime + liftSpeed * (lifeTime - slideTime)
     }
 
     private val clusters = BlownDust(
@@ -184,7 +199,13 @@ class SandstormCalmDust(private val random: GameRandom) {
         var i = 0
         while (i < curls.count) {
             val kind = CURL_KINDS[curls.variant[i].toInt()]
-            if (curls.time[i] >= kind.frameCount * kind.frameTime) curls.remove(i) else i++
+            if (curls.time[i] >= kind.lifeTime) {
+                curls.remove(i)
+                continue
+            }
+            val speed = if (curls.time[i] < kind.slideTime) kind.slideSpeed else kind.liftSpeed
+            curls.x[i] += wind.value * speed * delta
+            i++
         }
         timeToNextCurl -= delta
         while (timeToNextCurl <= 0f) {
@@ -228,7 +249,7 @@ class SandstormCalmDust(private val random: GameRandom) {
             maxInclusive = CURL_KINDS.size - 1
         )
         val kind = CURL_KINDS[kindIndex]
-        val baseX = random.nextFloat(
+        val tailX = random.nextFloat(
             min = view.getX(),
             max = view.getMaxX()
         )
@@ -237,12 +258,18 @@ class SandstormCalmDust(private val random: GameRandom) {
             max = view.getMaxY()
         )
         val floorTop = map.floorTopBelow(
-            worldX = baseX,
+            worldX = tailX,
             fromWorldY = fromY,
             depth = fromY - view.getY()
         )
         if (floorTop.isNaN()) return
-        val left = if (wind == Facing.LEFT) baseX - kind.width + kind.baseInset else baseX - kind.baseInset
+        val floorTopAtRunEnd = map.floorTopBelow(
+            worldX = tailX + wind.value * (kind.width + kind.run),
+            fromWorldY = fromY,
+            depth = fromY - view.getY()
+        )
+        if (floorTopAtRunEnd != floorTop) return
+        val left = if (wind == Facing.LEFT) tailX - kind.width else tailX
         curls.add(
             x = left,
             y = floorTop,
