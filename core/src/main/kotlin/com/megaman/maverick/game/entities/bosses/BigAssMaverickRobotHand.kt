@@ -407,7 +407,7 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
 
             HandState.CLAP_LOCK -> {
                 clapLockTimer.reset()
-                if (side == HandSide.LEFT) requestToPlaySound(SoundAsset.CLAP_LOCK_SOUND, loop = false)
+                requestToPlaySound(SoundAsset.SMB3_BUMP_SOUND, loop = false)
             }
 
             HandState.REST -> {
