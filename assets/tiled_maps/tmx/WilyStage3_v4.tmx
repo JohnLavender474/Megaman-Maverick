@@ -4195,6 +4195,7 @@
    <properties>
     <property name="backgrounds" value="HangarBackground"/>
     <property name="event_type" value="hide_backgrounds"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="timber_woman_room,room8"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
@@ -4203,6 +4204,7 @@
    <properties>
     <property name="backgrounds" value="CapsuleHallFar,CapsuleHallMid,CapsuleHallNear,CapsuleVatNearL,CapsuleVatNearR,CapsuleVatMidL,CapsuleVatMidR,CapsuleVatMidFarL,CapsuleVatMidFarR"/>
     <property name="event_type" value="show_backgrounds"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="timber_woman_room,room8"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
@@ -4229,6 +4231,7 @@
    <properties>
     <property name="backgrounds" value="CapsuleHallFar,CapsuleHallMid,CapsuleHallNear,CapsuleVatNearL,CapsuleVatNearR,CapsuleVatMidL,CapsuleVatMidR,CapsuleVatMidFarL,CapsuleVatMidFarR"/>
     <property name="event_type" value="hide_backgrounds"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="wily_room"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
@@ -4237,6 +4240,7 @@
    <properties>
     <property name="backgrounds" value="HangarBackground"/>
     <property name="event_type" value="show_backgrounds"/>
+    <property name="spawn_on_level_reset" type="bool" value="true"/>
     <property name="spawn_room" value="wily_room"/>
     <property name="spawn_type" value="spawn_room"/>
    </properties>
