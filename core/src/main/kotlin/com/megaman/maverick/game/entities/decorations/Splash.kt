@@ -2,6 +2,7 @@ package com.megaman.maverick.game.entities.decorations
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.animations.Animation
 import com.maverick.game.engine.animations.AnimationsComponent
@@ -22,6 +23,7 @@ import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.drawables.sprites.setPosition
 import com.maverick.game.engine.drawables.sprites.setSize
+import com.maverick.game.engine.drawables.sprites.splitAndFlatten
 import com.maverick.game.engine.entities.contracts.IAudioEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
@@ -33,8 +35,10 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.special.Mud
 import com.megaman.maverick.game.utils.GameObjectPools
 import kotlin.math.ceil
+import kotlin.math.round
 
 class Splash(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, IAudioEntity {
 
@@ -57,7 +61,15 @@ class Splash(services: MegaServices) : MegaGameEntity(services), ISpritesEntity,
     companion object {
         const val TAG = "Splash"
         private const val CULL_TIME = 0.375f
+        private const val FRAME_DUR = 0.075f
+        private const val STAGES = 5
+
+        // game px that the frames of `MudSplash` reach below the top of the mud surface, to the wave line
+        private const val MUD_BASE_DEPTH = 10f
         private val regions = ObjectMap<String, TextureRegion>()
+
+        /** `MudSplash` has one row for each wave frame of `Mud`, and one column for each stage of the splash. */
+        private val mudFrames = Array<TextureRegion>()
 
         fun splashOnWaterSurface(
             splasher: GameRectangle,
@@ -95,6 +107,7 @@ class Splash(services: MegaServices) : MegaGameEntity(services), ISpritesEntity,
         if (regions.isEmpty) {
             val atlas = services.assets.getTextureAtlas(TextureAsset.ENVIRONS_1.source)
             SplashType.entries.forEach { t -> regions.put(t.name, atlas.findRegion(t.regionkey)) }
+            regions[SplashType.MUD.name].splitAndFlatten(Mud.WAVE_FRAMES, STAGES, mudFrames)
         }
         super.init()
         addComponent(SpritesComponent(GameSprite()))
@@ -126,6 +139,12 @@ class Splash(services: MegaServices) : MegaGameEntity(services), ISpritesEntity,
         defaultSprite.let { sprite ->
             sprite.setSize(size)
             sprite.setPosition(spawn, Position.BOTTOM_CENTER)
+            // the base of a mud splash continues the waves, so it starts on a tile column, as each mud cell does
+            if (type == SplashType.MUD) {
+                sprite.x = round(sprite.x / ConstVals.PPM) * ConstVals.PPM
+                sprite.translateY(-MUD_BASE_DEPTH)
+                sprite.setRegion(mudFrames[Mud.waveFrame * STAGES])
+            }
 
             sprite.setOriginCenter()
             sprite.rotation = rotation
@@ -150,13 +169,23 @@ class Splash(services: MegaServices) : MegaGameEntity(services), ISpritesEntity,
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
         cullTimer.update(delta)
-        if (cullTimer.isFinished()) destroy()
+        if (cullTimer.isFinished()) {
+            destroy()
+            return@UpdatablesComponent
+        }
+        if (type == SplashType.MUD) {
+            val stage = (cullTimer.time / FRAME_DUR).toInt().coerceAtMost(STAGES - 1)
+            defaultSprite.setRegion(mudFrames[Mud.waveFrame * STAGES + stage])
+        }
     })
 
     private fun defineAnimationsComponent(): AnimationsComponent {
-        val keySupplier: (String?) -> String? = { type.name }
+        // no animation for MUD: the updatable picks its frame from the shared wave clock
+        val keySupplier: (String?) -> String? = { if (type == SplashType.MUD) null else type.name }
         val animations = ObjectMap<String, IAnimation>()
-        SplashType.entries.forEach { t -> animations.put(t.name, Animation(regions[t.name], 1, 5, 0.075f, false)) }
+        SplashType.entries.forEach { t ->
+            if (t != SplashType.MUD) animations.put(t.name, Animation(regions[t.name], 1, 5, 0.075f, false))
+        }
         val animator = Animator(keySupplier, animations)
         return AnimationsComponent(this, animator)
     }
