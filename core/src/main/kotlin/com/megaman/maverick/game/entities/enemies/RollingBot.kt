@@ -74,7 +74,8 @@ class RollingBot(services: MegaServices) : AbstractEnemy(services, size = Size.M
         private const val GROUND_GRAVITY = 1.5f
         private val STANDARD_GRAVITY = StandardGravity(
             ground = GROUND_GRAVITY,
-            air = GRAVITY
+            air = GRAVITY,
+            holdsSpeedIntoGround = true
         )
 
         private const val SHORT_DMG_DUR = 0.25f
