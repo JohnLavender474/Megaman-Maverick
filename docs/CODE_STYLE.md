@@ -76,6 +76,20 @@ them.
   val TUMBLEWEED = StormDebrisDef(capacity = 4, size = 48f, hopHeight = 44f, hopTime = 0.3125f, ...)
   ```
 
+- **React to what reaches the body, not to the entity that makes it** (owner, 2026-12-16, branch `078o`). An entity
+  that a force or a hazard affects reads its contacts, its body senses, the push that it records in `PushComponent`
+  (`pushVelocityX`, `sourceVelocityX`, `isPushedBy`, `isFullPush`) and events of a kind. It does not hold or look up
+  the concrete entity that makes the force (no `SandstormZone`, `StormPhase` or `ShelterField` in a Met or a Cactus).
+  When it must act before the contact (to get ready, or to seek cover), an event gives it a small interface with a
+  kind (`PushHazard` in `PUSH_HAZARD_PHASE`), and it filters on the kind. Exceptions: an entity with its own parts and
+  spawns (a Met passes its push to its helmet), and the system that owns the hazard (the zone, its tornado bound to
+  it by a map property, its decor and its sky).
+
+  ```kotlin
+  val pushX = pushComponent.sourceVelocityX(PushKind.STORM)   // not zone.pushVelocityXAt(body.getBounds())
+  if (hazard.pushKind != BLOW_AWAY_KIND) return               // hazard: a PushHazard, not a SandstormZone
+  ```
+
 ## Calls
 
 - **Named arguments, one per line, in a call with more than one argument** (owner, 2026-12-06, PR #501). When a
