@@ -23,6 +23,7 @@ object WaterRule : IContactRule {
         val water = waterFixture.getEntity() as IWater
         body.setBodySense(BodySense.IN_WATER, true)
         body.addContactWater(water)
+        water.applyFriction(body)
 
         listenerFixture.receiver(Receivers.HIT_BY_WATER)?.invoke(water)
 
@@ -45,6 +46,7 @@ object WaterRule : IContactRule {
         val body = listenerFixture.getBody()
         body.setBodySense(BodySense.IN_WATER, true)
         body.addContactWater(water)
+        water.applyFriction(body)
 
         listenerFixture.receiver(Receivers.WATER_CONTACT)?.invoke(ProcessState.CONTINUE, false)
     }

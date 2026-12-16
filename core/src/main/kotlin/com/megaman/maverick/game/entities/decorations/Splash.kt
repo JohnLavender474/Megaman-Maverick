@@ -50,7 +50,8 @@ class Splash(services: MegaServices) : MegaGameEntity(services), ISpritesEntity,
         TOXIC(0.5f, DrawingSection.PLAYGROUND, -1, 2f * ConstVals.PPM, "Water/ToxicSplash"),
         BLUE_RAIN(1f, DrawingSection.PLAYGROUND, -1, ConstVals.PPM.toFloat(), "Water/BlueRainSplash"),
         PURPLE_RAIN(1f, DrawingSection.PLAYGROUND, -1, ConstVals.PPM.toFloat(), "Water/PurpleRainSplash"),
-        SAND(1f, DrawingSection.PLAYGROUND, 10, 2f * ConstVals.PPM, "SandSplash")
+        SAND(1f, DrawingSection.PLAYGROUND, 10, 2f * ConstVals.PPM, "SandSplash"),
+        MUD(1f, DrawingSection.PLAYGROUND, 23, 2f * ConstVals.PPM, "MudSplash")
     }
 
     companion object {
