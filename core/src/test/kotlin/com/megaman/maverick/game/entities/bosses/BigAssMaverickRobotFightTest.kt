@@ -306,7 +306,15 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
             hand(HandSide.RIGHT).state shouldBe HandState.CLAP_ALIGN
         }
 
-        it("closes twice on the player center, aims the second clap again at the moved player, and returns both hands to IDLE") {
+        it("opens with two fist bumps in the center of the room") {
+            startClap(3L)
+            withClue("a thud at each bump") { soundsOf(boss, SoundAsset.POUND_SOUND) shouldBe 2 }
+            withClue("no clap boom before the first clap") {
+                soundsOf(boss, SoundAsset.CLAP_OOMPH_SOUND) shouldBe 0
+            }
+        }
+
+        it("closes 3 times on the player center, aims each later clap again at the moved player, and returns both hands to IDLE") {
             startClap(3L)
             val left = hand(HandSide.LEFT)
             val right = hand(HandSide.RIGHT)
@@ -337,7 +345,7 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
                 val impact = left.state == HandState.CLAP_IMPACT && right.state == HandState.CLAP_IMPACT
                 if (impact && !wasImpact) {
                     impacts.add(center(left) to center(right))
-                    if (impacts.size == 1) {
+                    if (impacts.size < 3) {
                         place(328f, 56f)
                         secondY = rig.playerBody.getCenter(Vector2()).y
                     }
@@ -348,7 +356,10 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
                 HandState.CLAP_ALIGN, HandState.CLAP_LOCK, HandState.CLAP_CLOSE, HandState.CLAP_IMPACT, HandState.RETURN
             )
             withClue("impacts: $impacts") {
-                impacts.size shouldBe 2
+                impacts.size shouldBe 3
+                val (thirdLeft, thirdRight) = impacts[2]
+                thirdLeft.x shouldBe (327f * T plusOrMinus 0.1f * T)
+                thirdRight.x shouldBe (329f * T plusOrMinus 0.1f * T)
                 val (firstLeft, firstRight) = impacts[0]
                 firstLeft.x shouldBe (321f * T plusOrMinus 0.1f * T)
                 firstRight.x shouldBe (323f * T plusOrMinus 0.1f * T)
@@ -366,11 +377,11 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
                 flashes.size shouldBe 0
             }
             withClue("a lock sound of each fist per clap") {
-                hands().forEach { soundsOf(it, SoundAsset.SMB3_BUMP_SOUND) shouldBe 2 }
+                hands().forEach { soundsOf(it, SoundAsset.SMB3_BUMP_SOUND) shouldBe 3 }
             }
             rig.runEvents()
-            withClue("a camera shake at each impact") { rig.eventsOf(EventType.SHAKE_CAM) shouldBe shakes + 2 }
-            withClue("a clap sound at each impact") { soundsOf(boss, SoundAsset.CLAP_OOMPH_SOUND) shouldBe 2 }
+            withClue("a camera shake at each impact") { rig.eventsOf(EventType.SHAKE_CAM) shouldBe shakes + 3 }
+            withClue("a clap sound at each impact") { soundsOf(boss, SoundAsset.CLAP_OOMPH_SOUND) shouldBe 3 }
         }
 
         it("keeps both hands moving through a head stun in the clap") {

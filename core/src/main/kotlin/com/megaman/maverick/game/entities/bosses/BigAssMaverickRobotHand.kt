@@ -130,7 +130,12 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
         private const val CLAP_LOCK_TELL_SIZE = 96f
         private const val CLAP_LOCK_TELL_REACH = 48f
         private const val CLAP_LOCK_TELL_RISE = 8f
-        private const val CLAP_WARN_SHAKE_SCALE = 2f
+        const val CLAP_BUMPS = 2
+        private const val CLAP_BUMP_GAP = 1f
+        private const val CLAP_BUMP_CONTACT = 0.3f
+        private const val CLAP_BUMP_HOLD = 0.15f
+        private const val CLAP_BUMP_SPARK_FRAME = 3
+        private const val CLAP_BUMP_SPARK_INSET = 2f
         private var clapLockRegion: TextureRegion? = null
         const val SECOND_WAVE_DELAY = 0.5f
         const val IMPACT_DUR = 0.3f
@@ -162,7 +167,7 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
             HandState.RECOIL -> RECOIL_DUR
             HandState.HANG -> attackTuning.lockDur
             HandState.REST -> attackTuning.restDur
-            HandState.CLAP_WARN -> attackTuning.clapWarnDur
+            HandState.CLAP_BUMP -> CLAP_BUMPS * attackTuning.clapBumpDur
             HandState.CLAP_LOCK -> attackTuning.lockDur
             HandState.CLAP_IMPACT -> IMPACT_DUR
             else -> 0f
@@ -170,10 +175,19 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
     val clapStepDone: Boolean
         get() = when (state) {
             HandState.CLAP_ALIGN -> arrived(attackTarget, BigAssMaverickRobotMotion.ARRIVED_DISTANCE)
-            HandState.CLAP_WARN, HandState.CLAP_LOCK, HandState.CLAP_IMPACT -> stateTime >= stateDuration
+            HandState.CLAP_GATHER -> arrived(bumpReady, BigAssMaverickRobotMotion.ARRIVED_DISTANCE)
+            HandState.CLAP_BUMP, HandState.CLAP_LOCK, HandState.CLAP_IMPACT -> stateTime >= stateDuration
             HandState.CLAP_CLOSE -> arrived(clapStop, ARRIVED)
             else -> false
         }
+    val bumpsHit: Int
+        get() {
+            if (state != HandState.CLAP_BUMP) return 0
+            val elapsed = stateTime / attackTuning.clapBumpDur - CLAP_BUMP_CONTACT
+            return if (elapsed < 0f) 0 else minOf(elapsed.toInt() + 1, CLAP_BUMPS)
+        }
+    private val bumpMeet = Vector2()
+    private val bumpReady = Vector2()
     val attackDirection = Vector2()
     val partnerOffset = Vector2()
 
@@ -366,14 +380,34 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
         goTo(HandState.RISE)
     }
 
-    internal fun clap(plan: ClapPlan, tuning: BigAssMaverickRobotTuning, warn: Boolean) {
+    internal fun clap(plan: ClapPlan, tuning: BigAssMaverickRobotTuning, bumpAt: Vector2?) {
         attackTuning = tuning
         aimClap(plan)
-        if (warn) {
-            val outward = if (side == HandSide.LEFT) -1f else 1f
-            windUpTarget.set(body.getCenter()).add(outward * WIND_UP_BACK * ConstVals.PPM, 0f)
-            goTo(HandState.CLAP_WARN)
-        } else goTo(HandState.CLAP_ALIGN)
+        if (bumpAt == null) {
+            goTo(HandState.CLAP_ALIGN)
+            return
+        }
+        bumpMeet.set(bumpAt)
+        val outward = if (side == HandSide.LEFT) -1f else 1f
+        val reach = body.getWidth() / 2f + CLAP_BUMP_GAP * ConstVals.PPM
+        bumpReady.set(bumpAt).add(outward * reach, 0f)
+        goTo(HandState.CLAP_GATHER)
+    }
+
+    internal fun sparkBump() {
+        clapLockTimer.reset()
+        clapLockTimer.update(CLAP_BUMP_SPARK_FRAME * CLAP_LOCK_TELL_FRAME_DUR)
+    }
+
+    private fun bumpGap(): Float {
+        val dur = attackTuning.clapBumpDur
+        val phase = if (stateTime >= CLAP_BUMPS * dur) 1f else (stateTime % dur) / dur
+        val open = CLAP_BUMP_CONTACT + CLAP_BUMP_HOLD
+        return CLAP_BUMP_GAP * ConstVals.PPM * when {
+            phase < CLAP_BUMP_CONTACT -> 1f - (phase / CLAP_BUMP_CONTACT) * (phase / CLAP_BUMP_CONTACT)
+            phase < open -> 0f
+            else -> (phase - open) / (1f - open)
+        }
     }
 
     internal fun aimClap(plan: ClapPlan) {
@@ -384,7 +418,8 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
 
     internal fun advanceClap() = goTo(
         when (state) {
-            HandState.CLAP_WARN -> HandState.CLAP_ALIGN
+            HandState.CLAP_GATHER -> HandState.CLAP_BUMP
+            HandState.CLAP_BUMP -> HandState.CLAP_ALIGN
             HandState.CLAP_ALIGN -> HandState.CLAP_LOCK
             HandState.CLAP_LOCK -> HandState.CLAP_CLOSE
             HandState.CLAP_CLOSE -> HandState.CLAP_IMPACT
@@ -574,8 +609,15 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
                 if (stateTime >= attackTuning.restDur) goTo(HandState.RETURN)
             }
 
-            HandState.CLAP_WARN ->
-                moveTo(MotionKind.SPRING, windUpTarget, BigAssMaverickRobotMotion.SPRING_MAX_SPEED)
+            HandState.CLAP_GATHER ->
+                moveTo(MotionKind.SPRING, bumpReady, BigAssMaverickRobotMotion.SPRING_MAX_SPEED)
+
+            HandState.CLAP_BUMP -> {
+                val inward = if (side == HandSide.LEFT) 1f else -1f
+                val closed = CLAP_BUMP_GAP * ConstVals.PPM - bumpGap()
+                target.set(bumpReady).add(inward * closed, 0f)
+                moveTo(MotionKind.EXACT, target)
+            }
 
             HandState.CLAP_ALIGN ->
                 moveTo(MotionKind.SPRING, attackTarget, BigAssMaverickRobotMotion.SPRING_MAX_SPEED)
@@ -745,8 +787,6 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
             sprite.translateY(0.25f * ConstVals.PPM)
             if (state == HandState.WIND_UP || state == HandState.HANG || state == HandState.CLAP_LOCK)
                 sprite.translateX(HandChoreography.shake(stateTime))
-            if (state == HandState.CLAP_WARN)
-                sprite.translateX(HandChoreography.shake(stateTime) * CLAP_WARN_SHAKE_SCALE)
             sprite.hidden = state == HandState.DEFEATED && blink
         }
         .sprite(
@@ -773,20 +813,18 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
         }
 
     private fun placeClapLockTell(sprite: GameSprite) {
-        val warning = state == HandState.CLAP_WARN
-        sprite.hidden = !warning && (state != HandState.CLAP_LOCK || clapLockTimer.isFinished())
+        val bumping = state == HandState.CLAP_BUMP
+        sprite.hidden = (!bumping && state != HandState.CLAP_LOCK) || clapLockTimer.isFinished()
         if (sprite.hidden) return
 
         val towardPartner = if (side == HandSide.LEFT) 1f else -1f
         val center = body.getCenter()
-        val time = if (warning) stateTime % clapLockAnimation.getDuration() else clapLockTimer.time
-        clapLockAnimation.setCurrentTime(time)
+        val x = if (bumping) bumpMeet.x - towardPartner * CLAP_BUMP_SPARK_INSET
+        else center.x + towardPartner * CLAP_LOCK_TELL_REACH + HandChoreography.shake(stateTime)
+        clapLockAnimation.setCurrentTime(clapLockTimer.time)
         sprite.setRegion(clapLockAnimation.getCurrentRegion())
         sprite.setSize(CLAP_LOCK_TELL_SIZE, CLAP_LOCK_TELL_SIZE)
-        sprite.setCenter(
-            center.x + towardPartner * CLAP_LOCK_TELL_REACH + HandChoreography.shake(stateTime),
-            center.y + CLAP_LOCK_TELL_RISE
-        )
+        sprite.setCenter(x, center.y + CLAP_LOCK_TELL_RISE)
         sprite.setFlip(side != HandSide.LEFT, false)
     }
 

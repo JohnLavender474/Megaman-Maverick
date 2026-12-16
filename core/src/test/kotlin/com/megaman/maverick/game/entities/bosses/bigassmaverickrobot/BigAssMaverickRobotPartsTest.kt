@@ -161,8 +161,8 @@ class BigAssMaverickRobotPartsTest : DescribeSpec({
             val platform = HandState.entries.filter { it.platform }.toSet()
             damager shouldBe setOf(
                 HandState.FOLLOW, HandState.MOVE_TO_ORIGIN, HandState.REVEAL_ORBS, HandState.WIND_UP, HandState.LAUNCH,
-                HandState.RECOIL, HandState.RISE, HandState.HANG, HandState.FALL, HandState.CLAP_WARN,
-                HandState.CLAP_ALIGN,
+                HandState.RECOIL, HandState.RISE, HandState.HANG, HandState.FALL, HandState.CLAP_GATHER,
+                HandState.CLAP_BUMP, HandState.CLAP_ALIGN,
                 HandState.CLAP_LOCK, HandState.CLAP_CLOSE, HandState.CLAP_IMPACT
             )
             platform shouldBe setOf(HandState.IDLE, HandState.REST, HandState.RETURN)
@@ -242,9 +242,9 @@ class BigAssMaverickRobotPartsTest : DescribeSpec({
                 listOf(1f, 0.45f, 0.35f, 0.7f, 0.8f, 14f, 0.4f, 2f, 1.5f, 8f, 12f)
         }
 
-        it("hold the clap warning of 2026-12-16") {
-            BigAssMaverickRobotTuning.NORMAL_PHASE_2.clapWarnDur shouldBe 0.7f
-            BigAssMaverickRobotTuning.HARD_PHASE_2.clapWarnDur shouldBe 0.5f
+        it("hold the clap bump time of 2026-12-16") {
+            BigAssMaverickRobotTuning.NORMAL_PHASE_2.clapBumpDur shouldBe 0.35f
+            BigAssMaverickRobotTuning.HARD_PHASE_2.clapBumpDur shouldBe 0.28f
         }
 
         it("hold the attack weights of 2026-12-16 and the wave pairs of 2026-12-14") {

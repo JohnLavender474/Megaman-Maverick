@@ -137,7 +137,9 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
 
         const val LEFT_WALL = "${ConstKeys.LEFT}_${ConstKeys.WALL}"
         const val RIGHT_WALL = "${ConstKeys.RIGHT}_${ConstKeys.WALL}"
-        const val CLAPS = 2
+        const val CLAPS = 3
+        private const val CLAP_BUMP_SHAKE_DUR = 0.1f
+        private const val CLAP_BUMP_SHAKE_X = 0.0039f
         const val CLAP_SHAKE_DUR = 0.2f
         private const val CLAP_SHAKE_INTERVAL = 0.03f
         private const val CLAP_SHAKE_X = 0.0078125f
@@ -400,6 +402,7 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
     private var handTarget: IPlayer? = null
     private val clapPlan = ClapPlan()
     private var clapsDone = 0
+    private var bumpsDone = 0
     private val clapImpactTimer = Timer(CLAP_IMPACT_FRAMES * CLAP_IMPACT_FRAME_DUR).setToEnd()
     private lateinit var clapImpactAnimation: Animation
 
@@ -859,21 +862,23 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
                 clapsDone = 0
                 startClap(
                     target = target,
-                    warn = true
+                    opening = true
                 )
             }
         }
         partner = allHands.first { it != attacker }
     }
 
-    private fun startClap(target: IPlayer, warn: Boolean) {
+    private fun startClap(target: IPlayer, opening: Boolean) {
         planClap(target)
         GameLogger.debug(TAG, "startClap(): meet=${clapPlan.meet}")
+        bumpsDone = 0
+        val bumpAt = if (opening) arena.getCenter(GameObjectPools.fetch(Vector2::class)) else null
         allHands.forEach {
             it.clap(
                 plan = clapPlan,
                 tuning = attackTuning,
-                warn = warn
+                bumpAt = bumpAt
             )
         }
     }
@@ -898,12 +903,13 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
                 allHands.forEach { it.aimClap(clapPlan) }
             }
         }
+        while (bumpsDone < first.bumpsHit) bump()
         if (!allHands.all { it.clapStepDone }) return
         if (first.state == HandState.CLAP_IMPACT) {
             clapsDone++
             if (clapsDone < CLAPS) startClap(
                 target = handTarget!!,
-                warn = false
+                opening = false
             ) else allHands.forEach { it.returnToSlot() }
             return
         }
@@ -918,6 +924,18 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
                 y = 0f
             )
         }
+    }
+
+    private fun bump() {
+        bumpsDone++
+        allHands.forEach { it.sparkBump() }
+        requestToPlaySound(SoundAsset.POUND_SOUND, loop = false)
+        shakeCamera(
+            duration = CLAP_BUMP_SHAKE_DUR,
+            interval = CLAP_SHAKE_INTERVAL,
+            x = CLAP_BUMP_SHAKE_X,
+            y = 0f
+        )
     }
 
     private fun conductAttack() {
