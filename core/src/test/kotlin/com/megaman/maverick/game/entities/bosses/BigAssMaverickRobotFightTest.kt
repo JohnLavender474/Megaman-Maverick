@@ -359,11 +359,13 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
                 secondLeft.y shouldBe (secondY plusOrMinus 0.1f * T)
                 secondRight.y shouldBe (secondY plusOrMinus 0.1f * T)
             }
-            withClue("2 lock flashes per clap, no impact orb and no volley orb during the clap") {
+            withClue("no orb of the boss during the clap: no flash and no volley") {
                 val flashes = (spawnedBefore until rig.spawned.size).map { rig.spawned[it] }
                     .filterIsInstance<BigAssMaverickRobotOrb>().filter { it.owner == boss }
-                flashes.size shouldBe 4
-                flashes.forEach { it.hit shouldBe true }
+                flashes.size shouldBe 0
+            }
+            withClue("a lock sound of each fist per clap") {
+                hands().forEach { soundsOf(it, SoundAsset.SMB3_BUMP_SOUND) shouldBe 2 }
             }
             rig.runEvents()
             withClue("a camera shake at each impact") { rig.eventsOf(EventType.SHAKE_CAM) shouldBe shakes + 2 }
