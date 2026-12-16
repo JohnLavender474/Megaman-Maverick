@@ -99,6 +99,7 @@ enum class SoundAsset(
     ELECTRIC_2_SOUND("electric_2.ogg", 2f),
     POUND_SOUND("pound.ogg", 1f),
     CLAP_OOMPH_SOUND("clap_oomph.ogg", 1f),
+    CLAP_LOCK_SOUND("clap_lock.ogg", 0.28f),
     BLACKHOLE_SOUND("blackhole.ogg", 0.35f),
     DIG_SOUND("dig.ogg", 0.25f),
     JET_SOUND("jet.ogg", 1f),

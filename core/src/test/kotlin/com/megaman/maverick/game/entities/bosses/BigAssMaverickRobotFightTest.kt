@@ -364,8 +364,8 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
                     .filterIsInstance<BigAssMaverickRobotOrb>().filter { it.owner == boss }
                 flashes.size shouldBe 0
             }
-            withClue("a lock sound of each fist per clap") {
-                hands().forEach { soundsOf(it, SoundAsset.SMB3_BUMP_SOUND) shouldBe 2 }
+            withClue("one lock sound per clap, not one per fist") {
+                hands().sumOf { soundsOf(it, SoundAsset.CLAP_LOCK_SOUND) } shouldBe 2
             }
             rig.runEvents()
             withClue("a camera shake at each impact") { rig.eventsOf(EventType.SHAKE_CAM) shouldBe shakes + 2 }
