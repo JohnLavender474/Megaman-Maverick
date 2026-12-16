@@ -119,8 +119,8 @@ class BigAssMaverickRobotTuning(
         const val CLAP_SPEED_HARD = 14f
         private const val CLAP_TRACKING_DUR = 0.55f
         private const val CLAP_TRACKING_DUR_HARD = 0.9f
-        const val CLAP_BUMP_DUR = 0.35f
-        const val CLAP_BUMP_DUR_HARD = 0.28f
+        const val CLAP_BUMP_DUR = 0.55f
+        const val CLAP_BUMP_DUR_HARD = 0.45f
         const val WAVE_LIFE = 0.5f
         const val WAVE_LIFE_PHASE_2 = 0.6f
         const val WAVE_LIFE_HARD = 0.6f

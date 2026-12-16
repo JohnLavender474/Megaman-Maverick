@@ -140,6 +140,7 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
         const val CLAPS = 3
         private const val CLAP_BUMP_SHAKE_DUR = 0.1f
         private const val CLAP_BUMP_SHAKE_X = 0.0039f
+        private const val CLAP_BUMP_DROP = 2f
         const val CLAP_SHAKE_DUR = 0.2f
         private const val CLAP_SHAKE_INTERVAL = 0.03f
         private const val CLAP_SHAKE_X = 0.0078125f
@@ -873,7 +874,8 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
         planClap(target)
         GameLogger.debug(TAG, "startClap(): meet=${clapPlan.meet}")
         bumpsDone = 0
-        val bumpAt = if (opening) arena.getCenter(GameObjectPools.fetch(Vector2::class)) else null
+        val bumpAt = if (!opening) null
+        else arena.getCenter(GameObjectPools.fetch(Vector2::class)).sub(0f, CLAP_BUMP_DROP * ConstVals.PPM)
         allHands.forEach {
             it.clap(
                 plan = clapPlan,

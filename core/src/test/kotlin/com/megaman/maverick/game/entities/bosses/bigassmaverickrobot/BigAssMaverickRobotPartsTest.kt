@@ -243,8 +243,8 @@ class BigAssMaverickRobotPartsTest : DescribeSpec({
         }
 
         it("hold the clap bump time of 2026-12-16") {
-            BigAssMaverickRobotTuning.NORMAL_PHASE_2.clapBumpDur shouldBe 0.35f
-            BigAssMaverickRobotTuning.HARD_PHASE_2.clapBumpDur shouldBe 0.28f
+            BigAssMaverickRobotTuning.NORMAL_PHASE_2.clapBumpDur shouldBe 0.55f
+            BigAssMaverickRobotTuning.HARD_PHASE_2.clapBumpDur shouldBe 0.45f
         }
 
         it("hold the attack weights of 2026-12-16 and the wave pairs of 2026-12-14") {
