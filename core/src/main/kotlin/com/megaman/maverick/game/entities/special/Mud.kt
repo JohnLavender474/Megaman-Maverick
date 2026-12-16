@@ -1,11 +1,13 @@
 package com.megaman.maverick.game.entities.special
 
+import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
+import com.badlogic.gdx.utils.OrderedSet
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.ProcessState
 import com.maverick.game.engine.common.extensions.getTextureAtlas
@@ -47,6 +49,7 @@ import com.megaman.maverick.game.entities.contracts.IProjectileEntity
 import com.megaman.maverick.game.entities.contracts.IWater
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.decorations.Splash.SplashType
+import com.megaman.maverick.game.entities.players.PlayerSabreSlash
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.extensions.getRotatedBounds
@@ -59,8 +62,8 @@ import kotlin.math.floor
 
 /**
  * Opaque water: the water rules of [IWater] plus [MUD_FRICTION_X] and [MUD_FRICTION_Y]. The parts of the sprites of
- * bodies, shots and sinking logs under the surface are drawn as flat black silhouettes. Needs gravity `UP` (the
- * silhouette cut is horizontal); wrap rooms are not supported.
+ * bodies, shots, sabre slashes and sinking logs under the surface are drawn as flat black silhouettes. Needs gravity
+ * `UP` (the silhouette cut is horizontal); wrap rooms are not supported.
  */
 class Mud(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, ICullableEntity, IWater,
     Updatable {
@@ -74,6 +77,9 @@ class Mud(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpri
         const val FILL_PRIORITY = 20
         const val SILHOUETTE_PRIORITY = 21
         const val SURFACE_DECOR_PRIORITY = 23
+
+        /** Above each projectile sprite of the foreground section. */
+        const val FOREGROUND_SILHOUETTE_PRIORITY = 11
 
         private const val OUTLINE_PRIORITY = 22
         private const val BACKGROUND_PRIORITY = -10
@@ -120,7 +126,8 @@ class Mud(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpri
     private val outlineSprites = Array<GameSprite>()
     private val backgroundSprites = Array<GameSprite>()
     private var surfaceCells = 0
-    private val silhouettes = MudSilhouettes()
+    private val silhouettes = MudSilhouettes(DrawingSection.PLAYGROUND, SILHOUETTE_PRIORITY)
+    private val foregroundSilhouettes = MudSilhouettes(DrawingSection.FOREGROUND, FOREGROUND_SILHOUETTE_PRIORITY)
 
     private lateinit var waterFixture: Fixture
     private lateinit var silhouetteSensor: Fixture
@@ -211,6 +218,7 @@ class Mud(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpri
     private fun defineCells(hasSurface: Boolean) {
         sprites.clear()
         sprites.put(TAG, silhouettes)
+        sprites.put("${TAG}_foreground", foregroundSilhouettes)
 
         val columns = (fullBounds.getWidth() / ConstVals.PPM).toInt()
         val rows = (fullBounds.getHeight() / ConstVals.PPM).toInt()
@@ -284,37 +292,59 @@ class Mud(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpri
 
     override fun getType() = EntityType.SPECIAL
 
-    /** Draws each sprite of [inside] below the clip line in flat black; drawn after every sprite pre-process. */
-    private inner class MudSilhouettes : GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, SILHOUETTE_PRIORITY)) {
+    /**
+     * Draws in flat black, below the clip line, each sprite of [inside] at its full width, and the part in this mud of
+     * each other projectile and sabre slash. It is drawn after every sprite pre-process. The foreground instance draws
+     * the sprites of the foreground section, which only projectiles get shaded.
+     */
+    private inner class MudSilhouettes(section: DrawingSection, value: Int) :
+        GameSprite(DrawingPriority(section, value)) {
 
-        private val copy = GameSprite()
+        private val clipper = FlatSpriteClipper()
 
         override fun draw(drawer: Batch) {
-            val clipY = fullBounds.getMaxY() - SILHOUETTE_CLIP_DEPTH
-            for (entity in inside) {
-                if (!entity.existenceState.liveNow || entity !is ISpritesEntity) continue
-                for (source in entity.sprites.values()) drawSilhouette(drawer, source, clipY)
+            for (entity in inside) drawEntity(drawer, entity, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE)
+            drawCovered(drawer, MegaGameEntities.getOfType(EntityType.PROJECTILE))
+            drawCovered(drawer, MegaGameEntities.getOfTag(PlayerSabreSlash.TAG))
+        }
+
+        private fun drawCovered(drawer: Batch, entities: OrderedSet<MegaGameEntity>) {
+            val items = entities.orderedItems()
+            for (i in 0 until items.size) {
+                val entity = items[i]
+                if (!inside.contains(entity))
+                    drawEntity(drawer, entity, fullBounds.getX(), fullBounds.getMaxX(), fullBounds.getY())
             }
         }
 
-        private fun drawSilhouette(drawer: Batch, source: GameSprite, clipY: Float) {
-            if (source.hidden || source.texture == null || source.rotation != 0f) return
-            if (source.priority.section != DrawingSection.PLAYGROUND || source.priority.value >= FILL_PRIORITY) return
+        private fun drawEntity(drawer: Batch, entity: MegaGameEntity, minX: Float, maxX: Float, minY: Float) {
+            if (!entity.existenceState.liveNow || entity !is ISpritesEntity) return
+            val projectile = entity.getType() == EntityType.PROJECTILE
+            for (source in entity.sprites.values())
+                if (isShadedHere(source, projectile)) drawSilhouette(drawer, source, minX, maxX, minY)
+        }
 
-            val bottom = source.y + source.drawOffsetY
+        private fun isShadedHere(source: GameSprite, projectile: Boolean): Boolean {
+            val section = source.priority.section
+            if (priority.section == DrawingSection.FOREGROUND)
+                return projectile && section == DrawingSection.FOREGROUND
+            return when (section) {
+                DrawingSection.BACKGROUND -> projectile
+                DrawingSection.PLAYGROUND -> source.priority.value < FILL_PRIORITY
+                DrawingSection.FOREGROUND -> false
+            }
+        }
+
+        private fun drawSilhouette(drawer: Batch, source: GameSprite, minX: Float, maxX: Float, minY: Float) {
+            if (source.hidden || source.texture == null) return
+
+            val bottom = source.boundingRectangle.y + source.drawOffsetY
+            val clipY = fullBounds.getMaxY() - SILHOUETTE_CLIP_DEPTH
             val cut = floor((clipY - bottom) / PIXEL) * PIXEL
             if (cut <= 0f) return
 
-            copy.set(source)
-            copy.drawOffsetX = source.drawOffsetX
-            copy.drawOffsetY = source.drawOffsetY
-            copy.wrapOffsetX = 0f
-            if (cut < copy.height) {
-                copy.setV(copy.v2 - (copy.v2 - copy.v) * cut / copy.height)
-                copy.setSize(copy.width, cut)
-            }
-            copy.setColor(0f, 0f, 0f, source.color.a)
-            copy.draw(drawer)
+            val color = Color.toFloatBits(0f, 0f, 0f, source.color.a)
+            clipper.draw(drawer, source, color, minX, maxX, minY, bottom + cut)
         }
     }
 }
