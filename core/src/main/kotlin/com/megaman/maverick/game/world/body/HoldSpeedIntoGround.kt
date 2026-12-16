@@ -35,24 +35,27 @@ internal const val HELD_SPEED_INTO_GROUND = "held_speed_into_ground"
  * The rule comes from `Met.holdOnGround()` (branch 078o, commit 79354e1b0).
  */
 fun Body.holdSpeedIntoGround() {
+    val grounded = isSensing(BodySense.FEET_ON_GROUND)
+    if (!grounded && !isProperty(HELD_SPEED_INTO_GROUND, true)) return
     val local = GravityFrame.velocityToLocal(
         direction = direction,
         world = physics.velocity,
         out = GameObjectPools.fetch(Vector2::class)
     )
-    if (!isSensing(BodySense.FEET_ON_GROUND)) {
-        if (!isProperty(HELD_SPEED_INTO_GROUND, true)) return
-        putProperty(HELD_SPEED_INTO_GROUND, false)
-        if (local.y <= 0f) GravityFrame.velocityToWorld(
-            direction = direction,
-            localX = local.x,
-            localY = 0f,
-            out = physics.velocity
-        )
+    if (!grounded) {
+        removeProperty(HELD_SPEED_INTO_GROUND)
+        if (local.y <= 0f) {
+            GravityFrame.velocityToWorld(
+                direction = direction,
+                localX = local.x,
+                localY = 0f,
+                out = physics.velocity
+            )
+        }
         return
     }
     if (local.y > 0f) {
-        putProperty(HELD_SPEED_INTO_GROUND, false)
+        removeProperty(HELD_SPEED_INTO_GROUND)
         return
     }
     GravityFrame.velocityToWorld(
