@@ -15,6 +15,8 @@ import com.megaman.maverick.game.utils.GameObjectPools
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.core.spec.style.scopes.DescribeSpecContainerScope
+import io.kotest.matchers.floats.shouldBeLessThan
+import io.kotest.matchers.floats.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.floats.shouldBeLessThanOrEqual
 import io.kotest.matchers.ints.shouldBeGreaterThan
@@ -53,6 +55,7 @@ private class Phase1Run(
     val missiles: List<MissileSpawn>,
     val missileAnim: List<ShipAnimSample>,
     val swoopAnim: List<ShipAnimSample>,
+    val barrageAnim: List<ShipAnimSample>,
     val sounds: List<Any>,
     val freezableInHover: Boolean,
     val freezableInRoar: Boolean
@@ -89,6 +92,7 @@ private fun runPhase1(hardMode: Boolean, secondBar: Boolean, seconds: Float): Ph
 
         val missileAnim = mutableListOf<ShipAnimSample>()
         val swoopAnim = mutableListOf<ShipAnimSample>()
+        val barrageAnim = mutableListOf<ShipAnimSample>()
         var freezableInHover = true
         var freezableInRoar = true
         var elapsed = 0f
@@ -101,6 +105,7 @@ private fun runPhase1(hardMode: Boolean, secondBar: Boolean, seconds: Float): Ph
             when (rig.phase1State) {
                 SHOOT_MISSILES -> missileAnim.add(animTime(rig))
                 SWOOP -> swoopAnim.add(animTime(rig))
+                PELLET_BARRAGE -> barrageAnim.add(animTime(rig))
                 HOVER -> freezableInHover = freezableInHover && rig.bossCanBeFrozen()
                 ROAR -> freezableInRoar = freezableInRoar && rig.bossCanBeFrozen()
             }
@@ -113,6 +118,7 @@ private fun runPhase1(hardMode: Boolean, secondBar: Boolean, seconds: Float): Ph
             missiles = List(rig.missileSpawns.size) { rig.missileSpawns[it] },
             missileAnim = missileAnim,
             swoopAnim = swoopAnim,
+            barrageAnim = barrageAnim,
             sounds = rig.soundRequests(),
             freezableInHover = freezableInHover,
             freezableInRoar = freezableInRoar
@@ -299,6 +305,29 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
                         }
                     }
                 }
+            }
+
+            it("has the mouth open as each barrage volley leaves it") {
+                val barrages = run.windows(PELLET_BARRAGE).filter { it.second != null }
+                withClue("the run has barrages") { barrages.size shouldBeGreaterThan 0 }
+                barrages.forEach { (start, end) ->
+                    val volleyTicks = run.pellets.map { it.tick }.distinct()
+                        .filter { it > start.tick && it <= end!!.tick }
+                    volleyTicks.forEachIndexed { i, tick ->
+                        withClue("volley ${i + 1} of the barrage at tick ${start.tick}") {
+                            val sample = run.barrageAnim.single { it.tick == tick }
+                            sample.key shouldBe "phase_1/open_mouth"
+                            // the open frame of the animation, held from 0.1 s to 0.35 s
+                            sample.time shouldBeGreaterThanOrEqual 0.1f
+                            sample.time shouldBeLessThan 0.35f
+                        }
+                    }
+                }
+            }
+
+            it("waits ${if (hardMode) 0.5f else 0.65f} s between barrage volleys") {
+                val def = if (hardMode) Phase1ConstVals.BARRAGE_VOLLEY_DEF_HARD else Phase1ConstVals.BARRAGE_VOLLEY_DEF
+                def.delay shouldBe (if (hardMode) 0.5f else 0.65f)
             }
 
             it("chains the mega attack from a fly-out: 3 swoops, then 2 bomb runs from alternating sides") {

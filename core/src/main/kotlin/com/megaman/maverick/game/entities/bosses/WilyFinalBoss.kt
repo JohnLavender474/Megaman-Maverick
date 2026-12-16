@@ -1108,7 +1108,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                                     }
 
                                     WilyPhase1State.PELLET_BARRAGE ->
-                                        if (phase1Handler.barrageFiring()) "open_mouth" else "hover"
+                                        if (phase1Handler.barrageMouthStarted) "open_mouth" else "hover"
 
                                     else -> PHASE_1_STATE_KEYS[(state as WilyPhase1State).ordinal]
                                 }
@@ -1307,6 +1307,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val LAZOR_SHAKE_Y = 0.002f
 
         const val PELLET_VOLLEY_DUR = 0.5f
+        /** Time from the start of the mouth animation to the pellets: the mouth is open from 0.1 s to 0.35 s. */
+        const val PELLET_MOUTH_LEAD = 0.15f
         const val PELLET_SPEED = 10f
         val PELLET_SPREAD_1 = WilyPlasmaVolleyPattern.Spread(
             gdxArrayOf(
@@ -1343,9 +1345,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val BARRAGE_VOLLEYS = 4
         const val BARRAGE_VOLLEYS_HARD = 5
         val BARRAGE_VOLLEY_DEF =
-            WilyPlasmaVolleyDef(patterns = gdxArrayOf<WilyPlasmaVolleyPattern>(PELLET_AIMED_AT_PLAYER), delay = 0.55f)
+            WilyPlasmaVolleyDef(patterns = gdxArrayOf<WilyPlasmaVolleyPattern>(PELLET_AIMED_AT_PLAYER), delay = 0.65f)
         val BARRAGE_VOLLEY_DEF_HARD =
-            WilyPlasmaVolleyDef(patterns = gdxArrayOf<WilyPlasmaVolleyPattern>(PELLET_AIMED_AT_PLAYER), delay = 0.4f)
+            WilyPlasmaVolleyDef(patterns = gdxArrayOf<WilyPlasmaVolleyPattern>(PELLET_AIMED_AT_PLAYER), delay = 0.5f)
 
         // The mega attack (second bar only): 3 swoops in a row, then 2 quick bomb runs.
         const val MEGA_CHANCE = 0.35f
@@ -1420,6 +1422,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private val barrageMoveTimer = Timer(Phase1ConstVals.BARRAGE_MOVE_TIME)
         private val barrageVolleyTimer = Timer()
         private var barrageVolleysFired = 0
+        private var barrageMouthPrimed = false
+        var barrageMouthStarted = false
+            private set
 
         /** The attack that the next hover must lead to (a second-bar combo), or null for the usual rolls. */
         var comboAttack: WilyPhase1State? = null
@@ -1496,7 +1501,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         val pelletVolleyDelay = Timer()
         val pelletVolleyTimer = Timer(Phase1ConstVals.PELLET_VOLLEY_DUR)
             .setToEnd()
-            .addRunnable(TimeMarkedRunnable(0.15f) { if (!pelletVolleyResting) firePelletVolley() })
+            .addRunnable(TimeMarkedRunnable(Phase1ConstVals.PELLET_MOUTH_LEAD) { if (!pelletVolleyResting) firePelletVolley() })
         private var pelletVolleyResting = false
 
         /** A rest slot runs the volley timer with the mouth closed, so it lasts as long as a volley. */
@@ -2239,10 +2244,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             barrageMoveTimer.reset()
             barrageVolleyTimer.resetDuration(barrageVolleyDef().delay)
             barrageVolleysFired = 0
+            barrageMouthPrimed = false
+            barrageMouthStarted = false
             pelletVolleys.reset()
         }
-
-        fun barrageFiring() = barrageMoveTimer.isFinished()
 
         /** Glides to the top middle (the lasers' spot), fires its aimed volleys, then waits one gap before it is done. */
         fun updatePelletBarrage(delta: Float): Boolean {
@@ -2259,16 +2264,31 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
 
             barrageVolleyTimer.update(delta)
-            if (!barrageVolleyTimer.isFinished()) return false
 
             val volleys =
                 if (services.gameState.hardMode) Phase1ConstVals.BARRAGE_VOLLEYS_HARD else Phase1ConstVals.BARRAGE_VOLLEYS
+            val mouthTime = barrageVolleyTimer.duration - Phase1ConstVals.PELLET_MOUTH_LEAD
+            if (!barrageMouthPrimed && barrageVolleysFired < volleys && barrageVolleyTimer.time >= mouthTime)
+                openBarrageMouth()
+
+            if (!barrageVolleyTimer.isFinished()) return false
             if (barrageVolleysFired >= volleys) return true
 
             firePelletVolley(barrageVolleyDef())
             barrageVolleysFired++
+            barrageMouthPrimed = false
             barrageVolleyTimer.reset()
             return false
+        }
+
+        /** The mouth animation does not loop, so each volley of the barrage starts it again. */
+        private fun openBarrageMouth() {
+            if (barrageMouthStarted) {
+                shipAnimator.animations["phase_1/open_mouth"]?.setCurrentTime(0f)
+                shipAnimator.animations["phase_1/open_mouth_frozen"]?.setCurrentTime(0f)
+            }
+            barrageMouthStarted = true
+            barrageMouthPrimed = true
         }
 
         fun roar(delta: Float): Boolean {
