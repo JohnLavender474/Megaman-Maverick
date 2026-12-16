@@ -77,7 +77,6 @@ import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import io.mockk.runs
-import kotlin.math.abs
 
 private const val PPM = ConstVals.PPM.toFloat()
 private val STEP = Performance.MEDIUM.fixedStep
@@ -401,9 +400,9 @@ class SandTornadoTest : DescribeSpec({
             player.slideEnds shouldBe 1
         }
 
-        it("is flung with throw_x and throw_y at the top 0.5 tile and freed") {
+        it("is flung with throw_y at the top 0.5 tile and freed") {
             stillGust()
-            spawnTornado(ConstKeys.GUST, extra = arrayOf("throw_x" to -5f, "throw_y" to 4f))
+            spawnTornado(ConstKeys.GUST, extra = arrayOf("throw_y" to 4f))
             val player = spawnPlayer(0, x = 11f, y = 2f)
             frame()
             player.riding() shouldBe true
@@ -412,27 +411,34 @@ class SandTornadoTest : DescribeSpec({
 
             player.isLocked(MegaLockGroup.BEHAVIORS) shouldBe false
             player.body.physics.gravityOn shouldBe true
-            player.body.physics.velocity.x shouldBe (-5f * PPM plusOrMinus 0.01f)
+            player.body.physics.velocity.x shouldBe (0f plusOrMinus 0.01f)
             player.body.physics.velocity.y shouldBe (4f * PPM plusOrMinus 0.01f)
             val centerY = player.body.getCenter(Vector2()).y / PPM
             centerY shouldBeGreaterThanOrEqual 6.5f
             centerY shouldBeLessThan 7f
         }
 
-        it("is flung with the default of the other throw when only one throw property is set") {
+        it("preserves existing horizontal velocity and friction on release") {
             stillGust()
-            spawnTornado(ConstKeys.GUST, extra = arrayOf("throw_x" to 5f))
+            spawnTornado(ConstKeys.GUST, extra = arrayOf("throw_y" to 22f))
             val player = spawnPlayer(0, x = 11f, y = 6.4f)
             frame()
             player.riding() shouldBe true
-            player.frameUntilFreed(0.1f)
+            player.body.setCenter(11f * PPM, 6.6f * PPM)
+            player.body.physics.velocity.x = 3f * PPM
+            val initialX = player.body.physics.velocity.x
 
-            player.body.physics.velocity.x shouldBe (5f * PPM plusOrMinus 0.01f)
+            // Tornado release runs after the physics step, which can apply ordinary friction.
+            frame()
+
+            player.riding() shouldBe false
+            player.body.physics.velocity.x shouldBeGreaterThan 0f
+            player.body.physics.velocity.x shouldBeLessThanOrEqual initialX
             player.body.physics.velocity.y shouldBe (22f * PPM plusOrMinus 0.01f)
             player.body.physics.applyFrictionX shouldBe true
         }
 
-        it("is flung to a random side at 10 to 14 tiles/s across and 18 to 26 up with no throw property") {
+        it("is flung upward at 18 to 26 tiles/s with no throw property") {
             stillGust()
             spawnTornado(ConstKeys.GUST)
             val player = spawnPlayer(0, x = 11f, y = 6.4f)
@@ -441,11 +447,10 @@ class SandTornadoTest : DescribeSpec({
             player.frameUntilFreed(0.1f)
 
             val velocity = player.body.physics.velocity
-            (abs(velocity.x) / PPM) shouldBeGreaterThanOrEqual 10f
-            (abs(velocity.x) / PPM) shouldBeLessThanOrEqual 14f
+            velocity.x shouldBe (0f plusOrMinus 0.01f)
             (velocity.y / PPM) shouldBeGreaterThanOrEqual 18f
             (velocity.y / PPM) shouldBeLessThanOrEqual 26f
-            withClue("no x friction in the glide") { player.body.physics.applyFrictionX shouldBe false }
+            player.body.physics.applyFrictionX shouldBe true
         }
 
         it("is not caught again by the same tornado for 0.5 s after a fling") {
@@ -487,7 +492,7 @@ class SandTornadoTest : DescribeSpec({
 
         it("flings a rider when the column collapses") {
             spawnZone(offset = GUST_END - 0.2f)
-            spawnTornado(ConstKeys.GUST, height = 13f, extra = arrayOf("throw_x" to 7f, "throw_y" to 6f))
+            spawnTornado(ConstKeys.GUST, height = 13f, extra = arrayOf("throw_y" to 6f))
             val player = spawnPlayer(0, x = 11f, y = 2f)
             frame()
             player.riding() shouldBe true
@@ -495,7 +500,8 @@ class SandTornadoTest : DescribeSpec({
             step(0.4f)
             player.riding() shouldBe true
             player.frameUntilFreed(0.2f)
-            player.body.physics.velocity.x shouldBe (7f * PPM plusOrMinus 0.01f)
+            player.body.physics.velocity.x shouldBe (0f plusOrMinus 0.01f)
+            player.body.physics.velocity.y shouldBe (6f * PPM plusOrMinus 0.01f)
             player.body.physics.gravityOn shouldBe true
         }
 
@@ -517,76 +523,6 @@ class SandTornadoTest : DescribeSpec({
             val player = spawnPlayer(0, x = 11f, y = 2f)
             frame()
             player.riding() shouldBe false
-        }
-    }
-
-    describe("the glide after a random fling") {
-
-        fun flungPlayer(): Pair<SandTornado, TornadoTestPlayer> {
-            stillGust()
-            val tornado = spawnTornado(ConstKeys.GUST)
-            val player = spawnPlayer(0, x = 11f, y = 6.4f)
-            frame()
-            player.frameUntilFreed(0.1f)
-            withClue("gliding") { player.body.physics.applyFrictionX shouldBe false }
-            return tornado to player
-        }
-
-        it("gives the x friction back 0.6 s after the fling") {
-            val (_, player) = flungPlayer()
-            step(0.5f)
-            player.body.physics.applyFrictionX shouldBe false
-            step(0.15f)
-            player.body.physics.applyFrictionX shouldBe true
-        }
-
-        it("gives the x friction back at the landing") {
-            val (_, player) = flungPlayer()
-            step(0.1f)
-            player.body.setBodySense(BodySense.FEET_ON_GROUND, true)
-            frame()
-            player.body.physics.applyFrictionX shouldBe true
-        }
-
-        it("gives the x friction back when the player leaves play") {
-            val (_, player) = flungPlayer()
-            step(0.1f)
-            player.getComponent(PlayPhaseComponent::class)!!.phase = PlayPhase.POST_PLAY
-            frame()
-            player.body.physics.applyFrictionX shouldBe true
-        }
-
-        it("gives the x friction back at a new catch") {
-            val (_, player) = flungPlayer()
-            var time = 0f
-            while (!player.riding() && time < 0.58f) {
-                player.body.setCenter(11f * PPM, 2f * PPM)
-                player.body.physics.velocity.setZero()
-                frame()
-                time += STEP
-            }
-            player.riding() shouldBe true
-            frame()
-            withClue("caught $time s after the fling, before the glide time ends") {
-                player.body.physics.applyFrictionX shouldBe true
-            }
-        }
-
-        it("gives the x friction back when the tornado is destroyed") {
-            val (tornado, player) = flungPlayer()
-            step(0.1f)
-            tornado.destroy()
-            engine.update(0f)
-            player.body.physics.applyFrictionX shouldBe true
-        }
-
-        it("keeps the x friction with a fixed throw") {
-            stillGust()
-            spawnTornado(ConstKeys.GUST, extra = arrayOf("throw_x" to -5f, "throw_y" to 4f))
-            val player = spawnPlayer(0, x = 11f, y = 6.4f)
-            frame()
-            player.frameUntilFreed(0.1f)
-            player.body.physics.applyFrictionX shouldBe true
         }
     }
 

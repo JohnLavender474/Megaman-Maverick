@@ -3661,7 +3661,7 @@
     <property name="spawn_room" value="storm_eye"/>
     <property name="spawn_type" value="spawn_room"/>
     <property name="storm" type="object" value="756"/>
-    <property name="throw_x" type="float" value="-8"/>
+    <property name="throw_y" type="float" value="22"/>
    </properties>
   </object>
   <object id="944" name="Ladder" x="6304" y="1600" width="32" height="256"/>
