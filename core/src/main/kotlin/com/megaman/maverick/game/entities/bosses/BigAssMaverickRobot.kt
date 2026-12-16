@@ -67,6 +67,7 @@ import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.decorations.FallingPiece
 import com.megaman.maverick.game.entities.decorations.FallingPieceDef
 import com.megaman.maverick.game.entities.decorations.IntroCeilingDebris
+import com.megaman.maverick.game.entities.explosions.BigAssMaverickRobotOrbExplosion
 import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
 import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.explosions.IceBombExplosion
@@ -137,6 +138,17 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
         const val RIGHT_WALL = "${ConstKeys.RIGHT}_${ConstKeys.WALL}"
         const val CLAPS = 2
         const val CLAP_SHAKE_DUR = 0.2f
+        private const val CLAP_SHAKE_INTERVAL = 0.03f
+        private const val CLAP_SHAKE_X = 0.0078125f
+
+        private const val CLAP_IMPACT = "ClapImpact"
+        private const val CLAP_IMPACT_FRAMES = 8
+        private const val CLAP_IMPACT_FRAME_DUR = 0.04f
+        private const val CLAP_IMPACT_WIDTH = 128f
+        private const val CLAP_IMPACT_HEIGHT = 160f
+        private const val CLAP_IMPACT_RISE = 8f
+        private const val CLAP_IMPACT_GRID = 2f
+        private var clapImpactRegion: TextureRegion? = null
 
         private const val FALL_GRAVITY = 15.0f
         private const val FALL_IMPULSE = 10f
@@ -385,6 +397,8 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
     private var handTarget: IPlayer? = null
     private val clapPlan = ClapPlan()
     private var clapsDone = 0
+    private val clapImpactTimer = Timer(CLAP_IMPACT_FRAMES * CLAP_IMPACT_FRAME_DUR).setToEnd()
+    private lateinit var clapImpactAnimation: Animation
 
     private var volleyTuning = BigAssMaverickRobotTuning.NORMAL
     private var volleyRunning = false
@@ -430,6 +444,19 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
             keys = DEFEAT_SHARD_REGIONS,
             asset = TextureAsset.INTRO_BOSS_DEFEAT
         )
+        if (clapImpactRegion == null) {
+            clapImpactRegion = services.assets.getTextureRegion(
+                atlas = TextureAsset.EXPLOSIONS_1.source,
+                region = "${BigAssMaverickRobotOrbExplosion.TAG}/$CLAP_IMPACT"
+            )
+        }
+        clapImpactAnimation = Animation(
+            region = clapImpactRegion!!,
+            rows = 1,
+            columns = CLAP_IMPACT_FRAMES,
+            frameDuration = CLAP_IMPACT_FRAME_DUR,
+            loop = false
+        )
         super.init()
         addComponent(defineAnimationsComponent())
     }
@@ -472,6 +499,7 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
         orbTarget = null
         clapsDone = 0
         lastSlamHealthPhase = 0
+        clapImpactTimer.setToEnd()
         attackTuning = tuning
         attackWait.resetDuration(attackTuning.attackWait)
 
@@ -529,14 +557,19 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
         requestToPlaySound(SoundAsset.QUAKE_SOUND, false)
     }
 
-    private fun shakeCamera(duration: Float) =
+    private fun shakeCamera(
+        duration: Float,
+        interval: Float = SHAKE_INTERVAL,
+        x: Float = SHAKE_X,
+        y: Float = SHAKE_Y
+    ) =
         services.events.submitEvent(
             Event(
                 EventType.SHAKE_CAM, props(
                     ConstKeys.DURATION pairTo duration,
-                    ConstKeys.INTERVAL pairTo SHAKE_INTERVAL,
-                    ConstKeys.X pairTo SHAKE_X * ConstVals.PPM,
-                    ConstKeys.Y pairTo SHAKE_Y * ConstVals.PPM
+                    ConstKeys.INTERVAL pairTo interval,
+                    ConstKeys.X pairTo x * ConstVals.PPM,
+                    ConstKeys.Y pairTo y * ConstVals.PPM
                 )
             )
         )
@@ -842,8 +875,14 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
         }
         allHands.forEach { it.advanceClap() }
         if (first.state == HandState.CLAP_IMPACT) {
-            flashAt(GameObjectPools.fetch(Vector2::class).set(clapPlan.meet))
-            shakeCamera(CLAP_SHAKE_DUR)
+            clapImpactTimer.reset()
+            requestToPlaySound(SoundAsset.CLAP_OOMPH_SOUND, loop = false)
+            shakeCamera(
+                duration = CLAP_SHAKE_DUR,
+                interval = CLAP_SHAKE_INTERVAL,
+                x = CLAP_SHAKE_X,
+                y = 0f
+            )
         }
     }
 
@@ -915,6 +954,7 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
         super.defineUpdatablesComponent(updatablesComponent)
         updatablesComponent.add { delta ->
             bigAssBody?.bounds?.setCenter(body.getCenter())
+            clapImpactTimer.update(delta)
 
             if (defeated) {
                 val before = defeatTime
@@ -1012,7 +1052,27 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
             sprite.hidden = if (defeated) (defeatTime / DEFEAT_BLINK).toInt() % 2 == 1 else damageBlink && !stunned
             sprite.setFlip(isFacing(Facing.LEFT), false)
         }
+        .sprite(
+            key = CLAP_IMPACT,
+            sprite = GameSprite(
+                priority = DrawingPriority(DrawingSection.PLAYGROUND, 1),
+                hidden = true
+            )
+        )
+        .preProcess { _, sprite -> placeClapImpact(sprite) }
         .build()
+
+    private fun placeClapImpact(sprite: GameSprite) {
+        sprite.hidden = defeated || clapImpactTimer.isFinished()
+        if (sprite.hidden) return
+        clapImpactAnimation.setCurrentTime(clapImpactTimer.time)
+        sprite.setRegion(clapImpactAnimation.getCurrentRegion())
+        sprite.setSize(CLAP_IMPACT_WIDTH, CLAP_IMPACT_HEIGHT)
+        sprite.setCenter(
+            MathUtils.round(clapPlan.meet.x / CLAP_IMPACT_GRID) * CLAP_IMPACT_GRID,
+            MathUtils.round(clapPlan.meet.y / CLAP_IMPACT_GRID) * CLAP_IMPACT_GRID + CLAP_IMPACT_RISE
+        )
+    }
 
     private fun defineAnimationsComponent() =
         AnimationsComponentBuilder(this)
