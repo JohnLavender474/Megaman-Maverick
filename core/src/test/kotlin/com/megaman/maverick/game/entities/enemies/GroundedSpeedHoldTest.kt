@@ -15,6 +15,7 @@ import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.isSensing
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
@@ -122,6 +123,20 @@ class GroundedSpeedHoldTest : DescribeSpec({
                 )
             )
             shouldHoldItsSpeedIntoTheFloor(spike, 10f)
+        }
+    }
+
+    describe("a body that walks off a ledge after a hold") {
+        it("starts its fall level, not with the held speed into the floor") {
+            rig.block(5f, 5f, 4f, 1f)
+            val goomba = spawn(
+                Goomba::class,
+                props(ConstKeys.BOUNDS pairTo GameRectangle(6.5f * MET_PPM, 6f * MET_PPM, MET_PPM, MET_PPM))
+            )
+            rig.ticksUntil(1f) { goomba.body.isSensing(BodySense.FEET_ON_GROUND) } shouldBe true
+            rig.ticksUntil(3f) { !goomba.body.isSensing(BodySense.FEET_ON_GROUND) } shouldBe true
+            rig.tick()
+            goomba.body.physics.velocity.y / MET_PPM shouldBeGreaterThan -1f
         }
     }
 })
