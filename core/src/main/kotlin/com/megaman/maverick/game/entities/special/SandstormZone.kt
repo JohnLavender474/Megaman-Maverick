@@ -665,8 +665,8 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         if (calmDustOn) {
             calmDust.update(
                 delta = delta,
-                viewWidth = calmDustView.getWidth(),
-                viewHeight = calmDustView.getHeight()
+                view = calmDustView,
+                map = roomMap
             )
             return
         }
