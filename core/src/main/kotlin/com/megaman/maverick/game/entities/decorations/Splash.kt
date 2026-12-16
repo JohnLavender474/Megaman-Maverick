@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.entities.decorations
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.math.Rectangle
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
@@ -34,6 +35,8 @@ import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.MegaGameEntities
+import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.special.Mud
 import com.megaman.maverick.game.utils.GameObjectPools
@@ -64,7 +67,6 @@ class Splash(services: MegaServices) : MegaGameEntity(services), ISpritesEntity,
         private const val FRAME_DUR = 0.075f
         private const val STAGES = 5
 
-        // game px that the frames of `MudSplash` reach below the top of the mud surface, to the wave line
         private const val MUD_BASE_DEPTH = 10f
         private val regions = ObjectMap<String, TextureRegion>()
 
@@ -100,6 +102,7 @@ class Splash(services: MegaServices) : MegaGameEntity(services), ISpritesEntity,
     }
 
     private val cullTimer = Timer(CULL_TIME)
+    private val terrainCut = Rectangle()
     private lateinit var type: SplashType
 
     override fun init(vararg params: Any) {
@@ -110,7 +113,7 @@ class Splash(services: MegaServices) : MegaGameEntity(services), ISpritesEntity,
             regions[SplashType.MUD.name].splitAndFlatten(Mud.WAVE_FRAMES, STAGES, mudFrames)
         }
         super.init()
-        addComponent(SpritesComponent(GameSprite()))
+        addComponent(SpritesComponent(ClippedSprite()))
         addComponent(defineAnimationsComponent())
         addComponent(defineUpdatablesComponent())
         addComponent(AudioComponent())
@@ -139,7 +142,6 @@ class Splash(services: MegaServices) : MegaGameEntity(services), ISpritesEntity,
         defaultSprite.let { sprite ->
             sprite.setSize(size)
             sprite.setPosition(spawn, Position.BOTTOM_CENTER)
-            // the base of a mud splash continues the waves, so it starts on a tile column, as each mud cell does
             if (type == SplashType.MUD) {
                 sprite.x = round(sprite.x / ConstVals.PPM) * ConstVals.PPM
                 sprite.translateY(-MUD_BASE_DEPTH)
@@ -154,6 +156,7 @@ class Splash(services: MegaServices) : MegaGameEntity(services), ISpritesEntity,
             sprite.priority.section = priority?.section ?: type.defaultSection
             sprite.priority.value = priority?.value ?: type.defaultPriority
         }
+        clipMudSplash()
 
         cullTimer.reset()
 
@@ -164,6 +167,20 @@ class Splash(services: MegaServices) : MegaGameEntity(services), ISpritesEntity,
 
             SplashType.SAND -> requestToPlaySound(SoundAsset.BRUSH_SOUND, false)
             else -> {}
+        }
+    }
+
+    private fun clipMudSplash() {
+        val sprite = defaultSprite as ClippedSprite
+        sprite.unclip()
+        if (type != SplashType.MUD) return
+
+        val blocks = MegaGameEntities.getOfType(EntityType.BLOCK).orderedItems()
+        for (i in 0 until blocks.size) {
+            val block = blocks[i]
+            if (block.javaClass != Block::class.java) continue
+            val bounds = (block as Block).body.getBounds()
+            sprite.clip(terrainCut.set(bounds.getX(), bounds.getY(), bounds.getWidth(), bounds.getHeight()))
         }
     }
 
@@ -180,7 +197,6 @@ class Splash(services: MegaServices) : MegaGameEntity(services), ISpritesEntity,
     })
 
     private fun defineAnimationsComponent(): AnimationsComponent {
-        // no animation for MUD: the updatable picks its frame from the shared wave clock
         val keySupplier: (String?) -> String? = { if (type == SplashType.MUD) null else type.name }
         val animations = ObjectMap<String, IAnimation>()
         SplashType.entries.forEach { t ->

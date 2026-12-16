@@ -199,7 +199,6 @@ class Mud(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpri
     }
 
     override fun update(delta: Float) {
-        // one live Mud advances the shared wave clock, so that its speed does not depend on the number of muds
         if (this === MegaGameEntities.getOfTag(TAG).orderedItems().first())
             waveTime = (waveTime + delta) % (WAVE_FRAMES * SURFACE_FRAME_DUR)
         for (i in 0 until surfaceCells) {

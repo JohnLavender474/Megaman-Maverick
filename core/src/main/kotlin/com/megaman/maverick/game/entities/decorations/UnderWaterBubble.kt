@@ -110,7 +110,6 @@ class UnderWaterBubble(services: MegaServices) : MegaGameEntity(services), ICull
             sprite.setCenter(position)
 
             val alpha = 1f - fadeTimer.getRatio().stepped(10)
-            // a bubble draws above the mud, so under the surface it turns into its own black silhouette
             val shade = if (Mud.isSubmerged(position)) 0f else 1f
             sprite.setColor(shade, shade, shade, alpha)
         }
