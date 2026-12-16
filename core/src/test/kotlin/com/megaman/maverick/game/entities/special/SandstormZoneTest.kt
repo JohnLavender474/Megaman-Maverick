@@ -598,16 +598,6 @@ class SandstormZoneTest : DescribeSpec({
             zone.pushVelocityXAt(tileBounds(10f)) shouldBe (0f plusOrMinus 0.0001f)
             zone.pushVelocityXAt(tileBounds(25f)) shouldBe (0f plusOrMinus 0.0001f)
         }
-
-        it("is found through the zone that contains the center of the bounds, and none outside every zone") {
-            val zone = zone(offset = GUST_START + 0.3f)
-            step(0.1f)
-
-            SandstormZone.containing(Vector2(10f * PPM, PPM)) shouldBeSameInstanceAs zone
-            SandstormZone.containing(Vector2(25f * PPM, PPM)) shouldBe null
-            SandstormZone.pushVelocityXInAnyZone(tileBounds(10f)) shouldBe (-5.5f * PPM plusOrMinus 0.01f * PPM)
-            SandstormZone.pushVelocityXInAnyZone(tileBounds(25f)) shouldBe 0f
-        }
     }
 
     describe("the rooms") {

@@ -43,6 +43,12 @@ class PushComponent(private val body: IBody, scales: ObjectMap<PushKind, Float>)
         return if (scale != 0f && recordedThisStep(kind)) sourceVelocitiesX[kind.ordinal] * scale else 0f
     }
 
+    /**
+     * The summed velocity of the sources before this body's scale, also at scale 0 for a listed kind. Reads only the
+     * current step, as [pushVelocityX].
+     */
+    fun sourceVelocityX(kind: PushKind) = if (recordedThisStep(kind)) sourceVelocitiesX[kind.ordinal] else 0f
+
     /** Also true at scale 0. Reads only the current step, as [pushVelocityX]. */
     fun isPushedBy(kind: PushKind) = recordedThisStep(kind) && sourceVelocitiesX[kind.ordinal] != 0f
 

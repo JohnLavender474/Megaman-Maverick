@@ -500,8 +500,12 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             ConstKeys.COUNT pairTo helmetHits,
             ConstKeys.HEIGHT pairTo apex
         )
-        if (shot != null) launchProps.put(ConstKeys.SOURCE, shot)
-        else launchProps.put(ConstKeys.ANGLE, randomBlownAngleOffset())
+        if (shot != null) {
+            launchProps.put(ConstKeys.SOURCE, shot)
+        } else {
+            launchProps.put(ConstKeys.ANGLE, randomBlownAngleOffset())
+            launchProps.put(ConstKeys.PUSH, pushComponent.sourceVelocityX(BLOW_AWAY_KIND))
+        }
         launched.spawn(launchProps)
         wearingHelmet = false
         if (shot != null) helmet = launched

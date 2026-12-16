@@ -44,7 +44,6 @@ import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 import com.megaman.maverick.game.state.Performance
-import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.VelocityAlteration
 import com.megaman.maverick.game.utils.VelocityAlterationType
 import com.megaman.maverick.game.weather.STORM_PUSH_SPEED
@@ -135,20 +134,6 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         private val chipFrames = Array<TextureRegion>()
         private val tumbleweedFrames = Array<TextureRegion>()
         private val puffFrames = Array<TextureRegion>()
-
-        fun containing(point: Vector2): SandstormZone? {
-            val zones = MegaGameEntities.getOfTag(TAG).orderedItems()
-            for (i in 0 until zones.size) {
-                val zone = zones[i] as SandstormZone
-                if (zone.contains(point)) return zone
-            }
-            return null
-        }
-
-        fun pushVelocityXInAnyZone(actorBounds: GameRectangle): Float {
-            val zone = containing(actorBounds.getCenter(GameObjectPools.fetch(Vector2::class))) ?: return 0f
-            return zone.pushVelocityXAt(actorBounds)
-        }
     }
 
     private enum class StormLayer { CALM_DUST, VEIL, BACK_STRIPS, SHINE, FRONT_STRIPS, FRONT, DEBRIS }
