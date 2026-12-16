@@ -79,6 +79,7 @@ decorations.D1000BombMarker: D1000BombMarker
 decorations.D1000DebrisWarning: D1000DebrisWarning
 decorations.D1000RubblePile: D1000RubblePile
 decorations.DecorLaserTube: DecorLaserTube
+decorations.DesertSupport: DesertSupport
 decorations.DustPuff: DustPuff
 decorations.FallingLeaf: FallingLeaf
 decorations.FallingLeaves: FallingLeaves
