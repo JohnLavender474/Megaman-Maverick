@@ -412,7 +412,9 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
     private fun ride(player: IPlayer, slot: Int) {
         val body = player.body
         body.getBounds(bodyBounds).getCenter(bodyCenter)
-        if (bodyCenter.y >= column.getMaxY() - FLING_DEPTH * ConstVals.PPM) {
+        if (bodyCenter.y >= column.getMaxY() - FLING_DEPTH * ConstVals.PPM ||
+            body.isSensing(BodySense.HEAD_TOUCHING_BLOCK)
+        ) {
             fling(slot)
             return
         }

@@ -418,6 +418,26 @@ class SandTornadoTest : DescribeSpec({
             centerY shouldBeLessThan 7f
         }
 
+        it("is flung with throw_y and freed when its head hits a block during the ride") {
+            stillGust()
+            spawnTornado(ConstKeys.GUST, extra = arrayOf("throw_y" to 4f))
+            val player = spawnPlayer(0, x = 11f, y = 2f)
+            frame()
+            player.riding() shouldBe true
+
+            player.body.setBodySense(BodySense.HEAD_TOUCHING_BLOCK, true)
+            frame()
+
+            player.riding() shouldBe false
+            player.isLocked(MegaLockGroup.BEHAVIORS) shouldBe false
+            player.body.physics.gravityOn shouldBe true
+            player.body.physics.velocity.y shouldBe (4f * PPM plusOrMinus 0.01f)
+            player.body.getCenter(Vector2()).y / PPM shouldBeLessThan 3f
+
+            step(0.45f)
+            withClue("inside the regrab delay") { player.riding() shouldBe false }
+        }
+
         it("preserves existing horizontal velocity and friction on release") {
             stillGust()
             spawnTornado(ConstKeys.GUST, extra = arrayOf("throw_y" to 22f))
