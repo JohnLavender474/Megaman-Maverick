@@ -11,7 +11,7 @@ import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 
-private val ATTACKS = WilyCapsuleCard.entries.filter { it != WilyCapsuleCard.REST }
+private val ATTACKS = WilyCapsuleCard.entries.filter { it != WilyCapsuleCard.REST && it != WilyCapsuleCard.COLLAPSE }
 
 private fun pose(card: WilyCapsuleCard, leftClaw: Boolean, attackerLeft: Boolean) = WilyCapsuleTells.pose(
     card = card,
@@ -30,8 +30,10 @@ class WilyCapsuleTellsTest : DescribeSpec({
                 WilyCapsuleTells.face(card) shouldBeIn listOf("angry", "laugh")
                 WilyCapsuleTells.sound(card).shouldNotBeNull()
             }
-            WilyCapsuleTells.face(WilyCapsuleCard.REST).shouldBeNull()
-            WilyCapsuleTells.sound(WilyCapsuleCard.REST).shouldBeNull()
+            for (card in listOf(WilyCapsuleCard.REST, WilyCapsuleCard.COLLAPSE)) withClue(card) {
+                WilyCapsuleTells.face(card).shouldBeNull()
+                WilyCapsuleTells.sound(card).shouldBeNull()
+            }
         }
 
         it("gives each attack its own sound") {
@@ -65,6 +67,20 @@ class WilyCapsuleTellsTest : DescribeSpec({
                 attacker.x shouldBeLessThan restPose.x
                 attacker.y shouldBeGreaterThan 0f
                 pose(card, leftClaw = false, attackerLeft = true) shouldBe Vector2(-restPose.x, restPose.y)
+            }
+        }
+
+        it("reaches both claws down for a walk, lower than the hang") {
+            for (leftClaw in listOf(true, false)) withClue(leftClaw) {
+                pose(WilyCapsuleCard.WALK, leftClaw = leftClaw, attackerLeft = true).y shouldBeLessThan restPose.y - 1f
+            }
+        }
+
+        it("lets both claws hang limp below their anchors in a collapse") {
+            for (leftClaw in listOf(true, false)) withClue(leftClaw) {
+                val limp = pose(WilyCapsuleCard.COLLAPSE, leftClaw = leftClaw, attackerLeft = true)
+                limp.y shouldBeLessThan 0f
+                limp shouldNotBe pose(WilyCapsuleCard.REST, leftClaw = leftClaw, attackerLeft = true)
             }
         }
 

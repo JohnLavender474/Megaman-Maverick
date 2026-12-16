@@ -76,6 +76,9 @@ class WilyCapsuleTentacleScissor(services: MegaServices) : MegaGameEntity(servic
         private const val CLOSED_KEY = "closed"
         private const val CHOP_KEY = "chop"
 
+        /** The claw as a foot: rotation 0 only, the soles on the bottom row; its ring matches `closed`. */
+        private const val PLANT_KEY = "plant"
+
         const val DUST = "claw_dust"
         const val SPARK = "claw_spark"
 
@@ -114,6 +117,7 @@ class WilyCapsuleTentacleScissor(services: MegaServices) : MegaGameEntity(servic
             val atlas = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source)
             regions.put(CLOSED_KEY, atlas.findRegion("phase_2/scissors/closed"))
             regions.put(CHOP_KEY, atlas.findRegion("phase_2/scissors/chop"))
+            regions.put(PLANT_KEY, atlas.findRegion("phase_2/scissors/plant"))
             loadFrames(
                 out = dustFrames,
                 strip = atlas.findRegion("phase_2/fx/claw_dust"),
@@ -151,9 +155,24 @@ class WilyCapsuleTentacleScissor(services: MegaServices) : MegaGameEntity(servic
         super.onDestroy()
     }
 
+    /** The animation of the claw; the blade fixtures are the closed ones for every key but [CHOP_KEY]. */
+    private fun clawKey(): String {
+        val claw = owner
+        val state = claw?.getTentacleState()
+        return when {
+            claw?.planted == true -> PLANT_KEY
+            claw?.chomping == true -> CHOP_KEY
+            state == null || state == TentacleState.IDLE || state == TentacleState.RETURNING || claw.holding ->
+                CLOSED_KEY
+
+            else -> CHOP_KEY
+        }
+    }
+
     private fun defineUpdatablesComponent() = UpdatablesComponent({ _ ->
         val prevJoint = owner?.getPenultimateJointPosition(GameObjectPools.fetch(Vector2::class))
-        if (prevJoint != null) {
+        if (owner?.planted == true) rotation = 0f
+        else if (prevJoint != null) {
             val tipPos = body.getCenter()
 
 
@@ -206,9 +225,7 @@ class WilyCapsuleTentacleScissor(services: MegaServices) : MegaGameEntity(servic
         debugShapes.add { bladeShieldFixture }
 
         body.preProcess.put(ConstKeys.DEFAULT) {
-            val state = owner?.getTentacleState()
-            val closed = (state == TentacleState.IDLE || state == TentacleState.RETURNING || state == null) &&
-                owner?.chomping != true
+            val closed = clawKey() != CHOP_KEY
 
             val bladeW: Float
             val bladeH: Float
@@ -255,11 +272,11 @@ class WilyCapsuleTentacleScissor(services: MegaServices) : MegaGameEntity(servic
         )
         .preProcess { _, sprite ->
             val claw = owner
-            val frame = if (claw == null) DUST_FRAMES else (claw.stuckTime / DUST_FRAME_DUR).toInt()
-            sprite.hidden = claw == null || !claw.stuckInFloor || frame >= DUST_FRAMES
+            val frame = if (claw == null) DUST_FRAMES else (claw.floorContactTime / DUST_FRAME_DUR).toInt()
+            sprite.hidden = claw == null || !claw.inFloorContact || frame >= DUST_FRAMES
             if (sprite.hidden) return@preProcess
             sprite.setRegion(dustFrames[frame])
-            sprite.setPosition(body.getCenter().x - sprite.width / 2f, claw!!.stuckFloorY)
+            sprite.setPosition(body.getCenter().x - sprite.width / 2f, claw!!.floorContactY)
         }
         .sprite(
             SPARK, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 7))
@@ -269,28 +286,22 @@ class WilyCapsuleTentacleScissor(services: MegaServices) : MegaGameEntity(servic
             val claw = owner
             sprite.hidden = claw == null || !claw.stuckInFloor
             if (sprite.hidden) return@preProcess
-            sprite.setRegion(sparkFrames[(claw!!.stuckTime / SPARK_FRAME_DUR).toInt() % SPARK_FRAMES])
-            sprite.setCenter(body.getCenter().x, claw.stuckFloorY + SPARK_FLOOR_HEIGHT * ConstVals.PPM)
+            sprite.setRegion(sparkFrames[(claw!!.floorContactTime / SPARK_FRAME_DUR).toInt() % SPARK_FRAMES])
+            sprite.setCenter(body.getCenter().x, claw.floorContactY + SPARK_FLOOR_HEIGHT * ConstVals.PPM)
         }
         .build()
 
     private fun shakeOffset(): Float {
-        val step = (owner!!.stuckTime / SHAKE_STEP_DUR).toInt()
+        val step = (owner!!.floorContactTime / SHAKE_STEP_DUR).toInt()
         return if (step % 2 == 0) NES_PX else -NES_PX
     }
 
     private fun defineAnimationsComponent(): AnimationsComponent {
         val animator = AnimatorBuilder()
-            .setKeySupplier supplier@{
-                val state = owner?.getTentacleState()
-                return@supplier when {
-                    owner?.chomping == true -> CHOP_KEY
-                    state == TentacleState.IDLE || state == TentacleState.RETURNING -> CLOSED_KEY
-                    else -> CHOP_KEY
-                }
-            }
+            .setKeySupplier { clawKey() }
             .addAnimation(CLOSED_KEY, Animation(regions[CLOSED_KEY], 1, 1, 1f, false))
             .addAnimation(CHOP_KEY, Animation(regions[CHOP_KEY], 2, 1, CHOP_DURATION, true))
+            .addAnimation(PLANT_KEY, Animation(regions[PLANT_KEY], 1, 1, 1f, false))
             .build()
         val component = AnimationsComponent(this)
         component.putAnimator(TAG, animator)

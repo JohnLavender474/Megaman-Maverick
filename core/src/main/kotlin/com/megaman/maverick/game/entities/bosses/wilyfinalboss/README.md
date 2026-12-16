@@ -16,6 +16,8 @@ flowchart LR
     Boss --> ShipLight["WilyShipLight<br/>thruster light on the hangar, phase 1"]
     Boss --> CapsuleLight["WilyCapsuleLight<br/>flickering glow on the hangar, phase 2"]
     Boss --> Deck["WilyCapsuleAttackDeck<br/>next card of phase 2"]
+    Boss --> Stage["WilyCapsuleHealthStage<br/>cards, rests, chains per stage"]
+    Boss --> Gait["WilyCapsuleWalkGait<br/>where the walking feet go"]
     Boss --> Stations["WilyCapsuleStations<br/>where the capsule parks"]
     Boss --> Hull["WilyCapsuleHullMotion<br/>hop, bob, pull: the hull center"]
     Boss --> Tells["WilyCapsuleTells<br/>pose, face, sound per card"]
@@ -50,16 +52,38 @@ flowchart LR
 ```mermaid
 stateDiagram-v2
     [*] --> HOVER
+    HOVER --> FRENZY_ROAR: first hover of the frenzy
+    FRENZY_ROAR --> HOVER
     HOVER --> REST: rest card
+    HOVER --> COLLAPSE: collapse card
     HOVER --> PREPARE: attack card
     REST --> HOVER
+    COLLAPSE --> HOVER
     PREPARE --> Attack: the card's attack
+    Attack --> PREPARE: the stage chains the next card
     Attack --> HOVER
 ```
 
+- The health bar (30 HP) has three stages (`WilyCapsuleHealthStage`): the probe (30-21), the brawl (20-11), the
+  frenzy (10-0). A stage starts at the next hover start, never inside an attack; the deck then deals that stage's
+  cards. The probe pins with one claw (the other one hangs). The brawl adds the walk. The frenzy roars once (angry
+  face, alarm, hull and room shake), replaces the rest card with the collapse, which closes each round, and chains a
+  second attack after the first (hard mode chains two claw attacks from the brawl). A chained attack gets its own
+  tell and never chains again.
+- Collapse: the hull sags over the room center, low over the floor; the claws hang limp with no drift, the face is
+  `phase_2/collapse` and steam rises from two vents; then the hull rises a little and the next hover hops on. No
+  gloat starts in a collapse.
+- Claw walk: the hull drops level over the lowest floor (`WilyCapsuleWalkGait.HULL_HEIGHT`) and both claws plant
+  (`WilyCapsuleTentacle.plant`, `phase_2/scissors/plant`), clear of Mega Man. Each step, the claws in turn: the
+  stepping claw rises straight up, tracks Mega Man at the hang height (`reachAndHold`), hangs still over him, chops
+  twice, stamps where it hung, and the hull shifts over the middle of the feet. A lifted claw never sweeps low. The floor under a foot comes from the room's grounds
+  (`lazor_ground_N`): a foot on a bump plants on the bump.
+- The orb clock stops during a gloat, a walk and a collapse.
+
 - A hover deals the next card from `WilyCapsuleAttackDeck`, hops to the station that the card needs
   (`WilyCapsuleStations`), then settles there. A rest card adds a rest at the station; an attack card shows its tell
-  in PREPARE (`WilyCapsuleTells`: a claw pose, a face, a sound), then attacks. So each attack starts from a station.
+  in PREPARE (`WilyCapsuleTells`: a claw pose, a face, a sound), then attacks. So each attack starts from a
+  station, except the second attack of a chain, which starts where the first one ended.
 - `WilyCapsuleHullMotion` holds the hull anchor. Hops ease it; the attacks (dive, charge, low sway) move it
   directly; the boss sets the body center to its hull center each frame, so the fixtures move with the hull.
 - A downward SIMPLE stab at a grounded Mega Man goes on to the floor; a claw that reaches it sticks there
@@ -76,9 +100,13 @@ stateDiagram-v2
 - The capsule light is several overlapping circles, so its count stays within `HangarLights.CAPACITY`. Phase 3 adds no
   light: one on the real capsule would show which ones are fake.
 - Flame animation defs stay out of the boss's `animDefs`: its `init()` adds a `_frozen` def for each key there.
-- Phase 2 keeps rest windows in both modes: hard mode shortens the hops and the rests, never the tells or the
-  punish windows (the stuck claw).
+- Phase 2 keeps rest windows in both modes: hard mode shortens the hops, the rests and the walk's lifts and shifts,
+  never the tells (also a step's hang and chops), the stamp speed or the punish windows (the stuck claw, the
+  collapse).
 - A tell is one entry per card in `WilyCapsuleTells`; a new card gets a pose, a face of the existing phase 2 frames
-  and a sound there, and its own state in the boss.
+  and a sound there, and its own state in the boss. A new card joins the decks through the stage lists in
+  `WilyCapsuleHealthStage`.
+- A walking foot is a held move of the claw (`holding`), not a stuck claw: the gloat frees stuck claws only, and the
+  stuck-claw pull of the hull ignores planted feet.
 - Both pods take their flicker frame from one clock in the boss, the right pod one frame late, so a key change of one
   pod never puts them in step.

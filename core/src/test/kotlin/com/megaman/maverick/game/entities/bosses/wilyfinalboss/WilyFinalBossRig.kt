@@ -433,6 +433,30 @@ internal class WilyFinalBossRig(
         .filter { it is WilyCapsuleTentacleScissor && it.existenceState.liveNow }
         .map { it as WilyCapsuleTentacleScissor }
 
+    /** How far the phase 2 cannon orb clock has run, 0 to 1 (the handler is private to the boss, so by reflection). */
+    val cannonTimeRatio: Float
+        get() {
+            val field = WilyFinalBoss::class.java.getDeclaredField("phase2Handler")
+            field.isAccessible = true
+            val handler = field.get(boss)
+            val method = handler.javaClass.getDeclaredMethod("getCannonTimeRatio")
+            method.isAccessible = true
+            return method.invoke(handler) as Float
+        }
+
+    /**
+     * Puts the phase 2 orb clock back to its idle phase. The rig moves no bodies by velocity, so orbs that fly out
+     * never reach their targets and the clock stalls after the first volley; a test of the clock calls this first.
+     */
+    fun idlePhase2OrbClock() {
+        val field = WilyFinalBoss::class.java.getDeclaredField("phase2Handler")
+        field.isAccessible = true
+        val handler = field.get(boss)
+        val phase = handler.javaClass.getDeclaredField("cannonOrbPhase")
+        phase.isAccessible = true
+        phase.set(handler, phase.type.enumConstants.first { (it as Enum<*>).name == "IDLE" })
+    }
+
     /** The name of the phase 2 state machine's current state. */
     val phase2State: String
         get() = (stateMachine("PHASE_2").getCurrentElement() as Enum<*>).name

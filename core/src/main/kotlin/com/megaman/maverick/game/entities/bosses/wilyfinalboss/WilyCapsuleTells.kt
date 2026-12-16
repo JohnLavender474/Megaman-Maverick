@@ -5,7 +5,8 @@ import com.megaman.maverick.game.assets.SoundAsset
 
 /**
  * What the phase 2 capsule shows during the tell (PREPARE) of each card: a claw pose, a cockpit face and a sound. The
- * rest card has no tell: its pose is the hang the claws keep between attacks.
+ * rest card has no tell: its pose is the hang the claws keep between attacks. The collapse has no tell either: its
+ * pose is the limp hang of the collapse.
  */
 object WilyCapsuleTells {
 
@@ -23,12 +24,16 @@ object WilyCapsuleTells {
     private const val TUCK_Y = -1f
     private const val SPREAD_X = -3.5f
     private const val SPREAD_Y = -0.5f
+    private const val REACH_DOWN_X = -0.5f
+    private const val REACH_DOWN_Y = -3.5f
+    private const val LIMP_X = 0f
+    private const val LIMP_Y = -1.25f
 
     /** A suffix of the phase 2 animation keys; null for the rest card. */
     fun face(card: WilyCapsuleCard) = when (card) {
-        WilyCapsuleCard.DIVE, WilyCapsuleCard.CHARGE, WilyCapsuleCard.LOW_SWAY -> "angry"
+        WilyCapsuleCard.DIVE, WilyCapsuleCard.CHARGE, WilyCapsuleCard.LOW_SWAY, WilyCapsuleCard.WALK -> "angry"
         WilyCapsuleCard.LUNGE, WilyCapsuleCard.PIN -> "laugh"
-        WilyCapsuleCard.REST -> null
+        WilyCapsuleCard.REST, WilyCapsuleCard.COLLAPSE -> null
     }
 
     fun sound(card: WilyCapsuleCard) = when (card) {
@@ -37,12 +42,14 @@ object WilyCapsuleTells {
         WilyCapsuleCard.DIVE -> SoundAsset.SHAKE_SOUND
         WilyCapsuleCard.CHARGE -> SoundAsset.MM3_ELECTRIC_SAW_SOUND
         WilyCapsuleCard.LOW_SWAY -> SoundAsset.WHIP_V2_SOUND
-        WilyCapsuleCard.REST -> null
+        WilyCapsuleCard.WALK -> SoundAsset.QUAKE_SOUND
+        WilyCapsuleCard.REST, WilyCapsuleCard.COLLAPSE -> null
     }
 
     /**
      * The idle offset of one claw, in tiles from its anchor. A lunge coils back and a pin lifts only the claw on
-     * [attackerLeft]'s side; a dive raises both high, a charge tucks both under the hull, a low sway spreads both.
+     * [attackerLeft]'s side; a dive raises both high, a charge tucks both under the hull, a low sway spreads both, a
+     * walk reaches both down to the floor. In a collapse both hang limp, shorter than the rest hang.
      */
     fun pose(card: WilyCapsuleCard, leftClaw: Boolean, attackerLeft: Boolean, out: Vector2): Vector2 {
         when (card) {
@@ -55,7 +62,9 @@ object WilyCapsuleTells {
             WilyCapsuleCard.DIVE -> out.set(RAISE_X, RAISE_Y)
             WilyCapsuleCard.CHARGE -> out.set(TUCK_X, TUCK_Y)
             WilyCapsuleCard.LOW_SWAY -> out.set(SPREAD_X, SPREAD_Y)
+            WilyCapsuleCard.WALK -> out.set(REACH_DOWN_X, REACH_DOWN_Y)
             WilyCapsuleCard.REST -> out.set(HANG_X, HANG_Y)
+            WilyCapsuleCard.COLLAPSE -> out.set(LIMP_X, LIMP_Y)
         }
         if (!leftClaw) out.x = -out.x
         return out

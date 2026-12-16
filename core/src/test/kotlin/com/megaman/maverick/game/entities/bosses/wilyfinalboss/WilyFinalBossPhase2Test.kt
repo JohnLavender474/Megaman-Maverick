@@ -14,6 +14,7 @@ import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldBeIn
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainAll
+import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.floats.shouldBeLessThanOrEqual
@@ -93,6 +94,16 @@ class WilyFinalBossPhase2Test : DescribeSpec({
             }
         }
 
+        it("deals only the probe's cards at full health: no walk, no collapse, no chained attacks") {
+            for (run in listOf(normal, hard)) {
+                run.cards shouldNotContain "WALK"
+                run.cards shouldNotContain "COLLAPSE"
+                for (change in run.changes) if (change.to == "PREPARE") withClue("PREPARE at ${change.tick}") {
+                    change.from shouldBe "HOVER"
+                }
+            }
+        }
+
         it("never deals the same card twice in a row") {
             for (run in listOf(normal, hard)) {
                 val cards = run.cards
@@ -137,8 +148,8 @@ class WilyFinalBossPhase2Test : DescribeSpec({
             fun restTicks(run: Phase2Run) = run.changes.filter { it.from == "REST" }.map { end ->
                 end.tick - run.changes.last { it.to == "REST" && it.tick < end.tick }.tick
             }
-            val normalTicks = ticksOf(Phase2ConstVals.REST_DURATION)
-            val hardTicks = ticksOf(Phase2ConstVals.REST_DURATION_HARD)
+            val normalTicks = ticksOf(WilyCapsuleHealthStage.PROBE.restDuration(hardMode = false))
+            val hardTicks = ticksOf(WilyCapsuleHealthStage.PROBE.restDuration(hardMode = true))
             hardTicks shouldBeInRange (1 until normalTicks)
             restTicks(normal).isEmpty() shouldBe false
             for (ticks in restTicks(normal)) ticks shouldBeInRange normalTicks - TICK_TOLERANCE..normalTicks + TICK_TOLERANCE

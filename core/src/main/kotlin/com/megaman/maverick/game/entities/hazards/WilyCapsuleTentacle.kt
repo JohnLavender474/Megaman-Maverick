@@ -99,6 +99,9 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     // When true, the scissor tip chomps even though the tentacle stays idle (used during the boss CHARGE).
     var chomping = false
 
+    /** When false, the idle tip keeps still at its pose: no sine drift and no wander (a limp claw). */
+    var driftOn = true
+
     // --- Child tentacle ---
 
     private var tentacle: WavyTentacleOfJoints? = null
@@ -154,9 +157,31 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
     var stuckInFloor = false
         private set
-    var stuckTime = 0f
+
+    /** A held move ([reachAndHold], [plant]) runs or holds; it ends only at [releaseHold]. */
+    var holding = false
         private set
-    var stuckFloorY = 0f
+    private var plantsOnArrival = false
+    private var holdSpeed = 0f
+
+    /** The tip of a held move has reached its target and holds still there. */
+    val holdReached: Boolean
+        get() = holding && tentacle?.getState() == TentacleState.PAUSING
+
+    /** A [plant] has reached the floor: the claw stands there as a foot until [releaseHold]. */
+    var planted = false
+        private set
+
+    /** The claw is in the floor: stuck after a stab, or planted as a foot. */
+    val inFloorContact: Boolean
+        get() = stuckInFloor || planted
+
+    /** The time since the claw reached the floor, stuck or planted. */
+    var floorContactTime = 0f
+        private set
+
+    /** The floor top under the claw, stuck or planted. */
+    var floorContactY = 0f
         private set
 
     // Cycles SIMPLE → MULTI_STEP → LUNGE_PAST_AND_SWIPE → SIMPLE → …
@@ -188,6 +213,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
         on = spawnProps.getOrDefault(ConstKeys.ON, true, Boolean::class)
         chomping = false
+        driftOn = true
 
         time = 0f
         logTimer = 0f
@@ -199,8 +225,12 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
         stabsFloor = false
         stuckInFloor = false
-        stuckTime = 0f
-        stuckFloorY = 0f
+        holding = false
+        plantsOnArrival = false
+        holdSpeed = 0f
+        planted = false
+        floorContactTime = 0f
+        floorContactY = 0f
 
         coilingBack = false
 
@@ -304,7 +334,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         when (currentLungeType) {
             LungeType.SIMPLE -> {
                 if (stabsFloor) {
-                    stuckFloorY = floorY!!
+                    floorContactY = floorY!!
                     lungeTarget.set(target.x, floorY + FLOOR_TIP_HEIGHT * ConstVals.PPM)
                 } else lungeTarget.set(target)
             }
@@ -345,6 +375,53 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             lungeType = LungeType.SIMPLE,
             floorY = floorY
         )
+    }
+
+    /**
+     * Moves the tip to [target] at [speed] (tiles per second) and holds it there until [releaseHold]. A call while a
+     * held move runs or holds moves it on to the new target, so a caller can track a point each frame.
+     */
+    fun reachAndHold(target: Vector2, speed: Float) {
+        if (!startHold(target, speed)) return
+        plantsOnArrival = false
+        planted = false
+    }
+
+    /**
+     * Brings the tip down to [target] at [speed] (tiles per second); there the claw stands as a foot on the floor at
+     * [floorY] ([planted]) until [releaseHold].
+     */
+    fun plant(target: Vector2, floorY: Float, speed: Float) {
+        if (!startHold(target, speed)) return
+        plantsOnArrival = true
+        planted = false
+        floorContactY = floorY
+    }
+
+    private fun startHold(target: Vector2, speed: Float): Boolean {
+        val state = tentacle?.getState() ?: return false
+        if (!holding && state != TentacleState.IDLE) {
+            GameLogger.error(TAG, "startHold(): the claw is busy: state=$state")
+            return false
+        }
+        holding = true
+        holdSpeed = speed
+        lungeTarget.set(target)
+        coilingBack = false
+        stabsFloor = false
+        if (state == TentacleState.IDLE ||
+            (state == TentacleState.PAUSING && !currentTipTarget.epsilonEquals(target, 0.01f))
+        ) tentacle!!.setState(TentacleState.LUNGING)
+        return true
+    }
+
+    /** Ends a held move: a planted foot or a hanging claw returns to its idle point. */
+    fun releaseHold() {
+        if (!holding) return
+        holding = false
+        plantsOnArrival = false
+        planted = false
+        tentacle!!.setState(TentacleState.RETURNING)
     }
 
     /** Pulls a claw stuck in the floor out at once; it returns to its idle point. */
@@ -454,9 +531,11 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
         // Compute idle target = anchor + idleOffset + sine drift + random wander
         currentIdleTarget.set(anchor).add(idleOffset)
-        currentIdleTarget.x += MathUtils.sin(time * TIP_DRIFT_SPEED_X + tipDriftPhaseX) * TIP_DRIFT_RADIUS
-        currentIdleTarget.y += MathUtils.sin(time * TIP_DRIFT_SPEED_Y + tipDriftPhaseY) * TIP_DRIFT_RADIUS
-        currentIdleTarget.add(wanderOffset)
+        if (driftOn) {
+            currentIdleTarget.x += MathUtils.sin(time * TIP_DRIFT_SPEED_X + tipDriftPhaseX) * TIP_DRIFT_RADIUS
+            currentIdleTarget.y += MathUtils.sin(time * TIP_DRIFT_SPEED_Y + tipDriftPhaseY) * TIP_DRIFT_RADIUS
+            currentIdleTarget.add(wanderOffset)
+        }
 
         tentacle!!.setAnchor(anchor)
 
@@ -475,6 +554,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
                 val dist = sqrt((dx * dx + dy * dy).toDouble()).toFloat()
 
                 val speed = when {
+                    holding -> holdSpeed
                     coilingBack -> COIL_BACK_SPEED
                     else -> if (services.gameState.hardMode) LUNGE_SPEED_HARD else LUNGE_SPEED
                 }
@@ -490,7 +570,12 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
                         if (stabsFloor) {
                             stabsFloor = false
                             stuckInFloor = true
-                            stuckTime = 0f
+                            floorContactTime = 0f
+                        }
+                        if (plantsOnArrival) {
+                            plantsOnArrival = false
+                            planted = true
+                            floorContactTime = 0f
                         }
                         tentacle!!.setState(TentacleState.PAUSING)
                     }
@@ -502,9 +587,11 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             }
 
             TentacleState.PAUSING -> {
-                if (stuckInFloor) {
-                    stuckTime += delta
-                    if (stuckTime >= STICK_DURATION) {
+                if (holding) {
+                    if (planted) floorContactTime += delta
+                } else if (stuckInFloor) {
+                    floorContactTime += delta
+                    if (floorContactTime >= STICK_DURATION) {
                         stuckInFloor = false
                         pinned = false
                         tentacle!!.setState(TentacleState.RETURNING)
