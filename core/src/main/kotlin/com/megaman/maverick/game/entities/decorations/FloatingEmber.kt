@@ -13,6 +13,7 @@ import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.extensions.objectSetOf
+import com.maverick.game.engine.common.extensions.stepped
 import com.maverick.game.engine.common.extensions.swapped
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
@@ -42,7 +43,6 @@ import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getRotatedBounds
-import kotlin.math.max
 import kotlin.random.Random
 
 class FloatingEmber(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, IAnimatedEntity,
@@ -56,6 +56,7 @@ class FloatingEmber(services: MegaServices) : MegaGameEntity(services), ISprites
         private const val MAX_SPAWNED_ALLOWED = 8
 
         private const val FADE_DUR = 0.25f
+        private const val DEFAULT_FADE_STEPS = 5
 
         private const val MIN_FREQUENCY = 0.05f
         private const val MAX_FREQUENCY = 0.15f
@@ -67,7 +68,7 @@ class FloatingEmber(services: MegaServices) : MegaGameEntity(services), ISprites
         private const val MAX_RISE_SPEED = 6f
 
         private const val DEFAULT_FRAME_COUNT = 6
-        private const val DEFAULT_FRAME_DURATION = 0.08f
+        private const val DEFAULT_FRAME_DURATION = 0.07f
         private val DEFAULT_VARIANTS = arrayOf("curl", "tumble", "fork", "glint")
 
         private val SKINS = objectSetOf(SpriteSkin.DEFAULT, SpriteSkin.LAB)
@@ -187,7 +188,9 @@ class FloatingEmber(services: MegaServices) : MegaGameEntity(services), ISprites
         )
         .preProcess { _, sprite ->
             sprite.setCenter(position)
-            sprite.setAlpha(if (fading) max(0f, 1f - fadeTimer.getRatio()) else 1f)
+            val fadeRatio = if (fading) fadeTimer.getRatio() else 0f
+            val fade = if (skin == SpriteSkin.DEFAULT) fadeRatio.stepped(DEFAULT_FADE_STEPS) else fadeRatio
+            sprite.setAlpha(1f - fade)
         }
         .build()
 
