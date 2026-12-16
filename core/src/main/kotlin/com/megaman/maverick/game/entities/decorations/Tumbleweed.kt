@@ -31,9 +31,11 @@ import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.special.SandstormZone
 import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
 import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.weather.DebrisPieces
 import com.megaman.maverick.game.weather.StormDebrisDef
 import com.megaman.maverick.game.weather.StormRoomMap
 import com.megaman.maverick.game.weather.drawDebrisPiece
+import com.megaman.maverick.game.weather.fly
 import com.megaman.maverick.game.weather.isPastDownwindEdge
 import com.megaman.maverick.game.world.push.PushHazard
 import com.megaman.maverick.game.world.push.PushHazardPhase
@@ -44,8 +46,9 @@ import kotlin.math.min
 /**
  * A tumbleweed of a sandstorm: decor with no body. While a storm push hazard is active over the center of the camera
  * view, it rolls with that storm's wind; while none is, it slows to rest on the ground ([SETTLE_DURATION]) and stays
- * there. It puffs into dust at a block face. It reads the floors and the faces from the [StormRoomMap] of its spawn;
- * it does not read the shelters.
+ * there. At a block face it breaks apart: [BREAK_PIECES] pieces cut from its frame bounce back against the wind, spin,
+ * fall through the terrain and fade, in front of a large slow dust puff; it is removed after [BREAK_DURATION]. It reads
+ * the floors and the faces from the [StormRoomMap] of its spawn; it does not read the shelters.
  */
 class Tumbleweed(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, ICullableEntity, IEventListener {
 
@@ -64,9 +67,20 @@ class Tumbleweed(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
             stepUp = 16f
         )
         const val SETTLE_DURATION = 0.6f
-        const val PUFF_SIZE = 32f
-        const val PUFF_FRAME_TIME = 0.06f
         const val PUFF_FRAMES = 4
+        const val BREAK_PUFF_SIZE = 48f
+        const val BREAK_PUFF_FRAME_TIME = 0.18f
+        const val BREAK_PIECES = 6
+        const val PIECE_SIZE = 24f
+        const val PIECE_MIN_SPEED_X = 90f
+        const val PIECE_MAX_SPEED_X = 220f
+        const val PIECE_MIN_SPEED_Y = 140f
+        const val PIECE_MAX_SPEED_Y = 300f
+        const val PIECE_GRAVITY = 900f
+        const val PIECE_MIN_SPIN = 360f
+        const val PIECE_MAX_SPIN = 900f
+        const val PIECE_FADE_DURATION = 0.6f
+        const val BREAK_DURATION = PUFF_FRAMES * BREAK_PUFF_FRAME_TIME
         const val OFF_VIEW_CULL = 4f * ConstVals.PPM
         private const val WEED_FRAMES = 2
         private const val QUARTER_TURN = 90f
@@ -74,6 +88,7 @@ class Tumbleweed(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
         private const val PUFF_REGION = "Debris/DustPuff"
         private val weedFrames = Array<TextureRegion>()
         private val puffFrames = Array<TextureRegion>()
+        private val pieceFrames = Array<TextureRegion>()
     }
 
     private inner class TumbleweedSprite : GameSprite(SandstormZone.DEBRIS_PRIORITY.copy()) {
@@ -81,16 +96,10 @@ class Tumbleweed(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
         override fun draw(drawer: Batch) {
             if (hidden) return
             val flip = if (wind == Facing.RIGHT) -1f else 1f
-            if (puffing) {
-                val frame = puffFrames[min((puffTime / PUFF_FRAME_TIME).toInt(), PUFF_FRAMES - 1)]
-                drawDebrisPiece(
-                    batch = drawer,
-                    region = frame,
-                    centerX = centerX,
-                    centerY = bottomY + PUFF_SIZE / 2f,
-                    size = PUFF_SIZE,
-                    scaleX = flip,
-                    rotation = 0f
+            if (breaking) {
+                drawBreak(
+                    drawer = drawer,
+                    flip = flip
                 )
                 return
             }
@@ -105,6 +114,40 @@ class Tumbleweed(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
                 rotation = flip * QUARTER_TURN * (pose / 2)
             )
         }
+
+        private fun drawBreak(drawer: Batch, flip: Float) {
+            val packedColor = drawer.packedColor
+            val color = drawer.color
+            val red = color.r
+            val green = color.g
+            val blue = color.b
+            val alpha = color.a
+            drawer.setColor(red, green, blue, alpha * max(0f, 1f - breakTime / BREAK_DURATION))
+            drawDebrisPiece(
+                batch = drawer,
+                region = puffFrames[min((breakTime / BREAK_PUFF_FRAME_TIME).toInt(), PUFF_FRAMES - 1)],
+                centerX = centerX,
+                centerY = bottomY + BREAK_PUFF_SIZE / 2f,
+                size = BREAK_PUFF_SIZE,
+                scaleX = flip,
+                rotation = 0f
+            )
+            if (breakTime < PIECE_FADE_DURATION) {
+                drawer.setColor(red, green, blue, alpha * (1f - breakTime / PIECE_FADE_DURATION))
+                for (i in 0 until pieces.count) {
+                    drawDebrisPiece(
+                        batch = drawer,
+                        region = pieceFrames[pieces.variant[i].toInt()],
+                        centerX = pieces.x[i],
+                        centerY = pieces.y[i],
+                        size = PIECE_SIZE,
+                        scaleX = flip,
+                        rotation = pieceSpin[i] * breakTime
+                    )
+                }
+            }
+            drawer.packedColor = packedColor
+        }
     }
 
     override val eventKeyMask: ObjectSet<Any> = objectSetOf(EventType.PUSH_HAZARD_PHASE)
@@ -118,8 +161,10 @@ class Tumbleweed(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
     private var rollTime = 0f
     private var settleTime = 0f
     private var resting = false
-    private var puffing = false
-    private var puffTime = 0f
+    private var breaking = false
+    private var breakTime = 0f
+    private val pieces = DebrisPieces(BREAK_PIECES)
+    private val pieceSpin = FloatArray(BREAK_PIECES)
     private lateinit var map: StormRoomMap
     private val view = GameRectangle()
     private val viewCenter = Vector2()
@@ -131,6 +176,7 @@ class Tumbleweed(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
             val atlas = TextureAsset.SANDSTORM.source
             services.assets.getTextureRegion(atlas, WEED_REGION).splitAndFlatten(1, WEED_FRAMES, weedFrames)
             services.assets.getTextureRegion(atlas, PUFF_REGION).splitAndFlatten(1, PUFF_FRAMES, puffFrames)
+            for (i in 0 until WEED_FRAMES) weedFrames[i].splitAndFlatten(2, 2, pieceFrames)
         }
         super.init()
         addComponent(UpdatablesComponent({ delta -> update(delta) }))
@@ -154,7 +200,8 @@ class Tumbleweed(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
         rollTime = 0f
         settleTime = 0f
         resting = false
-        puffing = false
+        breaking = false
+        pieces.clear()
         cullOnLevelReset.reset()
         services.events.addListener(this)
     }
@@ -186,9 +233,16 @@ class Tumbleweed(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
 
     private fun update(delta: Float) {
         services.gameCamera.toGameRectangle(view)
-        if (puffing) {
-            puffTime += delta
-            if (puffTime >= PUFF_FRAMES * PUFF_FRAME_TIME) destroy()
+        if (breaking) {
+            breakTime += delta
+            for (i in 0 until pieces.count) {
+                pieces.velocityY[i] -= PIECE_GRAVITY * delta
+                pieces.fly(
+                    i = i,
+                    delta = delta
+                )
+            }
+            if (breakTime >= BREAK_DURATION) destroy()
             return
         }
         if (isStormActiveOnScreen()) {
@@ -199,7 +253,7 @@ class Tumbleweed(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
             }
         } else settleTime += delta
         if (!resting) roll(delta)
-        if (!puffing && isOutOfView()) destroy()
+        if (!breaking && isOutOfView()) destroy()
     }
 
     private fun roll(delta: Float) {
@@ -207,8 +261,7 @@ class Tumbleweed(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
         rollTime += delta * scale
         val nextX = centerX + wind.value * speed * scale * delta
         if (scale > 0f && map.isBlockAtWorld(nextX + wind.value * DEF.reach, bottomY + DEF.stepUp)) {
-            puffing = true
-            puffTime = 0f
+            startBreak()
             return
         }
         centerX = nextX
@@ -219,6 +272,26 @@ class Tumbleweed(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
         bottomY = ground
         velocityY = DEF.hopSpeed * scale
         resting = scale == 0f
+    }
+
+    private fun startBreak() {
+        breaking = true
+        breakTime = 0f
+        pieces.clear()
+        val flip = if (wind == Facing.RIGHT) -1f else 1f
+        for (i in 0 until BREAK_PIECES) {
+            val column = i % 2
+            val row = (i / 2) % 2
+            pieces.add(
+                x = centerX + flip * (column - 0.5f) * PIECE_SIZE,
+                y = bottomY + DEF.size / 2f + (0.5f - row) * PIECE_SIZE,
+                velocityX = -wind.value * services.random.nextFloat(PIECE_MIN_SPEED_X, PIECE_MAX_SPEED_X),
+                velocityY = services.random.nextFloat(PIECE_MIN_SPEED_Y, PIECE_MAX_SPEED_Y),
+                variant = i.toByte()
+            )
+            val spinDirection = if (services.random.nextBoolean()) 1f else -1f
+            pieceSpin[i] = spinDirection * services.random.nextFloat(PIECE_MIN_SPIN, PIECE_MAX_SPIN)
+        }
     }
 
     private fun isOutOfView(): Boolean {

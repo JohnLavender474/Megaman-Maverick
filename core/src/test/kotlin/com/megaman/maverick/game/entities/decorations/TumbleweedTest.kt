@@ -32,6 +32,7 @@ import com.megaman.maverick.game.world.push.PushHazardPhase
 import com.megaman.maverick.game.world.push.PushKind
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
+import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.mockk.every
@@ -111,14 +112,21 @@ class TumbleweedTest : DescribeSpec({
 
     fun step(seconds: Float) = repeat(Math.round(seconds / STEP)) { engine.update(STEP) }
 
-    fun Tumbleweed.drawn(): TumbleweedDraw {
+    fun Tumbleweed.draws(): Array<TumbleweedDraw> {
         val batch = mockk<Batch>(relaxed = true)
-        var draw: TumbleweedDraw? = null
+        val draws = Array<TumbleweedDraw>()
         every {
             batch.draw(any<TextureRegion>(), any(), any(), any(), any(), any(), any(), any(), any(), any())
-        } answers { draw = TumbleweedDraw(secondArg(), thirdArg(), arg(5)) }
+        } answers { draws.add(TumbleweedDraw(secondArg(), thirdArg(), arg(5))) }
         getComponent(SpritesComponent::class)!!.sprites.values().first().draw(batch)
-        return draw!!
+        return draws
+    }
+
+    fun Tumbleweed.drawn() = draws().first()
+
+    fun Tumbleweed.rollIntoWall() {
+        var steps = 0
+        while (draws().size == 1 && steps++ < 120) engine.update(STEP)
     }
 
     it("rolls with the wind while a storm is active") {
@@ -146,14 +154,35 @@ class TumbleweedTest : DescribeSpec({
         weed.drawn().left shouldBeLessThan rest.left - PPM
     }
 
-    it("puffs at a block face and is removed after the puff") {
+    it("breaks apart at a block face into a puff and its pieces, and is not removed at once") {
         val weed = tumbleweed(roomMap(tileRect(8f, 1f, 1f, 2f)), x = 14f)
-        var steps = 0
-        while (weed.drawn().width != Tumbleweed.PUFF_SIZE && steps++ < 120) engine.update(STEP)
-        weed.drawn().width shouldBe Tumbleweed.PUFF_SIZE
+        weed.rollIntoWall()
+        val draws = weed.draws()
+        draws.size shouldBe 1 + Tumbleweed.BREAK_PIECES
+        draws.first().width shouldBe Tumbleweed.BREAK_PUFF_SIZE
+        for (i in 1 until draws.size) draws[i].width shouldBe Tumbleweed.PIECE_SIZE
+        weed.existenceState.liveAfterUpdate shouldBe true
+    }
+
+    it("throws its pieces back from the block face, against the wind") {
+        val weed = tumbleweed(roomMap(tileRect(8f, 1f, 1f, 2f)), x = 14f)
+        weed.rollIntoWall()
+        val start = weed.draws()
+        step(0.2f)
+        val later = weed.draws()
+        later.size shouldBe start.size
+        for (i in 1 until start.size) {
+            later[i].left shouldBeGreaterThan start[i].left + Tumbleweed.PIECE_MIN_SPEED_X * 0.2f - 4f
+        }
+    }
+
+    it("is removed after the break duration, not before") {
+        val weed = tumbleweed(roomMap(tileRect(8f, 1f, 1f, 2f)), x = 14f)
+        weed.rollIntoWall()
+        step(Tumbleweed.BREAK_DURATION - 0.05f)
         weed.existenceState.liveNow shouldBe true
 
-        step(Tumbleweed.PUFF_FRAMES * Tumbleweed.PUFF_FRAME_TIME + 0.05f)
+        step(0.1f)
         weed.existenceState.liveNow shouldBe false
     }
 
