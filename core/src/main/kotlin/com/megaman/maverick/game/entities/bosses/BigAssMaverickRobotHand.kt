@@ -140,7 +140,7 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
         private const val CLAP_BUMP_SPARK_INSET = 2f
         private var clapLockRegion: TextureRegion? = null
         const val SECOND_WAVE_DELAY = 0.5f
-        const val IMPACT_DUR = 0.3f
+        const val IMPACT_DUR = 0.5f
         const val DEFEAT_BOUNCE = 6f
         const val CHAIN_POP_GAP = 0.15f
 
@@ -170,7 +170,7 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
             HandState.HANG -> attackTuning.lockDur
             HandState.REST -> attackTuning.restDur
             HandState.CLAP_BUMP -> CLAP_BUMP_PAUSE + CLAP_BUMPS * attackTuning.clapBumpDur
-            HandState.CLAP_LOCK -> attackTuning.lockDur
+            HandState.CLAP_LOCK -> attackTuning.clapLockDur
             HandState.CLAP_IMPACT -> IMPACT_DUR
             else -> 0f
         }
