@@ -261,6 +261,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     private var runSpeed = RUN_SPEED
     private var leftGround = false
     private var blockedAhead = false
+    private var frameDelta = 0f
     private var crouchedForStepJump = false
     private val jumpCheckTimer = Timer(JUMP_CHECK_DELAY)
     private lateinit var groundProbe: GroundProbe
@@ -631,8 +632,12 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 stateTimer.resetDuration(CRY_DURATION)
             }
             MetState.DESPERATE_RUN -> {
-                blockedAhead = false
                 facePlayer()
+                val ahead = groundAhead(
+                    speed = runSpeed * DESPERATE_SPEED_SCALAR,
+                    delta = frameDelta
+                )
+                blockedAhead = ahead != GroundAhead.FLOOR && ahead != GroundAhead.SAFE_DROP
                 stateTimer.resetDuration(DESPERATE_RUN_DURATION)
             }
             MetState.DESPERATE_PAUSE -> {
@@ -666,6 +671,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     override fun defineUpdatablesComponent(updatablesComponent: UpdatablesComponent) {
         super.defineUpdatablesComponent(updatablesComponent)
         updatablesComponent.add { delta ->
+            frameDelta = delta
             freezeHandler.update(delta)
             if (stunShot?.existenceState?.liveNow == false) stunShot = null
 
@@ -885,7 +891,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         stateTimer.update(delta)
         val onGround = body.isSensing(BodySense.FEET_ON_GROUND)
         if (!onGround) leftGround = true
-        if (!(leftGround && onGround) && !stateTimer.isFinished()) return
+        if (!(leftGround && onGround && !rising()) && !stateTimer.isFinished()) return
 
         stopRunning()
         requestState(
@@ -897,6 +903,14 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             }
         )
     }
+
+    /** The feet fixture can touch a wall face that the Met slides up during a jump, before the jump lands. */
+    private fun rising() =
+        GravityFrame.velocityToLocal(
+            direction = direction,
+            world = body.physics.velocity,
+            out = GameObjectPools.fetch(Vector2::class)
+        ).y > 0f
 
     private fun updateStunned(delta: Float) {
         stopRunning()
@@ -991,10 +1005,20 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         if (stateTimer.isFinished()) requestState(MetState.DESPERATE_RUN)
     }
 
-    private fun runOrJumpAhead(speed: Float, delta: Float, target: GameRectangle, mayPlanJumps: Boolean = true): Boolean {
+    private fun groundAhead(speed: Float, delta: Float): GroundAhead {
         val step = maxOf(delta, services.settings.performance.fixedStep)
-        val ahead = groundProbe.checkAhead(
-            facing, direction, lead = speed * step * ConstVals.PPM, maxDrop = MAX_SAFE_DROP * ConstVals.PPM
+        return groundProbe.checkAhead(
+            facing = facing,
+            direction = direction,
+            lead = speed * step * ConstVals.PPM,
+            maxDrop = MAX_SAFE_DROP * ConstVals.PPM
+        )
+    }
+
+    private fun runOrJumpAhead(speed: Float, delta: Float, target: GameRectangle, mayPlanJumps: Boolean = true): Boolean {
+        val ahead = groundAhead(
+            speed = speed,
+            delta = delta
         )
         when (ahead) {
             GroundAhead.FLOOR, GroundAhead.SAFE_DROP -> {
