@@ -149,6 +149,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         private const val RUN_SPEED = 8f
 
         private const val STORM_PUSH_SCALE = 5f / STORM_PUSH_SPEED
+        private val BLOW_AWAY_KIND = PushKind.STORM
         private const val SHELTER_HOLD_AFTER_GUST = 1f
 
         private const val BLOWN_RISE_SPEED = 8f
@@ -320,7 +321,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     private val metCenter = Vector2()
 
     private lateinit var pushComponent: PushComponent
-    private var risingInStormFlight = false
+    private var liftedByPush = false
 
     private val shielded: Boolean
         get() = state == MetState.SHIELDING || state == MetState.HELMET_LAND ||
@@ -350,7 +351,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             fixedStep = { services.settings.performance.fixedStep }
         )
         stateMachine = buildStateMachine()
-        pushComponent = PushComponent(body, objectMapOf(PushKind.STORM pairTo STORM_PUSH_SCALE))
+        pushComponent = PushComponent(body, objectMapOf(BLOW_AWAY_KIND pairTo STORM_PUSH_SCALE))
         addComponent(pushComponent)
     }
 
@@ -401,7 +402,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         helmet = null
         stunShot = null
         leftGround = false
-        risingInStormFlight = false
+        liftedByPush = false
         requestedState = null
         judgedShots.clear()
         jumpCheckTimer.resetDuration(JUMP_CHECK_DELAY)
@@ -554,7 +555,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             .onChangeState { current, _ -> enterState(current) }
         TRANSITIONS.forEach { entry ->
             entry.value.forEach { to -> builder.transition(entry.key, to) { requestedState == to } }
-            if (canStartStormFlight(entry.key)) {
+            if (canBeBlownAway(entry.key)) {
                 builder.transition(
                     fromState = entry.key,
                     toState = MetState.BLOWN_AWAY,
@@ -565,7 +566,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         return builder.build()
     }
 
-    private fun canStartStormFlight(state: MetState) =
+    private fun canBeBlownAway(state: MetState) =
         state != MetState.STUNNED && state != MetState.BLOWN_AWAY
 
     private fun requestState(next: MetState) {
@@ -643,7 +644,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 if (runningToLee) faceTarget(shelterTarget) else stopRunning()
             }
             MetState.BLOWN_AWAY -> {
-                risingInStormFlight = true
+                liftedByPush = true
                 fetching = false
                 helmet?.stopHomingToOwner()
                 if (wearingHelmet) {
@@ -680,7 +681,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 return@add
             }
 
-            if (startBlownAwayIfFullStormPush()) return@add
+            if (blowAwayIfFullPush()) return@add
             if (hardMode) dodgeIncomingShots()
             if (stormShelterField != null) updateStormShelter(delta)
 
@@ -703,12 +704,12 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         }
     }
 
-    private fun startBlownAwayIfFullStormPush(): Boolean {
-        if (type.isNotEmpty() || direction != Direction.UP || !canStartStormFlight(state) ||
-            !pushComponent.isFullPush(PushKind.STORM)
+    private fun blowAwayIfFullPush(): Boolean {
+        if (type.isNotEmpty() || direction != Direction.UP || !canBeBlownAway(state) ||
+            !pushComponent.isFullPush(BLOW_AWAY_KIND)
         ) return false
 
-        facing = if (pushComponent.pushVelocityX(PushKind.STORM) > 0f) Facing.RIGHT else Facing.LEFT
+        facing = if (pushComponent.pushVelocityX(BLOW_AWAY_KIND) > 0f) Facing.RIGHT else Facing.LEFT
         requestState(MetState.BLOWN_AWAY)
         return true
     }
@@ -731,21 +732,21 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             return
         }
 
-        if (!pushComponent.isPushedBy(PushKind.STORM)) risingInStormFlight = false
+        if (!pushComponent.isPushedBy(BLOW_AWAY_KIND)) liftedByPush = false
         if (!stateTimer.isFinished()) {
             if (!frozen) stateTimer.update(delta)
             if (stateTimer.isFinished()) liftOff()
             return
         }
 
-        if (!risingInStormFlight && landedFromStormFlight()) {
+        if (!liftedByPush && landedFromBlownAway()) {
             body.physics.velocity.setZero()
             requestState(stateWithoutHelmet())
         }
     }
 
     /** A wall face can touch the feet fixture before collision resolution pushes the Met out sideways. */
-    private fun landedFromStormFlight(): Boolean {
+    private fun landedFromBlownAway(): Boolean {
         if (body.physics.velocity.y > 0f || !body.isSensing(BodySense.FEET_ON_GROUND)) return false
         val footY = body.getY()
         val centerX = body.getX() + body.getWidth() / 2f
@@ -1146,7 +1147,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             ).scl(ConstVals.PPM.toFloat())
 
             val waitingForLiftOff = blownAway && !stateTimer.isFinished()
-            val poweredRise = blownAway && risingInStormFlight && !frozen
+            val poweredRise = blownAway && liftedByPush && !frozen
             val gravity = when {
                 waitingForLiftOff || poweredRise -> 0f
                 blownAway -> BLOWN_GRAVITY
@@ -1166,7 +1167,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 else maxOf(body.physics.velocity.y, -BLOWN_MAX_FALL_SPEED * ConstVals.PPM)
             }
 
-            pushComponent.setScale(PushKind.STORM, if (waitingForLiftOff) 0f else STORM_PUSH_SCALE)
+            pushComponent.setScale(BLOW_AWAY_KIND, if (waitingForLiftOff) 0f else STORM_PUSH_SCALE)
             body.fixtures.get(FixtureType.SHIELD).first().setActive(shielded)
             body.fixtures.get(FixtureType.DAMAGEABLE).first().setActive(!shielded)
         }
