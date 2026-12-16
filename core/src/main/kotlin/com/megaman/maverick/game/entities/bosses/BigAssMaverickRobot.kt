@@ -185,8 +185,6 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
         private const val GUARD = "$TAG/Defeat/guard"
         private const val CHEEK = "$TAG/Defeat/cheek"
         private const val JAW = "$TAG/Defeat/jaw"
-        private const val HEAD_BLAST = "$TAG/Defeat/blast_head"
-        private const val HAND_BLAST = "$TAG/Defeat/blast_hand"
         private const val DEFEAT_BLAST_SHAKE_DUR = 0.5f
         private const val DEFEAT_BLAST_SHAKE_X = 0.001f
         private val DEFEAT_SHARD_REGIONS = arrayOf(
@@ -665,7 +663,7 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
             val center = hand.body.getPositionPoint(Position.TOP_CENTER).sub(0f, HAND_SHARD_CENTER_BELOW_BODY_TOP)
             val shards = if (hand.side == HandSide.LEFT) LEFT_HAND_SHARDS else RIGHT_HAND_SHARDS
             spawnDefeatBlast(
-                key = HAND_BLAST,
+                key = DefeatBlast.HAND,
                 center = center
             )
             spawnDefeatShards(
@@ -676,7 +674,7 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
         val headCenter = body.getPositionPoint(Position.TOP_CENTER)
             .sub(0f, (HEAD_SPRITE_SIZE / 2f + DEFEAT_SINK) * ConstVals.PPM)
         spawnDefeatBlast(
-            key = HEAD_BLAST,
+            key = DefeatBlast.HEAD,
             center = headCenter
         )
         spawnDefeatShards(

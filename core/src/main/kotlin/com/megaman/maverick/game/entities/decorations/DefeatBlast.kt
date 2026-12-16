@@ -1,6 +1,5 @@
 package com.megaman.maverick.game.entities.decorations
 
-import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.animations.Animation
@@ -26,7 +25,9 @@ class DefeatBlast(services: MegaServices) : MegaGameEntity(services), ISpritesEn
         const val TAG = "DefeatBlast"
         private const val FRAME_DUR = 0.06f
         private const val ART_PIXEL = 2f
-        private val regions = ObjectMap<String, TextureRegion>()
+
+        const val HEAD = "BigAssMaverickRobot/Defeat/blast_head"
+        const val HAND = "BigAssMaverickRobot/Defeat/blast_hand"
     }
 
     internal lateinit var key: String
@@ -34,11 +35,14 @@ class DefeatBlast(services: MegaServices) : MegaGameEntity(services), ISpritesEn
 
     private val center = Vector2()
     private val lifeTimer = Timer()
+    private val animations = ObjectMap<String, Animation>()
     private lateinit var animation: Animation
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         super.init()
+        putAnimation(HEAD)
+        putAnimation(HAND)
         addComponent(UpdatablesComponent({ delta ->
             lifeTimer.update(delta)
             if (lifeTimer.isFinished()) destroy()
@@ -53,24 +57,26 @@ class DefeatBlast(services: MegaServices) : MegaGameEntity(services), ISpritesEn
         key = spawnProps.get(ConstKeys.KEY, String::class)!!
         center.set(spawnProps.get(ConstKeys.POSITION, Vector2::class)!!)
 
-        var region = regions[key]
-        if (region == null) {
-            region = services.assets.getTextureRegion(
-                atlas = TextureAsset.INTRO_BOSS_DEFEAT.source,
-                region = key
-            )
-            regions.put(key, region)
-        }
+        animation = animations[key]!!
+        animation.reset()
+        lifeTimer.resetDuration(animation.getDuration())
+    }
 
-        val frames = region!!.regionWidth / region.regionHeight
-        animation = Animation(
-            region = region,
-            rows = 1,
-            columns = frames,
-            frameDuration = FRAME_DUR,
-            loop = false
+    private fun putAnimation(name: String) {
+        val region = services.assets.getTextureRegion(
+            atlas = TextureAsset.INTRO_BOSS_DEFEAT.source,
+            region = name
         )
-        lifeTimer.resetDuration(frames * FRAME_DUR)
+        animations.put(
+            name,
+            Animation(
+                region = region,
+                rows = 1,
+                columns = region.regionWidth / region.regionHeight,
+                frameDuration = FRAME_DUR,
+                loop = false
+            )
+        )
     }
 
     private fun defineSpritesComponent() = SpritesComponentBuilder()
