@@ -279,6 +279,7 @@ class SpikeBot(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
 
             val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY
             body.physics.gravity.y = gravity * ConstVals.PPM * movementScalar
+            body.holdSpeedIntoGround()
 
             if (body.isSensing(BodySense.HEAD_TOUCHING_BLOCK) && body.physics.velocity.y > 0)
                 body.physics.velocity.y = 0f

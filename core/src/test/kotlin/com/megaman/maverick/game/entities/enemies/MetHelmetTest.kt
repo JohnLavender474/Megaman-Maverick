@@ -4,6 +4,7 @@ import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.entities.body
 import com.megaman.maverick.game.entities.hazards.MetHelmet
+import com.megaman.maverick.game.entities.megaman.components.MEGAMAN_BODY_HEIGHT
 import com.megaman.maverick.game.world.body.FixtureType
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -162,6 +163,20 @@ class MetHelmetTest : DescribeSpec({
             helmet.hits shouldBe 1
             shot.body.physics.velocity.x shouldBeGreaterThan 0f
             shot.body.getX() shouldBeGreaterThan helmet.body.getMaxX()
+        }
+
+        it("deflect the shot of a player who stands on its floor once it lands and rests") {
+            val met = rig.met(0f, 1f, Met.RUNNING_ALLOWED to false)
+            val helmet = launch(met, full = true)
+            rig.ticksUntil(2f) { helmet.status == MetHelmet.HelmetStatus.RESTING } shouldBe true
+            rig.ticks(0.05f)
+            val shot = rig.bullet(
+                x = helmet.tiles().x + 1.2f,
+                y = 1f + MEGAMAN_BODY_HEIGHT / 2f,
+                direction = -1f
+            )
+            rig.ticksUntil(0.5f) { shot.body.physics.velocity.x > 0f } shouldBe true
+            met.getCurrentHealth() shouldBe met.getMaxHealth()
         }
     }
 

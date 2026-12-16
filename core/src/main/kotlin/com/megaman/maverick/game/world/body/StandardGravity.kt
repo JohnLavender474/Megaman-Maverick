@@ -6,10 +6,14 @@ import com.megaman.maverick.game.entities.utils.GravityFrame
 
 /**
  * Writes `physics.gravity`: [ground] while the body senses `FEET_ON_GROUND`, else [air], in tiles per second squared,
- * pointing away from `body.direction`. Holds no state per body, so an entity class shares one instance. Put it in
- * `preProcess` under `ConstKeys.GRAVITY`, before each lambda that reads or overwrites the gravity.
+ * pointing away from `body.direction`, then calls [holdSpeedIntoGround] when [holdsSpeedIntoGround]. Holds no state
+ * per body, so an entity class shares one instance. Put it in `preProcess` under `ConstKeys.GRAVITY`, before each lambda that reads or overwrites the gravity.
  */
-class StandardGravity(private val ground: Float, private val air: Float) : (Body) -> Unit {
+class StandardGravity(
+    private val ground: Float,
+    private val air: Float,
+    private val holdsSpeedIntoGround: Boolean = false
+) : (Body) -> Unit {
 
     override fun invoke(body: Body) {
         val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) ground else air
@@ -19,5 +23,6 @@ class StandardGravity(private val ground: Float, private val air: Float) : (Body
             localY = -gravity * ConstVals.PPM,
             out = body.physics.gravity
         )
+        if (holdsSpeedIntoGround) body.holdSpeedIntoGround()
     }
 }
