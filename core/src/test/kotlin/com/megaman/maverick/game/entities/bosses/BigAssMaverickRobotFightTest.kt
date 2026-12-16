@@ -324,6 +324,7 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
             val left = hand(HandSide.LEFT)
             val right = hand(HandSide.RIGHT)
             val firstY = rig.playerBody.getCenter(Vector2()).y
+            val bumpsBefore = hands().map { soundsOf(it, SoundAsset.SMB3_BUMP_SOUND) }
             rig.runEvents()
             val shakes = rig.eventsOf(EventType.SHAKE_CAM)
             val spawnedBefore = rig.spawned.size
@@ -382,7 +383,7 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
                 flashes.size shouldBe 0
             }
             withClue("a lock sound of each fist per clap") {
-                hands().forEach { soundsOf(it, SoundAsset.SMB3_BUMP_SOUND) shouldBe 3 }
+                hands().map { soundsOf(it, SoundAsset.SMB3_BUMP_SOUND) } shouldBe bumpsBefore.map { it + 3 }
             }
             rig.runEvents()
             withClue("a camera shake at each impact") { rig.eventsOf(EventType.SHAKE_CAM) shouldBe shakes + 3 }
