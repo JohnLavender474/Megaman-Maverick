@@ -10,9 +10,12 @@ import com.megaman.maverick.game.utils.VelocityAlteration
 import com.megaman.maverick.game.utils.VelocityAlterationType
 import com.megaman.maverick.game.utils.VelocityAlterator
 import com.megaman.maverick.game.world.body.*
+import com.megaman.maverick.game.world.push.FULL_PUSH_MIN_RATIO
 import com.megaman.maverick.game.world.push.PushComponent
 import com.megaman.maverick.game.world.push.PushKind
+import com.megaman.maverick.game.world.push.fullPushSpeedX
 import com.megaman.maverick.game.world.push.pushKind
+import kotlin.math.abs
 
 class ForceRule(private val receiverNeedsPushComponent: Boolean) : IContactRule {
 
@@ -59,7 +62,7 @@ class ForceRule(private val receiverNeedsPushComponent: Boolean) : IContactRule 
             receiverNeedsPushComponent -> pushComponent.scale(kind, default = 0f)
             else -> pushComponent.scale(kind)
         }
-        if (scale == 0f) return
+        if (scale == 0f && pushComponent?.lists(kind) != true) return
 
         val body = receiverFixture.getBody()
         if (state == ProcessState.END || entity.isBehaviorActive(BehaviorType.CLIMBING)) {
@@ -74,13 +77,22 @@ class ForceRule(private val receiverNeedsPushComponent: Boolean) : IContactRule 
             "A FORCE fixture of push kind $kind gave $alteration. A push of a kind is a position translate: " +
                 "return TRANSLATE on both axes (a zero translate for no push)."
         )
+        if (pushComponent != null && alteration.forceX != 0f) {
+            val sourceVelocityX = alteration.forceX / delta
+            val fullPushSpeedX = forceFixture.fullPushSpeedX
+            pushComponent.record(
+                kind = kind,
+                sourceVelocityX = sourceVelocityX,
+                full = fullPushSpeedX > 0f && abs(sourceVelocityX) >= fullPushSpeedX * FULL_PUSH_MIN_RATIO
+            )
+        }
+        if (scale == 0f) return
         alteration.forceX *= scale
         alteration.forceY *= scale
         apply(state, receiverFixture, alteration)
 
         val pushed = alteration.forceX != 0f || alteration.forceY != 0f
         body.setBodySense(BodySense.FORCE_APPLIED, pushed)
-        if (pushed) pushComponent?.record(kind, alteration.forceX / delta)
         forceFixture.receiver(Receivers.RUNNABLE)?.invoke()
     }
 

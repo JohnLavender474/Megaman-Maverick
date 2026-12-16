@@ -372,6 +372,62 @@ class SandstormZoneTest : DescribeSpec({
                 (-5.5f * PPM plusOrMinus 0.01f * PPM)
         }
 
+        it("marks the push of a full gust as full at any receiver scale, and a body at scale 0 as pushed, not moved") {
+            zone(offset = GUST_START + 0.3f)
+            val halfScale = drifter(10f, stormScale = 0.5f)
+            val zeroScale = drifter(15f, stormScale = 0f)
+
+            step(0.1f)
+
+            val halfPush = halfScale.getComponent(PushComponent::class)!!
+            val zeroPush = zeroScale.getComponent(PushComponent::class)!!
+            halfPush.isFullPush(PushKind.STORM) shouldBe true
+            halfPush.pushVelocityX(PushKind.STORM) shouldBe (-2.75f * PPM plusOrMinus 0.01f * PPM)
+            zeroPush.isFullPush(PushKind.STORM) shouldBe true
+            zeroPush.isPushedBy(PushKind.STORM) shouldBe true
+            zeroPush.pushVelocityX(PushKind.STORM) shouldBe 0f
+            zeroScale.tileX() shouldBe (15f plusOrMinus 0.0001f)
+        }
+
+        it("does not mark the telegraph or the ramp as a full push, and marks no push in calm") {
+            val zone = zone(offset = CALM)
+            val drifter = drifter(19f)
+            val push = drifter.getComponent(PushComponent::class)!!
+
+            step(0.5f)
+            withClue("telegraph") {
+                push.isPushedBy(PushKind.STORM) shouldBe true
+                push.isFullPush(PushKind.STORM) shouldBe false
+            }
+
+            step(TELEGRAPH - 0.5f + 0.1f)
+            withClue("ramp, 0.1 s into the gust") {
+                zone.phase shouldBe StormPhase.GUST
+                push.isFullPush(PushKind.STORM) shouldBe false
+            }
+
+            step(0.4f)
+            withClue("full gust") { push.isFullPush(PushKind.STORM) shouldBe true }
+
+            step(3f)
+            withClue("calm") {
+                zone.phase shouldBe StormPhase.CALM
+                push.isPushedBy(PushKind.STORM) shouldBe false
+            }
+        }
+
+        it("does not mark the push in a partial shelter as a full push") {
+            useMap(tiledMap(mapLayer(ConstKeys.BLOCKS, tileRect(12f, 1f, 1f, 1f))))
+            zone(offset = GUST_START + 0.3f)
+            val drifter = drifter(11f)
+
+            step(0.1f)
+
+            val push = drifter.getComponent(PushComponent::class)!!
+            push.isPushedBy(PushKind.STORM) shouldBe true
+            push.isFullPush(PushKind.STORM) shouldBe false
+        }
+
         it("uses the push of the spawn property") {
             zone(offset = GUST_START + 0.3f, ConstKeys.PUSH to 4f)
             val drifter = drifter(10f)
@@ -551,19 +607,6 @@ class SandstormZoneTest : DescribeSpec({
             SandstormZone.containing(Vector2(25f * PPM, PPM)) shouldBe null
             SandstormZone.pushVelocityXInAnyZone(tileBounds(10f)) shouldBe (-5.5f * PPM plusOrMinus 0.01f * PPM)
             SandstormZone.pushVelocityXInAnyZone(tileBounds(25f)) shouldBe 0f
-        }
-
-        it("is a full push at 0.99 or more of the zone wind at the actor's scale, only inside a zone") {
-            zone(offset = GUST_START + 0.3f)
-            step(0.1f)
-            val wind = 5.5f * PPM
-
-            SandstormZone.isFullPush(tileBounds(10f), -wind, 1f) shouldBe true
-            SandstormZone.isFullPush(tileBounds(10f), -wind * 0.995f, 1f) shouldBe true
-            SandstormZone.isFullPush(tileBounds(10f), -wind * 0.98f, 1f) shouldBe false
-            SandstormZone.isFullPush(tileBounds(10f), -wind / 2f, 1f) shouldBe false
-            SandstormZone.isFullPush(tileBounds(10f), -wind / 2f, 0.5f) shouldBe true
-            SandstormZone.isFullPush(tileBounds(25f), -wind, 1f) shouldBe false
         }
     }
 

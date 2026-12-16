@@ -109,7 +109,11 @@ class MegamanSquintTest : DescribeSpec({
         rig.megaman.require(SpritesComponent::class).preProcess(FRAME_DELTA)
     }
 
-    fun push(kind: PushKind, velocityX: Float) = rig.megaman.require(PushComponent::class).record(kind, velocityX)
+    fun push(kind: PushKind, velocityX: Float) = rig.megaman.require(PushComponent::class).record(
+        kind = kind,
+        sourceVelocityX = velocityX,
+        full = false
+    )
 
     beforeEach {
         atlases = SquintAtlases()

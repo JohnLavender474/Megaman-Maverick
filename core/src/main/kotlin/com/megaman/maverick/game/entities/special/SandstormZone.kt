@@ -64,8 +64,8 @@ import com.megaman.maverick.game.world.body.getBody
 import com.megaman.maverick.game.world.body.getCenter
 import com.megaman.maverick.game.world.body.setReceiver
 import com.megaman.maverick.game.world.push.PushKind
+import com.megaman.maverick.game.world.push.setFullPushSpeedX
 import com.megaman.maverick.game.world.push.setPushKind
-import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
@@ -115,7 +115,6 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         private const val MET_DUST_CAP = 0.10f
         private const val FULL_PUSH_ABOVE_EXPOSED = 0.75f
         private const val PARTIAL_SHELTER_SCALE = 0.5f
-        private const val FULL_PUSH_MIN_RATIO = 0.99f
         private const val MAX_DUST_FREE_COLUMNS = 8
         private const val CHIP_FRAMES = 4
         private const val TUMBLEWEED_FRAMES = 2
@@ -149,12 +148,6 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         fun pushVelocityXInAnyZone(actorBounds: GameRectangle): Float {
             val zone = containing(actorBounds.getCenter(GameObjectPools.fetch(Vector2::class))) ?: return 0f
             return zone.pushVelocityXAt(actorBounds)
-        }
-
-        fun isFullPush(actorBounds: GameRectangle, pushVelocityX: Float, pushScale: Float): Boolean {
-            val zone = containing(actorBounds.getCenter(GameObjectPools.fetch(Vector2::class))) ?: return false
-            val fullPushX = abs(zone.windVelocityX) * pushScale
-            return fullPushX > 0f && abs(pushVelocityX) >= fullPushX * FULL_PUSH_MIN_RATIO
         }
     }
 
@@ -358,6 +351,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
             )
         }
         push = spawnProps.getOrDefault(ConstKeys.PUSH, STORM_PUSH_SPEED, Float::class) * ConstVals.PPM
+        pushFixture.setFullPushSpeedX(push)
         calm = spawnProps.getOrDefault(ConstKeys.CALM, CALM_DURATION, Float::class)
         if (calm < StormLookTime.TAIL_DURATION) throw IllegalArgumentException(
             "$TAG (id=$mapObjectId) has ${ConstKeys.CALM}=$calm. Set it to ${StormLookTime.TAIL_DURATION} or more, " +

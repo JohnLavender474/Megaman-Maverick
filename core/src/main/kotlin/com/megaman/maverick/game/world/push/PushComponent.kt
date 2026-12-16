@@ -9,8 +9,11 @@ class PushComponent(private val body: IBody, scales: ObjectMap<PushKind, Float>)
 
     private val listed = BooleanArray(PushKind.entries.size) { scales.containsKey(PushKind.entries[it]) }
     private val listedScales = FloatArray(PushKind.entries.size) { scales.get(PushKind.entries[it], 0f) }
-    private val velocitiesX = FloatArray(PushKind.entries.size)
+    private val sourceVelocitiesX = FloatArray(PushKind.entries.size)
+    private val fullPushes = BooleanArray(PushKind.entries.size)
     private val stepSerials = IntArray(PushKind.entries.size) { Body.NO_STEP }
+
+    fun lists(kind: PushKind) = listed[kind.ordinal]
 
     fun scale(kind: PushKind, default: Float = kind.defaultScale): Float =
         if (listed[kind.ordinal]) listedScales[kind.ordinal] else default
@@ -20,22 +23,37 @@ class PushComponent(private val body: IBody, scales: ObjectMap<PushKind, Float>)
         listedScales[kind.ordinal] = scale
     }
 
-    fun record(kind: PushKind, velocityX: Float) {
+    fun record(kind: PushKind, sourceVelocityX: Float, full: Boolean) {
         val index = kind.ordinal
         if (stepSerials[index] != body.stepSerial) {
             stepSerials[index] = body.stepSerial
-            velocitiesX[index] = 0f
+            sourceVelocitiesX[index] = 0f
+            fullPushes[index] = false
         }
-        velocitiesX[index] += velocityX
+        sourceVelocitiesX[index] += sourceVelocityX
+        fullPushes[index] = fullPushes[index] || full
     }
 
+    /**
+     * Reads only the contacts of the current step: in a body `preProcess` (after `beginStep`) it is always 0. Read it
+     * in an updatable or a body `postProcess`.
+     */
     fun pushVelocityX(kind: PushKind): Float {
-        val index = kind.ordinal
-        return if (stepSerials[index] == body.stepSerial) velocitiesX[index] else 0f
+        val scale = scale(kind)
+        return if (scale != 0f && recordedThisStep(kind)) sourceVelocitiesX[kind.ordinal] * scale else 0f
     }
+
+    /** Also true at scale 0. Reads only the current step, as [pushVelocityX]. */
+    fun isPushedBy(kind: PushKind) = recordedThisStep(kind) && sourceVelocitiesX[kind.ordinal] != 0f
+
+    /** Reads only the current step, as [pushVelocityX]. */
+    fun isFullPush(kind: PushKind) = recordedThisStep(kind) && fullPushes[kind.ordinal]
+
+    private fun recordedThisStep(kind: PushKind) = stepSerials[kind.ordinal] == body.stepSerial
 
     override fun reset() {
         stepSerials.fill(Body.NO_STEP)
-        velocitiesX.fill(0f)
+        sourceVelocitiesX.fill(0f)
+        fullPushes.fill(false)
     }
 }

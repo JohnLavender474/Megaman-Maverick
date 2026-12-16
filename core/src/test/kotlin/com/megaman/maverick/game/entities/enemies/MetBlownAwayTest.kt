@@ -1,11 +1,17 @@
 package com.megaman.maverick.game.entities.enemies
 
+import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
+import com.maverick.game.engine.common.objects.pairTo
+import com.maverick.game.engine.common.objects.props
+import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.body
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.hazards.MetHelmet
+import com.megaman.maverick.game.entities.special.SandTornado
+import com.megaman.maverick.game.entities.special.SandstormZone
 import com.megaman.maverick.game.weather.StormPhase
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.FixtureType
@@ -19,6 +25,7 @@ import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.ints.shouldBeInRange
+import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -28,7 +35,7 @@ import kotlin.math.abs
 import kotlin.math.sqrt
 
 private const val MET_RISE = 8f
-private const val MET_DOWNWIND = 6.5f
+private const val MET_DOWNWIND = 5f
 private val HELMET_RISE = sqrt(2f * 15f * 2f)
 private const val HELMET_DOWNWIND = 7f
 private const val BLOWN_CRY = 0.45f
@@ -38,6 +45,7 @@ private const val WINDOW_FRAMES = 15
 private const val WINDOW = WINDOW_FRAMES * MET_DELTA
 private val TALL_WALL = floatArrayOf(2f, 1f, 1f, 20f)
 private val ROCK = floatArrayOf(6f, 1f, 2f, 3f)
+private const val TORNADO_ZONE_ID = 737
 
 class MetBlownAwayTest : DescribeSpec({
 
@@ -98,7 +106,7 @@ class MetBlownAwayTest : DescribeSpec({
 
             cryFrames * MET_DELTA shouldBe (BLOWN_CRY plusOrMinus 1.5f * MET_DELTA)
             met.key() shouldBe "Blown"
-            met.velocityTiles().x shouldBe (-MET_DOWNWIND plusOrMinus 0.01f)
+            met.velocityTiles().x shouldBe 0f
             met.velocityTiles().y shouldBe (MET_RISE plusOrMinus 0.01f)
             room.frame()
             val helmet = blownOffHelmet()
@@ -124,12 +132,11 @@ class MetBlownAwayTest : DescribeSpec({
             met.velocityTiles().y shouldBe (MET_RISE plusOrMinus 0.01f)
         }
 
-        listOf(1f to 0f, 0f to 1f).forEach { (helmetFraction, metFraction) ->
+        listOf(1f, 0f).forEach { helmetFraction ->
             val helmetTilt = -BLOWN_SPREAD_DEGREES + 2f * BLOWN_SPREAD_DEGREES * helmetFraction
-            val metTilt = -BLOWN_SPREAD_DEGREES + 2f * BLOWN_SPREAD_DEGREES * metFraction
 
-            it("launches its helmet at $helmetTilt and itself at $metTilt degrees off their diagonals, at their speeds") {
-                room = EnemyStormRoom(angleFractions = floatArrayOf(helmetFraction, metFraction))
+            it("launches the helmet at $helmetTilt degrees and gets its own horizontal movement from the wind") {
+                room = EnemyStormRoom(angleFractions = floatArrayOf(helmetFraction))
                 room.spawnZone(STORM_FULL_GUST, 6f, ConstKeys.GUST to 5f)
                 val met = met()
                 room.framesUntil(1f) { met.key() == "Blown" }
@@ -145,11 +152,8 @@ class MetBlownAwayTest : DescribeSpec({
                         (-helmetLaunch.x * 10 * MET_DELTA plusOrMinus 0.02f)
                 }
 
-                val metLaunch = Vector2(-MET_DOWNWIND, MET_RISE).rotateDeg(metTilt)
-                withClue("the Met lifts off on its tilted diagonal") {
-                    metLaunchVelocity.x shouldBe (metLaunch.x plusOrMinus 0.01f)
-                    metLaunchVelocity.y shouldBe (metLaunch.y plusOrMinus 0.01f)
-                }
+                metLaunchVelocity.x shouldBe 0f
+                metLaunchVelocity.y shouldBe (MET_RISE plusOrMinus 0.01f)
 
                 room.framesUntil(1f) { helmet.tiles().y > 6.5f }
                 withClue("the helmet keeps the tilted drift once out of the storm") {
@@ -158,7 +162,7 @@ class MetBlownAwayTest : DescribeSpec({
             }
         }
 
-        it("launches itself and its helmet within 6 degrees of their diagonals at their speeds with the game random") {
+        it("launches its helmet within 6 degrees of its diagonal with the game random") {
             room = EnemyStormRoom(angleFractions = floatArrayOf())
             room.spawnZone(STORM_FULL_GUST, 14f, ConstKeys.GUST to 5f)
             val met = met()
@@ -173,11 +177,6 @@ class MetBlownAwayTest : DescribeSpec({
             val helmetDiagonal = Vector2(HELMET_DOWNWIND, HELMET_RISE)
             helmetLaunch.len() shouldBe (helmetDiagonal.len() plusOrMinus 0.1f)
             abs(helmetLaunch.angleDeg() - helmetDiagonal.angleDeg()) shouldBeLessThan BLOWN_SPREAD_DEGREES + 0.5f
-
-            room.framesUntil(1f) { met.key() == "Blown" }
-            val metDiagonal = Vector2(-MET_DOWNWIND, MET_RISE)
-            met.velocityTiles().len() shouldBe (metDiagonal.len() plusOrMinus 0.01f)
-            abs(met.velocityTiles().angleDeg() - metDiagonal.angleDeg()) shouldBeLessThan BLOWN_SPREAD_DEGREES + 0.01f
         }
 
         it("and its helmet fly up and downwind at a steady speed while they are in the storm") {
@@ -214,14 +213,17 @@ class MetBlownAwayTest : DescribeSpec({
             withClue("gravity slows the rise once out of the storm") {
                 afterExit.y shouldBeLessThan MET_RISE * WINDOW - 0.15f
             }
-            withClue("still blown with the wind") {
-                afterExit.x shouldBe (-MET_DOWNWIND * WINDOW plusOrMinus 0.1f)
+            withClue("the wind stops carrying it outside the zone") {
+                afterExit.x shouldBe (0f plusOrMinus 0.02f)
             }
 
             room.framesUntil(1.5f) { met.tiles().y < 6f }
             room.zone.phase shouldBe StormPhase.GUST
             val backInStorm = travelInWindow { met.tiles() }
-            withClue("back in the gust, it keeps falling") { backInStorm.y shouldBeLessThan 0f }
+            withClue("the wind carries it again while it keeps falling") {
+                backInStorm.y shouldBeLessThan 0f
+                backInStorm.x shouldBe (-MET_DOWNWIND * WINDOW plusOrMinus 0.16f)
+            }
             met.key() shouldBe "Blown"
             room.framesUntil(1.5f) { met.tiles().y < 1.6f }
         }
@@ -235,7 +237,7 @@ class MetBlownAwayTest : DescribeSpec({
             withClue("still inside the zone when the gust ends") { met.tiles().y shouldBeLessThan 14f }
             val afterGust = travelInWindow { met.tiles() }
             afterGust.y shouldBeLessThan MET_RISE * WINDOW - 0.15f
-            afterGust.x shouldBe (-MET_DOWNWIND * WINDOW plusOrMinus 0.1f)
+            afterGust.x shouldBe (0f plusOrMinus 0.02f)
             room.framesUntil(1.5f) { met.body.physics.velocity.y < 0f }
             met.key() shouldBe "Blown"
         }
@@ -248,14 +250,14 @@ class MetBlownAwayTest : DescribeSpec({
             room.framesUntil(1f) { met.key() == "Blown" }
 
             withClue("the gust ended during the cry") { room.zone.phase shouldBe StormPhase.CALM }
-            met.velocityTiles().x shouldBe (-MET_DOWNWIND plusOrMinus 0.01f)
+            met.velocityTiles().x shouldBe 0f
             met.velocityTiles().y shouldBe (MET_RISE plusOrMinus 0.01f)
 
             val launchRise = met.velocityTiles().y
             room.frames(WINDOW_FRAMES)
-            withClue("$BLOWN_GRAVITY tiles/s² of gravity, with the wind speed kept") {
+            withClue("$BLOWN_GRAVITY tiles/s² of gravity, without any self-propelled horizontal velocity") {
                 (met.velocityTiles().y - launchRise) shouldBe (-BLOWN_GRAVITY * WINDOW plusOrMinus 0.2f)
-                met.velocityTiles().x shouldBe (-MET_DOWNWIND plusOrMinus 0.01f)
+                met.velocityTiles().x shouldBe 0f
             }
 
             var fastestFall = 0f
@@ -292,9 +294,10 @@ class MetBlownAwayTest : DescribeSpec({
         }
 
         it("is destroyed with no item drop and no explosion once it leaves the view") {
-            room = EnemyStormRoom(cameraTiles = 30f)
-            room.spawnZone(STORM_FULL_GUST, 6f)
-            val met = met(1f)
+            room = EnemyStormRoom(cameraTiles = 16f)
+            room.rig.camera.viewportHeight = 40f * MET_PPM
+            room.spawnZone(STORM_FULL_GUST, 14f, ConstKeys.GUST to 5f)
+            val met = met(-4f)
             room.framesUntil(1f) { met.key() == "Blown" }
 
             var lastX = met.tiles().x
@@ -302,7 +305,7 @@ class MetBlownAwayTest : DescribeSpec({
                 if (met.existenceState.liveNow) lastX = met.tiles().x
                 MegaGameEntities.getOfTag(Met.TAG).isEmpty
             }
-            withClue("it left the view on the downwind side, at x -15") { lastX shouldBeLessThan -15f }
+            withClue("it left the view on the downwind side") { lastX shouldBeLessThan -8f }
             MegaGameEntities.getOfType(EntityType.ITEM).size shouldBe 0
             MegaGameEntities.getOfType(EntityType.EXPLOSION).size shouldBe 0
         }
@@ -313,7 +316,7 @@ class MetBlownAwayTest : DescribeSpec({
                 room.spawnZone(STORM_FULL_GUST, 14f, ConstKeys.GUST to 5f)
                 val met = met(startX)
                 room.framesUntil(2f) { met.key() == "Blown" }
-                room.framesUntil(0.4f) {
+                room.framesUntil(0.45f) {
                     val x = met.body.getX() / MET_PPM
                     x shouldBeGreaterThan 7.99f
                     x < 8.01f
@@ -334,7 +337,7 @@ class MetBlownAwayTest : DescribeSpec({
                 }
                 val edge = met.tiles()
                 room.frames(3)
-                met.tiles().x shouldBeLessThan edge.x - 0.2f
+                met.tiles().x shouldBeLessThan edge.x - 0.16f
                 met.tiles().y - edge.y shouldBe (MET_RISE * 3 * MET_DELTA plusOrMinus 0.03f)
                 met.key() shouldBe "Blown"
             }
@@ -358,14 +361,14 @@ class MetBlownAwayTest : DescribeSpec({
                     met.key() shouldNotBe "BlownCry"
                     met.key() == "Blown"
                 }
-                met.velocityTiles().x shouldBe (-MET_DOWNWIND plusOrMinus 0.01f)
+                met.velocityTiles().x shouldBe 0f
                 met.velocityTiles().y shouldBe (MET_RISE plusOrMinus 0.01f)
                 room.rig.helmets().size shouldBe 0
                 room.framesUntil(5f) { met.key() in DESPERATE_KEYS }
             }
         }
 
-        it("lands after leaving the storm and launches only when another gust arrives") {
+        it("lands after leaving the storm and launches again at once while the full push of the same gust holds it") {
             room = EnemyStormRoom(solids = listOf(STORM_FLOOR, TALL_WALL))
             room.spawnZone(STORM_FULL_GUST, 4.5f, ConstKeys.GUST to 6f)
             val met = met(5f)
@@ -373,21 +376,90 @@ class MetBlownAwayTest : DescribeSpec({
             withClue({ "after the first launch: ${met.key()} at ${met.tiles()} with velocity ${met.velocityTiles()}" }) {
                 room.framesUntil(4f) { met.key() == "Cry" }
             }
-            room.zone.phase shouldBe StormPhase.GUST
             met.body.isSensing(BodySense.FEET_ON_GROUND) shouldBe true
             val helmet = blownOffHelmet()
 
-            room.framesUntil(7f) {
-                met.key() shouldNotBe "Blown"
-                met.key() shouldNotBe "BlownCry"
-                room.zone.phase == StormPhase.CALM
-            }
-            room.framesUntil(5f) {
+            room.framesUntil(0.1f) {
                 met.key() shouldNotBe "BlownCry"
                 met.key() == "Blown"
             }
+            room.zone.phase shouldBe StormPhase.GUST
             room.frame()
             room.rig.helmets().all { it === helmet } shouldBe true
+        }
+
+        it("ends the rise when the wind blows it into a full lee in flight, and falls straight down in the lee") {
+            room = EnemyStormRoom(lees = listOf(floatArrayOf(-25f, 0f, 31f, 14f)))
+            room.spawnZone(STORM_FULL_GUST, 14f, ConstKeys.GUST to 5f)
+            val met = met()
+            room.framesUntil(1f) { met.key() == "Blown" }
+            room.framesUntil(2f) { !met.getComponent(PushComponent::class)!!.isPushedBy(PushKind.STORM) }
+            withClue("in the lee above the floor") {
+                met.tiles().x shouldBeLessThan 5.76f
+                met.tiles().y shouldBeGreaterThan 4f
+            }
+
+            val inLee = travelInWindow { met.tiles() }
+            withClue("no push in the lee, and gravity ends the rise") {
+                inLee.x shouldBe (0f plusOrMinus 0.02f)
+                met.velocityTiles().y shouldBeLessThan MET_RISE - 1f
+            }
+            met.key() shouldBe "Blown"
+            val x = met.tiles().x
+            room.framesUntil(3f) { met.key() == "Cry" }
+            met.tiles().x shouldBe (x plusOrMinus 0.02f)
+            repeat(60) {
+                room.frame()
+                withClue("standing in the lee") { met.key().startsWith("Blown") shouldBe false }
+            }
+        }
+
+        it("keeps rising through a partial shelter, at half the push") {
+            room = EnemyStormRoom(lees = listOf(floatArrayOf(6f, 0f, 0.5f, 14f)))
+            room.spawnZone(STORM_FULL_GUST, 14f, ConstKeys.GUST to 5f)
+            val met = met()
+            room.framesUntil(1f) { met.key() == "Blown" }
+            room.frame()
+
+            var halfPushFrames = 0
+            room.framesUntil(2f) {
+                withClue("at x ${met.tiles().x}") {
+                    met.key() shouldBe "Blown"
+                    met.velocityTiles().y shouldBe (MET_RISE plusOrMinus 0.01f)
+                }
+                val push = met.getComponent(PushComponent::class)!!.pushVelocityX(PushKind.STORM) / MET_PPM
+                if (abs(push + MET_DOWNWIND / 2f) < 0.01f) halfPushFrames++
+                met.tiles().x < 5f
+            }
+            withClue("frames in the partial shelter") { halfPushFrames shouldBeGreaterThan 0 }
+        }
+
+        it("is not blown away while a tornado holds it") {
+            room = EnemyStormRoom()
+            room.spawnZone(STORM_FULL_GUST, 14f, ConstKeys.ID to TORNADO_ZONE_ID, ConstKeys.GUST to 5f)
+            val tornado = SandTornado(room.rig.services)
+            tornado.spawn(
+                props(
+                    ConstKeys.BOUNDS pairTo GameRectangle(9f * MET_PPM, MET_PPM, 2f * MET_PPM, 6f * MET_PPM),
+                    ConstKeys.MODE pairTo ConstKeys.GUST,
+                    ConstKeys.STORM pairTo RectangleMapObject().apply {
+                        name = SandstormZone.TAG
+                        properties.put(ConstKeys.ID, TORNADO_ZONE_ID)
+                    }
+                )
+            ) shouldBe true
+            val held = met()
+            val free = met(16f)
+            val x = held.tiles().x
+
+            room.framesUntil(1f) {
+                withClue("held Met") {
+                    held.key() shouldNotBe "BlownCry"
+                    held.key() shouldNotBe "Blown"
+                }
+                free.key() == "Blown"
+            }
+            held.tiles().x shouldBe (x plusOrMinus 0.01f)
         }
 
         it("rearms when the entire low-wind interval passes during its fall") {
@@ -457,11 +529,11 @@ class MetBlownAwayTest : DescribeSpec({
                 cryFrames * MET_DELTA shouldBe (BLOWN_CRY plusOrMinus 2f * MET_DELTA)
             }
             met.key() shouldBe "Blown"
-            met.velocityTiles().x shouldBe (-MET_DOWNWIND plusOrMinus 0.01f)
+            met.velocityTiles().x shouldBe 0f
             met.velocityTiles().y shouldBe (MET_RISE plusOrMinus 0.01f)
         }
 
-        it("stops rising when it is frozen after the lift-off and falls in the arc, with the wind speed kept") {
+        it("stops rising when it is frozen after the lift-off and falls in the arc, without any self-propelled horizontal velocity") {
             room = EnemyStormRoom()
             room.spawnZone(STORM_FULL_GUST, 14f, ConstKeys.GUST to 8f)
             val met = blownMet()
@@ -471,21 +543,21 @@ class MetBlownAwayTest : DescribeSpec({
 
             val rise = met.velocityTiles().y
             room.frames(WINDOW_FRAMES)
-            withClue("$BLOWN_GRAVITY tiles/s² of gravity in the storm push, with the wind speed kept") {
+            withClue("$BLOWN_GRAVITY tiles/s² of gravity in the storm push, without any self-propelled horizontal velocity") {
                 (met.velocityTiles().y - rise) shouldBe (-BLOWN_GRAVITY * WINDOW plusOrMinus 0.2f)
-                met.velocityTiles().x shouldBe (-MET_DOWNWIND plusOrMinus 0.01f)
+                met.velocityTiles().x shouldBe 0f
             }
             met.key() shouldBe "frozen"
             room.zone.phase shouldBe StormPhase.GUST
             withClue("still inside the zone") { met.tiles().y shouldBeLessThan 14f }
         }
 
-        it("rises again on its own launch diagonal when it thaws in the storm push") {
-            room = EnemyStormRoom(angleFractions = floatArrayOf(0.5f, 0.9f))
+        it("rises again when it thaws while the wind is still pushing it") {
+            room = EnemyStormRoom()
             room.spawnZone(STORM_FULL_GUST, 14f, ConstKeys.GUST to 8f)
             val met = blownMet()
             val launch = met.velocityTiles()
-            withClue("the launch is off the old diagonal") { launch.x shouldNotBe (-MET_DOWNWIND plusOrMinus 0.1f) }
+            launch.x shouldBe 0f
             met.frozen = true
             room.framesUntil(3f) { met.key() != "frozen" }
 
@@ -496,7 +568,7 @@ class MetBlownAwayTest : DescribeSpec({
             met.velocityTiles().y shouldBe (launch.y plusOrMinus 0.01f)
             val travel = travelInWindow { met.tiles() }
             withClue("the steady rise") {
-                travel.x shouldBe (launch.x * WINDOW plusOrMinus 0.1f)
+                travel.x shouldBe (-MET_DOWNWIND * WINDOW plusOrMinus 0.1f)
                 travel.y shouldBe (launch.y * WINDOW plusOrMinus 0.1f)
             }
         }

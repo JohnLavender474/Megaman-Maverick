@@ -40,7 +40,6 @@ import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
 import com.megaman.maverick.game.entities.decorations.MuzzleFlash
 import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
 import com.megaman.maverick.game.entities.players.PlayerSabreSlash
-import com.megaman.maverick.game.entities.special.SandstormZone
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.weather.STORM_PUSH_SPEED
 import com.megaman.maverick.game.world.body.*
@@ -218,7 +217,7 @@ class Needle(services: MegaServices) : AbstractProjectile(services), IHealthEnti
     private fun updateWindFlight(delta: Float) {
         val pushX = pushComponent.pushVelocityX(PushKind.STORM)
         when (windFlight) {
-            WindFlight.NONE -> if (isFullStormPush(pushX)) startWindRise(pushX)
+            WindFlight.NONE -> if (pushComponent.isFullPush(PushKind.STORM)) startWindRise(pushX)
             WindFlight.RISING -> if (pushX != 0f) {
                 windFallSpeedX = pushX
                 spinInWind(delta)
@@ -226,9 +225,6 @@ class Needle(services: MegaServices) : AbstractProjectile(services), IHealthEnti
             WindFlight.FALLING -> {}
         }
     }
-
-    private fun isFullStormPush(pushX: Float) =
-        pushX != 0f && SandstormZone.isFullPush(body.getBounds(), pushX, STORM_PUSH_SCALE)
 
     private fun startWindRise(pushX: Float) {
         windSpinAngle = body.physics.velocity.angleDeg() + SPRITE_ANGLE_OFFSET
