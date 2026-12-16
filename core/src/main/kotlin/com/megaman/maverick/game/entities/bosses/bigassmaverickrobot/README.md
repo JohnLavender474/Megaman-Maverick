@@ -76,6 +76,7 @@ flowchart TD
 - No attack with a hand that a player stands on. The boss filters the free hands; a ridden partner reacts at 0.25 scale.
 - A hand does not read another hand. A new pair reaction goes in `HandChoreography`, and the boss sets it.
 - A pincer clap step changes for both hands at the same time: the boss calls `advanceClap` only when each hand reports `clapStepDone`. A hand never goes to the next clap step by itself.
+- The first clap of a clap attack starts with `CLAP_WARN`: the fists rear apart, shake and spark for `clapWarnDur` before they move toward the player. The second clap starts at `CLAP_ALIGN`.
 - A slam never goes up, and a wave never runs on the ceiling. A wave turns at a corner because the path does; the corner belongs to the floor.
 - A tuning value is a field read. Do not add an `if (hard)` or a phase branch; add a field to the rows.
 - A running attack ends with the tuning row of its order; the next order reads the new row.

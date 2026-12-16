@@ -857,19 +857,23 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
             HandAttack.PINCER_CLAP -> {
                 attacker = allHands.first { it.side == HandSide.LEFT }
                 clapsDone = 0
-                startClap(target)
+                startClap(
+                    target = target,
+                    warn = true
+                )
             }
         }
         partner = allHands.first { it != attacker }
     }
 
-    private fun startClap(target: IPlayer) {
+    private fun startClap(target: IPlayer, warn: Boolean) {
         planClap(target)
         GameLogger.debug(TAG, "startClap(): meet=${clapPlan.meet}")
         allHands.forEach {
             it.clap(
                 plan = clapPlan,
-                tuning = attackTuning
+                tuning = attackTuning,
+                warn = warn
             )
         }
     }
@@ -897,7 +901,10 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
         if (!allHands.all { it.clapStepDone }) return
         if (first.state == HandState.CLAP_IMPACT) {
             clapsDone++
-            if (clapsDone < CLAPS) startClap(handTarget!!) else allHands.forEach { it.returnToSlot() }
+            if (clapsDone < CLAPS) startClap(
+                target = handTarget!!,
+                warn = false
+            ) else allHands.forEach { it.returnToSlot() }
             return
         }
         allHands.forEach { it.advanceClap() }

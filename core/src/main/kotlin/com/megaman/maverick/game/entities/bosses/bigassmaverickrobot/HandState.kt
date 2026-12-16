@@ -12,6 +12,7 @@ enum class HandState(val damager: Boolean, val platform: Boolean) {
     HANG(damager = true, platform = false),
     FALL(damager = true, platform = false),
     REST(damager = false, platform = true),
+    CLAP_WARN(damager = true, platform = false),
     CLAP_ALIGN(damager = true, platform = false),
     CLAP_LOCK(damager = true, platform = false),
     CLAP_CLOSE(damager = true, platform = false),
