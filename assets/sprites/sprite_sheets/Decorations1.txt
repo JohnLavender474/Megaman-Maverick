@@ -1,5 +1,5 @@
 Decorations1.png
-size: 512, 1342
+size: 512, 1214
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
@@ -442,13 +442,6 @@ WhiteBurst
   xy: 206, 144
   size: 16, 48
   orig: 16, 48
-  offset: 0, 0
-  index: -1
-WilyDeathPlaneLazorResidual
-  rotate: false
-  xy: 128, 830
-  size: 256, 512
-  orig: 256, 512
   offset: 0, 0
   index: -1
 WilyFlightArrow/head

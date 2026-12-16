@@ -116,7 +116,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     companion object {
         const val TAG = "WilyFinalBoss"
 
-        private const val WILY_DEATH_PLANE_LAZOR_RESIDUAL = "WilyDeathPlaneLazorResidual"
+        private const val LAZOR_MUZZLE_LEFT = "lazor_muzzle_left"
+        private const val LAZOR_MUZZLE_RIGHT = "lazor_muzzle_right"
+        private const val LAZOR_MUZZLE_CHARGE = "muzzle_charge"
+        private const val LAZOR_MUZZLE_IGNITE = "muzzle_ignite"
+        private const val LAZOR_MUZZLE_SUSTAIN = "muzzle_sustain"
+        private const val LAZOR_MUZZLE_FRAMES = 4
+        private const val LAZOR_MUZZLE_FRAME_DUR = 0.05f
 
         const val THRUSTER_LEFT_POD = "thruster_left_pod"
         const val THRUSTER_RIGHT_POD = "thruster_right_pod"
@@ -297,8 +303,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             thrusterAnimDefs.keys().forEach { regions.put(it, bossAtlas.findRegion(it)) }
 
-            val decorationsAtlas = services.assets.getTextureAtlas(TextureAsset.DECORATIONS_1.source)
-            regions.put(WILY_DEATH_PLANE_LAZOR_RESIDUAL, decorationsAtlas.findRegion(WILY_DEATH_PLANE_LAZOR_RESIDUAL))
+            val hazardsAtlas = services.assets.getTextureAtlas(TextureAsset.HAZARDS_2.source)
+            gdxArrayOf(LAZOR_MUZZLE_CHARGE, LAZOR_MUZZLE_IGNITE, LAZOR_MUZZLE_SUSTAIN).forEach {
+                regions.put(it, hazardsAtlas.findRegion("${WilyDeathPlaneLazor.TAG}/$it"))
+            }
         }
         super.init()
         buildStateMachines()
@@ -692,34 +700,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 }
             }
         }
-        .sprite(
-            WILY_DEATH_PLANE_LAZOR_RESIDUAL,
-            GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 5))
-                .also { sprite ->
-                    sprite.setSize(
-                        WILY_DEATH_PLANE_SPRITE_WIDTH * ConstVals.PPM,
-                        WILY_DEATH_PLANE_SPRITE_HEIGHT * ConstVals.PPM
-                    )
-                }
-        )
-        .preProcess { _, sprite ->
-            sprite.setCenter(shipDrawCenter(GameObjectPools.fetch(Vector2::class)))
-
-            val visible = when {
-                frozen || phaseTransitionHandler.active -> false
-                else -> when (currentPhase) {
-                    WilyFinalBossPhase.PHASE_1 -> {
-                        val phase1StateMachine =
-                            stateMachines.get(currentPhase) as StateMachine<WilyPhase1State>
-                        val state = phase1StateMachine.getCurrentElement()
-                        state == WilyPhase1State.FIRE_LAZORS && !phase1Handler.lazorCompletionStarted
-                    }
-
-                    else -> false
-                }
-            }
-            sprite.hidden = !visible
-        }
+        .sprite(LAZOR_MUZZLE_LEFT, lazorMuzzleSprite())
+        .preProcess { _, sprite -> placeLazorMuzzle(sprite, -1f) }
+        .sprite(LAZOR_MUZZLE_RIGHT, lazorMuzzleSprite())
+        .preProcess { _, sprite -> placeLazorMuzzle(sprite, 1f) }
         .sprite(THRUSTER_LEFT_POD, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 2)))
         .preProcess { _, sprite -> placeThrusterFlame(sprite, selectShipThrusters().leftPod) }
         .sprite(THRUSTER_RIGHT_POD, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 2)))
@@ -756,6 +740,37 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 currentPhase != WilyFinalBossPhase.PHASE_3 ||
                 phase3Handler.cannonOrbPhase != CannonOrbPhase.IDLE ||
                 stateMachines.get(WilyFinalBossPhase.PHASE_3).getCurrentElement() != WilyPhase3State.ATTACK
+        }
+        .build()
+
+    private fun lazorMuzzleSprite() = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 5))
+        .also { it.setSize(3f * ConstVals.PPM, 3f * ConstVals.PPM) }
+
+    /** The flare of one beam hole, [side] -1 for the left one and 1 for the right one. */
+    private fun placeLazorMuzzle(sprite: GameSprite, side: Float) {
+        val center = shipDrawCenter(GameObjectPools.fetch(Vector2::class))
+        sprite.setCenter(center.x + side * 4f * ConstVals.PPM, center.y - 3f * ConstVals.PPM)
+        sprite.setFlip(side > 0f, false)
+        sprite.hidden = frozen || phaseTransitionHandler.active || currentPhase != WilyFinalBossPhase.PHASE_1 ||
+            stateMachines.get(currentPhase).getCurrentElement() != WilyPhase1State.FIRE_LAZORS ||
+            phase1Handler.lazorCompletionStarted
+    }
+
+    /** Charges through the start pause, ignites once as the beams turn on, then sustains. */
+    private fun lazorMuzzleAnimator() = AnimatorBuilder()
+        .setKeySupplier {
+            when {
+                !phase1Handler.lazorStartPauseTimer.isFinished() -> LAZOR_MUZZLE_CHARGE
+                !phase1Handler.lazorIgniteTimer.isFinished() -> LAZOR_MUZZLE_IGNITE
+                else -> LAZOR_MUZZLE_SUSTAIN
+            }
+        }
+        .applyToAnimations { animations ->
+            gdxArrayOf(LAZOR_MUZZLE_CHARGE, LAZOR_MUZZLE_IGNITE, LAZOR_MUZZLE_SUSTAIN).forEach {
+                val loop = it != LAZOR_MUZZLE_IGNITE
+                val animation = Animation(regions[it], 1, LAZOR_MUZZLE_FRAMES, LAZOR_MUZZLE_FRAME_DUR, loop)
+                animations.put(it, animation)
+            }
         }
         .build()
 
@@ -980,8 +995,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 .build()
                 .also { shipAnimator = it }
         )
-        .key(WILY_DEATH_PLANE_LAZOR_RESIDUAL)
-        .animator(Animator(Animation(regions[WILY_DEATH_PLANE_LAZOR_RESIDUAL], 2, 1, 0.1f, true)))
+        .key(LAZOR_MUZZLE_LEFT)
+        .animator(lazorMuzzleAnimator())
+        .key(LAZOR_MUZZLE_RIGHT)
+        .animator(lazorMuzzleAnimator())
         .key(THRUSTER_LEFT_POD)
         .animator(thrusterPodAnimator(oneFrameLate = false) { selectShipThrusters().leftPod })
         .key(THRUSTER_RIGHT_POD)
@@ -1292,6 +1309,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         var lazorCompletionStarted = false
         var lazorWarmUpScalar = Phase1ConstVals.LAZOR_WARM_UP_START
         val lazorStartPauseTimer = Timer(Phase1ConstVals.LAZOR_START_PAUSE_TIME)
+        val lazorIgniteTimer = Timer(LAZOR_MUZZLE_FRAMES * LAZOR_MUZZLE_FRAME_DUR)
         val lazorEndPauseTimer = Timer(Phase1ConstVals.LAZOR_END_PAUSE_TIME)
         /** Owned rectangles, not pool scratch: the pellets read them long after init. */
         private val lazorGrounds = Array<GameRectangle>()
@@ -2303,6 +2321,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             lazorLeft = !lazorLeft
 
             lazorStartPauseTimer.reset()
+            lazorIgniteTimer.reset()
             lazorEndPauseTimer.reset()
 
             pelletVolleyDelay.resetDuration(pelletVolleyDef().delay)
@@ -2329,7 +2348,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 return false
             }
 
-            if (lazorStartPauseTimer.isJustFinished()) requestToPlaySound(SoundAsset.LASER_BEAM_SOUND, false)
+            if (lazorStartPauseTimer.isJustFinished()) requestToPlaySound(SoundAsset.LAZOR_FIRE_SOUND, false)
+            lazorIgniteTimer.update(delta)
 
             // Ramp up horizontal amplitude from Phase1ConstVals.LAZOR_WARM_UP_START to 1
             lazorWarmUpScalar = minOf(1f, lazorWarmUpScalar + Phase1ConstVals.LAZOR_WARM_UP_RATE * delta)
