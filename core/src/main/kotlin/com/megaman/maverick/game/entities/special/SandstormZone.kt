@@ -78,6 +78,9 @@ import kotlin.math.min
 /**
  * A storm over the rooms that its map object lists in `room`: one object for an area, spawned with
  * `spawn_type=spawn_now`, so that the storm lives through the transitions between its rooms (as [Darkness]).
+ * Through a transition between two of its rooms it runs on: the cycle, the look, the debris and the sounds update, so a
+ * gust keeps blowing and can end with its tail during the pan, and a telegraph goes on into its gust. A calm that runs
+ * out during a transition waits at its end and starts the telegraph at the first update after the transition.
  * Outside its rooms it is dormant: calm, nothing drawn, no sound. It wakes in one of its rooms at the end of a
  * transition or at player ready, at the start of its cycle. At the begin of a transition to a room that it does not
  * list, a storm that shows (a telegraph, a gust or a tail) fades out: the push and the cycle stop at once, the look
@@ -601,9 +604,13 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
         val diagnostics = services.diagnostics
         diagnostics?.beginEntry("storm.update")
-        if (stormOn && !services.levelState.roomTransition) {
+        if (stormOn) {
             diagnostics?.beginEntry("storm.cycle")
-            cycle.update(delta, onPhaseChange)
+            cycle.update(
+                delta = delta,
+                holdAtCalmEnd = services.levelState.roomTransition,
+                onPhaseChange = onPhaseChange
+            )
             diagnostics?.endEntry()
             diagnostics?.beginEntry("storm.sounds")
             updateSounds()

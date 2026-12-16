@@ -669,6 +669,63 @@ class SandstormZoneTest : DescribeSpec({
             phases(recorder) shouldBe listOf(PushHazardPhase.CLEAR, PushHazardPhase.WARNING, PushHazardPhase.ACTIVE)
         }
 
+        describe("in a transition between two of its rooms") {
+
+            fun beginTransition(room: String) {
+                sendRoomEvent(services, EventType.BEGIN_ROOM_TRANS, stormTestRoom(room))
+                services.levelState.roomTransition = true
+            }
+
+            fun endTransition(room: String) {
+                services.levelState.roomTransition = false
+                sendRoomEvent(services, EventType.END_ROOM_TRANS, stormTestRoom(room))
+            }
+
+            it("runs a telegraph into its gust and the gust to its end, and plays the tail to its end") {
+                val recorder = PhaseRecorder()
+                services.events.addListener(recorder)
+                val zone = sleepingZone(offset = GUST_START - 0.5f, rooms = "a,b")
+                wakeStormZones(services, stormTestRoom("a"))
+                runEvents()
+
+                beginTransition("b")
+                step(0.5f + 2.5f + 0.1f)
+                runEvents()
+
+                phases(recorder) shouldBe
+                    listOf(PushHazardPhase.WARNING, PushHazardPhase.ACTIVE, PushHazardPhase.CLEAR)
+                zone.phase shouldBe StormPhase.CALM
+                zone.inGustTail shouldBe true
+                step(StormLookTime.TAIL_DURATION)
+                zone.stormVisible shouldBe false
+                services.levelState.roomTransition shouldBe true
+            }
+
+            it("holds a calm at its end until the transition ends, then telegraphs") {
+                val recorder = PhaseRecorder()
+                services.events.addListener(recorder)
+                val zone = sleepingZone(offset = 0f, rooms = "a,b")
+                wakeStormZones(services, stormTestRoom("a"))
+                runEvents()
+                step(CALM - 0.5f)
+
+                beginTransition("b")
+                step(2f)
+                runEvents()
+                zone.phase shouldBe StormPhase.CALM
+                zone.timeInPhase shouldBe (CALM plusOrMinus 0.0001f)
+                zone.stormVisible shouldBe false
+                phases(recorder) shouldBe listOf(PushHazardPhase.CLEAR)
+
+                endTransition("b")
+                step(0.1f)
+                runEvents()
+                zone.phase shouldBe StormPhase.TELEGRAPH
+                zone.timeInPhase shouldBe (0.1f plusOrMinus TOLERANCE)
+                phases(recorder) shouldBe listOf(PushHazardPhase.CLEAR, PushHazardPhase.WARNING)
+            }
+        }
+
         it("goes calm at the start of a transition out of its rooms: the event, the sounds, the push") {
             val recorder = PhaseRecorder()
             services.events.addListener(recorder)
