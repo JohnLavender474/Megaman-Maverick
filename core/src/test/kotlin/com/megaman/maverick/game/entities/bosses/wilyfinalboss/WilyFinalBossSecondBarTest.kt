@@ -353,22 +353,6 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
 
             swoopPickTests { run }
             missileTests { run }
-
-            it("sets the missile animation back to the first loading frame once per state, for the second salvo") {
-                val windows = run.windows(SHOOT_MISSILES).filter { it.second != null }
-                windows.forEach { (start, end) ->
-                    // The hover drawn during the state's delay loops, so only the missile keys count.
-                    val samples = run.missileAnim.filter {
-                        it.tick > start.tick && it.tick < end!!.tick && it.key!!.startsWith("phase_1/shoot_missiles")
-                    }
-                    val drops = samples.zipWithNext().filter { (a, b) -> a.key == b.key && b.time < a.time - STEP / 2f }
-                    withClue("missile state at tick ${start.tick}") {
-                        drops.size shouldBe 1
-                        drops.single().second.time shouldBe
-                            (Phase1ConstVals.MISSILE_LOAD_TIME + STEP plusOrMinus STEP)
-                    }
-                }
-            }
         }
     }
 })
@@ -389,7 +373,7 @@ private suspend fun DescribeSpecContainerScope.swoopPickTests(run: () -> Phase1R
 }
 
 /**
- * The missile salvos: one salvo per missile state in the first bar, two in the second, at the tuned times; each salvo
+ * The missile salvos: one salvo per missile state in both bars, at the tuned time; each salvo
  * spawns at the hole centers, aimed up from the high row and down from the low row; the missile art starts with the
  * spawn timer.
  */
@@ -397,10 +381,8 @@ private suspend fun DescribeSpecContainerScope.missileTests(run: () -> Phase1Run
     it("fires the salvos of each missile state at their times, from the hole centers, aimed by the fly-in row") {
         val windows = run().windows(SHOOT_MISSILES).filter { it.second != null }
         withClue("the run has missile states") { windows.size shouldBeGreaterThan 0 }
-        val secondBar = run().tunedIndex >= 2
         val delay = Phase1ConstVals.SHOOT_MISSILES_STATE_DELAYS[run().tunedIndex]
-        val salvoTimes = listOf(Phase1ConstVals.MISSILE_SPAWN_TIME) +
-            if (secondBar) listOf(Phase1ConstVals.SECOND_MISSILE_SALVO_TIME) else listOf()
+        val salvoTimes = listOf(Phase1ConstVals.MISSILE_SPAWN_TIME)
         windows.forEach { (start, end) ->
             withClue("missile state at tick ${start.tick}, row ${start.currentFlyInRow}") {
                 val salvos = run().missiles.filter { it.tick > start.tick && it.tick <= end!!.tick }.groupBy { it.tick }
