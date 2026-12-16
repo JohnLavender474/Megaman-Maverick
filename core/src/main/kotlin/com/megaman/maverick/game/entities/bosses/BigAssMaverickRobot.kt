@@ -150,7 +150,7 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
         private const val CLAP_IMPACT_FRAME_DUR = 0.04f
         private const val CLAP_IMPACT_WIDTH = 128f
         private const val CLAP_IMPACT_HEIGHT = 160f
-        private const val CLAP_IMPACT_RISE = 8f
+        private const val CLAP_IMPACT_RISE = -8f
         private const val CLAP_IMPACT_GRID = 2f
         private var clapImpactRegion: TextureRegion? = null
 

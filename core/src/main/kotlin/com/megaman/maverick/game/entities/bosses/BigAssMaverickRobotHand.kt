@@ -129,7 +129,7 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
         private const val CLAP_LOCK_TELL_FRAME_DUR = 0.04f
         private const val CLAP_LOCK_TELL_SIZE = 96f
         private const val CLAP_LOCK_TELL_REACH = 48f
-        private const val CLAP_LOCK_TELL_RISE = 8f
+        private const val CLAP_LOCK_TELL_RISE = -8f
         const val CLAP_BUMPS = 2
         private const val CLAP_BUMP_PAUSE = 0.25f
         private const val CLAP_BUMP_SETTLE_SPEED = 4f
@@ -138,7 +138,6 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
         private const val CLAP_BUMP_HOLD = 0.2f
         private const val CLAP_BUMP_SPARK_FRAME = 3
         private const val CLAP_BUMP_SPARK_INSET = 2f
-        private const val CLAP_BUMP_SPARK_RISE = -8f
         private var clapLockRegion: TextureRegion? = null
         const val SECOND_WAVE_DELAY = 0.5f
         const val IMPACT_DUR = 0.3f
@@ -829,7 +828,7 @@ class BigAssMaverickRobotHand(services: MegaServices) : MegaGameEntity(services)
         clapLockAnimation.setCurrentTime(clapLockTimer.time)
         sprite.setRegion(clapLockAnimation.getCurrentRegion())
         sprite.setSize(CLAP_LOCK_TELL_SIZE, CLAP_LOCK_TELL_SIZE)
-        sprite.setCenter(x, center.y + if (bumping) CLAP_BUMP_SPARK_RISE else CLAP_LOCK_TELL_RISE)
+        sprite.setCenter(x, center.y + CLAP_LOCK_TELL_RISE)
         sprite.setFlip(side != HandSide.LEFT, false)
     }
 
