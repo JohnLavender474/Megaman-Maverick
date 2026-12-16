@@ -1125,6 +1125,25 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         }
     }
 
+    /**
+     * The world finds contacts after the move and before the floor pushes the Met back up, so a speed into the floor
+     * lowers the shield dome under a standing player's shot. The speed stays at the run speed, which follows a slope.
+     */
+    private fun holdOnGround() {
+        val local = GravityFrame.velocityToLocal(
+            direction = direction,
+            world = body.physics.velocity,
+            out = GameObjectPools.fetch(Vector2::class)
+        )
+        if (local.y > 0f) return
+        GravityFrame.velocityToWorld(
+            direction = direction,
+            localX = local.x,
+            localY = -abs(local.x),
+            out = body.physics.velocity
+        )
+    }
+
     override fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.DYNAMIC)
         body.physics.applyFrictionX = false
@@ -1167,6 +1186,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 Direction.RIGHT -> gravityVec.set(-gravity, 0f)
             }.scl(ConstVals.PPM.toFloat())
             body.physics.gravity.set(gravityVec)
+            if (!blownAway && body.isSensing(BodySense.FEET_ON_GROUND)) holdOnGround()
             if (blownAway && !waitingForLiftOff) {
                 body.physics.velocity.y = if (poweredRise) BLOWN_RISE_SPEED * ConstVals.PPM
                 else maxOf(body.physics.velocity.y, -BLOWN_MAX_FALL_SPEED * ConstVals.PPM)
