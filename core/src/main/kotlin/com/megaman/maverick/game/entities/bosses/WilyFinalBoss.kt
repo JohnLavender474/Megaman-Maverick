@@ -8,6 +8,7 @@ import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
+import com.badlogic.gdx.utils.ObjectSet
 import com.badlogic.gdx.utils.OrderedMap
 import com.badlogic.gdx.utils.Queue
 import com.maverick.game.engine.animations.Animation
@@ -74,6 +75,7 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipFlameStri
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipFlameTier
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipFlightFx
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipFxStrip
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipLight
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipMotion
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusterCase
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusterFlame
@@ -100,6 +102,7 @@ import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
 import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.lights.LightSourceUtils
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.utils.AnimationUtils
@@ -277,6 +280,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     private val shipThrusters = WilyShipThrusters()
     private var thrusterFlickerClock = 0f
     private val flightFx = WilyShipFlightFx()
+    private val lightKeys = ObjectSet<Int>()
 
     private val phase1Handler = Phase1Handler()
     private val phase2Handler = Phase2Handler()
@@ -341,6 +345,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         frozen = false
         thrusterFlickerClock = 0f
         flightFx.reset()
+        lightKeys.clear()
+        LightSourceUtils.loadLightSourceKeysFromProps(lightKeys, spawnProps)
 
         resetBody()
         phase1Handler.buildBody(body)
@@ -491,6 +497,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         super.defineUpdatablesComponent(updatablesComponent)
         updatablesComponent.add { delta ->
             updateFlightFx(delta)
+            addShipLights()
             thrusterFlickerClock = (thrusterFlickerClock + delta) % (2f * WilyShipThrusters.FRAME_DUR)
 
             phase1Handler.updateLazorRumble(delta)
@@ -809,6 +816,58 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         val px = WilyShipFlightFx.pullBack(delayBetweenStates.getRatio(), phase1Handler.flyByMovingRight)
         return px * ConstVals.GAME_PX_PER_NES_PX
     }
+
+    /** Lights the hangar background from the thrusters; in a swoop or fly-out the light grows with the drawn ship. */
+    private fun addShipLights() {
+        if (lightKeys.isEmpty || frozen) return
+
+        if (!phaseTransitionHandler.active && currentPhase != WilyFinalBossPhase.PHASE_1) {
+            // A light on the real capsule of phase 3 would show which ones are fake.
+            if (currentPhase == WilyFinalBossPhase.PHASE_2 && !shipHidden())
+                addLight(body.getCenter(), WilyShipLight.CAPSULE_RADIUS, WilyShipLight.CAPSULE_CAP)
+            return
+        }
+
+        if (!phaseTransitionHandler.active) {
+            val state = stateMachines.get(currentPhase).getCurrentElement() as WilyPhase1State
+            if (state == WilyPhase1State.SWOOP || state == WilyPhase1State.FLY_OUT) {
+                if (shipHidden()) return
+                val index = shipAnimator.currentAnimation?.getIndex() ?: return
+                val frame = if (state == WilyPhase1State.SWOOP) index else WilyShipLight.flyOutFrame(index)
+                val px = ConstVals.GAME_PX_PER_NES_PX
+                val scale = WilyShipLight.swoopScale(frame) * px
+                val center = shipDrawCenter(GameObjectPools.fetch(Vector2::class))
+                for (side in -1..1 step 2) {
+                    val nozzle = GameObjectPools.fetch(Vector2::class)
+                        .set(center.x + side * WilyShipLight.NOZZLE_X * scale, center.y - WilyShipLight.NOZZLE_Y * scale)
+                    addLight(nozzle, WilyShipLight.swoopRadius(frame), WilyShipLight.swoopCap(frame))
+                }
+                return
+            }
+        }
+
+        val thrusters = selectShipThrusters()
+        addFlameLight(thrusters.leftPod)
+        addFlameLight(thrusters.rightPod)
+    }
+
+    private fun addFlameLight(flame: WilyShipThrusterFlame) {
+        if (!flame.visible) return
+        val px = ConstVals.GAME_PX_PER_NES_PX
+        val center = shipDrawCenter(GameObjectPools.fetch(Vector2::class))
+        val half = WilyShipThrusters.ART_FRAME_PX * px / 2f
+        val nozzle = GameObjectPools.fetch(Vector2::class)
+            .set(center.x - half + flame.anchorX * px, center.y + half - flame.anchorY * px)
+        addLight(nozzle, WilyShipLight.radius(flame.tier), WilyShipLight.FULL_CAP)
+    }
+
+    /** @param radius in NES px. */
+    private fun addLight(center: Vector2, radius: Int, cap: Int) = services.lights.add(
+        keys = lightKeys,
+        center = center,
+        radius = (radius * ConstVals.GAME_PX_PER_NES_PX).toInt(),
+        radiance = cap.toFloat()
+    )
 
     /** True while the hull shows its tilt pose in flight: before a fly-by launches and in a fly-in's retro burn. */
     private fun shipTilted(state: WilyPhase1State) = when (state) {

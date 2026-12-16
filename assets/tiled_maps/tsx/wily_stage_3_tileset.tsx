@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.12.2" name="wily_stage_3_tileset" tilewidth="32" tileheight="32" tilecount="227" columns="16">
- <image source="../png/wily_stage_3_tileset.png" width="512" height="480"/>
+<tileset version="1.10" tiledversion="1.12.2" name="wily_stage_3_tileset" tilewidth="32" tileheight="32" tilecount="400" columns="16">
+ <image source="../png/wily_stage_3_tileset.png" width="512" height="800"/>
  <tile id="39">
   <animation>
    <frame tileid="39" duration="120"/>

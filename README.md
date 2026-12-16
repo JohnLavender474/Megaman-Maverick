@@ -223,6 +223,9 @@ comprehensive listing of the credits for the artwork used in this game.
 - Wily Ship Flight Effects (launch boom, shock arc, speed streaks and afterimages)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - The afterimages are silhouettes of [kwad_rat](https://www.fiverr.com/kwad_rat)'s hull frames
+- Wily Stage 3 capsule hall, lift shaft and hangar backgrounds
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by the earlier Wily Stage 3 lab wall of this game: the capsules
 - Wily Bomb Blast
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by the Wily ship bomb (its fire colors)
