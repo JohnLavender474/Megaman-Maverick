@@ -43,7 +43,6 @@ import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getRotatedBounds
-import kotlin.random.Random
 
 class FloatingEmber(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, IAnimatedEntity,
     ICullableEntity {
@@ -111,7 +110,10 @@ class FloatingEmber(services: MegaServices) : MegaGameEntity(services), ISprites
 
         skin = SpriteSkin.of(TAG, spawnProps, SKINS)
         if (skin == SpriteSkin.DEFAULT) {
-            val pose = Random.nextInt(DEFAULT_VARIANTS.size * DEFAULT_FRAME_COUNT)
+            val pose = services.random.nextInt(
+                min = 0,
+                maxInclusive = DEFAULT_VARIANTS.size * DEFAULT_FRAME_COUNT - 1
+            )
             defaultVariant = pose / DEFAULT_FRAME_COUNT
             defaultStartFrame = pose % DEFAULT_FRAME_COUNT
         }
