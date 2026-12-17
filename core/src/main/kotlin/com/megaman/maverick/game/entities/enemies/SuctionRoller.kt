@@ -57,6 +57,9 @@ import com.megaman.maverick.game.utils.misc.FacingUtils
 import com.megaman.maverick.game.world.body.*
 import kotlin.math.abs
 
+/** A hit area in texels of the unflipped 32x32 frame: x from the left edge, y from the bottom edge. */
+private class HitTexels(val x: Int, val y: Int, val width: Int, val height: Int)
+
 class SuctionRoller(services: MegaServices) : AbstractEnemy(
     services = services,
     size = Size.SMALL
@@ -90,6 +93,8 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
         private const val STARE_ARRIVE_DIST = 0.1f
         private const val STARE_LEASH_SLACK = 1.5f
         private const val WALK_LIFT_FRAME = 2
+        private const val TEXELS_PER_TILE = 16
+        private const val HIT_AREAS_MAX = 3
         private const val PLANT_SWING_DUR = 0.05f
         private const val PLANT_DROP_DUR = 0.05f
         private const val PLANT_SLAM_DUR = 0.1f
@@ -129,6 +134,52 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
         private const val VISITED_NODES = 64
         private const val NO_NODE = -1
 
+        private val EYE_SQUAT = HitTexels(x = 10, y = 0, width = 12, height = 16)
+        private val EYE_HALF_UP = HitTexels(x = 10, y = 0, width = 12, height = 20)
+        private val EYE_UP = HitTexels(x = 10, y = 0, width = 12, height = 22)
+        private val CUPS_FLAT = HitTexels(x = 1, y = 0, width = 30, height = 5)
+        private val SQUAT = arrayOf(EYE_SQUAT, CUPS_FLAT)
+        private val STEP_RIGHT = arrayOf(
+            EYE_UP,
+            HitTexels(x = 4, y = 0, width = 16, height = 5),
+            HitTexels(x = 23, y = 13, width = 6, height = 17)
+        )
+        private val STEP_LEFT = arrayOf(
+            EYE_UP,
+            HitTexels(x = 12, y = 0, width = 16, height = 5),
+            HitTexels(x = 3, y = 13, width = 6, height = 17)
+        )
+        private val SWING_RIGHT = arrayOf(
+            EYE_HALF_UP,
+            HitTexels(x = 2, y = 0, width = 16, height = 5),
+            HitTexels(x = 24, y = 10, width = 8, height = 4)
+        )
+        private val SWING_LEFT = arrayOf(
+            EYE_HALF_UP,
+            HitTexels(x = 14, y = 0, width = 16, height = 5),
+            HitTexels(x = 0, y = 10, width = 8, height = 4)
+        )
+
+        /**
+         * The eye and the cups drawn in each frame, eye first: change them with the art. A key not here is squat.
+         * The plant rebound frames have stray cup pixels that no area covers.
+         */
+        private val HIT_AREAS = objectMapOf(
+            "walk" pairTo arrayOf(
+                SQUAT,
+                SQUAT,
+                STEP_RIGHT,
+                arrayOf(
+                    EYE_UP,
+                    HitTexels(x = 8, y = 0, width = 16, height = 5),
+                    HitTexels(x = 8, y = 24, width = 16, height = 7)
+                ),
+                STEP_LEFT
+            ),
+            "plant_cup_back" pairTo arrayOf(SWING_RIGHT, SQUAT, SQUAT),
+            "plant_cup_top" pairTo arrayOf(STEP_LEFT, SWING_LEFT, SQUAT, SQUAT),
+            "plant_cup_front" pairTo arrayOf(SWING_LEFT, SQUAT, SQUAT)
+        )
         private val regions = ObjectMap<String, TextureRegion>()
         private val animDefs = objectMapOf(
             "walk" pairTo AnimationDef(1, 5, 0.1f, true),
@@ -1028,20 +1079,26 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
         rightFixture.drawingColor = Color.ORANGE
         debugShapes.add { rightFixture }
 
-        val damageableFixture = Fixture(
-            body,
-            FixtureType.DAMAGEABLE,
-            GameRectangle().setSize(0.75f * ConstVals.PPM, ConstVals.PPM.toFloat()),
-        )
-        body.addFixture(damageableFixture)
+        val damageableFixtures = Array<Fixture>()
+        val damagerFixtures = Array<Fixture>()
+        for (i in 0 until HIT_AREAS_MAX) {
+            val damageableFixture = Fixture(
+                body = body,
+                type = FixtureType.DAMAGEABLE,
+                rawShape = GameRectangle()
+            )
+            body.addFixture(damageableFixture)
+            damageableFixtures.add(damageableFixture)
 
-        val damagerFixture = Fixture(
-            body,
-            FixtureType.DAMAGER,
-            GameRectangle().setSize(0.75f * ConstVals.PPM, ConstVals.PPM.toFloat()),
-        )
-        body.addFixture(damagerFixture)
-        debugShapes.add { damagerFixture }
+            val damagerFixture = Fixture(
+                body = body,
+                type = FixtureType.DAMAGER,
+                rawShape = GameRectangle()
+            )
+            body.addFixture(damagerFixture)
+            damagerFixtures.add(damagerFixture)
+            debugShapes.add { if (damagerFixture.isActive()) damagerFixture else null }
+        }
 
         body.preProcess.put(ConstKeys.DIRECTION) { if (!frozen) syncWorldGravity(sensesOfThisStepStale = false) }
         body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
@@ -1066,17 +1123,65 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
             }
         }
 
+        body.preProcess.put(ConstKeys.SIZE) {
+            val areas = drawnHitAreas()
+            for (i in 0 until HIT_AREAS_MAX) {
+                val area = areas.getOrNull(i)
+                fitToDrawn(damageableFixtures[i], area)
+                fitToDrawn(damagerFixtures[i], area)
+            }
+        }
+
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 
         return BodyComponentCreator.create(this, body)
     }
+
+    private fun drawnHitAreas(): kotlin.Array<HitTexels> {
+        val key = animKey ?: return SQUAT
+        val frames = HIT_AREAS[key] ?: return SQUAT
+        return frames[animations[key].getIndex()]
+    }
+
+    private fun fitToDrawn(fixture: Fixture, area: HitTexels?) {
+        fixture.setActive(area != null)
+        if (area == null) return
+
+        val texel = ConstVals.PPM.toFloat() / TEXELS_PER_TILE
+        val shape = fixture.rawShape as GameRectangle
+        var alongBase = (area.x + 0.5f * area.width - TEXELS_PER_TILE) * texel
+        if (spriteFlipped()) alongBase = -alongBase
+        val upFromBase = (area.y + 0.5f * area.height) * texel
+        val halfBody = 0.5f * ConstVals.PPM
+        when {
+            !inWallPose() -> {
+                shape.setSize(
+                    width = area.width * texel,
+                    height = area.height * texel
+                )
+                fixture.offsetFromBodyAttachment.set(alongBase, upFromBase - halfBody)
+            }
+            else -> {
+                shape.setSize(
+                    width = area.height * texel,
+                    height = area.width * texel
+                )
+                when (facing) {
+                    Facing.LEFT -> fixture.offsetFromBodyAttachment.set(upFromBase - halfBody, -alongBase)
+                    Facing.RIGHT -> fixture.offsetFromBodyAttachment.set(halfBody - upFromBase, alongBase)
+                }
+            }
+        }
+    }
+
+    private fun spriteFlipped() = facing == Facing.RIGHT || animKey in FLAT_STARE_KEYS
 
     override fun defineSpritesComponent(): SpritesComponent {
         val sprite = GameSprite()
         sprite.setSize(2f * ConstVals.PPM)
         val component = SpritesComponent(TAG pairTo sprite)
         component.putPreProcess(TAG) { _, _ ->
-            sprite.setFlip(facing == Facing.RIGHT || animKey in FLAT_STARE_KEYS, false)
+            sprite.setFlip(spriteFlipped(), false)
             sprite.hidden = damageBlink
 
             val position = when {
