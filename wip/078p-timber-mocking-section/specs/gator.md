@@ -390,3 +390,22 @@ Owner: the flat room makes the gator easy to outrun; raise the speed of all atta
 About +15%: crawl 2.5→2.9 (hard 3→3.45), rush 6→7 (hard 7→8), snap 8.33→9.6 (same 1.25 lunge), spin 8→9.2 land and
 6→6.9 mud, lurk 2→2.3, swim 3→3.5, bite 8→9.2 (lunge 0.2→0.175 s, same reach), leap max x 4.5→5.2, climb x 1.5→1.7.
 Vertical hops and timers stay. Land spin 9.2 stays above player run 6, so the answer is still jump.
+
+## Play-test decision: Met-style jumps (2026-12-17)
+
+Owner: on land the gator jumps up steps and onto platforms toward the player, as `Met` does with `JumpPlanner`.
+- CRAWL (also in a rush and in the off-screen crawl-back) looks 1.25 tiles ahead with `GroundProbe.checkAhead`; at a
+  wall it plans a step jump (`STEP_JUMPS`, landing at least 0.5 tiles higher, both feet on the ground). In a normal crawl
+  only toward a player ahead; in the crawl-back toward the screen. When no jump fits, the old rule stays: turn at the
+  wall (crawl-back: wait).
+- Every 0.25 s on the ground, a player at least 1.5 tiles above the gator's bottom and within 6 tiles sideways starts a
+  platform plan (`PLATFORM_JUMPS`, landing at least 1 tile higher and nearer the player); the gator faces the player
+  for it. Not in the crawl-back.
+- JUMP_CROUCH 0.15 s (stands still, plans again at the end; no plan → CRAWL), then JUMP: the planned velocity, vx held
+  each frame, `GATOR_HOP_SOUND` at take-off; lands → faces the player → CRAWL (`land` transition). Into mud → LURK.
+- Tables (tiles/s, forward x up, gravity 22.5, body 2x1; `temp/<branch>/jump_sim.py`): steps (2.5,10) (3.5,11) (3,12.5)
+  (4,13) (3.5,14.5) (4.5,15), rises up to 3 tiles; platforms (2.5,13) (3.5,13) (4.5,13) (3,15) (4.5,15) (6,15), rises
+  up to about 4 tiles. The apex of the highest jump is 5 tiles.
+- Poses from existing art: crouch = `land`, take-off = `climb_start`, air = `climb_out`.
+  TODO: a crouch and an air pose of their own, if the borrowed ones do not read.
+- Body contact damage as in CRAWL; the jaw stays off. Mud CLIMB_OUT and LEAP do not change. Test room `gator_steps`.

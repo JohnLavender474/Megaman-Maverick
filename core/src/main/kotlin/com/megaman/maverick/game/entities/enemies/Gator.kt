@@ -9,9 +9,11 @@ import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.animations.Animation
 import com.maverick.game.engine.common.GameLogger
+import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.enums.ProcessState
 import com.maverick.game.engine.common.enums.Size
+import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.interfaces.IFaceable
 import com.maverick.game.engine.common.objects.Properties
@@ -58,6 +60,10 @@ import com.megaman.maverick.game.entities.projectiles.ChargedShot
 import com.megaman.maverick.game.entities.special.FlatSpriteClipper
 import com.megaman.maverick.game.entities.special.Mud
 import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
+import com.megaman.maverick.game.entities.utils.GroundAhead
+import com.megaman.maverick.game.entities.utils.GroundProbe
+import com.megaman.maverick.game.entities.utils.JumpPlan
+import com.megaman.maverick.game.entities.utils.JumpPlanner
 import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getCenter
@@ -70,7 +76,8 @@ import kotlin.math.sign
 import kotlin.math.sqrt
 
 /**
- * A robot alligator of the bayou. On land it sleeps, crawls, snaps, and curls into a wheel that spins at the player;
+ * A robot alligator of the bayou. On land it sleeps, crawls, jumps up steps and onto platforms toward the player
+ * (with `JumpPlanner`, as `Met`), snaps, and curls into a wheel that spins at the player;
  * in a `Mud` it lurks at the surface, swims under it to bite a player in the mud, and leaps at a player above it.
  * The spec is `wip/078p-timber-mocking-section/specs/gator.md`. The art faces left.
  */
@@ -177,6 +184,27 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         private const val LEAP_FRAME_SPEED = 2.5f
         private const val LEAP_COOLDOWN = 1f
 
+        private const val JUMP_CHECK_DELAY = 0.25f
+        private const val JUMP_CROUCH_DUR = 0.15f
+        private const val MAX_JUMP_DUR = 2f
+        private const val NO_SPEED_CLAMP = Float.MAX_VALUE
+        private const val STEP_LOOKAHEAD = 1.25f
+        private const val STEP_MIN_RISE = 0.5f
+        private const val PLATFORM_MIN_RISE = 1f
+        private const val PLAYER_ABOVE_MIN = 1.5f
+        private const val PLAYER_ABOVE_MAX_DX = 6f
+        private const val LANDING_MAX_OVERHANG = 0.1f
+        private const val LANDING_FLOOR_TOLERANCE = 0.1f
+        private const val LANDING_EDGE_TOLERANCE = 0.01f
+        private val STEP_JUMPS = gdxArrayOf(
+            Vector2(2.5f, 10f), Vector2(3.5f, 11f), Vector2(3f, 12.5f), Vector2(4f, 13f), Vector2(3.5f, 14.5f),
+            Vector2(4.5f, 15f)
+        )
+        private val PLATFORM_JUMPS = gdxArrayOf(
+            Vector2(2.5f, 13f), Vector2(3.5f, 13f), Vector2(4.5f, 13f), Vector2(3f, 15f), Vector2(4.5f, 15f),
+            Vector2(6f, 15f)
+        )
+
         private const val CLIMB_SPEED_X = 1.7f
         private const val CLIMB_HOP = 8f
         private const val BANK_MAX_HEIGHT = 1f
@@ -276,7 +304,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
 
     enum class GatorState {
         SLEEP, LURK_SLEEP, STARTLE, CRAWL, OPEN_JAWS, SNAP, RECOVER, CURL, SPIN, DIZZY, LURK, DIVE, SWIM, BITE,
-        SUBMERGE, LEAP, CLIMB_OUT
+        SUBMERGE, LEAP, CLIMB_OUT, JUMP_CROUCH, JUMP
     }
 
     override lateinit var facing: Facing
@@ -341,6 +369,26 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
     private var leapJawsClosed = false
 
     private var climbDirection = Facing.LEFT
+
+    private val jumpCheckTimer = Timer(JUMP_CHECK_DELAY)
+    private lateinit var groundProbe: GroundProbe
+    private lateinit var jumpPlanner: JumpPlanner
+    private val jumpPlan = JumpPlan()
+    private val planStart = GameRectangle()
+    private val planTarget = GameRectangle()
+    private val playerBounds = GameRectangle()
+    private val footProbe = GameRectangle()
+    private var crouchedForStepJump = false
+    private var jumpLeftGround = false
+    private val stepGoal: (GameRectangle) -> Boolean = { landing ->
+        landing.getY() - planStart.getY() >= STEP_MIN_RISE * ConstVals.PPM &&
+            (landing.getX() - planStart.getX()) * facing.value > 0f && landsOnBothFeet(landing)
+    }
+    private val platformGoal: (GameRectangle) -> Boolean = { landing ->
+        landing.getY() - planStart.getY() >= PLATFORM_MIN_RISE * ConstVals.PPM &&
+            abs(centerX(landing) - centerX(planTarget)) < abs(centerX(planStart) - centerX(planTarget)) &&
+            landsOnBothFeet(landing)
+    }
     private var lastWakeTile = Int.MIN_VALUE
 
     private var pinTop = Float.NaN
@@ -410,6 +458,19 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
             Bullet::class,
             dmgNeg { if (state == GatorState.DIZZY) BELLY_BULLET_DAMAGE else BULLET_DAMAGE }
         )
+        groundProbe = GroundProbe(
+            owner = this,
+            levelState = services.levelState
+        )
+        jumpPlanner = JumpPlanner(
+            owner = this,
+            probe = groundProbe,
+            gravity = GRAVITY,
+            maxSpeedForward = NO_SPEED_CLAMP,
+            maxSpeedUp = NO_SPEED_CLAMP,
+            maxFlightTime = MAX_JUMP_DUR,
+            fixedStep = { services.settings.performance.fixedStep }
+        )
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -424,6 +485,8 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         rushCooldownTimer.setToEnd()
         rushing = false
         rushedIntoSnap = false
+        jumpCheckTimer.reset()
+        crouchedForStepJump = false
 
         val rawFacing = spawnProps.get(ConstKeys.FACING, String::class)
         facing = if (rawFacing != null) Facing.valueOf(rawFacing.uppercase())
@@ -495,7 +558,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         if (next != GatorState.OPEN_JAWS) rushedIntoSnap = false
         state = next
         stateTimer.resetDuration(durationOf(next))
-        animations[STATE_KEYS[next.ordinal]]?.reset()
+        animations[animationKeyOf(next)]?.reset()
         riseAnimation.reset()
         transitionKey = null
 
@@ -540,12 +603,13 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
                 dizzyOutFlipped = false
                 startTransition("dizzy_in")
             }
-            GatorState.CRAWL -> if (previous == GatorState.CLIMB_OUT || previous == GatorState.LEAP)
-                startTransition("land")
+            GatorState.CRAWL ->
+                if (previous == GatorState.CLIMB_OUT || previous == GatorState.LEAP || previous == GatorState.JUMP)
+                    startTransition("land")
             GatorState.LURK -> when (previous) {
                 GatorState.SPIN -> startTransition("uncurl_mud")
-                GatorState.CRAWL, GatorState.OPEN_JAWS, GatorState.SNAP, GatorState.RECOVER, GatorState.CLIMB_OUT ->
-                    startTransition("mud_in")
+                GatorState.CRAWL, GatorState.OPEN_JAWS, GatorState.SNAP, GatorState.RECOVER, GatorState.CLIMB_OUT,
+                GatorState.JUMP_CROUCH, GatorState.JUMP -> startTransition("mud_in")
                 else -> {}
             }
             GatorState.LEAP -> startLeap()
@@ -555,6 +619,13 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
                 startTransition("climb_start")
             }
             GatorState.LURK_SLEEP -> ridingLog = isOnSinkingLog()
+            GatorState.JUMP_CROUCH -> body.physics.velocity.x = 0f
+            GatorState.JUMP -> {
+                jumpLeftGround = false
+                body.physics.velocity.set(jumpPlan.worldVelocity)
+                requestToPlaySound(SoundAsset.GATOR_HOP_SOUND, false)
+                startTransition("climb_start")
+            }
             else -> {}
         }
     }
@@ -572,6 +643,8 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         GatorState.SWIM -> SWIM_MAX_DUR
         GatorState.BITE -> BITE_DUR
         GatorState.SUBMERGE -> SUBMERGE_DUR
+        GatorState.JUMP_CROUCH -> JUMP_CROUCH_DUR
+        GatorState.JUMP -> MAX_JUMP_DUR
         else -> 0f
     }
 
@@ -622,7 +695,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
                     changeState(if (mud != null) GatorState.LURK else GatorState.CRAWL)
                 }
             }
-            GatorState.CRAWL -> updateCrawl()
+            GatorState.CRAWL -> updateCrawl(delta)
             GatorState.OPEN_JAWS -> updateLandPause(GatorState.SNAP)
             GatorState.SNAP -> updateSnap(delta)
             GatorState.RECOVER -> {
@@ -668,6 +741,8 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
                     changeState(GatorState.CRAWL)
                 else if (mud != null && body.physics.velocity.y < 0f) changeState(GatorState.LURK)
             }
+            GatorState.JUMP_CROUCH -> updateJumpCrouch()
+            GatorState.JUMP -> updateJump()
         }
         updateTurnTransition()
     }
@@ -706,20 +781,32 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         if (mud != null) changeState(GatorState.LURK) else if (stateTimer.isFinished()) changeState(next)
     }
 
-    private fun updateCrawl() {
+    private fun updateCrawl(delta: Float) {
         if (mud != null) {
             changeState(GatorState.LURK)
             return
         }
         val speed = if (services.gameState.hardMode) CRAWL_SPEED_HARD else CRAWL_SPEED
         val onGround = body.isSensing(BodySense.FEET_ON_GROUND)
+        jumpCheckTimer.update(delta)
         val towardScreen = towardScreen()
         if (towardScreen != null) {
             facing = towardScreen
+            if (onGround && planStepJump()) {
+                crouchForJump(stepJump = true)
+                return
+            }
             val blocked = isTouchingWall(facing) || onGround && !footSeesFloor(facing)
             body.physics.velocity.x = if (blocked) 0f else facing.value * speed * ConstVals.PPM
             if (isPlayerInSnapBox()) changeState(GatorState.OPEN_JAWS)
             return
+        }
+        if (onGround && jumpCheckTimer.isFinished()) {
+            jumpCheckTimer.reset()
+            if (planPlatformJump(targetPlayer.body.getBounds(playerBounds))) {
+                crouchForJump(stepJump = false)
+                return
+            }
         }
         if (rushing && (rushTimer.isFinished() || !isPlayerAhead() || !onGround)) stopRush()
         if (!rushing && onGround && rushCooldownTimer.isFinished() && isPlayerInRushRange()) {
@@ -735,6 +822,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
                 rushedIntoSnap = rushing
                 changeState(GatorState.OPEN_JAWS)
             }
+            onGround && isPlayerAhead() && planStepJump() -> crouchForJump(stepJump = true)
             isTouchingWall(facing) || onGround && !footSeesFloor(facing) -> {
                 stopRush()
                 facing = opposite(facing)
@@ -749,6 +837,108 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
             }
         }
     }
+
+    private fun crouchForJump(stepJump: Boolean) {
+        crouchedForStepJump = stepJump
+        changeState(GatorState.JUMP_CROUCH)
+    }
+
+    private fun updateJumpCrouch() {
+        body.physics.velocity.x = 0f
+        if (mud != null) {
+            changeState(GatorState.LURK)
+            return
+        }
+        if (!body.isSensing(BodySense.FEET_ON_GROUND)) {
+            changeState(GatorState.CRAWL)
+            return
+        }
+        if (!stateTimer.isFinished()) return
+        val planned = if (crouchedForStepJump) planStepJump()
+        else planPlatformJump(targetPlayer.body.getBounds(playerBounds))
+        changeState(if (planned) GatorState.JUMP else GatorState.CRAWL)
+    }
+
+    private fun updateJump() {
+        if (mud != null) {
+            changeState(GatorState.LURK)
+            return
+        }
+        body.physics.velocity.x = jumpPlan.worldVelocity.x
+        val onGround = body.isSensing(BodySense.FEET_ON_GROUND)
+        if (!onGround) jumpLeftGround = true
+        if ((jumpLeftGround && onGround && body.physics.velocity.y <= 0f) || stateTimer.isFinished()) {
+            FacingUtils.setFacingOf(this)
+            changeState(GatorState.CRAWL)
+        }
+    }
+
+    private fun planStepJump(): Boolean {
+        val ahead = groundProbe.checkAhead(
+            facing = facing,
+            direction = Direction.UP,
+            lead = STEP_LOOKAHEAD * ConstVals.PPM,
+            maxDrop = 0f
+        )
+        if (ahead != GroundAhead.WALL) return false
+        body.getBounds(planStart)
+        return jumpPlanner.plan(
+            facing = facing,
+            direction = Direction.UP,
+            candidates = STEP_JUMPS,
+            goal = stepGoal,
+            out = jumpPlan
+        )
+    }
+
+    private fun planPlatformJump(target: GameRectangle): Boolean {
+        body.getBounds(planStart)
+        planTarget.set(target)
+        if (target.getY() - planStart.getY() < PLAYER_ABOVE_MIN * ConstVals.PPM) return false
+        if (abs(centerX(target) - centerX(planStart)) > PLAYER_ABOVE_MAX_DX * ConstVals.PPM) return false
+        val previousFacing = facing
+        facing = if (centerX(target) > centerX(planStart)) Facing.RIGHT else Facing.LEFT
+        val planned = jumpPlanner.plan(
+            facing = facing,
+            direction = Direction.UP,
+            candidates = PLATFORM_JUMPS,
+            goal = platformGoal,
+            out = jumpPlan
+        )
+        if (!planned) facing = previousFacing
+        return planned
+    }
+
+    private fun landsOnBothFeet(landing: GameRectangle): Boolean {
+        val overhang = LANDING_MAX_OVERHANG * ConstVals.PPM
+        val edge = LANDING_EDGE_TOLERANCE * ConstVals.PPM
+        return footOnGround(
+            x = landing.getX() + edge,
+            footY = landing.getY(),
+            width = overhang - edge
+        ) && footOnGround(
+            x = landing.getMaxX() - overhang,
+            footY = landing.getY(),
+            width = overhang - edge
+        )
+    }
+
+    private fun footOnGround(x: Float, footY: Float, width: Float): Boolean {
+        val floorTolerance = LANDING_FLOOR_TOLERANCE * ConstVals.PPM
+        footProbe.set(
+            x = x,
+            y = footY - floorTolerance,
+            width = width,
+            height = 2f * floorTolerance
+        )
+        val surface = groundProbe.findGroundSurface(
+            area = footProbe,
+            direction = Direction.UP
+        )
+        return surface != GroundProbe.NO_GROUND
+    }
+
+    private fun centerX(rect: GameRectangle) = rect.getX() + rect.getWidth() / 2f
 
     private fun updateSnap(delta: Float) {
         if (mud != null) {
@@ -1228,8 +1418,14 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
             transition != null -> animations[transition]
             isRising() -> riseAnimation
             state == GatorState.LEAP -> null
-            else -> animations[STATE_KEYS[state.ordinal]]
+            else -> animations[animationKeyOf(state)]
         }
+    }
+
+    private fun animationKeyOf(state: GatorState) = when (state) {
+        GatorState.JUMP_CROUCH -> "land"
+        GatorState.JUMP -> "climb_out"
+        else -> STATE_KEYS[state.ordinal]
     }
 
     private fun frozenKey() = when (state) {
