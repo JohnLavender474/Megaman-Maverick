@@ -116,8 +116,13 @@ stateDiagram-v2
   stepping claw rises straight up, tracks Mega Man at the hang height (`reachAndHold`), hangs still over him, chops
   twice, stamps where it hung, and the hull shifts over the middle of the feet. A lifted claw never sweeps low. The floor under a foot comes from the room's grounds
   (`lazor_ground_N`): a foot on a bump plants on the bump.
-- The orb clock and the orbs' pause before a launch run only in a hover and a rest, so no orb launches in a tell or
-  an attack. The orbs pause beside the platforms, never over one (`WilyCapsuleStations.orbPauseX`).
+- The cannon clock runs only in a hover and a rest, so no volley flies out in a tell or an attack. Once out, each
+  orb flies to its pause point, pauses and launches at Mega Man on its own clock (`BigAssMaverickRobotOrb`, spawned
+  with a target, a speed, a delay and a launch supplier), whatever the capsule does: a tell, an attack, a collapse, a
+  gloat or a freeze never holds an orb (owner, 2026-12-17: orbs sat still through an attack sequence). Both orbs of
+  a volley launch together, a pause after the later arrival. The cannon clock starts again when both have launched or
+  gone. When phase 2 ends, the orbs that have not launched pop where they are; launched orbs fly on. The orbs pause
+  beside the platforms, never over one (`WilyCapsuleStations.orbPauseX`).
 - Low sway: the tell spreads the claws above the platform heads. The hull gathers the claws to hang, drops at the
   room center, sweeps one sine period on the low line (x = center + amplitude · sin), and rises at the center with
   the claws tucked. The claws do not drift in the whole move. The low line is at most `LOW_SWAY_LINE_MAX_Y`, so the
@@ -142,8 +147,8 @@ stateDiagram-v2
   directly; the boss sets the body center to its hull center each frame, so the fixtures move with the hull.
 - A downward SIMPLE stab at a grounded Mega Man goes on to the floor; a claw that reaches it sticks there
   (`WilyCapsuleTentacle.STICK_DURATION`), and the hull is pulled down toward it: the punish window of a dodge.
-- A new hit on Mega Man starts the gloat: the capsule holds still and laughs, the state timers and the orb clock
-  stop, and no claw stays stuck. The orbs keep their own clock otherwise.
+- A new hit on Mega Man starts the gloat: the capsule holds still and laughs, the state timers and the cannon clock
+  stop, and no claw stays stuck. Orbs that are out keep their own clock.
 
 ## Rules a change must keep
 

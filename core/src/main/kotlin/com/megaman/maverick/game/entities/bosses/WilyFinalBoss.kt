@@ -540,6 +540,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         frozen = false
 
         phase1Handler.reset()
+        phase2Handler.popUnlaunchedOrbs()
         phase2Handler.reset()
         phase3Handler.reset()
 
@@ -3158,7 +3159,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
      * ([WilyCapsuleHealthStage]) sets the pattern's round at each hover start; the frenzy starts with a roar, and can
      * chain a claw attack into the body attack after it (its own tell first). An aimed attack locks its aim before
      * its end of the tell. A claw that stabs the floor sticks there and pulls the hull down; a hit on Mega Man stops
-     * the capsule for a gloat. The cannon orbs keep their own clock, which runs only in a hover and a rest.
+     * the capsule for a gloat. The cannon clock runs only in a hover and a rest; once the orbs fly out, each one flies,
+     * pauses and launches on its own clock ([BigAssMaverickRobotOrb]), whatever the capsule does.
      */
     private inner class Phase2Handler : PhaseHandler, Updatable {
 
@@ -3185,7 +3187,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private val pullGoal = Vector2()
 
         private val cannonTimer = Timer(Phase2ConstVals.CANNON_FIRE_INTERVAL)
-        private val orbPauseTimer = Timer(Phase2ConstVals.ORB_PAUSE_DURATION)
         private val diveHoldTimer = Timer(Phase2ConstVals.DIVE_HOLD_DURATION)
 
         private var lungeLaunched = false
@@ -3205,12 +3206,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private var aimFloorY: Float? = null
         private val platformKeepOut = gdxArrayOf(GameRectangle(), GameRectangle())
 
-        // Cannon orb state
-        private var cannonOrbPhase = CannonOrbPhase.IDLE
+        // The orbs of the last volley until they launch: the cannon clock waits for them
         private var leftOrb: BigAssMaverickRobotOrb? = null
         private var rightOrb: BigAssMaverickRobotOrb? = null
-        private val leftOrbTarget = Vector2()
-        private val rightOrbTarget = Vector2()
 
         // Charge state
         private var chargePhase = ChargePhase.APPROACH
@@ -3983,7 +3981,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             restStartX = 0f
 
-            cannonOrbPhase = CannonOrbPhase.IDLE
             leftOrb = null
             rightOrb = null
         }
@@ -4111,8 +4108,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         /**
-         * The orb clock and the orbs' pause before a launch run only in a hover and a rest, never in a gloat: no orb
-         * launches during a tell or an attack. Orbs that fly out or fly at Mega Man go on.
+         * The cannon clock runs only in a hover and a rest, never in a gloat: no volley flies out during a tell or an
+         * attack. Orbs that are out already fly, pause and launch on their own clock.
          */
         private fun orbClockStopped() = gloating || when (currentState()) {
             WilyPhase2State.HOVER, WilyPhase2State.REST -> false
@@ -4411,50 +4408,22 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         private fun updateCannonOrbs(delta: Float) {
-            if (leftOrb != null && !leftOrb!!.existenceState.liveNow) leftOrb = null
-            if (rightOrb != null && !rightOrb!!.existenceState.liveNow) rightOrb = null
+            if (!leftOrb.waitsToLaunch()) leftOrb = null
+            if (!rightOrb.waitsToLaunch()) rightOrb = null
+            if (leftOrb != null || rightOrb != null) return
 
-            when (cannonOrbPhase) {
-                CannonOrbPhase.IDLE -> {
-                    if (!orbClockStopped()) cannonTimer.update(delta)
-                    if (cannonTimer.isFinished()) {
-                        cannonTimer.reset()
-                        spawnCannonOrbs()
-                        cannonOrbPhase = CannonOrbPhase.FLYING_OUT
-                    }
-                }
-
-                CannonOrbPhase.FLYING_OUT -> {
-                    var allReached = true
-
-                    leftOrb?.let { orb ->
-                        if (moveOrbToward(orb, leftOrbTarget, delta))
-                            orb.body.physics.velocity.setZero()
-                        else allReached = false
-                    }
-
-                    rightOrb?.let { orb ->
-                        if (moveOrbToward(orb, rightOrbTarget, delta))
-                            orb.body.physics.velocity.setZero()
-                        else allReached = false
-                    }
-
-                    if (allReached) {
-                        orbPauseTimer.reset()
-                        cannonOrbPhase = CannonOrbPhase.PAUSING
-                    }
-                }
-
-                CannonOrbPhase.PAUSING -> {
-                    if (!orbClockStopped()) orbPauseTimer.update(delta)
-                    if (orbPauseTimer.isFinished()) {
-                        launchOrbs()
-                        cannonOrbPhase = CannonOrbPhase.IDLE
-                    }
-                }
+            if (!orbClockStopped()) cannonTimer.update(delta)
+            if (cannonTimer.isFinished()) {
+                cannonTimer.reset()
+                spawnCannonOrbs()
             }
         }
 
+        /**
+         * Flies a volley out of the cannons. Each orb flies to its pause point, then waits its delay and launches at
+         * Mega Man by itself; the orb that arrives first waits for the other one, so both launch
+         * [Phase2ConstVals.ORB_PAUSE_DURATION] after the later arrival.
+         */
         private fun spawnCannonOrbs() {
             val center = body.getCenter()
 
@@ -4467,102 +4436,70 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 center.y + Phase2ConstVals.CANNON_OFFSET_Y * ConstVals.PPM
             )
 
-            leftOrbTarget.set(
+            val leftTarget = GameObjectPools.fetch(Vector2::class).set(
                 orbPauseX(leftCannonPos.x - Phase2ConstVals.CAPSULE_ORB_FLYOUT_OFFSET_X * ConstVals.PPM),
                 leftCannonPos.y + Phase2ConstVals.ORB_FLYOUT_OFFSET_Y * ConstVals.PPM
             )
-            rightOrbTarget.set(
+            val rightTarget = GameObjectPools.fetch(Vector2::class).set(
                 orbPauseX(rightCannonPos.x + Phase2ConstVals.CAPSULE_ORB_FLYOUT_OFFSET_X * ConstVals.PPM),
                 rightCannonPos.y + Phase2ConstVals.ORB_FLYOUT_OFFSET_Y * ConstVals.PPM
             )
 
-            leftOrb = MegaEntityFactory.fetch(BigAssMaverickRobotOrb::class)!!.also { orb ->
-                orb.spawn(
-                    props(
-                        ConstKeys.POSITION pairTo leftCannonPos,
-                        ConstKeys.OWNER pairTo this@WilyFinalBoss,
-                        ConstKeys.CULL_OUT_OF_BOUNDS pairTo false
-                    )
-                )
-            }
+            val flyOutSpeed = Phase2ConstVals.ORB_FLYOUT_SPEED * ConstVals.PPM
+            val leftFlight = leftCannonPos.dst(leftTarget) / flyOutSpeed
+            val rightFlight = rightCannonPos.dst(rightTarget) / flyOutSpeed
+            val lastArrival = maxOf(leftFlight, rightFlight)
 
-            rightOrb = MegaEntityFactory.fetch(BigAssMaverickRobotOrb::class)!!.also { orb ->
-                orb.spawn(
-                    props(
-                        ConstKeys.POSITION pairTo rightCannonPos,
-                        ConstKeys.OWNER pairTo this@WilyFinalBoss,
-                        ConstKeys.CULL_OUT_OF_BOUNDS pairTo false
-                    )
-                )
-            }
+            leftOrb = spawnCannonOrb(
+                position = leftCannonPos,
+                target = leftTarget,
+                delay = Phase2ConstVals.ORB_PAUSE_DURATION + lastArrival - leftFlight
+            )
+            rightOrb = spawnCannonOrb(
+                position = rightCannonPos,
+                target = rightTarget,
+                delay = Phase2ConstVals.ORB_PAUSE_DURATION + lastArrival - rightFlight
+            )
 
             requestToPlaySound(SoundAsset.BLAST_1_SOUND, false)
+        }
+
+        private fun spawnCannonOrb(position: Vector2, target: Vector2, delay: Float) =
+            MegaEntityFactory.fetch(BigAssMaverickRobotOrb::class)!!.also { orb ->
+                orb.spawn(
+                    props(
+                        ConstKeys.POSITION pairTo position,
+                        ConstKeys.OWNER pairTo this@WilyFinalBoss,
+                        ConstKeys.CULL_OUT_OF_BOUNDS pairTo false,
+                        ConstKeys.TARGET pairTo target,
+                        ConstKeys.SPEED pairTo Phase2ConstVals.ORB_FLYOUT_SPEED * ConstVals.PPM,
+                        ConstKeys.DELAY pairTo delay,
+                        ConstKeys.SUPPLIER pairTo orbLaunchTrajectory,
+                        ConstKeys.SOUND pairTo SoundAsset.BLAST_2_SOUND
+                    )
+                )
+            }
+
+        /** A cannon orb's launch: at Mega Man's center at the launch, at the launch speed; straight down on him. */
+        private val orbLaunchTrajectory: (Vector2, Vector2) -> Vector2 = { orbCenter, out ->
+            out.set(targetPlayer.body.getCenter()).sub(orbCenter)
+            if (out.len2() < 0.0001f) out.set(0f, -1f)
+            out.nor().scl(orbLaunchSpeed * ConstVals.PPM)
         }
 
         /** A pause point in the room and beside the platforms, not over one ([WilyCapsuleStations.orbPauseX]). */
         private fun orbPauseX(flyoutX: Float) =
             room.getX() + WilyCapsuleStations.orbPauseX((flyoutX - room.getX()) / ConstVals.PPM) * ConstVals.PPM
 
-        private fun moveOrbToward(orb: BigAssMaverickRobotOrb, target: Vector2, delta: Float): Boolean {
-            val center = orb.body.getCenter()
-            val dx = target.x - center.x
-            val dy = target.y - center.y
-            val dist = kotlin.math.sqrt((dx * dx + dy * dy).toDouble()).toFloat()
-            val step = Phase2ConstVals.ORB_FLYOUT_SPEED * ConstVals.PPM * delta
+        private fun BigAssMaverickRobotOrb?.waitsToLaunch() =
+            this != null && existenceState.liveAfterUpdate && launchPending
 
-            if (dist <= step) {
-                orb.body.setCenter(target)
-                orb.body.physics.velocity.setZero()
-                return true
-            }
-
-            orb.body.physics.velocity.set(
-                dx / dist * Phase2ConstVals.ORB_FLYOUT_SPEED * ConstVals.PPM,
-                dy / dist * Phase2ConstVals.ORB_FLYOUT_SPEED * ConstVals.PPM
-            )
-            return false
-        }
-
-        private fun launchOrbs() {
-            val megamanCenter = targetPlayer.body.getCenter()
-
-            leftOrb?.let { orb ->
-                val center = orb.body.getCenter()
-                val dx = megamanCenter.x - center.x
-                val dy = megamanCenter.y - center.y
-                val dist = kotlin.math.sqrt((dx * dx + dy * dy).toDouble()).toFloat()
-                if (dist > 0.0001f) {
-                    orb.body.physics.velocity.set(
-                        dx / dist * orbLaunchSpeed * ConstVals.PPM,
-                        dy / dist * orbLaunchSpeed * ConstVals.PPM
-                    )
-                }
-                leftOrb?.putCullable(
-                    ConstKeys.CULL_OUT_OF_BOUNDS,
-                    getGameCameraCullingLogic(leftOrb!!, 1f)
-                )
-                leftOrb = null
-            }
-
-            rightOrb?.let { orb ->
-                val center = orb.body.getCenter()
-                val dx = megamanCenter.x - center.x
-                val dy = megamanCenter.y - center.y
-                val dist = kotlin.math.sqrt((dx * dx + dy * dy).toDouble()).toFloat()
-                if (dist > 0.0001f) {
-                    orb.body.physics.velocity.set(
-                        dx / dist * orbLaunchSpeed * ConstVals.PPM,
-                        dy / dist * orbLaunchSpeed * ConstVals.PPM
-                    )
-                }
-                rightOrb?.putCullable(
-                    ConstKeys.CULL_OUT_OF_BOUNDS,
-                    getGameCameraCullingLogic(rightOrb!!, 1f)
-                )
-                rightOrb = null
-            }
-
-            requestToPlaySound(SoundAsset.BLAST_2_SOUND, false)
+        /** The phase ends: the orbs that have not launched pop where they are; launched orbs fly on. */
+        fun popUnlaunchedOrbs() {
+            if (leftOrb.waitsToLaunch() && !leftOrb!!.hit) leftOrb!!.pop()
+            if (rightOrb.waitsToLaunch() && !rightOrb!!.hit) rightOrb!!.pop()
+            leftOrb = null
+            rightOrb = null
         }
 
         override fun reset() {

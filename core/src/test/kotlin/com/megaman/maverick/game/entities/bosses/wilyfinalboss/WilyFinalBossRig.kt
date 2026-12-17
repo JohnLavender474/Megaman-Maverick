@@ -48,6 +48,7 @@ import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleJoint
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleScissor
 import com.megaman.maverick.game.entities.hazards.WilyDeathPlaneLazor
 import com.megaman.maverick.game.entities.hazards.WilyPlaneBody
+import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.HomingMissile
 import com.megaman.maverick.game.entities.projectiles.WilyPlaneBomb
@@ -123,11 +124,15 @@ internal class Phase2Change(
     val rightAnchor: Vector2
 )
 
-/** [editSpawnProps] changes the boss's spawn props (map positions) before each spawn. */
+/**
+ * [editSpawnProps] changes the boss's spawn props (map positions) before each spawn. [stepsCannonOrbs] also moves and
+ * updates the cannon orbs, which the rig otherwise leaves where they spawn.
+ */
 internal class WilyFinalBossRig(
     playerCount: Int = 1,
     hardMode: Boolean = false,
     seed: Long = 1L,
+    private val stepsCannonOrbs: Boolean = false,
     private val editSpawnProps: (Properties) -> Unit = {}
 ) {
 
@@ -331,7 +336,8 @@ internal class WilyFinalBossRig(
         processSpawns()
         val stepped = spawned.filter {
             it.existenceState.liveNow &&
-                (it === boss || it is DrWily || it.isClawPart() || it is WilyPlaneBody || it is WilyShipDebris)
+                (it === boss || it is DrWily || it.isClawPart() || it is WilyPlaneBody || it is WilyShipDebris ||
+                    (stepsCannonOrbs && it is BigAssMaverickRobotOrb))
         }
         stepped.forEach {
             val body = (it as? IBodyEntity)?.body ?: return@forEach
@@ -456,16 +462,19 @@ internal class WilyFinalBossRig(
         }
 
     /**
-     * Puts the phase 2 orb clock back to its idle phase. The rig moves no bodies by velocity, so orbs that fly out
-     * never reach their targets and the clock stalls after the first volley; a test of the clock calls this first.
+     * Lets the phase 2 cannon clock run again: the boss forgets the orbs of its last volley. The rig moves no orbs
+     * unless [stepsCannonOrbs], so orbs that fly out never launch and the clock, which waits for their launch, stalls
+     * after the first volley; a test of the clock calls this first.
      */
     fun idlePhase2OrbClock() {
         val field = WilyFinalBoss::class.java.getDeclaredField("phase2Handler")
         field.isAccessible = true
         val handler = field.get(boss)
-        val phase = handler.javaClass.getDeclaredField("cannonOrbPhase")
-        phase.isAccessible = true
-        phase.set(handler, phase.type.enumConstants.first { (it as Enum<*>).name == "IDLE" })
+        for (name in listOf("leftOrb", "rightOrb")) {
+            val orb = handler.javaClass.getDeclaredField(name)
+            orb.isAccessible = true
+            orb.set(handler, null)
+        }
     }
 
     /** The name of the phase 2 state machine's current state. */
