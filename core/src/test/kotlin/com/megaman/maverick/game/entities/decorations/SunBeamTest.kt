@@ -37,36 +37,38 @@ private class BeamArt(val name: String, val frameWidth: Int, val frameHeight: In
 
 private val BEAM_ARTS = listOf(
     BeamArt(
-        name = SunBeam.SLIVER,
-        frameWidth = 32,
-        frameHeight = 32,
+        name = "1356",
+        frameWidth = 37,
+        frameHeight = 41,
         top = 0
     ),
     BeamArt(
-        name = SunBeam.SHAFT,
-        frameWidth = 48,
-        frameHeight = 48,
-        top = 96
+        name = "1357",
+        frameWidth = 29,
+        frameHeight = 42,
+        top = 128
     ),
     BeamArt(
-        name = SunBeam.FAN,
-        frameWidth = 48,
-        frameHeight = 32,
-        top = 240
+        name = "1358",
+        frameWidth = 42,
+        frameHeight = 57,
+        top = 256
     ),
     BeamArt(
-        name = SunBeam.LOW,
-        frameWidth = 64,
-        frameHeight = 32,
-        top = 336
+        name = "1359",
+        frameWidth = 18,
+        frameHeight = 58,
+        top = 448
     ),
     BeamArt(
-        name = SunBeam.TWIN,
-        frameWidth = 32,
-        frameHeight = 32,
-        top = 432
+        name = "1360",
+        frameWidth = 46,
+        frameHeight = 41,
+        top = 640
     )
 )
+
+private const val PLAIN_REGION = "1356"
 
 private fun artOf(region: String) = BEAM_ARTS.first { it.name == region }
 
@@ -114,7 +116,7 @@ private fun nativeBounds(region: String): GameRectangle {
 private fun beamProps(
     region: String?,
     rift: Any?,
-    bounds: GameRectangle = nativeBounds(SunBeam.SLIVER),
+    bounds: GameRectangle = nativeBounds(PLAIN_REGION),
     flip: Boolean? = null
 ): Properties {
     val spawnProps = props(
@@ -154,7 +156,7 @@ class SunBeamTest : DescribeSpec({
         return beam
     }
 
-    fun SunBeam.frameColumn() = defaultSprite.regionX / artOf(SunBeam.SLIVER).frameWidth
+    fun SunBeam.frameColumn() = defaultSprite.regionX / artOf(PLAIN_REGION).frameWidth
 
     describe("a sun beam") {
 
@@ -162,13 +164,13 @@ class SunBeamTest : DescribeSpec({
             for (level in 0..2) withClue("level $level") {
                 val beam = spawnBeam(
                     beamProps(
-                        region = SunBeam.SLIVER,
+                        region = PLAIN_REGION,
                         rift = riftObject(level)
                     )
                 )
                 engine.update(STEP)
                 beam.defaultSprite.hidden shouldBe false
-                beam.defaultSprite.regionY / artOf(SunBeam.SLIVER).frameHeight shouldBe level
+                beam.defaultSprite.regionY / artOf(PLAIN_REGION).frameHeight shouldBe level
             }
         }
 
@@ -177,7 +179,7 @@ class SunBeamTest : DescribeSpec({
                 withClue("level $level") {
                     val beam = spawnBeam(
                         beamProps(
-                            region = SunBeam.SLIVER,
+                            region = PLAIN_REGION,
                             rift = riftObject(level)
                         )
                     )
@@ -190,7 +192,7 @@ class SunBeamTest : DescribeSpec({
         it("loops its 12 frames, each for its frame time") {
             val beam = spawnBeam(
                 beamProps(
-                    region = SunBeam.SLIVER,
+                    region = PLAIN_REGION,
                     rift = riftObject(0)
                 )
             )
@@ -228,7 +230,7 @@ class SunBeamTest : DescribeSpec({
         it("takes flip=false") {
             val beam = spawnBeam(
                 beamProps(
-                    region = SunBeam.SLIVER,
+                    region = PLAIN_REGION,
                     rift = riftObject(0),
                     flip = false
                 )
@@ -252,7 +254,7 @@ class SunBeamTest : DescribeSpec({
         it("refuses a beam with no rift") {
             refuses(
                 spawnProps = beamProps(
-                    region = SunBeam.SLIVER,
+                    region = PLAIN_REGION,
                     rift = null
                 ),
                 id = BEAM_ID
@@ -262,7 +264,7 @@ class SunBeamTest : DescribeSpec({
         it("refuses a rift that is not a rift backdrop") {
             refuses(
                 spawnProps = beamProps(
-                    region = SunBeam.SLIVER,
+                    region = PLAIN_REGION,
                     rift = riftObject(
                         stormLevel = 0,
                         name = "SandField"
@@ -272,7 +274,7 @@ class SunBeamTest : DescribeSpec({
             )
         }
 
-        listOf(null, "short", "long", "medium").forEach { region ->
+        listOf(null, "sliver", "shaft", "fan", "low", "twin", "1355", "1361").forEach { region ->
             it("refuses the region $region") {
                 refuses(
                     spawnProps = beamProps(
@@ -287,7 +289,7 @@ class SunBeamTest : DescribeSpec({
         it("refuses a rift whose storm level is outside 0 to 4, and names the rift") {
             refuses(
                 spawnProps = beamProps(
-                    region = SunBeam.SLIVER,
+                    region = PLAIN_REGION,
                     rift = riftObject(5)
                 ),
                 id = RIFT_ID
@@ -297,7 +299,7 @@ class SunBeamTest : DescribeSpec({
         it("refuses flip=true, as the art is never mirrored") {
             refuses(
                 spawnProps = beamProps(
-                    region = SunBeam.SLIVER,
+                    region = PLAIN_REGION,
                     rift = riftObject(0),
                     flip = true
                 ),
@@ -318,17 +320,21 @@ class SunBeamTest : DescribeSpec({
                 width = 4f * PPM,
                 height = 4f * PPM
             ),
-            nativeBounds(SunBeam.SLIVER)
+            beamBounds(
+                width = 84f,
+                height = 116f
+            ),
+            nativeBounds(PLAIN_REGION)
         ).forEach { bounds ->
-            it("refuses a shaft rect of ${bounds.getWidth()} x ${bounds.getHeight()} px: it never stretches") {
+            it("refuses a 1358 rect of ${bounds.getWidth()} x ${bounds.getHeight()} px: it never stretches") {
                 refuses(
                     spawnProps = beamProps(
-                        region = SunBeam.SHAFT,
+                        region = "1358",
                         rift = riftObject(0),
                         bounds = bounds
                     ),
                     id = BEAM_ID
-                ) shouldContain "96.0 x 96.0"
+                ) shouldContain "84.0 x 114.0"
             }
         }
     }

@@ -31,22 +31,18 @@ import com.megaman.maverick.game.weather.StormRoomMap
 /**
  * A beam of sunlight that shines through a [RiftBackdrop] into the cave, drawn in front of the tiles and behind the
  * actors. Its map object is the rect of the beam; `region` is one of [REGIONS], and `rift` refers to the map object of
- * its rift. The art slants down to the left, from the sun low on the right, and is never mirrored. The rect must be
- * exactly the frame size at [StormRoomMap.GAME_PX_PER_NES_PX] game px per art px: the beam draws at its native size and
- * never stretches. The beam reads the rift's `storm_level` from that map object at its spawn: the calmer the storm, the
- * denser the beam ([RiftStormLevel.sunBeamDensityRow]). At the levels where the haze hides the sun, the beam spawns and
- * draws nothing.
+ * its rift. Each region is baked for one placement in the map: its frames hold the lit back-wall pixels under that
+ * rect, cast from its crack away from the sun, so the art is never mirrored. Moving the object, or changing the wall
+ * or the crack under it, needs a re-bake of its region. The rect must be exactly the frame size at
+ * [StormRoomMap.GAME_PX_PER_NES_PX] game px per art px: the beam draws at its native size and never stretches. The
+ * beam reads the rift's `storm_level` from that map object at its spawn: the calmer the storm, the denser the beam
+ * ([RiftStormLevel.sunBeamDensityRow]). At the levels where the haze hides the sun, the beam spawns and draws nothing.
  */
 class SunBeam(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, ICullableEntity {
 
     companion object {
         const val TAG = "SunBeam"
         const val RIFT_KEY = "rift"
-        const val SLIVER = "sliver"
-        const val SHAFT = "shaft"
-        const val FAN = "fan"
-        const val LOW = "low"
-        const val TWIN = "twin"
         const val FRAMES = 12
         const val DENSITY_ROWS = 3
         const val FRAME_TIME = 0.12f
@@ -54,7 +50,7 @@ class SunBeam(services: MegaServices) : MegaGameEntity(services), ISpritesEntity
             section = DrawingSection.PLAYGROUND,
             value = -23
         )
-        private val REGIONS = gdxArrayOf(SLIVER, SHAFT, FAN, LOW, TWIN)
+        private val REGIONS = gdxArrayOf("1356", "1357", "1358", "1359", "1360")
         private val regions = ObjectMap<String, Array<TextureRegion>>()
     }
 
@@ -98,7 +94,8 @@ class SunBeam(services: MegaServices) : MegaGameEntity(services), ISpritesEntity
 
         val region = spawnProps.get(ConstKeys.REGION, String::class)
         if (region == null || !regions.containsKey(region)) throw IllegalArgumentException(
-            "$TAG (id=$mapObjectId) has ${ConstKeys.REGION}=$region. Set it to $SLIVER, $SHAFT, $FAN, $LOW or $TWIN."
+            "$TAG (id=$mapObjectId) has ${ConstKeys.REGION}=$region. Set it to one of ${REGIONS.toString(", ")}, " +
+                "the region baked for its place."
         )
         frames = regions[region]
 
@@ -113,8 +110,8 @@ class SunBeam(services: MegaServices) : MegaGameEntity(services), ISpritesEntity
         ).sunBeamDensityRow
 
         if (spawnProps.getOrDefault(ConstKeys.FLIP, false, Boolean::class)) throw IllegalArgumentException(
-            "$TAG (id=$mapObjectId) has ${ConstKeys.FLIP}=true. Remove it: the beam art slants down to the left, " +
-                "from the sun, and is never mirrored."
+            "$TAG (id=$mapObjectId) has ${ConstKeys.FLIP}=true. Remove it: the beam art is baked for its place, " +
+                "away from the sun, and is never mirrored."
         )
 
         bounds.set(spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!)
