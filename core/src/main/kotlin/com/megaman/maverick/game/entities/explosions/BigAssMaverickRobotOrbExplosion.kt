@@ -2,6 +2,7 @@ package com.megaman.maverick.game.entities.explosions
 
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.animations.Animation
@@ -10,6 +11,7 @@ import com.maverick.game.engine.animations.Animator
 import com.maverick.game.engine.animations.IAnimation
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Direction
+import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.extensions.setToDirection
@@ -21,6 +23,8 @@ import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
 import com.maverick.game.engine.drawables.shapes.IDrawableShape
+import com.maverick.game.engine.drawables.sorting.DrawingPriority
+import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.drawables.sprites.setSize
@@ -50,8 +54,10 @@ class BigAssMaverickRobotOrbExplosion(services: MegaServices) : MegaGameEntity(s
         const val TAG = "BigAssMaverickRobotOrbExplosion"
         private const val SHOCK_DUR = 0.5f
         private const val DISSIPATE_DUR = 0.3f
-        private const val PULSE_SIZE = 1f
-        private const val DISSIPATE_SIZE = 0.5f
+        private const val SPRITE_SIZE = 32f
+        private const val NES_PIXEL = 2f
+        private val PULSE_HOLDS = gdxArrayOf(0.04f, 0.04f, 0.04f, 0.06f, 0.04f, 0.04f, 0.04f, 0.06f, 0.04f, 0.04f, 0.06f)
+        private val DISSIPATE_HOLDS = gdxArrayOf(0.04f, 0.04f, 0.04f, 0.04f, 0.04f, 0.04f, 0.06f)
         private var explosionRegion: TextureRegion? = null
         private var dissipateRegion: TextureRegion? = null
     }
@@ -63,6 +69,7 @@ class BigAssMaverickRobotOrbExplosion(services: MegaServices) : MegaGameEntity(s
         }
 
     private val outward = Vector2()
+    private var flipX = false
     private val shockTimer = Timer(SHOCK_DUR)
     private val dissipateTimer = Timer(DISSIPATE_DUR)
 
@@ -86,6 +93,7 @@ class BigAssMaverickRobotOrbExplosion(services: MegaServices) : MegaGameEntity(s
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
         super.onSpawn(spawnProps)
         direction = spawnProps.getOrDefault(ConstKeys.DIRECTION, Direction.UP, Direction::class)
+        flipX = spawnProps.getOrDefault(ConstKeys.FLIP, false, Boolean::class)
         val base = spawnProps.get(ConstKeys.POSITION, Vector2::class)!!
         val center = outward.setToDirection(direction).scl(body.getHeight() / 2f).add(base)
         body.setCenter(center.x, center.y)
@@ -127,30 +135,45 @@ class BigAssMaverickRobotOrbExplosion(services: MegaServices) : MegaGameEntity(s
     }
 
     private fun defineSpritesComponent(): SpritesComponent {
-        val sprite = GameSprite()
+        val sprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 2))
+        sprite.setSize(SPRITE_SIZE)
+        sprite.setOriginCenter()
         val spritesComponent = SpritesComponent(sprite)
         spritesComponent.putPreProcess { _, _ ->
-            val size = (if (shockTimer.isFinished()) DISSIPATE_SIZE else PULSE_SIZE) * ConstVals.PPM
-            sprite.setSize(size)
             outward.setToDirection(direction)
             val center = body.getCenter()
+            val surfaceOffset = (SPRITE_SIZE - body.getHeight()) / 2f
+            val x = center.x + outward.x * surfaceOffset
+            val y = center.y + outward.y * surfaceOffset
             sprite.setCenter(
-                center.x + outward.x * (size - body.getHeight()) / 2f,
-                center.y + outward.y * (size - body.getHeight()) / 2f
+                MathUtils.round(x / NES_PIXEL) * NES_PIXEL,
+                MathUtils.round(y / NES_PIXEL) * NES_PIXEL
             )
-            sprite.setOriginCenter()
+            sprite.setFlip(flipX, false)
             sprite.rotation = direction.rotation
         }
         return spritesComponent
     }
 
     private fun defineAnimationsComponent(): AnimationsComponent {
-        val keySuppplier: (String?) -> String? = { if (shockTimer.isFinished()) "dissipate" else "pulse" }
+        val keySupplier: (String?) -> String? = { if (shockTimer.isFinished()) "dissipate" else "pulse" }
         val animations = objectMapOf<String, IAnimation>(
-            "dissipate" pairTo Animation(dissipateRegion!!, 1, 3, 0.1f, false),
-            "pulse" pairTo Animation(explosionRegion!!, 1, 2, 0.1f, true)
+            "dissipate" pairTo Animation(
+                region = dissipateRegion!!,
+                rows = 1,
+                columns = DISSIPATE_HOLDS.size,
+                durations = DISSIPATE_HOLDS,
+                loop = false
+            ),
+            "pulse" pairTo Animation(
+                region = explosionRegion!!,
+                rows = 1,
+                columns = PULSE_HOLDS.size,
+                durations = PULSE_HOLDS,
+                loop = false
+            )
         )
-        val animator = Animator(keySuppplier, animations)
+        val animator = Animator(keySupplier, animations)
         return AnimationsComponent(this, animator)
     }
 }

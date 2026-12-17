@@ -19,14 +19,14 @@ class ShockWaveRow {
         waves.add(Wave(x + direction * FIRST_OFFSET * ConstVals.PPM, direction, 0f, 0f, life))
     }
 
-    fun update(delta: Float, minX: Float, maxX: Float, spawn: (Float) -> Unit) {
+    fun update(delta: Float, minX: Float, maxX: Float, spawn: (offset: Float, decreasing: Boolean) -> Unit) {
         val iter = waves.iterator()
         while (iter.hasNext()) {
             val wave = iter.next()
             wave.timer -= delta
             wave.age += delta
             while (wave.timer <= 0f && wave.nextX in minX..maxX) {
-                spawn(wave.nextX)
+                spawn(wave.nextX, wave.direction < 0f)
                 wave.nextX += wave.direction * SPACING * ConstVals.PPM
                 wave.timer += GAP
             }
