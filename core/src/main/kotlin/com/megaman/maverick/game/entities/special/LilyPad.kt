@@ -11,6 +11,7 @@ import com.maverick.game.engine.animations.IAnimation
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.ProcessState
+import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.objects.Properties
@@ -52,12 +53,14 @@ import com.megaman.maverick.game.world.body.Receivers
 import com.megaman.maverick.game.world.body.getBody
 import com.megaman.maverick.game.world.body.getEntity
 import com.megaman.maverick.game.world.body.setReceiver
+import kotlin.math.abs
 import kotlin.math.sign
 
 /**
  * A flower on a springy stem, rooted in a `Mud`, that bounces a player who lands on it from above, as a `SpringBouncer`
- * pointing up, and turns a straight shot that is level or falling to 45 degrees up. Not a block. The spawn bounds sit on
- * the mud surface; the body is the bloom, [PAD_RISE] above them.
+ * pointing up, and turns a straight shot that is level or falling to 45 degrees up, at the speed it flew. Not a block.
+ * The spawn bounds sit on the mud surface; the body, which bounces the player, is [PAD_RISE] above them. Shots hit only
+ * the bloom drawn in the current animation frame ([bloomSpans]).
  */
 class LilyPad(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, IAnimatedEntity {
 
@@ -69,6 +72,8 @@ class LilyPad(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
         private const val STILL_FRAME_DUR = 0.5f
 
         private const val PAD_RISE = 18f
+        private const val BLOOM_WIDTH = 60f
+        private const val BOUNCE_RESTART_TIME = 3 * BOUNCE_FRAME_DUR
         private const val LEVEL_SHOT_TOLERANCE = 0.01f * ConstVals.PPM
 
         private const val RIPPLE_FRAME_DUR = 0.25f
@@ -78,14 +83,32 @@ class LilyPad(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
         private const val SPRITE_BELOW_SURFACE = 12f
 
         private val regions = ObjectMap<String, TextureRegion>()
+
+        private val bloomSpans = objectMapOf(
+            "still" pairTo gdxArrayOf(
+                BloomSpan(bottom = 22f, top = 34f),
+                BloomSpan(bottom = 22f, top = 32f)
+            ),
+            "bounce" pairTo gdxArrayOf(
+                BloomSpan(bottom = 14f, top = 26f),
+                BloomSpan(bottom = 20f, top = 30f),
+                BloomSpan(bottom = 34f, top = 50f),
+                BloomSpan(bottom = 20f, top = 30f),
+                BloomSpan(bottom = 22f, top = 34f)
+            )
+        )
     }
+
+    private class BloomSpan(val bottom: Float, val top: Float)
 
     private val bounceTimer = Timer(BOUNCE_DUR)
     private var surfaceY = 0f
-    private val bounceFilter: (IFixture) -> Boolean = { other ->
-        other.getType() == FixtureType.PROJECTILE || other.getType() == FixtureType.FEET &&
-            other.getEntity().asPlayer != null && other.getBody().physics.velocity.y <= 0f
+    private lateinit var plantAnimator: Animator
+    private val playerBounceFilter: (IFixture) -> Boolean = { other ->
+        other.getType() == FixtureType.FEET && other.getEntity().asPlayer != null &&
+            other.getBody().physics.velocity.y <= 0f
     }
+    private val shotFilter: (IFixture) -> Boolean = { other -> other.getType() == FixtureType.PROJECTILE }
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -112,8 +135,14 @@ class LilyPad(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
         bounceTimer.setToEnd()
     }
 
-    private fun onBounce() {
+    private fun currentBloomSpan(): BloomSpan {
+        val key = plantAnimator.currentKey ?: "still"
+        return bloomSpans[key]!![plantAnimator.animations[key]!!.getIndex()]
+    }
+
+    private fun restartBounce() {
         bounceTimer.reset()
+        plantAnimator.animations["bounce"]!!.reset()
         val position = GameObjectPools.fetch(Vector2::class).set(body.getCenter().x, surfaceY)
         MegaEntityFactory.fetch(Splash::class)!!.spawn(
             props(
@@ -128,9 +157,20 @@ class LilyPad(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
         val course = projectile.straightCourse ?: return
         if (course.isZero || course.y > LEVEL_SHOT_TOLERANCE) return
 
-        val speed = course.len()
-        course.set(sign(course.x), 1f).setLength(speed)
-        onBounce()
+        val shotBody = projectile.body
+        val clamp = shotBody.physics.velocityClamp
+        val courseSpeed = Vector2.len(
+            course.x.coerceIn(-abs(clamp.x), abs(clamp.x)),
+            course.y.coerceIn(-abs(clamp.y), abs(clamp.y))
+        )
+        val visibleSpeed = shotBody.physics.velocity.len()
+        course.set(sign(course.x), 1f).setLength(courseSpeed)
+        shotBody.physics.velocity.set(course).setLength(visibleSpeed)
+        shotBody.setX(body.getCenter().x - shotBody.getWidth() / 2f)
+        shotBody.setY(surfaceY + currentBloomSpan().top)
+        shotBody.restartStep()
+
+        if (bounceTimer.isFinished() || bounceTimer.time >= BOUNCE_RESTART_TIME) restartBounce()
     }
 
     private fun defineBodyComponent(): BodyComponent {
@@ -139,20 +179,30 @@ class LilyPad(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
 
         val debugShapes = Array<() -> IDrawableShape?>()
 
-        val bounceFixture = Fixture(body, FixtureType.BOUNCER, GameRectangle())
-        bounceFixture.setReceiver(Receivers.FILTER, bounceFilter)
-        bounceFixture.setReceiver(Receivers.VELOCITY_ALTERATION) { fixture, _, state ->
-            if (state == ProcessState.BEGIN) onBounce()
+        val playerBounceFixture = Fixture(body, FixtureType.BOUNCER, GameRectangle())
+        playerBounceFixture.setReceiver(Receivers.FILTER, playerBounceFilter)
+        playerBounceFixture.setReceiver(Receivers.VELOCITY_ALTERATION) { fixture, _, state ->
+            if (state == ProcessState.BEGIN) restartBounce()
             springBounce(
                 direction = Direction.UP,
                 fixture = fixture
             )
         }
-        bounceFixture.setReceiver(Receivers.HIT_BY_PROJECTILE, ::onHitByShot)
-        body.addFixture(bounceFixture)
-        debugShapes.add { bounceFixture }
+        body.addFixture(playerBounceFixture)
+        debugShapes.add { playerBounceFixture }
 
-        body.preProcess.put(ConstKeys.DEFAULT) { (bounceFixture.rawShape as GameRectangle).set(body) }
+        val shotFixture = Fixture(body, FixtureType.BOUNCER, GameRectangle())
+        shotFixture.setReceiver(Receivers.FILTER, shotFilter)
+        shotFixture.setReceiver(Receivers.HIT_BY_PROJECTILE, ::onHitByShot)
+        body.addFixture(shotFixture)
+        debugShapes.add { shotFixture }
+
+        body.preProcess.put(ConstKeys.DEFAULT) {
+            (playerBounceFixture.rawShape as GameRectangle).set(body)
+            val span = currentBloomSpan()
+            (shotFixture.rawShape as GameRectangle).setSize(BLOOM_WIDTH, span.top - span.bottom)
+            shotFixture.offsetFromBodyAttachment.y = (span.bottom + span.top) / 2f - PAD_RISE - body.getHeight() / 2f
+        }
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 
@@ -183,7 +233,7 @@ class LilyPad(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
             "bounce" pairTo Animation(regions["bounce"], 1, 5, BOUNCE_FRAME_DUR, false)
         )
         val component = AnimationsComponent()
-        val plantAnimator = Animator({ if (bounceTimer.isFinished()) "still" else "bounce" }, animations)
+        plantAnimator = Animator({ if (bounceTimer.isFinished()) "still" else "bounce" }, animations)
         component.putAnimator("plant", sprites["plant"], plantAnimator)
         val rippleAnimator = Animator(Animation(regions["ripple"], 1, 2, RIPPLE_FRAME_DUR, true))
         component.putAnimator("ripple", sprites["ripple"], rippleAnimator)
