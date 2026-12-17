@@ -59,7 +59,8 @@ class SpikeTeeth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
         private const val GROUND_GRAVITY = 1.5f
         private val STANDARD_GRAVITY = StandardGravity(
             ground = GROUND_GRAVITY,
-            air = GRAVITY
+            air = GRAVITY,
+            holdsSpeedIntoGround = true
         )
 
         private val PROJECTILES = objectSetOf(ChargedShot.TAG)

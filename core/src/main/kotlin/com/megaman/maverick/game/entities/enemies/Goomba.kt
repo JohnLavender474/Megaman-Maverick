@@ -211,6 +211,7 @@ class Goomba(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL
                 else -> GROUND_GRAVITY
             }
             body.physics.gravity.y = gravity * ConstVals.PPM
+            if (!smashed && !knockedToDeath) body.holdSpeedIntoGround()
         }
 
         addComponent(drawableShapesComponent.build())
