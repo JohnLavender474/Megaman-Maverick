@@ -148,7 +148,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         private const val SUBMERGE_DUR = 0.5f
         private const val SUBMERGE_TOP_UNDER_SURFACE = 0.25f
         private const val LEAP_REACH_X = 3f
-        private const val LEAP_MIN_FEET = 0.5f
+        private const val LEAP_MIN_FEET = 0f
         private const val LEAP_MAX_FEET = 4f
         private const val LEAP_EXTRA_HEIGHT = 0.5f
         private const val LEAP_MIN_HEIGHT = 1.5f
@@ -608,8 +608,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
     }
 
     private fun updateSpin() {
-        if (hopping && (body.isSensing(BodySense.FEET_ON_GROUND) || mud == null && body.physics.velocity.y <= 0f))
-            hopping = false
+        if (hopping && (body.isSensing(BodySense.FEET_ON_GROUND) || body.physics.velocity.y <= 0f)) hopping = false
 
         val inMud = mud != null && !hopping
         val speed = if (inMud) SPIN_MUD_SPEED else SPIN_SPEED
