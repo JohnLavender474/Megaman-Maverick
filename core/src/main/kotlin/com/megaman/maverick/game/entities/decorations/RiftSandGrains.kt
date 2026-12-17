@@ -11,7 +11,7 @@ import kotlin.math.ceil
 /**
  * The sand grains that the wind blows out of a [RiftBackdrop], in game px with y up. Grains start anywhere in the
  * rows of the rift's opening, fly downwind a short way and fade out at the end of [LIFE]. They land nowhere and build
- * nothing.
+ * nothing. They use the [LIGHT_SHADES] lightest grain shades.
  */
 class RiftSandGrains(private val random: GameRandom) {
 
@@ -27,6 +27,8 @@ class RiftSandGrains(private val random: GameRandom) {
         const val MAX_SPEED_Y = 0.3f * ConstVals.PPM
         const val SINK = 1f * ConstVals.PPM
         const val FADE_STEPS = 4
+        const val LIGHT_SHADES = 3
+        const val FIRST_SHADE = SandGrainArt.COLORS - LIGHT_SHADES
     }
 
     val grains = DebrisPieces(CAPACITY)
@@ -86,7 +88,7 @@ class RiftSandGrains(private val random: GameRandom) {
                 max = MAX_SPEED_Y
             ),
             variant = random.nextInt(
-                min = 0,
+                min = FIRST_SHADE,
                 maxInclusive = SandGrainArt.COLORS - 1
             ).toByte()
         )

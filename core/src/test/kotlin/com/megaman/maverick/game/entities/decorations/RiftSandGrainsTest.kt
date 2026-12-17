@@ -9,6 +9,7 @@ import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.ints.shouldBeGreaterThan
+import io.kotest.matchers.ints.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.ints.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe
 import java.util.Random
@@ -74,5 +75,23 @@ class RiftSandGrainsTest : DescribeSpec({
         }
         counts.max() shouldBeLessThanOrEqual RiftSandGrains.CAPACITY
         counts.subList(counts.size / 2, counts.size).min() shouldBeGreaterThan 0
+    }
+
+    it("draws its grains only in the lightest shades") {
+        val grains = grainsIn(Facing.LEFT)
+        var seen = 0
+        repeat(Math.round(5f / STEP)) {
+            grains.update(
+                delta = STEP,
+                band = band
+            )
+            val pieces = grains.grains
+            for (i in 0 until pieces.count) {
+                pieces.variant[i].toInt() shouldBeGreaterThanOrEqual SandGrainArt.COLORS - RiftSandGrains.LIGHT_SHADES
+                pieces.variant[i].toInt() shouldBeLessThanOrEqual SandGrainArt.COLORS - 1
+                seen++
+            }
+        }
+        seen shouldBeGreaterThan 0
     }
 })
