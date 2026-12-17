@@ -366,3 +366,6 @@ ends at a pit; at most 2 gators awake on one screen; do not put a leap box under
   screen and crawls in at its normal speed; no CURL until it is on screen; SNAP still allowed; a wall or drop in the way
   holds it in place. Together with the SPIN stop above, a wheel that ends at the edge goes DIZZY, then crawls back. The
   mud states already move toward the player. No speed boost and no teleport.
+- Transitions (owner, 2026-12-17; art `art/gator_r6/transitions/`, wiring table in its design_notes.md): all 14 strips
+  are wired and play over existing state time. Hard-mode DIZZY stays 0.6 s; the belly bonus keeps the whole DIZZY;
+  he keeps walking through `turn`; a spin that ends at a wall, by the timer or by a charged shot stops dead (no slide).
