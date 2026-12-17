@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Gradle daemon tools.
-#   ./run.sh stop-idle [--dry-run]
+#   `./run.sh stop-idle [--dry-run]`
 #       Stop the idle Gradle daemons only; busy ones (a play test, another session's build) keep running.
-#       Use it in place of ./gradlew --stop, which stops them all.
+#       Use it in place of `./gradlew --stop`, which stops them all.
 set -euo pipefail
 here="$(dirname "$0")"
 cmd="${1:-}"; shift || true
