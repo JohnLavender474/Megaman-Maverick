@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.entities.enemies
 
+import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.entities.body
@@ -19,6 +20,10 @@ import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 
+private const val GRAVITY_IN_AIR = 37.5f
+
+private data class MetFallFrame(val airTime: Float, val x: Float, val velocity: Vector2, val key: String)
+
 class MetMovementTest : DescribeSpec({
 
     lateinit var rig: MetRig
@@ -26,6 +31,44 @@ class MetMovementTest : DescribeSpec({
     beforeEach { rig = MetRig(cameraTiles = 400f) }
 
     afterEach { rig.dispose() }
+
+    fun ledgeLevel() {
+        rig.block(
+            x = -30f,
+            y = 0f,
+            width = 32f,
+            height = 1f
+        )
+        rig.block(
+            x = 2f,
+            y = -2f,
+            width = 28f,
+            height = 1f
+        )
+        rig.placePlayer(
+            x = 15f,
+            y = -1f
+        )
+    }
+
+    fun fallOffLedge(met: Met, maxSeconds: Float): ArrayList<MetFallFrame> {
+        val frames = ArrayList<MetFallFrame>()
+        var airborneSince = -1f
+        rig.ticksUntil(maxSeconds) {
+            val onGround = met.body.isSensing(BodySense.FEET_ON_GROUND)
+            if (!onGround && airborneSince < 0f) airborneSince = rig.time
+            if (!onGround) frames.add(
+                MetFallFrame(
+                    airTime = rig.time - airborneSince,
+                    x = met.body.getX(),
+                    velocity = met.body.physics.velocity.cpy(),
+                    key = met.key()
+                )
+            )
+            airborneSince >= 0f && onGround
+        } shouldBe true
+        return frames
+    }
 
     fun pitLevel() {
         rig.block(-30f, 0f, 32f, 1f)
@@ -77,6 +120,22 @@ class MetMovementTest : DescribeSpec({
             rig.ticks(5f)
             met.body.getY() shouldBe (-MET_PPM plusOrMinus 0.05f * MET_PPM)
             met.body.getX() shouldBeGreaterThan 2f * MET_PPM
+        }
+
+        it("starts its fall off a SAFE_DROP ledge with no speed into the ground") {
+            ledgeLevel()
+            val met = rig.met(
+                x = 0f,
+                y = 1f
+            )
+            val frames = fallOffLedge(
+                met = met,
+                maxSeconds = 5f
+            )
+            frames.size intShouldBeGreaterThan 2
+            for (frame in frames.drop(1)) withClue("at ${frame.airTime} s in the air") {
+                frame.velocity.y shouldBeGreaterThan -GRAVITY_IN_AIR * (frame.airTime + 2f * MET_DELTA) * MET_PPM
+            }
         }
 
         it("goes straight to SHIELDING after POP_UP when its way is blocked, with no Run frame") {
@@ -131,6 +190,48 @@ class MetMovementTest : DescribeSpec({
                 met.body.getX() shouldBe (x plusOrMinus 0.01f)
             }
             rig.bulletsOf(met) shouldBe 0
+        }
+
+        it("drops straight off a SAFE_DROP ledge from rest in NoHelmetJump and runs on from the lower floor") {
+            ledgeLevel()
+            val met = rig.met(
+                x = -2f,
+                y = 1f,
+                ConstKeys.RIGHT to true
+            )
+            rig.ticks(0.2f)
+            rig.stun(
+                met = met,
+                full = true,
+                fromLeft = false
+            )
+            val helmet = rig.helmetOf(met).shouldNotBeNull()
+            rig.ticks(0.15f)
+            rig.hitHelmet(
+                helmet = helmet,
+                fromRight = false
+            )
+            rig.ticks(0.1f)
+            rig.hitHelmet(
+                helmet = helmet,
+                fromRight = false
+            )
+            rig.ticksUntil(2f) { met.key() in DESPERATE_KEYS } shouldBe true
+            val frames = fallOffLedge(
+                met = met,
+                maxSeconds = 4f
+            )
+            frames.size intShouldBeGreaterThan 2
+            for (frame in frames) withClue("at ${frame.airTime} s in the air") {
+                frame.key shouldBe "NoHelmetJump"
+                frame.velocity.x shouldBe (0f plusOrMinus 0.01f)
+                frame.x shouldBe (frames.first().x plusOrMinus 0.01f)
+            }
+            for (frame in frames.drop(1)) withClue("at ${frame.airTime} s in the air") {
+                frame.velocity.y shouldBeGreaterThan -GRAVITY_IN_AIR * (frame.airTime + 2f * MET_DELTA) * MET_PPM
+            }
+            met.body.getY() shouldBe (-MET_PPM plusOrMinus 0.05f * MET_PPM)
+            (met.key() in DESPERATE_KEYS) shouldBe true
         }
     }
 

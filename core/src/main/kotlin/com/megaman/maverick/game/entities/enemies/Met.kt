@@ -320,6 +320,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
     private lateinit var pushComponent: PushComponent
     private var liftedByPush = false
+    private var heldOnGround = false
 
     private val shielded: Boolean
         get() = state == MetState.SHIELDING || state == MetState.HELMET_LAND ||
@@ -401,6 +402,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         stunShot = null
         leftGround = false
         liftedByPush = false
+        heldOnGround = false
         requestedState = null
         judgedShots.clear()
         jumpCheckTimer.resetDuration(JUMP_CHECK_DELAY)
@@ -936,7 +938,10 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             requestState(MetState.PICKUP_HELMET)
             return
         }
-        if (!body.isSensing(BodySense.FEET_ON_GROUND)) return
+        if (!body.isSensing(BodySense.FEET_ON_GROUND)) {
+            stopRunning()
+            return
+        }
 
         stateTimer.update(delta)
         if (stateTimer.isFinished()) {
@@ -976,7 +981,10 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     }
 
     private fun updateDesperateRun(delta: Float) {
-        if (!body.isSensing(BodySense.FEET_ON_GROUND)) return
+        if (!body.isSensing(BodySense.FEET_ON_GROUND)) {
+            stopRunning()
+            return
+        }
 
         jumpCheckTimer.update(delta)
         val planNow = jumpCheckTimer.isFinished()
@@ -1152,6 +1160,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     /**
      * The world finds contacts after the move and before the floor pushes the Met back up, so a speed into the floor
      * lowers the shield dome under a standing player's shot. The speed stays at the run speed, which follows a slope.
+     * [releaseGroundHold] drops it on the first step off the ground, or a run off a ledge starts its fall at that speed.
      */
     private fun holdOnGround() {
         val local = GravityFrame.velocityToLocal(
@@ -1159,11 +1168,27 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             world = body.physics.velocity,
             out = GameObjectPools.fetch(Vector2::class)
         )
-        if (local.y > 0f) return
+        heldOnGround = local.y <= 0f
+        if (!heldOnGround) return
         GravityFrame.velocityToWorld(
             direction = direction,
             localX = local.x,
             localY = -abs(local.x),
+            out = body.physics.velocity
+        )
+    }
+
+    private fun releaseGroundHold() {
+        heldOnGround = false
+        val local = GravityFrame.velocityToLocal(
+            direction = direction,
+            world = body.physics.velocity,
+            out = GameObjectPools.fetch(Vector2::class)
+        )
+        GravityFrame.velocityToWorld(
+            direction = direction,
+            localX = local.x,
+            localY = maxOf(local.y, 0f),
             out = body.physics.velocity
         )
     }
@@ -1210,7 +1235,11 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 Direction.RIGHT -> gravityVec.set(-gravity, 0f)
             }.scl(ConstVals.PPM.toFloat())
             body.physics.gravity.set(gravityVec)
-            if (!blownAway && body.isSensing(BodySense.FEET_ON_GROUND)) holdOnGround()
+            when {
+                blownAway -> heldOnGround = false
+                body.isSensing(BodySense.FEET_ON_GROUND) -> holdOnGround()
+                heldOnGround -> releaseGroundHold()
+            }
             if (blownAway && !waitingForLiftOff) {
                 body.physics.velocity.y = if (poweredRise) BLOWN_RISE_SPEED * ConstVals.PPM
                 else maxOf(body.physics.velocity.y, -BLOWN_MAX_FALL_SPEED * ConstVals.PPM)
@@ -1232,6 +1261,9 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         body.fixtures.get(FixtureType.SHIELD).first().setReceiver(Receivers.HIT_BY_PROJECTILE, ::onHitByProjectile)
         return component
     }
+
+    private fun airborneNoHelmetPoseOr(groundPose: MetPose) =
+        if (body.isSensing(BodySense.FEET_ON_GROUND)) groundPose else MetPose.NO_HELMET_JUMP
 
     override fun defineSpritesComponent(): SpritesComponent {
         val sprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 4))
@@ -1277,10 +1309,11 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                     MetState.JUMPING -> if (wearingHelmet) MetPose.JUMP else MetPose.NO_HELMET_JUMP
                     MetState.STUNNED -> MetPose.STUNNED
                     MetState.HELMET_LAND -> MetPose.HELMET_LAND
-                    MetState.FETCH_HELMET -> MetPose.WORRIED_RUN
+                    MetState.FETCH_HELMET -> airborneNoHelmetPoseOr(MetPose.WORRIED_RUN)
                     MetState.PICKUP_HELMET -> MetPose.PICKUP
                     MetState.CRY -> MetPose.CRY
-                    MetState.DESPERATE_RUN -> if (blockedAhead) MetPose.NO_HELMET_STAND else MetPose.NO_HELMET_RUN
+                    MetState.DESPERATE_RUN ->
+                        airborneNoHelmetPoseOr(if (blockedAhead) MetPose.NO_HELMET_STAND else MetPose.NO_HELMET_RUN)
                     MetState.DESPERATE_PAUSE -> MetPose.NO_HELMET_STAND
                     MetState.SHELTERING -> if (runningToLee) MetPose.RUN else MetPose.LAY_DOWN
                     MetState.BLOWN_AWAY -> if (stateTimer.isFinished()) MetPose.BLOWN else MetPose.BLOWN_CRY
