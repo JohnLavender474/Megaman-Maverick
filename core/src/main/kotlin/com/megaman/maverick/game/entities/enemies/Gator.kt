@@ -61,6 +61,7 @@ import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
 import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getCenter
+import com.megaman.maverick.game.utils.extensions.getRotatedBounds
 import com.megaman.maverick.game.utils.misc.FacingUtils
 import com.megaman.maverick.game.world.body.*
 import kotlin.math.abs
@@ -124,6 +125,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         private const val SPIN_TURNS_HARD = 2
         private const val SPIN_TURN_BEHIND = 1.5f
         private const val SPIN_BRAKE = 24f
+        private const val SPIN_SCREEN_MARGIN = 1.5f
         private const val BANK_HOP = 8f
 
         private const val DIZZY_DUR = 1f
@@ -289,6 +291,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
     private var spinBouncesLeft = 0
     private var spinTurnsLeft = 0
     private var spinTurning = false
+    private var spinStopping = false
 
     private val biteDirection = Vector2()
     private var biteBurstSpawned = false
@@ -453,6 +456,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
                 facing = spinDirection
                 hopping = false
                 spinTurning = false
+                spinStopping = false
             }
             GatorState.SNAP -> {
                 snapStartX = body.getX()
@@ -645,6 +649,14 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
             facing = spinDirection
             stateTimer.reset()
             requestToPlaySound(SoundAsset.REV_SOUND, false)
+        }
+        if (!inMud && !hopping && !spinTurning && isWheelLeavingScreen()) spinStopping = true
+        if (spinStopping) {
+            val velocityX = body.physics.velocity.x
+            val step = SPIN_BRAKE * ConstVals.PPM * delta
+            body.physics.velocity.x = if (abs(velocityX) <= step) 0f else velocityX - sign(velocityX) * step
+            if (body.physics.velocity.x == 0f) endSpin()
+            return
         }
         val targetX = spinDirection.value * speed * ConstVals.PPM
         if (spinTurning && !inMud) {
@@ -870,6 +882,13 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         if (targetPlayer.body.getCenter().x < body.getCenter().x) Facing.LEFT else Facing.RIGHT
 
     private fun opposite(direction: Facing) = if (direction == Facing.LEFT) Facing.RIGHT else Facing.LEFT
+
+    private fun isWheelLeavingScreen(): Boolean {
+        val camera = services.gameCamera.getRotatedBounds()
+        val margin = SPIN_SCREEN_MARGIN * ConstVals.PPM
+        return if (spinDirection == Facing.LEFT) body.getX() < camera.getX() + margin
+        else body.getMaxX() > camera.getMaxX() - margin
+    }
 
     private fun isPlayerBehindWheel() =
         (targetPlayer.body.getCenter().x - body.getCenter().x) * spinDirection.value <

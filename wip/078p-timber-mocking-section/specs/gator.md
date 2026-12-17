@@ -358,3 +358,6 @@ ends at a pit; at most 2 gators awake on one screen; do not put a leap box under
 - SPIN turn-around (owner play test, 2026-12-17: a wheel the player jumped over rolled off screen): on land, when the
   player is 1.5 tiles behind the wheel, it brakes at 24 tiles/s², reverses and spins back at full speed; 1 turn (hard 2);
   each turn restarts the 2 s spin timer and plays `REV_SOUND`. The torpedo in mud does not turn.
+- SPIN stays on screen (owner play test, 2026-12-17: after its turn the wheel still rolled off screen and was culled): on
+  land, when the wheel's leading edge comes within 1.5 tiles of the camera edge and it is not turning, it brakes to a stop
+  at 24 tiles/s² and goes DIZZY. Nothing else steers it.
