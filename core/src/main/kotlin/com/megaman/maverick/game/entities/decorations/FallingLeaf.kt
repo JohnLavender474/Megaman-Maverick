@@ -170,6 +170,11 @@ class FallingLeaf(services: MegaServices) : MegaGameEntity(services), ICullableE
         }
     }
 
+    // TODO: a reusable dry run, when a second entity needs to replay its update by an age (item 203, #543). Move the
+    //  leaf's motion fields into a small pooled state object with a pure step function. The emitter (FallingLeaves)
+    //  then replays that state for the age, drops a leaf that dies or leaves the current room, and passes the survivor's
+    //  state in the spawn props. onSpawn only applies it: no replay and no destroy() in onSpawn, and no spawn of a leaf
+    //  that never shows. A shared helper (state + step + age) can then serve both entities.
     /** Runs the update in fixed steps for [age] seconds; false when the leaf died or left the current room. */
     private fun advanceByAge(age: Float): Boolean {
         var left = age
