@@ -25,8 +25,8 @@ import kotlin.math.floor
 import kotlin.math.max
 
 /**
- * A log that floats half out of a `Mud`: it dips when a player lands on it, sinks while stood on, and rises back when
- * left. The spawn top is the rest height, [REST_ABOVE_SURFACE] above the mud surface.
+ * A log that floats half out of a `Mud`: it dips when a player lands on it, sinks while stood on, bobs unevenly at its
+ * lowest point, and rises back when left. The spawn top is the rest height, [REST_ABOVE_SURFACE] above the mud surface.
  */
 class SinkingLog(services: MegaServices) : FeetRiseSinkBlock(services), ISpritesEntity, IAnimatedEntity {
 
@@ -35,6 +35,7 @@ class SinkingLog(services: MegaServices) : FeetRiseSinkBlock(services), ISprites
 
         const val BOB_DUR = 0.3f
         const val BOB_DEPTH = 4f
+        const val SWAY_HEIGHT = 4f
 
         const val DEFAULT_MIN = 1f
         const val DEFAULT_FALL = 0.5f
@@ -44,6 +45,11 @@ class SinkingLog(services: MegaServices) : FeetRiseSinkBlock(services), ISprites
         private const val RIPPLE_BELOW_SURFACE = 0.5f
         private const val RIPPLE_FRAME_DUR = 0.25f
         private const val PIXEL = 2f
+        private const val SWAY_SLOW_PERIOD = 2.2f
+        private const val SWAY_FAST_PERIOD = 1.3f
+        private const val SWAY_SLOW_SHARE = 0.6f
+        private const val SWAY_MIN_PACE = 0.8f
+        private const val SWAY_MAX_PACE = 1.2f
 
         private val regions = ObjectMap<String, TextureRegion>()
     }
@@ -53,6 +59,9 @@ class SinkingLog(services: MegaServices) : FeetRiseSinkBlock(services), ISprites
     private var hadFeet = false
     private var bobElapsed = 0f
     private var bobStartY = 0f
+    private var swaying = false
+    private var swayElapsed = 0f
+    private var swayPace = 1f
 
     private val logSprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 0))
     private val rippleSprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, Mud.SURFACE_DECOR_PRIORITY))
@@ -89,6 +98,7 @@ class SinkingLog(services: MegaServices) : FeetRiseSinkBlock(services), ISprites
         bobbing = false
         hadFeet = false
         bobElapsed = 0f
+        swaying = false
     }
 
     private fun bob() {
@@ -99,8 +109,12 @@ class SinkingLog(services: MegaServices) : FeetRiseSinkBlock(services), ISprites
             bobStartY = body.getY()
         }
         hadFeet = hasFeet
-        if (!bobbing) return
+        if (bobbing || !hasFeet) swaying = false
 
+        if (bobbing) dip() else if (hasFeet) sway()
+    }
+
+    private fun dip() {
         val step = services.settings.performance.fixedStep
         bobElapsed += step
         if (bobElapsed >= BOB_DUR) {
@@ -108,9 +122,29 @@ class SinkingLog(services: MegaServices) : FeetRiseSinkBlock(services), ISprites
             return
         }
 
-        val dip = BOB_DEPTH * MathUtils.sin(MathUtils.PI * bobElapsed / BOB_DUR)
-        val targetY = max(minY, bobStartY - dip)
-        body.physics.velocity.y = (targetY - body.getY()) / step
+        val depth = BOB_DEPTH * MathUtils.sin(MathUtils.PI * bobElapsed / BOB_DUR)
+        moveTo(max(minY, bobStartY - depth), step)
+    }
+
+    /** Two waves of different periods, so that the height does not repeat soon; it starts flat at [minY]. */
+    private fun sway() {
+        if (!swaying) {
+            if (body.getY() - minY >= PIXEL / 2f) return
+            swaying = true
+            swayElapsed = 0f
+            swayPace = MathUtils.random(SWAY_MIN_PACE, SWAY_MAX_PACE)
+        }
+
+        val step = services.settings.performance.fixedStep
+        swayElapsed += step * swayPace
+        val height = SWAY_SLOW_SHARE * wave(SWAY_SLOW_PERIOD) + (1f - SWAY_SLOW_SHARE) * wave(SWAY_FAST_PERIOD)
+        moveTo(minY + SWAY_HEIGHT * height, step)
+    }
+
+    private fun wave(period: Float) = (1f - MathUtils.cos(MathUtils.PI2 * swayElapsed / period)) / 2f
+
+    private fun moveTo(y: Float, step: Float) {
+        body.physics.velocity.y = (y - body.getY()) / step
     }
 
     private fun updateSprites() {

@@ -291,11 +291,12 @@ class BayouTerrainTest : DescribeSpec({
             (rest - log.body.getMaxY()) shouldBe (SinkingLog.BOB_DEPTH plusOrMinus 1.5f)
 
             ticks(2.8f)
-            log.body.getMaxY() shouldBe (rest - SinkingLog.DEFAULT_MIN * PPM plusOrMinus 1f)
+            val bottom = rest - SinkingLog.DEFAULT_MIN * PPM
+            log.body.getMaxY() shouldBe (bottom + SinkingLog.SWAY_HEIGHT / 2f plusOrMinus SinkingLog.SWAY_HEIGHT)
 
             walker.place(-20f, 5f)
             ticks(0.5f)
-            log.body.getMaxY() shouldBe (rest - 0.5f * PPM plusOrMinus 3f)
+            log.body.getMaxY() shouldBe (rest - 0.5f * PPM plusOrMinus 3f + SinkingLog.SWAY_HEIGHT)
 
             ticks(1f)
             log.body.getMaxY() shouldBe (rest plusOrMinus 0.01f)
