@@ -9,6 +9,8 @@ class UpdatablesSystem(
     private val diagnostics: RuntimeDiagnostics? = null
 ) : GameSystem(UpdatablesComponent::class) {
 
+    override val handlesHeldEntities = true
+
     override fun process(on: Boolean, entities: ImmutableCollection<IGameEntity>, delta: Float) {
         if (!on) return
 
@@ -16,8 +18,9 @@ class UpdatablesSystem(
 
         entities.forEach { entity ->
             try {
-                val component = entity.getComponent(UpdatablesComponent::class)
-                component?.updatables?.values()?.forEach { it.update(delta) }
+                val component = entity.getComponent(UpdatablesComponent::class) ?: return@forEach
+                if (!isHeld(entity)) component.updatables.values().forEach { it.update(delta) }
+                component.visualUpdatables.values().forEach { it.update(delta) }
             } catch (e: Exception) {
                 throw Exception("Exception occured while processing updatables for entity: $entity", e)
             }

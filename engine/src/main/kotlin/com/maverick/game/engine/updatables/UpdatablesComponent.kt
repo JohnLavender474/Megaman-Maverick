@@ -15,6 +15,9 @@ class UpdatablesComponent(val updatables: OrderedMap<Any, Updatable> = OrderedMa
         }
     })
 
+    /** Run after [updatables], also for an entity that [UpdatablesSystem] holds. They stop when the system is off. */
+    val visualUpdatables = OrderedMap<Any, Updatable>()
+
     fun add(updatable: Updatable): String {
         val key = UUID.randomUUID().toString()
         put(key, updatable)
@@ -22,6 +25,12 @@ class UpdatablesComponent(val updatables: OrderedMap<Any, Updatable> = OrderedMa
     }
 
     fun put(key: Any, updatable: Updatable): Updatable? = updatables.put(key, updatable)
+
+    fun addVisual(updatable: Updatable): String {
+        val key = UUID.randomUUID().toString()
+        visualUpdatables.put(key, updatable)
+        return key
+    }
 
     fun remove(key: Any): Updatable? = updatables.remove(key)
 
