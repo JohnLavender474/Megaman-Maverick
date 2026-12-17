@@ -41,6 +41,10 @@ class StormRoomMap {
         const val STRIPS_ON: Byte = 0
         const val STRIPS_OFF: Byte = 1
         const val NO_SHEET: Byte = 0
+        private const val SHELTER_BAND_PX = 4
+        private const val CHAMFER_STRAIGHT = 3
+        private const val CHAMFER_DIAGONAL = 4
+        private const val FAR_DISTANCE = Int.MAX_VALUE / 2
 
         fun boundary(dx: Float, height: Float): Float {
             val droop = max(0f, height - POCKET_MIN)
@@ -79,8 +83,11 @@ class StormRoomMap {
         private set
     var sheetRows = ByteArray(0)
         private set
+    var shelterLevels = ByteArray(0)
+        private set
 
     private var openNear = ByteArray(0)
+    private var shelterDistances = IntArray(0)
 
     fun build(field: ShelterField, zone: GameRectangle, wind: Facing) {
         this.wind = wind
@@ -117,6 +124,7 @@ class StormRoomMap {
         val exposed = field.exposedBounds
         for (i in 0 until exposed.size) rasterize(exposed[i], OPEN, onlyOver = POCKET)
 
+        buildShelterLevels()
         buildStripClip(pockets)
         buildSheetRows()
     }
@@ -148,7 +156,10 @@ class StormRoomMap {
     }
 
     private fun buildStripClip(pockets: OwnedArray<GameRectangle>) {
-        for (i in 0 until width * height) stripClip[i] = if (kinds[i] == OPEN) STRIPS_ON else STRIPS_OFF
+        for (i in 0 until width * height) {
+            val inBand = kinds[i] == POCKET && (shelterLevels[i].toInt() and 0xFF) < FULL_FACTOR
+            stripClip[i] = if (kinds[i] == OPEN || inBand) STRIPS_ON else STRIPS_OFF
+        }
         for (i in 0 until pockets.size) addRaggedPocketEnd(pockets[i])
         val zoneTopRow = top - ceil(zoneTop).toInt()
         val zoneBottomRow = top - floor(zoneBottom).toInt()
@@ -201,6 +212,68 @@ class StormRoomMap {
 
     private fun isBlockKind(kind: Byte) = kind == BLOCK || kind == BLOCK_EDGE
 
+    /**
+     * Render only: a POCKET cell within [SHELTER_BAND_PX] of open air gets less than full shelter, and an open cell
+     * near a pocket gets some. [ShelterField] alone decides who is sheltered.
+     */
+    private fun buildShelterLevels() {
+        val cells = width * height
+        val full = FULL_FACTOR.toByte()
+        for (i in 0 until cells) shelterLevels[i] = if (kinds[i] == POCKET) full else 0
+        measureShelterDistances(intoPockets = true)
+        for (i in 0 until cells) {
+            if (kinds[i] != POCKET) continue
+            shelterLevels[i] = shelterLevelAt(signedDistance = shelterDistances[i].toFloat() / CHAMFER_STRAIGHT - 0.5f)
+        }
+        measureShelterDistances(intoPockets = false)
+        for (i in 0 until cells) {
+            if (!isOpenAir(i)) continue
+            shelterLevels[i] = shelterLevelAt(signedDistance = 0.5f - shelterDistances[i].toFloat() / CHAMFER_STRAIGHT)
+        }
+    }
+
+    private fun shelterLevelAt(signedDistance: Float): Byte {
+        val level = (0.5f + signedDistance / (2f * SHELTER_BAND_PX)).coerceIn(0f, 1f)
+        return (level * FULL_FACTOR).roundToInt().toByte()
+    }
+
+    private fun isOpenAir(i: Int) = kinds[i] == OPEN && (factors[i].toInt() and 0xFF) == FULL_FACTOR
+
+    private fun isShelterSource(i: Int, intoPockets: Boolean) = if (intoPockets) isOpenAir(i) else kinds[i] == POCKET
+
+    private fun isShelterPath(i: Int, intoPockets: Boolean) = if (intoPockets) kinds[i] == POCKET else isOpenAir(i)
+
+    private fun measureShelterDistances(intoPockets: Boolean) {
+        for (i in 0 until width * height)
+            shelterDistances[i] = if (isShelterSource(i = i, intoPockets = intoPockets)) 0 else FAR_DISTANCE
+        for (y in 0 until height) for (x in 0 until width) {
+            val i = y * width + x
+            if (!isShelterPath(i = i, intoPockets = intoPockets)) continue
+            var distance = shelterDistances[i]
+            if (x > 0) distance = min(distance, shelterDistances[i - 1] + CHAMFER_STRAIGHT)
+            if (y > 0) {
+                val above = i - width
+                distance = min(distance, shelterDistances[above] + CHAMFER_STRAIGHT)
+                if (x > 0) distance = min(distance, shelterDistances[above - 1] + CHAMFER_DIAGONAL)
+                if (x < width - 1) distance = min(distance, shelterDistances[above + 1] + CHAMFER_DIAGONAL)
+            }
+            shelterDistances[i] = distance
+        }
+        for (y in height - 1 downTo 0) for (x in width - 1 downTo 0) {
+            val i = y * width + x
+            if (!isShelterPath(i = i, intoPockets = intoPockets)) continue
+            var distance = shelterDistances[i]
+            if (x < width - 1) distance = min(distance, shelterDistances[i + 1] + CHAMFER_STRAIGHT)
+            if (y < height - 1) {
+                val below = i + width
+                distance = min(distance, shelterDistances[below] + CHAMFER_STRAIGHT)
+                if (x < width - 1) distance = min(distance, shelterDistances[below + 1] + CHAMFER_DIAGONAL)
+                if (x > 0) distance = min(distance, shelterDistances[below - 1] + CHAMFER_DIAGONAL)
+            }
+            shelterDistances[i] = distance
+        }
+    }
+
     private fun ensureCapacity() {
         val pixels = width * height
         if (kinds.size < pixels) {
@@ -210,6 +283,8 @@ class StormRoomMap {
             openNear = ByteArray(pixels)
             stripClip = ByteArray(pixels)
             sheetRows = ByteArray(pixels)
+            shelterLevels = ByteArray(pixels)
+            shelterDistances = IntArray(pixels)
         }
     }
 

@@ -47,6 +47,40 @@ class StormLayerFillTest : DescribeSpec({
 
     fun roomMap(vararg blocks: MapObject) = roomMapIn(zone, *blocks)
 
+    val floatingLee = tileRect(6f, 6f, 3f, 2f, name = ShelterField.LEE)
+
+    fun roomMapWithLee(lee: MapObject): StormRoomMap {
+        val field = ShelterField()
+        field.load(
+            map = tiledMap(mapLayer(ConstKeys.BLOCKS, floor), mapLayer(ConstKeys.STORM_SHELTER, lee)),
+            zone = zone,
+            wind = Facing.LEFT
+        )
+        return StormRoomMap().apply {
+            build(
+                field = field,
+                zone = zone,
+                wind = Facing.LEFT
+            )
+        }
+    }
+
+    fun levelAtWorld(map: StormRoomMap, worldX: Int, worldY: Int) =
+        map.shelterLevels[(map.top - 1 - worldY) * map.width + worldX - map.left].toInt() and 0xFF
+
+    fun levelAt(map: StormRoomMap, x: Int, y: Int): Int {
+        val row = map.top - VIEW_TOP + y
+        val column = VIEW_LEFT + x - map.left
+        return map.shelterLevels[row * map.width + column].toInt() and 0xFF
+    }
+
+    fun shelteredAt(map: StormRoomMap, x: Int, y: Int): Boolean {
+        val row = map.top - VIEW_TOP + y
+        val column = VIEW_LEFT + x - map.left
+        val level = levelAt(map, x, y) / StormRoomMap.FULL_FACTOR.toFloat()
+        return level > BayerThresholds.EIGHT[(row and 7) * 8 + (column and 7)]
+    }
+
     val allArt = stripArt(
         far = FAR_COLOR, mid = MID_COLOR, near = NEAR_COLOR, gust = GUST_COLOR, grit = GRIT_COLOR, sheet = SHEET_COLOR
     )
@@ -100,16 +134,16 @@ class StormLayerFillTest : DescribeSpec({
             share shouldBeLessThan 0.25
         }
 
-        it("is dark in the calm pocket at full gust") {
+        it("is dark wherever the map shelters it at full gust") {
             val map = roomMap(rock)
             fill.fill(gust(1f), map, VIEW_LEFT, VIEW_TOP, noActors, noColumns, blankArt, pixels)
-            var pocket = 0
+            var sheltered = 0
             for (y in 0 until H) for (x in 0 until W) {
-                if (kindAt(map, x, y) != StormRoomMap.POCKET) continue
-                pocket++
+                if (!shelteredAt(map, x, y)) continue
+                sheltered++
                 withClue("veil px $x,$y") { veil[y * W + x] shouldBe StormLayerFill.DARK }
             }
-            pocket shouldBeGreaterThan 500
+            sheltered shouldBeGreaterThan 500
         }
     }
 
@@ -128,6 +162,44 @@ class StormLayerFillTest : DescribeSpec({
                 }
             }
             pocket shouldBe 3 * tilePx * tilePx
+        }
+
+        it("shelters a pocket fully at the rock face and on the floor") {
+            val map = roomMap(rock)
+            val face = 14 * StormRoomMap.NES_PX_PER_TILE
+            val floorTop = StormRoomMap.NES_PX_PER_TILE
+            map.kindAtWorld(face * 2f, (floorTop + 24) * 2f) shouldBe StormRoomMap.BLOCK_EDGE
+            levelAtWorld(map, face - 1, floorTop + 24) shouldBe StormRoomMap.FULL_FACTOR
+            levelAtWorld(map, face - 1, floorTop) shouldBe StormRoomMap.FULL_FACTOR
+            levelAtWorld(map, face - 20, floorTop) shouldBe StormRoomMap.FULL_FACTOR
+        }
+
+        it("ramps the shelter over 4 px each side of an open-air edge of a floating lee") {
+            val map = roomMapWithLee(floatingLee)
+            val column = 120
+            val bottom = 6 * StormRoomMap.NES_PX_PER_TILE
+            val levels = (bottom - 5 until bottom + 5).map { levelAtWorld(map, column, it) }
+            levels shouldBe listOf(0, 16, 48, 80, 112, 143, 175, 207, 239, 255)
+            map.kindAtWorld(column * 2f, bottom * 2f) shouldBe StormRoomMap.POCKET
+            map.kindAtWorld(column * 2f, (bottom - 1) * 2f) shouldBe StormRoomMap.OPEN
+        }
+
+        it("leaves the far-end ramp of a pocket out of the shelter band") {
+            val map = roomMap(rock)
+            val farEnd = 11 * StormRoomMap.NES_PX_PER_TILE
+            val floorTop = StormRoomMap.NES_PX_PER_TILE
+            var ramp = 0
+            for (i in 0 until map.width * map.height) {
+                val inRamp = map.kinds[i] == StormRoomMap.OPEN &&
+                    (map.factors[i].toInt() and 0xFF) < StormRoomMap.FULL_FACTOR
+                if (!inRamp) continue
+                ramp++
+                withClue("ramp cell $i") { (map.shelterLevels[i].toInt() and 0xFF) shouldBe 0 }
+            }
+            ramp shouldBeGreaterThan 100
+            map.kindAtWorld(farEnd * 2f, floorTop * 2f) shouldBe StormRoomMap.POCKET
+            levelAtWorld(map, farEnd, floorTop) shouldBe StormRoomMap.FULL_FACTOR
+            levelAtWorld(map, farEnd, floorTop + 10) shouldBe StormRoomMap.FULL_FACTOR
         }
     }
 
@@ -188,7 +260,7 @@ class StormLayerFillTest : DescribeSpec({
             front[158 * W + 69] shouldBe StormLayerFill.MID
         }
 
-        fun countThroughGust(map: StormRoomMap, kind: Byte, label: String): Pair<Int, Int> {
+        fun countThroughGust(map: StormRoomMap, label: String, checks: (Int, Int) -> Boolean): Pair<Int, Int> {
             var checked = 0
             var dustInOpen = 0
             for (time in gustTimes()) {
@@ -197,7 +269,7 @@ class StormLayerFillTest : DescribeSpec({
                     val on = front[y * W + x] != StormLayerFill.CLEAR
                     val pixelKind = kindAt(map, x, y)
                     if (pixelKind == StormRoomMap.OPEN && on) dustInOpen++
-                    if (pixelKind != kind) continue
+                    if (!checks(x, y)) continue
                     checked++
                     if (on) withClue("$label px $x,$y at $time") { on.shouldBeFalse() }
                 }
@@ -205,14 +277,20 @@ class StormLayerFillTest : DescribeSpec({
             return checked to dustInOpen
         }
 
-        it("leaves the calm pocket clear through the whole gust") {
-            val (pocket, dustInOpen) = countThroughGust(roomMap(rock), StormRoomMap.POCKET, "pocket")
+        it("leaves the sheltered pocket px clear through the whole gust") {
+            val map = roomMap(rock)
+            val (pocket, dustInOpen) = countThroughGust(map, "pocket") { x, y ->
+                kindAt(map, x, y) == StormRoomMap.POCKET && shelteredAt(map, x, y)
+            }
             pocket shouldBeGreaterThan 500
             dustInOpen shouldBeGreaterThan 10_000
         }
 
         it("leaves the block outlines clear through the whole gust") {
-            val (edges, dustInOpen) = countThroughGust(roomMap(rock), StormRoomMap.BLOCK_EDGE, "block edge")
+            val map = roomMap(rock)
+            val (edges, dustInOpen) = countThroughGust(map, "block edge") { x, y ->
+                kindAt(map, x, y) == StormRoomMap.BLOCK_EDGE
+            }
             edges shouldBeGreaterThan 500
             dustInOpen shouldBeGreaterThan 10_000
         }
@@ -220,17 +298,19 @@ class StormLayerFillTest : DescribeSpec({
 
     describe("the strips") {
 
-        fun isBlockOrPocket(kind: Byte) =
-            kind == StormRoomMap.BLOCK || kind == StormRoomMap.BLOCK_EDGE || kind == StormRoomMap.POCKET
+        fun isBlockOrSheltered(map: StormRoomMap, x: Int, y: Int): Boolean {
+            val kind = kindAt(map, x, y)
+            return kind == StormRoomMap.BLOCK || kind == StormRoomMap.BLOCK_EDGE || shelteredAt(map, x, y)
+        }
 
-        it("draws no strip in a block cell or in the calm pocket, and draws them in the open") {
+        it("draws no strip in a block cell or a sheltered px, and draws them in the open") {
             val map = roomMap(rock)
             fill.fill(gust(1f), map, VIEW_LEFT, VIEW_TOP, noActors, noColumns, allArt, pixels)
             var clipped = 0
             var open = 0
             for (y in 0 until H) for (x in 0 until W) {
                 val i = y * W + x
-                if (isBlockOrPocket(kindAt(map, x, y))) {
+                if (isBlockOrSheltered(map, x, y)) {
                     clipped++
                     withClue("strip px $x,$y") {
                         backStrips[i] shouldBe StormLayerFill.CLEAR
@@ -250,6 +330,7 @@ class StormLayerFillTest : DescribeSpec({
             for (y in 0 until map.height) {
                 val row = y * map.width
                 if (map.kinds[row + farEnd] != StormRoomMap.POCKET) continue
+                if ((map.shelterLevels[row + farEnd].toInt() and 0xFF) < StormRoomMap.FULL_FACTOR) continue
                 rows++
                 withClue("pocket px $farEnd,$y") { map.stripClip[row + farEnd] shouldBe StormRoomMap.STRIPS_OFF }
                 var extra = 0
@@ -257,7 +338,10 @@ class StormLayerFillTest : DescribeSpec({
                 withClue("row $y") { (extra in setOf(0, 4, 8)).shouldBeTrue() }
                 extras.add(extra)
                 val bandRow = y + Math.floorMod(map.top - y, StormRoomMap.BAND_ROWS)
-                if (bandRow < map.height && map.kinds[bandRow * map.width + farEnd] == StormRoomMap.POCKET) {
+                val bandIndex = bandRow * map.width + farEnd
+                if (bandRow < map.height && map.kinds[bandIndex] == StormRoomMap.POCKET &&
+                    (map.shelterLevels[bandIndex].toInt() and 0xFF) == StormRoomMap.FULL_FACTOR
+                ) {
                     var bandExtra = 0
                     while (map.stripClip[bandRow * map.width + farEnd - 1 - bandExtra] == StormRoomMap.STRIPS_OFF)
                         bandExtra++
@@ -266,6 +350,37 @@ class StormLayerFillTest : DescribeSpec({
             }
             rows shouldBeGreaterThan 16
             (extras.size >= 2).shouldBeTrue()
+        }
+
+        it("dithers the strips over the band of a floating lee, fixed in the world when the view scrolls") {
+            val map = roomMapWithLee(floatingLee)
+            fun bandStrips(viewLeft: Int): Map<Pair<Int, Int>, Boolean> {
+                fill.fill(gust(1f), map, viewLeft, VIEW_TOP, noActors, noColumns, allArt, pixels)
+                val drawn = HashMap<Pair<Int, Int>, Boolean>()
+                for (y in 0 until H) for (x in 0 until W) {
+                    val worldX = viewLeft + x
+                    val level = levelAtWorld(map, worldX, VIEW_TOP - 1 - y)
+                    if (level == 0 || level == StormRoomMap.FULL_FACTOR) continue
+                    drawn[worldX to y] = frontStrips[y * W + x] != StormLayerFill.CLEAR
+                }
+                return drawn
+            }
+            val drawn = bandStrips(VIEW_LEFT)
+            drawn.size shouldBeGreaterThan 500
+            for ((place, on) in drawn) {
+                val (worldX, y) = place
+                withClue("band px $worldX,$y") { on shouldBe !shelteredAt(map, worldX - VIEW_LEFT, y) }
+            }
+            drawn.values.count { it } shouldBeGreaterThan 100
+            drawn.values.count { !it } shouldBeGreaterThan 100
+            val shifted = bandStrips(VIEW_LEFT + 3)
+            var shared = 0
+            for ((place, on) in shifted) {
+                val old = drawn[place] ?: continue
+                shared++
+                withClue("band px $place") { on shouldBe old }
+            }
+            shared shouldBeGreaterThan 400
         }
 
         it("ends the strips inside the zone edges") {

@@ -215,6 +215,7 @@ class StormLayerFill {
     private var lips = ByteArray(0)
     private var stripClip = ByteArray(0)
     private var sheetRows = ByteArray(0)
+    private var shelterLevels = ByteArray(0)
     private var mapWidth = 0
     private var mirrored = false
     private var fillViewLeft = 0
@@ -258,6 +259,7 @@ class StormLayerFill {
         lips = map.lips
         stripClip = map.stripClip
         sheetRows = map.sheetRows
+        shelterLevels = map.shelterLevels
         mapWidth = map.width
         fillViewLeft = viewLeft
         this.columns = columns
@@ -355,7 +357,13 @@ class StormLayerFill {
         for (x in left until right) {
             val i = row + x
             val mapIndex = mapIndex(rowBase, x)
-            if (mapIndex < 0 || stripClip[mapIndex] != StormRoomMap.STRIPS_ON) {
+            if (mapIndex < 0 || stripClip[mapIndex] != StormRoomMap.STRIPS_ON ||
+                isSheltered(
+                    mapIndex = mapIndex,
+                    rowBase = rowBase,
+                    x = x
+                )
+            ) {
                 backStrips[i] = CLEAR
                 frontStrips[i] = CLEAR
                 continue
@@ -385,6 +393,16 @@ class StormLayerFill {
             }
             frontStrips[i] = strip
         }
+    }
+
+    /**
+     * Indexes the Bayer matrix by map cell, not by screen px, so the band does not swim on a scroll. It stays aligned
+     * across rooms only while the map's left and top are whole tiles (multiples of 8 NES px).
+     */
+    private fun isSheltered(mapIndex: Int, rowBase: Int, x: Int): Boolean {
+        if (mapIndex < 0) return false
+        val level = (shelterLevels[mapIndex].toInt() and 0xFF) * INV_FULL_FACTOR
+        return level > bayer8[(rowBase and 7) * 8 + (mapColumn[x] and 7)]
     }
 
     private fun mapIndex(rowBase: Int, x: Int): Int {
@@ -428,6 +446,11 @@ class StormLayerFill {
             val fx = formulaX[x]
             val mapIndex = mapIndex(rowBase, x)
             val kind = if (mapIndex >= 0) kinds[mapIndex] else StormRoomMap.OPEN
+            val sheltered = isSheltered(
+                mapIndex = mapIndex,
+                rowBase = rowBase,
+                x = x
+            )
 
             val band = 0.5f +
                 b1s * band1.columnCos[x] + b1c * band1.columnSin[x] +
@@ -436,7 +459,7 @@ class StormLayerFill {
             val tone = bayer4[y4 + ((x - 2) and 3)]
             if (opaqueRow) {
                 val bright = clamp01(glowRow + 0.7f * (band - 0.5f))
-                veil[i] = if (kind == StormRoomMap.POCKET || 1f - bright > tone) DARK else MID
+                veil[i] = if (sheltered || 1f - bright > tone) DARK else MID
                 continue
             }
             val fingers = 30f * (band - 0.5f)
@@ -459,7 +482,7 @@ class StormLayerFill {
                 val bright = clamp01(glowRow + 0.7f * (band - 0.5f))
                 val dark = (1f - bright) * clamp01(1.5f * density - 0.3f) * clamp01(1f - 1.6f * halo)
                 veil[i] = when {
-                    kind == StormRoomMap.POCKET -> DARK
+                    sheltered -> DARK
                     sunDistance <= SUN_RIM -> LIGHT
                     halo > 0f && halo * halo > tone -> LIGHT
                     dark > tone -> DARK
@@ -515,9 +538,14 @@ class StormLayerFill {
             if (mapIndex < 0) continue
             val kind = kinds[mapIndex]
             val threshold = bayer8[y8 + (x and 7)]
+            val sheltered = isSheltered(
+                mapIndex = mapIndex,
+                rowBase = rowBase,
+                x = x
+            )
             if (actorCap[i] <= threshold || kind == StormRoomMap.BLOCK_EDGE ||
                 (kind == StormRoomMap.BLOCK && threshold >= BLOCK_CAP) ||
-                (kind == StormRoomMap.POCKET && lips[mapIndex] <= 0)
+                (sheltered && lips[mapIndex] <= 0)
             ) continue
 
             val cloud = clamp01(
@@ -533,9 +561,10 @@ class StormLayerFill {
             surge = max(surge, clamp01(1f - behindFront * INV_FRONT_BANK))
 
             var dust = min(envelope * (BASE * cloud + surge * (0.2f + 0.8f * cloud)) * low[y], PEAK)
-            val factor = when (kind) {
-                StormRoomMap.OPEN -> (factors[mapIndex].toInt() and 0xFF) * INV_FULL_FACTOR
-                StormRoomMap.POCKET -> 0f
+            val factor = when {
+                sheltered -> 0f
+                kind == StormRoomMap.OPEN || kind == StormRoomMap.POCKET ->
+                    (factors[mapIndex].toInt() and 0xFF) * INV_FULL_FACTOR
                 else -> BLOCK_FACTOR
             }
             dust *= factor * zone
