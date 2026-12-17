@@ -47,6 +47,16 @@ class PushComponent(private val body: IBody, scales: ObjectMap<PushKind, Float>)
     }
 
     /**
+     * The sum of [pushVelocityX] over all kinds: the x speed of the moves that the pushes gave the body this step.
+     * Reads only the current step, as [pushVelocityX].
+     */
+    fun pushVelocityXOfAllKinds(): Float {
+        var sum = 0f
+        for (index in 0 until PushKind.entries.size) sum += pushVelocityX(PushKind.entries[index])
+        return sum
+    }
+
+    /**
      * The summed velocity of the sources before this body's scale, also at scale 0 for a listed kind. Reads only the
      * current step, as [pushVelocityX].
      */

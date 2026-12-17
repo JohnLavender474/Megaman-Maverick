@@ -14,6 +14,7 @@ import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.floats.shouldBeGreaterThan
+import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.collections.shouldBeIn
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -78,6 +79,31 @@ class MetJumpTest : DescribeSpec({
             withClue("both feet on the step: at most ${BOTH_FEET_OVERHANG} tile over its edge") {
                 met.body.getX() / MET_PPM shouldBeGreaterThan STEP_X - BOTH_FEET_OVERHANG
             }
+        }
+
+        it("keeps its take-off speed through the jump when no push reaches it") {
+            stepLevel()
+            val met = rig.met(
+                x = MET_AT_STEP_X,
+                y = 1f
+            )
+            firstCrouch(met)
+            rig.ticksWhile(
+                met = met,
+                key = "JumpCrouch",
+                maxSeconds = 1f
+            )
+            met.key() shouldBe "Jump"
+            val takeOffSpeedX = met.body.physics.velocity.x / MET_PPM
+            takeOffSpeedX shouldBeGreaterThan 0f
+
+            val airSpeedsX = ArrayList<Float>()
+            rig.ticksUntil(2f) {
+                if (met.key() == "Jump") airSpeedsX.add(met.body.physics.velocity.x / MET_PPM)
+                met.body.isSensing(BodySense.FEET_ON_GROUND) && met.key() != "Jump"
+            } shouldBe true
+            airSpeedsX.size shouldBeGreaterThan 5
+            airSpeedsX.forEach { it shouldBe (takeOffSpeedX plusOrMinus 0.001f) }
         }
 
         it("leaves the crouch for SHIELDING when it is frozen") {

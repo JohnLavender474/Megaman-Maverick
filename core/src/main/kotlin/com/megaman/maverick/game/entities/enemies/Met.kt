@@ -329,6 +329,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     private lateinit var pushComponent: PushComponent
     private var liftedByPush = false
     private var heldOnGround = false
+    private var jumpPushCancelX = 0f
 
     private val shielded: Boolean
         get() = state == MetState.SHIELDING || state == MetState.HELMET_LAND ||
@@ -593,6 +594,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
     private fun enterState(next: MetState) {
         GameLogger.debug(TAG, "enterState(): $next")
+        jumpPushCancelX = 0f
         when (next) {
             MetState.SHIELDING -> {
                 if (!runOnly) stopRunning()
@@ -610,6 +612,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             MetState.JUMPING -> {
                 leftGround = false
                 body.physics.velocity.set(jumpPlan.worldVelocity)
+                cancelPushOnJumpTrack()
                 stateTimer.resetDuration(MAX_JUMP_DURATION)
             }
             MetState.STUNNED -> {
@@ -918,6 +921,19 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 else -> MetState.DESPERATE_RUN
             }
         )
+    }
+
+    /**
+     * Runs on entering JUMPING and in the body postProcess, where the push of the step is recorded: the push is a move
+     * in processContacts, after the move by speed, so the cancel speed undoes it on the next step (one step late). It
+     * keeps any other change to the speed, and the X clamp makes room for it in JUMPING. Only for UP and DOWN gravity:
+     * the push is along world x, so for LEFT and RIGHT gravity it acts along the fall, and the Met drifts as before.
+     */
+    private fun cancelPushOnJumpTrack() {
+        if (state != MetState.JUMPING || !direction.isVertical()) return
+        val cancelX = -pushComponent.pushVelocityXOfAllKinds()
+        body.physics.velocity.x += cancelX - jumpPushCancelX
+        jumpPushCancelX = cancelX
     }
 
     /** The feet fixture touches a one-way platform that the Met rises through during a jump, before the jump lands. */
@@ -1283,7 +1299,10 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
         body.preProcess.put(ConstKeys.DEFAULT) {
             val blownAway = state == MetState.BLOWN_AWAY
-            val clampX = if (desperate) VELOCITY_CLAMP_X * DESPERATE_SPEED_SCALAR else VELOCITY_CLAMP_X
+            val clampX = when {
+                desperate -> VELOCITY_CLAMP_X * DESPERATE_SPEED_SCALAR
+                else -> VELOCITY_CLAMP_X + abs(jumpPushCancelX) / ConstVals.PPM
+            }
             body.physics.velocityClamp.set(
                 when {
                     direction.isVertical() -> GameObjectPools.fetch(Vector2::class).set(clampX, VELOCITY_CLAMP_Y)
@@ -1326,6 +1345,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             body.fixtures.get(FixtureType.SHIELD).first().setActive(shielded)
             body.fixtures.get(FixtureType.DAMAGEABLE).first().setActive(!shielded)
         }
+        body.postProcess.put(ConstKeys.DEFAULT) { cancelPushOnJumpTrack() }
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 
