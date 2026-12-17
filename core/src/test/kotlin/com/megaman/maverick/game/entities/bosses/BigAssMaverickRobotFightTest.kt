@@ -2,6 +2,7 @@ package com.megaman.maverick.game.entities.bosses
 
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
+import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.Animator
 import com.maverick.game.engine.audio.AudioComponent
@@ -388,6 +389,69 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
             rig.runEvents()
             withClue("a camera shake at each impact") { rig.eventsOf(EventType.SHAKE_CAM) shouldBe shakes + 3 }
             withClue("a clap sound at each impact") { soundsOf(boss, SoundAsset.CLAP_OOMPH_SOUND) shouldBe 3 }
+        }
+
+        fun playerCenter() = rig.playerBody.getCenter(Vector2())
+
+        fun closesOn(point: Vector2) {
+            val left = hand(HandSide.LEFT)
+            val right = hand(HandSide.RIGHT)
+            rig.ticksUntil(8f) { left.state == HandState.CLAP_IMPACT } shouldBe true
+            withClue("the fists closed on $point") {
+                center(left).x shouldBe (point.x - T plusOrMinus 0.1f * T)
+                center(right).x shouldBe (point.x + T plusOrMinus 0.1f * T)
+                center(left).y shouldBe (point.y plusOrMinus 0.1f * T)
+                center(right).y shouldBe (point.y plusOrMinus 0.1f * T)
+            }
+        }
+
+        it("aims both fists again at a player who moves on both axes during the alignment") {
+            startClap(3L)
+            place(326f, 59f)
+            closesOn(playerCenter())
+        }
+
+        listOf(false, true).forEach { hard ->
+            val row = if (hard) "hard" else "normal"
+
+            it("holds the aim of the $row tracking cap when the player moves after it and after the lock flash") {
+                if (hard) rig.services.gameState.setDifficultyMode(DifficultyMode.HARD)
+                startClap(3L)
+                val left = hand(HandSide.LEFT)
+                val cap = boss.tuning.clapTrackingDur
+                var step = 0
+                rig.ticksUntil(3f, each = { place(if (step++ % 2 == 0) 324f else 328f, 56f) }) {
+                    left.stateTime >= cap - 0.1f
+                } shouldBe true
+                place(322f, 59f)
+                val aimed = playerCenter()
+                rig.ticksUntil(1f) { left.state != HandState.CLAP_ALIGN || left.stateTime >= cap + 0.05f }
+                place(329f, 56f)
+                rig.ticksUntil(3f) { left.state == HandState.CLAP_LOCK } shouldBe true
+                place(327f, 58f)
+                closesOn(aimed)
+            }
+        }
+
+        it("locks soon after the tracking cap while the player keeps moving") {
+            startClap(3L)
+            val left = hand(HandSide.LEFT)
+            var step = 0
+            withClue("the lock comes although the player never stops") {
+                rig.ticksUntil(boss.tuning.clapTrackingDur + 1.5f, each = {
+                    place(if (step++ % 2 == 0) 324f else 328f, 56f)
+                }) { left.state == HandState.CLAP_LOCK } shouldBe true
+            }
+        }
+
+        it("holds its aim when the selected player leaves play during the alignment") {
+            startClap(3L)
+            place(325f, 59f)
+            val aimed = playerCenter()
+            rig.ticks(0.1f)
+            rig.player.existenceState = EntityExistenceState.UNSPAWNED
+            place(329f, 56f)
+            closesOn(aimed)
         }
 
         it("keeps both hands moving through a head stun in the clap") {
