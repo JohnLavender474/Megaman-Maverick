@@ -369,3 +369,6 @@ ends at a pit; at most 2 gators awake on one screen; do not put a leap box under
 - Transitions (owner, 2026-12-17; art `art/gator_r6/transitions/`, wiring table in its design_notes.md): all 14 strips
   are wired and play over existing state time. Hard-mode DIZZY stays 0.6 s; the belly bonus keeps the whole DIZZY;
   he keeps walking through `turn`; a spin that ends at a wall, by the timer or by a charged shot stops dead (no slide).
+- Spin shield (owner, 2026-12-17: "shielded and not damageable when spinning"): CURL and SPIN take no damage from
+  anything, the axe included (this replaces the axe exception above). A full charged shot still ends the spin, and the
+  gator takes no damage for 0.1 s after, so that shot and its explosion do not hurt the dizzy gator.

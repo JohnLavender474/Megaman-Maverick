@@ -52,7 +52,6 @@ import com.megaman.maverick.game.entities.contracts.EnemyDeathEffect
 import com.megaman.maverick.game.entities.contracts.IFreezableEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.decorations.GatorMudEffect
-import com.megaman.maverick.game.entities.projectiles.Axe
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.ChargedShot
 import com.megaman.maverick.game.entities.special.FlatSpriteClipper
@@ -126,6 +125,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         private const val SPIN_TURN_BEHIND = 1.5f
         private const val SPIN_BRAKE = 24f
         private const val SPIN_SCREEN_MARGIN = 1.5f
+        private const val SHIELD_GRACE_DUR = 0.1f
         private const val BANK_HOP = 8f
 
         private const val DIZZY_DUR = 1f
@@ -311,6 +311,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
     private var spinTurnsLeft = 0
     private var spinTurning = false
     private var spinStopping = false
+    private val shieldGraceTimer = Timer(SHIELD_GRACE_DUR)
 
     private var dizzyOutStarted = false
     private var dizzyOutFlipped = false
@@ -405,6 +406,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         val bounds = spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!
         body.setBottomCenterToPoint(bounds.getX() + bounds.getWidth() / 2f, bounds.getY())
         body.physics.velocity.setZero()
+        shieldGraceTimer.setToEnd()
 
         val rawFacing = spawnProps.get(ConstKeys.FACING, String::class)
         facing = if (rawFacing != null) Facing.valueOf(rawFacing.uppercase())
@@ -436,7 +438,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
     }
 
     override fun canBeDamagedBy(damager: IDamagerEntity) =
-        super.canBeDamagedBy(damager) && (!isShielded() || damager is Axe)
+        super.canBeDamagedBy(damager) && !isShielded() && shieldGraceTimer.isFinished()
 
     override fun takeDamageFrom(damager: IDamagerEntity): Boolean {
         val damaged = super.takeDamageFrom(damager)
@@ -562,6 +564,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
 
         updateAnimations(delta)
         cooldownTimer.update(delta)
+        shieldGraceTimer.update(delta)
         stateTimer.update(delta)
         kinematic = false
         pinTop = Float.NaN
@@ -1326,7 +1329,10 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
 
         shieldFixture = Fixture(body = body, type = FixtureType.SHIELD, rawShape = GameRectangle())
         shieldFixture.setReceiver(Receivers.HIT_BY_PROJECTILE) { projectile ->
-            if (isShielded() && projectile is ChargedShot && projectile.fullyCharged) endSpin()
+            if (isShielded() && projectile is ChargedShot && projectile.fullyCharged) {
+                shieldGraceTimer.reset()
+                endSpin()
+            }
         }
         body.addFixture(shieldFixture)
         shieldFixture.drawingColor = Color.BLUE
