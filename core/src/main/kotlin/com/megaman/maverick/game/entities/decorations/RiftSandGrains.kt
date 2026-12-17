@@ -12,6 +12,16 @@ import kotlin.math.ceil
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
+class RiftGrainTuning(
+    val minSpeedX: Float,
+    val maxSpeedX: Float,
+    val minBurstSpawnInterval: Float,
+    val maxBurstSpawnInterval: Float,
+    val maxStreakNesPx: Int
+) {
+    val reach = maxSpeedX * RiftSandGrains.BURST_SPEED_SCALE * RiftSandGrains.LIFE
+}
+
 /**
  * The sand grains that a violent storm outside blows through a [RiftBackdrop], in game px with y up. Grains start
  * along the mouth of the rift, a polyline drawn along its open crack, at most [MOUTH_SPREAD] off the line; they fly
@@ -20,7 +30,8 @@ import kotlin.math.sqrt
  * [LIGHT_SHADES] lightest grain shades.
  *
  * The wind comes in a rhythm of its own, from the random that the owner passes in: bursts of dense, faster grains and
- * lulls of a few slow ones. No storm push reaches the rift's room.
+ * lulls of a few slow ones. No storm push reaches the rift's room. The speeds, the burst density and the streak length
+ * come from the [RiftGrainTuning] of each [reset].
  */
 class RiftSandGrains(private val random: GameRandom) {
 
@@ -32,19 +43,13 @@ class RiftSandGrains(private val random: GameRandom) {
         const val MAX_BURST_TIME = 0.9f
         const val MIN_LULL_TIME = 0.8f
         const val MAX_LULL_TIME = 1.8f
-        const val MIN_BURST_SPAWN_INTERVAL = 0.008f
-        const val MAX_BURST_SPAWN_INTERVAL = 0.016f
         const val MIN_LULL_SPAWN_INTERVAL = 0.06f
         const val MAX_LULL_SPAWN_INTERVAL = 0.12f
-        const val MIN_SPEED_X = 13f * ConstVals.PPM
-        const val MAX_SPEED_X = 17.5f * ConstVals.PPM
         const val BURST_SPEED_SCALE = 1.15f
         const val MIN_SPEED_Y = -1.1875f * ConstVals.PPM
         const val MAX_SPEED_Y = 0.5f * ConstVals.PPM
         const val SINK = 2f * ConstVals.PPM
         const val STREAK_TIME = 1f / 90f
-        const val MAX_STREAK_NES_PX = 3
-        const val REACH = MAX_SPEED_X * BURST_SPEED_SCALE * LIFE
         const val FADE_STEPS = 4
         const val LIGHT_SHADES = 3
         const val FIRST_SHADE = SandGrainArt.COLORS - LIGHT_SHADES
@@ -54,6 +59,7 @@ class RiftSandGrains(private val random: GameRandom) {
     val grains = DebrisPieces(CAPACITY)
 
     private var wind = Facing.LEFT
+    private lateinit var tuning: RiftGrainTuning
     private var timeToNextSpawn = 0f
     private var inBurst = false
     private var phaseTimeLeft = 0f
@@ -62,7 +68,7 @@ class RiftSandGrains(private val random: GameRandom) {
     private var mouthVertices = 0
     private val stops = OwnedArray { GameRectangle() }
 
-    fun reset(wind: Facing, mouth: FloatArray) {
+    fun reset(wind: Facing, mouth: FloatArray, tuning: RiftGrainTuning) {
         val vertices = mouth.size / 2
         require(vertices >= 2 && mouth.size % 2 == 0) {
             "A rift mouth needs at least 2 vertices as x, y pairs, but has ${mouth.size} values."
@@ -79,6 +85,7 @@ class RiftSandGrains(private val random: GameRandom) {
             "A rift mouth needs a length, but all its vertices are at one point."
         }
         this.wind = wind
+        this.tuning = tuning
         grains.clear()
         stops.clear()
         timeToNextSpawn = 0f
@@ -122,7 +129,7 @@ class RiftSandGrains(private val random: GameRandom) {
     fun streakNesPxOf(i: Int) =
         (abs(grains.velocityX[i]) * STREAK_TIME / SandGrainArt.SIZE).roundToInt().coerceIn(
             minimumValue = 1,
-            maximumValue = MAX_STREAK_NES_PX
+            maximumValue = tuning.maxStreakNesPx
         )
 
     fun streakLeftOf(i: Int): Float {
@@ -147,8 +154,8 @@ class RiftSandGrains(private val random: GameRandom) {
     )
 
     private fun spawnInterval() = if (inBurst) random.nextFloat(
-        min = MIN_BURST_SPAWN_INTERVAL,
-        max = MAX_BURST_SPAWN_INTERVAL
+        min = tuning.minBurstSpawnInterval,
+        max = tuning.maxBurstSpawnInterval
     ) else random.nextFloat(
         min = MIN_LULL_SPAWN_INTERVAL,
         max = MAX_LULL_SPAWN_INTERVAL
@@ -181,8 +188,8 @@ class RiftSandGrains(private val random: GameRandom) {
             x = mouth[start * 2] + dx * along - dy / length * offset,
             y = mouth[start * 2 + 1] + dy * along + dx / length * offset,
             velocityX = wind.value * (if (inBurst) BURST_SPEED_SCALE else 1f) * random.nextFloat(
-                min = MIN_SPEED_X,
-                max = MAX_SPEED_X
+                min = tuning.minSpeedX,
+                max = tuning.maxSpeedX
             ),
             velocityY = random.nextFloat(
                 min = MIN_SPEED_Y,

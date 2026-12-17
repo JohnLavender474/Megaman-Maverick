@@ -48,13 +48,15 @@ private fun distanceToMouth(x: Float, y: Float): Float {
 
 class RiftSandGrainsTest : DescribeSpec({
 
-    val reach = RiftSandGrains.MAX_SPEED_X * RiftSandGrains.BURST_SPEED_SCALE * RiftSandGrains.LIFE
+    val violent = RiftStormLevel.of(RiftStormLevel.MAX).grains!!
+    val reach = violent.maxSpeedX * RiftSandGrains.BURST_SPEED_SCALE * RiftSandGrains.LIFE
 
     fun grainsIn(wind: Facing): RiftSandGrains {
         val grains = RiftSandGrains(SeededRandom(Random(11L)))
         grains.reset(
             wind = wind,
-            mouth = MOUTH
+            mouth = MOUTH,
+            tuning = violent
         )
         return grains
     }
@@ -66,7 +68,8 @@ class RiftSandGrainsTest : DescribeSpec({
         repeat(2000) {
             grains.reset(
                 wind = Facing.LEFT,
-                mouth = MOUTH
+                mouth = MOUTH,
+                tuning = violent
             )
             grains.update(0f)
             val pieces = grains.grains
@@ -86,13 +89,15 @@ class RiftSandGrainsTest : DescribeSpec({
         shouldThrow<IllegalArgumentException> {
             grains.reset(
                 wind = Facing.LEFT,
-                mouth = floatArrayOf(1f, 2f)
+                mouth = floatArrayOf(1f, 2f),
+                tuning = violent
             )
         }
         shouldThrow<IllegalArgumentException> {
             grains.reset(
                 wind = Facing.LEFT,
-                mouth = floatArrayOf(1f, 2f, 1f, 2f)
+                mouth = floatArrayOf(1f, 2f, 1f, 2f),
+                tuning = violent
             )
         }
     }
@@ -161,8 +166,8 @@ class RiftSandGrainsTest : DescribeSpec({
             } else if (inDenseRun && count <= 6) inDenseRun = false
             for (i in 0 until count) {
                 val speed = Math.abs(pieces.velocityX[i])
-                speed shouldBeGreaterThan RiftSandGrains.MIN_SPEED_X - 0.01f
-                speed shouldBeLessThan RiftSandGrains.MAX_SPEED_X * RiftSandGrains.BURST_SPEED_SCALE + 0.01f
+                speed shouldBeGreaterThan violent.minSpeedX - 0.01f
+                speed shouldBeLessThan violent.maxSpeedX * RiftSandGrains.BURST_SPEED_SCALE + 0.01f
                 if (speed > fastest) fastest = speed
             }
         }
@@ -177,7 +182,7 @@ class RiftSandGrainsTest : DescribeSpec({
             denseFrames shouldBeLessThan frames * 11 / 20
             sparseFrames shouldBeGreaterThan frames * 7 / 20
         }
-        fastest shouldBeGreaterThan RiftSandGrains.MAX_SPEED_X
+        fastest shouldBeGreaterThan violent.maxSpeedX
     }
 
     it("draws each grain as a streak of 1 to 3 NES px, longer when faster, trailing upwind of the grain") {
@@ -192,7 +197,7 @@ class RiftSandGrainsTest : DescribeSpec({
                     val flown = Math.abs(pieces.velocityX[i]) * RiftSandGrains.STREAK_TIME / SandGrainArt.SIZE
                     length shouldBe Math.round(flown).coerceIn(
                         minimumValue = 1,
-                        maximumValue = RiftSandGrains.MAX_STREAK_NES_PX
+                        maximumValue = violent.maxStreakNesPx
                     )
                     lengths.add(length)
                     val left = grains.streakLeftOf(i)
@@ -226,9 +231,36 @@ class RiftSandGrainsTest : DescribeSpec({
         grainsInAndPastStop(grains) shouldBe 0
         grains.reset(
             wind = Facing.LEFT,
-            mouth = MOUTH
+            mouth = MOUTH,
+            tuning = violent
         )
         grainsInAndPastStop(grains) shouldBeGreaterThan 0
+    }
+
+    it("blows slower grains in shorter streaks at storm level 3") {
+        val tuning = RiftStormLevel.of(3).grains!!
+        val grains = RiftSandGrains(SeededRandom(Random(11L)))
+        grains.reset(
+            wind = Facing.LEFT,
+            mouth = MOUTH,
+            tuning = tuning
+        )
+        var seen = 0
+        var fastest = 0f
+        repeat(Math.round(10f / STEP)) {
+            grains.update(STEP)
+            val pieces = grains.grains
+            for (i in 0 until pieces.count) {
+                val speed = Math.abs(pieces.velocityX[i])
+                speed shouldBeGreaterThan tuning.minSpeedX - 0.01f
+                speed shouldBeLessThan tuning.maxSpeedX * RiftSandGrains.BURST_SPEED_SCALE + 0.01f
+                grains.streakNesPxOf(i) shouldBeLessThanOrEqual 2
+                if (speed > fastest) fastest = speed
+                seen++
+            }
+        }
+        seen shouldBeGreaterThan 0
+        fastest shouldBeLessThan violent.maxSpeedX
     }
 
     it("draws its grains only in the lightest shades") {

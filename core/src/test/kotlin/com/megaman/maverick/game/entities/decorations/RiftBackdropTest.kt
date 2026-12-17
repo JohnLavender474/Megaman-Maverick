@@ -36,10 +36,12 @@ import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
 import com.megaman.maverick.game.world.contacts.MegaContactFilter
 import com.megaman.maverick.game.world.contacts.megaContactRules
 import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.mockk.every
 import io.mockk.mockk
 
@@ -66,7 +68,9 @@ private fun mouthObject(vararg vertices: Float): PolylineMapObject {
     return mouth
 }
 
-private fun riftProps(grains: Boolean, mouth: PolylineMapObject?): Properties {
+private const val RIFT_ID = 940
+
+private fun riftProps(grains: Boolean, mouth: PolylineMapObject?, stormLevel: Any? = null): Properties {
     val band = RectangleMapObject(RIFT_LEFT, RIFT_BOTTOM + 0.5f * PPM, RIFT_WIDTH, PPM)
     val spawnProps = props(
         ConstKeys.BOUNDS pairTo GameRectangle(RIFT_LEFT, RIFT_BOTTOM, RIFT_WIDTH, RIFT_HEIGHT),
@@ -76,6 +80,7 @@ private fun riftProps(grains: Boolean, mouth: PolylineMapObject?): Properties {
         RiftBackdrop.GRAINS_KEY pairTo grains
     )
     if (mouth != null) spawnProps.put(RiftBackdrop.MOUTH_KEY, mouth)
+    if (stormLevel != null) spawnProps.put(RiftBackdrop.STORM_LEVEL_KEY, stormLevel)
     return spawnProps
 }
 
@@ -179,6 +184,22 @@ class RiftBackdropTest : DescribeSpec({
             rift.existenceState shouldBe EntityExistenceState.LIVE
         }
 
+        it("shows at each storm level with no grains, and at levels 3 and 4 with grains") {
+            for (level in 0..RiftStormLevel.MAX) withClue("level $level") {
+                val rift = RiftBackdrop(services)
+                rift.spawn(
+                    riftProps(
+                        grains = level >= 3,
+                        mouth = crackMouth(),
+                        stormLevel = level
+                    )
+                ) shouldBe true
+                engine.update(0f)
+                engine.update(STEP)
+                rift.existenceState shouldBe EntityExistenceState.LIVE
+            }
+        }
+
         it("blows grains from a mouth inside its rect") {
             val rift = RiftBackdrop(services)
             rift.spawn(
@@ -210,9 +231,34 @@ class RiftBackdropTest : DescribeSpec({
 
         fun refuses(spawnProps: Properties) {
             val rift = RiftBackdrop(services)
+            spawnProps.put(ConstKeys.ID, RIFT_ID)
             rift.spawn(spawnProps)
-            shouldThrow<IllegalArgumentException> { engine.update(0f) }
+            shouldThrow<IllegalArgumentException> { engine.update(0f) }.message shouldContain "id=$RIFT_ID"
             MegaGameEntities.remove(rift)
+        }
+
+        listOf(-1, 5).forEach { level ->
+            it("refuses the storm level $level, outside 0 to 4") {
+                refuses(
+                    riftProps(
+                        grains = false,
+                        mouth = null,
+                        stormLevel = level
+                    )
+                )
+            }
+        }
+
+        (0..2).forEach { level ->
+            it("refuses grains at storm level $level, where the wind blows none") {
+                refuses(
+                    riftProps(
+                        grains = true,
+                        mouth = crackMouth(),
+                        stormLevel = level
+                    )
+                )
+            }
         }
 
         it("refuses grains with no mouth") {
