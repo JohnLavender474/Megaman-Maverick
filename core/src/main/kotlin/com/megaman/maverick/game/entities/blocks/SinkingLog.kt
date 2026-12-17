@@ -132,7 +132,7 @@ class SinkingLog(services: MegaServices) : FeetRiseSinkBlock(services), ISprites
             if (body.getY() - minY >= PIXEL / 2f) return
             swaying = true
             swayElapsed = 0f
-            swayPace = MathUtils.random(SWAY_MIN_PACE, SWAY_MAX_PACE)
+            swayPace = services.random.nextFloat(SWAY_MIN_PACE, SWAY_MAX_PACE)
         }
 
         val step = services.settings.performance.fixedStep
