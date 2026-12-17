@@ -7,12 +7,16 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.entities.contracts.AbstractHealthEntity
 import com.megaman.maverick.game.entities.contracts.IHealthEntity
+import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.players.MegaPlayer
 import com.megaman.maverick.game.entities.state.CameraSubjectComponent
 import com.maverick.game.engine.camera.IFocusable
 import com.maverick.game.engine.camera.IRoomSubject
 
 private fun IGameEntity.missing(part: String): Nothing = throw IllegalStateException("$this has no $part")
+
+val IGameEntity.isDecoration: Boolean
+    get() = (this as MegaGameEntity).getType() == EntityType.DECORATION
 
 val IGameEntity.focus: IFocusable
     get() = getComponent(CameraSubjectComponent::class) ?: missing("camera focus")

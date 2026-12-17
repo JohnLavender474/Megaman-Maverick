@@ -163,8 +163,10 @@ is true. The release clears the rule and turns every system on.
 `Darkness` runs during the fill, so a light that a skipped entity sends from its logic fades. Move such a sender to a
 visual update when it goes into a dark room with a boss fill.
 
-The other users of the system switch (pause, the stats refills, the gate openings) still turn systems off. A pause
-during the fill turns every system off, and the resume brings back the skip.
+The other users of the system switch (pause, the stats refills) still turn systems off. A pause during the fill turns
+every system off, and the resume brings back the skip. A gate gives the world the same rule (`GateWorldSkip`, in
+`screens/levels/`) and turns the motion, behavior and pathfinding systems off, which hold no decoration. The gate ends
+only its own rule, so a fill that starts while the gate closes keeps its skip.
 
 ## Events
 

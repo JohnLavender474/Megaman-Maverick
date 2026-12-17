@@ -17,8 +17,8 @@ import com.maverick.game.engine.state.Step
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaGameEntities
+import com.megaman.maverick.game.entities.isDecoration
 import com.megaman.maverick.game.entities.contracts.IBossListener
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.state.BossPhase
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.locks.MegaLockGroup
@@ -32,7 +32,7 @@ object AwaitBossReady : Step<Fight> {
 
 object SkipWorld : Step<Fight> {
 
-    private val skippedInFill: (IGameEntity) -> Boolean = { (it as MegaGameEntity).getType() != EntityType.DECORATION }
+    private val skippedInFill: (IGameEntity) -> Boolean = { !it.isDecoration }
 
     override fun begin(context: Fight) {
         val engine = context.services.engine

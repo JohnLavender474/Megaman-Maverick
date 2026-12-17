@@ -324,8 +324,8 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         game.cameraController.addMover(roomTransition)
         game.cameraController.addMover(cameraFollow)
         val cameraHold = {
-            game.cameraView.rotating || game.getSystem(WorldSystem::class)?.on == false || fights.skipsWorld ||
-                !anyInPlay
+            game.cameraView.rotating || game.getSystem(WorldSystem::class)?.on == false || gateRunning ||
+                fights.skipsWorld || !anyInPlay
         }
         val limitStage = CameraLimitStage(
             game.cameraView,
@@ -644,6 +644,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         cameraFollow.stopSmoothFollow()
         game.levelState.roomTransition = false
         gateRunning = false
+        game.getSystem(WorldSystem::class)?.let { GateWorldSkip.end(it) }
 
         slotRespawn?.reset()
 
@@ -750,8 +751,8 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
                     MEGA_LEVEL_SCREEN_EVENT_LISTENER_TAG, "onEvent(): gate init opening --> start room transition"
                 )
 
+                game.getSystem(WorldSystem::class)?.let { GateWorldSkip.begin(it) }
                 val systemsToTurnOff = gdxArrayOf(
-                    WorldSystem::class,
                     MotionSystem::class,
                     BehaviorsSystem::class,
                     AsyncPathfindingSystem::class,
@@ -764,8 +765,8 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
                 gateRunning = false
                 GameLogger.debug(MEGA_LEVEL_SCREEN_EVENT_LISTENER_TAG, "onEvent(): gate init closing")
 
+                game.getSystem(WorldSystem::class)?.let { GateWorldSkip.end(it) }
                 val systemsToTurnOn = gdxArrayOf(
-                    WorldSystem::class,
                     MotionSystem::class,
                     BehaviorsSystem::class,
                     SimplePathfindingSystem::class,
@@ -1120,6 +1121,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         game.levelState.groundGraph = null
         game.levelState.roomExitSideSupplier = null
         gateRunning = false
+        game.getSystem(WorldSystem::class)?.let { GateWorldSkip.end(it) }
         eventsMan.submitEvent(Event(EventType.TURN_CONTROLLER_ON))
 
         cameraFollow.stopSmoothFollow()

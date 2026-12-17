@@ -70,7 +70,7 @@ class RainDrop(services: MegaServices) : MegaGameEntity(services), IBodyEntity, 
     internal enum class RainDropType { BLUE, PURPLE }
 
     override val eventKeyMask = objectSetOf<Any>(
-        EventType.LEVEL_RESET, EventType.GATE_INIT_OPENING, EventType.BEGIN_ROOM_TRANS
+        EventType.LEVEL_RESET, EventType.BEGIN_ROOM_TRANS
     )
 
     private lateinit var type: RainDropType
@@ -205,7 +205,7 @@ class RainDrop(services: MegaServices) : MegaGameEntity(services), IBodyEntity, 
     }
 
     override fun onEvent(event: Event) {
-        if (event.key.equalsAny(EventType.LEVEL_RESET, EventType.GATE_INIT_OPENING)) destroy()
+        if (event.key == EventType.LEVEL_RESET) destroy()
         if (destroyOnRoomChange && event.key == EventType.BEGIN_ROOM_TRANS) destroy()
     }
 
