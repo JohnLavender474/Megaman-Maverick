@@ -90,6 +90,10 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
         private const val STARE_ARRIVE_DIST = 0.1f
         private const val STARE_LEASH_SLACK = 1.5f
         private const val WALK_LIFT_FRAME = 2
+        private const val HIT_WIDTH = 0.75f
+        private const val HIT_HEIGHT = 1f
+        private const val HIT_HEIGHT_EYE_HALF_UP = 1.25f
+        private const val HIT_HEIGHT_EYE_UP = 1.375f
         private const val PLANT_SWING_DUR = 0.05f
         private const val PLANT_DROP_DUR = 0.05f
         private const val PLANT_SLAM_DUR = 0.1f
@@ -129,6 +133,19 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
         private const val VISITED_NODES = 64
         private const val NO_NODE = -1
 
+        /** The height of the drawn eye and dome in tiles, per frame: change it with the art. A key not here is squat. */
+        private val HIT_HEIGHTS = objectMapOf(
+            "walk" pairTo floatArrayOf(
+                HIT_HEIGHT,
+                HIT_HEIGHT,
+                HIT_HEIGHT_EYE_UP,
+                HIT_HEIGHT_EYE_UP,
+                HIT_HEIGHT_EYE_UP
+            ),
+            "plant_cup_back" pairTo floatArrayOf(HIT_HEIGHT_EYE_HALF_UP, HIT_HEIGHT, HIT_HEIGHT),
+            "plant_cup_top" pairTo floatArrayOf(HIT_HEIGHT_EYE_UP, HIT_HEIGHT_EYE_HALF_UP, HIT_HEIGHT, HIT_HEIGHT),
+            "plant_cup_front" pairTo floatArrayOf(HIT_HEIGHT_EYE_HALF_UP, HIT_HEIGHT, HIT_HEIGHT)
+        )
         private val regions = ObjectMap<String, TextureRegion>()
         private val animDefs = objectMapOf(
             "walk" pairTo AnimationDef(1, 5, 0.1f, true),
@@ -1029,16 +1046,16 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
         debugShapes.add { rightFixture }
 
         val damageableFixture = Fixture(
-            body,
-            FixtureType.DAMAGEABLE,
-            GameRectangle().setSize(0.75f * ConstVals.PPM, ConstVals.PPM.toFloat()),
+            body = body,
+            type = FixtureType.DAMAGEABLE,
+            rawShape = GameRectangle()
         )
         body.addFixture(damageableFixture)
 
         val damagerFixture = Fixture(
-            body,
-            FixtureType.DAMAGER,
-            GameRectangle().setSize(0.75f * ConstVals.PPM, ConstVals.PPM.toFloat()),
+            body = body,
+            type = FixtureType.DAMAGER,
+            rawShape = GameRectangle()
         )
         body.addFixture(damagerFixture)
         debugShapes.add { damagerFixture }
@@ -1066,9 +1083,40 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
             }
         }
 
+        body.preProcess.put(ConstKeys.SIZE) {
+            fitToDrawnEye(damageableFixture)
+            fitToDrawnEye(damagerFixture)
+        }
+
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 
         return BodyComponentCreator.create(this, body)
+    }
+
+    private fun drawnEyeHeight(): Float {
+        val key = animKey ?: return HIT_HEIGHT
+        val heights = HIT_HEIGHTS[key] ?: return HIT_HEIGHT
+        return heights[animations[key].getIndex()]
+    }
+
+    /** Covers the eye as drawn: it grows away from the surface, which in the wall pose is the wall. */
+    private fun fitToDrawnEye(fixture: Fixture) {
+        val height = drawnEyeHeight()
+        val shape = fixture.rawShape as GameRectangle
+        val rise = 0.5f * (height - HIT_HEIGHT) * ConstVals.PPM
+        if (inWallPose()) {
+            shape.setSize(
+                width = height * ConstVals.PPM,
+                height = HIT_WIDTH * ConstVals.PPM
+            )
+            fixture.offsetFromBodyAttachment.set(-facing.value * rise, 0f)
+        } else {
+            shape.setSize(
+                width = HIT_WIDTH * ConstVals.PPM,
+                height = height * ConstVals.PPM
+            )
+            fixture.offsetFromBodyAttachment.set(0f, rise)
+        }
     }
 
     override fun defineSpritesComponent(): SpritesComponent {
