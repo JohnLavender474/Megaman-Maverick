@@ -14,13 +14,23 @@ Implementation starts after it merges; merge `master` into this branch first.
 - No kicks in `BLOWN_AWAY` (the sandstorm): a later, separate change.
 - The work is a branch of item 079, not a new item.
 
-## Open for the brief at implementation start
+## Brief decisions (2026-12-16)
 
-- The helmeted `Met` during a cling and a kick: does the helmet shield it, and which pose does it show?
-- The art list: cling (and maybe kick) frames for the helmeted and the helmetless `Met`, plain and Snow.
-- The planner's look-ahead depth and its cost per plan.
-- The wall-face ground gravity bug from 078o (1.5 instead of 37.5 while the feet touch a wall face): the owner has
-  not decided yet.
+- The helmeted `Met` is exposed during the cling and the kick, as during its jump.
+- Wall-face ground gravity: assume 078o fixes it with a feet fixture narrower than the body. Check it after 078o
+  merges: at a0d8232c5 the 078o feet fixture is still the full body width. If the bug remains, raise it with the
+  owner before the cling code relies on it.
+- Art: the cling frames (helmeted and helmetless, plain and Snow) are drawn in this branch, at implementation start.
+
+## Design (from the brief)
+
+- One new state, `WALL_CLING`. The kick is the entry into `JUMPING` again (kick velocity, new 2 s cap).
+- `JumpPlanner`: at each wall contact, two branches: slide on (as today) or cling and kick, up to N kicks ahead.
+  One fixed kick velocity per wall.
+- The `Met` keeps the goal of its current jump; at each cling it plans a kick toward that goal, measured from the
+  take-off spot. No plan: it slides off.
+- Two SIDE fixtures; the side senses map to world sides for DOWN and RIGHT gravity.
+- Play checks: new rooms in `RefactorTest079`: `wall_climb`, `shaft`, `no_kick`, and the existing rooms as control.
 
 ## Related
 
