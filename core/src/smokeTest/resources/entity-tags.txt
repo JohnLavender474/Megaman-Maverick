@@ -120,6 +120,7 @@ decorations.Splash: Splash
 decorations.StarknerTrailSprite: StarknerTrailSprite
 decorations.SteamValve: SteamValve
 decorations.SteamVent: SteamVent
+decorations.SunBeam: SunBeam
 decorations.ToxicWaterfall: ToxicWaterfall
 decorations.Tree: Tree
 decorations.Tumbleweed: Tumbleweed

@@ -93,6 +93,10 @@ class RiftStormLevelTest : DescribeSpec({
             level3.reach shouldBeLessThan level4.reach
         }
 
+        it("shine the sun beams full at level 0, at 2/3 at 1, at 1/3 at 2, and not at 3 and 4") {
+            (0..RiftStormLevel.MAX).map { RiftStormLevel.of(it).sunBeamDensityRow } shouldBe listOf(0, 1, 2, null, null)
+        }
+
         it("read a rift's map value, with no value as level 4") {
             RiftStormLevel.ofMapValue(
                 value = null,
