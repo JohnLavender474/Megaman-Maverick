@@ -6,13 +6,19 @@ import com.megaman.maverick.game.assets.SoundAsset
 /**
  * What the phase 2 capsule shows during the tell (PREPARE) of each card: a claw pose, a cockpit face and a sound. The
  * rest card has no tell: its pose is the hang the claws keep between attacks. The collapse has no tell either: its
- * pose is the limp hang of the collapse.
+ * pose is the limp hang of the collapse. The hops and the settles hold the claws in the higher hover pose.
  */
 object WilyCapsuleTells {
 
     /** The rest pose of the left claw, in tiles from its anchor; the right claw mirrors it. */
     private const val HANG_X = 0f
     private const val HANG_Y = -2f
+
+    private const val HOVER_X = 0.5f
+    private const val HOVER_Y = -0.5f
+
+    /** Half the size of a claw tip's damage box (tiles): the clearance of a tip from a platform's space. */
+    private const val TIP_CLEARANCE = 0.375f
 
     private const val COIL_X = -3f
     private const val COIL_Y = 1.5f
@@ -23,7 +29,7 @@ object WilyCapsuleTells {
     private const val TUCK_X = 1f
     private const val TUCK_Y = -1f
     private const val SPREAD_X = -3.5f
-    private const val SPREAD_Y = -0.5f
+    private const val SPREAD_Y = 1f
     private const val REACH_DOWN_X = -0.5f
     private const val REACH_DOWN_Y = -3.5f
     private const val LIMP_X = 0f
@@ -67,6 +73,63 @@ object WilyCapsuleTells {
             WilyCapsuleCard.COLLAPSE -> out.set(LIMP_X, LIMP_Y)
         }
         if (!leftClaw) out.x = -out.x
+        return out
+    }
+
+    /** The pose of one claw in a hop and a settle, in tiles from its anchor; higher than the rest hang. */
+    fun hoverPose(leftClaw: Boolean, out: Vector2): Vector2 = out.set(if (leftClaw) HOVER_X else -HOVER_X, HOVER_Y)
+
+    /** The pose of one claw tucked under the hull, as in the charge, in tiles from its anchor. */
+    fun tuckPose(leftClaw: Boolean, out: Vector2): Vector2 = out.set(if (leftClaw) TUCK_X else -TUCK_X, TUCK_Y)
+
+    /**
+     * The pose of one claw at rest, in tiles from its anchor at ([anchorX], [anchorY]) (tiles from the room's bottom
+     * left): the hang, or the hover pose where the hanging tip would be in a platform's space.
+     */
+    fun restPose(leftClaw: Boolean, anchorX: Float, anchorY: Float, out: Vector2): Vector2 {
+        pose(
+            card = WilyCapsuleCard.REST,
+            leftClaw = leftClaw,
+            attackerLeft = true,
+            out = out
+        )
+        val tipX = anchorX + out.x
+        val tipY = anchorY + out.y
+        return if (WilyCapsuleStations.crossesPlatformSpace(tipX, tipY, tipX, tipY, TIP_CLEARANCE))
+            hoverPose(leftClaw, out) else out
+    }
+
+    /**
+     * The tell pose of one claw ([pose]) for the claw at ([anchorX], [anchorY]) (tiles from the room's bottom left)
+     * that now holds the offset ([fromX], [fromY]) (tiles). The attacking claw of a lunge or a pin moves straight to
+     * its pose; when that path passes a platform's space, it coils toward the room center instead (the pose mirrored),
+     * so the tell itself never sweeps a Mega Man on a platform.
+     */
+    fun tellPose(
+        card: WilyCapsuleCard,
+        leftClaw: Boolean,
+        attackerLeft: Boolean,
+        anchorX: Float,
+        anchorY: Float,
+        fromX: Float,
+        fromY: Float,
+        out: Vector2
+    ): Vector2 {
+        pose(
+            card = card,
+            leftClaw = leftClaw,
+            attackerLeft = attackerLeft,
+            out = out
+        )
+        val attacking = (card == WilyCapsuleCard.LUNGE || card == WilyCapsuleCard.PIN) && leftClaw == attackerLeft
+        if (attacking && WilyCapsuleStations.crossesPlatformSpace(
+                fromX = anchorX + fromX,
+                fromY = anchorY + fromY,
+                toX = anchorX + out.x,
+                toY = anchorY + out.y,
+                margin = TIP_CLEARANCE
+            )
+        ) out.x = -out.x
         return out
     }
 }

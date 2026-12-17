@@ -163,6 +163,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         private set
     private var plantsOnArrival = false
     private var holdSpeed = 0f
+    private var lungeSpeed = 0f
 
     /** The tip of a held move has reached its target and holds still there. */
     val holdReached: Boolean
@@ -228,6 +229,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         holding = false
         plantsOnArrival = false
         holdSpeed = 0f
+        lungeSpeed = 0f
         planted = false
         floorContactTime = 0f
         floorContactY = 0f
@@ -313,6 +315,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     /**
      * @param floorY the floor under the target. A SIMPLE stab that points down then goes on to the floor at the
      * target's x and sticks there for [STICK_DURATION]; other lunge types ignore it.
+     * @param speed the speed of the lunge toward its target, in tiles per second.
      */
     fun lunge(
         target: Vector2 = targetPlayer.body.getCenter(),
@@ -320,10 +323,12 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             services.gameState.hardMode -> services.random.pick(LungeType.entries)
             else -> services.random.pickOf(LungeType.SIMPLE, LungeType.MULTI_STEP)
         },
-        floorY: Float? = null
+        floorY: Float? = null,
+        speed: Float = if (services.gameState.hardMode) LUNGE_SPEED_HARD else LUNGE_SPEED
     ) {
         if (tentacle == null || tentacle!!.getState() != TentacleState.IDLE) return
 
+        lungeSpeed = speed
         lungePhase = 0
         coilingBack = false
         currentLungeType = lungeType
@@ -360,8 +365,15 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         tentacle!!.setState(TentacleState.LUNGING)
     }
 
-    /** @param floorY as in [lunge]; a pin that sticks in the floor holds for [STICK_DURATION], not the pin time. */
-    fun pin(target: Vector2 = targetPlayer.body.getCenter(), floorY: Float? = null) {
+    /**
+     * @param floorY as in [lunge]; a pin that sticks in the floor holds for [STICK_DURATION], not the pin time.
+     * @param speed as in [lunge].
+     */
+    fun pin(
+        target: Vector2 = targetPlayer.body.getCenter(),
+        floorY: Float? = null,
+        speed: Float = if (services.gameState.hardMode) LUNGE_SPEED_HARD else LUNGE_SPEED
+    ) {
         if (tentacle == null || tentacle!!.getState() != TentacleState.IDLE) {
             GameLogger.error(TAG, "pin(): failed to pin")
             return
@@ -373,7 +385,8 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         lunge(
             target = target,
             lungeType = LungeType.SIMPLE,
-            floorY = floorY
+            floorY = floorY,
+            speed = speed
         )
     }
 
@@ -556,7 +569,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
                 val speed = when {
                     holding -> holdSpeed
                     coilingBack -> COIL_BACK_SPEED
-                    else -> if (services.gameState.hardMode) LUNGE_SPEED_HARD else LUNGE_SPEED
+                    else -> lungeSpeed
                 }
                 val step = speed * delta * ConstVals.PPM
 

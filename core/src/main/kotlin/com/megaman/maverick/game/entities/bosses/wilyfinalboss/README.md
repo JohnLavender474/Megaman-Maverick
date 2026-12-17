@@ -110,12 +110,23 @@ stateDiagram-v2
   stepping claw rises straight up, tracks Mega Man at the hang height (`reachAndHold`), hangs still over him, chops
   twice, stamps where it hung, and the hull shifts over the middle of the feet. A lifted claw never sweeps low. The floor under a foot comes from the room's grounds
   (`lazor_ground_N`): a foot on a bump plants on the bump.
-- The orb clock stops during a gloat, a walk and a collapse.
+- The orb clock stops during a gloat, a walk, a collapse, a low sway, a dive and a charge. The orbs pause beside the
+  platforms, never over one (`WilyCapsuleStations.orbPauseX`).
+- Low sway: the tell spreads the claws above the platform heads. The hull gathers the claws to hang, drops at the
+  room center, sweeps one sine period on the low line (x = center + amplitude · sin), and rises at the center with
+  the claws tucked. The claws do not drift in the whole move. The low line is at most `LOW_SWAY_LINE_MAX_Y`, so the
+  platforms stay above the hull's top cap all the way.
 
 - A hover deals the next card from `WilyCapsuleAttackDeck`, hops to the station that the card needs
-  (`WilyCapsuleStations`), then settles there. A rest card adds a rest at the station; an attack card shows its tell
-  in PREPARE (`WilyCapsuleTells`: a claw pose, a face, a sound), then attacks. So each attack starts from a
-  station, except the second attack of a chain, which starts where the first one ended.
+  (`WilyCapsuleStations`), then settles there. The hop reads ahead: the whoosh plays as the hull leans a little toward
+  the station, then it hops; the claws hold still in the hover pose until the hop ends, and drift again at the
+  settle. A rest card adds a rest at the station, where the hull drifts on a slow sine (toward the room center from a
+  side station) and the claws hang; an attack card shows its tell in PREPARE (`WilyCapsuleTells`: a claw pose, a
+  face, a sound), then attacks. So each attack starts from a station, except the second attack of a chain, which
+  starts where the first one ended.
+- A dealt card must fit where Mega Man is, or it becomes a lunge (a pin after a lunge): a dive and a walk only while
+  he is below the platforms, a charge only from a station far enough from him. A charge's tell aims at him, leans
+  the hull toward the aim and locks the aim just before the attack.
 - `WilyCapsuleHullMotion` holds the hull anchor. Hops ease it; the attacks (dive, charge, low sway) move it
   directly; the boss sets the body center to its hull center each frame, so the fixtures move with the hull.
 - A downward SIMPLE stab at a grounded Mega Man goes on to the floor; a claw that reaches it sticks there
@@ -137,7 +148,9 @@ stateDiagram-v2
   never the tells (also a step's hang and chops), the stamp speed or the punish windows (the stuck claw, the
   collapse).
 - A tell is one entry per card in `WilyCapsuleTells`; a new card gets a pose, a face of the existing phase 2 frames
-  and a sound there, and its own state in the boss. A new card joins the decks through the stage lists in
+  and a sound there, and its own state in the boss. A tell's claw path never passes the space where Mega Man stands on
+  a platform (`WilyCapsuleTells.tellPose`), and no rest or hover pose puts a tip there. The platforms' places are in
+  `WilyCapsuleStations`. A new card joins the decks through the stage lists in
   `WilyCapsuleHealthStage`.
 - A walking foot is a held move of the claw (`holding`), not a stuck claw: the gloat frees stuck claws only, and the
   stuck-claw pull of the hull ignores planted feet.

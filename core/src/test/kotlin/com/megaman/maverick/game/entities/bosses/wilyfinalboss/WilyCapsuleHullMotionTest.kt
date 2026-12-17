@@ -63,6 +63,53 @@ class WilyCapsuleHullMotionTest : DescribeSpec({
             }
         }
 
+        it("leans a short way toward the station first, then hops there; the lean counts as hopping") {
+            val motion = WilyCapsuleHullMotion()
+            motion.reset(Vector2(0f, 0f))
+            motion.startHop(
+                to = Vector2(-6f * T, 0f),
+                duration = 0.5f,
+                leanDuration = 0.2f,
+                leanDistance = 0.5f * T
+            )
+            val leanTicks = Math.round(0.2f / STEP)
+            var furthest = 0f
+            repeat(leanTicks) {
+                motion.step(bobOn = true)
+                withClue("lean tick $it") {
+                    motion.hopping shouldBe true
+                    motion.center().x shouldBeLessThanOrEqual 0f
+                    motion.center().x shouldBeGreaterThan -0.5f * T - 0.01f
+                    motion.center().y shouldBe 0f
+                }
+                furthest = minOf(furthest, motion.center().x)
+            }
+            furthest shouldBe (-0.5f * T plusOrMinus 0.01f)
+            var ticks = 0
+            while (motion.hopping && ticks < 60) {
+                motion.step(bobOn = false)
+                ticks++
+            }
+            ticks shouldBeInRange 29..31
+            motion.center().x shouldBe (-6f * T plusOrMinus 0.01f)
+        }
+
+        it("does not lean when the station is where the hull is, but still waits the lean time") {
+            val motion = WilyCapsuleHullMotion()
+            motion.reset(Vector2(T, T))
+            motion.startHop(
+                to = Vector2(T, T),
+                duration = 0.5f,
+                leanDuration = 0.2f,
+                leanDistance = 0.5f * T
+            )
+            repeat(Math.round(0.2f / STEP) + 2) {
+                motion.step(bobOn = false)
+                motion.center() shouldBe Vector2(T, T)
+                motion.hopping shouldBe true
+            }
+        }
+
         it("holds still while its hop is not updated") {
             val motion = WilyCapsuleHullMotion()
             motion.reset(Vector2(0f, 0f))

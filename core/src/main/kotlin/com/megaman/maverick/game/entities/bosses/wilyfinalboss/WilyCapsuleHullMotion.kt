@@ -23,11 +23,14 @@ class WilyCapsuleHullMotion {
     /** The attacks move it directly; a hop sets it at each [updateHop] until the hop ends. */
     val anchor = Vector2()
 
+    /** True from the start of a hop's lean to the end of the hop. */
     val hopping: Boolean
-        get() = !hopTimer.isFinished()
+        get() = !leanTimer.isFinished() || !hopTimer.isFinished()
 
     private val hopFrom = Vector2()
     private val hopTo = Vector2()
+    private val leanTo = Vector2()
+    private val leanTimer = Timer().setToEnd()
     private val hopTimer = Timer().setToEnd()
     private var bobClock = 0f
     private var bobWeight = 0f
@@ -36,6 +39,7 @@ class WilyCapsuleHullMotion {
 
     fun reset(at: Vector2) {
         anchor.set(at)
+        leanTimer.setToEnd()
         hopTimer.setToEnd()
         bobClock = 0f
         bobWeight = 0f
@@ -43,20 +47,38 @@ class WilyCapsuleHullMotion {
         pull.setZero()
     }
 
-    fun startHop(to: Vector2, duration: Float) {
+    /**
+     * Starts a hop to [to] that takes [duration] seconds. With a [leanDuration], the hull first leans up to
+     * [leanDistance] (game px) toward [to] in that time, and the hop starts from the lean.
+     */
+    fun startHop(to: Vector2, duration: Float, leanDuration: Float = 0f, leanDistance: Float = 0f) {
         hopFrom.set(anchor)
         hopTo.set(to)
+        leanTo.set(to).sub(anchor)
+        val length = leanTo.len()
+        if (length > 0f) leanTo.scl(minOf(leanDistance, length) / length)
+        leanTo.add(anchor)
+        leanTimer.resetDuration(leanDuration)
         hopTimer.resetDuration(duration)
     }
 
-    /** Eases the anchor in and out from the hop start to its station; the anchor holds while this is not called. */
+    /**
+     * Eases the anchor in and out to the lean, then from there to the station; the anchor holds while this is not
+     * called.
+     */
     fun updateHop(delta: Float) {
+        if (!leanTimer.isFinished()) {
+            leanTimer.update(delta)
+            anchor.set(hopFrom).lerp(leanTo, smoothstep(leanTimer.getRatio()))
+            if (leanTimer.isFinished()) hopFrom.set(leanTo)
+            return
+        }
         if (hopTimer.isFinished()) return
         hopTimer.update(delta)
-        val ratio = hopTimer.getRatio()
-        val eased = ratio * ratio * (3f - 2f * ratio)
-        anchor.set(hopFrom).lerp(hopTo, eased)
+        anchor.set(hopFrom).lerp(hopTo, smoothstep(hopTimer.getRatio()))
     }
+
+    private fun smoothstep(ratio: Float) = ratio * ratio * (3f - 2f * ratio)
 
     /**
      * The bob runs only when [bobOn] and no hop runs; its weight eases. The pull moves toward [pullGoal] (an offset

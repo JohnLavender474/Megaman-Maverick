@@ -130,15 +130,20 @@ class WilyFinalBossPhase2Test : DescribeSpec({
             }
         }
 
-        it("hovers for a hop and a settle, shorter in hard mode") {
+        it("hovers for a lean, a hop and a settle, shorter in hard mode") {
             fun hoverTicks(run: Phase2Run): List<Int> {
                 val starts = run.changes.filter { it.to == "HOVER" }.map { it.tick }
                 return starts.mapNotNull { start ->
                     run.changes.firstOrNull { it.from == "HOVER" && it.tick > start }?.let { it.tick - start }
                 }
             }
-            val normalTicks = ticksOf(Phase2ConstVals.HOP_DURATION + Phase2ConstVals.SETTLE_DURATION)
-            val hardTicks = ticksOf(Phase2ConstVals.HOP_DURATION_HARD + Phase2ConstVals.SETTLE_DURATION_HARD)
+            val normalTicks = ticksOf(
+                Phase2ConstVals.HOP_LEAN_DURATION + Phase2ConstVals.HOP_DURATION + Phase2ConstVals.SETTLE_DURATION
+            )
+            val hardTicks = ticksOf(
+                Phase2ConstVals.HOP_LEAN_DURATION + Phase2ConstVals.HOP_DURATION_HARD +
+                    Phase2ConstVals.SETTLE_DURATION_HARD
+            )
             hardTicks shouldBeInRange (1 until normalTicks)
             for (ticks in hoverTicks(normal)) ticks shouldBeInRange normalTicks - TICK_TOLERANCE..normalTicks + TICK_TOLERANCE
             for (ticks in hoverTicks(hard)) ticks shouldBeInRange hardTicks - TICK_TOLERANCE..hardTicks + TICK_TOLERANCE
@@ -300,7 +305,8 @@ class WilyFinalBossPhase2Test : DescribeSpec({
             rig.ticksUntil(10f) { rig.phase2State != "HOVER" } shouldBe true
             val hoverTicks = rig.tickIndex - hoverStart
             val expected = ticksOf(
-                Phase2ConstVals.HOP_DURATION + Phase2ConstVals.SETTLE_DURATION + Phase2ConstVals.GLOAT_DURATION
+                Phase2ConstVals.HOP_LEAN_DURATION + Phase2ConstVals.HOP_DURATION + Phase2ConstVals.SETTLE_DURATION +
+                    Phase2ConstVals.GLOAT_DURATION
             )
             hoverTicks shouldBeInRange expected - TICK_TOLERANCE..expected + TICK_TOLERANCE
         }
