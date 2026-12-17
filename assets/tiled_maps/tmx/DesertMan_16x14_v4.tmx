@@ -2375,33 +2375,33 @@
     <property name="spawn_type" value="spawn_room"/>
    </properties>
   </object>
-  <object id="1356" name="SunBeam" x="6498" y="3216" width="64" height="64">
+  <object id="1356" name="SunBeam" x="6518" y="3214" width="74" height="82">
    <properties>
-    <property name="region" value="sliver"/>
+    <property name="region" value="1356"/>
     <property name="rift" type="object" value="1336"/>
    </properties>
   </object>
-  <object id="1357" name="SunBeam" x="6304" y="3152" width="64" height="64">
+  <object id="1357" name="SunBeam" x="6314" y="3148" width="58" height="84">
    <properties>
-    <property name="region" value="twin"/>
+    <property name="region" value="1357"/>
     <property name="rift" type="object" value="1337"/>
    </properties>
   </object>
-  <object id="1358" name="SunBeam" x="6302" y="2994" width="64" height="64">
+  <object id="1358" name="SunBeam" x="6304" y="2990" width="84" height="114">
    <properties>
-    <property name="region" value="twin"/>
+    <property name="region" value="1358"/>
     <property name="rift" type="object" value="1338"/>
    </properties>
   </object>
-  <object id="1359" name="SunBeam" x="6538" y="3008" width="96" height="64">
+  <object id="1359" name="SunBeam" x="6620" y="2988" width="36" height="116">
    <properties>
-    <property name="region" value="fan"/>
+    <property name="region" value="1359"/>
     <property name="rift" type="object" value="1339"/>
    </properties>
   </object>
-  <object id="1360" name="SunBeam" x="6484" y="2774" width="128" height="64">
+  <object id="1360" name="SunBeam" x="6570" y="2766" width="92" height="82">
    <properties>
-    <property name="region" value="low"/>
+    <property name="region" value="1360"/>
     <property name="rift" type="object" value="1340"/>
    </properties>
   </object>
