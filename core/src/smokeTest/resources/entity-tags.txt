@@ -106,7 +106,7 @@ decorations.RainDrop: RainDrop
 decorations.RainFall: RainFall
 decorations.ReactorMonkeyDebris: ReactorMonkeyDebris
 decorations.RiftBackdrop: RiftBackdrop
-decorations.SandPile: SandPile
+decorations.SandField: SandField
 decorations.SandstormDecor: SandstormDecor
 decorations.SlashDissipation: SlashDissipation
 decorations.SmallGrassPatch: SmallGrassPatch
