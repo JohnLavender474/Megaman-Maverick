@@ -92,19 +92,19 @@ kinematic: gravity off, body top held at `mudSurfaceY + 0.375` tiles (eyes and b
 | SLEEP | spawn on ground (`asleep`=true) | 0 | gravity | 2x1 | off | off | - | wake trigger → STARTLE |
 | LURK_SLEEP | spawn in mud, or a log under a sleeper sinks to its min | 0 | pinned | 2x1 | off | off | - | wake trigger → STARTLE |
 | STARTLE | wake trigger | 0 | hop **+6** once (on land; ~0.8 tile) / 0 in mud | 2x1 | off | off | **0.6 s** | land: CRAWL; mud: LURK. Faces the player at the end. |
-| CRAWL | after STARTLE, RECOVER, DIZZY, CLIMB_OUT | **2.5** toward facing | gravity | 2x1 | off | off | crawl **1.5 s** | snap box → OPEN_JAWS; timer done + `|dx| >= 3` + feet on ground → CURL; timer done else: face player, restart; ledge with no mud below → turn; wall → turn; enters mud → LURK (splash) |
-| OPEN_JAWS | player in snap box: ahead, `|dx| <= 2.5` (from snout), `|dy| <= 1.5` | 0 | gravity | 2x1 | off | off | **0.4 s** | SNAP |
-| SNAP | after OPEN_JAWS | **+6.67** for 0.15 s (lunge 1 tile) | gravity | 2x1 | **on** | off | **0.15 s** | RECOVER |
-| RECOVER | after SNAP | 0 | gravity | 2x1 | off | off | **0.5 s** | CRAWL (hard: CURL if `|dx| >= 3`) |
+| CRAWL | after STARTLE, RECOVER, DIZZY, CLIMB_OUT | **2.5** toward facing | gravity | 2x1 | off | off | crawl **1.5 s** | snap box → OPEN_JAWS; timer done + `|dx| >= 3` + feet on ground + player in the wheel's height band (overlaps 0..1.25 tiles above the gator's bottom) → CURL; timer done else: face player, restart (a player on a ledge above gets no spin); ledge with no mud below → turn; wall → turn; enters mud → LURK (splash) |
+| OPEN_JAWS | player in snap box: ahead, snout gap **<= 1.25**, player overlaps the jaw's height band (the top 0.75 tiles of the body) | 0 | gravity | 2x1 | off | off | **0.4 s** | SNAP |
+| SNAP | after OPEN_JAWS | **+8.33** until it has moved **1.25 tiles** (start x tracked; the last step is cut to the rest) | gravity | 2x1 | **on** for the whole lunge | off | cap **0.25 s** | RECOVER. `gator_chomp` at SNAP start. |
+| RECOVER | after SNAP | 0 (set at RECOVER start) | gravity | 2x1 | off | off | **0.5 s** | CRAWL (hard: CURL if `|dx| >= 3`, feet on ground and the player in the wheel's height band) |
 | CURL | CRAWL/LURK decision | 0 | gravity / pinned | 1.25x1.25 | off | **on** | **0.5 s** | SPIN. Direction locked to the player's side at CURL **start** (hard: at CURL end). |
 | SPIN | after CURL | **8** land / **6** mud | gravity on land; pinned in mud | 1.25x1.25 | wheel = 4 dmg | **on** | max **2.0 s** | wall: bounce (reverse, vy +4, `SMB3_BUMP_SOUND`), bounces left -1; wall with 0 bounces left, or timer: land → DIZZY, mud → LURK. Off a ledge: falls, keeps vx (into mud: splash, torpedo). Bank <= 1 tile from mud: hop vy +8, continue at land speed. Lily pad: bounced (BouncerRule), keeps vx. Full charged shot → DIZZY. |
 | DIZZY | spin ends on land; full charged shot on the shield | 0 | gravity | 2x1 | off | off | **1.0 s** (hard **0.6 s**) | CRAWL, facing the player |
 | LURK | in mud and awake | **2.0** toward the player's x | pinned | 2x1 | off | off | - | leap box → SUBMERGE (if cooldown done); player in the same mud → DIVE (if cooldown done); bank <= 1 tile → CLIMB_OUT |
 | DIVE | LURK, player in the same mud | 0 | sinks until its top is 0.5 tiles under the surface | 2x1 | off | off | **0.4 s** | SWIM. Eyes sink, a bubble trail starts (`BLOOPITY_SOUND`). |
 | SWIM | after DIVE | **3.0** toward the player (both axes; the depth follows the player's center, kept at least 0.5 tiles under the surface and above the mud floor) | kinematic | 2x1 | off | off | max **3.0 s** | bite box (player center within 1.5 tiles of the snout) → BITE; timer or player leaves the mud → rise to LURK. Drawn as a silhouette like any body in the mud; its bubble trail on the surface marks where it is. |
-| BITE | from SWIM | lunge **8** toward the player's center at BITE start for **0.2 s** (~1.6 tiles) | kinematic | 2x1 | **on** | off | **0.2 s** + **0.4 s** recover | rise to LURK, cooldown **1.5 s** (the same cooldown gates DIVE and SUBMERGE). `CHOMP_SOUND`. |
-| SUBMERGE | leap box: player not in mud, `|dx| <= 3`, player feet 0.5..4 tiles above `mudSurfaceY` | 0 | sinks to top = surface - 0.25 | 2x1 | off | off | **0.5 s** | LEAP. Target x = player x at SUBMERGE start (hard: at LEAP start). |
-| LEAP | after SUBMERGE | moves to target x over the rise (max 3 tiles/s) | `vy = sqrt(2*22.5*h)`, h = player feet height above surface + 0.5, clamped **1.5..4** (vy 8.2..13.4); then gravity | 2x1 | **on** | off | until back in mud | LURK, leap cooldown **1.0 s**, splash on entry |
+| BITE | from SWIM | lunge **8** toward the player's center at BITE start for **0.2 s** (~1.6 tiles) | kinematic | 2x1 | **on** | off | **0.2 s** + **0.4 s** recover | rise to LURK, cooldown **1.5 s** (the same cooldown gates DIVE and SUBMERGE). `gator_chomp_mud` when the jaws close (0.2 s, with the bite burst). |
+| SUBMERGE | leap box: player not in mud, body gap `<= 3`, player feet **0..3.5** tiles above `mudSurfaceY`; no leap when a solid bank (not a `SinkingLog`, not a `MudSurface`) lies between them and the player's near side is more than 1 tile past the bank edge (the gator lurks to the bank and climbs out) | 0 | sinks to top = surface - 0.25 | 2x1 | off | off | **0.5 s** | LEAP. Target x = player x at SUBMERGE start (hard: at LEAP start). |
+| LEAP | after SUBMERGE | moves to target x over the rise (max **4.5** tiles/s) | `vy = sqrt(2*22.5*h)`, h = player feet height above surface + **1.375**, clamped **1.5..4.875** (vy 8.2..14.8); then gravity | 2x1 | **on** | off | until back in mud | LURK, leap cooldown **1.0 s**, splash on entry. `gator_leap_mud` at LEAP start, `gator_chomp` when the jaws close. |
 | CLIMB_OUT | LURK at a bank, bank top <= 1 tile above surface | 1.5 toward the bank | +8 once (`CanonHopper.JUMP_Y`, ~1.4 tiles) | 2x1 | off | off | until feet on ground | CRAWL |
 
 Notes for the sim:
@@ -131,7 +131,7 @@ asleep (default culling).
 
 0.6 s, new: longer than `MockingByte.AWAKEN_DUR` 0.4 so the gag reads, and it gives the player a free 0.6 s. It does
 not move sideways and its jaw is off (only body contact). Shows the `alert` overhead frame, a 0.8-tile hop on land
-(`SMB3_JUMP_SOUND`), a head-shake, then it turns to the player.
+(`gator_hop`), a head-shake, then it turns to the player.
 
 Owner decision (2026-12-17, option C): in mud the gator both swims under the surface and bites a player in the mud
 from below, and leaps at a player above the mud (on a log, pad or bank). The swim replaces the earlier in-mud torpedo
@@ -201,15 +201,17 @@ Same moves, shorter windows (pattern: `Met` hard durations ~0.7x, `RatRobot.HARD
 
 | Attack | Telegraph | Time to react |
 |---|---|---|
-| Snap | jaws open wide, red mouth lining, eyes flash | 0.4 s, then a 1-tile lunge (step back 1.5 tiles = safe) |
-| Spin | curls into a wheel, plates close, rev (`REV_SOUND`), dust | 0.5 s + it starts >= 3 tiles away; 8 tiles/s > player run 6 (`MegamanValues.RUN_MAX_SPEED`), so the answer is jump, not run. The wheel is 1.25 tiles tall |
-| Leap | eyes sink, bubble ring at the surface where it will rise (`BLOOPITY_SOUND`) | 0.5 s; it aims at where the player stood, so a step aside dodges |
+| Snap | it crawls to a snout gap of 1.25 tiles, then jaws open wide, red mouth lining, eyes flash | 0.4 s, then a 1.25-tile lunge at 8.33 tiles/s (step back 2 tiles = safe) |
+| Spin | curls into a wheel, plates close, rev (`REV_SOUND`), dust; only when the player is in the wheel's height band | 0.5 s + it starts >= 3 tiles away; 8 tiles/s > player run 6 (`MegamanValues.RUN_MAX_SPEED`), so the answer is jump, not run. The wheel is 1.25 tiles tall |
+| Leap | eyes sink, bubble ring at the surface where it will rise (`BLOOPITY_SOUND`), then `gator_leap_mud` as it leaves the mud | 0.5 s; it aims at where the player stood (apex 1.375 tiles over the player's feet, at most 4.5 tiles/s sideways), so a step aside dodges; on a bank, more than 1 tile from the edge is safe |
 | Bite from below | DIVE (eyes sink, 0.4 s), then the bubble trail closing in, jaws open in the silhouette | the 0.4 s dive plus the swim; the bite aims at where the player was, so a jump out of the mud or a dodge escapes it |
 | Wake | Zzz stops, `alert` mark, hop | 0.6 s, no sideways move |
 
-Sounds: all exist in `SoundAsset` except the snore. **Snore** (optional new asset `GATOR_SNORE_SOUND`, a 2-tone NES
-noise per breath, low volume, only while on camera). Without it, the Zzz and breathing carry the joke.
-Bite: `CHOMP_SOUND`. Shots on the wheel: `DINK_SOUND` (from `Bullet`). Wall bounce: `SMB3_BUMP_SOUND`.
+Sounds: land chomp `GATOR_CHOMP_SOUND` (SNAP start, the jaws closing in LEAP); mud chomp `GATOR_CHOMP_MUD_SOUND`
+(BITE, when the jaws close); startle hop `GATOR_HOP_SOUND`; leap out of the mud `GATOR_LEAP_MUD_SOUND` (LEAP start).
+**Snore** (optional new asset `GATOR_SNORE_SOUND`, a 2-tone NES noise per breath, low volume, only while on camera).
+Without it, the Zzz and breathing carry the joke. Shots on the wheel: `DINK_SOUND` (from `Bullet`). Wall bounce:
+`SMB3_BUMP_SOUND`.
 
 ## 7. Spawn props (Tiled `enemies` layer object, class `Gator`)
 
@@ -316,7 +318,7 @@ ends at a pit; at most 2 gators awake on one screen; do not put a leap box under
 | Startle | 0.6 s, hop +6 | new (comic beat > `MockingByte.AWAKEN_DUR` 0.4); hop < `CanonHopper.JUMP_Y` 8 |
 | Crawl | 2.5 (hard 3.0) | `SuctionRoller.VEL_X` 2.5; hard x1.2 (RatRobot hard x1.5, toned down for a big enemy) |
 | Crawl decision timer | 1.5 s | new: between `RollingBot.ROLL_DURATION` 1 and `Met.MAX_JUMP_DURATION` 2 |
-| Snap telegraph / lunge / recover | 0.4 / 0.15 s, 1 tile / 0.5 s | `MockingByte.AWAKEN_DUR` 0.4; lunge new; `RollingBot.OPEN_DELAY` 0.5 |
+| Snap trigger / telegraph / lunge / recover | 1.25 tiles / 0.4 s / 1.25 tiles at 8.33 (cap 0.25 s) / 0.5 s | `MockingByte.AWAKEN_DUR` 0.4; lunge new; `RollingBot.OPEN_DELAY` 0.5 |
 | Curl | 0.5 s | `MockingByte.DIVE_DELAY` 0.5 |
 | Spin speed | 8 land, 6 mud | `GreenKoopaShell.SPEED` 8, `Met.RUN_SPEED` 8; mud x0.75 new |
 | Spin max | 2.0 s | new: 16 tiles max, one screen width |
@@ -325,7 +327,7 @@ ends at a pit; at most 2 gators awake on one screen; do not put a leap box under
 | Gravity air / ground | -22.5 / -1.5 | `CanonHopper.kt:59-60`, `RollingBot.kt:73-74` |
 | Lurk | 2.0 | crawl x0.75 (rounded) |
 | Submerge | 0.5 s | `MockingByte.DIVE_DELAY` 0.5 |
-| Leap height | 1.5..4 tiles (vy 8.2..13.4) | new; with gravity -22.5 |
+| Leap height / speed x | 1.5..4.875 tiles (vy 8.2..14.8) / <= 4.5 | `leap_fix.py` (option C); with gravity -22.5 |
 | Leap cooldown | 1.0 s | new: one leap per second at most |
 | Climb-out hop | +8 | `CanonHopper.JUMP_Y` 8 |
 | Body land / wheel | 2x1 / 1.25x1.25 | Met height 1 (`Met.kt:954`); `RollingBot.kt:268` |

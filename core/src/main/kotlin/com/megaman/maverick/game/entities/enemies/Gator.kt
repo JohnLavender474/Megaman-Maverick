@@ -104,11 +104,11 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         private const val CRAWL_SPEED_HARD = 3f
         private const val CRAWL_DUR = 1.5f
 
-        private const val SNAP_REACH_X = 2.5f
-        private const val SNAP_REACH_Y = 1.5f
+        private const val SNAP_REACH_X = 1.25f
         private const val OPEN_JAWS_DUR = 0.4f
-        private const val SNAP_DUR = 0.15f
-        private const val SNAP_SPEED = 6.67f
+        private const val SNAP_MAX_DUR = 0.25f
+        private const val SNAP_LUNGE = 1.25f
+        private const val SNAP_SPEED = 8.33f
         private const val RECOVER_DUR = 0.5f
 
         private const val SPIN_MIN_DX = 3f
@@ -149,11 +149,12 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         private const val SUBMERGE_TOP_UNDER_SURFACE = 0.25f
         private const val LEAP_REACH_X = 3f
         private const val LEAP_MIN_FEET = 0f
-        private const val LEAP_MAX_FEET = 4f
-        private const val LEAP_EXTRA_HEIGHT = 0.5f
+        private const val LEAP_MAX_FEET = 3.5f
+        private const val LEAP_EXTRA_HEIGHT = 1.375f
         private const val LEAP_MIN_HEIGHT = 1.5f
-        private const val LEAP_MAX_HEIGHT = 4f
-        private const val LEAP_MAX_SPEED_X = 3f
+        private const val LEAP_MAX_HEIGHT = 4.875f
+        private const val LEAP_MAX_SPEED_X = 4.5f
+        private const val LEAP_MAX_BANK_GAP = 1f
         private const val LEAP_FRAME_SPEED = 2.5f
         private const val LEAP_COOLDOWN = 1f
 
@@ -285,6 +286,8 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
     private val biteDirection = Vector2()
     private var biteBurstSpawned = false
     private var diveEffectsSpawned = false
+
+    private var snapStartX = 0f
 
     private var leapTargetX = 0f
     private var leapSpeedX = 0f
@@ -430,7 +433,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         when (next) {
             GatorState.STARTLE -> if (mud == null && body.isSensing(BodySense.FEET_ON_GROUND)) {
                 body.physics.velocity.y = STARTLE_HOP * ConstVals.PPM
-                requestToPlaySound(SoundAsset.SMB3_JUMP_SOUND, false)
+                requestToPlaySound(SoundAsset.GATOR_HOP_SOUND, false)
             }
             GatorState.CURL -> {
                 spinBouncesLeft = if (services.gameState.hardMode) SPIN_BOUNCES_HARD else SPIN_BOUNCES
@@ -442,7 +445,11 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
                 facing = spinDirection
                 hopping = false
             }
-            GatorState.SNAP -> requestToPlaySound(SoundAsset.CHOMP_SOUND, false)
+            GatorState.SNAP -> {
+                snapStartX = body.getX()
+                requestToPlaySound(SoundAsset.GATOR_CHOMP_SOUND, false)
+            }
+            GatorState.RECOVER -> body.physics.velocity.x = 0f
             GatorState.DIVE -> {
                 diveEffectsSpawned = false
                 requestToPlaySound(SoundAsset.BLOOPITY_SOUND, false)
@@ -450,7 +457,6 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
             GatorState.BITE -> {
                 biteDirection.set(targetPlayer.body.getCenter()).sub(snoutX(), body.getCenter().y).nor()
                 biteBurstSpawned = false
-                requestToPlaySound(SoundAsset.CHOMP_SOUND, false)
             }
             GatorState.SUBMERGE -> {
                 leapTargetX = targetPlayer.body.getCenter().x
@@ -471,7 +477,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         GatorState.STARTLE -> STARTLE_DUR
         GatorState.CRAWL -> CRAWL_DUR
         GatorState.OPEN_JAWS -> OPEN_JAWS_DUR
-        GatorState.SNAP -> SNAP_DUR
+        GatorState.SNAP -> SNAP_MAX_DUR
         GatorState.RECOVER -> RECOVER_DUR
         GatorState.CURL -> CURL_DUR
         GatorState.SPIN -> SPIN_MAX_DUR
@@ -529,18 +535,14 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
             }
             GatorState.CRAWL -> updateCrawl()
             GatorState.OPEN_JAWS -> updateLandPause(GatorState.SNAP)
-            GatorState.SNAP -> {
-                body.physics.velocity.x = facing.value * SNAP_SPEED * ConstVals.PPM
-                if (mud != null) changeState(GatorState.LURK)
-                else if (stateTimer.isFinished()) changeState(GatorState.RECOVER)
-            }
+            GatorState.SNAP -> updateSnap(delta)
             GatorState.RECOVER -> {
                 body.physics.velocity.x = 0f
                 if (mud != null) changeState(GatorState.LURK)
                 else if (stateTimer.isFinished()) {
                     FacingUtils.setFacingOf(this)
                     val curls = services.gameState.hardMode && playerDistanceX() >= SPIN_MIN_DX * ConstVals.PPM &&
-                        body.isSensing(BodySense.FEET_ON_GROUND)
+                        body.isSensing(BodySense.FEET_ON_GROUND) && isPlayerInWheelBand()
                     changeState(if (curls) GatorState.CURL else GatorState.CRAWL)
                 }
             }
@@ -598,13 +600,28 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
             isPlayerInSnapBox() -> changeState(GatorState.OPEN_JAWS)
             isTouchingWall(facing) || onGround && !footSeesFloor(facing) -> facing = opposite(facing)
             stateTimer.isFinished() -> {
-                if (onGround && playerDistanceX() >= SPIN_MIN_DX * ConstVals.PPM) changeState(GatorState.CURL)
+                if (onGround && playerDistanceX() >= SPIN_MIN_DX * ConstVals.PPM && isPlayerInWheelBand())
+                    changeState(GatorState.CURL)
                 else {
                     FacingUtils.setFacingOf(this)
                     stateTimer.reset()
                 }
             }
         }
+    }
+
+    private fun updateSnap(delta: Float) {
+        if (mud != null) {
+            changeState(GatorState.LURK)
+            return
+        }
+        val moved = (facing.value * (body.getX() - snapStartX)).coerceAtLeast(0f)
+        val left = SNAP_LUNGE * ConstVals.PPM - moved
+        if (left <= 0f || stateTimer.isFinished()) {
+            changeState(GatorState.RECOVER)
+            return
+        }
+        body.physics.velocity.x = facing.value * minOf(SNAP_SPEED * ConstVals.PPM, left / delta)
     }
 
     private fun updateSpin() {
@@ -738,6 +755,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         if (!biteBurstSpawned && stateTimer.time >= BITE_LUNGE_DUR) {
             biteBurstSpawned = true
             spawnBiteBurst()
+            requestToPlaySound(SoundAsset.GATOR_CHOMP_MUD_SOUND, false)
             if (body.getMaxY() >= surfaceY() - BITE_SURGE_MAX_DEPTH * ConstVals.PPM) spawnBiteSurge()
         }
         if (stateTimer.isFinished()) riseToLurk(ATTACK_COOLDOWN)
@@ -763,6 +781,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         if (abs(dx) > LURK_STOP_DX) facing = if (dx < 0f) Facing.LEFT else Facing.RIGHT
         leapLeftMud = false
         leapJawsClosed = false
+        requestToPlaySound(SoundAsset.GATOR_LEAP_MUD_SOUND, false)
     }
 
     private fun updateLeap() {
@@ -771,7 +790,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         if (!leapJawsClosed && body.physics.velocity.y <= LEAP_FRAME_SPEED * ConstVals.PPM) {
             leapJawsClosed = true
             spawnBiteBurst()
-            requestToPlaySound(SoundAsset.CHOMP_SOUND, false)
+            requestToPlaySound(SoundAsset.GATOR_CHOMP_SOUND, false)
         }
         when {
             leapLeftMud && mud != null && body.physics.velocity.y < 0f -> {
@@ -834,7 +853,14 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         val reach = SNAP_REACH_X * ConstVals.PPM
         val ahead = if (facing == Facing.LEFT) playerBody.getX() < snout && snout - playerBody.getMaxX() <= reach
         else playerBody.getMaxX() > snout && playerBody.getX() - snout <= reach
-        return ahead && abs(playerBody.getCenter().y - body.getCenter().y) <= SNAP_REACH_Y * ConstVals.PPM
+        val jawTop = body.getMaxY()
+        return ahead && playerBody.getY() < jawTop && playerBody.getMaxY() > jawTop - JAW_HEIGHT * ConstVals.PPM
+    }
+
+    private fun isPlayerInWheelBand(): Boolean {
+        val playerBody = targetPlayer.body
+        val bottom = body.getY()
+        return playerBody.getY() < bottom + WHEEL_SIZE * ConstVals.PPM && playerBody.getMaxY() > bottom
     }
 
     private fun isPlayerInMud(mud: Mud) = targetPlayer.body.getContactWater().contains(mud)
@@ -845,7 +871,31 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         val gapX = maxOf(playerBody.getX() - body.getMaxX(), body.getX() - playerBody.getMaxX())
         val feetHeight = playerBody.getY() - surfaceY()
         return gapX <= LEAP_REACH_X * ConstVals.PPM &&
-            feetHeight >= LEAP_MIN_FEET * ConstVals.PPM && feetHeight <= LEAP_MAX_FEET * ConstVals.PPM
+            feetHeight >= LEAP_MIN_FEET * ConstVals.PPM && feetHeight <= LEAP_MAX_FEET * ConstVals.PPM &&
+            !isPlayerFarOnBank()
+    }
+
+    private fun isPlayerFarOnBank(): Boolean {
+        val playerBody = targetPlayer.body
+        val toRight = playerBody.getCenter().x > body.getCenter().x
+        val sign = if (toRight) 1f else -1f
+        val near = if (toRight) body.getMaxX() else body.getX()
+        val playerNear = if (toRight) playerBody.getX() else playerBody.getMaxX()
+        if (sign * (playerNear - near) <= 0f) return false
+        val bottom = surfaceY() - BANK_PROBE_DEPTH * ConstVals.PPM
+        bankProbe.set(minOf(near, playerNear), bottom, abs(playerNear - near), playerBody.getY() - ART_PIXEL - bottom)
+        val blocks = MegaGameEntities.getOfType(EntityType.BLOCK).orderedItems()
+        var edgeGap = Float.MAX_VALUE
+        for (i in 0 until blocks.size) {
+            val block = blocks[i]
+            if (block is MudSurface || block is SinkingLog || block !is IBodyEntity) continue
+            val bounds = block.body.getBounds(blockBounds)
+            if (!bounds.overlaps(bankProbe)) continue
+            val edge = if (toRight) bounds.getX() else bounds.getMaxX()
+            edgeGap = minOf(edgeGap, (sign * (edge - near)).coerceAtLeast(0f))
+        }
+        if (edgeGap == Float.MAX_VALUE) return false
+        return sign * (playerNear - near) - edgeGap > LEAP_MAX_BANK_GAP * ConstVals.PPM
     }
 
     private fun isPlayerInBiteBox() =
