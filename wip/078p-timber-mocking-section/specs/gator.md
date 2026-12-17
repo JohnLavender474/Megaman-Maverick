@@ -372,3 +372,6 @@ ends at a pit; at most 2 gators awake on one screen; do not put a leap box under
 - Spin shield (owner, 2026-12-17: "shielded and not damageable when spinning"): CURL and SPIN take no damage from
   anything, the axe included (this replaces the axe exception above). A full charged shot still ends the spin, and the
   gator takes no damage for 0.1 s after, so that shot and its explosion do not hurt the dizzy gator.
+- Death (owner, 2026-12-17, option A): one explosion with no damage, as `Junkroid`, and 4 junk pieces thrown with
+  `FallingPieceDef.DEBRIS` (`art/gator_r6/debris/`: back plate, snout, stack, lens; regions `Gator/debris1..4` in
+  `Enemies1`).

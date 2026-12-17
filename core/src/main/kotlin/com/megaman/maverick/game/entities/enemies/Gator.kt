@@ -51,6 +51,7 @@ import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.EnemyDeathEffect
 import com.megaman.maverick.game.entities.contracts.IFreezableEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
+import com.megaman.maverick.game.entities.decorations.FallingPiece
 import com.megaman.maverick.game.entities.decorations.GatorMudEffect
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.ChargedShot
@@ -77,6 +78,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
 
     companion object {
         const val TAG = "Gator"
+        private val DEBRIS = arrayOf("$TAG/debris1", "$TAG/debris2", "$TAG/debris3", "$TAG/debris4")
 
         private const val ASLEEP_KEY = "asleep"
         private const val WAKE_RADIUS_KEY = "wake_radius"
@@ -379,6 +381,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
             }
             regions["leap"].splitAndFlatten(3, 1, leapFrames)
         }
+        FallingPiece.load(services, DEBRIS, TextureAsset.ENEMIES_1)
         super.init()
         for (entry in mainAnimations) {
             val spec = entry.value
@@ -435,6 +438,17 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         frozen = false
         mud = null
         lastMud = null
+    }
+
+    override fun disintegrate(disintegrationProps: Properties?) {
+        explode(
+            props(
+                ConstKeys.OWNER pairTo this,
+                ConstKeys.POSITION pairTo body.getCenter(),
+                ConstKeys.DAMAGER pairTo false
+            )
+        )
+        FallingPiece.throwDebris(DEBRIS, body.getCenter(), services.random)
     }
 
     override fun canBeDamagedBy(damager: IDamagerEntity) =
