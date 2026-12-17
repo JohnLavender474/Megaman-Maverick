@@ -156,8 +156,8 @@ class LilyPad(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
         val component = SpritesComponent()
         component.sprites.put("plant", defineSprite(0, PLANT_HEIGHT))
         component.sprites.put("ripple", defineSprite(Mud.SURFACE_DECOR_PRIORITY, RIPPLE_HEIGHT))
-        component.putPreProcess("plant") { sprite, _ -> place(sprite) }
-        component.putPreProcess("ripple") { sprite, _ -> place(sprite) }
+        component.putPreProcess("plant") { _, sprite -> place(sprite) }
+        component.putPreProcess("ripple") { _, sprite -> place(sprite) }
         return component
     }
 
