@@ -8,7 +8,6 @@ import com.maverick.game.engine.animations.Animation
 import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.Animator
 import com.maverick.game.engine.animations.IAnimation
-import com.maverick.game.engine.audio.AudioComponent
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.ProcessState
@@ -26,7 +25,6 @@ import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
-import com.maverick.game.engine.entities.contracts.IAudioEntity
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
@@ -38,7 +36,6 @@ import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
@@ -59,8 +56,7 @@ import com.megaman.maverick.game.world.body.setReceiver
  * A flower on a springy stem, rooted in a `Mud`, that bounces a player who lands on it from above, as a `SpringBouncer`
  * pointing up. Not a block. The spawn bounds sit on the mud surface; the body is the bloom, [PAD_RISE] above them.
  */
-class LilyPad(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, IAnimatedEntity,
-    IAudioEntity {
+class LilyPad(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, IAnimatedEntity {
 
     companion object {
         const val TAG = "LilyPad"
@@ -96,7 +92,6 @@ class LilyPad(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
             regions.put("ripple", atlas.findRegion("$TAG/ripple"))
         }
         super.init()
-        addComponent(AudioComponent())
         addComponent(defineBodyComponent())
         addComponent(UpdatablesComponent({ delta -> bounceTimer.update(delta) }))
         addComponent(defineSpritesComponent())
@@ -115,8 +110,6 @@ class LilyPad(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
 
     private fun onBounce() {
         bounceTimer.reset()
-        requestToPlaySound(SoundAsset.DINK_SOUND, false)
-
         val position = GameObjectPools.fetch(Vector2::class).set(body.getCenter().x, surfaceY)
         MegaEntityFactory.fetch(Splash::class)!!.spawn(
             props(
