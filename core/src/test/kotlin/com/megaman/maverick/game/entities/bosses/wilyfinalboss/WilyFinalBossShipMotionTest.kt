@@ -77,6 +77,37 @@ class WilyFinalBossShipMotionTest : DescribeSpec({
         }
     }
 
+    describe("in the boss health fill") {
+        it("bobs the drawn ship and flickers the flames while the boss is held") {
+            spawnAndLand()
+            withClue("the first hover starts") { rig.ticksUntil(30f) { rig.animKey == HOVER_KEY } shouldBe true }
+            rig.bossHeld = true
+            val offsets = mutableSetOf<Float>()
+            val flameFrames = mutableSetOf<Int?>()
+            repeat(90) {
+                val read = tickAndRead()
+                withClue("the logic holds the hover at tick ${read.tick}") { rig.phase1State shouldBe "HOVER" }
+                offsets.add(read.drawnOffsetY)
+                flameFrames.add(rig.leftFlameFrame)
+            }
+            withClue("the ship bobs: $offsets") { offsets.size shouldBeGreaterThanOrEqual 2 }
+            withClue("the flames flicker: $flameFrames") { flameFrames.filterNotNull().toSet().size shouldBe 2 }
+        }
+
+        it("holds the bob still while the held boss is frozen") {
+            spawnAndLand()
+            withClue("the first hover starts") { rig.ticksUntil(30f) { rig.animKey == HOVER_KEY } shouldBe true }
+            rig.ticks(0.5f)
+            rig.bossHeld = true
+            rig.boss.frozen = true
+            val before = tickAndRead().drawnOffsetY
+            repeat(90) {
+                val read = tickAndRead()
+                withClue("frozen offset at tick ${read.tick}") { read.drawnOffsetY shouldBe (before plusOrMinus PX_TOLERANCE) }
+            }
+        }
+    }
+
     describe("lazor attack") {
         // The ship has no recoil since play-test round 4 (owner): a volley does not move the drawn ship.
         it("spawns each pellet at the drawn mouth, and the drawn ship keeps its bob at each volley") {

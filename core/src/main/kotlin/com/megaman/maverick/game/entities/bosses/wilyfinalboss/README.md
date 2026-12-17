@@ -54,6 +54,13 @@ flowchart LR
   2026-12-17); in the barrage it is the end of each delay. A rest slot has no warm-up. The glow sits on the pellet
   spawn point and hides when frozen, in a transition and when the attack ends.
 
+- The boss health fill holds the logic, but the ship must not look still (`updatables/README.md`). So the flight
+  effects, the hangar lights, the flame flicker, the capsule light clock and the hover bob also run in the boss's
+  visual updates, but only in a frame whose logic did not run; in every other frame the logic runs them at their
+  place, as before. Run after the logic, they would look different (a fly-by start flashed the arc for one frame).
+  The bob keeps its gates there: phase 1, not frozen, not defeated, no phase transition. The thrusters stay part of
+  the boss (owner, 2026-12-17).
+
 - `WilyShipFlightFx` holds the effects of the fast side flight. The arc and the streaks ride on the ship; the boom and
   the afterimages stay where they spawned. The pull-back before a fly-by is part of the ship draw center, so the body
   and the fixtures do not move with it.

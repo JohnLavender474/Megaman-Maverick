@@ -63,6 +63,7 @@ import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.TestHealthPlayer
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.updatables.VisualUpdatesComponent
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.setBodySense
 import io.mockk.clearAllMocks
@@ -146,6 +147,12 @@ internal class WilyFinalBossRig(
     val phase1Changes = Array<Phase1Change>()
     val phase2Changes = Array<Phase2Change>()
     lateinit var boss: WilyFinalBoss
+
+    /**
+     * Holds the boss as the boss health fill does (`fights/README.md`): no body step and no logic updatables, but its
+     * visual updates, animations and sprites still run.
+     */
+    var bossHeld = false
 
     private val queued = Array<Pair<IGameEntity, Properties>>()
     private val destroyed = Array<IGameEntity>()
@@ -339,14 +346,20 @@ internal class WilyFinalBossRig(
                 (it === boss || it is DrWily || it.isClawPart() || it is WilyPlaneBody || it is WilyShipDebris ||
                     (stepsCannonOrbs && it is WilyCapsuleOrb))
         }
-        stepped.forEach {
+        val visuals = stepped.toList()
+        val logic = if (bossHeld) stepped.filter { it !== boss } else stepped
+        logic.forEach {
             val body = (it as? IBodyEntity)?.body ?: return@forEach
             body.preProcess()
             body.translate(body.physics.velocity.x * STEP, body.physics.velocity.y * STEP)
             body.postProcess()
         }
-        stepped.forEach { entity ->
+        logic.forEach { entity ->
             entity.getComponent(UpdatablesComponent::class)?.updatables?.values()?.toList()?.forEach { it.update(STEP) }
+        }
+        visuals.forEach { entity ->
+            val updatables = entity.getComponent(VisualUpdatesComponent::class)?.updatables ?: return@forEach
+            for (i in 0 until updatables.size) updatables[i].update(STEP)
         }
         if (boss.existenceState.liveNow) {
             if (!animations.contains(boss)) animations.add(boss)
@@ -384,6 +397,14 @@ internal class WilyFinalBossRig(
 
     val lazorsOn: Boolean
         get() = spawned.any { it is WilyDeathPlaneLazor && it.existenceState.liveNow && it.on }
+
+    /** The frame of the left thruster pod's flame, or null while the pod shows no flame. */
+    val leftFlameFrame: Int?
+        get() {
+            val animator = boss.getComponent(AnimationsComponent::class)!!
+                .getAnimator(WilyFinalBoss.THRUSTER_LEFT_POD) as Animator
+            return if (animator.currentKey == null) null else animator.currentAnimation?.getIndex()
+        }
 
     val animKey: String?
         get() = (boss.getComponent(AnimationsComponent::class)!!.getAnimator(WilyFinalBoss.TAG) as Animator).currentKey

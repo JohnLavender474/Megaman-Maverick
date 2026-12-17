@@ -122,6 +122,7 @@ import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.lights.LightSourceUtils
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.locks.MegaLockReason
+import com.megaman.maverick.game.updatables.VisualUpdatesComponent
 import com.megaman.maverick.game.utils.AnimationUtils
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.MegaUtilMethods
@@ -356,6 +357,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     private val shipThrusters = WilyShipThrusters()
     private var thrusterFlickerClock = 0f
     private var capsuleLightClock = 0f
+    private var logicRanShipVisuals = false
     private var cannonArtClock = 0f
     private val capsuleOrbs = Array<WilyCapsuleOrb>()
     private var orbFlightLooping = false
@@ -456,6 +458,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         super.init()
         buildStateMachines()
         addComponent(defineAnimationsComponent())
+        addComponent(defineVisualUpdatesComponent())
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -467,6 +470,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         frozen = false
         thrusterFlickerClock = 0f
         capsuleLightClock = 0f
+        logicRanShipVisuals = false
         cannonArtClock = 0f
         flightFx.reset()
         lightKeys.clear()
@@ -621,13 +625,39 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
     override fun isReady(delta: Float) = !initSequence
 
+    /**
+     * The ship visuals ([updateShipVisuals] and the hover bob) in a frame whose logic did not run: the boss health fill
+     * holds the logic (`updatables/README.md`). In every other frame the logic updatable runs them at their place in
+     * the frame, so outside the fill they look as before (run after the logic, a fly-by start would flash the arc
+     * for one frame). The bob keeps the gates of its place in the logic.
+     */
+    private fun defineVisualUpdatesComponent() = VisualUpdatesComponent({ delta ->
+        if (logicRanShipVisuals) {
+            logicRanShipVisuals = false
+            return@VisualUpdatesComponent
+        }
+        updateShipVisuals(delta)
+        val shipBobs = !defeated && !phaseTransitionHandler.active && !frozen &&
+            currentPhase == WilyFinalBossPhase.PHASE_1
+        if (shipBobs) {
+            val state = stateMachines.get(currentPhase).getCurrentElement() as WilyPhase1State
+            phase1Handler.shipMotion.update(delta, phase1Handler.bobsIn(state))
+        }
+    })
+
+    /** The flight effects, the hangar lights, the flame flicker and the capsule light. */
+    private fun updateShipVisuals(delta: Float) {
+        updateFlightFx(delta)
+        addShipLights()
+        thrusterFlickerClock = (thrusterFlickerClock + delta) % (2f * WilyShipThrusters.FRAME_DUR)
+        capsuleLightClock = (capsuleLightClock + delta) % WilyCapsuleLight.LOOP_DUR
+    }
+
     override fun defineUpdatablesComponent(updatablesComponent: UpdatablesComponent) {
         super.defineUpdatablesComponent(updatablesComponent)
         updatablesComponent.add { delta ->
-            updateFlightFx(delta)
-            addShipLights()
-            thrusterFlickerClock = (thrusterFlickerClock + delta) % (2f * WilyShipThrusters.FRAME_DUR)
-            capsuleLightClock = (capsuleLightClock + delta) % WilyCapsuleLight.LOOP_DUR
+            logicRanShipVisuals = true
+            updateShipVisuals(delta)
             cannonArtClock = (cannonArtClock + delta) % WilyCapsuleCannons.ART_CLOCK_LOOP
 
             phase1Handler.updateLazorRumble(delta)
