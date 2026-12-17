@@ -11,6 +11,7 @@ class PushComponent(private val body: IBody, scales: ObjectMap<PushKind, Float>)
     private val listedScales = FloatArray(PushKind.entries.size) { scales.get(PushKind.entries[it], 0f) }
     private val sourceVelocitiesX = FloatArray(PushKind.entries.size)
     private val fullPushes = BooleanArray(PushKind.entries.size)
+    private val activePushes = BooleanArray(PushKind.entries.size)
     private val stepSerials = IntArray(PushKind.entries.size) { Body.NO_STEP }
 
     fun lists(kind: PushKind) = listed[kind.ordinal]
@@ -23,15 +24,17 @@ class PushComponent(private val body: IBody, scales: ObjectMap<PushKind, Float>)
         listedScales[kind.ordinal] = scale
     }
 
-    fun record(kind: PushKind, sourceVelocityX: Float, full: Boolean) {
+    fun record(kind: PushKind, sourceVelocityX: Float, full: Boolean, active: Boolean) {
         val index = kind.ordinal
         if (stepSerials[index] != body.stepSerial) {
             stepSerials[index] = body.stepSerial
             sourceVelocitiesX[index] = 0f
             fullPushes[index] = false
+            activePushes[index] = false
         }
         sourceVelocitiesX[index] += sourceVelocityX
         fullPushes[index] = fullPushes[index] || full
+        activePushes[index] = activePushes[index] || active
     }
 
     /**
@@ -55,11 +58,19 @@ class PushComponent(private val body: IBody, scales: ObjectMap<PushKind, Float>)
     /** Reads only the current step, as [pushVelocityX]. */
     fun isFullPush(kind: PushKind) = recordedThisStep(kind) && fullPushes[kind.ordinal]
 
+    /**
+     * A push from a source in its [PushHazardPhase.ACTIVE] phase, at any strength: also in a partial lee, but not in
+     * the gust tail of a storm, whose push fades in the calm. A rise on the wind holds only while this is true.
+     * Reads only the current step, as [pushVelocityX].
+     */
+    fun isActivePush(kind: PushKind) = isPushedBy(kind) && activePushes[kind.ordinal]
+
     private fun recordedThisStep(kind: PushKind) = stepSerials[kind.ordinal] == body.stepSerial
 
     override fun reset() {
         stepSerials.fill(Body.NO_STEP)
         sourceVelocitiesX.fill(0f)
         fullPushes.fill(false)
+        activePushes.fill(false)
     }
 }

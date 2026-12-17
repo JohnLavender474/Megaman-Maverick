@@ -241,9 +241,8 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         }
 
         if (windFlight == WindFlight.RISING) {
-            val pushX = pushComponent.sourceVelocityX(PushKind.STORM)
-            if (pushX != 0f || body.stepSerial == Body.NO_STEP) {
-                windFallSpeedX = pushX * windPushScale
+            if (pushComponent.isActivePush(PushKind.STORM) || body.stepSerial == Body.NO_STEP) {
+                windFallSpeedX = pushComponent.sourceVelocityX(PushKind.STORM) * windPushScale
                 setLateralVelocity(0f)
                 return
             }

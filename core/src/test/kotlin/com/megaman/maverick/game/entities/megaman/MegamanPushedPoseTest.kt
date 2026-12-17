@@ -51,7 +51,8 @@ class MegamanPushedPoseTest : DescribeSpec({
             push.record(
                 kind = PushKind.STORM,
                 sourceVelocityX = WIND_FROM_THE_RIGHT,
-                full = false
+                full = false,
+                active = true
             )
             rig.megaman.facing = Facing.LEFT
 
@@ -62,7 +63,8 @@ class MegamanPushedPoseTest : DescribeSpec({
             push.record(
                 kind = PushKind.FAN,
                 sourceVelocityX = -PPM,
-                full = false
+                full = false,
+                active = true
             )
             rig.megaman.facing = Facing.LEFT
 
@@ -73,7 +75,8 @@ class MegamanPushedPoseTest : DescribeSpec({
             push.record(
                 kind = PushKind.STORM,
                 sourceVelocityX = WIND_FROM_THE_RIGHT,
-                full = false
+                full = false,
+                active = true
             )
             rig.megaman.facing = Facing.RIGHT
 
@@ -84,7 +87,8 @@ class MegamanPushedPoseTest : DescribeSpec({
             push.record(
                 kind = PushKind.FAN,
                 sourceVelocityX = PPM,
-                full = false
+                full = false,
+                active = true
             )
             rig.megaman.facing = Facing.LEFT
 
@@ -95,7 +99,8 @@ class MegamanPushedPoseTest : DescribeSpec({
             push.record(
                 kind = PushKind.STORM,
                 sourceVelocityX = WIND_FROM_THE_RIGHT,
-                full = false
+                full = false,
+                active = true
             )
             rig.megaman.facing = Facing.RIGHT
             rig.megaman.shooting = true
@@ -108,7 +113,8 @@ class MegamanPushedPoseTest : DescribeSpec({
             push.record(
                 kind = PushKind.STORM,
                 sourceVelocityX = WIND_FROM_THE_RIGHT,
-                full = false
+                full = false,
+                active = true
             )
             rig.megaman.facing = Facing.RIGHT
             rig.megaman.windups.hold(rig.megaman.busterCharge, MegamanValues.TIME_TO_FULLY_CHARGED)
@@ -121,7 +127,8 @@ class MegamanPushedPoseTest : DescribeSpec({
             push.record(
                 kind = PushKind.STORM,
                 sourceVelocityX = WIND_FROM_THE_RIGHT,
-                full = false
+                full = false,
+                active = true
             )
             rig.megaman.facing = Facing.RIGHT
             rig.megaman.windups.hold(rig.megaman.axeWindup, 0.01f)
@@ -133,7 +140,8 @@ class MegamanPushedPoseTest : DescribeSpec({
             push.record(
                 kind = PushKind.STORM,
                 sourceVelocityX = WIND_FROM_THE_RIGHT,
-                full = false
+                full = false,
+                active = true
             )
             rig.megaman.facing = Facing.RIGHT
             rig.megaman.running = true
@@ -145,7 +153,8 @@ class MegamanPushedPoseTest : DescribeSpec({
             push.record(
                 kind = PushKind.CONVEYOR,
                 sourceVelocityX = -PPM,
-                full = false
+                full = false,
+                active = true
             )
             rig.megaman.facing = Facing.RIGHT
 
@@ -156,7 +165,8 @@ class MegamanPushedPoseTest : DescribeSpec({
             push.record(
                 kind = PushKind.STORM,
                 sourceVelocityX = WIND_FROM_THE_RIGHT,
-                full = false
+                full = false,
+                active = true
             )
             rig.megaman.facing = Facing.RIGHT
             rig.body.setBodySense(BodySense.SIDE_TOUCHING_BLOCK_LEFT, true)
@@ -174,7 +184,8 @@ class MegamanPushedPoseTest : DescribeSpec({
             push.record(
                 kind = PushKind.STORM,
                 sourceVelocityX = WIND_FROM_THE_RIGHT,
-                full = false
+                full = false,
+                active = true
             )
             rig.megaman.facing = Facing.LEFT
             rig.megaman.running = true
@@ -186,7 +197,8 @@ class MegamanPushedPoseTest : DescribeSpec({
             push.record(
                 kind = PushKind.CONVEYOR,
                 sourceVelocityX = -PPM,
-                full = false
+                full = false,
+                active = true
             )
             rig.megaman.facing = Facing.LEFT
 
@@ -197,7 +209,8 @@ class MegamanPushedPoseTest : DescribeSpec({
             push.record(
                 kind = PushKind.STORM,
                 sourceVelocityX = WIND_FROM_THE_RIGHT,
-                full = false
+                full = false,
+                active = true
             )
             rig.megaman.facing = Facing.LEFT
             rig.body.setBodySense(BodySense.SIDE_TOUCHING_BLOCK_LEFT, true)
@@ -209,7 +222,8 @@ class MegamanPushedPoseTest : DescribeSpec({
             push.record(
                 kind = PushKind.STORM,
                 sourceVelocityX = WIND_FROM_THE_RIGHT,
-                full = false
+                full = false,
+                active = true
             )
             rig.megaman.facing = Facing.LEFT
             rig.overGround = false
@@ -235,7 +249,8 @@ class MegamanPushedPoseTest : DescribeSpec({
             push.record(
                 kind = PushKind.STORM,
                 sourceVelocityX = WIND_FROM_THE_RIGHT,
-                full = false
+                full = false,
+                active = true
             )
             val slipX = weapons.getSpawnPosition().x
 
@@ -251,7 +266,8 @@ class MegamanPushedPoseTest : DescribeSpec({
             push.record(
                 kind = PushKind.STORM,
                 sourceVelocityX = WIND_FROM_THE_RIGHT,
-                full = false
+                full = false,
+                active = true
             )
             val brace = weapons.getSpawnPosition()
 
@@ -268,7 +284,8 @@ class MegamanPushedPoseTest : DescribeSpec({
             push.record(
                 kind = PushKind.STORM,
                 sourceVelocityX = WIND_FROM_THE_RIGHT,
-                full = false
+                full = false,
+                active = true
             )
             val brace = weapons.getSpawnPosition()
 
@@ -283,7 +300,8 @@ class MegamanPushedPoseTest : DescribeSpec({
             push.record(
                 kind = PushKind.STORM,
                 sourceVelocityX = WIND_FROM_THE_RIGHT,
-                full = false
+                full = false,
+                active = true
             )
 
             (weapons.getSpawnPosition().x - rig.body.getCenter().x) / PPM shouldBe (-1.75f plusOrMinus 0.001f)

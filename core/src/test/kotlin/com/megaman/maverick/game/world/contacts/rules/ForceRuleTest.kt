@@ -26,10 +26,13 @@ import com.megaman.maverick.game.world.body.Receivers
 import com.megaman.maverick.game.world.body.isSensing
 import com.megaman.maverick.game.world.body.setReceiver
 import com.megaman.maverick.game.world.push.PushComponent
+import com.megaman.maverick.game.world.push.PushHazardPhase
 import com.megaman.maverick.game.world.push.PushKind
 import com.megaman.maverick.game.world.push.setFullPushSpeedX
+import com.megaman.maverick.game.world.push.setPushHazardPhase
 import com.megaman.maverick.game.world.push.setPushKind
 import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
@@ -267,6 +270,27 @@ class ForceRuleTest : DescribeSpec({
             entity.body.beginStep(entity.body.stepSerial + 1)
             bodyRule.onContinue(entity.fixture(), partial.fixture, DELTA)
             component.isFullPush(PushKind.STORM) shouldBe false
+        }
+
+        it("marks an active push only for a source in its active hazard phase, or with no hazard phase") {
+            val entity = pushed(objectMapOf(PushKind.STORM pairTo 1f))
+            val component = entity.getComponent(PushComponent::class)!!
+            val source = PushSource(PushKind.STORM) { translate(-2.5f * PPM * DELTA) }
+
+            fun activeIn(phase: PushHazardPhase?): Boolean {
+                entity.body.beginStep(entity.body.stepSerial + 1)
+                if (phase != null) source.fixture.setPushHazardPhase(phase)
+                bodyRule.onContinue(entity.fixture(), source.fixture, DELTA)
+                return component.isActivePush(PushKind.STORM)
+            }
+
+            withClue("no hazard phase") { activeIn(null) shouldBe true }
+            withClue("active") { activeIn(PushHazardPhase.ACTIVE) shouldBe true }
+            withClue("clear, as in the gust tail") {
+                activeIn(PushHazardPhase.CLEAR) shouldBe false
+                component.isPushedBy(PushKind.STORM) shouldBe true
+            }
+            withClue("warning") { activeIn(PushHazardPhase.WARNING) shouldBe false }
         }
     }
 

@@ -42,12 +42,14 @@ class PushComponentTest : DescribeSpec({
             push.record(
                 kind = PushKind.STORM,
                 sourceVelocityX = -3f,
-                full = false
+                full = false,
+                active = true
             )
             push.record(
                 kind = PushKind.STORM,
                 sourceVelocityX = -2f,
-                full = false
+                full = false,
+                active = true
             )
 
             push.sourceVelocityX(PushKind.STORM) shouldBe -5f

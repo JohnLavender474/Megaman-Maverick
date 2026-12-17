@@ -69,6 +69,7 @@ import com.megaman.maverick.game.world.body.setReceiver
 import com.megaman.maverick.game.world.push.PushHazard
 import com.megaman.maverick.game.world.push.PushKind
 import com.megaman.maverick.game.world.push.setFullPushSpeedX
+import com.megaman.maverick.game.world.push.setPushHazardPhase
 import com.megaman.maverick.game.world.push.setPushKind
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -662,6 +663,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         pushRegion.set(left, bottom, right - left, top - bottom)
         body.set(pushRegion)
         (pushFixture.rawShape as GameRectangle).set(pushRegion)
+        pushFixture.setPushHazardPhase(cycle.phase.hazardPhase)
         return true
     }
 

@@ -748,7 +748,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             return
         }
 
-        if (!pushComponent.isPushedBy(BLOW_AWAY_KIND)) liftedByPush = false
+        if (!pushComponent.isActivePush(BLOW_AWAY_KIND)) liftedByPush = false
         if (!stateTimer.isFinished()) {
             if (!frozen) stateTimer.update(delta)
             if (stateTimer.isFinished()) liftOff()

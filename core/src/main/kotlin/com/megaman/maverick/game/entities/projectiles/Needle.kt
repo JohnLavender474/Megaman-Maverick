@@ -218,7 +218,7 @@ class Needle(services: MegaServices) : AbstractProjectile(services), IHealthEnti
         val pushX = pushComponent.pushVelocityX(PushKind.STORM)
         when (windFlight) {
             WindFlight.NONE -> if (pushComponent.isFullPush(PushKind.STORM)) startWindRise(pushX)
-            WindFlight.RISING -> if (pushX != 0f) {
+            WindFlight.RISING -> if (pushComponent.isActivePush(PushKind.STORM)) {
                 windFallSpeedX = pushX
                 spinInWind(delta)
             } else startWindFall()

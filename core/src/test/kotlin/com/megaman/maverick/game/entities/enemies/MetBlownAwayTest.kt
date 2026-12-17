@@ -12,6 +12,7 @@ import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.hazards.MetHelmet
 import com.megaman.maverick.game.entities.special.SandTornado
 import com.megaman.maverick.game.entities.special.SandstormZone
+import com.megaman.maverick.game.weather.StormLookTime
 import com.megaman.maverick.game.weather.StormPhase
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.FixtureType
@@ -237,9 +238,43 @@ class MetBlownAwayTest : DescribeSpec({
             withClue("still inside the zone when the gust ends") { met.tiles().y shouldBeLessThan 14f }
             val afterGust = travelInWindow { met.tiles() }
             afterGust.y shouldBeLessThan MET_RISE * WINDOW - 0.15f
-            afterGust.x shouldBe (0f plusOrMinus 0.02f)
+            withClue("the tail push fades from the full push") {
+                val fade = 1f - 0.25f * WINDOW / StormLookTime.TAIL_DURATION
+                afterGust.x shouldBe (-MET_DOWNWIND * WINDOW * fade plusOrMinus 0.1f)
+            }
             room.framesUntil(1.5f) { met.body.physics.velocity.y < 0f }
             met.key() shouldBe "Blown"
+        }
+
+        it("ends its rise at the gust end, while the sideways push fades toward half through the gust tail") {
+            room = EnemyStormRoom()
+            room.spawnZone(2.5f, 14f, ConstKeys.GUST to 1f)
+            val met = blownMet()
+            val push = met.getComponent(PushComponent::class)!!
+
+            room.framesUntil(1f) { room.zone.phase == StormPhase.CALM }
+            room.frame()
+            room.zone.inGustTail shouldBe true
+            withClue("pushed, but not by an active push") {
+                push.isPushedBy(PushKind.STORM) shouldBe true
+                push.isActivePush(PushKind.STORM) shouldBe false
+            }
+            val earlyPush = -push.pushVelocityX(PushKind.STORM) / MET_PPM
+            withClue("near the full push just after the gust end") {
+                earlyPush shouldBeGreaterThan MET_DOWNWIND * 0.9f
+            }
+
+            room.frames(30)
+            room.zone.inGustTail shouldBe true
+            met.key() shouldBe "Blown"
+            withClue("the rise ended: gravity slows it") {
+                met.velocityTiles().y shouldBeLessThan MET_RISE - 1f
+            }
+            val latePush = -push.pushVelocityX(PushKind.STORM) / MET_PPM
+            withClue("the push faded but stays at half or more") {
+                latePush shouldBeLessThan earlyPush - 0.5f
+                latePush shouldBeGreaterThan MET_DOWNWIND / 2f - 0.01f
+            }
         }
 
         it("arcs from its launch velocity when the gust ends in the cry, falls at most 5 tiles/s and recovers on landing") {

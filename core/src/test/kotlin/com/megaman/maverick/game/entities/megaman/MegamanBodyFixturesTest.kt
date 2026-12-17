@@ -154,7 +154,8 @@ class MegamanBodyFixturesTest : DescribeSpec({
             push.record(
                 kind = PushKind.STORM,
                 sourceVelocityX = -5.5f * ConstVals.PPM,
-                full = false
+                full = false,
+                active = true
             )
 
             rig.body.preProcess()

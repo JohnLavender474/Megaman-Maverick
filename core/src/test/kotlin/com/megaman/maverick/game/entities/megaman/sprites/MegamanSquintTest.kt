@@ -112,7 +112,8 @@ class MegamanSquintTest : DescribeSpec({
     fun push(kind: PushKind, velocityX: Float) = rig.megaman.require(PushComponent::class).record(
         kind = kind,
         sourceVelocityX = velocityX,
-        full = false
+        full = false,
+        active = true
     )
 
     beforeEach {

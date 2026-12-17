@@ -92,7 +92,8 @@ class ArigockBall(services: MegaServices) : AbstractProjectile(services), IAnima
         val pushX = pushComponent.pushVelocityX(PushKind.STORM)
         when (windFlight) {
             WindFlight.NONE -> if (pushComponent.isFullPush(PushKind.STORM)) startWindRise(pushX)
-            WindFlight.RISING -> if (pushX != 0f) windFallSpeedX = pushX else startWindFall()
+            WindFlight.RISING ->
+                if (pushComponent.isActivePush(PushKind.STORM)) windFallSpeedX = pushX else startWindFall()
             WindFlight.FALLING -> {}
         }
     }

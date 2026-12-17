@@ -12,8 +12,10 @@ import com.megaman.maverick.game.utils.VelocityAlterator
 import com.megaman.maverick.game.world.body.*
 import com.megaman.maverick.game.world.push.FULL_PUSH_MIN_RATIO
 import com.megaman.maverick.game.world.push.PushComponent
+import com.megaman.maverick.game.world.push.PushHazardPhase
 import com.megaman.maverick.game.world.push.PushKind
 import com.megaman.maverick.game.world.push.fullPushSpeedX
+import com.megaman.maverick.game.world.push.pushHazardPhase
 import com.megaman.maverick.game.world.push.pushKind
 import kotlin.math.abs
 
@@ -83,7 +85,8 @@ class ForceRule(private val receiverNeedsPushComponent: Boolean) : IContactRule 
             pushComponent.record(
                 kind = kind,
                 sourceVelocityX = sourceVelocityX,
-                full = fullPushSpeedX > 0f && abs(sourceVelocityX) >= fullPushSpeedX * FULL_PUSH_MIN_RATIO
+                full = fullPushSpeedX > 0f && abs(sourceVelocityX) >= fullPushSpeedX * FULL_PUSH_MIN_RATIO,
+                active = forceFixture.pushHazardPhase == PushHazardPhase.ACTIVE
             )
         }
         if (scale == 0f) return
