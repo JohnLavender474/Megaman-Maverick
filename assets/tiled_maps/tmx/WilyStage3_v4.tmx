@@ -4180,8 +4180,8 @@
     <property name="spawn_type" value="spawn_now"/>
    </properties>
   </object>
-  <object id="653" x="11296" y="3776" width="72" height="384"/>
-  <object id="654" x="11864" y="3776" width="72" height="384"/>
+  <object id="653" name="BossArenaWall" x="11296" y="3776" width="72" height="384"/>
+  <object id="654" name="BossArenaWall" x="11864" y="3776" width="72" height="384"/>
   <object id="655" x="11232" y="4160" width="768" height="160"/>
   <object id="656" x="11424" y="3968" width="64" height="32"/>
   <object id="657" x="11744" y="3968" width="64" height="32"/>

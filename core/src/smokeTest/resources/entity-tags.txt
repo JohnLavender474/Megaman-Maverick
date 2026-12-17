@@ -2,6 +2,7 @@ blocks.AbstractBlock: AbstractBlock,Block
 blocks.AnimatedBlock: AnimatedBlock,Block
 blocks.AsteroidSpawnersBlock: AsteroidSpawnersBlock,Block
 blocks.Block: Block
+blocks.BossArenaWall: BossArenaWall,Block
 blocks.BreakableBlock: BreakableBlock,Block
 blocks.BreakableIce: BreakableIce,Block
 blocks.CameraEdgeBlock: CameraEdgeBlock,Block,AbstractBlock
