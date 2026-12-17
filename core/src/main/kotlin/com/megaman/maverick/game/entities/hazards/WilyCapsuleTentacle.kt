@@ -102,6 +102,14 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     /** When false, the idle tip keeps still at its pose: no sine drift and no wander (a limp claw). */
     var driftOn = true
 
+    /**
+     * Boxes (game px) that the idle tip, drift included, never enters. The owner fills it right after spawn(), which can
+     * run onSpawn() later, so only onDestroy() clears it. A tip that
+     * would go in leaves through the top while the anchor is above the box, else through the side nearer the anchor,
+     * so the claw never hangs down through a box. Only the idle tip: a lunge and a held move go through.
+     */
+    val idleKeepOut = Array<GameRectangle>()
+
     // --- Child tentacle ---
 
     private var tentacle: WavyTentacleOfJoints? = null
@@ -277,6 +285,8 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
         tentacle?.destroy()
         tentacle = null
+
+        idleKeepOut.clear()
 
         lines.clear()
 
@@ -549,6 +559,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             currentIdleTarget.y += MathUtils.sin(time * TIP_DRIFT_SPEED_Y + tipDriftPhaseY) * TIP_DRIFT_RADIUS
             currentIdleTarget.add(wanderOffset)
         }
+        keepIdleTargetOut()
 
         tentacle!!.setAnchor(anchor)
 
@@ -713,6 +724,15 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
             if (i == lastJointIndex) scissor?.body?.setCenter(lerpedPos)
             else jointEntities[i].body.setCenter(lerpedPos)
+        }
+    }
+
+    private fun keepIdleTargetOut() {
+        for (i in 0 until idleKeepOut.size) {
+            val box = idleKeepOut[i]
+            if (!box.contains(currentIdleTarget)) continue
+            if (anchor.y >= box.getMaxY()) currentIdleTarget.y = box.getMaxY()
+            else currentIdleTarget.x = if (anchor.x < box.getX() + box.getWidth() / 2f) box.getX() else box.getMaxX()
         }
     }
 

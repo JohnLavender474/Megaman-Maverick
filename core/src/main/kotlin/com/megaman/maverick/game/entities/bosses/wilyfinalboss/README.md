@@ -15,8 +15,8 @@ flowchart LR
     Boss --> Fx["WilyShipFlightFx<br/>boom, arc, streaks, afterimages"]
     Boss --> ShipLight["WilyShipLight<br/>thruster light on the hangar, phase 1"]
     Boss --> CapsuleLight["WilyCapsuleLight<br/>flickering glow on the hangar, phase 2"]
-    Boss --> Deck["WilyCapsuleAttackDeck<br/>next card of phase 2"]
-    Boss --> Stage["WilyCapsuleHealthStage<br/>cards, rests, chains per stage"]
+    Boss --> Pattern["WilyCapsuleAttackPattern<br/>next card of phase 2"]
+    Boss --> Stage["WilyCapsuleHealthStage<br/>round, body cards, rests, chains per stage"]
     Boss --> Gait["WilyCapsuleWalkGait<br/>where the walking feet go"]
     Boss --> Stations["WilyCapsuleStations<br/>where the capsule parks"]
     Boss --> Hull["WilyCapsuleHullMotion<br/>hop, bob, pull: the hull center"]
@@ -92,16 +92,22 @@ stateDiagram-v2
     REST --> HOVER
     COLLAPSE --> HOVER
     PREPARE --> Attack: the card's attack
-    Attack --> PREPARE: the stage chains the next card
+    Attack --> PREPARE: the frenzy chains a claw attack into a body attack
     Attack --> HOVER
 ```
 
+- The attack pattern (`WilyCapsuleAttackPattern`) works like the phase 1 rolls, so that the fight reads as rounds a
+  player can learn: each round deals its stage's slots in order, a claw attack and a body attack in turn, and one
+  closing card (a short probe round: claw, body, rest; later rounds: claw, body, claw, body, then a rest or the
+  collapse). A claw slot alternates a lunge and a pin over the whole fight. A body slot rolls the stage's body cards
+  by weight: a dealt card drops back to the base weight, a card that waits gains weight, and the last body card never
+  comes twice in a row while another one fits.
 - The health bar (30 HP) has three stages (`WilyCapsuleHealthStage`): the probe (30-21), the brawl (20-11), the
-  frenzy (10-0). A stage starts at the next hover start, never inside an attack; the deck then deals that stage's
-  cards. The probe pins with one claw (the other one hangs). The brawl adds the walk. The frenzy roars once (angry
-  face, alarm, hull and room shake), replaces the rest card with the collapse, which closes each round, and chains a
-  second attack after the first (hard mode chains two claw attacks from the brawl). A chained attack gets its own
-  tell and never chains again.
+  frenzy (10-0). A stage starts at the next hover start, never inside an attack; the pattern then deals that stage's
+  rounds. The probe pins with one claw (the other one hangs). The brawl adds the walk, and the other claw of a pin
+  stabs the same aim a moment after the pin. The frenzy roars once (angry face, alarm, hull and room shake), closes
+  each round with the collapse, and can chain a claw attack into the body attack after it (a chance per stage and
+  mode; no chains before the frenzy). A chained attack gets its own tell and never chains again.
 - Collapse: the hull sags over the room center, low over the floor; the claws hang limp with no drift, the face is
   `phase_2/collapse` and steam rises from two vents; then the hull rises a little and the next hover hops on. No
   gloat starts in a collapse.
@@ -110,23 +116,28 @@ stateDiagram-v2
   stepping claw rises straight up, tracks Mega Man at the hang height (`reachAndHold`), hangs still over him, chops
   twice, stamps where it hung, and the hull shifts over the middle of the feet. A lifted claw never sweeps low. The floor under a foot comes from the room's grounds
   (`lazor_ground_N`): a foot on a bump plants on the bump.
-- The orb clock stops during a gloat, a walk, a collapse, a low sway, a dive and a charge. The orbs pause beside the
-  platforms, never over one (`WilyCapsuleStations.orbPauseX`).
+- The orb clock and the orbs' pause before a launch run only in a hover and a rest, so no orb launches in a tell or
+  an attack. The orbs pause beside the platforms, never over one (`WilyCapsuleStations.orbPauseX`).
 - Low sway: the tell spreads the claws above the platform heads. The hull gathers the claws to hang, drops at the
   room center, sweeps one sine period on the low line (x = center + amplitude · sin), and rises at the center with
   the claws tucked. The claws do not drift in the whole move. The low line is at most `LOW_SWAY_LINE_MAX_Y`, so the
-  platforms stay above the hull's top cap all the way.
+  platforms stay above the hull's top cap all the way, and the amplitude keeps the cannons off the wall steps, the
+  floor's safe spots.
 
-- A hover deals the next card from `WilyCapsuleAttackDeck`, hops to the station that the card needs
+- A hover deals the next card from `WilyCapsuleAttackPattern`, hops to the station that the card needs
   (`WilyCapsuleStations`), then settles there. The hop reads ahead: the whoosh plays as the hull leans a little toward
-  the station, then it hops; the claws hold still in the hover pose until the hop ends, and drift again at the
-  settle. A rest card adds a rest at the station, where the hull drifts on a slow sine (toward the room center from a
-  side station) and the claws hang; an attack card shows its tell in PREPARE (`WilyCapsuleTells`: a claw pose, a
-  face, a sound), then attacks. So each attack starts from a station, except the second attack of a chain, which
-  starts where the first one ended.
-- A dealt card must fit where Mega Man is, or it becomes a lunge (a pin after a lunge): a dive and a walk only while
-  he is below the platforms, a charge only from a station far enough from him. A charge's tell aims at him, leans
-  the hull toward the aim and locks the aim just before the attack.
+  the station, then it hops. Between attacks (the hop, the settle, a rest) the claws hang away from the hull and
+  drift (sine and wander, as on master); where a hanging tip would be over a platform the claw hangs down and inward
+  (`WilyCapsuleTells.restPose`). A rest card adds a rest at the station, where the hull drifts on a slow sine
+  (toward the room center from a side station); an attack card shows its tell in PREPARE (`WilyCapsuleTells`: a claw
+  pose, a face, a sound), then attacks. So each attack starts from a station, except the second attack of a chain,
+  which starts where the first one ended.
+- A body card is dealt only where it fits Mega Man's place: a dive and a walk only while he is below the platforms, a
+  charge only from a station far enough from him. A charge never goes lower than over the head of Mega Man standing
+  on the floor.
+- An aimed attack (a lunge, a pin, a dive, a charge) aims at Mega Man during its tell and locks the aim a fixed time
+  before the attack, with a ping and chomping claws; the claws (and the charging hull) go to the locked aim. The
+  lunges of phase 2 are simple stabs. A charge's tell also leans the hull toward the aim.
 - `WilyCapsuleHullMotion` holds the hull anchor. Hops ease it; the attacks (dive, charge, low sway) move it
   directly; the boss sets the body center to its hull center each frame, so the fixtures move with the hull.
 - A downward SIMPLE stab at a grounded Mega Man goes on to the floor; a claw that reaches it sticks there
@@ -149,9 +160,11 @@ stateDiagram-v2
   collapse).
 - A tell is one entry per card in `WilyCapsuleTells`; a new card gets a pose, a face of the existing phase 2 frames
   and a sound there, and its own state in the boss. A tell's claw path never passes the space where Mega Man stands on
-  a platform (`WilyCapsuleTells.tellPose`), and no rest or hover pose puts a tip there. The platforms' places are in
-  `WilyCapsuleStations`. A new card joins the decks through the stage lists in
-  `WilyCapsuleHealthStage`.
+  a platform (`WilyCapsuleTells.tellPose`), and no rest pose puts a tip there. An idle claw tip, drift included,
+  never enters that space: the boss gives each claw the platform spaces as keep-out boxes
+  (`WilyCapsuleTentacle.idleKeepOut`), which push the tip out through the top or a side, never down. The platforms'
+  places are in `WilyCapsuleStations`. A new card joins the pattern through a stage's body cards (or a
+  new slot) in `WilyCapsuleHealthStage`.
 - A walking foot is a held move of the claw (`holding`), not a stuck claw: the gloat frees stuck claws only, and the
   stuck-claw pull of the hull ignores planted feet.
 - Both pods take their flicker frame from one clock in the boss, the right pod one frame late, so a key change of one

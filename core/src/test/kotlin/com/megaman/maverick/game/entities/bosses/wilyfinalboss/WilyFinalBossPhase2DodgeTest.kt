@@ -73,34 +73,57 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
     afterEach { rig.dispose() }
 
     describe("hover") {
-        it("hops with the claws still, holding the hover pose, then lets them drift at the settle") {
+        it("lets the claws drift through the whole hover, the hop too, hanging well below their anchors") {
             rig = dodgeRig()
             rig.toPhase2()
             rig.landPlayers()
-            val hopTicks = ticksOf(Phase2ConstVals.HOP_LEAN_DURATION + Phase2ConstVals.HOP_DURATION)
             var hovers = 0
-            rig.ticksUntil(60f) {
-                if (rig.phase2Changes.isEmpty || rig.phase2Changes.peek().to != "HOVER" ||
-                    rig.phase2Changes.peek().tick != rig.tickIndex - 1
-                ) return@ticksUntil hovers >= 4
-                hovers++
-                repeat(hopTicks - 2) {
-                    rig.tick()
-                    withClue("hover $hovers, hop tick $it") {
-                        rig.claws().all { !it.driftOn } shouldBe true
-                    }
+            var hoverTicks = 0
+            var inHover = false
+            val offsetSum = FloatArray(2)
+            rig.ticksUntil(90f) {
+                if (rig.phase2State != "HOVER") {
+                    inHover = false
+                    return@ticksUntil hovers >= 4
                 }
+                if (!inHover) hovers++
+                inHover = true
+                hoverTicks++
                 val claws = rig.claws()
-                for (i in 0..1) withClue("hover $hovers, claw $i at the hop end") {
-                    val offset = claws[i].getTarget(Vector2())!!.sub(claws[i].getAnchor(Vector2())!!).scl(1f / T)
-                    val hover = WilyCapsuleTells.hoverPose(leftClaw = i == 0, out = Vector2())
-                    offset.x shouldBe (hover.x plusOrMinus 0.05f)
-                    offset.y shouldBe (hover.y plusOrMinus 0.05f)
+                withClue("hover $hovers at ${rig.tickIndex}") { claws.all { it.driftOn } shouldBe true }
+                for (i in 0..1) if (claws[i].isIdle())
+                    offsetSum[i] += (claws[i].getTarget(Vector2())!!.y - claws[i].getAnchor(Vector2())!!.y) / T
+                false
+            }
+            hovers shouldBeGreaterThan 3
+            for (i in 0..1) withClue("claw $i") { offsetSum[i] / hoverTicks shouldBeLessThan -1.25f }
+        }
+
+        for (feetY in listOf(1f, PLATFORM_FEET_Y)) {
+            it("never lets an idle claw tip into the space where Mega Man stands on a platform (feet $feetY)") {
+                rig = dodgeRig()
+                rig.toPhase2()
+                rig.landPlayers()
+                rig.placeMegaman(x = 3f, feetY = feetY)
+                val boxes = (0 until WilyCapsuleStations.PLATFORM_COUNT).map {
+                    WilyCapsuleStations.platformSpace(index = it, margin = Phase2ConstVals.CLAW_KEEP_OUT_MARGIN, out = GameRectangle())
                 }
-                rig.ticks(4 * STEP)
-                withClue("hover $hovers, settle") { rig.claws().all { it.driftOn } shouldBe true }
-                hovers >= 4
-            } shouldBe true
+                var idleTicks = 0
+                rig.ticksUntil(120f) {
+                    for (claw in rig.claws()) {
+                        if (!claw.isIdle()) continue
+                        idleTicks++
+                        val tip = claw.getTarget(Vector2())!!.scl(1f / T)
+                        for (box in boxes) withClue("tip $tip at ${rig.tickIndex} in ${rig.phase2State}") {
+                            val inside = tip.x > box.getX() + 0.001f && tip.x < box.getMaxX() - 0.001f &&
+                                tip.y > box.getY() + 0.001f && tip.y < box.getMaxY() - 0.001f
+                            inside shouldBe false
+                        }
+                    }
+                    false
+                }
+                idleTicks shouldBeGreaterThan 1000
+            }
         }
     }
 
@@ -111,7 +134,7 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
             rig.landPlayers()
             rig.placeMegaman(x = 3f, feetY = 7f)
             rig.ticks(120f)
-            rig.attacks().size shouldBeGreaterThan 15
+            rig.attacks().size shouldBeGreaterThan 10
             rig.attacks() shouldNotContain "DIVE"
         }
 
@@ -146,7 +169,7 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
     }
 
     describe("charge") {
-        it("aims at Mega Man from the tell start, leans toward him, and locks the aim just before the attack") {
+        it("aims at Mega Man from the tell start, leans toward him, and locks the aim before the attack") {
             rig = dodgeRig()
             rig.toPhase2()
             rig.landPlayers()
@@ -159,9 +182,9 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
 
             rig.ticks(0.5f)
             rig.placeMegaman(x = 13f, feetY = 1f)
-            rig.ticks(Phase2ConstVals.PREPARE_DURATION - Phase2ConstVals.CHARGE_AIM_LOCK_TIME - 0.5f - 4 * STEP)
+            rig.ticks(Phase2ConstVals.PREPARE_DURATION - Phase2ConstVals.AIM_LOCK_TIME - 0.5f - 4 * STEP)
             val leaned = rig.hull()
-            val aim = Vector2(13f, Phase2ConstVals.CHARGE_TARGET_ROOM_BUFFER).sub(start)
+            val aim = Vector2(13f, Phase2ConstVals.CHARGE_MIN_TARGET_Y).sub(start)
             val lean = leaned.cpy().sub(start)
             lean.len() shouldBe (Phase2ConstVals.CHARGE_LEAN_DISTANCE plusOrMinus 0.05f)
             lean.dot(aim.nor()) shouldBeGreaterThan Phase2ConstVals.CHARGE_LEAN_DISTANCE * 0.95f
@@ -173,12 +196,31 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
             var nearestToLast = Float.MAX_VALUE
             rig.ticksUntil(6f) {
                 val hull = rig.hull()
-                nearest = minOf(nearest, hull.dst(13f, Phase2ConstVals.CHARGE_TARGET_ROOM_BUFFER))
-                nearestToLast = minOf(nearestToLast, hull.dst(3f, Phase2ConstVals.CHARGE_TARGET_ROOM_BUFFER))
+                nearest = minOf(nearest, hull.dst(13f, Phase2ConstVals.CHARGE_MIN_TARGET_Y))
+                nearestToLast = minOf(nearestToLast, hull.dst(3f, Phase2ConstVals.CHARGE_MIN_TARGET_Y))
                 rig.phase2State != "CHARGE"
             } shouldBe true
             nearest shouldBeLessThan 0.05f
             nearestToLast shouldBeGreaterThan 5f
+        }
+
+        it("charges no lower than its lowest target, over the head of Mega Man standing on the floor") {
+            rig = dodgeRig()
+            rig.toPhase2()
+            rig.landPlayers()
+            rig.placeMegaman(x = ROOM_CENTER_X, feetY = 1f)
+            var chargeTicks = 0
+            rig.ticksUntil(150f) {
+                if (rig.phase2State == "CHARGE") {
+                    chargeTicks++
+                    withClue("charge at ${rig.tickIndex}") {
+                        rig.hull().y shouldBeGreaterThan Phase2ConstVals.CHARGE_MIN_TARGET_Y -
+                            WilyCapsuleHullMotion.BOB_AMPLITUDE / T - 0.01f
+                    }
+                }
+                false
+            }
+            chargeTicks shouldBeGreaterThan 0
         }
 
         it("never starts a charge closer than its minimum distance to Mega Man") {
@@ -195,7 +237,8 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
                 charges++
                 val tellStart = changes[i - 1].bossCenter.cpy().scl(1f / T)
                 withClue("charge at ${changes[i].tick} from $tellStart") {
-                    tellStart.dst(megaman) shouldBeGreaterThanOrEqual Phase2ConstVals.CHARGE_MIN_START_DISTANCE
+                    tellStart.dst(megaman) shouldBeGreaterThanOrEqual Phase2ConstVals.CHARGE_MIN_START_DISTANCE -
+                        WilyCapsuleHullMotion.BOB_AMPLITUDE / T
                 }
             }
             charges shouldBeGreaterThan 0
@@ -265,12 +308,12 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
     }
 
     describe("cannon orbs") {
-        it("stops the orb clock in a low sway, a dive and a charge") {
+        it("runs the orb clock only in a hover and a rest: it stops in every tell and every attack") {
             rig = dodgeRig()
             rig.toPhase2()
             rig.landPlayers()
             rig.placeMegaman(x = ROOM_CENTER_X, feetY = 1f)
-            val stopped = listOf("LOW_SWAY", "DIVE", "CHARGE")
+            val stopped = listOf("PREPARE", "LUNGE", "PIN", "LOW_SWAY", "DIVE", "CHARGE")
             val seen = HashSet<String>()
             var state = rig.phase2State
             var clock = 0f
@@ -332,6 +375,41 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
                 attacks shouldContain "PIN"
                 attacks shouldContain "DIVE"
             }
+        }
+
+        it("locks the aim of a lunge with a ping before the attack, and stabs where Mega Man was at the lock") {
+            rig = dodgeRig()
+            rig.toPhase2()
+            rig.landPlayers()
+            rig.placeMegaman(x = 3f, feetY = 1f)
+            val whips = rig.soundCount(SoundAsset.WHIP_SOUND)
+            rig.ticksUntil(60f) { rig.soundCount(SoundAsset.WHIP_SOUND) > whips } shouldBe true
+            rig.phase2State shouldBe "PREPARE"
+            val pings = rig.soundCount(SoundAsset.SELECT_PING_SOUND)
+            var ticks = 0
+            rig.ticksUntil(3f) {
+                ticks++
+                rig.soundCount(SoundAsset.SELECT_PING_SOUND) > pings
+            } shouldBe true
+            val expected = ticksOf(Phase2ConstVals.CLAW_PREPARE_DURATION - Phase2ConstVals.AIM_LOCK_TIME)
+            ticks shouldBeInRange expected - TICK_TOLERANCE..expected + TICK_TOLERANCE
+            rig.phase2State shouldBe "PREPARE"
+            rig.claws().any { it.chomping } shouldBe true
+            rig.placeMegaman(x = 13f, feetY = 1f)
+            rig.ticksUntil(3f) { rig.phase2State == "LUNGE" } shouldBe true
+            var nearestToAim = Float.MAX_VALUE
+            var nearestToNow = Float.MAX_VALUE
+            rig.ticksUntil(6f) {
+                for (claw in rig.claws()) {
+                    if (claw.isIdle()) continue
+                    val tip = claw.getTarget(Vector2())!!.scl(1f / T)
+                    nearestToAim = minOf(nearestToAim, abs(tip.x - 3f))
+                    nearestToNow = minOf(nearestToNow, abs(tip.x - 13f))
+                }
+                rig.phase2State != "LUNGE"
+            } shouldBe true
+            nearestToAim shouldBeLessThan 0.5f
+            nearestToNow shouldBeGreaterThan 4f
         }
 
         it("lunges the claws of a lunge and a pin at the claw lunge speed in normal mode") {

@@ -63,6 +63,8 @@ private fun runWalk(hardMode: Boolean, megamanX: Float): WalkRun {
             for (i in 0..1) if (claws[i].planted) startPlanted[i] = true
             startPlanted.all { it } && abs(rig.boss.body.getCenter(Vector2()).y - walkY) < 0.01f
         } shouldBe true
+        // The boss reads the plants of a tick in the next one, so the thump of the last start plant comes one tick late.
+        rig.tick()
         val shakesBefore = rig.eventsOf(EventType.SHAKE_CAM)
         val thumpsBefore = rig.soundRequests().count { it == SoundAsset.THUMP_SOUND }
 

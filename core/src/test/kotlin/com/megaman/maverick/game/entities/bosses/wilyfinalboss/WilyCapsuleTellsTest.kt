@@ -108,15 +108,8 @@ class WilyCapsuleTellsTest : DescribeSpec({
         }
     }
 
-    describe("hover and rest poses") {
-        it("holds both claws higher in the hover than in the hang, mirrored") {
-            val left = WilyCapsuleTells.hoverPose(leftClaw = true, out = Vector2())
-            left.y shouldBeGreaterThan restPose.y + 1f
-            left.y shouldBeLessThan 0f
-            WilyCapsuleTells.hoverPose(leftClaw = false, out = Vector2()) shouldBe Vector2(-left.x, left.y)
-        }
-
-        it("hangs the claws at rest, but keeps the hover pose where a hanging tip would be over a platform") {
+    describe("rest pose") {
+        it("hangs the claws away from the hull, and down and inward where a hanging tip would be over a platform") {
             for (station in 0 until WilyCapsuleStations.COUNT) for (leftClaw in listOf(true, false)) {
                 val anchor = anchorAt(station, leftClaw)
                 val rest = WilyCapsuleTells.restPose(
@@ -129,8 +122,16 @@ class WilyCapsuleTellsTest : DescribeSpec({
                 val hangOverPlatform = WilyCapsuleStations.crossesPlatformSpace(
                     anchor.x + hang.x, anchor.y + hang.y, anchor.x + hang.x, anchor.y + hang.y, TIP_HALF
                 )
-                withClue("station $station, left claw $leftClaw") {
-                    rest shouldBe if (hangOverPlatform) WilyCapsuleTells.hoverPose(leftClaw, Vector2()) else hang
+                withClue("station $station, left claw $leftClaw, rest $rest") {
+                    rest.len() shouldBeGreaterThan 1.75f
+                    rest.y shouldBeLessThan -1.5f
+                    if (!hangOverPlatform) rest shouldBe hang
+                    else {
+                        (if (leftClaw) rest.x else -rest.x) shouldBeGreaterThan 1f
+                        WilyCapsuleStations.crossesPlatformSpace(
+                            anchor.x + rest.x, anchor.y + rest.y, anchor.x + rest.x, anchor.y + rest.y, TIP_HALF
+                        ) shouldBe false
+                    }
                 }
             }
             val center = anchorAt(WilyCapsuleStations.CENTER, leftClaw = true)
@@ -151,7 +152,6 @@ class WilyCapsuleTellsTest : DescribeSpec({
                 for (attackerLeft in listOf(true, false)) {
                     val anchor = anchorAt(station, attackerLeft)
                     val starts = listOf(
-                        WilyCapsuleTells.hoverPose(leftClaw = attackerLeft, out = Vector2()),
                         WilyCapsuleTells.restPose(leftClaw = attackerLeft, anchorX = anchor.x, anchorY = anchor.y, out = Vector2())
                     )
                     for (from in starts) {
@@ -179,7 +179,7 @@ class WilyCapsuleTellsTest : DescribeSpec({
         it("holds the low sway's spread over the platforms at the center station, with room for the drift") {
             for (leftClaw in listOf(true, false)) {
                 val anchor = anchorAt(WilyCapsuleStations.CENTER, leftClaw)
-                val from = WilyCapsuleTells.hoverPose(leftClaw = leftClaw, out = Vector2())
+                val from = WilyCapsuleTells.restPose(leftClaw = leftClaw, anchorX = anchor.x, anchorY = anchor.y, out = Vector2())
                 val spread = pose(WilyCapsuleCard.LOW_SWAY, leftClaw = leftClaw, attackerLeft = true)
                 val hang = pose(WilyCapsuleCard.REST, leftClaw = leftClaw, attackerLeft = true)
                 withClue("left claw $leftClaw") {
@@ -200,7 +200,7 @@ class WilyCapsuleTellsTest : DescribeSpec({
         it("keeps the pose of the tell where its path is already clear, and the pose of the other claw") {
             for (attackerLeft in listOf(true, false)) for (card in WilyCapsuleCard.entries) for (leftClaw in listOf(true, false)) {
                 val anchor = anchorAt(WilyCapsuleStations.CENTER, leftClaw)
-                val from = WilyCapsuleTells.hoverPose(leftClaw = leftClaw, out = Vector2())
+                val from = WilyCapsuleTells.restPose(leftClaw = leftClaw, anchorX = anchor.x, anchorY = anchor.y, out = Vector2())
                 withClue("$card left claw $leftClaw attacker left $attackerLeft") {
                     WilyCapsuleTells.tellPose(
                         card = card,

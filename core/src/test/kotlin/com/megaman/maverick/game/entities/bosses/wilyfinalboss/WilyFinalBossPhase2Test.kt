@@ -41,7 +41,7 @@ private class Phase2Run(
     val sounds: List<Any>,
     val startTick: Int
 ) {
-    /** Each card the deck dealt, in order: the attack after a PREPARE, or REST. */
+    /** Each card the pattern dealt, in order: the attack after a PREPARE, or REST. */
     val cards: List<String>
         get() = changes.filter { it.from == "PREPARE" || it.to == "REST" }.map { it.to }
 }
@@ -87,7 +87,7 @@ class WilyFinalBossPhase2Test : DescribeSpec({
     val normal by lazy { runPhase2(hardMode = false) }
     val hard by lazy { runPhase2(hardMode = true) }
 
-    describe("attack deck") {
+    describe("attack pattern") {
         it("deals every attack, LUNGE too, and the rest card") {
             for (run in listOf(normal, hard)) {
                 run.cards shouldContainAll listOf("LUNGE", "PIN", "DIVE", "CHARGE", "LOW_SWAY", "REST")
@@ -104,10 +104,22 @@ class WilyFinalBossPhase2Test : DescribeSpec({
             }
         }
 
-        it("never deals the same card twice in a row") {
+        it("follows the probe's round: a claw attack, a body attack, a rest; the claws alternate a lunge and a pin") {
+            val round = WilyCapsuleHealthStage.PROBE.round
             for (run in listOf(normal, hard)) {
                 val cards = run.cards
-                for (i in 1 until cards.size) withClue("card $i of $cards") { cards[i] shouldNotBe cards[i - 1] }
+                val claws = ArrayList<String>()
+                for (i in cards.indices) withClue("card $i of $cards") {
+                    val slot = when (cards[i]) {
+                        "LUNGE", "PIN" -> WilyCapsuleSlot.CLAW
+                        "REST" -> WilyCapsuleSlot.CLOSE
+                        else -> WilyCapsuleSlot.BODY
+                    }
+                    slot shouldBe round[i % round.size]
+                    if (slot == WilyCapsuleSlot.CLAW) claws.add(cards[i])
+                }
+                claws.first() shouldBe "LUNGE"
+                for (i in 1 until claws.size) claws[i] shouldNotBe claws[i - 1]
             }
         }
 

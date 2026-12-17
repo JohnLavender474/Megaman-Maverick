@@ -6,7 +6,8 @@ import com.megaman.maverick.game.assets.SoundAsset
 /**
  * What the phase 2 capsule shows during the tell (PREPARE) of each card: a claw pose, a cockpit face and a sound. The
  * rest card has no tell: its pose is the hang the claws keep between attacks. The collapse has no tell either: its
- * pose is the limp hang of the collapse. The hops and the settles hold the claws in the higher hover pose.
+ * pose is the limp hang of the collapse. Between attacks (the hops, the settles, the rests) the claws hang away from
+ * the hull and drift ([restPose]).
  */
 object WilyCapsuleTells {
 
@@ -14,8 +15,9 @@ object WilyCapsuleTells {
     private const val HANG_X = 0f
     private const val HANG_Y = -2f
 
-    private const val HOVER_X = 0.5f
-    private const val HOVER_Y = -0.5f
+    /** The rest pose of a left claw whose hanging tip would be over a platform: down and in, toward the room center. */
+    private const val SIDE_HANG_X = 1.5f
+    private const val SIDE_HANG_Y = -1.75f
 
     /** Half the size of a claw tip's damage box (tiles): the clearance of a tip from a platform's space. */
     private const val TIP_CLEARANCE = 0.375f
@@ -76,15 +78,13 @@ object WilyCapsuleTells {
         return out
     }
 
-    /** The pose of one claw in a hop and a settle, in tiles from its anchor; higher than the rest hang. */
-    fun hoverPose(leftClaw: Boolean, out: Vector2): Vector2 = out.set(if (leftClaw) HOVER_X else -HOVER_X, HOVER_Y)
-
     /** The pose of one claw tucked under the hull, as in the charge, in tiles from its anchor. */
     fun tuckPose(leftClaw: Boolean, out: Vector2): Vector2 = out.set(if (leftClaw) TUCK_X else -TUCK_X, TUCK_Y)
 
     /**
      * The pose of one claw at rest, in tiles from its anchor at ([anchorX], [anchorY]) (tiles from the room's bottom
-     * left): the hang, or the hover pose where the hanging tip would be in a platform's space.
+     * left): the hang, or the side hang (down and toward the room center) where the hanging tip would be in a
+     * platform's space.
      */
     fun restPose(leftClaw: Boolean, anchorX: Float, anchorY: Float, out: Vector2): Vector2 {
         pose(
@@ -96,7 +96,7 @@ object WilyCapsuleTells {
         val tipX = anchorX + out.x
         val tipY = anchorY + out.y
         return if (WilyCapsuleStations.crossesPlatformSpace(tipX, tipY, tipX, tipY, TIP_CLEARANCE))
-            hoverPose(leftClaw, out) else out
+            out.set(if (leftClaw) SIDE_HANG_X else -SIDE_HANG_X, SIDE_HANG_Y) else out
     }
 
     /**

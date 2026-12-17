@@ -17,9 +17,8 @@ import io.kotest.matchers.shouldNotBe
 import java.util.Random
 import kotlin.math.abs
 
-/** Tiles from the room's bottom left: Mega Man's head when he stands on a platform, and at the apex of a floor jump. */
+/** Tiles from the room's bottom left: Mega Man's head when he stands on a platform. */
 private const val PLATFORM_HEAD_Y = 8.5f
-private const val FLOOR_JUMP_HEAD_Y = 6f
 
 /** Half the size of a claw tip's damage box, in tiles. */
 private const val TIP_HALF = 0.375f
@@ -71,15 +70,23 @@ class WilyCapsuleStationsTest : DescribeSpec({
             }
         }
 
-        it("keeps the hover pose's tips above a platform head at the high stations, above a floor jump at the others") {
-            for (station in 0 until WilyCapsuleStations.COUNT) {
-                val hull = stationTiles(station)
-                for (leftClaw in listOf(true, false)) {
-                    val pose = WilyCapsuleTells.hoverPose(leftClaw = leftClaw, out = Vector2())
-                    val bottom = tip(hull.x, hull.y, leftClaw, pose).y - TIP_HALF
-                    withClue("station $station, left claw $leftClaw") {
-                        bottom shouldBeGreaterThan
-                            if (WilyCapsuleStations.isHigh(station)) PLATFORM_HEAD_Y else FLOOR_JUMP_HEAD_Y
+        it("gives the space where Mega Man stands on each platform, widened by a margin, as the path check sees it") {
+            WilyCapsuleStations.PLATFORM_COUNT shouldBe 2
+            val box = GameRectangle()
+            WilyCapsuleStations.platformSpace(index = 0, margin = 0f, out = box)
+            box.getX() shouldBe (1.5f plusOrMinus 0.001f)
+            box.getMaxX() shouldBe (4.5f plusOrMinus 0.001f)
+            box.getY() shouldBe (7f plusOrMinus 0.001f)
+            box.getMaxY() shouldBe (PLATFORM_HEAD_Y plusOrMinus 0.001f)
+            for (index in 0 until WilyCapsuleStations.PLATFORM_COUNT) {
+                WilyCapsuleStations.platformSpace(index = index, margin = 0.5f, out = box)
+                for (tenthX in 0..160) for (tenthY in 40..120) {
+                    val x = tenthX / 10f
+                    val y = tenthY / 10f
+                    val inBox = x > box.getX() + 0.01f && x < box.getMaxX() - 0.01f &&
+                        y > box.getY() + 0.01f && y < box.getMaxY() - 0.01f
+                    if (inBox) withClue("platform $index, point ($x, $y)") {
+                        WilyCapsuleStations.crossesPlatformSpace(x, y, x, y, 0.5f) shouldBe true
                     }
                 }
             }

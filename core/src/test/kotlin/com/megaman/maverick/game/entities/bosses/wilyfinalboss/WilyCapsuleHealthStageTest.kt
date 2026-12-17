@@ -8,18 +8,13 @@ import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.floats.shouldBeLessThanOrEqual
+import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 
-private val OLD_ATTACKS = listOf(
-    WilyCapsuleCard.LUNGE,
-    WilyCapsuleCard.PIN,
-    WilyCapsuleCard.DIVE,
-    WilyCapsuleCard.CHARGE,
-    WilyCapsuleCard.LOW_SWAY
-)
+private val OLD_BODY = listOf(WilyCapsuleCard.DIVE, WilyCapsuleCard.CHARGE, WilyCapsuleCard.LOW_SWAY)
 private val CLAW_ATTACKS = listOf(WilyCapsuleCard.LUNGE, WilyCapsuleCard.PIN)
 
-private fun cardsOf(stage: WilyCapsuleHealthStage) = List(stage.cards.size) { stage.cards[it] }
+private fun bodyCardsOf(stage: WilyCapsuleHealthStage) = List(stage.bodyCards.size) { stage.bodyCards[it] }
 
 class WilyCapsuleHealthStageTest : DescribeSpec({
 
@@ -31,30 +26,32 @@ class WilyCapsuleHealthStageTest : DescribeSpec({
         }
     }
 
-    describe("cards") {
-        it("keeps every old attack in every stage") {
-            for (stage in WilyCapsuleHealthStage.entries) withClue(stage) { cardsOf(stage) shouldContainAll OLD_ATTACKS }
-        }
-
-        it("adds the walk from the brawl on") {
-            cardsOf(WilyCapsuleHealthStage.PROBE) shouldNotContain WilyCapsuleCard.WALK
-            cardsOf(WilyCapsuleHealthStage.BRAWL) shouldContain WilyCapsuleCard.WALK
-            cardsOf(WilyCapsuleHealthStage.FRENZY) shouldContain WilyCapsuleCard.WALK
-        }
-
-        it("rests in the probe and the brawl, and collapses in the frenzy in place of the rest") {
-            cardsOf(WilyCapsuleHealthStage.PROBE) shouldContain WilyCapsuleCard.REST
-            cardsOf(WilyCapsuleHealthStage.BRAWL) shouldContain WilyCapsuleCard.REST
-            cardsOf(WilyCapsuleHealthStage.FRENZY) shouldNotContain WilyCapsuleCard.REST
-            cardsOf(WilyCapsuleHealthStage.FRENZY) shouldContain WilyCapsuleCard.COLLAPSE
-            cardsOf(WilyCapsuleHealthStage.PROBE) shouldNotContain WilyCapsuleCard.COLLAPSE
-            cardsOf(WilyCapsuleHealthStage.BRAWL) shouldNotContain WilyCapsuleCard.COLLAPSE
-        }
-
-        it("deals each card once per round") {
+    describe("rounds") {
+        it("opens each round with a claw attack, alternates claw and body slots, and closes with one card") {
             for (stage in WilyCapsuleHealthStage.entries) withClue(stage) {
-                cardsOf(stage).toSet().size shouldBe stage.cards.size
+                val round = List(stage.round.size) { stage.round[it] }
+                round.first() shouldBe WilyCapsuleSlot.CLAW
+                round.last() shouldBe WilyCapsuleSlot.CLOSE
+                round.count { it == WilyCapsuleSlot.CLOSE } shouldBe 1
+                for (i in 0 until round.size - 1) round[i] shouldBe
+                    if (i % 2 == 0) WilyCapsuleSlot.CLAW else WilyCapsuleSlot.BODY
             }
+            WilyCapsuleHealthStage.PROBE.round.size shouldBeLessThan WilyCapsuleHealthStage.BRAWL.round.size
+        }
+
+        it("keeps every old body attack in every stage, and adds the walk from the brawl on") {
+            for (stage in WilyCapsuleHealthStage.entries) withClue(stage) { bodyCardsOf(stage) shouldContainAll OLD_BODY }
+            bodyCardsOf(WilyCapsuleHealthStage.PROBE) shouldNotContain WilyCapsuleCard.WALK
+            bodyCardsOf(WilyCapsuleHealthStage.BRAWL) shouldContain WilyCapsuleCard.WALK
+            bodyCardsOf(WilyCapsuleHealthStage.FRENZY) shouldContain WilyCapsuleCard.WALK
+            for (stage in WilyCapsuleHealthStage.entries) for (claw in CLAW_ATTACKS)
+                bodyCardsOf(stage) shouldNotContain claw
+        }
+
+        it("rests at the end of a round in the probe and the brawl, and collapses in the frenzy") {
+            WilyCapsuleHealthStage.PROBE.closingCard shouldBe WilyCapsuleCard.REST
+            WilyCapsuleHealthStage.BRAWL.closingCard shouldBe WilyCapsuleCard.REST
+            WilyCapsuleHealthStage.FRENZY.closingCard shouldBe WilyCapsuleCard.COLLAPSE
         }
     }
 
@@ -78,27 +75,13 @@ class WilyCapsuleHealthStageTest : DescribeSpec({
     }
 
     describe("chains") {
-        fun pairs() = WilyCapsuleCard.entries.flatMap { first -> WilyCapsuleCard.entries.map { first to it } }
-
-        it("never chains in the probe") {
-            for ((first, next) in pairs()) for (hardMode in listOf(false, true)) {
-                WilyCapsuleHealthStage.PROBE.chains(first = first, next = next, hardMode = hardMode) shouldBe false
-            }
-        }
-
-        it("chains two claw attacks in the brawl in hard mode only") {
-            for ((first, next) in pairs()) withClue("$first $next") {
-                WilyCapsuleHealthStage.BRAWL.chains(first = first, next = next, hardMode = false) shouldBe false
-                WilyCapsuleHealthStage.BRAWL.chains(first = first, next = next, hardMode = true) shouldBe
-                    (first in CLAW_ATTACKS && next in CLAW_ATTACKS)
-            }
-        }
-
-        it("chains any two old attacks in the frenzy, in both modes; never the walk, a rest or the collapse") {
-            for ((first, next) in pairs()) for (hardMode in listOf(false, true)) withClue("$first $next $hardMode") {
-                WilyCapsuleHealthStage.FRENZY.chains(first = first, next = next, hardMode = hardMode) shouldBe
-                    (first in OLD_ATTACKS && next in OLD_ATTACKS)
-            }
+        it("never chains in the probe and the brawl; chains in the frenzy, more often in hard mode") {
+            for (stage in listOf(WilyCapsuleHealthStage.PROBE, WilyCapsuleHealthStage.BRAWL))
+                for (hardMode in listOf(false, true)) stage.chainChance(hardMode) shouldBe 0f
+            WilyCapsuleHealthStage.FRENZY.chainChance(hardMode = false) shouldBeGreaterThan 0f
+            WilyCapsuleHealthStage.FRENZY.chainChance(hardMode = true) shouldBeGreaterThan
+                WilyCapsuleHealthStage.FRENZY.chainChance(hardMode = false)
+            WilyCapsuleHealthStage.FRENZY.chainChance(hardMode = true) shouldBeLessThan 1f
         }
     }
 })

@@ -24,11 +24,12 @@ private const val FLOOR_Y = T
 private const val ROOM_CENTER_X = 8f * T
 
 private val ATTACK_STATES = listOf("LUNGE", "PIN", "DIVE", "CHARGE", "LOW_SWAY", "WALK")
-private val OLD_ATTACKS = listOf("LUNGE", "PIN", "DIVE", "CHARGE", "LOW_SWAY")
+private val CLAW_ATTACKS = listOf("LUNGE", "PIN")
 
 private fun ticksOf(seconds: Float) = Math.round(seconds / STEP)
 
-private fun cardNames(stage: WilyCapsuleHealthStage) = List(stage.cards.size) { stage.cards[it].name }
+private fun cardNames(stage: WilyCapsuleHealthStage) =
+    CLAW_ATTACKS + List(stage.bodyCards.size) { stage.bodyCards[it].name } + stage.closingCard.name
 
 private class StageRun(val changes: List<Phase2Change>, val sounds: List<Any>) {
     /** Each card dealt after the first hover, whose card the start stage dealt: the attack after a PREPARE, or a
@@ -36,10 +37,10 @@ private class StageRun(val changes: List<Phase2Change>, val sounds: List<Any>) {
     val cards: List<String>
         get() = changes.filter { it.from == "PREPARE" || it.to == "REST" || it.to == "COLLAPSE" }.map { it.to }.drop(1)
 
-    /** Each chain: the attack that ended, then the attack that its PREPARE led to. */
+    /** Each chain: the attack that ended, then the attack that its PREPARE led to; a run can end inside the tell. */
     val chains: List<Pair<String, String>>
-        get() = changes.withIndex().filter { (_, it) -> it.to == "PREPARE" && it.from in ATTACK_STATES }.map { (i, it) ->
-            it.from to changes.drop(i + 1).first { next -> next.from == "PREPARE" }.to
+        get() = changes.withIndex().filter { (_, it) -> it.to == "PREPARE" && it.from in ATTACK_STATES }.mapNotNull { (i, it) ->
+            changes.drop(i + 1).firstOrNull { next -> next.from == "PREPARE" }?.let { next -> it.from to next.to }
         }
 }
 
@@ -79,12 +80,9 @@ class WilyFinalBossPhase2StagesTest : DescribeSpec({
             }
         }
 
-        it("chains no attacks in normal mode, and only two claw attacks in hard mode") {
+        it("chains no attacks in either mode") {
             brawl.chains shouldBe emptyList()
-            for ((first, next) in brawlHard.chains) withClue("$first then $next") {
-                first shouldBeIn listOf("LUNGE", "PIN")
-                next shouldBeIn listOf("LUNGE", "PIN")
-            }
+            brawlHard.chains shouldBe emptyList()
         }
     }
 
@@ -109,12 +107,12 @@ class WilyFinalBossPhase2StagesTest : DescribeSpec({
             }
         }
 
-        it("chains two old attacks, with a tell before each, and never three") {
+        it("chains only a claw attack into a body attack, with a tell before each, and never three") {
             for (run in listOf(frenzy, frenzyHard)) {
                 run.chains.size shouldBeGreaterThan 0
                 for ((first, next) in run.chains) withClue("$first then $next") {
-                    first shouldBeIn OLD_ATTACKS
-                    next shouldBeIn OLD_ATTACKS
+                    first shouldBeIn CLAW_ATTACKS
+                    next shouldBeIn listOf("DIVE", "CHARGE", "LOW_SWAY", "WALK")
                 }
                 for (i in 2 until run.changes.size) {
                     val change = run.changes[i]
