@@ -161,8 +161,13 @@ camera holds while `FightDirector.holdsWorld` is true. The release clears the ru
 
 A visual updatable (`UpdatablesComponent.addVisual`) holds the code of an entity that only the draw reads, or that
 logic reads only at its own step: a flicker clock, a bob, a light that it shines into a darkness. It copies the gates
-of the code it leaves (for example "not frozen"), plays no sound and changes no fixture. A visual that belongs to a
-gameplay timer (a damage blink, a beam on a timer, an explosion) stays logic, so it holds during the fill.
+of the code it leaves (for example "not frozen"), plays no sound and changes no fixture. The one exception is the
+idle glide of the D-1000 eye, which moves its body. It runs after the logic, so the shot logic reads the position of
+the step before. A visual that belongs to a gameplay timer (a damage blink, a beam on a timer, an explosion) stays
+logic, so it holds during the fill.
+
+`Darkness` runs during the fill, so a light that a held entity sends from its logic fades. Move such a sender to a
+visual updatable when it goes into a dark room with a boss fill.
 
 The other users of the system switch (pause, the stats refills, the gate openings) still turn systems off. A pause
 during the fill turns every system off, and the resume brings back the hold.

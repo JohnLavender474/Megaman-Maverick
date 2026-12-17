@@ -58,7 +58,7 @@ flowchart LR
 
 - `UpdatablesComponent.visualUpdatables` run after the other updatables of the entity, also while it is held. A visual
   updatable changes only values that the draw reads, or that logic reads only at its own step. It plays no sound and
-  changes no fixture.
+  changes no fixture; a user that needs an exception documents it.
 - `WorldSystem` keeps a held body in the world container, so a free body collides with it and gets its contacts. A
   contact of two held fixtures gets no listener call during the hold, and continues after it.
 

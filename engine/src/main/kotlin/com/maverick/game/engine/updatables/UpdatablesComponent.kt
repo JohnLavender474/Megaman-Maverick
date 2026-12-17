@@ -26,10 +26,8 @@ class UpdatablesComponent(val updatables: OrderedMap<Any, Updatable> = OrderedMa
 
     fun put(key: Any, updatable: Updatable): Updatable? = updatables.put(key, updatable)
 
-    fun addVisual(updatable: Updatable): String {
-        val key = UUID.randomUUID().toString()
-        visualUpdatables.put(key, updatable)
-        return key
+    fun addVisual(updatable: Updatable) {
+        visualUpdatables.put(UUID.randomUUID().toString(), updatable)
     }
 
     fun remove(key: Any): Updatable? = updatables.remove(key)
