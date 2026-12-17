@@ -243,6 +243,9 @@ comprehensive listing of the credits for the artwork used in this game.
 - Wily Ship Breakup (stages, wreck, pieces, junk and explosions)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - The stages, the wreck and the pieces are cut from and drawn over [kwad_rat](https://www.fiverr.com/kwad_rat)'s hull frames of the Final Boss (Wily)
+- Wily Capsule Cannon Orbs (cannon smolder, charge-up, launch muzzle, orb flight, pause, launch burst and explosion)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - The cannon art follows the holes of [kwad_rat](https://www.fiverr.com/kwad_rat)'s capsule frames of the Final Boss (Wily)
 - Maverick Robot (Intro Boss)
   - Original by [Ansimuz](https://ansimuz.itch.io/mega-bot)
   - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
@@ -509,6 +512,9 @@ List of creators and the stages in which their artwork is used. Some stages cont
 - Wily laser ground scrape (`lazor_scrape_loop`)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Wily roar, phase 1 second health bar (`wily_roar`)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Wily capsule sounds, phases 2 and 3 (`capsule_*`: tells, claw and body attacks, walk, hop, roar, collapse, recovery
+  and the cannon orbs)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Megaman 9 sounds: https://www.sounds-resource.com/xbox_360/megaman9/sound/33185/
 - Megaman 10 sounds: https://www.sounds-resource.com/xbox_360/megaman10/sound/33186/
