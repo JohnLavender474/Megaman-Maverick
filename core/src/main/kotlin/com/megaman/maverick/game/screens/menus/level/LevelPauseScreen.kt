@@ -26,6 +26,7 @@ import com.maverick.game.engine.drawables.sprites.containsRegion
 import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.screens.menus.IMenuButton
+import com.megaman.maverick.game.ConstFuncs
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
@@ -607,7 +608,7 @@ class LevelPauseScreen(game: MegamanMaverickGame) :
             fillHealthTimer.resetDuration(duration)
 
             for (i in 0 until healthToUse) {
-                val time = i * ConstVals.DUR_PER_BIT
+                val time = ConstFuncs.fillBitTime(i)
 
                 fillHealthTimer.addRunnable(TimeMarkedRunnable(time) {
                     player.translateHealth(1)
