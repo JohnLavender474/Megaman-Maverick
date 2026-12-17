@@ -16,6 +16,7 @@ import com.maverick.game.engine.drawables.IDrawable
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.players.PlayerSlot
+import com.megaman.maverick.game.ConstFuncs
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
@@ -294,7 +295,7 @@ class PlayerStatsHandler(
 
         val timeMarkedRunnables = Array<TimeMarkedRunnable>()
         for (i in 0 until healthToAddNow) {
-            val time = i * ConstVals.DUR_PER_BIT
+            val time = ConstFuncs.fillBitTime(i)
             GameLogger.debug(TAG, "addHealth(): add runnable to timer: time=$time")
 
             timeMarkedRunnables.add(TimeMarkedRunnable(time) {
