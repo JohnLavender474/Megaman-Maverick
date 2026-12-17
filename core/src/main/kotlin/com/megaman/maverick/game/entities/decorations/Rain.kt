@@ -2,6 +2,7 @@ package com.megaman.maverick.game.entities.decorations
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
+import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
@@ -180,7 +181,7 @@ class RainDrop(services: MegaServices) : MegaGameEntity(services), IBodyEntity, 
     private fun pathCrossesBlock(): Boolean {
         val blocks = MegaGameEntities.getOfType(EntityType.BLOCK).orderedItems()
         for (index in 0 until blocks.size) {
-            val block = blocks[index] as Block
+            val block = blocks[index] as? Block ?: continue
             if (!stopsThisDrop(block)) continue
             if (block.blockFixture.getShape().getBoundingRectangle(blockBounds).overlaps(prewarmPath)) return true
         }
@@ -245,7 +246,7 @@ class RainDrop(services: MegaServices) : MegaGameEntity(services), IBodyEntity, 
         bodyFixture.setReceiver(Receivers.HIT_BY_BLOCK, ProcessState.BEGIN) { block, _ ->
             val id = block.mapObjectId
             if (id != null && ignoreIds.contains(id)) return@setReceiver
-            if (prewarmed && embeddedIn(block)) destroy() else splash()
+            if (prewarmed && block.spawnOrder > spawnOrder && embeddedIn(block)) destroy() else splash()
         }
         bodyFixture.setReceiver(Receivers.HIT_BY_BODY) receiver@{ it, state ->
             val mapObjId = it.mapObjectId
@@ -260,7 +261,10 @@ class RainDrop(services: MegaServices) : MegaGameEntity(services), IBodyEntity, 
         return BodyComponentCreator.create(this, body)
     }
 
-    /** A prewarmed drop that starts inside a block that spawned after it would have splashed on it earlier. */
+    /**
+     * A prewarmed drop inside a block that spawned after it would have splashed on it earlier. A block that was live
+     * at the drop's spawn is covered by the path check, so its contacts always splash.
+     */
     private fun embeddedIn(block: Block) =
         body.getMaxY() < block.blockFixture.getShape().getBoundingRectangle(blockBounds).getMaxY()
 
@@ -398,8 +402,18 @@ class RainFall(services: MegaServices) : MegaGameEntity(services), ICullableEnti
         .set(0f, VELOCITY * ConstVals.PPM)
         .rotateDeg(rainFallAngle)
 
+    /**
+     * Centers the area on the player clamped into the current room: on a room transition the emitter spawns while the
+     * player is still in the doorway of the previous room.
+     */
     private fun prewarm() {
-        rainSpawnArea.setCenter(targetPlayer.body.getCenter())
+        val center = targetPlayer.body.getCenter()
+        val room = services.levelState.currentRoom?.rectangle
+        if (room != null) center.set(
+            MathUtils.clamp(center.x, room.x, room.x + room.width),
+            MathUtils.clamp(center.y, room.y, room.y + room.height)
+        )
+        rainSpawnArea.setCenter(center)
 
         var spawnersInArea = 0
         for (index in 0 until rainSpawners.size) if (rainSpawners[index].overlaps(rainSpawnArea)) spawnersInArea++
