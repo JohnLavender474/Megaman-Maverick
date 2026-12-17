@@ -131,14 +131,14 @@ breakup/fx/blowout
   index: -1
 breakup/fx/burst_diag
   rotate: false
-  xy: 0, 48
+  xy: 384, 48
   size: 512, 64
   orig: 512, 64
   offset: 0, 0
   index: -1
 breakup/fx/burst_up
   rotate: false
-  xy: 512, 48
+  xy: 896, 48
   size: 512, 64
   orig: 512, 64
   offset: 0, 0
@@ -348,7 +348,7 @@ breakup/wreck
   index: -1
 defeated/beg
   rotate: false
-  xy: 1024, 48
+  xy: 1408, 48
   size: 32, 64
   orig: 32, 64
   offset: 0, 0
@@ -423,6 +423,13 @@ phase_1/launch_boom
   orig: 192, 96
   offset: 0, 0
   index: -1
+phase_1/mouth_glow
+  rotate: false
+  xy: 3208, 0
+  size: 640, 48
+  orig: 640, 48
+  offset: 0, 0
+  index: -1
 phase_1/open_hatch
   rotate: false
   xy: 3456, 240
@@ -446,7 +453,7 @@ phase_1/open_mouth
   index: -1
 phase_1/shock_arc
   rotate: false
-  xy: 1056, 48
+  xy: 1440, 48
   size: 128, 64
   orig: 128, 64
   offset: 0, 0
@@ -565,7 +572,7 @@ phase_2/angry
   index: -1
 phase_2/cannon/charge_up
   rotate: false
-  xy: 1184, 48
+  xy: 1568, 48
   size: 768, 64
   orig: 768, 64
   offset: 0, 0
@@ -670,7 +677,7 @@ phase_2/scared
   index: -1
 phase_2/scissors/chop
   rotate: false
-  xy: 1952, 48
+  xy: 2336, 48
   size: 48, 64
   orig: 48, 64
   offset: 0, 0
@@ -761,49 +768,49 @@ WilyCapsuleOrb/explosion
   index: -1
 WilyCapsuleOrb/flight
   rotate: false
-  xy: 2000, 48
+  xy: 2384, 48
   size: 256, 64
   orig: 256, 64
   offset: 0, 0
   index: 0
 WilyCapsuleOrb/flight
   rotate: false
-  xy: 2256, 48
+  xy: 2640, 48
   size: 256, 64
   orig: 256, 64
   offset: 0, 0
   index: 22
 WilyCapsuleOrb/flight
   rotate: false
-  xy: 2512, 48
+  xy: 2896, 48
   size: 256, 64
   orig: 256, 64
   offset: 0, 0
   index: 45
 WilyCapsuleOrb/flight
   rotate: false
-  xy: 2768, 48
+  xy: 3152, 48
   size: 256, 64
   orig: 256, 64
   offset: 0, 0
   index: 67
 WilyCapsuleOrb/flight
   rotate: false
-  xy: 3024, 48
+  xy: 3408, 48
   size: 256, 64
   orig: 256, 64
   offset: 0, 0
   index: 90
 WilyCapsuleOrb/launch_burst
   rotate: false
-  xy: 3280, 48
+  xy: 3664, 48
   size: 320, 64
   orig: 320, 64
   offset: 0, 0
   index: -1
 WilyCapsuleOrb/pause
   rotate: false
-  xy: 3208, 0
+  xy: 0, 48
   size: 384, 48
   orig: 384, 48
   offset: 0, 0
