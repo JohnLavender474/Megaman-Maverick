@@ -339,3 +339,17 @@ ends at a pit; at most 2 gators awake on one screen; do not put a leap box under
   there on a revisit, so first-time play never sees it.
 - Frozen gator in mud as a temporary platform (stand on its back for 2 s) would be a nice Frigid Shot trick; left out
   of v1 because it needs a block fixture on an enemy.
+
+## Play-test decisions, 2026-12-17 (owner accepted the recommendations)
+
+- Sounds (`sound/gator/`): land chomp `gator_chomp_B` (SNAP and the jaws closing in LEAP), mud chomp `gator_chomp_mud_B`
+  (BITE, when the jaws close, next to the bite burst), startle hop `gator_hop_A`, leap out of the mud `gator_leap_mud_A`
+  (try it with the mud splash; drop it if the two blur). No existing `CHOMP_SOUND` or `SMB3_JUMP_SOUND` for the gator.
+- Reach (analysis in `temp/mega-refactor-078p-timber-mocking-section/snap_sim.py`, `leap_sim.py`):
+  - SNAP: the crawl approaches until the snout gap is <= 1.25 tiles and the player overlaps the jaw's height band;
+    lunge 1.25 tiles at 8.33 tiles/s, ended by distance, jaw on for the whole lunge, 0.25 s cap. Step back 2 tiles = safe.
+  - SPIN on land (CRAWL -> CURL and hard RECOVER -> CURL): only when the player is in the wheel's height band; a player
+    on a ledge above gets no spin, the gator keeps crawling.
+  - LEAP: apex h = player feet height above the surface + 1.375, clamped 1.5..4.875; leap box feet 0..3.5; horizontal
+    speed <= 4.5. A player on a bank farther than 1 tile from the edge: no leap; the gator lurks to the bank and climbs out.
+  - Torpedo, BITE, body contact: unchanged.
