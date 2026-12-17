@@ -383,3 +383,10 @@ ends at a pit; at most 2 gators awake on one screen; do not put a leap box under
   faster, `REV_SOUND`, for at most 1 s. A rush that reaches snap range opens the jaws for 0.25 s instead of 0.4 s. It
   stops at a wall, a drop, a player behind it, in the air, or after 1 s; then a 1.5 s cooldown. Art: crawl frames for
   now; a run strip is optional.
+
+## Play-test decision: faster attacks and moves (2026-12-17)
+
+Owner: the flat room makes the gator easy to outrun; raise the speed of all attacks and movements slightly.
+About +15%: crawl 2.5→2.9 (hard 3→3.45), rush 6→7 (hard 7→8), snap 8.33→9.6 (same 1.25 lunge), spin 8→9.2 land and
+6→6.9 mud, lurk 2→2.3, swim 3→3.5, bite 8→9.2 (lunge 0.2→0.175 s, same reach), leap max x 4.5→5.2, climb x 1.5→1.7.
+Vertical hops and timers stay. Land spin 9.2 stays above player run 6, so the answer is still jump.
