@@ -452,6 +452,8 @@ class SandField(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         sensorFixture.setReceiver(Receivers.CONSUMER) { state, fixture ->
             when {
                 state == ProcessState.END -> Unit
+                // TODO: a moving block leaves its cells where it first touched the field; no sand room has one yet
+                //  (item 078o)
                 isBlock(fixture) -> if (state == ProcessState.BEGIN) setSolid(fixture.getShape())
                 else -> kickBy(fixture)
             }
