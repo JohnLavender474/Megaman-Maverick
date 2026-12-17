@@ -40,16 +40,20 @@ import kotlin.math.min
  * A piece of hazy storm sky behind a rift in the rock, fixed to the world, with its own blown dust. Its map object is
  * the rect of the backdrop; `region` names its art (and its dust: rift B has a narrow opening and gets twice the
  * clusters), and `band` refers to a rect object whose rows are the rows of the opening, where the dust flies. The tiles
- * around the rect must be opaque: the dust is not clipped to the rect.
+ * around the rect must be opaque: the dust is not clipped to the rect. With `grains=true`, the wind also blows sand
+ * grains out of the opening ([RiftSandGrains]), drawn in front of the tiles, which fade out a short way downwind.
  *
- * Spawn it with `spawn_type=spawn_room` and list in `spawn_room` (comma list) each room where it shows; it culls itself
- * as [SandTrickle] does. It runs [WARM_UP_SECONDS] of dust at its spawn, so the rift is not empty when it shows.
+ * Spawn it with `spawn_type=spawn_room` and list in `spawn_room` (comma list) each room where it shows: the spawner
+ * spawns it when the player enters one of those rooms, and it culls itself at the end of a transition, or at a room set
+ * with no transition, into a room that the list does not hold, and at each level reset. It runs [WARM_UP_SECONDS] of
+ * dust and grains at its spawn, so the rift is not empty when it shows.
  */
 class RiftBackdrop(services: MegaServices) : MegaGameEntity(services), ICullableEntity {
 
     companion object {
         const val TAG = "RiftBackdrop"
         const val BAND_KEY = "band"
+        const val GRAINS_KEY = "grains"
         const val RIFT_A = "RiftHazeA"
         const val RIFT_B = "RiftHazeB"
         val BACKDROP_PRIORITY = DrawingPriority(
@@ -67,6 +71,7 @@ class RiftBackdrop(services: MegaServices) : MegaGameEntity(services), ICullable
         private const val CLUMP_CAPACITY = 4
         private const val WARM_UP_SECONDS = 2f
         private const val MAX_STEP = 1f / 30f
+        private val WIND = Facing.LEFT
         private val RIFTS = gdxArrayOf(RIFT_A, RIFT_B)
         private val CLUSTER = BlownDustKind(
             width = SandstormCalmDust.CLUSTER.width,
@@ -111,7 +116,7 @@ class RiftBackdrop(services: MegaServices) : MegaGameEntity(services), ICullable
         private val hazeFrames = ObjectMap<String, Array<TextureRegion>>()
     }
 
-    private enum class RiftLayer { BACKDROP, DUST }
+    private enum class RiftLayer { BACKDROP, DUST, GRAINS }
 
     private inner class RiftDustSprite(priority: DrawingPriority) : GameSprite(priority) {
 
@@ -130,14 +135,41 @@ class RiftBackdrop(services: MegaServices) : MegaGameEntity(services), ICullable
         }
     }
 
+    private inner class RiftGrainsSprite(priority: DrawingPriority) : GameSprite(priority) {
+
+        override fun draw(drawer: Batch) {
+            if (hidden || !blowsGrains) return
+            val pieces = grains.grains
+            if (pieces.count == 0) return
+            val packedColor = drawer.packedColor
+            val color = drawer.color
+            val red = color.r
+            val green = color.g
+            val blue = color.b
+            val alpha = color.a
+            for (i in 0 until pieces.count) {
+                drawer.setColor(red, green, blue, alpha * grains.alphaOf(i))
+                SandGrainArt.drawGrain(
+                    batch = drawer,
+                    color = pieces.variant[i].toInt(),
+                    centerX = pieces.x[i],
+                    centerY = pieces.y[i]
+                )
+            }
+            drawer.packedColor = packedColor
+        }
+    }
+
     private val bounds = GameRectangle()
     private val dustBand = GameRectangle()
     private val rooms = ObjectSet<String>()
     private var hazeTime = 0f
+    private var blowsGrains = false
     private lateinit var frames: Array<TextureRegion>
     private lateinit var backdropSprite: GameSprite
     private lateinit var clusters: BlownDust
     private lateinit var clumps: BlownDust
+    private lateinit var grains: RiftSandGrains
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -157,6 +189,7 @@ class RiftBackdrop(services: MegaServices) : MegaGameEntity(services), ICullable
             }
         }
         SandstormCalmDust.loadFrames(services.assets)
+        SandGrainArt.loadFrames(services.assets)
         super.init()
         clusters = BlownDust(
             random = services.random,
@@ -168,11 +201,13 @@ class RiftBackdrop(services: MegaServices) : MegaGameEntity(services), ICullable
             capacity = CLUMP_CAPACITY,
             frames = gdxArrayOf(SandstormCalmDust.clumpSmallFrames)
         )
+        grains = RiftSandGrains(services.random)
         backdropSprite = GameSprite(BACKDROP_PRIORITY.copy())
         addComponent(
             SpritesComponent(
                 RiftLayer.BACKDROP pairTo backdropSprite,
-                RiftLayer.DUST pairTo RiftDustSprite(DUST_PRIORITY.copy())
+                RiftLayer.DUST pairTo RiftDustSprite(DUST_PRIORITY.copy()),
+                RiftLayer.GRAINS pairTo RiftGrainsSprite(SandstormDecor.PRIORITY.copy())
             )
         )
         addComponent(UpdatablesComponent({ delta -> updateRift(min(delta, MAX_STEP)) }))
@@ -206,12 +241,14 @@ class RiftBackdrop(services: MegaServices) : MegaGameEntity(services), ICullable
 
         clusters.reset(
             def = if (region == RIFT_B) DENSE_CLUSTERS else CLUSTERS,
-            wind = Facing.LEFT
+            wind = WIND
         )
         clumps.reset(
             def = CLUMPS,
-            wind = Facing.LEFT
+            wind = WIND
         )
+        blowsGrains = spawnProps.getOrDefault(GRAINS_KEY, false, Boolean::class)
+        grains.reset(WIND)
         clusters.warmUp(
             seconds = WARM_UP_SECONDS,
             band = dustBand
@@ -220,6 +257,12 @@ class RiftBackdrop(services: MegaServices) : MegaGameEntity(services), ICullable
             seconds = WARM_UP_SECONDS,
             band = dustBand
         )
+        if (blowsGrains) repeat((RiftSandGrains.LIFE / MAX_STEP).toInt()) {
+            grains.update(
+                delta = MAX_STEP,
+                band = dustBand
+            )
+        }
     }
 
     override fun onDestroy() {
@@ -257,6 +300,10 @@ class RiftBackdrop(services: MegaServices) : MegaGameEntity(services), ICullable
             band = dustBand
         )
         clumps.update(
+            delta = delta,
+            band = dustBand
+        )
+        if (blowsGrains) grains.update(
             delta = delta,
             band = dustBand
         )

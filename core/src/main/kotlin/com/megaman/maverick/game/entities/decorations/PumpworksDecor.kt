@@ -36,7 +36,7 @@ import kotlin.math.roundToInt
  * waters it, and `flip` mirrors it.
  *
  * Each piece keeps its own clock from its spawn, so pieces are in step only when they spawn together: spawn each with
- * `spawn_type=spawn_room` and give all of them the same `spawn_room` list. A piece culls itself as [SandTrickle] does.
+ * `spawn_type=spawn_room` and give all of them the same `spawn_room` list. A piece culls itself as [RiftBackdrop] does.
  */
 class PumpworksDecor(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, ICullableEntity {
 
