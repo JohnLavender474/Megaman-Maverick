@@ -161,7 +161,8 @@ class BigAssMaverickRobotPartsTest : DescribeSpec({
             val platform = HandState.entries.filter { it.platform }.toSet()
             damager shouldBe setOf(
                 HandState.FOLLOW, HandState.MOVE_TO_ORIGIN, HandState.REVEAL_ORBS, HandState.WIND_UP, HandState.LAUNCH,
-                HandState.RECOIL, HandState.RISE, HandState.HANG, HandState.FALL, HandState.CLAP_ALIGN,
+                HandState.RECOIL, HandState.RISE, HandState.HANG, HandState.FALL, HandState.CLAP_GATHER,
+                HandState.CLAP_BUMP, HandState.CLAP_ALIGN,
                 HandState.CLAP_LOCK, HandState.CLAP_CLOSE, HandState.CLAP_IMPACT
             )
             platform shouldBe setOf(HandState.IDLE, HandState.REST, HandState.RETURN)
@@ -174,11 +175,11 @@ class BigAssMaverickRobotPartsTest : DescribeSpec({
             val spawns = Array<Float>()
             row.start(325f * PPM, 1f, life = 10f)
             row.start(325f * PPM, -1f, life = 10f)
-            row.update(0.01f, 319f * PPM, 331f * PPM) { spawns.add(it / PPM) }
+            row.update(0.01f, 319f * PPM, 331f * PPM) { offset, _ -> spawns.add(offset / PPM) }
             spawns.toList() shouldBe listOf(326f, 324f)
             var time = 0.01f
             while (time < 1f) {
-                row.update(0.01f, 319f * PPM, 331f * PPM) { spawns.add(it / PPM) }
+                row.update(0.01f, 319f * PPM, 331f * PPM) { offset, _ -> spawns.add(offset / PPM) }
                 time += 0.01f
             }
             spawns.toList().sorted() shouldBe listOf(319f, 320f, 321f, 322f, 323f, 324f, 326f, 327f, 328f, 329f, 330f, 331f)
@@ -188,7 +189,7 @@ class BigAssMaverickRobotPartsTest : DescribeSpec({
             val row = ShockWaveRow()
             var count = 0
             row.start(320f * PPM, 1f, life = 10f)
-            repeat(20) { row.update(0.01f, 0f, 1000f * PPM) { count++ } }
+            repeat(20) { row.update(0.01f, 0f, 1000f * PPM) { _, _ -> count++ } }
             count shouldBe 3
         }
 
@@ -206,7 +207,7 @@ class BigAssMaverickRobotPartsTest : DescribeSpec({
                 row.start(500f * PPM, 1f, tuning.waveLife)
                 repeat(200) {
                     time += delta
-                    row.update(delta, 0f, 1000f * PPM) { times.add(time) }
+                    row.update(delta, 0f, 1000f * PPM) { _, _ -> times.add(time) }
                 }
                 withClue("wave life ${tuning.waveLife}: pillar times ${times.toList()}") {
                     times.size shouldBe pillars
@@ -219,7 +220,7 @@ class BigAssMaverickRobotPartsTest : DescribeSpec({
             val row = ShockWaveRow()
             var count = 0
             row.start(320f * PPM, 1f, life = 10f)
-            repeat(300) { row.update(0.01f, 0f, 324f * PPM) { count++ } }
+            repeat(300) { row.update(0.01f, 0f, 324f * PPM) { _, _ -> count++ } }
             count shouldBe 4
         }
     }
@@ -230,23 +231,30 @@ class BigAssMaverickRobotPartsTest : DescribeSpec({
             launchMinSpeed, launchMaxSpeed
         )
 
-        it("hold the values of 2026-11-15 for normal 1, normal 2, hard 1 and hard 2") {
+        it("hold the values of 2026-12-14 for normal 1, normal 2, hard 1 and hard 2") {
             BigAssMaverickRobotTuning.NORMAL.timings() shouldBe
-                listOf(3f, 0.75f, 0.5f, 1.2f, 0.5f, 12f, 1f, 4f, 3f, 6f, 9f)
+                listOf(2f, 0.75f, 0.5f, 1.2f, 0.5f, 12f, 1f, 4f, 3f, 6f, 9f)
             BigAssMaverickRobotTuning.NORMAL_PHASE_2.timings() shouldBe
-                listOf(2.25f, 0.6f, 0.45f, 1f, 0.6f, 12f, 0.9f, 3f, 2f, 6f, 9f)
+                listOf(1.5f, 0.6f, 0.45f, 1f, 0.6f, 12f, 0.9f, 3f, 2f, 6f, 9f)
             BigAssMaverickRobotTuning.HARD.timings() shouldBe
-                listOf(1.75f, 0.55f, 0.4f, 0.9f, 0.6f, 14f, 0.6f, 2f, 2f, 8f, 12f)
+                listOf(1.5f, 0.55f, 0.4f, 0.9f, 0.6f, 14f, 0.6f, 2f, 2f, 8f, 12f)
             BigAssMaverickRobotTuning.HARD_PHASE_2.timings() shouldBe
-                listOf(1.25f, 0.45f, 0.35f, 0.7f, 0.8f, 14f, 0.4f, 2f, 1.5f, 8f, 12f)
+                listOf(1f, 0.45f, 0.35f, 0.7f, 0.8f, 14f, 0.4f, 2f, 1.5f, 8f, 12f)
         }
 
-        it("hold the attack weights and the wave pairs of 2026-11-15") {
+        it("hold the clap bump and lock times of 2026-12-16") {
+            BigAssMaverickRobotTuning.NORMAL_PHASE_2.clapBumpDur shouldBe 0.55f
+            BigAssMaverickRobotTuning.HARD_PHASE_2.clapBumpDur shouldBe 0.45f
+            BigAssMaverickRobotTuning.NORMAL_PHASE_2.clapLockDur shouldBe 0.6f
+            BigAssMaverickRobotTuning.HARD_PHASE_2.clapLockDur shouldBe 0.45f
+        }
+
+        it("hold the attack weights of 2026-12-16 and the wave pairs of 2026-12-14") {
             fun BigAssMaverickRobotTuning.counts() = listOf(punchWeight, slamWeight, clapWeight, shockWavePairs)
-            BigAssMaverickRobotTuning.NORMAL.counts() shouldBe listOf(2, 1, 0, 1)
-            BigAssMaverickRobotTuning.NORMAL_PHASE_2.counts() shouldBe listOf(2, 2, 1, 1)
-            BigAssMaverickRobotTuning.HARD.counts() shouldBe listOf(2, 1, 0, 1)
-            BigAssMaverickRobotTuning.HARD_PHASE_2.counts() shouldBe listOf(2, 2, 2, 2)
+            BigAssMaverickRobotTuning.NORMAL.counts() shouldBe listOf(1, 2, 0, 1)
+            BigAssMaverickRobotTuning.NORMAL_PHASE_2.counts() shouldBe listOf(1, 4, 3, 1)
+            BigAssMaverickRobotTuning.HARD.counts() shouldBe listOf(1, 2, 0, 1)
+            BigAssMaverickRobotTuning.HARD_PHASE_2.counts() shouldBe listOf(1, 4, 3, 2)
         }
     }
 })

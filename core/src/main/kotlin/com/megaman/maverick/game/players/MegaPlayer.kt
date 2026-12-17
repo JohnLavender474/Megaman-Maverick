@@ -85,6 +85,7 @@ abstract class MegaPlayer(services: MegaServices) : AbstractHealthEntity(service
         EventType.CONTINUE_ROOM_TRANS,
         EventType.END_ROOM_TRANS,
         EventType.GATE_INIT_OPENING,
+        EventType.GATE_FINISH_CLOSING,
         EventType.STUN_PLAYER,
         EventType.END_GAME_CAM_ROTATION
     )
