@@ -2,7 +2,9 @@ package com.megaman.maverick.game.entities.decorations
 
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.random.GameRandom
+import com.maverick.game.engine.common.shapes.GameRectangle
 import com.megaman.maverick.game.ConstVals
+import com.megaman.maverick.game.utils.OwnedArray
 import com.megaman.maverick.game.weather.DebrisPieces
 import com.megaman.maverick.game.weather.fly
 import kotlin.math.abs
@@ -13,7 +15,8 @@ import kotlin.math.sqrt
 /**
  * The sand grains that a violent storm outside blows through a [RiftBackdrop], in game px with y up. Grains start
  * along the mouth of the rift, a polyline drawn along its open crack, at most [MOUTH_SPREAD] off the line; they fly
- * downwind a short way as streaks and fade out at the end of [LIFE]. They land nowhere and build nothing. They use the
+ * downwind a short way as streaks and fade out at the end of [LIFE], or end at once in a stop rect ([addStop], for
+ * example a block that the rift's sensor has touched). They land nowhere and build nothing. They use the
  * [LIGHT_SHADES] lightest grain shades.
  *
  * The wind comes in a rhythm of its own, from the random that the owner passes in: bursts of dense, faster grains and
@@ -41,6 +44,7 @@ class RiftSandGrains(private val random: GameRandom) {
         const val SINK = 2f * ConstVals.PPM
         const val STREAK_TIME = 1f / 90f
         const val MAX_STREAK_NES_PX = 3
+        const val REACH = MAX_SPEED_X * BURST_SPEED_SCALE * LIFE
         const val FADE_STEPS = 4
         const val LIGHT_SHADES = 3
         const val FIRST_SHADE = SandGrainArt.COLORS - LIGHT_SHADES
@@ -56,6 +60,7 @@ class RiftSandGrains(private val random: GameRandom) {
     private var mouth = FloatArray(0)
     private var mouthLengths = FloatArray(0)
     private var mouthVertices = 0
+    private val stops = OwnedArray { GameRectangle() }
 
     fun reset(wind: Facing, mouth: FloatArray) {
         val vertices = mouth.size / 2
@@ -75,6 +80,7 @@ class RiftSandGrains(private val random: GameRandom) {
         }
         this.wind = wind
         grains.clear()
+        stops.clear()
         timeToNextSpawn = 0f
         inBurst = random.nextBoolean()
         phaseTimeLeft = phaseTime()
@@ -99,8 +105,13 @@ class RiftSandGrains(private val random: GameRandom) {
                 i = i,
                 delta = delta
             )
-            if (grains.time[i] >= LIFE) grains.remove(i) else i++
+            if (grains.time[i] >= LIFE || isInStop(i)) grains.remove(i) else i++
         }
+    }
+
+    fun addStop(bounds: GameRectangle) {
+        if (stops.any { it == bounds }) return
+        stops.add().set(bounds)
     }
 
     fun alphaOf(i: Int): Float {
@@ -118,6 +129,13 @@ class RiftSandGrains(private val random: GameRandom) {
         val half = SandGrainArt.SIZE / 2f
         return if (wind == Facing.LEFT) grains.x[i] - half
         else grains.x[i] + half - streakNesPxOf(i) * SandGrainArt.SIZE
+    }
+
+    private fun isInStop(i: Int) = stops.any {
+        it.contains(
+            x = grains.x[i],
+            y = grains.y[i]
+        )
     }
 
     private fun phaseTime() = if (inBurst) random.nextFloat(

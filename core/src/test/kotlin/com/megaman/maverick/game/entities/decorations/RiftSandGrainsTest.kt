@@ -2,6 +2,7 @@ package com.megaman.maverick.game.entities.decorations
 
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.random.SeededRandom
+import com.maverick.game.engine.common.shapes.GameRectangle
 import com.megaman.maverick.game.ConstVals
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
@@ -202,6 +203,31 @@ class RiftSandGrainsTest : DescribeSpec({
             }
             lengths shouldBe setOf(2, 3)
         }
+    }
+
+    it("ends each grain that enters a stop rect, until its next reset") {
+        val stop = GameRectangle(MOUTH_LEFT - 2f * PPM, MOUTH_BOTTOM - 2f * PPM, PPM, 5f * PPM)
+        fun grainsInAndPastStop(grains: RiftSandGrains): Int {
+            var inOrPast = 0
+            repeat(Math.round(5f / STEP)) {
+                grains.update(STEP)
+                val pieces = grains.grains
+                for (i in 0 until pieces.count) {
+                    if (pieces.x[i] < stop.getMaxX() && pieces.y[i] >= stop.getY() && pieces.y[i] <= stop.getMaxY())
+                        inOrPast++
+                }
+            }
+            return inOrPast
+        }
+
+        val grains = grainsIn(Facing.LEFT)
+        grains.addStop(stop)
+        grainsInAndPastStop(grains) shouldBe 0
+        grains.reset(
+            wind = Facing.LEFT,
+            mouth = MOUTH
+        )
+        grainsInAndPastStop(grains) shouldBeGreaterThan 0
     }
 
     it("draws its grains only in the lightest shades") {

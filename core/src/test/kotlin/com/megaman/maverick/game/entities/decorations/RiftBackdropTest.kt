@@ -2,8 +2,10 @@ package com.megaman.maverick.game.entities.decorations
 
 import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.graphics.Texture
+import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
+import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.maps.objects.PolylineMapObject
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.utils.Array
@@ -14,6 +16,7 @@ import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.EntityExistenceState
+import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.systems.GameSystem
 import com.maverick.game.engine.updatables.UpdatablesSystem
 import com.maverick.game.engine.world.WorldSystem
@@ -23,6 +26,7 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.MegaGameEntities
+import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
@@ -33,6 +37,8 @@ import com.megaman.maverick.game.world.contacts.MegaContactFilter
 import com.megaman.maverick.game.world.contacts.megaContactRules
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.floats.shouldBeGreaterThan
+import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
@@ -118,6 +124,46 @@ class RiftBackdropTest : DescribeSpec({
         engine.reset()
     }
 
+    fun step(seconds: Float) = repeat(Math.round(seconds / STEP)) { engine.update(STEP) }
+
+    fun RiftBackdrop.leftmostGrain(): Float {
+        val batch = mockk<Batch>(relaxed = true)
+        var leftmost = Float.MAX_VALUE
+        every {
+            batch.draw(any<TextureRegion>(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        } answers {
+            val left = arg<Float>(1)
+            if (left < leftmost) leftmost = left
+        }
+        val sprites = getComponent(SpritesComponent::class)!!.sprites.values()
+        for (sprite in sprites) if (sprite.priority == SandstormDecor.PRIORITY) sprite.draw(batch)
+        return leftmost
+    }
+
+    fun blowGrains(blockRight: Float?): Float {
+        if (blockRight != null) Block(services).spawn(
+            props(ConstKeys.BOUNDS pairTo GameRectangle(blockRight - PPM, 0f, PPM, 12f * PPM))
+        ) shouldBe true
+        val rift = RiftBackdrop(services)
+        rift.spawn(
+            riftProps(
+                grains = true,
+                mouth = crackMouth()
+            )
+        ) shouldBe true
+        engine.update(0f)
+        step(RiftSandGrains.LIFE + 0.2f)
+        var leftmost = Float.MAX_VALUE
+        repeat(Math.round(3f / STEP)) { frame ->
+            engine.update(STEP)
+            if (frame % 3 == 0) {
+                val left = rift.leftmostGrain()
+                if (left < leftmost) leftmost = left
+            }
+        }
+        return leftmost
+    }
+
     describe("a rift backdrop") {
 
         it("needs no mouth when it blows no grains") {
@@ -144,6 +190,19 @@ class RiftBackdropTest : DescribeSpec({
             engine.update(0f)
             engine.update(STEP)
             rift.existenceState shouldBe EntityExistenceState.LIVE
+        }
+    }
+
+    describe("a rift backdrop's grains and the blocks") {
+
+        val blockRight = RIFT_LEFT - 2f * PPM
+
+        it("blow past where no block is") {
+            blowGrains(blockRight = null) shouldBeLessThan blockRight - 2f * SandGrainArt.SIZE
+        }
+
+        it("end in a block that its sensor touches") {
+            blowGrains(blockRight = blockRight) shouldBeGreaterThan blockRight - SandGrainArt.SIZE
         }
     }
 
