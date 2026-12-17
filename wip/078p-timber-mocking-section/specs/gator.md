@@ -361,3 +361,8 @@ ends at a pit; at most 2 gators awake on one screen; do not put a leap box under
 - SPIN stays on screen (owner play test, 2026-12-17: after its turn the wheel still rolled off screen and was culled): on
   land, when the wheel's leading edge comes within 1.5 tiles of the camera edge and it is not turning, it brakes to a stop
   at 24 tiles/s² and goes DIZZY. Nothing else steers it.
+- Back on screen (owner, 2026-12-17: "if the gator is partially or completely off screen, then it should try to get back
+  on screen in a reasonable non-overpowered or over-tuned manner"): a CRAWL that is partly or wholly off screen faces the
+  screen and crawls in at its normal speed; no CURL until it is on screen; SNAP still allowed; a wall or drop in the way
+  holds it in place. Together with the SPIN stop above, a wheel that ends at the edge goes DIZZY, then crawls back. The
+  mud states already move toward the player. No speed boost and no teleport.

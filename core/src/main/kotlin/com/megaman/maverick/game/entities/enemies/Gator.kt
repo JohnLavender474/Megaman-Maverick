@@ -606,9 +606,17 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
             return
         }
         val speed = if (services.gameState.hardMode) CRAWL_SPEED_HARD else CRAWL_SPEED
+        val onGround = body.isSensing(BodySense.FEET_ON_GROUND)
+        val towardScreen = towardScreen()
+        if (towardScreen != null) {
+            facing = towardScreen
+            val blocked = isTouchingWall(facing) || onGround && !footSeesFloor(facing)
+            body.physics.velocity.x = if (blocked) 0f else facing.value * speed * ConstVals.PPM
+            if (isPlayerInSnapBox()) changeState(GatorState.OPEN_JAWS)
+            return
+        }
         body.physics.velocity.x = facing.value * speed * ConstVals.PPM
 
-        val onGround = body.isSensing(BodySense.FEET_ON_GROUND)
         when {
             isPlayerInSnapBox() -> changeState(GatorState.OPEN_JAWS)
             isTouchingWall(facing) || onGround && !footSeesFloor(facing) -> facing = opposite(facing)
@@ -882,6 +890,15 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         if (targetPlayer.body.getCenter().x < body.getCenter().x) Facing.LEFT else Facing.RIGHT
 
     private fun opposite(direction: Facing) = if (direction == Facing.LEFT) Facing.RIGHT else Facing.LEFT
+
+    private fun towardScreen(): Facing? {
+        val camera = services.gameCamera.getRotatedBounds()
+        return when {
+            body.getX() < camera.getX() -> Facing.RIGHT
+            body.getMaxX() > camera.getMaxX() -> Facing.LEFT
+            else -> null
+        }
+    }
 
     private fun isWheelLeavingScreen(): Boolean {
         val camera = services.gameCamera.getRotatedBounds()
