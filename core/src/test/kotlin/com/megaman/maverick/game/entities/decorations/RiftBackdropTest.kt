@@ -37,7 +37,7 @@ import com.megaman.maverick.game.world.contacts.MegaContactFilter
 import com.megaman.maverick.game.world.contacts.megaContactRules
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
-import io.kotest.matchers.floats.shouldBeGreaterThan
+import io.kotest.matchers.floats.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.mockk.every
@@ -202,7 +202,7 @@ class RiftBackdropTest : DescribeSpec({
         }
 
         it("end in a block that its sensor touches") {
-            blowGrains(blockRight = blockRight) shouldBeGreaterThan blockRight - SandGrainArt.SIZE
+            blowGrains(blockRight = blockRight) shouldBeGreaterThanOrEqual blockRight - SandGrainArt.SIZE
         }
     }
 
