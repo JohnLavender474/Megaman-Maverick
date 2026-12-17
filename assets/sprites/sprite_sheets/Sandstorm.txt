@@ -5,7 +5,7 @@ filter: Nearest, Nearest
 repeat: none
 Debris/CalmClumpSmall
   rotate: false
-  xy: 107, 1
+  xy: 111, 1
   size: 32, 8
   orig: 32, 8
   offset: 0, 0
@@ -19,28 +19,28 @@ Debris/CalmCurlA
   index: -1
 Debris/CalmCurlB
   rotate: false
-  xy: 241, 1
+  xy: 245, 1
   size: 224, 16
   orig: 224, 16
   offset: 0, 0
   index: -1
 Debris/CalmCurlSmall
   rotate: false
-  xy: 467, 1
+  xy: 471, 1
   size: 96, 16
   orig: 96, 16
   offset: 0, 0
   index: -1
 Debris/Chips
   rotate: false
-  xy: 141, 1
+  xy: 145, 1
   size: 32, 8
   orig: 32, 8
   offset: 0, 0
   index: -1
 Debris/DustPuff
   rotate: false
-  xy: 565, 1
+  xy: 569, 1
   size: 64, 16
   orig: 64, 16
   offset: 0, 0
@@ -97,13 +97,13 @@ Decor/drift_2x2_d
 Decor/grain
   rotate: false
   xy: 1, 1
-  size: 6, 2
-  orig: 6, 2
+  size: 10, 2
+  orig: 10, 2
   offset: 0, 0
   index: -1
 Decor/grain_cluster
   rotate: false
-  xy: 9, 1
+  xy: 13, 1
   size: 96, 6
   orig: 96, 6
   offset: 0, 0
@@ -138,63 +138,63 @@ Decor/lee_face
   index: -1
 SandTornado/collapse_base_back
   rotate: false
-  xy: 631, 1
+  xy: 635, 1
   size: 96, 16
   orig: 96, 16
   offset: 0, 0
   index: -1
 SandTornado/collapse_base_front
   rotate: false
-  xy: 729, 1
+  xy: 733, 1
   size: 96, 16
   orig: 96, 16
   offset: 0, 0
   index: -1
 SandTornado/collapse_mid_back
   rotate: false
-  xy: 827, 1
+  xy: 831, 1
   size: 96, 16
   orig: 96, 16
   offset: 0, 0
   index: -1
 SandTornado/collapse_mid_front
   rotate: false
-  xy: 925, 1
+  xy: 929, 1
   size: 96, 16
   orig: 96, 16
   offset: 0, 0
   index: -1
 SandTornado/collapse_top_back
   rotate: false
-  xy: 1023, 1
+  xy: 1027, 1
   size: 96, 16
   orig: 96, 16
   offset: 0, 0
   index: -1
 SandTornado/collapse_top_front
   rotate: false
-  xy: 1121, 1
+  xy: 1125, 1
   size: 96, 16
   orig: 96, 16
   offset: 0, 0
   index: -1
 SandTornado/forming_back
   rotate: false
-  xy: 1219, 1
+  xy: 1223, 1
   size: 192, 16
   orig: 192, 16
   offset: 0, 0
   index: -1
 SandTornado/forming_front
   rotate: false
-  xy: 1413, 1
+  xy: 1417, 1
   size: 192, 16
   orig: 192, 16
   offset: 0, 0
   index: -1
 SandTornado/loop_base_back
   rotate: false
-  xy: 1607, 1
+  xy: 1611, 1
   size: 128, 16
   orig: 128, 16
   offset: 0, 0
@@ -320,7 +320,7 @@ Storm/Near
   index: -1
 Storm/SandSheet
   rotate: false
-  xy: 175, 1
+  xy: 179, 1
   size: 64, 8
   orig: 64, 8
   offset: 0, 0

@@ -14,7 +14,7 @@ import com.megaman.maverick.game.weather.drawDebrisRect
 /** The one-NES-px sand grains of the sandstorm atlas (`Decor/grain`, [COLORS] colors). */
 object SandGrainArt {
 
-    const val COLORS = 3
+    const val COLORS = 5
     const val SIZE = StormRoomMap.GAME_PX_PER_NES_PX
     private const val REGION = "Decor/grain"
 
