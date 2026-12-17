@@ -26,35 +26,40 @@ import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
+import com.megaman.maverick.game.weather.StormRoomMap
 
 /**
  * A beam of sunlight that shines through a [RiftBackdrop] into the cave, drawn in front of the tiles and behind the
- * actors. Its map object is the rect of the beam; `region` is `short` or `long`, `flip=true` mirrors the art (which
- * slants down to the right), and `rift` refers to the map object of its rift. The beam reads the rift's `storm_level`
- * from that map object at its spawn: the calmer the storm, the denser the beam ([RiftStormLevel.sunBeamDensityRow]).
- * At the levels where the haze hides the sun, the beam spawns and draws nothing.
+ * actors. Its map object is the rect of the beam; `region` is one of [REGIONS], and `rift` refers to the map object of
+ * its rift. The art slants down to the left, from the sun low on the right, and is never mirrored. The rect must be
+ * exactly the frame size at [StormRoomMap.GAME_PX_PER_NES_PX] game px per art px: the beam draws at its native size and
+ * never stretches. The beam reads the rift's `storm_level` from that map object at its spawn: the calmer the storm, the
+ * denser the beam ([RiftStormLevel.sunBeamDensityRow]). At the levels where the haze hides the sun, the beam spawns and
+ * draws nothing.
  */
 class SunBeam(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, ICullableEntity {
 
     companion object {
         const val TAG = "SunBeam"
         const val RIFT_KEY = "rift"
-        const val SHORT = "short"
-        const val LONG = "long"
-        const val FRAMES = 4
+        const val SLIVER = "sliver"
+        const val SHAFT = "shaft"
+        const val FAN = "fan"
+        const val LOW = "low"
+        const val TWIN = "twin"
+        const val FRAMES = 12
         const val DENSITY_ROWS = 3
-        const val FRAME_TIME = 0.2f
+        const val FRAME_TIME = 0.12f
         val PRIORITY = DrawingPriority(
             section = DrawingSection.PLAYGROUND,
             value = -23
         )
-        private val REGIONS = gdxArrayOf(SHORT, LONG)
+        private val REGIONS = gdxArrayOf(SLIVER, SHAFT, FAN, LOW, TWIN)
         private val regions = ObjectMap<String, Array<TextureRegion>>()
     }
 
     private val bounds = GameRectangle()
     private lateinit var frames: Array<TextureRegion>
-    private var flip = false
     private var densityRow: Int? = null
     private var beamTime = 0f
 
@@ -93,7 +98,7 @@ class SunBeam(services: MegaServices) : MegaGameEntity(services), ISpritesEntity
 
         val region = spawnProps.get(ConstKeys.REGION, String::class)
         if (region == null || !regions.containsKey(region)) throw IllegalArgumentException(
-            "$TAG (id=$mapObjectId) has ${ConstKeys.REGION}=$region. Set it to $SHORT or $LONG."
+            "$TAG (id=$mapObjectId) has ${ConstKeys.REGION}=$region. Set it to $SLIVER, $SHAFT, $FAN, $LOW or $TWIN."
         )
         frames = regions[region]
 
@@ -107,8 +112,19 @@ class SunBeam(services: MegaServices) : MegaGameEntity(services), ISpritesEntity
             riftId = rift.properties.get(ConstKeys.ID, Int::class.javaObjectType)
         ).sunBeamDensityRow
 
-        flip = spawnProps.getOrDefault(ConstKeys.FLIP, false, Boolean::class)
+        if (spawnProps.getOrDefault(ConstKeys.FLIP, false, Boolean::class)) throw IllegalArgumentException(
+            "$TAG (id=$mapObjectId) has ${ConstKeys.FLIP}=true. Remove it: the beam art slants down to the left, " +
+                "from the sun, and is never mirrored."
+        )
+
         bounds.set(spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!)
+        val width = frames[0].regionWidth * StormRoomMap.GAME_PX_PER_NES_PX
+        val height = frames[0].regionHeight * StormRoomMap.GAME_PX_PER_NES_PX
+        if (bounds.getWidth() != width || bounds.getHeight() != height) throw IllegalArgumentException(
+            "$TAG (id=$mapObjectId) with ${ConstKeys.REGION}=$region is ${bounds.getWidth()} x ${bounds.getHeight()} " +
+                "px. Make its rect $width x $height px, the frame size of its art: the beam is never stretched."
+        )
+
         beamTime = 0f
         val sprite = defaultSprite
         sprite.setBounds(bounds.getX(), bounds.getY(), bounds.getWidth(), bounds.getHeight())
@@ -122,7 +138,6 @@ class SunBeam(services: MegaServices) : MegaGameEntity(services), ISpritesEntity
             beamTime += delta
             val frame = (beamTime / FRAME_TIME).toInt() % FRAMES
             sprite.setRegion(frames[row * FRAMES + frame])
-            sprite.setFlip(flip, false)
         }
         .build()
 

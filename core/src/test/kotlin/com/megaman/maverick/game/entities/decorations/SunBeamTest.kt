@@ -27,33 +27,63 @@ import io.mockk.every
 import io.mockk.mockk
 
 private const val PPM = ConstVals.PPM.toFloat()
-private const val STEP = 1f / 60f
-private const val FRAME_WIDTH = 32
-private const val SHORT_FRAME_HEIGHT = 64
-private const val LONG_FRAME_HEIGHT = 96
-private const val LONG_TOP = SunBeam.DENSITY_ROWS * SHORT_FRAME_HEIGHT
+private const val STEP = 1f / 100f
+private const val BEAM_X = 2f * PPM
+private const val BEAM_Y = 3f * PPM
 private const val BEAM_ID = 12
 private const val RIFT_ID = 11
 
+private class BeamArt(val name: String, val frameWidth: Int, val frameHeight: Int, val top: Int)
+
+private val BEAM_ARTS = listOf(
+    BeamArt(
+        name = SunBeam.SLIVER,
+        frameWidth = 32,
+        frameHeight = 32,
+        top = 0
+    ),
+    BeamArt(
+        name = SunBeam.SHAFT,
+        frameWidth = 48,
+        frameHeight = 48,
+        top = 96
+    ),
+    BeamArt(
+        name = SunBeam.FAN,
+        frameWidth = 48,
+        frameHeight = 32,
+        top = 240
+    ),
+    BeamArt(
+        name = SunBeam.LOW,
+        frameWidth = 64,
+        frameHeight = 32,
+        top = 336
+    ),
+    BeamArt(
+        name = SunBeam.TWIN,
+        frameWidth = 32,
+        frameHeight = 32,
+        top = 432
+    )
+)
+
+private fun artOf(region: String) = BEAM_ARTS.first { it.name == region }
+
 private fun stubSunBeamAtlas(services: MegaServices) {
     val texture = mockk<Texture>(relaxed = true)
-    every { texture.width } returns 256
-    every { texture.height } returns 512
+    every { texture.width } returns 1024
+    every { texture.height } returns 1024
     val atlas = mockk<TextureAtlas>()
-    every { atlas.findRegion("SunBeam/short") } returns AtlasRegion(
-        texture,
-        0,
-        0,
-        SunBeam.FRAMES * FRAME_WIDTH,
-        SunBeam.DENSITY_ROWS * SHORT_FRAME_HEIGHT
-    )
-    every { atlas.findRegion("SunBeam/long") } returns AtlasRegion(
-        texture,
-        0,
-        LONG_TOP,
-        SunBeam.FRAMES * FRAME_WIDTH,
-        SunBeam.DENSITY_ROWS * LONG_FRAME_HEIGHT
-    )
+    BEAM_ARTS.forEach { art ->
+        every { atlas.findRegion("SunBeam/${art.name}") } returns AtlasRegion(
+            texture,
+            0,
+            art.top,
+            SunBeam.FRAMES * art.frameWidth,
+            SunBeam.DENSITY_ROWS * art.frameHeight
+        )
+    }
     every { atlas.regions } returns Array()
     every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
 }
@@ -66,14 +96,34 @@ private fun riftObject(stormLevel: Any?, name: String = RiftBackdrop.TAG): Recta
     return rift
 }
 
-private fun beamProps(region: String?, rift: Any?, flip: Boolean = false): Properties {
+private fun beamBounds(width: Float, height: Float) = GameRectangle(
+    x = BEAM_X,
+    y = BEAM_Y,
+    width = width,
+    height = height
+)
+
+private fun nativeBounds(region: String): GameRectangle {
+    val art = artOf(region)
+    return beamBounds(
+        width = art.frameWidth * 2f,
+        height = art.frameHeight * 2f
+    )
+}
+
+private fun beamProps(
+    region: String?,
+    rift: Any?,
+    bounds: GameRectangle = nativeBounds(SunBeam.SLIVER),
+    flip: Boolean? = null
+): Properties {
     val spawnProps = props(
         ConstKeys.ID pairTo BEAM_ID,
-        ConstKeys.BOUNDS pairTo GameRectangle(2f * PPM, 3f * PPM, PPM, 2f * PPM),
-        ConstKeys.FLIP pairTo flip
+        ConstKeys.BOUNDS pairTo bounds
     )
     if (region != null) spawnProps.put(ConstKeys.REGION, region)
     if (rift != null) spawnProps.put(SunBeam.RIFT_KEY, rift)
+    if (flip != null) spawnProps.put(ConstKeys.FLIP, flip)
     return spawnProps
 }
 
@@ -104,7 +154,7 @@ class SunBeamTest : DescribeSpec({
         return beam
     }
 
-    fun SunBeam.frameColumn() = defaultSprite.regionX / FRAME_WIDTH
+    fun SunBeam.frameColumn() = defaultSprite.regionX / artOf(SunBeam.SLIVER).frameWidth
 
     describe("a sun beam") {
 
@@ -112,13 +162,13 @@ class SunBeamTest : DescribeSpec({
             for (level in 0..2) withClue("level $level") {
                 val beam = spawnBeam(
                     beamProps(
-                        region = SunBeam.SHORT,
+                        region = SunBeam.SLIVER,
                         rift = riftObject(level)
                     )
                 )
                 engine.update(STEP)
                 beam.defaultSprite.hidden shouldBe false
-                beam.defaultSprite.regionY / SHORT_FRAME_HEIGHT shouldBe level
+                beam.defaultSprite.regionY / artOf(SunBeam.SLIVER).frameHeight shouldBe level
             }
         }
 
@@ -127,7 +177,7 @@ class SunBeamTest : DescribeSpec({
                 withClue("level $level") {
                     val beam = spawnBeam(
                         beamProps(
-                            region = SunBeam.SHORT,
+                            region = SunBeam.SLIVER,
                             rift = riftObject(level)
                         )
                     )
@@ -137,10 +187,10 @@ class SunBeamTest : DescribeSpec({
             }
         }
 
-        it("loops its 4 frames, each for its frame time") {
+        it("loops its 12 frames, each for its frame time") {
             val beam = spawnBeam(
                 beamProps(
-                    region = SunBeam.SHORT,
+                    region = SunBeam.SLIVER,
                     rift = riftObject(0)
                 )
             )
@@ -150,59 +200,59 @@ class SunBeamTest : DescribeSpec({
                 step(SunBeam.FRAME_TIME)
                 columns.add(beam.frameColumn())
             }
-            columns shouldBe listOf(0, 1, 2, 3, 0)
+            columns shouldBe (0 until SunBeam.FRAMES).toList() + 0
         }
 
-        it("cuts each region into 4 frames by 3 rows, and fills its rect with the frame") {
+        BEAM_ARTS.forEach { art ->
+            it("cuts ${art.name} into 12 frames by 3 rows, and draws the frame at 2 px per art px in its rect") {
+                val beam = spawnBeam(
+                    beamProps(
+                        region = art.name,
+                        rift = riftObject(1),
+                        bounds = nativeBounds(art.name)
+                    )
+                )
+                engine.update(STEP)
+                val sprite = beam.defaultSprite
+                sprite.regionWidth shouldBe art.frameWidth
+                sprite.regionHeight shouldBe art.frameHeight
+                sprite.regionY shouldBe art.top + art.frameHeight
+                sprite.x shouldBe BEAM_X
+                sprite.y shouldBe BEAM_Y
+                sprite.width shouldBe art.frameWidth * 2f
+                sprite.height shouldBe art.frameHeight * 2f
+                sprite.isFlipX shouldBe false
+            }
+        }
+
+        it("takes flip=false") {
             val beam = spawnBeam(
                 beamProps(
-                    region = SunBeam.LONG,
-                    rift = riftObject(1)
+                    region = SunBeam.SLIVER,
+                    rift = riftObject(0),
+                    flip = false
                 )
             )
             engine.update(STEP)
-            val sprite = beam.defaultSprite
-            sprite.regionWidth shouldBe FRAME_WIDTH
-            sprite.regionHeight shouldBe LONG_FRAME_HEIGHT
-            sprite.regionY shouldBe LONG_TOP + LONG_FRAME_HEIGHT
-            sprite.x shouldBe 2f * PPM
-            sprite.y shouldBe 3f * PPM
-            sprite.width shouldBe PPM
-            sprite.height shouldBe 2f * PPM
-        }
-
-        it("mirrors its art with flip=true, on each frame") {
-            listOf(false, true).forEach { flip ->
-                withClue("flip=$flip") {
-                    val beam = spawnBeam(
-                        beamProps(
-                            region = SunBeam.SHORT,
-                            rift = riftObject(0),
-                            flip = flip
-                        )
-                    )
-                    repeat(3) {
-                        step(SunBeam.FRAME_TIME)
-                        beam.defaultSprite.isFlipX shouldBe flip
-                    }
-                }
-            }
+            beam.defaultSprite.isFlipX shouldBe false
         }
     }
 
     describe("a sun beam with bad map data") {
 
-        fun refuses(spawnProps: Properties, id: Int) {
+        fun refuses(spawnProps: Properties, id: Int): String {
             val beam = SunBeam(services)
             beam.spawn(spawnProps)
-            shouldThrow<IllegalArgumentException> { engine.update(0f) }.message shouldContain "id=$id"
+            val message = shouldThrow<IllegalArgumentException> { engine.update(0f) }.message!!
+            message shouldContain "id=$id"
             MegaGameEntities.remove(beam)
+            return message
         }
 
         it("refuses a beam with no rift") {
             refuses(
                 spawnProps = beamProps(
-                    region = SunBeam.SHORT,
+                    region = SunBeam.SLIVER,
                     rift = null
                 ),
                 id = BEAM_ID
@@ -212,7 +262,7 @@ class SunBeamTest : DescribeSpec({
         it("refuses a rift that is not a rift backdrop") {
             refuses(
                 spawnProps = beamProps(
-                    region = SunBeam.SHORT,
+                    region = SunBeam.SLIVER,
                     rift = riftObject(
                         stormLevel = 0,
                         name = "SandField"
@@ -222,7 +272,7 @@ class SunBeamTest : DescribeSpec({
             )
         }
 
-        listOf(null, "medium").forEach { region ->
+        listOf(null, "short", "long", "medium").forEach { region ->
             it("refuses the region $region") {
                 refuses(
                     spawnProps = beamProps(
@@ -237,11 +287,49 @@ class SunBeamTest : DescribeSpec({
         it("refuses a rift whose storm level is outside 0 to 4, and names the rift") {
             refuses(
                 spawnProps = beamProps(
-                    region = SunBeam.SHORT,
+                    region = SunBeam.SLIVER,
                     rift = riftObject(5)
                 ),
                 id = RIFT_ID
             )
+        }
+
+        it("refuses flip=true, as the art is never mirrored") {
+            refuses(
+                spawnProps = beamProps(
+                    region = SunBeam.SLIVER,
+                    rift = riftObject(0),
+                    flip = true
+                ),
+                id = BEAM_ID
+            ) shouldContain ConstKeys.FLIP
+        }
+
+        listOf(
+            beamBounds(
+                width = 2f * PPM,
+                height = 3f * PPM
+            ),
+            beamBounds(
+                width = 3f * PPM,
+                height = 2f * PPM
+            ),
+            beamBounds(
+                width = 4f * PPM,
+                height = 4f * PPM
+            ),
+            nativeBounds(SunBeam.SLIVER)
+        ).forEach { bounds ->
+            it("refuses a shaft rect of ${bounds.getWidth()} x ${bounds.getHeight()} px: it never stretches") {
+                refuses(
+                    spawnProps = beamProps(
+                        region = SunBeam.SHAFT,
+                        rift = riftObject(0),
+                        bounds = bounds
+                    ),
+                    id = BEAM_ID
+                ) shouldContain "96.0 x 96.0"
+            }
         }
     }
 })
