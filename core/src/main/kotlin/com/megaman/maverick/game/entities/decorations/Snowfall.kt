@@ -19,7 +19,6 @@ import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.utils.extensions.overlaps
 import com.megaman.maverick.game.utils.extensions.toGameRectangle
@@ -88,13 +87,6 @@ class Snowfall(services: MegaServices) : MegaGameEntity(services) {
 
         resetSpawnDelay()
         prewarmed = false
-
-        spawnProps.forEach { key, value ->
-            if (key.toString().contains(ConstKeys.INIT)) {
-                val spawn = (value as RectangleMapObject).rectangle.getCenter()
-                spawnSnow(spawn)
-            }
-        }
     }
 
     override fun onDestroy() {
@@ -112,7 +104,7 @@ class Snowfall(services: MegaServices) : MegaGameEntity(services) {
 
         spawnDelay.update(delta)
         if (spawnDelay.isFinished()) {
-            spawnSnow()
+            spawnSnow(age = 0f)
             resetSpawnDelay()
         }
     })
@@ -151,8 +143,8 @@ class Snowfall(services: MegaServices) : MegaGameEntity(services) {
         return count
     }
 
-    private fun spawnSnow(position: Vector2? = null, age: Float = 0f) {
-        val spawnPos = position ?: GameObjectPools.fetch(Vector2::class).set(
+    private fun spawnSnow(age: Float) {
+        val spawnPos = GameObjectPools.fetch(Vector2::class).set(
             services.random.nextFloat(bounds.getX(), bounds.getMaxX()),
             bounds.getMaxY()
         )

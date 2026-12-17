@@ -74,6 +74,24 @@ class SnowfallPrewarmTest : DescribeSpec({
             }
         }
 
+        it("puts no flake at an init point: the prewarm replaced them") {
+            startWorld(roomY = 0f, roomHeight = 20f)
+            world.services.levelState.currentRoomSupplier = { null }
+            val snowfall = MegaEntityFactory.fetch(Snowfall::class)!!
+            snowfall.spawn(
+                props(
+                    ConstKeys.BOUNDS pairTo GameRectangle(6f * PREWARM_PPM, 18f * PREWARM_PPM, 8f * PREWARM_PPM, PREWARM_PPM),
+                    SpawnType.SPAWN_ROOM pairTo "room1",
+                    "${ConstKeys.MIN}_${ConstKeys.Y}" pairTo RectangleMapObject(0f, PREWARM_PPM, PREWARM_PPM, PREWARM_PPM),
+                    "${ConstKeys.INIT}_1" pairTo RectangleMapObject(8f * PREWARM_PPM, 10f * PREWARM_PPM, 16f, 16f)
+                )
+            ) shouldBe true
+
+            world.update(times = 2)
+
+            liveOfTag(Snow.TAG).size shouldBe 0
+        }
+
         it("keeps two emitters that start together under the cap") {
             startWorld(roomY = -200f, roomHeight = 220f)
             spawnSnowfall(x = 2f, minY = -199f)
