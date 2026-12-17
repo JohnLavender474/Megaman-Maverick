@@ -22,8 +22,8 @@ class ForceRule(private val receiverNeedsPushComponent: Boolean) : IContactRule 
 
     override fun onEnd(a: IFixture, b: IFixture, delta: Float) = push(ProcessState.END, a, b, delta)
 
-    // TODO: a decoration with a force fixture (ToxicWaterfall) adds velocity to a held body during a boss fill, and the
-    //  body gets all of it at the release; no room with a fill has one
+    // TODO: a decoration with a force fixture (ToxicWaterfall) adds velocity to a skipped body during a boss fill, and
+    //  the body gets all of it at the release; no room with a fill has one
     private fun push(state: ProcessState, receiverFixture: IFixture, forceFixture: IFixture, delta: Float) {
         val receiveForce =
             receiverFixture.getOrDefaultProperty("${ConstKeys.RECEIVE}_${ConstKeys.FORCE}", true, Boolean::class)

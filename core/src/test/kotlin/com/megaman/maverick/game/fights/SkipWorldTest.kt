@@ -20,12 +20,13 @@ import com.megaman.maverick.game.entities.state.BossComponent
 import com.megaman.maverick.game.entities.state.BossPhase
 import com.megaman.maverick.game.screens.levels.stats.BossHealthHandler
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.updatables.VisualUpdatesSystem
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
 
-private class HoldWorldCase {
+private class SkipWorldCase {
 
     val audioSystem = AudioSystem(
         soundRequestProcessor = {},
@@ -33,16 +34,17 @@ private class HoldWorldCase {
         soundStopper = {},
         musicStopper = {}
     )
-    val drawSystems = listOf(
+    val systemsLeftAlone = listOf(
         SpritesSystem(collector = {}),
         AnimationsSystem(),
         FontsSystem(fontsCollector = {}),
-        DrawableShapesSystem(shapesCollector = {})
+        DrawableShapesSystem(shapesCollector = {}),
+        VisualUpdatesSystem()
     )
     val logicSystems = listOf(ControllerSystem(), BehaviorsSystem(), MotionSystem(), UpdatablesSystem())
     private val systems = Array<GameSystem>().apply {
         logicSystems.forEach { add(it) }
-        drawSystems.forEach { add(it) }
+        systemsLeftAlone.forEach { add(it) }
         add(audioSystem)
     }
     val services = testServices(engine = mockk<GameEngine>(relaxed = true).also { every { it.systems } returns systems })
@@ -58,24 +60,24 @@ private class HoldWorldCase {
     fun entityOf(type: EntityType) = mockk<MegaGameEntity>().also { every { it.getType() } returns type }
 }
 
-class HoldWorldTest : DescribeSpec({
+class SkipWorldTest : DescribeSpec({
 
-    describe("HoldWorld") {
+    describe("SkipWorld") {
 
-        it("mutes the audio, holds every entity but the decorations in the logic systems, and leaves the draw systems") {
-            val case = HoldWorldCase()
+        it("mutes the audio, skips all but decorations in logic systems, leaves draw and visual update systems") {
+            val case = SkipWorldCase()
 
-            HoldWorld.begin(case.fight)
+            SkipWorld.begin(case.fight)
 
             case.audioSystem.on shouldBe false
-            case.drawSystems.forEach {
+            case.systemsLeftAlone.forEach {
                 it.on shouldBe true
-                it.isEntityHeld shouldBe null
+                it.isEntitySkipped shouldBe null
             }
             val decoration = case.entityOf(EntityType.DECORATION)
             case.logicSystems.forEach { system ->
                 system.on shouldBe true
-                val rule = system.isEntityHeld!!
+                val rule = system.isEntitySkipped!!
                 rule(decoration) shouldBe false
                 EntityType.entries.filter { it != EntityType.DECORATION }
                     .forEach { type -> rule(case.entityOf(type)) shouldBe true }
@@ -83,33 +85,33 @@ class HoldWorldTest : DescribeSpec({
         }
 
         it("clears the rule and turns every system on at the release") {
-            val case = HoldWorldCase()
-            HoldWorld.begin(case.fight)
+            val case = SkipWorldCase()
+            SkipWorld.begin(case.fight)
             case.logicSystems[0].on = false
 
-            case.fight.release(FightLease.WORLD_HOLD)
+            case.fight.release(FightLease.WORLD_SKIP)
 
-            (case.logicSystems + case.drawSystems + case.audioSystem).forEach {
+            (case.logicSystems + case.systemsLeftAlone + case.audioSystem).forEach {
                 it.on shouldBe true
-                it.isEntityHeld shouldBe null
+                it.isEntitySkipped shouldBe null
             }
         }
     }
 
-    describe("FightDirector.holdsWorld") {
+    describe("FightDirector.skipsWorld") {
 
-        it("is true from the hold to the release of the stage fill, and false without a fight") {
-            val case = HoldWorldCase()
+        it("is true from the skip to the release of the stage fill, and false without a fight") {
+            val case = SkipWorldCase()
             val director = FightDirector()
-            director.holdsWorld shouldBe false
+            director.skipsWorld shouldBe false
 
             director.start(case.boss, case.plan, case.services, case.bar) { null }
             director.update(0.1f)
-            director.holdsWorld shouldBe true
+            director.skipsWorld shouldBe true
 
             case.barFinished = true
             director.update(0.1f)
-            director.holdsWorld shouldBe false
+            director.skipsWorld shouldBe false
         }
     }
 })

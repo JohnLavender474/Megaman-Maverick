@@ -27,7 +27,6 @@ import com.maverick.game.engine.drawables.sprites.setPosition
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
-import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
@@ -43,6 +42,7 @@ import com.megaman.maverick.game.entities.bosses.elecdevil.ClawPhase
 import com.megaman.maverick.game.entities.bosses.elecdevil.EyePattern
 import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.updatables.VisualUpdatesComponent
 import com.megaman.maverick.game.utils.AnimationUtils
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.getBounds
@@ -109,7 +109,7 @@ class ElecDevilBody(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         addComponent(defineBodyComponent())
         addComponent(defineSpritesComponent())
         addComponent(defineAnimationsComponent())
-        addComponent(defineUpdatablesComponent())
+        addComponent(defineVisualUpdatesComponent())
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -148,26 +148,24 @@ class ElecDevilBody(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         return out.set(x, y)
     }
 
-    private fun defineUpdatablesComponent() = UpdatablesComponent().also {
-        it.addVisual { delta ->
-            when {
-                on -> {
-                    lightSourceSendEventDelay.update(delta)
-                    if (lightSourceSendEventDelay.isFinished()) {
-                        services.lights.add(
-                            keys = lightSourceKeys,
-                            center = body.getCenter(),
-                            radius = LIGHT_SOURCE_RADIUS * ConstVals.PPM,
-                            radiance = LIGHT_SOURCE_RADIANCE
-                        )
-                        lightSourceSendEventDelay.reset()
-                    }
+    private fun defineVisualUpdatesComponent() = VisualUpdatesComponent({ delta ->
+        when {
+            on -> {
+                lightSourceSendEventDelay.update(delta)
+                if (lightSourceSendEventDelay.isFinished()) {
+                    services.lights.add(
+                        keys = lightSourceKeys,
+                        center = body.getCenter(),
+                        radius = LIGHT_SOURCE_RADIUS * ConstVals.PPM,
+                        radiance = LIGHT_SOURCE_RADIANCE
+                    )
+                    lightSourceSendEventDelay.reset()
                 }
-
-                else -> lightSourceSendEventDelay.setToEnd()
             }
+
+            else -> lightSourceSendEventDelay.setToEnd()
         }
-    }
+    })
 
     private fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)

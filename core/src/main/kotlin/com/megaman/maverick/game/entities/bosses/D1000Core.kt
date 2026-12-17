@@ -50,6 +50,7 @@ import com.megaman.maverick.game.entities.projectiles.ChargedShot
 import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.explosions.SmokePuff
 import com.megaman.maverick.game.players.rootPlayer
+import com.megaman.maverick.game.updatables.VisualUpdatesComponent
 import com.megaman.maverick.game.utils.extensions.toGameRectangle
 import com.megaman.maverick.game.entities.projectiles.EnemyShot
 import com.megaman.maverick.game.world.body.BodyComponentCreator
@@ -286,6 +287,7 @@ class D1000Core(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
             TextureRegion(thruster, 0, it * D1000Frames.THRUSTER_SIZE, D1000Frames.THRUSTER_SIZE, D1000Frames.THRUSTER_SIZE)
         }
         addComponent(defineUpdatablesComponent())
+        addComponent(defineVisualUpdatesComponent())
         addComponent(defineBodyComponent())
         addComponent(defineSpritesComponent())
         addComponent(defineAnimationsComponent())
@@ -829,14 +831,14 @@ class D1000Core(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
                 appear()
             }
         }
-    }).also {
-        it.addVisual { delta ->
-            thrusterTime += delta
-            if (idleDriftDue) updateDrift(delta)
-            trackSteps(delta)
-            body.setCenter(position)
-        }
-    }
+    })
+
+    private fun defineVisualUpdatesComponent() = VisualUpdatesComponent({ delta ->
+        thrusterTime += delta
+        if (idleDriftDue) updateDrift(delta)
+        trackSteps(delta)
+        body.setCenter(position)
+    })
 
     private fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)

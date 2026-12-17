@@ -40,6 +40,7 @@ import com.megaman.maverick.game.entities.state.PlayPhaseComponent
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.updatables.VisualUpdatesComponent
 import com.megaman.maverick.game.utils.GameObjectPools
 import io.mockk.clearAllMocks
 import io.mockk.clearMocks
@@ -168,10 +169,10 @@ class BossRig(random: GameRandom? = null) {
         val live = Array<IGameEntity>()
         spawned.forEach { if (!destroyed.contains(it, true) && !live.contains(it, true)) live.add(it) }
         live.forEach { entity ->
-            entity.getComponent(UpdatablesComponent::class)?.let { component ->
-                component.updatables.values().forEach { it.update(delta) }
-                component.visualUpdatables.values().forEach { it.update(delta) }
-            }
+            entity.getComponent(UpdatablesComponent::class)?.updatables?.values()?.forEach { it.update(delta) }
+        }
+        live.forEach { entity ->
+            entity.getComponent(VisualUpdatesComponent::class)?.updatables?.forEach { it.update(delta) }
         }
         live.forEach { entity ->
             val body = entity.getComponent(BodyComponent::class)?.body ?: return@forEach

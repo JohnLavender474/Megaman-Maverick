@@ -50,6 +50,7 @@ import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.PlayPhaseComponent
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.updatables.VisualUpdatesComponent
 import io.mockk.clearAllMocks
 import io.mockk.clearMocks
 import io.mockk.every
@@ -167,10 +168,10 @@ class D1000Rig(val arenaHeight: Float = RIG_ARENA_HEIGHT, val arenaWidth: Float 
         points.update(RIG_DELTA)
         live.forEach { entity ->
             if (entity is D1000Bomb || entity is EnemyShot || entity is FallingPiece || entity is D1000CeilingDebris) fly(entity.getComponent(BodyComponent::class)!!.body)
-            entity.getComponent(UpdatablesComponent::class)?.let { component ->
-                component.updatables.values().forEach { it.update(RIG_DELTA) }
-                component.visualUpdatables.values().forEach { it.update(RIG_DELTA) }
-            }
+            entity.getComponent(UpdatablesComponent::class)?.updatables?.values()?.forEach { it.update(RIG_DELTA) }
+        }
+        live.forEach { entity ->
+            entity.getComponent(VisualUpdatesComponent::class)?.updatables?.forEach { it.update(RIG_DELTA) }
             entity.getComponent(BodyComponent::class)?.body?.preProcess()
         }
         live.forEach { if (!animations.contains(it)) animations.add(it) }

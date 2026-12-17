@@ -145,32 +145,26 @@ No system runs between `events.run` of frame F and the tick of frame F+1. So a s
 
 `Fight` is not an entity. A step can turn off `UpdatablesSystem`, so an entity could not end its own freeze.
 
-## The world hold of the bar fill
+## The world skip of the bar fill
 
-While the health bar fills, the stage plans hold the world: the players and the boss stay locked, but nothing may look
-different from outside the fill. So the hold does not turn the systems off. It gives each logic system an entity hold
-(`GameSystem.isEntityHeld`, `engine/README.md`):
+While the health bar fills, the stage plans skip the world: the players and the boss stay locked, but nothing may look
+different from outside the fill. So `SkipWorld` does not turn the systems off. It gives each logic system an entity
+skip rule (`GameSystem.isEntitySkipped`, `engine/README.md`):
 
-| Entities | During the hold |
+| Entities | During the skip |
 |---|---|
-| `DECORATION` | Run as outside the hold. |
-| All others | Keep their sprites, animations, fonts and visual updatables. Lose their logic updatables, behaviors, controller, motion, pathfinding, points, culling and world step. Their bodies stay colliders, so rain still hits the floor and the player keeps the floor contact. |
+| `DECORATION` | Run as outside the skip. |
+| All others | Keep their sprites, animations, fonts and visual updates (`updatables/README.md`). Lose their logic updatables, behaviors, controller, motion, pathfinding, points, culling and world step. Their bodies stay colliders, so rain still hits the floor and the player keeps the floor contact. |
 
-`AudioSystem` is off during the hold, so entity sounds stay muted; the bar's own sound does not go through it. The
-camera holds while `FightDirector.holdsWorld` is true. The release clears the rule and turns every system on.
+`SkipWorld` leaves the draw systems and `VisualUpdatesSystem` alone. `AudioSystem` is off during the skip, so entity
+sounds stay muted; the bar's own sound does not go through it. The camera stays still while `FightDirector.skipsWorld`
+is true. The release clears the rule and turns every system on.
 
-A visual updatable (`UpdatablesComponent.addVisual`) holds the code of an entity that only the draw reads, or that
-logic reads only at its own step: a flicker clock, a bob, a light that it shines into a darkness. It copies the gates
-of the code it leaves (for example "not frozen"), plays no sound and changes no fixture. The one exception is the
-idle glide of the D-1000 eye, which moves its body. It runs after the logic, so the shot logic reads the position of
-the step before. A visual that belongs to a gameplay timer (a damage blink, a beam on a timer, an explosion) stays
-logic, so it holds during the fill.
-
-`Darkness` runs during the fill, so a light that a held entity sends from its logic fades. Move such a sender to a
-visual updatable when it goes into a dark room with a boss fill.
+`Darkness` runs during the fill, so a light that a skipped entity sends from its logic fades. Move such a sender to a
+visual update when it goes into a dark room with a boss fill.
 
 The other users of the system switch (pause, the stats refills, the gate openings) still turn systems off. A pause
-during the fill turns every system off, and the resume brings back the hold.
+during the fill turns every system off, and the resume brings back the skip.
 
 ## Events
 

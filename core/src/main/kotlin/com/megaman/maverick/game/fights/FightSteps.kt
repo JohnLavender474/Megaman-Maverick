@@ -23,15 +23,16 @@ import com.megaman.maverick.game.entities.state.BossPhase
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.locks.MegaLockReason
+import com.megaman.maverick.game.updatables.VisualUpdatesSystem
 
 object AwaitBossReady : Step<Fight> {
 
     override fun isFinished(context: Fight) = context.boss.bossComponent.phase != BossPhase.ENTRANCE
 }
 
-object HoldWorld : Step<Fight> {
+object SkipWorld : Step<Fight> {
 
-    private val heldInFill: (IGameEntity) -> Boolean = { (it as MegaGameEntity).getType() != EntityType.DECORATION }
+    private val skippedInFill: (IGameEntity) -> Boolean = { (it as MegaGameEntity).getType() != EntityType.DECORATION }
 
     override fun begin(context: Fight) {
         val engine = context.services.engine
@@ -43,16 +44,17 @@ object HoldWorld : Step<Fight> {
                     SpritesSystem::class,
                     AnimationsSystem::class,
                     FontsSystem::class,
-                    DrawableShapesSystem::class
+                    DrawableShapesSystem::class,
+                    VisualUpdatesSystem::class
                 ) -> {}
 
-                else -> it.isEntityHeld = heldInFill
+                else -> it.isEntitySkipped = skippedInFill
             }
         }
 
-        context.lease(FightLease.WORLD_HOLD) {
+        context.lease(FightLease.WORLD_SKIP) {
             engine.systems.forEach {
-                it.isEntityHeld = null
+                it.isEntitySkipped = null
                 it.on = true
             }
         }
@@ -93,7 +95,7 @@ object StartBossFight : Step<Fight> {
 
 object ReleaseWorld : Step<Fight> {
 
-    override fun begin(context: Fight) = context.release(FightLease.WORLD_HOLD)
+    override fun begin(context: Fight) = context.release(FightLease.WORLD_SKIP)
 
     override fun isFinished(context: Fight) = true
 }

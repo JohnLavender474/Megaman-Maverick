@@ -18,6 +18,7 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.special.Darkness
+import com.megaman.maverick.game.updatables.VisualUpdatesComponent
 import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
 import com.megaman.maverick.game.world.body.getCenter
 import com.megaman.maverick.game.world.body.getPositionPoint
@@ -58,6 +59,7 @@ abstract class AbstractEnergyItem(services: MegaServices) : AbstractItem(service
         GameLogger.debug(TAG, "init()")
         super.init()
         addComponent(defineSpritesCompoent())
+        addComponent(defineVisualUpdatesComponent())
         cullTimer.addRunnable(TimeMarkedRunnable(TIME_TO_BLINK) { warning = true })
     }
 
@@ -110,21 +112,22 @@ abstract class AbstractEnergyItem(services: MegaServices) : AbstractItem(service
         return component
     }
 
+    private fun defineVisualUpdatesComponent() = VisualUpdatesComponent({
+        val darknesses = MegaGameEntities.getOfTag(Darkness.TAG)
+        if (!darknesses.isEmpty) {
+            lightSourceKeys.clear()
+            darknesses.forEach { darkness -> lightSourceKeys.add((darkness as Darkness).key) }
+            services.lights.add(
+                keys = lightSourceKeys,
+                center = body.getCenter(),
+                radius = LIGHT_SOURCE_RADIUS * ConstVals.PPM,
+                radiance = LIGHT_SOURCE_RADIANCE
+            )
+        }
+    })
+
     override fun defineUpdatablesComponent(component: UpdatablesComponent) {
         super.defineUpdatablesComponent(component)
-        component.addVisual {
-            val darknesses = MegaGameEntities.getOfTag(Darkness.TAG)
-            if (!darknesses.isEmpty) {
-                lightSourceKeys.clear()
-                darknesses.forEach { darkness -> lightSourceKeys.add((darkness as Darkness).key) }
-                services.lights.add(
-                    keys = lightSourceKeys,
-                    center = body.getCenter(),
-                    radius = LIGHT_SOURCE_RADIUS * ConstVals.PPM,
-                    radiance = LIGHT_SOURCE_RADIANCE
-                )
-            }
-        }
         component.add { delta ->
             if (timeCull) {
                 if (warning) {

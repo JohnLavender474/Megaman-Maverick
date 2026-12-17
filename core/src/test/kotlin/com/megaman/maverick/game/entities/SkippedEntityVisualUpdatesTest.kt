@@ -19,6 +19,7 @@ import com.megaman.maverick.game.entities.hazards.LavaRiver
 import com.megaman.maverick.game.entities.state.BossPhase
 import com.megaman.maverick.game.lights.LightSourceBatch
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
+import com.megaman.maverick.game.updatables.VisualUpdatesSystem
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 
@@ -31,23 +32,31 @@ private fun LightSourceBatch.count(): Int {
     return count
 }
 
-/** Runs [seconds] of held updates of [entities] and counts the lights that they send. */
-private fun heldLights(lights: LightSourceBatch, seconds: Float, vararg entities: IGameEntity): Int {
-    val system = UpdatablesSystem()
-    entities.forEach { system.add(it) }
-    system.isEntityHeld = { true }
+/**
+ * Runs [seconds] of the boss fill on [entities]: UpdatablesSystem skips them, VisualUpdatesSystem has no rule. Counts
+ * the lights that they send.
+ */
+private fun skippedLights(lights: LightSourceBatch, seconds: Float, vararg entities: IGameEntity): Int {
+    val updatables = UpdatablesSystem()
+    val visualUpdates = VisualUpdatesSystem()
+    entities.forEach {
+        updatables.add(it)
+        visualUpdates.add(it)
+    }
+    updatables.isEntitySkipped = { true }
     var count = 0
     repeat((seconds / DT).toInt()) {
         lights.clear()
-        system.update(DT)
+        updatables.update(DT)
+        visualUpdates.update(DT)
         count += lights.count()
     }
     return count
 }
 
-class HeldVisualUpdatablesTest : DescribeSpec({
+class SkippedEntityVisualUpdatesTest : DescribeSpec({
 
-    describe("visual updatables of held entities") {
+    describe("visual updates of entities that UpdatablesSystem skips") {
 
         it("ElecDevil's lit body and body pieces keep sending their lights in the boss fill") {
             val elecDevil = ElecDevilRig()
@@ -64,8 +73,8 @@ class HeldVisualUpdatablesTest : DescribeSpec({
                     )
                 }
 
-                (heldLights(elecDevil.rig.services.lights, 1f, body) > 0) shouldBe true
-                (heldLights(elecDevil.rig.services.lights, 1f, pieces) > 0) shouldBe true
+                (skippedLights(elecDevil.rig.services.lights, 1f, body) > 0) shouldBe true
+                (skippedLights(elecDevil.rig.services.lights, 1f, pieces) > 0) shouldBe true
             } finally {
                 elecDevil.dispose()
             }
@@ -85,10 +94,10 @@ class HeldVisualUpdatablesTest : DescribeSpec({
                 ) shouldBe true
                 rig.processSpawns()
 
-                (heldLights(rig.services.lights, 4f, bulb) > 0) shouldBe true
+                (skippedLights(rig.services.lights, 4f, bulb) > 0) shouldBe true
 
                 bulb.frozen = true
-                heldLights(rig.services.lights, 7f, bulb) shouldBe 0
+                skippedLights(rig.services.lights, 7f, bulb) shouldBe 0
             } finally {
                 rig.dispose()
             }
@@ -108,7 +117,7 @@ class HeldVisualUpdatablesTest : DescribeSpec({
                 ) shouldBe true
                 rig.processSpawns()
 
-                heldLights(rig.services.lights, 2f, river)
+                skippedLights(rig.services.lights, 2f, river)
 
                 rig.queued.any { it.first is FloatingEmber } shouldBe true
             } finally {

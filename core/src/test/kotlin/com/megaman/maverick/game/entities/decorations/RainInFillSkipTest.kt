@@ -32,7 +32,7 @@ import com.megaman.maverick.game.entities.state.BossComponent
 import com.megaman.maverick.game.entities.state.BossPhase
 import com.megaman.maverick.game.fights.Fight
 import com.megaman.maverick.game.fights.FightPlans
-import com.megaman.maverick.game.fights.HoldWorld
+import com.megaman.maverick.game.fights.SkipWorld
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.screens.levels.stats.BossHealthHandler
@@ -49,7 +49,7 @@ import io.mockk.mockk
 private const val PPM = ConstVals.PPM.toFloat()
 private const val DT = 1f / 60f
 
-class RainInFillHoldTest : DescribeSpec({
+class RainInFillSkipTest : DescribeSpec({
 
     lateinit var engine: GameEngine
     lateinit var services: MegaServices
@@ -92,7 +92,7 @@ class RainInFillHoldTest : DescribeSpec({
         left.forEach { MegaGameEntities.remove(it) }
     }
 
-    fun holdTheWorld() {
+    fun skipTheWorld() {
         val boss = mockk<AbstractBoss>(relaxed = true)
         every { boss.bossComponent } returns BossComponent().apply { phase = BossPhase.INTRO }
         val fight = Fight(
@@ -101,12 +101,12 @@ class RainInFillHoldTest : DescribeSpec({
             services = services,
             bar = mockk<BossHealthHandler>(relaxed = true)
         ) { null }
-        HoldWorld.begin(fight)
+        SkipWorld.begin(fight)
     }
 
-    describe("a rain drop during the boss fill hold") {
+    describe("a rain drop during the boss fill skip") {
 
-        it("falls and splashes on a held floor block") {
+        it("falls and splashes on a skipped floor block") {
             Block(services).spawn(props(ConstKeys.BOUNDS pairTo GameRectangle(0f, 0f, 10f * PPM, PPM))) shouldBe true
             val drop = MegaEntityFactory.fetch(RainDrop::class)!!
             drop.spawn(
@@ -119,7 +119,7 @@ class RainInFillHoldTest : DescribeSpec({
                 )
             )
             engine.update(0f)
-            holdTheWorld()
+            skipTheWorld()
             val startY = drop.getComponent(BodyComponent::class)!!.body.getY()
 
             engine.update(DT)
