@@ -42,6 +42,8 @@ interface IProjectileEntity : IMegaGameEntity, IBodyEntity, IAudioEntity, ICulla
      * For a shot in straight flight, the vector that it reads its velocity from, so that a change to it turns the shot.
      * Null for a projectile that nothing turns, such as a lobbed one.
      */
+    // TODO: only some shots override this, and in play only bullets and charged shots are seen to turn on a `LilyPad`;
+    //  review each projectile (moon scythes, needles, axes and others) for how a bouncer or the lily bloom should treat it
     val straightCourse: Vector2?
         get() = null
 

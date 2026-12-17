@@ -62,6 +62,9 @@ import kotlin.math.sign
  * The spawn bounds sit on the mud surface; the body, which bounces the player, is [PAD_RISE] above them. Shots hit only
  * the bloom drawn in the current animation frame ([bloomSpans]).
  */
+// TODO: in play only the buster's bullets and charged shots bounce; decide how other projectiles (moon scythes,
+//  needles, axes, lobbed and homing shots, enemy shots) meet the bloom: turn, pass through or break, and whether each
+//  needs its own `IProjectileEntity.straightCourse` or another hook
 class LilyPad(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, IAnimatedEntity {
 
     companion object {
