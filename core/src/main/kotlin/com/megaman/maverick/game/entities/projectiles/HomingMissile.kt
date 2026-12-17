@@ -167,7 +167,8 @@ class HomingMissile(services: MegaServices) : AbstractProjectile(services), IHea
             damager != owner &&
             damager !is Explosion &&
             damager !is HomingMissile &&
-            damager !is BigAssMaverickRobotOrb
+            damager !is BigAssMaverickRobotOrb &&
+            damager !is WilyCapsuleOrb
 
     override fun takeDamageFrom(damager: IDamagerEntity): Boolean {
         GameLogger.debug(TAG, "takeDamageFrom(): damager=$damager")

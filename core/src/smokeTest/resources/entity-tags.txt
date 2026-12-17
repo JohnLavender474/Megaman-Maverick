@@ -424,6 +424,7 @@ projectiles.TimberWalkerLog: TimberWalkerLog
 projectiles.ToxicGoopShot: ToxicGoopShot
 projectiles.TubeBeam: TubeBeam
 projectiles.UFOBomb: UFOBomb
+projectiles.WilyCapsuleOrb: WilyCapsuleOrb
 projectiles.WilyPlaneBomb: WilyPlaneBomb
 projectiles.WilyPlasmaPellet: WilyPlasmaPellet
 protoman.Protoman: Protoman
