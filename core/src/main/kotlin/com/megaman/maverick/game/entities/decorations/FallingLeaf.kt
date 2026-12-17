@@ -58,8 +58,13 @@ class FallingLeaf(services: MegaServices) : MegaGameEntity(services), ICullableE
         private const val TRANS_DUR = 0.5f
         private const val FADE_OUT_TIME = 1f
         private const val MIN_Y_OFFSET = 20f
+        private const val PREWARM_STEP = 1f / 60f
+
+        internal const val LIFETIME = MAX_TTL + FADE_OUT_TIME
 
         private var region: TextureRegion? = null
+
+        internal fun maxAllowedSpawned(services: MegaServices) = services.settings.performance.fps.floorDiv(3)
     }
 
     private val spawnPosition = Vector2()
@@ -140,6 +145,11 @@ class FallingLeaf(services: MegaServices) : MegaGameEntity(services), ICullableE
         fadeTimer.reset()
         fading = false
 
+        maxTtlTimer.reset()
+
+        val age = spawnProps.getOrDefault(ConstKeys.AGE, 0f, Float::class)
+        if (age > 0f && !advanceByAge(age)) return
+
         val setOfAllLeaves = MegaGameEntities.getOfTag(TAG)
         GameLogger.debug(
             TAG,
@@ -148,7 +158,7 @@ class FallingLeaf(services: MegaServices) : MegaGameEntity(services), ICullableE
                 "targetPlayer.body.center=${targetPlayer.body.getCenter()}"
         )
 
-        if (setOfAllLeaves.size > maxAllowedSpawned()) {
+        if (setOfAllLeaves.size > maxAllowedSpawned(services)) {
             val iter = setOfAllLeaves.iterator()
             while (iter.hasNext) {
                 val leaf = iter.next()
@@ -158,11 +168,22 @@ class FallingLeaf(services: MegaServices) : MegaGameEntity(services), ICullableE
                 }
             }
         }
-
-        maxTtlTimer.reset()
     }
 
-    private fun maxAllowedSpawned() = services.settings.performance.fps.floorDiv(3)
+    /** Runs the update in fixed steps for [age] seconds; false when the leaf died or left the current room. */
+    private fun advanceByAge(age: Float): Boolean {
+        var left = age
+        while (left > 0f) {
+            val step = minOf(PREWARM_STEP, left)
+            if (!advance(step)) return false
+            left -= step
+        }
+        if (services.levelState.isOutsideCurrentRoom(currentPosition.x, currentPosition.y)) {
+            destroy()
+            return false
+        }
+        return true
+    }
 
     override fun onDestroy() {
         GameLogger.debug(TAG, "onDestroy()")
@@ -185,7 +206,10 @@ class FallingLeaf(services: MegaServices) : MegaGameEntity(services), ICullableE
         )
     )
 
-    private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
+    private fun defineUpdatablesComponent() = UpdatablesComponent({ delta -> advance(delta) })
+
+    /** Moves the leaf by [delta]; false when the leaf destroyed itself. */
+    private fun advance(delta: Float): Boolean {
         if (!isFadingOut()) {
             maxTtlTimer.update(delta)
             if (maxTtlTimer.isJustFinished()) fadeOutToDestroy()
@@ -222,11 +246,18 @@ class FallingLeaf(services: MegaServices) : MegaGameEntity(services), ICullableE
 
         if (fading) {
             fadeTimer.update(delta)
-            if (fadeTimer.isFinished()) destroy()
+            if (fadeTimer.isFinished()) {
+                destroy()
+                return false
+            }
         }
 
-        if (currentPosition.y < minY) destroy()
-    })
+        if (currentPosition.y < minY) {
+            destroy()
+            return false
+        }
+        return true
+    }
 
     private fun defineSpritesComponent(): SpritesComponent {
         val sprite = GameSprite(DrawingPriority(DrawingSection.BACKGROUND, 1))

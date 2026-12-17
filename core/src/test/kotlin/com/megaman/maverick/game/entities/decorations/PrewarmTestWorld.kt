@@ -12,6 +12,7 @@ import com.maverick.game.engine.camera.CameraView
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.interfaces.IDirectional
 import com.maverick.game.engine.drawables.sprites.GameSprite
+import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.players.PlayerSlot
@@ -140,8 +141,9 @@ internal fun MegaGameEntity.spriteCenterInTiles(): Vector2 {
     )
 }
 
+/** The entities of [tag] that are live and have no destroy queued. */
 internal fun liveOfTag(tag: String): Array<MegaGameEntity> {
     val out = Array<MegaGameEntity>()
-    MegaGameEntities.getOfTag(tag).forEach { if (it.existenceState.liveNow) out.add(it) }
+    MegaGameEntities.getOfTag(tag).forEach { if (it.existenceState == EntityExistenceState.LIVE) out.add(it) }
     return out
 }
