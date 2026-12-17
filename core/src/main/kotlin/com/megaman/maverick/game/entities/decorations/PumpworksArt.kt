@@ -26,8 +26,6 @@ enum class PumpworksArt(
     CUP_0(mapName = "cup0", frames = 11, priority = -23),
     CUP_1(mapName = "cup1", frames = 11, priority = -23, delay = 1),
     CUP_2(mapName = "cup2", frames = 11, priority = -23, delay = 2),
-    MIRROR(mapName = "mirror", frames = 22),
-    BEAM(mapName = "beam", frames = 2, priority = -25),
     WATER(mapName = "water", frames = 4),
     SHADOW_WATER(mapName = "water_shadow", frames = 4, regionName = "water");
 
@@ -44,12 +42,6 @@ enum class PumpworksArt(
             SPRAY_0, SPRAY_1, SPRAY_2, SPRAY_3 -> if (phase < RUN_FRAMES) phase else null
             LAMP -> if (phase < RUN_FRAMES) 1 else 0
             DAISY_0, DAISY_1, DAISY_2, CUP_0, CUP_1, CUP_2 -> flowerPose(phase)
-            MIRROR -> if (phase in MIRROR_PHASES) phase - MIRROR_PHASES.first + 1 else 0
-            BEAM -> when (phase) {
-                BEAM_START -> 0
-                in BEAM_HELD -> 1
-                else -> null
-            }
             WATER, SHADOW_WATER -> null
         }
     }
@@ -74,9 +66,6 @@ enum class PumpworksArt(
         private const val FLOWER_DROOP_START = 29
         private const val FLOWER_OPEN = 9
         private val FLOWER_DROOP = intArrayOf(8, 9, 8, 4, 4, 3, 3, 2, 2, 1, 1, 0)
-        private val MIRROR_PHASES = 8..28
-        private const val BEAM_START = 12
-        private val BEAM_HELD = 13..24
 
         fun motionAt(loopFrame: Int): Int {
             val burstFrame = loopFrame % BURST_FRAMES

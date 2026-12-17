@@ -31,7 +31,7 @@ import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 import kotlin.math.roundToInt
 
 /**
- * One animated piece of the pumpworks (a wheel, a spray, a flower, a mirror, the water in a pipe window), with no body.
+ * One animated piece of the pumpworks (a wheel, a spray, a flower or water in a pipe window), with no body.
  * Its map object is the rect that the art fills; `region` names its [PumpworksArt], `bank` (0 or 1) the burst that
  * waters it, and `flip` mirrors it.
  *

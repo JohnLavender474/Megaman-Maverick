@@ -54,8 +54,6 @@ private val FRAME_COUNTS = mapOf(
     "cup0" to 11,
     "cup1" to 11,
     "cup2" to 11,
-    "mirror" to 22,
-    "beam" to 2,
     "water" to 4
 )
 
@@ -211,23 +209,6 @@ class PumpworksDecorTest : DescribeSpec({
             stepTo(1)
 
             flower.defaultSprite.isFlipX.shouldBeTrue()
-        }
-    }
-
-    describe("the mirror and its beam") {
-
-        it("tilts and throws light onto the beds a second into the burst of its bank") {
-            val mirror = spawn("mirror", bank = 0)
-            val beam = spawn("beam", bank = 0)
-
-            val shown = listOf(0, 7, 8, 12, 13, 24, 25, 28, 29, 48).map { at ->
-                stepTo(at)
-                mirror.frame() to beam.shownFrame()
-            }
-
-            shown shouldBe listOf(
-                0 to null, 0 to null, 1 to null, 5 to 0, 6 to 1, 17 to 1, 18 to null, 21 to null, 0 to null, 0 to null
-            )
         }
     }
 
