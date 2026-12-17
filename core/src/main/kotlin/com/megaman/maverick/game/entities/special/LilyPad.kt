@@ -55,7 +55,10 @@ import com.megaman.maverick.game.world.body.getBody
 import com.megaman.maverick.game.world.body.getEntity
 import com.megaman.maverick.game.world.body.setReceiver
 
-/** A pad on a `Mud` that bounces a player who lands on it from above, as a `SpringBouncer` pointing up. Not a block. */
+/**
+ * A flower on a springy stem, rooted in a `Mud`, that bounces a player who lands on it from above, as a `SpringBouncer`
+ * pointing up. Not a block. The spawn bounds sit on the mud surface; the body is the bloom, [PAD_RISE] above them.
+ */
 class LilyPad(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, IAnimatedEntity,
     IAudioEntity {
 
@@ -66,14 +69,19 @@ class LilyPad(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
         private const val BOUNCE_FRAME_DUR = 0.05f
         private const val STILL_FRAME_DUR = 0.5f
 
+        private const val PAD_RISE = 18f
+
+        private const val RIPPLE_FRAME_DUR = 0.25f
         private const val SPRITE_WIDTH = 2f
-        private const val SPRITE_HEIGHT = 1f
-        private const val SPRITE_BELOW_BOTTOM = 4f
+        private const val PLANT_HEIGHT = 2f
+        private const val RIPPLE_HEIGHT = 0.5f
+        private const val SPRITE_BELOW_SURFACE = 12f
 
         private val regions = ObjectMap<String, TextureRegion>()
     }
 
     private val bounceTimer = Timer(BOUNCE_DUR)
+    private var surfaceY = 0f
     private val bounceFilter: (IFixture) -> Boolean = { other ->
         other.getType() == FixtureType.FEET && other.getEntity().asPlayer != null &&
             other.getBody().physics.velocity.y <= 0f
@@ -85,6 +93,7 @@ class LilyPad(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
             val atlas = services.assets.getTextureAtlas(TextureAsset.SPECIALS_1.source)
             regions.put("still", atlas.findRegion("$TAG/still"))
             regions.put("bounce", atlas.findRegion("$TAG/bounce"))
+            regions.put("ripple", atlas.findRegion("$TAG/ripple"))
         }
         super.init()
         addComponent(AudioComponent())
@@ -97,7 +106,10 @@ class LilyPad(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
     override fun onSpawn(spawnProps: Properties) {
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
         super.onSpawn(spawnProps)
-        body.set(spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!)
+        val bounds = spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!
+        surfaceY = bounds.getY()
+        body.set(bounds)
+        body.setY(surfaceY + PAD_RISE)
         bounceTimer.setToEnd()
     }
 
@@ -105,7 +117,7 @@ class LilyPad(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
         bounceTimer.reset()
         requestToPlaySound(SoundAsset.DINK_SOUND, false)
 
-        val position = GameObjectPools.fetch(Vector2::class).set(body.getCenter().x, body.getY())
+        val position = GameObjectPools.fetch(Vector2::class).set(body.getCenter().x, surfaceY)
         MegaEntityFactory.fetch(Splash::class)!!.spawn(
             props(
                 ConstKeys.POSITION pairTo position,
@@ -141,22 +153,34 @@ class LilyPad(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
     }
 
     private fun defineSpritesComponent(): SpritesComponent {
-        val sprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, Mud.SURFACE_DECOR_PRIORITY))
-        sprite.setSize(SPRITE_WIDTH * ConstVals.PPM, SPRITE_HEIGHT * ConstVals.PPM)
-        val component = SpritesComponent(sprite)
-        component.putPreProcess { _, _ ->
-            sprite.setPosition(body.getCenter().x - sprite.width / 2f, body.getY() - SPRITE_BELOW_BOTTOM)
-        }
+        val component = SpritesComponent()
+        component.sprites.put("plant", defineSprite(0, PLANT_HEIGHT))
+        component.sprites.put("ripple", defineSprite(Mud.SURFACE_DECOR_PRIORITY, RIPPLE_HEIGHT))
+        component.putPreProcess("plant") { sprite, _ -> place(sprite) }
+        component.putPreProcess("ripple") { sprite, _ -> place(sprite) }
         return component
     }
+
+    private fun defineSprite(priority: Int, height: Float): GameSprite {
+        val sprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, priority))
+        sprite.setSize(SPRITE_WIDTH * ConstVals.PPM, height * ConstVals.PPM)
+        return sprite
+    }
+
+    private fun place(sprite: GameSprite) =
+        sprite.setPosition(body.getCenter().x - sprite.width / 2f, surfaceY - SPRITE_BELOW_SURFACE)
 
     private fun defineAnimationsComponent(): AnimationsComponent {
         val animations = objectMapOf<String, IAnimation>(
             "still" pairTo Animation(regions["still"], 1, 2, STILL_FRAME_DUR, true),
             "bounce" pairTo Animation(regions["bounce"], 1, 5, BOUNCE_FRAME_DUR, false)
         )
-        val animator = Animator({ if (bounceTimer.isFinished()) "still" else "bounce" }, animations)
-        return AnimationsComponent(this, animator)
+        val component = AnimationsComponent()
+        val plantAnimator = Animator({ if (bounceTimer.isFinished()) "still" else "bounce" }, animations)
+        component.putAnimator("plant", sprites["plant"], plantAnimator)
+        val rippleAnimator = Animator(Animation(regions["ripple"], 1, 2, RIPPLE_FRAME_DUR, true))
+        component.putAnimator("ripple", sprites["ripple"], rippleAnimator)
+        return component
     }
 
     override fun getType() = EntityType.SPECIAL
