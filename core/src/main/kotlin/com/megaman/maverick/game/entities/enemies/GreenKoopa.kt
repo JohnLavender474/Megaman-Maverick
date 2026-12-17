@@ -245,6 +245,7 @@ class GreenKoopa(services: MegaServices) : AbstractEnemy(services), IFaceable {
                 else -> GROUND_GRAVITY
             }
             body.physics.gravity.y = gravity * ConstVals.PPM
+            if (!knockedToDeath) body.holdSpeedIntoGround()
         }
 
         addComponent(drawableShapesComponent.build())
