@@ -44,6 +44,26 @@ stateDiagram-v2
 `EntityExistenceState` holds the state; its `liveNow` and `liveAfterUpdate` say whether the entity is in the engine now
 and after the next update. `GameSystem.onEntityJoined` and `onEntityLeft` fire when the entity really joins or leaves.
 
+## Entity hold
+
+A `GameSystem` can hold some entities while it stays on: set `isEntityHeld` to a rule, and `null` to end the hold. The
+host game decides which entities a rule holds; the engine only applies it. `on = false` still stops the whole system.
+
+```mermaid
+flowchart LR
+    Rule["isEntityHeld"] --> Plain["most systems:<br/>process() skips held entities"]
+    Rule --> Updatables["UpdatablesSystem:<br/>held entities run only visualUpdatables"]
+    Rule --> World["WorldSystem:<br/>held bodies do not step,<br/>but stay colliders"]
+```
+
+- `UpdatablesComponent.visualUpdatables` run after the other updatables of the entity, also while it is held. A visual
+  updatable changes only values that the draw reads, or that logic reads only at its own step. It plays no sound and
+  changes no fixture.
+- `WorldSystem` keeps a held body in the world container, so a free body collides with it and gets its contacts. A
+  contact of two held fixtures gets no listener call during the hold, and continues after it.
+
+The first user is the boss health-bar fill (item 203, #543).
+
 ## Tests
 
 - `./gradlew engine:test` runs the Kotest specs in `src/test/` and the `allocationTest` suite.
