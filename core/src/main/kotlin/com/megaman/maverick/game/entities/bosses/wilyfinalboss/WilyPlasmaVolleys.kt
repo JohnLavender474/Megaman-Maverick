@@ -28,9 +28,11 @@ class WilyPlasmaVolleys(private val speed: Float) {
         volleyIndex = 0
     }
 
+    fun nextIsRest(def: WilyPlasmaVolleyDef) = def.patterns[volleyIndex % def.patterns.size] == WilyPlasmaVolleyPattern.Rest
+
     /** Takes the next slot of the cycle if it is a rest, and tells whether it did. */
     fun takeRest(def: WilyPlasmaVolleyDef): Boolean {
-        if (def.patterns[volleyIndex % def.patterns.size] != WilyPlasmaVolleyPattern.Rest) return false
+        if (!nextIsRest(def)) return false
         advance(def)
         return true
     }

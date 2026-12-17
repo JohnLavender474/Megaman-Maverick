@@ -15,7 +15,6 @@ import com.megaman.maverick.game.utils.GameObjectPools
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.core.spec.style.scopes.DescribeSpecContainerScope
-import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.floats.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.floats.shouldBeLessThanOrEqual
@@ -24,6 +23,7 @@ import io.kotest.matchers.ints.shouldBeInRange
 import io.kotest.matchers.shouldBe
 import io.mockk.mockk
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 private const val NES_PX = ConstVals.GAME_PX_PER_NES_PX
 private const val BOB_MAX = WilyShipMotion.BOB_AMPLITUDE_NES_PX * NES_PX
@@ -43,9 +43,10 @@ private const val DROP_BOMB = "DROP_BOMB"
 private const val FIRE_LAZORS = "FIRE_LAZORS"
 private const val SHOOT_MISSILES = "SHOOT_MISSILES"
 private const val PELLET_BARRAGE = "PELLET_BARRAGE"
+private const val VOLLEY_MOUTH = "phase_1/volley_mouth"
 
-/** One tick of the ship animation, read after the tick. */
-private class ShipAnimSample(val tick: Int, val key: String?, val time: Float)
+/** One tick of the ship animation, read after the tick; [glowFrame] is the mouth glow frame, -1 while hidden. */
+private class ShipAnimSample(val tick: Int, val key: String?, val time: Float, val glowFrame: Int)
 
 /** What one long run of phase 1 left: copies of the rig's logs, read after the rig is gone. */
 private class Phase1Run(
@@ -69,13 +70,15 @@ private class Phase1Run(
         .map { changes[it] to changes.getOrNull(it + 1) }
 }
 
-private fun animTime(rig: WilyFinalBossRig): ShipAnimSample {
+/** With [readsGlow], also runs the sprite pre-process to read the mouth glow frame. */
+private fun animTime(rig: WilyFinalBossRig, readsGlow: Boolean = false): ShipAnimSample {
     val animator = rig.boss.getComponent(AnimationsComponent::class)!!.getAnimator(WilyFinalBoss.TAG) as Animator
     // Before its first animated tick (a swoop waits out its delays) the animator has no key.
     return ShipAnimSample(
         tick = rig.tickIndex - 1,
         key = animator.currentKey,
-        time = animator.currentAnimation?.getCurrentTime() ?: 0f
+        time = animator.currentAnimation?.getCurrentTime() ?: 0f,
+        glowFrame = if (readsGlow) rig.mouthGlowFrame() else -1
     )
 }
 
@@ -105,7 +108,7 @@ private fun runPhase1(hardMode: Boolean, secondBar: Boolean, seconds: Float): Ph
             when (rig.phase1State) {
                 SHOOT_MISSILES -> missileAnim.add(animTime(rig))
                 SWOOP -> swoopAnim.add(animTime(rig))
-                PELLET_BARRAGE -> barrageAnim.add(animTime(rig))
+                PELLET_BARRAGE -> barrageAnim.add(animTime(rig, readsGlow = true))
                 HOVER -> freezableInHover = freezableInHover && rig.bossCanBeFrozen()
                 ROAR -> freezableInRoar = freezableInRoar && rig.bossCanBeFrozen()
             }
@@ -315,27 +318,37 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
                 }
             }
 
-            it("has the mouth open as each barrage volley leaves it") {
+            it("glows in the mouth and opens the jaw ${WilyVolleyWarmUp.LEAD} s before each barrage volley, with " +
+                "the shot frame and the open jaw as it fires") {
                 val barrages = run.windows(PELLET_BARRAGE).filter { it.second != null }
                 withClue("the run has barrages") { barrages.size shouldBeGreaterThan 0 }
+                val leadTicks = (WilyVolleyWarmUp.LEAD / STEP).roundToInt()
                 barrages.forEach { (start, end) ->
                     val volleyTicks = run.pellets.map { it.tick }.distinct()
                         .filter { it > start.tick && it <= end!!.tick }
                     volleyTicks.forEachIndexed { i, tick ->
                         withClue("volley ${i + 1} of the barrage at tick ${start.tick}") {
                             val sample = run.barrageAnim.single { it.tick == tick }
-                            sample.key shouldBe "phase_1/open_mouth"
-                            // the open frame of the animation, held from 0.1 s to 0.35 s
-                            sample.time shouldBeGreaterThanOrEqual 0.1f
-                            sample.time shouldBeLessThan 0.35f
+                            sample.glowFrame shouldBe WilyVolleyWarmUp.SHOT_FRAME
+                            sample.key shouldBe VOLLEY_MOUTH
+                            // the open frame of the jaw, held from 0.1 s to 0.5 s
+                            sample.time shouldBe (WilyVolleyWarmUp.LEAD plusOrMinus 2 * STEP)
+                            fun at(t: Int) = run.barrageAnim.single { it.tick == t }
+                            var warmUpStart = tick
+                            while (at(warmUpStart - 1).glowFrame in 0..at(warmUpStart).glowFrame) warmUpStart--
+                            (tick - warmUpStart) shouldBeInRange (leadTicks - 1)..(leadTicks + 1)
+                            at(warmUpStart).glowFrame shouldBe 0
+                            at(warmUpStart).key shouldBe VOLLEY_MOUTH
+                            at(warmUpStart - 1).glowFrame shouldBe -1
                         }
                     }
                 }
             }
 
-            it("waits ${if (hardMode) 0.5f else 0.65f} s between barrage volleys") {
+            it("waits ${if (hardMode) 0.6f else 0.65f} s between barrage volleys, at least the jaw of a volley") {
                 val def = if (hardMode) Phase1ConstVals.BARRAGE_VOLLEY_DEF_HARD else Phase1ConstVals.BARRAGE_VOLLEY_DEF
-                def.delay shouldBe (if (hardMode) 0.5f else 0.65f)
+                def.delay shouldBe (if (hardMode) 0.6f else 0.65f)
+                def.delay shouldBeGreaterThanOrEqual WilyVolleyWarmUp.JAW_DUR
             }
 
             it("chains the mega attack from a fly-out: 3 swoops, then 2 bomb runs from alternating sides") {

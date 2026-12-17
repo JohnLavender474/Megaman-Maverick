@@ -398,6 +398,20 @@ internal class WilyFinalBossRig(
         return sprite.y + sprite.height / 2f - (boss.body.getCenter(Vector2()).y + 0.5f * T)
     }
 
+    /** Runs the boss's sprite pre-process and returns the frame of the mouth glow, or -1 while it is hidden. */
+    fun mouthGlowFrame(): Int {
+        val sprites = boss.getComponent(SpritesComponent::class)!!
+        sprites.preProcess(0f)
+        val sprite = sprites.sprites[WilyFinalBoss.MOUTH_GLOW]
+        return if (sprite.hidden) -1 else sprite.regionX / WilyVolleyWarmUp.GLOW_FRAME_WIDTH
+    }
+
+    /** The center of the mouth glow sprite as the last [mouthGlowFrame] placed it. */
+    fun mouthGlowCenter(): Vector2 {
+        val sprite = boss.getComponent(SpritesComponent::class)!!.sprites[WilyFinalBoss.MOUTH_GLOW]
+        return Vector2(sprite.x + sprite.width / 2f, sprite.y + sprite.height / 2f)
+    }
+
     fun drWilySpawns() = spawnLog.count { it is DrWily }
 
     fun eventsOf(type: EventType) = events.count { it.key == type }

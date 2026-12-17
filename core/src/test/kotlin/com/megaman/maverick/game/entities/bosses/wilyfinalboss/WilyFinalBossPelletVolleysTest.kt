@@ -9,7 +9,9 @@ import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.ints.shouldBeGreaterThan
+import io.kotest.matchers.ints.shouldBeInRange
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import kotlin.math.abs
 
 private const val PELLET_SPEED_PX = Phase1ConstVals.PELLET_SPEED * ConstVals.PPM
@@ -17,6 +19,11 @@ private const val FIRE_MARK = 0.15f
 private const val TIME_TOLERANCE = 3.5f * STEP
 private const val SPREAD_1 = "spread 1"
 private const val SPREAD_2 = "spread 2"
+private const val VOLLEY_MOUTH = "phase_1/volley_mouth"
+private const val LEAD_TICKS = 24
+
+/** One tick of the lazor attack, read after the tick: the glow frame (-1 hidden), its center and the ship key. */
+private class GlowRead(val tick: Int, val frame: Int, val center: Vector2, val key: String?)
 
 private class FiredVolley(val tick: Int, val mouth: Vector2, val trajectories: List<Vector2>)
 
@@ -51,7 +58,7 @@ class WilyFinalBossPelletVolleysTest : DescribeSpec({
 
     afterEach { rig.dispose() }
 
-    fun mouthOpen() = rig.animKey!!.contains("open_mouth")
+    fun mouthOpen() = rig.animKey!!.contains(VOLLEY_MOUTH)
 
     fun secondsBetween(fromTick: Int, toTick: Int) = (toTick - fromTick) * STEP
 
@@ -102,6 +109,51 @@ class WilyFinalBossPelletVolleysTest : DescribeSpec({
                 rig.firedVolleys().map { it.tick - onTick } shouldBe case.volleyTicks
             }
 
+            it("glows in the mouth and opens the jaw ${WilyVolleyWarmUp.LEAD} s before each volley, with the shot " +
+                "frame as it fires, and glows nowhere else") {
+                startFirstLazorAttack(case.mode)
+                val reads = mutableMapOf<Int, GlowRead>()
+                while (rig.lazorsOn) {
+                    rig.tick()
+                    val frame = rig.mouthGlowFrame()
+                    reads[rig.tickIndex - 1] = GlowRead(
+                        tick = rig.tickIndex - 1,
+                        frame = frame,
+                        center = rig.mouthGlowCenter(),
+                        key = rig.animKey
+                    )
+                }
+                val volleys = rig.firedVolleys()
+                volleys.size shouldBeGreaterThan 3
+                volleys.forEach { volley ->
+                    withClue("volley at tick ${volley.tick}") {
+                        val shot = reads[volley.tick]!!
+                        shot.frame shouldBe WilyVolleyWarmUp.SHOT_FRAME
+                        shot.center.near(volley.mouth) shouldBe true
+                        shot.key shouldBe VOLLEY_MOUTH
+                        var start = volley.tick
+                        while (reads[start - 1]?.let { it.frame >= 0 } == true) start--
+                        (volley.tick - start) shouldBeInRange (LEAD_TICKS - 1)..(LEAD_TICKS + 1)
+                        reads[start]!!.frame shouldBe 0
+                        reads[start]!!.key shouldBe VOLLEY_MOUTH
+                        reads[start - 1]!!.key shouldNotBe VOLLEY_MOUTH
+                    }
+                }
+                val stray = reads.values.filter { read ->
+                    read.frame >= 0 && volleys.none { read.tick in (it.tick - LEAD_TICKS - 1)..(it.tick + 6) }
+                }
+                // the attack can end in a warm-up: that glow starts after the last volley and goes with the beams
+                val cut = stray.filter { it.tick > volleys.last().tick }.sortedBy { it.tick }
+                withClue("glow away from a volley, the rest slots included") {
+                    (stray - cut.toSet()).map { it.tick } shouldBe emptyList()
+                }
+                if (cut.isNotEmpty()) withClue("the warm-up that the end of the attack cuts off") {
+                    cut.first().frame shouldBe 0
+                    (cut.last().tick - cut.first().tick) shouldBe cut.size - 1
+                    cut.last().tick shouldBeInRange (reads.keys.max() - 3)..(reads.keys.max() - 1)
+                }
+            }
+
             it("fires the patterns in the order $ORDER, over and over") {
                 startFirstLazorAttack(case.mode)
                 rig.untilLazorsOff() shouldBe true
@@ -119,8 +171,8 @@ class WilyFinalBossPelletVolleysTest : DescribeSpec({
                     rig.ticksUntil(2f) { !mouthOpen() } shouldBe true
                 }
                 var openedInRest = false
-                // the rest slot and the next delay end where the next first spread opens the mouth
-                val quiet = 2 * case.delay + Phase1ConstVals.PELLET_VOLLEY_DUR - 4 * STEP
+                // the rest slot and the next delay end where the warm-up of the next first spread opens the mouth
+                val quiet = 2 * (case.delay + Phase1ConstVals.PELLET_VOLLEY_DUR) - WilyVolleyWarmUp.JAW_DUR - 4 * STEP
                 repeat((quiet / STEP).toInt()) {
                     rig.tick()
                     openedInRest = openedInRest || mouthOpen()
@@ -147,6 +199,16 @@ class WilyFinalBossPelletVolleysTest : DescribeSpec({
                 first.pattern() shouldBe SPREAD_1
                 secondsBetween(onTick, first.tick) shouldBe (case.delay + FIRE_MARK plusOrMinus TIME_TOLERANCE)
             }
+        }
+    }
+
+    describe("the mouth glow") {
+        it("hides while the boss is frozen in a warm-up") {
+            startFirstLazorAttack(DifficultyMode.NORMAL)
+            withClue("a warm-up starts") { rig.ticksUntil(3f) { rig.mouthGlowFrame() >= 0 } shouldBe true }
+            rig.boss.frozen = true
+            rig.tick()
+            rig.mouthGlowFrame() shouldBe -1
         }
     }
 

@@ -96,6 +96,7 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipMotion
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusterCase
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusterFlame
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusters
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyVolleyWarmUp
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.IFreezableEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
@@ -145,6 +146,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private const val LAZOR_MUZZLE_SUSTAIN = "muzzle_sustain"
         private const val LAZOR_MUZZLE_FRAMES = 4
         private const val LAZOR_MUZZLE_FRAME_DUR = 0.05f
+
+        /** The warm-up glow in the mouth before a pellet volley ([WilyVolleyWarmUp]). */
+        const val MOUTH_GLOW = "mouth_glow"
+        private const val MOUTH_GLOW_REGION = "phase_1/mouth_glow"
+        private const val VOLLEY_MOUTH = "volley_mouth"
+        private val mouthGlowFrames = Array<TextureRegion>()
         private val flightFxFrames = ObjectMap<WilyShipFxStrip, Array<TextureRegion>>()
         private const val FX_BOOM = "fx_boom"
         private const val FX_SHOCK_ARC = "fx_shock_arc"
@@ -243,6 +250,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 durations = gdxFilledArrayOf(5, 0.05f).also { it[2] = 0.25f },
                 loop = false
             ),
+            "phase_1/$VOLLEY_MOUTH" pairTo AnimationDef(
+                rows = 5,
+                cols = 1,
+                durations = gdxFilledArrayOf(5, 0.05f).also { it[2] = 0.4f },
+                loop = false
+            ),
             "phase_2/hover" pairTo AnimationDef(3, 1, gdxArrayOf(0.5f, 0.1f, 0.1f), true),
             "phase_2/angry" pairTo AnimationDef(3, 1, 0.1f, true),
             "phase_2/laugh" pairTo AnimationDef(2, 1, 0.1f, true),
@@ -255,6 +268,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             "phase_3/scared" pairTo AnimationDef(2, 1, 0.1f, true),
             "phase_3/frozen" pairTo AnimationDef(),
         )
+
+        /** The volley jaw has the frames of `open_mouth`, which the roar keeps with its own timing. */
+        private val ANIM_DEF_REGIONS = objectMapOf("phase_1/$VOLLEY_MOUTH" pairTo "phase_1/open_mouth")
 
         private val PHASE_1_STATE_KEYS = WilyPhase1State.entries.map { it.name.lowercase() }.toTypedArray()
         private val ANIMATION_KEYS = WilyFinalBossPhase.entries.map { ObjectMap<String, String>() }.toTypedArray()
@@ -375,14 +391,27 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         if (regions.isEmpty) {
             val bossAtlas = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source)
             animDefs.keys().forEach {
-                regions.put(it, bossAtlas.findRegion(it))
+                val region = ANIM_DEF_REGIONS[it] ?: it
+                regions.put(it, bossAtlas.findRegion(region))
 
-                val frozenKey = "${it}_frozen"
-                if (bossAtlas.containsRegion(frozenKey)) {
+                val frozenRegion = "${region}_frozen"
+                if (bossAtlas.containsRegion(frozenRegion)) {
+                    val frozenKey = "${it}_frozen"
                     animDefs.put(frozenKey, animDefs[it].copy())
-                    regions.put(frozenKey, bossAtlas.findRegion(frozenKey))
+                    regions.put(frozenKey, bossAtlas.findRegion(frozenRegion))
                 }
             }
+
+            val mouthGlow = bossAtlas.findRegion(MOUTH_GLOW_REGION)
+            for (i in 0 until WilyVolleyWarmUp.GLOW_FRAMES) mouthGlowFrames.add(
+                TextureRegion(
+                    mouthGlow,
+                    i * WilyVolleyWarmUp.GLOW_FRAME_WIDTH,
+                    0,
+                    WilyVolleyWarmUp.GLOW_FRAME_WIDTH,
+                    WilyVolleyWarmUp.GLOW_FRAME_HEIGHT
+                )
+            )
 
             thrusterAnimDefs.keys().forEach { regions.put(it, bossAtlas.findRegion(it)) }
 
@@ -691,10 +720,16 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
                         WilyPhase1State.HOVER -> if (phase1Handler.hover(delta)) phase1StateMachine.next()
                         WilyPhase1State.ROAR -> if (phase1Handler.roar(delta)) phase1StateMachine.next()
-                        WilyPhase1State.PELLET_BARRAGE ->
-                            if (phase1Handler.updatePelletBarrage(delta)) phase1StateMachine.next()
+                        WilyPhase1State.PELLET_BARRAGE -> {
+                            val done = phase1Handler.updatePelletBarrage(delta)
+                            phase1Handler.restartVolleyJawOnNewWarmUp()
+                            if (done) phase1StateMachine.next()
+                        }
+
                         WilyPhase1State.FIRE_LAZORS -> {
-                            if (phase1Handler.updateLazors(delta)) {
+                            val done = phase1Handler.updateLazors(delta)
+                            phase1Handler.restartVolleyJawOnNewWarmUp()
+                            if (done) {
                                 GameLogger.debug(TAG, "update(): phase 1 - fire lazors: go to next state")
                                 phase1StateMachine.next()
                             }
@@ -839,6 +874,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         .also { builder -> addFlightFxSprites(builder) }
         .sprite(LAZOR_MUZZLE_LEFT, lazorMuzzleSprite())
         .preProcess { _, sprite -> placeLazorMuzzle(sprite, -1f) }
+        .sprite(MOUTH_GLOW, mouthGlowSprite())
+        .preProcess { _, sprite -> placeMouthGlow(sprite) }
         .sprite(LAZOR_MUZZLE_RIGHT, lazorMuzzleSprite())
         .preProcess { _, sprite -> placeLazorMuzzle(sprite, 1f) }
         .sprite(STEAM_RIGHT_VENT, steamSprite())
@@ -1050,6 +1087,25 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         sprite.hidden = frozen || phaseTransitionHandler.active || currentPhase != WilyFinalBossPhase.PHASE_1 ||
             stateMachines.get(currentPhase).getCurrentElement() != WilyPhase1State.FIRE_LAZORS ||
             phase1Handler.lazorCompletionStarted
+    }
+
+    private fun mouthGlowSprite() = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 5)).also {
+        it.setSize(
+            WilyVolleyWarmUp.GLOW_FRAME_WIDTH * ConstVals.GAME_PX_PER_NES_PX,
+            WilyVolleyWarmUp.GLOW_FRAME_HEIGHT * ConstVals.GAME_PX_PER_NES_PX
+        )
+    }
+
+    /** Centers the glow frame on the point where the volley's pellets spawn; the art holds the jaw's place. */
+    private fun placeMouthGlow(sprite: GameSprite) {
+        val shown = !defeated && !frozen && !phaseTransitionHandler.active &&
+            currentPhase == WilyFinalBossPhase.PHASE_1
+        val time = if (shown) phase1Handler.volleyWarmUpTime() else WilyVolleyWarmUp.NONE
+        sprite.hidden = !WilyVolleyWarmUp.glowShown(time)
+        if (sprite.hidden) return
+        sprite.setRegion(mouthGlowFrames[WilyVolleyWarmUp.glowFrame(time)])
+        val mouth = phase1Handler.volleyMouth(GameObjectPools.fetch(Vector2::class))
+        sprite.setCenter(mouth.x, mouth.y)
     }
 
     /** Charges through the start pause, ignites once as the beams turn on, then sustains. */
@@ -1386,8 +1442,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                                     WilyPhase1State.FLY_IN ->
                                         if (phase1Handler.flyInRetroBurn) "tilt" else "fly_by"
 
-                                    WilyPhase1State.FIRE_LAZORS ->
-                                        if (phase1Handler.pelletMouthOpen()) "open_mouth" else "hover"
+                                    WilyPhase1State.FIRE_LAZORS, WilyPhase1State.PELLET_BARRAGE ->
+                                        if (phase1Handler.volleyJawShown()) VOLLEY_MOUTH else "hover"
 
                                     WilyPhase1State.DROP_BOMB ->
                                         if (phase1Handler.dropBombHatchOpen) "open_hatch" else "fly_by"
@@ -1400,9 +1456,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                                         phase1Handler.currentFlyInRow == 0 -> "shoot_missiles_up"
                                         else -> "shoot_missiles"
                                     }
-
-                                    WilyPhase1State.PELLET_BARRAGE ->
-                                        if (phase1Handler.barrageMouthStarted) "open_mouth" else "hover"
 
                                     else -> PHASE_1_STATE_KEYS[(state as WilyPhase1State).ordinal]
                                 }
@@ -1588,9 +1641,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /** Times PPM is the shake event's Y; the camera shake scales it by PPM again: 0.002 is about 2 game px. */
         const val LAZOR_SHAKE_Y = 0.002f
 
+        /**
+         * A lazor volley slot: the volley fires [PELLET_SHOT_TIME] into it. Its warm-up ([WilyVolleyWarmUp.LEAD])
+         * starts in the delay before the slot, so the glow did not move the shot (owner, 2026-12-17).
+         */
         const val PELLET_VOLLEY_DUR = 0.5f
-        /** Time from the start of the mouth animation to the pellets: the mouth is open from 0.1 s to 0.35 s. */
-        const val PELLET_MOUTH_LEAD = 0.15f
+        const val PELLET_SHOT_TIME = 0.15f
         const val PELLET_SPEED = 10f
         val PELLET_SPREAD_1 = WilyPlasmaVolleyPattern.Spread(
             gdxArrayOf(
@@ -1621,14 +1677,15 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             delay = 0.5f
         )
 
-        // The pellet barrage (second bar only): from the top middle, volleys aimed at the player, then a fly-out.
+        // The pellet barrage (second bar only): from the top middle, volleys aimed at the player, then a fly-out. Each
+        // delay holds the next volley's warm-up and is at least WilyVolleyWarmUp.JAW_DUR, so that a jaw closes first.
         const val BARRAGE_CHANCE = 0.4f
         const val BARRAGE_MOVE_TIME = 0.5f
         const val BARRAGE_VOLLEYS = 3
         val BARRAGE_VOLLEY_DEF =
             WilyPlasmaVolleyDef(patterns = gdxArrayOf<WilyPlasmaVolleyPattern>(PELLET_AIMED_AT_PLAYER), delay = 0.65f)
         val BARRAGE_VOLLEY_DEF_HARD =
-            WilyPlasmaVolleyDef(patterns = gdxArrayOf<WilyPlasmaVolleyPattern>(PELLET_AIMED_AT_PLAYER), delay = 0.5f)
+            WilyPlasmaVolleyDef(patterns = gdxArrayOf<WilyPlasmaVolleyPattern>(PELLET_AIMED_AT_PLAYER), delay = 0.6f)
 
         // The mega attack (second bar only): 3 swoops in a row, then 2 quick bomb runs.
         const val MEGA_CHANCE = 0.35f
@@ -1703,8 +1760,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private val barrageMoveTimer = Timer(Phase1ConstVals.BARRAGE_MOVE_TIME)
         private val barrageVolleyTimer = Timer()
         private var barrageVolleysFired = 0
-        private var barrageMouthPrimed = false
-        var barrageMouthStarted = false
+        private var shownVolleyWarmUpTime = WilyVolleyWarmUp.NONE
             private set
 
         /** The attack that the next hover must lead to (a second-bar combo), or null for the usual rolls. */
@@ -1780,11 +1836,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         val pelletVolleyDelay = Timer()
         val pelletVolleyTimer = Timer(Phase1ConstVals.PELLET_VOLLEY_DUR)
             .setToEnd()
-            .addRunnable(TimeMarkedRunnable(Phase1ConstVals.PELLET_MOUTH_LEAD) { if (!pelletVolleyResting) firePelletVolley() })
-        private var pelletVolleyResting = false
+            .addRunnable(TimeMarkedRunnable(Phase1ConstVals.PELLET_SHOT_TIME) { if (!pelletVolleyResting) firePelletVolley() })
 
-        /** A rest slot runs the volley timer with the mouth closed, so it lasts as long as a volley. */
-        fun pelletMouthOpen() = !pelletVolleyTimer.isFinished() && !pelletVolleyResting
+        /** A rest slot runs the volley timer with no warm-up and no shot, so it lasts as long as a volley. */
+        private var pelletVolleyResting = false
 
         val warningSigns = OrderedMap<String, WarningSign>()
         var flightArrow: WilyFlightArrow? = null
@@ -2592,8 +2647,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             barrageMoveTimer.reset()
             barrageVolleyTimer.resetDuration(barrageVolleyDef().delay)
             barrageVolleysFired = 0
-            barrageMouthPrimed = false
-            barrageMouthStarted = false
             pelletVolleys.reset()
         }
 
@@ -2614,29 +2667,67 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             barrageVolleyTimer.update(delta)
 
             val volleys = Phase1ConstVals.BARRAGE_VOLLEYS
-            val mouthTime = barrageVolleyTimer.duration - Phase1ConstVals.PELLET_MOUTH_LEAD
-            if (!barrageMouthPrimed && barrageVolleysFired < volleys && barrageVolleyTimer.time >= mouthTime)
-                openBarrageMouth()
-
             if (!barrageVolleyTimer.isFinished()) return false
             if (barrageVolleysFired >= volleys) return true
 
             firePelletVolley(barrageVolleyDef())
             barrageVolleysFired++
-            barrageMouthPrimed = false
             barrageVolleyTimer.reset()
             return false
         }
 
-        /** The mouth animation does not loop, so each volley of the barrage starts it again. */
-        private fun openBarrageMouth() {
-            if (barrageMouthStarted) {
-                shipAnimator.animations["phase_1/open_mouth"]?.setCurrentTime(0f)
-                shipAnimator.animations["phase_1/open_mouth_frozen"]?.setCurrentTime(0f)
-            }
-            barrageMouthStarted = true
-            barrageMouthPrimed = true
+        /**
+         * The time since the warm-up of the current pellet volley started ([WilyVolleyWarmUp]), or
+         * [WilyVolleyWarmUp.NONE]. It is read from the clocks that time the shots, so the glow never moves a shot.
+         */
+        fun volleyWarmUpTime() = when (stateMachines.get(WilyFinalBossPhase.PHASE_1).getCurrentElement()) {
+            WilyPhase1State.FIRE_LAZORS -> lazorVolleyWarmUpTime()
+            WilyPhase1State.PELLET_BARRAGE -> barrageVolleyWarmUpTime()
+            else -> WilyVolleyWarmUp.NONE
         }
+
+        fun volleyJawShown() = WilyVolleyWarmUp.jawShown(volleyWarmUpTime())
+
+        private fun lazorVolleyWarmUpTime(): Float {
+            if (lazorCompletionStarted || !lazorStartPauseTimer.isFinished()) return WilyVolleyWarmUp.NONE
+            if (!pelletVolleyDelay.isFinished()) {
+                if (pelletVolleys.nextIsRest(pelletVolleyDef())) return WilyVolleyWarmUp.NONE
+                val timeToSlot = pelletVolleyDelay.duration - pelletVolleyDelay.time
+                return WilyVolleyWarmUp.beforeShot(timeToSlot + Phase1ConstVals.PELLET_SHOT_TIME)
+            }
+            if (pelletVolleyResting) return WilyVolleyWarmUp.NONE
+            val sinceShot = pelletVolleyTimer.time - Phase1ConstVals.PELLET_SHOT_TIME
+            return if (sinceShot < 0f) WilyVolleyWarmUp.beforeShot(-sinceShot) else WilyVolleyWarmUp.afterShot(sinceShot)
+        }
+
+        private fun barrageVolleyWarmUpTime(): Float {
+            if (!barrageMoveTimer.isFinished()) return WilyVolleyWarmUp.NONE
+            if (barrageVolleysFired < Phase1ConstVals.BARRAGE_VOLLEYS) {
+                val time = WilyVolleyWarmUp.beforeShot(barrageVolleyTimer.duration - barrageVolleyTimer.time)
+                if (time != WilyVolleyWarmUp.NONE) return time
+            }
+            if (barrageVolleysFired == 0) return WilyVolleyWarmUp.NONE
+            return WilyVolleyWarmUp.afterShot(barrageVolleyTimer.time)
+        }
+
+        /**
+         * The jaw animation does not loop, and two warm-ups of the barrage can follow each other with no tick between
+         * them (so no key change resets it): each new warm-up sets it to the warm-up time.
+         */
+        fun restartVolleyJawOnNewWarmUp() {
+            val time = volleyWarmUpTime()
+            val newWarmUp = time != WilyVolleyWarmUp.NONE &&
+                (shownVolleyWarmUpTime == WilyVolleyWarmUp.NONE || time < shownVolleyWarmUpTime)
+            if (newWarmUp) {
+                shipAnimator.animations["phase_1/$VOLLEY_MOUTH"]?.setCurrentTime(time)
+                shipAnimator.animations["phase_1/${VOLLEY_MOUTH}_frozen"]?.setCurrentTime(time)
+            }
+            shownVolleyWarmUpTime = time
+        }
+
+        /** Where the pellets of a volley spawn, under the drawn jaw. */
+        fun volleyMouth(out: Vector2): Vector2 =
+            body.getCenter(out).add(0f, -1.75f * ConstVals.PPM + shipMotion.offsetY)
 
         fun roar(delta: Float): Boolean {
             body.physics.velocity.setZero()
@@ -2944,7 +3035,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         fun firePelletVolley(def: WilyPlasmaVolleyDef = pelletVolleyDef()) {
             GameLogger.debug(TAG, "Phase1Handler: firePelletVolley()")
 
-            val mouth = body.getCenter().add(0f, -1.75f * ConstVals.PPM + shipMotion.offsetY)
+            val mouth = volleyMouth(GameObjectPools.fetch(Vector2::class))
             val trajectories = pelletVolleys.next(def, mouth, targetPlayer.body.getCenter())
             for (i in 0 until trajectories.size) {
                 val pellet = MegaEntityFactory.fetch(WilyPlasmaPellet::class)!!

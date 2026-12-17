@@ -19,8 +19,8 @@ private const val BOB_MAX = WilyShipMotion.BOB_AMPLITUDE_NES_PX * NES_PX
 private const val PX_TOLERANCE = 0.01f
 private const val HOVER_KEY = "phase_1/hover"
 private const val TILT_KEY = "phase_1/tilt"
-private const val OPEN_MOUTH_KEY = "phase_1/open_mouth"
-private val SWING_KEYS = setOf(HOVER_KEY, OPEN_MOUTH_KEY)
+private const val VOLLEY_MOUTH_KEY = "phase_1/volley_mouth"
+private val SWING_KEYS = setOf(HOVER_KEY, VOLLEY_MOUTH_KEY)
 
 private fun Float.isWholeNesPx() = abs(this / NES_PX - Math.round(this / NES_PX)) < 0.001f
 
@@ -118,7 +118,7 @@ class WilyFinalBossShipMotionTest : DescribeSpec({
             }
         }
 
-        it("never banks during the swing: the key is hover or open_mouth, and open_mouth at each volley") {
+        it("never banks during the swing: the key is hover or volley_mouth, and volley_mouth at each volley") {
             spawnAndLand()
             withClue("the first lazor attack starts") { rig.untilLazorsOn() shouldBe true }
             val keys = mutableListOf<String?>()
@@ -127,11 +127,11 @@ class WilyFinalBossShipMotionTest : DescribeSpec({
                 keys.add(read.animKey)
                 withClue("key at tick ${read.tick}") { (read.animKey in SWING_KEYS) shouldBe true }
                 val volley = rig.pelletSpawns.any { it.tick == read.tick }
-                if (volley) withClue("volley at tick ${read.tick}") { read.animKey shouldBe OPEN_MOUTH_KEY }
+                if (volley) withClue("volley at tick ${read.tick}") { read.animKey shouldBe VOLLEY_MOUTH_KEY }
             }
             withClue("the swing never draws $TILT_KEY") { keys.contains(TILT_KEY) shouldBe false }
             keys.count { it == HOVER_KEY } shouldBeGreaterThan 0
-            keys.count { it == OPEN_MOUTH_KEY } shouldBeGreaterThan 0
+            keys.count { it == VOLLEY_MOUTH_KEY } shouldBeGreaterThan 0
         }
     }
 

@@ -10,6 +10,7 @@ The history of the design is in item `077j` (its branch ticket and PR #511).
 ```mermaid
 flowchart LR
     Boss["WilyFinalBoss<br/>states, body, sprites"] --> Volleys["WilyPlasmaVolleys<br/>pellet directions of a volley"]
+    Boss --> WarmUp["WilyVolleyWarmUp<br/>mouth glow and jaw before a volley"]
     Boss --> Motion["WilyShipMotion<br/>bob and recoil: one draw offset"]
     Boss --> Thrusters["WilyShipThrusters<br/>which flame each pod shows"]
     Boss --> Fx["WilyShipFlightFx<br/>boom, arc, streaks, afterimages"]
@@ -45,6 +46,13 @@ flowchart LR
   (`flyInDecelerating`).
 - A sprite pre-process and an animator run in no fixed order. So both call the same functions of the boss (ship
   hidden, ship flip, thruster case) on the current state; neither reads another sprite.
+
+- Every pellet volley has a warm-up (`WilyVolleyWarmUp`): the mouth glow and the jaw (`phase_1/volley_mouth`, the
+  frames of `open_mouth`, which the roar keeps) start together 0.4 s before the shot, and the shot fires as glow frame
+  8 starts. The boss reads the warm-up time from the clocks that time the shots: in the lazor attack the warm-up
+  starts in the delay before a volley slot, so each volley fires on the tick it had before the glow (owner,
+  2026-12-17); in the barrage it is the end of each delay. A rest slot has no warm-up. The glow sits on the pellet
+  spawn point and hides when frozen, in a transition and when the attack ends.
 
 - `WilyShipFlightFx` holds the effects of the fast side flight. The arc and the streaks ride on the ship; the boom and
   the afterimages stay where they spawned. The pull-back before a fly-by is part of the ship draw center, so the body
@@ -168,6 +176,9 @@ stateDiagram-v2
 - Every offset and anchor is a whole NES px (2 game px); 1 art px of the ship is 1 NES px.
 - The ship frames keep the hull registered (top row 75, cols 5-251); art animates only local parts. Whole-hull motion
   comes from `WilyShipMotion`, never from the frames.
+- A change of a pellet volley's warm-up never moves the shot of a lazor volley (`WilyFinalBossPelletVolleysTest` pins
+  the ticks), and a barrage delay stays at least `WilyVolleyWarmUp.JAW_DUR`, so that the jaw closes before the next
+  warm-up.
 - Flames are decorative: no fixtures, no damage. So are the break-up's pieces, chunks, junk and effects.
 - A break-up hitbox covers only drawn art: a change of a stage or wreck frame updates `STAGE_BOXES` or `WRECK_BOXES`.
 - The capsule light is several overlapping circles, so its count stays within `HangarLights.CAPACITY`. Phase 3 adds no
