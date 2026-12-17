@@ -1,9 +1,7 @@
 package com.megaman.maverick.game.entities.blocks
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
-import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.GameLogger
-import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.common.objects.Matrix
 import com.maverick.game.engine.common.objects.Properties
@@ -22,8 +20,6 @@ import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.contracts.IProjectileEntity
 import com.megaman.maverick.game.entities.decorations.BlockPieceColor
-import com.megaman.maverick.game.entities.decorations.FallingPiece
-import com.megaman.maverick.game.entities.decorations.FallingPieceDef
 import com.megaman.maverick.game.entities.enemies.TorikoPlundge
 import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.explosions.SpreadExplosion
@@ -35,9 +31,6 @@ class CrumblingBlock(services: MegaServices) : Block(services), ISpritesEntity {
 
     companion object {
         const val TAG = "CrumblingBlock"
-        private val PIECE_IMPULSES = gdxArrayOf(
-            Vector2(-5f, 3f), Vector2(-3f, 5f), Vector2(3f, 5f), Vector2(5f, 3f)
-        )
         private var region: TextureRegion? = null
     }
 
@@ -107,13 +100,10 @@ class CrumblingBlock(services: MegaServices) : Block(services), ISpritesEntity {
         destroy()
 
         cells.forEach { _, _, bounds ->
-            for (i in 0 until PIECE_IMPULSES.size) {
-                val spawn = bounds!!.getCenter()
-
-                val impulse = PIECE_IMPULSES[i].cpy().scl(ConstVals.PPM.toFloat())
-
-                FallingPiece.spawn(FallingPieceDef.BLOCK, BlockPieceColor.GOLD.regionKey, spawn, impulse)
-            }
+            BreakableBlock.throwChips(
+                center = bounds!!.getCenter(),
+                color = BlockPieceColor.GOLD
+            )
         }
 
         services.audio.playSound(SoundAsset.THUMP_SOUND, false)

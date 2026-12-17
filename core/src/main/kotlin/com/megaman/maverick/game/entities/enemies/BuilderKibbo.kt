@@ -66,7 +66,8 @@ class BuilderKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedE
         private const val GROUND_GRAV = 1.5f
         private val STANDARD_GRAVITY = StandardGravity(
             ground = GROUND_GRAV,
-            air = GRAVITY
+            air = GRAVITY,
+            holdsSpeedIntoGround = true
         )
 
         private val animDefs = orderedMapOf(
