@@ -274,7 +274,7 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
             }
 
             it("fires a barrage of aimed volleys from a hover in the low row, then flies out") {
-                val volleys = if (hardMode) Phase1ConstVals.BARRAGE_VOLLEYS_HARD else Phase1ConstVals.BARRAGE_VOLLEYS
+                val volleys = 3
                 val def = if (hardMode) Phase1ConstVals.BARRAGE_VOLLEY_DEF_HARD else Phase1ConstVals.BARRAGE_VOLLEY_DEF
                 val gapTicks = (def.delay / STEP).toInt()
                 val barrages = run.windows(PELLET_BARRAGE).filter { it.second != null }

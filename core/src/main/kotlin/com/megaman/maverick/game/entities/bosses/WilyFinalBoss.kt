@@ -1443,8 +1443,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         // The pellet barrage (second bar only): from the top middle, volleys aimed at the player, then a fly-out.
         const val BARRAGE_CHANCE = 0.4f
         const val BARRAGE_MOVE_TIME = 0.5f
-        const val BARRAGE_VOLLEYS = 4
-        const val BARRAGE_VOLLEYS_HARD = 5
+        const val BARRAGE_VOLLEYS = 3
         val BARRAGE_VOLLEY_DEF =
             WilyPlasmaVolleyDef(patterns = gdxArrayOf<WilyPlasmaVolleyPattern>(PELLET_AIMED_AT_PLAYER), delay = 0.65f)
         val BARRAGE_VOLLEY_DEF_HARD =
@@ -2372,8 +2371,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             barrageVolleyTimer.update(delta)
 
-            val volleys =
-                if (services.gameState.hardMode) Phase1ConstVals.BARRAGE_VOLLEYS_HARD else Phase1ConstVals.BARRAGE_VOLLEYS
+            val volleys = Phase1ConstVals.BARRAGE_VOLLEYS
             val mouthTime = barrageVolleyTimer.duration - Phase1ConstVals.PELLET_MOUTH_LEAD
             if (!barrageMouthPrimed && barrageVolleysFired < volleys && barrageVolleyTimer.time >= mouthTime)
                 openBarrageMouth()
