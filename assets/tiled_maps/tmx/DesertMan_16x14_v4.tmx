@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.11" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="750" height="125" tilewidth="32" tileheight="32" infinite="0" nextlayerid="25" nextobjectid="1366">
+<map version="1.11" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="750" height="125" tilewidth="32" tileheight="32" infinite="0" nextlayerid="25" nextobjectid="1367">
  <tileset firstgid="1" source="../tsx/desert_man_tileset.tsx"/>
  <layer id="18" name="tiles3" width="750" height="125">
   <data encoding="csv">
@@ -4662,6 +4662,7 @@
   <object id="1363" name="StormLee" x="7936" y="1552" width="32" height="16"/>
   <object id="1364" name="StormLee" x="6592" y="1552" width="32" height="16"/>
   <object id="1365" name="StormExposed" x="9760" y="1120" width="64" height="256"/>
+  <object id="1366" name="StormExposed" x="11184" y="1024" width="64" height="416"/>
  </objectgroup>
  <objectgroup id="23" name="TODO">
   <object id="1054" name="Sand burrower miniboss" x="13952" y="1280" width="32" height="32"/>
