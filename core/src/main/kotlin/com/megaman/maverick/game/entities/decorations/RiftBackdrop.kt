@@ -2,6 +2,7 @@ package com.megaman.maverick.game.entities.decorations
 
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.maps.objects.PolylineMapObject
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
@@ -41,7 +42,9 @@ import kotlin.math.min
  * the rect of the backdrop; `region` names its art (and its dust: rift B has a narrow opening and gets twice the
  * clusters), and `band` refers to a rect object whose rows are the rows of the opening, where the dust flies. The tiles
  * around the rect must be opaque: the dust is not clipped to the rect. With `grains=true`, the wind also blows sand
- * grains out of the opening ([RiftSandGrains]), drawn in front of the tiles, which fade out a short way downwind.
+ * grains out of the opening ([RiftSandGrains]), drawn in front of the tiles, which fade out a short way downwind; then
+ * `mouth` refers to a polyline (in a layer with no builder, such as `storm_points`) drawn along the open crack of the
+ * art, inside the rect, where the grains start.
  *
  * Spawn it with `spawn_type=spawn_room` and list in `spawn_room` (comma list) each room where it shows: the spawner
  * spawns it when the player enters one of those rooms, and it culls itself at the end of a transition, or at a room set
@@ -54,6 +57,7 @@ class RiftBackdrop(services: MegaServices) : MegaGameEntity(services), ICullable
         const val TAG = "RiftBackdrop"
         const val BAND_KEY = "band"
         const val GRAINS_KEY = "grains"
+        const val MOUTH_KEY = "mouth"
         const val RIFT_A = "RiftHazeA"
         const val RIFT_B = "RiftHazeB"
         val BACKDROP_PRIORITY = DrawingPriority(
@@ -71,6 +75,7 @@ class RiftBackdrop(services: MegaServices) : MegaGameEntity(services), ICullable
         private const val CLUMP_CAPACITY = 4
         private const val WARM_UP_SECONDS = 2f
         private const val MAX_STEP = 1f / 30f
+        private const val MOUTH_TOLERANCE = 1f
         private val WIND = Facing.LEFT
         private val RIFTS = gdxArrayOf(RIFT_A, RIFT_B)
         private val CLUSTER = BlownDustKind(
@@ -248,7 +253,10 @@ class RiftBackdrop(services: MegaServices) : MegaGameEntity(services), ICullable
             wind = WIND
         )
         blowsGrains = spawnProps.getOrDefault(GRAINS_KEY, false, Boolean::class)
-        grains.reset(WIND)
+        if (blowsGrains) grains.reset(
+            wind = WIND,
+            mouth = mouthVertices(spawnProps)
+        )
         clusters.warmUp(
             seconds = WARM_UP_SECONDS,
             band = dustBand
@@ -257,12 +265,7 @@ class RiftBackdrop(services: MegaServices) : MegaGameEntity(services), ICullable
             seconds = WARM_UP_SECONDS,
             band = dustBand
         )
-        if (blowsGrains) repeat((RiftSandGrains.LIFE / MAX_STEP).toInt()) {
-            grains.update(
-                delta = MAX_STEP,
-                band = dustBand
-            )
-        }
+        if (blowsGrains) repeat((RiftSandGrains.LIFE / MAX_STEP).toInt()) { grains.update(MAX_STEP) }
     }
 
     override fun onDestroy() {
@@ -292,6 +295,27 @@ class RiftBackdrop(services: MegaServices) : MegaGameEntity(services), ICullable
         )
     }
 
+    private fun mouthVertices(spawnProps: Properties): FloatArray {
+        val mouth = spawnProps.get(MOUTH_KEY)
+        if (mouth !is PolylineMapObject) throw IllegalArgumentException(
+            "$TAG (id=$mapObjectId) has $GRAINS_KEY=true and $MOUTH_KEY=$mouth. Set $MOUTH_KEY to an object property " +
+                "that refers to a polyline drawn along the open crack of the rift, inside the rift's rect."
+        )
+        val vertices = mouth.polyline.transformedVertices
+        for (i in 0 until vertices.size / 2) {
+            val x = vertices[i * 2]
+            val y = vertices[i * 2 + 1]
+            if (x < bounds.getX() - MOUTH_TOLERANCE || x > bounds.getMaxX() + MOUTH_TOLERANCE ||
+                y < bounds.getY() - MOUTH_TOLERANCE || y > bounds.getMaxY() + MOUTH_TOLERANCE
+            ) throw IllegalArgumentException(
+                "$TAG (id=$mapObjectId) has a $MOUTH_KEY polyline (id=${mouth.properties.get(ConstKeys.ID)}) with " +
+                    "the vertex x=$x, y=$y outside the rift's rect $bounds. Draw the polyline along the crack, inside " +
+                    "the rect."
+            )
+        }
+        return vertices
+    }
+
     private fun updateRift(delta: Float) {
         hazeTime += delta
         backdropSprite.setRegion(frames[(hazeTime / HAZE_FRAME_TIME).toInt() % HAZE_FRAMES])
@@ -303,10 +327,7 @@ class RiftBackdrop(services: MegaServices) : MegaGameEntity(services), ICullable
             delta = delta,
             band = dustBand
         )
-        if (blowsGrains) grains.update(
-            delta = delta,
-            band = dustBand
-        )
+        if (blowsGrains) grains.update(delta)
     }
 
     private fun defineCullablesComponent() = CullablesComponent(

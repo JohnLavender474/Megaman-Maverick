@@ -2,16 +2,17 @@ package com.megaman.maverick.game.entities.decorations
 
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.random.GameRandom
-import com.maverick.game.engine.common.shapes.GameRectangle
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.weather.DebrisPieces
 import com.megaman.maverick.game.weather.fly
 import kotlin.math.ceil
+import kotlin.math.sqrt
 
 /**
- * The sand grains that the wind blows out of a [RiftBackdrop], in game px with y up. Grains start anywhere in the
- * rows of the rift's opening, fly downwind a short way and fade out at the end of [LIFE]. They land nowhere and build
- * nothing. They use the [LIGHT_SHADES] lightest grain shades.
+ * The sand grains that the wind blows out of a [RiftBackdrop], in game px with y up. Grains start along the mouth of
+ * the rift, a polyline drawn along its open crack, at most [MOUTH_SPREAD] off the line; they fly downwind a short way
+ * and fade out at the end of [LIFE]. They land nowhere and build nothing. They use the [LIGHT_SHADES] lightest grain
+ * shades.
  */
 class RiftSandGrains(private val random: GameRandom) {
 
@@ -29,23 +30,40 @@ class RiftSandGrains(private val random: GameRandom) {
         const val FADE_STEPS = 4
         const val LIGHT_SHADES = 3
         const val FIRST_SHADE = SandGrainArt.COLORS - LIGHT_SHADES
+        const val MOUTH_SPREAD = SandGrainArt.SIZE
     }
 
     val grains = DebrisPieces(CAPACITY)
 
     private var wind = Facing.LEFT
     private var timeToNextSpawn = 0f
+    private var mouth = FloatArray(0)
+    private var mouthLengths = FloatArray(0)
+    private var mouthVertices = 0
 
-    fun reset(wind: Facing) {
+    fun reset(wind: Facing, mouth: FloatArray) {
+        val vertices = mouth.size / 2
+        require(vertices >= 2 && mouth.size % 2 == 0) {
+            "A rift mouth needs at least 2 vertices as x, y pairs, but has ${mouth.size} values."
+        }
+        if (this.mouth.size < mouth.size) {
+            this.mouth = FloatArray(mouth.size)
+            mouthLengths = FloatArray(vertices)
+        }
+        mouth.copyInto(this.mouth)
+        mouthVertices = vertices
+        mouthLengths[0] = 0f
+        for (v in 1 until vertices) mouthLengths[v] = mouthLengths[v - 1] + segmentLength(v - 1)
+        require(mouthLengths[vertices - 1] > 0f) { "A rift mouth needs a length, but all its vertices are at one point." }
         this.wind = wind
         grains.clear()
         timeToNextSpawn = 0f
     }
 
-    fun update(delta: Float, band: GameRectangle) {
+    fun update(delta: Float) {
         timeToNextSpawn -= delta
         while (timeToNextSpawn <= 0f) {
-            spawnGrain(band)
+            spawnGrain()
             timeToNextSpawn += random.nextFloat(
                 min = MIN_SPAWN_INTERVAL,
                 max = MAX_SPAWN_INTERVAL
@@ -68,17 +86,32 @@ class RiftSandGrains(private val random: GameRandom) {
         return ceil(left * FADE_STEPS) / FADE_STEPS
     }
 
-    private fun spawnGrain(band: GameRectangle) {
+    private fun segmentLength(start: Int): Float {
+        val dx = mouth[start * 2 + 2] - mouth[start * 2]
+        val dy = mouth[start * 2 + 3] - mouth[start * 2 + 1]
+        return sqrt(dx * dx + dy * dy)
+    }
+
+    private fun spawnGrain() {
         if (grains.count == grains.capacity) return
+        val distance = random.nextFloat(
+            min = 0f,
+            max = mouthLengths[mouthVertices - 1]
+        )
+        var start = 0
+        while (start < mouthVertices - 2 && mouthLengths[start + 1] < distance) start++
+        val length = mouthLengths[start + 1] - mouthLengths[start]
+        if (length <= 0f) return
+        val along = (distance - mouthLengths[start]) / length
+        val dx = mouth[start * 2 + 2] - mouth[start * 2]
+        val dy = mouth[start * 2 + 3] - mouth[start * 2 + 1]
+        val offset = random.nextFloat(
+            min = -MOUTH_SPREAD,
+            max = MOUTH_SPREAD
+        )
         grains.add(
-            x = random.nextFloat(
-                min = band.getX(),
-                max = band.getMaxX()
-            ),
-            y = random.nextFloat(
-                min = band.getY(),
-                max = band.getMaxY()
-            ),
+            x = mouth[start * 2] + dx * along - dy / length * offset,
+            y = mouth[start * 2 + 1] + dy * along + dx / length * offset,
             velocityX = wind.value * random.nextFloat(
                 min = MIN_SPEED_X,
                 max = MAX_SPEED_X

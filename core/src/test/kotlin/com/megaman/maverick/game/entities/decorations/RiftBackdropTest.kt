@@ -1,0 +1,180 @@
+package com.megaman.maverick.game.entities.decorations
+
+import com.badlogic.gdx.graphics.OrthographicCamera
+import com.badlogic.gdx.graphics.Texture
+import com.badlogic.gdx.graphics.g2d.TextureAtlas
+import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
+import com.badlogic.gdx.maps.objects.PolylineMapObject
+import com.badlogic.gdx.maps.objects.RectangleMapObject
+import com.badlogic.gdx.utils.Array
+import com.maverick.game.engine.GameEngine
+import com.maverick.game.engine.camera.CameraView
+import com.maverick.game.engine.common.objects.Properties
+import com.maverick.game.engine.common.objects.pairTo
+import com.maverick.game.engine.common.objects.props
+import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.entities.EntityExistenceState
+import com.maverick.game.engine.systems.GameSystem
+import com.maverick.game.engine.updatables.UpdatablesSystem
+import com.maverick.game.engine.world.WorldSystem
+import com.maverick.game.engine.world.contacts.ContactRuleDispatcher
+import com.maverick.game.engine.world.container.SimpleGridWorldContainer
+import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.ConstVals
+import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.entities.MegaGameEntities
+import com.megaman.maverick.game.players.MegaPlayers
+import com.megaman.maverick.game.players.WorldGravity
+import com.megaman.maverick.game.screens.levels.spawns.SpawnType
+import com.megaman.maverick.game.state.GameMode
+import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
+import com.megaman.maverick.game.world.contacts.MegaContactFilter
+import com.megaman.maverick.game.world.contacts.megaContactRules
+import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.shouldBe
+import io.mockk.every
+import io.mockk.mockk
+
+private const val PPM = ConstVals.PPM.toFloat()
+private const val STEP = 1f / 60f
+private const val RIFT_LEFT = 6f * PPM
+private const val RIFT_BOTTOM = 4f * PPM
+private const val RIFT_WIDTH = 3f * PPM
+private const val RIFT_HEIGHT = 2f * PPM
+
+private fun stubSandstormAtlas(services: MegaServices) {
+    val texture = mockk<Texture>(relaxed = true)
+    every { texture.width } returns 256
+    every { texture.height } returns 16
+    val atlas = mockk<TextureAtlas>()
+    every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 240, 16)
+    every { atlas.regions } returns Array()
+    every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
+}
+
+private fun mouthObject(vararg vertices: Float): PolylineMapObject {
+    val mouth = PolylineMapObject(vertices)
+    mouth.properties.put(ConstKeys.ID, 2)
+    return mouth
+}
+
+private fun riftProps(grains: Boolean, mouth: PolylineMapObject?): Properties {
+    val band = RectangleMapObject(RIFT_LEFT, RIFT_BOTTOM + 0.5f * PPM, RIFT_WIDTH, PPM)
+    val spawnProps = props(
+        ConstKeys.BOUNDS pairTo GameRectangle(RIFT_LEFT, RIFT_BOTTOM, RIFT_WIDTH, RIFT_HEIGHT),
+        ConstKeys.REGION pairTo RiftBackdrop.RIFT_A,
+        SpawnType.SPAWN_ROOM pairTo "room",
+        RiftBackdrop.BAND_KEY pairTo band,
+        RiftBackdrop.GRAINS_KEY pairTo grains
+    )
+    if (mouth != null) spawnProps.put(RiftBackdrop.MOUTH_KEY, mouth)
+    return spawnProps
+}
+
+private fun crackMouth() = mouthObject(
+    RIFT_LEFT + 0.5f * PPM, RIFT_BOTTOM + 0.5f * PPM,
+    RIFT_LEFT + 2.5f * PPM, RIFT_BOTTOM + 1.5f * PPM
+)
+
+class RiftBackdropTest : DescribeSpec({
+
+    lateinit var engine: GameEngine
+    lateinit var services: MegaServices
+
+    beforeEach {
+        val players = MegaPlayers(2)
+        val gravity = WorldGravity(players)
+        val container = SimpleGridWorldContainer(ConstVals.PPM)
+        val worldSystem = WorldSystem(
+            ppm = ConstVals.PPM,
+            fixedStep = STEP,
+            worldContainerSupplier = { container },
+            contactListener = ContactRuleDispatcher(
+                megaContactRules(players, gravity, GameMode.SINGLE.rules) { _, _ -> false }
+            ),
+            collisionHandler = MegaCollisionHandler(),
+            contactFilter = MegaContactFilter()
+        )
+        engine = GameEngine(Array<GameSystem>().apply {
+            add(worldSystem)
+            add(UpdatablesSystem())
+        })
+        val camera = OrthographicCamera()
+        camera.viewportWidth = 16f * PPM
+        camera.viewportHeight = 14f * PPM
+        camera.position.set(8f * PPM, 7f * PPM, 0f)
+        services = testServices(
+            engine = engine,
+            players = players,
+            gravity = gravity,
+            gameCamera = CameraView(camera)
+        )
+        stubSandstormAtlas(services)
+    }
+
+    afterEach {
+        engine.reset()
+    }
+
+    describe("a rift backdrop") {
+
+        it("needs no mouth when it blows no grains") {
+            val rift = RiftBackdrop(services)
+            rift.spawn(
+                riftProps(
+                    grains = false,
+                    mouth = null
+                )
+            ) shouldBe true
+            engine.update(0f)
+            engine.update(STEP)
+            rift.existenceState shouldBe EntityExistenceState.LIVE
+        }
+
+        it("blows grains from a mouth inside its rect") {
+            val rift = RiftBackdrop(services)
+            rift.spawn(
+                riftProps(
+                    grains = true,
+                    mouth = crackMouth()
+                )
+            ) shouldBe true
+            engine.update(0f)
+            engine.update(STEP)
+            rift.existenceState shouldBe EntityExistenceState.LIVE
+        }
+    }
+
+    describe("a rift backdrop with bad map data") {
+
+        fun refuses(spawnProps: Properties) {
+            val rift = RiftBackdrop(services)
+            rift.spawn(spawnProps)
+            shouldThrow<IllegalArgumentException> { engine.update(0f) }
+            MegaGameEntities.remove(rift)
+        }
+
+        it("refuses grains with no mouth") {
+            refuses(
+                riftProps(
+                    grains = true,
+                    mouth = null
+                )
+            )
+        }
+
+        it("refuses a mouth with a vertex outside its rect") {
+            refuses(
+                riftProps(
+                    grains = true,
+                    mouth = mouthObject(
+                        RIFT_LEFT + 0.5f * PPM, RIFT_BOTTOM + 0.5f * PPM,
+                        RIFT_LEFT + 4f * PPM, RIFT_BOTTOM + 1.5f * PPM
+                    )
+                )
+            )
+        }
+    }
+})
