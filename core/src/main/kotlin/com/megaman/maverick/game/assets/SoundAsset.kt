@@ -106,6 +106,7 @@ enum class SoundAsset(
     LAZOR_FIRE_SOUND("lazor_fire.wav", 1.2f),
     LAZOR_SCRAPE_LOOP_SOUND("lazor_scrape_loop.wav", 3.2f),
     WILY_ROAR_SOUND("wily_roar.wav", 1.25f),
+    WILY_BOMB_BLAST_SOUND("wily_bomb_blast.ogg", 0.95f, volume = 0.9f),
     PINK_BLOCK_EXPLODE_SOUND("pink_block_explode.ogg", 0.75f),
     SMB3_BUMP_SOUND("smb3_bump.ogg", 0.2f),
     SMB3_KICK_SOUND("smb3_kick.ogg", 0.2f),

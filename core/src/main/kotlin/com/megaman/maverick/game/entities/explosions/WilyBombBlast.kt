@@ -93,7 +93,7 @@ class WilyBombBlast(services: MegaServices) : MegaGameEntity(services), IBodyEnt
 
         timer.reset()
 
-        requestToPlaySound(SoundAsset.EXPLOSION_2_SOUND, false)
+        requestToPlaySound(SoundAsset.WILY_BOMB_BLAST_SOUND, false)
     }
 
     override fun onDestroy() {
