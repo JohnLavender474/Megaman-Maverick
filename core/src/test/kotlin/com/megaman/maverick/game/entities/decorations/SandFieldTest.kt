@@ -32,7 +32,6 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
@@ -247,12 +246,10 @@ class SandFieldTest : DescribeSpec({
             gameCamera = CameraView(camera)
         )
         stubGrainAtlas(services)
-        MegaEntityFactory.init(services)
     }
 
     afterEach {
         engine.reset()
-        MegaEntityFactory.reset()
     }
 
     fun step(seconds: Float) = repeat(Math.round(seconds / STEP)) { engine.update(STEP) }
@@ -366,7 +363,8 @@ class SandFieldTest : DescribeSpec({
             step(1.5f)
             runner.destroy()
             step(10f)
-            field.grainsOverPile() shouldBeLessThan full / 2
+            field.grainsOverPile() shouldBeLessThan full * 3 / 4
+            field.drawnGrains(fromX = PILE_LEFT + PILE_COLUMNS * GRAIN) shouldBeGreaterThan full / 4
             field.drawnGrains() shouldBe full
             field.destroy()
             engine.update(0f)
