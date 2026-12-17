@@ -259,6 +259,7 @@ object ConstKeys {
     const val HIT_BY_PLAYER = "hit_by_player"
     const val HIT_BY_FEET = "hit_by_feet"
     const val ACTIVE = "active"
+    const val AGE = "age"
     const val BIG = "big"
     const val DELAY = "delay"
     const val FALL = "fall"

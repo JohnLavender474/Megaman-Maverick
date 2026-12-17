@@ -317,12 +317,6 @@
   <object id="150" name="Snowfall" x="0" y="1936" width="480" height="32">
    <properties>
     <property name="background" type="bool" value="true"/>
-    <property name="init_1" type="object" value="177"/>
-    <property name="init_2" type="object" value="178"/>
-    <property name="init_3" type="object" value="179"/>
-    <property name="init_4" type="object" value="180"/>
-    <property name="init_5" type="object" value="181"/>
-    <property name="init_6" type="object" value="182"/>
     <property name="min_y" type="object" value="170"/>
     <property name="spawn_room" value="room1"/>
     <property name="spawn_type" value="spawn_room"/>
@@ -525,12 +519,6 @@
   <object id="442" name="Snowfall" x="17296" y="600" width="240" height="32">
    <properties>
     <property name="background" type="bool" value="true"/>
-    <property name="init_1" type="object" value="450"/>
-    <property name="init_2" type="object" value="451"/>
-    <property name="init_3" type="object" value="452"/>
-    <property name="init_4" type="object" value="453"/>
-    <property name="init_5" type="object" value="454"/>
-    <property name="init_6" type="object" value="455"/>
     <property name="min_y" type="object" value="441"/>
     <property name="spawn_room" value="room11"/>
     <property name="spawn_type" value="spawn_room"/>
@@ -997,12 +985,6 @@
  </objectgroup>
  <objectgroup id="13" name="children">
   <object id="170" name="MinY" x="0" y="2400" width="32" height="32"/>
-  <object id="177" name="Init3" x="240" y="2088" width="16" height="16"/>
-  <object id="178" name="Init5" x="376" y="2152" width="16" height="16"/>
-  <object id="179" name="Init2" x="184" y="2192" width="16" height="16"/>
-  <object id="180" name="Init1" x="56" y="2032" width="16" height="16"/>
-  <object id="181" name="Init4" x="144" y="2096" width="16" height="16"/>
-  <object id="182" name="Init7" x="88" y="2240" width="16" height="16"/>
   <object id="441" name="MinY" x="15168" y="1056" width="32" height="32"/>
   <object id="445" name="GlacierMan" x="17920" y="800" width="32" height="32">
    <properties>
@@ -1011,12 +993,6 @@
     <property name="wall_2" type="object" value="406"/>
    </properties>
   </object>
-  <object id="450" name="Init1" x="17112" y="824" width="16" height="16"/>
-  <object id="451" name="Init5" x="17400" y="792" width="16" height="16"/>
-  <object id="452" name="Init2" x="17272" y="760" width="16" height="16"/>
-  <object id="453" name="Init5" x="17120" y="952" width="16" height="16"/>
-  <object id="454" name="Init3" x="17176" y="856" width="16" height="16"/>
-  <object id="455" name="Init4" x="17368" y="920" width="16" height="16"/>
   <object id="666" name="Trigger" x="8224" y="1856" width="32" height="128"/>
   <object id="667" name="Start" x="8480" y="2016" width="32" height="32"/>
   <object id="714" name="Trigger" x="8736" y="1632" width="32" height="224"/>

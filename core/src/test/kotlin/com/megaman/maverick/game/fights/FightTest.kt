@@ -73,7 +73,7 @@ class FightTest : DescribeSpec({
         it("releases each lease once, in reverse order, when it closes") {
             val log = ArrayList<String>()
             val fight = fight(boss { true }, plan(Array()))
-            fight.lease(FightLease.WORLD_HOLD) { log.add("world") }
+            fight.lease(FightLease.WORLD_SKIP) { log.add("world") }
             fight.lease(FightLease.HEALTH_BAR) { log.add("bar") }
 
             fight.update(DELTA)
@@ -85,10 +85,10 @@ class FightTest : DescribeSpec({
         it("releases one lease by its key, and only once") {
             val log = ArrayList<String>()
             val fight = fight(boss(), plan(Array()))
-            fight.lease(FightLease.WORLD_HOLD) { log.add("world") }
+            fight.lease(FightLease.WORLD_SKIP) { log.add("world") }
 
-            fight.release(FightLease.WORLD_HOLD)
-            fight.release(FightLease.WORLD_HOLD)
+            fight.release(FightLease.WORLD_SKIP)
+            fight.release(FightLease.WORLD_SKIP)
             fight.cancel()
 
             log.shouldContainExactly("world")
@@ -101,7 +101,7 @@ class FightTest : DescribeSpec({
                 boss { defeated },
                 plan(gdxArrayOf(Probe("intro", log, done = false)), gdxArrayOf(Probe("outro", log)))
             )
-            fight.lease(FightLease.WORLD_HOLD) { log.add("world") }
+            fight.lease(FightLease.WORLD_SKIP) { log.add("world") }
 
             fight.update(DELTA)
             defeated = true
@@ -232,7 +232,7 @@ class FightTest : DescribeSpec({
                 val plan = FightPlans.find("WilyFinalBoss", props)
 
                 plan.intro.toList() shouldBe listOf(
-                    AwaitBossReady, HoldWorld, FillBossHealthBar, StartBossFight, ReleaseWorld, ControllerOn
+                    AwaitBossReady, SkipWorld, FillBossHealthBar, StartBossFight, ReleaseWorld, ControllerOn
                 )
                 plan.outro.toList() shouldBe listOf(
                     BossDefeatLock, NotifyListenersOfBossDefeat, HideBossHealthBar, AwaitBossDefeatEnd
