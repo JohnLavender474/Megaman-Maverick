@@ -139,6 +139,14 @@ start from LURK; a spin that rolls into the mud from land still becomes a torped
 frames (owner: "promising for a swim animation"), body level, and redraw the on-land `leap` pose. Open: whether
 anything (the lens eye) should show through the black silhouette while it swims.
 
+Owner decisions on the r6 art (2026-12-17, owner accepted the recommendations):
+1. The red lens eye glows through the mud silhouette in DIVE, SWIM and BITE: a second sprite drawn above the mud fill.
+2. `submerge` is redrawn as a full body, with the stack going down (it was cut flat at the bottom in the mud).
+3. The stack stays down in LEAP.
+4. `bite_burst` plays at the mud BITE and also when the jaws close in LEAP; not in the land SNAP.
+5. The burst keeps its reach of about 1.4 tiles; it fades out after the jaw damage window.
+Art: `art/gator_r6/` and `art/gator_r6/effects/` (anchors, rows per `Mud.waveFrame`, priorities in its design_notes.md).
+
 ## 4. Mud, logs, lily pads, ledges
 
 **What the gator needs from the mud spec** (Mud is not written yet; these are the gator's assumptions):
