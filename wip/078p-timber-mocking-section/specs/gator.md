@@ -355,3 +355,6 @@ ends at a pit; at most 2 gators awake on one screen; do not put a leap box under
   - LEAP: apex h = player feet height above the surface + 1.375, clamped 1.5..4.875; leap box feet 0..3.5; horizontal
     speed <= 4.5. A player on a bank farther than 1 tile from the edge: no leap; the gator lurks to the bank and climbs out.
   - Torpedo, BITE, body contact: unchanged.
+- SPIN turn-around (owner play test, 2026-12-17: a wheel the player jumped over rolled off screen): on land, when the
+  player is 1.5 tiles behind the wheel, it brakes at 24 tiles/s², reverses and spins back at full speed; 1 turn (hard 2);
+  each turn restarts the 2 s spin timer and plays `REV_SOUND`. The torpedo in mud does not turn.

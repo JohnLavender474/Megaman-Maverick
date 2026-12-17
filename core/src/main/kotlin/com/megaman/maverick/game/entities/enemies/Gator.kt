@@ -65,6 +65,7 @@ import com.megaman.maverick.game.utils.misc.FacingUtils
 import com.megaman.maverick.game.world.body.*
 import kotlin.math.abs
 import kotlin.math.floor
+import kotlin.math.sign
 import kotlin.math.sqrt
 
 /**
@@ -119,6 +120,10 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         private const val SPIN_BOUNCES = 1
         private const val SPIN_BOUNCES_HARD = 2
         private const val SPIN_BOUNCE_HOP = 4f
+        private const val SPIN_TURNS = 1
+        private const val SPIN_TURNS_HARD = 2
+        private const val SPIN_TURN_BEHIND = 1.5f
+        private const val SPIN_BRAKE = 24f
         private const val BANK_HOP = 8f
 
         private const val DIZZY_DUR = 1f
@@ -282,6 +287,8 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
 
     private var spinDirection = Facing.LEFT
     private var spinBouncesLeft = 0
+    private var spinTurnsLeft = 0
+    private var spinTurning = false
 
     private val biteDirection = Vector2()
     private var biteBurstSpawned = false
@@ -437,6 +444,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
             }
             GatorState.CURL -> {
                 spinBouncesLeft = if (services.gameState.hardMode) SPIN_BOUNCES_HARD else SPIN_BOUNCES
+                spinTurnsLeft = if (services.gameState.hardMode) SPIN_TURNS_HARD else SPIN_TURNS
                 if (!services.gameState.hardMode) spinDirection = facingTowardPlayer()
                 requestToPlaySound(SoundAsset.REV_SOUND, false)
             }
@@ -444,6 +452,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
                 if (services.gameState.hardMode) spinDirection = facingTowardPlayer()
                 facing = spinDirection
                 hopping = false
+                spinTurning = false
             }
             GatorState.SNAP -> {
                 snapStartX = body.getX()
@@ -551,7 +560,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
                 if (mud != null) pin(surfaceTop(), TORPEDO_PIN_RATE)
                 if (stateTimer.isFinished()) changeState(GatorState.SPIN)
             }
-            GatorState.SPIN -> updateSpin()
+            GatorState.SPIN -> updateSpin(delta)
             GatorState.DIZZY -> {
                 body.physics.velocity.x = 0f
                 if (mud != null) changeState(GatorState.LURK)
@@ -624,12 +633,30 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         body.physics.velocity.x = facing.value * minOf(SNAP_SPEED * ConstVals.PPM, left / delta)
     }
 
-    private fun updateSpin() {
+    private fun updateSpin(delta: Float) {
         if (hopping && (body.isSensing(BodySense.FEET_ON_GROUND) || body.physics.velocity.y <= 0f)) hopping = false
 
         val inMud = mud != null && !hopping
         val speed = if (inMud) SPIN_MUD_SPEED else SPIN_SPEED
-        body.physics.velocity.x = spinDirection.value * speed * ConstVals.PPM
+        if (!inMud && !hopping && !spinTurning && spinTurnsLeft > 0 && isPlayerBehindWheel()) {
+            spinTurnsLeft--
+            spinTurning = true
+            spinDirection = opposite(spinDirection)
+            facing = spinDirection
+            stateTimer.reset()
+            requestToPlaySound(SoundAsset.REV_SOUND, false)
+        }
+        val targetX = spinDirection.value * speed * ConstVals.PPM
+        if (spinTurning && !inMud) {
+            val step = SPIN_BRAKE * ConstVals.PPM * delta
+            val velocityX = body.physics.velocity.x
+            body.physics.velocity.x = if (abs(targetX - velocityX) <= step) targetX
+            else velocityX + sign(targetX - velocityX) * step
+            if (body.physics.velocity.x == targetX) spinTurning = false
+        } else {
+            spinTurning = false
+            body.physics.velocity.x = targetX
+        }
         if (inMud) pin(surfaceTop(), TORPEDO_PIN_RATE)
 
         if (isTouchingWall(spinDirection)) {
@@ -640,6 +667,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
                 }
                 spinBouncesLeft > 0 -> {
                     spinBouncesLeft--
+                    spinTurning = false
                     spinDirection = opposite(spinDirection)
                     facing = spinDirection
                     body.physics.velocity.x = -body.physics.velocity.x
@@ -842,6 +870,10 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         if (targetPlayer.body.getCenter().x < body.getCenter().x) Facing.LEFT else Facing.RIGHT
 
     private fun opposite(direction: Facing) = if (direction == Facing.LEFT) Facing.RIGHT else Facing.LEFT
+
+    private fun isPlayerBehindWheel() =
+        (targetPlayer.body.getCenter().x - body.getCenter().x) * spinDirection.value <
+            -SPIN_TURN_BEHIND * ConstVals.PPM
 
     private fun playerDistanceX() = abs(targetPlayer.body.getCenter().x - body.getCenter().x)
 
