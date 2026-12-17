@@ -91,6 +91,7 @@ decorations.FloatingEmber: FloatingEmber
 decorations.FloatingPoints: FloatingPoints
 decorations.ForceDecoration: ForceDecoration
 decorations.Furnace: Furnace
+decorations.GatorMudEffect: GatorMudEffect
 decorations.GravitySwitchAura: GravitySwitchAura
 decorations.IntroCeilingDebris: IntroCeilingDebris
 decorations.KoopaShellTrailSprite: KoopaShellTrailSprite
@@ -180,6 +181,7 @@ enemies.FloatingCan: FloatingCan
 enemies.FloatingCanHole: FloatingCanHole
 enemies.FlyBoy: FlyBoy
 enemies.Gachappan: Gachappan
+enemies.Gator: Gator
 enemies.Goomba: Goomba
 enemies.GreenKoopa: GreenKoopa
 enemies.GreenKoopaShell: GreenKoopaShell

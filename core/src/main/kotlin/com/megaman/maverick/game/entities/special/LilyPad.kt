@@ -43,6 +43,7 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.IProjectileEntity
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.decorations.Splash
+import com.megaman.maverick.game.entities.enemies.Gator
 import com.megaman.maverick.game.entities.decorations.Splash.SplashType
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
@@ -57,10 +58,10 @@ import kotlin.math.abs
 import kotlin.math.sign
 
 /**
- * A flower on a springy stem, rooted in a `Mud`, that bounces a player who lands on it from above, as a `SpringBouncer`
- * pointing up, and turns a straight shot that is level or falling to 45 degrees up, at the speed it flew. Not a block.
- * The spawn bounds sit on the mud surface; the body, which bounces the player, is [PAD_RISE] above them. Shots hit only
- * the bloom drawn in the current animation frame ([bloomSpans]).
+ * A flower on a springy stem, rooted in a `Mud`, that bounces a player or a spinning `Gator` who lands on it from
+ * above, as a `SpringBouncer` pointing up, and turns a straight shot that is level or falling to 45 degrees up, at the
+ * speed it flew. Not a block. The spawn bounds sit on the mud surface; the body, which bounces the player, is
+ * [PAD_RISE] above them. Shots hit only the bloom drawn in the current animation frame ([bloomSpans]).
  */
 // TODO: in play only the buster's bullets and charged shots bounce; decide how other projectiles (moon scythes,
 //  needles, axes, lobbed and homing shots, enemy shots) meet the bloom: turn, pass through or break, and whether each
@@ -108,8 +109,8 @@ class LilyPad(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
     private var surfaceY = 0f
     private lateinit var plantAnimator: Animator
     private val playerBounceFilter: (IFixture) -> Boolean = { other ->
-        other.getType() == FixtureType.FEET && other.getEntity().asPlayer != null &&
-            other.getBody().physics.velocity.y <= 0f
+        other.getType() == FixtureType.FEET && other.getBody().physics.velocity.y <= 0f &&
+            other.getEntity().let { entity -> entity.asPlayer != null || entity is Gator && entity.spinning }
     }
     private val shotFilter: (IFixture) -> Boolean = { other -> other.getType() == FixtureType.PROJECTILE }
 

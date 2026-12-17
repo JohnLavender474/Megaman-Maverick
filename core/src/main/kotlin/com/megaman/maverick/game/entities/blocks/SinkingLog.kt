@@ -15,11 +15,14 @@ import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
+import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.entities.enemies.Gator
 import com.megaman.maverick.game.entities.special.Mud
+import com.megaman.maverick.game.world.body.getEntity
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
@@ -100,6 +103,9 @@ class SinkingLog(services: MegaServices) : FeetRiseSinkBlock(services), ISprites
         bobElapsed = 0f
         swaying = false
     }
+
+    override fun shouldListenToFeet(feetFixture: IFixture) =
+        super.shouldListenToFeet(feetFixture) || feetFixture.getEntity() is Gator
 
     private fun bob() {
         val hasFeet = !feetSet.isEmpty

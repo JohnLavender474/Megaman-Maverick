@@ -1,7 +1,6 @@
 package com.megaman.maverick.game.entities.decorations
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
-import com.badlogic.gdx.math.Rectangle
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
@@ -35,12 +34,9 @@ import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.MegaGameEntities
-import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.special.Mud
 import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.world.body.getBounds
 import kotlin.math.ceil
 import kotlin.math.round
 
@@ -104,7 +100,6 @@ class Splash(services: MegaServices) : MegaGameEntity(services), ISpritesEntity,
     }
 
     private val cullTimer = Timer(CULL_TIME)
-    private val terrainCut = Rectangle()
     private lateinit var type: SplashType
 
     override fun init(vararg params: Any) {
@@ -182,15 +177,7 @@ class Splash(services: MegaServices) : MegaGameEntity(services), ISpritesEntity,
     private fun clipMudSplash() {
         val sprite = defaultSprite as ClippedSprite
         sprite.unclip()
-        if (type != SplashType.MUD) return
-
-        val blocks = MegaGameEntities.getOfType(EntityType.BLOCK).orderedItems()
-        for (i in 0 until blocks.size) {
-            val block = blocks[i]
-            if (block.javaClass != Block::class.java) continue
-            val bounds = (block as Block).body.getBounds()
-            sprite.clip(terrainCut.set(bounds.getX(), bounds.getY(), bounds.getWidth(), bounds.getHeight()))
-        }
+        if (type == SplashType.MUD) sprite.clipAtTerrain()
     }
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->

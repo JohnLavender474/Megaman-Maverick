@@ -3,7 +3,11 @@ package com.megaman.maverick.game.entities.decorations
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.math.Rectangle
 import com.maverick.game.engine.drawables.sprites.GameSprite
+import com.megaman.maverick.game.entities.EntityType
+import com.megaman.maverick.game.entities.MegaGameEntities
+import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.utils.OwnedArray
+import com.megaman.maverick.game.world.body.getBounds
 import kotlin.math.max
 import kotlin.math.min
 
@@ -17,9 +21,21 @@ internal class ClippedSprite : GameSprite() {
     private var parts = OwnedArray { Rectangle() }
     private var spare = OwnedArray { Rectangle() }
     private var clipped = false
+    private val terrainCut = Rectangle()
 
     fun unclip() {
         clipped = false
+    }
+
+    /** Hides the part of this sprite inside each plain [Block] (solid terrain), and not inside other block kinds. */
+    fun clipAtTerrain() {
+        val blocks = MegaGameEntities.getOfType(EntityType.BLOCK).orderedItems()
+        for (i in 0 until blocks.size) {
+            val block = blocks[i]
+            if (block.javaClass != Block::class.java) continue
+            val bounds = (block as Block).body.getBounds()
+            clip(terrainCut.set(bounds.getX(), bounds.getY(), bounds.getWidth(), bounds.getHeight()))
+        }
     }
 
     /** Hides the part of this sprite inside [cut], given in world units. */

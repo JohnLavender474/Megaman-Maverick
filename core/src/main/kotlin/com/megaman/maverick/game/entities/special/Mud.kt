@@ -86,7 +86,7 @@ class Mud(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpri
         const val WAVE_FRAMES = 4
         private const val SURFACE_FRAME_DUR = 0.2f
         private const val SKATE_SURFACE_HEIGHT = 0.25f
-        private const val SILHOUETTE_CLIP_DEPTH = 6f
+        const val SILHOUETTE_CLIP_DEPTH = 6f
         private const val PIXEL = 2f
 
         private const val SURFACE_FILL = "surface_foreground"
