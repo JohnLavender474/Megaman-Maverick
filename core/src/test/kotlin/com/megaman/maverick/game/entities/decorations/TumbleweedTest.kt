@@ -1,0 +1,198 @@
+package com.megaman.maverick.game.entities.decorations
+
+import com.badlogic.gdx.graphics.OrthographicCamera
+import com.badlogic.gdx.graphics.g2d.Batch
+import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.maps.MapObject
+import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.utils.Array
+import com.maverick.game.engine.GameEngine
+import com.maverick.game.engine.camera.CameraView
+import com.maverick.game.engine.common.enums.Facing
+import com.maverick.game.engine.common.objects.pairTo
+import com.maverick.game.engine.common.objects.props
+import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.drawables.sprites.SpritesComponent
+import com.maverick.game.engine.events.Event
+import com.maverick.game.engine.systems.GameSystem
+import com.maverick.game.engine.updatables.UpdatablesSystem
+import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.ConstVals
+import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.entities.special.stubStormAtlas
+import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.weather.ShelterField
+import com.megaman.maverick.game.weather.StormRoomMap
+import com.megaman.maverick.game.weather.mapLayer
+import com.megaman.maverick.game.weather.tileRect
+import com.megaman.maverick.game.weather.tiledMap
+import com.megaman.maverick.game.world.push.PushHazard
+import com.megaman.maverick.game.world.push.PushHazardPhase
+import com.megaman.maverick.game.world.push.PushKind
+import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.floats.plusOrMinus
+import io.kotest.matchers.floats.shouldBeGreaterThan
+import io.kotest.matchers.floats.shouldBeLessThan
+import io.kotest.matchers.shouldBe
+import io.mockk.every
+import io.mockk.mockk
+
+private const val PPM = ConstVals.PPM.toFloat()
+private const val STEP = 1f / 60f
+
+private class TestStorm : PushHazard {
+
+    override val pushKind = PushKind.STORM
+
+    override fun covers(point: Vector2) = true
+
+    override fun findNearestCover(bounds: GameRectangle, out: GameRectangle) = false
+}
+
+private class TumbleweedDraw(val left: Float, val bottom: Float, val width: Float)
+
+class TumbleweedTest : DescribeSpec({
+
+    lateinit var engine: GameEngine
+    lateinit var services: MegaServices
+    val zone = GameRectangle(0f, 0f, 30f * PPM, 14f * PPM)
+    val storm = TestStorm()
+
+    beforeEach {
+        engine = GameEngine(Array<GameSystem>().apply { add(UpdatablesSystem()) })
+        val camera = OrthographicCamera()
+        camera.viewportWidth = 16f * PPM
+        camera.viewportHeight = 14f * PPM
+        camera.position.set(8f * PPM, 7f * PPM, 0f)
+        services = testServices(
+            engine = engine,
+            gameCamera = CameraView(camera)
+        )
+        stubStormAtlas(services)
+    }
+
+    afterEach {
+        engine.reset()
+    }
+
+    fun roomMap(vararg rocks: MapObject): StormRoomMap {
+        val field = ShelterField()
+        field.load(tiledMap(mapLayer(ConstKeys.BLOCKS, tileRect(0f, 0f, 30f, 1f), *rocks)), zone, Facing.LEFT)
+        return StormRoomMap().apply { build(field, zone, Facing.LEFT) }
+    }
+
+    fun tumbleweed(map: StormRoomMap, x: Float): Tumbleweed {
+        val weed = Tumbleweed(services)
+        weed.spawn(
+            props(
+                ConstKeys.SOURCE pairTo storm,
+                ConstKeys.GRID pairTo map,
+                ConstKeys.POSITION pairTo Vector2(x * PPM, PPM),
+                ConstKeys.DIRECTION pairTo Facing.LEFT
+            )
+        ) shouldBe true
+        engine.update(0f)
+        return weed
+    }
+
+    fun sendPhase(phase: PushHazardPhase) {
+        services.events.submitEvent(
+            Event(
+                EventType.PUSH_HAZARD_PHASE,
+                props(
+                    ConstKeys.SOURCE pairTo storm,
+                    ConstKeys.PHASE pairTo phase,
+                    ConstKeys.DIRECTION pairTo Facing.LEFT
+                )
+            )
+        )
+        services.events.run()
+    }
+
+    fun step(seconds: Float) = repeat(Math.round(seconds / STEP)) { engine.update(STEP) }
+
+    fun Tumbleweed.draws(): Array<TumbleweedDraw> {
+        val batch = mockk<Batch>(relaxed = true)
+        val draws = Array<TumbleweedDraw>()
+        every {
+            batch.draw(any<TextureRegion>(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        } answers { draws.add(TumbleweedDraw(secondArg(), thirdArg(), arg(5))) }
+        getComponent(SpritesComponent::class)!!.sprites.values().first().draw(batch)
+        return draws
+    }
+
+    fun Tumbleweed.drawn() = draws().first()
+
+    fun Tumbleweed.rollIntoWall() {
+        var steps = 0
+        while (draws().size == 1 && steps++ < 120) engine.update(STEP)
+    }
+
+    it("rolls with the wind while a storm is active") {
+        val weed = tumbleweed(roomMap(), x = 14f)
+        val before = weed.drawn().left
+        step(0.2f)
+        weed.drawn().left shouldBeLessThan before - 2f * PPM
+        weed.existenceState.liveNow shouldBe true
+    }
+
+    it("slows to rest on the ground and stays idle when no storm is active, and rolls again when one is") {
+        val weed = tumbleweed(roomMap(), x = 14f)
+        sendPhase(PushHazardPhase.CLEAR)
+        step(Tumbleweed.SETTLE_DURATION + 0.5f)
+        val rest = weed.drawn()
+        rest.bottom shouldBe (PPM plusOrMinus 0.01f)
+
+        step(1f)
+        weed.drawn().left shouldBe (rest.left plusOrMinus 0.01f)
+        weed.drawn().bottom shouldBe (rest.bottom plusOrMinus 0.01f)
+        weed.existenceState.liveNow shouldBe true
+
+        sendPhase(PushHazardPhase.ACTIVE)
+        step(0.1f)
+        weed.drawn().left shouldBeLessThan rest.left - PPM
+    }
+
+    it("breaks apart at a block face into a puff and its pieces, and is not removed at once") {
+        val weed = tumbleweed(roomMap(tileRect(8f, 1f, 1f, 2f)), x = 14f)
+        weed.rollIntoWall()
+        val draws = weed.draws()
+        draws.size shouldBe 1 + Tumbleweed.BREAK_PIECES
+        draws.first().width shouldBe Tumbleweed.BREAK_PUFF_SIZE
+        for (i in 1 until draws.size) draws[i].width shouldBe Tumbleweed.PIECE_SIZE
+        weed.existenceState.liveAfterUpdate shouldBe true
+    }
+
+    it("throws its pieces back from the block face, against the wind") {
+        val weed = tumbleweed(roomMap(tileRect(8f, 1f, 1f, 2f)), x = 14f)
+        weed.rollIntoWall()
+        val start = weed.draws()
+        step(0.2f)
+        val later = weed.draws()
+        later.size shouldBe start.size
+        for (i in 1 until start.size) {
+            later[i].left shouldBeGreaterThan start[i].left + Tumbleweed.PIECE_MIN_SPEED_X * 0.2f - 4f
+        }
+    }
+
+    it("is removed after the break duration, not before") {
+        val weed = tumbleweed(roomMap(tileRect(8f, 1f, 1f, 2f)), x = 14f)
+        weed.rollIntoWall()
+        step(Tumbleweed.BREAK_DURATION - 0.05f)
+        weed.existenceState.liveNow shouldBe true
+
+        step(0.1f)
+        weed.existenceState.liveNow shouldBe false
+    }
+
+    it("rolls on through the pocket of a rock and is not removed there") {
+        val map = roomMap(tileRect(14f, 1f, 1f, 2f))
+        map.kindAtWorld(13f * PPM, PPM + Tumbleweed.DEF.size / 2f) shouldBe StormRoomMap.POCKET
+        val weed = tumbleweed(map, x = 13.5f)
+        val before = weed.drawn().left
+        step(0.1f)
+        weed.existenceState.liveNow shouldBe true
+        weed.drawn().left shouldBeLessThan before - PPM
+    }
+})

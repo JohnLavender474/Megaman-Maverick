@@ -285,7 +285,8 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
             if (current != null && anyInPlay) {
                 GameLogger.debug(TAG, "playerCheckpointMan(): onChangeSpawn(): current=${current.name}, old=${old?.name}")
 
-                checkpointText.setText("CHECKPOINT ${current.name}")
+                val label = current.properties.get(ConstKeys.CHECKPOINT_LABEL, current.name, String::class.java)
+                checkpointText.setText("CHECKPOINT $label")
                 checkpointTimer.reset()
 
                 val duplicate = current.properties.get(ConstKeys.DUPLICATE, false, Boolean::class.java)

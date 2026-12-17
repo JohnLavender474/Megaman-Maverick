@@ -50,6 +50,7 @@ private fun stubDecorAtlas(services: MegaServices) {
     every { texture.height } returns 1024
     val atlas = mockk<TextureAtlas>()
     every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 512, 96, 96)
+    every { atlas.findRegion("Decor/windbreak_3x3") } returns AtlasRegion(texture, 0, 0, 768, 288)
     NAMES.forEachIndexed { row, name ->
         val width = if (name in SWAYING) 3 * TILE_PX else TILE_PX
         every { atlas.findRegion("Decor/$name") } returns AtlasRegion(texture, 0, row * TILE_PX, width, TILE_PX)
@@ -245,6 +246,29 @@ class SandstormDecorTest : DescribeSpec({
             frame()
             withClue("the zone is live in the gust again") { zone.phase shouldBe StormPhase.GUST }
             decor.swayFrame() shouldBe 0
+        }
+    }
+
+    describe("a windbreak") {
+        it("ruffles in calm, gathers speed in warning, flaps in gust and settles through the tail") {
+            val decor = zoneThenDecor(offset = 0f, region = "windbreak_3x3")
+            val sprite = decor.defaultSprite
+            sprite.width shouldBe 96f
+            sprite.height shouldBe 96f
+            sprite.regionY shouldBe 0
+            step(0.22f)
+            sprite.regionX shouldBe 96
+            step(TELEGRAPH_START)
+            sprite.regionY shouldBe 96
+            step(GUST_START - TELEGRAPH_START)
+            sprite.regionY shouldBe 192
+            val column = sprite.regionX / 96
+            step(0.24f)
+            sprite.regionX / 96 shouldBe (column + 4) % 8
+            step(GUST_END - GUST_START)
+            sprite.regionY shouldBe 96
+            step(1f)
+            sprite.regionY shouldBe 0
         }
     }
 

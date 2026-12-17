@@ -80,6 +80,7 @@ decorations.D1000DebrisWarning: D1000DebrisWarning
 decorations.D1000RubblePile: D1000RubblePile
 decorations.DecorLaserTube: DecorLaserTube
 decorations.DefeatBlast: DefeatBlast
+decorations.DesertSupport: DesertSupport
 decorations.DustPuff: DustPuff
 decorations.FallingLeaf: FallingLeaf
 decorations.FallingLeaves: FallingLeaves
@@ -102,9 +103,12 @@ decorations.MuzzleFlash: MuzzleFlash
 decorations.PipiEggShatter: PipiEggShatter
 decorations.PunkCityLampPostBlock: PunkCityLampPostBlock,Block
 decorations.PunkCityLampPost: PunkCityLampPost
+decorations.PumpworksDecor: PumpworksDecor
 decorations.RainDrop: RainDrop
 decorations.RainFall: RainFall
 decorations.ReactorMonkeyDebris: ReactorMonkeyDebris
+decorations.RiftBackdrop: RiftBackdrop
+decorations.SandField: SandField
 decorations.SandstormDecor: SandstormDecor
 decorations.SlashDissipation: SlashDissipation
 decorations.SmallGrassPatch: SmallGrassPatch
@@ -118,8 +122,10 @@ decorations.Splash: Splash
 decorations.StarknerTrailSprite: StarknerTrailSprite
 decorations.SteamValve: SteamValve
 decorations.SteamVent: SteamVent
+decorations.SunBeam: SunBeam
 decorations.ToxicWaterfall: ToxicWaterfall
 decorations.Tree: Tree
+decorations.Tumbleweed: Tumbleweed
 decorations.UnderWaterBubble: UnderWaterBubble
 decorations.WarningSign: WarningSign
 decorations.Whack: Whack
