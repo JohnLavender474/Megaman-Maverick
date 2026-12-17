@@ -74,9 +74,9 @@ class BigAssMaverickRobotMotion {
     private var schedule: Array<MotionMode>? = null
     private var scheduleIndex = 0
 
-    fun reset() {
-        mode = MotionMode.ORBIT
-        nextMode = MotionMode.ORBIT
+    fun reset(startMode: MotionMode) {
+        mode = startMode
+        nextMode = startMode
         traveledDegrees = 0f
         hoverTime = 0f
         blendTime = 0f
