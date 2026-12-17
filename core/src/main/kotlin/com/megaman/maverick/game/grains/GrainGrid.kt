@@ -84,14 +84,22 @@ class GrainGrid {
 
     /** Turns an empty cell solid; a grain or a cell outside the grid stays as it is. */
     fun setSolid(x: Int, y: Int) {
-        if (!isInside(x, y)) return
+        if (!isInside(
+                x = x,
+                y = y
+            )
+        ) return
         val i = y * width + x
         if (cells[i] == EMPTY) cells[i] = SOLID
     }
 
     /** @return false when the cell is outside the grid or not empty */
     fun addGrain(x: Int, y: Int, shade: Int): Boolean {
-        if (!isInside(x, y)) return false
+        if (!isInside(
+                x = x,
+                y = y
+            )
+        ) return false
         val i = y * width + x
         if (cells[i] != EMPTY) return false
         cells[i] = grainOf(shade)
@@ -109,7 +117,11 @@ class GrainGrid {
 
     /** @return the shade of the grain taken, or -1 when the cell holds no grain */
     fun removeGrain(x: Int, y: Int): Int {
-        if (!isInside(x, y)) return -1
+        if (!isInside(
+                x = x,
+                y = y
+            )
+        ) return -1
         val i = y * width + x
         val cell = cells[i]
         if (!isGrain(cell)) return -1
