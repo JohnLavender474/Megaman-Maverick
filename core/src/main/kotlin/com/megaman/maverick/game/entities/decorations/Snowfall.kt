@@ -15,6 +15,7 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 import com.megaman.maverick.game.utils.GameObjectPools
@@ -44,17 +45,21 @@ class Snowfall(services: MegaServices) : MegaGameEntity(services) {
 
         private const val BACKGROUND_SCALAR = 0.5f
         private const val TRIGGER_BOUNDS_SCALAR = 3f
+
+        private const val PREWARM_AGES_CAPACITY = 64
     }
 
     private val bounds = GameRectangle()
     private val trigger = GameRectangle()
 
     private val spawnDelay = Timer()
+    private val prewarmAges = FloatArray(PREWARM_AGES_CAPACITY)
 
     private lateinit var spawnRoom: String
 
     private var background = false
     private var left = false
+    private var prewarmed = false
 
     private var minY = 0f
 
@@ -82,6 +87,7 @@ class Snowfall(services: MegaServices) : MegaGameEntity(services) {
         background = spawnProps.getOrDefault(ConstKeys.BACKGROUND, false, Boolean::class)
 
         resetSpawnDelay()
+        prewarmed = false
 
         spawnProps.forEach { key, value ->
             if (key.toString().contains(ConstKeys.INIT)) {
@@ -97,8 +103,12 @@ class Snowfall(services: MegaServices) : MegaGameEntity(services) {
     }
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
-        if (services.levelState.currentRoom?.name != spawnRoom || !services.gameCamera.overlaps(trigger))
-            return@UpdatablesComponent
+        if (!isActive()) return@UpdatablesComponent
+
+        if (!prewarmed) {
+            prewarmed = true
+            prewarm()
+        }
 
         spawnDelay.update(delta)
         if (spawnDelay.isFinished()) {
@@ -107,7 +117,41 @@ class Snowfall(services: MegaServices) : MegaGameEntity(services) {
         }
     })
 
-    private fun spawnSnow(position: Vector2? = null) {
+    private fun isActive() =
+        services.levelState.currentRoom?.name == spawnRoom && services.gameCamera.overlaps(trigger)
+
+    private fun prewarm() {
+        var slowestSpeed = MIN_FALL_SPEED * ConstVals.PPM
+        if (background) slowestSpeed *= BACKGROUND_SCALAR
+        val fillTime = (bounds.getMaxY() - minY) / slowestSpeed
+
+        val budget = prewarmBudget(
+            cap = Snow.MAX_SPAWNED_ALLOWED,
+            live = MegaGameEntities.getOfTag(Snow.TAG).size,
+            activeEmitters = countActiveSnowfalls()
+        )
+        val count = prewarmAges(
+            fillTime = fillTime,
+            budget = budget,
+            minDelay = MIN_SPAWN_DELAY,
+            maxDelay = MAX_SPAWN_DELAY,
+            random = services.random,
+            out = prewarmAges
+        )
+        for (index in 0 until count) spawnSnow(age = prewarmAges[index])
+    }
+
+    private fun countActiveSnowfalls(): Int {
+        var count = 0
+        val snowfalls = MegaGameEntities.getOfTag(TAG).orderedItems()
+        for (index in 0 until snowfalls.size) {
+            val snowfall = snowfalls[index]
+            if (snowfall is Snowfall && snowfall.isActive()) count++
+        }
+        return count
+    }
+
+    private fun spawnSnow(position: Vector2? = null, age: Float = 0f) {
         val spawnPos = position ?: GameObjectPools.fetch(Vector2::class).set(
             services.random.nextFloat(bounds.getX(), bounds.getMaxX()),
             bounds.getMaxY()
@@ -137,6 +181,7 @@ class Snowfall(services: MegaServices) : MegaGameEntity(services) {
             props(
                 ConstKeys.SPEED pairTo speed,
                 ConstKeys.DRIFT pairTo drift,
+                ConstKeys.AGE pairTo age,
                 ConstKeys.POSITION pairTo spawnPos,
                 ConstKeys.BACKGROUND pairTo background,
                 "${ConstKeys.MIN}_${ConstKeys.Y}" pairTo minY,
