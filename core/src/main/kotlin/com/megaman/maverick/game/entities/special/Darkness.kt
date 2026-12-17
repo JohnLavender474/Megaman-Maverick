@@ -146,9 +146,10 @@ class Darkness(services: MegaServices) : MegaGameEntity(services), ISpritesEntit
     // entity to push through the priority queue. It stays inside the ordinary SpritesComponent (rather than the
     // entity submitting itself to the draw queue from its UpdatablesComponent) specifically so that it keeps
     // rendering, frozen at its last computed alphas, on the frames where UpdatablesSystem is turned off but
-    // SpritesSystem is not - pause, heart/health tank pickups, health refills, and the boss-spawn health bar fill
-    // all do this (see LevelStateHandler, PlayerStatsHandler, MegaLevelScreen). An inner class rather than a
-    // standalone one so it can read the grid live off the enclosing entity without any per-frame field syncing.
+    // SpritesSystem is not - pause, heart/health tank pickups and health refills all do this (see LevelStateHandler,
+    // PlayerStatsHandler). The boss-spawn health bar fill only holds this entity, and its visual updatable keeps the
+    // grid live there. An inner class rather than a standalone one so it can read the grid live off the enclosing
+    // entity without any per-frame field syncing.
     private inner class DarknessTileGrid : GameSprite(DrawingPriority(DrawingSection.FOREGROUND, 5)) {
 
         override fun draw(drawer: Batch) {
@@ -396,86 +397,88 @@ class Darkness(services: MegaServices) : MegaGameEntity(services), ISpritesEntit
         lightSourceQueue.clear()
     }
 
-    private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
-        val camBounds = services.gameCamera.getRotatedBounds()
-        camBounds.translate(-CAM_BOUNDS_BUFFER * ConstVals.PPM, -CAM_BOUNDS_BUFFER * ConstVals.PPM)
-        camBounds.translateSize(2f * CAM_BOUNDS_BUFFER * ConstVals.PPM, 2f * CAM_BOUNDS_BUFFER * ConstVals.PPM)
+    private fun defineUpdatablesComponent() = UpdatablesComponent().also {
+        it.addVisual { delta ->
+            val camBounds = services.gameCamera.getRotatedBounds()
+            camBounds.translate(-CAM_BOUNDS_BUFFER * ConstVals.PPM, -CAM_BOUNDS_BUFFER * ConstVals.PPM)
+            camBounds.translateSize(2f * CAM_BOUNDS_BUFFER * ConstVals.PPM, 2f * CAM_BOUNDS_BUFFER * ConstVals.PPM)
 
-        // Collecting and rasterizing light sources is skippable while the region is lit and every tile that was on
-        // screen last step has already reached MIN_ALPHA, because a light can only ever *lower* a tile's alpha and
-        // MIN_ALPHA is the floor: tiles on screen are already there, tiles a light reaches off screen are not drawn
-        // and will snap when they next come into view, and tiles entering the window snap to MIN_ALPHA this very
-        // step regardless. So the skipped work provably cannot change a drawn pixel.
-        //
-        // The tile walk itself is NOT skippable, and the light-source queue must still be drained either way:
-        // onEvent keeps enqueuing regardless of darkMode (ambient energy items, for one), so leaving the queue
-        // alone would grow it and starve its pool without bound.
-        if (darkMode || anyTileLit) {
-            val entities = MegaGameEntities.getOfTypes(reusableEntitiesSet, LIGHT_UP_ENTITY_TYPES)
-            entities.forEach { entity -> tryToLightUp(entity) }
-            entities.clear()
+            // Collecting and rasterizing light sources is skippable while the region is lit and every tile that was on
+            // screen last step has already reached MIN_ALPHA, because a light can only ever *lower* a tile's alpha and
+            // MIN_ALPHA is the floor: tiles on screen are already there, tiles a light reaches off screen are not drawn
+            // and will snap when they next come into view, and tiles entering the window snap to MIN_ALPHA this very
+            // step regardless. So the skipped work provably cannot change a drawn pixel.
+            //
+            // The tile walk itself is NOT skippable, and the light-source queue must still be drained either way:
+            // onEvent keeps enqueuing regardless of darkMode (ambient energy items, for one), so leaving the queue
+            // alone would grow it and starve its pool without bound.
+            if (darkMode || anyTileLit) {
+                val entities = MegaGameEntities.getOfTypes(reusableEntitiesSet, LIGHT_UP_ENTITY_TYPES)
+                entities.forEach { entity -> tryToLightUp(entity) }
+                entities.clear()
 
-            queueTileLights(camBounds)
+                queueTileLights(camBounds)
 
-            players.forEach { player ->
-                if (player.inPlay && player.body.getBounds().overlaps(bounds)) {
-                    val lightSourceDef = lightSourcePool.fetch()
-                    lightSourceDef.center.set(player.body.getCenter())
+                players.forEach { player ->
+                    if (player.inPlay && player.body.getBounds().overlaps(bounds)) {
+                        val lightSourceDef = lightSourcePool.fetch()
+                        lightSourceDef.center.set(player.body.getCenter())
 
-                    when (player.lightOrNull ?: PlayerLight.STANDARD) {
-                        PlayerLight.FULL_CHARGE -> {
-                            lightSourceDef.radius = MEGAMAN_FULL_CHARGING_RADIUS * ConstVals.PPM
-                            lightSourceDef.radiance = MEGAMAN_FULL_CHARGING_RADIANCE
+                        when (player.lightOrNull ?: PlayerLight.STANDARD) {
+                            PlayerLight.FULL_CHARGE -> {
+                                lightSourceDef.radius = MEGAMAN_FULL_CHARGING_RADIUS * ConstVals.PPM
+                                lightSourceDef.radiance = MEGAMAN_FULL_CHARGING_RADIANCE
+                            }
+                            PlayerLight.HALF_CHARGE, PlayerLight.JETPACK -> {
+                                lightSourceDef.radius = MEGAMAN_HALF_CHARGING_RADIUS * ConstVals.PPM
+                                lightSourceDef.radiance = MEGAMAN_HALF_CHARGING_RADIANCE
+                            }
+                            PlayerLight.STANDARD -> {
+                                lightSourceDef.radius = STANDARD_LIGHT_SOURCE.first * ConstVals.PPM
+                                lightSourceDef.radiance = STANDARD_LIGHT_SOURCE.second
+                            }
                         }
-                        PlayerLight.HALF_CHARGE, PlayerLight.JETPACK -> {
-                            lightSourceDef.radius = MEGAMAN_HALF_CHARGING_RADIUS * ConstVals.PPM
-                            lightSourceDef.radiance = MEGAMAN_HALF_CHARGING_RADIANCE
-                        }
-                        PlayerLight.STANDARD -> {
-                            lightSourceDef.radius = STANDARD_LIGHT_SOURCE.first * ConstVals.PPM
-                            lightSourceDef.radiance = STANDARD_LIGHT_SOURCE.second
-                        }
+
+                        lightSourceQueue.add(lightSourceDef)
                     }
+                }
 
-                    lightSourceQueue.add(lightSourceDef)
+                val beaming = services.levelState.megamanBeam
+                if (beaming) {
+                    val beamCenter =
+                        services.levelState.megamanBeamCenter
+
+                    if (beamCenter != null) {
+                        val lightSourceDef = lightSourcePool.fetch()
+
+                        lightSourceDef.center.set(beamCenter)
+                        lightSourceDef.radius = MEGAMAN_FULL_CHARGING_RADIUS * ConstVals.PPM
+                        lightSourceDef.radiance = MEGAMAN_FULL_CHARGING_RADIANCE
+
+                        lightSourceQueue.add(lightSourceDef)
+                    }
+                }
+
+                for (i in 0 until lightSourceQueue.size) {
+                    val lightSourceDef = lightSourceQueue[i]
+
+                    val startTime = System.currentTimeMillis()
+                    grid.applyLight(lightSourceDef.center, lightSourceDef.radius, lightSourceDef.radiance)
+                    debugTime(startTime) {
+                        "update(): updating light source took too long: time=$it, light=$lightSourceDef"
+                    }
                 }
             }
 
-            val beaming = services.levelState.megamanBeam
-            if (beaming) {
-                val beamCenter =
-                    services.levelState.megamanBeamCenter
+            drainLightSourceQueue()
 
-                if (beamCenter != null) {
-                    val lightSourceDef = lightSourcePool.fetch()
+            anyTileLit = grid.step(camBounds, darkMode, delta)
 
-                    lightSourceDef.center.set(beamCenter)
-                    lightSourceDef.radius = MEGAMAN_FULL_CHARGING_RADIUS * ConstVals.PPM
-                    lightSourceDef.radiance = MEGAMAN_FULL_CHARGING_RADIANCE
-
-                    lightSourceQueue.add(lightSourceDef)
-                }
-            }
-
-            for (i in 0 until lightSourceQueue.size) {
-                val lightSourceDef = lightSourceQueue[i]
-
-                val startTime = System.currentTimeMillis()
-                grid.applyLight(lightSourceDef.center, lightSourceDef.radius, lightSourceDef.radiance)
-                debugTime(startTime) {
-                    "update(): updating light source took too long: time=$it, light=$lightSourceDef"
-                }
-            }
+            // a fully transparent quad draws nothing, so skipping the draw outright when the whole window is clear is
+            // the same picture for less work
+            sprite.hidden = !anyTileLit
         }
-
-        drainLightSourceQueue()
-
-        anyTileLit = grid.step(camBounds, darkMode, delta)
-
-        // a fully transparent quad draws nothing, so skipping the draw outright when the whole window is clear is
-        // the same picture for less work
-        sprite.hidden = !anyTileLit
-    })
+    }
 
     override fun overlaps(shape: IGameShape2D) = this.bounds.overlaps(shape)
 

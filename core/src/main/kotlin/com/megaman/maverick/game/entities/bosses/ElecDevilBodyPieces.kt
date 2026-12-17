@@ -181,35 +181,37 @@ class ElecDevilBodyPieces(services: MegaServices) : MegaGameEntity(services), IB
         )
     }
 
-    private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
-        standByBlinkTimer.update(delta)
-        if (standByBlinkTimer.isFinished()) {
-            standByBlink = !standByBlink
-            standByBlinkTimer.reset()
-        }
-
-        when {
-            on -> {
-                lightSourceSendEventDelay.update(delta)
-
-                if (lightSourceSendEventDelay.isFinished()) {
-                    if (standByBlink) lightUpPieces(
-                        state = ElecDevilBodyPieceState.STANDBY,
-                        bright = false
-                    )
-
-                    lightUpPieces(
-                        state = ElecDevilBodyPieceState.ACTIVE,
-                        bright = true
-                    )
-
-                    lightSourceSendEventDelay.reset()
-                }
+    private fun defineUpdatablesComponent() = UpdatablesComponent().also {
+        it.addVisual { delta ->
+            standByBlinkTimer.update(delta)
+            if (standByBlinkTimer.isFinished()) {
+                standByBlink = !standByBlink
+                standByBlinkTimer.reset()
             }
 
-            else -> lightSourceSendEventDelay.setToEnd()
+            when {
+                on -> {
+                    lightSourceSendEventDelay.update(delta)
+
+                    if (lightSourceSendEventDelay.isFinished()) {
+                        if (standByBlink) lightUpPieces(
+                            state = ElecDevilBodyPieceState.STANDBY,
+                            bright = false
+                        )
+
+                        lightUpPieces(
+                            state = ElecDevilBodyPieceState.ACTIVE,
+                            bright = true
+                        )
+
+                        lightSourceSendEventDelay.reset()
+                    }
+                }
+
+                else -> lightSourceSendEventDelay.setToEnd()
+            }
         }
-    })
+    }
 
     private fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)

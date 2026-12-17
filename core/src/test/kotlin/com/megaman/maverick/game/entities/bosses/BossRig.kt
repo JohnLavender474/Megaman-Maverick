@@ -168,7 +168,10 @@ class BossRig(random: GameRandom? = null) {
         val live = Array<IGameEntity>()
         spawned.forEach { if (!destroyed.contains(it, true) && !live.contains(it, true)) live.add(it) }
         live.forEach { entity ->
-            entity.getComponent(UpdatablesComponent::class)?.updatables?.values()?.forEach { it.update(delta) }
+            entity.getComponent(UpdatablesComponent::class)?.let { component ->
+                component.updatables.values().forEach { it.update(delta) }
+                component.visualUpdatables.values().forEach { it.update(delta) }
+            }
         }
         live.forEach { entity ->
             val body = entity.getComponent(BodyComponent::class)?.body ?: return@forEach

@@ -148,24 +148,26 @@ class ElecDevilBody(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         return out.set(x, y)
     }
 
-    private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
-        when {
-            on -> {
-                lightSourceSendEventDelay.update(delta)
-                if (lightSourceSendEventDelay.isFinished()) {
-                    services.lights.add(
-                        keys = lightSourceKeys,
-                        center = body.getCenter(),
-                        radius = LIGHT_SOURCE_RADIUS * ConstVals.PPM,
-                        radiance = LIGHT_SOURCE_RADIANCE
-                    )
-                    lightSourceSendEventDelay.reset()
+    private fun defineUpdatablesComponent() = UpdatablesComponent().also {
+        it.addVisual { delta ->
+            when {
+                on -> {
+                    lightSourceSendEventDelay.update(delta)
+                    if (lightSourceSendEventDelay.isFinished()) {
+                        services.lights.add(
+                            keys = lightSourceKeys,
+                            center = body.getCenter(),
+                            radius = LIGHT_SOURCE_RADIUS * ConstVals.PPM,
+                            radiance = LIGHT_SOURCE_RADIANCE
+                        )
+                        lightSourceSendEventDelay.reset()
+                    }
                 }
-            }
 
-            else -> lightSourceSendEventDelay.setToEnd()
+                else -> lightSourceSendEventDelay.setToEnd()
+            }
         }
-    })
+    }
 
     private fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)

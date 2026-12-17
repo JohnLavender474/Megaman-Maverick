@@ -164,30 +164,32 @@ class LavaRiver(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         super.onDestroy()
     }
 
-    private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
-        when {
-            !frozen -> {
-                emberDelay.update(delta)
-                if (emberDelay.isFinished()) {
-                    val position = GameObjectPools.fetch(Vector2::class)
-                        .setX(bounds.getRandomPositionInBounds(services.random).x)
-                        .setY(bounds.getMaxY())
+    private fun defineUpdatablesComponent() = UpdatablesComponent().also {
+        it.addVisual { delta ->
+            when {
+                !frozen -> {
+                    emberDelay.update(delta)
+                    if (emberDelay.isFinished()) {
+                        val position = GameObjectPools.fetch(Vector2::class)
+                            .setX(bounds.getRandomPositionInBounds(services.random).x)
+                            .setY(bounds.getMaxY())
 
-                    val canSpawnBounds = GameObjectPools.fetch(GameRectangle::class)
-                        .setWidth(EMBER_SPAWN_X_BUFFER * ConstVals.PPM)
-                        .setHeight(EMBER_SPAWN_Y_BUFFER * ConstVals.PPM)
-                        .setCenter(services.gameCamera.getRotatedBounds().getCenter())
+                        val canSpawnBounds = GameObjectPools.fetch(GameRectangle::class)
+                            .setWidth(EMBER_SPAWN_X_BUFFER * ConstVals.PPM)
+                            .setHeight(EMBER_SPAWN_Y_BUFFER * ConstVals.PPM)
+                            .setCenter(services.gameCamera.getRotatedBounds().getCenter())
 
-                    if (canSpawnBounds.contains(position)) {
-                        val ember = MegaEntityFactory.fetch(FloatingEmber::class)!!
-                        ember.spawn(props(ConstKeys.POSITION pairTo position))
-                        resetEmberDelay()
+                        if (canSpawnBounds.contains(position)) {
+                            val ember = MegaEntityFactory.fetch(FloatingEmber::class)!!
+                            ember.spawn(props(ConstKeys.POSITION pairTo position))
+                            resetEmberDelay()
+                        }
                     }
                 }
+                else -> emberDelay.setToEnd()
             }
-            else -> emberDelay.setToEnd()
         }
-    })
+    }
 
     private fun defineCullablesComponent() = CullablesComponent(
         objectMapOf(

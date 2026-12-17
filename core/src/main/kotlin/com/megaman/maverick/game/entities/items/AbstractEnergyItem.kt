@@ -112,7 +112,7 @@ abstract class AbstractEnergyItem(services: MegaServices) : AbstractItem(service
 
     override fun defineUpdatablesComponent(component: UpdatablesComponent) {
         super.defineUpdatablesComponent(component)
-        component.add { delta ->
+        component.addVisual {
             val darknesses = MegaGameEntities.getOfTag(Darkness.TAG)
             if (!darknesses.isEmpty) {
                 lightSourceKeys.clear()
@@ -124,7 +124,8 @@ abstract class AbstractEnergyItem(services: MegaServices) : AbstractItem(service
                     radiance = LIGHT_SOURCE_RADIANCE
                 )
             }
-
+        }
+        component.add { delta ->
             if (timeCull) {
                 if (warning) {
                     blinkTimer.update(delta)

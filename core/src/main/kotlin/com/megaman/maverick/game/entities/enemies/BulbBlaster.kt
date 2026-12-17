@@ -185,11 +185,10 @@ class BulbBlaster(services: MegaServices) : AbstractEnemy(services), IFreezableE
         super.defineUpdatablesComponent(updatablesComponent)
         updatablesComponent.add {
             freezeHandler.update(it)
-
-            if (frozen) {
-                body.physics.velocity.setZero()
-                return@add
-            }
+            if (frozen) body.physics.velocity.setZero()
+        }
+        updatablesComponent.addVisual {
+            if (frozen) return@addVisual
 
             timer.update(it)
             if (timer.isFinished()) {
