@@ -34,8 +34,8 @@ object ConstVals {
     const val GAME_CAM_ROTATE_TIME = 0.75f
     const val DEFAULT_PARALLAX_X = 5f / 16f
     const val DEFAULT_PARALLAX_Y = 0f
-    /** Two frames at 60 FPS. A fill runs bit `i` at [ConstFuncs.fillBitTime], not at `i * DUR_PER_BIT`. */
-    const val DUR_PER_BIT = 1f / 30f
+    /** Three frames at 60 FPS. A fill runs bit `i` at [ConstFuncs.fillBitTime], not at `i * DUR_PER_BIT`. */
+    const val DUR_PER_BIT = 1f / 20f
     const val EMPTY_STRING = ""
     const val TEXT_ROW_DECREMENT = 0.025f
     const val ARROW_CENTER_ROW_DECREMENT = 0.25f
