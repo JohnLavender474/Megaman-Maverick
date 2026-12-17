@@ -170,12 +170,12 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
             rig.toPhase2()
             rig.landPlayers()
             rig.placeMegaman(x = ROOM_CENTER_X, feetY = 1f)
-            var tells = rig.soundCount(SoundAsset.SHAKE_SOUND)
+            var tells = rig.soundCount(SoundAsset.CAPSULE_DIVE_TELL_SOUND)
             var dives = 0
             var startY = 0f
             var inDive = false
             rig.ticksUntil(150f) {
-                val now = rig.soundCount(SoundAsset.SHAKE_SOUND)
+                val now = rig.soundCount(SoundAsset.CAPSULE_DIVE_TELL_SOUND)
                 if (now > tells) rig.placeMegaman(x = ROOM_CENTER_X, feetY = 11f, grounded = false)
                 tells = now
                 if (rig.phase2State == "DIVE") {
@@ -201,9 +201,9 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
             rig.toPhase2()
             rig.landPlayers()
             rig.placeMegaman(x = 3f, feetY = 1f)
-            var tells = rig.soundCount(SoundAsset.MM3_ELECTRIC_SAW_SOUND)
-            rig.ticksUntil(120f) { rig.soundCount(SoundAsset.MM3_ELECTRIC_SAW_SOUND) > tells } shouldBe true
-            tells = rig.soundCount(SoundAsset.MM3_ELECTRIC_SAW_SOUND)
+            var tells = rig.soundCount(SoundAsset.CAPSULE_CHARGE_TELL_SOUND)
+            rig.ticksUntil(120f) { rig.soundCount(SoundAsset.CAPSULE_CHARGE_TELL_SOUND) > tells } shouldBe true
+            tells = rig.soundCount(SoundAsset.CAPSULE_CHARGE_TELL_SOUND)
             rig.phase2State shouldBe "PREPARE"
             val start = nearestStation(rig.hull())
 
@@ -409,14 +409,14 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
             rig.toPhase2()
             rig.landPlayers()
             rig.placeMegaman(x = 3f, feetY = 1f)
-            val whips = rig.soundCount(SoundAsset.WHIP_SOUND)
-            rig.ticksUntil(60f) { rig.soundCount(SoundAsset.WHIP_SOUND) > whips } shouldBe true
+            val whips = rig.soundCount(SoundAsset.CAPSULE_LUNGE_TELL_SOUND)
+            rig.ticksUntil(60f) { rig.soundCount(SoundAsset.CAPSULE_LUNGE_TELL_SOUND) > whips } shouldBe true
             rig.phase2State shouldBe "PREPARE"
-            val pings = rig.soundCount(SoundAsset.SELECT_PING_SOUND)
+            val pings = rig.soundCount(SoundAsset.CAPSULE_AIM_LOCK_SOUND)
             var ticks = 0
             rig.ticksUntil(3f) {
                 ticks++
-                rig.soundCount(SoundAsset.SELECT_PING_SOUND) > pings
+                rig.soundCount(SoundAsset.CAPSULE_AIM_LOCK_SOUND) > pings
             } shouldBe true
             val expected = ticksOf(Phase2ConstVals.CLAW_PREPARE_DURATION - Phase2ConstVals.AIM_LOCK_TIME)
             ticks shouldBeInRange expected - TICK_TOLERANCE..expected + TICK_TOLERANCE

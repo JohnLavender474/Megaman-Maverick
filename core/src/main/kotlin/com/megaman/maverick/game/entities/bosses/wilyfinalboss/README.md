@@ -21,6 +21,7 @@ flowchart LR
     Boss --> Stations["WilyCapsuleStations<br/>where the capsule parks"]
     Boss --> Hull["WilyCapsuleHullMotion<br/>hop, bob, pull: the hull center"]
     Boss --> Tells["WilyCapsuleTells<br/>pose, face, sound per card"]
+    Boss --> Cannons["WilyCapsuleCannons<br/>cannon holes, strip and frame"]
     Boss --> Breakup["WilyShipBreakup<br/>break-up and wreck tables, timeline"]
     Boss --> Field["WilyShipDebrisField<br/>flying parts and effects"]
     Motion -. offsetY .-> Draw["ship draw center"]
@@ -116,13 +117,25 @@ stateDiagram-v2
   stepping claw rises straight up, tracks Mega Man at the hang height (`reachAndHold`), hangs still over him, chops
   twice, stamps where it hung, and the hull shifts over the middle of the feet. A lifted claw never sweeps low. The floor under a foot comes from the room's grounds
   (`lazor_ground_N`): a foot on a bump plants on the bump.
-- The cannon clock runs only in a hover and a rest, so no volley flies out in a tell or an attack. Once out, each
-  orb flies to its pause point, pauses and launches at Mega Man on its own clock (`BigAssMaverickRobotOrb`, spawned
-  with a target, a speed, a delay and a launch supplier), whatever the capsule does: a tell, an attack, a collapse, a
-  gloat or a freeze never holds an orb (owner, 2026-12-17: orbs sat still through an attack sequence). Both orbs of
-  a volley launch together, a pause after the later arrival. The cannon clock starts again when both have launched or
-  gone. When phase 2 ends, the orbs that have not launched pop where they are; launched orbs fly on. The orbs pause
-  beside the platforms, never over one (`WilyCapsuleStations.orbPauseX`).
+- The cannon clock runs only in a hover and a rest, so no volley flies out in a tell or an attack. Its last 1.1 s is
+  the charge-up sound: the clock holds just before it until the hover or rest (with the rest that a hover's rest card
+  brings) has 1.1 s left, so no tell cuts the charge-up off (owner, 2026-12-17). The charge-up art starts at 80 % of
+  the clock, as the old glow did, and a held charge still flickers.
+- The orbs are `WilyCapsuleOrb`, their own entity (`BigAssMaverickRobotOrb` keeps its look for `GutsTank` and
+  `BigAssMaverickRobot`). They spawn at the holes (`WilyCapsuleCannons`), with the launch muzzle over them. Once out,
+  each orb flies to its pause point, pauses and launches at Mega Man on its own clock, whatever the capsule does: a
+  tell, an attack, a collapse, a gloat or a freeze never holds an orb (owner, 2026-12-17: orbs sat still through an
+  attack sequence). Both orbs of a volley launch together, a pause after the later arrival. The cannon clock starts
+  again when both have launched or gone. When phase 2 ends, the orbs that have not launched pop where they are;
+  launched orbs fly on. The orbs pause beside the platforms, never over one (`WilyCapsuleStations.orbPauseX`); the
+  pause points keep their place from the cannon offsets, not from the holes.
+- An orb explodes on a hit on Mega Man or a block, when a launched orb leaves the room after it was in it (a phase 3
+  pause point can be outside the room), on a pop and at a defeat. The explosion plays 0.45 s and hurts only for its
+  first 0.2 s. One looped hum plays while any launched orb flies, in phases 2 and 3; a defeat or a phase change stops
+  it.
+- Phase 3 fires the same orbs from three holes, one volley per attack, at the end of the cannon wait. The bottom hole
+  has no art of its own: it shows the side charge-up and launch muzzle turned a quarter turn to point down, and no
+  idle smolder.
 - Low sway: the tell spreads the claws above the platform heads. The hull gathers the claws to hang, drops at the
   room center, sweeps one sine period on the low line (x = center + amplitude · sin), and rises at the center with
   the claws tucked. The claws do not drift in the whole move. The low line is at most `LOW_SWAY_LINE_MAX_Y`, so the
@@ -172,5 +185,8 @@ stateDiagram-v2
   new slot) in `WilyCapsuleHealthStage`.
 - A walking foot is a held move of the claw (`holding`), not a stuck claw: the gloat frees stuck claws only, and the
   stuck-claw pull of the hull ignores planted feet.
+- The cannon strips are drawn for the left hole: the right hole flips them, the bottom hole turns them a quarter turn
+  (a 90-degree step, so no pixel turns off the grid). The boss picks each frame from its clocks (`WilyCapsuleCannons`),
+  not by an animator.
 - Both pods take their flicker frame from one clock in the boss, the right pod one frame late, so a key change of one
   pod never puts them in step.

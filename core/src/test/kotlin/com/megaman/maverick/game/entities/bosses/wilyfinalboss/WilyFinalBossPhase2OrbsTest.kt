@@ -2,14 +2,17 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
+import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase2ConstVals
-import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
+import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
+import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb.WilyCapsuleOrbState
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.setBodySense
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.floats.plusOrMinus
+import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.ints.shouldBeInRange
 import io.kotest.matchers.shouldBe
 
@@ -20,7 +23,7 @@ private fun ticksOf(seconds: Float) = Math.round(seconds / STEP)
 private enum class OrbStage { SPAWNED, FLYING, PAUSED, LAUNCHED, POPPED, GONE }
 
 /** One cannon orb of the run: the ticks of its arrival at its pause point and of its launch, and its pause states. */
-private class TrackedOrb(val orb: BigAssMaverickRobotOrb, val spawnTick: Int) {
+private class TrackedOrb(val orb: WilyCapsuleOrb, val spawnTick: Int) {
     var stage = OrbStage.SPAWNED
     var pausedTick = -1
     var launchedTick = -1
@@ -53,14 +56,14 @@ private fun WilyFinalBossRig.trackOrbs(
 ): Boolean = ticksUntil(maxSeconds) {
     for (i in 0 until spawnLog.size) {
         val entity = spawnLog[i]
-        if (entity is BigAssMaverickRobotOrb && tracked.none { it.orb === entity })
+        if (entity is WilyCapsuleOrb && tracked.none { it.orb === entity })
             tracked.add(TrackedOrb(entity, tickIndex))
     }
     for (orbTrack in tracked) {
         val orb = orbTrack.orb
         if (orbTrack.stage == OrbStage.LAUNCHED || orbTrack.stage == OrbStage.POPPED || orbTrack.stage == OrbStage.GONE)
             continue
-        if (orb.hit) {
+        if (orb.orbState == WilyCapsuleOrbState.EXPLODING) {
             orbTrack.stage = OrbStage.POPPED
             continue
         }
@@ -102,7 +105,7 @@ class WilyFinalBossPhase2OrbsTest : DescribeSpec({
 
     describe("cannon orbs") {
         for (hardMode in listOf(false, true)) {
-            it("launch a volley a pause after both orbs arrive, whatever the capsule does (hard=$hardMode)") {
+            it("launch a volley a pause after both orbs arrive (hard=$hardMode)") {
                 rig = orbRig(hardMode = hardMode)
                 rig.toPhase2()
                 rig.landPlayers()
@@ -116,7 +119,6 @@ class WilyFinalBossPhase2OrbsTest : DescribeSpec({
                 else Phase2ConstVals.CAPSULE_ORB_LAUNCH_SPEED
                 val volleys = volleys(tracked).filter { volley -> volley.all { it.stage != OrbStage.SPAWNED } }
                 volleys.shouldNotBeEmpty()
-                var pausedOutsideHoverAndRest = false
                 for (volley in volleys) {
                     if (volley.any { it.stage == OrbStage.FLYING }) continue
                     val lastArrival = volley.maxOf { it.pausedTick }
@@ -129,11 +131,42 @@ class WilyFinalBossPhase2OrbsTest : DescribeSpec({
                         val angle = orbTrack.launchVelocity.angleDeg(orbTrack.aimAtLaunch)
                         minOf(angle, 360f - angle) shouldBe (0f plusOrMinus 2f)
                     }
-                    if (volley.any { orbTrack -> orbTrack.statesInPause.any { it != "HOVER" && it != "REST" } })
-                        pausedOutsideHoverAndRest = true
                 }
-                withClue("no volley paused through a tell, an attack or a collapse") {
-                    pausedOutsideHoverAndRest shouldBe true
+            }
+        }
+
+        for (hardMode in listOf(false, true)) {
+            it("charge up the last 1.1 s before each volley, all of it in a hover or a rest (hard=$hardMode)") {
+                rig = orbRig(hardMode = hardMode)
+                rig.toPhase2()
+                rig.landPlayers()
+                rig.standMegamanAt(8f)
+                val chargeTicks = ArrayList<Int>()
+                val spawnTicks = ArrayList<Int>()
+                val stateAfterTick = HashMap<Int, String>()
+                fun charges() = rig.soundRequests().count { it == SoundAsset.CAPSULE_ORB_CHARGE_UP_SOUND }
+                fun orbSpawns() = rig.spawnLog.count { it is WilyCapsuleOrb }
+                var chargesSoFar = charges()
+                var orbSpawnsSoFar = orbSpawns()
+                rig.ticksUntil(90f) {
+                    val tick = rig.tickIndex - 1
+                    stateAfterTick[tick] = rig.phase2State
+                    if (charges() > chargesSoFar) chargeTicks.add(tick)
+                    if (orbSpawns() > orbSpawnsSoFar) spawnTicks.add(tick)
+                    chargesSoFar = charges()
+                    orbSpawnsSoFar = orbSpawns()
+                    false
+                }
+                val chargeTicksOfSound = ticksOf(WilyCapsuleCannons.CHARGE_UP_SOUND_DURATION)
+                withClue("volleys at $spawnTicks") { spawnTicks.size shouldBeGreaterThan 4 }
+                for (spawnTick in spawnTicks) withClue("volley of tick $spawnTick, charges $chargeTicks") {
+                    val chargeTick = chargeTicks.last { it < spawnTick }
+                    (spawnTick - chargeTick) shouldBeInRange
+                        chargeTicksOfSound - TICK_TOLERANCE..chargeTicksOfSound + TICK_TOLERANCE
+                    val states = (chargeTick until spawnTick - 1).mapNotNull { stateAfterTick[it] }.toSet()
+                    withClue("states in the charge-up: $states") {
+                        states.all { it == "HOVER" || it == "REST" } shouldBe true
+                    }
                 }
             }
         }

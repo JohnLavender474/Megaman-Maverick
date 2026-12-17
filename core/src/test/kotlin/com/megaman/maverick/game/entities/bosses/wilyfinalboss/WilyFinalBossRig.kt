@@ -48,9 +48,9 @@ import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleJoint
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleScissor
 import com.megaman.maverick.game.entities.hazards.WilyDeathPlaneLazor
 import com.megaman.maverick.game.entities.hazards.WilyPlaneBody
-import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.HomingMissile
+import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
 import com.megaman.maverick.game.entities.projectiles.WilyPlaneBomb
 import com.megaman.maverick.game.entities.projectiles.WilyPlasmaPellet
 import com.megaman.maverick.game.entities.special.DrWily
@@ -337,7 +337,7 @@ internal class WilyFinalBossRig(
         val stepped = spawned.filter {
             it.existenceState.liveNow &&
                 (it === boss || it is DrWily || it.isClawPart() || it is WilyPlaneBody || it is WilyShipDebris ||
-                    (stepsCannonOrbs && it is BigAssMaverickRobotOrb))
+                    (stepsCannonOrbs && it is WilyCapsuleOrb))
         }
         stepped.forEach {
             val body = (it as? IBodyEntity)?.body ?: return@forEach

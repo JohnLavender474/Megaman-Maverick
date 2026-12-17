@@ -5,7 +5,7 @@ import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase2ConstVals
-import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
+import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
 import com.megaman.maverick.game.events.EventType
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -87,12 +87,12 @@ class WilyFinalBossPhase2StagesTest : DescribeSpec({
     }
 
     describe("the frenzy, from 10 HP") {
-        it("roars once before its first card: angry, with an alarm and a shake") {
+        it("roars once before its first card: angry, with the roar sound and a shake") {
             for (run in listOf(frenzy, frenzyHard)) {
                 val roars = run.changes.filter { it.to == "FRENZY_ROAR" }
                 roars.size shouldBe 1
                 roars[0].from shouldBe "HOVER"
-                run.sounds shouldContain SoundAsset.ALARM_SOUND
+                run.sounds shouldContain SoundAsset.CAPSULE_FRENZY_ROAR_SOUND
                 val end = run.changes.first { it.from == "FRENZY_ROAR" }
                 end.tick - roars[0].tick shouldBeInRange ticksOf(Phase2ConstVals.FRENZY_ROAR_DURATION) - TICK_TOLERANCE..
                     ticksOf(Phase2ConstVals.FRENZY_ROAR_DURATION) + TICK_TOLERANCE
@@ -167,7 +167,7 @@ class WilyFinalBossPhase2StagesTest : DescribeSpec({
         for (hardMode in listOf(false, true)) {
             it("sags the hull low over the room center, limp and weeping with steam, for the same time in both modes (hard=$hardMode)") {
                 untilCollapse(hardMode)
-                val orbsBefore = rig.spawnLog.count { it is BigAssMaverickRobotOrb }
+                val orbsBefore = rig.spawnLog.count { it is WilyCapsuleOrb }
                 rig.idlePhase2OrbClock()
                 val cannonClock = rig.cannonTimeRatio
                 rig.ticks(Phase2ConstVals.COLLAPSE_SAG_DURATION)
@@ -188,7 +188,7 @@ class WilyFinalBossPhase2StagesTest : DescribeSpec({
                 rig.ticksUntil(5f) { rig.phase2State != "COLLAPSE" } shouldBe true
                 rig.phase2State shouldBe "HOVER"
                 steamShown(WilyFinalBoss.STEAM_RIGHT_VENT) shouldBe false
-                rig.spawnLog.count { it is BigAssMaverickRobotOrb } shouldBe orbsBefore
+                rig.spawnLog.count { it is WilyCapsuleOrb } shouldBe orbsBefore
                 val start = rig.phase2Changes.last { it.to == "COLLAPSE" }.tick
                 val end = rig.phase2Changes.last { it.from == "COLLAPSE" }.tick
                 val total = ticksOf(

@@ -207,8 +207,8 @@ class WilyFinalBossPhase2Test : DescribeSpec({
             }
         }
 
-        it("plays a whoosh at each hop") {
-            normal.sounds shouldContain SoundAsset.WHOOSH_SOUND
+        it("plays the hop sound at each hop") {
+            normal.sounds shouldContain SoundAsset.CAPSULE_HOP_SOUND
         }
     }
 
@@ -244,10 +244,10 @@ class WilyFinalBossPhase2Test : DescribeSpec({
                 ticksOf(WilyCapsuleTentacle.STICK_DURATION) + TICK_TOLERANCE
         }
 
-        it("thumps on the floor and pulls the hull down toward the claw, then lets it rise again") {
+        it("clangs in the floor and pulls the hull down toward the claw, then lets it rise again") {
             val claw = untilStuck()
             rig.tick()
-            rig.soundRequests() shouldContain SoundAsset.THUMP_SOUND
+            rig.soundRequests() shouldContain SoundAsset.CAPSULE_CLAW_STICK_SOUND
             val stuckY = rig.boss.body.getCenter(Vector2()).y
             rig.ticks(0.4f)
             stuckY - rig.boss.body.getCenter(Vector2()).y shouldBeGreaterThan 1.5f * T

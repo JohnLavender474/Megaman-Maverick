@@ -55,12 +55,12 @@ object WilyCapsuleTells {
     }
 
     fun sound(card: WilyCapsuleCard) = when (card) {
-        WilyCapsuleCard.LUNGE -> SoundAsset.WHIP_SOUND
-        WilyCapsuleCard.PIN -> SoundAsset.CHOMP_SOUND
-        WilyCapsuleCard.DIVE -> SoundAsset.SHAKE_SOUND
-        WilyCapsuleCard.CHARGE -> SoundAsset.MM3_ELECTRIC_SAW_SOUND
-        WilyCapsuleCard.LOW_SWAY -> SoundAsset.WHIP_V2_SOUND
-        WilyCapsuleCard.WALK -> SoundAsset.QUAKE_SOUND
+        WilyCapsuleCard.LUNGE -> SoundAsset.CAPSULE_LUNGE_TELL_SOUND
+        WilyCapsuleCard.PIN -> SoundAsset.CAPSULE_PIN_TELL_SOUND
+        WilyCapsuleCard.DIVE -> SoundAsset.CAPSULE_DIVE_TELL_SOUND
+        WilyCapsuleCard.CHARGE -> SoundAsset.CAPSULE_CHARGE_TELL_SOUND
+        WilyCapsuleCard.LOW_SWAY -> SoundAsset.CAPSULE_LOW_SWAY_TELL_SOUND
+        WilyCapsuleCard.WALK -> SoundAsset.CAPSULE_WALK_TELL_SOUND
         WilyCapsuleCard.REST, WilyCapsuleCard.COLLAPSE -> null
     }
 

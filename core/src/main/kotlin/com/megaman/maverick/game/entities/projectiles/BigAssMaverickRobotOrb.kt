@@ -37,16 +37,8 @@ import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
-import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
 import com.megaman.maverick.game.world.body.*
 
-/**
- * An orb that flies by its own clock. With a [ConstKeys.SUPPLIER], it waits [ConstKeys.DELAY], then asks the supplier
- * for its trajectory and launches. With a [ConstKeys.TARGET] and a [ConstKeys.SPEED] too, it first flies out to the
- * target, stops there, and only then starts the delay; on its launch it plays [ConstKeys.SOUND] (default
- * [SoundAsset.BLAST_1_SOUND]) and starts to cull out of the game camera. No
- * owner moves it after its spawn, so an owner that stops, changes phase or goes never leaves it paused.
- */
 class BigAssMaverickRobotOrb(services: MegaServices) : AbstractProjectile(services, size = Size.MEDIUM), IAnimatedEntity {
 
     companion object {
@@ -79,16 +71,6 @@ class BigAssMaverickRobotOrb(services: MegaServices) : AbstractProjectile(servic
     private val moveDelay = Timer()
     private val trajectory = Vector2()
     private var trajectorySupplier: ((Vector2, Vector2) -> Vector2)? = null
-    private var launchSound = SoundAsset.BLAST_1_SOUND
-
-    private val flyOutTarget = Vector2()
-    private var flyOutSpeed = 0f
-    private var flyingOut = false
-    private var spawnedWithFlyOut = false
-
-    /** True until the supplier gives the trajectory: in the fly-out and the delay. */
-    val launchPending: Boolean
-        get() = trajectorySupplier != null && !moveDelay.isFinished()
 
     private var active = true
     private var popOnBossDefeat = true
@@ -137,14 +119,6 @@ class BigAssMaverickRobotOrb(services: MegaServices) : AbstractProjectile(servic
 
         val delay = spawnProps.getOrDefault(ConstKeys.DELAY, 0f, Float::class)
         moveDelay.resetDuration(delay)
-
-        launchSound = spawnProps.getOrDefault(ConstKeys.SOUND, SoundAsset.BLAST_1_SOUND, SoundAsset::class)
-
-        val target = spawnProps.get(ConstKeys.TARGET, Vector2::class)
-        flyingOut = target != null
-        spawnedWithFlyOut = target != null
-        if (target != null) flyOutTarget.set(target)
-        flyOutSpeed = spawnProps.getOrDefault(ConstKeys.SPEED, 0f, Float::class)
 
         val gravity = spawnProps.getOrDefault(ConstKeys.GRAVITY, Vector2.Zero, Vector2::class)
         body.physics.gravity.set(gravity)
@@ -210,22 +184,11 @@ class BigAssMaverickRobotOrb(services: MegaServices) : AbstractProjectile(servic
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
         val supplier = trajectorySupplier
-        if (flyingOut && !hit) {
-            if (flyOut(delta)) {
-                flyingOut = false
-                body.physics.velocity.setZero()
-            }
-        } else if (supplier != null) {
+        if (supplier != null) {
             moveDelay.update(delta)
             if (moveDelay.isJustFinished()) {
                 supplier.invoke(body.getCenter(), trajectory)
-                // Orbs that fly out launch as a volley, together: one launch sound, not one per orb
-                requestToPlaySound(
-                    source = launchSound,
-                    loop = false,
-                    allowOverlap = !spawnedWithFlyOut
-                )
-                if (spawnedWithFlyOut) putCullable(ConstKeys.CULL_OUT_OF_BOUNDS, getGameCameraCullingLogic(this, 1f))
+                requestToPlaySound(SoundAsset.BLAST_1_SOUND, false)
             }
             if (moveDelay.isFinished() && !hit) body.physics.velocity.set(trajectory)
         } else if (!trajectory.isZero) {
@@ -242,23 +205,6 @@ class BigAssMaverickRobotOrb(services: MegaServices) : AbstractProjectile(servic
             if (hitTimer.isFinished()) destroy()
         }
     })
-
-    /** Flies toward [flyOutTarget] at [flyOutSpeed]; true once it is there (snapped in the frame it would pass it). */
-    private fun flyOut(delta: Float): Boolean {
-        val center = body.getCenter()
-        val dx = flyOutTarget.x - center.x
-        val dy = flyOutTarget.y - center.y
-        val dist = kotlin.math.sqrt(dx * dx + dy * dy)
-        if (dist <= flyOutSpeed * delta) {
-            body.setCenter(flyOutTarget)
-            return true
-        }
-        body.physics.velocity.set(
-            dx / dist * flyOutSpeed,
-            dy / dist * flyOutSpeed
-        )
-        return false
-    }
 
     override fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)

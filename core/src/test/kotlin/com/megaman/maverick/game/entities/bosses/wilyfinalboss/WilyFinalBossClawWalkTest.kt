@@ -4,7 +4,7 @@ import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase2ConstVals
-import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
+import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
 import com.megaman.maverick.game.events.EventType
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -43,7 +43,7 @@ private class WalkRun(
     val maxRaiseDriftX: Float,
     val maxCannonClockDrift: Float,
     val orbSpawnsInWalk: Int,
-    val thumps: Int,
+    val stamps: Int,
     val shakes: Int
 )
 
@@ -63,10 +63,10 @@ private fun runWalk(hardMode: Boolean, megamanX: Float): WalkRun {
             for (i in 0..1) if (claws[i].planted) startPlanted[i] = true
             startPlanted.all { it } && abs(rig.boss.body.getCenter(Vector2()).y - walkY) < 0.01f
         } shouldBe true
-        // The boss reads the plants of a tick in the next one, so the thump of the last start plant comes one tick late.
+        // The boss reads the plants of a tick in the next one, so the stamp of the last start plant comes one tick late.
         rig.tick()
         val shakesBefore = rig.eventsOf(EventType.SHAKE_CAM)
-        val thumpsBefore = rig.soundRequests().count { it == SoundAsset.THUMP_SOUND }
+        val stampsBefore = rig.soundRequests().count { it == SoundAsset.CAPSULE_WALK_STAMP_SOUND }
 
         val steps = ArrayList<WalkStep>()
         val hullYs = ArrayList<Float>()
@@ -87,12 +87,12 @@ private fun runWalk(hardMode: Boolean, megamanX: Float): WalkRun {
         var orbs = 0
         var ticks = 0
         while (rig.phase2State == "WALK") {
-            val orbsBefore = rig.spawnLog.count { it is BigAssMaverickRobotOrb }
+            val orbsBefore = rig.spawnLog.count { it is WilyCapsuleOrb }
             rig.tick()
             ticks++
             check(ticks < ticksOf(30f)) { "the walk did not end" }
             if (rig.phase2State != "WALK") break
-            orbs += rig.spawnLog.count { it is BigAssMaverickRobotOrb } - orbsBefore
+            orbs += rig.spawnLog.count { it is WilyCapsuleOrb } - orbsBefore
             hullYs.add(rig.boss.body.getCenter(Vector2()).y)
             maxCannonClockDrift = maxOf(maxCannonClockDrift, abs(rig.cannonTimeRatio - cannonClock))
             for (i in 0..1) {
@@ -141,7 +141,7 @@ private fun runWalk(hardMode: Boolean, megamanX: Float): WalkRun {
             maxRaiseDriftX = maxRaiseDriftX,
             maxCannonClockDrift = maxCannonClockDrift,
             orbSpawnsInWalk = orbs,
-            thumps = rig.soundRequests().count { it == SoundAsset.THUMP_SOUND } - thumpsBefore,
+            stamps = rig.soundRequests().count { it == SoundAsset.CAPSULE_WALK_STAMP_SOUND } - stampsBefore,
             shakes = rig.eventsOf(EventType.SHAKE_CAM) - shakesBefore
         )
     } finally {
@@ -202,9 +202,9 @@ class WilyFinalBossClawWalkTest : DescribeSpec({
             }
         }
 
-        it("thumps and shakes the room at each plant") {
+        it("stamps and shakes the room at each plant") {
             for (run in listOf(normal, hard)) {
-                run.thumps shouldBe run.steps.size
+                run.stamps shouldBe run.steps.size
                 run.shakes shouldBe run.steps.size
             }
         }
