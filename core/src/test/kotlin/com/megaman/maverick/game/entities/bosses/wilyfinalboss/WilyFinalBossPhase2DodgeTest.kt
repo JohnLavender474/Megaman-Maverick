@@ -3,10 +3,12 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase2ConstVals
 import com.megaman.maverick.game.entities.special.WavyTentacleOfJoints.TentacleState
 import com.megaman.maverick.game.world.body.BodySense
+import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.setBodySense
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -97,6 +99,31 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
             }
             hovers shouldBeGreaterThan 3
             for (i in 0..1) withClue("claw $i") { offsetSum[i] / hoverTicks shouldBeLessThan -1.25f }
+        }
+
+        for (x in listOf(3f, 13f)) {
+            it("never touches Mega Man standing on a platform (x $x) with a claw in a rest or the hover after it") {
+                rig = dodgeRig()
+                rig.toPhase2()
+                rig.landPlayers()
+                rig.placeMegaman(x = x, feetY = PLATFORM_FEET_Y)
+                val megaman = rig.players[0].body.getBounds(GameRectangle())
+                var checked = 0
+                rig.ticksUntil(120f) {
+                    val afterRest = rig.phase2State == "HOVER" && rig.phase2Changes.size > 0 &&
+                        rig.phase2Changes.peek().from == "REST"
+                    if (rig.phase2State != "REST" && !afterRest) return@ticksUntil false
+                    for (part in rig.clawHitParts()) for (damager in (part as IBodyEntity).body.fixtures[FixtureType.DAMAGER]!!) {
+                        checked++
+                        val shape = damager.getShape()
+                        withClue("${part::class.simpleName} $shape at ${rig.tickIndex} in ${rig.phase2State}") {
+                            shape.overlaps(megaman) shouldBe false
+                        }
+                    }
+                    false
+                }
+                checked shouldBeGreaterThan 10000
+            }
         }
 
         for (feetY in listOf(1f, PLATFORM_FEET_Y)) {

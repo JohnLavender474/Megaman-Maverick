@@ -435,6 +435,11 @@ internal class WilyFinalBossRig(
     fun claws(): List<WilyCapsuleTentacle> =
         spawned.filter { it is WilyCapsuleTentacle && it.existenceState.liveNow }.map { it as WilyCapsuleTentacle }
 
+    /** The live joints and scissors of the phase 2 claws: the parts that hurt Mega Man. */
+    fun clawHitParts(): List<MegaGameEntity> = spawned
+        .filter { (it is WilyCapsuleTentacleScissor || it is WilyCapsuleTentacleJoint) && it.existenceState.liveNow }
+        .map { it as MegaGameEntity }
+
     fun scissors(): List<WilyCapsuleTentacleScissor> = spawned
         .filter { it is WilyCapsuleTentacleScissor && it.existenceState.liveNow }
         .map { it as WilyCapsuleTentacleScissor }
