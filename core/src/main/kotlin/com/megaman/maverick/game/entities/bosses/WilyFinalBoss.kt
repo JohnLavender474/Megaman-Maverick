@@ -79,6 +79,12 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleWalkGa
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleyDef
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleyPattern
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleys
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipBreakup
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipBreakupEffect
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipBreakupEvent
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipBreakupEventType
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipBreakupTimeline
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipBurstSoundGate
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipFlameStrip
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipFlameTier
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipFlightFx
@@ -94,6 +100,7 @@ import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.damaged
 import com.megaman.maverick.game.entities.decorations.WarningSign
 import com.megaman.maverick.game.entities.decorations.WilyFlightArrow
+import com.megaman.maverick.game.entities.decorations.WilyShipDebris
 import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.explosions.WilySwoopEruption
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacle
@@ -166,6 +173,22 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /** The steam frame at [time] into the collapse, for a vent that starts [framesLate] frames later. */
         fun steamFrame(time: Float, framesLate: Int) =
             Math.floorMod((time / STEAM_FRAME_DUR).toInt() - framesLate, STEAM_FRAMES)
+
+        private val BREAKUP_FLAME_KEYS = Array(WilyShipBreakup.SHIP_FLAMES.size) { "breakup_flame_$it" }
+        private val breakupFlameFrames = Array<TextureRegion>()
+
+        /** Kept out of [animDefs]: the stage frames are indexed regions of one name ([WilyShipBreakup.STAGE_REGION]). */
+        private val breakupAnimDefs = ObjectMap<String, AnimationDef>().also { defs ->
+            for (stage in 1..WilyShipBreakup.LAST_STAGE) defs.put(
+                WilyShipBreakup.STAGE_KEYS[stage],
+                AnimationDef(
+                    rows = WilyShipBreakup.STAGE_FRAMES,
+                    cols = 1,
+                    duration = WilyShipBreakup.STAGE_FRAME_DUR,
+                    loop = true
+                )
+            )
+        }
 
         private const val WILY_DEATH_PLANE_SPRITE_WIDTH = 16f
         private const val WILY_DEATH_PLANE_SPRITE_HEIGHT = 16f
@@ -355,6 +378,16 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             thrusterAnimDefs.keys().forEach { regions.put(it, bossAtlas.findRegion(it)) }
 
+            for (stage in 1..WilyShipBreakup.LAST_STAGE) regions.put(
+                WilyShipBreakup.STAGE_KEYS[stage],
+                bossAtlas.findRegion(WilyShipBreakup.STAGE_REGION, stage)
+            )
+            val flame = WilyShipBreakupEffect.FLAME
+            val flameRegion = bossAtlas.findRegion(flame.key)
+            for (i in 0 until flame.frames) breakupFlameFrames.add(
+                TextureRegion(flameRegion, i * flame.frameSize, 0, flame.frameSize, flame.frameSize)
+            )
+
             val hazardsAtlas = services.assets.getTextureAtlas(TextureAsset.HAZARDS_2.source)
             gdxArrayOf(LAZOR_MUZZLE_CHARGE, LAZOR_MUZZLE_IGNITE, LAZOR_MUZZLE_SUSTAIN).forEach {
                 regions.put(it, hazardsAtlas.findRegion("${WilyDeathPlaneLazor.TAG}/$it"))
@@ -470,6 +503,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         phase1Handler.reset()
         phase2Handler.reset()
         phase3Handler.reset()
+        phaseTransitionHandler.reset()
 
         frozen = false
     }
@@ -713,12 +747,15 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (currentPhase == WilyFinalBossPhase.PHASE_2 || currentPhase == WilyFinalBossPhase.PHASE_3) sprite.setSize(
                 WILY_PHASE_2_SPRITE_WIDTH * ConstVals.PPM,
                 WILY_PHASE_2_SPRITE_HEIGHT * ConstVals.PPM
+            ) else if (breakupStageShown() > 0) sprite.setSize(
+                WilyShipBreakup.STAGE_FRAME_WIDTH * ConstVals.GAME_PX_PER_NES_PX,
+                WilyShipBreakup.STAGE_FRAME_HEIGHT * ConstVals.GAME_PX_PER_NES_PX
             ) else sprite.setSize(
                 WILY_DEATH_PLANE_SPRITE_WIDTH * ConstVals.PPM,
                 WILY_DEATH_PLANE_SPRITE_HEIGHT * ConstVals.PPM
             )
 
-            sprite.setCenter(center)
+            sprite.setCenter(center.x, center.y + breakupShakeY() * ConstVals.GAME_PX_PER_NES_PX)
 
             sprite.hidden = shipHidden()
 
@@ -804,6 +841,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         .preProcess { _, sprite -> placeThrusterFlame(sprite, selectShipThrusters().leftPod) }
         .sprite(THRUSTER_RIGHT_POD, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 2)))
         .preProcess { _, sprite -> placeThrusterFlame(sprite, selectShipThrusters().rightPod) }
+        .also { builder -> addBreakupFlameSprites(builder) }
         .sprite(
             "phase_2/orb_glow", GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 6))
                 .also {
@@ -838,6 +876,43 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 stateMachines.get(WilyFinalBossPhase.PHASE_3).getCurrentElement() != WilyPhase3State.ATTACK
         }
         .build()
+
+    /** The flames that stay on the breaking ship, over the hull, from their stage on; they shake with the hull. */
+    private fun addBreakupFlameSprites(builder: SpritesComponentBuilder) {
+        for (i in 0 until WilyShipBreakup.SHIP_FLAMES.size) {
+            builder.sprite(BREAKUP_FLAME_KEYS[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 4)))
+            builder.preProcess { _, sprite ->
+                val anchor = WilyShipBreakup.SHIP_FLAMES[i]
+                sprite.hidden = breakupStageShown() < anchor.stage || shipHidden()
+                if (sprite.hidden) return@preProcess
+                val px = ConstVals.GAME_PX_PER_NES_PX
+                val size = WilyShipBreakupEffect.FLAME.frameSize * px
+                sprite.setRegion(breakupFlameFrames[WilyShipBreakup.flameFrame(phaseTransitionHandler.breakupClock, i)])
+                sprite.setSize(size, size)
+                val center = shipDrawCenter(GameObjectPools.fetch(Vector2::class))
+                val centerY = center.y + (anchor.y + breakupShakeY() + WilyShipBreakup.FLAME_CENTER_ABOVE_ANCHOR) * px
+                sprite.setPosition(center.x + anchor.x * px - size / 2f, centerY - size / 2f)
+            }
+        }
+    }
+
+    /** The stage the breaking ship shows, or -1 when no break-up is drawn (the pause, the other transitions). */
+    private fun breakupStageShown(): Int {
+        val handler = phaseTransitionHandler
+        if (!handler.active || !handler.shipBreakup) return -1
+        if (handler.state != WilyPhaseTransState.INIT && handler.state != WilyPhaseTransState.FLY_UP) return -1
+        return handler.breakupStage
+    }
+
+    /** The sprite shake of the break-up in art px: only before the fly-up. */
+    private fun breakupShakeY(): Int {
+        val handler = phaseTransitionHandler
+        if (!handler.active || !handler.shipBreakup || handler.state != WilyPhaseTransState.INIT) return 0
+        return WilyShipBreakup.breakupShakeY(handler.breakupClock)
+    }
+
+    /** The right pod's thruster flew off: its flame and its light are hidden. */
+    private fun rightThrusterLost() = breakupStageShown() >= WilyShipBreakup.RIGHT_THRUSTER_LOST_STAGE
 
     private fun steamSprite() = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 4)).also {
         it.setSize(STEAM_FRAME_WIDTH * ConstVals.GAME_PX_PER_NES_PX, STEAM_FRAME_HEIGHT * ConstVals.GAME_PX_PER_NES_PX)
@@ -950,7 +1025,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     }
 
     private fun addFlameLight(flame: WilyShipThrusterFlame) {
-        if (!flame.visible) return
+        if (!flameShown(flame)) return
         val px = ConstVals.GAME_PX_PER_NES_PX
         val center = shipDrawCenter(GameObjectPools.fetch(Vector2::class))
         val half = WilyShipThrusters.ART_FRAME_PX * px / 2f
@@ -1060,10 +1135,14 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     }
 
     private fun shipHidden(): Boolean {
-        if (phaseTransitionHandler.active) return when (phaseTransitionHandler.state) {
-            WilyPhaseTransState.FLY_UP -> damageBlink || body.getY() > room.getMaxY()
-            WilyPhaseTransState.PAUSE -> true
-            else -> damageBlink
+        if (phaseTransitionHandler.active) {
+            // The break-up never blinks: the blink would hide the art.
+            val blink = damageBlink && !phaseTransitionHandler.shipBreakup
+            return when (phaseTransitionHandler.state) {
+                WilyPhaseTransState.FLY_UP -> blink || body.getY() > room.getMaxY()
+                WilyPhaseTransState.PAUSE -> true
+                else -> blink
+            }
         }
 
         if (currentPhase != WilyFinalBossPhase.PHASE_1) return damageBlink
@@ -1121,6 +1200,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
     }
 
+    private fun flameShown(flame: WilyShipThrusterFlame) =
+        flame.visible && !(flame === shipThrusters.rightPod && rightThrusterLost())
+
     /** Reads only the current state: the sprites and the animators each call it, in any order, for the same flames. */
     private fun selectShipThrusters(): WilyShipThrusters {
         val velocity = body.physics.velocity
@@ -1137,8 +1219,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     }
 
     private fun placeThrusterFlame(sprite: GameSprite, flame: WilyShipThrusterFlame) {
-        sprite.hidden = !flame.visible
-        if (!flame.visible) return
+        sprite.hidden = !flameShown(flame)
+        if (sprite.hidden) return
 
         val px = ConstVals.GAME_PX_PER_NES_PX
         val strip = flame.strip
@@ -1176,6 +1258,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         .animator(
             AnimatorBuilder()
                 .setKeySupplier keySupplier@{
+                    val stage = breakupStageShown()
+                    if (stage > 0) return@keySupplier WilyShipBreakup.STAGE_KEYS[stage]
+
                     val suffix = when (currentPhase) {
                         WilyFinalBossPhase.PHASE_1 -> {
                             val pose = when {
@@ -1274,6 +1359,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 }
                 .applyToAnimations { animations ->
                     AnimationUtils.loadAnimationDefs(animDefs, animations, regions)
+                    AnimationUtils.loadAnimationDefs(breakupAnimDefs, animations, regions)
                 }
                 .build()
                 .also { shipAnimator = it }
@@ -1825,7 +1911,44 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 return@add rightWingHoverShield
             }
 
+            val breakupDamagers = Array<Fixture>()
+            val breakupShields = Array<Fixture>()
+            for (i in 0 until WilyShipBreakup.MAX_BOXES) {
+                val damager = Fixture(body, FixtureType.DAMAGER, GameRectangle())
+                damager.attachedToBody = false
+                body.addFixture(damager)
+                breakupDamagers.add(damager)
+                debugShapes.add add@{
+                    damager.drawingColor = if (damager.isActive()) Color.RED else Color.GRAY
+                    return@add damager
+                }
+
+                val shield = Fixture(body, FixtureType.SHIELD, GameRectangle())
+                shield.attachedToBody = false
+                body.addFixture(shield)
+                breakupShields.add(shield)
+                debugShapes.add add@{
+                    shield.drawingColor = if (shield.isActive()) Color.BLUE else Color.GRAY
+                    return@add shield
+                }
+            }
+
             body.preProcess.put(ConstKeys.DEFAULT) {
+                if (phaseTransitionHandler.active) {
+                    body.forEachFixture { it.setActive(false) }
+                    if (!phaseTransitionHandler.breakupHitboxesShown()) return@put
+
+                    headDamageable.setActive(true)
+                    (headDamageable.rawShape as GameCircle).setRadius(2.5f * ConstVals.PPM)
+                    headDamageable.offsetFromBodyAttachment.setZero()
+                    headBody.setActive(true)
+                    (headBody.rawShape as GameCircle).setRadius(2.5f * ConstVals.PPM)
+                    headBody.offsetFromBodyAttachment.setZero()
+
+                    placeBreakupHitboxes(breakupDamagers, breakupShields)
+                    return@put
+                }
+
                 val state =
                     stateMachines.get(WilyFinalBossPhase.PHASE_1).getCurrentElement() as WilyPhase1State
 
@@ -1836,6 +1959,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     body.forEachFixture { it.setActive(false) }
                     return@put
                 } else body.forEachFixture { it.setActive(true) }
+                breakupDamagers.forEach { it.setActive(false) }
+                breakupShields.forEach { it.setActive(false) }
 
                 if ((state == WilyPhase1State.FLY_BY && delayBetweenStates.isFinished()) ||
                     (state == WilyPhase1State.FLY_IN && !phase1Handler.flyInRetroBurn) ||
@@ -1920,6 +2045,28 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
 
             BodyComponentCreator.amend(this@WilyFinalBoss, bodyComponent)
+        }
+
+        /**
+         * Puts a damager on each box of the drawn break-up stage, and a shield on each shielded box, around the ship
+         * draw center; the boxes follow the art, so a part that flew off takes its box with it.
+         */
+        private fun placeBreakupHitboxes(damagers: Array<Fixture>, shields: Array<Fixture>) {
+            val boxes = WilyShipBreakup.STAGE_BOXES[phaseTransitionHandler.breakupStage]
+            val center = shipDrawCenter(GameObjectPools.fetch(Vector2::class))
+            val px = ConstVals.GAME_PX_PER_NES_PX
+            for (i in 0 until boxes.size) {
+                val box = boxes[i]
+                val x = center.x + box.minX * px
+                val y = center.y + box.minY * px
+                val width = (box.maxX - box.minX) * px
+                val height = (box.maxY - box.minY) * px
+                damagers[i].setActive(true)
+                (damagers[i].rawShape as GameRectangle).set(x, y, width, height)
+                if (!box.shielded) continue
+                shields[i].setActive(true)
+                (shields[i].rawShape as GameRectangle).set(x, y, width, height)
+            }
         }
 
         /**
@@ -4612,23 +4759,72 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         val planeBodyTarget = Vector2()
 
+        /** True in the transition out of phase 1: the ship breaks up, flies up, and its wreck falls and breaks. */
+        var shipBreakup = false
+            private set
+
+        /** The drawn stage of the breaking ship, 0 (the hover pose) to [WilyShipBreakup.LAST_STAGE]. */
+        var breakupStage = 0
+            private set
+
+        /** Seconds since the transition started: the clock of the ship's flames and shake. */
+        var breakupClock = 0f
+            private set
+
+        private val breakupTimeline = WilyShipBreakupTimeline(WilyShipBreakup.BREAKUP_EVENTS)
+        private val burstSoundGate = WilyShipBurstSoundGate()
+        private val fireBreakupEvent: (WilyShipBreakupEvent) -> Unit = { onBreakupEvent(it) }
+        private val flyUpSmokeTimer = Timer(WilyShipBreakup.FLY_UP_SMOKE_DELAY)
+        private var flyUpSmokeIndex = 0
+        private var debris: WilyShipDebris? = null
+        private var planeBody: WilyPlaneBody? = null
+        private var wreckBroken = false
+        private val onWreckBroken: () -> Unit = { wreckBroken = true }
+        private val capsuleDelayTimer = Timer(WilyShipBreakup.CAPSULE_DELAY)
+
         fun start() {
             GameLogger.debug(TAG, "PhaseTransitionHandler: start()")
             active = true
             explodeTimer.reset()
             body.physics.velocity.setZero()
             state = WilyPhaseTransState.INIT
+            shipBreakup = currentPhase == WilyFinalBossPhase.PHASE_1
+            if (shipBreakup) startShipBreakup()
         }
 
+        private fun startShipBreakup() {
+            breakupStage = 0
+            breakupClock = 0f
+            breakupTimeline.reset()
+            burstSoundGate.reset()
+            flyUpSmokeTimer.reset()
+            flyUpSmokeIndex = 0
+            wreckBroken = false
+            capsuleDelayTimer.reset()
+            val debris = MegaEntityFactory.fetch(WilyShipDebris::class)!!
+            debris.spawn(props(ConstKeys.ROOM pairTo room))
+            this.debris = debris
+        }
+
+        /** True when the ship shows the hitboxes of [breakupStage]: the break-up and the fly-up, not the pause. */
+        fun breakupHitboxesShown() = shipBreakup &&
+            (state == WilyPhaseTransState.INIT || state == WilyPhaseTransState.FLY_UP) && !shipHidden()
+
         override fun update(delta: Float) {
+            if (shipBreakup) breakupClock += delta
             when (state) {
                 WilyPhaseTransState.INIT -> {
                     body.physics.velocity.setZero()
 
-                    // Reset the damage timer to activate the default sprite blink for when the entity is damaged
-                    if (damageTimer.isFinished()) damageTimer.reset()
+                    if (shipBreakup) {
+                        burstSoundGate.update(delta)
+                        breakupTimeline.update(delta, fireBreakupEvent)
+                    } else {
+                        // Reset the damage timer to activate the default sprite blink for when the entity is damaged
+                        if (damageTimer.isFinished()) damageTimer.reset()
+                        explodeOnDefeat(delta)
+                    }
 
-                    explodeOnDefeat(delta)
                     explodeTimer.update(delta)
                     if (explodeTimer.isFinished()) {
                         GameLogger.debug(TAG, "PhaseTransitionHandler: EXPLODING -> FLY_UP")
@@ -4639,10 +4835,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 WilyPhaseTransState.FLY_UP -> {
                     body.physics.velocity.set(0f, PhaseTransitionConstVals.FLY_UP_SPEED * ConstVals.PPM)
 
-                    // Reset the damage timer to activate the default sprite blink for when the entity is damaged
-                    if (damageTimer.isFinished()) damageTimer.reset()
+                    if (shipBreakup) leaveFlyUpSmoke(delta) else {
+                        // Reset the damage timer to activate the default sprite blink for when the entity is damaged
+                        if (damageTimer.isFinished()) damageTimer.reset()
+                        explodeOnDefeat(delta)
+                    }
 
-                    explodeOnDefeat(delta)
                     if (body.getY() - 10f * ConstVals.PPM > room.getMaxY()) {
                         GameLogger.debug(TAG, "PhaseTransitionHandler: FLY_UP -> PAUSE")
 
@@ -4652,15 +4850,14 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                         state = WilyPhaseTransState.PAUSE
                         pauseTimer.reset()
 
-                        if (currentPhase == WilyFinalBossPhase.PHASE_1) spawnPlaneBody()
+                        if (shipBreakup) spawnPlaneBody()
                     }
                 }
 
                 WilyPhaseTransState.PAUSE -> {
                     damageTimer.setToEnd()
 
-                    pauseTimer.update(delta)
-                    if (pauseTimer.isFinished()) {
+                    if (pauseFinished(delta)) {
                         GameLogger.debug(TAG, "PhaseTransitionHandler: PAUSE -> DROP_DOWN")
                         body.setCenter(spawnCenter.x, room.getMaxY() + body.getHeight())
                         state = WilyPhaseTransState.POST_PAUSE
@@ -4692,9 +4889,54 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
                 WilyPhaseTransState.END -> {
                     active = false
+                    if (shipBreakup) {
+                        debris?.release()
+                        debris = null
+                        planeBody = null
+                        shipBreakup = false
+                    }
                     startNextHealthPhaseGroup()
                 }
             }
+        }
+
+        /** After phase 1, the capsule drops [WilyShipBreakup.CAPSULE_DELAY] after the wreck's final break. */
+        private fun pauseFinished(delta: Float): Boolean {
+            if (!shipBreakup) {
+                pauseTimer.update(delta)
+                return pauseTimer.isFinished()
+            }
+            if (!wreckBroken) return false
+            capsuleDelayTimer.update(delta)
+            return capsuleDelayTimer.isFinished()
+        }
+
+        private fun onBreakupEvent(event: WilyShipBreakupEvent) {
+            val origin = shipDrawCenter(GameObjectPools.fetch(Vector2::class))
+            debris!!.field.spawnEvent(event, origin.x, origin.y)
+            val sound = burstSoundGate.soundFor(event)
+            if (sound != null) requestToPlaySound(sound, false)
+            when (event.type) {
+                WilyShipBreakupEventType.STAGE -> breakupStage = event.stage
+                WilyShipBreakupEventType.BURST, WilyShipBreakupEventType.SPARK, WilyShipBreakupEventType.BLOWOUT,
+                WilyShipBreakupEventType.JUNK_BURST -> {}
+
+                else -> throw IllegalStateException("The ship break-up has no ${event.type} event")
+            }
+        }
+
+        private fun leaveFlyUpSmoke(delta: Float) {
+            flyUpSmokeTimer.update(delta)
+            if (!flyUpSmokeTimer.isFinished()) return
+            flyUpSmokeTimer.reset()
+            val origin = shipDrawCenter(GameObjectPools.fetch(Vector2::class))
+            val px = ConstVals.GAME_PX_PER_NES_PX
+            debris!!.field.spawnEffect(
+                effect = WilyShipBreakupEffect.SMOKE,
+                x = origin.x + WilyShipBreakup.FLY_UP_SMOKE_XS[flyUpSmokeIndex] * px,
+                y = origin.y + WilyShipBreakup.FLY_UP_SMOKE_Y * px
+            )
+            flyUpSmokeIndex = (flyUpSmokeIndex + 1) % WilyShipBreakup.FLY_UP_SMOKE_XS.size
         }
 
         private fun spawnPlaneBody() {
@@ -4704,8 +4946,19 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 props(
                     ConstKeys.TARGET pairTo planeBodyTarget,
                     ConstKeys.POSITION pairTo body.getCenter(),
+                    ConstKeys.PARENT pairTo debris!!,
+                    ConstKeys.RUNNABLE pairTo onWreckBroken
                 )
             )
+            this.planeBody = planeBody
+        }
+
+        /** Destroys the debris and the wreck of a break-up that has not ended. */
+        private fun destroyBreakupEntities() {
+            debris?.let { if (it.existenceState.liveAfterUpdate) it.destroy() }
+            debris = null
+            planeBody?.let { if (it.existenceState.liveAfterUpdate) it.destroy() }
+            planeBody = null
         }
 
         override fun reset() {
@@ -4715,6 +4968,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             explodeTimer.reset()
             pauseTimer.reset()
             phase3PostPauseTimer.reset()
+            destroyBreakupEntities()
+            shipBreakup = false
+            breakupStage = 0
+            breakupClock = 0f
+            wreckBroken = false
         }
     }
 

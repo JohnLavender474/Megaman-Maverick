@@ -40,12 +40,14 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.decorations.WilyShipDebris
 import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.explosions.WilySwoopEruption
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacle
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleJoint
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleScissor
 import com.megaman.maverick.game.entities.hazards.WilyDeathPlaneLazor
+import com.megaman.maverick.game.entities.hazards.WilyPlaneBody
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.HomingMissile
 import com.megaman.maverick.game.entities.projectiles.WilyPlaneBomb
@@ -219,6 +221,7 @@ internal class WilyFinalBossRig(
         every { texture.height } returns 1024
         every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 64, 64)
         every { atlas.findRegion(match { it.endsWith("_frozen_frozen") }) } returns null
+        every { atlas.findRegion(any(), any<Int>()) } returns AtlasRegion(texture, 0, 0, 64, 64)
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         services.events.addListener(recorder)
         if (hardMode) services.gameState.setDifficultyMode(DifficultyMode.HARD)
@@ -295,7 +298,7 @@ internal class WilyFinalBossRig(
         return shot
     }
 
-    fun untilPhaseStarts(maxSeconds: Float = 10f): Boolean {
+    fun untilPhaseStarts(maxSeconds: Float = 15f): Boolean {
         tick()
         return ticksUntil(maxSeconds) { boss.getCurrentHealth() == boss.getMaxHealth() }
     }
@@ -326,7 +329,10 @@ internal class WilyFinalBossRig(
 
     fun tick() {
         processSpawns()
-        val stepped = spawned.filter { it.existenceState.liveNow && (it === boss || it is DrWily || it.isClawPart()) }
+        val stepped = spawned.filter {
+            it.existenceState.liveNow &&
+                (it === boss || it is DrWily || it.isClawPart() || it is WilyPlaneBody || it is WilyShipDebris)
+        }
         stepped.forEach {
             val body = (it as? IBodyEntity)?.body ?: return@forEach
             body.preProcess()

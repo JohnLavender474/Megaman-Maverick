@@ -446,7 +446,7 @@ class WilyFinalBossThrustersTest : DescribeSpec({
     }
 
     describe("phase transition") {
-        it("draws down S while exploding, down L while flying up, none while the ship is hidden or in phase 2") {
+        it("draws down S while breaking up, down L while flying up, none while hidden, in phase 2 or on a lost pod") {
             spawnAndLand()
             withClue("the first hover starts") { rig.ticksUntil(30f) { rig.animKey == "phase_1/hover" } shouldBe true }
             rig.killPhase()
@@ -454,25 +454,32 @@ class WilyFinalBossThrustersTest : DescribeSpec({
             readUntil(20f, reads) { rig.animKey?.startsWith("phase_2") == true }
             withClue("phase 2 starts") { rig.animKey!! shouldStartWith "phase_2" }
 
-            val phase1 = reads.filter { it.ship.key == "phase_1/hover" }
+            val phase1 = reads.filter {
+                it.ship.key == "phase_1/hover" || it.ship.key?.startsWith(WilyShipBreakup.STAGE_REGION) == true
+            }
+            val rightPodLostKeys = setOf(WilyShipBreakup.STAGE_KEYS[3], WilyShipBreakup.STAGE_KEYS[4])
             phase1.forEachIndexed { i, read ->
                 val flyUpStartsNext = read.velocityY == 0f && (phase1.getOrNull(i + 1)?.velocityY ?: 0f) > 0f
-                withClue("tick ${read.tick}, ship hidden ${read.ship.hidden}, vy ${read.velocityY}") {
+                val rightPodLost = read.ship.key in rightPodLostKeys
+                withClue("tick ${read.tick}, ship ${read.ship.key} hidden ${read.ship.hidden}, vy ${read.velocityY}") {
+                    if (rightPodLost && !read.ship.hidden) withClue("the right pod lost its thruster") {
+                        read.right.hidden shouldBe true
+                    }
                     when {
                         read.ship.hidden -> read.bothHidden() shouldBe true
                         read.velocityY > 0f -> {
                             read.left.key shouldBe DOWN_L
-                            read.right.key shouldBe DOWN_L
+                            if (!rightPodLost) read.right.key shouldBe DOWN_L
                         }
 
                         flyUpStartsNext -> withClue("the tick the fly-up starts, before it sets the velocity") {
                             (read.left.key in setOf(DOWN_S, DOWN_L)) shouldBe true
-                            read.right.key shouldBe read.left.key
+                            if (!rightPodLost) read.right.key shouldBe read.left.key
                         }
 
                         else -> {
                             read.left.key shouldBe DOWN_S
-                            read.right.key shouldBe DOWN_S
+                            if (!rightPodLost) read.right.key shouldBe DOWN_S
                         }
                     }
                 }

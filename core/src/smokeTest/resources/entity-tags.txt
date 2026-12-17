@@ -126,6 +126,7 @@ decorations.WhiteArrow: WhiteArrow
 decorations.WhiteBurst: WhiteBurst
 decorations.WilyFlightArrow: WilyFlightArrow
 decorations.WilyGenerator: WilyGenerator
+decorations.WilyShipDebris: WilyShipDebris
 decorations.WilySkullHead: WilySkullHead
 decorations.WindyGrass: WindyGrass
 enemies.Adamski: Adamski

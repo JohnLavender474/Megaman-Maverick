@@ -200,7 +200,7 @@ class WilyFinalBossPhase2Test : DescribeSpec({
         lateinit var rig: WilyFinalBossRig
 
         beforeEach {
-            rig = WilyFinalBossRig()
+            rig = WilyFinalBossRig(seed = 2L)
             rig.toPhase2()
             rig.landPlayers()
         }

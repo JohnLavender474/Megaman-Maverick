@@ -4,9 +4,9 @@ import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
-import com.maverick.game.engine.audio.AudioComponent
 import com.maverick.game.engine.common.GameLogger
-import com.maverick.game.engine.common.extensions.getTextureRegion
+import com.maverick.game.engine.common.extensions.getTextureAtlas
+import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
@@ -18,11 +18,12 @@ import com.maverick.game.engine.drawables.shapes.IDrawableShape
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
+import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
-import com.maverick.game.engine.drawables.sprites.setCenter
-import com.maverick.game.engine.entities.contracts.IAudioEntity
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
+import com.maverick.game.engine.events.Event
+import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
@@ -31,121 +32,190 @@ import com.maverick.game.engine.world.body.Fixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
-import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipBreakup
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipBreakupEffect
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipBreakupEvent
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipBreakupEventType
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipBreakupTimeline
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipBurstSoundGate
 import com.megaman.maverick.game.entities.contracts.IHazard
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.explosions.Explosion
-import com.megaman.maverick.game.utils.GameObjectPools
+import com.megaman.maverick.game.entities.decorations.WilyShipDebris
+import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 
-class WilyPlaneBody(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, IAudioEntity,
-    IDamagerEntity, IHazard {
+/**
+ * The wreck of the phase 1 Wily ship: it falls to its target, lands, burns, and breaks into chunks and junk
+ * ([WilyShipBreakup.LANDING_EVENTS]). Only its hull hurts; its flames and the debris are cosmetic.
+ */
+class WilyPlaneBody(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity,
+    IDamagerEntity, IHazard, IEventListener {
 
     companion object {
         const val TAG = "WilyPlaneBody"
         private const val FALL_SPEED = 16f
-        private const val SPRITE_WIDTH = 16f
-        private const val SPRITE_HEIGHT = 16f
-        private const val TTL = 1f
-        private const val EXPLOSION_DELAY = 0.1f
-        private const val EXPLOSION_MAX_OFFSET = 5f
-        private const val BLINK_DELAY = 0.05f
-        private var region: TextureRegion? = null
+        private const val PX = ConstVals.GAME_PX_PER_NES_PX
+        private const val SHAKE_DUR = 0.3f
+        private const val SHAKE_INTERVAL = 0.05f
+        private const val SHAKE_Y = 0.004f
+        private val hullFrames = Array<TextureRegion>()
+        private val flameFrames = Array<TextureRegion>()
+        private val FLAME_KEYS = Array(WilyShipBreakup.WRECK_FLAMES.size) { "flame_$it" }
     }
+
+    override val eventKeyMask = objectSetOf<Any>(EventType.LEVEL_RESET)
 
     private val current = Vector2()
     private val target = Vector2()
-
-    private val ttl = Timer(TTL)
     private var targetReached = false
+    private var clock = 0f
 
-    private var blink = false
-    private val blinkDelay = Timer(BLINK_DELAY)
-    private val explosionDelay = Timer(EXPLOSION_DELAY)
+    private val landingTimeline = WilyShipBreakupTimeline(WilyShipBreakup.LANDING_EVENTS)
+    private val soundGate = WilyShipBurstSoundGate()
+    private val fireLandingEvent: (WilyShipBreakupEvent) -> Unit = { onLandingEvent(it) }
+
+    private var debris: WilyShipDebris? = null
+    private var onFinalBreak: (() -> Unit)? = null
+
+    private val damagers = Array<Fixture>()
+    private val shields = Array<Fixture>()
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
-        if (region == null)
-            region = services.assets.getTextureRegion(TextureAsset.WILY_FINAL_BOSS.source, TAG)
+        if (hullFrames.isEmpty) {
+            val atlas = services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source)
+            val wreck = atlas.findRegion(WilyShipBreakup.WRECK_REGION)
+            for (i in 0 until WilyShipBreakup.STAGE_FRAMES) hullFrames.add(
+                TextureRegion(
+                    wreck,
+                    0,
+                    i * WilyShipBreakup.STAGE_FRAME_HEIGHT,
+                    WilyShipBreakup.STAGE_FRAME_WIDTH,
+                    WilyShipBreakup.STAGE_FRAME_HEIGHT
+                )
+            )
+            val flame = WilyShipBreakupEffect.FLAME
+            val flameRegion = atlas.findRegion(flame.key)
+            for (i in 0 until flame.frames) flameFrames.add(
+                TextureRegion(flameRegion, i * flame.frameSize, 0, flame.frameSize, flame.frameSize)
+            )
+        }
         super.init()
-        addComponent(AudioComponent())
         addComponent(defineBodyComponent())
         addComponent(defineSpritesComponent())
         addComponent(defineUpdatablesComponent())
     }
 
+    /**
+     * @param spawnProps [ConstKeys.POSITION] the start, [ConstKeys.TARGET] the landing spot, [ConstKeys.PARENT] the
+     * [WilyShipDebris] that takes the bursts and chunks, [ConstKeys.RUNNABLE] the `() -> Unit` that runs at the final
+     * break, in the frame that the wreck goes.
+     */
+    @Suppress("UNCHECKED_CAST")
     override fun onSpawn(spawnProps: Properties) {
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
         super.onSpawn(spawnProps)
-
         current.set(spawnProps.get(ConstKeys.POSITION, Vector2::class)!!)
-
         target.set(spawnProps.get(ConstKeys.TARGET, Vector2::class)!!)
+        debris = spawnProps.get(ConstKeys.PARENT, WilyShipDebris::class)!!
+        onFinalBreak = spawnProps.get(ConstKeys.RUNNABLE) as () -> Unit
         targetReached = false
+        clock = 0f
+        landingTimeline.reset()
+        soundGate.reset()
+        body.setCenter(current)
+        services.events.addListener(this)
+    }
 
-        ttl.reset()
-        explosionDelay.reset()
+    override fun onDestroy() {
+        GameLogger.debug(TAG, "onDestroy()")
+        super.onDestroy()
+        services.events.removeListener(this)
+        debris = null
+        onFinalBreak = null
+    }
 
-        blink = false
-        blinkDelay.reset()
+    override fun onEvent(event: Event) {
+        if (event.key == EventType.LEVEL_RESET) destroy()
     }
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
-        blinkDelay.update(delta)
-        if (blinkDelay.isFinished()) {
-            blink = !blink
-            blinkDelay.reset()
-        }
-
-        explosionDelay.update(delta)
-        if (explosionDelay.isFinished()) {
-            val position = GameObjectPools.fetch(Vector2::class)
-                .set(current)
-                .add(
-                services.random.nextFloat(-EXPLOSION_MAX_OFFSET, EXPLOSION_MAX_OFFSET) * ConstVals.PPM,
-                services.random.nextFloat(-EXPLOSION_MAX_OFFSET, EXPLOSION_MAX_OFFSET) * ConstVals.PPM,
-            )
-            val explosion = MegaEntityFactory.fetch(Explosion::class)!!
-            explosion.spawn(
-                props(
-                    ConstKeys.DAMAGER pairTo false,
-                    ConstKeys.POSITION pairTo position
-                )
-            )
-            requestToPlaySound(SoundAsset.EXPLOSION_2_SOUND, false)
-            explosionDelay.reset()
-        }
-
+        clock += delta
         if (!targetReached) {
-            val movement = target.cpy().sub(current).nor().scl(FALL_SPEED * ConstVals.PPM * delta)
-            current.add(movement)
-
-            if (current.y <= target.y) {
+            val step = FALL_SPEED * ConstVals.PPM * delta
+            val distance = current.dst(target)
+            if (distance <= step || current.y <= target.y) {
                 current.set(target)
                 targetReached = true
-            }
+                landingTimeline.update(0f, fireLandingEvent)
+            } else current.add(
+                (target.x - current.x) / distance * step,
+                (target.y - current.y) / distance * step
+            )
         } else {
-            ttl.update(delta)
-            if (ttl.isFinished()) destroy()
+            soundGate.update(delta)
+            landingTimeline.update(delta, fireLandingEvent)
         }
-
         body.setCenter(current)
     })
 
-    private fun defineSpritesComponent() = SpritesComponentBuilder()
-        .sprite(
-            TAG, GameSprite(region!!, DrawingPriority(DrawingSection.FOREGROUND))
-                .also { it.setSize(SPRITE_WIDTH * ConstVals.PPM, SPRITE_HEIGHT * ConstVals.PPM) }
-        )
-        .preProcess { _, sprite ->
-            sprite.setCenter(current)
-            sprite.hidden = blink
+    private fun onLandingEvent(event: WilyShipBreakupEvent) {
+        val debris = debris!!
+        if (debris.existenceState.liveNow) debris.field.spawnEvent(event, current.x, current.y)
+        val sound = soundGate.soundFor(event)
+        if (sound != null) services.audio.playSound(sound, false)
+        when (event.type) {
+            WilyShipBreakupEventType.LANDING -> shakeRoom()
+            WilyShipBreakupEventType.FINAL_BREAK -> {
+                shakeRoom()
+                onFinalBreak!!.invoke()
+                destroy()
+            }
+
+            else -> {}
         }
-        .build()
+    }
+
+    private fun shakeRoom() = services.events.submitEvent(
+        Event(
+            EventType.SHAKE_CAM, props(
+                ConstKeys.DURATION pairTo SHAKE_DUR,
+                ConstKeys.INTERVAL pairTo SHAKE_INTERVAL,
+                ConstKeys.X pairTo 0f,
+                ConstKeys.Y pairTo SHAKE_Y * ConstVals.PPM
+            )
+        )
+    )
+
+    /** The sprite shake in art px: none in the fall. */
+    private fun shakeY() = if (targetReached) WilyShipBreakup.landingShakeY(landingTimeline.time) else 0
+
+    private fun defineSpritesComponent(): SpritesComponent {
+        val builder = SpritesComponentBuilder()
+            .sprite(TAG, GameSprite(DrawingPriority(DrawingSection.FOREGROUND, 0)))
+            .preProcess { _, sprite ->
+                sprite.setRegion(hullFrames[WilyShipBreakup.hullFrame(clock)])
+                val width = WilyShipBreakup.STAGE_FRAME_WIDTH * PX
+                val height = WilyShipBreakup.STAGE_FRAME_HEIGHT * PX
+                sprite.setSize(width, height)
+                sprite.setPosition(current.x - width / 2f, current.y + shakeY() * PX - height / 2f)
+            }
+        for (i in 0 until WilyShipBreakup.WRECK_FLAMES.size) {
+            builder.sprite(FLAME_KEYS[i], GameSprite(DrawingPriority(DrawingSection.FOREGROUND, 1)))
+            builder.preProcess { _, sprite ->
+                val anchor = WilyShipBreakup.WRECK_FLAMES[i]
+                val size = WilyShipBreakupEffect.FLAME.frameSize * PX
+                sprite.setRegion(flameFrames[WilyShipBreakup.flameFrame(clock, i)])
+                sprite.setSize(size, size)
+                val centerY = current.y + (anchor.y + shakeY() + WilyShipBreakup.FLAME_CENTER_ABOVE_ANCHOR) * PX
+                sprite.setPosition(current.x + anchor.x * PX - size / 2f, centerY - size / 2f)
+            }
+        }
+        return builder.build()
+    }
 
     private fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)
@@ -154,86 +224,41 @@ class WilyPlaneBody(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         val debugShapes = Array<() -> IDrawableShape?>()
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 
-        val bodyDamager = Fixture(body, FixtureType.DAMAGER, GameRectangle(body))
-        body.addFixture(bodyDamager)
+        val boxes = WilyShipBreakup.WRECK_BOXES
+        for (i in 0 until boxes.size) {
+            val damager = Fixture(body, FixtureType.DAMAGER, GameRectangle())
+            damager.attachedToBody = false
+            body.addFixture(damager)
+            damagers.add(damager)
+            debugShapes.add { damager.drawingColor = Color.RED; damager }
 
-        val leftThrusterDamager =
-            Fixture(body, FixtureType.DAMAGER, GameRectangle().setSize(2f * ConstVals.PPM, 3f * ConstVals.PPM))
-        leftThrusterDamager.attachedToBody = false
-        body.addFixture(leftThrusterDamager)
-
-        val leftThrusterShield =
-            Fixture(body, FixtureType.SHIELD, GameRectangle().setSize(2f * ConstVals.PPM, 3f * ConstVals.PPM))
-        leftThrusterShield.attachedToBody = false
-        body.addFixture(leftThrusterShield)
-        debugShapes.add add@{
-            leftThrusterShield.drawingColor = if (leftThrusterShield.isActive()) Color.RED else Color.GRAY
-            return@add leftThrusterShield
-        }
-
-        val rightThrusterDamager =
-            Fixture(body, FixtureType.DAMAGER, GameRectangle().setSize(2f * ConstVals.PPM, 3f * ConstVals.PPM))
-        rightThrusterDamager.attachedToBody = false
-        body.addFixture(rightThrusterDamager)
-
-        val rightThrusterShield =
-            Fixture(body, FixtureType.SHIELD, GameRectangle().setSize(2f * ConstVals.PPM, 3f * ConstVals.PPM))
-        rightThrusterShield.attachedToBody = false
-        body.addFixture(rightThrusterShield)
-        debugShapes.add add@{
-            rightThrusterShield.drawingColor = if (rightThrusterShield.isActive()) Color.RED else Color.GRAY
-            return@add rightThrusterShield
-        }
-
-        val leftWingHoverDamager =
-            Fixture(body, FixtureType.DAMAGER, GameRectangle().setSize(3f * ConstVals.PPM, 1.5f * ConstVals.PPM))
-        leftWingHoverDamager.offsetFromBodyAttachment.set(-6f * ConstVals.PPM, 0f)
-        body.addFixture(leftWingHoverDamager)
-
-        val leftWingHoverShield =
-            Fixture(body, FixtureType.SHIELD, GameRectangle().setSize(3f * ConstVals.PPM, 1.5f * ConstVals.PPM))
-        leftWingHoverShield.offsetFromBodyAttachment.set(-6f * ConstVals.PPM, 0f)
-        body.addFixture(leftWingHoverShield)
-        debugShapes.add add@{
-            leftWingHoverShield.drawingColor = if (leftWingHoverShield.isActive()) Color.BLUE else Color.GRAY
-            return@add leftWingHoverShield
-        }
-
-        val rightWingHoverDamager =
-            Fixture(body, FixtureType.DAMAGER, GameRectangle().setSize(3f * ConstVals.PPM, 1.5f * ConstVals.PPM))
-        rightWingHoverDamager.offsetFromBodyAttachment.set(6f * ConstVals.PPM, 0f)
-        body.addFixture(rightWingHoverDamager)
-
-        val rightWingHoverShield =
-            Fixture(body, FixtureType.SHIELD, GameRectangle().setSize(3f * ConstVals.PPM, 1.5f * ConstVals.PPM))
-        rightWingHoverShield.offsetFromBodyAttachment.set(-6f * ConstVals.PPM, 0f)
-        body.addFixture(rightWingHoverShield)
-        debugShapes.add add@{
-            rightWingHoverShield.drawingColor = if (rightWingHoverShield.isActive()) Color.BLUE else Color.GRAY
-            return@add rightWingHoverShield
+            if (!boxes[i].shielded) continue
+            val shield = Fixture(body, FixtureType.SHIELD, GameRectangle())
+            shield.attachedToBody = false
+            body.addFixture(shield)
+            shields.add(shield)
+            debugShapes.add { shield.drawingColor = Color.BLUE; shield }
         }
 
         body.preProcess.put(ConstKeys.DEFAULT) {
-            bodyDamager.offsetFromBodyAttachment.y = -0.25f * ConstVals.PPM
-
-            leftThrusterDamager.setActive(true)
-            (leftThrusterDamager.rawShape as GameRectangle)
-                .setCenterX(body.getMaxX())
-                .setMaxY(body.getMaxY() - 1f * ConstVals.PPM)
-            (leftThrusterShield.rawShape as GameRectangle)
-                .setCenterX(body.getMaxX())
-                .setMaxY(body.getMaxY() - 1f * ConstVals.PPM)
-
-            rightThrusterDamager.setActive(true)
-            (rightThrusterDamager.rawShape as GameRectangle)
-                .setCenterX(body.getMaxX())
-                .setMaxY(body.getMaxY() - 1f * ConstVals.PPM)
-            (rightThrusterShield.rawShape as GameRectangle)
-                .setCenterX(body.getMaxX())
-                .setMaxY(body.getMaxY() - 1f * ConstVals.PPM)
+            var shieldIndex = 0
+            for (i in 0 until boxes.size) {
+                val box = boxes[i]
+                placeBox(damagers[i], box.minX, box.maxX, box.minY, box.maxY)
+                if (box.shielded) placeBox(shields[shieldIndex++], box.minX, box.maxX, box.minY, box.maxY)
+            }
         }
 
         return BodyComponentCreator.create(this, body)
+    }
+
+    private fun placeBox(fixture: Fixture, minX: Int, maxX: Int, minY: Int, maxY: Int) {
+        (fixture.rawShape as GameRectangle).set(
+            current.x + minX * PX,
+            current.y + minY * PX,
+            (maxX - minX) * PX,
+            (maxY - minY) * PX
+        )
     }
 
     override fun getType() = EntityType.HAZARD

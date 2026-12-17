@@ -21,6 +21,8 @@ flowchart LR
     Boss --> Stations["WilyCapsuleStations<br/>where the capsule parks"]
     Boss --> Hull["WilyCapsuleHullMotion<br/>hop, bob, pull: the hull center"]
     Boss --> Tells["WilyCapsuleTells<br/>pose, face, sound per card"]
+    Boss --> Breakup["WilyShipBreakup<br/>break-up and wreck tables, timeline"]
+    Boss --> Field["WilyShipDebrisField<br/>flying parts and effects"]
     Motion -. offsetY .-> Draw["ship draw center"]
     Draw --> Hull["hull sprite"]
     Draw --> Flames["2 flame sprites"]
@@ -46,6 +48,36 @@ flowchart LR
 - `WilyShipFlightFx` holds the effects of the fast side flight. The arc and the streaks ride on the ship; the boom and
   the afterimages stay where they spawned. The pull-back before a fly-by is part of the ship draw center, so the body
   and the fixtures do not move with it.
+
+## The break-up of the phase 1 ship
+
+```mermaid
+sequenceDiagram
+    participant B as WilyFinalBoss
+    participant D as WilyShipDebris
+    participant W as WilyPlaneBody (wreck)
+    B->>D: spawn at the phase 1 defeat
+    B->>B: BREAKUP_EVENTS, 3 s: stages 1-4, bursts, pieces
+    B->>B: fly-up with smoke
+    B->>W: spawn above the room (debris, final-break runnable)
+    W->>W: fall, land, LANDING_EVENTS, 1.25 s burn
+    W->>D: final blast, 17 chunks, junk
+    W->>B: final-break runnable; the wreck goes
+    B->>B: capsule drops 0.35 s later, phase 2
+    B->>D: release at the transition END; it goes when empty
+```
+
+- `WilyShipBreakup` holds the tables of the art handoff (`temp/mega-refactor-077j-wily-final-boss/breakup-art/`):
+  the timelines, the pieces, the chunks, the junk, the flames and the hitboxes per stage, all in art px from the hull
+  frame center. The stage and wreck frames are 256x112 with the center of the 256x256 hull frame.
+- The stage strips pack as one indexed region (`breakup/stage`, index 1-4): the trailing `_N` of a frame name is an
+  index for TexturePacker.
+- Only the hull hurts. In the transition the phase 1 body turns off its hover set and shows the boxes of the drawn stage
+  (`STAGE_BOXES`), so a part that flies off takes its box in the same frame; the wreck has `WRECK_BOXES`. Each box is
+  the hover box cut to the opaque art; `WilyShipBreakupTest` checks the boxes against the frames.
+- Pieces, chunks, junk, bursts and smoke live in one `WilyShipDebris` entity (a fixed sprite pool of
+  `WilyShipDebrisField.CAPACITY`). It and the wreck go on a level reset; the boss destroys both in its own destroy.
+- The phase 2 to 3 transition and the final defeat keep the blink and the explosion entities.
 
 ## The cycle of phase 2
 
@@ -96,7 +128,8 @@ stateDiagram-v2
 - Every offset and anchor is a whole NES px (2 game px); 1 art px of the ship is 1 NES px.
 - The ship frames keep the hull registered (top row 75, cols 5-251); art animates only local parts. Whole-hull motion
   comes from `WilyShipMotion`, never from the frames.
-- Flames are decorative: no fixtures, no damage.
+- Flames are decorative: no fixtures, no damage. So are the break-up's pieces, chunks, junk and effects.
+- A break-up hitbox covers only drawn art: a change of a stage or wreck frame updates `STAGE_BOXES` or `WRECK_BOXES`.
 - The capsule light is several overlapping circles, so its count stays within `HangarLights.CAPACITY`. Phase 3 adds no
   light: one on the real capsule would show which ones are fake.
 - Flame animation defs stay out of the boss's `animDefs`: its `init()` adds a `_frozen` def for each key there.
