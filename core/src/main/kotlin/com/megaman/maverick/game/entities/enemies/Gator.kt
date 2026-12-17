@@ -108,6 +108,13 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         private const val CRAWL_DUR = 1.5f
 
         private const val SNAP_REACH_X = 1.25f
+        private const val RUSH_RANGE = 5f
+        private const val RUSH_SPEED = 6f
+        private const val RUSH_SPEED_HARD = 7f
+        private const val RUSH_MAX_DUR = 1f
+        private const val RUSH_COOLDOWN = 1.5f
+        private const val RUSH_ANIMATION_SCALE = 2.5f
+        private const val RUSH_OPEN_JAWS_DUR = 0.25f
         private const val OPEN_JAWS_DUR = 0.4f
         private const val SNAP_MAX_DUR = 0.25f
         private const val SNAP_LUNGE = 1.25f
@@ -314,6 +321,10 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
     private var spinTurning = false
     private var spinStopping = false
     private val shieldGraceTimer = Timer(SHIELD_GRACE_DUR)
+    private val rushTimer = Timer(RUSH_MAX_DUR)
+    private val rushCooldownTimer = Timer(RUSH_COOLDOWN)
+    private var rushing = false
+    private var rushedIntoSnap = false
 
     private var dizzyOutStarted = false
     private var dizzyOutFlipped = false
@@ -410,6 +421,9 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         body.setBottomCenterToPoint(bounds.getX() + bounds.getWidth() / 2f, bounds.getY())
         body.physics.velocity.setZero()
         shieldGraceTimer.setToEnd()
+        rushCooldownTimer.setToEnd()
+        rushing = false
+        rushedIntoSnap = false
 
         val rawFacing = spawnProps.get(ConstKeys.FACING, String::class)
         facing = if (rawFacing != null) Facing.valueOf(rawFacing.uppercase())
@@ -477,6 +491,8 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
     private fun changeState(next: GatorState) {
         GameLogger.debug(TAG, "changeState(): $state -> $next")
         val previous = state
+        if (rushing && next != GatorState.CRAWL) stopRush()
+        if (next != GatorState.OPEN_JAWS) rushedIntoSnap = false
         state = next
         stateTimer.resetDuration(durationOf(next))
         animations[STATE_KEYS[next.ordinal]]?.reset()
@@ -546,7 +562,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
     private fun durationOf(next: GatorState) = when (next) {
         GatorState.STARTLE -> STARTLE_DUR
         GatorState.CRAWL -> CRAWL_DUR
-        GatorState.OPEN_JAWS -> OPEN_JAWS_DUR
+        GatorState.OPEN_JAWS -> if (rushedIntoSnap) RUSH_OPEN_JAWS_DUR else OPEN_JAWS_DUR
         GatorState.SNAP -> SNAP_MAX_DUR
         GatorState.RECOVER -> RECOVER_DUR
         GatorState.CURL -> CURL_DUR
@@ -579,6 +595,8 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         updateAnimations(delta)
         cooldownTimer.update(delta)
         shieldGraceTimer.update(delta)
+        rushCooldownTimer.update(delta)
+        if (rushing) rushTimer.update(delta)
         stateTimer.update(delta)
         kinematic = false
         pinTop = Float.NaN
@@ -703,11 +721,24 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
             if (isPlayerInSnapBox()) changeState(GatorState.OPEN_JAWS)
             return
         }
-        body.physics.velocity.x = facing.value * speed * ConstVals.PPM
+        if (rushing && (rushTimer.isFinished() || !isPlayerAhead() || !onGround)) stopRush()
+        if (!rushing && onGround && rushCooldownTimer.isFinished() && isPlayerInRushRange()) {
+            rushing = true
+            rushTimer.reset()
+            requestToPlaySound(SoundAsset.REV_SOUND, false)
+        }
+        val rushSpeed = if (services.gameState.hardMode) RUSH_SPEED_HARD else RUSH_SPEED
+        body.physics.velocity.x = facing.value * (if (rushing) rushSpeed else speed) * ConstVals.PPM
 
         when {
-            isPlayerInSnapBox() -> changeState(GatorState.OPEN_JAWS)
-            isTouchingWall(facing) || onGround && !footSeesFloor(facing) -> facing = opposite(facing)
+            isPlayerInSnapBox() -> {
+                rushedIntoSnap = rushing
+                changeState(GatorState.OPEN_JAWS)
+            }
+            isTouchingWall(facing) || onGround && !footSeesFloor(facing) -> {
+                stopRush()
+                facing = opposite(facing)
+            }
             stateTimer.isFinished() -> {
                 if (onGround && playerDistanceX() >= SPIN_MIN_DX * ConstVals.PPM && isPlayerInWheelBand())
                     changeState(GatorState.CURL)
@@ -1018,6 +1049,23 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         return ahead && playerBody.getY() < jawTop && playerBody.getMaxY() > jawTop - JAW_HEIGHT * ConstVals.PPM
     }
 
+    private fun stopRush() {
+        if (!rushing) return
+        rushing = false
+        rushCooldownTimer.reset()
+    }
+
+    private fun isPlayerAhead() = (targetPlayer.body.getCenter().x - body.getCenter().x) * facing.value > 0f
+
+    private fun isPlayerInRushRange(): Boolean {
+        val playerBody = targetPlayer.body
+        val snout = snoutX()
+        val gap = if (facing == Facing.LEFT) snout - playerBody.getMaxX() else playerBody.getX() - snout
+        val jawTop = body.getMaxY()
+        return gap > SNAP_REACH_X * ConstVals.PPM && gap <= RUSH_RANGE * ConstVals.PPM &&
+            playerBody.getY() < jawTop && playerBody.getMaxY() > jawTop - JAW_HEIGHT * ConstVals.PPM
+    }
+
     private fun isPlayerInWheelBand(): Boolean {
         val playerBody = targetPlayer.body
         val bottom = body.getY()
@@ -1203,7 +1251,8 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
     }
 
     private fun updateAnimations(delta: Float) {
-        currentAnimation()?.update(delta)
+        val rushScale = if (rushing && state == GatorState.CRAWL && transitionKey == null) RUSH_ANIMATION_SCALE else 1f
+        currentAnimation()?.update(delta * rushScale)
         val transition = transitionKey
         if (transition != null && transition != "spin_stop" && animations[transition].isFinished()) transitionKey = null
         when (state) {
@@ -1332,6 +1381,8 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         debugShapes.add { body.getBounds() }
 
         bodyFixture = Fixture(body = body, type = FixtureType.BODY, rawShape = GameRectangle())
+        bodyFixture.addFixtureLabel(FixtureLabel.NO_PROJECTILE_COLLISION)
+        bodyFixture.setReceiver(Receivers.NO_PROJECTILE_COLLISION_EXCEPTION) { _, _ -> !isShielded() }
         body.addFixture(bodyFixture)
 
         damagerFixture = Fixture(body = body, type = FixtureType.DAMAGER, rawShape = GameRectangle())

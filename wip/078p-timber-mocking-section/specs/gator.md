@@ -375,3 +375,11 @@ ends at a pit; at most 2 gators awake on one screen; do not put a leap box under
 - Death (owner, 2026-12-17, option A): one explosion with no damage, as `Junkroid`, and 4 junk pieces thrown with
   `FallingPieceDef.DEBRIS` (`art/gator_r6/debris/`: back plate, snout, stack, lens; regions `Gator/debris1..4` in
   `Enemies1`).
+- Shots on the wheel (owner, 2026-12-17): a shot that hits CURL or SPIN dinks and deflects off the SHIELD; the BODY
+  fixture ignores projectiles while shielded (`NO_PROJECTILE_COLLISION` with an exception when not shielded), so a buster
+  shot is no longer destroyed on the body.
+- Overdrive rush (owner, 2026-12-17: the snap was still easy to dodge): in CRAWL on the ground, a player ahead in the
+  jaw band 1.25..5 tiles from the snout starts a rush at 6 tiles/s (hard 7; Mega Man runs about 4.4), crawl frames 2.5x
+  faster, `REV_SOUND`, for at most 1 s. A rush that reaches snap range opens the jaws for 0.25 s instead of 0.4 s. It
+  stops at a wall, a drop, a player behind it, in the air, or after 1 s; then a 1.5 s cooldown. Art: crawl frames for
+  now; a run strip is optional.
