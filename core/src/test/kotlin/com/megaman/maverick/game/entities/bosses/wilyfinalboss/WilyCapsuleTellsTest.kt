@@ -176,6 +176,27 @@ class WilyCapsuleTellsTest : DescribeSpec({
                 }
         }
 
+        it("keeps the other claw of a lunge or a pin in its rest pose, at every station") {
+            for (station in 0 until WilyCapsuleStations.COUNT) for (card in listOf(WilyCapsuleCard.LUNGE, WilyCapsuleCard.PIN))
+                for (attackerLeft in listOf(true, false)) {
+                    val leftClaw = !attackerLeft
+                    val anchor = anchorAt(station, leftClaw)
+                    val rest = WilyCapsuleTells.restPose(leftClaw = leftClaw, anchorX = anchor.x, anchorY = anchor.y, out = Vector2())
+                    withClue("$card station $station attacker left $attackerLeft") {
+                        WilyCapsuleTells.tellPose(
+                            card = card,
+                            leftClaw = leftClaw,
+                            attackerLeft = attackerLeft,
+                            anchorX = anchor.x,
+                            anchorY = anchor.y,
+                            fromX = rest.x,
+                            fromY = rest.y,
+                            out = Vector2()
+                        ) shouldBe rest
+                    }
+                }
+        }
+
         it("holds the low sway's spread over the platforms at the center station, with room for the drift") {
             for (leftClaw in listOf(true, false)) {
                 val anchor = anchorAt(WilyCapsuleStations.CENTER, leftClaw)

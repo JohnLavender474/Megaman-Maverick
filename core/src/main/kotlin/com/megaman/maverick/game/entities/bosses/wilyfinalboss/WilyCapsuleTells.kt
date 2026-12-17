@@ -103,7 +103,8 @@ object WilyCapsuleTells {
      * The tell pose of one claw ([pose]) for the claw at ([anchorX], [anchorY]) (tiles from the room's bottom left)
      * that now holds the offset ([fromX], [fromY]) (tiles). The attacking claw of a lunge or a pin moves straight to
      * its pose; when that path passes a platform's space, it coils toward the room center instead (the pose mirrored),
-     * so the tell itself never sweeps a Mega Man on a platform.
+     * so the tell itself never sweeps a Mega Man on a platform. The other claw of a lunge or a pin keeps its [restPose],
+     * since the plain hang can be in a platform's space.
      */
     fun tellPose(
         card: WilyCapsuleCard,
@@ -115,14 +116,20 @@ object WilyCapsuleTells {
         fromY: Float,
         out: Vector2
     ): Vector2 {
+        val clawAttack = card == WilyCapsuleCard.LUNGE || card == WilyCapsuleCard.PIN
+        if (clawAttack && leftClaw != attackerLeft) return restPose(
+            leftClaw = leftClaw,
+            anchorX = anchorX,
+            anchorY = anchorY,
+            out = out
+        )
         pose(
             card = card,
             leftClaw = leftClaw,
             attackerLeft = attackerLeft,
             out = out
         )
-        val attacking = (card == WilyCapsuleCard.LUNGE || card == WilyCapsuleCard.PIN) && leftClaw == attackerLeft
-        if (attacking && WilyCapsuleStations.crossesPlatformSpace(
+        if (clawAttack && WilyCapsuleStations.crossesPlatformSpace(
                 fromX = anchorX + fromX,
                 fromY = anchorY + fromY,
                 toX = anchorX + out.x,
