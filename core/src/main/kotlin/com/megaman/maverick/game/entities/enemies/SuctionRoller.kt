@@ -1099,7 +1099,6 @@ class SuctionRoller(services: MegaServices) : AbstractEnemy(
         return heights[animations[key].getIndex()]
     }
 
-    /** Covers the eye as drawn: it grows away from the surface, which in the wall pose is the wall. */
     private fun fitToDrawnEye(fixture: Fixture) {
         val height = drawnEyeHeight()
         val shape = fixture.rawShape as GameRectangle
