@@ -1847,7 +1847,7 @@
   <object id="824" name="LavaRiver" x="8192" y="1664" width="64" height="32">
    <properties>
     <property name="left" type="bool" value="false"/>
-    <property name="spawn_room" value="room4a,room4b"/>
+    <property name="spawn_room" value="room4,room4a,room4b"/>
     <property name="spawn_type" value="spawn_room"/>
     <property name="type" value="top"/>
    </properties>
@@ -1925,7 +1925,7 @@
   <object id="887" name="LavaRiver" x="8256" y="1664" width="64" height="32">
    <properties>
     <property name="left" type="bool" value="false"/>
-    <property name="spawn_room" value="room4a,room4b"/>
+    <property name="spawn_room" value="room4,room4a,room4b"/>
     <property name="spawn_type" value="spawn_room"/>
     <property name="type" value="top"/>
    </properties>
@@ -1933,7 +1933,7 @@
   <object id="888" name="LavaRiver" x="8320" y="1664" width="32" height="32">
    <properties>
     <property name="left" type="bool" value="false"/>
-    <property name="spawn_room" value="room4a,room4b"/>
+    <property name="spawn_room" value="room4,room4a,room4b"/>
     <property name="spawn_type" value="spawn_room"/>
     <property name="type" value="fall_start"/>
    </properties>
@@ -1941,7 +1941,7 @@
   <object id="889" name="LavaRiver" x="8320" y="1696" width="32" height="64">
    <properties>
     <property name="left" type="bool" value="false"/>
-    <property name="spawn_room" value="room4a,room4b"/>
+    <property name="spawn_room" value="room4,room4a,room4b"/>
     <property name="spawn_type" value="spawn_room"/>
     <property name="type" value="fall"/>
    </properties>
@@ -1949,7 +1949,7 @@
   <object id="890" name="LavaRiver" x="8320" y="1760" width="32" height="64">
    <properties>
     <property name="left" type="bool" value="false"/>
-    <property name="spawn_room" value="room4a,room4b"/>
+    <property name="spawn_room" value="room4,room4a,room4b"/>
     <property name="spawn_type" value="spawn_room"/>
     <property name="type" value="fall"/>
    </properties>
@@ -1957,7 +1957,7 @@
   <object id="891" name="LavaRiver" x="8320" y="1824" width="32" height="64">
    <properties>
     <property name="left" type="bool" value="false"/>
-    <property name="spawn_room" value="room4a,room4b"/>
+    <property name="spawn_room" value="room4,room4a,room4b"/>
     <property name="spawn_type" value="spawn_room"/>
     <property name="type" value="fall"/>
    </properties>
@@ -1965,7 +1965,7 @@
   <object id="894" name="LavaRiver" x="8320" y="1888" width="32" height="64">
    <properties>
     <property name="left" type="bool" value="false"/>
-    <property name="spawn_room" value="room4a,room4b"/>
+    <property name="spawn_room" value="room4,room4a,room4b"/>
     <property name="spawn_type" value="spawn_room"/>
     <property name="type" value="fall"/>
    </properties>

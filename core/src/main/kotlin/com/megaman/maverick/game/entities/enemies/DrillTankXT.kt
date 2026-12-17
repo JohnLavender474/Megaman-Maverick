@@ -344,6 +344,7 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
             leftConsumerFixture.putProperty(ConstKeys.DEATH, false)
             rightConsumerFixture.putProperty(ConstKeys.BLOCK, false)
             rightConsumerFixture.putProperty(ConstKeys.DEATH, false)
+            body.holdSpeedIntoGround()
         }
 
         body.postProcess.put(ConstKeys.DEFAULT) {

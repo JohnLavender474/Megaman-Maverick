@@ -76,6 +76,10 @@ jobs:
         run: ./run_tests.sh
         working-directory: utils/diagnostics
 
+      - name: Run gradle-daemons tests
+        run: python -m pytest
+        working-directory: utils/gradle_daemons
+
   utils-node:
     runs-on: ubuntu-latest
 

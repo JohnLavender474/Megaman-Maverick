@@ -43,6 +43,7 @@ import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
 import com.megaman.maverick.game.entities.utils.SpriteSkin
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
+import com.megaman.maverick.game.updatables.VisualUpdatesComponent
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
@@ -112,6 +113,7 @@ class BulbBlaster(services: MegaServices) : AbstractEnemy(services), IFreezableE
         super.init()
         addComponent(defineAnimationsComponent())
         addComponent(MotionComponent())
+        addComponent(defineVisualUpdatesComponent())
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -185,26 +187,26 @@ class BulbBlaster(services: MegaServices) : AbstractEnemy(services), IFreezableE
         super.defineUpdatablesComponent(updatablesComponent)
         updatablesComponent.add {
             freezeHandler.update(it)
-
-            if (frozen) {
-                body.physics.velocity.setZero()
-                return@add
-            }
-
-            timer.update(it)
-            if (timer.isFinished()) {
-                light = !light
-                timer.reset()
-            }
-
-            if (light) services.lights.add(
-                keys = lightSourceKeys,
-                center = body.getCenter(),
-                radius = RADIUS * ConstVals.PPM,
-                radiance = RADIANCE
-            )
+            if (frozen) body.physics.velocity.setZero()
         }
     }
+
+    private fun defineVisualUpdatesComponent() = VisualUpdatesComponent({ delta ->
+        if (frozen) return@VisualUpdatesComponent
+
+        timer.update(delta)
+        if (timer.isFinished()) {
+            light = !light
+            timer.reset()
+        }
+
+        if (light) services.lights.add(
+            keys = lightSourceKeys,
+            center = body.getCenter(),
+            radius = RADIUS * ConstVals.PPM,
+            radiance = RADIANCE
+        )
+    })
 
     override fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)

@@ -27,11 +27,19 @@ Read this file before you commit, start or merge a branch, run Gradle or stop a 
     Read the log only after the notification.
   - The CI of a pull request or a commit: `utils/github_board/run.sh ci-wait <pr|sha>` in the background. It is the
     one permitted wait, because it always ends by itself (`--timeout`, exit 3).
+  - Start a CI wait only after the last push of a batch of work: when more fixes are about to follow, push them
+    first, then wait once on the last commit. A newer push cancels the CI run of the older commit, so its wait only
+    reports a cancel. When a push replaces a commit whose wait still runs, stop that wait at once (owner, 2026-12-17).
   - A subagent stops each background command that it started before its final report. A brief for a subagent that
     runs long commands repeats this rule.
 
-  The hook `.claude/hooks/block-poll-loops.sh` blocks the `Monitor` tool, `tail -f`/`-F`, sleep loops and
-  `pgrep -f`.
+  The hook `.claude/hooks/block-poll-loops.sh` blocks the `Monitor` tool, `tail -f`/`-F`, sleep loops,
+  `pgrep -f` and `gradle --stop` (see "Free memory from Gradle").
+- **Free memory from Gradle with `utils/gradle_daemons/run.sh stop-idle`**, never `./gradlew --stop` (owner,
+  2026-12-17). `--stop` stops every daemon of the machine, also the busy ones: the owner's play test runs the game
+  inside a daemon (`./run-game-*.sh`), and it died twice with "stop command received" when another session ran
+  `--stop`. `stop-idle` signals only the daemons that `./gradlew --status` lists as `IDLE`. Stuck test JVMs are
+  stopped by the owner's reaper hook, not by `--stop`.
 - **Select a process by its PID.** Several sessions run Gradle at once on this machine. List the candidates with
   the PID, the age (`etimes`), the working folder (`readlink /proc/<pid>/cwd`) and the parent, keep only those whose
   folder is your worktree, and act on those PIDs. Never use `pkill -f <name>`, and never take `pgrep ... | head -1`
@@ -59,7 +67,8 @@ Read this file before you commit, start or merge a branch, run Gradle or stop a 
   - Keep the compiler warm for the loop: run it with the daemon and the Kotlin compiler in the daemon, and a short
     idle time, so the daemon stops by itself after the loop:
     `./gradlew --daemon -Dorg.gradle.daemon.idletimeout=120000 -Pkotlin.compiler.execution.strategy=in-process ...`.
-    Do not use `./gradlew --stop`: it stops the daemons of every session.
+    Do not use `./gradlew --stop`: it stops the daemons of every session. After the loop, if memory is short,
+    use `utils/gradle_daemons/run.sh stop-idle`.
   - Restore the code exactly after each run (`git diff` of the mutated file is empty, or equal to the uncommitted
     change it had before), and write the mutations and the failing cases in `temp/<branch>/notes.md`.
 

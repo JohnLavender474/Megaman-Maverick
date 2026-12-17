@@ -16,6 +16,8 @@ import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.decorations.FallingLeaves
+import com.megaman.maverick.game.entities.decorations.Snowfall
 import com.megaman.maverick.game.entities.special.SandstormZone
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.events.readEventTypes
@@ -41,7 +43,12 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
             return tiles * ConstVals.PPM
         }
 
-        fun spawnRoomEvents(spawnProps: Properties): ObjectSet<Any> {
+        /**
+         * The events on which a `spawn_room` spawner tests its room. A room weather emitter also spawns on
+         * `LEVEL_RESET`: the room bounds set the current room at the reset with no room event, so with only the
+         * defaults its weather would wait for `PLAYER_READY`, after the beam-in.
+         */
+        fun spawnRoomEvents(spawnProps: Properties, clazz: KClass<out MegaGameEntity>): ObjectSet<Any> {
             val events = ObjectSet<Any>()
             val listed = spawnProps.get(ConstKeys.EVENTS, String::class)
             if (listed != null) {
@@ -49,9 +56,15 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
                 return events
             }
             events.addAll(EventType.PLAYER_READY, EventType.BEGIN_ROOM_TRANS, EventType.SET_TO_ROOM_NO_TRANS)
-            if (spawnProps.getOrDefault(SpawnType.SPAWN_ON_LEVEL_RESET, false, Boolean::class))
-                events.add(EventType.LEVEL_RESET)
+            if (spawnProps.getOrDefault(SpawnType.SPAWN_ON_LEVEL_RESET, false, Boolean::class) ||
+                isRoomWeather(clazz)
+            ) events.add(EventType.LEVEL_RESET)
             return events
+        }
+
+        private fun isRoomWeather(clazz: KClass<out MegaGameEntity>) = when (clazz) {
+            Snowfall::class, FallingLeaves::class -> true
+            else -> false
         }
 
         private fun predBasedOnRoomTrans(game: MegamanMaverickGame): UpdatePredicate {
@@ -150,7 +163,7 @@ class SpawnersLayerBuilder(private val params: MegaMapLayerBuildersParams) : ITi
 
                     GameLogger.debug(TAG, "build(): adding SPAWN_ROOM spawner: entity=${name}, rooms=$roomNames")
 
-                    val eventsToAccept = spawnRoomEvents(spawnProps)
+                    val eventsToAccept = spawnRoomEvents(spawnProps, clazz)
 
                     val spawner = SpawnerFactory.spawnerForOnEvent(
                         predicate = predicate@{ event ->

@@ -27,12 +27,14 @@ them.
   onEvents.forEach { eventKeyMask.add(it) }   // not eventKeyMask.addAll(onEvents)
   ```
 
-- **Iterate a shared LibGDX `Array` by index.** A LibGDX `Array` reuses one iterator, so a second `for (x in array)`,
-  `forEach` or `forEachIndexed` over the same `Array` while the first one runs throws
-  `GdxRuntimeException: #iterator() cannot be used nested`. The second walk can be far away: a spawn inside the loop
-  runs the new entity's `init()`, an event handler or a callback, which walks the same `Array`. So walk an `Array`
-  that more than one place reads (a companion table, a static spec list, a list other code can reach during the loop)
-  with an index loop. A local `Array` that only this loop reads can use `forEach`.
+- **Iterate a shared LibGDX `Array` by index.** LibGDX collections (`Array`, `ObjectSet`, `OrderedSet`, `ObjectMap`
+  and its `values()`, `keys()` and `entries()`) reuse a cached iterator, so `for (x in coll)` and `forEach` on them
+  make no garbage per frame. The cost of that reuse: a second `for (x in array)`, `forEach` or `forEachIndexed` over
+  the same collection while the first one runs throws `GdxRuntimeException: #iterator() cannot be used nested`. The
+  second walk can be far away: a spawn inside the loop runs the new entity's `init()`, an event handler or a callback,
+  which walks the same `Array`. So walk an `Array` that more than one place reads (a companion table, a static spec
+  list, a list other code can reach during the loop) with an index loop. A local `Array` that only this loop reads can
+  use `forEach`.
 
   ```kotlin
   for (index in 0 until DebrisSpec.ALL.size) {   // not DebrisSpec.ALL.forEach { ... }
@@ -42,6 +44,10 @@ them.
   ```
 
   (Branch `077i`, 2026-11-29: the Reactor Monkey's blast crashed this way.)
+
+  In per-frame code, a loop over a Kotlin `List`, `Set` or `Map`, or over an enum's `entries`, makes a new iterator
+  each time, and so does `(0 until n).forEach`. Use an index loop (`for (i in 0 until n)` makes no object), or a
+  LibGDX collection.
 
 - **One shape for every case.** When a value can have one or many entries for some owners, make it a collection for
   all of them, so that one rule handles each case (a list of 1 move, not a single move next to a list of moves).

@@ -10,6 +10,9 @@ class FightDirector {
     val active: Boolean
         get() = fight != null
 
+    val skipsWorld: Boolean
+        get() = fight?.hasLease(FightLease.WORLD_SKIP) == true
+
     private var fight: Fight? = null
 
     fun start(

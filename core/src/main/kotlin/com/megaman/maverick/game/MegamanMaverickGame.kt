@@ -142,6 +142,7 @@ import com.megaman.maverick.game.state.GameClock
 import com.megaman.maverick.game.state.GameSettings
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.state.Performance
+import com.megaman.maverick.game.updatables.VisualUpdatesSystem
 import com.megaman.maverick.game.utils.AsyncFileWriter
 import com.megaman.maverick.game.weather.StormLayers
 import com.megaman.maverick.game.utils.GameObjectPools
@@ -1057,6 +1058,7 @@ class MegamanMaverickGame(
                 },
                 PointsSystem(diagnostics),
                 UpdatablesSystem(diagnostics),
+                VisualUpdatesSystem(diagnostics),
                 FontsSystem(this::addDrawable),
                 AnimationsSystem(diagnostics),
                 SpritesSystem(

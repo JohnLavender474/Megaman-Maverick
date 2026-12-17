@@ -271,6 +271,7 @@ class RedKoopaShell(services: MegaServices) : AbstractEnemy(services), IFaceable
                 else -> GROUND_GRAVITY
             }
             body.physics.gravity.y = gravity * ConstVals.PPM
+            if (state != RedKoopaShellState.KNOCKED_TO_DEATH) body.holdSpeedIntoGround()
         }
 
         body.preProcess.put(ConstKeys.SCANNER) {

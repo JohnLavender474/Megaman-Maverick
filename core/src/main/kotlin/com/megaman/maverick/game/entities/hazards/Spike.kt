@@ -58,7 +58,8 @@ open class Spike(services: MegaServices) : MegaGameEntity(services), IChildEntit
         private const val GROUND_GRAVITY = 1.5f
         private val STANDARD_GRAVITY = StandardGravity(
             ground = GROUND_GRAVITY,
-            air = GRAVITY
+            air = GRAVITY,
+            holdsSpeedIntoGround = true
         )
         private var atlas: TextureAtlas? = null
     }
