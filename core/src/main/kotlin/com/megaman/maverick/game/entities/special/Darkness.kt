@@ -25,7 +25,6 @@ import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.players.forEach
-import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
@@ -53,6 +52,7 @@ import com.megaman.maverick.game.lights.darkModeOnRoomTransBegin
 import com.megaman.maverick.game.lights.darkModeOnRoomTransEnd
 import com.megaman.maverick.game.players.PlayerLight
 import com.megaman.maverick.game.players.lightOrNull
+import com.megaman.maverick.game.updatables.VisualUpdatesComponent
 import com.megaman.maverick.game.utils.extensions.getRotatedBounds
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
@@ -144,11 +144,12 @@ class Darkness(services: MegaServices) : MegaGameEntity(services), ISpritesEntit
     // The single sprite submitted to SpritesSystem each frame. It paints the whole visible tile window itself in
     // one draw() call instead of one GameSprite per tile, so SpritesSystem only ever has one drawable from this
     // entity to push through the priority queue. It stays inside the ordinary SpritesComponent (rather than the
-    // entity submitting itself to the draw queue from its UpdatablesComponent) specifically so that it keeps
-    // rendering, frozen at its last computed alphas, on the frames where UpdatablesSystem is turned off but
-    // SpritesSystem is not - pause, heart/health tank pickups, health refills, and the boss-spawn health bar fill
-    // all do this (see LevelStateHandler, PlayerStatsHandler, MegaLevelScreen). An inner class rather than a
-    // standalone one so it can read the grid live off the enclosing entity without any per-frame field syncing.
+    // entity submitting itself to the draw queue from its VisualUpdatesComponent) specifically so that it keeps
+    // rendering, frozen at its last computed alphas, on the frames where VisualUpdatesSystem is turned off but
+    // SpritesSystem is not - pause, heart/health tank pickups and health refills all do this (see LevelStateHandler,
+    // PlayerStatsHandler). The boss-spawn health bar fill leaves VisualUpdatesSystem on, so the grid stays live there.
+    // An inner class rather than a standalone one so it can read the grid live off the enclosing entity without any
+    // per-frame field syncing.
     private inner class DarknessTileGrid : GameSprite(DrawingPriority(DrawingSection.FOREGROUND, 5)) {
 
         override fun draw(drawer: Batch) {
@@ -239,7 +240,7 @@ class Darkness(services: MegaServices) : MegaGameEntity(services), ISpritesEntit
         sprite.hidden = true
         addComponent(SpritesComponent(sprite))
 
-        addComponent(defineUpdatablesComponent())
+        addComponent(defineVisualUpdatesComponent())
 
         lightSourcePool = Pool(startAmount = 0, supplier = { LightSourceDef() })
     }
@@ -396,7 +397,7 @@ class Darkness(services: MegaServices) : MegaGameEntity(services), ISpritesEntit
         lightSourceQueue.clear()
     }
 
-    private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
+    private fun defineVisualUpdatesComponent() = VisualUpdatesComponent({ delta ->
         val camBounds = services.gameCamera.getRotatedBounds()
         camBounds.translate(-CAM_BOUNDS_BUFFER * ConstVals.PPM, -CAM_BOUNDS_BUFFER * ConstVals.PPM)
         camBounds.translateSize(2f * CAM_BOUNDS_BUFFER * ConstVals.PPM, 2f * CAM_BOUNDS_BUFFER * ConstVals.PPM)

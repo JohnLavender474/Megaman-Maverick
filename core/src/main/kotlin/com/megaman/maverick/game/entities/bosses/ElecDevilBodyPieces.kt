@@ -36,7 +36,6 @@ import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.entities.contracts.IDrawableShapesEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
-import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
@@ -51,6 +50,7 @@ import com.megaman.maverick.game.entities.bosses.ElecDevilConstants.BODY_SPRITE_
 import com.megaman.maverick.game.entities.contracts.IHazard
 import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.updatables.VisualUpdatesComponent
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
@@ -104,7 +104,7 @@ class ElecDevilBodyPieces(services: MegaServices) : MegaGameEntity(services), IB
             }
         }
         super.init()
-        addComponent(defineUpdatablesComponent())
+        addComponent(defineVisualUpdatesComponent())
         addComponent(defineBodyComponent())
         addComponent(defineSpritesComponent())
         addComponent(defineAnimationsComponent())
@@ -181,7 +181,7 @@ class ElecDevilBodyPieces(services: MegaServices) : MegaGameEntity(services), IB
         )
     }
 
-    private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
+    private fun defineVisualUpdatesComponent() = VisualUpdatesComponent({ delta ->
         standByBlinkTimer.update(delta)
         if (standByBlinkTimer.isFinished()) {
             standByBlink = !standByBlink

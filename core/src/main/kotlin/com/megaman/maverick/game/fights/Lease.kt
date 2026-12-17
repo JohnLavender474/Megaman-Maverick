@@ -5,4 +5,4 @@ fun interface Lease {
     fun release()
 }
 
-enum class FightLease { WORLD_HOLD, HEALTH_BAR }
+enum class FightLease { WORLD_SKIP, HEALTH_BAR }
