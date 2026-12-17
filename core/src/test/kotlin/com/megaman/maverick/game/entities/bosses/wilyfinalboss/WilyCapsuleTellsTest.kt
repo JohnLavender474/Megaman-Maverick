@@ -29,6 +29,9 @@ private const val TIP_HALF = 0.375f
 /** How far the sine drift and the wander can take a drifting claw tip from its pose, in tiles. */
 private const val TIP_NOISE = 1.5f
 
+/** The clearance of a tell's path from a platform's space, in tiles: the drawn claw trails the tip's path. */
+private const val TELL_PATH_CLEARANCE = 0.6f
+
 /** The anchor of a claw (tiles from the room's bottom left) when the hull is at [station]. */
 private fun anchorAt(station: Int, leftClaw: Boolean): Vector2 {
     val hull = WilyCapsuleStations.position(station, GameRectangle(0f, 0f, 16f * T, 14f * T), Vector2()).scl(1f / T)
@@ -128,9 +131,18 @@ class WilyCapsuleTellsTest : DescribeSpec({
                     if (!hangOverPlatform) rest shouldBe hang
                     else {
                         (if (leftClaw) rest.x else -rest.x) shouldBeGreaterThan 1f
-                        WilyCapsuleStations.crossesPlatformSpace(
-                            anchor.x + rest.x, anchor.y + rest.y, anchor.x + rest.x, anchor.y + rest.y, TIP_HALF
-                        ) shouldBe false
+                        val tipX = anchor.x + rest.x
+                        val tipY = anchor.y + rest.y
+                        for (i in 0 until WilyCapsuleStations.PLATFORM_COUNT) {
+                            val box = WilyCapsuleStations.platformSpace(
+                                index = i,
+                                margin = Phase2ConstVals.CLAW_KEEP_OUT_MARGIN,
+                                out = GameRectangle()
+                            )
+                            val drifts = tipX + TIP_NOISE > box.getX() && tipX - TIP_NOISE < box.getMaxX() &&
+                                tipY + TIP_NOISE > box.getY() && tipY - TIP_NOISE < box.getMaxY()
+                            withClue("drifts into the keep-out box of platform $i") { drifts shouldBe false }
+                        }
                     }
                 }
             }
@@ -167,7 +179,7 @@ class WilyCapsuleTellsTest : DescribeSpec({
                         )
                         withClue("$card station $station attacker left $attackerLeft from $from to $to") {
                             WilyCapsuleStations.crossesPlatformSpace(
-                                anchor.x + from.x, anchor.y + from.y, anchor.x + to.x, anchor.y + to.y, TIP_HALF
+                                anchor.x + from.x, anchor.y + from.y, anchor.x + to.x, anchor.y + to.y, TELL_PATH_CLEARANCE
                             ) shouldBe false
                             abs(to.x) shouldBe abs(pose(card, leftClaw = attackerLeft, attackerLeft = attackerLeft).x)
                             to.y shouldBe pose(card, leftClaw = attackerLeft, attackerLeft = attackerLeft).y

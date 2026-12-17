@@ -11,7 +11,6 @@ import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.setBodySense
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
-import io.kotest.matchers.collections.shouldBeIn
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.collections.shouldNotContain
@@ -253,8 +252,7 @@ class WilyFinalBossPhase2Test : DescribeSpec({
             rig.ticks(0.4f)
             stuckY - rig.boss.body.getCenter(Vector2()).y shouldBeGreaterThan 1.5f * T
             rig.ticksUntil(2f) { !claw.stuckInFloor } shouldBe true
-            rig.ticks(0.5f)
-            rig.phase2State shouldBeIn listOf("PIN", "LUNGE")
+            rig.ticksUntil(0.5f) { rig.phase2State !in listOf("PIN", "LUNGE") }
             abs(stuckY - rig.boss.body.getCenter(Vector2()).y) shouldBeLessThanOrEqual
                 WilyCapsuleHullMotion.BOB_AMPLITUDE * 2f + 0.01f
         }

@@ -15,12 +15,22 @@ object WilyCapsuleTells {
     private const val HANG_X = 0f
     private const val HANG_Y = -2f
 
-    /** The rest pose of a left claw whose hanging tip would be over a platform: down and in, toward the room center. */
-    private const val SIDE_HANG_X = 1.5f
+    /**
+     * The rest pose of a left claw whose hanging tip would be over a platform: down and in, toward the room center. It
+     * is far enough in that the drift and the wander never take the tip into a platform's keep-out box, whose push
+     * would make the tip jump.
+     */
+    private const val SIDE_HANG_X = 2.5f
     private const val SIDE_HANG_Y = -1.75f
 
     /** Half the size of a claw tip's damage box (tiles): the clearance of a tip from a platform's space. */
     private const val TIP_CLEARANCE = 0.375f
+
+    /**
+     * The clearance of a tell's path from a platform's space (tiles), more than [TIP_CLEARANCE]: the drawn claw and
+     * its damage boxes trail the tip's path, and cut its corners.
+     */
+    private const val TELL_PATH_CLEARANCE = 0.6f
 
     private const val COIL_X = -3f
     private const val COIL_Y = 1.5f
@@ -134,7 +144,7 @@ object WilyCapsuleTells {
                 fromY = anchorY + fromY,
                 toX = anchorX + out.x,
                 toY = anchorY + out.y,
-                margin = TIP_CLEARANCE
+                margin = TELL_PATH_CLEARANCE
             )
         ) out.x = -out.x
         return out
