@@ -324,7 +324,8 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         game.cameraController.addMover(roomTransition)
         game.cameraController.addMover(cameraFollow)
         val cameraHold = {
-            game.cameraView.rotating || game.getSystem(WorldSystem::class)?.on == false || !anyInPlay
+            game.cameraView.rotating || game.getSystem(WorldSystem::class)?.on == false || fights.holdsWorld ||
+                !anyInPlay
         }
         val limitStage = CameraLimitStage(
             game.cameraView,

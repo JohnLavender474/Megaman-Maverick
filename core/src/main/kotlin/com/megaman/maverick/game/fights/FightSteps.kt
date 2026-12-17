@@ -1,10 +1,14 @@
 package com.megaman.maverick.game.fights
 
 import com.maverick.game.engine.animations.AnimationsSystem
+import com.maverick.game.engine.audio.AudioSystem
 import com.maverick.game.engine.common.extensions.isAny
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
+import com.maverick.game.engine.drawables.fonts.FontsSystem
+import com.maverick.game.engine.drawables.shapes.DrawableShapesSystem
 import com.maverick.game.engine.drawables.sprites.SpritesSystem
+import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.locks.lock
 import com.maverick.game.engine.locks.unlock
@@ -14,6 +18,7 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.IBossListener
+import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.state.BossPhase
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.locks.MegaLockGroup
@@ -26,14 +31,31 @@ object AwaitBossReady : Step<Fight> {
 
 object HoldWorld : Step<Fight> {
 
+    private val heldInFill: (IGameEntity) -> Boolean = { (it as MegaGameEntity).getType() != EntityType.DECORATION }
+
     override fun begin(context: Fight) {
         val engine = context.services.engine
 
         engine.systems.forEach {
-            if (!it.isAny(SpritesSystem::class, AnimationsSystem::class)) it.on = false
+            when {
+                it is AudioSystem -> it.on = false
+                it.isAny(
+                    SpritesSystem::class,
+                    AnimationsSystem::class,
+                    FontsSystem::class,
+                    DrawableShapesSystem::class
+                ) -> {}
+
+                else -> it.isEntityHeld = heldInFill
+            }
         }
 
-        context.lease(FightLease.WORLD_HOLD) { engine.systems.forEach { it.on = true } }
+        context.lease(FightLease.WORLD_HOLD) {
+            engine.systems.forEach {
+                it.isEntityHeld = null
+                it.on = true
+            }
+        }
     }
 
     override fun isFinished(context: Fight) = true

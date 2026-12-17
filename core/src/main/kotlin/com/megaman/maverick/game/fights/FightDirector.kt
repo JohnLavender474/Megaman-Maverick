@@ -10,6 +10,9 @@ class FightDirector {
     val active: Boolean
         get() = fight != null
 
+    val holdsWorld: Boolean
+        get() = fight?.holds(FightLease.WORLD_HOLD) == true
+
     private var fight: Fight? = null
 
     fun start(
