@@ -41,6 +41,7 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
+import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.decorations.RainDrop.RainDropType
@@ -81,6 +82,10 @@ class RainDrop(services: MegaServices) : MegaGameEntity(services), IBodyEntity, 
     private var deathY = 0f
 
     private var destroyOnRoomChange = false
+
+    private var prewarmed = false
+    private val prewarmPath = GameRectangle()
+    private val blockBounds = GameRectangle()
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -144,6 +149,49 @@ class RainDrop(services: MegaServices) : MegaGameEntity(services), IBodyEntity, 
             false,
             Boolean::class
         )
+
+        val age = spawnProps.getOrDefault(ConstKeys.AGE, 0f, Float::class)
+        prewarmed = age > 0f
+        if (prewarmed) moveByAge(age)
+    }
+
+    /**
+     * Moves a prewarmed drop along its straight path for [age] seconds, and destroys it with no splash when it is
+     * below its death y, outside the current room, or when a block on its path would have stopped it.
+     */
+    private fun moveByAge(age: Float) {
+        val startX = body.getX()
+        val startY = body.getY()
+        body.translate(body.physics.velocity.x * age, body.physics.velocity.y * age)
+        prewarmPath.set(
+            minOf(startX, body.getX()),
+            minOf(startY, body.getY()),
+            body.getWidth() + kotlin.math.abs(body.getX() - startX),
+            body.getHeight() + kotlin.math.abs(body.getY() - startY)
+        )
+
+        val center = body.getCenter()
+        if (body.getY() <= deathY ||
+            services.levelState.isOutsideCurrentRoom(center.x, center.y) ||
+            pathCrossesBlock()
+        ) destroy()
+    }
+
+    private fun pathCrossesBlock(): Boolean {
+        val blocks = MegaGameEntities.getOfType(EntityType.BLOCK).orderedItems()
+        for (index in 0 until blocks.size) {
+            val block = blocks[index] as Block
+            if (!stopsThisDrop(block)) continue
+            if (block.blockFixture.getShape().getBoundingRectangle(blockBounds).overlaps(prewarmPath)) return true
+        }
+        return false
+    }
+
+    private fun stopsThisDrop(block: Block): Boolean {
+        if (!block.blockFixture.isActive() || block.blockFixture.hasFixtureLabel(FixtureLabel.NO_BODY_TOUCHIE))
+            return false
+        val id = block.mapObjectId
+        return id == null || !ignoreIds.contains(id)
     }
 
     override fun onDestroy() {
@@ -196,7 +244,8 @@ class RainDrop(services: MegaServices) : MegaGameEntity(services), IBodyEntity, 
         val bodyFixture = Fixture(body, FixtureType.BODY, GameRectangle(body))
         bodyFixture.setReceiver(Receivers.HIT_BY_BLOCK, ProcessState.BEGIN) { block, _ ->
             val id = block.mapObjectId
-            if (id == null || !ignoreIds.contains(id)) splash()
+            if (id != null && ignoreIds.contains(id)) return@setReceiver
+            if (prewarmed && embeddedIn(block)) destroy() else splash()
         }
         bodyFixture.setReceiver(Receivers.HIT_BY_BODY) receiver@{ it, state ->
             val mapObjId = it.mapObjectId
@@ -210,6 +259,10 @@ class RainDrop(services: MegaServices) : MegaGameEntity(services), IBodyEntity, 
 
         return BodyComponentCreator.create(this, body)
     }
+
+    /** A prewarmed drop that starts inside a block that spawned after it would have splashed on it earlier. */
+    private fun embeddedIn(block: Block) =
+        body.getMaxY() < block.blockFixture.getShape().getBoundingRectangle(blockBounds).getMaxY()
 
     private fun defineSpritesComponent(): SpritesComponent {
         val sprite = GameSprite(DrawingPriority(DrawingSection.FOREGROUND, 1))
@@ -247,6 +300,8 @@ class RainFall(services: MegaServices) : MegaGameEntity(services), ICullableEnti
 
         private const val SPAWN_AREA_BUFFER_WIDTH = 5f
         private const val SPAWN_AREA_BUFFER_HEIGHT = 25f
+
+        private const val PREWARM_AGES_CAPACITY = 64
     }
 
     private lateinit var rainDropType: RainDropType
@@ -264,6 +319,9 @@ class RainFall(services: MegaServices) : MegaGameEntity(services), ICullableEnti
     private val ignoreHitIds = ObjectSet<Int>()
 
     private var deathY = 0f
+
+    private val prewarmAges = FloatArray(PREWARM_AGES_CAPACITY)
+    private var prewarmed = false
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -297,6 +355,7 @@ class RainFall(services: MegaServices) : MegaGameEntity(services), ICullableEnti
 
         rainFallBounds.set(spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!)
         deathY = spawnProps.getOrDefault("${ConstKeys.DEATH}_${ConstKeys.Y}", rainFallBounds.getY(), Float::class)
+        prewarmed = false
     }
 
     override fun onDestroy() {
@@ -313,29 +372,68 @@ class RainFall(services: MegaServices) : MegaGameEntity(services), ICullableEnti
 
         rainSpawners.forEach { rainSpawner ->
             if (!rainSpawner.overlaps(rainSpawnArea)) return@forEach
+            spawnRainDrop(rainSpawner = rainSpawner, age = 0f)
+        }
+    }
 
-            val spawn = GameObjectPools.fetch(Vector2::class)
-                .setX(services.random.nextFloat(rainSpawner.getX(), rainSpawner.getMaxX()))
-                .setY(rainSpawner.getPositionPoint(Position.TOP_CENTER).y)
+    private fun spawnRainDrop(rainSpawner: GameRectangle, age: Float) {
+        val spawn = GameObjectPools.fetch(Vector2::class)
+            .setX(services.random.nextFloat(rainSpawner.getX(), rainSpawner.getMaxX()))
+            .setY(rainSpawner.getPositionPoint(Position.TOP_CENTER).y)
 
-            val trajectory = GameObjectPools.fetch(Vector2::class)
-                .set(0f, VELOCITY * ConstVals.PPM)
-                .rotateDeg(rainFallAngle)
-
-            val rainDrop = MegaEntityFactory.fetch(RainDrop::class)!!
-            rainDrop.spawn(
-                props(
-                    ConstKeys.POSITION pairTo spawn,
-                    ConstKeys.TYPE pairTo rainDropType,
-                    ConstKeys.IGNORE pairTo ignoreHitIds,
-                    ConstKeys.TRAJECTORY pairTo trajectory,
-                    "${ConstKeys.DEATH}_${ConstKeys.Y}" pairTo deathY,
-                )
+        val rainDrop = MegaEntityFactory.fetch(RainDrop::class)!!
+        rainDrop.spawn(
+            props(
+                ConstKeys.AGE pairTo age,
+                ConstKeys.POSITION pairTo spawn,
+                ConstKeys.TYPE pairTo rainDropType,
+                ConstKeys.IGNORE pairTo ignoreHitIds,
+                ConstKeys.TRAJECTORY pairTo trajectory(),
+                "${ConstKeys.DEATH}_${ConstKeys.Y}" pairTo deathY,
             )
+        )
+    }
+
+    private fun trajectory() = GameObjectPools.fetch(Vector2::class)
+        .set(0f, VELOCITY * ConstVals.PPM)
+        .rotateDeg(rainFallAngle)
+
+    private fun prewarm() {
+        rainSpawnArea.setCenter(targetPlayer.body.getCenter())
+
+        var spawnersInArea = 0
+        for (index in 0 until rainSpawners.size) if (rainSpawners[index].overlaps(rainSpawnArea)) spawnersInArea++
+
+        val budget = prewarmBudget(
+            cap = MAX_RAIN_DROPS,
+            live = MegaGameEntities.getOfTag(RainDrop.TAG).size,
+            activeEmitters = spawnersInArea
+        )
+        val fallSpeed = kotlin.math.abs(trajectory().y)
+        for (index in 0 until rainSpawners.size) {
+            val rainSpawner = rainSpawners[index]
+            if (!rainSpawner.overlaps(rainSpawnArea)) continue
+
+            val fillTime = (rainSpawner.getMaxY() - deathY) / fallSpeed
+            val count = prewarmAges(
+                fillTime = fillTime,
+                budget = budget,
+                minDelay = MIN_DELAY_DUR,
+                maxDelay = MAX_DELAY_DUR,
+                random = services.random,
+                out = prewarmAges
+            )
+            for (ageIndex in 0 until count) spawnRainDrop(rainSpawner = rainSpawner, age = prewarmAges[ageIndex])
         }
     }
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
+        if (!prewarmed) {
+            prewarmed = true
+            prewarm()
+            return@UpdatablesComponent
+        }
+
         val canSpawn = MegaGameEntities.getOfTag(RainDrop.TAG).size < MAX_RAIN_DROPS
 
         rainSpawnDelay.update(delta)
