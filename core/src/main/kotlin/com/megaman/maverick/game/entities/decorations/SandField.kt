@@ -44,6 +44,8 @@ import com.megaman.maverick.game.world.body.Receivers
 import com.megaman.maverick.game.world.body.getBody
 import com.megaman.maverick.game.world.body.getEntity
 import com.megaman.maverick.game.world.body.setReceiver
+import com.megaman.maverick.game.world.push.PushComponent
+import com.megaman.maverick.game.world.push.PushKind
 import java.util.Random
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -63,6 +65,9 @@ import kotlin.math.roundToInt
  * The feet and the body of a player that run, slide or land through the sand kick the grains they overlap. Kicked
  * grains fly, hit the blocks that the field has touched, and settle and stack again. The field is built again from
  * its seeds at each spawn: after it leaves the camera view and comes back, or at a room or level reset.
+ *
+ * Flying grains drift with the storm push that reaches the field's body. The body spans the piles, so its one push
+ * value is the push at the piles; the storm does not wear the settled grains.
  */
 class SandField(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, ICullableEntity {
 
@@ -75,6 +80,7 @@ class SandField(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         const val ROUGHNESS = "roughness"
         const val PARTICLE_CAPACITY = 320
         const val SHADES_PER_CHUNK = 3
+        const val STORM_GRAIN_SCALE = 1f
         private const val CELL = SandGrainArt.SIZE
         private const val CELLS_PER_TILE = ConstVals.PPM / SandGrainArt.SIZE
         private const val ALIGNMENT = SandGrainArt.SIZE * GrainGrid.CHUNK
@@ -216,17 +222,24 @@ class SandField(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         shadesPerChunk = SHADES_PER_CHUNK
     )
     private lateinit var sensorFixture: Fixture
+    private lateinit var pushFixture: Fixture
+    private lateinit var pushComponent: PushComponent
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         SandGrainArt.loadFrames(services.assets)
         super.init()
         addComponent(defineBodyComponent())
+        pushComponent = PushComponent(
+            body = body,
+            scales = objectMapOf(PushKind.STORM pairTo 0f)
+        )
+        addComponent(pushComponent)
         addComponent(SpritesComponent(SandFieldSprite()))
         addComponent(UpdatablesComponent({ delta ->
             grains.update(
                 delta = min(delta, MAX_STEP),
-                windVelocityX = 0f,
+                windVelocityX = pushComponent.sourceVelocityX(PushKind.STORM) / CELL * STORM_GRAIN_SCALE,
                 def = FLIGHT_DEF
             )
         }))
@@ -279,6 +292,10 @@ class SandField(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         GameLogger.debug(TAG, "onSpawn(): grains=${grains.grid.grainCount}")
 
         body.set(pileBounds)
+        (pushFixture.rawShape as GameRectangle).setSize(
+            width = pileBounds.getWidth(),
+            height = pileBounds.getHeight()
+        )
         (sensorFixture.rawShape as GameRectangle).setSize(
             width = bounds.getWidth(),
             height = bounds.getHeight()
@@ -440,6 +457,12 @@ class SandField(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
             }
         }
         body.addFixture(sensorFixture)
+        pushFixture = Fixture(
+            body = body,
+            type = FixtureType.BODY
+        )
+        pushFixture.setReceiver(Receivers.FILTER) { fixture -> fixture.getType() == FixtureType.FORCE }
+        body.addFixture(pushFixture)
         return BodyComponentCreator.create(
             entity = this,
             body = body

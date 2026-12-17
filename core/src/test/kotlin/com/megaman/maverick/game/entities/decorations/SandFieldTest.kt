@@ -44,14 +44,21 @@ import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.utils.VelocityAlteration
+import com.megaman.maverick.game.utils.VelocityAlterationType
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
+import com.megaman.maverick.game.world.body.Receivers
+import com.megaman.maverick.game.world.body.setReceiver
 import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
 import com.megaman.maverick.game.world.contacts.MegaContactFilter
 import com.megaman.maverick.game.world.contacts.megaContactRules
+import com.megaman.maverick.game.world.push.PushKind
+import com.megaman.maverick.game.world.push.setPushKind
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.doubles.shouldBeLessThan as shouldBeLessThanDouble
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.shouldBe
@@ -68,6 +75,7 @@ private const val PILE_BOTTOM = 4f * PPM
 private const val PILE_COLUMNS = 32
 private const val PILE_ROWS = 12
 private const val PILE_ID = 1324
+private const val STORM_PUSH = 5.5f
 
 private fun stubGrainAtlas(services: MegaServices) {
     val texture = mockk<Texture>(relaxed = true)
@@ -122,6 +130,48 @@ private class FieldTestToucher(
         val position = spawnProps.get(ConstKeys.POSITION, Vector2::class)!!
         body.setPosition(position.x * PPM, position.y * PPM)
         body.physics.velocity.set(spawnProps.get(ConstKeys.VELOCITY, Vector2::class)!!).scl(PPM)
+    }
+
+    override fun getType() = EntityType.SPECIAL
+}
+
+private class FieldTestStormSource(services: MegaServices) : MegaGameEntity(services), IBodyEntity {
+
+    private val alteration = VelocityAlteration(
+        actionX = VelocityAlterationType.TRANSLATE,
+        actionY = VelocityAlterationType.TRANSLATE
+    )
+
+    override fun init(vararg params: Any) {
+        super.init()
+        val body = Body(BodyType.ABSTRACT)
+        body.physics.collisionOn = false
+        body.physics.gravityOn = false
+        val fixture = Fixture(
+            body = body,
+            type = FixtureType.FORCE,
+            rawShape = GameRectangle()
+        )
+        fixture.setPushKind(PushKind.STORM)
+        fixture.setReceiver(Receivers.VELOCITY_ALTERATION) { _, delta, _ ->
+            alteration.forceX = -STORM_PUSH * PPM * delta
+            alteration.forceY = 0f
+            alteration
+        }
+        body.addFixture(fixture)
+        body.preProcess.put(ConstKeys.DEFAULT) { (fixture.rawShape as GameRectangle).set(body) }
+        addComponent(
+            BodyComponentCreator.create(
+                entity = this,
+                body = body,
+                doUpdate = { true }
+            )
+        )
+    }
+
+    override fun onSpawn(spawnProps: Properties) {
+        super.onSpawn(spawnProps)
+        body.set(spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!)
     }
 
     override fun getType() = EntityType.SPECIAL
@@ -256,6 +306,21 @@ class SandFieldTest : DescribeSpec({
         return Math.round(rows)
     }
 
+    fun SandField.meanGrainX(): Double {
+        val batch = mockk<Batch>(relaxed = true)
+        var rows = 0.0
+        var moment = 0.0
+        every {
+            batch.draw(any<TextureRegion>(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        } answers {
+            val grains = arg<Float>(6) / GRAIN
+            rows += grains
+            moment += grains * arg<Float>(1)
+        }
+        getComponent(SpritesComponent::class)!!.sprites.values().first().draw(batch)
+        return moment / rows
+    }
+
     fun SandField.grainsOverPile() = drawnGrains(
         fromX = PILE_LEFT,
         toX = PILE_LEFT + PILE_COLUMNS * GRAIN
@@ -339,6 +404,35 @@ class SandFieldTest : DescribeSpec({
                 engine.update(0f)
                 players.unregister(PlayerSlot(0))
             }
+        }
+
+        it("drifts its flying grains with the storm push that reaches its body") {
+            fun meanXAfterRun(storm: Boolean): Double {
+                spawnBlock(
+                    x = 2f,
+                    y = 3f,
+                    width = 14f,
+                    height = 1f
+                )
+                val field = spawnField()
+                if (storm) FieldTestStormSource(services).spawn(
+                    props(ConstKeys.BOUNDS pairTo GameRectangle(FIELD_LEFT, FIELD_BOTTOM, 14f * PPM, 8f * PPM))
+                ) shouldBe true
+                val runner = spawnToucher(
+                    slot = 0,
+                    x = 3f,
+                    speedTiles = 6f
+                )
+                step(1f)
+                runner.destroy()
+                step(5f)
+                val meanX = field.meanGrainX()
+                engine.reset()
+                players.unregister(PlayerSlot(0))
+                return meanX
+            }
+
+            meanXAfterRun(storm = true) shouldBeLessThanDouble meanXAfterRun(storm = false)
         }
 
         it("is not kicked by an entity that is not a player, nor by a player that stands in it") {
