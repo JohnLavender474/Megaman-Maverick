@@ -299,6 +299,9 @@ comprehensive listing of the credits for the artwork used in this game.
 - Timber Woman bayou terrain (mud, mud splash, lily pad, sinking log)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by the water of this game (`Water_v2`): the wave line
+- Gator (all frames, eye glow, overhead marks, mud effects and bubbles)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by the Cannon Hopper sprite above, by [MegaRed225](https://www.deviantart.com/megared225/art/Random-Enemies-Set-5-517418497): the eye
 - Suction Roller
   - Original by Capcom, sourced from https://www.spriters-resource.com/
   - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
