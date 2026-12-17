@@ -39,6 +39,7 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.contracts.IProjectileEntity
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.decorations.Splash
 import com.megaman.maverick.game.entities.decorations.Splash.SplashType
@@ -51,10 +52,12 @@ import com.megaman.maverick.game.world.body.Receivers
 import com.megaman.maverick.game.world.body.getBody
 import com.megaman.maverick.game.world.body.getEntity
 import com.megaman.maverick.game.world.body.setReceiver
+import kotlin.math.sign
 
 /**
  * A flower on a springy stem, rooted in a `Mud`, that bounces a player who lands on it from above, as a `SpringBouncer`
- * pointing up. Not a block. The spawn bounds sit on the mud surface; the body is the bloom, [PAD_RISE] above them.
+ * pointing up, and turns a straight shot that is level or falling to 45 degrees up. Not a block. The spawn bounds sit on
+ * the mud surface; the body is the bloom, [PAD_RISE] above them.
  */
 class LilyPad(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, IAnimatedEntity {
 
@@ -66,6 +69,7 @@ class LilyPad(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
         private const val STILL_FRAME_DUR = 0.5f
 
         private const val PAD_RISE = 18f
+        private const val LEVEL_SHOT_TOLERANCE = 0.01f * ConstVals.PPM
 
         private const val RIPPLE_FRAME_DUR = 0.25f
         private const val SPRITE_WIDTH = 2f
@@ -79,8 +83,8 @@ class LilyPad(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
     private val bounceTimer = Timer(BOUNCE_DUR)
     private var surfaceY = 0f
     private val bounceFilter: (IFixture) -> Boolean = { other ->
-        other.getType() == FixtureType.FEET && other.getEntity().asPlayer != null &&
-            other.getBody().physics.velocity.y <= 0f
+        other.getType() == FixtureType.PROJECTILE || other.getType() == FixtureType.FEET &&
+            other.getEntity().asPlayer != null && other.getBody().physics.velocity.y <= 0f
     }
 
     override fun init(vararg params: Any) {
@@ -120,6 +124,15 @@ class LilyPad(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
         )
     }
 
+    private fun onHitByShot(projectile: IProjectileEntity) {
+        val course = projectile.straightCourse ?: return
+        if (course.isZero || course.y > LEVEL_SHOT_TOLERANCE) return
+
+        val speed = course.len()
+        course.set(sign(course.x), 1f).setLength(speed)
+        onBounce()
+    }
+
     private fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.STATIC)
         body.physics.collisionOn = false
@@ -135,6 +148,7 @@ class LilyPad(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
                 fixture = fixture
             )
         }
+        bounceFixture.setReceiver(Receivers.HIT_BY_PROJECTILE, ::onHitByShot)
         body.addFixture(bounceFixture)
         debugShapes.add { bounceFixture }
 

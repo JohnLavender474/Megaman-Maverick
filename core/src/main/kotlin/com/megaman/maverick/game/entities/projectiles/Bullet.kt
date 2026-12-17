@@ -83,6 +83,13 @@ open class Bullet(services: MegaServices) : AbstractProjectile(services), IDirec
         addComponent(defineAnimationsComponent())
     }
 
+    override val straightCourse: Vector2?
+        get() = when {
+            !body.physics.gravity.isZero -> null
+            followTraj -> trajectory
+            else -> body.physics.velocity
+        }
+
     override fun onSpawn(spawnProps: Properties) {
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
         super.onSpawn(spawnProps)
