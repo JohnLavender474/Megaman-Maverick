@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.entities.decorations
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.common.GameLogger
@@ -32,6 +33,7 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.utils.TickFrames
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
 import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
 import com.megaman.maverick.game.events.EventType
@@ -54,7 +56,9 @@ class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
         // TODO: make these region lists, and the keys of load and throwDebris, LibGDX Arrays after 060c and 139a merge (tickets #100, #179)
         val WOOD_CRATE_REGIONS = Array(10) { "WoodCratePiece/$it" }
-        private val BLOCK_REGIONS = Array(BlockPieceColor.entries.size) { BlockPieceColor.entries[it].regionKey }
+        private val BLOCK_REGIONS = BlockPieceColor.entries
+            .flatMap { listOf(it.regionKey, *it.chipKeys) }
+            .toTypedArray()
 
         private val regions = ObjectMap<String, TextureRegion>()
 
@@ -66,13 +70,14 @@ class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             }
         }
 
-        fun spawn(def: FallingPieceDef, key: String, position: Vector2, velocity: Vector2) {
+        fun spawn(def: FallingPieceDef, key: String, position: Vector2, velocity: Vector2, angle: Float = 0f) {
             MegaEntityFactory.fetch(FallingPiece::class)!!.spawn(
                 props(
                     ConstKeys.DEF pairTo def,
                     ConstKeys.KEY pairTo key,
                     ConstKeys.POSITION pairTo position,
-                    ConstKeys.TRAJECTORY pairTo velocity
+                    ConstKeys.TRAJECTORY pairTo velocity,
+                    ConstKeys.ANGLE pairTo angle
                 )
             )
         }
@@ -97,6 +102,10 @@ class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private var blink: Float? = null
     private var angle = 0f
     private var elapsed = 0f
+    private var poses = 1
+    private var showDelay = 0f
+    private var blinkDelay = 0f
+    private var snapToNesGrid = false
 
     private val cullOnRoomTransition = getStandardEventCullingLogic(this, objectSetOf(EventType.BEGIN_ROOM_TRANS))
     private val cullOffScreen = getGameCameraCullingLogic(this)
@@ -130,7 +139,11 @@ class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         size = required(spawnProps, def, ConstKeys.SIZE, FallingPieceSize::class) { it.size }
         spin = optional(spawnProps, def, ConstKeys.SPIN, FallingPieceSpin::class) { it.spin }
         blink = optional(spawnProps, def, ConstKeys.BLINK, Float::class) { it.blink }
-        angle = 0f
+        angle = spawnProps.getOrDefault(ConstKeys.ANGLE, 0f, Float::class)
+        poses = def?.poses ?: 1
+        showDelay = def?.showDelay ?: 0f
+        blinkDelay = def?.blinkDelay ?: 0f
+        snapToNesGrid = def?.snapToNesGrid == true
         spin?.let { spinTimer.resetDuration(it.delay) }
         lifeTimer.resetDuration(def?.life ?: DEFAULT_LIFE)
         elapsed = 0f
@@ -174,12 +187,18 @@ class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         ?: throw IllegalArgumentException("$TAG spawn property '$key' is null: it needs a value")
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
+        val previousElapsed = elapsed
         elapsed += delta
         spin?.let { spin ->
-            spinTimer.update(delta)
-            if (spinTimer.isFinished()) {
-                angle += spin.step
-                spinTimer.reset()
+            if (spin.usesElapsedTime) {
+                val turns = (elapsed / spin.delay).toInt() - (previousElapsed / spin.delay).toInt()
+                angle += turns * spin.step
+            } else {
+                spinTimer.update(delta)
+                if (spinTimer.isFinished()) {
+                    angle += spin.step
+                    spinTimer.reset()
+                }
             }
         }
         lifeTimer.update(delta)
@@ -197,17 +216,27 @@ class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private fun defineSpritesComponent() = SpritesComponentBuilder()
         .sprite(TAG, GameSprite(DrawingPriority(DrawingSection.FOREGROUND, 1)))
         .preProcess { _, sprite ->
-            sprite.setRegion(region)
+            if (poses > 1) {
+                val width = region.regionWidth / poses
+                val pose = (angle / 360f * poses).toInt() % poses
+                sprite.setRegion(region, pose * width, 0, width, region.regionHeight)
+            } else sprite.setRegion(region)
             when (val size = size) {
                 is FallingPieceSize.Tiles -> sprite.setSize(size.size * ConstVals.PPM)
                 is FallingPieceSize.RegionScale ->
                     sprite.setSize(region.regionWidth * size.scale, region.regionHeight * size.scale)
             }
-            sprite.setCenter(body.getCenter())
+            val center = body.getCenter()
+            if (snapToNesGrid) {
+                val pixel = TickFrames.SCALE
+                center.set(MathUtils.round(center.x / pixel) * pixel, MathUtils.round(center.y / pixel) * pixel)
+            }
+            sprite.setCenter(center)
             sprite.setOriginCenter()
-            sprite.rotation = angle
+            sprite.rotation = if (poses > 1) 0f else angle
             sprite.setAlpha(1f)
-            sprite.hidden = blink.let { it != null && (elapsed / it).toInt() % 2 == 1 }
+            sprite.hidden = elapsed < showDelay ||
+                blink.let { it != null && elapsed >= blinkDelay && (elapsed / it).toInt() % 2 == 1 }
         }
         .build()
 
