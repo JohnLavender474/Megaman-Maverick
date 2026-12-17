@@ -77,7 +77,7 @@ enemy). Contact damage stays on while asleep: the Zzz marks it as an enemy.
  SPIN  ── rolls into mud ──► SPIN (torpedo, mud speed) ── ends in mud ──► LURK (no dizzy)
  SPIN  ── torpedo meets a bank <= 1 tile high ──► hop up, SPIN continues on land
  LURK  ── player above it on a log/pad/bank ──► SUBMERGE ──► LEAP ──► (lands in mud) LURK (cooldown)
- LURK  ── player in the mud at its level, >= 3 tiles away ──► CURL (in mud) ──► SPIN torpedo
+ LURK  ── player in the mud ──► DIVE ──► SWIM (under the surface) ──► BITE (up at the player) ──► LURK (cooldown)
  LURK  ── reaches a bank <= 1 tile above the mud ──► CLIMB_OUT ──► CRAWL
  any   ── frozen ──► (hold) ──► thaw: CURL/SPIN go to DIZZY, else resume the state
 ```
@@ -99,7 +99,10 @@ kinematic: gravity off, body top held at `mudSurfaceY + 0.375` tiles (eyes and b
 | CURL | CRAWL/LURK decision | 0 | gravity / pinned | 1.25x1.25 | off | **on** | **0.5 s** | SPIN. Direction locked to the player's side at CURL **start** (hard: at CURL end). |
 | SPIN | after CURL | **8** land / **6** mud | gravity on land; pinned in mud | 1.25x1.25 | wheel = 4 dmg | **on** | max **2.0 s** | wall: bounce (reverse, vy +4, `SMB3_BUMP_SOUND`), bounces left -1; wall with 0 bounces left, or timer: land → DIZZY, mud → LURK. Off a ledge: falls, keeps vx (into mud: splash, torpedo). Bank <= 1 tile from mud: hop vy +8, continue at land speed. Lily pad: bounced (BouncerRule), keeps vx. Full charged shot → DIZZY. |
 | DIZZY | spin ends on land; full charged shot on the shield | 0 | gravity | 2x1 | off | off | **1.0 s** (hard **0.6 s**) | CRAWL, facing the player |
-| LURK | in mud and awake | **2.0** toward the player's x | pinned | 2x1 | off | off | - | leap box → SUBMERGE (if cooldown done); player in mud, same level, `|dx| >= 3` for 1.5 s → CURL; bank <= 1 tile → CLIMB_OUT |
+| LURK | in mud and awake | **2.0** toward the player's x | pinned | 2x1 | off | off | - | leap box → SUBMERGE (if cooldown done); player in the same mud → DIVE (if cooldown done); bank <= 1 tile → CLIMB_OUT |
+| DIVE | LURK, player in the same mud | 0 | sinks until its top is 0.5 tiles under the surface | 2x1 | off | off | **0.4 s** | SWIM. Eyes sink, a bubble trail starts (`BLOOPITY_SOUND`). |
+| SWIM | after DIVE | **3.0** toward the player (both axes; the depth follows the player's center, kept at least 0.5 tiles under the surface and above the mud floor) | kinematic | 2x1 | off | off | max **3.0 s** | bite box (player center within 1.5 tiles of the snout) → BITE; timer or player leaves the mud → rise to LURK. Drawn as a silhouette like any body in the mud; its bubble trail on the surface marks where it is. |
+| BITE | from SWIM | lunge **8** toward the player's center at BITE start for **0.2 s** (~1.6 tiles) | kinematic | 2x1 | **on** | off | **0.2 s** + **0.4 s** recover | rise to LURK, cooldown **1.5 s** (the same cooldown gates DIVE and SUBMERGE). `CHOMP_SOUND`. |
 | SUBMERGE | leap box: player not in mud, `|dx| <= 3`, player feet 0.5..4 tiles above `mudSurfaceY` | 0 | sinks to top = surface - 0.25 | 2x1 | off | off | **0.5 s** | LEAP. Target x = player x at SUBMERGE start (hard: at LEAP start). |
 | LEAP | after SUBMERGE | moves to target x over the rise (max 3 tiles/s) | `vy = sqrt(2*22.5*h)`, h = player feet height above surface + 0.5, clamped **1.5..4** (vy 8.2..13.4); then gravity | 2x1 | **on** | off | until back in mud | LURK, leap cooldown **1.0 s**, splash on entry |
 | CLIMB_OUT | LURK at a bank, bank top <= 1 tile above surface | 1.5 toward the bank | +8 once (`CanonHopper.JUMP_Y`, ~1.4 tiles) | 2x1 | off | off | until feet on ground | CRAWL |
@@ -129,6 +132,12 @@ asleep (default culling).
 0.6 s, new: longer than `MockingByte.AWAKEN_DUR` 0.4 so the gag reads, and it gives the player a free 0.6 s. It does
 not move sideways and its jaw is off (only body contact). Shows the `alert` overhead frame, a 0.8-tile hop on land
 (`SMB3_JUMP_SOUND`), a head-shake, then it turns to the player.
+
+Owner decision (2026-12-17, option C): in mud the gator both swims under the surface and bites a player in the mud
+from below, and leaps at a player above the mud (on a log, pad or bank). The swim replaces the earlier in-mud torpedo
+start from LURK; a spin that rolls into the mud from land still becomes a torpedo. Swim art: start from the `leap`
+frames (owner: "promising for a swim animation"), body level, and redraw the on-land `leap` pose. Open: whether
+anything (the lens eye) should show through the black silhouette while it swims.
 
 ## 4. Mud, logs, lily pads, ledges
 
@@ -184,6 +193,7 @@ Same moves, shorter windows (pattern: `Met` hard durations ~0.7x, `RatRobot.HARD
 | Snap | jaws open wide, red mouth lining, eyes flash | 0.4 s, then a 1-tile lunge (step back 1.5 tiles = safe) |
 | Spin | curls into a wheel, plates close, rev (`REV_SOUND`), dust | 0.5 s + it starts >= 3 tiles away; 8 tiles/s > player run 6 (`MegamanValues.RUN_MAX_SPEED`), so the answer is jump, not run. The wheel is 1.25 tiles tall |
 | Leap | eyes sink, bubble ring at the surface where it will rise (`BLOOPITY_SOUND`) | 0.5 s; it aims at where the player stood, so a step aside dodges |
+| Bite from below | DIVE (eyes sink, 0.4 s), then the bubble trail closing in, jaws open in the silhouette | the 0.4 s dive plus the swim; the bite aims at where the player was, so a jump out of the mud or a dodge escapes it |
 | Wake | Zzz stops, `alert` mark, hop | 0.6 s, no sideways move |
 
 Sounds: all exist in `SoundAsset` except the snore. **Snore** (optional new asset `GATOR_SNORE_SOUND`, a 2-tone NES
