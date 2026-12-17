@@ -229,7 +229,7 @@ class SlamAimTest : DescribeSpec({
             val sides = Array<ArenaSide>()
             row.start(offset, direction, life = 10f)
             repeat(1000) {
-                row.update(0.01f, 0f, ArenaPerimeter.length(arena)) { sides.add(ArenaPerimeter.pointAt(arena, it, out)) }
+                row.update(0.01f, 0f, ArenaPerimeter.length(arena)) { position, _ -> sides.add(ArenaPerimeter.pointAt(arena, position, out)) }
             }
             return sides
         }

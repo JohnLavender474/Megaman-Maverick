@@ -52,7 +52,6 @@ import com.megaman.maverick.game.damage.dmgNeg
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.drawables.ui.BossBitsBar
 import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.blocks.BreakableBlock
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.BigAssMaverickRobotMotion
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.BigAssMaverickRobotTuning
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.ClapAim
@@ -65,7 +64,11 @@ import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.MotionMode
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.OrbAim
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.targetPlayer
-import com.megaman.maverick.game.entities.decorations.BlockPieceColor
+import com.megaman.maverick.game.entities.decorations.DefeatBlast
+import com.megaman.maverick.game.entities.decorations.FallingPiece
+import com.megaman.maverick.game.entities.decorations.FallingPieceDef
+import com.megaman.maverick.game.entities.decorations.IntroCeilingDebris
+import com.megaman.maverick.game.entities.explosions.BigAssMaverickRobotOrbExplosion
 import com.megaman.maverick.game.entities.explosions.ChargedShotExplosion
 import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.explosions.IceBombExplosion
@@ -105,6 +108,14 @@ import kotlin.reflect.KClass
 class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defeatDur = DEFEAT_DUR), IAnimatedEntity,
     IFaceable {
 
+    private class DefeatShard(
+        val key: String,
+        val offsetX: Float,
+        val offsetY: Float,
+        val speedX: Float,
+        val speedY: Float
+    )
+
     companion object {
         const val TAG = "BigAssMaverickRobot"
 
@@ -126,8 +137,22 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
 
         const val LEFT_WALL = "${ConstKeys.LEFT}_${ConstKeys.WALL}"
         const val RIGHT_WALL = "${ConstKeys.RIGHT}_${ConstKeys.WALL}"
-        const val CLAPS = 2
+        const val CLAPS = 3
+        private const val CLAP_BUMP_SHAKE_DUR = 0.1f
+        private const val CLAP_BUMP_SHAKE_X = 0.0039f
+        private const val CLAP_BUMP_DROP = 2f
         const val CLAP_SHAKE_DUR = 0.2f
+        private const val CLAP_SHAKE_INTERVAL = 0.03f
+        private const val CLAP_SHAKE_X = 0.0078125f
+
+        private const val CLAP_IMPACT = "ClapImpact"
+        private const val CLAP_IMPACT_FRAMES = 8
+        private const val CLAP_IMPACT_FRAME_DUR = 0.04f
+        private const val CLAP_IMPACT_WIDTH = 128f
+        private const val CLAP_IMPACT_HEIGHT = 160f
+        private const val CLAP_IMPACT_RISE = -8f
+        private const val CLAP_IMPACT_GRID = 2f
+        private var clapImpactRegion: TextureRegion? = null
 
         private const val FALL_GRAVITY = 15.0f
         private const val FALL_IMPULSE = 10f
@@ -147,6 +172,159 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
         const val DEFEAT_SHAKE = 2f
         const val DEFEAT_BLINK = 0.05f
         const val LAST_BLAST_SPREAD = 0.75f
+
+        /** The ink center is 32 game px below the sprite top, which is 8 px above the hand's body. */
+        private const val HAND_SHARD_CENTER_BELOW_BODY_TOP = 24f
+        private const val KNUCKLES = "$TAG/Defeat/knuckles"
+        private const val FINGER = "$TAG/Defeat/finger"
+        private const val CUFF = "$TAG/Defeat/cuff"
+        private const val SHELL = "$TAG/Defeat/shell"
+        private const val STUD = "$TAG/Defeat/stud"
+        private const val TEMPLE = "$TAG/Defeat/temple"
+        private const val BAND = "$TAG/Defeat/band"
+        private const val LENS = "$TAG/Defeat/lens"
+        private const val BROW = "$TAG/Defeat/brow"
+        private const val VISOR = "$TAG/Defeat/visor"
+        private const val GUARD = "$TAG/Defeat/guard"
+        private const val CHEEK = "$TAG/Defeat/cheek"
+        private const val JAW = "$TAG/Defeat/jaw"
+        private const val DEFEAT_BLAST_SHAKE_DUR = 0.5f
+        private const val DEFEAT_BLAST_SHAKE_X = 0.001f
+        private val DEFEAT_SHARD_REGIONS = arrayOf(
+            KNUCKLES, FINGER, CUFF, SHELL, STUD, TEMPLE, BAND, LENS, BROW, VISOR, GUARD, CHEEK, JAW
+        )
+        private val LEFT_HAND_SHARDS = gdxArrayOf(
+            DefeatShard(
+                key = KNUCKLES,
+                offsetX = -12f,
+                offsetY = 16f,
+                speedX = -1.5f,
+                speedY = 12.75f
+            ),
+            DefeatShard(
+                key = FINGER,
+                offsetX = 16f,
+                offsetY = 6f,
+                speedX = 1.25f,
+                speedY = 8f
+            ),
+            DefeatShard(
+                key = CUFF,
+                offsetX = -30f,
+                offsetY = 8f,
+                speedX = -4f,
+                speedY = 7f
+            ),
+            DefeatShard(
+                key = SHELL,
+                offsetX = 16f,
+                offsetY = -18f,
+                speedX = -2f,
+                speedY = 7.25f
+            ),
+            DefeatShard(
+                key = STUD,
+                offsetX = 32f,
+                offsetY = -8f,
+                speedX = 3.25f,
+                speedY = 6f
+            )
+        )
+        private val RIGHT_HAND_SHARDS = gdxArrayOf(
+            DefeatShard(
+                key = KNUCKLES,
+                offsetX = -12f,
+                offsetY = 10f,
+                speedX = 2.5f,
+                speedY = 10f
+            ),
+            DefeatShard(
+                key = FINGER,
+                offsetX = 18f,
+                offsetY = 2f,
+                speedX = 2.75f,
+                speedY = 12.25f
+            ),
+            DefeatShard(
+                key = CUFF,
+                offsetX = -30f,
+                offsetY = 4f,
+                speedX = -5.75f,
+                speedY = 5f
+            ),
+            DefeatShard(
+                key = SHELL,
+                offsetX = 16f,
+                offsetY = -18f,
+                speedX = 2.5f,
+                speedY = 8f
+            ),
+            DefeatShard(
+                key = STUD,
+                offsetX = 32f,
+                offsetY = -8f,
+                speedX = 4.75f,
+                speedY = 8f
+            )
+        )
+        private val HEAD_SHARDS = gdxArrayOf(
+            DefeatShard(
+                key = TEMPLE,
+                offsetX = -46f,
+                offsetY = 44f,
+                speedX = -8.5f,
+                speedY = 5.5f
+            ),
+            DefeatShard(
+                key = BAND,
+                offsetX = -24f,
+                offsetY = 54f,
+                speedX = -7.75f,
+                speedY = 11.75f
+            ),
+            DefeatShard(
+                key = LENS,
+                offsetX = 4f,
+                offsetY = 42f,
+                speedX = 7.75f,
+                speedY = 12f
+            ),
+            DefeatShard(
+                key = BROW,
+                offsetX = 40f,
+                offsetY = 32f,
+                speedX = 8.75f,
+                speedY = 8.5f
+            ),
+            DefeatShard(
+                key = VISOR,
+                offsetX = -26f,
+                offsetY = 8f,
+                speedX = -7.5f,
+                speedY = 2f
+            ),
+            DefeatShard(
+                key = GUARD,
+                offsetX = 50f,
+                offsetY = 0f,
+                speedX = 8.5f,
+                speedY = 4f
+            ),
+            DefeatShard(
+                key = CHEEK,
+                offsetX = -30f,
+                offsetY = -30f,
+                speedX = -5.5f,
+                speedY = 1f
+            ),
+            DefeatShard(
+                key = JAW,
+                offsetX = 10f,
+                offsetY = -34f,
+                speedX = 7.25f,
+                speedY = 1.75f
+            )
+        )
 
         private var headAnimDefs = orderedMapOf(
             "defeated" pairTo AnimationDef(2, 1, 0.1f, true),
@@ -221,9 +399,13 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
     private var partner: BigAssMaverickRobotHand? = null
     private var attackTuning = BigAssMaverickRobotTuning.NORMAL
     private val attackWait = Timer()
+    private var lastSlamHealthPhase = 0
     private var handTarget: IPlayer? = null
     private val clapPlan = ClapPlan()
     private var clapsDone = 0
+    private var bumpsDone = 0
+    private val clapImpactTimer = Timer(CLAP_IMPACT_FRAMES * CLAP_IMPACT_FRAME_DUR).setToEnd()
+    private lateinit var clapImpactAnimation: Animation
 
     private var volleyTuning = BigAssMaverickRobotTuning.NORMAL
     private var volleyRunning = false
@@ -264,6 +446,24 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
             val atlas = services.assets.getTextureAtlas(TextureAsset.BOSSES_3.source)
             headAnimDefs.keys().forEach { key -> regions.put(key, atlas.findRegion("$TAG/$HEAD/$key")) }
         }
+        FallingPiece.load(
+            services = services,
+            keys = DEFEAT_SHARD_REGIONS,
+            asset = TextureAsset.INTRO_BOSS_DEFEAT
+        )
+        if (clapImpactRegion == null) {
+            clapImpactRegion = services.assets.getTextureRegion(
+                atlas = TextureAsset.EXPLOSIONS_1.source,
+                region = "${BigAssMaverickRobotOrbExplosion.TAG}/$CLAP_IMPACT"
+            )
+        }
+        clapImpactAnimation = Animation(
+            region = clapImpactRegion!!,
+            rows = 1,
+            columns = CLAP_IMPACT_FRAMES,
+            frameDuration = CLAP_IMPACT_FRAME_DUR,
+            loop = false
+        )
         super.init()
         addComponent(defineAnimationsComponent())
     }
@@ -298,13 +498,15 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
 
         shakeTimer.reset()
 
-        motion.reset()
+        motion.reset(tuning.schedule.first())
         attack = null
         attacker = null
         partner = null
         handTarget = null
         orbTarget = null
         clapsDone = 0
+        lastSlamHealthPhase = 0
+        clapImpactTimer.setToEnd()
         attackTuning = tuning
         attackWait.resetDuration(attackTuning.attackWait)
 
@@ -322,17 +524,18 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
 
         facing = if (targetPlayer.body.getCenter().x < body.getCenter().x) Facing.LEFT else Facing.RIGHT
 
-        spawnProps.forEach { key, value ->
-            if (key.toString().contains(ConstKeys.PIECE) && value is RectangleMapObject) {
-                val center = value.rectangle.getCenter()
-                BreakableBlock.breakApart(center, BlockPieceColor.BROWN)
-            }
-        }
+        if (spawnProps.containsKey(IntroCeilingDebris.MARKER_KEYS[0])) burstCeiling(spawnProps)
 
         spawnHands(spawnProps)
 
         requestToPlaySound(SoundAsset.THUMP_SOUND, false)
         requestToPlaySound(SoundAsset.SHAKE_SOUND, false)
+    }
+
+    private fun burstCeiling(spawnProps: Properties) {
+        val debrisProps = props()
+        IntroCeilingDebris.MARKER_KEYS.forEach { debrisProps.put(it, spawnProps.get(it)) }
+        MegaEntityFactory.fetch(IntroCeilingDebris::class)!!.spawn(debrisProps)
     }
 
     override fun preReady(delta: Float) {
@@ -361,14 +564,19 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
         requestToPlaySound(SoundAsset.QUAKE_SOUND, false)
     }
 
-    private fun shakeCamera(duration: Float) =
+    private fun shakeCamera(
+        duration: Float,
+        interval: Float = SHAKE_INTERVAL,
+        x: Float = SHAKE_X,
+        y: Float = SHAKE_Y
+    ) =
         services.events.submitEvent(
             Event(
                 EventType.SHAKE_CAM, props(
                     ConstKeys.DURATION pairTo duration,
-                    ConstKeys.INTERVAL pairTo SHAKE_INTERVAL,
-                    ConstKeys.X pairTo SHAKE_X * ConstVals.PPM,
-                    ConstKeys.Y pairTo SHAKE_Y * ConstVals.PPM
+                    ConstKeys.INTERVAL pairTo interval,
+                    ConstKeys.X pairTo x * ConstVals.PPM,
+                    ConstKeys.Y pairTo y * ConstVals.PPM
                 )
             )
         )
@@ -396,22 +604,22 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
         allHands.add(hand)
     }
 
-    internal fun slotOf(origin: Vector2, side: HandSide, out: Vector2) =
-        motion.slot(origin, side, tuning.hoverAmplitudeScale, out)
-
-    internal fun flashAt(point: Vector2) {
-        val flash = MegaEntityFactory.fetch(BigAssMaverickRobotOrb::class)!!
-        flash.spawn(
-            props(
-                ConstKeys.OWNER pairTo this,
-                ConstKeys.POSITION pairTo point,
-                ConstKeys.ACTIVE pairTo false,
-                ConstKeys.HIT pairTo true,
-                ConstKeys.CULL_OUT_OF_BOUNDS pairTo false,
-                ConstKeys.COLOR pairTo OrbColor.ORANGE
+    internal fun slotOf(origin: Vector2, side: HandSide, out: Vector2): Vector2 {
+        if (bossComponent.phase != BossPhase.FIGHT) {
+            return BigAssMaverickRobotMotion.orbitSlot(
+                origin = origin,
+                side = side,
+                traveledDegrees = 0f,
+                out = out
             )
+        }
+
+        return motion.slot(
+            origin = origin,
+            side = side,
+            amplitudeScale = tuning.hoverAmplitudeScale,
+            out = out
         )
-        requestToPlaySound(SoundAsset.SMB3_BUMP_SOUND, loop = false)
     }
 
     override fun isReady(delta: Float) =
@@ -434,6 +642,66 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
         attack = null
         defeatTime = 0f
         lastBlast = false
+    }
+
+    override fun onDefeatEnd() {
+        super.onDefeatEnd()
+
+        for (i in 0 until allHands.size) {
+            val hand = allHands[i]
+            val center = hand.body.getPositionPoint(Position.TOP_CENTER).sub(0f, HAND_SHARD_CENTER_BELOW_BODY_TOP)
+            val shards = if (hand.side == HandSide.LEFT) LEFT_HAND_SHARDS else RIGHT_HAND_SHARDS
+            spawnDefeatBlast(
+                key = DefeatBlast.HAND,
+                center = center
+            )
+            spawnDefeatShards(
+                center = center,
+                shards = shards
+            )
+        }
+        val headCenter = body.getPositionPoint(Position.TOP_CENTER)
+            .sub(0f, (HEAD_SPRITE_SIZE / 2f + DEFEAT_SINK) * ConstVals.PPM)
+        spawnDefeatBlast(
+            key = DefeatBlast.HEAD,
+            center = headCenter
+        )
+        spawnDefeatShards(
+            center = headCenter,
+            shards = HEAD_SHARDS
+        )
+
+        services.audio.playSound(SoundAsset.EXPLOSION_2_SOUND, false)
+        services.audio.playSound(SoundAsset.QUAKE_SOUND, false)
+        shakeCamera(
+            duration = DEFEAT_BLAST_SHAKE_DUR,
+            x = DEFEAT_BLAST_SHAKE_X
+        )
+    }
+
+    private fun spawnDefeatBlast(key: String, center: Vector2) {
+        MegaEntityFactory.fetch(DefeatBlast::class)!!.spawn(
+            props(
+                ConstKeys.KEY pairTo key,
+                ConstKeys.POSITION pairTo center
+            )
+        )
+    }
+
+    private fun spawnDefeatShards(center: Vector2, shards: Array<DefeatShard>) {
+        for (i in 0 until shards.size) {
+            val shard = shards[i]
+            val position = GameObjectPools.fetch(Vector2::class).set(center).add(shard.offsetX, shard.offsetY)
+            val velocity = GameObjectPools.fetch(Vector2::class)
+                .set(shard.speedX, shard.speedY)
+                .scl(ConstVals.PPM.toFloat())
+            FallingPiece.spawn(
+                def = FallingPieceDef.INTRO_BOSS_SHARD,
+                key = shard.key,
+                position = position,
+                velocity = velocity
+            )
+        }
     }
 
     override fun spawnExplosionOrbs(spawn: Vector2) {
@@ -546,7 +814,11 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
         allHands.forEach { if (it.state == HandState.IDLE && !it.isBeingStoodUpon()) free.add(it) }
 
         val total = tuning.totalWeight(free.size)
-        val kind = if (total <= 0) null else tuning.attackFor(services.random.nextInt(0, total - 1), free.size)
+        val kind = when {
+            total <= 0 -> null
+            lastSlamHealthPhase < healthPhase -> HandAttack.SLAM
+            else -> tuning.attackFor(services.random.nextInt(0, total - 1), free.size)
+        }
         if (kind == null) {
             attackWait.resetDuration(tuning.attackWait)
             return
@@ -565,6 +837,7 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
             }
 
             HandAttack.SLAM -> {
+                lastSlamHealthPhase = healthPhase
                 val hand = nearestHand(free, target)
                 attacker = hand
                 hand.slam(center, tuning)
@@ -573,40 +846,83 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
             HandAttack.PINCER_CLAP -> {
                 attacker = allHands.first { it.side == HandSide.LEFT }
                 clapsDone = 0
-                startClap(target)
+                startClap(
+                    target = target,
+                    opening = true
+                )
             }
         }
         partner = allHands.first { it != attacker }
     }
 
-    private fun startClap(target: IPlayer) {
-        val fist = allHands.first().body
-        ClapAim.plan(
-            target.body.getCenter(),
-            arena,
-            fist.getWidth() / 2f,
-            fist.getHeight() / 2f - BigAssMaverickRobotHand.FEET_OVER_BOTTOM * ConstVals.PPM,
-            clapPlan
-        )
+    private fun startClap(target: IPlayer, opening: Boolean) {
+        planClap(target)
         GameLogger.debug(TAG, "startClap(): meet=${clapPlan.meet}")
+        bumpsDone = 0
+        val bumpAt = if (!opening) null
+        else arena.getCenter(GameObjectPools.fetch(Vector2::class)).sub(0f, CLAP_BUMP_DROP * ConstVals.PPM)
         allHands.forEach {
-            if (it.side == HandSide.LEFT) it.clap(clapPlan.leftStart, clapPlan.leftStop, attackTuning)
-            else it.clap(clapPlan.rightStart, clapPlan.rightStop, attackTuning)
+            it.clap(
+                plan = clapPlan,
+                tuning = attackTuning,
+                bumpAt = bumpAt
+            )
         }
     }
 
+    private fun planClap(target: IPlayer) {
+        val fist = allHands.first().body
+        ClapAim.plan(
+            target = target.body.getCenter(),
+            arena = arena,
+            fistHalfWidth = fist.getWidth() / 2f,
+            floorReach = fist.getHeight() / 2f - BigAssMaverickRobotHand.FEET_OVER_BOTTOM * ConstVals.PPM,
+            out = clapPlan
+        )
+    }
+
     private fun conductClap() {
+        val first = allHands.first()
+        if (first.state == HandState.CLAP_ALIGN && first.stateTime < attackTuning.clapTrackingDur) {
+            val target = handTarget!!
+            if (players.isLive(target)) {
+                planClap(target)
+                allHands.forEach { it.aimClap(clapPlan) }
+            }
+        }
+        while (bumpsDone < first.bumpsHit) bump()
         if (!allHands.all { it.clapStepDone }) return
-        if (allHands.first().state == HandState.CLAP_IMPACT) {
+        if (first.state == HandState.CLAP_IMPACT) {
             clapsDone++
-            if (clapsDone < CLAPS) startClap(handTarget!!) else allHands.forEach { it.returnToSlot() }
+            if (clapsDone < CLAPS) startClap(
+                target = handTarget!!,
+                opening = false
+            ) else allHands.forEach { it.returnToSlot() }
             return
         }
         allHands.forEach { it.advanceClap() }
-        if (allHands.first().state == HandState.CLAP_IMPACT) {
-            flashAt(GameObjectPools.fetch(Vector2::class).set(clapPlan.meet))
-            shakeCamera(CLAP_SHAKE_DUR)
+        if (first.state == HandState.CLAP_IMPACT) {
+            clapImpactTimer.reset()
+            requestToPlaySound(SoundAsset.CLAP_OOMPH_SOUND, loop = false)
+            shakeCamera(
+                duration = CLAP_SHAKE_DUR,
+                interval = CLAP_SHAKE_INTERVAL,
+                x = CLAP_SHAKE_X,
+                y = 0f
+            )
         }
+    }
+
+    private fun bump() {
+        bumpsDone++
+        allHands.forEach { it.sparkBump() }
+        requestToPlaySound(SoundAsset.POUND_SOUND, loop = false)
+        shakeCamera(
+            duration = CLAP_BUMP_SHAKE_DUR,
+            interval = CLAP_SHAKE_INTERVAL,
+            x = CLAP_BUMP_SHAKE_X,
+            y = 0f
+        )
     }
 
     private fun conductAttack() {
@@ -677,6 +993,7 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
         super.defineUpdatablesComponent(updatablesComponent)
         updatablesComponent.add { delta ->
             bigAssBody?.bounds?.setCenter(body.getCenter())
+            clapImpactTimer.update(delta)
 
             if (defeated) {
                 val before = defeatTime
@@ -711,7 +1028,8 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
                 damageTimer.reset()
             }
 
-            if (!stunned) facing = if (targetPlayer.body.getCenter().x < body.getCenter().x) Facing.LEFT else Facing.RIGHT
+            if (!stunned) facing =
+                if (targetPlayer.body.getCenter().x < body.getCenter().x) Facing.LEFT else Facing.RIGHT
 
             turnHeadDelay.update(delta)
 
@@ -773,7 +1091,27 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
             sprite.hidden = if (defeated) (defeatTime / DEFEAT_BLINK).toInt() % 2 == 1 else damageBlink && !stunned
             sprite.setFlip(isFacing(Facing.LEFT), false)
         }
+        .sprite(
+            key = CLAP_IMPACT,
+            sprite = GameSprite(
+                priority = DrawingPriority(DrawingSection.PLAYGROUND, 1),
+                hidden = true
+            )
+        )
+        .preProcess { _, sprite -> placeClapImpact(sprite) }
         .build()
+
+    private fun placeClapImpact(sprite: GameSprite) {
+        sprite.hidden = defeated || clapImpactTimer.isFinished()
+        if (sprite.hidden) return
+        clapImpactAnimation.setCurrentTime(clapImpactTimer.time)
+        sprite.setRegion(clapImpactAnimation.getCurrentRegion())
+        sprite.setSize(CLAP_IMPACT_WIDTH, CLAP_IMPACT_HEIGHT)
+        sprite.setCenter(
+            MathUtils.round(clapPlan.meet.x / CLAP_IMPACT_GRID) * CLAP_IMPACT_GRID,
+            MathUtils.round(clapPlan.meet.y / CLAP_IMPACT_GRID) * CLAP_IMPACT_GRID + CLAP_IMPACT_RISE
+        )
+    }
 
     private fun defineAnimationsComponent() =
         AnimationsComponentBuilder(this)
@@ -842,7 +1180,5 @@ class BigAssMaverickRobot(services: MegaServices) : AbstractBoss(services, defea
                 ConstKeys.COLOR pairTo OrbColor.ORANGE
             )
         )
-
-        requestToPlaySound(SoundAsset.BLAST_2_SOUND, loop = false)
     }
 }

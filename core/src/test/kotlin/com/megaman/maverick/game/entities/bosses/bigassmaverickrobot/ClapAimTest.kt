@@ -25,11 +25,11 @@ class ClapAimTest : DescribeSpec({
     }
 
     describe("the pincer clap aim") {
-        it("meets at the target, with each fist 4 tiles to its side and its face on the meet point at the stop") {
+        it("meets at the target, with each fist 5 tiles to its side and its face on the meet point at the stop") {
             val plan = plan(tiles(325f, 58f))
             plan.meet.shouldBeAt(325f, 58f)
-            plan.leftStart.shouldBeAt(321f, 58f)
-            plan.rightStart.shouldBeAt(329f, 58f)
+            plan.leftStart.shouldBeAt(320f, 58f)
+            plan.rightStart.shouldBeAt(330f, 58f)
             plan.leftStop.shouldBeAt(324f, 58f)
             plan.rightStop.shouldBeAt(326f, 58f)
         }
@@ -39,14 +39,14 @@ class ClapAimTest : DescribeSpec({
             plan.meet.shouldBeAt(320f, 56f)
             plan.leftStart.shouldBeAt(319f, 56f)
             plan.leftStop.shouldBeAt(319f, 56f)
-            plan.rightStart.shouldBeAt(324f, 56f)
+            plan.rightStart.shouldBeAt(325f, 56f)
         }
 
         it("holds a start near a wall inside the arena margin") {
             val plan = plan(tiles(321f, 56f))
             plan.meet.shouldBeAt(321f, 56f)
             plan.leftStart.shouldBeAt(319.5f, 56f)
-            plan.rightStart.shouldBeAt(325f, 56f)
+            plan.rightStart.shouldBeAt(326f, 56f)
         }
 
         it("holds the meet point 1 tile plus the fist half width from the right wall") {
@@ -54,13 +54,13 @@ class ClapAimTest : DescribeSpec({
             plan.meet.shouldBeAt(330f, 56f)
             plan.rightStart.shouldBeAt(331f, 56f)
             plan.rightStop.shouldBeAt(331f, 56f)
-            plan.leftStart.shouldBeAt(326f, 56f)
+            plan.leftStart.shouldBeAt(325f, 56f)
         }
 
         it("holds the meet point at the floor rest height and 1.5 tiles under the ceiling") {
             plan(tiles(325f, 54f)).meet.shouldBeAt(325f, 55.5f)
             plan(tiles(325f, 66.5f)).meet.shouldBeAt(325f, 65.25f)
-            plan(tiles(325f, 54f)).leftStart.shouldBeAt(321f, 55.5f)
+            plan(tiles(325f, 54f)).leftStart.shouldBeAt(320f, 55.5f)
         }
 
         it("throws when the arena is too small for the clap") {

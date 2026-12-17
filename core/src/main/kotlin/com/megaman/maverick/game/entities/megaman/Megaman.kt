@@ -102,6 +102,8 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
     var currentAnimKey: String? = null
         internal set
 
+    internal var gateRunning = false
+
     internal lateinit var weaponsHandler: MegamanWeaponsHandler
     internal lateinit var jetpackHandler: MegamanJetpackHandler
 
@@ -272,6 +274,7 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
     )
 
     override fun onPlayerSpawn(spawnProps: Properties) {
+        gateRunning = false
         resetAButtonTask()
 
         weaponsHandler.setAllToMaxAmmo()
@@ -310,8 +313,11 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
             EventType.GATE_INIT_OPENING -> {
                 GameLogger.debug(MEGAMAN_EVENT_LISTENER_TAG, "GATE_INIT_OPENING")
 
+                gateRunning = true
                 stopSound(SoundAsset.MEGA_BUSTER_CHARGING_SOUND)
             }
+
+            EventType.GATE_FINISH_CLOSING -> gateRunning = false
         }
     }
 

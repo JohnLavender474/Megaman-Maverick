@@ -47,6 +47,8 @@ private fun Megaman.spawnBubble() {
 }
 
 private fun Megaman.tryToSpawnTrailSprite(): Boolean {
+    if (gateRunning) return false
+
     val animKey: String
 
     when {
