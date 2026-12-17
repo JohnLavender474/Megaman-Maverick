@@ -35,6 +35,7 @@ class MegamanTrailSpriteV2(services: MegaServices) : MegaGameEntity(services), I
 
     private val fadeTimer = Timer(FADE_DUR)
     private lateinit var animKey: String
+    private lateinit var owner: Megaman
     private var flipX = false
     private var flipY = false
 
@@ -47,7 +48,7 @@ class MegamanTrailSpriteV2(services: MegaServices) : MegaGameEntity(services), I
     }
 
     override fun onSpawn(spawnProps: Properties) {
-        val owner = spawnProps.get(ConstKeys.OWNER, Megaman::class)!!
+        owner = spawnProps.get(ConstKeys.OWNER, Megaman::class)!!
         val rawAnimKey = when {
             spawnProps.containsKey(ConstKeys.KEY) -> spawnProps.get(ConstKeys.KEY, String::class)
             else -> owner.currentAnimKey
@@ -104,7 +105,7 @@ class MegamanTrailSpriteV2(services: MegaServices) : MegaGameEntity(services), I
             val alpha = 1f - fadeTimer.getRatio()
             sprite.setAlpha(alpha)
             sprite.setFlip(flipX, flipY)
-            sprite.hidden = services.gameCamera.rotating
+            sprite.hidden = services.gameCamera.rotating || owner.gateRunning
         }
         return component
     }

@@ -7,7 +7,7 @@ The work is ticket #117 (item `077`, branch `077a`). The old branch notes (the s
 ## Why this shape
 
 - The boss is the conductor. It chooses the target, the attack and the hand, and each frame it tells the other hand how to react. The hands never reference each other, so there is no update order between the hands, and the choreography is in one table that a test can call.
-- The hands move by mode slots. The boss runs one motion mode for both hands (`ORBIT`, `HOVER`, `BLEND`), and an idle hand follows the slot of its mode. An attack leaves the slot and comes back to the slot where it is at that time.
+- The hands move by mode slots. The boss runs one motion mode for both hands (`ORBIT`, `HOVER`, `BLEND`), and an idle hand follows the slot of its mode. The fight starts in the first mode of the phase 1 schedule. An attack leaves the slot and comes back to the slot where it is at that time.
 - The values are in one tuning row per difficulty and health phase, so a play-test tweak is one field.
 - Every hand motion is by velocity, applied in the body pre-process, so the platform on the hand and the draw interpolation stay smooth.
 
@@ -69,9 +69,14 @@ flowchart TD
 
 ## Rules a change must keep
 
+- The first hand attack of each health phase is a slam, so each phase shows the shock waves early. The weights pick
+  each later attack.
+- A returning hand turns free when it is near its moving slot, not on it: the spring trails a moving slot. Each
+  motion mode has its own arrival distance in `BigAssMaverickRobotHand`.
 - No attack with a hand that a player stands on. The boss filters the free hands; a ridden partner reacts at 0.25 scale.
 - A hand does not read another hand. A new pair reaction goes in `HandChoreography`, and the boss sets it.
 - A pincer clap step changes for both hands at the same time: the boss calls `advanceClap` only when each hand reports `clapStepDone`. A hand never goes to the next clap step by itself.
+- A clap attack opens with its tell: both fists go to the center of the room (`CLAP_GATHER`) and bump twice (`CLAP_BUMP`, `clapBumpDur` each) before they move toward the player. Then come 3 claps at the player, each from `CLAP_ALIGN`.
 - A slam never goes up, and a wave never runs on the ceiling. A wave turns at a corner because the path does; the corner belongs to the floor.
 - A tuning value is a field read. Do not add an `if (hard)` or a phase branch; add a field to the rows.
 - A running attack ends with the tuning row of its order; the next order reads the new row.

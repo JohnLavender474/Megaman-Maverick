@@ -279,6 +279,7 @@ class StagedMoonLandingFlag(services: MegaServices) : AbstractEnemy(services, si
         body.preProcess.put(ConstKeys.GRAVITY) {
             val value = if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY
             body.physics.gravity.set(0f, -value * ConstVals.PPM * gravityScalar)
+            body.holdSpeedIntoGround()
         }
 
         val bodyFixture = Fixture(body, FixtureType.BODY, GameRectangle())

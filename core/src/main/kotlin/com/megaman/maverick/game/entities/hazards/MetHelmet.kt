@@ -356,6 +356,7 @@ class MetHelmet(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
             val gravityVec = GameObjectPools.fetch(Vector2::class)
             GravityFrame.velocityToWorld(direction, 0f, -gravity * ConstVals.PPM, gravityVec)
             body.physics.gravity.set(gravityVec)
+            if (!helmetLost && !riding) body.holdSpeedIntoGround()
         }
 
         addComponent(

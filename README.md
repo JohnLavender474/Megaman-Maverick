@@ -243,7 +243,9 @@ comprehensive listing of the credits for the artwork used in this game.
 - Wily Ship Breakup (stages, wreck, pieces, junk and explosions)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - The stages, the wreck and the pieces are cut from and drawn over [kwad_rat](https://www.fiverr.com/kwad_rat)'s hull frames of the Final Boss (Wily)
-- Maverick Robot (Intro Boss) - [Ansimuz](https://ansimuz.itch.io/mega-bot)
+- Maverick Robot (Intro Boss)
+  - Original by [Ansimuz](https://ansimuz.itch.io/mega-bot)
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Inferno Dragon and its fireball
   - Original by [Ansimuz](https://ansimuz.itch.io/mega-bot)
   - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
@@ -347,6 +349,26 @@ comprehensive listing of the credits for the artwork used in this game.
   - Original by Capcom, sourced from https://www.spriters-resource.com/
   - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - All other enemy sprites made by Capcom and sourced from https://www.spriters-resource.com/
+
+#### Hazards and Effects
+
+- Lava River, Rising Lava River and default Floating Ember
+  - Updated by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer, on the original hazard sprites of this game
+- Moon Man asteroids and their rock fragments
+  - Updated by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer, on the original asteroid sprites of this game
+- Desert Man and Rodent Man block fragments
+  - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+  - Inspired by the earlier block piece sprites of this game
+- Intro boss slam impact and shock waves
+  - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+  - Inspired by the original electric shock waves of this game
+- Intro boss ceiling debris
+  - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+  - Inspired by [Ansimuz](https://ansimuz.itch.io/mega-bot): the intro stage arena
+- Intro boss defeat fragments
+  - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+  - Inspired by [Ansimuz](https://ansimuz.itch.io/mega-bot) for the Maverick Robot's fists and head
+  - Inspired by the varied mechanical debris of this game's Junkroid
 
 #### Blocks / Platforms
 

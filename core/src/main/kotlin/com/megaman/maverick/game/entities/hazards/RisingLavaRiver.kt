@@ -90,9 +90,17 @@ class RisingLavaRiver(services: MegaServices) : MegaGameEntity(services), IBodyE
         private const val EMBER_SPAWN_Y_BUFFER = ConstVals.VIEW_HEIGHT + 12
         private const val EMBER_CULL_TIME = 3f
 
-        private val animDefs = orderedMapOf(
-            RisingLavaRiverType.TOP pairTo AnimationDef(3, 1, 0.1f, true),
-            RisingLavaRiverType.INNER pairTo AnimationDef(3, 1, 0.1f, true)
+        private val FLOW_ANIM = AnimationDef(
+            rows = 8,
+            cols = 1,
+            duration = 0.075f,
+            loop = true
+        )
+        private val LAB_ANIM = AnimationDef(
+            rows = 3,
+            cols = 1,
+            duration = 0.1f,
+            loop = true
         )
         private val SKINS = objectSetOf(SpriteSkin.DEFAULT, SpriteSkin.LAB)
         private val regions = ObjectMap<String, TextureRegion>()
@@ -144,7 +152,7 @@ class RisingLavaRiver(services: MegaServices) : MegaGameEntity(services), IBodyE
         if (regions.isEmpty) {
             val atlas = services.assets.getTextureAtlas(TextureAsset.HAZARDS_2.source)
             SKINS.forEach { entry ->
-                animDefs.keys().forEach {
+                RisingLavaRiverType.entries.forEach {
                     val name = entry.regionName(TAG, it.name.lowercase())
                     regions.put(name, atlas.findRegion(name))
                 }
@@ -266,7 +274,7 @@ class RisingLavaRiver(services: MegaServices) : MegaGameEntity(services), IBodyE
                 sprite.hidden = hidden
             }
 
-            val animDef = animDefs[type]
+            val animDef = if (skin == SpriteSkin.LAB) LAB_ANIM else FLOW_ANIM
             val animation = Animation(
                 regions[skin.regionName(TAG, type.name.lowercase())],
                 animDef.rows,

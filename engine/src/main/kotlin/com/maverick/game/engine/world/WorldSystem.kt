@@ -44,6 +44,7 @@ class WorldSystem(
 
         // The default rounding error of SimpleGridWorldContainer (its insert shift); see queryCandidates()
         private const val QUERY_MARGIN = MathUtils.FLOAT_ROUNDING_ERROR
+        private const val LARGE_INSERT_CELLS = 64
 
         // pre-built so that diagnostics entry names cost no string interpolation per cycle
         private val CYCLE_NAMES = Array(50) { "cycle[$it]" }
@@ -100,6 +101,16 @@ class WorldSystem(
 
     // Work counts of the broad and narrow phase, written to the diagnostics once per frame (see WorldSystemCounters).
     private val counters = WorldSystemCounters()
+
+    private val countBounds = GameRectangle()
+    private val countFixture: (IFixture) -> Unit = { fixture ->
+        if (fixture.isActive()) {
+            val cells = cellsOf(fixture.getShape().getBoundingRectangle(countBounds))
+            counters.fixturesAdded++
+            counters.fixtureCells += cells
+            if (cells >= LARGE_INSERT_CELLS) counters.largeInserts++
+        }
+    }
 
     private val contactPool = ContactPool()
 
@@ -286,7 +297,9 @@ class WorldSystem(
             }
 
             diagnostics?.beginEntry("updateWorldContainer")
+            diagnostics?.beginEntry("clear")
             worldContainer.clear()
+            diagnostics?.endEntry()
             containerBodies.clear()
             passContainer = worldContainer
             bodyArray.forEach { body ->
@@ -357,6 +370,29 @@ class WorldSystem(
         return order
     }
 
+    /**
+     * An estimate with the plain floor(x / ppm) math. The container moves a value that lies on a cell line by its
+     * rounding error, so for a body that fits the grid exactly the container holds fewer cells than this counts.
+     */
+    private fun cellsOf(bounds: GameRectangle): Int {
+        val columns = MathUtils.floor(bounds.getMaxX() / ppm) - MathUtils.floor(bounds.getX() / ppm) + 1
+        val rows = MathUtils.floor(bounds.getMaxY() / ppm) - MathUtils.floor(bounds.getY() / ppm) + 1
+        return columns * rows
+    }
+
+    private fun countInserts(bodies: Array<IBody>) {
+        counters.cycles++
+        bodies.forEach { body ->
+            if (body.physics.collisionOn) {
+                val cells = cellsOf(body.getBounds(countBounds))
+                counters.bodiesAdded++
+                counters.bodyCells += cells
+                if (cells >= LARGE_INSERT_CELLS) counters.largeInserts++
+            }
+            body.forEachFixture(countFixture)
+        }
+    }
+
     internal fun cycle(bodies: Array<IBody>, delta: Float, worldContainer: IWorldContainer) {
         diagnostics?.beginEntry("preProcess")
         bodies.forEach { body ->
@@ -366,7 +402,9 @@ class WorldSystem(
         diagnostics?.endEntry()
 
         // The container is built again each cycle: the bodies moved in the last cycle, so their cells are old.
+        diagnostics?.beginEntry("clear")
         worldContainer.clear()
+        diagnostics?.endEntry()
 
         diagnostics?.beginEntry("bodyProcess")
 
@@ -375,13 +413,22 @@ class WorldSystem(
         diagnostics?.endEntry()
 
         diagnostics?.beginEntry("addBody")
-        bodies.forEach { body -> worldContainer.addBody(body) }
+        // This world system assumes that a body without collision does not need to be accounted for in collision
+        // handling. The body's fixtures are still added for contact handling. This is an optimization trick.
+        bodies.forEach { body -> if (body.physics.collisionOn) worldContainer.addBody(body) }
         diagnostics?.endEntry()
 
         diagnostics?.beginEntry("addFixtures")
         passContainer = worldContainer
         bodies.forEach { body -> body.forEachFixture(addActiveFixtureAndShape) }
         diagnostics?.endEntry()
+
+        val timing = diagnostics
+        if (timing != null) {
+            timing.beginEntry("countInserts")
+            countInserts(bodies)
+            timing.endEntry()
+        }
 
         diagnostics?.endEntry()
 
@@ -565,6 +612,8 @@ class WorldSystem(
         // bodies), and static-vs-static is meaningless. Skipping statics here removes a broad-phase grid query per
         // active static body every cycle -- a large saving in block-dense rooms.
         if (body.type == BodyType.STATIC) return
+
+        if (!body.physics.collisionOn) return
 
         // This query keeps ceil for the max cells, unlike the contact queries. The collision handler moves bodies
         // during the resolution, but the container keeps the cells of the insert. The one extra column and row
