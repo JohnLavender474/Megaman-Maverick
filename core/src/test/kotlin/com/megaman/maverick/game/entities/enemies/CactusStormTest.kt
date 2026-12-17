@@ -139,7 +139,7 @@ class CactusStormTest : DescribeSpec({
 
     describe("the squint") {
 
-        it("shows exactly while the storm pushes at the cactus: from the telegraph veil to the gust end") {
+        it("shows exactly while the storm pushes at the cactus: from the telegraph veil to the end of the gust tail") {
             roomWithZone(STORM_TELEGRAPH_START - 0.5f)
             val cactus = cactus()
 
@@ -160,6 +160,9 @@ class CactusStormTest : DescribeSpec({
                 if (gust) withClue("gust") { cactus.key() shouldBe "big/squint_idle" }
                 !gust
             }
+            room.frames(2)
+            withClue("the push fades through the tail") { cactus.key() shouldBe "big/squint_idle" }
+            room.framesUntil(2f) { !room.zone.inGustTail }
             room.frames(2)
             cactus.key() shouldBe "big/idle"
         }

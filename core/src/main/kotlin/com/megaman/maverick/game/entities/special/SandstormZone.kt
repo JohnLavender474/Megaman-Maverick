@@ -506,7 +506,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
 
     fun pushVelocityXAt(actorBounds: GameRectangle): Float {
         val phaseScale = when (cycle.phase) {
-            StormPhase.CALM -> return 0f
+            StormPhase.CALM -> if (pushesInGustTail()) gustTailPushScale() else return 0f
             StormPhase.TELEGRAPH -> if (lookTime.visible) TELEGRAPH_PUSH_SCALE else return 0f
             StormPhase.GUST ->
                 TELEGRAPH_PUSH_SCALE + (1f - TELEGRAPH_PUSH_SCALE) * min(cycle.timeInPhase / RAMP_DURATION, 1f)
@@ -516,6 +516,15 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
 
         return windVelocityX * phaseScale * shelterScale(actorBounds)
     }
+
+    /**
+     * False in a fade out of the rooms, where [inGustTail] is true with no push. Reads [lookTime], which the updatable
+     * sets right after the cycle, so the tail push ends when the dust clears ([StormLookTime.TAIL_DURATION]).
+     */
+    private fun pushesInGustTail() = stormOn && inGustTail
+
+    private fun gustTailPushScale() =
+        1f - (1f - TELEGRAPH_PUSH_SCALE) * min(cycle.timeInPhase / StormLookTime.TAIL_DURATION, 1f)
 
     private fun shelterScale(bounds: GameRectangle): Float {
         val exposed = shelterField.exposedFraction(bounds)
@@ -643,7 +652,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
      * start of its frame, so that the body has the phase and the view that its first cycle needs.
      */
     private fun updatePushRegion(): Boolean {
-        if (!stormOn || cycle.phase == StormPhase.CALM) return false
+        if (!stormOn || (cycle.phase == StormPhase.CALM && !pushesInGustTail())) return false
         services.gameCamera.toGameRectangle(pushView)
         val left = max(bounds.getX(), pushView.getX() - PUSH_VIEW_BUFFER)
         val bottom = max(bounds.getY(), pushView.getY() - PUSH_VIEW_BUFFER)

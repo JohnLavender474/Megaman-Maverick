@@ -292,7 +292,7 @@ class SandstormZoneTest : DescribeSpec({
 
         fun SandstormZone.pushBodyInWorld() = getComponent(BodyComponent::class)!!.doUpdate()
 
-        it("is in the world in a telegraph and a gust, and out of it in the calm and while asleep") {
+        it("is in the world in a telegraph, a gust and its tail, and out of it in the calm and while asleep") {
             sleepingZone(offset = GUST_START + 0.3f).pushBodyInWorld() shouldBe false
             engine.reset()
             zone(offset = 0f).pushBodyInWorld() shouldBe false
@@ -300,6 +300,12 @@ class SandstormZoneTest : DescribeSpec({
             zone(offset = CALM + 0.1f).pushBodyInWorld() shouldBe true
             engine.reset()
             zone(offset = GUST_START + 0.3f).pushBodyInWorld() shouldBe true
+            engine.reset()
+            val tailZone = zone(offset = GUST_START + 2.4f)
+            step(0.2f)
+            withClue("tail") { tailZone.pushBodyInWorld() shouldBe true }
+            step(StormLookTime.TAIL_DURATION)
+            withClue("after the tail") { tailZone.pushBodyInWorld() shouldBe false }
         }
 
         it("covers the camera view and a 2-tile buffer, not the whole zone") {
@@ -390,7 +396,7 @@ class SandstormZoneTest : DescribeSpec({
             zeroScale.tileX() shouldBe (15f plusOrMinus 0.0001f)
         }
 
-        it("does not mark the telegraph or the ramp as a full push, and marks no push in calm") {
+        it("does not mark the telegraph, the ramp or the tail as a full push, and marks no push in calm") {
             val zone = zone(offset = CALM)
             val drifter = drifter(19f)
             val push = drifter.getComponent(PushComponent::class)!!
@@ -410,8 +416,15 @@ class SandstormZoneTest : DescribeSpec({
             step(0.4f)
             withClue("full gust") { push.isFullPush(PushKind.STORM) shouldBe true }
 
-            step(3f)
-            withClue("calm") {
+            step(2.1f)
+            withClue("tail, 0.1 s into the calm") {
+                zone.phase shouldBe StormPhase.CALM
+                push.isPushedBy(PushKind.STORM) shouldBe true
+                push.isFullPush(PushKind.STORM) shouldBe false
+            }
+
+            step(StormLookTime.TAIL_DURATION)
+            withClue("calm after the tail") {
                 zone.phase shouldBe StormPhase.CALM
                 push.isPushedBy(PushKind.STORM) shouldBe false
             }
@@ -485,13 +498,13 @@ class SandstormZoneTest : DescribeSpec({
             withClue("0.4 s of veil") { drifter.tileX() shouldBe ((10f - 0.5f * 5.5f * 0.4f) plusOrMinus 0.1f) }
         }
 
-        it("stops at the end of the gust") {
+        it("fades from the full push to half over the tail of the gust, then stops") {
             zone(offset = GUST_START + 2.4f)
             val drifter = drifter(10f)
 
-            step(0.5f)
+            step(0.1f + StormLookTime.TAIL_DURATION + 0.5f)
 
-            drifter.tileX() shouldBe ((10f - 0.55f) plusOrMinus 0.1f)
+            drifter.tileX() shouldBe ((10f - 0.55f - 0.75f * 5.5f * StormLookTime.TAIL_DURATION) plusOrMinus 0.1f)
         }
 
         it("does not move a sheltered body") {
@@ -589,6 +602,48 @@ class SandstormZoneTest : DescribeSpec({
             step(0.1f)
 
             zone.pushVelocityXAt(tileBounds(10f)) shouldBe 0f
+        }
+
+        it("fades from the full push at the gust end to half the push at the tail end, then is none") {
+            val zone = zone(offset = GUST_START + 2.4f)
+            val tail = StormLookTime.TAIL_DURATION
+            fun tailPush() = -5.5f * PPM * (1f - 0.5f * zone.timeInPhase / tail)
+
+            step(0.1f + STEP)
+            withClue("just after the gust end") {
+                zone.phase shouldBe StormPhase.CALM
+                zone.pushVelocityXAt(tileBounds(10f)) shouldBe (tailPush() plusOrMinus 0.01f * PPM)
+                zone.pushVelocityXAt(tileBounds(10f)) shouldBe (-5.5f * PPM plusOrMinus 0.05f * PPM)
+            }
+
+            step(tail / 2f - STEP)
+            withClue("mid-tail") {
+                zone.pushVelocityXAt(tileBounds(10f)) shouldBe (tailPush() plusOrMinus 0.01f * PPM)
+                zone.pushVelocityXAt(tileBounds(10f)) shouldBe (-0.75f * 5.5f * PPM plusOrMinus 0.05f * PPM)
+            }
+
+            step(tail / 2f - 2f * STEP)
+            withClue("at the tail end") {
+                zone.inGustTail shouldBe true
+                zone.pushVelocityXAt(tileBounds(10f)) shouldBe (-2.75f * PPM plusOrMinus 0.05f * PPM)
+            }
+
+            step(3f * STEP)
+            withClue("after the tail") {
+                zone.inGustTail shouldBe false
+                zone.phase shouldBe StormPhase.CALM
+                zone.pushVelocityXAt(tileBounds(10f)) shouldBe 0f
+            }
+        }
+
+        it("is none in a lee in the tail") {
+            useMap(tiledMap(mapLayer(ConstKeys.BLOCKS, tileRect(12f, 1f, 1f, 2f))))
+            val zone = zone(offset = GUST_START + 2.4f)
+            step(0.3f)
+
+            zone.inGustTail shouldBe true
+            zone.pushVelocityXAt(tileBounds(10f)) shouldBe (0f plusOrMinus 0.0001f)
+            zone.pushVelocityXAt(tileBounds(15f)) shouldNotBe 0f
         }
 
         it("is none in a lee and for a bounds whose center is outside the zone") {
@@ -777,6 +832,8 @@ class SandstormZoneTest : DescribeSpec({
                 sendRoomEvent(services, EventType.BEGIN_ROOM_TRANS, stormTestRoom("other"))
                 step(0.1f)
                 zone.stormVisible shouldBe true
+                zone.inGustTail shouldBe true
+                zone.pushVelocityXAt(zone.exposed()) shouldBe 0f
                 step(StormLookTime.TAIL_DURATION - 0.3f)
                 zone.stormVisible shouldBe true
 
