@@ -138,7 +138,7 @@ private fun repeatEachTick(seconds: Float, step: () -> Unit) {
 }
 
 /** The hard second bar waits 0.1 s longer before each attack. */
-private fun extraDelay(tunedIndex: Int) = if (tunedIndex == 3) 0.1f else 0f
+private fun extraDelay(tunedIndex: Int) = if (tunedIndex == 3) 0.25f else 0f
 
 private fun mode(hardMode: Boolean) = if (hardMode) "hard" else "normal"
 
