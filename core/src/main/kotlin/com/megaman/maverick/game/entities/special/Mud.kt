@@ -3,7 +3,6 @@ package com.megaman.maverick.game.entities.special
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.TextureRegion
-import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
@@ -103,16 +102,6 @@ class Mud(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpri
         /** The wave frame of every [Mud] surface and every mud splash. It only advances while a [Mud] is live. */
         val waveFrame: Int
             get() = (waveTime / SURFACE_FRAME_DUR).toInt() % WAVE_FRAMES
-
-        /** True when [position] is under the silhouette line of a live [Mud]. */
-        fun isSubmerged(position: Vector2): Boolean {
-            val muds = MegaGameEntities.getOfTag(TAG).orderedItems()
-            for (i in 0 until muds.size) {
-                val bounds = (muds[i] as Mud).fullBounds
-                if (bounds.contains(position) && position.y < bounds.getMaxY() - SILHOUETTE_CLIP_DEPTH) return true
-            }
-            return false
-        }
     }
 
     /** The entities whose sprites the silhouette pass draws: rebuilt at each world step by the sensor contacts. */

@@ -145,6 +145,9 @@ Owner decisions on the r6 art (2026-12-17, owner accepted the recommendations):
 3. The stack stays down in LEAP.
 4. `bite_burst` plays at the mud BITE and also when the jaws close in LEAP; not in the land SNAP.
 5. The burst keeps its reach of about 1.4 tiles; it fades out after the jaw damage window.
+6. `submerge` bubbles: option A+B (`art/gator_r6/bubbles/`): `submerge_no_bubbles` plus a `body_to_surface_bubbles`
+   sprite anchored to the mud surface, priority 23, played once from SUBMERGE start, removed at LEAP (owner,
+   2026-12-17). Bubbles in the mud draw in colour, not black, so Mega Man's breath bubbles match.
 Art: `art/gator_r6/` and `art/gator_r6/effects/` (anchors, rows per `Mud.waveFrame`, priorities in its design_notes.md).
 
 ## 4. Mud, logs, lily pads, ledges

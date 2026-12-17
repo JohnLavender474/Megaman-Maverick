@@ -29,7 +29,6 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.special.Mud
 import com.megaman.maverick.game.utils.extensions.getRotatedBounds
 
 class UnderWaterBubble(services: MegaServices) : MegaGameEntity(services), ICullableEntity, ISpritesEntity,
@@ -110,8 +109,7 @@ class UnderWaterBubble(services: MegaServices) : MegaGameEntity(services), ICull
             sprite.setCenter(position)
 
             val alpha = 1f - fadeTimer.getRatio().stepped(10)
-            val shade = if (Mud.isSubmerged(position)) 0f else 1f
-            sprite.setColor(shade, shade, shade, alpha)
+            sprite.setAlpha(alpha)
         }
         return component
     }
