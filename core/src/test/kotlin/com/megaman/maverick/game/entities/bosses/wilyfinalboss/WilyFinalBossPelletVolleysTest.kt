@@ -20,7 +20,7 @@ private const val SPREAD_2 = "spread 2"
 
 private class FiredVolley(val tick: Int, val mouth: Vector2, val trajectories: List<Vector2>)
 
-private class VolleyCase(val mode: DifficultyMode, val delay: Float)
+private class VolleyCase(val mode: DifficultyMode, val delay: Float, val volleyTicks: List<Int>)
 
 private val ORDER = listOf(SPREAD_1, SPREAD_2)
 
@@ -65,8 +65,16 @@ class WilyFinalBossPelletVolleysTest : DescribeSpec({
     }
 
     val cases = listOf(
-        VolleyCase(DifficultyMode.NORMAL, delay = 0.75f),
-        VolleyCase(DifficultyMode.HARD, delay = 0.5f)
+        VolleyCase(
+            mode = DifficultyMode.NORMAL,
+            delay = 0.75f,
+            volleyTicks = listOf(53, 128, 278, 353, 503, 578, 728, 803)
+        ),
+        VolleyCase(
+            mode = DifficultyMode.HARD,
+            delay = 0.5f,
+            volleyTicks = listOf(37, 96, 214, 273, 391, 450, 568, 627, 745, 804)
+        )
     )
 
     cases.forEach { case ->
@@ -86,6 +94,12 @@ class WilyFinalBossPelletVolleysTest : DescribeSpec({
                     secondsBetween(volleys[i - 1].tick, volleys[i].tick) shouldBe
                         (slots * (case.delay + Phase1ConstVals.PELLET_VOLLEY_DUR) plusOrMinus slots * TIME_TOLERANCE)
                 }
+            }
+
+            it("fires each volley of the first lazor attack on the tick it had before the mouth glow") {
+                val onTick = startFirstLazorAttack(case.mode)
+                rig.untilLazorsOff() shouldBe true
+                rig.firedVolleys().map { it.tick - onTick } shouldBe case.volleyTicks
             }
 
             it("fires the patterns in the order $ORDER, over and over") {
