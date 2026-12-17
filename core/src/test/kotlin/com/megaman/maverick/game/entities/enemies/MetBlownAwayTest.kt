@@ -414,6 +414,28 @@ class MetBlownAwayTest : DescribeSpec({
             }
         }
 
+        listOf(0.1f, 0.4f).forEach { overlap ->
+            it("does not land on a ledge under only $overlap tile of its body, its centre past the edge, and falls past it") {
+                room = EnemyStormRoom(lees = listOf(floatArrayOf(-25f, 0f, 31f, 14f)))
+                room.spawnZone(STORM_FULL_GUST, 14f, ConstKeys.GUST to 5f)
+                val met = met()
+                room.framesUntil(1f) { met.key() == "Blown" }
+                room.framesUntil(2f) { !met.getComponent(PushComponent::class)!!.isPushedBy(PushKind.STORM) }
+                met.tiles().y shouldBeGreaterThan 4f
+                val ledgeMaxX = met.body.getX() / MET_PPM + overlap
+                room.rig.block(
+                    x = ledgeMaxX - 2f,
+                    y = 2f,
+                    width = 2f,
+                    height = 1f
+                )
+
+                room.framesUntil(3f) { met.key() == "Cry" }
+                withClue("on the floor, not on the ledge at y 3") { met.body.getY() / MET_PPM shouldBe (1f plusOrMinus 0.05f) }
+                withClue("slid off the ledge corner") { met.body.getX() / MET_PPM shouldBeGreaterThan ledgeMaxX - 0.01f }
+            }
+        }
+
         it("keeps rising through a partial shelter, at half the push") {
             room = EnemyStormRoom(lees = listOf(floatArrayOf(6f, 0f, 0.5f, 14f)))
             room.spawnZone(STORM_FULL_GUST, 14f, ConstKeys.GUST to 5f)

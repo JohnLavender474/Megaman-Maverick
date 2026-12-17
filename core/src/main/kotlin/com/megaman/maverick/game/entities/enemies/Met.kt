@@ -140,6 +140,8 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         private const val LANDING_MAX_OVERHANG = 0.1f
         private const val LANDING_FLOOR_TOLERANCE = 0.1f
         private const val LANDING_EDGE_TOLERANCE = 0.01f
+        private const val FEET_WIDTH = 0.5f
+        private const val LEDGE_SLIDE_SPEED = 4f
 
         private const val DODGE_RANGE = 4f
         private const val DODGE_CHANCE_DENOMINATOR = 3
@@ -273,6 +275,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     private val localFoot = GameRectangle()
     private val worldFoot = GameRectangle()
     private val worldBounds = GameRectangle()
+    private val localBody = GameRectangle()
     private val playerBounds = GameRectangle()
 
     private val gapGoal: (GameRectangle) -> Boolean = { landing ->
@@ -758,15 +761,15 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         }
     }
 
-    /** A wall face can touch the feet fixture before collision resolution pushes the Met out sideways. */
     private fun landedFromBlownAway(): Boolean {
         if (body.physics.velocity.y > 0f || !body.isSensing(BodySense.FEET_ON_GROUND)) return false
         val footY = body.getY()
         val centerX = body.getX() + body.getWidth() / 2f
         val tolerance = LANDING_FLOOR_TOLERANCE * ConstVals.PPM
+        val edge = LANDING_EDGE_TOLERANCE * ConstVals.PPM
         for (block in body.getFeetBlocks()) {
             val support = block.body
-            if (body.getX() >= support.getMaxX() || body.getMaxX() <= support.getX()) continue
+            if (centerX < support.getX() - edge || centerX > support.getMaxX() + edge) continue
             val floorY = if (block is GroundSlope) block.surfaceAt(centerX) else support.getMaxY()
             if (abs(footY - floorY) <= tolerance) return true
         }
@@ -906,7 +909,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         )
     }
 
-    /** The feet fixture can touch a wall face that the Met slides up during a jump, before the jump lands. */
+    /** The feet fixture touches a one-way platform that the Met rises through during a jump, before the jump lands. */
     private fun rising() =
         GravityFrame.velocityToLocal(
             direction = direction,
@@ -1178,6 +1181,36 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         )
     }
 
+    /**
+     * `StandardCollisionHandler` lifts a falling body back onto a block corner that it overlaps by more than one fall
+     * step, so a Met that does not stand on the block (its feet off it, or when blown away, its centre past the edge)
+     * would hang there in the air; this slides it off, away from the block.
+     */
+    private fun slideOffLedge(standWidth: Float) {
+        if (rising()) return
+        GravityFrame.toLocal(direction, body.getBounds(worldBounds), localBody)
+        val centerX = centerX(localBody)
+        val footY = localBody.getY()
+        if (footOnGround(centerX - standWidth / 2f, footY, standWidth)) return
+        val groundOnLeft = footOnGround(localBody.getX(), footY, centerX - localBody.getX())
+        val groundOnRight = footOnGround(centerX, footY, localBody.getMaxX() - centerX)
+        val slideDirection = when {
+            groundOnLeft && groundOnRight -> facing.value
+            groundOnLeft -> 1
+            groundOnRight -> -1
+            else -> return
+        }
+        val step = LEDGE_SLIDE_SPEED * services.settings.performance.fixedStep * ConstVals.PPM
+        body.translate(
+            GravityFrame.velocityToWorld(
+                direction = direction,
+                localX = slideDirection * step,
+                localY = 0f,
+                out = GameObjectPools.fetch(Vector2::class)
+            )
+        )
+    }
+
     private fun releaseGroundHold() {
         heldOnGround = false
         val local = GravityFrame.velocityToLocal(
@@ -1203,7 +1236,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         debugShapes.add { body.getBounds() }
 
         val feetFixture =
-            Fixture(body, FixtureType.FEET, GameRectangle().setSize(ConstVals.PPM.toFloat(), 0.1f * ConstVals.PPM))
+            Fixture(body, FixtureType.FEET, GameRectangle().setSize(FEET_WIDTH * ConstVals.PPM, 0.1f * ConstVals.PPM))
         feetFixture.offsetFromBodyAttachment.y = -body.getHeight() / 2f
         body.addFixture(feetFixture)
         feetFixture.drawingColor = Color.GREEN
@@ -1243,6 +1276,11 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             if (blownAway && !waitingForLiftOff) {
                 body.physics.velocity.y = if (poweredRise) BLOWN_RISE_SPEED * ConstVals.PPM
                 else maxOf(body.physics.velocity.y, -BLOWN_MAX_FALL_SPEED * ConstVals.PPM)
+            }
+            when {
+                blownAway -> if (!waitingForLiftOff && !liftedByPush)
+                    slideOffLedge(2f * LANDING_EDGE_TOLERANCE * ConstVals.PPM)
+                !body.isSensing(BodySense.FEET_ON_GROUND) -> slideOffLedge(FEET_WIDTH * ConstVals.PPM)
             }
 
             pushComponent.setScale(BLOW_AWAY_KIND, if (waitingForLiftOff) 0f else STORM_PUSH_SCALE)

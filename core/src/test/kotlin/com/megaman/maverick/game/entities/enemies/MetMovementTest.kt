@@ -21,6 +21,7 @@ import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 
 private const val GRAVITY_IN_AIR = 37.5f
+private const val LEDGE_X = 2f
 
 private data class MetFallFrame(val airTime: Float, val x: Float, val velocity: Vector2, val key: String)
 
@@ -166,6 +167,38 @@ class MetMovementTest : DescribeSpec({
         }
     }
 
+    describe("a Met at the edge of a ledge") {
+        it("stands while its centre is at most 0.25 tile past the edge") {
+            ledgeLevel()
+            val met = rig.met(
+                x = LEDGE_X + 0.2f,
+                y = 1f,
+                Met.RUNNING_ALLOWED to false
+            )
+            rig.ticks(1f)
+            met.body.isSensing(BodySense.FEET_ON_GROUND) shouldBe true
+            met.body.getY() shouldBe (MET_PPM plusOrMinus 0.01f)
+        }
+
+        it("is not on the ground and falls when its centre is more than 0.25 tile past the edge") {
+            ledgeLevel()
+            val met = rig.met(
+                x = LEDGE_X + 0.3f,
+                y = 1f,
+                Met.RUNNING_ALLOWED to false
+            )
+            rig.tick()
+            met.body.isSensing(BodySense.FEET_ON_GROUND) shouldBe false
+            rig.ticksUntil(2f) { met.body.getY() < -0.9f * MET_PPM } shouldBe true
+            rig.ticks(0.5f)
+            met.body.isSensing(BodySense.FEET_ON_GROUND) shouldBe true
+            met.body.getY() shouldBe (-MET_PPM plusOrMinus 0.01f)
+            withClue("it slid off the ledge corner before the fall") {
+                met.body.getX() shouldBeGreaterThan (LEDGE_X - 0.02f) * MET_PPM
+            }
+        }
+    }
+
     describe("a desperate Met") {
         it("stands at a PIT, faces the player and never shoots") {
             pitLevel()
@@ -192,7 +225,7 @@ class MetMovementTest : DescribeSpec({
             rig.bulletsOf(met) shouldBe 0
         }
 
-        it("drops straight off a SAFE_DROP ledge from rest in NoHelmetJump and runs on from the lower floor") {
+        it("drops off a SAFE_DROP ledge with no run speed in NoHelmetJump and runs on from the lower floor") {
             ledgeLevel()
             val met = rig.met(
                 x = -2f,
@@ -225,8 +258,11 @@ class MetMovementTest : DescribeSpec({
             for (frame in frames) withClue("at ${frame.airTime} s in the air") {
                 frame.key shouldBe "NoHelmetJump"
                 frame.velocity.x shouldBe (0f plusOrMinus 0.01f)
-                frame.x shouldBe (frames.first().x plusOrMinus 0.01f)
+                withClue("slides only until its body clears the ledge") {
+                    frame.x shouldBeLessThan (LEDGE_X + 0.05f) * MET_PPM
+                }
             }
+            met.body.getX() shouldBe (frames.last().x plusOrMinus 0.01f)
             for (frame in frames.drop(1)) withClue("at ${frame.airTime} s in the air") {
                 frame.velocity.y shouldBeGreaterThan -GRAVITY_IN_AIR * (frame.airTime + 2f * MET_DELTA) * MET_PPM
             }
