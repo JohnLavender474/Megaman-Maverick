@@ -279,6 +279,8 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     private val worldFoot = GameRectangle()
     private val worldBounds = GameRectangle()
     private val localBody = GameRectangle()
+    private val supportBounds = GameRectangle()
+    private val localSupport = GameRectangle()
     private val playerBounds = GameRectangle()
 
     private val gapGoal: (GameRectangle) -> Boolean = { landing ->
@@ -1179,6 +1181,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
      * The world finds contacts after the move and before the floor pushes the Met back up, so a speed into the floor
      * lowers the shield dome under a standing player's shot. The speed stays at the run speed, which follows a slope.
      * [releaseGroundHold] drops it on the first step off the ground, or a run off a ledge starts its fall at that speed.
+     * The feet sense the floor before the body reaches it, so the hold also closes [gapAboveFeetBlocks] in one step.
      */
     private fun holdOnGround() {
         val local = GravityFrame.velocityToLocal(
@@ -1188,12 +1191,33 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         )
         heldOnGround = local.y <= 0f
         if (!heldOnGround) return
+        val closeGapSpeed = gapAboveFeetBlocks() / services.settings.performance.fixedStep
         GravityFrame.velocityToWorld(
             direction = direction,
             localX = local.x,
-            localY = -abs(local.x),
+            localY = -maxOf(abs(local.x), closeGapSpeed),
             out = body.physics.velocity
         )
+    }
+
+    private fun gapAboveFeetBlocks(): Float {
+        val feetBlocks = body.getFeetBlocks()
+        if (feetBlocks.isEmpty) return 0f
+        GravityFrame.toLocal(
+            direction = direction,
+            world = body.getBounds(worldBounds),
+            out = localBody
+        )
+        var supportTop = Float.NEGATIVE_INFINITY
+        for (block in feetBlocks) {
+            GravityFrame.toLocal(
+                direction = direction,
+                world = block.body.getBounds(supportBounds),
+                out = localSupport
+            )
+            supportTop = maxOf(supportTop, localSupport.getMaxY())
+        }
+        return maxOf(localBody.getY() - supportTop, 0f)
     }
 
     /**

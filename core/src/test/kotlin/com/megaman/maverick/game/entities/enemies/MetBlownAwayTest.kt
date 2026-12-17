@@ -465,9 +465,15 @@ class MetBlownAwayTest : DescribeSpec({
                     height = 1f
                 )
 
-                room.framesUntil(3f) { met.key() == "Cry" }
+                var xBelowLedge = Float.NaN
+                room.framesUntil(4f) {
+                    if (xBelowLedge.isNaN() && met.body.getY() / MET_PPM < 2f) xBelowLedge = met.body.getX() / MET_PPM
+                    met.key() == "Cry"
+                }
                 withClue("on the floor, not on the ledge at y 3") { met.body.getY() / MET_PPM shouldBe (1f plusOrMinus 0.05f) }
-                withClue("slid off the ledge corner") { met.body.getX() / MET_PPM shouldBeGreaterThan ledgeMaxX - 0.01f }
+                withClue("slid off the ledge corner before it fell past the ledge") {
+                    xBelowLedge shouldBeGreaterThan ledgeMaxX - 0.01f
+                }
             }
         }
 

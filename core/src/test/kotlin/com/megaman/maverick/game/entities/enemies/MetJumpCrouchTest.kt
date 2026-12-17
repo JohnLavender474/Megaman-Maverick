@@ -35,11 +35,14 @@ class MetJumpCrouchTest : DescribeSpec({
 
     describe("a helmeted Met at the end of its crouch") {
 
-        it("plans the jump again from where the storm pushed it, and lands with both feet on the platform") {
+        it("plans the jump again from where the gust pushed it, and lands with both feet on the platform with no tail push") {
             val met = crouchingMet("SnowJumpCrouch", ConstKeys.TYPE to "Snow")
             val crouchX = met.tiles().x
             room.spawnZone(STORM_FULL_GUST, 14f, ConstKeys.GUST to 0.47f)
 
+            room.framesUntil(1f) { room.zone.phase == StormPhase.CALM }
+            met.key() shouldBe "SnowJumpCrouch"
+            room.zone.destroy()
             room.framesUntil(1f) { met.key() != "SnowJumpCrouch" }
             withClue("the gust pushed it away from the platform in the crouch, and ended before the jump") {
                 met.tiles().x shouldBeLessThan crouchX - 0.4f

@@ -54,11 +54,13 @@ class MetMovementTest : DescribeSpec({
 
     fun fallOffLedge(met: Met, maxSeconds: Float): ArrayList<MetFallFrame> {
         val frames = ArrayList<MetFallFrame>()
+        var stood = false
         var airborneSince = -1f
         rig.ticksUntil(maxSeconds) {
             val onGround = met.body.isSensing(BodySense.FEET_ON_GROUND)
-            if (!onGround && airborneSince < 0f) airborneSince = rig.time
-            if (!onGround) frames.add(
+            if (onGround) stood = true
+            if (stood && !onGround && airborneSince < 0f) airborneSince = rig.time
+            if (airborneSince >= 0f && !onGround) frames.add(
                 MetFallFrame(
                     airTime = rig.time - airborneSince,
                     x = met.body.getX(),
