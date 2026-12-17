@@ -4,6 +4,7 @@ import com.badlogic.gdx.files.FileHandle
 import com.badlogic.gdx.utils.XmlReader
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
+import com.megaman.maverick.game.entities.special.EventTrigger
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 import com.megaman.maverick.game.screens.levels.tiled.layers.SpawnersLayerBuilder.Companion.spawnRoomEvents
@@ -34,7 +35,10 @@ class WilyStage3BackgroundTriggersTest : DescribeSpec({
 
             val missing = triggers.filterNot { (_, properties) ->
                 val onReset = properties[SpawnType.SPAWN_ON_LEVEL_RESET].toBoolean()
-                spawnRoomEvents(props(SpawnType.SPAWN_ON_LEVEL_RESET pairTo onReset)).contains(EventType.LEVEL_RESET)
+                spawnRoomEvents(
+                    spawnProps = props(SpawnType.SPAWN_ON_LEVEL_RESET pairTo onReset),
+                    clazz = EventTrigger::class
+                ).contains(EventType.LEVEL_RESET)
             }.map { it.first }
 
             missing shouldBe emptyList()
