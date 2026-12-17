@@ -3303,12 +3303,12 @@
   <object id="1267" x="7104" y="1600" width="736" height="224"/>
   <object id="1272" x="8512" y="1472" width="64" height="352"/>
   <object id="1273" x="8832" y="1440" width="64" height="384"/>
-  <object id="1274" x="8288" y="1504" width="64" height="32">
+  <object id="1274" x="8288" y="1536" width="64" height="32">
    <properties>
     <property name="storm_cover" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="1276" x="8416" y="1504" width="64" height="32">
+  <object id="1276" x="8416" y="1536" width="64" height="32">
    <properties>
     <property name="storm_cover" type="bool" value="false"/>
    </properties>
@@ -4500,7 +4500,7 @@
   <object id="997" name="Jetto" x="12160" y="992" width="32" height="32"/>
   <object id="1230" name="Met" x="6760" y="1584" width="16" height="16"/>
   <object id="1233" name="Arigock" x="8152" y="1520" width="16" height="16"/>
-  <object id="1234" name="Met" x="8440" y="1488" width="16" height="16">
+  <object id="1234" name="Met" x="8440" y="1520" width="16" height="16">
    <properties>
     <property name="shelter" type="bool" value="true"/>
    </properties>
