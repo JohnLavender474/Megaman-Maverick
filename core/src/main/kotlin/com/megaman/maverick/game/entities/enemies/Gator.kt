@@ -130,6 +130,9 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
 
         private const val DIZZY_DUR = 1f
         private const val DIZZY_DUR_HARD = 0.6f
+        private const val DIZZY_OUT_DUR = 0.24f
+        private const val DIZZY_OUT_FLIP_TIME_LEFT = 0.18f
+        private const val TRANSITION_FRAME_DUR = 0.06f
 
         private const val LURK_SPEED = 2f
         private const val LURK_STOP_DX = 0.1f
@@ -243,6 +246,22 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
             mainAnimations.put("submerge", spec(0.25f, 0.25f, loop = false))
             mainAnimations.put("climb_out", spec(1f, loop = false))
             mainAnimations.put("frozen", spec(1f, loop = false))
+            mainAnimations.put("frozen_dizzy", spec(1f, loop = false))
+            mainAnimations.put("frozen_sleep", spec(1f, loop = false))
+            mainAnimations.put("frozen_lurk", spec(1f, loop = false))
+
+            val frame = TRANSITION_FRAME_DUR
+            mainAnimations.put("dizzy_in", spec(frame, frame, frame, loop = false))
+            mainAnimations.put("dizzy_out", spec(frame, frame, frame, frame, loop = false))
+            mainAnimations.put("spin_turn", spec(0.12f, 0.14f, 0.14f, 0.1f, loop = false))
+            mainAnimations.put("spin_stop", spec(0.1f, 0.1f, 0.13f, loop = false))
+            mainAnimations.put("spin_bump", spec(0.05f, 0.05f, loop = false))
+            mainAnimations.put("turn", spec(frame, frame, loop = false))
+            mainAnimations.put("lurk_turn", spec(frame, frame, loop = false))
+            mainAnimations.put("uncurl_mud", spec(frame, frame, frame, loop = false))
+            mainAnimations.put("climb_start", spec(frame, frame, loop = false))
+            mainAnimations.put("land", spec(frame, frame, loop = false))
+            mainAnimations.put("mud_in", spec(frame, 0.07f, loop = false))
         }
     }
 
@@ -293,6 +312,9 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
     private var spinTurning = false
     private var spinStopping = false
 
+    private var dizzyOutStarted = false
+    private var dizzyOutFlipped = false
+
     private val biteDirection = Vector2()
     private var biteBurstSpawned = false
     private var diveEffectsSpawned = false
@@ -315,6 +337,8 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
     private var rightFootSeesFloor = false
 
     private val animations = ObjectMap<String, Animation>()
+    private var transitionKey: String? = null
+    private var lastFacing = Facing.LEFT
     private lateinit var riseAnimation: Animation
     private lateinit var zzzAnimation: Animation
     private lateinit var starsAnimation: Animation
@@ -385,6 +409,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         val rawFacing = spawnProps.get(ConstKeys.FACING, String::class)
         facing = if (rawFacing != null) Facing.valueOf(rawFacing.uppercase())
         else FacingUtils.getPreferredFacingFor(this)
+        lastFacing = facing
         wakeRadius = spawnProps.getOrDefault(WAKE_RADIUS_KEY, WAKE_RADIUS, Float::class)
 
         mud = null
@@ -435,10 +460,12 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
 
     private fun changeState(next: GatorState) {
         GameLogger.debug(TAG, "changeState(): $state -> $next")
+        val previous = state
         state = next
         stateTimer.resetDuration(durationOf(next))
         animations[STATE_KEYS[next.ordinal]]?.reset()
         riseAnimation.reset()
+        transitionKey = null
 
         when (next) {
             GatorState.STARTLE -> if (mud == null && body.isSensing(BodySense.FEET_ON_GROUND)) {
@@ -476,10 +503,24 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
                 requestToPlaySound(SoundAsset.BLOOPITY_SOUND, false)
                 spawnSubmergeBubbles()
             }
+            GatorState.DIZZY -> {
+                dizzyOutStarted = false
+                dizzyOutFlipped = false
+                startTransition("dizzy_in")
+            }
+            GatorState.CRAWL -> if (previous == GatorState.CLIMB_OUT || previous == GatorState.LEAP)
+                startTransition("land")
+            GatorState.LURK -> when (previous) {
+                GatorState.SPIN -> startTransition("uncurl_mud")
+                GatorState.CRAWL, GatorState.OPEN_JAWS, GatorState.SNAP, GatorState.RECOVER, GatorState.CLIMB_OUT ->
+                    startTransition("mud_in")
+                else -> {}
+            }
             GatorState.LEAP -> startLeap()
             GatorState.CLIMB_OUT -> {
                 climbDirection = facing
                 body.physics.velocity.y = CLIMB_HOP * ConstVals.PPM
+                startTransition("climb_start")
             }
             GatorState.LURK_SLEEP -> ridingLog = isOnSinkingLog()
             else -> {}
@@ -571,7 +612,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
                 else if (stateTimer.isFinished()) {
                     FacingUtils.setFacingOf(this)
                     changeState(GatorState.CRAWL)
-                }
+                } else updateDizzyOut()
             }
             GatorState.LURK -> updateLurk()
             GatorState.DIVE -> updateDive()
@@ -592,6 +633,36 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
                     changeState(GatorState.CRAWL)
                 else if (mud != null && body.physics.velocity.y < 0f) changeState(GatorState.LURK)
             }
+        }
+        updateTurnTransition()
+    }
+
+    private fun startTransition(key: String) {
+        animations[key].setIndex(0)
+        transitionKey = key
+    }
+
+    private fun updateDizzyOut() {
+        val timeLeft = stateTimer.duration - stateTimer.time
+        if (!dizzyOutStarted && timeLeft <= DIZZY_OUT_DUR) {
+            dizzyOutStarted = true
+            startTransition("dizzy_out")
+        }
+        if (!dizzyOutFlipped && timeLeft <= DIZZY_OUT_FLIP_TIME_LEFT) {
+            dizzyOutFlipped = true
+            FacingUtils.setFacingOf(this)
+        }
+    }
+
+    private fun updateTurnTransition() {
+        if (facing == lastFacing) return
+        lastFacing = facing
+        val key = transitionKey
+        if (key == "land" || key == "mud_in" || key == "uncurl_mud") return
+        when (state) {
+            GatorState.CRAWL -> startTransition("turn")
+            GatorState.LURK -> startTransition("lurk_turn")
+            else -> {}
         }
     }
 
@@ -657,8 +728,12 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
             facing = spinDirection
             stateTimer.reset()
             requestToPlaySound(SoundAsset.REV_SOUND, false)
+            startTransition("spin_turn")
         }
-        if (!inMud && !hopping && !spinTurning && isWheelLeavingScreen()) spinStopping = true
+        if (!inMud && !hopping && !spinTurning && !spinStopping && isWheelLeavingScreen()) {
+            spinStopping = true
+            startTransition("spin_stop")
+        }
         if (spinStopping) {
             val velocityX = body.physics.velocity.x
             val step = SPIN_BRAKE * ConstVals.PPM * delta
@@ -693,6 +768,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
                     body.physics.velocity.x = -body.physics.velocity.x
                     if (!inMud) body.physics.velocity.y = SPIN_BOUNCE_HOP * ConstVals.PPM
                     requestToPlaySound(SoundAsset.SMB3_BUMP_SOUND, false)
+                    startTransition("spin_bump")
                 }
                 else -> {
                     endSpin()
@@ -1080,11 +1156,24 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
 
     private fun isRising() = state == GatorState.LURK && !pinTop.isNaN() && body.getMaxY() < pinTop - ART_PIXEL
 
-    private fun currentAnimation(): Animation? = when {
-        frozen -> animations["frozen"]
-        isRising() -> riseAnimation
-        state == GatorState.LEAP -> null
-        else -> animations[STATE_KEYS[state.ordinal]]
+    private fun currentAnimation(): Animation? {
+        val transition = transitionKey
+        return when {
+            frozen -> animations[frozenKey()]
+            transition != null -> animations[transition]
+            isRising() -> riseAnimation
+            state == GatorState.LEAP -> null
+            else -> animations[STATE_KEYS[state.ordinal]]
+        }
+    }
+
+    private fun frozenKey() = when (state) {
+        GatorState.DIZZY -> "frozen_dizzy"
+        GatorState.SLEEP -> "frozen_sleep"
+        GatorState.LURK_SLEEP, GatorState.LURK, GatorState.DIVE, GatorState.SWIM, GatorState.BITE,
+        GatorState.SUBMERGE -> "frozen_lurk"
+        GatorState.STARTLE -> if (mud != null) "frozen_lurk" else "frozen"
+        else -> "frozen"
     }
 
     private fun leapFrameIndex(): Int {
@@ -1098,6 +1187,8 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
 
     private fun updateAnimations(delta: Float) {
         currentAnimation()?.update(delta)
+        val transition = transitionKey
+        if (transition != null && transition != "spin_stop" && animations[transition].isFinished()) transitionKey = null
         when (state) {
             GatorState.SLEEP, GatorState.LURK_SLEEP -> zzzAnimation.update(delta)
             GatorState.DIZZY -> starsAnimation.update(delta)
@@ -1113,7 +1204,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         currentAnimation()?.getCurrentRegion() ?: leapFrames[leapFrameIndex()]
 
     private fun glowRegion(): TextureRegion? {
-        if (frozen) return null
+        if (frozen || transitionKey != null) return null
         if (isRising()) {
             val frames = glowFrames["dive"]
             return frames[frames.size - 1 - riseAnimation.getIndex()]
@@ -1168,7 +1259,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
             frozen -> null
             isAsleep() -> zzzAnimation.getCurrentRegion()
             state == GatorState.STARTLE -> regions["overhead_alert"]
-            state == GatorState.DIZZY -> starsAnimation.getCurrentRegion()
+            state == GatorState.DIZZY -> if (areDizzyStarsHidden()) null else starsAnimation.getCurrentRegion()
             else -> null
         }
         overheadSprite.hidden = region == null || damageBlink
@@ -1180,6 +1271,8 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
             body.getMaxY() + OVERHEAD_ABOVE_BODY * ConstVals.PPM
         )
     }
+
+    private fun areDizzyStarsHidden() = transitionKey == "dizzy_out" && animations["dizzy_out"].getIndex() >= 2
 
     private fun updateSwimSprites() {
         val shown = !frozen && (state == GatorState.SWIM ||
