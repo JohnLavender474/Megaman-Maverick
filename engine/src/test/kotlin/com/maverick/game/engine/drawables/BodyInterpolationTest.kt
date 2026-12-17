@@ -51,6 +51,12 @@ class BodyInterpolationTest : DescribeSpec({
 
     fun drawnX() = body.getX() + offsets.getDrawOffset(body, out).x
 
+    fun runWorld(delta: Float, on: Boolean = true) {
+        entities.forEach { world.add(it) }
+        world.on = on
+        world.update(delta)
+    }
+
     beforeEach {
         body = Body(BodyType.DYNAMIC)
         body.physics.applyFrictionX = false
@@ -92,7 +98,7 @@ class BodyInterpolationTest : DescribeSpec({
         }
 
         it("draws a body that is teleported inside a step at its new position") {
-            world.process(true, entities, step)
+            runWorld(step)
             body.physics.velocity.x = 10f
             body.preProcess.put("teleport") {
                 if (body.getX() < 20f) {
@@ -100,27 +106,27 @@ class BodyInterpolationTest : DescribeSpec({
                     body.restartStep()
                 }
             }
-            world.process(true, entities, step * 1.5f)
+            runWorld(step * 1.5f)
             offsets.getDrawOffset(body, out).x shouldBe ((world.alpha - 1f) * 10f * step plusOrMinus 1e-4f)
         }
     }
 
     describe("alpha") {
         it("is the leftover over the step, in 0..1") {
-            world.process(true, entities, step * 2.5f)
+            runWorld(step * 2.5f)
             world.alpha shouldBe (0.5f plusOrMinus 1e-3f)
         }
 
         it("grows on a frame with no step") {
-            world.process(true, entities, step * 0.25f)
-            world.process(true, entities, step * 0.25f)
+            runWorld(step * 0.25f)
+            runWorld(step * 0.25f)
             world.alpha shouldBe (0.5f plusOrMinus 1e-3f)
             world.stepSerial shouldBe 0
         }
 
         it("is 1 at the step cap") {
             useWorld(makeWorld(maxIterations = 2))
-            world.process(true, entities, step * 5.5f)
+            runWorld(step * 5.5f)
             world.alpha shouldBe 1f
         }
 
@@ -129,21 +135,21 @@ class BodyInterpolationTest : DescribeSpec({
                 useWorld(makeWorld(fixedStepScalar = scalar))
                 val interval = step / scalar
                 val frame = interval / 8f
-                world.process(true, entities, step)
+                runWorld(step)
                 val start = world.stepSerial
                 val alphas = Array<Float>()
                 while (world.stepSerial == start) {
                     alphas.add(world.alpha)
-                    world.process(true, entities, frame)
+                    runWorld(frame)
                 }
                 for (i in 1 until alphas.size) (alphas[i] - alphas[i - 1]) shouldBe (0.125f plusOrMinus 1e-3f)
             }
         }
 
         it("does not change while the world is off") {
-            world.process(true, entities, step * 2.5f)
+            runWorld(step * 2.5f)
             val serial = world.stepSerial
-            world.process(false, entities, step * 1.3f)
+            runWorld(delta = step * 1.3f, on = false)
             world.alpha shouldBe (0.5f plusOrMinus 1e-3f)
             world.stepSerial shouldBe serial
         }
@@ -152,20 +158,20 @@ class BodyInterpolationTest : DescribeSpec({
     describe("draw offset") {
         it("is (alpha - 1) times the last step move") {
             body.physics.velocity.x = 150f
-            world.process(true, entities, step * 2.5f)
+            runWorld(step * 2.5f)
             offsets.getDrawOffset(body, out).x shouldBe (-0.5f plusOrMinus 1e-3f)
         }
 
         it("is 0 when the flag is off") {
             offsets.interpolation = false
             body.physics.velocity.x = 150f
-            world.process(true, entities, step * 2.5f)
+            runWorld(step * 2.5f)
             offsets.getDrawOffset(body, out) shouldBe Vector2(0f, 0f)
         }
 
         it("is 0 when the body was not in the last step") {
             body.physics.velocity.x = 150f
-            world.process(true, entities, step * 2.5f)
+            runWorld(step * 2.5f)
             body.reset()
             offsets.getDrawOffset(body, out) shouldBe Vector2(0f, 0f)
         }
@@ -179,15 +185,15 @@ class BodyInterpolationTest : DescribeSpec({
             var update = true
             val other = MockGameEntity().apply { addComponent(BodyComponent(skipped) { update }) }
             entities = ImmutableCollection(listOf(entities.first(), other))
-            world.process(true, entities, step * 2.5f)
+            runWorld(step * 2.5f)
             update = false
-            world.process(true, entities, step * 1f)
+            runWorld(step * 1f)
             offsets.getDrawOffset(skipped, out) shouldBe Vector2(0f, 0f)
         }
 
         it("is 0 when the step move is more than 1 tile") {
             body.preProcess.put("teleport") { it.setX(it.getX() + 2f * ppm) }
-            world.process(true, entities, step * 2.5f)
+            runWorld(step * 2.5f)
             offsets.getDrawOffset(body, out) shouldBe Vector2(0f, 0f)
         }
     }
@@ -199,7 +205,7 @@ class BodyInterpolationTest : DescribeSpec({
             var prior = drawnX()
             val moves = Array<Float>()
             repeat(60) {
-                world.process(true, entities, frame)
+                runWorld(frame)
                 val drawn = drawnX()
                 moves.add(drawn - prior)
                 prior = drawn
@@ -210,7 +216,7 @@ class BodyInterpolationTest : DescribeSpec({
             useWorld(makeWorld(), interpolation = false)
             var priorX = 0f
             repeat(60) {
-                world.process(true, entities, frame)
+                runWorld(frame)
                 stepped.add(body.getX() - priorX)
                 priorX = body.getX()
             }
@@ -226,7 +232,7 @@ class BodyInterpolationTest : DescribeSpec({
             var prior = drawnX()
             for (i in 0 until 50) {
                 val delta = frames[i % frames.size]
-                world.process(true, entities, delta)
+                runWorld(delta)
                 val drawn = drawnX()
                 if (i > 0) (abs((drawn - prior) - 300f * delta) < 1e-2f) shouldBe true
                 prior = drawn

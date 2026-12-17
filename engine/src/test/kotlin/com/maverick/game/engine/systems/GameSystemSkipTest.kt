@@ -7,9 +7,9 @@ import com.maverick.game.engine.entities.IGameEntity
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 
-private class HoldComponent : IGameComponent
+private class SkipComponent : IGameComponent
 
-private open class HoldSystem : GameSystem(HoldComponent::class) {
+private open class SkipSystem : GameSystem(SkipComponent::class) {
 
     val processed = ArrayList<IGameEntity>()
     var processedOn: Boolean? = null
@@ -21,27 +21,27 @@ private open class HoldSystem : GameSystem(HoldComponent::class) {
     }
 }
 
-private class SelfHoldingSystem : HoldSystem() {
+private class SelfSkippingSystem : SkipSystem() {
 
-    override val handlesHeldEntities = true
+    override val handlesSkippedEntities = true
 
-    val held = ArrayList<IGameEntity>()
+    val skipped = ArrayList<IGameEntity>()
 
     override fun process(on: Boolean, entities: ImmutableCollection<IGameEntity>, delta: Float) {
         super.process(on, entities, delta)
-        held.clear()
-        entities.forEach { if (isHeld(it)) held.add(it) }
+        skipped.clear()
+        entities.forEach { if (isSkipped(it)) skipped.add(it) }
     }
 }
 
-private fun member() = MockGameEntity().also { it.addComponent(HoldComponent()) }
+private fun member() = MockGameEntity().also { it.addComponent(SkipComponent()) }
 
-class GameSystemHoldTest : DescribeSpec({
+class GameSystemSkipTest : DescribeSpec({
 
-    describe("GameSystem entity hold") {
+    describe("GameSystem entity skip") {
 
         it("processes every member when no rule is set") {
-            val system = HoldSystem()
+            val system = SkipSystem()
             val a = member()
             val b = member()
             system.add(a)
@@ -52,15 +52,15 @@ class GameSystemHoldTest : DescribeSpec({
             system.processed shouldBe listOf(a, b)
         }
 
-        it("processes only the members that the rule does not hold, in member order") {
-            val system = HoldSystem()
+        it("processes only the members that the rule does not skip, in member order") {
+            val system = SkipSystem()
             val a = member()
             val b = member()
             val c = member()
             system.add(a)
             system.add(b)
             system.add(c)
-            system.isEntityHeld = { it === b }
+            system.isEntitySkipped = { it === b }
 
             system.update(0f)
 
@@ -68,43 +68,43 @@ class GameSystemHoldTest : DescribeSpec({
         }
 
         it("processes every member again when the rule is cleared") {
-            val system = HoldSystem()
+            val system = SkipSystem()
             val a = member()
             val b = member()
             system.add(a)
             system.add(b)
-            system.isEntityHeld = { it === a }
+            system.isEntitySkipped = { it === a }
             system.update(0f)
 
-            system.isEntityHeld = null
+            system.isEntitySkipped = null
             system.update(0f)
 
             system.processed shouldBe listOf(a, b)
         }
 
         it("passes off to process when the system is off, also with a rule") {
-            val system = HoldSystem()
+            val system = SkipSystem()
             system.add(member())
             system.on = false
-            system.isEntityHeld = { true }
+            system.isEntitySkipped = { true }
 
             system.update(0f)
 
             system.processedOn shouldBe false
         }
 
-        it("gives a system that handles holds every member and answers isHeld from the rule") {
-            val system = SelfHoldingSystem()
+        it("gives a system that handles skips every member and answers isSkipped from the rule") {
+            val system = SelfSkippingSystem()
             val a = member()
             val b = member()
             system.add(a)
             system.add(b)
-            system.isEntityHeld = { it === b }
+            system.isEntitySkipped = { it === b }
 
             system.update(0f)
 
             system.processed shouldBe listOf(a, b)
-            system.held shouldBe listOf(b)
+            system.skipped shouldBe listOf(b)
         }
     }
 })

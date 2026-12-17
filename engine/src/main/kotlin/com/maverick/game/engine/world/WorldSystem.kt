@@ -97,7 +97,7 @@ class WorldSystem(
         }
     }
 
-    override val handlesHeldEntities = true
+    override val handlesSkippedEntities = true
 
     var iteration = 0
         private set
@@ -130,9 +130,9 @@ class WorldSystem(
 
     private val containerBodies = Array<IBody>()
 
-    private val heldBodies = ObjectSet<IBody>()
-    private val heldFixtures = ObjectSet<IFixture>()
-    private var insertingHeldBody = false
+    private val skippedBodies = ObjectSet<IBody>()
+    private val skippedFixtures = ObjectSet<IFixture>()
+    private var insertingSkippedBody = false
 
     override val bodyCount: Int
         get() = containerBodies.size
@@ -164,7 +164,7 @@ class WorldSystem(
     private val fixtureShapeSnapshots = Array<IGameShape2D?>()
     private val addActiveFixtureAndShape: (IFixture) -> Unit = { fixture ->
         if (fixture.isActive()) {
-            if (insertingHeldBody) heldFixtures.add(fixture)
+            if (insertingSkippedBody) skippedFixtures.add(fixture)
             fixtureSearchOrders.put(fixture, fixtureShapeSnapshots.size)
             // a placeholder: fixtureShape() computes the shape on first use, because many fixtures (for example
             // blocks, which do not search) are never tested in a cycle
@@ -198,8 +198,8 @@ class WorldSystem(
     private val collectCandidate: (IFixture, IWorldContainer) -> Boolean = { candidate, _ ->
         counters.candidates++
         val candidateOrder = fixtureSearchOrder(candidate)
-        val heldPair = heldFixtures.size > 0 && heldFixtures.contains(collectFixture) && heldFixtures.contains(candidate)
-        var testedBefore = heldPair
+        val skippedPair = skippedFixtures.size > 0 && skippedFixtures.contains(collectFixture) && skippedFixtures.contains(candidate)
+        var testedBefore = skippedPair
         // A candidate with a lower order has already searched in this cycle. If it recorded this pair, the pair
         // already has its result: skip the filter and the overlap test.
         if (!testedBefore && skipFilteredPairs && candidateOrder < collectOrder) {
@@ -277,7 +277,7 @@ class WorldSystem(
                     val component = entity.getComponent(BodyComponent::class)!!
                     if (component.doUpdate()) {
                         bodyArray.add(component.body)
-                        if (isHeld(entity)) heldBodies.add(component.body)
+                        if (isSkipped(entity)) skippedBodies.add(component.body)
                         if (region != null && wrap!!.wraps(entity)) {
                             wrapBodies.add(component.body)
                             wrapCaps.add(wrap.maxWraps(entity))
@@ -322,8 +322,8 @@ class WorldSystem(
             diagnostics?.endEntry()
 
             bodyArray.clear()
-            heldBodies.clear()
-            heldFixtures.clear()
+            skippedBodies.clear()
+            skippedFixtures.clear()
             wrapBodies.clear()
             wrapCaps.clear()
             wrapRegion = null
@@ -342,9 +342,9 @@ class WorldSystem(
         accumulator = 0f
         alpha = 1f
         containerBodies.clear()
-        heldBodies.clear()
-        heldFixtures.clear()
-        insertingHeldBody = false
+        skippedBodies.clear()
+        skippedFixtures.clear()
+        insertingSkippedBody = false
 
         priorContactSet.forEach { contactPool.free(it) }
         currentContactSet.forEach { contactPool.free(it) }
@@ -358,7 +358,7 @@ class WorldSystem(
         worldContainerSupplier()?.clear()
     }
 
-    private fun isHeldBody(body: IBody) = heldBodies.size > 0 && heldBodies.contains(body)
+    private fun isSkippedBody(body: IBody) = skippedBodies.size > 0 && skippedBodies.contains(body)
 
     internal fun filterContact(fixture1: IFixture, fixture2: IFixture) = contactFilter.filter(fixture1, fixture2)
 
@@ -411,14 +411,14 @@ class WorldSystem(
     }
 
     /**
-     * A body of a held entity ([isEntityHeld]) does not step, move, resolve or wrap, but stays in the container, so the
-     * other bodies collide with it and find its fixtures. A contact of two held fixtures is not collected: the one of
-     * the last cycle is carried into this cycle with no listener call, so it gets CONTINUE after the hold.
+     * A body of a skipped entity ([isEntitySkipped]) does not step, move, resolve or wrap, but stays in the container, so
+     * the other bodies collide with it and find its fixtures. A contact of two skipped fixtures is not collected: the
+     * one of the last cycle is carried into this cycle with no listener call, so it gets CONTINUE after the skip.
      */
     internal fun cycle(bodies: Array<IBody>, delta: Float, worldContainer: IWorldContainer) {
         diagnostics?.beginEntry("preProcess")
         bodies.forEach { body ->
-            if (isHeldBody(body)) return@forEach
+            if (isSkippedBody(body)) return@forEach
             body.beginStep(stepSerial)
             body.preProcess()
         }
@@ -432,7 +432,7 @@ class WorldSystem(
         diagnostics?.beginEntry("bodyProcess")
 
         diagnostics?.beginEntry("process")
-        bodies.forEach { body -> if (!isHeldBody(body)) body.process(delta) }
+        bodies.forEach { body -> if (!isSkippedBody(body)) body.process(delta) }
         diagnostics?.endEntry()
 
         diagnostics?.beginEntry("addBody")
@@ -443,12 +443,12 @@ class WorldSystem(
 
         diagnostics?.beginEntry("addFixtures")
         passContainer = worldContainer
-        heldFixtures.clear()
+        skippedFixtures.clear()
         bodies.forEach { body ->
-            insertingHeldBody = isHeldBody(body)
+            insertingSkippedBody = isSkippedBody(body)
             body.forEachFixture(addActiveFixtureAndShape)
         }
-        insertingHeldBody = false
+        insertingSkippedBody = false
         diagnostics?.endEntry()
 
         val timing = diagnostics
@@ -477,13 +477,13 @@ class WorldSystem(
         diagnostics?.endEntry()
 
         diagnostics?.beginEntry("resolveCollisions")
-        bodies.forEach { body -> if (!isHeldBody(body)) resolveCollisions(body, worldContainer) }
+        bodies.forEach { body -> if (!isSkippedBody(body)) resolveCollisions(body, worldContainer) }
         resolveSeamCollisions(worldContainer)
         diagnostics?.endEntry()
 
         diagnostics?.beginEntry("postProcess")
         bodies.forEach { body ->
-            if (isHeldBody(body)) return@forEach
+            if (isSkippedBody(body)) return@forEach
             body.postProcess()
             body.endStep()
         }
@@ -497,7 +497,7 @@ class WorldSystem(
         val width = region.getWidth()
         for (i in 0 until wrapBodies.size) {
             val body = wrapBodies[i]
-            if (isHeldBody(body) || body.wrapCount >= wrapCaps[i]) continue
+            if (isSkippedBody(body) || body.wrapCount >= wrapCaps[i]) continue
             val centerX = body.getBounds(out1).getCenter(tempCenter).x
             if (centerX < region.getX()) body.wrapBy(width)
             else if (centerX > region.getMaxX()) body.wrapBy(-width)
@@ -559,7 +559,7 @@ class WorldSystem(
         val region = wrapRegion ?: return
         for (i in 0 until wrapBodies.size) {
             val body = wrapBodies[i]
-            if (body.type == BodyType.STATIC || isHeldBody(body)) continue
+            if (body.type == BodyType.STATIC || isSkippedBody(body)) continue
 
             val dx = seamShift(body.getBounds(out1), region, body, wrapCaps[i])
             if (dx == 0f) continue
@@ -581,7 +581,7 @@ class WorldSystem(
 
         diagnostics?.beginEntry("end contacts")
         priorContactSet.forEach {
-            if (heldFixtures.size > 0 && heldFixtures.contains(it.fixture1) && heldFixtures.contains(it.fixture2)) {
+            if (skippedFixtures.size > 0 && skippedFixtures.contains(it.fixture1) && skippedFixtures.contains(it.fixture2)) {
                 if (!currentContactSet.add(it)) contactPool.free(it)
             } else {
                 if (!currentContactSet.contains(it)) contactListener.endContact(it.fixture1, it.fixture2, delta)
