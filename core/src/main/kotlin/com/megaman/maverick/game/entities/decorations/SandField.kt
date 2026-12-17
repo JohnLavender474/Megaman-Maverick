@@ -9,7 +9,7 @@ import com.maverick.game.engine.common.enums.ProcessState
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
-import com.maverick.game.engine.common.random.SeededRandom
+import com.maverick.game.engine.common.random.LayoutRandom
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.shapes.IGameShape2D
 import com.maverick.game.engine.cullables.CullablesComponent
@@ -46,7 +46,6 @@ import com.megaman.maverick.game.world.body.getEntity
 import com.megaman.maverick.game.world.body.setReceiver
 import com.megaman.maverick.game.world.push.PushComponent
 import com.megaman.maverick.game.world.push.PushKind
-import java.util.Random
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -213,8 +212,7 @@ class SandField(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
     private val shapeBounds = GameRectangle()
     private val view = GameRectangle()
     private val piles = Array<RectangleMapObject>()
-    private val randomSource = Random()
-    private val random = SeededRandom(randomSource)
+    private val random = LayoutRandom()
     private val pileBuilder = GrainPileBuilder()
     private val grains = GrainField(
         random = random,
@@ -288,7 +286,7 @@ class SandField(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
             defaultValue = mapObjectId ?: 0,
             type = Int::class
         )
-        randomSource.setSeed(seed.toLong())
+        random.reseed(seed.toLong())
         GameLogger.debug(TAG, "onSpawn(): grains=${grains.grid.grainCount}")
 
         body.set(pileBounds)
@@ -363,7 +361,7 @@ class SandField(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
             ?: throw IllegalArgumentException(
                 "A pile of $TAG (id=$mapObjectId) has no `$SEED` and no object id. Give it a `$SEED` int property."
             )
-        randomSource.setSeed(seed.toLong())
+        random.reseed(seed.toLong())
         pileBuilder.build(
             grid = grid,
             random = random,

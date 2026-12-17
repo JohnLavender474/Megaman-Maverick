@@ -15,7 +15,7 @@ import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
-import com.maverick.game.engine.common.random.SeededRandom
+import com.maverick.game.engine.common.random.LayoutRandom
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.cullables.CullablesComponent
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
@@ -45,7 +45,6 @@ import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.Receivers
 import com.megaman.maverick.game.world.body.setReceiver
-import java.util.Random
 import kotlin.math.min
 
 /**
@@ -148,8 +147,7 @@ class RiftBackdrop(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private var blowsClumps = false
     private var blowsGrains = false
     private lateinit var stormLevel: RiftStormLevel
-    private val grainsRandomSource = Random()
-    private val grainsRandom = SeededRandom(grainsRandomSource)
+    private val grainsRandom = LayoutRandom()
     private val blockBounds = GameRectangle()
     private lateinit var sensorFixture: Fixture
     private lateinit var frames: Array<TextureRegion>
@@ -238,7 +236,7 @@ class RiftBackdrop(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                 "blows no grains. Set $GRAINS_KEY=false, or $STORM_LEVEL_KEY to 3 or more."
         )
         setSensor(grainTuning?.reach ?: 0f)
-        grainsRandomSource.setSeed((mapObjectId ?: 0).toLong())
+        grainsRandom.reseed((mapObjectId ?: 0).toLong())
         if (grainTuning != null && blowsGrains) grains.reset(
             wind = WIND,
             mouth = mouthVertices(spawnProps),
