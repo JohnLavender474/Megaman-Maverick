@@ -46,7 +46,7 @@ private fun distanceToMouth(x: Float, y: Float): Float {
 
 class RiftSandGrainsTest : DescribeSpec({
 
-    val reach = RiftSandGrains.MAX_SPEED_X * RiftSandGrains.LIFE
+    val reach = RiftSandGrains.MAX_SPEED_X * RiftSandGrains.BURST_SPEED_SCALE * RiftSandGrains.LIFE
 
     fun grainsIn(wind: Facing): RiftSandGrains {
         val grains = RiftSandGrains(SeededRandom(Random(11L)))
@@ -136,6 +136,72 @@ class RiftSandGrainsTest : DescribeSpec({
         }
         counts.max() shouldBeLessThanOrEqual RiftSandGrains.CAPACITY
         counts.subList(counts.size / 2, counts.size).min() shouldBeGreaterThan 0
+    }
+
+    it("blows in bursts of dense, faster grains and lulls of a few, in its own rhythm") {
+        val grains = grainsIn(Facing.LEFT)
+        val seconds = 60f
+        val frames = Math.round(seconds / STEP)
+        var denseFrames = 0
+        var sparseFrames = 0
+        var bursts = 0
+        var inDenseRun = false
+        var fastest = 0f
+        repeat(frames) {
+            grains.update(STEP)
+            val pieces = grains.grains
+            val count = pieces.count
+            if (count >= 12) denseFrames++
+            if (count <= 6) sparseFrames++
+            if (!inDenseRun && count >= 12) {
+                inDenseRun = true
+                bursts++
+            } else if (inDenseRun && count <= 6) inDenseRun = false
+            for (i in 0 until count) {
+                val speed = Math.abs(pieces.velocityX[i])
+                speed shouldBeGreaterThan RiftSandGrains.MIN_SPEED_X - 0.01f
+                speed shouldBeLessThan RiftSandGrains.MAX_SPEED_X * RiftSandGrains.BURST_SPEED_SCALE + 0.01f
+                if (speed > fastest) fastest = speed
+            }
+        }
+        withClue("bursts in $seconds s") {
+            val longestCycle = RiftSandGrains.MAX_BURST_TIME + RiftSandGrains.MAX_LULL_TIME
+            val shortestCycle = RiftSandGrains.MIN_BURST_TIME + RiftSandGrains.MIN_LULL_TIME
+            bursts shouldBeGreaterThanOrEqual (seconds / longestCycle * 0.7f).toInt()
+            bursts shouldBeLessThanOrEqual (seconds / shortestCycle).toInt() + 1
+        }
+        withClue("dense frames $denseFrames, sparse frames $sparseFrames of $frames") {
+            denseFrames shouldBeGreaterThan frames / 7
+            denseFrames shouldBeLessThan frames * 11 / 20
+            sparseFrames shouldBeGreaterThan frames * 7 / 20
+        }
+        fastest shouldBeGreaterThan RiftSandGrains.MAX_SPEED_X
+    }
+
+    it("draws each grain as a streak of 1 to 3 NES px, longer when faster, trailing upwind of the grain") {
+        listOf(Facing.LEFT, Facing.RIGHT).forEach { wind ->
+            val grains = grainsIn(wind)
+            val lengths = HashSet<Int>()
+            repeat(Math.round(10f / STEP)) {
+                grains.update(STEP)
+                val pieces = grains.grains
+                for (i in 0 until pieces.count) withClue("$wind grain $i") {
+                    val length = grains.streakNesPxOf(i)
+                    val flown = Math.abs(pieces.velocityX[i]) * RiftSandGrains.STREAK_TIME / SandGrainArt.SIZE
+                    length shouldBe Math.round(flown).coerceIn(
+                        minimumValue = 1,
+                        maximumValue = RiftSandGrains.MAX_STREAK_NES_PX
+                    )
+                    lengths.add(length)
+                    val left = grains.streakLeftOf(i)
+                    val right = left + length * SandGrainArt.SIZE
+                    val half = SandGrainArt.SIZE / 2f
+                    if (wind == Facing.LEFT) left shouldBe pieces.x[i] - half
+                    else right shouldBe pieces.x[i] + half
+                }
+            }
+            lengths shouldBe setOf(2, 3)
+        }
     }
 
     it("draws its grains only in the lightest shades") {

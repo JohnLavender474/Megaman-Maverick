@@ -5,28 +5,42 @@ import com.maverick.game.engine.common.random.GameRandom
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.weather.DebrisPieces
 import com.megaman.maverick.game.weather.fly
+import kotlin.math.abs
 import kotlin.math.ceil
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /**
- * The sand grains that the wind blows out of a [RiftBackdrop], in game px with y up. Grains start along the mouth of
- * the rift, a polyline drawn along its open crack, at most [MOUTH_SPREAD] off the line; they fly downwind a short way
- * and fade out at the end of [LIFE]. They land nowhere and build nothing. They use the [LIGHT_SHADES] lightest grain
- * shades.
+ * The sand grains that a violent storm outside blows through a [RiftBackdrop], in game px with y up. Grains start
+ * along the mouth of the rift, a polyline drawn along its open crack, at most [MOUTH_SPREAD] off the line; they fly
+ * downwind a short way as streaks and fade out at the end of [LIFE]. They land nowhere and build nothing. They use the
+ * [LIGHT_SHADES] lightest grain shades.
+ *
+ * The wind comes in a rhythm of its own, from the random that the owner passes in: bursts of dense, faster grains and
+ * lulls of a few slow ones. No storm push reaches the rift's room.
  */
 class RiftSandGrains(private val random: GameRandom) {
 
     companion object {
-        const val CAPACITY = 24
-        const val LIFE = 0.6f
-        const val MAX_START_AGE = 0.3f
-        const val MIN_SPAWN_INTERVAL = 0.03f
-        const val MAX_SPAWN_INTERVAL = 0.065f
-        const val MIN_SPEED_X = 2.5f * ConstVals.PPM
-        const val MAX_SPEED_X = 4.5f * ConstVals.PPM
-        const val MIN_SPEED_Y = -0.6f * ConstVals.PPM
-        const val MAX_SPEED_Y = 0.3f * ConstVals.PPM
-        const val SINK = 1f * ConstVals.PPM
+        const val CAPACITY = 40
+        const val LIFE = 0.3f
+        const val MAX_START_AGE = 0.08f
+        const val MIN_BURST_TIME = 0.5f
+        const val MAX_BURST_TIME = 0.9f
+        const val MIN_LULL_TIME = 0.8f
+        const val MAX_LULL_TIME = 1.8f
+        const val MIN_BURST_SPAWN_INTERVAL = 0.008f
+        const val MAX_BURST_SPAWN_INTERVAL = 0.016f
+        const val MIN_LULL_SPAWN_INTERVAL = 0.06f
+        const val MAX_LULL_SPAWN_INTERVAL = 0.12f
+        const val MIN_SPEED_X = 13f * ConstVals.PPM
+        const val MAX_SPEED_X = 17.5f * ConstVals.PPM
+        const val BURST_SPEED_SCALE = 1.15f
+        const val MIN_SPEED_Y = -1.1875f * ConstVals.PPM
+        const val MAX_SPEED_Y = 0.5f * ConstVals.PPM
+        const val SINK = 2f * ConstVals.PPM
+        const val STREAK_TIME = 1f / 90f
+        const val MAX_STREAK_NES_PX = 3
         const val FADE_STEPS = 4
         const val LIGHT_SHADES = 3
         const val FIRST_SHADE = SandGrainArt.COLORS - LIGHT_SHADES
@@ -37,6 +51,8 @@ class RiftSandGrains(private val random: GameRandom) {
 
     private var wind = Facing.LEFT
     private var timeToNextSpawn = 0f
+    private var inBurst = false
+    private var phaseTimeLeft = 0f
     private var mouth = FloatArray(0)
     private var mouthLengths = FloatArray(0)
     private var mouthVertices = 0
@@ -54,20 +70,26 @@ class RiftSandGrains(private val random: GameRandom) {
         mouthVertices = vertices
         mouthLengths[0] = 0f
         for (v in 1 until vertices) mouthLengths[v] = mouthLengths[v - 1] + segmentLength(v - 1)
-        require(mouthLengths[vertices - 1] > 0f) { "A rift mouth needs a length, but all its vertices are at one point." }
+        require(mouthLengths[vertices - 1] > 0f) {
+            "A rift mouth needs a length, but all its vertices are at one point."
+        }
         this.wind = wind
         grains.clear()
         timeToNextSpawn = 0f
+        inBurst = random.nextBoolean()
+        phaseTimeLeft = phaseTime()
     }
 
     fun update(delta: Float) {
+        phaseTimeLeft -= delta
+        while (phaseTimeLeft <= 0f) {
+            inBurst = !inBurst
+            phaseTimeLeft += phaseTime()
+        }
         timeToNextSpawn -= delta
         while (timeToNextSpawn <= 0f) {
             spawnGrain()
-            timeToNextSpawn += random.nextFloat(
-                min = MIN_SPAWN_INTERVAL,
-                max = MAX_SPAWN_INTERVAL
-            )
+            timeToNextSpawn += spawnInterval()
         }
         grains.advanceTime(delta)
         var i = 0
@@ -85,6 +107,34 @@ class RiftSandGrains(private val random: GameRandom) {
         val left = 1f - grains.time[i] / LIFE
         return ceil(left * FADE_STEPS) / FADE_STEPS
     }
+
+    fun streakNesPxOf(i: Int) =
+        (abs(grains.velocityX[i]) * STREAK_TIME / SandGrainArt.SIZE).roundToInt().coerceIn(
+            minimumValue = 1,
+            maximumValue = MAX_STREAK_NES_PX
+        )
+
+    fun streakLeftOf(i: Int): Float {
+        val half = SandGrainArt.SIZE / 2f
+        return if (wind == Facing.LEFT) grains.x[i] - half
+        else grains.x[i] + half - streakNesPxOf(i) * SandGrainArt.SIZE
+    }
+
+    private fun phaseTime() = if (inBurst) random.nextFloat(
+        min = MIN_BURST_TIME,
+        max = MAX_BURST_TIME
+    ) else random.nextFloat(
+        min = MIN_LULL_TIME,
+        max = MAX_LULL_TIME
+    )
+
+    private fun spawnInterval() = if (inBurst) random.nextFloat(
+        min = MIN_BURST_SPAWN_INTERVAL,
+        max = MAX_BURST_SPAWN_INTERVAL
+    ) else random.nextFloat(
+        min = MIN_LULL_SPAWN_INTERVAL,
+        max = MAX_LULL_SPAWN_INTERVAL
+    )
 
     private fun segmentLength(start: Int): Float {
         val dx = mouth[start * 2 + 2] - mouth[start * 2]
@@ -112,7 +162,7 @@ class RiftSandGrains(private val random: GameRandom) {
         grains.add(
             x = mouth[start * 2] + dx * along - dy / length * offset,
             y = mouth[start * 2 + 1] + dy * along + dx / length * offset,
-            velocityX = wind.value * random.nextFloat(
+            velocityX = wind.value * (if (inBurst) BURST_SPEED_SCALE else 1f) * random.nextFloat(
                 min = MIN_SPEED_X,
                 max = MAX_SPEED_X
             ),

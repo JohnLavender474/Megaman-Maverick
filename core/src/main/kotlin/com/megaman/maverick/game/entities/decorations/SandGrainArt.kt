@@ -42,6 +42,16 @@ object SandGrainArt {
         rotation = 0f
     )
 
+    fun drawRowRun(batch: Batch, color: Int, left: Float, bottom: Float, columns: Int) = drawDebrisRect(
+        batch = batch,
+        region = frames[color],
+        left = left,
+        bottom = bottom,
+        width = columns * SIZE,
+        height = SIZE,
+        scaleX = 1f
+    )
+
     fun drawColumnRun(batch: Batch, color: Int, left: Float, bottom: Float, rows: Int) = drawDebrisRect(
         batch = batch,
         region = frames[color],

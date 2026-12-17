@@ -14,6 +14,7 @@ import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
+import com.maverick.game.engine.common.random.SeededRandom
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.cullables.CullablesComponent
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
@@ -35,6 +36,7 @@ import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 import com.megaman.maverick.game.weather.BlownDust
 import com.megaman.maverick.game.weather.BlownDustDef
 import com.megaman.maverick.game.weather.BlownDustKind
+import java.util.Random
 import kotlin.math.min
 
 /**
@@ -44,7 +46,8 @@ import kotlin.math.min
  * around the rect must be opaque: the dust is not clipped to the rect. With `grains=true`, the wind also blows sand
  * grains out of the opening ([RiftSandGrains]), drawn in front of the tiles, which fade out a short way downwind; then
  * `mouth` refers to a polyline (in a layer with no builder, such as `storm_points`) drawn along the open crack of the
- * art, inside the rect, where the grains start.
+ * art, inside the rect, where the grains start. The grains come in bursts and lulls, seeded by the rift's object id,
+ * so each rift keeps its own rhythm.
  *
  * Spawn it with `spawn_type=spawn_room` and list in `spawn_room` (comma list) each room where it shows: the spawner
  * spawns it when the player enters one of those rooms, and it culls itself at the end of a transition, or at a room set
@@ -154,11 +157,12 @@ class RiftBackdrop(services: MegaServices) : MegaGameEntity(services), ICullable
             val alpha = color.a
             for (i in 0 until pieces.count) {
                 drawer.setColor(red, green, blue, alpha * grains.alphaOf(i))
-                SandGrainArt.drawGrain(
+                SandGrainArt.drawRowRun(
                     batch = drawer,
                     color = pieces.variant[i].toInt(),
-                    centerX = pieces.x[i],
-                    centerY = pieces.y[i]
+                    left = grains.streakLeftOf(i),
+                    bottom = pieces.y[i] - SandGrainArt.SIZE / 2f,
+                    columns = grains.streakNesPxOf(i)
                 )
             }
             drawer.packedColor = packedColor
@@ -170,6 +174,8 @@ class RiftBackdrop(services: MegaServices) : MegaGameEntity(services), ICullable
     private val rooms = ObjectSet<String>()
     private var hazeTime = 0f
     private var blowsGrains = false
+    private val grainsRandomSource = Random()
+    private val grainsRandom = SeededRandom(grainsRandomSource)
     private lateinit var frames: Array<TextureRegion>
     private lateinit var backdropSprite: GameSprite
     private lateinit var clusters: BlownDust
@@ -206,7 +212,7 @@ class RiftBackdrop(services: MegaServices) : MegaGameEntity(services), ICullable
             capacity = CLUMP_CAPACITY,
             frames = gdxArrayOf(SandstormCalmDust.clumpSmallFrames)
         )
-        grains = RiftSandGrains(services.random)
+        grains = RiftSandGrains(grainsRandom)
         backdropSprite = GameSprite(BACKDROP_PRIORITY.copy())
         addComponent(
             SpritesComponent(
@@ -253,6 +259,7 @@ class RiftBackdrop(services: MegaServices) : MegaGameEntity(services), ICullable
             wind = WIND
         )
         blowsGrains = spawnProps.getOrDefault(GRAINS_KEY, false, Boolean::class)
+        grainsRandomSource.setSeed((mapObjectId ?: 0).toLong())
         if (blowsGrains) grains.reset(
             wind = WIND,
             mouth = mouthVertices(spawnProps)
@@ -309,8 +316,8 @@ class RiftBackdrop(services: MegaServices) : MegaGameEntity(services), ICullable
                 y < bounds.getY() - MOUTH_TOLERANCE || y > bounds.getMaxY() + MOUTH_TOLERANCE
             ) throw IllegalArgumentException(
                 "$TAG (id=$mapObjectId) has a $MOUTH_KEY polyline (id=${mouth.properties.get(ConstKeys.ID)}) with " +
-                    "the vertex x=$x, y=$y outside the rift's rect $bounds. Draw the polyline along the crack, inside " +
-                    "the rect."
+                    "the vertex x=$x, y=$y outside the rift's rect $bounds. Draw the polyline along the crack, " +
+                    "inside the rect."
             )
         }
         return vertices
