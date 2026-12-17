@@ -35,11 +35,21 @@ private val UNREACHABLE_PLATFORM = List(7) { "................" } + listOf(
 private val WALK_HEIGHTS = floatArrayOf(SQUAT, SQUAT, RAISED, RAISED, RAISED)
 private val HIT_TYPES = arrayOf(FixtureType.DAMAGER, FixtureType.DAMAGEABLE)
 
-/** The fixture's rectangle in [scene]'s local frame, in tiles from the roller's center. */
-private fun area(scene: TurnedScene, roller: SuctionRoller, type: IFixtureType): GameRectangle {
-    var shape: GameRectangle? = null
-    roller.body.forEachFixture { if (it.getType() == type) shape = it.getShape() as GameRectangle }
-    val bounds = shape!!
+/** The active fixtures of [type], in the order the roller added them: the eye first, then the cups. */
+private fun activeShapes(roller: SuctionRoller, type: IFixtureType): List<GameRectangle> {
+    val shapes = ArrayList<GameRectangle>()
+    roller.body.forEachFixture {
+        if (it.getType() == type && it.isActive()) shapes.add(it.getShape() as GameRectangle)
+    }
+    return shapes
+}
+
+/** The [index]th active fixture's rectangle in [scene]'s local frame, in tiles from the roller's center. */
+private fun area(scene: TurnedScene, roller: SuctionRoller, type: IFixtureType, index: Int = 0): GameRectangle {
+    val bounds = activeShapes(
+        roller = roller,
+        type = type
+    )[index]
     val center = scene.local(roller)
     val a = scene.toLocal(Vector2(bounds.getX(), bounds.getY()).scl(1f / MET_PPM)).sub(center)
     val b = scene.toLocal(Vector2(bounds.getMaxX(), bounds.getMaxY()).scl(1f / MET_PPM)).sub(center)
@@ -90,6 +100,49 @@ private fun wallArea(facing: Facing, height: Float) = GameRectangle(
     height = HIT_WIDTH
 )
 
+/** The flat cups of a squat frame, as drawn against the surface below the roller. */
+private val FLOOR_CUPS = GameRectangle(
+    x = -0.9375f,
+    y = -0.5f,
+    width = 1.875f,
+    height = 0.3125f
+)
+
+private fun wallCups(facing: Facing) = GameRectangle(
+    x = if (facing == Facing.RIGHT) 0.1875f else -0.5f,
+    y = -0.9375f,
+    width = 0.3125f,
+    height = 1.875f
+)
+
+private fun checkCups(scene: TurnedScene, roller: SuctionRoller, expected: List<GameRectangle>) {
+    for (type in HIT_TYPES) withClue("$type") {
+        activeShapes(
+            roller = roller,
+            type = type
+        ).size shouldBe 1 + expected.size
+        for ((i, cup) in expected.withIndex()) area(
+            scene = scene,
+            roller = roller,
+            type = type,
+            index = 1 + i
+        ) shouldCover cup
+    }
+}
+
+/** Shows [frame] of the walk and checks its cups against [expected]. */
+private fun MetRig.checkWalkCups(scene: TurnedScene, roller: SuctionRoller, frame: Int, expected: List<GameRectangle>) {
+    roller.animator().animations["walk"].setIndex(frame)
+    tick()
+    withClue("walk frame $frame") {
+        checkCups(
+            scene = scene,
+            roller = roller,
+            expected = expected
+        )
+    }
+}
+
 private fun MetRig.checkWalkFrames(scene: TurnedScene, roller: SuctionRoller, expected: (Float) -> GameRectangle) {
     roller.animate(0f)
     for (frame in WALK_HEIGHTS.indices) {
@@ -131,7 +184,7 @@ class SuctionRollerHitAreaTest : DescribeSpec({
         )
     }
 
-    describe("the damager and damageable areas reach as high as the drawn eye") {
+    describe("the damager and damageable areas cover the drawn eye and cups") {
         for (direction in Direction.entries) {
             it("on a floor with gravity $direction") {
                 val scene = scene(direction)
@@ -149,6 +202,33 @@ class SuctionRollerHitAreaTest : DescribeSpec({
                     scene = scene,
                     roller = roller,
                     expected = ::floorArea
+                )
+
+                roller.facing shouldBe Facing.RIGHT
+                rig.checkWalkCups(
+                    scene = scene,
+                    roller = roller,
+                    frame = 0,
+                    expected = listOf(FLOOR_CUPS)
+                )
+                rig.checkWalkCups(
+                    scene = scene,
+                    roller = roller,
+                    frame = 2,
+                    expected = listOf(
+                        GameRectangle(
+                            x = -0.25f,
+                            y = -0.5f,
+                            width = 1f,
+                            height = 0.3125f
+                        ),
+                        GameRectangle(
+                            x = -0.8125f,
+                            y = 0.3125f,
+                            width = 0.375f,
+                            height = 1.0625f
+                        )
+                    )
                 )
             }
 
@@ -180,6 +260,13 @@ class SuctionRollerHitAreaTest : DescribeSpec({
                         height = it
                     )
                 }
+
+                rig.checkWalkCups(
+                    scene = scene,
+                    roller = roller,
+                    frame = 0,
+                    expected = listOf(wallCups(facing))
+                )
             }
         }
 
