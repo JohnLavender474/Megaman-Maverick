@@ -1,4 +1,4 @@
-"""Gator round 6 (dive, swim, bite and leap come from mud.py; all else is round 5, unchanged): builds every frame of the spec's art list (specs/gator.md, section 8) from the parts.
+"""Gator round 6 (submerge, dive, swim, bite and leap come from mud.py; all else is round 5, unchanged): builds every frame of the spec's art list (specs/gator.md, section 8) from the parts.
 48x32 frames. Ground line = row 31 (near feet, the contact shadow, the belly when lying); far feet stand on row 29
 (3/4 view: behind the body). One registration (body origin fixed, the gator faces left). Nothing is rotated: tilted
 bodies and the hinged jaws are column-sheared by whole pixels (pixels stay square), the saw wheel is rasterized per
@@ -313,15 +313,6 @@ def lurk_sleep(k):
 def shift(im, dx, dy):
     out = frame(); out.paste(im, (dx, dy)); return out
 
-def submerge(k):
-    """The lurk pose sinks (the frame bottom = the body bottom, so the sprite is cut at row 31); bubbles rise.
-    The lens turns red: this is the telegraph of the leap."""
-    n0 = len(EYES); f = shift(lurk(k, EYE_ANGRY), 0, (3, 7)[k])
-    EYES[n0:] = [(a, b + (3, 7)[k], c, min(32, d + (3, 7)[k]), t) for a, b, c, d, t in EYES[n0:]]
-    if k == 0: fx(f, BUB_S, 6, 9); fx(f, BUB_S, 31, 8)
-    else: fx(f, BUB_L, 5, 11); fx(f, BUB_S, 13, 7); fx(f, BUB_L, 30, 8); fx(f, BUB_S, 37, 14)
-    return f
-
 def over(f, g):
     f.alpha_composite(g); return f
 
@@ -370,8 +361,7 @@ def all_frames():
     add('dizzy', [lambda k=k: dizzy(k) for k in range(2)])
     add('lurk', [lambda k=k: lurk(k) for k in range(2)])
     add('lurk_sleep', [lambda k=k: lurk_sleep(k) for k in range(2)])
-    add('submerge', [lambda k=k: submerge(k) for k in range(2)])
-    import mud                                            # round 6: the mud states and the redrawn leap
+    import mud                                            # round 6: the mud states
     for key, fns in mud.mud_frames().items(): add(key, fns)
     add('climb_out', [climb_out])
     add('frozen', [lambda: ice(crawl(1))])

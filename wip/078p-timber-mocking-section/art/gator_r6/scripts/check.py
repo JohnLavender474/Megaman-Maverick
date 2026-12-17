@@ -2,9 +2,13 @@
 Hard checks (must pass):
 - the strip set and the frame counts of the spec's art list; main strips 48 x 32n, overhead strips 16 x 16n
 - every color is from the NES master palette; alpha is 0 or 255; frozen uses only the repo's ice colors
-- shared ground line: the lowest opaque row of every main frame is row 31 (not dive, swim, bite: the body floats)
-- round 6: every strip except leap has the same pixels as round 5; each dive/swim/bite/leap silhouette is one piece and differs
+- shared ground line: the lowest opaque row of every main frame is row 31 (not submerge, dive, swim, bite: the body floats)
+- round 6: every strip except submerge and leap has the same pixels as round 5; each submerge/dive/swim/bite/leap silhouette is one piece (without the bubbles) and differs
   from the next one by 40+ px; the mouth shows as a see-through gap in swim (2+ px), bite 1-2 and leap 1 (6+ px)
+- submerge: no flat cut: at most 16 px on row 31; frame 2 is not frame 1 moved down (the snout, columns 0-7, stays within 2 px); the stack is down
+  in frame 2; the bubbles stay over the silhouette line for as long as their frame shows
+- glow: each <key>_glow strip has the frames and the size of its gator strip; each frame holds exactly the 13 lens pixels (red, white), all
+  inside the eye box and equal to the gator pixels under them; the other strips have no overlay
 - one registration: the near face of the wheel (curl 4, spin 1-4) is centered on the frame's center column x 24 (its
   3 px rim shows up and to the right, so the bounding box center is x 23..27); in all six crawl frames the head, torso
   and tail stay on one body origin (build.py: HX, BX, TX): the bounding box may move at most 1 px left/right;
@@ -29,18 +33,20 @@ warnings.simplefilter('ignore')
 from lib import *
 SPEC = {'sleep': 2, 'startle': 3, 'crawl': 6, 'open_jaws': 2, 'snap': 2, 'recover': 2, 'curl': 4, 'spin': 4, 'dizzy': 2, 'lurk': 2,
         'lurk_sleep': 2, 'submerge': 2, 'dive': 4, 'swim': 6, 'bite': 4, 'leap': 3, 'climb_out': 1, 'frozen': 1}
+GLOW = ('submerge', 'dive', 'swim', 'bite', 'leap')      # the strips with a <key>_glow overlay
 OVER = {'overhead_zzz': 3, 'overhead_alert': 1, 'overhead_stars': 2}
 MAXCELL = 8
 ANGRY = ('open_jaws', 'snap', 'curl', 'spin', 'submerge', 'dive', 'swim', 'bite', 'leap')
 MOUTH_RED = {'sleep[2]', 'startle[1]', 'recover[2]', 'dizzy[1]', 'dizzy[2]'}
 NO_SHADOW = {'startle[1]', 'startle[2]', 'lurk[1]', 'lurk[2]', 'lurk_sleep[1]', 'lurk_sleep[2]', 'submerge[1]', 'submerge[2]', 'climb_out[1]'} | {f'{k}[{i}]' for k in ('dive', 'swim', 'bite', 'leap') for i in range(1, 7)}
-FLOAT = ('dive', 'swim', 'bite')      # under the mud: registered by the body, not by a ground line
+FLOAT = ('submerge', 'dive', 'swim', 'bite')      # under the mud: registered by the body, not by a ground line
 RED = (0xF8, 0x38, 0x00)
 ICE_OK = {(0, 0, 0), (0, 0x78, 0xF8), (0x3C, 0xBC, 0xFC), (0xFC, 0xFC, 0xFC)}
 BLOB = []
 bad = []; used = set(); cellstat = {}; over3 = []; cellsets = set()
+WANT = set(SPEC) | set(OVER) | {k + '_glow' for k in GLOW}
 found = {os.path.basename(p)[:-4] for p in glob.glob(os.path.join(OUT, 'strips/1x/*.png'))}
-if found != set(SPEC) | set(OVER): bad.append('strip set differs from the spec: ' + str(sorted(found ^ (set(SPEC) | set(OVER)))))
+if found != WANT: bad.append('strip set differs from the spec: ' + str(sorted(found ^ WANT)))
 FR = {}
 for key, n in list(SPEC.items()) + list(OVER.items()):
     p = os.path.join(OUT, 'strips/1x', key + '.png')
@@ -82,7 +88,7 @@ for key, n in list(SPEC.items()) + list(OVER.items()):
 R5 = os.path.abspath(os.path.join(OUT, '..', 'gator_r5', 'strips'))
 for p in glob.glob(R5 + '/*/*.png'):
     n = os.path.basename(p)
-    if n != 'leap.png' and Image.open(p).convert('RGBA').tobytes() != Image.open(os.path.join(OUT, 'strips', p.split('/')[-2], n)).convert('RGBA').tobytes(): bad.append(n + ' has other pixels than round 5')
+    if n not in ('submerge.png', 'leap.png') and Image.open(p).convert('RGBA').tobytes() != Image.open(os.path.join(OUT, 'strips', p.split('/')[-2], n)).convert('RGBA').tobytes(): bad.append(n + ' has other pixels than round 5')
 def mask(f): return {(x, y) for y in range(32) for x in range(48) if f.getpixel((x, y))[3]}
 def pieces(m):
     m = set(m); n = 0
@@ -99,6 +105,29 @@ def mouth(f):  # widest see-through gap between the jaws in the 6 front columns,
         col = [f.getpixel((x, y))[3] > 0 for y in range(32)]; ys = [y for y in range(32) if col[y]]
         if ys: best = max(best, sum(not col[y] for y in range(ys[0], ys[-1])))
     return best
+def largest(m):  # the body without loose bubbles
+    m = set(m); best = set()
+    while m:
+        st = [m.pop()]; part = set(st)
+        while st:
+            x, y = st.pop()
+            for q in ((x + a, y + b) for a in (-1, 0, 1) for b in (-1, 0, 1)):
+                if q in m: m.remove(q); st.append(q); part.add(q)
+        best = max(best, part, key=len)
+    return best
+sub = [mask(f) for f in FR['submerge']]; low = [(17, 3), (12, 3)]      # (mud top at the end of the frame, silhouette line under it)
+bodies = [largest(m) for m in sub]
+for i, (m, b_) in enumerate(zip(sub, bodies)):
+    loose = m - b_
+    if not loose: bad.append(f'submerge[{i + 1}]: the bubbles touch the body')
+    if any(FR['submerge'][i].getpixel(q)[:3] != (0xFC, 0xFC, 0xFC) for q in loose): bad.append(f'submerge[{i + 1}]: a loose piece is not a bubble')
+    if loose and max(y for _, y in loose) >= sum(low[i]): bad.append(f'submerge[{i + 1}]: a bubble goes under the silhouette line')
+    if sum(y == 31 for _, y in m) > 16: bad.append(f'submerge[{i + 1}]: cut flat on row 31')
+snout = [min(y for x, y in b_ if x < 8) for b_ in bodies]
+if snout[1] - snout[0] > 2: bad.append('submerge sinks inside the frame')
+if min(y for _, y in bodies[1]) < 12: bad.append('submerge[2]: reaches above the mud top at the end')
+BLOB += [(f'submerge[{i + 1}]', len(b_), len(b_ ^ bodies[1 - i])) for i, b_ in enumerate(bodies)]
+if len(bodies[0] ^ bodies[1]) < 40: bad.append('submerge: the silhouettes differ too little')
 for key, lo in (('dive', 0), ('swim', 2), ('bite', 0), ('leap', 0)):
     ms = [mask(f) for f in FR[key]]
     for i, m in enumerate(ms):
@@ -151,6 +180,18 @@ for key in SPEC:
         if name not in NO_SHADOW:
             best = sum(1 for x in range(48) if px[x, 31][3] and px[x, 31][:3] == (0, 0, 0))
             if best < 16: bad.append(f'{name}: contact shadow on row 31 has only {best} black px')
+for key in GLOW:
+    p = os.path.join(OUT, 'strips/1x', key + '_glow.png')
+    if not os.path.exists(p): continue
+    im = Image.open(p).convert('RGBA')
+    if im.size != (48, 32 * SPEC[key]): bad.append(f'{key}_glow: size {im.size}'); continue
+    if up(im, 2).tobytes() != Image.open(p.replace('/1x/', '/2x/')).convert('RGBA').tobytes(): bad.append(key + '_glow: 2x is not the double of 1x')
+    for i, g in enumerate(split(im, 32)):
+        pts = mask(g); x0, y0, x1, y1, _ = EJ['eyes'][key][i][0]
+        if len(pts) != 13: bad.append(f'{key}_glow[{i + 1}]: {len(pts)} px, not the 13 of the lens')
+        if any(not (x0 <= x < x1 and y0 <= y < y1) for x, y in pts): bad.append(f'{key}_glow[{i + 1}]: px outside the eye')
+        if any(g.getpixel(q) != FR[key][i].getpixel(q) for q in pts): bad.append(f'{key}_glow[{i + 1}]: differs from the gator frame')
+        if {g.getpixel(q)[:3] for q in pts} != {RED, (0xFC, 0xFC, 0xFC)}: bad.append(f'{key}_glow[{i + 1}]: not red and white')
 if 'frozen' in FR and any(p[3] and p[:3] == RED for p in FR['frozen'][0].getdata()): bad.append('frozen: red px')
 for key in OVER:
     for i, f in enumerate(FR.get(key, [])):

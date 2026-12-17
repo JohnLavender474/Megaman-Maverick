@@ -1,6 +1,6 @@
-"""Round 6: the mud states dive, swim, bite and the new leap. Body and tail are rasterized along a spine curve (pixels
+"""Round 6: the mud states submerge, dive, swim, bite and the new leap. Body and tail are rasterized along a spine curve (pixels
 stay square, light stays top-left), the head and the limbs are ASCII parts. The frame bottom (row 31) is the body
-bottom, the body is rows 16..31, as in every other frame; the CODE moves the body down in the dive."""
+bottom, the body is rows 16..31, as in every other frame; the CODE moves the body down in submerge and dive."""
 import math
 from lib import *
 from parts import *
@@ -135,6 +135,24 @@ def dive(k):
         swim_head(f, 0, 15, tilt=-.1, gap=.12); at(f, SH_TRAIL, 29, 19); at(f, SF_TRAIL, 19, 22)
     return f
 
+def submerge(k):
+    """Lurk -> leap, 0.5 s: the body winds up like a spring. 1: the lens turns red, the stack is half way in, the limbs open. 2: the stack is
+    in, the nose tips up, the back arches, the hind limbs are under the hips and the tail hooks down to kick. The frame does not sink: the
+    code lowers the body by 0.625 tiles. The bubbles lie over the mud top for as long as their frame shows (they would turn black under it)."""
+    f = frame()
+    if k == 0:
+        at(f, SF_TUCK, 20, 23, far=True); at(f, SH_DOWN, 28, 20, far=True)
+        body(f, [(17, 22.5, 3.8), (23, 22, 5), (30, 22, 4.5), (35, 23, 3.2), (41, 25, 2), (46.8, 27.5, .7)], SEAMS, FINS[:1] + FINS[3:], steel=26)
+        stack(f, 26, 18, 5)
+        swim_head(f, 0, 16, gap=0.06); at(f, SH_DOWN, 30, 20); at(f, SF_TUCK, 21, 24)
+        stamp(f, BUB_S, 1, 14); stamp(f, BUB_S, 32, 8)
+    else:
+        at(f, SF_DOWN, 18, 21, far=True); at(f, SH_FWD, 28, 19, far=True)
+        body(f, [(17, 21, 3.8), (22, 20.7, 4.8), (28.5, 21, 4.5), (34, 23, 3.2), (39, 26.3, 2), (45.5, 29.3, .7)], SEAMS, FINS, steel=26)
+        swim_head(f, 0, 15, tilt=.12, gap=.08); at(f, SH_FWD, 31, 20); at(f, SF_DOWN, 20, 22)
+        stamp(f, BUB_L, 2, 10); stamp(f, BUB_S, 9, 7); stamp(f, BUB_L, 26, 6); stamp(f, BUB_S, 33, 9)
+    return f
+
 def bite(k):
     """0.2 s lunge (jaws wide, limbs swept back, tail whipping) + 0.4 s recover (slam shut, then coast open into swim)."""
     f = frame()
@@ -177,8 +195,17 @@ def leap(k):
     return b.shift(f, 0, s)
 
 def mud_frames():
-    return {'dive': [lambda k=k: dive(k) for k in range(4)], 'swim': [lambda k=k: swim(k) for k in range(6)],
+    return {'submerge': [lambda k=k: submerge(k) for k in range(2)], 'dive': [lambda k=k: dive(k) for k in range(4)], 'swim': [lambda k=k: swim(k) for k in range(6)],
             'bite': [lambda k=k: bite(k) for k in range(4)], 'leap': [lambda k=k: leap(k) for k in range(3)]}
+
+GLOW = ('submerge', 'dive', 'swim', 'bite', 'leap')       # the strips with a <key>_glow overlay
+LENS = [(i, j) for j, r in enumerate(grid(EYE_ANGRY)) for i, c in enumerate(r) if c in 'RW']
+def glow(f, eyes):
+    """The overlay of one gator frame: only the red and white lens pixels, at the same place in a frame of the same size."""
+    o = frame()
+    for x0, y0, _, _, kind in eyes:
+        for i, j in LENS: o.putpixel((x0 + i, y0 + j), f.getpixel((x0 + i, y0 + j)))
+    return o
 
 SKY = (0x00, 0x40, 0x58, 255)
 _tiles = {}
@@ -188,8 +215,8 @@ def tile(n, k=None):
 
 def scene(big, top, wave=0, glow=()):
     """What Mud.kt draws: sprites; the opaque fill over them; each sprite again in flat black from 6 game px (3 art px) under the
-    mud top; the wave outline. big = the sprites on a canvas, top = the mud top row. glow = pixels that a sprite above the
-    silhouette priority would show (the open eye idea)."""
+    mud top; the wave outline. big = the sprites on a canvas, top = the mud top row. glow = [(overlay, x, y)]: the eye overlays, drawn over
+    the silhouettes and cut at the same line as them."""
     W, H = big.size; k = wave % 4; o = Image.new('RGBA', (W, H), SKY)
     def put(t, x, y):
         if -16 < y < H: o.alpha_composite(t.crop((0, max(0, -y), 16, 16)), (x, max(0, y)))
@@ -202,8 +229,9 @@ def scene(big, top, wave=0, glow=()):
     for y in range(max(0, top + 3), H):
         for x in range(W):
             if a[x, y][3]: q[x, y] = COL['K']
-    for x, y in glow:
-        if 0 <= x < W and top + 3 <= y < H: q[x, y] = a[x, y]
+    if glow:
+        g = placed(glow, W, H); cut = max(0, top + 3)
+        if cut < H: o.alpha_composite(g.crop((0, cut, W, H)), (0, cut))
     for x in range(0, W, 16): put(tile('surface_waves_outline', k), x, top)
     return o
 
