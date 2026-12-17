@@ -272,7 +272,7 @@ class MetMovementTest : DescribeSpec({
     }
 
     describe("a lost helmet") {
-        it("gives CRY when the way to the helmet is blocked; the helmet is released, then DESPERATE_RUN") {
+        it("gives CRY when the way to the helmet is blocked; the helmet is released, then the wind-up and the run") {
             rig.block(-30f, 0f, 32f, 1f)
             val met = rig.met(1.4f, 1f)
             rig.stun(met)
@@ -281,7 +281,42 @@ class MetMovementTest : DescribeSpec({
             helmet.owner.shouldBeNull()
             val cry = rig.ticksWhile(met, "Cry", 2f)
             cry shouldBe (1f plusOrMinus 2f * MET_DELTA)
+            met.key() shouldBe "NoHelmetWindUp"
+            val windUp = rig.ticksWhile(met, "NoHelmetWindUp", 1f)
+            windUp shouldBe (0.3f plusOrMinus 2f * MET_DELTA)
             met.key() shouldBe "NoHelmetRun"
+        }
+
+        it("winds up for 0.3 s after the cry, still and facing the player as it starts, then runs") {
+            rig.block(-30f, 0f, 60f, 1f)
+            val met = rig.met(0f, 1f)
+            rig.stun(met)
+            rig.helmetOf(met).shouldNotBeNull().destroy()
+            rig.ticksUntil(2f) { met.key() == "Cry" } shouldBe true
+            met.facing shouldBe Facing.LEFT
+            rig.placePlayer(
+                x = 20f,
+                y = 1f
+            )
+            rig.ticksUntil(2f) { met.key() != "Cry" } shouldBe true
+            met.key() shouldBe "NoHelmetWindUp"
+            met.facing shouldBe Facing.RIGHT
+
+            rig.placePlayer(
+                x = -20f,
+                y = 1f
+            )
+            val start = rig.time
+            rig.ticksUntil(1f) {
+                if (met.key() == "NoHelmetWindUp") withClue("${rig.time - start} s into the wind-up") {
+                    met.body.physics.velocity.x shouldBe (0f plusOrMinus 0.01f)
+                    met.facing shouldBe Facing.RIGHT
+                }
+                met.key() != "NoHelmetWindUp"
+            } shouldBe true
+            (rig.time - start) shouldBe (0.3f plusOrMinus 2f * MET_DELTA)
+            met.key() shouldBe "NoHelmetRun"
+            met.facing shouldBe Facing.LEFT
         }
 
         it("gives CRY when the helmet is culled") {

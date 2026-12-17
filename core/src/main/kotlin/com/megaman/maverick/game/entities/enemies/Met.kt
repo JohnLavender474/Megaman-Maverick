@@ -94,7 +94,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
     enum class MetState {
         SHIELDING, POP_UP, RUNNING, JUMP_CROUCH, JUMPING, STUNNED, HELMET_LAND, FETCH_HELMET, PICKUP_HELMET, CRY,
-        DESPERATE_RUN, DESPERATE_PAUSE, SHELTERING, BLOWN_AWAY
+        DESPERATE_WIND_UP, DESPERATE_RUN, DESPERATE_PAUSE, SHELTERING, BLOWN_AWAY
     }
 
     companion object {
@@ -124,6 +124,8 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         private const val PICKUP_FRAME_DURATION = 0.1f
         private const val PICKUP_FRAMES = 3
         private const val CRY_DURATION = 1f
+        private const val WIND_UP_FRAMES = 3
+        private const val WIND_UP_FRAME_DURATION = 0.1f
 
         private const val DESPERATE_RUN_DURATION = 2f
         private const val DESPERATE_PAUSE_DURATION = 0.3f
@@ -207,7 +209,8 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 MetState.PICKUP_HELMET, MetState.JUMPING, MetState.CRY
             ),
             MetState.PICKUP_HELMET pairTo gdxArrayOf(MetState.SHIELDING, MetState.STUNNED, MetState.DESPERATE_RUN),
-            MetState.CRY pairTo gdxArrayOf(MetState.DESPERATE_RUN),
+            MetState.CRY pairTo gdxArrayOf(MetState.DESPERATE_WIND_UP),
+            MetState.DESPERATE_WIND_UP pairTo gdxArrayOf(MetState.DESPERATE_RUN),
             MetState.DESPERATE_RUN pairTo gdxArrayOf(MetState.DESPERATE_PAUSE, MetState.JUMPING),
             MetState.DESPERATE_PAUSE pairTo gdxArrayOf(MetState.DESPERATE_RUN, MetState.JUMPING),
             MetState.SHELTERING pairTo gdxArrayOf(
@@ -229,7 +232,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         LAY_DOWN("LayDown"), POP_UP("PopUp"), RUN("Run"), JUMP_CROUCH("JumpCrouch"), JUMP("Jump"),
         NO_HELMET_JUMP("NoHelmetJump"), STUNNED("Stunned"), HELMET_LAND("HelmetLand"), WORRIED_RUN("WorriedRun"),
         PICKUP("Pickup"), CRY("Cry"), NO_HELMET_STAND("NoHelmetStand"), NO_HELMET_RUN("NoHelmetRun"),
-        BLOWN("Blown"), BLOWN_CRY("BlownCry")
+        NO_HELMET_WIND_UP("NoHelmetWindUp"), BLOWN("Blown"), BLOWN_CRY("BlownCry")
     }
 
     override val eventKeyMask = objectSetOf<Any>(EventType.PUSH_HAZARD_PHASE)
@@ -636,6 +639,11 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 helmet = null
                 stateTimer.resetDuration(CRY_DURATION)
             }
+            MetState.DESPERATE_WIND_UP -> {
+                stopRunning()
+                facePlayer()
+                stateTimer.resetDuration(WIND_UP_FRAME_DURATION * WIND_UP_FRAMES)
+            }
             MetState.DESPERATE_RUN -> {
                 facePlayer()
                 val ahead = groundAhead(
@@ -712,6 +720,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 MetState.FETCH_HELMET -> updateFetchHelmet(delta)
                 MetState.PICKUP_HELMET -> updatePickupHelmet(delta)
                 MetState.CRY -> updateCry(delta)
+                MetState.DESPERATE_WIND_UP -> updateDesperateWindUp(delta)
                 MetState.DESPERATE_RUN -> updateDesperateRun(delta)
                 MetState.DESPERATE_PAUSE -> updateDesperatePause(delta)
                 MetState.SHELTERING -> updateSheltering(delta)
@@ -972,6 +981,12 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     }
 
     private fun updateCry(delta: Float) {
+        stopRunning()
+        stateTimer.update(delta)
+        if (stateTimer.isFinished()) requestState(MetState.DESPERATE_WIND_UP)
+    }
+
+    private fun updateDesperateWindUp(delta: Float) {
         stopRunning()
         stateTimer.update(delta)
         if (stateTimer.isFinished()) requestState(MetState.DESPERATE_RUN)
@@ -1350,6 +1365,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                     MetState.FETCH_HELMET -> airborneNoHelmetPoseOr(MetPose.WORRIED_RUN)
                     MetState.PICKUP_HELMET -> MetPose.PICKUP
                     MetState.CRY -> MetPose.CRY
+                    MetState.DESPERATE_WIND_UP -> airborneNoHelmetPoseOr(MetPose.NO_HELMET_WIND_UP)
                     MetState.DESPERATE_RUN ->
                         airborneNoHelmetPoseOr(if (blockedAhead) MetPose.NO_HELMET_STAND else MetPose.NO_HELMET_RUN)
                     MetState.DESPERATE_PAUSE -> MetPose.NO_HELMET_STAND
@@ -1383,6 +1399,16 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             )
             animations.put("${prefix}NoHelmetRun", Animation(atlas!!.findRegion("$folder/NoHelmetRun"), 1, 2, 0.1f, loop = true))
             animations.put("${prefix}NoHelmetStand", Animation(atlas!!.findRegion("$folder/NoHelmetStand"), loop = false))
+            animations.put(
+                "${prefix}NoHelmetWindUp",
+                Animation(
+                    region = atlas!!.findRegion("$folder/NoHelmetWindUp"),
+                    rows = 1,
+                    columns = WIND_UP_FRAMES,
+                    frameDuration = WIND_UP_FRAME_DURATION,
+                    loop = false
+                )
+            )
             animations.put("${prefix}WorriedRun", Animation(atlas!!.findRegion("$folder/WorriedRun"), 1, 2, 0.1f, loop = true))
             animations.put(
                 "${prefix}Pickup",
