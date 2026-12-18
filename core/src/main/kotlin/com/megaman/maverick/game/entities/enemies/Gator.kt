@@ -142,7 +142,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         private const val SPIN_BRAKE = 24f
         private const val SPIN_SCREEN_MARGIN = 1.5f
         private const val SHIELD_GRACE_DUR = 0.1f
-        private const val BANK_HOP = 8f
+        private const val BANK_HOP = 10f
 
         private const val DIZZY_DUR = 1f
         private const val DIZZY_DUR_HARD = 0.6f
@@ -615,6 +615,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
             GatorState.LEAP -> startLeap()
             GatorState.CLIMB_OUT -> {
                 climbDirection = facing
+                pinTop = Float.NaN
                 body.physics.velocity.y = CLIMB_HOP * ConstVals.PPM
                 startTransition("climb_start")
             }
@@ -992,9 +993,10 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         }
         if (inMud) pin(surfaceTop(), TORPEDO_PIN_RATE)
 
-        if (isTouchingWall(spinDirection)) {
+        if (!hopping && isTouchingWall(spinDirection)) {
             when {
                 inMud && isLowBank(spinDirection) -> {
+                    pinTop = Float.NaN
                     body.physics.velocity.y = BANK_HOP * ConstVals.PPM
                     hopping = true
                 }
@@ -1139,6 +1141,7 @@ class Gator(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM
         val riseTime = speedY / GRAVITY
         val dx = (leapTargetX - body.getCenter().x) / ConstVals.PPM
         leapSpeedX = (dx / riseTime).coerceIn(-LEAP_MAX_SPEED_X, LEAP_MAX_SPEED_X) * ConstVals.PPM
+        pinTop = Float.NaN
         body.physics.velocity.set(leapSpeedX, speedY * ConstVals.PPM)
         if (abs(dx) > LURK_STOP_DX) facing = if (dx < 0f) Facing.LEFT else Facing.RIGHT
         leapLeftMud = false

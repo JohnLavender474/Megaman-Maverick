@@ -292,15 +292,36 @@ class GatorSpinTest : DescribeSpec({
             gator.gatorState shouldBe GatorState.SPIN
         }
 
-        it("does not hop onto a higher bank: it bounces and ends lurking") {
+        it("hops out of the mud onto a low bank while spinning") {
             rig.solid(-30f, 0f, 30f, 1f)
             rig.solid(-30f, -3f, 60f, 1f)
             rig.mud(0f, -2f, 6f, 3f)
-            rig.solid(6f, -2f, 10f, 6f)
+            rig.solid(6f, -2f, 20f, 4f)
+            rig.standPlayerAt(12f, 2f)
+            val gator = rig.gator(-2f, 1f)
+            spin(gator, turns = 0)
+            var maxX = gator.tilesX()
+            var maxBottom = gator.body.getY() / MET_PPM
+            val reachedBank = rig.ticksUntil(2f) {
+                maxX = maxOf(maxX, gator.tilesX())
+                maxBottom = maxOf(maxBottom, gator.body.getY() / MET_PPM)
+                gator.tilesX() > 7f && gator.body.getY() / MET_PPM >= 1.99f
+            }
+            withClue("The wheel reached x=$maxX with a maximum bottom y=$maxBottom") {
+                reachedBank shouldBe true
+            }
+            soundsOf(gator, SoundAsset.SMB3_BUMP_SOUND) shouldBe 0
+        }
+
+        it("does not hop onto a higher bank: it bounces and ends lurking") {
+            rig.solid(-30f, 0f, 30f, 1f)
+            rig.solid(-30f, -3f, 60f, 1f)
+            rig.mud(0f, -2f, 9f, 3f)
+            rig.solid(9f, -2f, 10f, 6f)
             rig.standPlayerAt(25f, 4f)
             val gator = rig.gator(-2f, 1f)
             spin(gator, turns = 0)
-            rig.ticksUntil(1.5f) { gator.speedX() < 0f } shouldBe true
+            rig.ticksUntil(1.8f) { gator.speedX() < 0f } shouldBe true
             soundsOf(gator, SoundAsset.SMB3_BUMP_SOUND) shouldBe 1
             rig.ticksUntilState(gator, GatorState.LURK, 2f) shouldBe true
         }

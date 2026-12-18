@@ -73,6 +73,15 @@ class GatorMudTest : DescribeSpec({
             gator.body.getX() / MET_PPM shouldBe (-20f plusOrMinus 0.1f)
         }
 
+        it("climbs onto a bank one tile above the mud") {
+            pond(bankTop = 1f)
+            rig.standPlayerAt(25f, 1f)
+            val gator = lurker(17f)
+            rig.ticksUntil(4f) {
+                gator.tilesX() > 21f && gator.body.getY() / MET_PPM >= 0.99f
+            } shouldBe true
+        }
+
     }
 
     describe("the dive, swim and bite") {
@@ -149,6 +158,16 @@ class GatorMudTest : DescribeSpec({
             rig.standPlayerAt(x, feet)
         }
 
+        fun measureLeapRise(gator: Gator): Float {
+            val takeoffY = gator.body.getY()
+            var apexY = takeoffY
+            rig.ticksUntil(2f) {
+                apexY = maxOf(apexY, gator.body.getY())
+                gator.body.physics.velocity.y <= 0f
+            } shouldBe true
+            return (apexY - takeoffY) / MET_PPM
+        }
+
         it("submerges 0.5 s, then leaps toward a player above the mud with the leap sound, and the chomp when the jaws close") {
             pillarPond(feet = 1.5f, x = 3.5f)
             val gator = lurker()
@@ -168,6 +187,42 @@ class GatorMudTest : DescribeSpec({
             val gator = lurker(-1f)
             rig.ticksUntilState(gator, GatorState.LEAP, 3f) shouldBe true
             gator.speedX() shouldBe (LEAP_MAX_SPEED_X plusOrMinus 0.01f)
+        }
+
+        it("aims its leap above the player's feet and waits a second after returning to the mud") {
+            pond()
+            rig.playerBody.physics.gravityOn = false
+            rig.standPlayerAt(3f, 1.5f)
+            val gator = lurker()
+            val leapSound = SoundAsset.GATOR_LEAP_MUD_SOUND
+            rig.ticksUntil(2f) { soundsOf(gator, leapSound) == 1 } shouldBe true
+            measureLeapRise(gator) shouldBe (2.875f plusOrMinus 0.15f)
+
+            rig.ticksUntil(2f) { gator.topTiles() <= 0.4f } shouldBe true
+            val landing = rig.time
+            rig.ticksUntil(2f) { soundsOf(gator, leapSound) == 2 } shouldBe true
+            val cooldownAndSubmerge = rig.time - landing
+            cooldownAndSubmerge shouldBe (1.5f plusOrMinus 0.12f)
+        }
+
+        it("uses the minimum leap height when the player's feet are level with the mud") {
+            pond()
+            rig.playerBody.physics.gravityOn = false
+            rig.standPlayerAt(3f, 0f)
+            val gator = lurker()
+            rig.ticksUntil(2f) { soundsOf(gator, SoundAsset.GATOR_LEAP_MUD_SOUND) == 1 } shouldBe true
+            measureLeapRise(gator) shouldBe (1.5f plusOrMinus 0.05f)
+        }
+
+        it("caps the leap height if the player rises during the windup") {
+            pond()
+            rig.playerBody.physics.gravityOn = false
+            rig.standPlayerAt(3f, 2f)
+            val gator = lurker()
+            rig.ticksUntilState(gator, GatorState.SUBMERGE, 1f) shouldBe true
+            rig.standPlayerAt(3f, 5f)
+            rig.ticksUntil(1f) { soundsOf(gator, SoundAsset.GATOR_LEAP_MUD_SOUND) == 1 } shouldBe true
+            measureLeapRise(gator) shouldBe (4.875f plusOrMinus 0.1f)
         }
 
         it("does not leap at a player higher than 3.5 tiles over the mud, or more than 3 tiles away") {
