@@ -5429,6 +5429,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
                 WilyPhaseTransState.END -> {
                     active = false
+                    // A phase reached by a transition is never a start-phase spawn: it skips the ready gate in update()
+                    initSequence = false
                     if (shipBreakup) {
                         debris?.release()
                         debris = null
