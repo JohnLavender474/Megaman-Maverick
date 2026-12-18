@@ -32,7 +32,7 @@ import com.megaman.maverick.game.world.body.setReceiver
 private const val CLAW_HEIGHT_ABOVE_SPRITE_BASE = MEGAMAN_SPRITE_SIZE * (29f / 48f)
 private const val WALL_EDGE_TOLERANCE = 0.01f
 
-/** The probe overlaps the ordinary side sensor so adjoining blocks can extend the same wall past a seam. */
+/** The probe overlaps the side sensor so both can report the block supporting the grip. */
 internal fun Megaman.defineWallClimbSensor(body: Body) {
     val probeShape = GameRectangle()
     val probe = Fixture(
@@ -41,7 +41,7 @@ internal fun Megaman.defineWallClimbSensor(body: Body) {
         rawShape = probeShape,
         active = false
     )
-    val nearbyBlocks = ObjectSet<IFixture>()
+    val clawContacts = ObjectSet<IFixture>()
     val bounds = GameRectangle()
     var side: Fixture? = null
     var clawHeight = 0f
@@ -55,12 +55,12 @@ internal fun Megaman.defineWallClimbSensor(body: Body) {
             fixture.receiver(Receivers.FILTER)?.invoke(sideFixture) != false
     }
     probe.setReceiver(Receivers.CONSUMER) { state, fixture ->
-        if (state != ProcessState.END) nearbyBlocks.add(fixture)
+        if (state != ProcessState.END) clawContacts.add(fixture)
     }
     body.addFixture(probe)
 
     body.preProcess.put(probe) {
-        nearbyBlocks.clear()
+        clawContacts.clear()
         val wallSide = if (wallClimb == MegamanWallClimb.UP) pressedWallSide(this) else null
         val sideFixture = when (wallSide) {
             Facing.LEFT -> leftSideFixture
@@ -86,7 +86,7 @@ internal fun Megaman.defineWallClimbSensor(body: Body) {
 
         var wallTop = Float.NEGATIVE_INFINITY
         for (block in sideFixture.getTouchedSideBlocks()) {
-            if (!block.isActive()) continue
+            if (!block.isActive() || !clawContacts.contains(block)) continue
             block.getShape().getBoundingRectangle(bounds)
             GravityFrame.toLocal(direction, bounds, bounds)
             wallTop = maxOf(wallTop, bounds.getMaxY())
@@ -95,17 +95,6 @@ internal fun Megaman.defineWallClimbSensor(body: Body) {
         body.getBounds(bounds)
         GravityFrame.toLocal(direction, bounds, bounds)
         val clawUp = bounds.getY() + clawHeight
-        while (wallTop <= clawUp + WALL_EDGE_TOLERANCE) {
-            val previousTop = wallTop
-            for (block in nearbyBlocks) {
-                if (!block.isActive()) continue
-                block.getShape().getBoundingRectangle(bounds)
-                GravityFrame.toLocal(direction, bounds, bounds)
-                if (bounds.getY() <= wallTop + WALL_EDGE_TOLERANCE) wallTop = maxOf(wallTop, bounds.getMaxY())
-            }
-            if (wallTop == previousTop) break
-        }
-
         if (clawUp >= wallTop - WALL_EDGE_TOLERANCE) {
             val ascent = (climbBodyPosition() - startUp).coerceAtLeast(0f)
             val rollback = (clawUp - wallTop).coerceIn(0f, ascent) * direction.upSign()
@@ -121,7 +110,7 @@ internal fun Megaman.defineWallClimbSensor(body: Body) {
     }
 
     body.onReset.put(probe) {
-        nearbyBlocks.clear()
+        clawContacts.clear()
         side = null
         probe.setActive(false)
     }
