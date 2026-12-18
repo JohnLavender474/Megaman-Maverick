@@ -218,7 +218,7 @@ class TumbleweedTest : DescribeSpec({
         turns.size shouldBeGreaterThan 1
     }
 
-    it("draws its pieces at full alpha and blinks them, with no fade") {
+    it("draws its puff and pieces at full alpha and blinks the pieces, with no fade") {
         val weed = tumbleweed(roomMap(tileRect(8f, 1f, 1f, 2f)), x = 14f)
         weed.rollIntoWall()
         var shownFrames = 0
@@ -226,7 +226,7 @@ class TumbleweedTest : DescribeSpec({
         repeat(Math.round((Tumbleweed.PIECE_BLINK_DELAY + 0.3f) / STEP)) {
             val draws = weed.draws()
             if (draws.size == 1) hiddenFrames++ else shownFrames++
-            for (i in 1 until draws.size) draws[i].alpha shouldBe 1f
+            draws.forEach { it.alpha shouldBe 1f }
             engine.update(STEP)
         }
         shownFrames shouldBeGreaterThan 0

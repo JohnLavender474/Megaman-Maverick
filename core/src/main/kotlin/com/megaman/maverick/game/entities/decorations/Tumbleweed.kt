@@ -139,13 +139,6 @@ class Tumbleweed(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
         }
 
         private fun drawPuff(drawer: Batch, flip: Float) {
-            val packedColor = drawer.packedColor
-            val color = drawer.color
-            val red = color.r
-            val green = color.g
-            val blue = color.b
-            val alpha = color.a
-            drawer.setColor(red, green, blue, alpha * max(0f, 1f - breakTime / BREAK_DURATION))
             drawDebrisPiece(
                 batch = drawer,
                 region = puffFrames[min((breakTime / BREAK_PUFF_FRAME_TIME).toInt(), PUFF_FRAMES - 1)],
@@ -155,7 +148,6 @@ class Tumbleweed(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
                 scaleX = flip,
                 rotation = 0f
             )
-            drawer.packedColor = packedColor
         }
     }
 
