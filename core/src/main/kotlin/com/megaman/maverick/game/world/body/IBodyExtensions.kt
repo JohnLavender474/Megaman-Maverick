@@ -126,6 +126,10 @@ fun IBody.addContactWater(water: IWater) = getContactWater().add(water)
 
 fun IBody.removeContactWater(water: IWater) = getContactWater().remove(water)
 
+fun IBody.clearContactWater() {
+    (getProperty(ConstKeys.CONTACT_WATER) as ObjectSet<*>?)?.clear()
+}
+
 fun IBody.getWaterContactsCount() = getContactWater().size
 
 fun IBody.hasAnyContactWater() = getWaterContactsCount() > 0

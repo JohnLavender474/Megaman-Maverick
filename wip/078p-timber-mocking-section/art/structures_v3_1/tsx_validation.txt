@@ -1,0 +1,40 @@
+OK   well-formed XML, root <tileset>
+OK   tileset "StructureKit_v3": 290 tiles of 32 x 32, 10 columns
+OK   image StructureKit_v3.png: 320 x 928 = columns x tile width, rows x tile height (no margin, no spacing)
+OK   child order as Tiled writes it: image, tiles, wangsets
+OK   285 <tile> elements: ids unique, ascending, below tilecount
+OK   every tile: class (type attribute, as Tiled 1.10 writes it) = its role; properties piece, role, kind (strings), warning (bool); <properties> before <animation>
+     tiles per role: background 125, climb 3, foreground 5, hazard 2, oneway 9, solid 119, trim 22
+OK   3 animated tiles: every frame is a tile of the set, durations > 0, the first frame is the tile itself
+     animation of tile 222: 222/600ms 228/600ms 222/600ms 231/600ms (loop 2400 ms)
+     animation of tile 223: 223/600ms 229/600ms 223/600ms 232/600ms (loop 2400 ms)
+     animation of tile 227: 227/600ms 230/600ms 227/600ms 233/600ms (loop 2400 ms)
+OK   6 terrain sets
+OK   terrain set "Mass, standing (plinth)" (corner): 1 color, 13 tiles; every wangid has 8 values, uses only corner positions, none is empty
+       shapes covered: 13 of 15. Missing: bottom-right+top-left; top-right+bottom-left
+OK   terrain set "Mass, hanging (soffit)" (corner): 1 color, 13 tiles; every wangid has 8 values, uses only corner positions, none is empty
+       shapes covered: 13 of 15. Missing: bottom-right+top-left; top-right+bottom-left
+OK   terrain set "Floor (deck)" (corner): 1 color, 9 tiles; every wangid has 8 values, uses only corner positions, none is empty
+       shapes covered: 9 of 15. Missing: bottom-right+top-left; bottom-right+bottom-left+top-left; top-right+bottom-left; top-right+bottom-left+top-left; top-right+bottom-right+top-left; top-right+bottom-right+bottom-left
+OK   terrain set "Background facade" (corner): 1 color, 9 tiles; every wangid has 8 values, uses only corner positions, none is empty
+       shapes covered: 9 of 15. Missing: bottom-right+top-left; bottom-right+bottom-left+top-left; top-right+bottom-left; top-right+bottom-left+top-left; top-right+bottom-right+top-left; top-right+bottom-right+bottom-left
+OK   terrain set "Lines (beams and posts)" (edge): 1 color, 15 tiles; every wangid has 8 values, uses only edge positions, none is empty
+       shapes covered: 15 of 15. Missing: none
+OK   terrain set "Catwalk (one-way)" (edge): 1 color, 3 tiles; every wangid has 8 values, uses only edge positions, none is empty
+       shapes covered: 3 of 15. Missing: bottom; bottom+left; right+bottom; right+bottom+left; top; top+left; top+bottom; top+bottom+left; top+right; top+right+left; top+right+bottom; top+right+bottom+left
+OK   brush simulation "Mass, standing (plinth)": 9645 of 9651 cells of 300 random painted areas find a tile (99.9%); the rest are the missing shapes above
+OK   brush simulation "Mass, hanging (soffit)": 10258 of 10263 cells of 300 random painted areas find a tile (100.0%); the rest are the missing shapes above
+OK   brush simulation "Floor (deck)": 9537 of 9836 cells of 300 random painted areas find a tile (97.0%); the rest are the missing shapes above
+OK   brush simulation "Background facade": 9795 of 10069 cells of 300 random painted areas find a tile (97.3%); the rest are the missing shapes above
+OK   edge set "Lines (beams and posts)": straight runs, their ends, the four corners and the cross are covered
+OK   edge set "Catwalk (one-way)": straight runs, their ends are covered
+OK   <wangsets>: same attributes as in the Tiled-saved RumblecadeFactory.tsx (none)
+OK   <wangset>: same attributes as in the Tiled-saved RumblecadeFactory.tsx (name, tile, type)
+OK   <wangcolor>: same attributes as in the Tiled-saved RumblecadeFactory.tsx (color, name, probability, tile)
+OK   <wangtile>: same attributes as in the Tiled-saved RumblecadeFactory.tsx (tileid, wangid)
+OK   <animation>: same attributes as in the Tiled-saved RumblecadeFactory.tsx (none)
+OK   <frame>: same attributes as in the Tiled-saved RumblecadeFactory.tsx (duration, tileid)
+     wangid position order (Tiled): top, top-right, right, bottom-right, bottom, bottom-left, left, top-left. A corner set of the reference file uses positions 1, 3, 5, 7; so does this file.
+     NOT checked: the file was not opened in Tiled (no Tiled on this machine). Open it once and try each set before use.
+
+ALL OK

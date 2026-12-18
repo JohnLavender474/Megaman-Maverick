@@ -65,7 +65,7 @@ fun megaContactRules(
         sets(
             ContactRuleIds.PROJECTILE,
             setOf(PROJECTILE),
-            setOf(BLOCK, BODY, SHIELD, WATER, SAND, EXPLOSION),
+            setOf(BLOCK, BODY, SHIELD, WATER, SAND, EXPLOSION, BOUNCER),
             projectileRule,
             BEGIN
         )

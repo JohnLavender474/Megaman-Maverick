@@ -1,0 +1,157 @@
+== 1. 2 px grid
+OK   grid TimberWood.png 
+OK   grid TimberWood_Tileset1Layout.png 
+OK   grid TimberWood_extras.png 
+
+== 2. palette
+OK   palette TimberWood.png 10 colors, all colors of the stage; alpha 0 / 255 only
+       000000    431 px  black (backdrop, gaps)
+       C8913E    218 px  Anokolisa log-end light (as recolored in the stage)
+       C37100    154 px  Ansimuz bark
+       EBD320    131 px  Ansimuz metal body
+       794100    110 px  Ansimuz bark dark
+       FFF392     63 px  Ansimuz metal light
+       8A8A00     61 px  Ansimuz metal shade
+       3C3C3C     44 px  Anokolisa cave grey dark
+       A0A0A0     31 px  Anokolisa cave grey
+       FEFFFF     19 px  Anokolisa cave white
+       tile  0 beam_l          6 colors + black   (> 3: exception 2)
+       tile  1 beam_m          6 colors + black   (> 3: exception 2)
+       tile  2 beam_r          6 colors + black   (> 3: exception 2)
+       tile  3 ladder          6 colors + black   (> 3: exception 2)
+       tile  4 spikes          3 colors + black
+       tile  5 fill_black      0 colors + black
+OK   palette TimberWood_extras.png 10 colors, all colors of the stage; alpha 0 / 255 only
+       000000    669 px  black (backdrop, gaps)
+       794100    440 px  Ansimuz bark dark
+       C8913E    315 px  Anokolisa log-end light (as recolored in the stage)
+       C37100    304 px  Ansimuz bark
+       EBD320    290 px  Ansimuz metal body
+       8A8A00    219 px  Ansimuz metal shade
+       FFF392    172 px  Ansimuz metal light
+       71E392      9 px  Ansimuz crystal light
+       49A269      9 px  Ansimuz crystal
+       306141      9 px  Ansimuz crystal dark
+       tile  0 mid_knot        6 colors + black   (> 3: exception 2)
+       tile  1 mid_butt        6 colors + black   (> 3: exception 2)
+       tile  2 mid_plate       6 colors + black   (> 3: exception 2)
+       tile  3 mid_vent        6 colors + black   (> 3: exception 2)
+       tile  4 mid_light       9 colors + black   (> 3: exception 2)
+       tile  5 mid_clamp       6 colors + black   (> 3: exception 2)
+       tile  6 mid_rail        6 colors + black   (> 3: exception 2)
+       tile  7 bg_plank        2 colors + black
+       tile  8 bg_plank_strap  3 colors + black
+       tile  9 ladder_top      6 colors + black   (> 3: exception 2)
+
+== 3. sheets against Tileset1
+OK   drop-in sheet holds the same six tiles at Tileset1 ids [99, 122, 123, 124, 130, 870] 
+OK   drop-in sheet is empty elsewhere 
+OK   footprint 122 -> 0 beam_l same opaque pixels
+OK   footprint 123 -> 1 beam_m same opaque pixels
+OK   footprint 124 -> 2 beam_r same opaque pixels
+OK   footprint 130 -> 3 ladder 16 px differ (ladder: rails 1-3 / 12-14 as Tileset1, rungs between the rails, see notes)
+OK   footprint 99 -> 4 spikes same opaque pixels
+OK   footprint 870 -> 5 fill_black same opaque pixels
+
+== 4. seams of every tile pair used in the map
+       H  122            | 123             181  open|open, identical
+       H  122 turned     | 122               6  closed|closed
+       H  122 turned     | 122 turned       75  closed|closed
+       H  122 turned     | 124 turned        3  closed|closed
+       H  122 turned     | empty            50  closed end
+       H  122 turned     | other tileset    13  closed end
+       H  123            | 124             179  open|open, identical
+       H  123            | empty             2  open end against empty (map cuts a beam)
+       H  123 turned     | 122               7  closed|closed
+       H  123 turned     | 122 turned        3  closed|closed
+       H  123 turned     | 123 turned       74  closed|closed
+       H  123 turned     | empty            46  closed end
+       H  123 turned     | other tileset    15  closed end
+       H  124            | 122             137  closed|closed
+       H  124            | 122 turned        8  closed|closed
+       H  124            | 123 turned        6  closed|closed
+       H  124            | 124 turned        9  closed|closed
+       H  124            | empty            13  closed end
+       H  124            | other tileset     8  closed end
+       H  124 turned     | 122              12  closed|closed
+       H  124 turned     | 123 turned        3  closed|closed
+       H  124 turned     | 124 turned       74  closed|closed
+       H  124 turned     | empty            43  closed end
+       H  124 turned     | other tileset    13  closed end
+       H  130            | empty           105  closed end
+       H  130            | other tileset     1  closed end
+       H  870            | 870               3  same
+       H  870            | other tileset     1  closed end
+       H  99             | 99               46  closed|closed (transparent edge)
+       H  99             | empty             2  closed end
+       H  empty          | 122              16  closed end
+       H  empty          | 122 turned       49  closed end
+       H  empty          | 123 turned       49  closed end
+       H  empty          | 124               2  open end against empty (map cuts a beam)
+       H  empty          | 124 turned       49  closed end
+       H  empty          | 130             106  closed end
+       H  empty          | 99                2  closed end
+       H  other tileset  | 122               3  closed end
+       H  other tileset  | 122 turned       12  closed end
+       H  other tileset  | 123 turned       13  closed end
+       H  other tileset  | 124 turned       10  closed end
+       H  other tileset  | 870               1  closed end
+       V  122            | 122              87  closed|closed
+       V  122            | 123               4  closed|closed
+       V  122            | 124               3  closed|closed
+       V  122            | 124 turned       20  closed|closed
+       V  122            | empty            34  closed end
+       V  122            | other tileset    33  closed end
+       V  122 turned     | 122              18  closed|closed
+       V  122 turned     | 123              19  closed|closed
+       V  122 turned     | 124              21  closed|closed
+       V  122 turned     | 124 turned       70  closed|closed
+       V  122 turned     | empty            14  closed end
+       V  122 turned     | other tileset     5  closed end
+       V  123            | 122               4  closed|closed
+       V  123            | 123              87  closed|closed
+       V  123            | 124               4  closed|closed
+       V  123            | 124 turned       20  closed|closed
+       V  123            | empty            52  closed end
+       V  123            | other tileset    14  closed end
+       V  123 turned     | 122 turned      144  open|open, identical
+       V  123 turned     | empty             1  open end against empty (map cuts a beam)
+       V  124            | 122               6  closed|closed
+       V  124            | 123               4  closed|closed
+       V  124            | 124              88  closed|closed
+       V  124            | 124 turned       21  closed|closed
+       V  124            | empty            29  closed end
+       V  124            | other tileset    33  closed end
+       V  124 turned     | 123 turned      145  open|open, identical
+       V  130            | 130              98  rails continue
+       V  130            | empty             8  ladder end
+       V  870            | 122               2  closed|closed
+       V  870            | 123               1  closed|closed
+       V  870            | 124               1  closed|closed
+       V  99             | empty            48  closed end
+       V  empty          | 122              46  closed end
+       V  empty          | 122 turned        3  open end against empty (map cuts a beam)
+       V  empty          | 123              59  closed end
+       V  empty          | 124              40  closed end
+       V  empty          | 124 turned       11  closed end
+       V  empty          | 130               8  ladder end
+       V  empty          | 99               48  closed end
+       V  other tileset  | 122              18  closed end
+       V  other tileset  | 123               7  closed end
+       V  other tileset  | 124              24  closed end
+       V  other tileset  | 124 turned        3  closed end
+       V  other tileset  | 870               4  closed end
+OK   seams: 87 kinds of pairs, none mismatched 
+       beams that the map itself cuts (an open cross-section at the cut, as with Tileset1): 8 places
+         H 123 | empty: (211,8) room6; (211,9) room6
+         H empty | 124: (194,33) outside rooms; (194,34) outside rooms
+         V 123 turned | empty: (192,32) room6
+         V empty | 122 turned: (122,18) outside rooms; (215,32) outside rooms; (121,60) outside rooms
+
+== 5. the swapped rooms
+OK   room13: plank-orange px 21720 -> 0; 2 px grid before True, after True 
+OK   room6: plank-orange px 174688 -> 0; 2 px grid before True, after True 
+OK   boss_room: plank-orange px 11584 -> 0; 2 px grid before True, after True 
+OK   room10: plank-orange px 0 -> 0; 2 px grid before True, after True 
+
+ALL OK

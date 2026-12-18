@@ -26,6 +26,7 @@ import com.megaman.maverick.game.entities.bosses.TimberWalker
 import com.megaman.maverick.game.entities.contracts.IHazard
 import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.enemies.Gator
 import com.megaman.maverick.game.entities.enemies.HoverGunner
 import com.megaman.maverick.game.entities.enemies.Junkroid
 import com.megaman.maverick.game.entities.enemies.MetaDridler
@@ -64,6 +65,7 @@ class PlayerDamageNegotiator(private val player: MegaGameEntity) : IDamageNegoti
         Junkroid.TAG pairTo dmgNeg(4),
         HoverGunner.TAG pairTo dmgNeg(3),
         MetaWheelF.TAG pairTo dmgNeg(4),
+        Gator.TAG pairTo dmgNeg { if ((it as Gator).attacking) 4 else 3 },
         MetaDridler.TAG pairTo dmgNeg(8),
         D1000Bomb.TAG pairTo dmgNeg(2),
         D1000CeilingDebris.TAG pairTo dmgNeg(D1000CeilingDebris.DAMAGE),

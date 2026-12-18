@@ -74,6 +74,9 @@ class LampeonBullet(services: MegaServices) : AbstractProjectile(services), IFac
         return super.canSpawn(spawnProps)
     }
 
+    override val straightCourse: Vector2?
+        get() = body.physics.velocity
+
     override fun onSpawn(spawnProps: Properties) {
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
         super.onSpawn(spawnProps)

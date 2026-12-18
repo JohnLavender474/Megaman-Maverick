@@ -1,0 +1,314 @@
+{
+ "mother_fly": {
+  "frames": 4,
+  "frame_w": 64,
+  "frame_h": 64,
+  "seconds_per_frame": 0.08,
+  "loop": true,
+  "note": "64x64, faces left, bottom-centre on the body"
+ },
+ "mother_perch_idle": {
+  "frames": 2,
+  "frame_w": 64,
+  "frame_h": 64,
+  "seconds_per_frame": 0.3,
+  "loop": true,
+  "note": "64x64, faces left, bottom-centre on the body"
+ },
+ "mother_screech_tell": {
+  "frames": 2,
+  "frame_w": 64,
+  "frame_h": 64,
+  "seconds_per_frame": 0.15,
+  "loop": true,
+  "note": "64x64, faces left, bottom-centre on the body"
+ },
+ "mother_screech": {
+  "frames": 2,
+  "frame_w": 64,
+  "frame_h": 64,
+  "seconds_per_frame": 0.08,
+  "loop": true,
+  "note": "64x64, faces left, bottom-centre on the body"
+ },
+ "mother_fan_tell": {
+  "frames": 2,
+  "frame_w": 64,
+  "frame_h": 64,
+  "seconds_per_frame": 0.1,
+  "loop": true,
+  "note": "64x64, faces left, bottom-centre on the body"
+ },
+ "mother_fan_throw": {
+  "frames": 1,
+  "frame_w": 64,
+  "frame_h": 64,
+  "seconds_per_frame": 0.3,
+  "loop": false,
+  "note": "64x64, faces left, bottom-centre on the body"
+ },
+ "mother_poop_tell": {
+  "frames": 2,
+  "frame_w": 64,
+  "frame_h": 64,
+  "seconds_per_frame": 0.1,
+  "loop": true,
+  "note": "64x64, faces left, bottom-centre on the body"
+ },
+ "mother_poop_drop": {
+  "frames": 1,
+  "frame_w": 64,
+  "frame_h": 64,
+  "seconds_per_frame": 0.3,
+  "loop": false,
+  "note": "64x64, faces left, bottom-centre on the body"
+ },
+ "mother_gust": {
+  "frames": 3,
+  "frame_w": 64,
+  "frame_h": 64,
+  "seconds_per_frame": 0.06,
+  "loop": true,
+  "note": "64x64, faces left, bottom-centre on the body"
+ },
+ "mother_land_tell": {
+  "frames": 2,
+  "frame_w": 64,
+  "frame_h": 64,
+  "seconds_per_frame": 0.1,
+  "loop": true,
+  "note": "64x64, faces left, bottom-centre on the body"
+ },
+ "mother_drop": {
+  "frames": 1,
+  "frame_w": 64,
+  "frame_h": 64,
+  "seconds_per_frame": 0.1,
+  "loop": false,
+  "note": "64x64, faces left, bottom-centre on the body"
+ },
+ "mother_land": {
+  "frames": 1,
+  "frame_w": 64,
+  "frame_h": 64,
+  "seconds_per_frame": 0.15,
+  "loop": false,
+  "note": "64x64, faces left, bottom-centre on the body"
+ },
+ "mother_pant": {
+  "frames": 2,
+  "frame_w": 64,
+  "frame_h": 64,
+  "seconds_per_frame": 0.2,
+  "loop": true,
+  "note": "64x64, faces left, bottom-centre on the body"
+ },
+ "mother_takeoff": {
+  "frames": 2,
+  "frame_w": 64,
+  "frame_h": 64,
+  "seconds_per_frame": 0.1,
+  "loop": false,
+  "note": "64x64, faces left, bottom-centre on the body"
+ },
+ "mother_defeat_fall": {
+  "frames": 2,
+  "frame_w": 64,
+  "frame_h": 64,
+  "seconds_per_frame": 0.1,
+  "loop": true,
+  "note": "64x64, faces left, bottom-centre on the body"
+ },
+ "mother_routed": {
+  "frames": 2,
+  "frame_w": 64,
+  "frame_h": 64,
+  "seconds_per_frame": 0.1,
+  "loop": true,
+  "note": "64x64, faces left, bottom-centre on the body"
+ },
+ "feather_e": {
+  "frames": 2,
+  "frame_w": 16,
+  "frame_h": 16,
+  "seconds_per_frame": 0.1,
+  "loop": true,
+  "note": "drawn: e, se; s = e turned 90; others are flips"
+ },
+ "feather_se": {
+  "frames": 2,
+  "frame_w": 16,
+  "frame_h": 16,
+  "seconds_per_frame": 0.1,
+  "loop": true,
+  "note": "drawn: e, se; s = e turned 90; others are flips"
+ },
+ "feather_s": {
+  "frames": 2,
+  "frame_w": 16,
+  "frame_h": 16,
+  "seconds_per_frame": 0.1,
+  "loop": true,
+  "note": "drawn: e, se; s = e turned 90; others are flips"
+ },
+ "feather_sw": {
+  "frames": 2,
+  "frame_w": 16,
+  "frame_h": 16,
+  "seconds_per_frame": 0.1,
+  "loop": true,
+  "note": "drawn: e, se; s = e turned 90; others are flips"
+ },
+ "feather_w": {
+  "frames": 2,
+  "frame_w": 16,
+  "frame_h": 16,
+  "seconds_per_frame": 0.1,
+  "loop": true,
+  "note": "drawn: e, se; s = e turned 90; others are flips"
+ },
+ "feather_nw": {
+  "frames": 2,
+  "frame_w": 16,
+  "frame_h": 16,
+  "seconds_per_frame": 0.1,
+  "loop": true,
+  "note": "drawn: e, se; s = e turned 90; others are flips"
+ },
+ "feather_n": {
+  "frames": 2,
+  "frame_w": 16,
+  "frame_h": 16,
+  "seconds_per_frame": 0.1,
+  "loop": true,
+  "note": "drawn: e, se; s = e turned 90; others are flips"
+ },
+ "feather_ne": {
+  "frames": 2,
+  "frame_w": 16,
+  "frame_h": 16,
+  "seconds_per_frame": 0.1,
+  "loop": true,
+  "note": "drawn: e, se; s = e turned 90; others are flips"
+ },
+ "feather_puff": {
+  "frames": 3,
+  "frame_w": 16,
+  "frame_h": 16,
+  "seconds_per_frame": 0.06,
+  "loop": false,
+  "note": ""
+ },
+ "poop_glob": {
+  "frames": 4,
+  "frame_w": 16,
+  "frame_h": 16,
+  "seconds_per_frame": 0.1,
+  "loop": true,
+  "note": "frames 0-1 once at 0.05 s (leaves her, stretches), then loop frames 2-3 at 0.1 s"
+ },
+ "poop_glob_burst": {
+  "frames": 3,
+  "frame_w": 16,
+  "frame_h": 16,
+  "seconds_per_frame": 0.05,
+  "loop": false,
+  "note": "glob hits a player or a perch"
+ },
+ "poop_impact": {
+  "frames": 4,
+  "frame_w": 48,
+  "frame_h": 24,
+  "seconds_per_frame": 0.05,
+  "loop": false,
+  "note": "glob hits the floor; then puddle_full"
+ },
+ "poop_puddle_full": {
+  "frames": 4,
+  "frame_w": 48,
+  "frame_h": 12,
+  "seconds_per_frame": 0.16,
+  "loop": true,
+  "note": "bottom 4-6 rows are goo; drawn in front of the player"
+ },
+ "poop_puddle_splashed": {
+  "frames": 4,
+  "frame_w": 48,
+  "frame_h": 12,
+  "seconds_per_frame": 0.16,
+  "loop": true,
+  "note": "bottom 4-6 rows are goo; drawn in front of the player"
+ },
+ "poop_puddle_thin": {
+  "frames": 4,
+  "frame_w": 48,
+  "frame_h": 12,
+  "seconds_per_frame": 0.16,
+  "loop": true,
+  "note": "bottom 4-6 rows are goo; drawn in front of the player"
+ },
+ "poop_jump_stretch": {
+  "frames": 5,
+  "frame_w": 24,
+  "frame_h": 16,
+  "seconds_per_frame": 0.06,
+  "loop": false,
+  "note": "at the boots when a jump starts in the puddle; bottom-centre on the feet"
+ },
+ "poop_splatter": {
+  "frames": 6,
+  "frame_w": 48,
+  "frame_h": 24,
+  "seconds_per_frame": 0.04,
+  "loop": false,
+  "note": "cleared (3rd jump, her landing, defeat): 6 x 0.04 = 0.24 s"
+ },
+ "poop_sweep": {
+  "frames": 4,
+  "frame_w": 48,
+  "frame_h": 12,
+  "seconds_per_frame": 0.1,
+  "loop": false,
+  "note": "swept by the gust, drawn moving right (flip for left): 4 x 0.1 = 0.4 s while it slides"
+ },
+ "poop_pieces": {
+  "frames": 5,
+  "frame_w": 8,
+  "frame_h": 8,
+  "seconds_per_frame": 0,
+  "loop": false,
+  "note": "5 single pieces, egg-shatter physics"
+ },
+ "screech_rings": {
+  "frames": 4,
+  "frame_w": 48,
+  "frame_h": 48,
+  "seconds_per_frame": 0.08,
+  "loop": false,
+  "note": "faces left; right-middle of the frame sits on the beak tip"
+ },
+ "gust_streaks": {
+  "frames": 2,
+  "frame_w": 32,
+  "frame_h": 16,
+  "seconds_per_frame": 0.06,
+  "loop": true,
+  "note": "blows right; flip for the left side; bottom on the floor"
+ },
+ "great_nest": {
+  "frames": 1,
+  "frame_w": 64,
+  "frame_h": 24,
+  "seconds_per_frame": 0,
+  "loop": false,
+  "note": "64x24"
+ },
+ "great_nest_lip": {
+  "frames": 1,
+  "frame_w": 64,
+  "frame_h": 8,
+  "seconds_per_frame": 0,
+  "loop": false,
+  "note": "64x8, drawn over her feet"
+ }
+}
