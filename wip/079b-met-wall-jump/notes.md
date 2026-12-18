@@ -1,0 +1,37 @@
+# 079b: notes
+
+Ticket: #540 (sub-issue of #119). Blocked by #507 (078o, PR #521), which changes `Met.kt` and `JumpPlanner.kt`.
+Implementation starts after it merges; merge `master` into this branch first.
+
+## Owner decisions (2026-12-16)
+
+- Both the helmeted and the helmetless `Met` wall-jump (the first scope said helmetless only).
+- No fixed cap on kicks. The logic must know when one more kick is one too many, or when chained kicks are worse
+  than another option.
+- At each cling the `Met` plans again, a few kicks ahead, and kicks only when that reaches a better spot than
+  dropping and walking.
+- `MAX_JUMP_DURATION` (2 s) starts again at each kick.
+- No kicks in `BLOWN_AWAY` (the sandstorm): a later, separate change.
+- The work is a branch of item 079, not a new item.
+
+## Brief decisions (2026-12-16)
+
+- The helmeted `Met` is exposed during the cling and the kick, as during its jump.
+- Wall-face ground gravity: assume 078o fixes it with a feet fixture narrower than the body. Check it after 078o
+  merges: at a0d8232c5 the 078o feet fixture is still the full body width. If the bug remains, raise it with the
+  owner before the cling code relies on it.
+- Art: the cling frames (helmeted and helmetless, plain and Snow) are drawn in this branch, at implementation start.
+
+## Design (from the brief)
+
+- One new state, `WALL_CLING`. The kick is the entry into `JUMPING` again (kick velocity, new 2 s cap).
+- `JumpPlanner`: at each wall contact, two branches: slide on (as today) or cling and kick, up to N kicks ahead.
+  One fixed kick velocity per wall.
+- The `Met` keeps the goal of its current jump; at each cling it plans a kick toward that goal, measured from the
+  take-off spot. No plan: it slides off.
+- Two SIDE fixtures; the side senses map to world sides for DOWN and RIGHT gravity.
+- Play checks: new rooms in `RefactorTest079`: `wall_climb`, `shaft`, `no_kick`, and the existing rooms as control.
+
+## Related
+
+- #379: a desperate `Met` at a pit shows `NoHelmetRun` for 1 frame (open).
