@@ -16,9 +16,9 @@ object MegamanAnimationDefs {
     const val DEFAULT_SLASH_FRAME_DUR = 0.05f
 
     const val WALL_CLIMB_KEY = "wallclimb"
-    const val WALL_CLIMB_FRAME_COUNT = 16
+    const val WALL_CLIMB_FRAME_COUNT = 4
 
-    /** One climb cycle rises exactly one tile; a duration not tied to the speed makes the gripping hands slide. */
+    /** A full climb cycle covers one tile, even if the frame count or climb speed changes. */
     const val WALL_CLIMB_FRAME_DUR = 1f / (WALL_CLIMB_FRAME_COUNT * MegamanValues.WALL_CLIMB_SPEED)
 
     private val defs = orderedMapOf(

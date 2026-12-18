@@ -1,5 +1,5 @@
 Megaman_v3_RAT.png
-size: 498, 1114
+size: 498, 538
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
@@ -216,8 +216,8 @@ swim_slash1
 wallclimb
   rotate: false
   xy: 401, 345
-  size: 48, 768
-  orig: 48, 768
+  size: 48, 192
+  orig: 48, 192
   offset: 0, 0
   index: -1
 wallclimb_still_a
