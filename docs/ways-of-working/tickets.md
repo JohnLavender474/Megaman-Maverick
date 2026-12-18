@@ -14,7 +14,7 @@ project board linked to the repo. Each change is reviewed in a pull request link
 
 There are no other committed process docs: no item or branch folders, no plans, scopes, briefs, logs or roadmaps,
 and no plans or specs as ticket comments. Working notes go in `temp/<task>/` (`temp-files.md`). The one exception
-is a branch's `wip/` folder, which is deleted before the merge (`temp-files.md`).
+is a task's `wip/` folder, deleted when the task is done (`temp-files.md`).
 
 ## The board
 
