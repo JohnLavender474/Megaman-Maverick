@@ -1,5 +1,5 @@
 Megaman_v3_RAT.png
-size: 450, 490
+size: 498, 1114
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
@@ -12,7 +12,7 @@ airdash
   index: -1
 airdash_slash1
   rotate: false
-  xy: 199, 199
+  xy: 299, 199
   size: 48, 144
   orig: 48, 144
   offset: 0, 0
@@ -54,7 +54,7 @@ climb_still
   index: -1
 climb_still_slash1
   rotate: false
-  xy: 249, 199
+  xy: 349, 199
   size: 48, 144
   orig: 48, 144
   offset: 0, 0
@@ -68,14 +68,14 @@ crouch
   index: -1
 crouch_slash1
   rotate: false
-  xy: 299, 199
+  xy: 399, 199
   size: 48, 144
   orig: 48, 144
   offset: 0, 0
   index: -1
 damaged
   rotate: false
-  xy: 349, 199
+  xy: 449, 199
   size: 48, 144
   orig: 48, 144
   offset: 0, 0
@@ -103,7 +103,7 @@ groundslide
   index: -1
 groundslide_slash1
   rotate: false
-  xy: 399, 199
+  xy: 1, 345
   size: 48, 144
   orig: 48, 144
   offset: 0, 0
@@ -117,7 +117,7 @@ jump
   index: -1
 jump_slash1
   rotate: false
-  xy: 1, 345
+  xy: 51, 345
   size: 48, 144
   orig: 48, 144
   offset: 0, 0
@@ -145,7 +145,7 @@ slip
   index: -1
 slip_slash1
   rotate: false
-  xy: 51, 345
+  xy: 101, 345
   size: 48, 144
   orig: 48, 144
   offset: 0, 0
@@ -173,21 +173,21 @@ stand
   index: -1
 stand_slash1
   rotate: false
-  xy: 101, 345
+  xy: 151, 345
   size: 48, 144
   orig: 48, 144
   offset: 0, 0
   index: -1
 stand_slash2
   rotate: false
-  xy: 151, 345
+  xy: 201, 345
   size: 48, 144
   orig: 48, 144
   offset: 0, 0
   index: -1
 stand_slash3
   rotate: false
-  xy: 201, 345
+  xy: 251, 345
   size: 48, 144
   orig: 48, 144
   offset: 0, 0
@@ -208,9 +208,30 @@ swim
   index: -1
 swim_slash1
   rotate: false
-  xy: 251, 345
+  xy: 301, 345
   size: 48, 144
   orig: 48, 144
+  offset: 0, 0
+  index: -1
+wallclimb
+  rotate: false
+  xy: 401, 345
+  size: 48, 768
+  orig: 48, 768
+  offset: 0, 0
+  index: -1
+wallclimb_still_a
+  rotate: false
+  xy: 199, 199
+  size: 48, 96
+  orig: 48, 96
+  offset: 0, 0
+  index: -1
+wallclimb_still_b
+  rotate: false
+  xy: 249, 199
+  size: 48, 96
+  orig: 48, 96
   offset: 0, 0
   index: -1
 wallslide
@@ -222,7 +243,7 @@ wallslide
   index: -1
 wallslide_slash1
   rotate: false
-  xy: 301, 345
+  xy: 351, 345
   size: 48, 144
   orig: 48, 144
   offset: 0, 0

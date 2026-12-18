@@ -14,6 +14,7 @@ import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.constants.MegamanPushPose
+import com.megaman.maverick.game.entities.megaman.constants.MegamanWallClimb
 import com.megaman.maverick.game.players.bodyOverGround
 import com.megaman.maverick.game.entities.megaman.components.fullyCharged
 import com.megaman.maverick.game.entities.megaman.components.halfCharged
@@ -107,7 +108,7 @@ fun Megaman.getAnimationKey(priorAnimKey: String?) = when {
 
     isBehaviorActive(BehaviorType.GROUND_SLIDING) -> amendKey("groundslide")
 
-    isBehaviorActive(BehaviorType.WALL_SLIDING) -> amendKey("wallslide")
+    isBehaviorActive(BehaviorType.WALL_SLIDING) -> amendKey(wallSlideKey())
 
     isBehaviorActive(BehaviorType.SWIMMING) -> amendKey("swim")
 
@@ -120,6 +121,11 @@ fun Megaman.getAnimationKey(priorAnimKey: String?) = when {
     pushPose == MegamanPushPose.BRACE -> braceKey()
 
     else -> amendKey("stand")
+}
+
+private fun Megaman.wallSlideKey() = when {
+    wallClimb != MegamanWallClimb.NONE -> MegamanAnimationDefs.WALL_CLIMB_KEY
+    else -> "wallslide"
 }
 
 internal val Megaman.ridingSandTornado: Boolean

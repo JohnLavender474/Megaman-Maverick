@@ -1,0 +1,40 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="16" height="16" tilewidth="32" tileheight="32" infinite="0" nextlayerid="8" nextobjectid="8">
+ <tileset firstgid="1" source="../tsx/Tileset1.tsx" />
+ <layer id="7" name="tiles" width="16" height="16">
+  <data encoding="csv">
+175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,
+175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,
+175,175,0,0,0,0,0,0,0,0,0,0,0,0,175,175,
+175,175,0,0,0,0,0,0,0,0,0,0,0,0,175,175,
+175,175,0,0,0,0,0,0,0,0,0,0,0,0,175,175,
+175,175,0,0,0,0,0,0,0,0,0,0,0,0,175,175,
+175,175,0,0,0,0,0,0,0,0,0,0,0,0,175,175,
+175,175,0,0,0,0,0,0,0,0,0,0,0,0,175,175,
+175,175,0,0,0,0,0,175,175,0,0,0,0,0,175,175,
+175,175,0,0,0,0,0,175,175,0,0,0,0,0,175,175,
+175,175,0,0,0,0,0,175,175,0,0,0,0,0,175,175,
+175,175,0,0,0,0,0,175,175,0,0,0,0,0,175,175,
+175,175,0,0,0,0,0,175,175,0,0,0,0,0,175,175,
+175,175,0,0,0,0,0,175,175,0,0,0,0,0,175,175,
+175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,
+175,175,175,175,175,175,175,175,175,175,175,175,175,175,175,175
+</data>
+ </layer>
+ <objectgroup id="1" name="game_rooms">
+  <object id="1" name="wall_climb" x="0" y="0" width="512" height="512" />
+ </objectgroup>
+ <objectgroup id="2" name="blocks">
+  <object id="2" x="0" y="0" width="64" height="512" />
+  <object id="3" x="448" y="0" width="64" height="512" />
+  <object id="4" x="64" y="448" width="384" height="64" />
+  <object id="5" x="64" y="0" width="384" height="64" />
+  <object id="6" x="224" y="256" width="64" height="192" />
+ </objectgroup>
+ <objectgroup id="3" name="player">
+  <object id="7" name="0" x="128" y="416" width="32" height="32" />
+ </objectgroup>
+ <objectgroup id="4" name="enemies" />
+ <objectgroup id="5" name="hazards" />
+ <objectgroup id="6" name="TODO" />
+</map>

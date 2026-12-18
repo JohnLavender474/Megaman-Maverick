@@ -10,6 +10,9 @@ import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.constants.MegaChargeStatus
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
+import com.megaman.maverick.game.entities.megaman.constants.MegamanWallClimb
+import com.megaman.maverick.game.entities.megaman.sprites.MegamanAnimationDefs
+import com.megaman.maverick.game.entities.megaman.sprites.MegamanAnimations
 import com.megaman.maverick.game.entities.megaman.weapons.currentLook
 
 private const val AXE_THROW_KEY = "axe_throw"
@@ -32,7 +35,19 @@ internal fun Megaman.onChangeAnimationKey(
     }
 }
 
-internal fun Megaman.shouldUpdateAnimation(key: String, animation: IAnimation): Boolean {
+internal fun Megaman.shouldUpdateAnimation(key: String, animation: IAnimation, delta: Float): Boolean {
+    if (key == MegamanAnimations.buildFullKey(MegamanAnimationDefs.WALL_CLIMB_KEY, currentWeapon)) {
+        when (wallClimb) {
+            MegamanWallClimb.UP -> return true
+            MegamanWallClimb.NONE -> return false
+            MegamanWallClimb.DOWN -> {
+                val duration = animation.getDuration()
+                val time = (animation.getCurrentTime() - delta * movementScalar) % duration
+                animation.setCurrentTime(if (time < 0f) time + duration else time)
+                return false
+            }
+        }
+    }
     if (!holdingAxe || !key.contains(AXE_THROW_KEY)) return true
     animation.setCurrentTime(0f)
     return false

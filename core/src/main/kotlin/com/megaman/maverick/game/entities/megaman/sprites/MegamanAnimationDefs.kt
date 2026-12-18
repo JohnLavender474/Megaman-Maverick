@@ -5,6 +5,7 @@ import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.orderedMapOf
 import com.maverick.game.engine.common.objects.pairTo
 import com.megaman.maverick.game.animations.AnimationDef
+import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 
 object MegamanAnimationDefs {
 
@@ -13,6 +14,12 @@ object MegamanAnimationDefs {
     const val CHARGING_FRAME_DUR = 0.0625f
     const val CROUCH_FRAME_DUR = 0.05f
     const val DEFAULT_SLASH_FRAME_DUR = 0.05f
+
+    const val WALL_CLIMB_KEY = "wallclimb"
+    const val WALL_CLIMB_FRAME_COUNT = 16
+
+    /** One climb cycle rises exactly one tile; a duration not tied to the speed makes the gripping hands slide. */
+    const val WALL_CLIMB_FRAME_DUR = 1f / (WALL_CLIMB_FRAME_COUNT * MegamanValues.WALL_CLIMB_SPEED)
 
     private val defs = orderedMapOf(
         "jetpack" pairTo AnimationDef(2, 1, JETPACK_FRAME_DUR),
@@ -119,6 +126,8 @@ object MegamanAnimationDefs {
         "wallslide_shoot" pairTo AnimationDef(),
         "wallslide_shoot_left" pairTo AnimationDef(),
         "wallslide_axe_throw" pairTo AnimationDef(2, 1, 0.1f, false),
+
+        WALL_CLIMB_KEY pairTo AnimationDef(WALL_CLIMB_FRAME_COUNT, 1, WALL_CLIMB_FRAME_DUR),
 
         "groundslide" pairTo AnimationDef(),
         "groundslide_left" pairTo AnimationDef(),
