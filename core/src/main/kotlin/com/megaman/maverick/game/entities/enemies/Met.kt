@@ -100,6 +100,10 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     companion object {
         const val TAG = "Met"
 
+        /**
+         * The Met's starting behavior, not a lasting type: it runs and shields only until a push blows it away. From
+         * then on it is a plain Met (cry, helmet fetch or desperate run) until it spawns again.
+         */
         const val RUN_ONLY = "run_only"
         const val RUNNING_ALLOWED = "running_allowed"
 
@@ -679,6 +683,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 if (runningToLee) faceTarget(shelterTarget) else stopRunning()
             }
             MetState.BLOWN_AWAY -> {
+                runOnly = false
                 liftedByPush = true
                 fetching = false
                 helmet?.stopHomingToOwner()
@@ -706,7 +711,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 return@add
             }
 
-            if (runOnly && wearingHelmet) {
+            if (runOnly) {
                 if (!frozen) {
                     updateRunSpeedLostToHeadwind(delta)
                     if (blowAwayIfFullPush()) return@add
