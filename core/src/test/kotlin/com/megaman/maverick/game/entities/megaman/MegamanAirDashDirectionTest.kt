@@ -5,6 +5,7 @@ import com.maverick.game.engine.behaviors.BehaviorsComponent
 import com.maverick.game.engine.behaviors.IBehavior
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
+import com.maverick.game.engine.locks.LocksComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
@@ -12,6 +13,7 @@ import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.entities.megaman.behaviors.airDashBehavior
 import com.megaman.maverick.game.entities.megaman.components.getSpriteDirection
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
+import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.players.PlayerAButtonComponent
 import com.megaman.maverick.game.testServices
 import io.kotest.core.spec.style.DescribeSpec
@@ -43,6 +45,7 @@ class MegamanAirDashDirectionTest : DescribeSpec({
         behaviors.addBehavior(BehaviorType.AIR_DASHING, dash)
         megaman.addComponent(behaviors)
         megaman.addComponent(PlayerAButtonComponent())
+        megaman.addComponent(LocksComponent(MegaLockGroup.entries.size))
     }
 
     afterEach { unmockkAll() }

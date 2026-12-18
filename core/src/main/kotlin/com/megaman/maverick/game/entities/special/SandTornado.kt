@@ -28,8 +28,10 @@ import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.drawables.sprites.splitAndFlatten
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.ICullableEntity
+import com.maverick.game.engine.entities.isBehaviorActive
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
+import com.maverick.game.engine.locks.LocksComponent
 import com.maverick.game.engine.locks.lock
 import com.maverick.game.engine.locks.unlock
 import com.maverick.game.engine.players.IPlayer
@@ -40,6 +42,7 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
@@ -64,12 +67,17 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         private const val LIFT = 10f
         private const val RANDOM_THROW_MIN_Y = 18f
         private const val RANDOM_THROW_MAX_Y = 26f
+        private const val TOP_RELEASE_BOOST = 4f
         private const val PATROL_SPEED = 2f
         private const val GUST_DRIFT_SCALAR = 0.3f
         private const val COLLAPSE_DELAY = 0.3f
         private const val REGRAB_DELAY = 0.5f
         private const val FLING_DEPTH = 0.5f
         private const val CENTER_EASE_RATE = 10f
+        private const val ENTRY_MAX_FALL_SPEED = 4f
+        private const val ENTRY_MIN_FALL_SPEED = 1f
+        private const val ENTRY_ACCELERATION = 12f
+        private const val ENTRY_DEPTH = 1f
         private const val THROW_Y_KEY = "${ConstKeys.THROW}_${ConstKeys.Y}"
         private const val MIN_X_KEY = "${ConstKeys.MIN}_${ConstKeys.X}"
         private const val MAX_X_KEY = "${ConstKeys.MAX}_${ConstKeys.X}"
@@ -167,6 +175,8 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
 
     private lateinit var riding: BooleanArray
     private lateinit var flung: BooleanArray
+    private lateinit var topEntry: BooleanArray
+    private lateinit var entrySinking: BooleanArray
     private lateinit var regrabTimers: kotlin.Array<Timer>
 
     private val bodyBounds = GameRectangle()
@@ -190,6 +200,8 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         val slots = services.players.capacity
         riding = BooleanArray(slots)
         flung = BooleanArray(slots)
+        topEntry = BooleanArray(slots)
+        entrySinking = BooleanArray(slots)
         regrabTimers = kotlin.Array(slots) { Timer(REGRAB_DELAY) }
         column.drawingColor = Color.ORANGE
         addComponent(defineUpdatablesComponent())
@@ -223,6 +235,8 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         for (i in riding.indices) {
             riding[i] = false
             flung[i] = false
+            topEntry[i] = false
+            entrySinking[i] = false
             regrabTimers[i].setToEnd()
         }
         zone = null
@@ -380,10 +394,13 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
             val player = players.get(PlayerSlot(i)) ?: continue
             if (flung[i]) landPuff(player, i)
             if (riding[i]) {
-                if (!players.isLive(player)) release(i) else ride(player, i)
+                if (!players.isLive(player)) release(i) else ride(player, i, delta)
             } else if (active && collapseTimer.isFinished() && regrabTimers[i].isFinished() && players.isLive(player) &&
+                !player.isBehaviorActive(BehaviorType.AIR_DASHING) &&
+                player.getComponent(LocksComponent::class)?.getLockGroup(MegaLockGroup.MOVEMENT)
+                    ?.isLockedBy(MegaLockReason.SAND_TORNADO) != true &&
                 column.contains(player.body.getBounds(bodyBounds).getCenter(bodyCenter))
-            ) catch(player, i)
+            ) catch(player, i, delta)
         }
     }
 
@@ -398,46 +415,95 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), ICullableE
         puffTime = 0f
     }
 
-    private fun catch(player: IPlayer, slot: Int) {
+    private fun catch(player: IPlayer, slot: Int, delta: Float) {
         GameLogger.debug(TAG, "catch(): player=$player")
         riding[slot] = true
+        val velocityY = player.body.physics.velocity.y
+        val releaseDepth = min(FLING_DEPTH * ConstVals.PPM, column.getHeight() * 0.5f)
+        topEntry[slot] = velocityY < 0f &&
+            (bodyCenter.y >= column.getMaxY() - releaseDepth || bodyCenter.y - velocityY * delta >= column.getMaxY())
+        entrySinking[slot] = topEntry[slot]
+        if (topEntry[slot]) player.body.physics.velocity.y = velocityY.coerceIn(
+            -ENTRY_MAX_FALL_SPEED * ConstVals.PPM,
+            -ENTRY_MIN_FALL_SPEED * ConstVals.PPM
+        )
         player.getComponent(BehaviorsComponent::class)?.reset()
         player.lock(MegaLockGroup.MOVEMENT, MegaLockReason.SAND_TORNADO)
         player.lock(MegaLockGroup.BEHAVIORS, MegaLockReason.SAND_TORNADO)
-        ride(player, slot)
+        ride(player, slot, delta)
     }
 
     // TODO: the lift is up in the world, so a player under another gravity direction rides the wrong way; no storm
     //  room has another gravity (item 078i, #480)
-    private fun ride(player: IPlayer, slot: Int) {
+    private fun ride(player: IPlayer, slot: Int, delta: Float) {
+        if (player.isBehaviorActive(BehaviorType.AIR_DASHING)) {
+            release(slot)
+            return
+        }
+
+        val behaviors = player.getComponent(BehaviorsComponent::class)
+        val behaviorLocks = player.getComponent(LocksComponent::class)?.getLockGroup(MegaLockGroup.BEHAVIORS)
+        if (behaviorLocks?.isLockedExcept(MegaLockReason.SAND_TORNADO) == false &&
+            behaviors?.getBehavior(BehaviorType.AIR_DASHING) != null &&
+            !behaviors.isBehaviorAllowed(BehaviorType.AIR_DASHING)
+        ) behaviors.setBehaviorAllowed(
+            key = BehaviorType.AIR_DASHING,
+            allowed = true
+        )
+
         val body = player.body
         body.getBounds(bodyBounds).getCenter(bodyCenter)
-        if (bodyCenter.y >= column.getMaxY() - FLING_DEPTH * ConstVals.PPM ||
-            body.isSensing(BodySense.HEAD_TOUCHING_BLOCK)
-        ) {
+        if (body.isSensing(BodySense.HEAD_TOUCHING_BLOCK)) {
             fling(slot)
+            return
+        }
+        val releaseDepth = min(FLING_DEPTH * ConstVals.PPM, column.getHeight() * 0.5f)
+        if (!topEntry[slot] && bodyCenter.y >= column.getMaxY() - releaseDepth) {
+            fling(
+                slot = slot,
+                boost = TOP_RELEASE_BOOST
+            )
             return
         }
         column.getCenter(columnCenter)
         body.physics.gravityOn = false
-        body.physics.velocity.set((columnCenter.x - bodyCenter.x) * CENTER_EASE_RATE, lift)
+        var velocityY = lift
+        if (topEntry[slot]) {
+            val targetY = column.getMaxY() - min(ENTRY_DEPTH * ConstVals.PPM, column.getHeight() * 0.75f)
+            if (entrySinking[slot] &&
+                (bodyCenter.y <= targetY + 0.001f * ConstVals.PPM || body.isSensing(BodySense.FEET_ON_GROUND))
+            ) entrySinking[slot] = false
+            velocityY = body.physics.velocity.y + ENTRY_ACCELERATION * ConstVals.PPM * delta
+            if (entrySinking[slot]) {
+                velocityY = min(velocityY, -ENTRY_MIN_FALL_SPEED * ConstVals.PPM)
+                if (delta > 0f) velocityY = maxOf(velocityY, (targetY - bodyCenter.y) / delta)
+            } else {
+                velocityY = velocityY.coerceAtMost(lift)
+                if (velocityY > 0f) topEntry[slot] = false
+            }
+        }
+        body.physics.velocity.set((columnCenter.x - bodyCenter.x) * CENTER_EASE_RATE, velocityY)
     }
 
-    private fun fling(slot: Int) {
+    private fun fling(slot: Int, boost: Float = 0f) {
         val player = release(slot)
+        if (player.isBehaviorActive(BehaviorType.AIR_DASHING)) return
         GameLogger.debug(TAG, "fling(): player=$player")
         regrabTimers[slot].reset()
         flung[slot] = true
         val releaseSpeed = throwY ?: services.random.nextFloat(RANDOM_THROW_MIN_Y, RANDOM_THROW_MAX_Y)
-        player.body.physics.velocity.y = releaseSpeed * ConstVals.PPM
+        player.body.physics.velocity.y = (releaseSpeed + boost) * ConstVals.PPM
     }
 
     private fun release(slot: Int): IPlayer {
         val player = services.players.get(PlayerSlot(slot))!!
         riding[slot] = false
+        topEntry[slot] = false
+        entrySinking[slot] = false
         player.unlock(MegaLockGroup.MOVEMENT, MegaLockReason.SAND_TORNADO)
         player.unlock(MegaLockGroup.BEHAVIORS, MegaLockReason.SAND_TORNADO)
-        player.body.physics.gravityOn = true
+        if (player.isBehaviorActive(BehaviorType.AIR_DASHING)) regrabTimers[slot].reset()
+        else player.body.physics.gravityOn = true
         return player
     }
 

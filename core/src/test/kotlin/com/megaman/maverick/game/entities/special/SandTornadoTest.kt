@@ -10,6 +10,7 @@ import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.camera.CameraView
 import com.maverick.game.engine.behaviors.BehaviorsComponent
+import com.maverick.game.engine.behaviors.BehaviorsSystem
 import com.maverick.game.engine.behaviors.FunctionalBehaviorImpl
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.objects.Properties
@@ -25,6 +26,8 @@ import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.entities.isBehaviorActive
 import com.maverick.game.engine.locks.LocksComponent
 import com.maverick.game.engine.locks.isLocked
+import com.maverick.game.engine.locks.lock
+import com.maverick.game.engine.locks.unlock
 import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.players.PlayerSlot
 import com.maverick.game.engine.screens.levels.tiledmap.TiledMapLoadResult
@@ -39,6 +42,7 @@ import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
@@ -91,13 +95,27 @@ private class TornadoTestPlayer(services: MegaServices) : MegaGameEntity(service
 
     var slideEnds = 0
     val slide = FunctionalBehaviorImpl(evaluate = { true }, end = { slideEnds++ })
+    var dashHeld = false
 
     override fun init(vararg params: Any) {
         super.init()
         val body = Body(BodyType.DYNAMIC)
         body.setSize(PPM, 1.5f * PPM)
         addComponent(BodyComponentCreator.create(this, body, doUpdate = { true }))
-        addComponent(BehaviorsComponent().apply { addBehavior(SLIDE, slide) })
+        addComponent(BehaviorsComponent().apply {
+            addBehavior(SLIDE, slide)
+            addBehavior(
+                key = BehaviorType.AIR_DASHING,
+                behavior = FunctionalBehaviorImpl(
+                    evaluate = { dashHeld },
+                    act = {
+                        body.physics.gravityOn = false
+                        body.physics.velocity.set(10f * PPM, 0f)
+                    },
+                    end = { body.physics.gravityOn = true }
+                )
+            )
+        })
         addComponent(LocksComponent(MegaLockGroup.entries.size, behaviorsLockHook(this)))
         addComponent(PlayPhaseComponent(PlayPhase.IN_PLAY))
     }
@@ -170,6 +188,7 @@ class SandTornadoTest : DescribeSpec({
             contactFilter = MegaContactFilter()
         )
         engine = GameEngine(Array<GameSystem>().apply {
+            add(BehaviorsSystem())
             add(worldSystem)
             add(UpdatablesSystem())
         })
@@ -400,7 +419,36 @@ class SandTornadoTest : DescribeSpec({
             player.slideEnds shouldBe 1
         }
 
-        it("is flung with throw_y at the top 0.5 tile and freed") {
+        it("catches slow and fast falls at the top, sinks, then rises before flinging") {
+            for ((slot, fallSpeed) in listOf(0.1f, 30f).withIndex()) {
+                engine.reset()
+                stillGust()
+                spawnTornado(ConstKeys.GUST, height = 2f, extra = arrayOf("throw_y" to 4f))
+                val player = spawnPlayer(slot, x = 11f, y = 2.95f)
+                player.body.physics.velocity.y = -fallSpeed * PPM
+                frame()
+                player.riding() shouldBe true
+                player.isLocked(MegaLockGroup.MOVEMENT) shouldBe true
+                var lowest = player.body.getCenter(Vector2()).y / PPM
+                var turned = false
+                repeat(Math.round(1.5f / STEP)) {
+                    if (player.riding()) {
+                        frame()
+                        val y = player.body.getCenter(Vector2()).y / PPM
+                        lowest = minOf(lowest, y)
+                        if (player.body.physics.velocity.y > 0f && player.riding()) turned = true
+                        if (!turned) player.riding() shouldBe true
+                    }
+                }
+                lowest shouldBeLessThan 2.1f
+                lowest shouldBeGreaterThan 1f
+                turned shouldBe true
+                player.riding() shouldBe false
+                player.body.physics.velocity.y shouldBeGreaterThan 0f
+            }
+        }
+
+        it("adds 4 tiles/s to throw_y at the top 0.5 tile and frees the rider") {
             stillGust()
             spawnTornado(ConstKeys.GUST, extra = arrayOf("throw_y" to 4f))
             val player = spawnPlayer(0, x = 11f, y = 2f)
@@ -412,10 +460,28 @@ class SandTornadoTest : DescribeSpec({
             player.isLocked(MegaLockGroup.BEHAVIORS) shouldBe false
             player.body.physics.gravityOn shouldBe true
             player.body.physics.velocity.x shouldBe (0f plusOrMinus 0.01f)
-            player.body.physics.velocity.y shouldBe (4f * PPM plusOrMinus 0.01f)
+            player.body.physics.velocity.y shouldBe (8f * PPM plusOrMinus 0.01f)
             val centerY = player.body.getCenter(Vector2()).y / PPM
             centerY shouldBeGreaterThanOrEqual 6.5f
             centerY shouldBeLessThan 7f
+        }
+
+        it("reverses a top-entry fall when solid footing blocks the descent") {
+            stillGust()
+            spawnTornado(ConstKeys.GUST, extra = arrayOf("throw_y" to 4f))
+            val player = spawnPlayer(0, x = 11f, y = 6.9f)
+            player.body.physics.velocity.y = -2f * PPM
+            frame()
+            player.riding() shouldBe true
+
+            player.body.physics.velocity.y = 0f
+            player.body.setBodySense(BodySense.FEET_ON_GROUND, true)
+            frame()
+
+            player.riding() shouldBe true
+            player.body.physics.velocity.y shouldBeGreaterThan 0f
+            player.frameUntilFreed(0.2f)
+            player.body.physics.velocity.y shouldBe (8f * PPM plusOrMinus 0.01f)
         }
 
         it("is flung with throw_y and freed when its head hits a block during the ride") {
@@ -454,11 +520,11 @@ class SandTornadoTest : DescribeSpec({
             player.riding() shouldBe false
             player.body.physics.velocity.x shouldBeGreaterThan 0f
             player.body.physics.velocity.x shouldBeLessThanOrEqual initialX
-            player.body.physics.velocity.y shouldBe (22f * PPM plusOrMinus 0.01f)
+            player.body.physics.velocity.y shouldBe (26f * PPM plusOrMinus 0.01f)
             player.body.physics.applyFrictionX shouldBe true
         }
 
-        it("is flung upward at 18 to 26 tiles/s with no throw property") {
+        it("is flung upward at 22 to 30 tiles/s at the top with no throw property") {
             stillGust()
             spawnTornado(ConstKeys.GUST)
             val player = spawnPlayer(0, x = 11f, y = 6.4f)
@@ -468,9 +534,52 @@ class SandTornadoTest : DescribeSpec({
 
             val velocity = player.body.physics.velocity
             velocity.x shouldBe (0f plusOrMinus 0.01f)
-            (velocity.y / PPM) shouldBeGreaterThanOrEqual 18f
-            (velocity.y / PPM) shouldBeLessThanOrEqual 26f
+            (velocity.y / PPM) shouldBeGreaterThanOrEqual 22f
+            (velocity.y / PPM) shouldBeLessThanOrEqual 30f
             player.body.physics.applyFrictionX shouldBe true
+        }
+
+        it("lets a rider air dash out and delays recapture after the dash ends") {
+            stillGust()
+            spawnTornado(ConstKeys.GUST)
+            val player = spawnPlayer(0, x = 11f, y = 2f)
+            frame()
+            player.riding() shouldBe true
+            player.lock(
+                group = MegaLockGroup.BEHAVIORS,
+                reason = MegaLockReason.CAMERA_ROTATION
+            )
+            player.dashHeld = true
+            frame()
+            player.riding() shouldBe true
+            player.unlock(
+                group = MegaLockGroup.BEHAVIORS,
+                reason = MegaLockReason.CAMERA_ROTATION
+            )
+            player.dashHeld = false
+            frame()
+
+            player.dashHeld = true
+            frame()
+            player.riding() shouldBe false
+            player.isLocked(MegaLockGroup.BEHAVIORS) shouldBe false
+            player.isBehaviorActive(BehaviorType.AIR_DASHING) shouldBe true
+            player.body.physics.gravityOn shouldBe false
+            player.body.physics.velocity.x / PPM shouldBeGreaterThan 9f
+            player.body.physics.velocity.y shouldBe 0f
+            step(0.15f)
+            player.body.getCenter(Vector2()).x / PPM shouldBeGreaterThan 12f
+
+            player.dashHeld = false
+            player.body.setCenter(11f * PPM, 2f * PPM)
+            frame()
+            player.body.physics.gravityOn shouldBe true
+            player.riding() shouldBe false
+            step(0.5f)
+            player.body.setCenter(11f * PPM, 2f * PPM)
+            player.body.physics.velocity.setZero()
+            frame()
+            player.riding() shouldBe true
         }
 
         it("is not caught again by the same tornado for 0.5 s after a fling") {
