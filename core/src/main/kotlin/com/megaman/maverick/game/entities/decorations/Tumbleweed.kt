@@ -46,9 +46,10 @@ import kotlin.math.min
 /**
  * A tumbleweed of a sandstorm: decor with no body. While a storm push hazard is active over the center of the camera
  * view, it rolls with that storm's wind; while none is, it slows to rest on the ground ([SETTLE_DURATION]) and stays
- * there. At a block face it breaks apart: [BREAK_PIECES] pieces cut from its frame bounce back against the wind, spin,
- * fall through the terrain and fade, in front of a large slow dust puff; it is removed after [BREAK_DURATION]. It reads
- * the floors and the faces from the [StormRoomMap] of its spawn; it does not read the shelters.
+ * there. At a block face it breaks apart: [BREAK_PIECES] pieces cut from its frame bounce back against the wind, turn
+ * in quarter turns, fall through the terrain and blink, in front of a large slow dust puff that lasts [BREAK_DURATION].
+ * Each piece is removed when it leaves the view below or at a side, and the tumbleweed when the puff is over and no
+ * piece is left. It reads the floors and the faces from the [StormRoomMap] of its spawn; it does not read the shelters.
  */
 class Tumbleweed(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, ICullableEntity, IEventListener {
 
@@ -77,9 +78,9 @@ class Tumbleweed(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
         const val PIECE_MIN_SPEED_Y = 140f
         const val PIECE_MAX_SPEED_Y = 300f
         const val PIECE_GRAVITY = 900f
-        const val PIECE_MIN_SPIN = 360f
-        const val PIECE_MAX_SPIN = 900f
-        const val PIECE_FADE_DURATION = 0.6f
+        const val PIECE_SPIN_FRAME_TIME = 0.1f
+        const val PIECE_BLINK_DELAY = 0.3f
+        const val PIECE_BLINK_TIME = 0.066f
         const val BREAK_DURATION = PUFF_FRAMES * BREAK_PUFF_FRAME_TIME
         const val OFF_VIEW_CULL = 4f * ConstVals.PPM
         private const val WEED_FRAMES = 2
@@ -116,6 +117,28 @@ class Tumbleweed(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
         }
 
         private fun drawBreak(drawer: Batch, flip: Float) {
+            if (breakTime < BREAK_DURATION) {
+                drawPuff(
+                    drawer = drawer,
+                    flip = flip
+                )
+            }
+            if (arePiecesBlinkedOff()) return
+            val quarterTurns = (breakTime / PIECE_SPIN_FRAME_TIME).toInt() % 4
+            for (i in 0 until pieces.count) {
+                drawDebrisPiece(
+                    batch = drawer,
+                    region = pieceFrames[pieces.variant[i].toInt()],
+                    centerX = pieces.x[i],
+                    centerY = pieces.y[i],
+                    size = PIECE_SIZE,
+                    scaleX = flip,
+                    rotation = flip * pieceSpinDirection[i] * QUARTER_TURN * quarterTurns
+                )
+            }
+        }
+
+        private fun drawPuff(drawer: Batch, flip: Float) {
             val packedColor = drawer.packedColor
             val color = drawer.color
             val red = color.r
@@ -132,20 +155,6 @@ class Tumbleweed(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
                 scaleX = flip,
                 rotation = 0f
             )
-            if (breakTime < PIECE_FADE_DURATION) {
-                drawer.setColor(red, green, blue, alpha * (1f - breakTime / PIECE_FADE_DURATION))
-                for (i in 0 until pieces.count) {
-                    drawDebrisPiece(
-                        batch = drawer,
-                        region = pieceFrames[pieces.variant[i].toInt()],
-                        centerX = pieces.x[i],
-                        centerY = pieces.y[i],
-                        size = PIECE_SIZE,
-                        scaleX = flip,
-                        rotation = pieceSpin[i] * breakTime
-                    )
-                }
-            }
             drawer.packedColor = packedColor
         }
     }
@@ -164,7 +173,7 @@ class Tumbleweed(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
     private var breaking = false
     private var breakTime = 0f
     private val pieces = DebrisPieces(BREAK_PIECES)
-    private val pieceSpin = FloatArray(BREAK_PIECES)
+    private val pieceSpinDirection = FloatArray(BREAK_PIECES)
     private lateinit var map: StormRoomMap
     private val view = GameRectangle()
     private val viewCenter = Vector2()
@@ -242,7 +251,8 @@ class Tumbleweed(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
                     delta = delta
                 )
             }
-            if (breakTime >= BREAK_DURATION) destroy()
+            removePiecesOutOfView()
+            if (breakTime >= BREAK_DURATION && pieces.count == 0) destroy()
             return
         }
         if (isStormActiveOnScreen()) {
@@ -289,8 +299,21 @@ class Tumbleweed(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
                 velocityY = services.random.nextFloat(PIECE_MIN_SPEED_Y, PIECE_MAX_SPEED_Y),
                 variant = i.toByte()
             )
-            val spinDirection = if (services.random.nextBoolean()) 1f else -1f
-            pieceSpin[i] = spinDirection * services.random.nextFloat(PIECE_MIN_SPIN, PIECE_MAX_SPIN)
+            pieceSpinDirection[i] = if (services.random.nextBoolean()) 1f else -1f
+        }
+    }
+
+    private fun arePiecesBlinkedOff() =
+        breakTime >= PIECE_BLINK_DELAY && (breakTime / PIECE_BLINK_TIME).toInt() % 2 == 1
+
+    private fun removePiecesOutOfView() {
+        val half = PIECE_SIZE / 2f
+        for (i in pieces.count - 1 downTo 0) {
+            val x = pieces.x[i]
+            val y = pieces.y[i]
+            if (y + half >= view.getY() && x + half >= view.getX() && x - half <= view.getMaxX()) continue
+            pieceSpinDirection[i] = pieceSpinDirection[pieces.count - 1]
+            pieces.remove(i)
         }
     }
 

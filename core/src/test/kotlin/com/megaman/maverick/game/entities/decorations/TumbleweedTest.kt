@@ -1,11 +1,13 @@
 package com.megaman.maverick.game.entities.decorations
 
+import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.maps.MapObject
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.camera.CameraView
 import com.maverick.game.engine.common.enums.Facing
@@ -34,9 +36,11 @@ import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeLessThan
+import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
+import kotlin.math.abs
 
 private const val PPM = ConstVals.PPM.toFloat()
 private const val STEP = 1f / 60f
@@ -50,18 +54,25 @@ private class TestStorm : PushHazard {
     override fun findNearestCover(bounds: GameRectangle, out: GameRectangle) = false
 }
 
-private class TumbleweedDraw(val left: Float, val bottom: Float, val width: Float)
+private class TumbleweedDraw(
+    val left: Float,
+    val bottom: Float,
+    val width: Float,
+    val rotation: Float,
+    val alpha: Float
+)
 
 class TumbleweedTest : DescribeSpec({
 
     lateinit var engine: GameEngine
     lateinit var services: MegaServices
+    lateinit var camera: OrthographicCamera
     val zone = GameRectangle(0f, 0f, 30f * PPM, 14f * PPM)
     val storm = TestStorm()
 
     beforeEach {
         engine = GameEngine(Array<GameSystem>().apply { add(UpdatablesSystem()) })
-        val camera = OrthographicCamera()
+        camera = OrthographicCamera()
         camera.viewportWidth = 16f * PPM
         camera.viewportHeight = 14f * PPM
         camera.position.set(8f * PPM, 7f * PPM, 0f)
@@ -115,9 +126,24 @@ class TumbleweedTest : DescribeSpec({
     fun Tumbleweed.draws(): Array<TumbleweedDraw> {
         val batch = mockk<Batch>(relaxed = true)
         val draws = Array<TumbleweedDraw>()
+        var alpha = 1f
+        every { batch.color } returns Color(Color.WHITE)
+        every { batch.packedColor } returns Color.WHITE.toFloatBits()
+        every { batch.packedColor = any() } answers { alpha = 1f }
+        every { batch.setColor(any<Float>(), any(), any(), any()) } answers { alpha = arg(3) }
         every {
             batch.draw(any<TextureRegion>(), any(), any(), any(), any(), any(), any(), any(), any(), any())
-        } answers { draws.add(TumbleweedDraw(secondArg(), thirdArg(), arg(5))) }
+        } answers {
+            draws.add(
+                TumbleweedDraw(
+                    left = secondArg(),
+                    bottom = thirdArg(),
+                    width = arg(5),
+                    rotation = arg(9),
+                    alpha = alpha
+                )
+            )
+        }
         getComponent(SpritesComponent::class)!!.sprites.values().first().draw(batch)
         return draws
     }
@@ -176,14 +202,47 @@ class TumbleweedTest : DescribeSpec({
         }
     }
 
-    it("is removed after the break duration, not before") {
+    it("turns its pieces only in quarter turns, on a fixed frame time") {
         val weed = tumbleweed(roomMap(tileRect(8f, 1f, 1f, 2f)), x = 14f)
         weed.rollIntoWall()
-        step(Tumbleweed.BREAK_DURATION - 0.05f)
-        weed.existenceState.liveNow shouldBe true
+        val turns = ObjectSet<Float>()
+        repeat(Math.round(Tumbleweed.PIECE_BLINK_DELAY / STEP)) {
+            val draws = weed.draws()
+            for (i in 1 until draws.size) {
+                val rotation = draws[i].rotation
+                abs(rotation % 90f) shouldBe 0f
+                turns.add(abs(rotation))
+            }
+            engine.update(STEP)
+        }
+        turns.size shouldBeGreaterThan 1
+    }
 
-        step(0.1f)
-        weed.existenceState.liveNow shouldBe false
+    it("draws its pieces at full alpha and blinks them, with no fade") {
+        val weed = tumbleweed(roomMap(tileRect(8f, 1f, 1f, 2f)), x = 14f)
+        weed.rollIntoWall()
+        var shownFrames = 0
+        var hiddenFrames = 0
+        repeat(Math.round((Tumbleweed.PIECE_BLINK_DELAY + 0.3f) / STEP)) {
+            val draws = weed.draws()
+            if (draws.size == 1) hiddenFrames++ else shownFrames++
+            for (i in 1 until draws.size) draws[i].alpha shouldBe 1f
+            engine.update(STEP)
+        }
+        shownFrames shouldBeGreaterThan 0
+        hiddenFrames shouldBeGreaterThan 0
+    }
+
+    it("keeps its pieces while they have not left the view, and is removed once they have fallen out of it") {
+        val weed = tumbleweed(roomMap(tileRect(8f, 1f, 1f, 2f)), x = 14f)
+        weed.rollIntoWall()
+        camera.position.set(8f * PPM, -20f * PPM, 0f)
+        step(1f)
+        weed.existenceState.liveAfterUpdate shouldBe true
+
+        camera.position.set(8f * PPM, 7f * PPM, 0f)
+        engine.update(STEP)
+        weed.existenceState.liveAfterUpdate shouldBe false
     }
 
     it("rolls on through the pocket of a rock and is not removed there") {
