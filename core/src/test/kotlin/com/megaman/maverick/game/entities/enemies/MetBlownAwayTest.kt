@@ -33,6 +33,7 @@ import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.sqrt
 
 private const val MET_RISE = 8f
@@ -40,6 +41,9 @@ private const val MET_DOWNWIND = 5f
 private val HELMET_RISE = sqrt(2f * 15f * 2f)
 private const val HELMET_DOWNWIND = 7f
 private const val BLOWN_CRY = 0.45f
+private const val BLOWN_CRY_EASE = 0.15f
+private val BLOWN_CRY_EASE_FRAMES = ceil(BLOWN_CRY_EASE / MET_DELTA).toInt() + 1
+private const val MAX_CRY_SPEED_DROP_PER_FRAME = MET_DOWNWIND * MET_DELTA / BLOWN_CRY_EASE + 0.01f
 private const val BLOWN_GRAVITY = 12f
 private const val BLOWN_MAX_FALL = 5f
 private const val WINDOW_FRAMES = 15
@@ -86,25 +90,43 @@ class MetBlownAwayTest : DescribeSpec({
 
     describe("a Met blown away by the gust") {
 
-        it("holds still in place crying for 0.45 s (BlownCry), then lifts off (Blown) at its launch velocity") {
+        it("cries for 0.45 s (BlownCry): eases the carry of the push to 0 in 0.15 s, holds still, then lifts off") {
             room = EnemyStormRoom()
             room.spawnZone(STORM_FULL_GUST)
             val met = met()
             room.framesUntil(1f) { met.key() == "BlownCry" }
 
             val start = met.tiles()
+            val cryXs = ArrayList<Float>()
+            val crySpeeds = ArrayList<Float>()
             var cryFrames = 0
             while (met.key() == "BlownCry" && cryFrames < 60) {
                 withClue("cry frame $cryFrames") {
-                    met.tiles().x shouldBe (start.x plusOrMinus 0.001f)
                     met.tiles().y shouldBe (start.y plusOrMinus 0.01f)
-                    met.body.physics.velocity.x shouldBe 0f
                     room.rig.helmets().size shouldBe 0
                 }
+                cryXs.add(met.tiles().x)
+                crySpeeds.add(abs(met.velocityTiles().x))
                 cryFrames++
                 room.frame()
             }
 
+            withClue("carried at the full push on the first cry frame") {
+                crySpeeds.first() shouldBe (MET_DOWNWIND plusOrMinus 0.1f)
+            }
+            for (i in 1 until crySpeeds.size) withClue("cry frame $i: speeds $crySpeeds") {
+                val drop = crySpeeds[i - 1] - crySpeeds[i]
+                drop shouldBeGreaterThan -0.001f
+                drop shouldBeLessThan MAX_CRY_SPEED_DROP_PER_FRAME
+            }
+            withClue("carried about half the full-push distance of the ease") {
+                abs(cryXs[BLOWN_CRY_EASE_FRAMES] - cryXs.first()) shouldBe
+                    (MET_DOWNWIND * BLOWN_CRY_EASE / 2f plusOrMinus 0.1f)
+            }
+            for (i in BLOWN_CRY_EASE_FRAMES until cryXs.size) withClue("still after the ease, cry frame $i") {
+                crySpeeds[i] shouldBe 0f
+                cryXs[i] shouldBe (cryXs[BLOWN_CRY_EASE_FRAMES] plusOrMinus 0.001f)
+            }
             cryFrames * MET_DELTA shouldBe (BLOWN_CRY plusOrMinus 1.5f * MET_DELTA)
             met.key() shouldBe "Blown"
             met.velocityTiles().x shouldBe 0f
@@ -123,9 +145,10 @@ class MetBlownAwayTest : DescribeSpec({
             room.framesUntil(5f) { met.key() == "Jump" && met.tiles().y > 1.7f }
             room.spawnZone(STORM_FULL_GUST, 14f, ConstKeys.GUST to 5f)
             room.framesUntil(0.2f) { met.key() == "BlownCry" }
+            room.frames(BLOWN_CRY_EASE_FRAMES + 1)
 
             val start = met.tiles()
-            room.frames(15)
+            room.frames(10)
             met.key() shouldBe "BlownCry"
             met.tiles().x shouldBe (start.x plusOrMinus 0.001f)
             met.tiles().y shouldBe (start.y plusOrMinus 0.001f)

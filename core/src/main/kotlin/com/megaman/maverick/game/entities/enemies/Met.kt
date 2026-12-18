@@ -162,6 +162,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         private const val BLOWN_HELMET_APEX = 2f
         private const val BLOWN_ANGLE_SPREAD_DEGREES = 6f
         private const val BLOWN_CRY_DURATION = 0.45f
+        private const val BLOWN_CRY_EASE_DURATION = 0.15f
         private const val BLOWN_FRAMES = 8
         private const val BLOWN_FRAME_DURATION = 0.075f
         private const val BLOWN_CRY_FRAMES = 2
@@ -333,6 +334,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     private var heldOnGround = false
     private var jumpPushCancelX = 0f
     private var runSpeedLostToHeadwind = 0f
+    private var blownCryCarriedVelocityX = 0f
 
     private val shielded: Boolean
         get() = state == MetState.SHIELDING || state == MetState.HELMET_LAND ||
@@ -415,6 +417,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         leftGround = false
         liftedByPush = false
         runSpeedLostToHeadwind = 0f
+        blownCryCarriedVelocityX = 0f
         heldOnGround = false
         requestedState = null
         judgedShots.clear()
@@ -680,7 +683,8 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 fetching = false
                 helmet?.stopHomingToOwner()
                 if (wearingHelmet) {
-                    body.physics.velocity.setZero()
+                    blownCryCarriedVelocityX = body.physics.velocity.x + pushComponent.pushVelocityX(BLOW_AWAY_KIND)
+                    body.physics.velocity.set(blownCryCarriedVelocityX, 0f)
                     stateTimer.resetDuration(BLOWN_CRY_DURATION)
                 } else {
                     stateTimer.setToEnd()
@@ -697,13 +701,17 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             freezeHandler.update(delta)
             if (stunShot?.existenceState?.liveNow == false) stunShot = null
 
-            if (runOnly) {
-                updateRunOnly()
+            if (state == MetState.BLOWN_AWAY) {
+                updateBlownAway(delta)
                 return@add
             }
 
-            if (state == MetState.BLOWN_AWAY) {
-                updateBlownAway(delta)
+            if (runOnly && wearingHelmet) {
+                if (!frozen) {
+                    updateRunSpeedLostToHeadwind(delta)
+                    if (blowAwayIfFullPush()) return@add
+                }
+                updateRunOnly()
                 return@add
             }
 
@@ -761,6 +769,8 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         val running = state == MetState.RUNNING || state == MetState.FETCH_HELMET || state == MetState.DESPERATE_RUN
         return running && body.physics.velocity.x * pushComponent.pushVelocityX(BLOW_AWAY_KIND) < 0f
     }
+
+    private fun blownCryCarryLeft() = 1f - minOf(stateTimer.time / BLOWN_CRY_EASE_DURATION, 1f)
 
     private fun liftOff() {
         if (wearingHelmet) {
@@ -850,7 +860,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
             return
         }
         if (state != MetState.RUNNING) requestState(MetState.RUNNING)
-        setRunVelocity(runSpeed)
+        setRunVelocity(maxOf(runSpeed - runSpeedLostToHeadwind, 0f))
     }
 
     private fun updateShielding(delta: Float) {
@@ -1317,8 +1327,10 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
         body.preProcess.put(ConstKeys.DEFAULT) {
             val blownAway = state == MetState.BLOWN_AWAY
+            val waitingForLiftOff = blownAway && !stateTimer.isFinished()
             val clampX = when {
                 desperate -> VELOCITY_CLAMP_X * DESPERATE_SPEED_SCALAR
+                waitingForLiftOff -> maxOf(VELOCITY_CLAMP_X, abs(blownCryCarriedVelocityX) / ConstVals.PPM)
                 else -> VELOCITY_CLAMP_X + abs(jumpPushCancelX) / ConstVals.PPM
             }
             body.physics.velocityClamp.set(
@@ -1328,7 +1340,6 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 }
             ).scl(ConstVals.PPM.toFloat())
 
-            val waitingForLiftOff = blownAway && !stateTimer.isFinished()
             val poweredRise = blownAway && liftedByPush && !frozen
             val gravity = when {
                 waitingForLiftOff || poweredRise -> 0f
@@ -1353,6 +1364,8 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 body.physics.velocity.y = if (poweredRise) BLOWN_RISE_SPEED * ConstVals.PPM
                 else maxOf(body.physics.velocity.y, -BLOWN_MAX_FALL_SPEED * ConstVals.PPM)
             }
+            if (waitingForLiftOff)
+                body.physics.velocity.x = if (frozen) 0f else blownCryCarriedVelocityX * blownCryCarryLeft()
             when {
                 blownAway -> if (!waitingForLiftOff && !liftedByPush)
                     slideOffLedge(2f * LANDING_EDGE_TOLERANCE * ConstVals.PPM)
