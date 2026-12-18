@@ -153,6 +153,8 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         private const val STORM_PUSH_SCALE = 5f / STORM_PUSH_SPEED
         private val BLOW_AWAY_KIND = PushKind.STORM
         private const val SHELTER_HOLD_AFTER_GUST = 1f
+        private const val HEADWIND_RUN_DECELERATION_SCALE = 3.2f
+        private const val RUN_SPEED_RECOVERY = 16f
 
         private const val BLOWN_RISE_SPEED = 8f
         private const val BLOWN_GRAVITY = 12f
@@ -330,6 +332,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
     private var liftedByPush = false
     private var heldOnGround = false
     private var jumpPushCancelX = 0f
+    private var runSpeedLostToHeadwind = 0f
 
     private val shielded: Boolean
         get() = state == MetState.SHIELDING || state == MetState.HELMET_LAND ||
@@ -411,6 +414,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         stunShot = null
         leftGround = false
         liftedByPush = false
+        runSpeedLostToHeadwind = 0f
         heldOnGround = false
         requestedState = null
         judgedShots.clear()
@@ -710,6 +714,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
                 return@add
             }
 
+            updateRunSpeedLostToHeadwind(delta)
             if (blowAwayIfFullPush()) return@add
             if (hardMode) dodgeIncomingShots()
             if (shelterHazard != null) updateStormShelter(delta)
@@ -736,12 +741,25 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
 
     private fun blowAwayIfFullPush(): Boolean {
         if (type.isNotEmpty() || direction != Direction.UP || !canBeBlownAway(state) ||
-            !pushComponent.isFullPush(BLOW_AWAY_KIND)
+            !pushComponent.isFullPush(BLOW_AWAY_KIND) || runsAgainstPush()
         ) return false
 
         facing = if (pushComponent.pushVelocityX(BLOW_AWAY_KIND) > 0f) Facing.RIGHT else Facing.LEFT
         requestState(MetState.BLOWN_AWAY)
         return true
+    }
+
+    private fun updateRunSpeedLostToHeadwind(delta: Float) {
+        val headwind =
+            if (direction.isVertical()) -pushComponent.pushVelocityXOfAllKinds() * facing.value / ConstVals.PPM else 0f
+        val change = if (headwind > 0f) HEADWIND_RUN_DECELERATION_SCALE * headwind else -RUN_SPEED_RECOVERY
+        runSpeedLostToHeadwind =
+            (runSpeedLostToHeadwind + change * delta).coerceIn(0f, runSpeed * DESPERATE_SPEED_SCALAR)
+    }
+
+    private fun runsAgainstPush(): Boolean {
+        val running = state == MetState.RUNNING || state == MetState.FETCH_HELMET || state == MetState.DESPERATE_RUN
+        return running && body.physics.velocity.x * pushComponent.pushVelocityX(BLOW_AWAY_KIND) < 0f
     }
 
     private fun liftOff() {
@@ -1066,7 +1084,7 @@ class Met(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), 
         )
         when (ahead) {
             GroundAhead.FLOOR, GroundAhead.SAFE_DROP -> {
-                setRunVelocity(speed)
+                setRunVelocity(maxOf(speed - runSpeedLostToHeadwind, 0f))
                 return true
             }
             GroundAhead.PIT -> if (mayPlanJumps && isAhead(target) && planJump(GAP_JUMPS, gapGoal, target)) {

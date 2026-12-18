@@ -378,8 +378,8 @@ class MetBlownAwayTest : DescribeSpec({
             }
         }
 
-        listOf("NoHelmetRun", "NoHelmetJump").forEach { pose ->
-            it("launches immediately with no helmet from $pose") {
+        listOf("NoHelmetRun" to 1f, "NoHelmetJump" to 0.2f).forEach { (pose, launchWithin) ->
+            it("launches with no cry and no helmet from $pose, within $launchWithin s") {
                 val step = floatArrayOf(3f, 1f, 6f, 0.5f)
                 room = EnemyStormRoom(solids = listOf(STORM_FLOOR, step))
                 room.rig.placePlayer(7f, 1.5f)
@@ -392,7 +392,7 @@ class MetBlownAwayTest : DescribeSpec({
                     zoneProps = arrayOf(ConstKeys.GUST to 5f)
                 )
 
-                room.framesUntil(0.2f) {
+                room.framesUntil(launchWithin) {
                     met.key() shouldNotBe "BlownCry"
                     met.key() == "Blown"
                 }
