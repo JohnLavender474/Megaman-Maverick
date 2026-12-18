@@ -61,7 +61,8 @@ class CameraEdgeBlocks(
     override fun update(camera: Camera, delta: Float): Boolean {
         val enabled = enabled()
 
-        for (direction in Direction.entries) {
+        for (i in 0 until Direction.entries.size) {
+            val direction = Direction.entries[i]
             if (enabled) stage.killEdge(direction)?.let { killAtEdge(direction, it) }
 
             var block = blocks[direction]

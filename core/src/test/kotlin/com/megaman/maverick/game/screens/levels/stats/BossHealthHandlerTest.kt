@@ -8,6 +8,7 @@ import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
+import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.drawables.ui.BossBitsBar
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import io.kotest.assertions.withClue
@@ -17,10 +18,11 @@ import io.mockk.every
 import io.mockk.mockk
 
 private const val STEP = 1f / 60f
+private const val JITTER = 0.004f
 
 class BossHealthHandlerTest : DescribeSpec({
 
-    fun handler(): BossHealthHandler {
+    fun handler(audio: MegaAudioManager = mockk(relaxed = true)): BossHealthHandler {
         val texture = mockk<Texture>(relaxed = true)
         every { texture.width } returns 1024
         every { texture.height } returns 1024
@@ -30,6 +32,7 @@ class BossHealthHandlerTest : DescribeSpec({
         every { assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         val game = mockk<MegamanMaverickGame>(relaxed = true)
         every { game.assets } returns assets
+        every { game.audio } returns audio
         return BossHealthHandler(game)
     }
 
@@ -70,5 +73,26 @@ class BossHealthHandlerTest : DescribeSpec({
         it("of a 2-phase boss takes max x 2 x DUR_PER_BIT, one pass per phase") {
             runFill(phases = 2)
         }
+    }
+
+    it("plays the fill bits 3 frames apart at 60 FPS, also when frame times jitter") {
+        var frame = 0
+        val bitFrames = mutableListOf<Int>()
+        val audio = mockk<MegaAudioManager>(relaxed = true)
+        every { audio.playSound(any<Any>(), any()) } answers { bitFrames.add(frame) }
+
+        val handler = handler(audio)
+        handler.set(boss(phases = 1), {}, {})
+
+        var offset = 0f
+        while (!handler.finished) {
+            frame++
+            val next = if (frame % 2 == 0) -JITTER else JITTER
+            handler.update(STEP + next - offset)
+            offset = next
+        }
+
+        bitFrames.size shouldBe ConstVals.MAX_HEALTH
+        bitFrames.zipWithNext { a, b -> b - a }.toSet() shouldBe setOf(3)
     }
 })

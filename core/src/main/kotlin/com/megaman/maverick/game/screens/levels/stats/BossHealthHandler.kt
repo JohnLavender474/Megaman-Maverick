@@ -7,6 +7,7 @@ import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.time.TimeMarkedRunnable
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.drawables.IDrawable
+import com.megaman.maverick.game.ConstFuncs
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.assets.SoundAsset
@@ -94,7 +95,7 @@ class BossHealthHandler(private val game: MegamanMaverickGame) : IDrawable<Batch
 
         val runnables = Array<TimeMarkedRunnable>()
         for (i in 0 until bits) {
-            val timeToRun = i * ConstVals.DUR_PER_BIT
+            val timeToRun = ConstFuncs.fillBitTime(i)
             runnables.add(TimeMarkedRunnable(timeToRun) {
                 fillPhase = phaseAtFillBit(i, max, phases)
                 temp = countAtFillBit(i, max)
