@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.entities.bosses
 
 import com.badlogic.gdx.graphics.Color
+import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Interpolation
@@ -43,6 +44,7 @@ import com.maverick.game.engine.drawables.sprites.containsRegion
 import com.maverick.game.engine.drawables.sprites.setCenter
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
+import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.entities.facing
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.locks.lock
@@ -78,6 +80,8 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleLight
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleStations
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleTells
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleWalkGait
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyHullAlpha
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlayerSilhouette
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleyDef
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleyPattern
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyPlasmaVolleys
@@ -354,6 +358,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
     private val phaseTransitionHandler = PhaseTransitionHandler()
 
+    private val hullAlpha by lazy { WilyHullAlpha.load() }
+    private val playerSilhouette = WilyPlayerSilhouette { hullAlpha }
     private val shipThrusters = WilyShipThrusters()
     private var thrusterFlickerClock = 0f
     private var capsuleLightClock = 0f
@@ -820,13 +826,21 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
     override fun defineSpritesComponent() = SpritesComponentBuilder()
         .sprite(
-            TAG, GameSprite(DrawingPriority(DrawingSection.BACKGROUND, 0))
-                .also { sprite ->
-                    sprite.setSize(
-                        WILY_DEATH_PLANE_SPRITE_WIDTH * ConstVals.PPM,
-                        WILY_DEATH_PLANE_SPRITE_HEIGHT * ConstVals.PPM
-                    )
+            TAG, object : GameSprite(DrawingPriority(DrawingSection.BACKGROUND, 0)) {
+                override fun draw(drawer: Batch) {
+                    super.draw(drawer)
+                    if (hidden || texture == null || color.a <= 0f) return
+                    services.players.forEach { player ->
+                        if (!player.existenceState.liveNow || player !is ISpritesEntity) return@forEach
+                        for (sprite in player.sprites.values()) playerSilhouette.draw(drawer, this, sprite)
+                    }
                 }
+            }.also { sprite ->
+                sprite.setSize(
+                    WILY_DEATH_PLANE_SPRITE_WIDTH * ConstVals.PPM,
+                    WILY_DEATH_PLANE_SPRITE_HEIGHT * ConstVals.PPM
+                )
+            }
         )
         .preProcess { _, sprite ->
             val center = shipDrawCenter(GameObjectPools.fetch(Vector2::class))
