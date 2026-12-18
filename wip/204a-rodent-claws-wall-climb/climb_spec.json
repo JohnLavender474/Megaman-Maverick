@@ -1,0 +1,5161 @@
+{
+ "units": "sprite px (48x48 frame), 16 px = 1 game unit; 1 sprite px = 2 world px at PPM 32",
+ "facing": "LEFT (wall on the left). Sheet convention: all existing sheet frames face RIGHT; see CLIMB_SPEC.md",
+ "wall_face_col": 16,
+ "body_box": {
+  "cols": [
+   16,
+   31
+  ],
+  "rows": [
+   24,
+   47
+  ]
+ },
+ "canonical_lengths": {
+  "upper_arm": 4.0,
+  "forearm_to_glove": 4.0,
+  "thigh": 3.5,
+  "shin_knee_to_ankle": 3.5,
+  "foot_ankle_to_toe": 4,
+  "tolerance": 1.0
+ },
+ "step": {
+  "px_per_half_cycle": 8,
+  "px_per_cycle": 16,
+  "rise_per_frame": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "hand_rows_body_frame": {
+   "high": 28,
+   "low": 36,
+   "col": 18
+  },
+  "toe_rows_body_frame": {
+   "high": 40,
+   "low": 46,
+   "col": 17
+  },
+  "foot_grip_frames": 6,
+  "hand_grip_frames": 8,
+  "knee_cap_px_above_hip": 2,
+  "foot_angle": {
+   "high": 26.6,
+   "low": 0.0
+  },
+  "lift": {
+   "hand": 2,
+   "foot": 2
+  }
+ },
+ "timing": {
+  "rule": "frame_duration = 1 px / speed; uniform because every frame rises 1 px",
+  "recommended_speed_units_per_s": 1.5625,
+  "recommended_frame_s": 0.04,
+  "cycle_s": 0.64,
+  "alt": {
+   "units_per_s_1_25": 0.05,
+   "units_per_s_2_0": 0.03125
+  }
+ },
+ "grips": [
+  {
+   "side": "near",
+   "part": "arm",
+   "starts_frame": 1,
+   "frames": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "body_rows": [
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36
+   ],
+   "col": 18
+  },
+  {
+   "side": "near",
+   "part": "leg",
+   "starts_frame": 1,
+   "frames": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "body_rows": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46
+   ],
+   "col": 17
+  },
+  {
+   "side": "far",
+   "part": "arm",
+   "starts_frame": 9,
+   "frames": [
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    1
+   ],
+   "body_rows": [
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36
+   ],
+   "col": 18
+  },
+  {
+   "side": "far",
+   "part": "leg",
+   "starts_frame": 9,
+   "frames": [
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "body_rows": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46
+   ],
+   "col": 17
+  }
+ ],
+ "checks": {
+  "bone_len_worst": {
+   "upper_arm": {
+    "err": 0.47,
+    "frame": 13,
+    "side": "near"
+   },
+   "forearm": {
+    "err": -1.0,
+    "frame": 13,
+    "side": "far"
+   },
+   "thigh": {
+    "err": -0.5,
+    "frame": 1,
+    "side": "far"
+   },
+   "shin": {
+    "err": 0.62,
+    "frame": 7,
+    "side": "far"
+   },
+   "foot": {
+    "err": 0.12,
+    "frame": 16,
+    "side": "far"
+   }
+  },
+  "locks": {
+   "episodes": 9,
+   "broken": []
+  },
+  "min_separation": {
+   "near_glove~far_glove(visible)": 2.0,
+   "near_glove~near_knee": 5.83,
+   "near_glove~far_knee": 5.0,
+   "near_knee~far_knee": 1.0,
+   "near_toe~far_toe(both on wall)": 99
+  },
+  "notes": [],
+  "rear_most_joint_col": 26,
+  "knee_above_hip_max": 2,
+  "silhouette_rows": [
+   20,
+   47
+  ],
+  "near_arm_over_face_frames": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   13,
+   14,
+   15,
+   16
+  ],
+  "travel_per_frame": {
+   "near.shoulder": {
+    "body_steps": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      -1,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "world_steps": [
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      -1,
+      -2
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ]
+    ],
+    "max_world_step": 2.24
+   },
+   "near.elbow": {
+    "body_steps": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      -1,
+      0
+     ],
+     [
+      -1,
+      -1
+     ],
+     [
+      -1,
+      -2
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "world_steps": [
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      -1,
+      -1
+     ],
+     [
+      -1,
+      -2
+     ],
+     [
+      -1,
+      -3
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -1
+     ]
+    ],
+    "max_world_step": 3.16
+   },
+   "near.glove": {
+    "body_steps": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      -2
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      -1,
+      -2
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      -1,
+      0
+     ]
+    ],
+    "world_steps": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      1,
+      -3
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      -1,
+      -3
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      -1,
+      -1
+     ]
+    ],
+    "max_world_step": 3.16
+   },
+   "near.hip": {
+    "body_steps": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "world_steps": [
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ]
+    ],
+    "max_world_step": 2.0
+   },
+   "near.knee": {
+    "body_steps": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "world_steps": [
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ]
+    ],
+    "max_world_step": 2.0
+   },
+   "near.ankle": {
+    "body_steps": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      -1,
+      1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      -1,
+      0
+     ]
+    ],
+    "world_steps": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      -1,
+      0
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      -1,
+      -1
+     ]
+    ],
+    "max_world_step": 2.0
+   },
+   "near.toe": {
+    "body_steps": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      -1,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      -1,
+      0
+     ]
+    ],
+    "world_steps": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      -1,
+      -1
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      -1,
+      -1
+     ]
+    ],
+    "max_world_step": 2.0
+   },
+   "far.shoulder": {
+    "body_steps": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      -1,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "world_steps": [
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      -1,
+      -2
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ]
+    ],
+    "max_world_step": 2.24
+   },
+   "far.elbow": {
+    "body_steps": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      -1,
+      0
+     ],
+     [
+      -1,
+      -2
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "world_steps": [
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      -1,
+      -1
+     ],
+     [
+      -1,
+      -3
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ]
+    ],
+    "max_world_step": 3.16
+   },
+   "far.glove": {
+    "body_steps": [
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      -2
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      -1,
+      -2
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      -1,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "world_steps": [
+     [
+      1,
+      -1
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      1,
+      -3
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      -1,
+      -3
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      -1,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "max_world_step": 3.16
+   },
+   "far.hip": {
+    "body_steps": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "world_steps": [
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ]
+    ],
+    "max_world_step": 2.0
+   },
+   "far.knee": {
+    "body_steps": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ]
+    ],
+    "world_steps": [
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -2
+     ]
+    ],
+    "max_world_step": 2.0
+   },
+   "far.ankle": {
+    "body_steps": [
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      -1,
+      1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      -1,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      -1
+     ]
+    ],
+    "world_steps": [
+     [
+      1,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      -1,
+      0
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      -1,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      0,
+      -2
+     ]
+    ],
+    "max_world_step": 2.0
+   },
+   "far.toe": {
+    "body_steps": [
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      -1,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      -1,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      -1
+     ]
+    ],
+    "world_steps": [
+     [
+      1,
+      -1
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      -1,
+      -1
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      -1,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      0,
+      -2
+     ]
+    ],
+    "max_world_step": 2.0
+   }
+  }
+ },
+ "frames": [
+  {
+   "file": "climb_01.png",
+   "torso_dy": 0,
+   "head_box": [
+    19,
+    21,
+    30,
+    33
+   ],
+   "chest_box": [
+    22,
+    32,
+    29,
+    37
+   ],
+   "pelvis_bottom_row": 42,
+   "index": 1,
+   "near_arm_over_face": true,
+   "layer_order_back_to_front": [
+    "far_leg",
+    "far_arm",
+    "pelvis+chest",
+    "head",
+    "near_leg",
+    "near_arm"
+   ],
+   "notes": [
+    "near arm drawn OVER the face/jaw (continuous shoulder-elbow-glove)",
+    "near hand PLANTS",
+    "near foot PLANTS",
+    "far hand RELEASES (last locked frame)"
+   ],
+   "limbs": {
+    "near": {
+     "arm": {
+      "shoulder": [
+       24,
+       33
+      ],
+      "elbow": [
+       20,
+       32
+      ],
+      "glove": [
+       18,
+       28
+      ],
+      "gripping": true,
+      "grip_k": 0,
+      "lift": 0,
+      "claw_dir": "up-left 63deg into wall"
+     },
+     "leg": {
+      "hip": [
+       25,
+       39
+      ],
+      "knee": [
+       22,
+       38
+      ],
+      "ankle": [
+       21,
+       41
+      ],
+      "heel": [
+       21,
+       42
+      ],
+      "toe": [
+       17,
+       40
+      ],
+      "foot_angle": 26.6,
+      "gripping": true,
+      "grip_k": 0,
+      "lift": 0
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 4.12,
+       "angle": 166.0,
+       "snapped": 166.0,
+       "dev": 0.0
+      },
+      "forearm": {
+       "len": 4.47,
+       "angle": 116.6,
+       "snapped": 116.6,
+       "dev": 0.0
+      },
+      "thigh": {
+       "len": 3.16,
+       "angle": 161.6,
+       "snapped": 166.0,
+       "dev": 4.4
+      },
+      "shin": {
+       "len": 3.16,
+       "angle": -108.4,
+       "snapped": -104.0,
+       "dev": 4.4
+      },
+      "foot": {
+       "len": 4.12,
+       "angle": 166.0,
+       "snapped": 166.0,
+       "dev": 0.0
+      }
+     }
+    },
+    "far": {
+     "arm": {
+      "shoulder": [
+       26,
+       34
+      ],
+      "elbow": [
+       22,
+       35
+      ],
+      "glove": [
+       18,
+       36
+      ],
+      "gripping": true,
+      "grip_k": 8,
+      "lift": 0,
+      "claw_dir": "up-left 63deg into wall"
+     },
+     "leg": {
+      "hip": [
+       26,
+       41
+      ],
+      "knee": [
+       23,
+       41
+      ],
+      "ankle": [
+       22,
+       44
+      ],
+      "heel": [
+       23,
+       45
+      ],
+      "toe": [
+       18,
+       45
+      ],
+      "foot_angle": 2.8,
+      "gripping": false,
+      "grip_k": null,
+      "lift": 1
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 4.12,
+       "angle": -166.0,
+       "snapped": -166.0,
+       "dev": 0.0
+      },
+      "forearm": {
+       "len": 4.12,
+       "angle": -166.0,
+       "snapped": -166.0,
+       "dev": 0.0
+      },
+      "thigh": {
+       "len": 3.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      },
+      "shin": {
+       "len": 3.16,
+       "angle": -108.4,
+       "snapped": -104.0,
+       "dev": 4.4
+      },
+      "foot": {
+       "len": 4.12,
+       "angle": -166.0,
+       "snapped": -166.0,
+       "dev": 0.0
+      }
+     }
+    }
+   }
+  },
+  {
+   "file": "climb_02.png",
+   "torso_dy": 0,
+   "head_box": [
+    19,
+    21,
+    30,
+    33
+   ],
+   "chest_box": [
+    22,
+    32,
+    29,
+    37
+   ],
+   "pelvis_bottom_row": 42,
+   "index": 2,
+   "near_arm_over_face": true,
+   "layer_order_back_to_front": [
+    "far_leg",
+    "far_arm",
+    "pelvis+chest",
+    "head",
+    "near_leg",
+    "near_arm"
+   ],
+   "notes": [
+    "near arm drawn OVER the face/jaw (continuous shoulder-elbow-glove)"
+   ],
+   "limbs": {
+    "near": {
+     "arm": {
+      "shoulder": [
+       24,
+       33
+      ],
+      "elbow": [
+       20,
+       32
+      ],
+      "glove": [
+       18,
+       29
+      ],
+      "gripping": true,
+      "grip_k": 1,
+      "lift": 0,
+      "claw_dir": "up-left 63deg into wall"
+     },
+     "leg": {
+      "hip": [
+       25,
+       39
+      ],
+      "knee": [
+       22,
+       38
+      ],
+      "ankle": [
+       21,
+       42
+      ],
+      "heel": [
+       22,
+       43
+      ],
+      "toe": [
+       17,
+       41
+      ],
+      "foot_angle": 22.2,
+      "gripping": true,
+      "grip_k": 1,
+      "lift": 0
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 4.12,
+       "angle": 166.0,
+       "snapped": 166.0,
+       "dev": 0.0
+      },
+      "forearm": {
+       "len": 3.61,
+       "angle": 123.7,
+       "snapped": 116.6,
+       "dev": 7.1
+      },
+      "thigh": {
+       "len": 3.16,
+       "angle": 161.6,
+       "snapped": 166.0,
+       "dev": 4.4
+      },
+      "shin": {
+       "len": 4.12,
+       "angle": -104.0,
+       "snapped": -104.0,
+       "dev": 0.0
+      },
+      "foot": {
+       "len": 4.12,
+       "angle": 166.0,
+       "snapped": 166.0,
+       "dev": 0.0
+      }
+     }
+    },
+    "far": {
+     "arm": {
+      "shoulder": [
+       26,
+       34
+      ],
+      "elbow": [
+       23,
+       36
+      ],
+      "glove": [
+       19,
+       36
+      ],
+      "gripping": false,
+      "grip_k": null,
+      "lift": 1,
+      "claw_dir": "up 90deg (off wall)"
+     },
+     "leg": {
+      "hip": [
+       26,
+       41
+      ],
+      "knee": [
+       23,
+       41
+      ],
+      "ankle": [
+       23,
+       44
+      ],
+      "heel": [
+       24,
+       46
+      ],
+      "toe": [
+       19,
+       45
+      ],
+      "foot_angle": 5.7,
+      "gripping": false,
+      "grip_k": null,
+      "lift": 2
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 3.61,
+       "angle": -146.3,
+       "snapped": -153.4,
+       "dev": 7.1
+      },
+      "forearm": {
+       "len": 4.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      },
+      "thigh": {
+       "len": 3.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      },
+      "shin": {
+       "len": 3.0,
+       "angle": -90.0,
+       "snapped": -90,
+       "dev": 0.0
+      },
+      "foot": {
+       "len": 4.12,
+       "angle": -166.0,
+       "snapped": -166.0,
+       "dev": 0.0
+      }
+     }
+    }
+   }
+  },
+  {
+   "file": "climb_03.png",
+   "torso_dy": 0,
+   "head_box": [
+    19,
+    21,
+    30,
+    33
+   ],
+   "chest_box": [
+    22,
+    32,
+    29,
+    37
+   ],
+   "pelvis_bottom_row": 41,
+   "index": 3,
+   "near_arm_over_face": true,
+   "layer_order_back_to_front": [
+    "far_leg",
+    "far_arm",
+    "pelvis+chest",
+    "head",
+    "near_leg",
+    "near_arm"
+   ],
+   "notes": [
+    "near arm drawn OVER the face/jaw (continuous shoulder-elbow-glove)"
+   ],
+   "limbs": {
+    "near": {
+     "arm": {
+      "shoulder": [
+       24,
+       33
+      ],
+      "elbow": [
+       20,
+       33
+      ],
+      "glove": [
+       18,
+       30
+      ],
+      "gripping": true,
+      "grip_k": 2,
+      "lift": 0,
+      "claw_dir": "up-left 63deg into wall"
+     },
+     "leg": {
+      "hip": [
+       25,
+       40
+      ],
+      "knee": [
+       22,
+       38
+      ],
+      "ankle": [
+       21,
+       42
+      ],
+      "heel": [
+       22,
+       44
+      ],
+      "toe": [
+       17,
+       42
+      ],
+      "foot_angle": 17.7,
+      "gripping": true,
+      "grip_k": 2,
+      "lift": 0
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 4.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      },
+      "forearm": {
+       "len": 3.61,
+       "angle": 123.7,
+       "snapped": 116.6,
+       "dev": 7.1
+      },
+      "thigh": {
+       "len": 3.61,
+       "angle": 146.3,
+       "snapped": 153.4,
+       "dev": 7.1
+      },
+      "shin": {
+       "len": 4.12,
+       "angle": -104.0,
+       "snapped": -104.0,
+       "dev": 0.0
+      },
+      "foot": {
+       "len": 4.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      }
+     }
+    },
+    "far": {
+     "arm": {
+      "shoulder": [
+       26,
+       34
+      ],
+      "elbow": [
+       23,
+       36
+      ],
+      "glove": [
+       19,
+       35
+      ],
+      "gripping": false,
+      "grip_k": null,
+      "lift": 1,
+      "claw_dir": "up 90deg (off wall)"
+     },
+     "leg": {
+      "hip": [
+       26,
+       40
+      ],
+      "knee": [
+       23,
+       41
+      ],
+      "ankle": [
+       23,
+       44
+      ],
+      "heel": [
+       24,
+       45
+      ],
+      "toe": [
+       19,
+       44
+      ],
+      "foot_angle": 9.4,
+      "gripping": false,
+      "grip_k": null,
+      "lift": 2
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 3.61,
+       "angle": -146.3,
+       "snapped": -153.4,
+       "dev": 7.1
+      },
+      "forearm": {
+       "len": 4.12,
+       "angle": 166.0,
+       "snapped": 166.0,
+       "dev": 0.0
+      },
+      "thigh": {
+       "len": 3.16,
+       "angle": -161.6,
+       "snapped": -166.0,
+       "dev": 4.4
+      },
+      "shin": {
+       "len": 3.0,
+       "angle": -90.0,
+       "snapped": -90,
+       "dev": 0.0
+      },
+      "foot": {
+       "len": 4.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      }
+     }
+    }
+   }
+  },
+  {
+   "file": "climb_04.png",
+   "torso_dy": -1,
+   "head_box": [
+    19,
+    20,
+    30,
+    32
+   ],
+   "chest_box": [
+    22,
+    31,
+    29,
+    36
+   ],
+   "pelvis_bottom_row": 41,
+   "index": 4,
+   "near_arm_over_face": true,
+   "layer_order_back_to_front": [
+    "far_leg",
+    "far_arm",
+    "pelvis+chest",
+    "head",
+    "near_leg",
+    "near_arm"
+   ],
+   "notes": [
+    "near arm drawn OVER the face/jaw (continuous shoulder-elbow-glove)",
+    "knees pass: far knee hidden behind near thigh/knee (only darker sliver may show)"
+   ],
+   "limbs": {
+    "near": {
+     "arm": {
+      "shoulder": [
+       24,
+       32
+      ],
+      "elbow": [
+       20,
+       34
+      ],
+      "glove": [
+       18,
+       31
+      ],
+      "gripping": true,
+      "grip_k": 3,
+      "lift": 0,
+      "claw_dir": "up-left 63deg into wall"
+     },
+     "leg": {
+      "hip": [
+       25,
+       40
+      ],
+      "knee": [
+       22,
+       39
+      ],
+      "ankle": [
+       21,
+       43
+      ],
+      "heel": [
+       22,
+       44
+      ],
+      "toe": [
+       17,
+       43
+      ],
+      "foot_angle": 13.3,
+      "gripping": true,
+      "grip_k": 3,
+      "lift": 0
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 4.47,
+       "angle": -153.4,
+       "snapped": -153.4,
+       "dev": 0.0
+      },
+      "forearm": {
+       "len": 3.61,
+       "angle": 123.7,
+       "snapped": 116.6,
+       "dev": 7.1
+      },
+      "thigh": {
+       "len": 3.16,
+       "angle": 161.6,
+       "snapped": 166.0,
+       "dev": 4.4
+      },
+      "shin": {
+       "len": 4.12,
+       "angle": -104.0,
+       "snapped": -104.0,
+       "dev": 0.0
+      },
+      "foot": {
+       "len": 4.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      }
+     }
+    },
+    "far": {
+     "arm": {
+      "shoulder": [
+       26,
+       33
+      ],
+      "elbow": [
+       23,
+       36
+      ],
+      "glove": [
+       20,
+       33
+      ],
+      "gripping": false,
+      "grip_k": null,
+      "lift": 2,
+      "claw_dir": "up 90deg (off wall)"
+     },
+     "leg": {
+      "hip": [
+       26,
+       40
+      ],
+      "knee": [
+       23,
+       40
+      ],
+      "ankle": [
+       23,
+       43
+      ],
+      "heel": [
+       24,
+       44
+      ],
+      "toe": [
+       19,
+       43
+      ],
+      "foot_angle": 13.3,
+      "gripping": false,
+      "grip_k": null,
+      "lift": 2
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 4.24,
+       "angle": -135.0,
+       "snapped": -135,
+       "dev": 0.0
+      },
+      "forearm": {
+       "len": 4.24,
+       "angle": 135.0,
+       "snapped": 135,
+       "dev": 0.0
+      },
+      "thigh": {
+       "len": 3.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      },
+      "shin": {
+       "len": 3.0,
+       "angle": -90.0,
+       "snapped": -90,
+       "dev": 0.0
+      },
+      "foot": {
+       "len": 4.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      }
+     }
+    }
+   }
+  },
+  {
+   "file": "climb_05.png",
+   "torso_dy": -1,
+   "head_box": [
+    19,
+    20,
+    30,
+    32
+   ],
+   "chest_box": [
+    22,
+    31,
+    29,
+    36
+   ],
+   "pelvis_bottom_row": 41,
+   "index": 5,
+   "near_arm_over_face": true,
+   "layer_order_back_to_front": [
+    "far_leg",
+    "far_arm",
+    "pelvis+chest",
+    "head",
+    "near_leg",
+    "near_arm"
+   ],
+   "notes": [
+    "near arm drawn OVER the face/jaw (continuous shoulder-elbow-glove)",
+    "far glove behind the head: hidden except what shows past the face edge",
+    "knees pass: far knee hidden behind near thigh/knee (only darker sliver may show)",
+    "gloves pass: near glove complete on top, far glove shows only its wall claws"
+   ],
+   "limbs": {
+    "near": {
+     "arm": {
+      "shoulder": [
+       24,
+       32
+      ],
+      "elbow": [
+       21,
+       35
+      ],
+      "glove": [
+       18,
+       32
+      ],
+      "gripping": true,
+      "grip_k": 4,
+      "lift": 0,
+      "claw_dir": "up-left 63deg into wall"
+     },
+     "leg": {
+      "hip": [
+       25,
+       40
+      ],
+      "knee": [
+       22,
+       40
+      ],
+      "ankle": [
+       21,
+       44
+      ],
+      "heel": [
+       22,
+       45
+      ],
+      "toe": [
+       17,
+       44
+      ],
+      "foot_angle": 8.9,
+      "gripping": true,
+      "grip_k": 4,
+      "lift": 0
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 4.24,
+       "angle": -135.0,
+       "snapped": -135,
+       "dev": 0.0
+      },
+      "forearm": {
+       "len": 4.24,
+       "angle": 135.0,
+       "snapped": 135,
+       "dev": 0.0
+      },
+      "thigh": {
+       "len": 3.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      },
+      "shin": {
+       "len": 4.12,
+       "angle": -104.0,
+       "snapped": -104.0,
+       "dev": 0.0
+      },
+      "foot": {
+       "len": 4.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      }
+     }
+    },
+    "far": {
+     "arm": {
+      "shoulder": [
+       25,
+       32
+      ],
+      "elbow": [
+       23,
+       35
+      ],
+      "glove": [
+       20,
+       32
+      ],
+      "gripping": false,
+      "grip_k": null,
+      "lift": 2,
+      "claw_dir": "up 90deg (off wall)"
+     },
+     "leg": {
+      "hip": [
+       26,
+       40
+      ],
+      "knee": [
+       23,
+       39
+      ],
+      "ankle": [
+       23,
+       42
+      ],
+      "heel": [
+       24,
+       43
+      ],
+      "toe": [
+       19,
+       42
+      ],
+      "foot_angle": 17.2,
+      "gripping": false,
+      "grip_k": null,
+      "lift": 2
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 3.61,
+       "angle": -123.7,
+       "snapped": -116.6,
+       "dev": 7.1
+      },
+      "forearm": {
+       "len": 4.24,
+       "angle": 135.0,
+       "snapped": 135,
+       "dev": 0.0
+      },
+      "thigh": {
+       "len": 3.16,
+       "angle": 161.6,
+       "snapped": 166.0,
+       "dev": 4.4
+      },
+      "shin": {
+       "len": 3.0,
+       "angle": -90.0,
+       "snapped": -90,
+       "dev": 0.0
+      },
+      "foot": {
+       "len": 4.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      }
+     }
+    }
+   }
+  },
+  {
+   "file": "climb_06.png",
+   "torso_dy": -1,
+   "head_box": [
+    19,
+    20,
+    30,
+    32
+   ],
+   "chest_box": [
+    22,
+    31,
+    29,
+    36
+   ],
+   "pelvis_bottom_row": 42,
+   "index": 6,
+   "near_arm_over_face": false,
+   "layer_order_back_to_front": [
+    "far_leg",
+    "far_arm",
+    "pelvis+chest",
+    "head",
+    "near_leg",
+    "near_arm"
+   ],
+   "notes": [
+    "far glove behind the head: hidden except what shows past the face edge",
+    "knees pass: far knee hidden behind near thigh/knee (only darker sliver may show)"
+   ],
+   "limbs": {
+    "near": {
+     "arm": {
+      "shoulder": [
+       25,
+       33
+      ],
+      "elbow": [
+       21,
+       35
+      ],
+      "glove": [
+       18,
+       33
+      ],
+      "gripping": true,
+      "grip_k": 5,
+      "lift": 0,
+      "claw_dir": "up-left 63deg into wall"
+     },
+     "leg": {
+      "hip": [
+       25,
+       41
+      ],
+      "knee": [
+       22,
+       40
+      ],
+      "ankle": [
+       21,
+       44
+      ],
+      "heel": [
+       22,
+       45
+      ],
+      "toe": [
+       17,
+       45
+      ],
+      "foot_angle": 4.4,
+      "gripping": true,
+      "grip_k": 5,
+      "lift": 0
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 4.47,
+       "angle": -153.4,
+       "snapped": -153.4,
+       "dev": 0.0
+      },
+      "forearm": {
+       "len": 3.61,
+       "angle": 146.3,
+       "snapped": 153.4,
+       "dev": 7.1
+      },
+      "thigh": {
+       "len": 3.16,
+       "angle": 161.6,
+       "snapped": 166.0,
+       "dev": 4.4
+      },
+      "shin": {
+       "len": 4.12,
+       "angle": -104.0,
+       "snapped": -104.0,
+       "dev": 0.0
+      },
+      "foot": {
+       "len": 4.12,
+       "angle": -166.0,
+       "snapped": -166.0,
+       "dev": 0.0
+      }
+     }
+    },
+    "far": {
+     "arm": {
+      "shoulder": [
+       25,
+       32
+      ],
+      "elbow": [
+       22,
+       35
+      ],
+      "glove": [
+       20,
+       31
+      ],
+      "gripping": false,
+      "grip_k": null,
+      "lift": 2,
+      "claw_dir": "up 90deg (off wall)"
+     },
+     "leg": {
+      "hip": [
+       26,
+       39
+      ],
+      "knee": [
+       23,
+       38
+      ],
+      "ankle": [
+       23,
+       41
+      ],
+      "heel": [
+       24,
+       43
+      ],
+      "toe": [
+       19,
+       41
+      ],
+      "foot_angle": 20.9,
+      "gripping": false,
+      "grip_k": null,
+      "lift": 2
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 4.24,
+       "angle": -135.0,
+       "snapped": -135,
+       "dev": 0.0
+      },
+      "forearm": {
+       "len": 4.47,
+       "angle": 116.6,
+       "snapped": 116.6,
+       "dev": 0.0
+      },
+      "thigh": {
+       "len": 3.16,
+       "angle": 161.6,
+       "snapped": 166.0,
+       "dev": 4.4
+      },
+      "shin": {
+       "len": 3.0,
+       "angle": -90.0,
+       "snapped": -90,
+       "dev": 0.0
+      },
+      "foot": {
+       "len": 4.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      }
+     }
+    }
+   }
+  },
+  {
+   "file": "climb_07.png",
+   "torso_dy": 0,
+   "head_box": [
+    19,
+    21,
+    30,
+    33
+   ],
+   "chest_box": [
+    22,
+    32,
+    29,
+    37
+   ],
+   "pelvis_bottom_row": 42,
+   "index": 7,
+   "near_arm_over_face": false,
+   "layer_order_back_to_front": [
+    "far_leg",
+    "far_arm",
+    "pelvis+chest",
+    "head",
+    "near_leg",
+    "near_arm"
+   ],
+   "notes": [
+    "near foot RELEASES (last locked frame)"
+   ],
+   "limbs": {
+    "near": {
+     "arm": {
+      "shoulder": [
+       25,
+       34
+      ],
+      "elbow": [
+       21,
+       35
+      ],
+      "glove": [
+       18,
+       34
+      ],
+      "gripping": true,
+      "grip_k": 6,
+      "lift": 0,
+      "claw_dir": "up-left 63deg into wall"
+     },
+     "leg": {
+      "hip": [
+       25,
+       41
+      ],
+      "knee": [
+       22,
+       41
+      ],
+      "ankle": [
+       21,
+       45
+      ],
+      "heel": [
+       22,
+       46
+      ],
+      "toe": [
+       17,
+       46
+      ],
+      "foot_angle": 0.0,
+      "gripping": true,
+      "grip_k": 6,
+      "lift": 0
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 4.12,
+       "angle": -166.0,
+       "snapped": -166.0,
+       "dev": 0.0
+      },
+      "forearm": {
+       "len": 3.16,
+       "angle": 161.6,
+       "snapped": 166.0,
+       "dev": 4.4
+      },
+      "thigh": {
+       "len": 3.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      },
+      "shin": {
+       "len": 4.12,
+       "angle": -104.0,
+       "snapped": -104.0,
+       "dev": 0.0
+      },
+      "foot": {
+       "len": 4.12,
+       "angle": -166.0,
+       "snapped": -166.0,
+       "dev": 0.0
+      }
+     }
+    },
+    "far": {
+     "arm": {
+      "shoulder": [
+       25,
+       33
+      ],
+      "elbow": [
+       21,
+       33
+      ],
+      "glove": [
+       19,
+       29
+      ],
+      "gripping": false,
+      "grip_k": null,
+      "lift": 1,
+      "claw_dir": "up 90deg (off wall)"
+     },
+     "leg": {
+      "hip": [
+       26,
+       39
+      ],
+      "knee": [
+       23,
+       38
+      ],
+      "ankle": [
+       22,
+       42
+      ],
+      "heel": [
+       23,
+       43
+      ],
+      "toe": [
+       18,
+       41
+      ],
+      "foot_angle": 23.8,
+      "gripping": false,
+      "grip_k": null,
+      "lift": 1
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 4.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      },
+      "forearm": {
+       "len": 4.47,
+       "angle": 116.6,
+       "snapped": 116.6,
+       "dev": 0.0
+      },
+      "thigh": {
+       "len": 3.16,
+       "angle": 161.6,
+       "snapped": 166.0,
+       "dev": 4.4
+      },
+      "shin": {
+       "len": 4.12,
+       "angle": -104.0,
+       "snapped": -104.0,
+       "dev": 0.0
+      },
+      "foot": {
+       "len": 4.12,
+       "angle": 166.0,
+       "snapped": 166.0,
+       "dev": 0.0
+      }
+     }
+    }
+   }
+  },
+  {
+   "file": "climb_08.png",
+   "torso_dy": 0,
+   "head_box": [
+    19,
+    21,
+    30,
+    33
+   ],
+   "chest_box": [
+    22,
+    32,
+    29,
+    37
+   ],
+   "pelvis_bottom_row": 42,
+   "index": 8,
+   "near_arm_over_face": false,
+   "layer_order_back_to_front": [
+    "far_leg",
+    "far_arm",
+    "pelvis+chest",
+    "head",
+    "near_leg",
+    "near_arm"
+   ],
+   "notes": [],
+   "limbs": {
+    "near": {
+     "arm": {
+      "shoulder": [
+       25,
+       34
+      ],
+      "elbow": [
+       22,
+       36
+      ],
+      "glove": [
+       18,
+       35
+      ],
+      "gripping": true,
+      "grip_k": 7,
+      "lift": 0,
+      "claw_dir": "up-left 63deg into wall"
+     },
+     "leg": {
+      "hip": [
+       25,
+       41
+      ],
+      "knee": [
+       22,
+       41
+      ],
+      "ankle": [
+       22,
+       45
+      ],
+      "heel": [
+       23,
+       46
+      ],
+      "toe": [
+       18,
+       46
+      ],
+      "foot_angle": 0.7,
+      "gripping": false,
+      "grip_k": null,
+      "lift": 1
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 3.61,
+       "angle": -146.3,
+       "snapped": -153.4,
+       "dev": 7.1
+      },
+      "forearm": {
+       "len": 4.12,
+       "angle": 166.0,
+       "snapped": 166.0,
+       "dev": 0.0
+      },
+      "thigh": {
+       "len": 3.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      },
+      "shin": {
+       "len": 4.0,
+       "angle": -90.0,
+       "snapped": -90,
+       "dev": 0.0
+      },
+      "foot": {
+       "len": 4.12,
+       "angle": -166.0,
+       "snapped": -166.0,
+       "dev": 0.0
+      }
+     }
+    },
+    "far": {
+     "arm": {
+      "shoulder": [
+       25,
+       33
+      ],
+      "elbow": [
+       21,
+       32
+      ],
+      "glove": [
+       19,
+       28
+      ],
+      "gripping": false,
+      "grip_k": null,
+      "lift": 1,
+      "claw_dir": "up 90deg (off wall)"
+     },
+     "leg": {
+      "hip": [
+       26,
+       39
+      ],
+      "knee": [
+       23,
+       38
+      ],
+      "ankle": [
+       22,
+       41
+      ],
+      "heel": [
+       22,
+       42
+      ],
+      "toe": [
+       18,
+       40
+      ],
+      "foot_angle": 25.9,
+      "gripping": false,
+      "grip_k": null,
+      "lift": 1
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 4.12,
+       "angle": 166.0,
+       "snapped": 166.0,
+       "dev": 0.0
+      },
+      "forearm": {
+       "len": 4.47,
+       "angle": 116.6,
+       "snapped": 116.6,
+       "dev": 0.0
+      },
+      "thigh": {
+       "len": 3.16,
+       "angle": 161.6,
+       "snapped": 166.0,
+       "dev": 4.4
+      },
+      "shin": {
+       "len": 3.16,
+       "angle": -108.4,
+       "snapped": -104.0,
+       "dev": 4.4
+      },
+      "foot": {
+       "len": 4.12,
+       "angle": 166.0,
+       "snapped": 166.0,
+       "dev": 0.0
+      }
+     }
+    }
+   }
+  },
+  {
+   "file": "climb_09.png",
+   "torso_dy": 0,
+   "head_box": [
+    19,
+    21,
+    30,
+    33
+   ],
+   "chest_box": [
+    22,
+    32,
+    29,
+    37
+   ],
+   "pelvis_bottom_row": 42,
+   "index": 9,
+   "near_arm_over_face": false,
+   "layer_order_back_to_front": [
+    "far_leg",
+    "far_arm",
+    "pelvis+chest",
+    "head",
+    "near_leg",
+    "near_arm"
+   ],
+   "notes": [
+    "near hand RELEASES (last locked frame)",
+    "far hand PLANTS",
+    "far foot PLANTS"
+   ],
+   "limbs": {
+    "near": {
+     "arm": {
+      "shoulder": [
+       25,
+       34
+      ],
+      "elbow": [
+       22,
+       36
+      ],
+      "glove": [
+       18,
+       36
+      ],
+      "gripping": true,
+      "grip_k": 8,
+      "lift": 0,
+      "claw_dir": "up-left 63deg into wall"
+     },
+     "leg": {
+      "hip": [
+       25,
+       41
+      ],
+      "knee": [
+       22,
+       41
+      ],
+      "ankle": [
+       22,
+       44
+      ],
+      "heel": [
+       23,
+       45
+      ],
+      "toe": [
+       18,
+       45
+      ],
+      "foot_angle": 2.8,
+      "gripping": false,
+      "grip_k": null,
+      "lift": 1
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 3.61,
+       "angle": -146.3,
+       "snapped": -153.4,
+       "dev": 7.1
+      },
+      "forearm": {
+       "len": 4.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      },
+      "thigh": {
+       "len": 3.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      },
+      "shin": {
+       "len": 3.0,
+       "angle": -90.0,
+       "snapped": -90,
+       "dev": 0.0
+      },
+      "foot": {
+       "len": 4.12,
+       "angle": -166.0,
+       "snapped": -166.0,
+       "dev": 0.0
+      }
+     }
+    },
+    "far": {
+     "arm": {
+      "shoulder": [
+       25,
+       33
+      ],
+      "elbow": [
+       21,
+       31
+      ],
+      "glove": [
+       18,
+       28
+      ],
+      "gripping": true,
+      "grip_k": 0,
+      "lift": 0,
+      "claw_dir": "up-left 63deg into wall"
+     },
+     "leg": {
+      "hip": [
+       26,
+       39
+      ],
+      "knee": [
+       23,
+       38
+      ],
+      "ankle": [
+       21,
+       41
+      ],
+      "heel": [
+       21,
+       42
+      ],
+      "toe": [
+       17,
+       40
+      ],
+      "foot_angle": 26.6,
+      "gripping": true,
+      "grip_k": 0,
+      "lift": 0
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 4.47,
+       "angle": 153.4,
+       "snapped": 153.4,
+       "dev": 0.0
+      },
+      "forearm": {
+       "len": 4.24,
+       "angle": 135.0,
+       "snapped": 135,
+       "dev": 0.0
+      },
+      "thigh": {
+       "len": 3.16,
+       "angle": 161.6,
+       "snapped": 166.0,
+       "dev": 4.4
+      },
+      "shin": {
+       "len": 3.61,
+       "angle": -123.7,
+       "snapped": -116.6,
+       "dev": 7.1
+      },
+      "foot": {
+       "len": 4.12,
+       "angle": 166.0,
+       "snapped": 166.0,
+       "dev": 0.0
+      }
+     }
+    }
+   }
+  },
+  {
+   "file": "climb_10.png",
+   "torso_dy": 0,
+   "head_box": [
+    19,
+    21,
+    30,
+    33
+   ],
+   "chest_box": [
+    22,
+    32,
+    29,
+    37
+   ],
+   "pelvis_bottom_row": 42,
+   "index": 10,
+   "near_arm_over_face": false,
+   "layer_order_back_to_front": [
+    "far_leg",
+    "far_arm",
+    "pelvis+chest",
+    "head",
+    "near_leg",
+    "near_arm"
+   ],
+   "notes": [
+    "knees pass: far knee hidden behind near thigh/knee (only darker sliver may show)"
+   ],
+   "limbs": {
+    "near": {
+     "arm": {
+      "shoulder": [
+       25,
+       34
+      ],
+      "elbow": [
+       23,
+       37
+      ],
+      "glove": [
+       19,
+       36
+      ],
+      "gripping": false,
+      "grip_k": null,
+      "lift": 1,
+      "claw_dir": "up 90deg (off wall)"
+     },
+     "leg": {
+      "hip": [
+       25,
+       41
+      ],
+      "knee": [
+       22,
+       41
+      ],
+      "ankle": [
+       23,
+       44
+      ],
+      "heel": [
+       24,
+       46
+      ],
+      "toe": [
+       19,
+       45
+      ],
+      "foot_angle": 5.7,
+      "gripping": false,
+      "grip_k": null,
+      "lift": 2
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 3.61,
+       "angle": -123.7,
+       "snapped": -116.6,
+       "dev": 7.1
+      },
+      "forearm": {
+       "len": 4.12,
+       "angle": 166.0,
+       "snapped": 166.0,
+       "dev": 0.0
+      },
+      "thigh": {
+       "len": 3.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      },
+      "shin": {
+       "len": 3.16,
+       "angle": -71.6,
+       "snapped": -76.0,
+       "dev": 4.4
+      },
+      "foot": {
+       "len": 4.12,
+       "angle": -166.0,
+       "snapped": -166.0,
+       "dev": 0.0
+      }
+     }
+    },
+    "far": {
+     "arm": {
+      "shoulder": [
+       25,
+       33
+      ],
+      "elbow": [
+       21,
+       31
+      ],
+      "glove": [
+       18,
+       29
+      ],
+      "gripping": true,
+      "grip_k": 1,
+      "lift": 0,
+      "claw_dir": "up-left 63deg into wall"
+     },
+     "leg": {
+      "hip": [
+       26,
+       39
+      ],
+      "knee": [
+       23,
+       39
+      ],
+      "ankle": [
+       21,
+       42
+      ],
+      "heel": [
+       22,
+       43
+      ],
+      "toe": [
+       17,
+       41
+      ],
+      "foot_angle": 22.2,
+      "gripping": true,
+      "grip_k": 1,
+      "lift": 0
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 4.47,
+       "angle": 153.4,
+       "snapped": 153.4,
+       "dev": 0.0
+      },
+      "forearm": {
+       "len": 3.61,
+       "angle": 146.3,
+       "snapped": 153.4,
+       "dev": 7.1
+      },
+      "thigh": {
+       "len": 3.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      },
+      "shin": {
+       "len": 3.61,
+       "angle": -123.7,
+       "snapped": -116.6,
+       "dev": 7.1
+      },
+      "foot": {
+       "len": 4.12,
+       "angle": 166.0,
+       "snapped": 166.0,
+       "dev": 0.0
+      }
+     }
+    }
+   }
+  },
+  {
+   "file": "climb_11.png",
+   "torso_dy": 0,
+   "head_box": [
+    19,
+    21,
+    30,
+    33
+   ],
+   "chest_box": [
+    22,
+    32,
+    29,
+    37
+   ],
+   "pelvis_bottom_row": 41,
+   "index": 11,
+   "near_arm_over_face": false,
+   "layer_order_back_to_front": [
+    "far_leg",
+    "far_arm",
+    "pelvis+chest",
+    "head",
+    "near_leg",
+    "near_arm"
+   ],
+   "notes": [
+    "knees pass: far knee hidden behind near thigh/knee (only darker sliver may show)"
+   ],
+   "limbs": {
+    "near": {
+     "arm": {
+      "shoulder": [
+       25,
+       34
+      ],
+      "elbow": [
+       23,
+       37
+      ],
+      "glove": [
+       19,
+       35
+      ],
+      "gripping": false,
+      "grip_k": null,
+      "lift": 1,
+      "claw_dir": "up 90deg (off wall)"
+     },
+     "leg": {
+      "hip": [
+       25,
+       40
+      ],
+      "knee": [
+       22,
+       41
+      ],
+      "ankle": [
+       23,
+       44
+      ],
+      "heel": [
+       24,
+       45
+      ],
+      "toe": [
+       19,
+       44
+      ],
+      "foot_angle": 9.4,
+      "gripping": false,
+      "grip_k": null,
+      "lift": 2
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 3.61,
+       "angle": -123.7,
+       "snapped": -116.6,
+       "dev": 7.1
+      },
+      "forearm": {
+       "len": 4.47,
+       "angle": 153.4,
+       "snapped": 153.4,
+       "dev": 0.0
+      },
+      "thigh": {
+       "len": 3.16,
+       "angle": -161.6,
+       "snapped": -166.0,
+       "dev": 4.4
+      },
+      "shin": {
+       "len": 3.16,
+       "angle": -71.6,
+       "snapped": -76.0,
+       "dev": 4.4
+      },
+      "foot": {
+       "len": 4.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      }
+     }
+    },
+    "far": {
+     "arm": {
+      "shoulder": [
+       25,
+       33
+      ],
+      "elbow": [
+       21,
+       32
+      ],
+      "glove": [
+       18,
+       30
+      ],
+      "gripping": true,
+      "grip_k": 2,
+      "lift": 0,
+      "claw_dir": "up-left 63deg into wall"
+     },
+     "leg": {
+      "hip": [
+       26,
+       40
+      ],
+      "knee": [
+       23,
+       39
+      ],
+      "ankle": [
+       21,
+       42
+      ],
+      "heel": [
+       22,
+       44
+      ],
+      "toe": [
+       17,
+       42
+      ],
+      "foot_angle": 17.7,
+      "gripping": true,
+      "grip_k": 2,
+      "lift": 0
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 4.12,
+       "angle": 166.0,
+       "snapped": 166.0,
+       "dev": 0.0
+      },
+      "forearm": {
+       "len": 3.61,
+       "angle": 146.3,
+       "snapped": 153.4,
+       "dev": 7.1
+      },
+      "thigh": {
+       "len": 3.16,
+       "angle": 161.6,
+       "snapped": 166.0,
+       "dev": 4.4
+      },
+      "shin": {
+       "len": 3.61,
+       "angle": -123.7,
+       "snapped": -116.6,
+       "dev": 7.1
+      },
+      "foot": {
+       "len": 4.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      }
+     }
+    }
+   }
+  },
+  {
+   "file": "climb_12.png",
+   "torso_dy": -1,
+   "head_box": [
+    19,
+    20,
+    30,
+    32
+   ],
+   "chest_box": [
+    22,
+    31,
+    29,
+    36
+   ],
+   "pelvis_bottom_row": 41,
+   "index": 12,
+   "near_arm_over_face": false,
+   "layer_order_back_to_front": [
+    "far_leg",
+    "far_arm",
+    "pelvis+chest",
+    "head",
+    "near_leg",
+    "near_arm"
+   ],
+   "notes": [
+    "knees pass: far knee hidden behind near thigh/knee (only darker sliver may show)"
+   ],
+   "limbs": {
+    "near": {
+     "arm": {
+      "shoulder": [
+       25,
+       33
+      ],
+      "elbow": [
+       23,
+       36
+      ],
+      "glove": [
+       20,
+       33
+      ],
+      "gripping": false,
+      "grip_k": null,
+      "lift": 2,
+      "claw_dir": "up 90deg (off wall)"
+     },
+     "leg": {
+      "hip": [
+       25,
+       40
+      ],
+      "knee": [
+       22,
+       40
+      ],
+      "ankle": [
+       23,
+       43
+      ],
+      "heel": [
+       24,
+       44
+      ],
+      "toe": [
+       19,
+       43
+      ],
+      "foot_angle": 13.3,
+      "gripping": false,
+      "grip_k": null,
+      "lift": 2
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 3.61,
+       "angle": -123.7,
+       "snapped": -116.6,
+       "dev": 7.1
+      },
+      "forearm": {
+       "len": 4.24,
+       "angle": 135.0,
+       "snapped": 135,
+       "dev": 0.0
+      },
+      "thigh": {
+       "len": 3.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      },
+      "shin": {
+       "len": 3.16,
+       "angle": -71.6,
+       "snapped": -76.0,
+       "dev": 4.4
+      },
+      "foot": {
+       "len": 4.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      }
+     }
+    },
+    "far": {
+     "arm": {
+      "shoulder": [
+       25,
+       32
+      ],
+      "elbow": [
+       21,
+       32
+      ],
+      "glove": [
+       18,
+       31
+      ],
+      "gripping": true,
+      "grip_k": 3,
+      "lift": 0,
+      "claw_dir": "up-left 63deg into wall"
+     },
+     "leg": {
+      "hip": [
+       26,
+       40
+      ],
+      "knee": [
+       23,
+       40
+      ],
+      "ankle": [
+       21,
+       43
+      ],
+      "heel": [
+       22,
+       44
+      ],
+      "toe": [
+       17,
+       43
+      ],
+      "foot_angle": 13.3,
+      "gripping": true,
+      "grip_k": 3,
+      "lift": 0
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 4.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      },
+      "forearm": {
+       "len": 3.16,
+       "angle": 161.6,
+       "snapped": 166.0,
+       "dev": 4.4
+      },
+      "thigh": {
+       "len": 3.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      },
+      "shin": {
+       "len": 3.61,
+       "angle": -123.7,
+       "snapped": -116.6,
+       "dev": 7.1
+      },
+      "foot": {
+       "len": 4.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      }
+     }
+    }
+   }
+  },
+  {
+   "file": "climb_13.png",
+   "torso_dy": -1,
+   "head_box": [
+    19,
+    20,
+    30,
+    32
+   ],
+   "chest_box": [
+    22,
+    31,
+    29,
+    36
+   ],
+   "pelvis_bottom_row": 41,
+   "index": 13,
+   "near_arm_over_face": true,
+   "layer_order_back_to_front": [
+    "far_leg",
+    "far_arm",
+    "pelvis+chest",
+    "head",
+    "near_leg",
+    "near_arm"
+   ],
+   "notes": [
+    "near arm drawn OVER the face/jaw (continuous shoulder-elbow-glove)",
+    "knees pass: far knee hidden behind near thigh/knee (only darker sliver may show)",
+    "gloves pass: near glove complete on top, far glove shows only its wall claws"
+   ],
+   "limbs": {
+    "near": {
+     "arm": {
+      "shoulder": [
+       24,
+       32
+      ],
+      "elbow": [
+       22,
+       36
+      ],
+      "glove": [
+       20,
+       32
+      ],
+      "gripping": false,
+      "grip_k": null,
+      "lift": 2,
+      "claw_dir": "up 90deg (off wall)"
+     },
+     "leg": {
+      "hip": [
+       25,
+       40
+      ],
+      "knee": [
+       22,
+       39
+      ],
+      "ankle": [
+       23,
+       42
+      ],
+      "heel": [
+       24,
+       43
+      ],
+      "toe": [
+       19,
+       42
+      ],
+      "foot_angle": 17.2,
+      "gripping": false,
+      "grip_k": null,
+      "lift": 2
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 4.47,
+       "angle": -116.6,
+       "snapped": -116.6,
+       "dev": 0.0
+      },
+      "forearm": {
+       "len": 4.47,
+       "angle": 116.6,
+       "snapped": 116.6,
+       "dev": 0.0
+      },
+      "thigh": {
+       "len": 3.16,
+       "angle": 161.6,
+       "snapped": 166.0,
+       "dev": 4.4
+      },
+      "shin": {
+       "len": 3.16,
+       "angle": -71.6,
+       "snapped": -76.0,
+       "dev": 4.4
+      },
+      "foot": {
+       "len": 4.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      }
+     }
+    },
+    "far": {
+     "arm": {
+      "shoulder": [
+       25,
+       32
+      ],
+      "elbow": [
+       21,
+       32
+      ],
+      "glove": [
+       18,
+       32
+      ],
+      "gripping": true,
+      "grip_k": 4,
+      "lift": 0,
+      "claw_dir": "up-left 63deg into wall"
+     },
+     "leg": {
+      "hip": [
+       26,
+       40
+      ],
+      "knee": [
+       23,
+       41
+      ],
+      "ankle": [
+       21,
+       44
+      ],
+      "heel": [
+       22,
+       45
+      ],
+      "toe": [
+       17,
+       44
+      ],
+      "foot_angle": 8.9,
+      "gripping": true,
+      "grip_k": 4,
+      "lift": 0
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 4.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      },
+      "forearm": {
+       "len": 3.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      },
+      "thigh": {
+       "len": 3.16,
+       "angle": -161.6,
+       "snapped": -166.0,
+       "dev": 4.4
+      },
+      "shin": {
+       "len": 3.61,
+       "angle": -123.7,
+       "snapped": -116.6,
+       "dev": 7.1
+      },
+      "foot": {
+       "len": 4.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      }
+     }
+    }
+   }
+  },
+  {
+   "file": "climb_14.png",
+   "torso_dy": -1,
+   "head_box": [
+    19,
+    20,
+    30,
+    32
+   ],
+   "chest_box": [
+    22,
+    31,
+    29,
+    36
+   ],
+   "pelvis_bottom_row": 42,
+   "index": 14,
+   "near_arm_over_face": true,
+   "layer_order_back_to_front": [
+    "far_leg",
+    "far_arm",
+    "pelvis+chest",
+    "head",
+    "near_leg",
+    "near_arm"
+   ],
+   "notes": [
+    "near arm drawn OVER the face/jaw (continuous shoulder-elbow-glove)"
+   ],
+   "limbs": {
+    "near": {
+     "arm": {
+      "shoulder": [
+       24,
+       32
+      ],
+      "elbow": [
+       21,
+       35
+      ],
+      "glove": [
+       20,
+       31
+      ],
+      "gripping": false,
+      "grip_k": null,
+      "lift": 2,
+      "claw_dir": "up 90deg (off wall)"
+     },
+     "leg": {
+      "hip": [
+       25,
+       39
+      ],
+      "knee": [
+       22,
+       38
+      ],
+      "ankle": [
+       23,
+       41
+      ],
+      "heel": [
+       24,
+       43
+      ],
+      "toe": [
+       19,
+       41
+      ],
+      "foot_angle": 20.9,
+      "gripping": false,
+      "grip_k": null,
+      "lift": 2
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 4.24,
+       "angle": -135.0,
+       "snapped": -135,
+       "dev": 0.0
+      },
+      "forearm": {
+       "len": 4.12,
+       "angle": 104.0,
+       "snapped": 104.0,
+       "dev": 0.0
+      },
+      "thigh": {
+       "len": 3.16,
+       "angle": 161.6,
+       "snapped": 166.0,
+       "dev": 4.4
+      },
+      "shin": {
+       "len": 3.16,
+       "angle": -71.6,
+       "snapped": -76.0,
+       "dev": 4.4
+      },
+      "foot": {
+       "len": 4.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      }
+     }
+    },
+    "far": {
+     "arm": {
+      "shoulder": [
+       26,
+       33
+      ],
+      "elbow": [
+       22,
+       33
+      ],
+      "glove": [
+       18,
+       33
+      ],
+      "gripping": true,
+      "grip_k": 5,
+      "lift": 0,
+      "claw_dir": "up-left 63deg into wall"
+     },
+     "leg": {
+      "hip": [
+       26,
+       41
+      ],
+      "knee": [
+       23,
+       41
+      ],
+      "ankle": [
+       21,
+       44
+      ],
+      "heel": [
+       22,
+       45
+      ],
+      "toe": [
+       17,
+       45
+      ],
+      "foot_angle": 4.4,
+      "gripping": true,
+      "grip_k": 5,
+      "lift": 0
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 4.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      },
+      "forearm": {
+       "len": 4.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      },
+      "thigh": {
+       "len": 3.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      },
+      "shin": {
+       "len": 3.61,
+       "angle": -123.7,
+       "snapped": -116.6,
+       "dev": 7.1
+      },
+      "foot": {
+       "len": 4.12,
+       "angle": -166.0,
+       "snapped": -166.0,
+       "dev": 0.0
+      }
+     }
+    }
+   }
+  },
+  {
+   "file": "climb_15.png",
+   "torso_dy": 0,
+   "head_box": [
+    19,
+    21,
+    30,
+    33
+   ],
+   "chest_box": [
+    22,
+    32,
+    29,
+    37
+   ],
+   "pelvis_bottom_row": 42,
+   "index": 15,
+   "near_arm_over_face": true,
+   "layer_order_back_to_front": [
+    "far_leg",
+    "far_arm",
+    "pelvis+chest",
+    "head",
+    "near_leg",
+    "near_arm"
+   ],
+   "notes": [
+    "near arm drawn OVER the face/jaw (continuous shoulder-elbow-glove)",
+    "far foot RELEASES (last locked frame)"
+   ],
+   "limbs": {
+    "near": {
+     "arm": {
+      "shoulder": [
+       24,
+       33
+      ],
+      "elbow": [
+       20,
+       33
+      ],
+      "glove": [
+       19,
+       29
+      ],
+      "gripping": false,
+      "grip_k": null,
+      "lift": 1,
+      "claw_dir": "up 90deg (off wall)"
+     },
+     "leg": {
+      "hip": [
+       25,
+       39
+      ],
+      "knee": [
+       22,
+       38
+      ],
+      "ankle": [
+       22,
+       42
+      ],
+      "heel": [
+       23,
+       43
+      ],
+      "toe": [
+       18,
+       41
+      ],
+      "foot_angle": 23.8,
+      "gripping": false,
+      "grip_k": null,
+      "lift": 1
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 4.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      },
+      "forearm": {
+       "len": 4.12,
+       "angle": 104.0,
+       "snapped": 104.0,
+       "dev": 0.0
+      },
+      "thigh": {
+       "len": 3.16,
+       "angle": 161.6,
+       "snapped": 166.0,
+       "dev": 4.4
+      },
+      "shin": {
+       "len": 4.0,
+       "angle": -90.0,
+       "snapped": -90,
+       "dev": 0.0
+      },
+      "foot": {
+       "len": 4.12,
+       "angle": 166.0,
+       "snapped": 166.0,
+       "dev": 0.0
+      }
+     }
+    },
+    "far": {
+     "arm": {
+      "shoulder": [
+       26,
+       34
+      ],
+      "elbow": [
+       22,
+       34
+      ],
+      "glove": [
+       18,
+       34
+      ],
+      "gripping": true,
+      "grip_k": 6,
+      "lift": 0,
+      "claw_dir": "up-left 63deg into wall"
+     },
+     "leg": {
+      "hip": [
+       26,
+       41
+      ],
+      "knee": [
+       23,
+       42
+      ],
+      "ankle": [
+       21,
+       45
+      ],
+      "heel": [
+       22,
+       46
+      ],
+      "toe": [
+       17,
+       46
+      ],
+      "foot_angle": 0.0,
+      "gripping": true,
+      "grip_k": 6,
+      "lift": 0
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 4.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      },
+      "forearm": {
+       "len": 4.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      },
+      "thigh": {
+       "len": 3.16,
+       "angle": -161.6,
+       "snapped": -166.0,
+       "dev": 4.4
+      },
+      "shin": {
+       "len": 3.61,
+       "angle": -123.7,
+       "snapped": -116.6,
+       "dev": 7.1
+      },
+      "foot": {
+       "len": 4.12,
+       "angle": -166.0,
+       "snapped": -166.0,
+       "dev": 0.0
+      }
+     }
+    }
+   }
+  },
+  {
+   "file": "climb_16.png",
+   "torso_dy": 0,
+   "head_box": [
+    19,
+    21,
+    30,
+    33
+   ],
+   "chest_box": [
+    22,
+    32,
+    29,
+    37
+   ],
+   "pelvis_bottom_row": 42,
+   "index": 16,
+   "near_arm_over_face": true,
+   "layer_order_back_to_front": [
+    "far_leg",
+    "far_arm",
+    "pelvis+chest",
+    "head",
+    "near_leg",
+    "near_arm"
+   ],
+   "notes": [
+    "near arm drawn OVER the face/jaw (continuous shoulder-elbow-glove)"
+   ],
+   "limbs": {
+    "near": {
+     "arm": {
+      "shoulder": [
+       24,
+       33
+      ],
+      "elbow": [
+       20,
+       32
+      ],
+      "glove": [
+       19,
+       28
+      ],
+      "gripping": false,
+      "grip_k": null,
+      "lift": 1,
+      "claw_dir": "up 90deg (off wall)"
+     },
+     "leg": {
+      "hip": [
+       25,
+       39
+      ],
+      "knee": [
+       22,
+       38
+      ],
+      "ankle": [
+       22,
+       41
+      ],
+      "heel": [
+       22,
+       42
+      ],
+      "toe": [
+       18,
+       40
+      ],
+      "foot_angle": 25.9,
+      "gripping": false,
+      "grip_k": null,
+      "lift": 1
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 4.12,
+       "angle": 166.0,
+       "snapped": 166.0,
+       "dev": 0.0
+      },
+      "forearm": {
+       "len": 4.12,
+       "angle": 104.0,
+       "snapped": 104.0,
+       "dev": 0.0
+      },
+      "thigh": {
+       "len": 3.16,
+       "angle": 161.6,
+       "snapped": 166.0,
+       "dev": 4.4
+      },
+      "shin": {
+       "len": 3.0,
+       "angle": -90.0,
+       "snapped": -90,
+       "dev": 0.0
+      },
+      "foot": {
+       "len": 4.12,
+       "angle": 166.0,
+       "snapped": 166.0,
+       "dev": 0.0
+      }
+     }
+    },
+    "far": {
+     "arm": {
+      "shoulder": [
+       26,
+       34
+      ],
+      "elbow": [
+       22,
+       35
+      ],
+      "glove": [
+       18,
+       35
+      ],
+      "gripping": true,
+      "grip_k": 7,
+      "lift": 0,
+      "claw_dir": "up-left 63deg into wall"
+     },
+     "leg": {
+      "hip": [
+       26,
+       41
+      ],
+      "knee": [
+       23,
+       42
+      ],
+      "ankle": [
+       22,
+       45
+      ],
+      "heel": [
+       23,
+       46
+      ],
+      "toe": [
+       18,
+       46
+      ],
+      "foot_angle": 0.7,
+      "gripping": false,
+      "grip_k": null,
+      "lift": 1
+     },
+     "segments": {
+      "upper_arm": {
+       "len": 4.12,
+       "angle": -166.0,
+       "snapped": -166.0,
+       "dev": 0.0
+      },
+      "forearm": {
+       "len": 4.0,
+       "angle": 180.0,
+       "snapped": -180,
+       "dev": 0.0
+      },
+      "thigh": {
+       "len": 3.16,
+       "angle": -161.6,
+       "snapped": -166.0,
+       "dev": 4.4
+      },
+      "shin": {
+       "len": 3.16,
+       "angle": -108.4,
+       "snapped": -104.0,
+       "dev": 4.4
+      },
+      "foot": {
+       "len": 4.12,
+       "angle": -166.0,
+       "snapped": -166.0,
+       "dev": 0.0
+      }
+     }
+    }
+   }
+  }
+ ],
+ "cling_idle": {
+  "frames": [
+   "climb_01 (Pose A)",
+   "climb_09 (Pose B)"
+  ],
+  "blink": "stand blink: 17 eye px swapped for 0.15 s every 1.5 s",
+  "note": "hold whichever Pose frame the climb stopped nearest; both are on-wall with 4 contacts"
+ }
+}
