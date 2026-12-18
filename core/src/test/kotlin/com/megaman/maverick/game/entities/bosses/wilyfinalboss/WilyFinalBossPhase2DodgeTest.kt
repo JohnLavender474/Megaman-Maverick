@@ -281,7 +281,7 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
                 rig.placeMegaman(x = 3f, feetY = 1f)
                 val period = if (hardMode) Phase2ConstVals.LOW_SWAY_PERIOD_HARD else Phase2ConstVals.LOW_SWAY_PERIOD
                 var sways = 0
-                rig.ticksUntil(150f) {
+                rig.ticksUntil(240f) {
                     if (rig.phase2State != "LOW_SWAY") return@ticksUntil sways >= 2
                     sways++
                     val entry = rig.hull()
@@ -404,7 +404,7 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
             }
         }
 
-        it("locks the aim of a lunge with a ping before the attack, and stabs where Mega Man was at the lock") {
+        it("locks the aim of a lunge with a ping before the attack, and stabs where Mega Man was at the lock (the stab, not its lash)") {
             rig = dodgeRig()
             rig.toPhase2()
             rig.landPlayers()
@@ -428,7 +428,7 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
             var nearestToNow = Float.MAX_VALUE
             rig.ticksUntil(6f) {
                 for (claw in rig.claws()) {
-                    if (claw.isIdle()) continue
+                    if (claw.getTentacleState() != TentacleState.LUNGING || claw.lashing) continue
                     val tip = claw.getTarget(Vector2())!!.scl(1f / T)
                     nearestToAim = minOf(nearestToAim, abs(tip.x - 3f))
                     nearestToNow = minOf(nearestToNow, abs(tip.x - 13f))
@@ -439,7 +439,7 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
             nearestToNow shouldBeGreaterThan 4f
         }
 
-        it("lunges the claws of a lunge and a pin at the claw lunge speed in normal mode") {
+        it("lunges the claws of a lunge and a pin at the claw lunge speed in normal mode (the stab, not its lash)") {
             rig = dodgeRig()
             rig.toPhase2()
             rig.landPlayers()
@@ -452,7 +452,7 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
                 val clawAttack = rig.phase2State == "LUNGE" || rig.phase2State == "PIN"
                 for (i in 0..1) {
                     val tip = claws[i].getTarget(Vector2())!!
-                    val lunging = clawAttack && claws[i].getTentacleState() == TentacleState.LUNGING
+                    val lunging = clawAttack && claws[i].getTentacleState() == TentacleState.LUNGING && !claws[i].lashing
                     if (lunging && wasLunging[i]) {
                         val moved = tip.dst(last[i]) / T / STEP
                         withClue("claw $i at ${rig.tickIndex}") { moved shouldBeLessThanOrEqual speed + 0.01f }

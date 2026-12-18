@@ -155,15 +155,18 @@ class WilyCapsuleTentacleScissor(services: MegaServices) : MegaGameEntity(servic
         super.onDestroy()
     }
 
-    /** The animation of the claw; the blade fixtures are the closed ones for every key but [CHOP_KEY]. */
+    /**
+     * The animation of the claw; the blade fixtures are the closed ones for every key but [CHOP_KEY]. A lashing claw
+     * stays closed, so its blade box keeps the gap to the next joint wide.
+     */
     private fun clawKey(): String {
         val claw = owner
         val state = claw?.getTentacleState()
         return when {
             claw?.planted == true -> PLANT_KEY
             claw?.chomping == true -> CHOP_KEY
-            state == null || state == TentacleState.IDLE || state == TentacleState.RETURNING || claw.holding ->
-                CLOSED_KEY
+            state == null || state == TentacleState.IDLE || state == TentacleState.RETURNING || claw.holding ||
+                claw.lashing -> CLOSED_KEY
 
             else -> CHOP_KEY
         }

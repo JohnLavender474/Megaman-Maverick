@@ -3255,9 +3255,17 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val AIM_LOCK_TIME_HARD = 0.4f
 
         // The claws of a lunge and a pin; in a pin of the brawl, the other claw stabs the same aim this long after
-        const val CLAW_LUNGE_SPEED = 7f
-        const val CLAW_LUNGE_SPEED_HARD = 9f
+        const val CLAW_LUNGE_SPEED = 11f
+        const val CLAW_LUNGE_SPEED_HARD = 13f
         const val PIN_FOLLOW_DELAY = 0.4f
+
+        /**
+         * The lash of the claw that lunges or pins, after its stab: its sweep speed (tiles per second). The lash stays
+         * this far (tiles) from the side walls, over the wall steps' inner edges.
+         */
+        const val CLAW_LASH_SPEED = 9f
+        const val CLAW_LASH_SPEED_HARD = 11f
+        const val CLAW_LASH_WALL_GAP = 1.5f
 
         /** The idle claw tips keep this far (tiles) out of the space where Mega Man stands on a platform. */
         const val CLAW_KEEP_OUT_MARGIN = 0.5f
@@ -3759,6 +3767,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private fun clawLungeSpeed() =
             if (services.gameState.hardMode) Phase2ConstVals.CLAW_LUNGE_SPEED_HARD else Phase2ConstVals.CLAW_LUNGE_SPEED
 
+        private fun clawLashSpeed() =
+            if (services.gameState.hardMode) Phase2ConstVals.CLAW_LASH_SPEED_HARD else Phase2ConstVals.CLAW_LASH_SPEED
+
         private fun setClawDrift(on: Boolean) {
             leftTentacle?.driftOn = on
             rightTentacle?.driftOn = on
@@ -4163,6 +4174,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 leftTentacle!!.idleKeepOut.add(space)
                 rightTentacle!!.idleKeepOut.add(space)
             }
+            for (claw in arrayOf(leftTentacle!!, rightTentacle!!)) claw.lashBounds.set(
+                room.getX() + Phase2ConstVals.CLAW_LASH_WALL_GAP * ConstVals.PPM,
+                room.getY(),
+                room.getWidth() - 2f * Phase2ConstVals.CLAW_LASH_WALL_GAP * ConstVals.PPM,
+                room.getHeight()
+            )
         }
 
         /** Clears the state of the attack cycle; init() and reset() share it. */
@@ -4368,7 +4385,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /**
          * A new hit on Mega Man starts the gloat, except in a collapse; while it runs, the capsule holds still and no
-         * claw stays stuck. Planted walking feet stay planted.
+         * claw stays stuck or lashes (a claw that would lash after its stab returns at once). Planted walking feet stay
+         * planted.
          */
         private fun updateGloat(delta: Float) {
             val megamanDamaged = targetPlayer.damaged
@@ -4379,8 +4397,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             megamanWasDamaged = megamanDamaged
 
             if (!gloating) return
-            leftTentacle?.releaseFromFloor()
-            rightTentacle?.releaseFromFloor()
+            leftTentacle?.retract()
+            rightTentacle?.retract()
             gloatTimer.update(delta)
         }
 
@@ -4452,7 +4470,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                             target = aim,
                             lungeType = WilyCapsuleTentacle.LungeType.SIMPLE,
                             floorY = aimFloorY,
-                            speed = clawLungeSpeed()
+                            speed = clawLungeSpeed(),
+                            lashSpeed = clawLashSpeed()
                         )
                         requestToPlaySound(SoundAsset.CAPSULE_CLAW_LUNGE_SOUND, false)
                         lungeLaunched = true
@@ -4483,7 +4502,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 pinner?.pin(
                     target = aim,
                     floorY = aimFloorY,
-                    speed = clawLungeSpeed()
+                    speed = clawLungeSpeed(),
+                    lashSpeed = clawLashSpeed()
                 )
                 requestToPlaySound(SoundAsset.CAPSULE_CLAW_PIN_SOUND, false)
                 pinLaunched = true

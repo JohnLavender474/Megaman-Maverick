@@ -170,13 +170,27 @@ stateDiagram-v2
   on the floor.
 - An aimed attack (a lunge, a pin, a dive, a charge) aims at Mega Man during its tell and locks the aim a fixed time
   before the attack, with a ping and chomping claws; the claws (and the charging hull) go to the locked aim. The
-  lunges of phase 2 are simple stabs. A charge's tell also leans the hull toward the aim.
+  lunges of phase 2 are simple stabs (`CLAW_LUNGE_SPEED`, 11 / 13 tiles per second). A charge's tell also leans the
+  hull toward the aim.
+- The claw that lunges or pins lashes when its stab ends (after its pause, its pin hold or its stick): the tip pulls
+  back 1 tile (`LASH_WINDUP_DISTANCE` in `WilyCapsuleTentacle`, 0.4 s in both modes: the cue), then sweeps 6 tiles
+  toward Mega Man at the height of the stab (`CLAW_LASH_SPEED`), inside `lashBounds` (clear of the wall steps), rises
+  to the anchor's height and returns. The tip of a floor stab sweeps the floor at shin height, so a standing Mega Man
+  jumps it; the body sags near the tip only (`LASH_DROOP`), so it passes over his head: he goes through the gap
+  between the tip and the next joint. The rise goes straight up, or leans 45 degrees away from a Mega Man near the
+  tip, so it does not come up under him. The pin's follow-up claw (the brawl) and the dive's claws do not lash.
+- The claws are loose (`WilyCapsuleTentacleChain`): each joint follows its rest point on the line from the anchor to
+  the tip on a damped spring, softer toward the tip, so the body trails a fast tip and swings past a tip that stops; a
+  traveling wave writhes it (a little while the claw hangs, fully while it acts, not at all when it is limp), and each
+  stab and each lash sweep sends a whip crack from the anchor to the tip. The joints hurt, so the whole body is a
+  hazard.
 - `WilyCapsuleHullMotion` holds the hull anchor. Hops ease it; the attacks (dive, charge, low sway) move it
   directly; the boss sets the body center to its hull center each frame, so the fixtures move with the hull.
 - A downward SIMPLE stab at a grounded Mega Man goes on to the floor; a claw that reaches it sticks there
-  (`WilyCapsuleTentacle.STICK_DURATION`), and the hull is pulled down toward it: the punish window of a dodge.
+  (`WilyCapsuleTentacle.STICK_DURATION`), and the hull is pulled down toward it: the punish window of a dodge. A
+  lunge's or a pin's claw then lashes along the floor.
 - A new hit on Mega Man starts the gloat: the capsule holds still and laughs, the state timers and the cannon clock
-  stop, and no claw stays stuck. Orbs that are out keep their own clock.
+  stop, and no claw stays stuck or lashes (`WilyCapsuleTentacle.retract`). Orbs that are out keep their own clock.
 
 ## Rules a change must keep
 
@@ -192,8 +206,13 @@ stateDiagram-v2
   light: one on the real capsule would show which ones are fake.
 - Flame animation defs stay out of the boss's `animDefs`: its `init()` adds a `_frozen` def for each key there.
 - Phase 2 keeps rest windows in both modes: hard mode shortens the hops, the rests and the walk's lifts and shifts,
-  never the tells (also a step's hang and chops), the stamp speed or the punish windows (the stuck claw, the
-  collapse).
+  never the tells (also a step's hang and chops and a lash's windup), the stamp speed or the punish windows (the stuck
+  claw, the collapse). The delays between attacks (hops, settles, tells, aim locks, the pin follow, rests) keep their
+  values when the attacks change speed (`WilyFinalBossPhase2WhipTest` pins them).
+- In a lash, each link of the claw keeps at least `LASH_MIN_LINK` (`WilyCapsuleTentacle`) long (the chain bows when the
+  claw is shorter), and the lashing tip stays closed, so each gap between two parts is wider than Mega Man is tall
+  (`WilyFinalBossPhase2WhipTest`). A dodge of a lash must stay possible with a reaction of 0.4 s (normal) or 0.3 s
+  (hard) after a cue (the stab, the stick or the windup).
 - A tell is one entry per card in `WilyCapsuleTells`; a new card gets a pose, a face of the existing phase 2 frames
   and a sound there, and its own state in the boss. A tell's claw path never passes the space where Mega Man stands on
   a platform (`WilyCapsuleTells.tellPose`), and no rest pose puts a tip there. An idle claw tip, drift included,

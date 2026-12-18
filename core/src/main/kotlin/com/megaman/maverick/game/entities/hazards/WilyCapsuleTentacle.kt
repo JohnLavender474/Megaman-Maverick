@@ -31,6 +31,7 @@ import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.utils.OwnedArray
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.world.body.getCenter
+import kotlin.math.abs
 import kotlin.math.sqrt
 
 class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), IDrawableShapesEntity, Updatable,
@@ -42,6 +43,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         /** How long a stab that reaches the floor keeps the claw stuck there. */
         const val STICK_DURATION = 1f
 
+        /** The links of the body: one less than the points of [CHAIN_FRACTIONS]. */
         private const val SEGMENT_COUNT = 3
         private const val LINE_THICKNESS = 0.1f * ConstVals.PPM
 
@@ -58,21 +60,40 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         private const val WANDER_RETARGET_MAX = 3f
         private const val WANDER_LERP_SPEED = 3f
 
-        // Joint lerp
-        private const val JOINT_LERP_SPEED = 12f
-        private const val JOINT_UPDATE_INTERVAL = 0.05f
+        /** Where the joints rest on the line from the anchor to the tip; the last link is the longest. */
+        private val CHAIN_FRACTIONS = floatArrayOf(0f, 0.3f, 0.6f, 1f)
+
+        // The writhe of the body: a hanging claw writhes a little, a busy one fully; a limp claw is still
+        private const val WRITHE_IDLE = 0.5f
+        private const val WRITHE_BUSY = 1f
 
         // Logging
         private const val LOG_INTERVAL = 2f
 
         // Lunge movement
-        private const val LUNGE_SPEED = 8f
-        private const val LUNGE_SPEED_HARD = 10f
-        private const val LUNGE_PAUSE_DURATION = 0.25f
-        private const val RETURN_SPEED = 12f
+        private const val LUNGE_SPEED = 11f
+        private const val LUNGE_SPEED_HARD = 13f
+        private const val LUNGE_PAUSE_DURATION = 0.15f
+        private const val RETURN_SPEED = 18f
 
         // Pin hold
-        private const val PIN_DURATION = 0.5f
+        private const val PIN_DURATION = 0.35f
+
+        /**
+         * The lash after a stab: the tip pulls back this far (tiles) at the windup speed, the same in both modes, then
+         * sweeps this far toward Mega Man at the stab's height. In the lash each link of the body keeps at least
+         * [LASH_MIN_LINK] (tiles) long, so the gap between two parts is wider than Mega Man is tall, and the body
+         * droops ([LASH_DROOP]): it stays high and drops steeply to the tip, so a jump over the low tip passes under
+         * the joints.
+         */
+        private const val LASH_WINDUP_DISTANCE = 1f
+        private const val LASH_WINDUP_SPEED = 2.5f
+        private const val LASH_DISTANCE = 6f
+        private const val LASH_MIN_LINK = 3.25f
+        private const val LASH_DROOP = 4f
+
+        /** The rise after a lash goes straight up unless Mega Man is this close (tiles) to the tip in x. */
+        private const val LASH_RISE_CLEAR_X = 2f
 
         // Floor stab: the tip stops this far above the floor, so the blade bites into it
         private const val FLOOR_TIP_HEIGHT = 0.75f
@@ -94,6 +115,8 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
     enum class LungeType { SIMPLE, MULTI_STEP, LUNGE_PAST_AND_SWIPE }
 
+    private enum class LashPhase { WINDUP, SWEEP, RISE }
+
     override var on = true
 
     // When true, the scissor tip chomps even though the tentacle stays idle (used during the boss CHARGE).
@@ -110,6 +133,12 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
      */
     val idleKeepOut = Array<GameRectangle>()
 
+    /**
+     * The x span (game px, its x and its max x) that a lash ([lunge]) stays in. The owner sets it right after spawn(),
+     * as [idleKeepOut]; onSpawn() does not touch it.
+     */
+    val lashBounds = GameRectangle()
+
     // --- Child tentacle ---
 
     private var tentacle: WavyTentacleOfJoints? = null
@@ -122,6 +151,10 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     // --- Drawable shapes ---
 
     private val lines = Array<GameLine>()
+
+    // --- The body: joint points from the anchor to the tip ---
+
+    private val chain = WilyCapsuleTentacleChain(CHAIN_FRACTIONS)
 
     // --- Joint entities ---
 
@@ -163,6 +196,19 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
     private var stabsFloor = false
 
+    private var lashSpeed = 0f
+    private var lashPending = false
+    private var lashPhase = LashPhase.WINDUP
+    private var lashDirection = 1f
+    private var lashEndX = 0f
+
+    /**
+     * The claw lashes: it pulls back, sweeps sideways at the height of its stab, and rises straight up to its anchor's
+     * height before it returns, so the return never cuts back through the floor it swept.
+     */
+    var lashing = false
+        private set
+
     var stuckInFloor = false
         private set
 
@@ -201,9 +247,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     private var lungePhase = 0
     private var lungeCount = 0
 
-    // Reusable scratch vector
-    private val scratch = Vector2()
-
     // Logging timer
     private var logTimer = 0f
 
@@ -234,6 +277,10 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
         stabsFloor = false
         stuckInFloor = false
+        lashSpeed = 0f
+        lashPending = false
+        lashing = false
+        lashPhase = LashPhase.WINDUP
         holding = false
         plantsOnArrival = false
         holdSpeed = 0f
@@ -275,6 +322,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         )
         tentacle!!.setAnchor(anchor)
         tentacle!!.setTarget(currentTipTarget)
+        chain.reset(anchor, currentTipTarget)
 
         tentacleSpawned = false
     }
@@ -312,9 +360,8 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     fun getTentacleState(): TentacleState? = tentacle?.getState()
 
     fun getPenultimateJointPosition(out: Vector2): Vector2? {
-        val jointCount = tentacle?.jointCount ?: return null
-        if (jointCount < 2) return null
-        return out.set(jointPositions[jointCount - 2])
+        if (jointPositions.size < 2) return null
+        return out.set(jointPositions[jointPositions.size - 2])
     }
 
     /** The idle offset from the anchor (game px) that the claw moves to at [POSE_SPEED]; a tell sets it. */
@@ -326,6 +373,8 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
      * @param floorY the floor under the target. A SIMPLE stab that points down then goes on to the floor at the
      * target's x and sticks there for [STICK_DURATION]; other lunge types ignore it.
      * @param speed the speed of the lunge toward its target, in tiles per second.
+     * @param lashSpeed above 0, the claw lashes at this speed (tiles per second) when the stab ends (after its pause,
+     * its pin or its stick), inside [lashBounds]; 0 for a plain return.
      */
     fun lunge(
         target: Vector2 = targetPlayer.body.getCenter(),
@@ -334,11 +383,17 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             else -> services.random.pickOf(LungeType.SIMPLE, LungeType.MULTI_STEP)
         },
         floorY: Float? = null,
-        speed: Float = if (services.gameState.hardMode) LUNGE_SPEED_HARD else LUNGE_SPEED
+        speed: Float = if (services.gameState.hardMode) LUNGE_SPEED_HARD else LUNGE_SPEED,
+        lashSpeed: Float = 0f
     ) {
         if (tentacle == null || tentacle!!.getState() != TentacleState.IDLE) return
 
         lungeSpeed = speed
+        this.lashSpeed = lashSpeed
+        lashPending = lashSpeed > 0f
+        lashing = false
+        lashPhase = LashPhase.WINDUP
+        chain.crack(if (target.x > anchor.x) 1f else -1f)
         lungePhase = 0
         coilingBack = false
         currentLungeType = lungeType
@@ -378,11 +433,13 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     /**
      * @param floorY as in [lunge]; a pin that sticks in the floor holds for [STICK_DURATION], not the pin time.
      * @param speed as in [lunge].
+     * @param lashSpeed as in [lunge].
      */
     fun pin(
         target: Vector2 = targetPlayer.body.getCenter(),
         floorY: Float? = null,
-        speed: Float = if (services.gameState.hardMode) LUNGE_SPEED_HARD else LUNGE_SPEED
+        speed: Float = if (services.gameState.hardMode) LUNGE_SPEED_HARD else LUNGE_SPEED,
+        lashSpeed: Float = 0f
     ) {
         if (tentacle == null || tentacle!!.getState() != TentacleState.IDLE) {
             GameLogger.error(TAG, "pin(): failed to pin")
@@ -396,7 +453,8 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             target = target,
             lungeType = LungeType.SIMPLE,
             floorY = floorY,
-            speed = speed
+            speed = speed,
+            lashSpeed = lashSpeed
         )
     }
 
@@ -447,12 +505,60 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         tentacle!!.setState(TentacleState.RETURNING)
     }
 
-    /** Pulls a claw stuck in the floor out at once; it returns to its idle point. */
-    fun releaseFromFloor() {
-        if (!stuckInFloor) return
+    /**
+     * Pulls a claw stuck in the floor out at once and calls off its lash, running or to come; it returns to its idle
+     * point.
+     */
+    fun retract() {
+        if (!stuckInFloor && !lashing && !lashPending) return
         stuckInFloor = false
         pinned = false
+        lashPending = false
+        lashing = false
+        lashPhase = LashPhase.WINDUP
         tentacle!!.setState(TentacleState.RETURNING)
+    }
+
+    /** Ends a stab: the claw lashes when its lunge asked for it, else it returns. */
+    private fun endStab() {
+        if (!lashPending) {
+            tentacle!!.setState(TentacleState.RETURNING)
+            return
+        }
+        lashPending = false
+        lashing = true
+        lashPhase = LashPhase.WINDUP
+        val megamanX = targetPlayer.body.getCenter().x
+        lashDirection = when {
+            megamanX > currentTipTarget.x + ConstVals.PPM / 2f -> 1f
+            megamanX < currentTipTarget.x - ConstVals.PPM / 2f -> -1f
+            else -> if (anchor.x > currentTipTarget.x) 1f else -1f
+        }
+        lashEndX = (currentTipTarget.x + lashDirection * LASH_DISTANCE * ConstVals.PPM)
+            .coerceIn(lashBounds.getX(), lashBounds.getMaxX())
+        lungeTarget.set(
+            (currentTipTarget.x - lashDirection * LASH_WINDUP_DISTANCE * ConstVals.PPM)
+                .coerceIn(lashBounds.getX(), lashBounds.getMaxX()),
+            currentTipTarget.y
+        )
+        tentacle!!.setState(TentacleState.LUNGING)
+    }
+
+    /**
+     * Where the rise after a lash's sweep ends in x: straight up, or, when Mega Man is near the tip (cornered at the
+     * end of the sweep), at 45 degrees away from him, so the rise never comes up under him.
+     */
+    private fun lashRiseX(): Float {
+        val megamanX = targetPlayer.body.getCenter().x
+        val dx = megamanX - currentTipTarget.x
+        if (abs(dx) >= LASH_RISE_CLEAR_X * ConstVals.PPM) return currentTipTarget.x
+        val away = when {
+            dx > 0f -> -1f
+            dx < 0f -> 1f
+            else -> if (anchor.x > currentTipTarget.x) 1f else -1f
+        }
+        return (currentTipTarget.x + away * (anchor.y - currentTipTarget.y))
+            .coerceIn(lashBounds.getX(), lashBounds.getMaxX())
     }
 
     fun explodeAndDestroy() {
@@ -497,11 +603,9 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
                 })
             }
 
-            val jointCount = tentacle!!.jointCount
-            val lastJointIndex = jointCount - 1
-            repeat(jointCount) { i ->
-                val pos = jointPositions.add().set(-100f, -100f).scl(ConstVals.PPM.toFloat())
-                tentacle!!.getJoint(i, pos)
+            val lastJointIndex = chain.pointCount - 1
+            repeat(chain.pointCount) { i ->
+                val pos = chain.point(i, jointPositions.add())
 
                 if (i == lastJointIndex) {
                     // Spawn scissor at the tip instead of a regular joint
@@ -521,8 +625,8 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             for (line in lines) addDebugShapeSupplier { line }
 
             for (i in 0 until SEGMENT_COUNT) lines[i].let {
-                it.setFirstLocalPoint(tentacle!!.getJoint(i, scratch))
-                it.setSecondLocalPoint(tentacle!!.getJoint(i + 1, scratch))
+                it.setFirstLocalPoint(jointPositions[i])
+                it.setSecondLocalPoint(jointPositions[i + 1])
             }
 
             return
@@ -579,6 +683,11 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
                 val speed = when {
                     holding -> holdSpeed
+                    lashing -> when (lashPhase) {
+                        LashPhase.WINDUP -> LASH_WINDUP_SPEED
+                        LashPhase.SWEEP -> lashSpeed
+                        LashPhase.RISE -> RETURN_SPEED
+                    }
                     coilingBack -> COIL_BACK_SPEED
                     else -> lungeSpeed
                 }
@@ -589,6 +698,17 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
                     if (coilingBack) {
                         coilingBack = false
                         // Stay in LUNGING — next frame will chase lungeTarget
+                    } else if (lashing && lashPhase == LashPhase.WINDUP) {
+                        lashPhase = LashPhase.SWEEP
+                        lungeTarget.set(lashEndX, currentTipTarget.y)
+                        chain.crack(-lashDirection)
+                    } else if (lashing && lashPhase == LashPhase.SWEEP && currentTipTarget.y < anchor.y) {
+                        lashPhase = LashPhase.RISE
+                        lungeTarget.set(lashRiseX(), anchor.y)
+                    } else if (lashing) {
+                        lashing = false
+                        lashPhase = LashPhase.WINDUP
+                        tentacle!!.setState(TentacleState.RETURNING)
                     } else {
                         pauseTimer = 0f
                         if (stabsFloor) {
@@ -618,21 +738,20 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
                     if (floorContactTime >= STICK_DURATION) {
                         stuckInFloor = false
                         pinned = false
-                        tentacle!!.setState(TentacleState.RETURNING)
+                        endStab()
                     }
                 } else if (pinned) {
                     pinTimer += delta
                     if (pinTimer >= PIN_DURATION) {
                         pinned = false
-                        tentacle!!.setState(TentacleState.RETURNING)
+                        endStab()
                     }
                 } else {
                     pauseTimer += delta
                     if (pauseTimer >= LUNGE_PAUSE_DURATION) {
                         pauseTimer = 0f
                         when (currentLungeType) {
-                            LungeType.SIMPLE ->
-                                tentacle!!.setState(TentacleState.RETURNING)
+                            LungeType.SIMPLE -> endStab()
 
                             LungeType.MULTI_STEP -> {
                                 if (lungePhase == 0) {
@@ -708,22 +827,37 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             GameLogger.debug(TAG, sb.toString())
         }
 
-        for (i in 0 until SEGMENT_COUNT) lines[i].let {
-            it.setFirstLocalPoint(tentacle!!.getJoint(i, scratch))
-            it.setSecondLocalPoint(tentacle!!.getJoint(i + 1, scratch))
+        updateChain(delta)
+    }
+
+    /** Moves the body after the tip: the joints, the scissor and the debug lines follow the chain's points. */
+    private fun updateChain(delta: Float) {
+        val state = tentacle!!.getState()
+        val writhe = when {
+            state != TentacleState.IDLE -> WRITHE_BUSY
+            driftOn -> WRITHE_IDLE
+            else -> 0f
         }
+        val tipBelowAnchor = currentTipTarget.y < anchor.y
+        chain.update(
+            delta = delta,
+            anchor = anchor,
+            tip = currentTipTarget,
+            writhe = writhe,
+            minLinkLength = if (lashing) LASH_MIN_LINK * ConstVals.PPM else 0f,
+            bowSide = if (tipBelowAnchor) -lashDirection else lashDirection,
+            droop = if (lashing) LASH_DROOP else 1f
+        )
 
-        val jointCount = tentacle!!.jointCount
-        val lastJointIndex = jointCount - 1
-        for (i in 0 until jointCount) {
-            val jointPos = tentacle!!.getJoint(i, scratch)
-
-            val lerpedPos = jointPositions[i]
-            lerpedPos.x = MathUtils.lerp(lerpedPos.x, jointPos.x, JOINT_LERP_SPEED * JOINT_UPDATE_INTERVAL)
-            lerpedPos.y = MathUtils.lerp(lerpedPos.y, jointPos.y, JOINT_LERP_SPEED * JOINT_UPDATE_INTERVAL)
-
-            if (i == lastJointIndex) scissor?.body?.setCenter(lerpedPos)
-            else jointEntities[i].body.setCenter(lerpedPos)
+        val lastIndex = chain.pointCount - 1
+        for (i in 0 until chain.pointCount) {
+            val position = chain.point(i, jointPositions[i])
+            if (i == lastIndex) scissor?.body?.setCenter(position)
+            else jointEntities[i].body.setCenter(position)
+        }
+        for (i in 0 until SEGMENT_COUNT) lines[i].let {
+            it.setFirstLocalPoint(jointPositions[i])
+            it.setSecondLocalPoint(jointPositions[i + 1])
         }
     }
 
