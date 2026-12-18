@@ -34,7 +34,8 @@ object ConstVals {
     const val GAME_CAM_ROTATE_TIME = 0.75f
     const val DEFAULT_PARALLAX_X = 5f / 16f
     const val DEFAULT_PARALLAX_Y = 0f
-    const val DUR_PER_BIT = 0.075f
+    /** Three frames at 60 FPS. A fill runs bit `i` at [ConstFuncs.fillBitTime], not at `i * DUR_PER_BIT`. */
+    const val DUR_PER_BIT = 1f / 20f
     const val EMPTY_STRING = ""
     const val TEXT_ROW_DECREMENT = 0.025f
     const val ARROW_CENTER_ROW_DECREMENT = 0.25f
@@ -257,6 +258,7 @@ object ConstKeys {
     const val HIT_BY_PLAYER = "hit_by_player"
     const val HIT_BY_FEET = "hit_by_feet"
     const val ACTIVE = "active"
+    const val AGE = "age"
     const val BIG = "big"
     const val DELAY = "delay"
     const val FALL = "fall"
@@ -471,6 +473,12 @@ object ConstKeys {
 }
 
 object ConstFuncs {
+
+    /**
+     * Bit `bit` runs half a 60 FPS frame after its slot starts. On the slot start itself, timer drift and frame jitter
+     * move single bits a frame early or late, so an even spacing of whole frames becomes uneven.
+     */
+    fun fillBitTime(bit: Int) = bit * ConstVals.DUR_PER_BIT + 1f / 120f
 
     fun getGameCamInitPos(out: Vector3 = Vector3()): Vector3 {
         out.x = ConstVals.VIEW_WIDTH * ConstVals.PPM / 2f

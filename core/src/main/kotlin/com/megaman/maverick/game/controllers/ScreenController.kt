@@ -189,14 +189,15 @@ class ScreenController(private val game: MegamanMaverickGame) : Updatable, Resiz
     }
 
     override fun update(delta: Float) {
-        MegaControllerButton.entries.forEach {
-            val pressed = game.players.menuInput.isPressed(it)
+        for (i in 0 until MegaControllerButton.entries.size) {
+            val button = MegaControllerButton.entries[i]
+            val pressed = game.players.menuInput.isPressed(button)
             val region = when {
-                it.isDpadButton() -> if (pressed) dpadPressedRegion else dpadRegion
-                it.isActionButton() -> if (pressed) buttonPressedRegion else buttonRegion
+                button.isDpadButton() -> if (pressed) dpadPressedRegion else dpadRegion
+                button.isActionButton() -> if (pressed) buttonPressedRegion else buttonRegion
                 else -> if (pressed) commandPressedRegion else commandRegion
             }
-            sprites[it].setRegion(region)
+            sprites[button].setRegion(region)
         }
         stage.act(delta)
         viewport.apply()
