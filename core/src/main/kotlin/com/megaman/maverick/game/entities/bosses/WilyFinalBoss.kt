@@ -144,6 +144,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     companion object {
         const val TAG = "WilyFinalBoss"
 
+        /** The spawn prop of the phase that the fight starts at: 1 (the default), 2 or 3, for a phase's test room. */
+        const val START_PHASE = "${ConstKeys.START}_${ConstKeys.PHASE}"
+
         private const val LAZOR_MUZZLE_LEFT = "lazor_muzzle_left"
         private const val LAZOR_MUZZLE_RIGHT = "lazor_muzzle_right"
         private const val LAZOR_MUZZLE_CHARGE = "muzzle_charge"
@@ -380,7 +383,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     private val spawnCenter = Vector2()
 
     /**
-     * The grounds of the room (`lazor_ground_N`: the floor, its bumps and the wall steps), filled by phase 1's init.
+     * The grounds of the room (`lazor_ground_N`: the floor, its bumps and the wall steps), filled at spawn.
      * Owned rectangles, not pool scratch: the pellets and the phase 2 claw walk read them long after init.
      */
     private val groundBlocks = Array<GameRectangle>()
@@ -482,10 +485,15 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         lightKeys.clear()
         LightSourceUtils.loadLightSourceKeysFromProps(lightKeys, spawnProps)
 
-        resetBody()
-        phase1Handler.buildBody(body)
+        val startPhase = readStartPhase(spawnProps)
 
-        phase1Handler.init(spawnProps)
+        loadGroundBlocks(spawnProps)
+
+        resetBody()
+        if (startPhase == WilyFinalBossPhase.PHASE_1) {
+            phase1Handler.buildBody(body)
+            phase1Handler.init(spawnProps)
+        }
 
         val spawn = spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!.getCenter()
         body.setCenter(spawn)
@@ -496,7 +504,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         val room = spawnProps.get(ConstKeys.ROOM, RectangleMapObject::class)!!.rectangle
         this.room.set(room)
 
-        currentPhase = WilyFinalBossPhase.PHASE_1
+        currentPhase = startPhase
         stateMachines.values().forEach { it.reset() }
 
         phaseTransitionHandler.reset()
@@ -523,6 +531,44 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         lowSwayTargetY = spawnProps
             .get("low_sway_target_y", RectangleMapObject::class)!!
             .rectangle.getCenter().y
+
+        when (startPhase) {
+            WilyFinalBossPhase.PHASE_1 -> {}
+            WilyFinalBossPhase.PHASE_2 -> {
+                body.setCenter(
+                    spawnCenter.x,
+                    spawnCenter.y + PhaseTransitionConstVals.CAPSULE_LANDING_OFFSET_Y * ConstVals.PPM
+                )
+                phase2Handler.init()
+                phase2Handler.buildBody(body)
+                phase2Handler.updateAnchors()
+            }
+
+            WilyFinalBossPhase.PHASE_3 -> {
+                phase3Handler.init(spawnProps)
+                phase3Handler.buildBody(body)
+            }
+        }
+        repeat(startPhase.ordinal) { startNextHealthPhaseGroup() }
+    }
+
+    private fun readStartPhase(spawnProps: Properties): WilyFinalBossPhase {
+        val startPhase = spawnProps.getOrDefault(START_PHASE, 1, Int::class)
+        if (startPhase !in 1..WilyFinalBossPhase.entries.size) throw IllegalStateException(
+            "$TAG: $START_PHASE is $startPhase; a fight starts at phase 1 (the default), 2 or 3"
+        )
+        return WilyFinalBossPhase.entries[startPhase - 1]
+    }
+
+    private fun loadGroundBlocks(spawnProps: Properties) {
+        groundBlocks.clear()
+        var groundIndex = 1
+        while (spawnProps.containsKey("lazor_ground_$groundIndex")) {
+            val ground = spawnProps.get("lazor_ground_$groundIndex", RectangleMapObject::class)!!
+            groundBlocks.add(GameRectangle().set(ground.rectangle))
+            groundIndex++
+        }
+        if (groundBlocks.isEmpty) throw IllegalStateException("$TAG: no lazor_ground_1 in the spawn props")
     }
 
     override fun onDefeatEnd() {
@@ -677,6 +723,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             if (phaseTransitionHandler.active) {
                 phaseTransitionHandler.update(delta)
+                return@add
+            }
+
+            if (currentPhase != WilyFinalBossPhase.PHASE_1 && initSequence) {
+                // TODO: players.all also visits a player who is dead or waits to respawn, as in the first swoop
+                if (players.all { it.body.isSensing(BodySense.FEET_ON_GROUND) }) initSequence = false
                 return@add
             }
 
@@ -1908,15 +1960,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             rightLazor = MegaEntityFactory.fetch(WilyDeathPlaneLazor::class)!!
 
             val spawnProps = params[0] as Properties
-
-            groundBlocks.clear()
-            var groundIndex = 1
-            while (spawnProps.containsKey("lazor_ground_$groundIndex")) {
-                val ground = spawnProps.get("lazor_ground_$groundIndex", RectangleMapObject::class)!!
-                groundBlocks.add(GameRectangle().set(ground.rectangle))
-                groundIndex++
-            }
-            if (groundBlocks.isEmpty) throw IllegalStateException("$TAG: no lazor_ground_1 in the spawn props")
 
             leftLazor!!.spawn(props(ConstKeys.OWNER pairTo this@WilyFinalBoss, ConstKeys.GROUND pairTo groundBlocks))
             rightLazor!!.spawn(props(ConstKeys.OWNER pairTo this@WilyFinalBoss, ConstKeys.GROUND pairTo groundBlocks))
@@ -5241,6 +5284,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val PAUSE_DUR = 1f
         const val DROP_DOWN_SPEED = 8f
         const val PHASE_3_POST_PAUSE_DUR = 1f
+        const val CAPSULE_LANDING_OFFSET_Y = 1.5f
     }
 
     private inner class PhaseTransitionHandler : Updatable, Resettable {
@@ -5368,10 +5412,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
                         body.physics.velocity.set(0f, -PhaseTransitionConstVals.DROP_DOWN_SPEED * ConstVals.PPM)
 
-                        if (body.getCenter().y <= spawnCenter.y + 1.5f * ConstVals.PPM) {
+                        val landingY = spawnCenter.y + PhaseTransitionConstVals.CAPSULE_LANDING_OFFSET_Y * ConstVals.PPM
+                        if (body.getCenter().y <= landingY) {
                             GameLogger.debug(TAG, "PhaseTransitionHandler: DROP_DOWN complete, starting next phase")
 
-                            body.setCenter(spawnCenter.x, spawnCenter.y + 1.5f * ConstVals.PPM)
+                            body.setCenter(spawnCenter.x, landingY)
                             body.physics.velocity.setZero()
 
                             state = WilyPhaseTransState.END

@@ -30,6 +30,19 @@ flowchart LR
     Draw --> Flames["2 flame sprites"]
 ```
 
+## Start phase (test rooms)
+
+- The optional int prop `start_phase` (`WilyFinalBoss.START_PHASE`) on the boss's spawner starts the fight at phase
+  1 (the default), 2 or 3; any other value throws at spawn. Rooms `wily_phase2` and `wily_phase3` of
+  `RefactorTest077.tmx` use it, so that a play test of phase 2 or 3 skips the phases before it: each is a copy of the
+  arena `wily_room` of `WilyStage3_v4.tmx` with the entry shaft above it.
+- A start at phase 2 or 3 builds only that phase: the capsule where the phase 1 transition lands it (with its claws),
+  or phase 3 in its first `WAIT`, and the health phase group of that phase. No phase 1 entity (lazors, flight arrow,
+  warning signs) spawns; the room grounds load at spawn for every phase. The boss is ready when every player stands
+  on the ground, as the first swoop of phase 1 waits; its logic holds until then.
+- The two test arenas share one `HangarBackground`, centered between them: backgrounds show and hide by name, so two
+  objects of one name would both draw.
+
 ## The ship draw in phase 1
 
 - One function of the boss gives the ship draw center (body center, half a tile up, plus `WilyShipMotion.offsetY`). The
