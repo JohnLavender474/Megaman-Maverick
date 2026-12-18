@@ -177,6 +177,9 @@ class EnemyShot(services: MegaServices) : AbstractProjectile(services, size = Si
         }
     }
 
+    override val straightCourse: Vector2?
+        get() = body.physics.velocity.takeIf { body.physics.gravity.isZero }
+
     override fun onSpawn(spawnProps: Properties) {
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
         super.onSpawn(spawnProps)

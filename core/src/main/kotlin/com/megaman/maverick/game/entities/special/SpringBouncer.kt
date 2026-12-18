@@ -27,7 +27,6 @@ import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.entities.contracts.IAudioEntity
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
-import com.maverick.game.engine.entities.input
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.*
 import com.megaman.maverick.game.ConstKeys
@@ -35,13 +34,11 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.VelocityAlteration
-import com.megaman.maverick.game.utils.VelocityAlterationType
 import com.megaman.maverick.game.utils.extensions.getBoundingRectangle
 import com.megaman.maverick.game.world.body.*
 
@@ -52,7 +49,6 @@ class SpringBouncer(services: MegaServices) : MegaGameEntity(services), ISprites
         const val TAG = "SpringBouncer"
 
         private const val BOUNCE_DUR = 0.5f
-        private const val BOUNCE_IMPULSE = 25f
 
         private const val SPRITE_WIDTH = 1f
         private const val SPRITE_HEIGHT = 2f
@@ -185,36 +181,10 @@ class SpringBouncer(services: MegaServices) : MegaGameEntity(services), ISprites
         val bounceTimer = Timer(BOUNCE_DUR)
         bounces.add(bounceBounds pairTo bounceTimer)
 
-        val actionX: VelocityAlterationType
-        val actionY: VelocityAlterationType
-        if (direction.isVertical()) {
-            actionX = VelocityAlterationType.ADD
-            actionY = VelocityAlterationType.SET
-        } else {
-            actionX = VelocityAlterationType.SET
-            actionY = VelocityAlterationType.ADD
-        }
-        val impulse = VelocityAlteration(actionX = actionX, actionY = actionY)
-        when (direction) {
-            Direction.UP -> impulse.forceY = BOUNCE_IMPULSE * ConstVals.PPM
-            Direction.DOWN -> impulse.forceY = -BOUNCE_IMPULSE * ConstVals.PPM
-            Direction.LEFT -> impulse.forceX = -BOUNCE_IMPULSE * ConstVals.PPM
-            Direction.RIGHT -> impulse.forceX = BOUNCE_IMPULSE * ConstVals.PPM
-        }
-        val player = fixture.getEntity().asPlayer
-        if (player != null) {
-            val input = player.input
-            when {
-                (direction == Direction.UP && input.isPressed(MegaControllerButton.UP)) ||
-                    (direction == Direction.DOWN && input.isPressed(MegaControllerButton.DOWN)) ->
-                    impulse.forceY *= 2f
-
-                (direction == Direction.LEFT && input.isPressed(MegaControllerButton.LEFT)) ||
-                    (direction == Direction.RIGHT && input.isPressed(MegaControllerButton.RIGHT)) ->
-                    impulse.forceX *= 2f
-            }
-        }
-        return impulse
+        return springBounce(
+            direction = direction,
+            fixture = fixture
+        )
     }
 
     override fun getType() = EntityType.SPECIAL
