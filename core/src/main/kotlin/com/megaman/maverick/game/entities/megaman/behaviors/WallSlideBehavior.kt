@@ -49,7 +49,10 @@ internal fun Megaman.wallSlideBehavior(): IBehavior = playerWallSlideBehavior(
         },
         onAct = { delta ->
             aButtonTask = AButtonTask.JUMP
-            wallClimb = wallClimbInput()
+            val climb = wallClimbInput()
+            if (wallClimb == MegamanWallClimb.NONE && climb != MegamanWallClimb.NONE) wallClimbStartTimer.reset()
+            wallClimb = climb
+            if (climb != MegamanWallClimb.NONE) wallClimbStartTimer.update(delta * movementScalar)
             when {
                 currentWeapon == MegamanWeapons.RODENT_CLAWS -> gripWall(delta)
                 else -> {
@@ -68,6 +71,10 @@ internal fun Megaman.wallSlideBehavior(): IBehavior = playerWallSlideBehavior(
     )
 )
 
+/** The start animation plays in place before the climb moves; releasing the climb input cancels it. */
+internal val Megaman.wallClimbStarting: Boolean
+    get() = wallClimb != MegamanWallClimb.NONE && !wallClimbStartTimer.isFinished()
+
 private fun Megaman.wallClimbInput(): MegamanWallClimb {
     if (currentWeapon != MegamanWeapons.RODENT_CLAWS || shooting) return MegamanWallClimb.NONE
     val up = input.isPressed(MegaControllerButton.UP)
@@ -81,13 +88,14 @@ private fun Megaman.wallClimbInput(): MegamanWallClimb {
 
 private fun Megaman.gripWall(delta: Float) {
     val speed = MegamanValues.WALL_CLIMB_SPEED * ConstVals.PPM * movementScalar
-    val climb = when (wallClimb) {
-        MegamanWallClimb.UP -> {
+    val climb = when {
+        wallClimbStarting -> 0f
+        wallClimb == MegamanWallClimb.UP -> {
             val room = clawRoomToWallTop()
             if (room < speed * delta) room / delta else speed
         }
-        MegamanWallClimb.DOWN -> -speed
-        MegamanWallClimb.NONE -> 0f
+        wallClimb == MegamanWallClimb.DOWN -> -speed
+        else -> 0f
     }
     val velocity = climb * direction.upSign()
     when {

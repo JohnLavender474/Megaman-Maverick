@@ -13,6 +13,7 @@ import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.entities.megaman.Megaman
+import com.megaman.maverick.game.entities.megaman.behaviors.wallClimbStarting
 import com.megaman.maverick.game.entities.megaman.constants.MegamanPushPose
 import com.megaman.maverick.game.entities.megaman.constants.MegamanWallClimb
 import com.megaman.maverick.game.players.bodyOverGround
@@ -124,6 +125,7 @@ fun Megaman.getAnimationKey(priorAnimKey: String?) = when {
 }
 
 private fun Megaman.wallSlideKey() = when {
+    wallClimbStarting -> MegamanAnimationDefs.WALL_CLIMB_START_KEY
     wallClimb != MegamanWallClimb.NONE -> MegamanAnimationDefs.WALL_CLIMB_KEY
     else -> "wallslide"
 }

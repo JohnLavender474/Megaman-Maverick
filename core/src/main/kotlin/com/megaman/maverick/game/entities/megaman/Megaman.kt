@@ -63,6 +63,7 @@ import com.megaman.maverick.game.weapons.WeaponDef
 import com.megaman.maverick.game.weapons.WeaponWindup
 import com.megaman.maverick.game.entities.megaman.handlers.MegamanJetpackHandler
 import com.megaman.maverick.game.entities.megaman.handlers.MegamanWeaponsHandler
+import com.megaman.maverick.game.entities.megaman.sprites.MegamanAnimationDefs
 import com.megaman.maverick.game.entities.megaman.sprites.MegamanAnimations
 import com.megaman.maverick.game.entities.megaman.sprites.getAnimationKey
 import com.megaman.maverick.game.entities.state.*
@@ -100,6 +101,7 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
 
     internal var airDashDirection: Direction? = null
     internal var wallClimb = MegamanWallClimb.NONE
+    internal val wallClimbStartTimer = Timer(MegamanAnimationDefs.WALL_CLIMB_START_DUR)
 
     var currentAnimKey: String? = null
         internal set
