@@ -1,0 +1,49 @@
+package com.megaman.maverick.game.entities.bosses.wilyfinalboss
+
+import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.shouldBe
+
+class WilyMechAttackPatternTest : DescribeSpec({
+
+    fun deal(pattern: WilyMechAttackPattern, count: Int, bothFistsPresent: Boolean = true) =
+        List(count) { pattern.next(bothFistsPresent = bothFistsPresent) }
+
+    describe("next") {
+        it("deals the stage's round in order and starts it again") {
+            val pattern = WilyMechAttackPattern()
+            deal(pattern, 6) shouldBe listOf(
+                WilyMechCard.PUNCH, WilyMechCard.SLAM, WilyMechCard.PUNCH_PLATE,
+                WilyMechCard.PUNCH, WilyMechCard.SLAM, WilyMechCard.PUNCH_PLATE
+            )
+        }
+
+        it("deals a plain punch for punch -> plate while a fist is missing, and keeps the plate next") {
+            val pattern = WilyMechAttackPattern()
+            deal(pattern, 2)
+            deal(pattern, 3, bothFistsPresent = false) shouldBe
+                listOf(WilyMechCard.PUNCH, WilyMechCard.PUNCH, WilyMechCard.PUNCH)
+            pattern.next(bothFistsPresent = true) shouldBe WilyMechCard.PUNCH_PLATE
+            pattern.next(bothFistsPresent = true) shouldBe WilyMechCard.PUNCH
+        }
+
+        it("deals a slam for the slam + punch while a fist is missing, and moves on") {
+            val pattern = WilyMechAttackPattern()
+            pattern.startStage(WilyMechHealthStage.STAGE_2)
+            deal(pattern, 2)
+            pattern.next(bothFistsPresent = false) shouldBe WilyMechCard.SLAM
+            pattern.next(bothFistsPresent = true) shouldBe WilyMechCard.PUNCH_PLATE
+        }
+    }
+
+    describe("startStage") {
+        it("starts a new stage's round from its first card, and keeps the place in the same stage") {
+            val pattern = WilyMechAttackPattern()
+            deal(pattern, 2)
+            pattern.startStage(WilyMechHealthStage.STAGE_1)
+            pattern.next(bothFistsPresent = true) shouldBe WilyMechCard.PUNCH_PLATE
+            deal(pattern, 1)
+            pattern.startStage(WilyMechHealthStage.STAGE_2)
+            deal(pattern, 4) shouldBe WilyMechHealthStage.STAGE_2.round.toList()
+        }
+    }
+})

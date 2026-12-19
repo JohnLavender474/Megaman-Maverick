@@ -12,6 +12,13 @@ class WilyMechJawPlate {
 
     companion object {
         const val REGION = "phase_3/mech/jaw_plate/open"
+
+        /** The plate's strip per damage level: [REGION], then the same frames cracked. */
+        val LEVEL_REGIONS = arrayOf(
+            REGION,
+            "phase_3/mech/jaw_plate/open_damage_1",
+            "phase_3/mech/jaw_plate/open_damage_2"
+        )
         const val CELL_WIDTH = 64
         const val CELL_HEIGHT = 112
         const val FRAMES = 7
@@ -27,6 +34,31 @@ class WilyMechJawPlate {
 
         /** The head is open to shots from this frame of the drop until the close starts. */
         const val FIRST_OPEN_TO_SHOTS_FRAME = 4
+
+        /** The sparks at the plate's crack, at damage level 1 and 2 (`jaw_plate/seam_spark`). */
+        const val SPARK_REGION = "phase_3/mech/jaw_plate/seam_spark"
+        const val SPARK_CELL_SIZE = 16
+        const val SPARK_FRAMES = 3
+        const val SPARK_FRAME_DUR = 0.06f
+        const val SPARK_X = 46
+        const val SPARK_Y = 18
+
+        /** Seconds from one spark to the next, at damage level 1 and 2. */
+        const val SPARK_INTERVAL = 2f
+        const val SPARK_INTERVAL_LEVEL_2 = 0.8f
+
+        /** How far each frame of the plate has dropped, in art px: the spark rides on the crack. */
+        private val FRAME_DROPS = intArrayOf(0, 0, 4, 14, 28, 45, 44)
+
+        fun dropOf(frame: Int) = FRAME_DROPS[frame]
+
+        /** The spark frame at [time] seconds of a clock that runs in phase 3, at [damageLevel]; -1 for no spark. */
+        fun sparkFrame(time: Float, damageLevel: Int): Int {
+            if (damageLevel <= 0) return -1
+            val interval = if (damageLevel >= 2) SPARK_INTERVAL_LEVEL_2 else SPARK_INTERVAL
+            val frame = ((time % interval) / SPARK_FRAME_DUR).toInt()
+            return if (frame < SPARK_FRAMES) frame else -1
+        }
 
         const val TELL_DUR = 0.3f
         const val DROP_FRAME_DUR = 0.08f

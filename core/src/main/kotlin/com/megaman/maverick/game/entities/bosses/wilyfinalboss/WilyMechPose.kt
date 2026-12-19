@@ -19,6 +19,15 @@ object WilyMechPose {
     const val LYING_SILHOUETTE_FRAME = 0
     const val LIT_FRAME = 4
 
+    /** Overlays on the body cell: the reactor glow of the vein tell (mid, lit), the damage (level 1, 2). */
+    const val REACTOR_GLOW_REGION = "phase_3/mech/body/reactor_glow"
+    const val BODY_DAMAGE_REGION = "phase_3/mech/body/damage"
+    const val REACTOR_MID_FRAME = 0
+    const val REACTOR_LIT_FRAME = 1
+
+    /** The overlay on the capsule's frame ([HEAD_CELL_SIZE]): the damage (level 1, 2). */
+    const val HEAD_DAMAGE_REGION = "phase_3/mech/head/damage"
+
     const val SPIKE_LIGHT_REGION = "phase_3/mech/spike/light"
     const val SPIKE_CELL_WIDTH = 32
     const val SPIKE_CELL_HEIGHT = 56

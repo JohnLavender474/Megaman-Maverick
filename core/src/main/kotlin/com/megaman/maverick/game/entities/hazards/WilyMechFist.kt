@@ -22,6 +22,7 @@ import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
+import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.events.Event
@@ -41,11 +42,13 @@ import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistLane
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistMotion
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistPose
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechSide
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechVeins
 import com.megaman.maverick.game.entities.contracts.IHazard
 import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.utils.hardMode
@@ -60,11 +63,11 @@ import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 
 /** The steps of a phase 3 fist ([WilyMechFist]). */
-enum class WilyMechFistState { ENTERING, REST, MOVE_AWAY, AWAY, TELL, FLY, STUCK, RETURN }
+enum class WilyMechFistState { ENTERING, REST, MOVE_AWAY, AWAY, TELL, FLY, RISE_TRACK, HOLD, SLAM, STUCK, RETURN }
 
 /**
  * A rocket fist of the phase 3 mech (`WilyFinalBoss`), one per side, on a vein tether from the mech's wrist. The boss
- * commands it ([punch], [moveAway], [returnToRest], [releaseStuck]); the fist runs the motion of each command.
+ * commands it ([punch], [slam], [moveAway], [returnToRest], [releaseStuck]); the fist runs the motion of each command.
  *
  * The glow rule (owner, 2026-12-18): the fist hurts on touch while its rocket glow or its punch flame shows, and in the
  * same states it takes damage from Mega Man's shots. A stuck fist shows neither: it is safe, it takes no damage, and
@@ -89,6 +92,13 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private const val TELL_BLINK_INTERVAL = 0.05f
         const val STUCK_DUR = 2f
 
+        /** The slam: the down fist rises and tracks Mega Man, holds (the aim locks), slams, and sticks in the floor. */
+        const val RISE_TRACK_DUR = 1.2f
+        const val HOLD_DUR = 0.4f
+        const val FLOOR_STUCK_DUR = 1.5f
+        private const val TRACK_SPEED = 10f
+        private const val SLAM_SPEED = 18f
+
         /** Speeds in tiles per second. */
         private const val FLY_SPEED = 14f
         private const val FLY_SPEED_HARD = 16f
@@ -101,14 +111,18 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private const val GLOW_CELL_LONG = 64
         private const val GLOW_CELL_SHORT = 32
 
-        /** The glow cell's top is 11 art px over the fist cell's top: its bottom is 5 px under the cell's bottom. */
-        private const val GLOW_CELL_BOTTOM_FROM_CELL_BOTTOM = -5f
         private const val FLAME_FRAMES = 4
         private const val FLAME_FRAME_DUR = 0.05f
         private const val FLAME_CELL_WIDTH = 32
         private const val FLAME_CELL_HEIGHT = 48
         private const val LIGHT_FRAMES = 5
         private const val LIT_FRAME = 4
+
+        /** The dust at the surface that a fist hits; drawn for a surface on its right edge. */
+        private const val DUST = "impact_dust"
+        private const val DUST_FRAMES = 4
+        private const val DUST_FRAME_DUR = 0.08f
+        private const val DUST_CELL_SIZE = 32
 
         /** The tether joints: one every [WilyMechVeins.JOINT_SPACING] art px from the wrist to the nozzle. */
         private const val TETHER_JOINTS = 32
@@ -118,20 +132,27 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private const val TETHER_MIN_LENGTH = 4f
 
         private const val BLOCK_HEIGHT = 0.25f
-        private const val WALL_HIT_SHAKE_DUR = 0.25f
-        private const val WALL_HIT_SHAKE_INTERVAL = 0.05f
-        private const val WALL_HIT_SHAKE_X = 0.002f
+        private const val IMPACT_SHAKE_DUR = 0.25f
+        private const val IMPACT_SHAKE_INTERVAL = 0.05f
+        private const val IMPACT_SHAKE = 0.002f
 
         private const val SIDE_LIGHT = "phase_3/mech/fist/light"
         private const val SIDE_TELL = "phase_3/mech/fist/tell"
         private const val SIDE_STUCK = "phase_3/mech/fist/stuck_wall"
         private const val SIDE_GLOW = "phase_3/mech/fist/glow"
         private const val SIDE_FLAME = "phase_3/mech/fist/flame"
+        private const val DOWN_TELL = "phase_3/mech/fist_down/tell"
+        private const val DOWN_STUCK = "phase_3/mech/fist_down/stuck_floor"
+        private const val DOWN_GLOW = "phase_3/mech/fist_down/glow"
+        private const val DUST_REGION = "phase_3/mech/fx/impact_dust"
 
         private val sideLitFrames = Array<TextureRegion>()
         private val sideTellFrames = Array<TextureRegion>()
         private val sideGlowFrames = Array<TextureRegion>()
         private val flameFrames = Array<TextureRegion>()
+        private val downTellFrames = Array<TextureRegion>()
+        private val downGlowFrames = Array<TextureRegion>()
+        private val dustFrames = Array<TextureRegion>()
         private val tetherJoint = Array<TextureRegion>()
         private val regions = ObjectMap<String, TextureRegion>()
     }
@@ -143,6 +164,8 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     var state = WilyMechFistState.REST
         private set
     var lane = WilyMechFistLane.HIGH
+        private set
+    var pose = WilyMechFistPose.SIDE
         private set
     var health = MAX_HEALTH
         private set
@@ -163,6 +186,13 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private var holdsStuck = false
     private var clock = 0f
     private var block: Block? = null
+
+    /** The room's grounds (the boss's owned rectangles): a slam sticks in the highest one under the fist. */
+    private var grounds: Array<GameRectangle>? = null
+    private var slamFloorTop = 0f
+
+    /** Seconds since the fist hit a wall or the floor: the impact dust plays from 0. */
+    private var timeSinceImpact = Float.MAX_VALUE
     private lateinit var damagerFixture: Fixture
     private lateinit var damageableFixture: Fixture
 
@@ -189,6 +219,25 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             for (i in 0 until FLAME_FRAMES) flameFrames.add(
                 TextureRegion(flame, i * FLAME_CELL_WIDTH, 0, FLAME_CELL_WIDTH, FLAME_CELL_HEIGHT)
             )
+            val downTell = atlas.findRegion(DOWN_TELL)
+            for (i in 0 until 2) downTellFrames.add(
+                TextureRegion(
+                    downTell,
+                    i * WilyMechFistMotion.DOWN_CELL_WIDTH,
+                    0,
+                    WilyMechFistMotion.DOWN_CELL_WIDTH,
+                    WilyMechFistMotion.DOWN_CELL_HEIGHT
+                )
+            )
+            regions.put(DOWN_STUCK, atlas.findRegion(DOWN_STUCK))
+            val downGlow = atlas.findRegion(DOWN_GLOW)
+            for (i in 0 until GLOW_FRAMES) downGlowFrames.add(
+                TextureRegion(downGlow, i * GLOW_CELL_LONG, 0, GLOW_CELL_LONG, GLOW_CELL_SHORT)
+            )
+            val dust = atlas.findRegion(DUST_REGION)
+            for (i in 0 until DUST_FRAMES) dustFrames.add(
+                TextureRegion(dust, i * DUST_CELL_SIZE, 0, DUST_CELL_SIZE, DUST_CELL_SIZE)
+            )
             tetherJoint.add(
                 TextureRegion(
                     atlas.findRegion(WilyMechVeins.JOINT_REGION),
@@ -206,17 +255,21 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     }
 
     /**
-     * @param spawnProps [ConstKeys.OWNER] the boss, [ConstKeys.ROOM] the boss room, [ConstKeys.SIDE] its
-     * [WilyMechSide], [ConstKeys.ENTER] true for a replacement that flies in from above its top corner (else it spawns
-     * at rest).
+     * @param spawnProps [ConstKeys.OWNER] the boss, [ConstKeys.ROOM] the boss room, [ConstKeys.BLOCKS] the room's
+     * grounds (an `Array<GameRectangle>` that the boss owns), [ConstKeys.SIDE] its [WilyMechSide], [ConstKeys.ENTER]
+     * true for a replacement that flies in from above its top corner (else it spawns at rest).
      */
     override fun onSpawn(spawnProps: Properties) {
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
         super.onSpawn(spawnProps)
         owner = spawnProps.get(ConstKeys.OWNER, WilyFinalBoss::class)!!
         room.set(spawnProps.get(ConstKeys.ROOM, GameRectangle::class)!!)
+        @Suppress("UNCHECKED_CAST")
+        grounds = spawnProps.get(ConstKeys.BLOCKS) as Array<GameRectangle>
         side = spawnProps.get(ConstKeys.SIDE, WilyMechSide::class)!!
         health = MAX_HEALTH
+        pose = WilyMechFistPose.SIDE
+        timeSinceImpact = Float.MAX_VALUE
         damageBlinkTimer.setToEnd()
         holdsStuck = false
         clock = 0f
@@ -239,6 +292,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         super.onDestroy()
         destroyBlock()
         owner = null
+        grounds = null
     }
 
     /** Starts a punch from rest: the tell (the lane locks), the flight across the room, the stick, the return. */
@@ -253,7 +307,21 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         )
     }
 
-    /** A punch that [punch] told to hold stays stuck until this call; then it returns. */
+    /**
+     * Starts a slam from rest: the fist turns knuckles down, rises and tracks Mega Man, holds (the aim locks), slams
+     * into the floor under it and sticks there; [holdsStuck] keeps it stuck until [releaseStuck].
+     */
+    fun slam(holdsStuck: Boolean) {
+        check(state == WilyMechFistState.REST) { "$TAG: slam() in state $state; a fist slams only from rest" }
+        this.holdsStuck = holdsStuck
+        pose = WilyMechFistPose.DOWN
+        goTo(
+            state = WilyMechFistState.RISE_TRACK,
+            duration = RISE_TRACK_DUR
+        )
+    }
+
+    /** A punch or a slam that was told to hold stays stuck until this call; then it returns. */
     fun releaseStuck() {
         holdsStuck = false
         if (state == WilyMechFistState.STUCK) startReturn()
@@ -283,6 +351,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             return
         }
         clock += delta
+        if (timeSinceImpact < Float.MAX_VALUE) timeSinceImpact += delta
         damageBlinkTimer.update(delta)
         stateTimer.update(delta)
         when (state) {
@@ -318,7 +387,36 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
                     tilesPerSecond = speed,
                     delta = delta
                 )
-                if (arrived) stick()
+                if (arrived) stick(STUCK_DUR)
+            }
+
+            WilyMechFistState.RISE_TRACK -> {
+                stepToward(
+                    x = trackX(),
+                    y = WilyMechFistMotion.slamTrackCenterY(),
+                    tilesPerSecond = TRACK_SPEED,
+                    delta = delta
+                )
+                if (stateTimer.isFinished()) goTo(
+                    state = WilyMechFistState.HOLD,
+                    duration = HOLD_DUR
+                )
+            }
+
+            WilyMechFistState.HOLD -> if (stateTimer.isFinished()) {
+                slamFloorTop = floorTopUnder()
+                state = WilyMechFistState.SLAM
+                services.audio.playSound(SoundAsset.JET_SOUND, false)
+            }
+
+            WilyMechFistState.SLAM -> {
+                val arrived = stepToward(
+                    x = center.x,
+                    y = WilyMechFistMotion.slamStuckCenterY(slamFloorTop),
+                    tilesPerSecond = SLAM_SPEED,
+                    delta = delta
+                )
+                if (arrived) stick(FLOOR_STUCK_DUR)
             }
 
             WilyMechFistState.STUCK -> if (!holdsStuck && stateTimer.isFinished()) startReturn()
@@ -362,34 +460,77 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         center.set(moveFrom.x + (x - moveFrom.x) * t, moveFrom.y + (y - moveFrom.y) * t)
     }
 
-    private fun stick() {
+    /** Mega Man's x in art px, between the walls: the slam tracks him. */
+    private fun trackX(): Float {
+        val playerX = WilyMechFistMotion.toArtX(
+            room = room,
+            gameX = targetPlayer.body.getCenter().x
+        )
+        return playerX.coerceIn(WilyMechFistMotion.SLAM_MIN_X, WilyMechFistMotion.SLAM_MAX_X)
+    }
+
+    /** The art y of the highest ground top under the fist: the floor, a bump or a wall step. */
+    private fun floorTopUnder(): Float {
+        val half = WilyMechFistMotion.FIST_SHORT / 2f
+        val grounds = grounds!!
+        var top = Float.MAX_VALUE
+        for (i in 0 until grounds.size) {
+            val ground = grounds[i]
+            val left = WilyMechFistMotion.toArtX(
+                room = room,
+                gameX = ground.getX()
+            )
+            val right = WilyMechFistMotion.toArtX(
+                room = room,
+                gameX = ground.getMaxX()
+            )
+            if (right <= center.x - half || left >= center.x + half) continue
+            val groundTop = WilyMechFistMotion.toArtY(
+                room = room,
+                gameY = ground.getMaxY()
+            )
+            if (groundTop < top) top = groundTop
+        }
+        if (top == Float.MAX_VALUE) throw IllegalStateException(
+            "$TAG: no ground under a slam at art x ${center.x}; the room needs lazor_ground_N under the whole floor"
+        )
+        return top
+    }
+
+    /** The wall or the floor hit: a thwomp, a short camera shake, the dust, and the platform on the fist's top. */
+    private fun stick(duration: Float) {
         goTo(
             state = WilyMechFistState.STUCK,
-            duration = STUCK_DUR
+            duration = duration
         )
+        timeSinceImpact = 0f
         services.audio.playSound(SoundAsset.SMB3_THWOMP_SOUND, false)
+        val slammed = pose == WilyMechFistPose.DOWN
         services.events.submitEvent(
             Event(
                 EventType.SHAKE_CAM, props(
-                    ConstKeys.DURATION pairTo WALL_HIT_SHAKE_DUR,
-                    ConstKeys.INTERVAL pairTo WALL_HIT_SHAKE_INTERVAL,
-                    ConstKeys.X pairTo WALL_HIT_SHAKE_X * ConstVals.PPM,
-                    ConstKeys.Y pairTo 0f
+                    ConstKeys.DURATION pairTo IMPACT_SHAKE_DUR,
+                    ConstKeys.INTERVAL pairTo IMPACT_SHAKE_INTERVAL,
+                    ConstKeys.X pairTo if (slammed) 0f else IMPACT_SHAKE * ConstVals.PPM,
+                    ConstKeys.Y pairTo if (slammed) IMPACT_SHAKE * ConstVals.PPM else 0f
                 )
             )
         )
         spawnBlock()
     }
 
+    /** The return is in the side pose, from wherever the fist is. */
     private fun startReturn() {
         destroyBlock()
+        pose = WilyMechFistPose.SIDE
         state = WilyMechFistState.RETURN
     }
 
-    /** The platform on the stuck fist's top, over the part that the wall does not cover. */
+    /** The platform on the stuck fist's top, over the part that the wall does not cover (the floor covers none). */
     private fun spawnBlock() {
         val bounds = fistBounds(GameObjectPools.fetch(GameRectangle::class))
-        val cut = WilyMechFistMotion.STUCK_DEPTH * ConstVals.GAME_PX_PER_NES_PX
+        val cut =
+            if (pose == WilyMechFistPose.DOWN) 0f else WilyMechFistMotion.STUCK_DEPTH * ConstVals.GAME_PX_PER_NES_PX
         val width = bounds.getWidth() - cut
         val x = if (side == WilyMechSide.LEFT) bounds.getX() else bounds.getX() + cut
         val block = MegaEntityFactory.fetch(Block::class)!!
@@ -421,12 +562,13 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     private fun glowShown() = when (state) {
         WilyMechFistState.REST, WilyMechFistState.MOVE_AWAY, WilyMechFistState.AWAY, WilyMechFistState.TELL,
-        WilyMechFistState.RETURN -> true
+        WilyMechFistState.RISE_TRACK, WilyMechFistState.HOLD, WilyMechFistState.RETURN -> true
 
         else -> false
     }
 
-    private fun flameShown() = state == WilyMechFistState.ENTERING || state == WilyMechFistState.FLY
+    private fun flameShown() = state == WilyMechFistState.ENTERING || state == WilyMechFistState.FLY ||
+        state == WilyMechFistState.SLAM
 
     override fun canBeDamagedBy(damager: IDamagerEntity) =
         !invincible && damager is IOwnable<*> && damager.owner.asPlayer != null
@@ -455,8 +597,9 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     /** The fist's bounds in game px. */
     private fun fistBounds(out: GameRectangle): GameRectangle {
         val px = ConstVals.GAME_PX_PER_NES_PX
-        val width = WilyMechFistMotion.FIST_LONG * px
-        val height = WilyMechFistMotion.FIST_SHORT * px
+        val down = pose == WilyMechFistPose.DOWN
+        val width = (if (down) WilyMechFistMotion.FIST_SHORT else WilyMechFistMotion.FIST_LONG) * px
+        val height = (if (down) WilyMechFistMotion.FIST_LONG else WilyMechFistMotion.FIST_SHORT) * px
         val gameCenter = WilyMechFistMotion.toGame(
             room = room,
             artX = center.x,
@@ -507,51 +650,38 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         return BodyComponentCreator.create(this, body)
     }
 
-    /** The fist cell's bottom left in game px for the fist's center. */
-    private fun cellBottomLeft(out: Vector2): Vector2 {
-        val cellLeft = center.x - WilyMechFistMotion.SIDE_CENTER_IN_CELL_X
-        val cellBottom = center.y - WilyMechFistMotion.SIDE_CENTER_IN_CELL_Y + WilyMechFistMotion.SIDE_CELL_HEIGHT
-        return WilyMechFistMotion.toGame(
+    /** The fist cell's top left in art px, for the fist's center and pose. */
+    private fun cellTopLeft(out: Vector2): Vector2 = if (pose == WilyMechFistPose.DOWN) out.set(
+        center.x - WilyMechFistMotion.DOWN_CENTER_IN_CELL_X,
+        center.y - WilyMechFistMotion.DOWN_CENTER_IN_CELL_Y
+    ) else out.set(
+        center.x - WilyMechFistMotion.SIDE_CENTER_IN_CELL_X,
+        center.y - WilyMechFistMotion.SIDE_CENTER_IN_CELL_Y
+    )
+
+    /** Puts [sprite] of [width] x [height] art px with its top left at art px ([artX], [artY]). */
+    private fun placeArt(sprite: GameSprite, artX: Float, artY: Float, width: Int, height: Int) {
+        val px = ConstVals.GAME_PX_PER_NES_PX
+        sprite.setSize(width * px, height * px)
+        val bottomLeft = WilyMechFistMotion.toGame(
             room = room,
-            artX = cellLeft,
-            artY = cellBottom,
-            out = out
+            artX = artX,
+            artY = artY + height,
+            out = GameObjectPools.fetch(Vector2::class)
         )
+        sprite.setPosition(bottomLeft.x, bottomLeft.y)
     }
 
     private fun defineSpritesComponent(): SpritesComponent {
-        val px = ConstVals.GAME_PX_PER_NES_PX
         val builder = SpritesComponentBuilder()
             .sprite(TAG, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 2)))
-            .preProcess { _, sprite ->
-                sprite.setRegion(fistRegion())
-                sprite.setSize(WilyMechFistMotion.SIDE_CELL_WIDTH * px, WilyMechFistMotion.SIDE_CELL_HEIGHT * px)
-                val bottomLeft = cellBottomLeft(GameObjectPools.fetch(Vector2::class))
-                sprite.setPosition(bottomLeft.x, bottomLeft.y)
-                sprite.setFlip(side == WilyMechSide.RIGHT, false)
-                sprite.hidden = !damageBlinkTimer.isFinished() &&
-                    (damageBlinkTimer.time / DAMAGE_BLINK_INTERVAL).toInt() % 2 == 0
-            }
+            .preProcess { _, sprite -> placeFist(sprite) }
             .sprite(ROCKET_GLOW, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 1)))
-            .preProcess { _, sprite ->
-                sprite.hidden = !glowShown()
-                sprite.setRegion(sideGlowFrames[(clock / GLOW_FRAME_DUR).toInt() % GLOW_FRAMES])
-                sprite.setSize(GLOW_CELL_SHORT * px, GLOW_CELL_LONG * px)
-                val bottomLeft = cellBottomLeft(GameObjectPools.fetch(Vector2::class))
-                val offsetX = if (side == WilyMechSide.LEFT) -8f else 40f
-                sprite.setPosition(bottomLeft.x + offsetX * px, bottomLeft.y + GLOW_CELL_BOTTOM_FROM_CELL_BOTTOM * px)
-                sprite.setFlip(side == WilyMechSide.RIGHT, false)
-            }
+            .preProcess { _, sprite -> placeGlow(sprite) }
             .sprite(FLAME, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 1)))
-            .preProcess { _, sprite ->
-                sprite.hidden = !flameShown()
-                sprite.setRegion(flameFrames[(clock / FLAME_FRAME_DUR).toInt() % FLAME_FRAMES])
-                sprite.setSize(FLAME_CELL_WIDTH * px, FLAME_CELL_HEIGHT * px)
-                val bottomLeft = cellBottomLeft(GameObjectPools.fetch(Vector2::class))
-                val offsetX = if (side == WilyMechSide.LEFT) -26f else 58f
-                sprite.setPosition(bottomLeft.x + offsetX * px, bottomLeft.y)
-                sprite.setFlip(side == WilyMechSide.RIGHT, false)
-            }
+            .preProcess { _, sprite -> placeFlame(sprite) }
+            .sprite(DUST, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 3)))
+            .preProcess { _, sprite -> placeDust(sprite) }
         for (i in 0 until TETHER_JOINTS) {
             builder.sprite(TETHER_KEYS[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 1)))
             builder.preProcess { _, sprite -> placeTetherJoint(i, sprite) }
@@ -559,19 +689,140 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         return builder.build()
     }
 
-    private fun fistRegion(): TextureRegion = when (state) {
-        WilyMechFistState.STUCK -> regions[SIDE_STUCK]
-        WilyMechFistState.TELL -> sideTellFrames[(stateTimer.time / TELL_BLINK_INTERVAL).toInt() % 2]
-        else -> sideLitFrames[LIT_FRAME]
+    private fun placeFist(sprite: GameSprite) {
+        val down = pose == WilyMechFistPose.DOWN
+        sprite.setRegion(fistRegion())
+        val cell = cellTopLeft(GameObjectPools.fetch(Vector2::class))
+        placeArt(
+            sprite = sprite,
+            artX = cell.x,
+            artY = cell.y,
+            width = if (down) WilyMechFistMotion.DOWN_CELL_WIDTH else WilyMechFistMotion.SIDE_CELL_WIDTH,
+            height = if (down) WilyMechFistMotion.DOWN_CELL_HEIGHT else WilyMechFistMotion.SIDE_CELL_HEIGHT
+        )
+        sprite.setFlip(!down && side == WilyMechSide.RIGHT, false)
+        sprite.hidden = !damageBlinkTimer.isFinished() &&
+            (damageBlinkTimer.time / DAMAGE_BLINK_INTERVAL).toInt() % 2 == 0
     }
 
-    /** The tether: joints on the line from the wrist to the nozzle, which is on the fist's outer side. */
+    private fun fistRegion(): TextureRegion {
+        val blink = (stateTimer.time / TELL_BLINK_INTERVAL).toInt() % 2
+        return if (pose == WilyMechFistPose.DOWN) when (state) {
+            WilyMechFistState.STUCK -> regions[DOWN_STUCK]
+            WilyMechFistState.HOLD -> downTellFrames[blink]
+            else -> downTellFrames[0]
+        } else when (state) {
+            WilyMechFistState.STUCK -> regions[SIDE_STUCK]
+            WilyMechFistState.TELL -> sideTellFrames[blink]
+            else -> sideLitFrames[LIT_FRAME]
+        }
+    }
+
+    /** The glow: at (-8, -11) art px from a side fist's cell (right fist: +40), at (-11, -8) from a down fist's. */
+    private fun placeGlow(sprite: GameSprite) {
+        sprite.hidden = !glowShown()
+        if (sprite.hidden) return
+        val frame = (clock / GLOW_FRAME_DUR).toInt() % GLOW_FRAMES
+        val cell = cellTopLeft(GameObjectPools.fetch(Vector2::class))
+        if (pose == WilyMechFistPose.DOWN) {
+            sprite.setRegion(downGlowFrames[frame])
+            placeArt(
+                sprite = sprite,
+                artX = cell.x - 11f,
+                artY = cell.y - 8f,
+                width = GLOW_CELL_LONG,
+                height = GLOW_CELL_SHORT
+            )
+            sprite.setFlip(false, false)
+        } else {
+            sprite.setRegion(sideGlowFrames[frame])
+            placeArt(
+                sprite = sprite,
+                artX = cell.x + if (side == WilyMechSide.LEFT) -8f else 40f,
+                artY = cell.y - 11f,
+                width = GLOW_CELL_SHORT,
+                height = GLOW_CELL_LONG
+            )
+            sprite.setFlip(side == WilyMechSide.RIGHT, false)
+        }
+    }
+
+    /**
+     * The flame: behind a side fist, at (-26, 0) art px from its cell (right: +58); over a down fist, the same strip a
+     * quarter turn clockwise (a 90-degree step, so no pixel leaves the grid), its box at (0, -26) from the down cell.
+     */
+    private fun placeFlame(sprite: GameSprite) {
+        sprite.hidden = !flameShown()
+        if (sprite.hidden) return
+        sprite.setRegion(flameFrames[(clock / FLAME_FRAME_DUR).toInt() % FLAME_FRAMES])
+        val cell = cellTopLeft(GameObjectPools.fetch(Vector2::class))
+        if (pose == WilyMechFistPose.DOWN) {
+            val boxCenterX = cell.x + FLAME_CELL_HEIGHT / 2f
+            val boxCenterY = cell.y - 26f + FLAME_CELL_WIDTH / 2f
+            placeArt(
+                sprite = sprite,
+                artX = boxCenterX - FLAME_CELL_WIDTH / 2f,
+                artY = boxCenterY - FLAME_CELL_HEIGHT / 2f,
+                width = FLAME_CELL_WIDTH,
+                height = FLAME_CELL_HEIGHT
+            )
+            sprite.setFlip(false, false)
+            sprite.setOriginCenter()
+            sprite.rotation = -90f
+        } else {
+            placeArt(
+                sprite = sprite,
+                artX = cell.x + if (side == WilyMechSide.LEFT) -26f else 58f,
+                artY = cell.y,
+                width = FLAME_CELL_WIDTH,
+                height = FLAME_CELL_HEIGHT
+            )
+            sprite.setFlip(side == WilyMechSide.RIGHT, false)
+            sprite.rotation = 0f
+        }
+    }
+
+    /**
+     * The dust where a stuck fist went in: drawn for a surface on the cell's right edge, so a left fist's wall needs
+     * nothing, a right fist's wall flips it, and the floor turns it a quarter turn clockwise.
+     */
+    private fun placeDust(sprite: GameSprite) {
+        val frame = (timeSinceImpact / DUST_FRAME_DUR).toInt()
+        sprite.hidden = state != WilyMechFistState.STUCK || frame >= DUST_FRAMES
+        if (sprite.hidden) return
+        sprite.setRegion(dustFrames[frame])
+        val size = DUST_CELL_SIZE.toFloat()
+        val visibleHalf = WilyMechFistMotion.FIST_LONG / 2f - WilyMechFistMotion.STUCK_DEPTH
+        val artX: Float
+        val artY: Float
+        if (pose == WilyMechFistPose.DOWN) {
+            artX = center.x - size / 2f
+            artY = center.y + visibleHalf - size / 2f
+        } else {
+            val surfaceX = if (side == WilyMechSide.LEFT) center.x + visibleHalf else center.x - visibleHalf
+            artX = if (side == WilyMechSide.LEFT) surfaceX - size else surfaceX
+            artY = center.y - size / 2f
+        }
+        placeArt(
+            sprite = sprite,
+            artX = artX,
+            artY = artY,
+            width = DUST_CELL_SIZE,
+            height = DUST_CELL_SIZE
+        )
+        sprite.setFlip(pose == WilyMechFistPose.SIDE && side == WilyMechSide.RIGHT, false)
+        sprite.setOriginCenter()
+        sprite.rotation = if (pose == WilyMechFistPose.DOWN) -90f else 0f
+    }
+
+    /** The tether: joints on the line from the wrist to the nozzle (a side fist's outer side, a down fist's top). */
     private fun placeTetherJoint(index: Int, sprite: GameSprite) {
         val wristX = mirrorX(WilyMechFistMotion.WRIST_X)
         val wristY = WilyMechFistMotion.WRIST_Y
         val outward = if (side == WilyMechSide.LEFT) -1f else 1f
-        val nozzleX = center.x + outward * WilyMechFistMotion.FIST_LONG / 2f
-        val nozzleY = center.y
+        val down = pose == WilyMechFistPose.DOWN
+        val nozzleX = if (down) center.x else center.x + outward * WilyMechFistMotion.FIST_LONG / 2f
+        val nozzleY = if (down) center.y - WilyMechFistMotion.FIST_LONG / 2f else center.y
         val restNozzleX = restX() + outward * WilyMechFistMotion.FIST_LONG / 2f
         val fromRest = Vector2.dst(nozzleX, nozzleY, restNozzleX, WilyMechFistMotion.REST_Y)
         val length = Vector2.dst(wristX, wristY, nozzleX, nozzleY)
@@ -579,17 +830,15 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         sprite.hidden = fromRest < TETHER_MIN_LENGTH || along > length
         if (sprite.hidden) return
         val t = if (length == 0f) 0f else along / length
-        val px = ConstVals.GAME_PX_PER_NES_PX
         val size = WilyMechVeins.JOINT_CELL_SIZE
         sprite.setRegion(tetherJoint[0])
-        sprite.setSize(size * px, size * px)
-        val point = WilyMechFistMotion.toGame(
-            room = room,
+        placeArt(
+            sprite = sprite,
             artX = wristX + (nozzleX - wristX) * t - size / 2f,
-            artY = wristY + (nozzleY - wristY) * t + size / 2f,
-            out = GameObjectPools.fetch(Vector2::class)
+            artY = wristY + (nozzleY - wristY) * t - size / 2f,
+            width = size,
+            height = size
         )
-        sprite.setPosition(point.x, point.y)
     }
 
     override fun getType() = EntityType.HAZARD

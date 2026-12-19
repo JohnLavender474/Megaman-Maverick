@@ -14,6 +14,11 @@ object WilyMechVeins {
     const val JOINT_CELL_SIZE = 16
     const val JOINT_FRAMES = 3
     const val DIM_FRAME = 0
+    const val MID_FRAME = 1
+    const val LIT_FRAME = 2
+
+    /** The vein pulse before each card: the light runs from the head out to the ports in this many seconds. */
+    const val PULSE_DUR = 0.6f
 
     /** Art px between two joints along a vein. */
     const val JOINT_SPACING = 9f
@@ -31,6 +36,26 @@ object WilyMechVeins {
 
     val JOINT_COUNT = JOINTS.size / 2
 
+    /** Each joint's place along its vein: 0 at the head. */
+    private val JOINT_STEPS: IntArray = buildSteps()
+
+    private val MAX_STEP = (0 until JOINT_STEPS.size).maxOf { JOINT_STEPS[it] }
+
+    /**
+     * The frame of joint [index] at [time] seconds into the pulse: the front runs out from the head; a joint goes from
+     * dim to mid as the front reaches it, and lit once the front has passed. Before and after the pulse, dim.
+     */
+    fun pulseFrame(index: Int, time: Float): Int {
+        if (time < 0f || time >= PULSE_DUR) return DIM_FRAME
+        val front = time / PULSE_DUR * (MAX_STEP + 2)
+        val step = JOINT_STEPS[index]
+        return when {
+            step < front - 1f -> LIT_FRAME
+            step < front -> MID_FRAME
+            else -> DIM_FRAME
+        }
+    }
+
     private fun buildJoints(): IntArray {
         val joints = IntArray()
         for (mirror in listOf(false, true)) for (vein in LEFT_VEINS) {
@@ -38,6 +63,17 @@ object WilyMechVeins {
             addJoints(points, joints)
         }
         return joints
+    }
+
+    private fun buildSteps(): IntArray {
+        val steps = IntArray()
+        val joints = IntArray()
+        for (mirror in listOf(false, true)) for (vein in LEFT_VEINS) {
+            joints.clear()
+            addJoints(if (mirror) mirrored(vein) else vein, joints)
+            for (step in 0 until joints.size / 2) steps.add(step)
+        }
+        return steps
     }
 
     private fun mirrored(vein: kotlin.IntArray) = kotlin.IntArray(vein.size) { i ->

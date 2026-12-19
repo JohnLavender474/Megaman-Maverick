@@ -176,6 +176,14 @@ stateDiagram-v2
 - A fist has 6 buster shots of health and costs Wily none. A destroyed fist's side is empty for 6 s; its replacement
   then flies in from above its top corner at the next idle, hurting, with the jet sound. A punch chained into the
   plate waits until both fists are present, so a plain punch goes first.
+- Phase 3 cards: an idle, then the vein tell (0.6 s: the vein joints light from the head out, the reactor glow), then
+  the card that `WilyMechAttackPattern` deals from the round of the `WilyMechHealthStage`. A card is dealt only when
+  every fist there rests. The stage, and with it the damage art level (the body and head overlays, the plate strip and
+  its seam sparks), changes only at an idle start.
+- A slam: the fist on Mega Man's side turns knuckles down, rises and tracks him, holds (the aim locks), slams into the
+  highest ground under it and sticks there, a platform. The other fist moves away for a plain slam. In a slam + punch
+  the other fist punches the emptied wall 0.5 s after the slam starts, and the slam fist stays stuck until that punch
+  has returned.
 - Phase 3 fires the same orbs from three holes, one volley per plate, 0.5 s after the plate opens. The bottom hole
   has no art of its own: it shows the side charge-up and launch muzzle turned a quarter turn to point down, and no
   idle smolder.

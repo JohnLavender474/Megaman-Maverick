@@ -33,4 +33,32 @@ class WilyMechVeinsTest : DescribeSpec({
             }
         }
     }
+
+    describe("the pulse") {
+        val ticks = (0..60).map { it * WilyMechVeins.PULSE_DUR / 60f }
+
+        it("is dim before and after the tell") {
+            for (i in 0 until WilyMechVeins.JOINT_COUNT) {
+                WilyMechVeins.pulseFrame(index = i, time = -1f) shouldBe WilyMechVeins.DIM_FRAME
+                WilyMechVeins.pulseFrame(index = i, time = WilyMechVeins.PULSE_DUR) shouldBe WilyMechVeins.DIM_FRAME
+            }
+        }
+
+        it("takes each joint from dim to mid to lit, never back, and lights every joint in the tell") {
+            for (i in 0 until WilyMechVeins.JOINT_COUNT) {
+                val frames = ticks.dropLast(1).map { WilyMechVeins.pulseFrame(index = i, time = it) }
+                frames shouldBe frames.sorted()
+                frames.last() shouldBe WilyMechVeins.LIT_FRAME
+                frames.contains(WilyMechVeins.MID_FRAME) shouldBe true
+            }
+        }
+
+        it("runs out from the head: a joint at the head end lights no later than any other joint") {
+            fun firstLit(i: Int) = ticks.indexOfFirst {
+                WilyMechVeins.pulseFrame(index = i, time = it) == WilyMechVeins.LIT_FRAME
+            }
+            val headEnd = (0 until WilyMechVeins.JOINT_COUNT).first { joint(it) == (104 to 86) }
+            for (i in 0 until WilyMechVeins.JOINT_COUNT) (firstLit(headEnd) <= firstLit(i)) shouldBe true
+        }
+    }
 })

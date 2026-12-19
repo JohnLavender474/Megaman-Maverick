@@ -53,6 +53,31 @@ class WilyMechJawPlateTest : DescribeSpec({
             (openTicks * TICK) shouldBe (3f plusOrMinusTicks 1)
         }
     }
+
+    describe("the seam spark") {
+        val times = (0..400).map { it * 0.01f }
+
+        it("never shows on a clean plate") {
+            times.all { WilyMechJawPlate.sparkFrame(time = it, damageLevel = 0) < 0 } shouldBe true
+        }
+
+        it("plays its frames now and then at level 1, and more often at level 2") {
+            fun starts(level: Int) = times.indices.count { i ->
+                WilyMechJawPlate.sparkFrame(time = times[i], damageLevel = level) == 0 &&
+                    (i == 0 || WilyMechJawPlate.sparkFrame(time = times[i - 1], damageLevel = level) != 0)
+            }
+            (starts(1) in 1..3) shouldBe true
+            (starts(2) > starts(1)) shouldBe true
+            val frames = times.map { WilyMechJawPlate.sparkFrame(time = it, damageLevel = 1) }.filter { it >= 0 }
+            frames.distinct().sorted() shouldBe (0 until WilyMechJawPlate.SPARK_FRAMES).toList()
+        }
+
+        it("rides on the plate's crack: no drop on the closed and tell frames, the open drop on frame 6") {
+            WilyMechJawPlate.dropOf(WilyMechJawPlate.CLOSED_FRAME) shouldBe 0
+            WilyMechJawPlate.dropOf(1) shouldBe 0
+            WilyMechJawPlate.dropOf(WilyMechJawPlate.OPEN_FRAME) shouldBe 44
+        }
+    }
 })
 
 private fun List<Int>.distinctConsecutive(): List<Int> = filterIndexed { i, v -> i == 0 || this[i - 1] != v }
