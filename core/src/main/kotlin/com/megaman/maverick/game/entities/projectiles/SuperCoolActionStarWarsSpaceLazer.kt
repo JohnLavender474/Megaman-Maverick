@@ -81,6 +81,9 @@ class SuperCoolActionStarWarsSpaceLazer(services: MegaServices) : AbstractProjec
         addComponent(defineAnimationsComponent())
     }
 
+    override val straightCourse: Vector2?
+        get() = body.physics.velocity
+
     override fun onSpawn(spawnProps: Properties) {
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
 

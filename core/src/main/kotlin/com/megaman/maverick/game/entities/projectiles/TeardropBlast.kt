@@ -40,13 +40,14 @@ class TeardropBlast(services: MegaServices) : AbstractProjectile(services), IAni
         private var region: TextureRegion? = null
     }
 
-    private var rotation = 0f
-
     override fun init(vararg params: Any) {
         if (region == null) region = services.assets.getTextureRegion(TextureAsset.PROJECTILES_2.source, TAG)
         super.init()
         addComponent(defineAnimationsComponent())
     }
+
+    override val straightCourse: Vector2?
+        get() = body.physics.velocity
 
     override fun onSpawn(spawnProps: Properties) {
         super.onSpawn(spawnProps)
@@ -54,7 +55,6 @@ class TeardropBlast(services: MegaServices) : AbstractProjectile(services), IAni
         body.setCenter(spawn)
         val trajectory = spawnProps.get(ConstKeys.TRAJECTORY, Vector2::class)!!
         body.physics.velocity.set(trajectory)
-        rotation = trajectory.angleDeg() + 90f
     }
 
     override fun onDamageInflictedTo(damageable: IDamageableEntity) = explodeAndDie()
@@ -95,7 +95,7 @@ class TeardropBlast(services: MegaServices) : AbstractProjectile(services), IAni
         val spritesComponent = SpritesComponent(sprite)
         spritesComponent.putPreProcess { _, _ ->
             sprite.setCenter(body.getCenter())
-            sprite.rotation = rotation
+            sprite.rotation = body.physics.velocity.angleDeg() + 90f
         }
         return spritesComponent
     }

@@ -25,6 +25,7 @@ blocks.InfernoChainPlatform: InfernoChainPlatform,Block
 blocks.InfernoIceBlock: InfernoIceBlock,Block
 blocks.LadderTop: LadderTop,Block
 blocks.Lift: Lift,Block
+blocks.MudSurface: MudSurface,Block
 blocks.PinkBlock: PinkBlock,Block
 blocks.PreciousBlock: PreciousBlock,Block
 blocks.PrivateSandFloor: PrivateSandFloor,Block
@@ -38,6 +39,7 @@ blocks.SharedSandFloor: SharedSandFloor,Block
 blocks.ShieldBlock: ShieldBlock,Block
 blocks.ShieldEntity: ShieldEntity
 blocks.SMB3_GoldBreakableBlock: SMB3_GoldBreakableBlock,Block
+blocks.SinkingLog: SinkingLog,Block
 blocks.SteamRoller: SteamRoller
 blocks.SwingingPlatform: SwingingPlatform,Block
 blocks.SwitchGate: SwitchGate,Block
@@ -89,6 +91,7 @@ decorations.FloatingEmber: FloatingEmber
 decorations.FloatingPoints: FloatingPoints
 decorations.ForceDecoration: ForceDecoration
 decorations.Furnace: Furnace
+decorations.GatorMudEffect: GatorMudEffect
 decorations.GravitySwitchAura: GravitySwitchAura
 decorations.IntroCeilingDebris: IntroCeilingDebris
 decorations.KoopaShellTrailSprite: KoopaShellTrailSprite
@@ -178,6 +181,7 @@ enemies.FloatingCan: FloatingCan
 enemies.FloatingCanHole: FloatingCanHole
 enemies.FlyBoy: FlyBoy
 enemies.Gachappan: Gachappan
+enemies.Gator: Gator
 enemies.Goomba: Goomba
 enemies.GreenKoopa: GreenKoopa
 enemies.GreenKoopaShell: GreenKoopaShell
@@ -447,7 +451,9 @@ special.GravitySwitcharoo: GravitySwitcharoo,Switch
 special.GroundSnow: GroundSnow
 special.GrowingVine: GrowingVine
 special.Ladder: Ladder
+special.LilyPad: LilyPad
 special.MegaPreciousCluster: PreciousCluster
+special.Mud: Mud
 special.PipePortal: PipePortal
 special.PolygonWater: PolygonWater
 special.PortalHopper: PortalHopper
