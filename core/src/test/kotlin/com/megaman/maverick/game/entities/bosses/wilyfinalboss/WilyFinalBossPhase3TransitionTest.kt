@@ -22,7 +22,7 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
-import io.mockk.verify
+import io.mockk.every
 
 private const val TRANSITION_MAX_SECONDS = 15f
 private const val FLASH_MIN_SECONDS = 0.2f
@@ -67,11 +67,14 @@ class WilyFinalBossPhase3TransitionTest : DescribeSpec({
         return nearest
     }
 
-    fun WilyFinalBossRig.verifyNoMusicCall() = verify(exactly = 0) {
-        services.audio.playMusic(any(), any())
-        services.audio.stopMusic(any())
-        services.audio.pauseMusic(any())
-        services.audio.fadeOutMusic(any(), any())
+    /** Counts with answers, not a `verify` per tick: each `verify` of a `Unit` call leaks a MockK temporary mock. */
+    fun WilyFinalBossRig.countMusicCalls(): () -> Int {
+        var calls = 0
+        every { services.audio.playMusic(any(), any()) } answers { calls++ }
+        every { services.audio.stopMusic(any()) } answers { calls++ }
+        every { services.audio.pauseMusic(any()) } answers { calls++ }
+        every { services.audio.fadeOutMusic(any(), any()) } answers { calls++ }
+        return { calls }
     }
 
     fun WilyFinalBossRig.runTransition(secondsInPhase2: Float = 3f): List<TransitionTick> {
@@ -79,12 +82,13 @@ class WilyFinalBossPhase3TransitionTest : DescribeSpec({
         landPlayers()
         ticks(secondsInPhase2)
         killPhase()
+        val musicCalls = countMusicCalls()
         val log = ArrayList<TransitionTick>()
         var elapsed = 0f
         while (boss.healthPhaseGroup < 2 && elapsed < TRANSITION_MAX_SECONDS) {
             tick()
             elapsed += STEP
-            verifyNoMusicCall()
+            withClue("music calls by tick ${tickIndex - 1}") { musicCalls() shouldBe 0 }
             log.add(
                 TransitionTick(
                     tick = tickIndex - 1,
