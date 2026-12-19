@@ -119,6 +119,16 @@ abstract class AbstractHealthEntity(
         destroy()
     }
 
+    /**
+     * Refills the health and re-arms [onHealthDepleted], which otherwise runs once per spawn. For an entity that lives
+     * on through more than one health bar: call it from an [onHealthDepleted] override that does not destroy.
+     */
+    protected fun refillHealthAndRearmDepletion() {
+        setHealthToMax()
+        wasHealthDepleted = false
+        killer = null
+    }
+
     protected open fun definePointsComponent(): PointsComponent {
         val pointsComponent = PointsComponent()
 

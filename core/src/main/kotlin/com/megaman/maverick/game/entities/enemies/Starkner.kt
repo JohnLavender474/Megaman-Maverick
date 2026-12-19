@@ -52,13 +52,13 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.EnemyDeathEffect
 import com.megaman.maverick.game.entities.contracts.IOwnable
+import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.decorations.StarknerTrailSprite
 import com.megaman.maverick.game.entities.explosions.IceBombExplosion
 import com.megaman.maverick.game.entities.explosions.MagmaExplosion
 import com.megaman.maverick.game.entities.explosions.StarExplosion
 import com.megaman.maverick.game.entities.invincible
-import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.misc.FacingUtils
@@ -66,13 +66,13 @@ import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
+import kotlin.reflect.KClass
 
 class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL, dmgDuration = DMG_DUR),
     IAnimatedEntity, IFaceable, IDirectional {
 
     companion object {
         const val TAG = "Starkner"
-        private val ALIVE = ObjectSet<Int>()
         private const val CULL_TIME = 2f
         private const val DMG_DUR = 0.25f
         private const val ROTS_PER_SEC = 4
@@ -122,7 +122,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         }
     override lateinit var facing: Facing
 
-    private lateinit var state: StarknerState
+    lateinit var state: StarknerState
+        private set
     private val stateTimer = Timer()
 
     private val targetTimer = Timer(MAX_TARGET_TIME)
@@ -133,8 +134,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
 
     private var rawRotation = 0f
 
-    private var holdsAliveId = false
-
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
@@ -143,13 +142,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         }
         super.init()
         addComponent(defineAnimationsComponent())
-    }
-
-    override fun canSpawn(spawnProps: Properties): Boolean {
-        if (!super.canSpawn(spawnProps)) return false
-
-        val id = spawnProps.get(ConstKeys.ID, Int::class)!!
-        return !ALIVE.contains(id)
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -163,8 +155,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             is String -> StarknerState.valueOf(state.uppercase())
             else -> StarknerState.SLEEP
         }
-        // If not the first star that is spawned, then reset the damage timer so that the "new" star cannot instantly
-        // be destroyed when spawned
         if (this.state != StarknerState.SLEEP) damageTimer.reset() else damageTimer.setToEnd()
 
         val duration = STATE_DURS[this.state]
@@ -188,28 +178,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
 
         FacingUtils.setFacingOf(this)
 
-        ALIVE.add(mapObjectId!!)
-        holdsAliveId = true
-        GameLogger.debug(TAG, "onSpawn(): added mapObjectId=$mapObjectId to ALIVE: $ALIVE")
-
         rawRotation = 0f
-    }
-
-    override fun onDestroyQueued() {
-        releaseAliveId()
-        super<AbstractEnemy>.onDestroyQueued()
-    }
-
-    override fun onDestroy() {
-        releaseAliveId()
-        super.onDestroy()
-    }
-
-    private fun releaseAliveId() {
-        if (!holdsAliveId) return
-        ALIVE.remove(mapObjectId!!)
-        holdsAliveId = false
-        GameLogger.debug(TAG, "releaseAliveId(): removed mapObjectId=$mapObjectId from ALIVE: $ALIVE")
     }
 
     override fun canBeDamagedBy(damager: IDamagerEntity): Boolean {
@@ -230,69 +199,61 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     }
 
     override fun onHealthDepleted() {
-        GameLogger.debug(TAG, "onHealthDepleted")
-        super.onHealthDepleted()
-
+        GameLogger.debug(TAG, "onHealthDepleted(): state=$state")
         when (state) {
             StarknerState.SLEEP, StarknerState.BLUE -> {
-                val yellowStar = MegaEntityFactory.fetch(Starkner::class)!!
-                yellowStar.spawn(
-                    props(
-                        ConstKeys.ID pairTo mapObjectId!!,
-                        ConstKeys.POSITION pairTo body.getCenter(),
-                        ConstKeys.STATE pairTo StarknerState.YELLOW
-                    )
-                )
-
-                val blueExplosion = MegaEntityFactory.fetch(IceBombExplosion::class)!!
-                blueExplosion.spawn(
-                    props(
-                        ConstKeys.OWNER pairTo this,
-                        ConstKeys.ACTIVE pairTo false,
-                        ConstKeys.POSITION pairTo body.getCenter(),
-                    )
-                )
+                runHealthDepletedCallbacks()
+                spawnStageExplosion(IceBombExplosion::class)
+                changeStage(StarknerState.YELLOW)
             }
             StarknerState.YELLOW -> {
-                val redStar = MegaEntityFactory.fetch(Starkner::class)!!
-                redStar.spawn(
-                    props(
-                        ConstKeys.ID pairTo mapObjectId!!,
-                        ConstKeys.STATE pairTo StarknerState.RED,
-                        ConstKeys.POSITION pairTo body.getCenter()
-                    )
-                )
-
-                val yellowExplosion = MegaEntityFactory.fetch(StarExplosion::class)!!
-                yellowExplosion.spawn(
-                    props(
-                        ConstKeys.OWNER pairTo this,
-                        ConstKeys.ACTIVE pairTo false,
-                        ConstKeys.POSITION pairTo body.getCenter()
-                    )
-                )
+                runHealthDepletedCallbacks()
+                spawnStageExplosion(StarExplosion::class)
+                changeStage(StarknerState.RED)
             }
             StarknerState.RED -> {
-                val blackhole = MegaEntityFactory.fetch(Starkner::class)!!
-                blackhole.spawn(
-                    props(
-                        ConstKeys.ID pairTo mapObjectId!!,
-                        ConstKeys.POSITION pairTo body.getCenter(),
-                        ConstKeys.STATE pairTo StarknerState.BLACKHOLE
-                    )
-                )
-
-                val redExplosion = MegaEntityFactory.fetch(MagmaExplosion::class)!!
-                redExplosion.spawn(
-                    props(
-                        ConstKeys.OWNER pairTo this,
-                        ConstKeys.ACTIVE pairTo false,
-                        ConstKeys.POSITION pairTo body.getCenter()
-                    )
-                )
+                runHealthDepletedCallbacks()
+                spawnStageExplosion(MagmaExplosion::class)
+                changeStage(StarknerState.BLACKHOLE)
             }
-            StarknerState.BLACKHOLE -> {}
+            StarknerState.BLACKHOLE -> super.onHealthDepleted()
         }
+    }
+
+    private fun runHealthDepletedCallbacks() {
+        for (i in 0 until onHealthDepletedCallbacks.size) onHealthDepletedCallbacks[i].invoke()
+    }
+
+    private fun spawnStageExplosion(type: KClass<out MegaGameEntity>) {
+        val explosion = MegaEntityFactory.fetch(type)!!
+        explosion.spawn(
+            props(
+                ConstKeys.OWNER pairTo this,
+                ConstKeys.ACTIVE pairTo false,
+                ConstKeys.POSITION pairTo body.getCenter()
+            )
+        )
+    }
+
+    /** Resets the damage timer, so that the hit that ended the last stage cannot also end the new one at once. */
+    private fun changeStage(next: StarknerState) {
+        GameLogger.debug(TAG, "changeStage(): $state to $next")
+        state = next
+        refillHealthAndRearmDepletion()
+        damageTimer.reset()
+        stateTimer.resetDuration(STATE_DURS[next])
+
+        val center = body.getCenter()
+        body.setSize(SIZES[next] * ConstVals.PPM)
+        body.setCenter(center)
+        body.physics.velocity.setZero()
+        target.set(center)
+
+        targetTimer.reset()
+        moving = false
+        trailSpriteTimer.setToEnd()
+        FacingUtils.setFacingOf(this)
+        rawRotation = 0f
     }
 
     override fun defineUpdatablesComponent(updatablesComponent: UpdatablesComponent) {
