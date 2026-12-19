@@ -100,9 +100,11 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipMotion
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusterCase
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusterFlame
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusters
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistLane
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechJawPlate
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechJawPlatePhase
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechPose
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechSide
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechVeins
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyVolleyWarmUp
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
@@ -116,6 +118,8 @@ import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.explosions.WilySwoopEruption
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacle
 import com.megaman.maverick.game.entities.hazards.WilyDeathPlaneLazor
+import com.megaman.maverick.game.entities.hazards.WilyMechFist
+import com.megaman.maverick.game.entities.hazards.WilyMechFistState
 import com.megaman.maverick.game.entities.hazards.WilyPlaneBody
 import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
 import com.megaman.maverick.game.entities.projectiles.Bullet
@@ -331,7 +335,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         HOVER, REST, PREPARE, LUNGE, DIVE, PIN, CHARGE, LOW_SWAY, WALK, FRENZY_ROAR, COLLAPSE
     }
 
-    private enum class WilyPhase3State { IDLE, PLATE }
+    private enum class WilyPhase3State { IDLE, PUNCH }
 
     private enum class WilyPhaseTransState { INIT, FLY_UP, PAUSE, POST_PAUSE, END }
 
@@ -5009,6 +5013,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /** The volley flies out this long after the plate is fully open. */
         const val VOLLEY_DELAY = 0.5f
 
+        /** A destroyed fist's replacement enters at the first idle after this many seconds. */
+        const val FIST_REPLACE_DELAY = 6f
+
         const val CANNON_BOTTOM_OFFSET_Y = 2f
         const val ORB_FLYOUT_BOTTOM_Y = -4f
     }
@@ -5018,6 +5025,26 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         val jawPlate = WilyMechJawPlate()
 
         private val idleTimer = Timer()
+
+        private var leftFist: WilyMechFist? = null
+        private var rightFist: WilyMechFist? = null
+        private val leftFistReplaceTimer = Timer(Phase3ConstVals.FIST_REPLACE_DELAY)
+        private val rightFistReplaceTimer = Timer(Phase3ConstVals.FIST_REPLACE_DELAY)
+
+        /** The side of the next punch: it alternates, as the lane of a punch that is not chained into the plate. */
+        private var nextPunchSide = WilyMechSide.LEFT
+        private var nextPunchLane = WilyMechFistLane.LOW
+
+        /** True when the next punch is chained into the plate: it flies the high lane and holds stuck for the plate. */
+        private var nextPunchChainsPlate = false
+
+        // The punch card: the fist that punches, the fist on the wall it hits, and the plate it may chain into
+        private var punchFist: WilyMechFist? = null
+        private var farFist: WilyMechFist? = null
+        private var punchLane = WilyMechFistLane.LOW
+        private var punchStarted = false
+        private var punchChainsPlate = false
+        private var plateStarted = false
 
         /** True once the volley of the current plate card has flown out. */
         private var volleyFired = false
@@ -5039,8 +5066,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         fun buildStateMachine() = EnumStateMachineBuilder
             .create<WilyPhase3State>()
             .initialState(WilyPhase3State.IDLE)
-            .transition(WilyPhase3State.IDLE, WilyPhase3State.PLATE) { true }
-            .transition(WilyPhase3State.PLATE, WilyPhase3State.IDLE) { true }
+            .transition(WilyPhase3State.IDLE, WilyPhase3State.PUNCH) { true }
+            .transition(WilyPhase3State.PUNCH, WilyPhase3State.IDLE) { true }
             .onChangeState(this::onChangeState)
             .build()
 
@@ -5051,7 +5078,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     if (services.gameState.hardMode) Phase3ConstVals.IDLE_DUR_HARD else Phase3ConstVals.IDLE_DUR
                 )
 
-                WilyPhase3State.PLATE -> startPlateCard()
+                WilyPhase3State.PUNCH -> {}
             }
         }
 
@@ -5071,6 +5098,14 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             jawPlate.reset()
             volleyFired = false
             plateClock = 0f
+            nextPunchSide = WilyMechSide.LEFT
+            nextPunchLane = WilyMechFistLane.LOW
+            nextPunchChainsPlate = false
+            clearPunchCard()
+            leftFistReplaceTimer.reset()
+            rightFistReplaceTimer.reset()
+            leftFist = spawnFist(side = WilyMechSide.LEFT, enters = false)
+            rightFist = spawnFist(side = WilyMechSide.RIGHT, enters = false)
             orbLaunchSpeed =
                 if (services.gameState.hardMode) Phase2ConstVals.ORB_LAUNCH_SPEED_HARD else Phase2ConstVals.ORB_LAUNCH_SPEED
             idleTimer.resetDuration(
@@ -5161,24 +5196,153 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             val phase3StateMachine =
                 stateMachines.get(WilyFinalBossPhase.PHASE_3) as StateMachine<WilyPhase3State>
 
+            updateFistReplacements(delta)
+
             when (phase3StateMachine.getCurrentElement()) {
                 WilyPhase3State.IDLE -> {
                     idleTimer.update(delta)
-                    if (idleTimer.isFinished()) phase3StateMachine.next()
+                    spawnDueFists()
+                    if (idleTimer.isFinished() && startPunchCard()) phase3StateMachine.next()
                 }
 
-                WilyPhase3State.PLATE -> {
-                    plateClock += delta
-                    jawPlate.update(delta)
-                    setHeadFixtures()
-                    if (!volleyFired && jawPlate.phase == WilyMechJawPlatePhase.OPEN &&
-                        jawPlate.time >= Phase3ConstVals.VOLLEY_DELAY
-                    ) {
-                        spawnCannonOrbs()
-                        volleyFired = true
-                    }
-                    if (jawPlate.phase == WilyMechJawPlatePhase.CLOSED) phase3StateMachine.next()
-                }
+                WilyPhase3State.PUNCH -> if (updatePunchCard(delta)) phase3StateMachine.next()
+            }
+        }
+
+        private fun spawnFist(side: WilyMechSide, enters: Boolean): WilyMechFist {
+            val fist = MegaEntityFactory.fetch(WilyMechFist::class)!!
+            fist.spawn(
+                props(
+                    ConstKeys.OWNER pairTo this@WilyFinalBoss,
+                    ConstKeys.ROOM pairTo room,
+                    ConstKeys.SIDE pairTo side,
+                    ConstKeys.ENTER pairTo enters
+                )
+            )
+            return fist
+        }
+
+        /** A fist that its health destroyed leaves its side empty; its replacement clock starts. */
+        private fun updateFistReplacements(delta: Float) {
+            if (leftFist != null && !leftFist!!.existenceState.liveAfterUpdate) {
+                leftFist = null
+                leftFistReplaceTimer.reset()
+            }
+            if (rightFist != null && !rightFist!!.existenceState.liveAfterUpdate) {
+                rightFist = null
+                rightFistReplaceTimer.reset()
+            }
+            if (leftFist == null) leftFistReplaceTimer.update(delta)
+            if (rightFist == null) rightFistReplaceTimer.update(delta)
+        }
+
+        /** A replacement enters only in an idle, so that it never flies into a punch at its wall. */
+        private fun spawnDueFists() {
+            if (leftFist == null && leftFistReplaceTimer.isFinished())
+                leftFist = spawnFist(side = WilyMechSide.LEFT, enters = true)
+            if (rightFist == null && rightFistReplaceTimer.isFinished())
+                rightFist = spawnFist(side = WilyMechSide.RIGHT, enters = true)
+        }
+
+        private fun fistOf(side: WilyMechSide) = if (side == WilyMechSide.LEFT) leftFist else rightFist
+
+        private fun WilyMechFist?.resting() = this != null && state == WilyMechFistState.REST
+
+        /** True when the fist is there and docked: not missing and not still flying in. */
+        private fun WilyMechFist?.present() = this != null && state != WilyMechFistState.ENTERING
+
+        private fun WilyMechSide.other() = if (this == WilyMechSide.LEFT) WilyMechSide.RIGHT else WilyMechSide.LEFT
+
+        /**
+         * Starts the next punch, if a fist can throw it: the punch side alternates, and with one fist the other one
+         * punches. A punch chained into the plate waits until both fists are present (Q7), so a plain punch goes first.
+         * Returns false when no fist rests, or when the fist on the target wall still flies in.
+         */
+        private fun startPunchCard(): Boolean {
+            val side = when {
+                fistOf(nextPunchSide).resting() -> nextPunchSide
+                fistOf(nextPunchSide.other()).resting() -> nextPunchSide.other()
+                else -> return false
+            }
+            val far = fistOf(side.other())
+            if (far != null && far.state == WilyMechFistState.ENTERING) return false
+
+            val chains = nextPunchChainsPlate && leftFist.present() && rightFist.present()
+            punchFist = fistOf(side)
+            farFist = far
+            punchChainsPlate = chains
+            punchLane = if (chains) WilyMechFistLane.HIGH else nextPunchLane
+            punchStarted = false
+            plateStarted = false
+            if (far.resting()) far!!.moveAway()
+
+            nextPunchSide = side.other()
+            if (chains) nextPunchChainsPlate = false
+            else {
+                nextPunchLane = if (nextPunchLane == WilyMechFistLane.LOW) WilyMechFistLane.HIGH else WilyMechFistLane.LOW
+                nextPunchChainsPlate = true
+            }
+            GameLogger.debug(TAG, "Phase3Handler: startPunchCard(): side=$side, chainsPlate=$chains")
+            return true
+        }
+
+        /**
+         * The punch card: the fist on the target wall moves away, then the punch tells, flies and sticks. A chained
+         * punch holds stuck while the plate opens and closes; then it returns, and the far fist comes back to rest.
+         * Returns true when the card is over.
+         */
+        private fun updatePunchCard(delta: Float): Boolean {
+            val punch = punchFist?.takeIf { it.existenceState.liveAfterUpdate }
+            val far = farFist?.takeIf { it.existenceState.liveAfterUpdate }
+
+            if (!punchStarted) {
+                if (punch == null) return endPunchCard(far)
+                if (far != null && !far.clearOfWall()) return false
+                punch.punch(
+                    lane = punchLane,
+                    holdsStuck = punchChainsPlate
+                )
+                punchStarted = true
+                return false
+            }
+
+            if (punchChainsPlate && !plateStarted && punch != null && punch.state == WilyMechFistState.STUCK) {
+                startPlateCard()
+                plateStarted = true
+            }
+            if (plateStarted && jawPlate.phase != WilyMechJawPlatePhase.CLOSED) {
+                updatePlate(delta)
+                if (jawPlate.phase == WilyMechJawPlatePhase.CLOSED) punch?.releaseStuck()
+                return false
+            }
+
+            if (punch != null && punch.state != WilyMechFistState.REST) return false
+            return endPunchCard(far)
+        }
+
+        private fun endPunchCard(far: WilyMechFist?): Boolean {
+            far?.returnToRest()
+            clearPunchCard()
+            return true
+        }
+
+        private fun clearPunchCard() {
+            punchFist = null
+            farFist = null
+            punchStarted = false
+            punchChainsPlate = false
+            plateStarted = false
+        }
+
+        private fun updatePlate(delta: Float) {
+            plateClock += delta
+            jawPlate.update(delta)
+            setHeadFixtures()
+            if (!volleyFired && jawPlate.phase == WilyMechJawPlatePhase.OPEN &&
+                jawPlate.time >= Phase3ConstVals.VOLLEY_DELAY
+            ) {
+                spawnCannonOrbs()
+                volleyFired = true
             }
         }
 
@@ -5283,6 +5447,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             jawPlate.reset()
             volleyFired = false
             plateClock = 0f
+            clearPunchCard()
+            leftFist?.destroy()
+            leftFist = null
+            rightFist?.destroy()
+            rightFist = null
             leftOrb?.destroy()
             leftOrb = null
             rightOrb?.destroy()

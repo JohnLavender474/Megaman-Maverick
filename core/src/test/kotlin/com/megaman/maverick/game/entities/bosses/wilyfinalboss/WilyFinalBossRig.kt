@@ -47,6 +47,7 @@ import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacle
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleJoint
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleScissor
 import com.megaman.maverick.game.entities.hazards.WilyDeathPlaneLazor
+import com.megaman.maverick.game.entities.hazards.WilyMechFist
 import com.megaman.maverick.game.entities.hazards.WilyPlaneBody
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.HomingMissile
@@ -76,10 +77,8 @@ const val STEP = 1f / 60f
 
 private const val CLEAR_EVERY = 30
 
-// TODO: use the constants of WilyFinalBoss and the fist class once steps 6 and 8 add them (077j phase 3 plan)
-private const val MECH_FIST_CLASS = "WilyMechFist"
+// TODO: use the constant of WilyFinalBoss once phase 3 step 8 adds the flash (077j phase 3 plan)
 const val SCREEN_FLASH = "screen_flash"
-const val ROCKET_GLOW = "rocket_glow"
 
 /** A pellet spawn, with copies of its spawn position and trajectory; [tick] is the index of the tick that spawned it. */
 internal class PelletSpawn(val tick: Int, val position: Vector2, val trajectory: Vector2)
@@ -477,12 +476,24 @@ internal class WilyFinalBossRig(
     private fun IGameEntity.isClawPart() = this is WilyCapsuleTentacle || this is WavyTentacleOfJoints ||
         this is WilyCapsuleTentacleScissor || this is WilyCapsuleTentacleJoint
 
-    // TODO: match `WilyMechFist` by its class once phase 3 step 6 adds it (077j phase 3 plan)
-    private fun IGameEntity.isMechFist() = this::class.simpleName == MECH_FIST_CLASS
+    private fun IGameEntity.isMechFist() = this is WilyMechFist
 
     /** The live phase 3 fists in spawn order. */
-    fun fists(): List<MegaGameEntity> =
-        spawned.filter { it.isMechFist() && it.existenceState.liveNow }.distinct().map { it as MegaGameEntity }
+    fun fists(): List<WilyMechFist> =
+        spawned.filter { it.isMechFist() && it.existenceState.liveNow }.distinct().map { it as WilyMechFist }
+
+    /** Runs the fist's sprite pre-process and tells whether its sprite of [key] shows. */
+    fun fistSpriteShown(fist: WilyMechFist, key: String): Boolean {
+        val sprites = fist.getComponent(SpritesComponent::class)!!
+        sprites.preProcess(0f)
+        return sprites.sprites.containsKey(key) && !sprites.sprites[key].hidden
+    }
+
+    /** A bullet of the first player hits [fist] as the damage contact does; returns true when it hurt the fist. */
+    fun hitFistWithBullet(fist: WilyMechFist): Boolean {
+        val shot = spawnBullet(Vector2(), Vector2())
+        return fist.canBeDamagedBy(shot) && fist.takeDamageFrom(shot)
+    }
 
     /** Runs the boss's sprite pre-process and returns the sprite of [key], or null when the boss has no such sprite. */
     fun bossSprite(key: String): GameSprite? {

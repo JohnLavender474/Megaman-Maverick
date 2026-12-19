@@ -161,11 +161,22 @@ stateDiagram-v2
   pause point can be outside the room), on a pop and at a defeat. The explosion plays 0.45 s and hurts only for its
   first 0.2 s. One looped hum plays while any launched orb flies, in phases 2 and 3; a defeat or a phase change stops
   it.
-- Phase 3: the capsule docks as the head of the mech (`WilyMechPose.dockedHeadCenter`) and stays there. Each `PLATE`
-  card drops the jaw plate (`WilyMechJawPlate`): the head takes damage only while `openToShots` (from frame 4 of the
-  drop until the close starts), and a `SHIELD` fixture covers it the rest of the time. The mech body draws behind the
-  tiles, the lit spikes over the ceiling tiles, the veins and the plate over the body.
-- Phase 3 fires the same orbs from three holes, one volley per plate card, 0.5 s after the plate opens. The bottom hole
+- Phase 3: the capsule docks as the head of the mech (`WilyMechPose.dockedHeadCenter`) and stays there. The plate of a
+  chained punch drops the jaw plate (`WilyMechJawPlate`): the head takes damage only while `openToShots` (from frame 4
+  of the drop until the close starts), and a `SHIELD` fixture covers it the rest of the time. The mech body draws
+  behind the tiles, the lit spikes over the ceiling tiles, the veins and the plate over the body.
+- Phase 3 has two rocket fists (`WilyMechFist`, in `entities/hazards/`), one per side, on vein tethers from the
+  wrists; `WilyMechFistMotion` holds their places in art px. The boss commands them; each fist runs its motion. A punch
+  card moves the resting fist of the target wall up and out first, then the punch tells (the lane locks), flies across
+  and sticks in the far wall, and returns. The punch before a plate flies the high lane and holds stuck until the plate
+  closes: its top is the step up to the open head. The punch side alternates; with one fist, that fist punches.
+- The glow rule (owner, 2026-12-18): a fist hurts on touch, and takes damage from Mega Man's shots, exactly while its
+  rocket glow or its punch flame shows (the glow is off under the flame). A stuck fist shows neither: no damage either
+  way, and its top is a platform (a `Block` owned by the fist).
+- A fist has 6 buster shots of health and costs Wily none. A destroyed fist's side is empty for 6 s; its replacement
+  then flies in from above its top corner at the next idle, hurting, with the jet sound. A punch chained into the
+  plate waits until both fists are present, so a plain punch goes first.
+- Phase 3 fires the same orbs from three holes, one volley per plate, 0.5 s after the plate opens. The bottom hole
   has no art of its own: it shows the side charge-up and launch muzzle turned a quarter turn to point down, and no
   idle smolder.
 - Low sway: the tell spreads the claws above the platform heads. The hull gathers the claws to hang, drops at the

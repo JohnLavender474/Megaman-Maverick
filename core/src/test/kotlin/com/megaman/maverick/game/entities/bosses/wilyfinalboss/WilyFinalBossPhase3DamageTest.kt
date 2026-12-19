@@ -1,12 +1,12 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.math.Vector2
-import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.hazards.WilyMechFist
 import com.megaman.maverick.game.world.body.FixtureType
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -42,12 +42,6 @@ class WilyFinalBossPhase3DamageTest : DescribeSpec({
 
     fun WilyFinalBossRig.untilPlateFrame(frame: Int, maxSeconds: Float = 45f) =
         ticksUntil(maxSeconds) { jawPlateFrame() == frame }
-
-    fun MegaGameEntity.rocketGlowShown(): Boolean {
-        val sprites = getComponent(SpritesComponent::class)!!
-        sprites.preProcess(0f)
-        return sprites.sprites.containsKey(ROCKET_GLOW) && !sprites.sprites[ROCKET_GLOW].hidden
-    }
 
     fun WilyFinalBossRig.liveBlockOf(fist: MegaGameEntity) = spawned.any {
         it is Block && it.existenceState.liveNow && it.getProperty(ConstKeys.OWNER) === fist
@@ -106,31 +100,39 @@ class WilyFinalBossPhase3DamageTest : DescribeSpec({
             rig.toPhase3Fight()
             rig.fists().size shouldBe 2
             for (fist in rig.fists()) withClue("fist $fist") {
-                (fist as IBodyEntity).fixtureActive(FixtureType.DAMAGER) shouldBe true
-                fist.rocketGlowShown() shouldBe true
+                fist.fixtureActive(FixtureType.DAMAGER) shouldBe true
+                rig.fistSpriteShown(fist, WilyMechFist.ROCKET_GLOW) shouldBe true
                 rig.liveBlockOf(fist) shouldBe false
             }
         }
 
-        it("puts out its glow and its contact damage on the update its top becomes a platform") {
+        it("hurts exactly while its glow or its flame shows, never both, and is safe while its top is a platform") {
             rig = WilyFinalBossRig()
             rig.toPhase3Fight()
             rig.fists().size shouldBe 2
             val faults = ArrayList<String>()
             var stuckTicks = 0
+            var flameTicks = 0
             rig.ticksUntil(60f) {
                 for (fist in rig.fists()) {
-                    val hurts = (fist as IBodyEntity).fixtureActive(FixtureType.DAMAGER)
-                    val glows = fist.rocketGlowShown()
+                    val hurts = fist.fixtureActive(FixtureType.DAMAGER)
+                    val hittable = fist.fixtureActive(FixtureType.DAMAGEABLE)
+                    val glows = rig.fistSpriteShown(fist, WilyMechFist.ROCKET_GLOW)
+                    val flames = rig.fistSpriteShown(fist, WilyMechFist.FLAME)
                     val platform = rig.liveBlockOf(fist)
                     if (platform) stuckTicks++
-                    if (glows != hurts) faults.add("tick ${rig.tickIndex}: glow $glows, damager $hurts")
-                    if (platform && hurts) faults.add("tick ${rig.tickIndex}: platform and damager")
+                    if (flames) flameTicks++
+                    val at = "tick ${rig.tickIndex}, ${fist.state}"
+                    if ((glows || flames) != hurts) faults.add("$at: glow $glows, flame $flames, damager $hurts")
+                    if (hittable != hurts) faults.add("$at: damageable $hittable, damager $hurts")
+                    if (glows && flames) faults.add("$at: glow and flame")
+                    if (platform && (hurts || glows || flames)) faults.add("$at: platform and a hurting fist")
                 }
                 false
             }
             faults.shouldBeEmpty()
             withClue("a fist sticks in the minute") { (stuckTicks > 0) shouldBe true }
+            withClue("a fist flies in the minute") { (flameTicks > 0) shouldBe true }
         }
     }
 
@@ -144,7 +146,7 @@ class WilyFinalBossPhase3DamageTest : DescribeSpec({
             rig.boss.defeated shouldBe true
             rig.tick()
             for (fist in fists) withClue("fist $fist") {
-                val hurts = fist.existenceState.liveNow && (fist as IBodyEntity).fixtureActive(FixtureType.DAMAGER)
+                val hurts = fist.existenceState.liveNow && fist.fixtureActive(FixtureType.DAMAGER)
                 hurts shouldBe false
             }
             rig.ticksUntil(4f) { rig.boss.existenceState == EntityExistenceState.UNSPAWNED } shouldBe true
