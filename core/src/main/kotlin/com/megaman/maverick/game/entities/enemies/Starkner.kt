@@ -803,11 +803,16 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                 from = body.getCenter(),
                 target = target
             )
-            StarknerMove.METEOR -> meteor.begin(
-                from = body.getCenter(),
-                hideY = services.gameCamera.getRotatedBounds().getMaxY() + METEOR_HIDE_HEIGHT * ConstVals.PPM,
-                floor = floor
-            )
+            StarknerMove.METEOR -> {
+                val view = services.gameCamera.getRotatedBounds()
+                meteor.begin(
+                    from = body.getCenter(),
+                    hideY = view.getMaxY() + METEOR_HIDE_HEIGHT * ConstVals.PPM,
+                    floor = floor,
+                    viewMinX = view.getX(),
+                    viewMaxX = view.getMaxX()
+                )
+            }
             StarknerMove.SUPERNOVA -> supernova.begin()
         }
         phase = StarknerPhase.MOVE
@@ -850,6 +855,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     private fun updateRicochet(delta: Float): Boolean {
         body.physics.velocity.setZero()
         val done = ricochet.update(delta)
+        bounceOffCameraEdges()
         body.setCenter(ricochet.position)
         spin(delta)
         updateTrail(delta)
@@ -858,6 +864,40 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         val step = MathUtils.floor(bounceGlintTime * RICOCHET_GLINT_STEPS_PER_SEC)
         moveGlintSize = if (step < RICOCHET_GLINT_SIZES.size) RICOCHET_GLINT_SIZES[step] else 0
         return done
+    }
+
+    // The camera view edges reflect the ricochet like block faces, so that a star in a room with no ceiling or walls
+    // stays in view instead of flying off and being culled.
+    private fun bounceOffCameraEdges() {
+        val view = services.gameCamera.getRotatedBounds()
+        val halfWidth = body.getWidth() / 2f
+        val halfHeight = body.getHeight() / 2f
+        val position = ricochet.position
+        val bounced = when {
+            position.x - halfWidth < view.getX() -> {
+                position.x = view.getX() + halfWidth
+                ricochet.bounce(normalX = 1f, normalY = 0f)
+            }
+            position.x + halfWidth > view.getMaxX() -> {
+                position.x = view.getMaxX() - halfWidth
+                ricochet.bounce(normalX = -1f, normalY = 0f)
+            }
+            else -> false
+        } or when {
+            position.y - halfHeight < view.getY() -> {
+                position.y = view.getY() + halfHeight
+                ricochet.bounce(normalX = 0f, normalY = 1f)
+            }
+            position.y + halfHeight > view.getMaxY() -> {
+                position.y = view.getMaxY() - halfHeight
+                ricochet.bounce(normalX = 0f, normalY = -1f)
+            }
+            else -> false
+        }
+        if (bounced) {
+            bounceGlintTime = 0f
+            moveGlintCenter.set(position)
+        }
     }
 
     private fun dropGlitter(delta: Float) {

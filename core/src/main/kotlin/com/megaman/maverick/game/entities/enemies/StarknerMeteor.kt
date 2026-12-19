@@ -49,17 +49,22 @@ class StarknerMeteor(private val onImpact: () -> Unit) {
     private val fallFrom = Vector2()
     private val impact = Vector2()
     private val home = Vector2()
+    private var viewMinX = 0f
+    private var viewMaxX = 0f
 
     /**
      * Starts the dive from [from]. The star hides at the height [hideY]; it lands on the top of [floor], and its x
-     * is kept within the floor's width.
+     * is kept within the floor's width. The fall starts from the side of the marker that lies within [viewMinX] to
+     * [viewMaxX], so that the star does not land outside its room.
      */
-    fun begin(from: Vector2, hideY: Float, floor: GameRectangle) {
+    fun begin(from: Vector2, hideY: Float, floor: GameRectangle, viewMinX: Float, viewMaxX: Float) {
         position.set(from)
         riseFrom.set(from)
         riseTo.set(from.x, hideY)
         home.set(from)
         this.floor.set(floor)
+        this.viewMinX = viewMinX
+        this.viewMaxX = viewMaxX
         markerSet = false
         markerTime = 0f
         fallHeading = -90f
@@ -110,8 +115,11 @@ class StarknerMeteor(private val onImpact: () -> Unit) {
         markerSet = true
         markerTime = 0f
         impact.set(marker.x, marker.y - METEOR_BURY_DEPTH * ConstVals.PPM)
-        val side = if (riseTo.x < marker.x) -1f else 1f
-        fallFrom.set(impact.x + side * METEOR_FALL_SLOPE * (riseTo.y - impact.y), riseTo.y)
+        val offset = METEOR_FALL_SLOPE * (riseTo.y - impact.y)
+        var side = if (riseTo.x < marker.x) -1f else 1f
+        val fromX = impact.x + side * offset
+        if (fromX < viewMinX || fromX > viewMaxX) side = -side
+        fallFrom.set(impact.x + side * offset, riseTo.y)
         position.set(fallFrom)
         fallHeading = MathUtils.atan2(impact.y - fallFrom.y, impact.x - fallFrom.x) * MathUtils.radiansToDegrees
     }
