@@ -5060,9 +5060,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
          * about the sound's length ([WilyCapsuleCannons.CHARGE_UP_SOUND_DURATION]), so it ends near the launch.
          */
         private fun startPlateCard() {
-            jawPlate.open(
-                if (services.gameState.hardMode) WilyMechJawPlate.OPEN_DUR_HARD else WilyMechJawPlate.OPEN_DUR
-            )
+            jawPlate.open()
             volleyFired = false
             plateClock = 0f
             requestToPlaySound(SoundAsset.CAPSULE_ORB_CHARGE_UP_SOUND, false)

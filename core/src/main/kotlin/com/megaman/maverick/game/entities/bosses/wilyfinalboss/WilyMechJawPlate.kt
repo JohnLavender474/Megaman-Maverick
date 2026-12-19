@@ -31,8 +31,9 @@ class WilyMechJawPlate {
         const val TELL_DUR = 0.3f
         const val DROP_FRAME_DUR = 0.08f
         const val DROP_DUR = (OPEN_FRAME - FIRST_DROP_FRAME) * DROP_FRAME_DUR
+
+        /** The same in both modes: hard mode never shortens a punish window. */
         const val OPEN_DUR = 3f
-        const val OPEN_DUR_HARD = 2.5f
         const val CLOSE_DUR = 0.4f
     }
 
@@ -42,8 +43,6 @@ class WilyMechJawPlate {
     /** Seconds since the current phase started. */
     var time = 0f
         private set
-
-    private var openDuration = OPEN_DUR
 
     val frame: Int
         get() = when (phase) {
@@ -58,9 +57,8 @@ class WilyMechJawPlate {
         get() = phase == WilyMechJawPlatePhase.OPEN ||
             (phase == WilyMechJawPlatePhase.DROP && frame >= FIRST_OPEN_TO_SHOTS_FRAME)
 
-    /** Starts the tell; the plate then drops, stays open [openDuration] seconds and closes by itself. */
-    fun open(openDuration: Float) {
-        this.openDuration = openDuration
+    /** Starts the tell; the plate then drops, stays open [OPEN_DUR] seconds and closes by itself. */
+    fun open() {
         phase = WilyMechJawPlatePhase.TELL
         time = 0f
     }
@@ -84,7 +82,7 @@ class WilyMechJawPlate {
         WilyMechJawPlatePhase.CLOSED -> Float.MAX_VALUE
         WilyMechJawPlatePhase.TELL -> TELL_DUR
         WilyMechJawPlatePhase.DROP -> DROP_DUR
-        WilyMechJawPlatePhase.OPEN -> openDuration
+        WilyMechJawPlatePhase.OPEN -> OPEN_DUR
         WilyMechJawPlatePhase.CLOSE -> CLOSE_DUR
     }
 }

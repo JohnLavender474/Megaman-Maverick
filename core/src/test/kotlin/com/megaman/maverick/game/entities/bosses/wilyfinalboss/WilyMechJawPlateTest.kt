@@ -10,9 +10,9 @@ class WilyMechJawPlateTest : DescribeSpec({
 
     class Sample(val phase: WilyMechJawPlatePhase, val frame: Int, val openToShots: Boolean)
 
-    fun run(seconds: Float, openDuration: Float = WilyMechJawPlate.OPEN_DUR): List<Sample> {
+    fun run(seconds: Float): List<Sample> {
         val plate = WilyMechJawPlate()
-        plate.open(openDuration)
+        plate.open()
         val samples = ArrayList<Sample>()
         var elapsed = 0f
         while (elapsed < seconds) {
@@ -48,11 +48,9 @@ class WilyMechJawPlateTest : DescribeSpec({
             samples.none { it.phase == WilyMechJawPlatePhase.CLOSE && it.openToShots } shouldBe true
         }
 
-        it("stays open for the open duration it was given") {
-            for (duration in listOf(WilyMechJawPlate.OPEN_DUR, WilyMechJawPlate.OPEN_DUR_HARD)) {
-                val openTicks = run(6f, duration).count { it.phase == WilyMechJawPlatePhase.OPEN }
-                (openTicks * TICK) shouldBe (duration plusOrMinusTicks 1)
-            }
+        it("stays open for 3 seconds") {
+            val openTicks = run(6f).count { it.phase == WilyMechJawPlatePhase.OPEN }
+            (openTicks * TICK) shouldBe (3f plusOrMinusTicks 1)
         }
     }
 })
