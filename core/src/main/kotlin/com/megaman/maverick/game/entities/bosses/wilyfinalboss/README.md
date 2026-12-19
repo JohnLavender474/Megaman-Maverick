@@ -159,6 +159,12 @@ stateDiagram-v2
   again when both have launched or gone. When phase 2 ends, the orbs that have not launched pop where they are;
   launched orbs fly on. The orbs pause beside the platforms, never over one (`WilyCapsuleStations.orbPauseX`); the
   pause points keep their place from the cannon offsets, not from the holes.
+- A launched phase 2 orb steers (owner, 2026-12-19): each frame it tests its swept path (its body width, so a graze
+  counts) to Mega Man against the live `WilyArenaPlatform`s. A clear path aims at him; a blocked one aims at the
+  corner of the first platform in the way that gives the shortest way round. The heading turns at most
+  `WilyCapsuleOrb.STEER_TURN_RATE` (100 deg/s) at the launch speed, so a dodge it cannot turn in time still hits the
+  platform and explodes. It explodes in mid-air `STEER_LIFETIME` (3 s) after its launch. The first aim at the launch
+  is unchanged. Phase 3 orbs fly straight, with no lifetime (`spawnCapsuleOrb(steersAroundPlatforms = false)`).
 - An orb explodes on a hit on Mega Man or a block, when a launched orb leaves the room after it was in it (a phase 3
   pause point can be outside the room), on a pop and at a defeat. The explosion plays 0.45 s and hurts only for its
   first 0.2 s. One looped hum plays while any launched orb flies, in phases 2 and 3; a defeat or a phase change stops

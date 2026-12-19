@@ -31,10 +31,15 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
+import com.megaman.maverick.game.entities.MegaGameEntities
+import com.megaman.maverick.game.entities.blocks.WilyArenaPlatform
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.*
 import kotlin.math.abs
 import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
@@ -44,15 +49,28 @@ import kotlin.math.sqrt
  * when a launched orb leaves the room ([ConstKeys.BOUNDS]) after it was in it (a pause point can be outside the room),
  * on a pop and at a boss defeat: the explosion art plays
  * [EXPLOSION_DURATION], and it hurts only for its first [EXPLOSION_DAMAGE_DURATION].
+ *
+ * With [STEERS_AROUND_PLATFORMS] (phase 2), a launched orb steers each frame at the launch speed, its heading turning
+ * at most [STEER_TURN_RATE]: at the player while its swept path to him is clear, else at the cheapest corner of the
+ * first [WilyArenaPlatform] in the way ([steerTarget]). A dodge that the turn rate cannot make still hits the platform.
+ * Such an orb explodes in mid-air [STEER_LIFETIME] after its launch.
  */
 class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size = Size.MEDIUM) {
 
     companion object {
         const val TAG = "WilyCapsuleOrb"
         const val LAUNCH_BURST = "launch_burst"
+        const val STEERS_AROUND_PLATFORMS = "steers_around_platforms"
 
         const val EXPLOSION_DURATION = 0.45f
         const val EXPLOSION_DAMAGE_DURATION = 0.2f
+
+        /** The most a steering orb's heading turns, in degrees per second. */
+        const val STEER_TURN_RATE = 100f
+        /** A steering orb explodes in mid-air this long (seconds) after its launch. */
+        const val STEER_LIFETIME = 3f
+        /** A detour corner is this far (tiles) out from the platform, past the orb's radius. */
+        const val STEER_DETOUR_MARGIN = 0.5f
 
         private const val BALL_SIZE = 1f
         private const val EXPLOSION_SIZE = 2f
@@ -93,6 +111,139 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
             return if (loop) Math.floorMod(frame, frames) else frame.coerceAtMost(frames - 1)
         }
 
+        /**
+         * True when a circle of [radius] that moves from ([ax], [ay]) to ([bx], [by]) touches the box ([minX], [minY]) to
+         * ([maxX], [maxY]): a slab test of the segment on the box grown by [radius] on each side, so a graze counts.
+         */
+        fun sweptCircleHitsBox(
+            ax: Float,
+            ay: Float,
+            bx: Float,
+            by: Float,
+            radius: Float,
+            minX: Float,
+            minY: Float,
+            maxX: Float,
+            maxY: Float
+        ) = sweptCircleEntry(
+            ax = ax,
+            ay = ay,
+            bx = bx,
+            by = by,
+            radius = radius,
+            minX = minX,
+            minY = minY,
+            maxX = maxX,
+            maxY = maxY
+        ) >= 0f
+
+        /** The segment's entry fraction (0 to 1) into the grown box of [sweptCircleHitsBox], or -1 when it misses. */
+        private fun sweptCircleEntry(
+            ax: Float,
+            ay: Float,
+            bx: Float,
+            by: Float,
+            radius: Float,
+            minX: Float,
+            minY: Float,
+            maxX: Float,
+            maxY: Float
+        ): Float {
+            var tMin = 0f
+            var tMax = 1f
+            val dx = bx - ax
+            val dy = by - ay
+            for (axis in 0..1) {
+                val start = if (axis == 0) ax else ay
+                val dir = if (axis == 0) dx else dy
+                val low = (if (axis == 0) minX else minY) - radius
+                val high = (if (axis == 0) maxX else maxY) + radius
+                if (abs(dir) < 0.0001f) {
+                    if (start <= low || start >= high) return -1f
+                    continue
+                }
+                var t1 = (low - start) / dir
+                var t2 = (high - start) / dir
+                if (t1 > t2) t1 = t2.also { t2 = t1 }
+                if (t1 > tMin) tMin = t1
+                if (t2 < tMax) tMax = t2
+                if (tMin > tMax) return -1f
+            }
+            return tMin
+        }
+
+        /**
+         * Where an orb of [radius] at [from] aims to reach [target] past the boxes [boxes] (4 floats per box: min x, min y,
+         * max x, max y), in [out]: [target] when the swept path is clear; else the corner of the first box in the way, grown by
+         * [radius] plus [margin], that the orb can reach straight and that makes the shortest path on to [target].
+         * [target] again when no corner is reachable: the orb is already in the box's reach and hits it.
+         */
+        fun steerTarget(
+            from: Vector2,
+            target: Vector2,
+            radius: Float,
+            margin: Float,
+            boxes: FloatArray,
+            boxCount: Int,
+            out: Vector2
+        ): Vector2 {
+            out.set(target)
+            var first = -1
+            var firstEntry = Float.MAX_VALUE
+            for (i in 0 until boxCount) {
+                val entry = sweptCircleEntry(
+                    ax = from.x,
+                    ay = from.y,
+                    bx = target.x,
+                    by = target.y,
+                    radius = radius,
+                    minX = boxes[i * 4],
+                    minY = boxes[i * 4 + 1],
+                    maxX = boxes[i * 4 + 2],
+                    maxY = boxes[i * 4 + 3]
+                )
+                if (entry >= 0f && entry < firstEntry) {
+                    first = i
+                    firstEntry = entry
+                }
+            }
+            if (first < 0) return out
+            val minX = boxes[first * 4]
+            val minY = boxes[first * 4 + 1]
+            val maxX = boxes[first * 4 + 2]
+            val maxY = boxes[first * 4 + 3]
+            val grow = radius + margin
+            var bestCost = Float.MAX_VALUE
+            for (corner in 0..3) {
+                val cx = if (corner % 2 == 0) minX - grow else maxX + grow
+                val cy = if (corner < 2) minY - grow else maxY + grow
+                val blocked = sweptCircleHitsBox(
+                    ax = from.x,
+                    ay = from.y,
+                    bx = cx,
+                    by = cy,
+                    radius = radius,
+                    minX = minX,
+                    minY = minY,
+                    maxX = maxX,
+                    maxY = maxY
+                )
+                if (blocked) continue
+                val cost = from.dst(cx, cy) + target.dst(cx, cy)
+                if (cost < bestCost) {
+                    bestCost = cost
+                    out.set(cx, cy)
+                }
+            }
+            return out
+        }
+
+        /** [heading] turned toward [desired] (degrees) by at most [maxTurn] degrees, the short way round. */
+        fun turnToward(heading: Float, desired: Float, maxTurn: Float): Float {
+            val diff = (((desired - heading) % 360f) + 540f) % 360f - 180f
+            return heading + diff.coerceIn(-maxTurn, maxTurn)
+        }
+
         private fun splitStrip(region: TextureRegion, frameSize: Int, frames: Int, out: Array<TextureRegion>) {
             for (i in 0 until frames) out.add(TextureRegion(region, i * frameSize, 0, frameSize, frameSize))
         }
@@ -125,6 +276,8 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
     private var flipY = false
 
     private val launchPoint = Vector2()
+    private var steersAroundPlatforms = false
+    private var platformBoxes = FloatArray(8)
     private var launchBurstTime = LAUNCH_BURST_FRAMES * LAUNCH_BURST_FRAME_DUR
 
     override fun init(vararg params: Any) {
@@ -156,6 +309,7 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
         launchTarget = spawnProps.get(ConstKeys.PLAYER, IBodyEntity::class)!!
         launchSpeed = spawnProps.get("${ConstKeys.LAUNCH}_${ConstKeys.SPEED}", Float::class)!!
         expiryBounds.set(spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!)
+        steersAroundPlatforms = spawnProps.getOrDefault(STEERS_AROUND_PLATFORMS, false, Boolean::class)
         enterState(WilyCapsuleOrbState.FLYING_OUT)
         enteredExpiryBounds = false
         launchBurstTime = LAUNCH_BURST_FRAMES * LAUNCH_BURST_FRAME_DUR
@@ -212,10 +366,7 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
 
             WilyCapsuleOrbState.PAUSING -> if (stateTime >= pauseDuration) launch()
 
-            WilyCapsuleOrbState.FLYING -> when {
-                expiryBounds.contains(body.getCenter()) -> enteredExpiryBounds = true
-                enteredExpiryBounds -> explode()
-            }
+            WilyCapsuleOrbState.FLYING -> fly(delta)
 
             WilyCapsuleOrbState.EXPLODING -> {
                 body.physics.velocity.setZero()
@@ -229,6 +380,62 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
             flipY = velocity.y > 0f
         }
     })
+
+    private fun fly(delta: Float) {
+        if (steersAroundPlatforms) {
+            if (stateTime >= STEER_LIFETIME) {
+                explode()
+                return
+            }
+            steer(delta)
+        }
+        when {
+            expiryBounds.contains(body.getCenter()) -> enteredExpiryBounds = true
+            enteredExpiryBounds -> explode()
+        }
+    }
+
+    /** Turns the heading toward [steerTarget] by at most [STEER_TURN_RATE] for [delta], at the launch speed. */
+    private fun steer(delta: Float) {
+        val boxCount = collectPlatformBoxes()
+        val center = body.getCenter()
+        val aim = steerTarget(
+            from = center,
+            target = launchTarget!!.body.getCenter(),
+            radius = BALL_SIZE * ConstVals.PPM / 2f,
+            margin = STEER_DETOUR_MARGIN * ConstVals.PPM,
+            boxes = platformBoxes,
+            boxCount = boxCount,
+            out = GameObjectPools.fetch(Vector2::class)
+        )
+        val velocity = body.physics.velocity
+        val heading = MathUtils.atan2(velocity.y, velocity.x) * MathUtils.radiansToDegrees
+        val desired = MathUtils.atan2(aim.y - center.y, aim.x - center.x) * MathUtils.radiansToDegrees
+        val turned = turnToward(
+            heading = heading,
+            desired = desired,
+            maxTurn = STEER_TURN_RATE * delta
+        ) * MathUtils.degreesToRadians
+        velocity.set(cos(turned) * launchSpeed, sin(turned) * launchSpeed)
+    }
+
+    /** Fills [platformBoxes] with the bounds of the live arena platforms; returns their count. */
+    private fun collectPlatformBoxes(): Int {
+        val platforms = MegaGameEntities.getOfTag(WilyArenaPlatform.TAG).orderedItems()
+        var count = 0
+        for (i in 0 until platforms.size) {
+            val platform = platforms[i] as WilyArenaPlatform
+            if (!platform.existenceState.liveAfterUpdate) continue
+            if (platformBoxes.size < (count + 1) * 4) platformBoxes = platformBoxes.copyOf((count + 1) * 4)
+            val bounds = platform.body.getBounds()
+            platformBoxes[count * 4] = bounds.getX()
+            platformBoxes[count * 4 + 1] = bounds.getY()
+            platformBoxes[count * 4 + 2] = bounds.getMaxX()
+            platformBoxes[count * 4 + 3] = bounds.getMaxY()
+            count++
+        }
+        return count
+    }
 
     /** Flies toward [flyOutTarget] at [flyOutSpeed]; true once it is there (snapped in the frame it would pass it). */
     private fun flyOut(delta: Float): Boolean {

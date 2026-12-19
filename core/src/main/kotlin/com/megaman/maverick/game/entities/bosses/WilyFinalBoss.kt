@@ -1610,9 +1610,16 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
     /**
      * Flies a capsule orb from [position] (a hole) to [target]; it pauses there [delay], then launches at Mega Man at
-     * [launchSpeed] (tiles per second) by itself ([WilyCapsuleOrb]).
+     * [launchSpeed] (tiles per second) by itself ([WilyCapsuleOrb]); with [steersAroundPlatforms] it steers around the
+     * arena platforms after its launch ([WilyCapsuleOrb.STEERS_AROUND_PLATFORMS]).
      */
-    private fun spawnCapsuleOrb(position: Vector2, target: Vector2, delay: Float, launchSpeed: Float): WilyCapsuleOrb {
+    private fun spawnCapsuleOrb(
+        position: Vector2,
+        target: Vector2,
+        delay: Float,
+        launchSpeed: Float,
+        steersAroundPlatforms: Boolean
+    ): WilyCapsuleOrb {
         val orb = MegaEntityFactory.fetch(WilyCapsuleOrb::class)!!
         orb.spawn(
             props(
@@ -1624,7 +1631,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 ConstKeys.DELAY pairTo delay,
                 ConstKeys.PLAYER pairTo targetPlayer,
                 "${ConstKeys.LAUNCH}_${ConstKeys.SPEED}" pairTo launchSpeed * ConstVals.PPM,
-                ConstKeys.BOUNDS pairTo room
+                ConstKeys.BOUNDS pairTo room,
+                WilyCapsuleOrb.STEERS_AROUND_PLATFORMS pairTo steersAroundPlatforms
             )
         )
         if (!capsuleOrbs.contains(orb, true)) capsuleOrbs.add(orb)
@@ -5288,13 +5296,15 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 position = leftHole,
                 target = leftTarget,
                 delay = Phase2ConstVals.ORB_PAUSE_DURATION + lastArrival - leftFlight,
-                launchSpeed = orbLaunchSpeed
+                launchSpeed = orbLaunchSpeed,
+                steersAroundPlatforms = true
             )
             rightOrb = spawnCapsuleOrb(
                 position = rightHole,
                 target = rightTarget,
                 delay = Phase2ConstVals.ORB_PAUSE_DURATION + lastArrival - rightFlight,
-                launchSpeed = orbLaunchSpeed
+                launchSpeed = orbLaunchSpeed,
+                steersAroundPlatforms = true
             )
 
             timeSinceVolley = 0f
@@ -5992,19 +6002,22 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 position = leftHole,
                 target = leftTarget,
                 delay = Phase2ConstVals.ORB_PAUSE_DURATION + lastArrival - leftFlight,
-                launchSpeed = orbLaunchSpeed
+                launchSpeed = orbLaunchSpeed,
+                steersAroundPlatforms = false
             )
             rightOrb = spawnCapsuleOrb(
                 position = rightHole,
                 target = rightTarget,
                 delay = Phase2ConstVals.ORB_PAUSE_DURATION + lastArrival - rightFlight,
-                launchSpeed = orbLaunchSpeed
+                launchSpeed = orbLaunchSpeed,
+                steersAroundPlatforms = false
             )
             bottomOrb = spawnCapsuleOrb(
                 position = bottomHole,
                 target = bottomTarget,
                 delay = Phase2ConstVals.ORB_PAUSE_DURATION + lastArrival - bottomFlight,
-                launchSpeed = orbLaunchSpeed
+                launchSpeed = orbLaunchSpeed,
+                steersAroundPlatforms = false
             )
 
             timeSinceVolley = 0f

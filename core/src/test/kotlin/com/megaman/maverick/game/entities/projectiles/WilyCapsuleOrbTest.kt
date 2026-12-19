@@ -27,6 +27,7 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.blocks.Block
+import com.megaman.maverick.game.entities.blocks.WilyArenaPlatform
 import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb.WilyCapsuleOrbState
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.TestBodyPlayer
@@ -44,6 +45,8 @@ import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.floats.plusOrMinus
+import io.kotest.matchers.floats.shouldBeGreaterThan
+import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.mockk.clearAllMocks
 import io.mockk.every
@@ -130,7 +133,8 @@ class WilyCapsuleOrbTest : DescribeSpec({
         targetX: Float = x,
         targetY: Float = y,
         delay: Float = PAUSE,
-        bounds: GameRectangle = GameRectangle(-VIEW_SIZE * PPM, -VIEW_SIZE * PPM, 2f * VIEW_SIZE * PPM, 2f * VIEW_SIZE * PPM)
+        bounds: GameRectangle = GameRectangle(-VIEW_SIZE * PPM, -VIEW_SIZE * PPM, 2f * VIEW_SIZE * PPM, 2f * VIEW_SIZE * PPM),
+        steers: Boolean = false
     ): WilyCapsuleOrb {
         val orb = MegaEntityFactory.fetch(WilyCapsuleOrb::class)!!
         orb.spawn(
@@ -142,10 +146,55 @@ class WilyCapsuleOrbTest : DescribeSpec({
                 ConstKeys.DELAY pairTo delay,
                 ConstKeys.PLAYER pairTo player,
                 "${ConstKeys.LAUNCH}_${ConstKeys.SPEED}" pairTo LAUNCH_SPEED * PPM,
-                ConstKeys.BOUNDS pairTo bounds
+                ConstKeys.BOUNDS pairTo bounds,
+                WilyCapsuleOrb.STEERS_AROUND_PLATFORMS pairTo steers
             )
         ) shouldBe true
         return orb
+    }
+
+    fun platform(x: Float, y: Float, width: Float, height: Float) {
+        MegaEntityFactory.fetch(WilyArenaPlatform::class)!!.spawn(
+            props(ConstKeys.BOUNDS pairTo GameRectangle(x * PPM, y * PPM, width * PPM, height * PPM))
+        ) shouldBe true
+    }
+
+    fun launched(orb: WilyCapsuleOrb): WilyCapsuleOrb {
+        var time = 0f
+        while (orb.orbState != WilyCapsuleOrbState.FLYING && time < 1f) {
+            step()
+            time += STEP
+        }
+        orb.orbState shouldBe WilyCapsuleOrbState.FLYING
+        return orb
+    }
+
+    fun headingDeg(orb: WilyCapsuleOrb) = orb.body.physics.velocity.angleDeg()
+
+    fun turnDeg(from: Float, to: Float): Float {
+        val diff = Math.abs(to - from) % 360f
+        return minOf(diff, 360f - diff)
+    }
+
+    fun aimOffDeg(orb: WilyCapsuleOrb): Float {
+        val aim = player.body.getCenter(Vector2()).sub(orb.body.getCenter(Vector2()))
+        return turnDeg(headingDeg(orb), aim.angleDeg())
+    }
+
+    /** Steps until the orb explodes or [maxSeconds]; the largest heading change of one step, at constant speed. */
+    fun flyUntilExploded(orb: WilyCapsuleOrb, maxSeconds: Float, onStep: () -> Unit = {}): Float {
+        var maxTurn = 0f
+        var time = 0f
+        while (orb.orbState == WilyCapsuleOrbState.FLYING && time < maxSeconds) {
+            val before = headingDeg(orb)
+            step()
+            time += STEP
+            if (orb.orbState != WilyCapsuleOrbState.FLYING) break
+            orb.body.physics.velocity.len() shouldBe (LAUNCH_SPEED * PPM plusOrMinus 0.01f)
+            maxTurn = maxOf(maxTurn, turnDeg(before, headingDeg(orb)))
+            onStep()
+        }
+        return maxTurn
     }
 
     fun sounds(orb: WilyCapsuleOrb): List<Any> {
@@ -196,6 +245,105 @@ class WilyCapsuleOrbTest : DescribeSpec({
             Vector2(-1f, 0.15f) to 0
         )) it("draws a velocity of $velocity with the strip of ${WilyCapsuleOrb.FLIGHT_ANGLES[index]} degrees") {
             WilyCapsuleOrb.flightAngleIndex(velocity.x, velocity.y) shouldBe index
+        }
+    }
+
+    describe("the steering of a phase 2 orb") {
+        val maxTurnPerStep = WilyCapsuleOrb.STEER_TURN_RATE * STEP + 0.01f
+
+        it("heads at the player on a clear line, turning at most the turn rate") {
+            val orb = launched(orb(x = 0f, y = 0f, delay = 0f, steers = true))
+            player.body.setCenter(6f * PPM, 6f * PPM)
+            val before = player.getCurrentHealth()
+            var aimedAt = false
+
+            val maxTurn = flyUntilExploded(orb, maxSeconds = 2f) { if (aimOffDeg(orb) < 2f) aimedAt = true }
+
+            maxTurn shouldBeLessThan maxTurnPerStep
+            maxTurn shouldBeGreaterThan 0.5f * maxTurnPerStep
+            aimedAt.shouldBeTrue()
+            player.getCurrentHealth() shouldBe before - 3
+        }
+
+        it("turns away from a platform in the way, within the turn rate, and still reaches the player") {
+            platform(x = 4f, y = -0.5f, width = 2f, height = 1f)
+            step()
+            player.body.setCenter(16f * PPM, 0f)
+            val before = player.getCurrentHealth()
+            val orb = launched(orb(x = 0f, y = 0f, delay = 0f, steers = true))
+            var maxAimOff = 0f
+
+            val maxTurn = flyUntilExploded(orb, maxSeconds = 3f) { maxAimOff = maxOf(maxAimOff, aimOffDeg(orb)) }
+
+            maxTurn shouldBeLessThan maxTurnPerStep
+            maxAimOff shouldBeGreaterThan 10f
+            player.getCurrentHealth() shouldBe before - 3
+        }
+
+        it("still hits a platform that it cannot turn away from in time") {
+            platform(x = 2f, y = -3f, width = 2f, height = 6f)
+            step()
+            val before = player.getCurrentHealth()
+            val orb = launched(orb(x = 0f, y = 0f, delay = 0f, steers = true))
+            val launchHeading = headingDeg(orb)
+            var turned = 0f
+
+            flyUntilExploded(orb, maxSeconds = 1f) { turned = turnDeg(launchHeading, headingDeg(orb)) }
+
+            orb.orbState shouldBe WilyCapsuleOrbState.EXPLODING
+            orb.body.getCenter(Vector2()).x shouldBe (1.5f * PPM plusOrMinus 0.3f * PPM)
+            turned shouldBeGreaterThan 5f
+            player.getCurrentHealth() shouldBe before
+        }
+
+        it("explodes in mid-air at the end of its lifetime") {
+            player.body.setCenter(40f * PPM, 0f)
+            val orb = launched(orb(x = 0f, y = 0f, delay = 0f, steers = true))
+
+            steps(WilyCapsuleOrb.STEER_LIFETIME - 3f * STEP)
+            orb.orbState shouldBe WilyCapsuleOrbState.FLYING
+            sounds(orb) shouldNotContain SoundAsset.CAPSULE_ORB_EXPLOSION_SOUND
+
+            steps(5f * STEP)
+            orb.orbState shouldBe WilyCapsuleOrbState.EXPLODING
+            orb.body.getCenter(Vector2()).x shouldBe
+                (LAUNCH_SPEED * WilyCapsuleOrb.STEER_LIFETIME * PPM plusOrMinus PPM)
+            sounds(orb) shouldContain SoundAsset.CAPSULE_ORB_EXPLOSION_SOUND
+        }
+
+        it("does not steer or expire without the phase 2 flag (phase 3 orbs)") {
+            platform(x = 4f, y = -0.5f, width = 2f, height = 1f)
+            step()
+            player.body.setCenter(40f * PPM, 0f)
+            val orb = launched(orb(x = 0f, y = 0f, delay = 0f))
+
+            val maxTurn = flyUntilExploded(orb, maxSeconds = 1f)
+
+            maxTurn shouldBe 0f
+            orb.orbState shouldBe WilyCapsuleOrbState.EXPLODING
+            orb.body.getCenter(Vector2()).x shouldBe (3.5f * PPM plusOrMinus 0.3f * PPM)
+
+            player.body.setCenter(-40f * PPM, 0f)
+            val farOrb = launched(orb(x = 0f, y = 2f, delay = 0f))
+            steps(WilyCapsuleOrb.STEER_LIFETIME + 0.2f)
+            farOrb.orbState shouldBe WilyCapsuleOrbState.FLYING
+        }
+
+        it("counts a graze of the orb's body as blocked, not only a hit of its center line") {
+            fun hits(y: Float, radius: Float) = WilyCapsuleOrb.sweptCircleHitsBox(
+                ax = 0f,
+                ay = y,
+                bx = 10f,
+                by = y,
+                radius = radius,
+                minX = 4f,
+                minY = -0.5f,
+                maxX = 6f,
+                maxY = 0.5f
+            )
+            hits(y = 0.9f, radius = 0.5f).shouldBeTrue()
+            hits(y = 1.1f, radius = 0.5f).shouldBeFalse()
+            hits(y = 0.9f, radius = 0f).shouldBeFalse()
         }
     }
 
