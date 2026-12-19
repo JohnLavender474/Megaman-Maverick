@@ -100,6 +100,7 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipMotion
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusterCase
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusterFlame
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusters
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechPose
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyVolleyWarmUp
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.IFreezableEntity
@@ -195,6 +196,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /** The steam frame at [time] into the collapse, for a vent that starts [framesLate] frames later. */
         fun steamFrame(time: Float, framesLate: Int) =
             Math.floorMod((time / STEAM_FRAME_DUR).toInt() - framesLate, STEAM_FRAMES)
+
+        /** The mech body in the hangar background, behind the tiles ([WilyMechPose]). */
+        const val MECH_BODY = "mech_body"
+        private val mechBodyLightFrames = Array<TextureRegion>()
 
         private val BREAKUP_FLAME_KEYS = Array(WilyShipBreakup.SHIP_FLAMES.size) { "breakup_flame_$it" }
         private val breakupFlameFrames = Array<TextureRegion>()
@@ -448,6 +453,17 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     frames.add(TextureRegion(region, i * strip.frameSize, 0, strip.frameSize, strip.frameSize))
                 cannonFrames.put(strip, frames)
             }
+
+            val mechBodyLight = bossAtlas.findRegion(WilyMechPose.BODY_LIGHT_REGION)
+            for (i in 0 until WilyMechPose.BODY_LIGHT_FRAMES) mechBodyLightFrames.add(
+                TextureRegion(
+                    mechBodyLight,
+                    i * WilyMechPose.BODY_CELL_WIDTH,
+                    0,
+                    WilyMechPose.BODY_CELL_WIDTH,
+                    WilyMechPose.BODY_CELL_HEIGHT
+                )
+            )
 
             val steam = bossAtlas.findRegion(STEAM_REGION)
             for (i in 0 until STEAM_FRAMES) steamFrames.add(
@@ -967,6 +983,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 }
             }
         }
+        .sprite(MECH_BODY, GameSprite(DrawingPriority(DrawingSection.BACKGROUND, 0)))
+        .preProcess { _, sprite -> placeMechBody(sprite) }
         .also { builder -> addFlightFxSprites(builder) }
         .sprite(LAZOR_MUZZLE_LEFT, lazorMuzzleSprite())
         .preProcess { _, sprite -> placeLazorMuzzle(sprite, -1f) }
@@ -1004,6 +1022,23 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         .sprite(CANNON_BOTTOM, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 6)))
         .preProcess { _, sprite -> placeCannon(sprite, 0) }
         .build()
+
+    /** The mech lies as a dark silhouette low in the hangar background until phase 3. */
+    private fun placeMechBody(sprite: GameSprite) {
+        sprite.hidden = currentPhase == WilyFinalBossPhase.PHASE_3
+        if (sprite.hidden) return
+        sprite.setRegion(mechBodyLightFrames[WilyMechPose.LYING_SILHOUETTE_FRAME])
+        sprite.setSize(
+            WilyMechPose.BODY_CELL_WIDTH * ConstVals.GAME_PX_PER_NES_PX,
+            WilyMechPose.BODY_CELL_HEIGHT * ConstVals.GAME_PX_PER_NES_PX
+        )
+        val bottomLeft = WilyMechPose.bodyCellBottomLeft(
+            room = room,
+            lying = true,
+            out = GameObjectPools.fetch(Vector2::class)
+        )
+        sprite.setPosition(bottomLeft.x, bottomLeft.y)
+    }
 
     /** The flames that stay on the breaking ship, over the hull, from their stage on; they shake with the hull. */
     private fun addBreakupFlameSprites(builder: SpritesComponentBuilder) {
