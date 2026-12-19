@@ -36,10 +36,12 @@ flowchart LR
   1 (the default), 2 or 3; any other value throws at spawn. Rooms `wily_phase2` and `wily_phase3` of
   `RefactorTest077.tmx` use it, so that a play test of phase 2 or 3 skips the phases before it: each is a copy of the
   arena `wily_room` of `WilyStage3_v4.tmx` with the entry shaft above it.
-- A start at phase 2 or 3 builds only that phase: the capsule where the phase 1 transition lands it (with its claws),
-  or phase 3 in its first `IDLE`, and the health phase group of that phase. No phase 1 entity (lazors, flight arrow,
-  warning signs) spawns; the room grounds load at spawn for every phase. The boss is ready when every player stands
-  on the ground, as the first swoop of phase 1 waits; its logic holds until then.
+- A start at phase 2 builds only that phase: the capsule where the phase 1 transition lands it, with its claws, and
+  the phase 2 bar. A start at phase 3 starts the phase 2 to 3 stand-up at its first second (owner, Q2): the capsule
+  at the same place, no claws, the phase 2 bar empty; the fight follows as after a phase 2 kill. No phase 1 entity
+  (lazors, flight arrow, warning signs) spawns; the room grounds load at spawn for every phase. The boss is ready when
+  every player stands on the ground, as the first swoop of phase 1 waits; its logic (also the stand-up) holds until
+  then.
 - The two test arenas share one `HangarBackground`, centered between them: backgrounds show and hide by name, so two
   objects of one name would both draw.
 
@@ -161,6 +163,12 @@ stateDiagram-v2
   pause point can be outside the room), on a pop and at a defeat. The explosion plays 0.45 s and hurts only for its
   first 0.2 s. One looped hum plays while any launched orb flies, in phases 2 and 3; a defeat or a phase change stops
   it.
+- The phase 2 to 3 transition is the stand-up (`WilyMechStandUp`, about 7 s): the capsule drifts to the dock, the
+  mech rises in 3 heaves with a shake each, the neck meets the capsule, the veins grow out from the head and plug in
+  with a spark, the light steps up (rim, half, lit) with one short white screen flash at lit, the fists (drawn by the
+  boss) smash the two `WilyArenaPlatform`s, and the jaw plate closes; then the phase 3 bar starts and the fist entities
+  spawn at rest. The boss is in phase 3 from the stand-up's start, with every fixture off; no lock, no controller
+  change, no music call (owner, 2026-12-18). The flash is a `FOREGROUND` sprite over the game camera's view.
 - Phase 3: the capsule docks as the head of the mech (`WilyMechPose.dockedHeadCenter`) and stays there. The plate of a
   chained punch drops the jaw plate (`WilyMechJawPlate`): the head takes damage only while `openToShots` (from frame 4
   of the drop until the close starts), and a `SHIELD` fixture covers it the rest of the time. The mech body draws

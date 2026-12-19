@@ -47,10 +47,11 @@ object WilyMechPose {
 
     /**
      * The bottom left in game px of a part's cell whose top left is at art px ([x], [y]) of the standing mech and whose
-     * height is [height] art px, for the boss [room]; [lying] moves it [LYING_OFFSET_Y] down.
+     * height is [height] art px, for the boss [room], with the mech [dropY] art px under its standing place
+     * ([LYING_OFFSET_Y] when lying).
      */
-    fun cellBottomLeft(room: GameRectangle, x: Int, y: Int, height: Int, lying: Boolean, out: Vector2): Vector2 {
-        val top = y + if (lying) LYING_OFFSET_Y else 0
+    fun cellBottomLeft(room: GameRectangle, x: Int, y: Int, height: Int, dropY: Int, out: Vector2): Vector2 {
+        val top = y + dropY
         val px = ConstVals.GAME_PX_PER_NES_PX
         return out.set(room.getX() + x * px, room.getMaxY() - (top + height) * px)
     }

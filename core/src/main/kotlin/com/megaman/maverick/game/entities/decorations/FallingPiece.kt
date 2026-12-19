@@ -224,7 +224,7 @@ class FallingPiece(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             when (val size = size) {
                 is FallingPieceSize.Tiles -> sprite.setSize(size.size * ConstVals.PPM)
                 is FallingPieceSize.RegionScale ->
-                    sprite.setSize(region.regionWidth * size.scale, region.regionHeight * size.scale)
+                    sprite.setSize(region.regionWidth / poses * size.scale, region.regionHeight * size.scale)
             }
             val center = body.getCenter()
             if (snapToNesGrid) {

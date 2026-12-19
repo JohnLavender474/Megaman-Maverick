@@ -39,7 +39,14 @@ object WilyMechVeins {
     /** Each joint's place along its vein: 0 at the head. */
     private val JOINT_STEPS: IntArray = buildSteps()
 
-    private val MAX_STEP = (0 until JOINT_STEPS.size).maxOf { JOINT_STEPS[it] }
+    /** The step of the joint farthest from the head. */
+    val MAX_STEP = (0 until JOINT_STEPS.size).maxOf { JOINT_STEPS[it] }
+
+    /** The index of each vein's last joint, its port end: where the link spark plays as the vein plugs in. */
+    val PORT_JOINTS: IntArray = buildPortJoints()
+
+    /** Joint [index]'s place along its vein: 0 at the head. */
+    fun jointStep(index: Int) = JOINT_STEPS[index]
 
     /**
      * The frame of joint [index] at [time] seconds into the pulse: the front runs out from the head; a joint goes from
@@ -74,6 +81,13 @@ object WilyMechVeins {
             for (step in 0 until joints.size / 2) steps.add(step)
         }
         return steps
+    }
+
+    private fun buildPortJoints(): IntArray {
+        val ports = IntArray()
+        for (i in 0 until JOINT_STEPS.size)
+            if (i == JOINT_STEPS.size - 1 || JOINT_STEPS[i + 1] == 0) ports.add(i)
+        return ports
     }
 
     private fun mirrored(vein: kotlin.IntArray) = kotlin.IntArray(vein.size) { i ->

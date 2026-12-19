@@ -65,6 +65,8 @@ import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.drawables.ui.BossBitsBar
 import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.MegaGameEntities
+import com.megaman.maverick.game.entities.blocks.WilyArenaPlatform
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.FLY_IN_RETRO_LEAD
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.FLY_IN_SLOW_DOWN_DISTANCE
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.MAX_FLY_BYS
@@ -103,11 +105,14 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusters
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechAttackPattern
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechCard
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistLane
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistMotion
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechFistPose
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechHealthStage
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechJawPlate
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechJawPlatePhase
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechPose
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechSide
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechStandUp
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechVeins
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyVolleyWarmUp
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
@@ -229,6 +234,23 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private val veinJointFrames = Array<TextureRegion>()
 
         private val MECH_VEIN_KEYS = Array(WilyMechVeins.JOINT_COUNT) { "mech_vein_$it" }
+
+        /** The white screen flash of the stand-up ([WilyMechStandUp.flashAlpha]): over the whole game camera view. */
+        const val SCREEN_FLASH = "screen_flash"
+        private const val SCREEN_FLASH_PRIORITY = 20
+        private const val SCREEN_FLASH_REGION = "white"
+
+        /** The fists of the stand-up: drawn by the boss, harmless; the fist entities spawn when the fight starts. */
+        const val STAND_UP_FIST_LEFT = "stand_up_fist_left"
+        const val STAND_UP_FIST_RIGHT = "stand_up_fist_right"
+        private val LINK_SPARK_KEYS = Array(WilyMechVeins.PORT_JOINTS.size) { "mech_link_spark_$it" }
+        private val jawPlateLightFrames = Array<TextureRegion>()
+        private val standUpFistLightFrames = Array<TextureRegion>()
+        private val linkSparkFrames = Array<TextureRegion>()
+
+        private const val STAND_UP_SHAKE_DUR = 0.4f
+        private const val STAND_UP_SHAKE_INTERVAL = 0.05f
+        private const val STAND_UP_SHAKE = 0.003f
 
         private val BREAKUP_FLAME_KEYS = Array(WilyShipBreakup.SHIP_FLAMES.size) { "breakup_flame_$it" }
         private val breakupFlameFrames = Array<TextureRegion>()
@@ -543,6 +565,46 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 TextureRegion(veinJoint, i * jointSize, 0, jointSize, jointSize)
             )
 
+            val jawPlateLight = bossAtlas.findRegion(WilyMechJawPlate.LIGHT_REGION)
+            for (i in 0 until WilyMechJawPlate.LIGHT_FRAMES) jawPlateLightFrames.add(
+                TextureRegion(
+                    jawPlateLight,
+                    i * WilyMechJawPlate.CELL_WIDTH,
+                    0,
+                    WilyMechJawPlate.CELL_WIDTH,
+                    WilyMechJawPlate.CELL_HEIGHT
+                )
+            )
+            val fistLight = bossAtlas.findRegion(WilyMechFist.SIDE_LIGHT)
+            for (i in 0 until WilyMechPose.LIGHT_FRAMES) standUpFistLightFrames.add(
+                TextureRegion(
+                    fistLight,
+                    i * WilyMechFistMotion.SIDE_CELL_WIDTH,
+                    0,
+                    WilyMechFistMotion.SIDE_CELL_WIDTH,
+                    WilyMechFistMotion.SIDE_CELL_HEIGHT
+                )
+            )
+            regions.put(
+                WilyMechFist.DOWN_TELL,
+                TextureRegion(
+                    bossAtlas.findRegion(WilyMechFist.DOWN_TELL),
+                    0,
+                    0,
+                    WilyMechFistMotion.DOWN_CELL_WIDTH,
+                    WilyMechFistMotion.DOWN_CELL_HEIGHT
+                )
+            )
+            val linkSpark = bossAtlas.findRegion(WilyMechStandUp.LINK_SPARK_REGION)
+            val linkSparkSize = WilyMechStandUp.LINK_SPARK_CELL_SIZE
+            for (i in 0 until WilyMechStandUp.LINK_SPARK_FRAMES) linkSparkFrames.add(
+                TextureRegion(linkSpark, i * linkSparkSize, 0, linkSparkSize, linkSparkSize)
+            )
+            regions.put(
+                SCREEN_FLASH_REGION,
+                services.assets.getTextureAtlas(TextureAsset.COLORS.source).findRegion(SCREEN_FLASH_REGION)
+            )
+
             val steam = bossAtlas.findRegion(STEAM_REGION)
             for (i in 0 until STEAM_FRAMES) steamFrames.add(
                 TextureRegion(steam, 0, i * STEAM_FRAME_HEIGHT, STEAM_FRAME_WIDTH, STEAM_FRAME_HEIGHT)
@@ -639,11 +701,27 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
 
             WilyFinalBossPhase.PHASE_3 -> {
-                phase3Handler.init(spawnProps)
-                phase3Handler.buildBody(body)
+                body.setCenter(
+                    spawnCenter.x,
+                    spawnCenter.y + PhaseTransitionConstVals.CAPSULE_LANDING_OFFSET_Y * ConstVals.PPM
+                )
+                currentPhase = WilyFinalBossPhase.PHASE_2
             }
         }
-        repeat(startPhase.ordinal) { startNextHealthPhaseGroup() }
+        if (startPhase == WilyFinalBossPhase.PHASE_3) startAtStandUp() else repeat(startPhase.ordinal) {
+            startNextHealthPhaseGroup()
+        }
+    }
+
+    /**
+     * A start at phase 3 (Q2) starts the stand-up at its first second, as at the end of phase 2: the capsule where the
+     * phase 1 transition lands it, the phase 2 bar empty, no claws. The ready gate holds the stand-up until the
+     * players stand on the ground.
+     */
+    private fun startAtStandUp() {
+        startNextHealthPhaseGroup()
+        phaseTransitionHandler.start()
+        setHealth(0)
     }
 
     private fun readStartPhase(spawnProps: Properties): WilyFinalBossPhase {
@@ -708,7 +786,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     override fun onEndBossSpawnEvent() {
         GameLogger.debug(TAG, "onEndBossSpawnEvent()")
         super.onEndBossSpawnEvent()
-        phaseTransitionHandler.active = false
+        // A start at phase 3 is in the stand-up when the spawn ends: it goes on
+        if (!phaseTransitionHandler.standUp) phaseTransitionHandler.active = false
     }
 
     override fun playBossMusic() = services.audio.getCurrentMusicAsset() == null
@@ -819,7 +898,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 return@add
             }
 
-            if (phaseTransitionHandler.active) {
+            if (phaseTransitionHandler.active && !(phaseTransitionHandler.standUp && initSequence)) {
                 phaseTransitionHandler.update(delta)
                 return@add
             }
@@ -1081,6 +1160,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         .preProcess { _, sprite -> placeJawPlate(sprite) }
         .sprite(JAW_SPARK, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 6)))
         .preProcess { _, sprite -> placeJawSpark(sprite) }
+        .sprite(STAND_UP_FIST_LEFT, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 2)))
+        .preProcess { _, sprite -> placeStandUpFist(sprite, WilyMechSide.LEFT) }
+        .sprite(STAND_UP_FIST_RIGHT, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 2)))
+        .preProcess { _, sprite -> placeStandUpFist(sprite, WilyMechSide.RIGHT) }
+        .also { builder -> addLinkSparkSprites(builder) }
+        .sprite(SCREEN_FLASH, GameSprite(DrawingPriority(DrawingSection.FOREGROUND, SCREEN_FLASH_PRIORITY)))
+        .preProcess { _, sprite -> placeScreenFlash(sprite) }
         .also { builder -> addFlightFxSprites(builder) }
         .sprite(LAZOR_MUZZLE_LEFT, lazorMuzzleSprite())
         .preProcess { _, sprite -> placeLazorMuzzle(sprite, -1f) }
@@ -1119,19 +1205,32 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         .preProcess { _, sprite -> placeCannon(sprite, 0) }
         .build()
 
+    /** True in the phase 2 to 3 transition: the mech stands up ([WilyMechStandUp]). */
+    private fun standUpShown() = phaseTransitionHandler.active && phaseTransitionHandler.standUp
+
+    /** Art px of the mech under its standing place: lying until phase 3, rising in the stand-up, then standing. */
+    private fun mechDropY() = when {
+        standUpShown() -> WilyMechStandUp.dropY(phaseTransitionHandler.standUpClock)
+        currentPhase == WilyFinalBossPhase.PHASE_3 -> 0
+        else -> WilyMechPose.LYING_OFFSET_Y
+    }
+
+    /** The frame of the mech's `light` strips: the lying silhouette until phase 3, the stand-up's levels, then lit. */
+    private fun mechLightFrame() = when {
+        standUpShown() -> WilyMechStandUp.lightFrame(phaseTransitionHandler.standUpClock)
+        currentPhase == WilyFinalBossPhase.PHASE_3 -> WilyMechPose.LIT_FRAME
+        else -> WilyMechPose.LYING_SILHOUETTE_FRAME
+    }
+
     /** The mech lies as a dark silhouette low in the hangar background until phase 3, then stands lit. */
     private fun placeMechBody(sprite: GameSprite) {
-        val standing = currentPhase == WilyFinalBossPhase.PHASE_3
-        sprite.setRegion(
-            mechBodyLightFrames[if (standing) WilyMechPose.LIT_FRAME else WilyMechPose.LYING_SILHOUETTE_FRAME]
-        )
+        sprite.setRegion(mechBodyLightFrames[mechLightFrame()])
         placeMechPart(
             sprite = sprite,
             x = 0,
             y = 0,
             width = WilyMechPose.BODY_CELL_WIDTH,
-            height = WilyMechPose.BODY_CELL_HEIGHT,
-            lying = !standing
+            height = WilyMechPose.BODY_CELL_HEIGHT
         )
     }
 
@@ -1140,20 +1239,18 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
      * draw over the ceiling (the tiles render between `BACKGROUND` and `PLAYGROUND`).
      */
     private fun placeMechSpike(sprite: GameSprite, right: Boolean) {
-        val standing = currentPhase == WilyFinalBossPhase.PHASE_3
-        sprite.priority.section = if (standing) DrawingSection.PLAYGROUND else DrawingSection.BACKGROUND
-        sprite.priority.value = if (standing) 0 else 3
-        sprite.setRegion(
-            mechSpikeLightFrames[if (standing) WilyMechPose.LIT_FRAME else WilyMechPose.LYING_SILHOUETTE_FRAME]
-        )
+        val frame = mechLightFrame()
+        val lit = frame == WilyMechPose.LIT_FRAME
+        sprite.priority.section = if (lit) DrawingSection.PLAYGROUND else DrawingSection.BACKGROUND
+        sprite.priority.value = if (lit) 0 else 3
+        sprite.setRegion(mechSpikeLightFrames[frame])
         sprite.setFlip(right, false)
         placeMechPart(
             sprite = sprite,
             x = if (right) WilyMechPose.SPIKE_RIGHT_X else WilyMechPose.SPIKE_LEFT_X,
             y = WilyMechPose.SPIKE_Y,
             width = WilyMechPose.SPIKE_CELL_WIDTH,
-            height = WilyMechPose.SPIKE_CELL_HEIGHT,
-            lying = !standing
+            height = WilyMechPose.SPIKE_CELL_HEIGHT
         )
     }
 
@@ -1169,8 +1266,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             x = 0,
             y = 0,
             width = WilyMechPose.BODY_CELL_WIDTH,
-            height = WilyMechPose.BODY_CELL_HEIGHT,
-            lying = false
+            height = WilyMechPose.BODY_CELL_HEIGHT
         )
     }
 
@@ -1186,8 +1282,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             x = 0,
             y = 0,
             width = WilyMechPose.BODY_CELL_WIDTH,
-            height = WilyMechPose.BODY_CELL_HEIGHT,
-            lying = false
+            height = WilyMechPose.BODY_CELL_HEIGHT
         )
     }
 
@@ -1202,8 +1297,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             x = WilyMechPose.HEAD_CELL_X,
             y = WilyMechPose.HEAD_CELL_Y,
             width = WilyMechPose.HEAD_CELL_SIZE,
-            height = WilyMechPose.HEAD_CELL_SIZE,
-            lying = false
+            height = WilyMechPose.HEAD_CELL_SIZE
         )
     }
 
@@ -1222,8 +1316,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             y = WilyMechJawPlate.CELL_Y + WilyMechJawPlate.SPARK_Y +
                 WilyMechJawPlate.dropOf(phase3Handler.jawPlate.frame),
             width = WilyMechJawPlate.SPARK_CELL_SIZE,
-            height = WilyMechJawPlate.SPARK_CELL_SIZE,
-            lying = false
+            height = WilyMechJawPlate.SPARK_CELL_SIZE
         )
     }
 
@@ -1232,7 +1325,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         for (i in 0 until WilyMechVeins.JOINT_COUNT) {
             builder.sprite(MECH_VEIN_KEYS[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 1)))
             builder.preProcess { _, sprite ->
-                sprite.hidden = currentPhase != WilyFinalBossPhase.PHASE_3
+                sprite.hidden = currentPhase != WilyFinalBossPhase.PHASE_3 || !veinJointLinked(i)
                 if (sprite.hidden) return@preProcess
                 sprite.setRegion(veinJointFrames[
                         WilyMechVeins.pulseFrame(
@@ -1246,18 +1339,115 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     x = WilyMechVeins.JOINTS[2 * i] - half,
                     y = WilyMechVeins.JOINTS[2 * i + 1] - half,
                     width = WilyMechVeins.JOINT_CELL_SIZE,
-                    height = WilyMechVeins.JOINT_CELL_SIZE,
-                    lying = false
+                    height = WilyMechVeins.JOINT_CELL_SIZE
                 )
             }
         }
+    }
+
+    /** True when vein joint [index] shows: always in phase 3, and in the stand-up once the vein has grown to it. */
+    private fun veinJointLinked(index: Int) = !standUpShown() ||
+        phaseTransitionHandler.standUpClock >= WilyMechStandUp.jointLinkTime(
+            step = WilyMechVeins.jointStep(index),
+            maxStep = WilyMechVeins.MAX_STEP
+        )
+
+    /** The time a vein plugs into its port in the stand-up: one step after its last joint ([port]) shows. */
+    private fun veinPlugTime(port: Int) = WilyMechStandUp.jointLinkTime(
+        step = WilyMechVeins.jointStep(port) + 1,
+        maxStep = WilyMechVeins.MAX_STEP
+    )
+
+    /** The spark at each vein's port end, once, as the vein plugs in during the stand-up. */
+    private fun addLinkSparkSprites(builder: SpritesComponentBuilder) {
+        for (i in 0 until WilyMechVeins.PORT_JOINTS.size) {
+            builder.sprite(LINK_SPARK_KEYS[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 2)))
+            builder.preProcess { _, sprite ->
+                val port = WilyMechVeins.PORT_JOINTS[i]
+                val time = if (standUpShown()) phaseTransitionHandler.standUpClock - veinPlugTime(port) else -1f
+                val frame = if (time < 0f) -1 else (time / WilyMechStandUp.LINK_SPARK_FRAME_DUR).toInt()
+                sprite.hidden = frame < 0 || frame >= WilyMechStandUp.LINK_SPARK_FRAMES
+                if (sprite.hidden) return@preProcess
+                sprite.setRegion(linkSparkFrames[frame])
+                val half = WilyMechStandUp.LINK_SPARK_CELL_SIZE / 2
+                placeMechPart(
+                    sprite = sprite,
+                    x = WilyMechVeins.JOINTS[2 * port] - half,
+                    y = WilyMechVeins.JOINTS[2 * port + 1] - half,
+                    width = WilyMechStandUp.LINK_SPARK_CELL_SIZE,
+                    height = WilyMechStandUp.LINK_SPARK_CELL_SIZE
+                )
+            }
+        }
+    }
+
+    /**
+     * A fist of the stand-up, drawn by the boss (no fixtures): it rises with the mech at its rest place in the light
+     * level of the mech, then smashes the arena platform on its side, if one is there ([WilyMechStandUp.smashFist]).
+     */
+    private fun placeStandUpFist(sprite: GameSprite, side: WilyMechSide) {
+        val frame = mechLightFrame()
+        sprite.hidden = !standUpShown() || frame == WilyMechPose.LYING_SILHOUETTE_FRAME
+        if (sprite.hidden) return
+        val restX = WilyMechFistMotion.mirrorX(
+            x = WilyMechFistMotion.REST_X,
+            side = side
+        )
+        val restY = WilyMechFistMotion.REST_Y + mechDropY()
+        val center = GameObjectPools.fetch(Vector2::class)
+        val hit = phaseTransitionHandler.smashHit(
+            side = side,
+            out = GameObjectPools.fetch(Vector2::class)
+        )
+        val pose = if (hit == null) {
+            center.set(restX, restY)
+            WilyMechFistPose.SIDE
+        } else WilyMechStandUp.smashFist(
+            time = phaseTransitionHandler.standUpClock,
+            restX = restX,
+            restY = restY,
+            hitX = hit.x,
+            hitY = hit.y,
+            out = center
+        )
+        val down = pose == WilyMechFistPose.DOWN
+        sprite.setRegion(if (down) regions[WilyMechFist.DOWN_TELL] else standUpFistLightFrames[frame])
+        sprite.setFlip(!down && side == WilyMechSide.RIGHT, false)
+        val cellX = center.x -
+            if (down) WilyMechFistMotion.DOWN_CENTER_IN_CELL_X else WilyMechFistMotion.SIDE_CENTER_IN_CELL_X
+        val cellY = center.y -
+            if (down) WilyMechFistMotion.DOWN_CENTER_IN_CELL_Y else WilyMechFistMotion.SIDE_CENTER_IN_CELL_Y
+        val width = if (down) WilyMechFistMotion.DOWN_CELL_WIDTH else WilyMechFistMotion.SIDE_CELL_WIDTH
+        val height = if (down) WilyMechFistMotion.DOWN_CELL_HEIGHT else WilyMechFistMotion.SIDE_CELL_HEIGHT
+        val px = ConstVals.GAME_PX_PER_NES_PX
+        sprite.setSize(width * px, height * px)
+        sprite.setPosition(
+            room.getX() + MathUtils.round(cellX) * px,
+            room.getMaxY() - (MathUtils.round(cellY) + height) * px
+        )
+    }
+
+    /** The white flash over the game camera's view at the stand-up's light-up; not over the HUD (the UI camera). */
+    private fun placeScreenFlash(sprite: GameSprite) {
+        val alpha = if (standUpShown()) WilyMechStandUp.flashAlpha(phaseTransitionHandler.standUpClock) else 0f
+        sprite.hidden = alpha <= 0f
+        if (sprite.hidden) return
+        sprite.setRegion(regions[SCREEN_FLASH_REGION])
+        val view = services.gameCamera.toGameRectangle(GameObjectPools.fetch(GameRectangle::class))
+        sprite.setBounds(view.getX(), view.getY(), view.getWidth(), view.getHeight())
+        sprite.setAlpha(alpha)
     }
 
     /** The jaw plate over the docked head: its frame is the plate's ([WilyMechJawPlate.frame]). */
     private fun placeJawPlate(sprite: GameSprite) {
         sprite.hidden = currentPhase != WilyFinalBossPhase.PHASE_3
         if (sprite.hidden) return
-        sprite.setRegion(
+        val hangsOpen = standUpShown() && phaseTransitionHandler.standUpClock < WilyMechStandUp.PLATE_CLOSE_TIME
+        if (hangsOpen) {
+            val frame = mechLightFrame()
+            sprite.hidden = frame == WilyMechPose.LYING_SILHOUETTE_FRAME
+            sprite.setRegion(jawPlateLightFrames[frame])
+        } else sprite.setRegion(
             jawPlateFrames[phase3Handler.damageLevel * WilyMechJawPlate.FRAMES + phase3Handler.jawPlate.frame]
         )
         placeMechPart(
@@ -1265,19 +1455,19 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             x = WilyMechJawPlate.CELL_X,
             y = WilyMechJawPlate.CELL_Y,
             width = WilyMechJawPlate.CELL_WIDTH,
-            height = WilyMechJawPlate.CELL_HEIGHT,
-            lying = false
+            height = WilyMechJawPlate.CELL_HEIGHT
         )
     }
 
-    private fun placeMechPart(sprite: GameSprite, x: Int, y: Int, width: Int, height: Int, lying: Boolean) {
+    /** Places a part of the mech: [mechDropY] art px under its standing place. */
+    private fun placeMechPart(sprite: GameSprite, x: Int, y: Int, width: Int, height: Int) {
         sprite.setSize(width * ConstVals.GAME_PX_PER_NES_PX, height * ConstVals.GAME_PX_PER_NES_PX)
         val bottomLeft = WilyMechPose.cellBottomLeft(
             room = room,
             x = x,
             y = y,
             height = height,
-            lying = lying,
+            dropY = mechDropY(),
             out = GameObjectPools.fetch(Vector2::class)
         )
         sprite.setPosition(bottomLeft.x, bottomLeft.y)
@@ -5233,8 +5423,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (services.gameState.hardMode) Phase3ConstVals.IDLE_DUR_HARD else Phase3ConstVals.IDLE_DUR
         )
 
-        /** The time into the vein tell's pulse, or -1 outside of it ([WilyMechVeins.pulseFrame]). */
+        /** The time into the pulse of the vein tell or the stand-up, or -1 outside ([WilyMechVeins.pulseFrame]). */
         fun veinPulseTime(): Float {
+            if (standUpShown()) return WilyMechStandUp.pulseTime(phaseTransitionHandler.standUpClock)
             val stateMachine = stateMachines.get(WilyFinalBossPhase.PHASE_3) ?: return -1f
             return if (stateMachine.getCurrentElement() == WilyPhase3State.VEIN_TELL) veinTellTimer.time else -1f
         }
@@ -5264,11 +5455,24 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             clearPunchCard()
             leftFistReplaceTimer.reset()
             rightFistReplaceTimer.reset()
-            leftFist = spawnFist(side = WilyMechSide.LEFT, enters = false)
-            rightFist = spawnFist(side = WilyMechSide.RIGHT, enters = false)
             orbLaunchSpeed =
                 if (services.gameState.hardMode) Phase2ConstVals.ORB_LAUNCH_SPEED_HARD else Phase2ConstVals.ORB_LAUNCH_SPEED
             resetIdleTimer()
+        }
+
+        /** The fight starts as the stand-up ends: the fists spawn at rest, where the stand-up drew them. */
+        fun startFight() {
+            GameLogger.debug(TAG, "Phase3Handler: startFight()")
+            leftFist = spawnFist(side = WilyMechSide.LEFT, enters = false)
+            rightFist = spawnFist(side = WilyMechSide.RIGHT, enters = false)
+            resetIdleTimer()
+            setHeadFixtures()
+        }
+
+        /** The body center of the docked head: the capsule frame on [WilyMechPose.dockedHeadCenter]. */
+        fun dockedBodyCenter(out: Vector2): Vector2 {
+            WilyMechPose.dockedHeadCenter(room = room, out = out)
+            return out.set(out.x, out.y - 0.5f * ConstVals.PPM)
         }
 
         /** The head docks on the mech's neck: the capsule frame sits on [WilyMechPose.dockedHeadCenter]. */
@@ -5276,8 +5480,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             GameLogger.debug(TAG, "Phase3Handler: buildBody()")
 
             body.setSize(3f * ConstVals.PPM, 4f * ConstVals.PPM)
-            val head = WilyMechPose.dockedHeadCenter(room = room, out = GameObjectPools.fetch(Vector2::class))
-            body.setCenter(head.x, head.y - 0.5f * ConstVals.PPM)
+            body.setCenter(dockedBodyCenter(GameObjectPools.fetch(Vector2::class)))
 
             val debugShapes = Array<() -> IDrawableShape?>()
             addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
@@ -5597,13 +5800,18 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
         }
 
-        /** The head's damageable fixture is on only while the plate leaves it open to shots, its shield otherwise. */
+        /**
+         * The head's damageable fixture is on only while the plate leaves it open to shots, its shield otherwise. In
+         * the stand-up every fixture is off: the transition is harmless.
+         */
         private fun setHeadFixtures() {
+            val standingUp = phaseTransitionHandler.active
             val headOpen = jawPlate.openToShots
             body.forEachFixture { fixture ->
-                when (fixture.getType()) {
-                    FixtureType.DAMAGEABLE -> fixture.setActive(headOpen)
-                    FixtureType.SHIELD -> fixture.setActive(!headOpen)
+                when {
+                    standingUp -> fixture.setActive(false)
+                    fixture.getType() == FixtureType.DAMAGEABLE -> fixture.setActive(headOpen)
+                    fixture.getType() == FixtureType.SHIELD -> fixture.setActive(!headOpen)
                     else -> fixture.setActive(true)
                 }
             }
@@ -5720,9 +5928,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     object PhaseTransitionConstVals {
         const val EXPLODE_DUR = 3f
         const val FLY_UP_SPEED = 16f
-        const val PAUSE_DUR = 1f
         const val DROP_DOWN_SPEED = 8f
-        const val PHASE_3_POST_PAUSE_DUR = 1f
         const val CAPSULE_LANDING_OFFSET_Y = 1.5f
     }
 
@@ -5732,8 +5938,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         var state = WilyPhaseTransState.INIT
 
         val explodeTimer = Timer(PhaseTransitionConstVals.EXPLODE_DUR)
-        val pauseTimer = Timer(PhaseTransitionConstVals.PAUSE_DUR)
-        val phase3PostPauseTimer = Timer(PhaseTransitionConstVals.PHASE_3_POST_PAUSE_DUR)
 
         val planeBodyTarget = Vector2()
 
@@ -5760,6 +5964,28 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private val onWreckBroken: () -> Unit = { wreckBroken = true }
         private val capsuleDelayTimer = Timer(WilyShipBreakup.CAPSULE_DELAY)
 
+        /**
+         * True in the transition out of phase 2: the mech stands up ([WilyMechStandUp]). The boss is in phase 3 from
+         * its start, with every fixture off; no lock, no controller change and no music call (owner, 2026-12-18).
+         */
+        var standUp = false
+            private set
+
+        /** Seconds since the stand-up started. */
+        var standUpClock = 0f
+            private set
+
+        private val driftFrom = Vector2()
+        private val dockCenter = Vector2()
+        private var leftPlatform: WilyArenaPlatform? = null
+        private var rightPlatform: WilyArenaPlatform? = null
+
+        /** Where each side's fist hits its platform, kept from the start: the platform goes at the hit. */
+        private val leftHit = Vector2()
+        private val rightHit = Vector2()
+        private var leftHits = false
+        private var rightHits = false
+
         fun start() {
             GameLogger.debug(TAG, "PhaseTransitionHandler: start()")
             active = true
@@ -5767,8 +5993,128 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             body.physics.velocity.setZero()
             state = WilyPhaseTransState.INIT
             shipBreakup = currentPhase == WilyFinalBossPhase.PHASE_1
+            standUp = currentPhase == WilyFinalBossPhase.PHASE_2
             if (shipBreakup) startShipBreakup()
+            if (standUp) startStandUp()
         }
+
+        /** The boss turns to phase 3 at once; the capsule then drifts from where phase 2 left it to the dock. */
+        private fun startStandUp() {
+            standUpClock = 0f
+            driftFrom.set(body.getCenter())
+            startNextPhase()
+            phase3Handler.dockedBodyCenter(dockCenter)
+            body.setCenter(driftFrom)
+            findPlatforms()
+        }
+
+        /**
+         * The arena platforms in the room, one per side: the stand-up's fists smash them. Each side keeps its hit point
+         * in art px of the standing mech: the down fist's center on the platform's top.
+         */
+        private fun findPlatforms() {
+            clearPlatforms()
+            val platforms = MegaGameEntities.getOfTag(WilyArenaPlatform.TAG).orderedItems()
+            for (i in 0 until platforms.size) {
+                val platform = platforms[i] as WilyArenaPlatform
+                if (!platform.existenceState.liveAfterUpdate) continue
+                val bounds = platform.body.getBounds()
+                val center = bounds.getCenter()
+                if (!room.contains(center)) continue
+                val left = center.x < room.getCenter().x
+                if (left) leftPlatform = platform else rightPlatform = platform
+                (if (left) leftHit else rightHit).set(
+                    WilyMechFistMotion.toArtX(
+                        room = room,
+                        gameX = center.x
+                    ),
+                    WilyMechFistMotion.toArtY(
+                        room = room,
+                        gameY = bounds.getMaxY()
+                    ) - WilyMechFistMotion.FIST_LONG / 2f
+                )
+                if (left) leftHits = true else rightHits = true
+            }
+        }
+
+        private fun clearPlatforms() {
+            leftPlatform = null
+            rightPlatform = null
+            leftHits = false
+            rightHits = false
+        }
+
+        /** The hit point of the stand-up fist of [side] ([findPlatforms]) in [out], or null with no platform there. */
+        fun smashHit(side: WilyMechSide, out: Vector2): Vector2? = when {
+            side == WilyMechSide.LEFT && leftHits -> out.set(leftHit)
+            side == WilyMechSide.RIGHT && rightHits -> out.set(rightHit)
+            else -> null
+        }
+
+        private fun updateStandUp(delta: Float) {
+            val from = standUpClock
+            standUpClock += delta
+            val to = standUpClock
+            body.physics.velocity.setZero()
+
+            if (to < WilyMechStandUp.DRIFT_DUR) {
+                // The damage blink while the capsule drifts
+                if (damageTimer.isFinished()) damageTimer.reset()
+            } else if (WilyMechStandUp.beatIn(WilyMechStandUp.DRIFT_DUR, from, to)) damageTimer.setToEnd()
+
+            val drift = WilyMechStandUp.driftRatio(to)
+            body.setCenter(
+                driftFrom.x + (dockCenter.x - driftFrom.x) * drift,
+                driftFrom.y + (dockCenter.y - driftFrom.y) * drift
+            )
+
+            for (heave in 0 until WilyMechStandUp.HEAVES)
+                if (WilyMechStandUp.beatIn(WilyMechStandUp.heaveStart(heave), from, to)) {
+                    shakeForStandUp()
+                    requestToPlaySound(SoundAsset.QUAKE_SOUND, false)
+                }
+            if (WilyMechStandUp.beatIn(WilyMechStandUp.DOCK_TIME, from, to))
+                requestToPlaySound(SoundAsset.POUND_SOUND, false)
+            for (i in 0 until WilyMechVeins.PORT_JOINTS.size)
+                if (WilyMechStandUp.beatIn(veinPlugTime(WilyMechVeins.PORT_JOINTS[i]), from, to))
+                    requestToPlaySound(SoundAsset.ELECTRIC_1_SOUND, false)
+            if (WilyMechStandUp.beatIn(WilyMechStandUp.LIT_TIME, from, to))
+                requestToPlaySound(SoundAsset.VOLT_SOUND, false)
+            if (WilyMechStandUp.beatIn(WilyMechStandUp.SMASH_HIT_TIME, from, to)) smashPlatforms()
+            if (WilyMechStandUp.beatIn(WilyMechStandUp.PLATE_CLOSE_TIME, from, to)) phase3Handler.jawPlate.close()
+            if (to > WilyMechStandUp.PLATE_CLOSE_TIME) phase3Handler.jawPlate.update(delta)
+
+            if (to >= WilyMechStandUp.END) state = WilyPhaseTransState.END
+        }
+
+        /** The fists hit the platforms: each breaks under whoever stands on it; nothing hurts. */
+        private fun smashPlatforms() {
+            val left = smash(leftPlatform)
+            val right = smash(rightPlatform)
+            leftPlatform = null
+            rightPlatform = null
+            if (!left && !right) return
+            requestToPlaySound(SoundAsset.SMB3_THWOMP_SOUND, false)
+            shakeForStandUp()
+        }
+
+        private fun smash(platform: WilyArenaPlatform?): Boolean {
+            if (platform == null || !platform.existenceState.liveAfterUpdate) return false
+            platform.breakApart()
+            return true
+        }
+
+        /** A vertical shake: each heave of the rise and the platform smash. */
+        private fun shakeForStandUp() = services.events.submitEvent(
+            Event(
+                EventType.SHAKE_CAM, props(
+                    ConstKeys.DURATION pairTo STAND_UP_SHAKE_DUR,
+                    ConstKeys.INTERVAL pairTo STAND_UP_SHAKE_INTERVAL,
+                    ConstKeys.X pairTo 0f,
+                    ConstKeys.Y pairTo STAND_UP_SHAKE * ConstVals.PPM
+                )
+            )
+        )
 
         private fun startShipBreakup() {
             breakupStage = 0
@@ -5790,18 +6136,15 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         override fun update(delta: Float) {
             if (shipBreakup) breakupClock += delta
+            if (standUp && state != WilyPhaseTransState.END) {
+                updateStandUp(delta)
+                return
+            }
             when (state) {
                 WilyPhaseTransState.INIT -> {
                     body.physics.velocity.setZero()
-
-                    if (shipBreakup) {
-                        burstSoundGate.update(delta)
-                        breakupTimeline.update(delta, fireBreakupEvent)
-                    } else {
-                        // Reset the damage timer to activate the default sprite blink for when the entity is damaged
-                        if (damageTimer.isFinished()) damageTimer.reset()
-                        explodeOnDefeat(delta)
-                    }
+                    burstSoundGate.update(delta)
+                    breakupTimeline.update(delta, fireBreakupEvent)
 
                     explodeTimer.update(delta)
                     if (explodeTimer.isFinished()) {
@@ -5812,12 +6155,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
                 WilyPhaseTransState.FLY_UP -> {
                     body.physics.velocity.set(0f, PhaseTransitionConstVals.FLY_UP_SPEED * ConstVals.PPM)
-
-                    if (shipBreakup) leaveFlyUpSmoke(delta) else {
-                        // Reset the damage timer to activate the default sprite blink for when the entity is damaged
-                        if (damageTimer.isFinished()) damageTimer.reset()
-                        explodeOnDefeat(delta)
-                    }
+                    leaveFlyUpSmoke(delta)
 
                     if (body.getY() - 10f * ConstVals.PPM > room.getMaxY()) {
                         GameLogger.debug(TAG, "PhaseTransitionHandler: FLY_UP -> PAUSE")
@@ -5826,9 +6164,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                         body.physics.velocity.setZero()
 
                         state = WilyPhaseTransState.PAUSE
-                        pauseTimer.reset()
-
-                        if (shipBreakup) spawnPlaneBody()
+                        spawnPlaneBody()
                     }
                 }
 
@@ -5846,23 +6182,18 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 }
 
                 WilyPhaseTransState.POST_PAUSE -> {
-                    if (currentPhase == WilyFinalBossPhase.PHASE_2) {
-                        phase2Handler.updateAnchors()
+                    phase2Handler.updateAnchors()
 
-                        body.physics.velocity.set(0f, -PhaseTransitionConstVals.DROP_DOWN_SPEED * ConstVals.PPM)
+                    body.physics.velocity.set(0f, -PhaseTransitionConstVals.DROP_DOWN_SPEED * ConstVals.PPM)
 
-                        val landingY = spawnCenter.y + PhaseTransitionConstVals.CAPSULE_LANDING_OFFSET_Y * ConstVals.PPM
-                        if (body.getCenter().y <= landingY) {
-                            GameLogger.debug(TAG, "PhaseTransitionHandler: DROP_DOWN complete, starting next phase")
+                    val landingY = spawnCenter.y + PhaseTransitionConstVals.CAPSULE_LANDING_OFFSET_Y * ConstVals.PPM
+                    if (body.getCenter().y <= landingY) {
+                        GameLogger.debug(TAG, "PhaseTransitionHandler: DROP_DOWN complete, starting next phase")
 
-                            body.setCenter(spawnCenter.x, landingY)
-                            body.physics.velocity.setZero()
+                        body.setCenter(spawnCenter.x, landingY)
+                        body.physics.velocity.setZero()
 
-                            state = WilyPhaseTransState.END
-                        }
-                    } else {
-                        phase3PostPauseTimer.update(delta)
-                        if (phase3PostPauseTimer.isFinished()) state = WilyPhaseTransState.END
+                        state = WilyPhaseTransState.END
                     }
                 }
 
@@ -5876,17 +6207,17 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                         planeBody = null
                         shipBreakup = false
                     }
+                    val stoodUp = standUp
+                    standUp = false
+                    clearPlatforms()
                     startNextHealthPhaseGroup()
+                    if (stoodUp) phase3Handler.startFight()
                 }
             }
         }
 
         /** After phase 1, the capsule drops [WilyShipBreakup.CAPSULE_DELAY] after the wreck's final break. */
         private fun pauseFinished(delta: Float): Boolean {
-            if (!shipBreakup) {
-                pauseTimer.update(delta)
-                return pauseTimer.isFinished()
-            }
             if (!wreckBroken) return false
             capsuleDelayTimer.update(delta)
             return capsuleDelayTimer.isFinished()
@@ -5947,9 +6278,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             state = WilyPhaseTransState.INIT
             active = false
             explodeTimer.reset()
-            pauseTimer.reset()
-            phase3PostPauseTimer.reset()
             destroyBreakupEntities()
+            standUp = false
+            standUpClock = 0f
+            clearPlatforms()
             shipBreakup = false
             breakupStage = 0
             breakupClock = 0f

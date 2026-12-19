@@ -14,7 +14,7 @@ class WilyMechPoseTest : DescribeSpec({
         x = 0,
         y = 0,
         height = WilyMechPose.BODY_CELL_HEIGHT,
-        lying = lying,
+        dropY = if (lying) WilyMechPose.LYING_OFFSET_Y else 0,
         out = Vector2()
     )
 
@@ -35,7 +35,7 @@ class WilyMechPoseTest : DescribeSpec({
                 x = WilyMechPose.SPIKE_LEFT_X,
                 y = WilyMechPose.SPIKE_Y,
                 height = WilyMechPose.SPIKE_CELL_HEIGHT,
-                lying = false,
+                dropY = 0,
                 out = Vector2()
             )
             left shouldBe Vector2(3200f + 22f, 128f + 448f - 118f)

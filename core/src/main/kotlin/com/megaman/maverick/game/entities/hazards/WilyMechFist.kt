@@ -136,12 +136,13 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private const val IMPACT_SHAKE_INTERVAL = 0.05f
         private const val IMPACT_SHAKE = 0.002f
 
-        private const val SIDE_LIGHT = "phase_3/mech/fist/light"
+        /** The side fist in the 5 light levels of the stand-up; frame 4 is lit. */
+        const val SIDE_LIGHT = "phase_3/mech/fist/light"
         private const val SIDE_TELL = "phase_3/mech/fist/tell"
         private const val SIDE_STUCK = "phase_3/mech/fist/stuck_wall"
         private const val SIDE_GLOW = "phase_3/mech/fist/glow"
         private const val SIDE_FLAME = "phase_3/mech/fist/flame"
-        private const val DOWN_TELL = "phase_3/mech/fist_down/tell"
+        const val DOWN_TELL = "phase_3/mech/fist_down/tell"
         private const val DOWN_STUCK = "phase_3/mech/fist_down/stuck_floor"
         private const val DOWN_GLOW = "phase_3/mech/fist_down/glow"
         private const val DUST_REGION = "phase_3/mech/fx/impact_dust"

@@ -77,9 +77,6 @@ const val STEP = 1f / 60f
 
 private const val CLEAR_EVERY = 30
 
-// TODO: use the constant of WilyFinalBoss once phase 3 step 8 adds the flash (077j phase 3 plan)
-const val SCREEN_FLASH = "screen_flash"
-
 /** A pellet spawn, with copies of its spawn position and trajectory; [tick] is the index of the tick that spawned it. */
 internal class PelletSpawn(val tick: Int, val position: Vector2, val trajectory: Vector2)
 
@@ -510,7 +507,7 @@ internal class WilyFinalBossRig(
 
     /** True while the boss shows the white screen flash of the phase 2 to 3 transition. */
     fun screenFlashShown(): Boolean {
-        val sprite = bossSprite(SCREEN_FLASH) ?: return false
+        val sprite = bossSprite(WilyFinalBoss.SCREEN_FLASH) ?: return false
         return !sprite.hidden && sprite.color.a > 0f
     }
 
