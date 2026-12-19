@@ -10,6 +10,8 @@ import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.constants.MegaChargeStatus
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
+import com.megaman.maverick.game.entities.megaman.constants.MegamanWallClimb
+import com.megaman.maverick.game.entities.megaman.sprites.MegamanAnimationDefs
 import com.megaman.maverick.game.entities.megaman.weapons.currentLook
 
 private const val AXE_THROW_KEY = "axe_throw"
@@ -19,6 +21,10 @@ internal const val RUN_AXE_HOLD_KEY = "run_$AXE_HOLD_KEY"
 internal fun Megaman.onChangeAnimationKey(
     currentKey: String?, nextKey: String?, animations: OrderedMap<String, IAnimation>
 ) {
+    // A time of exactly one frame still shows frame 1, so the down climb starts on frame 1 like the up climb.
+    if (isWallClimbCycleKey(nextKey) && wallClimb == MegamanWallClimb.DOWN)
+        animations[nextKey]?.setCurrentTime(MegamanAnimationDefs.WALL_CLIMB_FRAME_DUR)
+
     // Special case for Axe Throw weapon: need to ensure that if Megaman is "shooting" (throwing),
     // then if the animation key changes, the new animation starts at the same time stamp as what
     // the current animation is at.
@@ -32,7 +38,22 @@ internal fun Megaman.onChangeAnimationKey(
     }
 }
 
-internal fun Megaman.shouldUpdateAnimation(key: String, animation: IAnimation): Boolean {
+private fun isWallClimbCycleKey(key: String?) = key != null &&
+    key.startsWith(MegamanAnimationDefs.WALL_CLIMB_KEY) && !key.startsWith(MegamanAnimationDefs.WALL_CLIMB_START_KEY)
+
+internal fun Megaman.shouldUpdateAnimation(key: String, animation: IAnimation, delta: Float): Boolean {
+    if (isWallClimbCycleKey(key)) {
+        when (wallClimb) {
+            MegamanWallClimb.UP -> return true
+            MegamanWallClimb.NONE -> return false
+            MegamanWallClimb.DOWN -> {
+                val duration = animation.getDuration()
+                val time = (animation.getCurrentTime() - delta * movementScalar) % duration
+                animation.setCurrentTime(if (time < 0f) time + duration else time)
+                return false
+            }
+        }
+    }
     if (!holdingAxe || !key.contains(AXE_THROW_KEY)) return true
     animation.setCurrentTime(0f)
     return false
