@@ -321,6 +321,7 @@ hazards.SmallIceCube: SmallIceCube
 hazards.SpikeBall: SpikeBall
 hazards.Spike: Spike
 hazards.SpikeTeeth: SpikeTeeth
+hazards.StarknerGlitter: StarknerGlitter
 hazards.SwingingAxe: SwingingAxe
 hazards.TubeBeamer: TubeBeamer
 hazards.TubeBeamerV2: TubeBeamerV2
