@@ -9,23 +9,38 @@ class WilyMechPoseTest : DescribeSpec({
 
     val room = GameRectangle(3200f, 128f, 512f, 448f)
 
+    fun bodyCell(lying: Boolean) = WilyMechPose.cellBottomLeft(
+        room = room,
+        x = 0,
+        y = 0,
+        height = WilyMechPose.BODY_CELL_HEIGHT,
+        lying = lying,
+        out = Vector2()
+    )
+
     describe("the body cell") {
         it("has its top left at the room's top left when standing") {
-            val bottomLeft = WilyMechPose.bodyCellBottomLeft(
-                room = room,
-                lying = false,
-                out = Vector2()
-            )
-            bottomLeft shouldBe Vector2(3200f, 128f + 448f - 320f)
+            bodyCell(lying = false) shouldBe Vector2(3200f, 128f + 448f - 320f)
         }
 
         it("lies 96 art px (192 game px) lower, so its bottom is 2 tiles under the room") {
-            val bottomLeft = WilyMechPose.bodyCellBottomLeft(
+            bodyCell(lying = true) shouldBe Vector2(3200f, 128f - 64f)
+        }
+    }
+
+    describe("the spike cells") {
+        it("sit at art px (11, 3) and (213, 3) of the standing mech, mirrored about the room's center") {
+            val left = WilyMechPose.cellBottomLeft(
                 room = room,
-                lying = true,
+                x = WilyMechPose.SPIKE_LEFT_X,
+                y = WilyMechPose.SPIKE_Y,
+                height = WilyMechPose.SPIKE_CELL_HEIGHT,
+                lying = false,
                 out = Vector2()
             )
-            bottomLeft shouldBe Vector2(3200f, 128f - 64f)
+            left shouldBe Vector2(3200f + 22f, 128f + 448f - 118f)
+            (WilyMechPose.SPIKE_LEFT_X + WilyMechPose.SPIKE_RIGHT_X + WilyMechPose.SPIKE_CELL_WIDTH) shouldBe
+                WilyMechPose.BODY_CELL_WIDTH
         }
     }
 })

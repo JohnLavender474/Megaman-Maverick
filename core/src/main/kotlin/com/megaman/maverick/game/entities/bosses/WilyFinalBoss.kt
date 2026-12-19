@@ -199,7 +199,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /** The mech body in the hangar background, behind the tiles ([WilyMechPose]). */
         const val MECH_BODY = "mech_body"
+        const val MECH_SPIKE_LEFT = "mech_spike_left"
+        const val MECH_SPIKE_RIGHT = "mech_spike_right"
         private val mechBodyLightFrames = Array<TextureRegion>()
+        private val mechSpikeLightFrames = Array<TextureRegion>()
 
         private val BREAKUP_FLAME_KEYS = Array(WilyShipBreakup.SHIP_FLAMES.size) { "breakup_flame_$it" }
         private val breakupFlameFrames = Array<TextureRegion>()
@@ -455,15 +458,27 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
 
             val mechBodyLight = bossAtlas.findRegion(WilyMechPose.BODY_LIGHT_REGION)
-            for (i in 0 until WilyMechPose.BODY_LIGHT_FRAMES) mechBodyLightFrames.add(
-                TextureRegion(
-                    mechBodyLight,
-                    i * WilyMechPose.BODY_CELL_WIDTH,
-                    0,
-                    WilyMechPose.BODY_CELL_WIDTH,
-                    WilyMechPose.BODY_CELL_HEIGHT
+            val mechSpikeLight = bossAtlas.findRegion(WilyMechPose.SPIKE_LIGHT_REGION)
+            for (i in 0 until WilyMechPose.LIGHT_FRAMES) {
+                mechBodyLightFrames.add(
+                    TextureRegion(
+                        mechBodyLight,
+                        i * WilyMechPose.BODY_CELL_WIDTH,
+                        0,
+                        WilyMechPose.BODY_CELL_WIDTH,
+                        WilyMechPose.BODY_CELL_HEIGHT
+                    )
                 )
-            )
+                mechSpikeLightFrames.add(
+                    TextureRegion(
+                        mechSpikeLight,
+                        i * WilyMechPose.SPIKE_CELL_WIDTH,
+                        0,
+                        WilyMechPose.SPIKE_CELL_WIDTH,
+                        WilyMechPose.SPIKE_CELL_HEIGHT
+                    )
+                )
+            }
 
             val steam = bossAtlas.findRegion(STEAM_REGION)
             for (i in 0 until STEAM_FRAMES) steamFrames.add(
@@ -985,6 +1000,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
         .sprite(MECH_BODY, GameSprite(DrawingPriority(DrawingSection.BACKGROUND, 0)))
         .preProcess { _, sprite -> placeMechBody(sprite) }
+        .sprite(MECH_SPIKE_LEFT, GameSprite(DrawingPriority(DrawingSection.BACKGROUND, 3)))
+        .preProcess { _, sprite -> placeMechSpike(sprite, right = false) }
+        .sprite(MECH_SPIKE_RIGHT, GameSprite(DrawingPriority(DrawingSection.BACKGROUND, 3)))
+        .preProcess { _, sprite -> placeMechSpike(sprite, right = true) }
         .also { builder -> addFlightFxSprites(builder) }
         .sprite(LAZOR_MUZZLE_LEFT, lazorMuzzleSprite())
         .preProcess { _, sprite -> placeLazorMuzzle(sprite, -1f) }
@@ -1028,12 +1047,37 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         sprite.hidden = currentPhase == WilyFinalBossPhase.PHASE_3
         if (sprite.hidden) return
         sprite.setRegion(mechBodyLightFrames[WilyMechPose.LYING_SILHOUETTE_FRAME])
-        sprite.setSize(
-            WilyMechPose.BODY_CELL_WIDTH * ConstVals.GAME_PX_PER_NES_PX,
-            WilyMechPose.BODY_CELL_HEIGHT * ConstVals.GAME_PX_PER_NES_PX
+        placeMechPart(
+            sprite = sprite,
+            x = 0,
+            y = 0,
+            width = WilyMechPose.BODY_CELL_WIDTH,
+            height = WilyMechPose.BODY_CELL_HEIGHT
         )
-        val bottomLeft = WilyMechPose.bodyCellBottomLeft(
+    }
+
+    /** The shoulder spikes of the lying mech; the right one is the left one flipped. */
+    private fun placeMechSpike(sprite: GameSprite, right: Boolean) {
+        sprite.hidden = currentPhase == WilyFinalBossPhase.PHASE_3
+        if (sprite.hidden) return
+        sprite.setRegion(mechSpikeLightFrames[WilyMechPose.LYING_SILHOUETTE_FRAME])
+        sprite.setFlip(right, false)
+        placeMechPart(
+            sprite = sprite,
+            x = if (right) WilyMechPose.SPIKE_RIGHT_X else WilyMechPose.SPIKE_LEFT_X,
+            y = WilyMechPose.SPIKE_Y,
+            width = WilyMechPose.SPIKE_CELL_WIDTH,
+            height = WilyMechPose.SPIKE_CELL_HEIGHT
+        )
+    }
+
+    private fun placeMechPart(sprite: GameSprite, x: Int, y: Int, width: Int, height: Int) {
+        sprite.setSize(width * ConstVals.GAME_PX_PER_NES_PX, height * ConstVals.GAME_PX_PER_NES_PX)
+        val bottomLeft = WilyMechPose.cellBottomLeft(
             room = room,
+            x = x,
+            y = y,
+            height = height,
             lying = true,
             out = GameObjectPools.fetch(Vector2::class)
         )
