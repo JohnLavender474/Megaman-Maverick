@@ -21,6 +21,7 @@ object MegamanAnimationDefs {
     /** A full climb cycle covers one tile, even if the frame count or climb speed changes. */
     const val WALL_CLIMB_FRAME_DUR = 1f / (WALL_CLIMB_FRAME_COUNT * MegamanValues.WALL_CLIMB_SPEED)
 
+    const val WALL_CLIMB_BLOCKED_KEY = "wallclimb_blocked"
     const val WALL_CLIMB_START_KEY = "wallclimb_start"
     const val WALL_CLIMB_START_FRAME_COUNT = 2
     const val WALL_CLIMB_START_FRAME_DUR = 0.08f
@@ -133,6 +134,7 @@ object MegamanAnimationDefs {
         "wallslide_axe_throw" pairTo AnimationDef(2, 1, 0.1f, false),
 
         WALL_CLIMB_KEY pairTo AnimationDef(WALL_CLIMB_FRAME_COUNT, 1, WALL_CLIMB_FRAME_DUR),
+        WALL_CLIMB_BLOCKED_KEY pairTo AnimationDef(),
         WALL_CLIMB_START_KEY pairTo AnimationDef(WALL_CLIMB_START_FRAME_COUNT, 1, WALL_CLIMB_START_FRAME_DUR, false),
 
         "groundslide" pairTo AnimationDef(),

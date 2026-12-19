@@ -32,6 +32,7 @@ import com.megaman.maverick.game.world.body.getTouchedSideBlocks
 import com.megaman.maverick.game.world.body.isSensing
 
 private const val CLAW_HEIGHT_ABOVE_SPRITE_BASE = MEGAMAN_SPRITE_SIZE * (29f / 48f)
+private const val WALL_TOP_TOLERANCE = 0.01f
 
 internal fun Megaman.wallSlideBehavior(): IBehavior = playerWallSlideBehavior(
     this,
@@ -66,6 +67,7 @@ internal fun Megaman.wallSlideBehavior(): IBehavior = playerWallSlideBehavior(
         },
         onEnd = {
             wallClimb = MegamanWallClimb.NONE
+            wallClimbBlocked = false
             setAirDashTaskOutOfWater()
         }
     )
@@ -88,10 +90,12 @@ private fun Megaman.wallClimbInput(): MegamanWallClimb {
 
 private fun Megaman.gripWall(delta: Float) {
     val speed = MegamanValues.WALL_CLIMB_SPEED * ConstVals.PPM * movementScalar
+    wallClimbBlocked = false
     val climb = when {
         wallClimbStarting -> 0f
         wallClimb == MegamanWallClimb.UP -> {
             val room = clawRoomToWallTop()
+            wallClimbBlocked = room <= WALL_TOP_TOLERANCE * ConstVals.PPM
             if (room < speed * delta) room / delta else speed
         }
         wallClimb == MegamanWallClimb.DOWN -> -speed

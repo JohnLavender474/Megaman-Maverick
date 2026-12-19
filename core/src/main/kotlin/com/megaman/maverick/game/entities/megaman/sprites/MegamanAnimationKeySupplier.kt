@@ -126,6 +126,7 @@ fun Megaman.getAnimationKey(priorAnimKey: String?) = when {
 
 private fun Megaman.wallSlideKey() = when {
     wallClimbStarting -> MegamanAnimationDefs.WALL_CLIMB_START_KEY
+    wallClimbBlocked -> MegamanAnimationDefs.WALL_CLIMB_BLOCKED_KEY
     wallClimb != MegamanWallClimb.NONE -> MegamanAnimationDefs.WALL_CLIMB_KEY
     else -> "wallslide"
 }

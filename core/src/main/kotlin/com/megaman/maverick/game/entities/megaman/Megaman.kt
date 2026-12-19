@@ -101,6 +101,7 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
 
     internal var airDashDirection: Direction? = null
     internal var wallClimb = MegamanWallClimb.NONE
+    internal var wallClimbBlocked = false
     internal val wallClimbStartTimer = Timer(MegamanAnimationDefs.WALL_CLIMB_START_DUR)
 
     var currentAnimKey: String? = null

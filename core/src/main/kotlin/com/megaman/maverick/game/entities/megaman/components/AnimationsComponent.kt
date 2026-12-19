@@ -12,6 +12,7 @@ import com.megaman.maverick.game.entities.megaman.constants.MegaChargeStatus
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.megaman.constants.MegamanWallClimb
 import com.megaman.maverick.game.entities.megaman.sprites.MegamanAnimationDefs
+import com.megaman.maverick.game.entities.megaman.sprites.MegamanAnimations
 import com.megaman.maverick.game.entities.megaman.weapons.currentLook
 
 private const val AXE_THROW_KEY = "axe_throw"
@@ -38,8 +39,8 @@ internal fun Megaman.onChangeAnimationKey(
     }
 }
 
-private fun isWallClimbCycleKey(key: String?) = key != null &&
-    key.startsWith(MegamanAnimationDefs.WALL_CLIMB_KEY) && !key.startsWith(MegamanAnimationDefs.WALL_CLIMB_START_KEY)
+private fun Megaman.isWallClimbCycleKey(key: String?) =
+    key == MegamanAnimations.buildFullKey(MegamanAnimationDefs.WALL_CLIMB_KEY, currentWeapon)
 
 internal fun Megaman.shouldUpdateAnimation(key: String, animation: IAnimation, delta: Float): Boolean {
     if (isWallClimbCycleKey(key)) {

@@ -1,5 +1,5 @@
 Megaman_v3_RAT.png
-size: 450, 538
+size: 492, 538
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
@@ -33,7 +33,7 @@ brace
   index: -1
 climb
   rotate: false
-  xy: 295, 101
+  xy: 345, 101
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
@@ -89,7 +89,7 @@ frozen
   index: -1
 frozen_push
   rotate: false
-  xy: 345, 101
+  xy: 395, 101
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
@@ -220,6 +220,13 @@ wallclimb
   orig: 48, 192
   offset: 0, 0
   index: -1
+wallclimb_blocked
+  rotate: false
+  xy: 245, 101
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: -1
 wallclimb_start
   rotate: false
   xy: 199, 199
@@ -229,7 +236,7 @@ wallclimb_start
   index: -1
 wallslide
   rotate: false
-  xy: 245, 101
+  xy: 295, 101
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
