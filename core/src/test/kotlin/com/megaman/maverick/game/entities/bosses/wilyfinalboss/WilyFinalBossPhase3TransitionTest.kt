@@ -1,9 +1,16 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.math.Vector2
+import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.entities.contracts.IBodyEntity
+import com.maverick.game.engine.common.objects.pairTo
+import com.maverick.game.engine.common.objects.props
+import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.locks.isLocked
+import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.blocks.WilyArenaPlatform
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleJoint
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleScissor
 import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
@@ -146,6 +153,18 @@ class WilyFinalBossPhase3TransitionTest : DescribeSpec({
                 log[i].activeFixtures.shouldBeEmpty()
                 log[i].nearestOrb shouldBeGreaterThan FLASH_ORB_CLEARANCE
             }
+        }
+
+        it("takes both arena platforms out of the room before the phase 3 bar starts") {
+            rig = WilyFinalBossRig(stepsCannonOrbs = true)
+            val platforms = listOf(2f, 12f).map { x ->
+                val platform = MegaEntityFactory.fetch(WilyArenaPlatform::class)!!
+                platform.spawn(props(ConstKeys.BOUNDS pairTo GameRectangle(x * T, 6f * T, 2f * T, T)))
+                platform
+            }
+            rig.runTransition()
+            rig.boss.healthPhaseGroup shouldBe 2
+            platforms.map { it.existenceState } shouldBe List(2) { EntityExistenceState.UNSPAWNED }
         }
 
         it("starts the phase 3 bar at its end, at full health, with two fists") {

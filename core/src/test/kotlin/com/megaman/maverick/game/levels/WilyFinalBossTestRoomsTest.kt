@@ -2,6 +2,7 @@ package com.megaman.maverick.game.levels
 
 import com.badlogic.gdx.files.FileHandle
 import com.badlogic.gdx.utils.XmlReader
+import com.megaman.maverick.game.entities.blocks.WilyArenaPlatform
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -10,6 +11,7 @@ import io.kotest.matchers.shouldNotBe
 import java.io.File
 
 private const val TMX = "../assets/tiled_maps/tmx/"
+private const val TILE = 32f
 
 private class MapObject(val element: XmlReader.Element) {
     val id: String = element.getAttribute("id")
@@ -78,6 +80,23 @@ class WilyFinalBossTestRoomsTest : DescribeSpec({
             val entry = test.room("wily_phase$phase")
             entry.y + entry.height shouldBe room.y
             test.layer("player").count { entry.contains(it) } shouldBe 1
+        }
+    }
+
+    for ((map, roomName) in listOf(stage to "wily_room", test to "wily_phase2_boss", test to "wily_phase3_boss")) {
+        describe("the arena $roomName") {
+            it("has its two mid-air platforms as WilyArenaPlatform blocks, where WilyCapsuleStations keeps them") {
+                val room = map.room(roomName)
+                val platforms = map.layer("blocks").filter { it.name == WilyArenaPlatform.TAG && room.contains(it) }
+                platforms.map { (it.x - room.x) / TILE }.sorted() shouldBe listOf(2f, 12f)
+                platforms.forEach {
+                    withClue("platform ${it.id}") {
+                        (room.y + room.height - it.y) / TILE shouldBe 7f
+                        it.width / TILE shouldBe 2f
+                        it.height / TILE shouldBe 1f
+                    }
+                }
+            }
         }
     }
 })
