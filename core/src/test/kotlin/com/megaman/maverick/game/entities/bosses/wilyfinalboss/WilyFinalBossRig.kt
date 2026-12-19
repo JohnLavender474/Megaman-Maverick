@@ -76,10 +76,8 @@ const val STEP = 1f / 60f
 
 private const val CLEAR_EVERY = 30
 
-// TODO: use the constants of WilyFinalBoss and WilyMechJawPlate once phase 3 step 5 adds them (077j phase 3 plan)
+// TODO: use the constants of WilyFinalBoss and the fist class once steps 6 and 8 add them (077j phase 3 plan)
 private const val MECH_FIST_CLASS = "WilyMechFist"
-const val JAW_PLATE = "jaw_plate"
-const val JAW_PLATE_CELL_WIDTH = 64
 const val SCREEN_FLASH = "screen_flash"
 const val ROCKET_GLOW = "rocket_glow"
 
@@ -495,8 +493,8 @@ internal class WilyFinalBossRig(
 
     /** The frame of the phase 3 jaw plate, or null while the boss shows no plate. */
     fun jawPlateFrame(): Int? {
-        val sprite = bossSprite(JAW_PLATE) ?: return null
-        return if (sprite.hidden) null else sprite.regionX / JAW_PLATE_CELL_WIDTH
+        val sprite = bossSprite(WilyFinalBoss.JAW_PLATE) ?: return null
+        return if (sprite.hidden) null else sprite.regionX / WilyMechJawPlate.CELL_WIDTH
     }
 
     /** True while the boss shows the white screen flash of the phase 2 to 3 transition. */
@@ -699,8 +697,6 @@ internal class WilyFinalBossRig(
             keys.add("fly_in_target_$i")
         }
         for (i in 1..3) keys.add("bomb_pos_$i")
-        for (i in 1..2) keys.add("phase3_intro$i")
-        for (i in 1..5) keys.add("phase3_spawn$i")
         keys.addAll(
             "lazor_left_bound", "lazor_right_bound", "bomb_start_left", "bomb_start_right", "skull_head_target",
             "wily_upper_target", "wily_lower_target", "low_sway_target_y", "swoop_explosion_bounds"

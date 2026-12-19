@@ -341,7 +341,6 @@ hazards.WilyCapsuleTentacleJoint: WilyCapsuleTentacleJoint
 hazards.WilyCapsuleTentacleScissor: WilyCapsuleTentacleScissor
 hazards.WilyCapsuleTentacle: WilyCapsuleTentacle
 hazards.WilyDeathPlaneLazor: WilyDeathPlaneLazor
-hazards.WilyFakeCapsule: WilyFakeCapsule
 hazards.WilyPlaneBody: WilyPlaneBody
 items.Coin: Coin
 items.HealthBulb: HealthBulb

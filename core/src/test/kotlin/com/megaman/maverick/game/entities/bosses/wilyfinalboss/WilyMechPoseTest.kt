@@ -43,4 +43,10 @@ class WilyMechPoseTest : DescribeSpec({
                 WilyMechPose.BODY_CELL_WIDTH
         }
     }
+
+    describe("the docked head") {
+        it("centers the capsule frame at art px (128, 62): the middle of the room, near its top") {
+            WilyMechPose.dockedHeadCenter(room = room, out = Vector2()) shouldBe Vector2(3200f + 256f, 128f + 448f - 124f)
+        }
+    }
 })

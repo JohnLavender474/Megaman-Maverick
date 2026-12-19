@@ -4492,13 +4492,6 @@
     <property name="lazor_left_bound" type="object" value="671"/>
     <property name="lazor_right_bound" type="object" value="672"/>
     <property name="low_sway_target_y" type="object" value="748"/>
-    <property name="phase3_intro1" type="object" value="720"/>
-    <property name="phase3_intro2" type="object" value="721"/>
-    <property name="phase3_spawn1" type="object" value="720"/>
-    <property name="phase3_spawn2" type="object" value="721"/>
-    <property name="phase3_spawn3" type="object" value="722"/>
-    <property name="phase3_spawn4" type="object" value="723"/>
-    <property name="phase3_spawn5" type="object" value="724"/>
     <property name="room" type="object" value="636"/>
     <property name="skull_head_target" type="object" value="702"/>
     <property name="swoop_explosion_bounds" type="object" value="682"/>
@@ -4532,11 +4525,6 @@
   <object id="706" name="BombPos1" x="11360" y="4032" width="32" height="32"/>
   <object id="707" name="BombPos2" x="11600" y="4032" width="32" height="32"/>
   <object id="708" name="BombPos3" x="11840" y="4032" width="32" height="32"/>
-  <object id="720" name="Phase3Spawn" x="11744" y="3840" width="32" height="32"/>
-  <object id="721" name="Phase3Spawn" x="11456" y="3840" width="32" height="32"/>
-  <object id="722" name="Phase3Spawn" x="11600" y="3864" width="32" height="32"/>
-  <object id="723" name="Phase3Spawn" x="11440" y="4000" width="32" height="32"/>
-  <object id="724" name="Phase3Spawn" x="11760" y="4000" width="32" height="32"/>
   <object id="740" name="WilyMaxY" x="11600" y="3552" width="32" height="32"/>
   <object id="741" name="WilyLowerTarget" x="11600" y="4144" width="32" height="32"/>
   <object id="748" name="LowSwayTargetY" x="11600" y="4048" width="32" height="32"/>

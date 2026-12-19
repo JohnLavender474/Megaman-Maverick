@@ -17,6 +17,7 @@ object WilyMechPose {
     /** Frames of `body/light` and `spike/light`: 0 lying silhouette, 1 standing in shadow, 2 rim, 3 half, 4 lit. */
     const val LIGHT_FRAMES = 5
     const val LYING_SILHOUETTE_FRAME = 0
+    const val LIT_FRAME = 4
 
     const val SPIKE_LIGHT_REGION = "phase_3/mech/spike/light"
     const val SPIKE_CELL_WIDTH = 32
@@ -26,6 +27,11 @@ object WilyMechPose {
     const val SPIKE_LEFT_X = 11
     const val SPIKE_RIGHT_X = 213
     const val SPIKE_Y = 3
+
+    /** The capsule's frame when it is docked on the neck as the head: its top left and its size, in art px. */
+    const val HEAD_CELL_X = 64
+    const val HEAD_CELL_Y = -2
+    const val HEAD_CELL_SIZE = 128
 
     /** The lying mech is this many art px lower than the standing one. */
     const val LYING_OFFSET_Y = 96
@@ -38,5 +44,14 @@ object WilyMechPose {
         val top = y + if (lying) LYING_OFFSET_Y else 0
         val px = ConstVals.GAME_PX_PER_NES_PX
         return out.set(room.getX() + x * px, room.getMaxY() - (top + height) * px)
+    }
+
+    /** The center in game px of the docked head's frame (the capsule sprite), for the boss [room]. */
+    fun dockedHeadCenter(room: GameRectangle, out: Vector2): Vector2 {
+        val px = ConstVals.GAME_PX_PER_NES_PX
+        return out.set(
+            room.getX() + (HEAD_CELL_X + HEAD_CELL_SIZE / 2) * px,
+            room.getMaxY() - (HEAD_CELL_Y + HEAD_CELL_SIZE / 2) * px
+        )
     }
 }

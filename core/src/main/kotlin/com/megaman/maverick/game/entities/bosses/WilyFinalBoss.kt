@@ -100,7 +100,10 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipMotion
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusterCase
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusterFlame
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyShipThrusters
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechJawPlate
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechJawPlatePhase
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechPose
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechVeins
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyVolleyWarmUp
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.contracts.IFreezableEntity
@@ -113,7 +116,6 @@ import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.explosions.WilySwoopEruption
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacle
 import com.megaman.maverick.game.entities.hazards.WilyDeathPlaneLazor
-import com.megaman.maverick.game.entities.hazards.WilyFakeCapsule
 import com.megaman.maverick.game.entities.hazards.WilyPlaneBody
 import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
 import com.megaman.maverick.game.entities.projectiles.Bullet
@@ -201,8 +203,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val MECH_BODY = "mech_body"
         const val MECH_SPIKE_LEFT = "mech_spike_left"
         const val MECH_SPIKE_RIGHT = "mech_spike_right"
+        const val JAW_PLATE = "jaw_plate"
         private val mechBodyLightFrames = Array<TextureRegion>()
         private val mechSpikeLightFrames = Array<TextureRegion>()
+        private val jawPlateFrames = Array<TextureRegion>()
+
+        private val MECH_VEIN_KEYS = Array(WilyMechVeins.JOINT_COUNT) { "mech_vein_$it" }
+        private const val MECH_VEIN_DIM_JOINT = "mech_vein_dim_joint"
 
         private val BREAKUP_FLAME_KEYS = Array(WilyShipBreakup.SHIP_FLAMES.size) { "breakup_flame_$it" }
         private val breakupFlameFrames = Array<TextureRegion>()
@@ -324,7 +331,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         HOVER, REST, PREPARE, LUNGE, DIVE, PIN, CHARGE, LOW_SWAY, WALK, FRENZY_ROAR, COLLAPSE
     }
 
-    private enum class WilyPhase3State { WAIT, APPEAR, ATTACK, VANISH }
+    private enum class WilyPhase3State { IDLE, PLATE }
 
     private enum class WilyPhaseTransState { INIT, FLY_UP, PAUSE, POST_PAUSE, END }
 
@@ -479,6 +486,27 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     )
                 )
             }
+
+            val jawPlate = bossAtlas.findRegion(WilyMechJawPlate.REGION)
+            for (i in 0 until WilyMechJawPlate.FRAMES) jawPlateFrames.add(
+                TextureRegion(
+                    jawPlate,
+                    i * WilyMechJawPlate.CELL_WIDTH,
+                    0,
+                    WilyMechJawPlate.CELL_WIDTH,
+                    WilyMechJawPlate.CELL_HEIGHT
+                )
+            )
+            regions.put(
+                MECH_VEIN_DIM_JOINT,
+                TextureRegion(
+                    bossAtlas.findRegion(WilyMechVeins.JOINT_REGION),
+                    WilyMechVeins.DIM_FRAME * WilyMechVeins.JOINT_CELL_SIZE,
+                    0,
+                    WilyMechVeins.JOINT_CELL_SIZE,
+                    WilyMechVeins.JOINT_CELL_SIZE
+                )
+            )
 
             val steam = bossAtlas.findRegion(STEAM_REGION)
             for (i in 0 until STEAM_FRAMES) steamFrames.add(
@@ -658,7 +686,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
     override fun editDamageFrom(damager: IDamagerEntity, baseDamage: Int): Int {
         val damage = super.editDamageFrom(damager, baseDamage)
-        return if (currentPhase == WilyFinalBossPhase.PHASE_1) damage * PHASE_1_DAMAGE_SCALAR else damage
+        return when {
+            currentPhase == WilyFinalBossPhase.PHASE_1 -> damage * PHASE_1_DAMAGE_SCALAR
+            currentPhase == WilyFinalBossPhase.PHASE_3 && !phase3Handler.jawPlate.openToShots -> 0
+            else -> damage
+        }
     }
 
     override fun onHealthPhaseStart(phase: Int) {
@@ -993,8 +1025,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
                     sprite.setFlip(false, false)
 
-                    val alpha = phase3Handler.getSpriteAlpha()
-                    sprite.setAlpha(alpha)
+                    sprite.setAlpha(1f)
                 }
             }
         }
@@ -1004,6 +1035,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         .preProcess { _, sprite -> placeMechSpike(sprite, right = false) }
         .sprite(MECH_SPIKE_RIGHT, GameSprite(DrawingPriority(DrawingSection.BACKGROUND, 3)))
         .preProcess { _, sprite -> placeMechSpike(sprite, right = true) }
+        .also { builder -> addMechVeinSprites(builder) }
+        .sprite(JAW_PLATE, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 5)))
+        .preProcess { _, sprite -> placeJawPlate(sprite) }
         .also { builder -> addFlightFxSprites(builder) }
         .sprite(LAZOR_MUZZLE_LEFT, lazorMuzzleSprite())
         .preProcess { _, sprite -> placeLazorMuzzle(sprite, -1f) }
@@ -1042,43 +1076,88 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         .preProcess { _, sprite -> placeCannon(sprite, 0) }
         .build()
 
-    /** The mech lies as a dark silhouette low in the hangar background until phase 3. */
+    /** The mech lies as a dark silhouette low in the hangar background until phase 3, then stands lit. */
     private fun placeMechBody(sprite: GameSprite) {
-        sprite.hidden = currentPhase == WilyFinalBossPhase.PHASE_3
-        if (sprite.hidden) return
-        sprite.setRegion(mechBodyLightFrames[WilyMechPose.LYING_SILHOUETTE_FRAME])
+        val standing = currentPhase == WilyFinalBossPhase.PHASE_3
+        sprite.setRegion(
+            mechBodyLightFrames[if (standing) WilyMechPose.LIT_FRAME else WilyMechPose.LYING_SILHOUETTE_FRAME]
+        )
         placeMechPart(
             sprite = sprite,
             x = 0,
             y = 0,
             width = WilyMechPose.BODY_CELL_WIDTH,
-            height = WilyMechPose.BODY_CELL_HEIGHT
+            height = WilyMechPose.BODY_CELL_HEIGHT,
+            lying = !standing
         )
     }
 
-    /** The shoulder spikes of the lying mech; the right one is the left one flipped. */
+    /**
+     * The shoulder spikes; the right one is the left one flipped. Lying, the ceiling tiles cut them; standing lit, they
+     * draw over the ceiling (the tiles render between `BACKGROUND` and `PLAYGROUND`).
+     */
     private fun placeMechSpike(sprite: GameSprite, right: Boolean) {
-        sprite.hidden = currentPhase == WilyFinalBossPhase.PHASE_3
-        if (sprite.hidden) return
-        sprite.setRegion(mechSpikeLightFrames[WilyMechPose.LYING_SILHOUETTE_FRAME])
+        val standing = currentPhase == WilyFinalBossPhase.PHASE_3
+        sprite.priority.section = if (standing) DrawingSection.PLAYGROUND else DrawingSection.BACKGROUND
+        sprite.priority.value = if (standing) 0 else 3
+        sprite.setRegion(
+            mechSpikeLightFrames[if (standing) WilyMechPose.LIT_FRAME else WilyMechPose.LYING_SILHOUETTE_FRAME]
+        )
         sprite.setFlip(right, false)
         placeMechPart(
             sprite = sprite,
             x = if (right) WilyMechPose.SPIKE_RIGHT_X else WilyMechPose.SPIKE_LEFT_X,
             y = WilyMechPose.SPIKE_Y,
             width = WilyMechPose.SPIKE_CELL_WIDTH,
-            height = WilyMechPose.SPIKE_CELL_HEIGHT
+            height = WilyMechPose.SPIKE_CELL_HEIGHT,
+            lying = !standing
         )
     }
 
-    private fun placeMechPart(sprite: GameSprite, x: Int, y: Int, width: Int, height: Int) {
+    /** The veins from the docked head to the ports, over the body and under the head; dim until the card tells. */
+    private fun addMechVeinSprites(builder: SpritesComponentBuilder) {
+        for (i in 0 until WilyMechVeins.JOINT_COUNT) {
+            builder.sprite(MECH_VEIN_KEYS[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 1)))
+            builder.preProcess { _, sprite ->
+                sprite.hidden = currentPhase != WilyFinalBossPhase.PHASE_3
+                if (sprite.hidden) return@preProcess
+                sprite.setRegion(regions[MECH_VEIN_DIM_JOINT])
+                val half = WilyMechVeins.JOINT_CELL_SIZE / 2
+                placeMechPart(
+                    sprite = sprite,
+                    x = WilyMechVeins.JOINTS[2 * i] - half,
+                    y = WilyMechVeins.JOINTS[2 * i + 1] - half,
+                    width = WilyMechVeins.JOINT_CELL_SIZE,
+                    height = WilyMechVeins.JOINT_CELL_SIZE,
+                    lying = false
+                )
+            }
+        }
+    }
+
+    /** The jaw plate over the docked head: its frame is the plate's ([WilyMechJawPlate.frame]). */
+    private fun placeJawPlate(sprite: GameSprite) {
+        sprite.hidden = currentPhase != WilyFinalBossPhase.PHASE_3
+        if (sprite.hidden) return
+        sprite.setRegion(jawPlateFrames[phase3Handler.jawPlate.frame])
+        placeMechPart(
+            sprite = sprite,
+            x = WilyMechJawPlate.CELL_X,
+            y = WilyMechJawPlate.CELL_Y,
+            width = WilyMechJawPlate.CELL_WIDTH,
+            height = WilyMechJawPlate.CELL_HEIGHT,
+            lying = false
+        )
+    }
+
+    private fun placeMechPart(sprite: GameSprite, x: Int, y: Int, width: Int, height: Int, lying: Boolean) {
         sprite.setSize(width * ConstVals.GAME_PX_PER_NES_PX, height * ConstVals.GAME_PX_PER_NES_PX)
         val bottomLeft = WilyMechPose.cellBottomLeft(
             room = room,
             x = x,
             y = y,
             height = height,
-            lying = true,
+            lying = lying,
             out = GameObjectPools.fetch(Vector2::class)
         )
         sprite.setPosition(bottomLeft.x, bottomLeft.y)
@@ -1168,7 +1247,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     /**
      * The strip of one cannon hole ([placeCannon]): the launch muzzle just after a volley flies out, the charge-up
      * before it, the idle smolder otherwise; null when the hole shows nothing. Phase 2 fires from the side holes;
-     * phase 3 shows the art only in its attack, and its bottom hole has no idle art.
+     * phase 3 shows the art only while the jaw plate is fully open, and its bottom hole has no idle art.
      */
     private fun cannonStrip(side: Int): WilyCapsuleCannonStrip? {
         if (defeated || frozen || phaseTransitionHandler.active) return null
@@ -1183,10 +1262,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
 
             WilyFinalBossPhase.PHASE_3 -> when {
-                stateMachines.get(WilyFinalBossPhase.PHASE_3).getCurrentElement() != WilyPhase3State.ATTACK -> null
+                !phase3Handler.cannonsShown() -> null
                 phase3Handler.timeSinceVolley < WilyCapsuleCannons.LAUNCH_MUZZLE_DURATION ->
                     WilyCapsuleCannonStrip.LAUNCH_MUZZLE
-                phase3Handler.cannonOrbPhase == CannonOrbPhase.IDLE -> WilyCapsuleCannonStrip.CHARGE_UP
+                phase3Handler.volleyPending() -> WilyCapsuleCannonStrip.CHARGE_UP
                 side == 0 -> null
                 else -> WilyCapsuleCannonStrip.IDLE
             }
@@ -3502,8 +3581,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     }
 
     /** Phase 3 fires one volley per attack: the charge-up runs in IDLE, and FIRED waits for the next attack. */
-    private enum class CannonOrbPhase { IDLE, FIRED }
-
     private enum class DivePhase { DESCEND, HOLD, ASCEND }
 
     private enum class ChargePhase { APPROACH, HOLD, RETURN }
@@ -4926,44 +5003,29 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     }
 
     private object Phase3ConstVals {
-        const val FAKE_CAPSULE_COUNT = 1
-        const val WAIT_DUR = 1f
-        const val WAIT_DUR_HARD = 0.75f
-        const val FADE_DUR = 1.5f
-        const val FADE_DUR_HARD = 1f
-        const val BLINK_DELAY = 0.1f
-        const val ATTACK_DUR = 2f
-        const val ATTACK_DUR_HARD = 1.5f
-        const val CANNON_WAIT_DUR = 1f
-        const val CANNON_WAIT_DUR_HARD = 0.75f
+        const val IDLE_DUR = 1f
+        const val IDLE_DUR_HARD = 0.7f
+
+        /** The volley flies out this long after the plate is fully open. */
+        const val VOLLEY_DELAY = 0.5f
+
         const val CANNON_BOTTOM_OFFSET_Y = 2f
         const val ORB_FLYOUT_BOTTOM_Y = -4f
     }
 
     private inner class Phase3Handler : PhaseHandler {
 
-        val introPositions = Array<Vector2>()
-        var intro = true
-            private set
+        val jawPlate = WilyMechJawPlate()
 
-        val spawnPositions = Array<Vector2>()
+        private val idleTimer = Timer()
 
-        val fakeCapsules = Array<WilyFakeCapsule>()
+        /** True once the volley of the current plate card has flown out. */
+        private var volleyFired = false
 
-        private val fadeTimer = Timer()
+        /** Seconds since the plate card started: the clock of the cannon charge-up. */
+        private var plateClock = 0f
 
-        private val waitTimer = Timer()
-        private val attackTimer = Timer()
-        private val cannonTimer = Timer()
-
-        private val blinkTimer = Timer(Phase3ConstVals.BLINK_DELAY)
-        var blink = false
-            private set
-
-        var cannonOrbPhase = CannonOrbPhase.IDLE
-            private set
-
-        // The orbs of the volley until they launch: the attack waits for them
+        // The orbs of the volley until they launch
         private var leftOrb: WilyCapsuleOrb? = null
         private var rightOrb: WilyCapsuleOrb? = null
         private var bottomOrb: WilyCapsuleOrb? = null
@@ -4972,136 +5034,59 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         var timeSinceVolley = WilyCapsuleCannons.LAUNCH_MUZZLE_DURATION
             private set
 
-        private var hasFiredMissiles = false
-            set(value) {
-                field = value
-                fakeCapsules.forEach { it.hasFiredMissiles = value }
-            }
-
-        private val tempVec2Arr = Array<Vector2>()
-
         private var orbLaunchSpeed = 0f
 
         fun buildStateMachine() = EnumStateMachineBuilder
             .create<WilyPhase3State>()
-            .initialState(WilyPhase3State.WAIT)
-            .transition(WilyPhase3State.WAIT, WilyPhase3State.APPEAR) { true }
-            .transition(WilyPhase3State.APPEAR, WilyPhase3State.VANISH) { intro }
-            .transition(WilyPhase3State.APPEAR, WilyPhase3State.ATTACK) { true }
-            .transition(WilyPhase3State.ATTACK, WilyPhase3State.VANISH) { true }
-            .transition(WilyPhase3State.VANISH, WilyPhase3State.WAIT) { true }
+            .initialState(WilyPhase3State.IDLE)
+            .transition(WilyPhase3State.IDLE, WilyPhase3State.PLATE) { true }
+            .transition(WilyPhase3State.PLATE, WilyPhase3State.IDLE) { true }
             .onChangeState(this::onChangeState)
             .build()
-
-        fun getSpriteAlpha(): Float {
-            if (blink) return 0f
-
-            val sm = stateMachines.get(WilyFinalBossPhase.PHASE_3) as StateMachine<WilyPhase3State>
-            val rawAlpha = when (sm.getCurrentElement()) {
-                WilyPhase3State.WAIT -> 0f
-                WilyPhase3State.ATTACK -> 1f
-                WilyPhase3State.APPEAR -> fadeTimer.getRatio()
-                WilyPhase3State.VANISH -> 1f - fadeTimer.getRatio()
-            }
-            val roundedAlpha = (rawAlpha / 0.05f).toInt() * 0.05f
-            return roundedAlpha
-        }
 
         private fun onChangeState(current: WilyPhase3State, previous: WilyPhase3State) {
             GameLogger.debug(TAG, "Phase3Handler: onChangeState(): current=$current, previous=$previous")
             when (current) {
-                WilyPhase3State.WAIT -> {
-                    fakeCapsules.forEach { it.body.setCenter(Vector2.Zero) }
-                    waitTimer.reset()
-                }
+                WilyPhase3State.IDLE -> idleTimer.resetDuration(
+                    if (services.gameState.hardMode) Phase3ConstVals.IDLE_DUR_HARD else Phase3ConstVals.IDLE_DUR
+                )
 
-                WilyPhase3State.APPEAR -> {
-                    hasFiredMissiles = false
-
-                    val spawns = when {
-                        intro -> introPositions
-                        else -> spawnPositions.getRandomElements(
-                            services.random,
-                            Phase3ConstVals.FAKE_CAPSULE_COUNT + 1,
-                            tempVec2Arr
-                        )
-                    }
-
-                    body.setCenter(spawns.first())
-
-                    for (i in 1 until spawns.size) {
-                        val spawn = spawns[i]
-                        val fakeCapsule = fakeCapsules[i - 1]
-                        fakeCapsule.body.setCenter(spawn)
-                    }
-
-                    fadeTimer.resetDuration(Phase3ConstVals.FADE_DUR)
-                }
-
-                WilyPhase3State.ATTACK -> {
-                    fakeCapsules.forEach { it.on = true }
-
-                    attackTimer.reset()
-
-                    cannonTimer.reset()
-                    cannonOrbPhase = CannonOrbPhase.IDLE
-                    requestToPlaySound(SoundAsset.CAPSULE_ORB_CHARGE_UP_SOUND, false)
-                }
-
-                WilyPhase3State.VANISH -> {
-                    fadeTimer.resetDuration(Phase3ConstVals.FADE_DUR)
-                    fakeCapsules.forEach { it.on = false }
-                    intro = false
-                }
+                WilyPhase3State.PLATE -> startPlateCard()
             }
+        }
+
+        /**
+         * The charge-up sound starts with the plate's tell: tell, drop and [Phase3ConstVals.VOLLEY_DELAY] add up to
+         * about the sound's length ([WilyCapsuleCannons.CHARGE_UP_SOUND_DURATION]), so it ends near the launch.
+         */
+        private fun startPlateCard() {
+            jawPlate.open(
+                if (services.gameState.hardMode) WilyMechJawPlate.OPEN_DUR_HARD else WilyMechJawPlate.OPEN_DUR
+            )
+            volleyFired = false
+            plateClock = 0f
+            requestToPlaySound(SoundAsset.CAPSULE_ORB_CHARGE_UP_SOUND, false)
         }
 
         override fun init(vararg params: Any) {
             GameLogger.debug(TAG, "Phase3Handler: init()")
-
-            intro = true
-
-            val spawnProps = params[0] as Properties
-            spawnProps.forEach { key, value ->
-                if (key.toString().contains("phase3_intro")) {
-                    val rect = (value as RectangleMapObject).rectangle
-                    introPositions.add(Vector2(rect.getCenter()))
-                } else if (key.toString().contains("phase3_spawn")) {
-                    val rect = (value as RectangleMapObject).rectangle
-                    spawnPositions.add(Vector2(rect.getCenter()))
-                }
-            }
-
-            (0 until Phase3ConstVals.FAKE_CAPSULE_COUNT).forEach { _ ->
-                val fakeCapsule = MegaEntityFactory.fetch(WilyFakeCapsule::class)!!
-                fakeCapsule.spawn(
-                    props(
-                        ConstKeys.POSITION pairTo Vector2.Zero,
-                        ConstKeys.OWNER pairTo this@WilyFinalBoss
-                    )
-                )
-                fakeCapsules.add(fakeCapsule)
-            }
-
-            blink = false
-
-            val fadeDur = if (services.gameState.hardMode) Phase3ConstVals.FADE_DUR_HARD else Phase3ConstVals.FADE_DUR
-            fadeTimer.resetDuration(fadeDur)
-
+            jawPlate.reset()
+            volleyFired = false
+            plateClock = 0f
             orbLaunchSpeed =
                 if (services.gameState.hardMode) Phase2ConstVals.ORB_LAUNCH_SPEED_HARD else Phase2ConstVals.ORB_LAUNCH_SPEED
-
-            waitTimer.resetDuration(if (services.gameState.hardMode) Phase3ConstVals.WAIT_DUR_HARD else Phase3ConstVals.WAIT_DUR)
-            attackTimer.resetDuration(if (services.gameState.hardMode) Phase3ConstVals.ATTACK_DUR_HARD else Phase3ConstVals.ATTACK_DUR)
-            cannonTimer.resetDuration(if (services.gameState.hardMode) Phase3ConstVals.CANNON_WAIT_DUR_HARD else Phase3ConstVals.CANNON_WAIT_DUR)
+            idleTimer.resetDuration(
+                if (services.gameState.hardMode) Phase3ConstVals.IDLE_DUR_HARD else Phase3ConstVals.IDLE_DUR
+            )
         }
 
+        /** The head docks on the mech's neck: the capsule frame sits on [WilyMechPose.dockedHeadCenter]. */
         override fun buildBody(body: Body) {
             GameLogger.debug(TAG, "Phase3Handler: buildBody()")
 
-            val center = body.getCenter()
             body.setSize(3f * ConstVals.PPM, 4f * ConstVals.PPM)
-            body.setCenter(center)
+            val head = WilyMechPose.dockedHeadCenter(room = room, out = GameObjectPools.fetch(Vector2::class))
+            body.setCenter(head.x, head.y - 0.5f * ConstVals.PPM)
 
             val debugShapes = Array<() -> IDrawableShape?>()
             addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
@@ -5116,6 +5101,15 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             damageable.drawingColor = Color.PURPLE
             debugShapes.add { damageable }
 
+            val shield = Fixture(
+                body, FixtureType.SHIELD,
+                GameRectangle().setSize(3.5f * ConstVals.PPM, 3f * ConstVals.PPM)
+            )
+            shield.offsetFromBodyAttachment.y = -0.25f * ConstVals.PPM
+            body.addFixture(shield)
+            shield.drawingColor = Color.CYAN
+            debugShapes.add { shield }
+
             val bodyFixture = Fixture(
                 body, FixtureType.BODY,
                 GameRectangle().setSize(3f * ConstVals.PPM, 2.5f * ConstVals.PPM)
@@ -5126,15 +5120,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             val damagerFixture = Fixture(body, FixtureType.DAMAGER, GameRectangle(body))
             body.addFixture(damagerFixture)
-
-            val topBodyFixture = Fixture(
-                body,
-                FixtureType.DAMAGER,
-                GameRectangle().setSize(6f * ConstVals.PPM, 2f * ConstVals.PPM)
-            )
-            topBodyFixture.offsetFromBodyAttachment.y = 1.5f * ConstVals.PPM
-            body.addFixture(topBodyFixture)
-            debugShapes.add { topBodyFixture }
 
             val topDamagerFixture1 = Fixture(
                 body,
@@ -5164,15 +5149,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             body.addFixture(rightCannonDamager)
             debugShapes.add { rightCannonDamager }
 
-            body.preProcess.put(ConstKeys.DEFAULT) {
-                val sm = stateMachines.get(WilyFinalBossPhase.PHASE_3) as StateMachine<WilyPhase3State>
-                val state = sm.getCurrentElement()
-                body.forEachFixture { fixture ->
-                    if (fixture.getType().equalsAny(FixtureType.DAMAGER, FixtureType.DAMAGEABLE))
-                        fixture.setActive(state == WilyPhase3State.ATTACK)
-                    else fixture.setActive(state != WilyPhase3State.WAIT)
-                }
-            }
+            body.preProcess.put(ConstKeys.DEFAULT) { setHeadFixtures() }
 
             BodyComponentCreator.amend(this@WilyFinalBoss, bodyComponent)
         }
@@ -5185,76 +5162,49 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             val phase3StateMachine =
                 stateMachines.get(WilyFinalBossPhase.PHASE_3) as StateMachine<WilyPhase3State>
-            val currentState = phase3StateMachine.getCurrentElement()
 
-            when (currentState) {
-                WilyPhase3State.WAIT -> {
-                    waitTimer.update(delta)
-                    if (waitTimer.isFinished()) phase3StateMachine.next()
+            when (phase3StateMachine.getCurrentElement()) {
+                WilyPhase3State.IDLE -> {
+                    idleTimer.update(delta)
+                    if (idleTimer.isFinished()) phase3StateMachine.next()
                 }
 
-                WilyPhase3State.APPEAR -> {
-                    blinkTimer.update(delta)
-                    if (blinkTimer.isFinished()) {
-                        blink = !blink
-                        blinkTimer.reset()
+                WilyPhase3State.PLATE -> {
+                    plateClock += delta
+                    jawPlate.update(delta)
+                    setHeadFixtures()
+                    if (!volleyFired && jawPlate.phase == WilyMechJawPlatePhase.OPEN &&
+                        jawPlate.time >= Phase3ConstVals.VOLLEY_DELAY
+                    ) {
+                        spawnCannonOrbs()
+                        volleyFired = true
                     }
-
-                    fadeTimer.update(delta)
-                    fakeCapsules.forEach { it.spriteAlpha = getSpriteAlpha() }
-
-                    if (fadeTimer.isFinished()) {
-                        blink = false
-                        phase3StateMachine.next()
-                    }
-                }
-
-                WilyPhase3State.ATTACK -> {
-                    updateCannonOrbs(delta)
-
-                    fakeCapsules.forEach { it.spriteAlpha = getSpriteAlpha() }
-
-                    if (!hasFiredMissiles) {
-                        fakeCapsules.forEach { it.shootMissiles() }
-                        hasFiredMissiles = true
-                    }
-
-                    attackTimer.update(delta)
-                    if (attackTimer.isFinished() &&
-                        leftOrb == null &&
-                        rightOrb == null &&
-                        bottomOrb == null
-                    ) phase3StateMachine.next()
-                }
-
-                WilyPhase3State.VANISH -> {
-                    blinkTimer.update(delta)
-                    if (blinkTimer.isFinished()) {
-                        blink = !blink
-                        blinkTimer.reset()
-                    }
-
-                    fadeTimer.update(delta)
-                    fakeCapsules.forEach { it.spriteAlpha = getSpriteAlpha() }
-
-                    if (fadeTimer.isFinished()) {
-                        blink = false
-                        phase3StateMachine.next()
-                    }
+                    if (jawPlate.phase == WilyMechJawPlatePhase.CLOSED) phase3StateMachine.next()
                 }
             }
         }
 
-        fun getCannonTimeRatio() = cannonTimer.getRatio()
+        /** The head's damageable fixture is on only while the plate leaves it open to shots, its shield otherwise. */
+        private fun setHeadFixtures() {
+            val headOpen = jawPlate.openToShots
+            body.forEachFixture { fixture ->
+                when (fixture.getType()) {
+                    FixtureType.DAMAGEABLE -> fixture.setActive(headOpen)
+                    FixtureType.SHIELD -> fixture.setActive(!headOpen)
+                    else -> fixture.setActive(true)
+                }
+            }
+        }
 
-        /** One volley per attack, when the cannon wait ends; the orbs then fly, pause and launch by themselves. */
-        private fun updateCannonOrbs(delta: Float) {
-            if (cannonOrbPhase != CannonOrbPhase.IDLE) return
-            cannonTimer.update(delta)
-            if (!cannonTimer.isFinished()) return
-            cannonTimer.reset()
-            spawnCannonOrbs()
-            cannonOrbPhase = CannonOrbPhase.FIRED
+        /** True while the plate is fully open: the only time the cannons show. */
+        fun cannonsShown() = jawPlate.phase == WilyMechJawPlatePhase.OPEN
+
+        fun volleyPending() = !volleyFired
+
+        /** The charge-up's progress, 0 to 1, from the plate card's start to the volley. */
+        fun getCannonTimeRatio(): Float {
+            val volleyTime = WilyMechJawPlate.TELL_DUR + WilyMechJawPlate.DROP_DUR + Phase3ConstVals.VOLLEY_DELAY
+            return (plateClock / volleyTime).coerceIn(0f, 1f)
         }
 
         /**
@@ -5330,21 +5280,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             bottomOrb = null
         }
 
-        fun destroyFakeCapsules() {
-            fakeCapsules.forEach { it.explodeAndDestroy() }
-            fakeCapsules.clear()
-        }
-
         override fun reset() {
             GameLogger.debug(TAG, "Phase3Handler: reset()")
-
-            introPositions.clear()
-
-            spawnPositions.clear()
-
-            destroyFakeCapsules()
-
-            cannonOrbPhase = CannonOrbPhase.IDLE
+            jawPlate.reset()
+            volleyFired = false
+            plateClock = 0f
             leftOrb?.destroy()
             leftOrb = null
             rightOrb?.destroy()
@@ -5352,8 +5292,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             bottomOrb?.destroy()
             bottomOrb = null
             timeSinceVolley = WilyCapsuleCannons.LAUNCH_MUZZLE_DURATION
-
-            blink = false
         }
     }
 

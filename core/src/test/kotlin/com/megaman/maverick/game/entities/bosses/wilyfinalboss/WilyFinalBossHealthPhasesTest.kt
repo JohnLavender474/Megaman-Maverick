@@ -69,9 +69,11 @@ class WilyFinalBossHealthPhasesTest : DescribeSpec({
     }
 
     describe("phase 3") {
-        it("starts at health phase 1 of 1 with full health and takes 1 damage from a bullet") {
+        it("starts at health phase 1 of 1 with full health, and takes 1 damage with the jaw plate open") {
             rig.toPhase3()
             shouldBeAt(group = 2, phase = 1, phases = 1, health = 30)
+            rig.landPlayers()
+            rig.ticksUntil(45f) { rig.jawPlateFrame() == WilyMechJawPlate.FIRST_OPEN_TO_SHOTS_FRAME } shouldBe true
             rig.hitWithBullet() shouldBe true
             rig.boss.getCurrentHealth() shouldBe 29
         }

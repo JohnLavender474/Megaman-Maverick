@@ -6,7 +6,6 @@ import com.megaman.maverick.game.entities.decorations.WarningSign
 import com.megaman.maverick.game.entities.decorations.WilyFlightArrow
 import com.megaman.maverick.game.entities.decorations.WilyShipDebris
 import com.megaman.maverick.game.entities.hazards.WilyDeathPlaneLazor
-import com.megaman.maverick.game.entities.hazards.WilyFakeCapsule
 import com.megaman.maverick.game.entities.hazards.WilyPlaneBody
 import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
 import com.megaman.maverick.game.entities.state.BossPhase
@@ -24,9 +23,6 @@ class WilyFinalBossStartPhaseTest : DescribeSpec({
 
     fun rigStartingAt(phase: Int) = WilyFinalBossRig { it.put(WilyFinalBoss.START_PHASE, phase) }
 
-    fun WilyFinalBossRig.liveFakeCapsules() =
-        spawned.filter { it is WilyFakeCapsule && it.existenceState.liveNow }.distinct().size
-
     describe("a boss with no start phase") {
         it("starts in phase 1, with the 2 bars of phase 1 and the lazors") {
             rig = WilyFinalBossRig()
@@ -35,7 +31,6 @@ class WilyFinalBossStartPhaseTest : DescribeSpec({
             rig.boss.healthPhaseGroup shouldBe 0
             rig.boss.healthPhases shouldBe 2
             rig.spawnLog.count { it is WilyDeathPlaneLazor } shouldBe 2
-            rig.liveFakeCapsules() shouldBe 0
         }
     }
 
@@ -54,7 +49,6 @@ class WilyFinalBossStartPhaseTest : DescribeSpec({
                 it is WilyDeathPlaneLazor || it is WilyFlightArrow || it is WarningSign || it is WilyShipDebris ||
                     it is WilyPlaneBody
             } shouldBe emptyList()
-            rig.liveFakeCapsules() shouldBe 0
         }
 
         it("is ready only when the players stand on the ground, then runs the phase 2 cycle") {
@@ -93,7 +87,6 @@ class WilyFinalBossStartPhaseTest : DescribeSpec({
             rig.claws() shouldBe emptyList()
             rig.spawnLog.filter { it is WilyDeathPlaneLazor || it is WilyFlightArrow || it is WarningSign } shouldBe
                 emptyList()
-            rig.liveFakeCapsules() shouldBe 0
         }
 
         it("ends the transition with the phase 3 bar and two fists") {
@@ -104,7 +97,6 @@ class WilyFinalBossStartPhaseTest : DescribeSpec({
             rig.boss.healthPhases shouldBe 1
             rig.boss.getCurrentHealth() shouldBe rig.boss.getMaxHealth()
             rig.fists().size shouldBe 2
-            rig.liveFakeCapsules() shouldBe 0
         }
 
         it("is ready only when the players stand on the ground, then runs the phase 3 cycle") {
@@ -143,7 +135,6 @@ class WilyFinalBossStartPhaseTest : DescribeSpec({
             rig.boss.healthPhaseGroup shouldBe 1
             rig.boss.getCurrentHealth() shouldBe 0
             rig.fists() shouldBe emptyList()
-            rig.liveFakeCapsules() shouldBe 0
         }
     }
 

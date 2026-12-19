@@ -37,7 +37,7 @@ flowchart LR
   `RefactorTest077.tmx` use it, so that a play test of phase 2 or 3 skips the phases before it: each is a copy of the
   arena `wily_room` of `WilyStage3_v4.tmx` with the entry shaft above it.
 - A start at phase 2 or 3 builds only that phase: the capsule where the phase 1 transition lands it (with its claws),
-  or phase 3 in its first `WAIT`, and the health phase group of that phase. No phase 1 entity (lazors, flight arrow,
+  or phase 3 in its first `IDLE`, and the health phase group of that phase. No phase 1 entity (lazors, flight arrow,
   warning signs) spawns; the room grounds load at spawn for every phase. The boss is ready when every player stands
   on the ground, as the first swoop of phase 1 waits; its logic holds until then.
 - The two test arenas share one `HangarBackground`, centered between them: backgrounds show and hide by name, so two
@@ -161,7 +161,11 @@ stateDiagram-v2
   pause point can be outside the room), on a pop and at a defeat. The explosion plays 0.45 s and hurts only for its
   first 0.2 s. One looped hum plays while any launched orb flies, in phases 2 and 3; a defeat or a phase change stops
   it.
-- Phase 3 fires the same orbs from three holes, one volley per attack, at the end of the cannon wait. The bottom hole
+- Phase 3: the capsule docks as the head of the mech (`WilyMechPose.dockedHeadCenter`) and stays there. Each `PLATE`
+  card drops the jaw plate (`WilyMechJawPlate`): the head takes damage only while `openToShots` (from frame 4 of the
+  drop until the close starts), and a `SHIELD` fixture covers it the rest of the time. The mech body draws behind the
+  tiles, the lit spikes over the ceiling tiles, the veins and the plate over the body.
+- Phase 3 fires the same orbs from three holes, one volley per plate card, 0.5 s after the plate opens. The bottom hole
   has no art of its own: it shows the side charge-up and launch muzzle turned a quarter turn to point down, and no
   idle smolder.
 - Low sway: the tell spreads the claws above the platform heads. The hull gathers the claws to hang, drops at the
@@ -216,7 +220,7 @@ stateDiagram-v2
 - Flames are decorative: no fixtures, no damage. So are the break-up's pieces, chunks, junk and effects.
 - A break-up hitbox covers only drawn art: a change of a stage or wreck frame updates `STAGE_BOXES` or `WRECK_BOXES`.
 - The capsule light is several overlapping circles, so its count stays within `HangarLights.CAPACITY`. Phase 3 adds no
-  light: one on the real capsule would show which ones are fake.
+  light.
 - Flame animation defs stay out of the boss's `animDefs`: its `init()` adds a `_frozen` def for each key there.
 - Phase 2 keeps rest windows in both modes: hard mode shortens the hops, the rests and the walk's lifts and shifts,
   never the tells (also a step's hang and chops and a lash's windup), the stamp speed or the punish windows (the stuck
