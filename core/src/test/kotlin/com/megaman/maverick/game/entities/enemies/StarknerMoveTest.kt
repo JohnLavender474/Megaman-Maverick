@@ -23,7 +23,9 @@ import com.maverick.game.engine.updatables.UpdatablesSystem
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
+import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
@@ -165,6 +167,7 @@ class StarknerMoveTest : DescribeSpec({
                 add(UpdatablesSystem())
             })
             services = testServices(engine = engine, players = mockk<MegaPlayers>(relaxed = true))
+            services.levelState.worldContainer = SimpleGridWorldContainer(ConstVals.PPM)
             val atlas = mockk<TextureAtlas>()
             every { atlas.findRegion(any()) } returns AtlasRegion(mockk<Texture>(relaxed = true), 0, 0, 64, 64)
             every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas

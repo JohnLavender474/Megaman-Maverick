@@ -2,6 +2,7 @@ package com.megaman.maverick.game.entities.enemies
 
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
@@ -11,6 +12,7 @@ import com.maverick.game.engine.animations.AnimationsComponentBuilder
 import com.maverick.game.engine.animations.AnimatorBuilder
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Direction
+import com.maverick.game.engine.common.enums.ProcessState
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.enums.Size
 import com.maverick.game.engine.common.extensions.gdxArrayOf
@@ -24,6 +26,7 @@ import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameCircle
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.common.shapes.IGameShape2D
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
@@ -60,18 +63,24 @@ import com.megaman.maverick.game.entities.decorations.StarknerTrailSprite
 import com.megaman.maverick.game.entities.explosions.IceBombExplosion
 import com.megaman.maverick.game.entities.explosions.MagmaExplosion
 import com.megaman.maverick.game.entities.explosions.StarExplosion
+import com.megaman.maverick.game.entities.hazards.StarknerGlitter
 import com.megaman.maverick.game.entities.invincible
 import com.megaman.maverick.game.entities.special.GauntletMaster
 import com.megaman.maverick.game.entities.state.mapObjectId
+import com.megaman.maverick.game.entities.utils.GroundProbe
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.misc.FacingUtils
 import com.megaman.maverick.game.utils.misc.NesPixelGrid
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
+import com.megaman.maverick.game.world.body.Receivers
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
+import com.megaman.maverick.game.world.body.setReceiver
 import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.reflect.KClass
 
 class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL, dmgDuration = DMG_DUR),
@@ -125,6 +134,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         internal const val YELLOW_BLINK_DUR = 0.072f
         private const val GLINT_CELL = 8f
         private const val GLINT_FRAMES = 3
+        private const val SHRINK_FRAMES = 4
+        private const val TWINKLE_HIDDEN_LEVEL = SHRINK_FRAMES + 1
         private val GLINT_DIAGONALS_X = intArrayOf(1, -1, -1, 1)
         private val GLINT_DIAGONALS_Y = intArrayOf(1, 1, -1, -1)
 
@@ -159,6 +170,53 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         internal const val ORBIT_FLASH_DUR = 4f / 60f
         internal const val ORBIT_LUNGE_OVERSHOOT = 2.5f
         internal const val ORBIT_LUNGE_TIME = 0.6f
+
+        internal const val RICOCHET_SPEED = 13.125f
+        internal const val RICOCHET_LAUNCH_DEGREES = 40f
+        internal const val RICOCHET_BOUNCES = 5
+        internal const val RICOCHET_MAX_TIME = 4f
+        internal const val RICOCHET_BRAKE_TIME = 0.6f
+        internal const val RICOCHET_GLITTER_INTERVAL = 1f / 15f
+        internal const val RICOCHET_GLITTER_MIN_SPEED = 2f / 3f
+        internal const val RICOCHET_GLITTER_SCATTER = 3
+        internal const val RICOCHET_GLINT_STEPS_PER_SEC = 30f
+        internal val RICOCHET_GLINT_SIZES = intArrayOf(6, 5, 4, 3, 2, 1)
+
+        internal const val TWINKLE_STEPS_PER_SEC = 30f
+        internal const val TWINKLE_SPARK_TIME = 14f / 30f
+        internal const val TWINKLE_SHRINK_TIME = 10f / 30f
+        internal const val TWINKLE_GONE_TIME = 8f / 30f
+        internal const val TWINKLE_APPEAR_TIME = 10f / 30f
+        internal const val TWINKLE_HOLD_TIME = 12f / 30f
+        internal const val TWINKLE_SIDE_OFFSET = 2.5f
+        internal const val TWINKLE_DASH_SPEED = 16.875f
+        internal const val TWINKLE_DASH_ACCEL_TIME = 0.1f
+        internal const val TWINKLE_DASH_OVERSHOOT = 3f
+        internal const val TWINKLE_DASH_MAX_TIME = 0.8f
+        internal const val TWINKLE_BRAKE_TIME = 0.3f
+        internal const val TWINKLE_SHRINK_STEPS_PER_LEVEL = 2
+        internal const val TWINKLE_SHRINK_GLINT_START_STEP = 4
+        internal const val TWINKLE_SHRINK_GLINT_SIZE = 3
+        internal const val TWINKLE_GROW_START_STEP = 4
+        internal const val TWINKLE_BLINK_PERIOD_STEPS = 4
+        internal const val TWINKLE_BLINK_ON_STEPS = 2
+        internal const val TWINKLE_HOLD_JITTER_START_STEP = 6
+        internal const val TWINKLE_HOLD_GLINT_SIZE = 2
+        internal val TWINKLE_SPARK_GLINT_SIZES = intArrayOf(2, 4, 6, 4, 2, 1, 0)
+        internal val TWINKLE_GONE_GLINT_SIZES = intArrayOf(6, 4, 2)
+        internal val TWINKLE_APPEAR_GLINT_SIZES = intArrayOf(2, 5, 8, 8, 6, 4, 3, 2, 1, 0)
+        private val TWINKLE_SPARK_GLINT_X = intArrayOf(6, -7, 2)
+        private val TWINKLE_SPARK_GLINT_Y = intArrayOf(6, -2, -7)
+        private const val TWINKLE_HOLD_GLINT_X = 5
+        private const val TWINKLE_HOLD_GLINT_Y = 6
+
+        internal const val HOMING_SPEED = 7.125f
+        internal const val HOMING_TURN_DEGREES_PER_SEC = 96f
+        internal const val HOMING_EASE_TIME = 8f / 30f
+        internal const val HOMING_FLY_TIME = 4.6f
+        internal const val HOMING_BRAKE_TIME = 14f / 30f
+        internal const val HOMING_PULL_UP_HEIGHT = 2.5f
+        internal const val HOMING_PULL_UP_MAX_UPWARD = 0.3f
         private val SIZES = objectMapOf(
             StarknerState.SLEEP pairTo 0.75f,
             StarknerState.BLUE pairTo 0.75f,
@@ -195,6 +253,9 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             (0 until TURN_ANGLE_FRAMES).map { angle -> "${state.name.lowercase()}_turn_$angle" }.toTypedArray()
         }.toTypedArray()
         private const val GLINT_KEY_PREFIX = "glint_"
+        private const val MOVE_GLINT_KEY = "move_glint"
+        private const val SHRINK_REGION_KEY = "yellow_shrink"
+        private val SHRINK_KEYS = (0 until SHRINK_FRAMES).map { "${SHRINK_REGION_KEY}_$it" }.toTypedArray()
         private const val RING_KEY = "ring"
     }
 
@@ -227,11 +288,20 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     private val stageMoves = Array<StarknerMove>()
     private var lastMoveIndex = -1
 
-    // TODO: each yellow and red move's own state goes here when its real path comes (078j steps 8 and 9)
+    // TODO: each red move's own state goes here when its real path comes (078j step 9)
     private val targetTimer = Timer(MAX_TARGET_TIME)
     private val target = Vector2()
     private val swim = StarknerSwim()
     private val orbit = StarknerOrbit()
+    private val ricochet = StarknerRicochet()
+    private val twinkle = StarknerTwinkle { out -> chooseTwinkleSpot(out) }
+    private val homing = StarknerHoming()
+    private val blockProbe = GroundProbe(this, services.levelState)
+    private val probeArea = GameRectangle()
+    private val glitterTimer = Timer(RICOCHET_GLITTER_INTERVAL)
+    private var bounceGlintTime = 0f
+    private val moveGlintCenter = Vector2()
+    private var moveGlintSize = 0
 
     private val trailSpriteTimer = Timer(TRAIL_SPRITE_DELAY)
 
@@ -253,6 +323,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                 val key = "${state.name.lowercase()}_turn"
                 regions.put(key, atlas.findRegion("$TAG/$key"))
             }
+            regions.put(SHRINK_REGION_KEY, atlas.findRegion("$TAG/$SHRINK_REGION_KEY"))
             atlas.findRegion("$TAG/glow_ring").splitAndFlatten(RED_RING_FRAMES, 1, ringFrames)
             services.assets.getTextureAtlas(TextureAsset.PROJECTILES_1.source)
                 .findRegion("StarknerGlint")
@@ -260,6 +331,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         }
         super.init()
         addComponent(defineAnimationsComponent())
+        canDamagePredicates.add { !isTwinkleGone() }
     }
 
     override fun canSpawn(spawnProps: Properties): Boolean {
@@ -324,6 +396,9 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         telegraphTargetVertical = false
         telegraphTargetSign = 1
         recoverTimer.reset()
+        glitterTimer.reset()
+        bounceGlintTime = RICOCHET_GLINT_SIZES.size / RICOCHET_GLINT_STEPS_PER_SEC
+        moveGlintSize = 0
 
         ALIVE.add(mapObjectId!!)
         holdsAliveId = true
@@ -350,6 +425,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     override fun canBeDamagedBy(damager: IDamagerEntity): Boolean {
         val result = when {
             !super.canBeDamagedBy(damager) -> false
+            isTwinkleGone() -> false
             damager is IOwnable<*> -> {
                 val owner = damager.owner
                 owner !is AbstractEnemy
@@ -527,10 +603,11 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     }
 
     private fun startMove() {
-        // TODO: each yellow and red move's own start, when its real path comes (078j steps 8 and 9)
+        // TODO: each red move's own start, when its real path comes (078j step 9)
         targetTimer.reset()
         target.set(targetPlayer.body.getCenter())
         resetTurn()
+        moveGlintSize = 0
         when (move!!) {
             StarknerMove.SWIM -> swim.begin(
                 from = body.getCenter(),
@@ -539,6 +616,19 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             StarknerMove.ORBIT -> orbit.begin(
                 from = body.getCenter(),
                 center = target
+            )
+            StarknerMove.RICOCHET -> {
+                ricochet.begin(
+                    from = body.getCenter(),
+                    target = target
+                )
+                glitterTimer.reset()
+                bounceGlintTime = RICOCHET_GLINT_SIZES.size / RICOCHET_GLINT_STEPS_PER_SEC
+            }
+            StarknerMove.TWINKLE -> twinkle.begin(body.getCenter())
+            StarknerMove.HOMING -> homing.begin(
+                from = body.getCenter(),
+                target = target
             )
             else -> {}
         }
@@ -550,12 +640,9 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     private fun updateMove(delta: Float) = when (move!!) {
         StarknerMove.SWIM -> updateSwim(delta)
         StarknerMove.ORBIT -> updateOrbit(delta)
-        // TODO: the ricochet path (078j step 8)
-        StarknerMove.RICOCHET -> updateDash(delta)
-        // TODO: the twinkle path (078j step 8)
-        StarknerMove.TWINKLE -> updateDash(delta)
-        // TODO: the homing path (078j step 8)
-        StarknerMove.HOMING -> updateDash(delta)
+        StarknerMove.RICOCHET -> updateRicochet(delta)
+        StarknerMove.TWINKLE -> updateTwinkle(delta)
+        StarknerMove.HOMING -> updateHoming(delta)
         // TODO: the meteor dive (078j step 9)
         StarknerMove.METEOR -> updateDash(delta)
         // TODO: the supernova (078j step 9)
@@ -592,12 +679,217 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             .nor()
             .scl(speed * ConstVals.PPM)
         body.physics.velocity.set(trajectory)
-        spinDegrees += ROTS_PER_SEC * 360f * delta * -facing.value
-        turnIndex = starknerDirectionIndex(spinDegrees)
+        spin(delta)
         updateTrail(delta)
 
         targetTimer.update(delta)
         return targetTimer.isFinished() || body.getCenter().epsilonEquals(target, 0.25f * ConstVals.PPM)
+    }
+
+    private fun updateRicochet(delta: Float): Boolean {
+        body.physics.velocity.setZero()
+        val done = ricochet.update(delta)
+        body.setCenter(ricochet.position)
+        spin(delta)
+        updateTrail(delta)
+        dropGlitter(delta)
+        bounceGlintTime += delta
+        val step = MathUtils.floor(bounceGlintTime * RICOCHET_GLINT_STEPS_PER_SEC)
+        moveGlintSize = if (step < RICOCHET_GLINT_SIZES.size) RICOCHET_GLINT_SIZES[step] else 0
+        return done
+    }
+
+    private fun dropGlitter(delta: Float) {
+        glitterTimer.update(delta)
+        if (!glitterTimer.isFinished()) return
+        glitterTimer.reset()
+        if (ricochet.speed < RICOCHET_GLITTER_MIN_SPEED * RICOCHET_SPEED * ConstVals.PPM) return
+        val spot = GameObjectPools.fetch(Vector2::class).set(body.getCenter())
+        spot.x += services.random.nextInt(-RICOCHET_GLITTER_SCATTER, RICOCHET_GLITTER_SCATTER) * NesPixelGrid.PIXEL
+        spot.y += services.random.nextInt(-RICOCHET_GLITTER_SCATTER, RICOCHET_GLITTER_SCATTER) * NesPixelGrid.PIXEL
+        val glitter = MegaEntityFactory.fetch(StarknerGlitter::class)!!
+        glitter.spawn(
+            props(
+                ConstKeys.OWNER pairTo this,
+                ConstKeys.POSITION pairTo NesPixelGrid.snap(spot)
+            )
+        )
+    }
+
+    private fun updateTwinkle(delta: Float): Boolean {
+        body.physics.velocity.setZero()
+        val done = twinkle.update(
+            delta = delta,
+            target = targetPlayer.body.getCenter()
+        )
+        body.setCenter(twinkle.position)
+        updateTwinkleGlint()
+        if (twinkle.dashing) {
+            spin(delta)
+            updateTrail(delta)
+        } else {
+            resetTurn()
+            trailSpriteTimer.setToEnd()
+        }
+        return done
+    }
+
+    private fun updateTwinkleGlint() {
+        val step = twinkle.stageStep
+        moveGlintCenter.set(twinkle.position)
+        moveGlintSize = when (twinkle.stage) {
+            StarknerTwinkle.StarknerTwinkleStage.SPARK -> {
+                val spot = (step / TWINKLE_SPARK_GLINT_SIZES.size) % TWINKLE_SPARK_GLINT_X.size
+                moveGlintCenter.add(
+                    TWINKLE_SPARK_GLINT_X[spot] * NesPixelGrid.PIXEL,
+                    TWINKLE_SPARK_GLINT_Y[spot] * NesPixelGrid.PIXEL
+                )
+                TWINKLE_SPARK_GLINT_SIZES[step % TWINKLE_SPARK_GLINT_SIZES.size]
+            }
+            StarknerTwinkle.StarknerTwinkleStage.SHRINK ->
+                if (step >= TWINKLE_SHRINK_GLINT_START_STEP) TWINKLE_SHRINK_GLINT_SIZE else 0
+            StarknerTwinkle.StarknerTwinkleStage.GONE ->
+                if (step < TWINKLE_GONE_GLINT_SIZES.size) TWINKLE_GONE_GLINT_SIZES[step] else 0
+            StarknerTwinkle.StarknerTwinkleStage.APPEAR ->
+                TWINKLE_APPEAR_GLINT_SIZES[min(step, TWINKLE_APPEAR_GLINT_SIZES.size - 1)]
+            StarknerTwinkle.StarknerTwinkleStage.HOLD -> {
+                moveGlintCenter.add(TWINKLE_HOLD_GLINT_X * NesPixelGrid.PIXEL, TWINKLE_HOLD_GLINT_Y * NesPixelGrid.PIXEL)
+                if (twinkleBlinkOn(step)) TWINKLE_HOLD_GLINT_SIZE else 0
+            }
+            StarknerTwinkle.StarknerTwinkleStage.DASH, StarknerTwinkle.StarknerTwinkleStage.BRAKE -> 0
+        }
+    }
+
+    private fun twinkleBlinkOn(step: Int) = step % TWINKLE_BLINK_PERIOD_STEPS < TWINKLE_BLINK_ON_STEPS
+
+    /** 0 is the full star, 1 to [SHRINK_FRAMES] the frames of `yellow_shrink`, [TWINKLE_HIDDEN_LEVEL] no star. */
+    private fun twinkleStarLevel(): Int {
+        if (phase != StarknerPhase.MOVE || move != StarknerMove.TWINKLE) return 0
+        val step = twinkle.stageStep
+        return when (twinkle.stage) {
+            StarknerTwinkle.StarknerTwinkleStage.SHRINK -> min(step / TWINKLE_SHRINK_STEPS_PER_LEVEL, SHRINK_FRAMES)
+            StarknerTwinkle.StarknerTwinkleStage.GONE -> TWINKLE_HIDDEN_LEVEL
+            StarknerTwinkle.StarknerTwinkleStage.APPEAR -> when {
+                step < TWINKLE_GROW_START_STEP -> TWINKLE_HIDDEN_LEVEL
+                else -> max(0, SHRINK_FRAMES - (step - TWINKLE_GROW_START_STEP))
+            }
+            else -> 0
+        }
+    }
+
+    private fun isTwinkleGone() = phase == StarknerPhase.MOVE && move == StarknerMove.TWINKLE && twinkle.intangible
+
+    /**
+     * Puts in [out] the spot [TWINKLE_SIDE_OFFSET] tiles beside the player, on the side away from the star, or on the
+     * other side when a block is in the way; then above the player; else the star's own spot.
+     */
+    private fun chooseTwinkleSpot(out: Vector2) {
+        val player = GameObjectPools.fetch(Vector2::class).set(targetPlayer.body.getCenter())
+        val vanish = GameObjectPools.fetch(Vector2::class).set(body.getCenter())
+        val sideX = MathUtils.cosDeg(direction.rotation)
+        val sideY = MathUtils.sinDeg(direction.rotation)
+        val along = (player.x - vanish.x) * sideX + (player.y - vanish.y) * sideY
+        val awaySign = if (along >= 0f) 1f else -1f
+        val offset = TWINKLE_SIDE_OFFSET * ConstVals.PPM
+        for (i in 0 until 2) {
+            val sign = if (i == 0) awaySign else -awaySign
+            out.set(player).add(sideX * sign * offset, sideY * sign * offset)
+            if (hasRoomBetween(player, out)) return
+        }
+        out.set(player).add(-sideY * offset, sideX * offset)
+        if (hasRoomBetween(player, out)) return
+        out.set(vanish)
+    }
+
+    private fun hasRoomBetween(from: Vector2, to: Vector2): Boolean {
+        val halfWidth = body.getWidth() / 2f
+        val halfHeight = body.getHeight() / 2f
+        val minX = min(from.x, to.x) - halfWidth
+        val minY = min(from.y, to.y) - halfHeight
+        probeArea.set(
+            minX,
+            minY,
+            max(from.x, to.x) + halfWidth - minX,
+            max(from.y, to.y) + halfHeight - minY
+        )
+        return !blockProbe.overlapsBlockingSolid(probeArea)
+    }
+
+    private fun updateHoming(delta: Float): Boolean {
+        body.physics.velocity.setZero()
+        val upDegrees = 90f + direction.rotation
+        val done = homing.update(
+            delta = delta,
+            target = targetPlayer.body.getCenter(),
+            upDegrees = upDegrees,
+            nearFloor = blockBelowWithin(HOMING_PULL_UP_HEIGHT * ConstVals.PPM)
+        )
+        body.setCenter(homing.position)
+        turnIndex = homing.directionIndex(upDegrees)
+        updateTrail(delta)
+        return done
+    }
+
+    private fun blockBelowWithin(height: Float): Boolean {
+        val center = body.getCenter()
+        val width = body.getWidth()
+        when (direction) {
+            Direction.UP -> probeArea.set(center.x - width / 2f, center.y - height, width, height)
+            Direction.DOWN -> probeArea.set(center.x - width / 2f, center.y, width, height)
+            Direction.LEFT -> probeArea.set(center.x, center.y - width / 2f, height, width)
+            Direction.RIGHT -> probeArea.set(center.x - height, center.y - width / 2f, height, width)
+        }
+        return blockProbe.overlapsBlockingSolid(probeArea)
+    }
+
+    /**
+     * Pushes the star out of the block face it touches. The ricochet reflects on it, the twinkle's dash stops, and
+     * the homing slides along it.
+     */
+    private fun onBlockContact(blockShape: IGameShape2D) {
+        if (phase != StarknerPhase.MOVE) return
+        val activeMove = move
+        when {
+            activeMove == StarknerMove.RICOCHET || activeMove == StarknerMove.HOMING -> {}
+            activeMove == StarknerMove.TWINKLE && twinkle.dashing -> {}
+            else -> return
+        }
+        val center = GameObjectPools.fetch(Vector2::class).set(body.getCenter())
+        var normalX = 0f
+        var normalY = 0f
+        if (center.y >= blockShape.getMaxY() || center.y <= blockShape.getY()) {
+            normalY = if (center.y >= blockShape.getMaxY()) 1f else -1f
+            center.y = if (normalY > 0f) blockShape.getMaxY() + body.getHeight() / 2f
+            else blockShape.getY() - body.getHeight() / 2f
+        } else {
+            normalX = if (center.x >= (blockShape.getX() + blockShape.getMaxX()) / 2f) 1f else -1f
+            center.x = if (normalX > 0f) blockShape.getMaxX() + body.getWidth() / 2f
+            else blockShape.getX() - body.getWidth() / 2f
+        }
+        when (activeMove) {
+            StarknerMove.RICOCHET -> {
+                if (ricochet.bounce(
+                        normalX = normalX,
+                        normalY = normalY
+                    )
+                ) {
+                    bounceGlintTime = 0f
+                    moveGlintCenter.set(center)
+                }
+                ricochet.position.set(center)
+            }
+            StarknerMove.TWINKLE -> {
+                twinkle.hitBlock()
+                twinkle.position.set(center)
+            }
+            else -> homing.position.set(center)
+        }
+        body.setCenter(center)
+    }
+
+    private fun spin(delta: Float) {
+        spinDegrees += ROTS_PER_SEC * 360f * delta * -facing.value
+        turnIndex = starknerDirectionIndex(spinDegrees)
     }
 
     private fun updateTrail(delta: Float) {
@@ -623,15 +915,27 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         val debugShapes = Array<() -> IDrawableShape?>()
         debugShapes.add { body.getBounds() }
 
+        val circles = Array<GameCircle>()
         gdxArrayOf(FixtureType.DAMAGER, FixtureType.DAMAGEABLE).forEach { type ->
-            val fixture = Fixture(body, type, GameCircle())
+            val circle = GameCircle()
+            val fixture = Fixture(body, type, circle)
             body.addFixture(fixture)
+            circles.add(circle)
             debugShapes.add { fixture }
         }
 
+        val blockListenerShape = GameRectangle()
+        val blockListener = Fixture(body, FixtureType.CONSUMER, blockListenerShape)
+        blockListener.setReceiver(Receivers.FILTER) { fixture -> fixture.getType() == FixtureType.BLOCK }
+        blockListener.setReceiver(Receivers.CONSUMER) { state, fixture ->
+            if (state != ProcessState.END) onBlockContact(fixture.getShape())
+        }
+        body.addFixture(blockListener)
+
         body.preProcess.put(ConstKeys.DEFAULT) {
             val radius = body.getWidth() / 2f
-            body.forEachFixture { fixture -> ((fixture as Fixture).rawShape as GameCircle).setRadius(radius) }
+            for (i in 0 until circles.size) circles[i].setRadius(radius)
+            blockListenerShape.setSize(body.getWidth(), body.getHeight())
         }
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
@@ -648,6 +952,9 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         for (i in 0 until GLINT_DIAGONALS_X.size) builder
             .sprite("$GLINT_KEY_PREFIX$i", GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 6)))
             .preProcess { _, sprite -> drawGlint(i, sprite) }
+        builder
+            .sprite(MOVE_GLINT_KEY, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 6)))
+            .preProcess { _, sprite -> drawMoveGlint(sprite) }
         return builder.build()
     }
 
@@ -657,12 +964,12 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             else -> 2.5f
         }
         sprite.setSize(size * ConstVals.PPM)
-        sprite.setCenter(NesPixelGrid.snap(telegraphDrawCenter()))
+        sprite.setCenter(NesPixelGrid.snap(drawCenter()))
         sprite.setOriginCenter()
         if (!services.clock.paused) updateDrawnTurn()
         sprite.rotation = drawnRotation
         sprite.setFlip(drawnFlipX, false)
-        sprite.hidden = damageBlink
+        sprite.hidden = damageBlink || twinkleStarLevel() == TWINKLE_HIDDEN_LEVEL
     }
 
     private fun updateDrawnTurn() {
@@ -683,9 +990,10 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         }
     }
 
-    /** The body center plus the lean or shake of the wind-up, in whole NES px; a pool scratch. */
-    private fun telegraphDrawCenter(): Vector2 {
+    /** The body center plus the lean or shake of the wind-up or the twinkle's hold, in whole NES px; a pool scratch. */
+    private fun drawCenter(): Vector2 {
         val center = GameObjectPools.fetch(Vector2::class).set(body.getCenter())
+        if (phase == StarknerPhase.MOVE && move == StarknerMove.TWINKLE) addTwinkleHoldJitter(center)
         if (phase != StarknerPhase.TELEGRAPH) return center
         val time = telegraphTimer.time
         when (state) {
@@ -699,12 +1007,22 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         return center
     }
 
+    private fun addTwinkleHoldJitter(center: Vector2) {
+        val step = twinkle.stageStep
+        if (twinkle.stage != StarknerTwinkle.StarknerTwinkleStage.HOLD || step < TWINKLE_HOLD_JITTER_START_STEP ||
+            !twinkleBlinkOn(step)
+        ) return
+        val toTarget = twinkle.dashDirection
+        if (abs(toTarget.x) >= abs(toTarget.y)) center.x -= Math.signum(toTarget.x) * NesPixelGrid.PIXEL
+        else center.y -= Math.signum(toTarget.y) * NesPixelGrid.PIXEL
+    }
+
     private fun drawRing(sprite: GameSprite) {
         sprite.hidden = phase != StarknerPhase.TELEGRAPH || state != StarknerState.RED
         if (sprite.hidden) return
         sprite.setRegion(ringFrames[starknerRedRingFrame(telegraphTimer.time)])
         sprite.setSize(RED_RING_CELL * NesPixelGrid.PIXEL)
-        sprite.setCenter(NesPixelGrid.snap(telegraphDrawCenter()))
+        sprite.setCenter(NesPixelGrid.snap(drawCenter()))
     }
 
     private fun drawGlint(index: Int, sprite: GameSprite) {
@@ -720,6 +1038,14 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         sprite.setCenter(NesPixelGrid.snap(center))
     }
 
+    private fun drawMoveGlint(sprite: GameSprite) {
+        sprite.hidden = phase != StarknerPhase.MOVE || moveGlintSize <= 0
+        if (sprite.hidden) return
+        sprite.setRegion(glintFrames[min(moveGlintSize, GLINT_FRAMES) - 1])
+        sprite.setSize(GLINT_CELL * NesPixelGrid.PIXEL)
+        sprite.setCenter(NesPixelGrid.snap(GameObjectPools.fetch(Vector2::class).set(moveGlintCenter)))
+    }
+
     private fun defineAnimationsComponent() = AnimationsComponentBuilder(this)
         .key(TAG)
         .animator(
@@ -732,9 +1058,13 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                     }
                     return@key when (phase) {
                         StarknerPhase.TELEGRAPH -> telegraphKey()
-                        StarknerPhase.MOVE -> when {
-                            move == StarknerMove.ORBIT && orbit.flashing -> "blue_flash"
-                            else -> TURN_KEYS[state.ordinal][starknerTurnFrame(turnIndex, turnFrame).frame]
+                        StarknerPhase.MOVE -> {
+                            val level = twinkleStarLevel()
+                            when {
+                                move == StarknerMove.ORBIT && orbit.flashing -> "blue_flash"
+                                level in 1..SHRINK_FRAMES -> SHRINK_KEYS[level - 1]
+                                else -> TURN_KEYS[state.ordinal][starknerTurnFrame(turnIndex, turnFrame).frame]
+                            }
                         }
                         else -> STATE_KEYS[state.ordinal]
                     }
@@ -754,6 +1084,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                             Animation(angles[angle], rows, columns, durations, loop)
                         )
                     }
+                    val shrinkFrames = regions[SHRINK_REGION_KEY].splitAndFlatten(SHRINK_FRAMES, 1, Array())
+                    for (i in 0 until SHRINK_FRAMES) animations.put(SHRINK_KEYS[i], Animation(shrinkFrames[i]))
                 }
                 .build()
         )
