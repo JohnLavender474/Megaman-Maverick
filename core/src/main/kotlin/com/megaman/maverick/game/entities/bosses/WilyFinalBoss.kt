@@ -112,6 +112,7 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechJawPlate
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechJawPlatePhase
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechPose
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechSide
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechSortie
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechStandUp
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyMechVeins
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyVolleyWarmUp
@@ -372,7 +373,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         HOVER, REST, PREPARE, LUNGE, DIVE, PIN, CHARGE, LOW_SWAY, WALK, FRENZY_ROAR, COLLAPSE
     }
 
-    private enum class WilyPhase3State { IDLE, VEIN_TELL, PUNCH, SLAM, SLAM_PUNCH }
+    private enum class WilyPhase3State { IDLE, VEIN_TELL, PUNCH, SLAM, SLAM_PUNCH, DOUBLE_PUNCH }
 
     private enum class WilyPhaseTransState { INIT, FLY_UP, PAUSE, POST_PAUSE, END }
 
@@ -1299,6 +1300,16 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             width = WilyMechPose.HEAD_CELL_SIZE,
             height = WilyMechPose.HEAD_CELL_SIZE
         )
+        val offset = headOffsetFromDock(GameObjectPools.fetch(Vector2::class))
+        sprite.translate(offset.x, offset.y)
+    }
+
+    /** Game px of the head away from its dock: zero but in the sortie ([WilyMechSortie]). */
+    private fun headOffsetFromDock(out: Vector2): Vector2 {
+        out.setZero()
+        if (currentPhase != WilyFinalBossPhase.PHASE_3 || phaseTransitionHandler.active) return out
+        val dock = phase3Handler.dockedBodyCenter(GameObjectPools.fetch(Vector2::class))
+        return body.getCenter(out).sub(dock)
     }
 
     /** The sparks at the plate's crack, at damage level 1 and 2; they ride down with the plate's drop. */
@@ -1320,7 +1331,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         )
     }
 
-    /** The veins from the docked head to the ports, over the body and under the head; the card's tell pulses them. */
+    /**
+     * The veins from the docked head to the ports, over the body and under the head; the card's tell pulses them.
+     * In the sortie they stretch after the head, the most at the head and not at all at the ports.
+     */
     private fun addMechVeinSprites(builder: SpritesComponentBuilder) {
         for (i in 0 until WilyMechVeins.JOINT_COUNT) {
             builder.sprite(MECH_VEIN_KEYS[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 1)))
@@ -1341,6 +1355,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     width = WilyMechVeins.JOINT_CELL_SIZE,
                     height = WilyMechVeins.JOINT_CELL_SIZE
                 )
+                val offset = headOffsetFromDock(GameObjectPools.fetch(Vector2::class))
+                val weight = WilyMechVeins.stretchWeight(i)
+                sprite.translate(offset.x * weight, offset.y * weight)
             }
         }
     }
@@ -5325,6 +5342,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /** In the slam + punch card, the punch starts this long after the slam. */
         const val SLAM_PUNCH_DELAY = 0.5f
 
+        /** In the double punch, the high-lane punch starts this long after the low-lane one. */
+        const val DOUBLE_PUNCH_DELAY = 0.5f
+
         const val CANNON_BOTTOM_OFFSET_Y = 2f
         const val ORB_FLYOUT_BOTTOM_Y = -4f
     }
@@ -5363,8 +5383,14 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private var farFist: WilyMechFist? = null
         private var punchLane = WilyMechFistLane.LOW
         private var punchStarted = false
-        private var punchChainsPlate = false
-        private var plateStarted = false
+        private var punchChainsHeadCard = false
+        private var headCardStarted = false
+
+        /** True when the head card of the chained punch is the sortie (stage 3), not the plate. */
+        private var punchChainsSortie = false
+
+        /** Seconds into the sortie's flight, or -1 while the plate drops before it. */
+        private var sortieClock = -1f
 
         // The slam cards: the slamming fist, and the time since the card started (the punch of a slam + punch waits)
         private var slamFist: WilyMechFist? = null
@@ -5394,10 +5420,14 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             .transition(WilyPhase3State.VEIN_TELL, WilyPhase3State.IDLE) { !cardStarted }
             .transition(WilyPhase3State.VEIN_TELL, WilyPhase3State.SLAM) { card == WilyMechCard.SLAM }
             .transition(WilyPhase3State.VEIN_TELL, WilyPhase3State.SLAM_PUNCH) { card == WilyMechCard.SLAM_PUNCH }
+            .transition(WilyPhase3State.VEIN_TELL, WilyPhase3State.DOUBLE_PUNCH) {
+                card == WilyMechCard.DOUBLE_PUNCH
+            }
             .transition(WilyPhase3State.VEIN_TELL, WilyPhase3State.PUNCH) { true }
             .transition(WilyPhase3State.PUNCH, WilyPhase3State.IDLE) { true }
             .transition(WilyPhase3State.SLAM, WilyPhase3State.IDLE) { true }
             .transition(WilyPhase3State.SLAM_PUNCH, WilyPhase3State.IDLE) { true }
+            .transition(WilyPhase3State.DOUBLE_PUNCH, WilyPhase3State.IDLE) { true }
             .onChangeState(this::onChangeState)
             .build()
 
@@ -5582,6 +5612,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 WilyPhase3State.PUNCH -> if (updatePunchCard(delta)) phase3StateMachine.next()
                 WilyPhase3State.SLAM -> if (updateSlamCard()) phase3StateMachine.next()
                 WilyPhase3State.SLAM_PUNCH -> if (updateSlamPunchCard(delta)) phase3StateMachine.next()
+                WilyPhase3State.DOUBLE_PUNCH -> if (updateDoublePunchCard(delta)) phase3StateMachine.next()
             }
         }
 
@@ -5593,7 +5624,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         private fun startCard() = when (card) {
             WilyMechCard.PUNCH -> startPunchCard(chains = false)
-            WilyMechCard.PUNCH_PLATE -> startPunchCard(chains = leftFist.present() && rightFist.present())
+            WilyMechCard.PUNCH_PLATE, WilyMechCard.PUNCH_SORTIE ->
+                startPunchCard(chains = leftFist.present() && rightFist.present())
+
+            WilyMechCard.DOUBLE_PUNCH -> startDoublePunchCard()
             WilyMechCard.SLAM -> startSlamCard(withPunch = false)
             WilyMechCard.SLAM_PUNCH -> startSlamCard(withPunch = true)
         }
@@ -5619,7 +5653,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (withPunch && other.resting()) {
                 punchFist = other
                 farFist = null
-                punchChainsPlate = false
+                punchChainsHeadCard = false
                 punchStarted = false
                 punchLane = nextPunchLane
                 nextPunchLane = nextPunchLane.otherLane()
@@ -5726,10 +5760,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             punchFist = fistOf(side)
             farFist = far
-            punchChainsPlate = chains
+            punchChainsHeadCard = chains
+            punchChainsSortie = chains && card == WilyMechCard.PUNCH_SORTIE
             punchLane = if (chains) WilyMechFistLane.HIGH else nextPunchLane
             punchStarted = false
-            plateStarted = false
+            headCardStarted = false
             if (far.resting()) far!!.moveAway()
 
             nextPunchSide = side.other()
@@ -5752,18 +5787,18 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 if (far != null && !far.clearOfWall()) return false
                 punch.punch(
                     lane = punchLane,
-                    holdsStuck = punchChainsPlate
+                    holdsStuck = punchChainsHeadCard
                 )
                 punchStarted = true
                 return false
             }
 
-            if (punchChainsPlate && !plateStarted && punch != null && punch.state == WilyMechFistState.STUCK) {
-                startPlateCard()
-                plateStarted = true
+            if (punchChainsHeadCard && !headCardStarted && punch != null && punch.state == WilyMechFistState.STUCK) {
+                if (punchChainsSortie) startSortieCard() else startPlateCard()
+                headCardStarted = true
             }
-            if (plateStarted && jawPlate.phase != WilyMechJawPlatePhase.CLOSED) {
-                updatePlate(delta)
+            if (headCardStarted && jawPlate.phase != WilyMechJawPlatePhase.CLOSED) {
+                if (punchChainsSortie) updateSortie(delta) else updatePlate(delta)
                 if (jawPlate.phase == WilyMechJawPlatePhase.CLOSED) punch?.releaseStuck()
                 return false
             }
@@ -5784,8 +5819,93 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             slamFist = null
             cardClock = 0f
             punchStarted = false
-            punchChainsPlate = false
-            plateStarted = false
+            punchChainsHeadCard = false
+            headCardStarted = false
+            punchChainsSortie = false
+            sortieClock = -1f
+        }
+
+        /**
+         * The double punch (stage 3): the fist on the side of the next punch flies the low lane at once, the other
+         * fist the high lane [Phase3ConstVals.DOUBLE_PUNCH_DELAY] later. Each leaves its wall in its own tell, before
+         * the other's punch arrives there. With a fist lost in the vein tell, a plain punch goes instead.
+         */
+        private fun startDoublePunchCard(): Boolean {
+            val first = fistOf(nextPunchSide)
+            val second = fistOf(nextPunchSide.other())
+            if (!first.resting() || !second.resting()) {
+                card = WilyMechCard.PUNCH
+                return startPunchCard(chains = false)
+            }
+            first!!.punch(
+                lane = WilyMechFistLane.LOW,
+                holdsStuck = false
+            )
+            punchFist = first
+            farFist = second
+            punchStarted = false
+            cardClock = 0f
+            nextPunchSide = nextPunchSide.other()
+            GameLogger.debug(TAG, "Phase3Handler: startDoublePunchCard()")
+            return true
+        }
+
+        /** Returns true when both fists are back at rest (or gone) after the second punch started. */
+        private fun updateDoublePunchCard(delta: Float): Boolean {
+            cardClock += delta
+            val first = punchFist?.takeIf { it.existenceState.liveAfterUpdate }
+            val second = farFist?.takeIf { it.existenceState.liveAfterUpdate }
+            if (!punchStarted && cardClock >= Phase3ConstVals.DOUBLE_PUNCH_DELAY) {
+                if (second.resting()) second!!.punch(
+                    lane = WilyMechFistLane.HIGH,
+                    holdsStuck = false
+                )
+                punchStarted = true
+            }
+            if (!punchStarted) return false
+            if (first != null && first.state != WilyMechFistState.REST) return false
+            if (second != null && second.state != WilyMechFistState.REST) return false
+            clearPunchCard()
+            return true
+        }
+
+        /** The sortie's plate drops as the plate card's does, with no volley; the head flies once it is open. */
+        private fun startSortieCard() {
+            jawPlate.open()
+            volleyFired = true
+            plateClock = 0f
+            sortieClock = -1f
+        }
+
+        /**
+         * The sortie: the plate drops; once it is open, it holds open while the head flies its U
+         * ([WilyMechSortie]) and redocks; then the plate closes. The head is open to shots the whole time.
+         */
+        private fun updateSortie(delta: Float) {
+            // TODO: the head flies on the phase 1 thrusters in the sortie; no flame shows yet (077j phase 3 plan)
+            if (sortieClock < 0f) {
+                jawPlate.update(delta)
+                if (jawPlate.phase == WilyMechJawPlatePhase.OPEN) {
+                    sortieClock = 0f
+                    requestToPlaySound(SoundAsset.JET_SOUND, false)
+                }
+            } else if (sortieClock < WilyMechSortie.DURATION) {
+                sortieClock += delta
+                val dock = dockedBodyCenter(GameObjectPools.fetch(Vector2::class))
+                body.setCenter(
+                    WilyMechSortie.center(
+                        time = sortieClock,
+                        room = room,
+                        dock = dock,
+                        out = GameObjectPools.fetch(Vector2::class)
+                    )
+                )
+                if (sortieClock >= WilyMechSortie.DURATION) {
+                    body.setCenter(dock)
+                    jawPlate.close()
+                }
+            } else jawPlate.update(delta)
+            setHeadFixtures()
         }
 
         private fun updatePlate(delta: Float) {
@@ -5818,7 +5938,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         /** True while the plate is fully open: the only time the cannons show. */
-        fun cannonsShown() = jawPlate.phase == WilyMechJawPlatePhase.OPEN
+        fun cannonsShown() = jawPlate.phase == WilyMechJawPlatePhase.OPEN && !punchChainsSortie
 
         fun volleyPending() = !volleyFired
 

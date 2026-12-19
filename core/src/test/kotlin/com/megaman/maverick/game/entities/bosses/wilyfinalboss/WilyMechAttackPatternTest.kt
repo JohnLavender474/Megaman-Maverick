@@ -35,6 +35,24 @@ class WilyMechAttackPatternTest : DescribeSpec({
         }
     }
 
+    describe("next in stage 3") {
+        it("deals a plain punch for the double punch while a fist is missing, and moves on") {
+            val pattern = WilyMechAttackPattern()
+            pattern.startStage(WilyMechHealthStage.STAGE_3)
+            pattern.next(bothFistsPresent = false) shouldBe WilyMechCard.PUNCH
+            pattern.next(bothFistsPresent = true) shouldBe WilyMechCard.SLAM
+        }
+
+        it("deals a plain punch for punch -> sortie while a fist is missing, and keeps the sortie next") {
+            val pattern = WilyMechAttackPattern()
+            pattern.startStage(WilyMechHealthStage.STAGE_3)
+            deal(pattern, 2)
+            deal(pattern, 2, bothFistsPresent = false) shouldBe listOf(WilyMechCard.PUNCH, WilyMechCard.PUNCH)
+            pattern.next(bothFistsPresent = true) shouldBe WilyMechCard.PUNCH_SORTIE
+            pattern.next(bothFistsPresent = true) shouldBe WilyMechCard.DOUBLE_PUNCH
+        }
+    }
+
     describe("startStage") {
         it("starts a new stage's round from its first card, and keeps the place in the same stage") {
             val pattern = WilyMechAttackPattern()

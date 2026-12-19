@@ -48,6 +48,13 @@ object WilyMechVeins {
     /** Joint [index]'s place along its vein: 0 at the head. */
     fun jointStep(index: Int) = JOINT_STEPS[index]
 
+    /** How much of the head's move joint [index] follows when the head leaves the dock: 1 at the head, 0 at a port. */
+    fun stretchWeight(index: Int): Float {
+        var port = 0
+        while (PORT_JOINTS[port] < index) port++
+        return 1f - JOINT_STEPS[index].toFloat() / JOINT_STEPS[PORT_JOINTS[port]]
+    }
+
     /**
      * The frame of joint [index] at [time] seconds into the pulse: the front runs out from the head; a joint goes from
      * dim to mid as the front reaches it, and lit once the front has passed. Before and after the pulse, dim.

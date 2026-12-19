@@ -30,11 +30,19 @@ class WilyMechHealthStageTest : DescribeSpec({
                 listOf(WilyMechCard.PUNCH, WilyMechCard.SLAM, WilyMechCard.SLAM_PUNCH, WilyMechCard.PUNCH_PLATE)
         }
 
+        it("deal double punch, slam, punch -> sortie in stage 3 (Q5: the sortie only there)") {
+            roundOf(WilyMechHealthStage.STAGE_3) shouldBe
+                listOf(WilyMechCard.DOUBLE_PUNCH, WilyMechCard.SLAM, WilyMechCard.PUNCH_SORTIE)
+            WilyMechHealthStage.entries.filter { WilyMechCard.PUNCH_SORTIE in roundOf(it) } shouldBe
+                listOf(WilyMechHealthStage.STAGE_3)
+        }
+
         it("end each round with the one card that opens the head") {
+            val opensHead = setOf(WilyMechCard.PUNCH_PLATE, WilyMechCard.PUNCH_SORTIE)
             for (stage in WilyMechHealthStage.entries) withClue(stage) {
                 val round = roundOf(stage)
-                round.last() shouldBe WilyMechCard.PUNCH_PLATE
-                round.count { it == WilyMechCard.PUNCH_PLATE } shouldBe 1
+                (round.last() in opensHead) shouldBe true
+                round.count { it in opensHead } shouldBe 1
             }
         }
     }

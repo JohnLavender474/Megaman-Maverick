@@ -192,6 +192,13 @@ stateDiagram-v2
   highest ground under it and sticks there, a platform. The other fist moves away for a plain slam. In a slam + punch
   the other fist punches the emptied wall 0.5 s after the slam starts, and the slam fist stays stuck until that punch
   has returned.
+- Stage 3 (Q5): a double punch, a slam, and a punch chained into the sortie in place of the plate. The double punch
+  sends the fist of the next punch side along the low lane, and the other fist along the high lane 0.5 s later; each
+  leaves its wall in its own tell, before the other's punch arrives. With a fist missing, a plain punch goes.
+- The sortie: the plate drops with no volley and no charge-up, and holds open; the head detaches, flies a U over the
+  floor (`WilyMechSortie`), redocks, and the plate closes. The head takes damage the whole time the plate is open. The
+  veins stretch after the head (`WilyMechVeins.stretchWeight`); the plate, the body and the cannons stay put, and the
+  cannons do not show.
 - Phase 3 fires the same orbs from three holes, one volley per plate, 0.5 s after the plate opens. The bottom hole
   has no art of its own: it shows the side charge-up and launch muzzle turned a quarter turn to point down, and no
   idle smolder.

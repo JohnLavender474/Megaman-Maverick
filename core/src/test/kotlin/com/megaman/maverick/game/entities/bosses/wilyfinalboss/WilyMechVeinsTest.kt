@@ -34,6 +34,25 @@ class WilyMechVeinsTest : DescribeSpec({
         }
     }
 
+    describe("the ports and the stretch") {
+        it("have one port joint per vein, at its last joint") {
+            WilyMechVeins.PORT_JOINTS.size shouldBe 4
+            WilyMechVeins.PORT_JOINTS[3] shouldBe WilyMechVeins.JOINT_COUNT - 1
+            for (i in 0 until WilyMechVeins.PORT_JOINTS.size - 1)
+                WilyMechVeins.jointStep(WilyMechVeins.PORT_JOINTS[i] + 1) shouldBe 0
+        }
+
+        it("move the head end fully with the head, the port end not at all, and the joints between in order") {
+            for (i in 0 until WilyMechVeins.JOINT_COUNT) {
+                val weight = WilyMechVeins.stretchWeight(i)
+                if (WilyMechVeins.jointStep(i) == 0) weight shouldBe 1f
+                if (WilyMechVeins.PORT_JOINTS.contains(i)) weight shouldBe 0f
+                if (WilyMechVeins.jointStep(i) > 0)
+                    (weight < WilyMechVeins.stretchWeight(i - 1)) shouldBe true
+            }
+        }
+    }
+
     describe("the pulse") {
         val ticks = (0..60).map { it * WilyMechVeins.PULSE_DUR / 60f }
 

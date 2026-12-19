@@ -3,8 +3,11 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 
-/** The attack cards of phase 3. [PUNCH_PLATE] is a punch on the high lane chained into the plate. */
-enum class WilyMechCard { PUNCH, SLAM, SLAM_PUNCH, PUNCH_PLATE }
+/**
+ * The attack cards of phase 3. [PUNCH_PLATE] is a punch on the high lane chained into the plate; [PUNCH_SORTIE] the
+ * same punch chained into the head's sortie (stage 3); [DOUBLE_PUNCH] both fists punch, low lane then high lane.
+ */
+enum class WilyMechCard { PUNCH, SLAM, SLAM_PUNCH, PUNCH_PLATE, DOUBLE_PUNCH, PUNCH_SORTIE }
 
 /**
  * The stages of phase 3 by health (30 HP, one bar): each deals its [round] in order, and shows its [damageLevel] of the
@@ -21,12 +24,10 @@ enum class WilyMechHealthStage(val minHealth: Int, val damageLevel: Int, val rou
         damageLevel = 1,
         round = gdxArrayOf(WilyMechCard.PUNCH, WilyMechCard.SLAM, WilyMechCard.SLAM_PUNCH, WilyMechCard.PUNCH_PLATE)
     ),
-
-    // TODO: stage 3 deals double punch, slam, punch -> sortie once phase 3 step 9 adds them (077j phase 3 plan)
     STAGE_3(
         minHealth = 0,
         damageLevel = 2,
-        round = gdxArrayOf(WilyMechCard.PUNCH, WilyMechCard.SLAM, WilyMechCard.SLAM_PUNCH, WilyMechCard.PUNCH_PLATE)
+        round = gdxArrayOf(WilyMechCard.DOUBLE_PUNCH, WilyMechCard.SLAM, WilyMechCard.PUNCH_SORTIE)
     );
 
     companion object {
