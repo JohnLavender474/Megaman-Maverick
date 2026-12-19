@@ -90,6 +90,11 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             StarknerState.YELLOW pairTo 7.5f,
             StarknerState.RED pairTo 10f,
         )
+        private val TELEGRAPH_DURS = objectMapOf(
+            StarknerState.BLUE pairTo 0.6f,
+            StarknerState.YELLOW pairTo 0.6f,
+            StarknerState.RED pairTo 0.8f
+        )
         private val SIZES = objectMapOf(
             StarknerState.SLEEP pairTo 0.75f,
             StarknerState.BLUE pairTo 0.75f,
@@ -113,6 +118,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
 
     enum class StarknerState { SLEEP, BLUE, YELLOW, RED, BLACKHOLE }
 
+    enum class StarknerPhase { IDLE, TELEGRAPH, MOVE, RECOVER }
+
     override val invincible: Boolean
         get() = state == StarknerState.BLACKHOLE || super.invincible
     override var direction: Direction
@@ -124,11 +131,20 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
 
     lateinit var state: StarknerState
         private set
+    var phase = StarknerPhase.IDLE
+        private set
+    var move: StarknerMove? = null
+        private set
     private val stateTimer = Timer()
+    private val telegraphTimer = Timer()
 
+    private val allowedMoves = ObjectSet<StarknerMove>()
+    private val stageMoves = Array<StarknerMove>()
+    private var lastMoveIndex = -1
+
+    // TODO: each move's own state goes here when its real path comes (078j steps 7 to 9)
     private val targetTimer = Timer(MAX_TARGET_TIME)
     private val target = Vector2()
-    private var moving = false
 
     private val trailSpriteTimer = Timer(TRAIL_SPRITE_DELAY)
 
@@ -172,7 +188,20 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         target.set(center)
 
         targetTimer.reset()
-        moving = false
+
+        val rawMoves = spawnProps.get(ConstKeys.MOVES, String::class)
+        when (rawMoves) {
+            null -> {
+                allowedMoves.clear()
+                for (i in 0 until StarknerMove.entries.size) allowedMoves.add(StarknerMove.entries[i])
+            }
+            else -> parseStarknerMoves(
+                raw = rawMoves,
+                out = allowedMoves
+            )
+        }
+        enterStageMoves()
+        phase = StarknerPhase.IDLE
 
         trailSpriteTimer.setToEnd()
 
@@ -250,10 +279,21 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         target.set(center)
 
         targetTimer.reset()
-        moving = false
+        enterStageMoves()
+        phase = StarknerPhase.IDLE
         trailSpriteTimer.setToEnd()
         FacingUtils.setFacingOf(this)
         rawRotation = 0f
+    }
+
+    private fun enterStageMoves() {
+        collectStageMoves(
+            stage = state,
+            allowed = allowedMoves,
+            out = stageMoves
+        )
+        lastMoveIndex = -1
+        move = null
     }
 
     override fun defineUpdatablesComponent(updatablesComponent: UpdatablesComponent) {
@@ -272,59 +312,10 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                     if (stateTimer.isFinished()) {
                         GameLogger.debug(TAG, "update(): state timer finished, go to blue state")
                         state = StarknerState.BLUE
+                        enterStageMoves()
                     }
                 }
-                StarknerState.BLUE, StarknerState.YELLOW, StarknerState.RED -> {
-                    if (!targetPlayer.existenceState.liveAfterUpdate) moving = false
-
-                    if (moving) {
-                        val speed = STATE_SPEEDS[state]
-                        val trajectory = GameObjectPools.fetch(Vector2::class)
-                            .set(target)
-                            .sub(body.getCenter())
-                            .nor()
-                            .scl(speed * ConstVals.PPM)
-                        body.physics.velocity.set(trajectory)
-
-                        trailSpriteTimer.update(delta)
-                        if (trailSpriteTimer.isFinished()) {
-                            val trailSprite = MegaEntityFactory.fetch(StarknerTrailSprite::class)!!
-                            trailSprite.spawn(
-                                props(
-                                    ConstKeys.STATE pairTo state,
-                                    ConstKeys.POSITION pairTo body.getCenter(),
-                                    ConstKeys.ROTATION pairTo sprites[TAG].rotation
-                                )
-                            )
-                            trailSpriteTimer.reset()
-                        }
-
-                        targetTimer.update(delta)
-
-                        if (targetTimer.isFinished() || body.getCenter().epsilonEquals(target, 0.25f * ConstVals.PPM)) {
-                            GameLogger.debug(TAG, "update(): reached target=$target")
-                            moving = false
-                            stateTimer.reset()
-                            targetTimer.reset()
-                        }
-
-                        return@update
-                    }
-
-                    body.physics.velocity.setZero()
-
-                    stateTimer.update(delta)
-                    if (targetPlayer.existenceState.liveAfterUpdate && stateTimer.isFinished()) {
-                        moving = true
-                        targetTimer.reset()
-                        target.set(targetPlayer.body.getCenter())
-                        GameLogger.debug(TAG, "update(): state timer finished, set moving to target=$target")
-                    }
-
-                    trailSpriteTimer.setToEnd()
-
-                    FacingUtils.setFacingOf(this)
-                }
+                StarknerState.BLUE, StarknerState.YELLOW, StarknerState.RED -> updateStarStage(delta)
                 StarknerState.BLACKHOLE -> {
                     stateTimer.update(delta)
                     if (stateTimer.isFinished()) destroy()
@@ -334,6 +325,112 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                 }
             }
         }
+    }
+
+    private fun updateStarStage(delta: Float) {
+        val playerLive = targetPlayer.existenceState.liveAfterUpdate
+        when (phase) {
+            StarknerPhase.IDLE -> {
+                holdStill()
+                stateTimer.update(delta)
+                if (playerLive && stateTimer.isFinished()) startTelegraph()
+            }
+            StarknerPhase.TELEGRAPH -> {
+                holdStill()
+                telegraphTimer.update(delta)
+                if (!telegraphTimer.isFinished()) return
+                if (playerLive) startMove() else enterIdle()
+            }
+            StarknerPhase.MOVE -> {
+                if (!playerLive) {
+                    holdStill()
+                    phase = StarknerPhase.RECOVER
+                } else if (updateMove(delta)) {
+                    GameLogger.debug(TAG, "updateStarStage(): move $move done")
+                    phase = StarknerPhase.RECOVER
+                }
+            }
+            StarknerPhase.RECOVER -> {
+                holdStill()
+                // TODO: a recover for each move, when the real moves come (078j steps 7 to 9)
+                enterIdle()
+            }
+        }
+    }
+
+    private fun holdStill() {
+        body.physics.velocity.setZero()
+        trailSpriteTimer.setToEnd()
+        FacingUtils.setFacingOf(this)
+    }
+
+    private fun enterIdle() {
+        stateTimer.reset()
+        phase = StarknerPhase.IDLE
+    }
+
+    private fun startTelegraph() {
+        lastMoveIndex = pickNextStarknerMoveIndex(
+            random = services.random,
+            count = stageMoves.size,
+            lastIndex = lastMoveIndex
+        )
+        move = stageMoves[lastMoveIndex]
+        telegraphTimer.resetDuration(TELEGRAPH_DURS[state])
+        phase = StarknerPhase.TELEGRAPH
+        GameLogger.debug(TAG, "startTelegraph(): move=$move")
+    }
+
+    private fun startMove() {
+        // TODO: each move's own start, when its real path comes (078j steps 7 to 9)
+        targetTimer.reset()
+        target.set(targetPlayer.body.getCenter())
+        phase = StarknerPhase.MOVE
+        GameLogger.debug(TAG, "startMove(): move=$move, target=$target")
+    }
+
+    /** Runs one frame of the current move and returns true when the move is done. */
+    private fun updateMove(delta: Float) = when (move!!) {
+        // TODO: the swim path (078j step 7)
+        StarknerMove.SWIM -> updateDash(delta)
+        // TODO: the orbit path (078j step 7)
+        StarknerMove.ORBIT -> updateDash(delta)
+        // TODO: the ricochet path (078j step 8)
+        StarknerMove.RICOCHET -> updateDash(delta)
+        // TODO: the twinkle path (078j step 8)
+        StarknerMove.TWINKLE -> updateDash(delta)
+        // TODO: the homing path (078j step 8)
+        StarknerMove.HOMING -> updateDash(delta)
+        // TODO: the meteor dive (078j step 9)
+        StarknerMove.METEOR -> updateDash(delta)
+        // TODO: the supernova (078j step 9)
+        StarknerMove.SUPERNOVA -> updateDash(delta)
+    }
+
+    private fun updateDash(delta: Float): Boolean {
+        val speed = STATE_SPEEDS[state]
+        val trajectory = GameObjectPools.fetch(Vector2::class)
+            .set(target)
+            .sub(body.getCenter())
+            .nor()
+            .scl(speed * ConstVals.PPM)
+        body.physics.velocity.set(trajectory)
+
+        trailSpriteTimer.update(delta)
+        if (trailSpriteTimer.isFinished()) {
+            val trailSprite = MegaEntityFactory.fetch(StarknerTrailSprite::class)!!
+            trailSprite.spawn(
+                props(
+                    ConstKeys.STATE pairTo state,
+                    ConstKeys.POSITION pairTo body.getCenter(),
+                    ConstKeys.ROTATION pairTo sprites[TAG].rotation
+                )
+            )
+            trailSpriteTimer.reset()
+        }
+
+        targetTimer.update(delta)
+        return targetTimer.isFinished() || body.getCenter().epsilonEquals(target, 0.25f * ConstVals.PPM)
     }
 
     override fun defineBodyComponent(): BodyComponent {
@@ -374,7 +471,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
 
             sprite.setOriginCenter()
             if (!services.clock.paused) when {
-                moving && targetPlayer.existenceState.liveAfterUpdate -> rawRotation += ROTS_PER_SEC * 360f * delta * -facing.value
+                phase == StarknerPhase.MOVE && targetPlayer.existenceState.liveAfterUpdate -> rawRotation += ROTS_PER_SEC * 360f * delta * -facing.value
                 else -> rawRotation = direction.rotation
             }
             sprite.rotation = (rawRotation / 90f).toInt() * 90f

@@ -252,6 +252,7 @@ object ConstKeys {
     const val RETREAT = "retreat"
     const val ATTACK = "attack"
     const val MOVE = "move"
+    const val MOVES = "moves"
     const val START = "start"
     const val DEGREES = "degrees"
     const val HIT_BY_PROJECTILE = "hit_by_projectile"
