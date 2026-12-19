@@ -685,6 +685,11 @@ internal class WilyFinalBossRig(
         }
     }
 
+    /**
+     * Each key gets a place on a grid by its index, so a key added or removed moves the keys after it. The wreck's
+     * landing spot (`skull_head_target`) is pinned where it was before the phase 3 fake-capsule keys left: the break-up
+     * specs read the wreck's boxes while it falls toward it.
+     */
     private fun spawnProps(): Properties {
         val props = props(
             ConstKeys.BOUNDS pairTo GameRectangle(7.5f * T, 7.5f * T, T, T),
@@ -702,6 +707,7 @@ internal class WilyFinalBossRig(
             "wily_upper_target", "wily_lower_target", "low_sway_target_y", "swoop_explosion_bounds"
         )
         keys.forEachIndexed { i, key -> props.put(key, RectangleMapObject((1f + i % 14) * T, (2f + i % 10) * T, T, T)) }
+        props.put("skull_head_target", RectangleMapObject(6f * T, 5f * T, T, T))
         props.put("lazor_ground_1", RectangleMapObject(0f, 0f, 16f * T, T))
         editSpawnProps(props)
         return props
