@@ -22,9 +22,14 @@ internal const val RUN_AXE_HOLD_KEY = "run_$AXE_HOLD_KEY"
 internal fun Megaman.onChangeAnimationKey(
     currentKey: String?, nextKey: String?, animations: OrderedMap<String, IAnimation>
 ) {
-    // A time of exactly one frame still shows frame 1, so the down climb starts on frame 1 like the up climb.
-    if (isWallClimbCycleKey(nextKey) && wallClimb == MegamanWallClimb.DOWN)
-        animations[nextKey]?.setCurrentTime(MegamanAnimationDefs.WALL_CLIMB_FRAME_DUR)
+    // A time at the end of a frame still shows that frame, so the down climb also starts on the entry frame.
+    if (isWallClimbCycleKey(nextKey)) animations[nextKey]?.let {
+        val entry = MegamanAnimationDefs.WALL_CLIMB_ENTRY_INDEX
+        when (wallClimb) {
+            MegamanWallClimb.DOWN -> it.setCurrentTime((entry + 1) * MegamanAnimationDefs.WALL_CLIMB_FRAME_DUR)
+            else -> it.setIndex(entry)
+        }
+    }
 
     // Special case for Axe Throw weapon: need to ensure that if Megaman is "shooting" (throwing),
     // then if the animation key changes, the new animation starts at the same time stamp as what
