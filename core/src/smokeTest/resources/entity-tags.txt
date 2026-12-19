@@ -412,6 +412,8 @@ projectiles.Snowhead: Snowhead
 projectiles.SphinxBall: SphinxBall
 projectiles.SpiderWeb: SpiderWeb
 projectiles.SpitFireball: SpitFireball
+projectiles.StarknerFlare: StarknerFlare
+projectiles.StarknerShard: StarknerShard
 projectiles.SubmarineMissile: SubmarineMissile
 projectiles.SuperCoolActionStarWarsSpaceLazer: SuperCoolActionStarWarsSpaceLazer
 projectiles.TeardropBlast: TeardropBlast
