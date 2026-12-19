@@ -81,20 +81,30 @@ class WilyFinalBossStartPhaseTest : DescribeSpec({
     }
 
     describe("a boss with start phase 3") {
-        it("starts in phase 3, with its bar, its body and its fake capsule, and no part of phase 1 or 2") {
+        it("starts at the first second of the phase 2 to 3 transition, with no fist and no part of phase 1 or 2") {
             rig = rigStartingAt(3)
             rig.spawnBoss()
+            rig.landPlayers()
             rig.ticks(0.1f)
-            rig.animKey!! shouldContain "phase_3/"
-            rig.boss.healthPhaseGroup shouldBe 2
-            rig.boss.healthPhases shouldBe 1
-            rig.boss.getCurrentHealth() shouldBe rig.boss.getMaxHealth()
-            rig.boss.body.getWidth() shouldBe 3f * T
-            rig.boss.body.getHeight() shouldBe 4f * T
+            rig.boss.healthPhaseGroup shouldBe 1
+            rig.boss.getCurrentHealth() shouldBe 0
+            rig.hitWithBullet() shouldBe false
+            rig.fists() shouldBe emptyList()
+            rig.claws() shouldBe emptyList()
             rig.spawnLog.filter { it is WilyDeathPlaneLazor || it is WilyFlightArrow || it is WarningSign } shouldBe
                 emptyList()
-            rig.claws() shouldBe emptyList()
-            rig.liveFakeCapsules() shouldBe 1
+            rig.liveFakeCapsules() shouldBe 0
+        }
+
+        it("ends the transition with the phase 3 bar and two fists") {
+            rig = rigStartingAt(3)
+            rig.spawnBoss()
+            rig.landPlayers()
+            rig.ticksUntil(15f) { rig.boss.healthPhaseGroup == 2 } shouldBe true
+            rig.boss.healthPhases shouldBe 1
+            rig.boss.getCurrentHealth() shouldBe rig.boss.getMaxHealth()
+            rig.fists().size shouldBe 2
+            rig.liveFakeCapsules() shouldBe 0
         }
 
         it("is ready only when the players stand on the ground, then runs the phase 3 cycle") {
@@ -105,29 +115,35 @@ class WilyFinalBossStartPhaseTest : DescribeSpec({
             rig.spawnLog.count { it is WilyCapsuleOrb } shouldBe 0
             rig.landPlayers()
             rig.ticksUntil(0.1f) { rig.boss.bossComponent.phase == BossPhase.INTRO } shouldBe true
-            rig.ticksUntil(30f) { rig.spawnLog.any { it is WilyCapsuleOrb } } shouldBe true
+            rig.ticksUntil(45f) { rig.spawnLog.any { it is WilyCapsuleOrb } } shouldBe true
         }
 
         it("ends the fight at its defeat, with no phase transition") {
             rig = rigStartingAt(3)
             rig.spawnBoss()
             rig.landPlayers()
-            rig.tick()
+            rig.ticksUntil(15f) { rig.boss.healthPhaseGroup == 2 } shouldBe true
             rig.killPhase()
             rig.tick()
             rig.boss.defeated shouldBe true
             rig.eventsOf(EventType.BOSS_DEFEATED) shouldBe 1
         }
 
-        it("starts in phase 3 again when the level reset spawns it again") {
+        it("loses its fists at a level reset, and starts the transition again when the reset spawns it again") {
             rig = rigStartingAt(3)
             rig.spawnBoss()
+            rig.landPlayers()
+            rig.ticksUntil(15f) { rig.boss.healthPhaseGroup == 2 } shouldBe true
+            rig.fists().size shouldBe 2
             rig.levelReset()
+            rig.fists() shouldBe emptyList()
             rig.respawnBoss()
+            rig.landPlayers()
             rig.ticks(0.1f)
-            rig.animKey!! shouldContain "phase_3/"
-            rig.boss.healthPhaseGroup shouldBe 2
-            rig.liveFakeCapsules() shouldBe 1
+            rig.boss.healthPhaseGroup shouldBe 1
+            rig.boss.getCurrentHealth() shouldBe 0
+            rig.fists() shouldBe emptyList()
+            rig.liveFakeCapsules() shouldBe 0
         }
     }
 

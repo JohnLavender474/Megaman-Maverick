@@ -1,0 +1,155 @@
+package com.megaman.maverick.game.entities.bosses.wilyfinalboss
+
+import com.badlogic.gdx.math.Vector2
+import com.maverick.game.engine.drawables.sprites.SpritesComponent
+import com.maverick.game.engine.entities.EntityExistenceState
+import com.maverick.game.engine.entities.contracts.IBodyEntity
+import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.entities.blocks.Block
+import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.world.body.FixtureType
+import io.kotest.assertions.withClue
+import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.shouldBe
+
+private const val PLATE_OPEN_FRAME = 4
+private const val PLATE_LAST_FRAME = 6
+private const val STAGE_3_HEALTH = 10
+private const val SORTIE_MIN_DISTANCE = 2f
+private const val DOCK_TOLERANCE = 1f
+private const val DOCKED_SECONDS = 20f
+
+class WilyFinalBossPhase3DamageTest : DescribeSpec({
+
+    lateinit var rig: WilyFinalBossRig
+
+    afterEach { rig.dispose() }
+
+    fun IBodyEntity.fixtureActive(type: FixtureType): Boolean {
+        var active = false
+        body.forEachFixture { if (it.getType() == type && it.isActive()) active = true }
+        return active
+    }
+
+    fun WilyFinalBossRig.headShielded() = boss.fixtureActive(FixtureType.SHIELD)
+
+    fun WilyFinalBossRig.toPhase3Fight() {
+        toPhase3()
+        landPlayers()
+        tick()
+    }
+
+    fun WilyFinalBossRig.untilPlateFrame(frame: Int, maxSeconds: Float = 45f) =
+        ticksUntil(maxSeconds) { jawPlateFrame() == frame }
+
+    fun MegaGameEntity.rocketGlowShown(): Boolean {
+        val sprites = getComponent(SpritesComponent::class)!!
+        sprites.preProcess(0f)
+        return sprites.sprites.containsKey(ROCKET_GLOW) && !sprites.sprites[ROCKET_GLOW].hidden
+    }
+
+    fun WilyFinalBossRig.liveBlockOf(fist: MegaGameEntity) = spawned.any {
+        it is Block && it.existenceState.liveNow && it.getProperty(ConstKeys.OWNER) === fist
+    }
+
+    fun WilyFinalBossRig.headDistanceFrom(dock: Vector2) = boss.body.getCenter(Vector2()).dst(dock) / T
+
+    describe("the head under the jaw plate") {
+        it("takes no damage and is shielded while the plate shows frames 0 to 3") {
+            rig = WilyFinalBossRig()
+            rig.toPhase3Fight()
+            for (frame in 0 until PLATE_OPEN_FRAME) withClue("plate frame $frame") {
+                rig.untilPlateFrame(frame) shouldBe true
+                rig.headShielded() shouldBe true
+                rig.hitWithBullet() shouldBe false
+            }
+            rig.boss.getCurrentHealth() shouldBe rig.boss.getMaxHealth()
+        }
+
+        it("takes damage from plate frame 4 of the drop on, with the shield off") {
+            rig = WilyFinalBossRig()
+            rig.toPhase3Fight()
+            rig.untilPlateFrame(PLATE_OPEN_FRAME) shouldBe true
+            rig.headShielded() shouldBe false
+            rig.hitWithBullet() shouldBe true
+            rig.boss.getCurrentHealth() shouldBe rig.boss.getMaxHealth() - 1
+        }
+
+        it("takes no damage once the plate starts to close") {
+            rig = WilyFinalBossRig()
+            rig.toPhase3Fight()
+            rig.untilPlateFrame(PLATE_LAST_FRAME) shouldBe true
+            rig.ticksUntil(10f) { rig.jawPlateFrame() != PLATE_LAST_FRAME } shouldBe true
+            rig.hitWithBullet() shouldBe false
+            rig.boss.getCurrentHealth() shouldBe rig.boss.getMaxHealth()
+        }
+
+        it("takes damage away from the dock in the sortie of stage 3") {
+            rig = WilyFinalBossRig()
+            rig.toPhase3Fight()
+            val dock = rig.boss.body.getCenter(Vector2())
+            withClue("the head stays docked in stage 1") {
+                rig.ticksUntil(DOCKED_SECONDS) { rig.headDistanceFrom(dock) > DOCK_TOLERANCE } shouldBe false
+            }
+            rig.boss.setHealth(STAGE_3_HEALTH)
+            withClue("the head leaves the dock") {
+                rig.ticksUntil(90f) { rig.headDistanceFrom(dock) > SORTIE_MIN_DISTANCE } shouldBe true
+            }
+            rig.hitWithBullet() shouldBe true
+        }
+    }
+
+    describe("a fist (Q6)") {
+        it("hurts on touch at rest, shows its rocket glow and is no platform") {
+            rig = WilyFinalBossRig()
+            rig.toPhase3Fight()
+            rig.fists().size shouldBe 2
+            for (fist in rig.fists()) withClue("fist $fist") {
+                (fist as IBodyEntity).fixtureActive(FixtureType.DAMAGER) shouldBe true
+                fist.rocketGlowShown() shouldBe true
+                rig.liveBlockOf(fist) shouldBe false
+            }
+        }
+
+        it("puts out its glow and its contact damage on the update its top becomes a platform") {
+            rig = WilyFinalBossRig()
+            rig.toPhase3Fight()
+            rig.fists().size shouldBe 2
+            val faults = ArrayList<String>()
+            var stuckTicks = 0
+            rig.ticksUntil(60f) {
+                for (fist in rig.fists()) {
+                    val hurts = (fist as IBodyEntity).fixtureActive(FixtureType.DAMAGER)
+                    val glows = fist.rocketGlowShown()
+                    val platform = rig.liveBlockOf(fist)
+                    if (platform) stuckTicks++
+                    if (glows != hurts) faults.add("tick ${rig.tickIndex}: glow $glows, damager $hurts")
+                    if (platform && hurts) faults.add("tick ${rig.tickIndex}: platform and damager")
+                }
+                false
+            }
+            faults.shouldBeEmpty()
+            withClue("a fist sticks in the minute") { (stuckTicks > 0) shouldBe true }
+        }
+    }
+
+    describe("the defeat") {
+        it("stops the fists from hurting at once, then spawns DrWily") {
+            rig = WilyFinalBossRig()
+            rig.toPhase3Fight()
+            val fists = rig.fists()
+            fists.size shouldBe 2
+            rig.killPhase()
+            rig.boss.defeated shouldBe true
+            rig.tick()
+            for (fist in fists) withClue("fist $fist") {
+                val hurts = fist.existenceState.liveNow && (fist as IBodyEntity).fixtureActive(FixtureType.DAMAGER)
+                hurts shouldBe false
+            }
+            rig.ticksUntil(4f) { rig.boss.existenceState == EntityExistenceState.UNSPAWNED } shouldBe true
+            rig.tick()
+            rig.drWilySpawns() shouldBe 1
+        }
+    }
+})

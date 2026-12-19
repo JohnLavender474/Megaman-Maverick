@@ -76,6 +76,13 @@ const val STEP = 1f / 60f
 
 private const val CLEAR_EVERY = 30
 
+// TODO: use the constants of WilyFinalBoss and WilyMechJawPlate once phase 3 step 5 adds them (077j phase 3 plan)
+private const val MECH_FIST_CLASS = "WilyMechFist"
+const val JAW_PLATE = "jaw_plate"
+const val JAW_PLATE_CELL_WIDTH = 64
+const val SCREEN_FLASH = "screen_flash"
+const val ROCKET_GLOW = "rocket_glow"
+
 /** A pellet spawn, with copies of its spawn position and trajectory; [tick] is the index of the tick that spawned it. */
 internal class PelletSpawn(val tick: Int, val position: Vector2, val trajectory: Vector2)
 
@@ -343,8 +350,8 @@ internal class WilyFinalBossRig(
         processSpawns()
         val stepped = spawned.filter {
             it.existenceState.liveNow &&
-                (it === boss || it is DrWily || it.isClawPart() || it is WilyPlaneBody || it is WilyShipDebris ||
-                    (stepsCannonOrbs && it is WilyCapsuleOrb))
+                (it === boss || it is DrWily || it.isClawPart() || it.isMechFist() || it is WilyPlaneBody ||
+                    it is WilyShipDebris || (stepsCannonOrbs && it is WilyCapsuleOrb))
         }
         val visuals = stepped.toList()
         val logic = if (bossHeld) stepped.filter { it !== boss } else stepped
@@ -471,6 +478,32 @@ internal class WilyFinalBossRig(
 
     private fun IGameEntity.isClawPart() = this is WilyCapsuleTentacle || this is WavyTentacleOfJoints ||
         this is WilyCapsuleTentacleScissor || this is WilyCapsuleTentacleJoint
+
+    // TODO: match `WilyMechFist` by its class once phase 3 step 6 adds it (077j phase 3 plan)
+    private fun IGameEntity.isMechFist() = this::class.simpleName == MECH_FIST_CLASS
+
+    /** The live phase 3 fists in spawn order. */
+    fun fists(): List<MegaGameEntity> =
+        spawned.filter { it.isMechFist() && it.existenceState.liveNow }.distinct().map { it as MegaGameEntity }
+
+    /** Runs the boss's sprite pre-process and returns the sprite of [key], or null when the boss has no such sprite. */
+    fun bossSprite(key: String): GameSprite? {
+        val sprites = boss.getComponent(SpritesComponent::class)!!
+        sprites.preProcess(0f)
+        return if (sprites.sprites.containsKey(key)) sprites.sprites[key] else null
+    }
+
+    /** The frame of the phase 3 jaw plate, or null while the boss shows no plate. */
+    fun jawPlateFrame(): Int? {
+        val sprite = bossSprite(JAW_PLATE) ?: return null
+        return if (sprite.hidden) null else sprite.regionX / JAW_PLATE_CELL_WIDTH
+    }
+
+    /** True while the boss shows the white screen flash of the phase 2 to 3 transition. */
+    fun screenFlashShown(): Boolean {
+        val sprite = bossSprite(SCREEN_FLASH) ?: return false
+        return !sprite.hidden && sprite.color.a > 0f
+    }
 
     /** The live phase 2 claws in spawn order: the left one, then the right one. */
     fun claws(): List<WilyCapsuleTentacle> =
