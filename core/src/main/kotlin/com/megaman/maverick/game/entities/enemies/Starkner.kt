@@ -16,7 +16,6 @@ import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.ProcessState
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.enums.Size
-import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.extensions.objectMapOf
 import com.maverick.game.engine.common.extensions.orderedMapOf
@@ -49,14 +48,18 @@ import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
 import com.maverick.game.engine.world.body.Fixture
+import com.maverick.game.engine.world.body.IBody
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
+import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.contracts.EnemyDeathEffect
 import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
@@ -66,6 +69,7 @@ import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.explosions.IceBombExplosion
 import com.megaman.maverick.game.entities.explosions.MagmaExplosion
 import com.megaman.maverick.game.entities.explosions.StarExplosion
+import com.megaman.maverick.game.entities.hazards.StarknerBeam
 import com.megaman.maverick.game.entities.hazards.StarknerGlitter
 import com.megaman.maverick.game.entities.invincible
 import com.megaman.maverick.game.entities.projectiles.StarknerFlare
@@ -74,7 +78,11 @@ import com.megaman.maverick.game.entities.special.GauntletMaster
 import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.entities.utils.GroundProbe
 import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.players.asPlayer
+import com.megaman.maverick.game.players.rootPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
+import com.megaman.maverick.game.utils.VelocityAlteration
+import com.megaman.maverick.game.utils.VelocityAlterationType
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getRotatedBounds
 import com.megaman.maverick.game.utils.misc.FacingUtils
@@ -84,6 +92,8 @@ import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.Receivers
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
+import com.megaman.maverick.game.world.body.getBody
+import com.megaman.maverick.game.world.body.getEntity
 import com.megaman.maverick.game.world.body.setReceiver
 import kotlin.math.abs
 import kotlin.math.cos
@@ -107,7 +117,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             StarknerState.BLUE pairTo 1.5f,
             StarknerState.YELLOW pairTo 1f,
             StarknerState.RED pairTo 0.75f,
-            StarknerState.BLACKHOLE pairTo 2f
+            StarknerState.BLACKHOLE pairTo BLACKHOLE_DUR
         )
         internal const val BLUE_TELEGRAPH_DUR = 0.6f
         internal const val YELLOW_TELEGRAPH_DUR = 0.6f
@@ -275,7 +285,11 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             StarknerState.RED pairTo 0.75f,
             StarknerState.BLACKHOLE pairTo 3f
         )
-        private const val BLACKHOLE_FADE_DUR = 0.2f
+        internal const val BLACKHOLE_DUR = 3f
+        internal const val BLACKHOLE_FADE_DUR = 0.25f
+        internal const val BLACKHOLE_PULL_RANGE = 6f
+        internal const val BLACKHOLE_PULL_MAX_SPEED = 8f
+        internal const val BLACKHOLE_CORE_RADIUS = 0.75f
         private val animDefs = orderedMapOf(
             "sleep" pairTo AnimationDef(),
             "blue" pairTo AnimationDef(),
@@ -286,9 +300,9 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             "red_flash" pairTo AnimationDef(),
             "yellow" pairTo AnimationDef(2, 1, 0.1f, true),
             "red" pairTo AnimationDef(3, 1, 0.05f, true),
-            "blackhole" pairTo AnimationDef(2, 1, 0.1f, true),
-            "blackhole_appear" pairTo AnimationDef(2, 1, 0.1f, false),
-            "blackhole_disappear" pairTo AnimationDef(2, 1, 0.1f, false)
+            "blackhole" pairTo AnimationDef(4, 1, 0.1f, true),
+            "blackhole_appear" pairTo AnimationDef(5, 1, 0.05f, false),
+            "blackhole_disappear" pairTo AnimationDef(5, 1, 0.05f, false)
         )
         private const val TURN_ANGLE_FRAMES = 3
         private val turnDefs = orderedMapOf(
@@ -329,6 +343,14 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         private set
     var move: StarknerMove? = null
         private set
+    /** The constellation beams this star is in; [StarknerBeam] adds and removes itself. */
+    val beams = Array<StarknerBeam>()
+    val canLinkInConstellation: Boolean
+        get() = existenceState.liveAfterUpdate &&
+            (state == StarknerState.BLUE || state == StarknerState.YELLOW || state == StarknerState.RED)
+    private val blackHoleOpen: Boolean
+        get() = state == StarknerState.BLACKHOLE && stateTimer.time >= BLACKHOLE_FADE_DUR &&
+            stateTimer.time <= BLACKHOLE_DUR - BLACKHOLE_FADE_DUR
     private val stateTimer = Timer()
     private val telegraphTimer = Timer()
     private val recoverTimer = Timer(RECOVER_DUR)
@@ -366,6 +388,10 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
 
     private var holdsAliveId = false
     private val stageSpawnProps = Properties()
+    private val pullAlteration = VelocityAlteration(
+        actionX = VelocityAlterationType.TRANSLATE,
+        actionY = VelocityAlterationType.TRANSLATE
+    )
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -401,6 +427,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         super.onSpawn(spawnProps)
         stageSpawnProps.clear()
         stageSpawnProps.putAll(spawnProps)
+        beams.clear()
 
         val state = spawnProps.get(ConstKeys.STATE)
         this.state = when (state) {
@@ -467,12 +494,18 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
 
     override fun onDestroyQueued() {
         releaseAliveId()
+        releaseBeams()
         super<AbstractEnemy>.onDestroyQueued()
     }
 
     override fun onDestroy() {
         releaseAliveId()
+        releaseBeams()
         super.onDestroy()
+    }
+
+    private fun releaseBeams() {
+        while (!beams.isEmpty) beams.pop().release()
     }
 
     private fun releaseAliveId() {
@@ -586,7 +619,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                 StarknerState.BLUE, StarknerState.YELLOW, StarknerState.RED -> updateStarStage(delta)
                 StarknerState.BLACKHOLE -> {
                     stateTimer.update(delta)
-                    if (stateTimer.isFinished()) destroy()
+                    if (stateTimer.isFinished()) destroy() else if (blackHoleOpen) pullBlackHoleDebris(delta)
 
                     if (!services.audio.isSoundPlaying(SoundAsset.BLACKHOLE_SOUND))
                         services.audio.playSound(SoundAsset.BLACKHOLE_SOUND, false)
@@ -595,7 +628,87 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         }
     }
 
+    private fun pullBlackHoleDebris(delta: Float) {
+        val projectiles = MegaGameEntities.getOfType(EntityType.PROJECTILE).orderedItems()
+        for (i in 0 until projectiles.size) {
+            val projectile = projectiles[i]
+            if (projectile !is AbstractProjectile || !projectile.existenceState.liveAfterUpdate) continue
+            if (projectile is StarknerFlare || projectile is StarknerShard || projectile.rootPlayer != null)
+                pullIntoBlackHole(
+                    entity = projectile,
+                    entityBody = projectile.body,
+                    delta = delta
+                )
+        }
+        val glitter = MegaGameEntities.getOfTag(StarknerGlitter.TAG).orderedItems()
+        for (i in 0 until glitter.size) {
+            val speck = glitter[i]
+            if (speck !is StarknerGlitter || !speck.existenceState.liveAfterUpdate) continue
+            pullIntoBlackHole(
+                entity = speck,
+                entityBody = speck.body,
+                delta = delta
+            )
+        }
+    }
+
+    /** Moves [entity] toward the core by the pull of its distance, and destroys it inside the core. */
+    private fun pullIntoBlackHole(entity: MegaGameEntity, entityBody: IBody, delta: Float) {
+        val step = GameObjectPools.fetch(Vector2::class)
+        setBlackHolePull(
+            from = entityBody.getCenter(),
+            delta = delta,
+            out = step
+        )
+        if (entityBody.getCenter().dst(body.getCenter()) <= BLACKHOLE_CORE_RADIUS * ConstVals.PPM) {
+            GameLogger.debug(TAG, "pullIntoBlackHole(): absorbed $entity")
+            entity.destroy()
+            return
+        }
+        entityBody.translate(step)
+    }
+
+    /** Puts in [out] the move of one frame of the pull toward the core, in game px; it never passes the center. */
+    private fun setBlackHolePull(from: Vector2, delta: Float, out: Vector2) {
+        out.set(body.getCenter()).sub(from)
+        val distance = out.len()
+        if (distance == 0f) return
+        val speed = starknerBlackHolePullSpeed(distance / ConstVals.PPM) * ConstVals.PPM
+        out.scl(min(speed * delta, distance) / distance)
+    }
+
+    private fun linkNearbyStars() {
+        val stars = MegaGameEntities.getOfTag(TAG).orderedItems()
+        var ownIndex = -1
+        for (i in 0 until stars.size) if (stars[i] === this) ownIndex = i
+        if (ownIndex < 0) return
+        val center = GameObjectPools.fetch(Vector2::class).set(body.getCenter())
+        val linkDistance = StarknerBeam.LINK_DISTANCE * ConstVals.PPM
+        for (i in ownIndex + 1 until stars.size) {
+            val other = stars[i]
+            if (other !is Starkner || !other.canLinkInConstellation || isLinkedTo(other)) continue
+            if (center.dst(other.body.getCenter()) >= linkDistance) continue
+            GameLogger.debug(TAG, "linkNearbyStars(): link to $other")
+            val beam = MegaEntityFactory.fetch(StarknerBeam::class)!!
+            beam.spawn(
+                props(
+                    ConstKeys.OWNER pairTo this,
+                    ConstKeys.OTHER pairTo other
+                )
+            )
+        }
+    }
+
+    private fun isLinkedTo(other: Starkner): Boolean {
+        for (i in 0 until beams.size) {
+            val beam = beams[i]
+            if (beam.firstStar === other || beam.secondStar === other) return true
+        }
+        return false
+    }
+
     private fun updateStarStage(delta: Float) {
+        if (canLinkInConstellation) linkNearbyStars()
         val playerLive = targetPlayer.existenceState.liveAfterUpdate
         when (phase) {
             StarknerPhase.IDLE -> {
@@ -1084,14 +1197,35 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         val debugShapes = Array<() -> IDrawableShape?>()
         debugShapes.add { body.getBounds() }
 
-        val circles = Array<GameCircle>()
-        gdxArrayOf(FixtureType.DAMAGER, FixtureType.DAMAGEABLE).forEach { type ->
-            val circle = GameCircle()
-            val fixture = Fixture(body, type, circle)
-            body.addFixture(fixture)
-            circles.add(circle)
-            debugShapes.add { fixture }
+        val damagerCircle = GameCircle()
+        val damagerFixture = Fixture(body, FixtureType.DAMAGER, damagerCircle)
+        body.addFixture(damagerFixture)
+        debugShapes.add { damagerFixture }
+
+        val damageableCircle = GameCircle()
+        val damageableFixture = Fixture(body, FixtureType.DAMAGEABLE, damageableCircle)
+        body.addFixture(damageableFixture)
+        debugShapes.add { damageableFixture }
+
+        val pullCircle = GameCircle().setRadius(BLACKHOLE_PULL_RANGE * ConstVals.PPM)
+        val pullFixture = Fixture(body, FixtureType.FORCE, pullCircle)
+        pullFixture.setReceiver(Receivers.VELOCITY_ALTERATION) { fixture, delta, processState ->
+            pullAlteration.forceX = 0f
+            pullAlteration.forceY = 0f
+            if (processState != ProcessState.END && fixture.getEntity().asPlayer != null) {
+                val step = GameObjectPools.fetch(Vector2::class)
+                setBlackHolePull(
+                    from = fixture.getBody().getCenter(),
+                    delta = delta,
+                    out = step
+                )
+                pullAlteration.forceX = step.x
+                pullAlteration.forceY = step.y
+            }
+            pullAlteration
         }
+        body.addFixture(pullFixture)
+        debugShapes.add { if (pullFixture.isActive()) pullFixture else null }
 
         val blockListenerShape = GameRectangle()
         val blockListener = Fixture(body, FixtureType.CONSUMER, blockListenerShape)
@@ -1103,7 +1237,11 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
 
         body.preProcess.put(ConstKeys.DEFAULT) {
             val radius = body.getWidth() / 2f * SUPERNOVA_SIZE_SCALES[supernovaSizeLevel()]
-            for (i in 0 until circles.size) circles[i].setRadius(radius)
+            damageableCircle.setRadius(radius)
+            val blackHole = state == StarknerState.BLACKHOLE
+            damagerCircle.setRadius(if (blackHole) BLACKHOLE_CORE_RADIUS * ConstVals.PPM else radius)
+            damagerFixture.setActive(!blackHole || blackHoleOpen)
+            pullFixture.setActive(blackHoleOpen)
             blockListenerShape.setSize(body.getWidth(), body.getHeight())
         }
 
@@ -1308,4 +1446,14 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             else -> STATE_KEYS[state.ordinal]
         }
     }
+}
+
+/**
+ * The black hole's pull in tiles per second at [distance] tiles from its center: strongest at the center, falling
+ * off with the square of the distance to 0 at [Starkner.BLACKHOLE_PULL_RANGE].
+ */
+internal fun starknerBlackHolePullSpeed(distance: Float): Float {
+    if (distance >= Starkner.BLACKHOLE_PULL_RANGE) return 0f
+    val left = 1f - distance / Starkner.BLACKHOLE_PULL_RANGE
+    return Starkner.BLACKHOLE_PULL_MAX_SPEED * left * left
 }

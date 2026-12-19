@@ -171,7 +171,7 @@ class StarknerStageChainTest : DescribeSpec({
             var starkner = spawnBlueStar()
             repeat(3) { starkner = endStage(starkner) }
 
-            engine.update(1.9f)
+            engine.update(2.9f)
             starkner.invincible shouldBe true
             starkner.existenceState shouldBe EntityExistenceState.LIVE
 
@@ -190,7 +190,7 @@ class StarknerStageChainTest : DescribeSpec({
                 canMapSpawn(101) shouldBe false
             }
 
-            engine.update(2.1f)
+            engine.update(3.1f)
             engine.update(0f)
             canMapSpawn(101) shouldBe true
         }
@@ -251,7 +251,7 @@ class StarknerStageChainTest : DescribeSpec({
             startGauntlet(7)
 
             killThroughRed(7)
-            runAndCountUnlocks(1.9f) shouldBe 0
+            runAndCountUnlocks(2.9f) shouldBe 0
 
             runAndCountUnlocks(0.2f) shouldBe 1
         }
@@ -260,11 +260,11 @@ class StarknerStageChainTest : DescribeSpec({
             startGauntlet(7, 8)
 
             killThroughRed(7)
-            runAndCountUnlocks(2.1f) shouldBe 0
+            runAndCountUnlocks(3.1f) shouldBe 0
             MegaGameEntities.getOfTag(Starkner.TAG).size shouldBe 1
 
             killThroughRed(8)
-            runAndCountUnlocks(1.9f) shouldBe 0
+            runAndCountUnlocks(2.9f) shouldBe 0
             runAndCountUnlocks(0.2f) shouldBe 1
         }
 
