@@ -27,7 +27,6 @@ class WeaponDef<in O : MegaPlayer>(
     // TODO: rename to a windup name, since the hold also stops the axe windup (item 191 follow-up)
     val stopsChargeOnHold: Boolean = false,
     val stopsRunWhileFiring: Boolean = false,
-    val gripsWall: Boolean = false,
     val spinFixturesWhileFiring: Boolean = false,
     val axeShield: Boolean = false
 ) {
