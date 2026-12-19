@@ -47,6 +47,7 @@ import com.megaman.maverick.game.entities.projectiles.ReactorShockwave
 import com.megaman.maverick.game.entities.projectiles.Snowhead
 import com.megaman.maverick.game.entities.projectiles.TimberWalkerChipWave
 import com.megaman.maverick.game.entities.projectiles.TimberWalkerLog
+import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
 import com.megaman.maverick.game.entities.state.tags
 import com.megaman.maverick.game.entities.utils.hardMode
 
@@ -77,6 +78,7 @@ class PlayerDamageNegotiator(private val player: MegaGameEntity) : IDamageNegoti
             val owner = (it as BigAssMaverickRobotOrb).owner
             if (owner is BigAssMaverickRobot || owner is BigAssMaverickRobotHand) 1 else 3
         },
+        WilyCapsuleOrb.TAG pairTo dmgNeg(3),
         // TODO: consider varied damage per Desert Man damager (item 077)
         DesertMan.TAG pairTo dmgNeg(3),
         ElecDevil.TAG pairTo dmgNeg(3),

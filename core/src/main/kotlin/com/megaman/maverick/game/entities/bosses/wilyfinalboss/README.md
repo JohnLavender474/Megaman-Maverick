@@ -1,0 +1,280 @@
+# Wily final boss parts
+
+Parts of `WilyFinalBoss` (in `entities/bosses/`) that hold one concern each, so that each can be tested alone. The boss
+owns the state machines and calls these parts; the parts never read the boss.
+
+The history of the design is in item `077j` (its branch ticket and PR #511).
+
+## The parts
+
+```mermaid
+flowchart LR
+    Boss["WilyFinalBoss<br/>states, body, sprites"] --> Volleys["WilyPlasmaVolleys<br/>pellet directions of a volley"]
+    Boss --> WarmUp["WilyVolleyWarmUp<br/>mouth glow and jaw before a volley"]
+    Boss --> Motion["WilyShipMotion<br/>bob and recoil: one draw offset"]
+    Boss --> Thrusters["WilyShipThrusters<br/>which flame each pod shows"]
+    Boss --> Fx["WilyShipFlightFx<br/>boom, arc, streaks, afterimages"]
+    Boss --> ShipLight["WilyShipLight<br/>thruster light on the hangar, phase 1"]
+    Boss --> CapsuleLight["WilyCapsuleLight<br/>flickering glow on the hangar, phase 2"]
+    Boss --> Pattern["WilyCapsuleAttackPattern<br/>next card of phase 2"]
+    Boss --> Stage["WilyCapsuleHealthStage<br/>round, body cards, rests, chains per stage"]
+    Boss --> Gait["WilyCapsuleWalkGait<br/>where the walking feet go"]
+    Boss --> Stations["WilyCapsuleStations<br/>where the capsule parks"]
+    Boss --> Hull["WilyCapsuleHullMotion<br/>hop, bob, pull: the hull center"]
+    Boss --> Tells["WilyCapsuleTells<br/>pose, face, sound per card"]
+    Boss --> Cannons["WilyCapsuleCannons<br/>cannon holes, strip and frame"]
+    Boss --> Breakup["WilyShipBreakup<br/>break-up and wreck tables, timeline"]
+    Boss --> Field["WilyShipDebrisField<br/>flying parts and effects"]
+    Motion -. offsetY .-> Draw["ship draw center"]
+    Draw --> Hull["hull sprite"]
+    Draw --> Flames["2 flame sprites"]
+```
+
+## Start phase (test rooms)
+
+- The optional int prop `start_phase` (`WilyFinalBoss.START_PHASE`) on the boss's spawner starts the fight at phase
+  1 (the default), 2 or 3; any other value throws at spawn. Rooms `wily_phase2` and `wily_phase3` of
+  `RefactorTest077.tmx` use it, so that a play test of phase 2 or 3 skips the phases before it: each is a copy of the
+  arena `wily_room` of `WilyStage3_v4.tmx` with the entry shaft above it.
+- A start at phase 2 builds only that phase: the capsule where the phase 1 transition lands it, with its claws, and
+  the phase 2 bar. A start at phase 3 starts the phase 2 to 3 stand-up at its first second (owner, Q2): the capsule
+  at the same place, no claws, the phase 2 bar empty; the fight follows as after a phase 2 kill. No phase 1 entity
+  (lazors, flight arrow, warning signs) spawns; the room grounds load at spawn for every phase. The boss is ready when
+  every player stands on the ground, as the first swoop of phase 1 waits; its logic (also the stand-up) holds until
+  then.
+- The two test arenas share one `HangarBackground`, centered between them: backgrounds show and hide by name, so two
+  objects of one name would both draw.
+
+## The ship draw in phase 1
+
+- One function of the boss gives the ship draw center (body center, half a tile up, plus `WilyShipMotion.offsetY`). The
+  hull, its overlays, the flames and the spawn points (mouth, missile holes, hatch, beam tops) all use it, so they move
+  together. The body and its fixtures do not move with the offset.
+- The flames are 2 sprites behind the hull, one per pod. `WilyShipThrusters` maps a `WilyShipThrusterCase` (which the
+  boss derives from its state), the velocity, the flip, frozen, the phase and "ship hidden" to a strip, a tier, a flip
+  and an anchor per pod. The anchors are art pixels of the 256 px ship frame; a flipped ship mirrors them.
+- A fly-in shows the tilt pose and the retro flame from `FLY_IN_RETRO_LEAD` (0.5 s) before its slow-down: the boss
+  compares the distance to the target with the slow-down distance plus the fly-in speed times the lead, so the lead is
+  the same time at every fly-in speed (a shorter fly-in starts with the retro). One field, `flyInRetroBurn`, says that
+  the tilt is drawn: the hull key, the thruster case and the fixtures (the hover set, as in the slow-down) all read it,
+  so the hitboxes match the drawn hull (owner, 2026-12-11). The speed and the bob follow the slow-down itself
+  (`flyInDecelerating`).
+- A sprite pre-process and an animator run in no fixed order. So both call the same functions of the boss (ship
+  hidden, ship flip, thruster case) on the current state; neither reads another sprite.
+
+- Every pellet volley has a warm-up (`WilyVolleyWarmUp`): the mouth glow and the jaw (`phase_1/volley_mouth`, the
+  frames of `open_mouth`, which the roar keeps) start together 0.4 s before the shot, and the shot fires as glow frame
+  8 starts. The boss reads the warm-up time from the clocks that time the shots: in the lazor attack the warm-up
+  starts in the delay before a volley slot, so each volley fires on the tick it had before the glow (owner,
+  2026-12-17); in the barrage it is the end of each delay. A rest slot has no warm-up. The glow sits on the pellet
+  spawn point and hides when frozen, in a transition and when the attack ends.
+
+- The boss health fill holds the logic, but the ship must not look still (`updatables/README.md`). So the flight
+  effects, the hangar lights, the flame flicker, the capsule light clock and the hover bob also run in the boss's
+  visual updates, but only in a frame whose logic did not run; in every other frame the logic runs them at their
+  place, as before. Run after the logic, they would look different (a fly-by start flashed the arc for one frame).
+  The bob keeps its gates there: phase 1, not frozen, not defeated, no phase transition. The thrusters stay part of
+  the boss (owner, 2026-12-17).
+
+- `WilyShipFlightFx` holds the effects of the fast side flight. The arc and the streaks ride on the ship; the boom and
+  the afterimages stay where they spawned. The pull-back before a fly-by is part of the ship draw center, so the body
+  and the fixtures do not move with it.
+
+## The break-up of the phase 1 ship
+
+```mermaid
+sequenceDiagram
+    participant B as WilyFinalBoss
+    participant D as WilyShipDebris
+    participant W as WilyPlaneBody (wreck)
+    B->>D: spawn at the phase 1 defeat
+    B->>B: BREAKUP_EVENTS, 3 s: stages 1-4, bursts, pieces
+    B->>B: fly-up with smoke
+    B->>W: spawn above the room (debris, final-break runnable)
+    W->>W: fall, land, LANDING_EVENTS, 1.25 s burn
+    W->>D: final blast, 17 chunks, junk
+    W->>B: final-break runnable; the wreck goes
+    B->>B: capsule drops 0.35 s later, phase 2
+    B->>D: release at the transition END; it goes when empty
+```
+
+- `WilyShipBreakup` holds the tables of the art handoff (`temp/mega-refactor-077j-wily-final-boss/breakup-art/`):
+  the timelines, the pieces, the chunks, the junk, the flames and the hitboxes per stage, all in art px from the hull
+  frame center. The stage and wreck frames are 256x112 with the center of the 256x256 hull frame.
+- The stage strips pack as one indexed region (`breakup/stage`, index 1-4): the trailing `_N` of a frame name is an
+  index for TexturePacker.
+- Only the hull hurts. In the transition the phase 1 body turns off its hover set and shows the boxes of the drawn stage
+  (`STAGE_BOXES`), so a part that flies off takes its box in the same frame; the wreck has `WRECK_BOXES`. Each box is
+  the hover box cut to the opaque art; `WilyShipBreakupTest` checks the boxes against the frames.
+- Pieces, chunks, junk, bursts and smoke live in one `WilyShipDebris` entity (a fixed sprite pool of
+  `WilyShipDebrisField.CAPACITY`). It and the wreck go on a level reset; the boss destroys both in its own destroy.
+- The phase 2 to 3 transition and the final defeat keep the blink and the explosion entities.
+
+## The cycle of phase 2
+
+```mermaid
+stateDiagram-v2
+    [*] --> HOVER
+    HOVER --> FRENZY_ROAR: first hover of the frenzy
+    FRENZY_ROAR --> HOVER
+    HOVER --> REST: rest card
+    HOVER --> COLLAPSE: collapse card
+    HOVER --> PREPARE: attack card
+    REST --> HOVER
+    COLLAPSE --> HOVER
+    PREPARE --> Attack: the card's attack
+    Attack --> PREPARE: the frenzy chains a claw attack into a body attack
+    Attack --> HOVER
+```
+
+- The attack pattern (`WilyCapsuleAttackPattern`) works like the phase 1 rolls, so that the fight reads as rounds a
+  player can learn: each round deals its stage's slots in order, a claw attack and a body attack in turn, and one
+  closing card (a short probe round: claw, body, rest; later rounds: claw, body, claw, body, then a rest or the
+  collapse). A claw slot alternates a lunge and a pin over the whole fight. A body slot rolls the stage's body cards
+  by weight: a dealt card drops back to the base weight, a card that waits gains weight, and the last body card never
+  comes twice in a row while another one fits.
+- The health bar (30 HP) has three stages (`WilyCapsuleHealthStage`): the probe (30-21), the brawl (20-11), the
+  frenzy (10-0). A stage starts at the next hover start, never inside an attack; the pattern then deals that stage's
+  rounds. The probe pins with one claw (the other one hangs). The brawl adds the walk, and the other claw of a pin
+  stabs the same aim a moment after the pin. The frenzy roars once (angry face, alarm, hull and room shake), closes
+  each round with the collapse, and can chain a claw attack into the body attack after it (a chance per stage and
+  mode; no chains before the frenzy). A chained attack gets its own tell and never chains again.
+- Collapse: the hull sags over the room center, low over the floor; the claws hang limp with no drift, the face is
+  `phase_2/collapse` and steam rises from two vents; then the hull rises a little and the next hover hops on. No
+  gloat starts in a collapse.
+- Claw walk: the hull drops level over the lowest floor (`WilyCapsuleWalkGait.HULL_HEIGHT`) and both claws plant
+  (`WilyCapsuleTentacle.plant`, `phase_2/scissors/plant`), clear of Mega Man. Each step, the claws in turn: the
+  stepping claw rises straight up, tracks Mega Man at the hang height (`reachAndHold`), hangs still over him, chops
+  twice, stamps where it hung, and the hull shifts over the middle of the feet. A lifted claw never sweeps low. The floor under a foot comes from the room's grounds
+  (`lazor_ground_N`): a foot on a bump plants on the bump.
+- The cannon clock runs only in a hover and a rest, so no volley flies out in a tell or an attack. Its last 1.1 s is
+  the charge-up sound: the clock holds just before it until the hover or rest (with the rest that a hover's rest card
+  brings) has 1.1 s left, so no tell cuts the charge-up off (owner, 2026-12-17). The charge-up art starts at 80 % of
+  the clock, as the old glow did, and a held charge still flickers.
+- The orbs are `WilyCapsuleOrb`, their own entity (`BigAssMaverickRobotOrb` keeps its look for `GutsTank` and
+  `BigAssMaverickRobot`). They spawn at the holes (`WilyCapsuleCannons`), with the launch muzzle over them. Once out,
+  each orb flies to its pause point, pauses and launches at Mega Man on its own clock, whatever the capsule does: a
+  tell, an attack, a collapse, a gloat or a freeze never holds an orb (owner, 2026-12-17: orbs sat still through an
+  attack sequence). Both orbs of a volley launch together, a pause after the later arrival. The cannon clock starts
+  again when both have launched or gone. When phase 2 ends, the orbs that have not launched pop where they are;
+  launched orbs fly on. The orbs pause beside the platforms, never over one (`WilyCapsuleStations.orbPauseX`); the
+  pause points keep their place from the cannon offsets, not from the holes.
+- An orb explodes on a hit on Mega Man or a block, when a launched orb leaves the room after it was in it (a phase 3
+  pause point can be outside the room), on a pop and at a defeat. The explosion plays 0.45 s and hurts only for its
+  first 0.2 s. One looped hum plays while any launched orb flies, in phases 2 and 3; a defeat or a phase change stops
+  it.
+- The phase 2 to 3 transition is the stand-up (`WilyMechStandUp`, about 7 s): the capsule drifts to the dock, the
+  mech rises in 3 heaves with a shake each, the neck meets the capsule, the veins grow out from the head and plug in
+  with a spark, the light steps up (rim, half, lit) with one short white screen flash at lit, the fists (drawn by the
+  boss) smash the two `WilyArenaPlatform`s, and the jaw plate closes; then the phase 3 bar starts and the fist entities
+  spawn at rest. The boss is in phase 3 from the stand-up's start, with every fixture off; no lock, no controller
+  change, no music call (owner, 2026-12-18). The flash is a `FOREGROUND` sprite over the game camera's view.
+- Phase 3: the capsule docks as the head of the mech (`WilyMechPose.dockedHeadCenter`) and stays there. The plate of a
+  chained punch drops the jaw plate (`WilyMechJawPlate`): the head takes damage only while `openToShots` (from frame 4
+  of the drop until the close starts), and a `SHIELD` fixture covers it the rest of the time. The mech body draws
+  behind the tiles, the lit spikes over the ceiling tiles, the veins and the plate over the body.
+- Phase 3 has two rocket fists (`WilyMechFist`, in `entities/hazards/`), one per side, on vein tethers from the
+  wrists; `WilyMechFistMotion` holds their places in art px. The boss commands them; each fist runs its motion. A punch
+  card moves the resting fist of the target wall up and out first, then the punch tells (the lane locks), flies across
+  and sticks in the far wall, and returns. The punch before a plate flies the high lane and holds stuck until the plate
+  closes: its top is the step up to the open head. The punch side alternates; with one fist, that fist punches.
+- The glow rule (owner, 2026-12-18): a fist hurts on touch, and takes damage from Mega Man's shots, exactly while its
+  rocket glow or its punch flame shows (the glow is off under the flame). A stuck fist shows neither: no damage either
+  way, and its top is a platform (a `Block` owned by the fist).
+- A fist has 6 buster shots of health and costs Wily none. A destroyed fist's side is empty for 6 s; its replacement
+  then flies in from above its top corner at the next idle, hurting, with the jet sound. A punch chained into the
+  plate waits until both fists are present, so a plain punch goes first.
+- Phase 3 cards: an idle, then the vein tell (0.6 s: the vein joints light from the head out, the reactor glow), then
+  the card that `WilyMechAttackPattern` deals from the round of the `WilyMechHealthStage`. A card is dealt only when
+  every fist there rests. The stage, and with it the damage art level (the body and head overlays, the plate strip and
+  its seam sparks), changes only at an idle start.
+- A slam: the fist on Mega Man's side turns knuckles down, rises and tracks him, holds (the aim locks), slams into the
+  highest ground under it and sticks there, a platform. The other fist moves away for a plain slam. In a slam + punch
+  the other fist punches the emptied wall 0.5 s after the slam starts, and the slam fist stays stuck until that punch
+  has returned.
+- Stage 3 (Q5): a double punch, a slam, and a punch chained into the sortie in place of the plate. The double punch
+  sends the fist of the next punch side along the low lane, and the other fist along the high lane 0.5 s later; each
+  leaves its wall in its own tell, before the other's punch arrives. With a fist missing, a plain punch goes.
+- The sortie: the plate drops with no volley and no charge-up, and holds open; the head detaches, flies a U over the
+  floor (`WilyMechSortie`), redocks, and the plate closes. The head takes damage the whole time the plate is open. The
+  veins stretch after the head (`WilyMechVeins.stretchWeight`); the plate, the body and the cannons stay put, and the
+  cannons do not show.
+- Phase 3 fires the same orbs from three holes, one volley per plate, 0.5 s after the plate opens. The bottom hole
+  has no art of its own: it shows the side charge-up and launch muzzle turned a quarter turn to point down, and no
+  idle smolder.
+- Low sway: the tell spreads the claws above the platform heads. The hull gathers the claws to hang, drops at the
+  room center, sweeps one sine period on the low line (x = center + amplitude · sin), and rises at the center with
+  the claws tucked. The claws do not drift in the whole move. The low line is at most `LOW_SWAY_LINE_MAX_Y`, so the
+  platforms stay above the hull's top cap all the way, and the amplitude keeps the cannons off the wall steps, the
+  floor's safe spots.
+
+- A hover deals the next card from `WilyCapsuleAttackPattern`, hops to the station that the card needs
+  (`WilyCapsuleStations`), then settles there. The hop reads ahead: the whoosh plays as the hull leans a little toward
+  the station, then it hops. Between attacks (the hop, the settle, a rest) the claws hang away from the hull and
+  drift (sine and wander, as on master); where a hanging tip would be over a platform the claw hangs down and inward
+  (`WilyCapsuleTells.restPose`). A rest card adds a rest at the station, where the hull drifts on a slow sine
+  (toward the room center from a side station); an attack card shows its tell in PREPARE (`WilyCapsuleTells`: a claw
+  pose, a face, a sound), then attacks. So each attack starts from a station, except the second attack of a chain,
+  which starts where the first one ended.
+- A body card is dealt only where it fits Mega Man's place: a dive and a walk only while he is below the platforms, a
+  charge only from a station far enough from him. A charge never goes lower than over the head of Mega Man standing
+  on the floor.
+- An aimed attack (a lunge, a pin, a dive, a charge) aims at Mega Man during its tell and locks the aim a fixed time
+  before the attack, with a ping and chomping claws; the claws (and the charging hull) go to the locked aim. The
+  lunges of phase 2 are simple stabs (`CLAW_LUNGE_SPEED`, 11 / 13 tiles per second). A charge's tell also leans the
+  hull toward the aim.
+- The claw that lunges or pins lashes when its stab ends (after its pause, its pin hold or its stick): the tip pulls
+  back 1 tile (`LASH_WINDUP_DISTANCE` in `WilyCapsuleTentacle`, 0.4 s in both modes: the cue), then sweeps 6 tiles
+  toward Mega Man at the height of the stab (`CLAW_LASH_SPEED`), inside `lashBounds` (clear of the wall steps), rises
+  to the anchor's height and returns. The tip of a floor stab sweeps the floor at shin height, so a standing Mega Man
+  jumps it; the body sags near the tip only (`LASH_DROOP`), so it passes over his head: he goes through the gap
+  between the tip and the next joint. The rise goes straight up, or leans 45 degrees away from a Mega Man near the
+  tip, so it does not come up under him. The pin's follow-up claw (the brawl) and the dive's claws do not lash.
+- The claws are loose (`WilyCapsuleTentacleChain`): each joint follows its rest point on the line from the anchor to
+  the tip on a damped spring, softer toward the tip, so the body trails a fast tip and swings past a tip that stops; a
+  traveling wave writhes it (a little while the claw hangs, fully while it acts, not at all when it is limp), and each
+  stab and each lash sweep sends a whip crack from the anchor to the tip. The joints hurt, so the whole body is a
+  hazard.
+- `WilyCapsuleHullMotion` holds the hull anchor. Hops ease it; the attacks (dive, charge, low sway) move it
+  directly; the boss sets the body center to its hull center each frame, so the fixtures move with the hull.
+- A downward SIMPLE stab at a grounded Mega Man goes on to the floor; a claw that reaches it sticks there
+  (`WilyCapsuleTentacle.STICK_DURATION`), and the hull is pulled down toward it: the punish window of a dodge. A
+  lunge's or a pin's claw then lashes along the floor.
+- A new hit on Mega Man starts the gloat: the capsule holds still and laughs, the state timers and the cannon clock
+  stop, and no claw stays stuck or lashes (`WilyCapsuleTentacle.retract`). Orbs that are out keep their own clock.
+
+## Rules a change must keep
+
+- Every offset and anchor is a whole NES px (2 game px); 1 art px of the ship is 1 NES px.
+- The ship frames keep the hull registered (top row 75, cols 5-251); art animates only local parts. Whole-hull motion
+  comes from `WilyShipMotion`, never from the frames.
+- A change of a pellet volley's warm-up never moves the shot of a lazor volley (`WilyFinalBossPelletVolleysTest` pins
+  the ticks), and a barrage delay stays at least `WilyVolleyWarmUp.JAW_DUR`, so that the jaw closes before the next
+  warm-up.
+- Flames are decorative: no fixtures, no damage. So are the break-up's pieces, chunks, junk and effects.
+- A break-up hitbox covers only drawn art: a change of a stage or wreck frame updates `STAGE_BOXES` or `WRECK_BOXES`.
+- The capsule light is several overlapping circles, so its count stays within `HangarLights.CAPACITY`. Phase 3 adds no
+  light.
+- Flame animation defs stay out of the boss's `animDefs`: its `init()` adds a `_frozen` def for each key there.
+- Phase 2 keeps rest windows in both modes: hard mode shortens the hops, the rests and the walk's lifts and shifts,
+  never the tells (also a step's hang and chops and a lash's windup), the stamp speed or the punish windows (the stuck
+  claw, the collapse). The delays between attacks (hops, settles, tells, aim locks, the pin follow, rests) keep their
+  values when the attacks change speed (`WilyFinalBossPhase2WhipTest` pins them).
+- In a lash, each link of the claw keeps at least `LASH_MIN_LINK` (`WilyCapsuleTentacle`) long (the chain bows when the
+  claw is shorter), and the lashing tip stays closed, so each gap between two parts is wider than Mega Man is tall
+  (`WilyFinalBossPhase2WhipTest`). A dodge of a lash must stay possible with a reaction of 0.4 s (normal) or 0.3 s
+  (hard) after a cue (the stab, the stick or the windup).
+- A tell is one entry per card in `WilyCapsuleTells`; a new card gets a pose, a face of the existing phase 2 frames
+  and a sound there, and its own state in the boss. A tell's claw path never passes the space where Mega Man stands on
+  a platform (`WilyCapsuleTells.tellPose`), and no rest pose puts a tip there. An idle claw tip, drift included,
+  never enters that space: the boss gives each claw the platform spaces as keep-out boxes
+  (`WilyCapsuleTentacle.idleKeepOut`), which push the tip out through the top or a side, never down. The platforms'
+  places are in `WilyCapsuleStations`. A new card joins the pattern through a stage's body cards (or a
+  new slot) in `WilyCapsuleHealthStage`.
+- A walking foot is a held move of the claw (`holding`), not a stuck claw: the gloat frees stuck claws only, and the
+  stuck-claw pull of the hull ignores planted feet.
+- The cannon strips are drawn for the left hole: the right hole flips them, the bottom hole turns them a quarter turn
+  (a 90-degree step, so no pixel turns off the grid). The boss picks each frame from its clocks (`WilyCapsuleCannons`),
+  not by an animator.
+- Both pods take their flicker frame from one clock in the boss, the right pod one frame late, so a key change of one
+  pod never puts them in step.

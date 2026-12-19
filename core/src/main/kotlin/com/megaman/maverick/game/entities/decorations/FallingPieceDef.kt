@@ -102,6 +102,21 @@ enum class FallingPieceDef(
         life = 1.2f,
         cullable = true,
         snapToNesGrid = true
+    ),
+
+    /** The 4 pieces of a `WilyArenaPlatform`: one strip, the spawn angle (0, 90, 180, 270) picks the piece. */
+    WILY_PLATFORM_CHUNK(
+        gravity = -35f,
+        fallClamp = null,
+        frictionX = false,
+        jitter = 0f,
+        size = FallingPieceSize.RegionScale(TickFrames.SCALE),
+        spin = null,
+        blink = null,
+        life = 1.2f,
+        cullable = true,
+        poses = 4,
+        snapToNesGrid = true
     )
 }
 

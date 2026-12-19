@@ -4,11 +4,12 @@ import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.megaman.maverick.game.ConstVals
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 
-private const val GRID = StormRoomMap.GAME_PX_PER_NES_PX
+private const val GRID = ConstVals.GAME_PX_PER_NES_PX
 
 fun upwindEdgeX(view: GameRectangle, zone: GameRectangle, wind: Facing) =
     if (wind == Facing.LEFT) min(view.getMaxX(), zone.getMaxX()) else max(view.getX(), zone.getX())

@@ -126,9 +126,9 @@ class ShelterField {
     private fun inPocket(pocket: GameRectangle, x: Float, y: Float): Boolean {
         if (!holds(pocket, x, y)) return false
         val distanceFromFace = if (wind == Facing.LEFT) pocket.getMaxX() - x else x - pocket.getX()
-        val droop = StormRoomMap.GAME_PX_PER_NES_PX * StormRoomMap.boundary(
-            distanceFromFace / StormRoomMap.GAME_PX_PER_NES_PX,
-            pocket.getHeight() / StormRoomMap.GAME_PX_PER_NES_PX
+        val droop = ConstVals.GAME_PX_PER_NES_PX * StormRoomMap.boundary(
+            distanceFromFace / ConstVals.GAME_PX_PER_NES_PX,
+            pocket.getHeight() / ConstVals.GAME_PX_PER_NES_PX
         )
         return y < pocket.getMaxY() - droop
     }
@@ -171,7 +171,7 @@ class ShelterField {
     }
 
     private fun markBlockCells(block: GameRectangle) {
-        val nesPx = StormRoomMap.GAME_PX_PER_NES_PX
+        val nesPx = ConstVals.GAME_PX_PER_NES_PX
         val left = floor(block.getX() / nesPx).toInt()
         val right = ceil(block.getMaxX() / nesPx).toInt()
         val top = ceil(block.getMaxY() / nesPx).toInt()

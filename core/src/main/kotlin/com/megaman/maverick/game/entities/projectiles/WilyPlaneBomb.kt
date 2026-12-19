@@ -1,7 +1,6 @@
 package com.megaman.maverick.game.entities.projectiles
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
-import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.GameLogger
@@ -11,7 +10,6 @@ import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.IGameShape2D
-import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
 import com.maverick.game.engine.drawables.shapes.IDrawableShape
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
@@ -20,7 +18,6 @@ import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.drawables.sprites.setPosition
 import com.maverick.game.engine.events.Event
-import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
@@ -31,7 +28,7 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
-import com.megaman.maverick.game.entities.explosions.AsteroidExplosion
+import com.megaman.maverick.game.entities.explosions.WilyBombBlast
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.*
@@ -42,57 +39,42 @@ class WilyPlaneBomb(services: MegaServices) : AbstractProjectile(services) {
         const val TAG = "WilyPlaneBomb"
         private const val GRAVITY = 37.5f
         private const val VEL_Y = 10f
-        private const val BLAST_DUR = 1f
-        private const val EXPLODE_PERIOD = 0.05f
-        private const val EXPLOSION_RADIUS = 2.5f
         private var region: TextureRegion? = null
     }
 
-    private var blink = false
-    private var blasting = false
-    private val blastTimer = Timer(BLAST_DUR)
-    private val explodeTimer = Timer(EXPLODE_PERIOD)
+    private var exploded = false
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (region == null) region = services.assets.getTextureRegion(TextureAsset.PROJECTILES_2.source, TAG)
         super.init()
-        addComponent(defineUpdatablesComponent())
     }
 
     override fun onSpawn(spawnProps: Properties) {
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
         super.onSpawn(spawnProps)
-
         val spawn = spawnProps.get(ConstKeys.POSITION, Vector2::class)!!
         body.setCenter(spawn)
-
-        blasting = false
-        blastTimer.reset()
-
-        explodeTimer.reset()
-
-        blink = false
+        exploded = false
     }
 
-    override fun hitBlock(blockFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
-        if (!blasting) explodeAndDie()
-    }
+    override fun hitBlock(blockFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) =
+        explodeAndDie(otherShape.getMaxY())
 
-    override fun hitSand(sandFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
-        if (!blasting) explodeAndDie()
-    }
+    override fun hitSand(sandFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) =
+        explodeAndDie(otherShape.getMaxY())
 
+    /** [params] may hold the ground's top y as its first entry; without it, the blast sits at the bomb's bottom. */
     override fun explodeAndDie(vararg params: Any?) {
         GameLogger.debug(TAG, "explodeAndDie()")
+        if (exploded) return
+        exploded = true
 
-        body.physics.velocity.setZero()
-        body.physics.gravityOn = false
-
-        blasting = true
-        blastTimer.reset()
-
-        explodeTimer.reset()
+        val groundY = params.firstOrNull() as Float? ?: body.getY()
+        val groundPoint = GameObjectPools.fetch(Vector2::class).set(body.getCenter().x, groundY)
+        MegaEntityFactory.fetch(WilyBombBlast::class)!!.spawn(
+            props(ConstKeys.OWNER pairTo owner, ConstKeys.POSITION pairTo groundPoint)
+        )
 
         services.events.submitEvent(
             Event(
@@ -104,44 +86,9 @@ class WilyPlaneBomb(services: MegaServices) : AbstractProjectile(services) {
                 )
             )
         )
+
+        destroy()
     }
-
-    private fun spawnExplosion() {
-        GameLogger.debug(TAG, "spawnExplosion()")
-
-        val angle = services.random.nextFloat(0f, MathUtils.PI2)
-        val distance = services.random.nextFloat(0f, EXPLOSION_RADIUS * ConstVals.PPM)
-
-        val center = body.getCenter()
-        val position = GameObjectPools.fetch(Vector2::class).set(
-            center.x + distance * MathUtils.cos(angle),
-            center.y + distance * MathUtils.sin(angle)
-        )
-
-        val explosion = MegaEntityFactory.fetch(AsteroidExplosion::class)!!
-        explosion.spawn(
-            props(
-                ConstKeys.SOUND pairTo true,
-                ConstKeys.OWNER pairTo owner,
-                ConstKeys.DAMAGER pairTo true,
-                ConstKeys.POSITION pairTo position,
-            )
-        )
-    }
-
-    private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
-        if (!blasting) return@UpdatablesComponent
-
-        explodeTimer.update(delta)
-        if (explodeTimer.isJustFinished()) {
-            blink = !blink
-            spawnExplosion()
-            explodeTimer.reset()
-        }
-
-        blastTimer.update(delta)
-        if (blastTimer.isFinished()) services.engine.destroy(this)
-    })
 
     override fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)
@@ -154,11 +101,8 @@ class WilyPlaneBomb(services: MegaServices) : AbstractProjectile(services) {
         debugShapes.add { body.getBounds() }
 
         body.preProcess.put(ConstKeys.DEFAULT) {
-            if (!blasting) {
-                if (body.physics.velocity.y > -VEL_Y * ConstVals.PPM)
-                    body.physics.velocity.y = -VEL_Y * ConstVals.PPM
-                body.physics.gravity.set(0f, -GRAVITY * ConstVals.PPM)
-            } else body.physics.gravity.setZero()
+            if (body.physics.velocity.y > -VEL_Y * ConstVals.PPM) body.physics.velocity.y = -VEL_Y * ConstVals.PPM
+            body.physics.gravity.set(0f, -GRAVITY * ConstVals.PPM)
         }
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
@@ -173,7 +117,6 @@ class WilyPlaneBomb(services: MegaServices) : AbstractProjectile(services) {
         component.putPreProcess { _, _ ->
             val position = Position.BOTTOM_CENTER
             sprite.setPosition(body.getPositionPoint(position), position)
-            sprite.hidden = blasting && blink
         }
         return component
     }

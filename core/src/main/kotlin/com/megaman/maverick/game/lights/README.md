@@ -61,6 +61,10 @@ update runs again.
   `LightConsumer` kept as a field. If it can be live without a `Darkness`, the game updatable must submit the event
   for it too.
 
+- One reader draws no darkness: `HangarBackground` (`drawables/backgrounds`) reads the batch in its update, which runs
+  after the senders and before the clear, and lights its own art with the lights of its key. Their radiance is the
+  brightest level that each light reaches.
+
 ## Rules a change must keep
 
 - **Copy the center at add.** Senders pass a pool scratch or a field that moves; the batch keeps its own `Vector2`.

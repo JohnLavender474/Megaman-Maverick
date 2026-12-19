@@ -1,0 +1,133 @@
+package com.megaman.maverick.game.entities.bosses.wilyfinalboss
+
+/** The steps of the jaw plate over the head: closed, the tell flash, the drop, open, the close. */
+enum class WilyMechJawPlatePhase { CLOSED, TELL, DROP, OPEN, CLOSE }
+
+/**
+ * The jaw plate of the phase 3 mech: its clock, the frame of `phase_3/mech/jaw_plate/open` it shows, and when the head
+ * under it is open to shots. Frames: 0 closed, 1 tell (white flash), 2 to 4 falling, 5 overshoot, 6 open; the close
+ * plays them in reverse.
+ */
+class WilyMechJawPlate {
+
+    companion object {
+        const val REGION = "phase_3/mech/jaw_plate/open"
+
+        /**
+         * The plate's strip per damage level: [REGION], then the same frames cracked. No name ends in `_<digits>`:
+         * TexturePacker reads that as a frame index and packs both strips as one indexed region.
+         */
+        val LEVEL_REGIONS = arrayOf(
+            REGION,
+            "phase_3/mech/jaw_plate/open_damage1",
+            "phase_3/mech/jaw_plate/open_damage2"
+        )
+        /** The plate hanging open in the light levels of the stand-up ([WilyMechStandUp.lightFrame]), one frame each. */
+        const val LIGHT_REGION = "phase_3/mech/jaw_plate/light"
+        const val LIGHT_FRAMES = 5
+
+        const val CELL_WIDTH = 64
+        const val CELL_HEIGHT = 112
+        const val FRAMES = 7
+
+        /** The plate cell's top left, in art px of the standing mech ([WilyMechPose]). */
+        const val CELL_X = 96
+        const val CELL_Y = 57
+
+        const val CLOSED_FRAME = 0
+        const val TELL_FRAME = 1
+        const val FIRST_DROP_FRAME = 2
+        const val OPEN_FRAME = 6
+
+        /** The head is open to shots from this frame of the drop until the close starts. */
+        const val FIRST_OPEN_TO_SHOTS_FRAME = 4
+
+        /** The sparks at the plate's crack, at damage level 1 and 2 (`jaw_plate/seam_spark`). */
+        const val SPARK_REGION = "phase_3/mech/jaw_plate/seam_spark"
+        const val SPARK_CELL_SIZE = 16
+        const val SPARK_FRAMES = 3
+        const val SPARK_FRAME_DUR = 0.06f
+        const val SPARK_X = 46
+        const val SPARK_Y = 18
+
+        /** Seconds from one spark to the next, at damage level 1 and 2. */
+        const val SPARK_INTERVAL = 2f
+        const val SPARK_INTERVAL_LEVEL_2 = 0.8f
+
+        /** How far each frame of the plate has dropped, in art px: the spark rides on the crack. */
+        private val FRAME_DROPS = intArrayOf(0, 0, 4, 14, 28, 45, 44)
+
+        fun dropOf(frame: Int) = FRAME_DROPS[frame]
+
+        /** The spark frame at [time] seconds of a clock that runs in phase 3, at [damageLevel]; -1 for no spark. */
+        fun sparkFrame(time: Float, damageLevel: Int): Int {
+            if (damageLevel <= 0) return -1
+            val interval = if (damageLevel >= 2) SPARK_INTERVAL_LEVEL_2 else SPARK_INTERVAL
+            val frame = ((time % interval) / SPARK_FRAME_DUR).toInt()
+            return if (frame < SPARK_FRAMES) frame else -1
+        }
+
+        const val TELL_DUR = 0.3f
+        const val DROP_FRAME_DUR = 0.08f
+        const val DROP_DUR = (OPEN_FRAME - FIRST_DROP_FRAME) * DROP_FRAME_DUR
+
+        /** The same in both modes: hard mode never shortens a punish window. */
+        const val OPEN_DUR = 3f
+        const val CLOSE_DUR = 0.4f
+    }
+
+    var phase = WilyMechJawPlatePhase.CLOSED
+        private set
+
+    /** Seconds since the current phase started. */
+    var time = 0f
+        private set
+
+    val frame: Int
+        get() = when (phase) {
+            WilyMechJawPlatePhase.CLOSED -> CLOSED_FRAME
+            WilyMechJawPlatePhase.TELL -> TELL_FRAME
+            WilyMechJawPlatePhase.DROP -> FIRST_DROP_FRAME + (time / DROP_FRAME_DUR).toInt()
+            WilyMechJawPlatePhase.OPEN -> OPEN_FRAME
+            WilyMechJawPlatePhase.CLOSE -> OPEN_FRAME - (time / (CLOSE_DUR / FRAMES)).toInt()
+        }.coerceIn(CLOSED_FRAME, OPEN_FRAME)
+
+    val openToShots: Boolean
+        get() = phase == WilyMechJawPlatePhase.OPEN ||
+            (phase == WilyMechJawPlatePhase.DROP && frame >= FIRST_OPEN_TO_SHOTS_FRAME)
+
+    /** Starts the tell; the plate then drops, stays open [OPEN_DUR] seconds and closes by itself. */
+    fun open() {
+        phase = WilyMechJawPlatePhase.TELL
+        time = 0f
+    }
+
+    /** Closes the plate from open (the end of the stand-up): the close frames, then closed. */
+    fun close() {
+        phase = WilyMechJawPlatePhase.CLOSE
+        time = 0f
+    }
+
+    fun update(delta: Float) {
+        if (phase == WilyMechJawPlatePhase.CLOSED) return
+        time += delta
+        while (phase != WilyMechJawPlatePhase.CLOSED && time >= durationOf(phase)) {
+            time -= durationOf(phase)
+            phase = WilyMechJawPlatePhase.entries[(phase.ordinal + 1) % WilyMechJawPlatePhase.entries.size]
+        }
+        if (phase == WilyMechJawPlatePhase.CLOSED) time = 0f
+    }
+
+    fun reset() {
+        phase = WilyMechJawPlatePhase.CLOSED
+        time = 0f
+    }
+
+    private fun durationOf(phase: WilyMechJawPlatePhase) = when (phase) {
+        WilyMechJawPlatePhase.CLOSED -> Float.MAX_VALUE
+        WilyMechJawPlatePhase.TELL -> TELL_DUR
+        WilyMechJawPlatePhase.DROP -> DROP_DUR
+        WilyMechJawPlatePhase.OPEN -> OPEN_DUR
+        WilyMechJawPlatePhase.CLOSE -> CLOSE_DUR
+    }
+}

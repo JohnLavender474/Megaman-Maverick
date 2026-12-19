@@ -96,8 +96,17 @@ abstract class AbstractBoss(
         private val DEFAULT_BOSS_BATTLE_MUSIC = MusicAsset.MMX6_BOSS_FIGHT_MUSIC
     }
 
-    open val healthPhases = 1
-    open val healthBarRegions: Array<String> = gdxArrayOf(ConstKeys.STANDARD)
+    /**
+     * One group of health phases per entry, each with one bar region per health phase. Read from init() on, never
+     * in a constructor: a subclass override is not set yet there.
+     */
+    open val healthBarRegionsByGroup: Array<Array<String>> = gdxArrayOf(gdxArrayOf(ConstKeys.STANDARD))
+    val healthBarRegions: Array<String>
+        get() = healthBarRegionsByGroup[healthPhaseGroup]
+    val healthPhases: Int
+        get() = healthBarRegions.size
+    var healthPhaseGroup = 0
+        private set
     var healthPhase = 1
         private set
 
@@ -127,9 +136,13 @@ abstract class AbstractBoss(
         super.init()
         addComponent(SandReactionComponent(SandReaction.SURFACE))
         addComponent(bossComponent)
-        if (healthPhases < 1 || healthBarRegions.size != healthPhases) throw IllegalStateException(
-            "$TAG: ${this::class.simpleName} has healthPhases=$healthPhases and ${healthBarRegions.size} " +
-                "healthBarRegions; give one bar region per health phase"
+        val groups = healthBarRegionsByGroup
+        if (groups.isEmpty) throw IllegalStateException(
+            "$TAG: ${this::class.simpleName} has no health phase group; give at least one group of bar regions"
+        )
+        for (group in 0 until groups.size) if (groups[group].isEmpty) throw IllegalStateException(
+            "$TAG: ${this::class.simpleName} has no bar region in health phase group $group; give one bar region " +
+                "per health phase"
         )
     }
 
@@ -151,6 +164,7 @@ abstract class AbstractBoss(
         defeated = false
         defeatEnded = false
 
+        healthPhaseGroup = 0
         healthPhase = 1
         defeatTimer.setToEnd()
         spawnDefeatOrbs = spawnProps.getOrDefault(ConstKeys.ORB, !mini, Boolean::class)
@@ -252,9 +266,23 @@ abstract class AbstractBoss(
         return true
     }
 
+    /** Spans the health phases of the current health phase group only: 1 again after startNextHealthPhaseGroup(). */
     override fun getHealthRatio(): Float {
         val max = getMaxHealth()
         return ((healthPhases - healthPhase) * max + getCurrentHealth()).toFloat() / (healthPhases * max).toFloat()
+    }
+
+    /**
+     * Starts the next health phase group at health phase 1 with full health. It does not call onHealthPhaseStart(),
+     * and it does not need the roll-over into the last phase of the group (depleteHealth skips it).
+     */
+    protected fun startNextHealthPhaseGroup() {
+        if (healthPhaseGroup + 1 >= healthBarRegionsByGroup.size) throw IllegalStateException(
+            "$TAG: ${this::class.simpleName} has no health phase group after group $healthPhaseGroup"
+        )
+        healthPhaseGroup++
+        healthPhase = 1
+        setHealthToMax()
     }
 
     protected open fun onHealthPhaseStart(phase: Int) {}

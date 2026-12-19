@@ -2,6 +2,7 @@ blocks.AbstractBlock: AbstractBlock,Block
 blocks.AnimatedBlock: AnimatedBlock,Block
 blocks.AsteroidSpawnersBlock: AsteroidSpawnersBlock,Block
 blocks.Block: Block
+blocks.BossArenaWall: BossArenaWall,Block
 blocks.BreakableBlock: BreakableBlock,Block
 blocks.BreakableIce: BreakableIce,Block
 blocks.CameraEdgeBlock: CameraEdgeBlock,Block,AbstractBlock
@@ -43,6 +44,7 @@ blocks.SinkingLog: SinkingLog,Block
 blocks.SteamRoller: SteamRoller
 blocks.SwingingPlatform: SwingingPlatform,Block
 blocks.SwitchGate: SwitchGate,Block
+blocks.WilyArenaPlatform: WilyArenaPlatform,Block
 blocks.WoodCrate: WoodCrate,Block
 blocks.WoodPlank: WoodPlank,Block
 bosses.BigAssMaverickRobot: BigAssMaverickRobot
@@ -129,7 +131,9 @@ decorations.Whack: Whack
 decorations.WhiteArrowPool: WhiteArrowPool
 decorations.WhiteArrow: WhiteArrow
 decorations.WhiteBurst: WhiteBurst
+decorations.WilyFlightArrow: WilyFlightArrow
 decorations.WilyGenerator: WilyGenerator
+decorations.WilyShipDebris: WilyShipDebris
 decorations.WilySkullHead: WilySkullHead
 decorations.WindyGrass: WindyGrass
 enemies.Adamski: Adamski
@@ -284,6 +288,8 @@ explosions.SpreadExplosion: SpreadExplosion
 explosions.StarExplosion: StarExplosion
 explosions.ToxicGoopSplash: ToxicGoopSplash
 explosions.TubeBeamExplosion: TubeBeamExplosion
+explosions.WilyBombBlast: WilyBombBlast
+explosions.WilySwoopEruption: WilySwoopEruption
 hazards.AcidGoop: AcidGoop
 hazards.AcidGoopSupplier: AcidGoopSupplier
 hazards.AsteroidsSpawner: AsteroidsSpawner
@@ -335,7 +341,7 @@ hazards.WilyCapsuleTentacleJoint: WilyCapsuleTentacleJoint
 hazards.WilyCapsuleTentacleScissor: WilyCapsuleTentacleScissor
 hazards.WilyCapsuleTentacle: WilyCapsuleTentacle
 hazards.WilyDeathPlaneLazor: WilyDeathPlaneLazor
-hazards.WilyFakeCapsule: WilyFakeCapsule
+hazards.WilyMechFist: WilyMechFist
 hazards.WilyPlaneBody: WilyPlaneBody
 items.Coin: Coin
 items.HealthBulb: HealthBulb
@@ -423,7 +429,9 @@ projectiles.TimberWalkerLog: TimberWalkerLog
 projectiles.ToxicGoopShot: ToxicGoopShot
 projectiles.TubeBeam: TubeBeam
 projectiles.UFOBomb: UFOBomb
+projectiles.WilyCapsuleOrb: WilyCapsuleOrb
 projectiles.WilyPlaneBomb: WilyPlaneBomb
+projectiles.WilyPlasmaPellet: WilyPlasmaPellet
 protoman.Protoman: Protoman
 sensors.Death: Death
 sensors.FixtureTypeOverlapSpawn: FixtureTypeOverlapSpawn

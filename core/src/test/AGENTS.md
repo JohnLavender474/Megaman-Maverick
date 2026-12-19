@@ -18,6 +18,10 @@ mocks only for the engine, the assets and the audio. `MegamanHeartTankTest` show
   keeps them for the whole run, against a small test heap (`core/build.gradle`). A spec with many steps can call
   `clearAllMocks(answers = false)` in `afterEach` (`ProtomanTest`). Example: each spawn of `QuickSand` reads a mocked
   `Texture` for each 1-tile cell, so keep test sand small.
+- Do not call `verify` (or `every`) in a loop, for example once per simulated tick. Each call on a `Unit` function
+  leaves a MockK "temporary mock" that is never released, for the whole run. To check a call each tick, stub it once
+  with an answer that counts (`WilyFinalBossPhase3TransitionTest.countMusicCalls`). (2026-12-18, branch
+  `mega-refactor-077j-wily-final-boss`: about 424 000 such mocks filled the 1 GiB test heap.)
 - Do not rely on state that an earlier spec left. `ProjectConfig` (`io/kotest/provided/`) cleans up after each spec
   and each test; read it for what it keeps.
 
