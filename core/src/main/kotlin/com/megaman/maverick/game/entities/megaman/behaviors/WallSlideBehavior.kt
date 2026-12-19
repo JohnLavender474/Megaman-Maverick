@@ -15,7 +15,7 @@ import com.megaman.maverick.game.entities.megaman.components.getSpriteXTranslati
 import com.megaman.maverick.game.entities.megaman.components.getSpriteYTranslation
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.megaman.constants.MegamanWallClimb
-import com.megaman.maverick.game.entities.megaman.weapons.currentWeaponGripsWall
+import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
 import com.megaman.maverick.game.entities.megaman.weapons.currentWeaponPrevents
 import com.megaman.maverick.game.entities.rightSideFixture
 import com.megaman.maverick.game.entities.utils.GravityFrame
@@ -51,7 +51,7 @@ internal fun Megaman.wallSlideBehavior(): IBehavior = playerWallSlideBehavior(
             aButtonTask = AButtonTask.JUMP
             wallClimb = wallClimbInput()
             when {
-                currentWeaponGripsWall() -> gripWall(delta)
+                currentWeapon == MegamanWeapons.RODENT_CLAWS -> gripWall(delta)
                 else -> {
                     val friction = MegamanValues.WALL_SLIDE_FRICTION_TO_APPLY * ConstVals.PPM
                     when {
@@ -69,7 +69,7 @@ internal fun Megaman.wallSlideBehavior(): IBehavior = playerWallSlideBehavior(
 )
 
 private fun Megaman.wallClimbInput(): MegamanWallClimb {
-    if (!currentWeaponGripsWall() || shooting) return MegamanWallClimb.NONE
+    if (currentWeapon != MegamanWeapons.RODENT_CLAWS || shooting) return MegamanWallClimb.NONE
     val up = input.isPressed(MegaControllerButton.UP)
     val down = input.isPressed(MegaControllerButton.DOWN)
     return when {
