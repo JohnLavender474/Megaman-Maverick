@@ -424,6 +424,10 @@ List of creators and the stages in which their artwork is used. Some stages cont
 - Precious Woman laser jewel explosion (where a laser beam hits a `PreciousBlock`)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by [oldlavygenes](https://www.deviantart.com/oldlavygenes474): the old asteroid explosion
+- Starkner moves and test map (the turn, telegraph, swell and flash frames, the glow ring, the black hole, the flare,
+  shard, glitter, glint and beam, the `StarknerTestTiles` tileset and the `StarfieldTest` background)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by [Samuel_X7](https://www.deviantart.com/samuelx4): the Starkner sprite that the new frames build on
 
 ### Music
 
