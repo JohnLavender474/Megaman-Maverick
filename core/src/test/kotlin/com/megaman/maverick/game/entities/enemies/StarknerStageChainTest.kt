@@ -8,12 +8,15 @@ import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.common.enums.Direction
-import com.maverick.game.engine.common.interfaces.IDirectional
 import com.maverick.game.engine.common.extensions.objectSetOf
+import com.maverick.game.engine.common.interfaces.IDirectional
+import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
+import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.entities.IGameEntity
+import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.players.IPlayer
@@ -27,13 +30,17 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
+import com.megaman.maverick.game.entities.enemies.Starkner.StarknerPhase
 import com.megaman.maverick.game.entities.enemies.Starkner.StarknerState
 import com.megaman.maverick.game.entities.special.GauntletMaster
+import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.world.body.getCenter
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import io.mockk.every
 import io.mockk.mockk
 
@@ -41,6 +48,7 @@ class StarknerStageChainTest : DescribeSpec({
 
     lateinit var engine: GameEngine
     lateinit var services: MegaServices
+    lateinit var target: IPlayer
     val killer = mockk<IGameEntity>(relaxed = true)
 
     beforeEach {
@@ -52,7 +60,7 @@ class StarknerStageChainTest : DescribeSpec({
         val atlas = mockk<TextureAtlas>()
         every { atlas.findRegion(any()) } returns AtlasRegion(mockk<Texture>(relaxed = true), 0, 0, 64, 64)
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
-        val target = mockk<IPlayer>(relaxed = true, moreInterfaces = arrayOf(IDirectional::class))
+        target = mockk<IPlayer>(relaxed = true, moreInterfaces = arrayOf(IDirectional::class))
         every { (target as IDirectional).direction } returns Direction.UP
         every { target.getComponent(BodyComponent::class) } returns BodyComponent(Body(BodyType.ABSTRACT))
         every { target.existenceState } returns EntityExistenceState.UNSPAWNED
@@ -65,38 +73,57 @@ class StarknerStageChainTest : DescribeSpec({
         MegaEntityFactory.reset()
     }
 
-    fun spawnBlueStar(): Starkner {
+    fun spawnBlueStar(extra: Properties = props()): Starkner {
         val starkner = Starkner(services)
-        starkner.spawn(
-            props(
-                ConstKeys.ID pairTo 101,
-                ConstKeys.POSITION pairTo Vector2(),
-                ConstKeys.STATE pairTo StarknerState.BLUE
-            )
-        ) shouldBe true
+        val spawnProps = props(
+            ConstKeys.ID pairTo 101,
+            ConstKeys.POSITION pairTo Vector2(),
+            ConstKeys.STATE pairTo StarknerState.BLUE
+        )
+        spawnProps.putAll(extra)
+        starkner.spawn(spawnProps) shouldBe true
         engine.update(0f)
         return starkner
     }
 
-    fun endStage(starkner: Starkner) {
-        starkner.depleteHealth(killer)
-        engine.update(0f)
+    fun starWithId(id: Int): Starkner {
+        val stars = MegaGameEntities.getOfTag(Starkner.TAG)
+        var found: Starkner? = null
+        for (star in stars) if (star.mapObjectId == id) {
+            found shouldBe null
+            found = star as Starkner
+        }
+        return found!!
     }
 
-    fun liveStarkners() = MegaGameEntities.getOfTag(Starkner.TAG).size
+    fun endStage(starkner: Starkner): Starkner {
+        starkner.depleteHealth(killer)
+        engine.update(0f)
+        engine.update(0f)
+        val next = starWithId(starkner.mapObjectId!!)
+        next shouldNotBe starkner
+        starkner.existenceState shouldBe EntityExistenceState.UNSPAWNED
+        return next
+    }
+
+    fun canMapSpawn(id: Int) = Starkner(services).canSpawn(props(ConstKeys.ID pairTo id))
 
     describe("the Starkner stage chain") {
-        it("goes blue, yellow, red, black hole as one entity") {
-            val starkner = spawnBlueStar()
+        it("spawns a new Starkner of the next stage at the old one's spot, and destroys the old one") {
+            var starkner = spawnBlueStar(
+                props(ConstKeys.BOUNDS pairTo GameRectangle(-16f, -16f, 32f, 32f))
+            )
             val visited = Array<StarknerState>()
             visited.add(starkner.state)
 
-            repeat(3) {
-                endStage(starkner)
+            repeat(3) { stage ->
+                val spot = Vector2(100f * (stage + 1), -40f * (stage + 1))
+                starkner.body.setCenter(spot)
+                starkner = endStage(starkner)
                 visited.add(starkner.state)
-                starkner.existenceState shouldBe EntityExistenceState.LIVE
-                starkner.hasMaxHealth() shouldBe true
-                liveStarkners() shouldBe 1
+                starkner.body.getCenter() shouldBe spot
+                starkner.mapObjectId shouldBe 101
+                MegaGameEntities.getOfTag(Starkner.TAG).size shouldBe 1
             }
 
             visited.toList() shouldBe listOf(
@@ -107,21 +134,25 @@ class StarknerStageChainTest : DescribeSpec({
             )
         }
 
-        it("runs no destroy runnable until the black hole ends") {
-            val starkner = spawnBlueStar()
-            var destroyQueuedRuns = 0
-            var destroyRuns = 0
-            starkner.runnablesOnDestroyQueued.put("probe") { destroyQueuedRuns++ }
-            starkner.runnablesOnDestroy.put("probe") { destroyRuns++ }
+        it("forwards the moves to each next stage") {
+            every { target.existenceState } returns EntityExistenceState.LIVE
+            var starkner = spawnBlueStar(props(ConstKeys.MOVES pairTo "orbit,twinkle,supernova"))
 
-            repeat(3) { endStage(starkner) }
-            destroyQueuedRuns shouldBe 0
-            destroyRuns shouldBe 0
+            fun firstMove(star: Starkner): StarknerMove {
+                var steps = 0
+                while (star.phase != StarknerPhase.TELEGRAPH) {
+                    engine.update(0.05f)
+                    steps++
+                    (steps < 1000) shouldBe true
+                }
+                return star.move!!
+            }
 
-            engine.update(2.1f)
-            engine.update(0f)
-            destroyQueuedRuns shouldBe 1
-            destroyRuns shouldBe 1
+            firstMove(starkner) shouldBe StarknerMove.ORBIT
+            starkner = endStage(starkner)
+            firstMove(starkner) shouldBe StarknerMove.TWINKLE
+            starkner = endStage(starkner)
+            firstMove(starkner) shouldBe StarknerMove.SUPERNOVA
         }
 
         it("cannot be damaged at once after a stage change, and can be after the damage time") {
@@ -129,16 +160,16 @@ class StarknerStageChainTest : DescribeSpec({
             engine.update(0.3f)
             starkner.invincible shouldBe false
 
-            endStage(starkner)
+            val next = endStage(starkner)
 
-            starkner.invincible shouldBe true
+            next.invincible shouldBe true
             engine.update(0.3f)
-            starkner.invincible shouldBe false
+            next.invincible shouldBe false
         }
 
         it("is invincible as a black hole and destroys itself after its time") {
-            val starkner = spawnBlueStar()
-            repeat(3) { endStage(starkner) }
+            var starkner = spawnBlueStar()
+            repeat(3) { starkner = endStage(starkner) }
 
             engine.update(1.9f)
             starkner.invincible shouldBe true
@@ -146,27 +177,44 @@ class StarknerStageChainTest : DescribeSpec({
 
             engine.update(0.2f)
             engine.update(0f)
-            starkner.existenceState.liveAfterUpdate shouldBe false
-            liveStarkners() shouldBe 0
+            starkner.existenceState shouldBe EntityExistenceState.UNSPAWNED
+            MegaGameEntities.getOfTag(Starkner.TAG).size shouldBe 0
+        }
+
+        it("keeps the map from spawning the first star while a next stage lives") {
+            var starkner = spawnBlueStar()
+            canMapSpawn(101) shouldBe false
+
+            repeat(3) {
+                starkner = endStage(starkner)
+                canMapSpawn(101) shouldBe false
+            }
+
+            engine.update(2.1f)
+            engine.update(0f)
+            canMapSpawn(101) shouldBe true
         }
     }
 
-    describe("a GauntletMaster wave with one Starkner") {
-        it("stays active until the black hole ends") {
-            val starObject = RectangleMapObject(-16f, -16f, 32f, 32f).apply {
-                name = Starkner.TAG
-                properties.put(ConstKeys.ID, 7)
-            }
+    describe("a GauntletMaster wave of Starkners") {
+        var unlocks = 0
+
+        fun starObject(id: Int) = RectangleMapObject(-16f, -16f, 32f, 32f).apply {
+            name = Starkner.TAG
+            properties.put(ConstKeys.ID, id)
+            properties.put(ConstKeys.STATE, "blue")
+        }
+
+        fun startGauntlet(vararg ids: Int) {
             val master = GauntletMaster(services)
-            master.spawn(
-                props(
-                    ConstKeys.ROOM pairTo "room",
-                    ConstKeys.KEY pairTo "key",
-                    "${ConstKeys.START}_${ConstKeys.DELAY}" pairTo 0f,
-                    "${ConstKeys.WAVE}_1_1" pairTo starObject
-                )
-            ) shouldBe true
-            var unlocks = 0
+            val masterProps = props(
+                ConstKeys.ROOM pairTo "room",
+                ConstKeys.KEY pairTo "key",
+                "${ConstKeys.START}_${ConstKeys.DELAY}" pairTo 0f
+            )
+            ids.forEachIndexed { index, id -> masterProps.put("${ConstKeys.WAVE}_1_${index + 1}", starObject(id)) }
+            master.spawn(masterProps) shouldBe true
+            unlocks = 0
             services.events.addListener(object : IEventListener {
                 override val eventKeyMask = objectSetOf<Any>(EventType.UNLOCK_GATE)
 
@@ -179,19 +227,61 @@ class StarknerStageChainTest : DescribeSpec({
             master.onEvent(Event(EventType.END_ROOM_TRANS, props(ConstKeys.ROOM pairTo room)))
             engine.update(0.1f)
             engine.update(0f)
-            val starkner = MegaGameEntities.getOfTag(Starkner.TAG).first() as Starkner
+            MegaGameEntities.getOfTag(Starkner.TAG).size shouldBe ids.size
+        }
 
-            repeat(3) { endStage(starkner) }
-            engine.update(1.9f)
+        fun runAndCountUnlocks(delta: Float): Int {
+            engine.update(delta)
+            engine.update(0f)
             services.events.run()
+            return unlocks
+        }
+
+        fun killThroughRed(id: Int): Starkner {
+            var starkner = starWithId(id)
+            repeat(3) {
+                starkner = endStage(starkner)
+                runAndCountUnlocks(0f) shouldBe 0
+            }
             starkner.state shouldBe StarknerState.BLACKHOLE
-            unlocks shouldBe 0
+            return starkner
+        }
 
-            engine.update(0.2f)
-            engine.update(0f)
-            engine.update(0f)
-            services.events.run()
-            unlocks shouldBe 1
+        it("stays active through blue, yellow and red, and unlocks the gate when the black hole ends") {
+            startGauntlet(7)
+
+            killThroughRed(7)
+            runAndCountUnlocks(1.9f) shouldBe 0
+
+            runAndCountUnlocks(0.2f) shouldBe 1
+        }
+
+        it("with two Starkners, unlocks the gate only when the second one's black hole ends") {
+            startGauntlet(7, 8)
+
+            killThroughRed(7)
+            runAndCountUnlocks(2.1f) shouldBe 0
+            MegaGameEntities.getOfTag(Starkner.TAG).size shouldBe 1
+
+            killThroughRed(8)
+            runAndCountUnlocks(1.9f) shouldBe 0
+            runAndCountUnlocks(0.2f) shouldBe 1
+        }
+
+        it("keeps a next stage whose spawn is still queued, even when its pooled body is outside the room") {
+            startGauntlet(7)
+            val stale = MegaEntityFactory.fetch(Starkner::class)!!
+            stale.init()
+            stale.initialized = true
+            stale.body.setCenter(50000f, 50000f)
+            MegaEntityFactory.free(stale)
+
+            val next = endStage(starWithId(7))
+
+            next shouldBe stale
+            next.existenceState shouldBe EntityExistenceState.LIVE
+            next.body.getCenter() shouldBe Vector2()
+            runAndCountUnlocks(0f) shouldBe 0
         }
     }
 })

@@ -26,6 +26,7 @@ import com.maverick.game.engine.world.body.BodyType
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.enemies.Starkner.StarknerPhase
 import com.megaman.maverick.game.entities.enemies.Starkner.StarknerState
 import com.megaman.maverick.game.players.MegaPlayers
@@ -193,6 +194,13 @@ class StarknerMoveTest : DescribeSpec({
             return starkner
         }
 
+        fun nextStage(starkner: Starkner): Starkner {
+            starkner.depleteHealth(killer)
+            engine.update(0f)
+            engine.update(0f)
+            return MegaGameEntities.getOfTag(Starkner.TAG).single() as Starkner
+        }
+
         fun runUntilTelegraph(starkner: Starkner) {
             var steps = 0
             while (starkner.phase != StarknerPhase.TELEGRAPH) {
@@ -264,13 +272,11 @@ class StarknerMoveTest : DescribeSpec({
 
             picksOver(starkner, 3) shouldBe List(3) { StarknerMove.SWIM }
 
-            starkner.depleteHealth(killer)
-            engine.update(0f)
-            picksOver(starkner, 3) shouldBe List(3) { StarknerMove.RICOCHET }
+            val yellow = nextStage(starkner)
+            picksOver(yellow, 3) shouldBe List(3) { StarknerMove.RICOCHET }
 
-            starkner.depleteHealth(killer)
-            engine.update(0f)
-            picksOver(starkner, 6).toSet() shouldBe setOf(StarknerMove.METEOR, StarknerMove.SUPERNOVA)
+            val red = nextStage(yellow)
+            picksOver(red, 6).toSet() shouldBe setOf(StarknerMove.METEOR, StarknerMove.SUPERNOVA)
         }
 
         it("fail the spawn on an unknown move name") {

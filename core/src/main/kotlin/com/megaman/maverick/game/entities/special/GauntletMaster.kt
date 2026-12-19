@@ -44,6 +44,9 @@ import com.maverick.game.engine.players.PlayerSlot
  *   that is not built (e.g. `children`), its name is the enemy class name, and its custom props go to the enemy
  * - `start_delay` (optional): seconds before wave 1 after the player enters the room
  * - `wave_delay` (optional): seconds between waves
+ *
+ * Each enemy gets this master in its spawn props as [ConstKeys.GAUNTLET]. An enemy that replaces itself with a new
+ * entity (for example the next stage of a [com.megaman.maverick.game.entities.enemies.Starkner]) calls [handOff].
  */
 class GauntletMaster(services: MegaServices) : MegaGameEntity(services), IEventListener, IAudioEntity {
 
@@ -219,7 +222,8 @@ class GauntletMaster(services: MegaServices) : MegaGameEntity(services), IEventL
             enemyProps.putAll(
                 props(
                     ConstKeys.CULL_OUT_OF_BOUNDS pairTo false,
-                    ConstKeys.CULL_EVENTS pairTo false
+                    ConstKeys.CULL_EVENTS pairTo false,
+                    ConstKeys.GAUNTLET pairTo this
                 )
             )
 
@@ -228,13 +232,29 @@ class GauntletMaster(services: MegaServices) : MegaGameEntity(services), IEventL
                 return@forEach
             }
 
-            enemy.runnablesOnDestroy.put(childRunnableKey) {
-                if (children.removeValue(enemy, true)) deadChildren.add(enemy)
-            }
-            children.add(enemy)
+            watch(enemy)
         }
 
         state = GauntletState.WAVE_ACTIVE
+    }
+
+    /**
+     * Moves the wave slot of [from] to [to], so that the wave does not end on the death of [from]. Call it before this
+     * master's next update after [from] dies. [to] may still be queued to spawn. Does nothing when [from] is not
+     * watched.
+     */
+    fun handOff(from: MegaGameEntity, to: MegaGameEntity) {
+        from.runnablesOnDestroy.remove(childRunnableKey)
+        val watched = children.removeValue(from, true) || deadChildren.removeValue(from, true)
+        GameLogger.debug(TAG, "handOff(): key=$key, from=$from, to=$to, watched=$watched")
+        if (watched) watch(to)
+    }
+
+    private fun watch(child: MegaGameEntity) {
+        child.runnablesOnDestroy.put(childRunnableKey) {
+            if (children.removeValue(child, true)) deadChildren.add(child)
+        }
+        children.add(child)
     }
 
     private fun removeDeadChildrenRunnables() {
@@ -248,7 +268,7 @@ class GauntletMaster(services: MegaServices) : MegaGameEntity(services), IEventL
         val iter = children.iterator()
         while (iter.hasNext()) {
             val child = iter.next()
-            if (child !is IBodyEntity) continue
+            if (child !is IBodyEntity || !child.existenceState.liveNow) continue
 
             val center = child.body.getCenter()
             val outOfRoom = center.x < roomBounds.getX() - margin ||

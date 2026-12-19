@@ -63,6 +63,8 @@ Reference stage: `assets/tiled_maps/tmx/Gauntlet1_v2.tmx` (design notes in
 - The referenced enemies go in the `children` layer (not built). The object `name` is the enemy
   class; its custom props go to the enemy. The master adds `cull_out_of_bounds=false` and
   `cull_events=false`.
+- The master also adds itself as `gauntlet`. An enemy that replaces itself with a new entity (for
+  example Starkner's next stage) calls `GauntletMaster.handOff(from, to)` so the wave waits for it.
 
 ## Enemy entrances
 
