@@ -2,6 +2,7 @@ package com.megaman.maverick.game.entities.decorations
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.animations.Animation
 import com.maverick.game.engine.animations.AnimationsComponent
@@ -22,6 +23,7 @@ import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.drawables.sprites.setPosition
 import com.maverick.game.engine.drawables.sprites.setSize
+import com.maverick.game.engine.drawables.sprites.splitAndFlatten
 import com.maverick.game.engine.entities.contracts.IAudioEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
@@ -33,8 +35,10 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.special.Mud
 import com.megaman.maverick.game.utils.GameObjectPools
 import kotlin.math.ceil
+import kotlin.math.round
 
 class Splash(services: MegaServices) : MegaGameEntity(services), ISpritesEntity, IAudioEntity {
 
@@ -50,13 +54,21 @@ class Splash(services: MegaServices) : MegaGameEntity(services), ISpritesEntity,
         TOXIC(0.5f, DrawingSection.PLAYGROUND, -1, 2f * ConstVals.PPM, "Water/ToxicSplash"),
         BLUE_RAIN(1f, DrawingSection.PLAYGROUND, -1, ConstVals.PPM.toFloat(), "Water/BlueRainSplash"),
         PURPLE_RAIN(1f, DrawingSection.PLAYGROUND, -1, ConstVals.PPM.toFloat(), "Water/PurpleRainSplash"),
-        SAND(1f, DrawingSection.PLAYGROUND, 10, 2f * ConstVals.PPM, "SandSplash")
+        SAND(1f, DrawingSection.PLAYGROUND, 10, 2f * ConstVals.PPM, "SandSplash"),
+        MUD(1f, DrawingSection.PLAYGROUND, 23, 2f * ConstVals.PPM, "MudSplash")
     }
 
     companion object {
         const val TAG = "Splash"
         private const val CULL_TIME = 0.375f
+        private const val FRAME_DUR = 0.075f
+        private const val STAGES = 5
+
+        private const val MUD_BASE_DEPTH = 10f
         private val regions = ObjectMap<String, TextureRegion>()
+
+        /** `MudSplash` has one row for each wave frame of `Mud`, and one column for each stage of the splash. */
+        private val mudFrames = Array<TextureRegion>()
 
         fun splashOnWaterSurface(
             splasher: GameRectangle,
@@ -74,14 +86,15 @@ class Splash(services: MegaServices) : MegaGameEntity(services), ISpritesEntity,
                     water.getY() + water.getHeight()
                 )
 
-                val splash = MegaEntityFactory.fetch(Splash::class)!!
-                splash.spawn(
-                    props(
-                        ConstKeys.TYPE pairTo type,
-                        ConstKeys.POSITION pairTo spawn,
-                        // TODO: ConstKeys.SOUND pairTo makeSound,
-                    )
+                val spawnProps = props(
+                    ConstKeys.TYPE pairTo type,
+                    ConstKeys.POSITION pairTo spawn
                 )
+                // TODO: pass makeSound for every type; the other types ignore it and keep their default sound
+                if (type == SplashType.MUD) spawnProps.put(ConstKeys.SOUND, makeSound)
+
+                val splash = MegaEntityFactory.fetch(Splash::class)!!
+                splash.spawn(spawnProps)
             }
         }
     }
@@ -94,9 +107,10 @@ class Splash(services: MegaServices) : MegaGameEntity(services), ISpritesEntity,
         if (regions.isEmpty) {
             val atlas = services.assets.getTextureAtlas(TextureAsset.ENVIRONS_1.source)
             SplashType.entries.forEach { t -> regions.put(t.name, atlas.findRegion(t.regionkey)) }
+            regions[SplashType.MUD.name].splitAndFlatten(Mud.WAVE_FRAMES, STAGES, mudFrames)
         }
         super.init()
-        addComponent(SpritesComponent(GameSprite()))
+        addComponent(SpritesComponent(ClippedSprite()))
         addComponent(defineAnimationsComponent())
         addComponent(defineUpdatablesComponent())
         addComponent(AudioComponent())
@@ -125,6 +139,11 @@ class Splash(services: MegaServices) : MegaGameEntity(services), ISpritesEntity,
         defaultSprite.let { sprite ->
             sprite.setSize(size)
             sprite.setPosition(spawn, Position.BOTTOM_CENTER)
+            if (type == SplashType.MUD) {
+                sprite.x = round(sprite.x / ConstVals.PPM) * ConstVals.PPM
+                sprite.translateY(-MUD_BASE_DEPTH)
+                sprite.setRegion(mudFrames[Mud.waveFrame * STAGES])
+            }
 
             sprite.setOriginCenter()
             sprite.rotation = rotation
@@ -134,6 +153,7 @@ class Splash(services: MegaServices) : MegaGameEntity(services), ISpritesEntity,
             sprite.priority.section = priority?.section ?: type.defaultSection
             sprite.priority.value = priority?.value ?: type.defaultPriority
         }
+        clipMudSplash()
 
         cullTimer.reset()
 
@@ -143,19 +163,41 @@ class Splash(services: MegaServices) : MegaGameEntity(services), ISpritesEntity,
                 requestToPlaySound(SoundAsset.SPLASH_SOUND, false)
 
             SplashType.SAND -> requestToPlaySound(SoundAsset.BRUSH_SOUND, false)
+
+            SplashType.MUD -> requestToPlaySound(
+                source = SoundAsset.MUD_SPLASH_SOUND,
+                loop = false,
+                allowOverlap = false
+            )
+
             else -> {}
         }
     }
 
+    private fun clipMudSplash() {
+        val sprite = defaultSprite as ClippedSprite
+        sprite.unclip()
+        if (type == SplashType.MUD) sprite.clipAtTerrain()
+    }
+
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
         cullTimer.update(delta)
-        if (cullTimer.isFinished()) destroy()
+        if (cullTimer.isFinished()) {
+            destroy()
+            return@UpdatablesComponent
+        }
+        if (type == SplashType.MUD) {
+            val stage = (cullTimer.time / FRAME_DUR).toInt().coerceAtMost(STAGES - 1)
+            defaultSprite.setRegion(mudFrames[Mud.waveFrame * STAGES + stage])
+        }
     })
 
     private fun defineAnimationsComponent(): AnimationsComponent {
-        val keySupplier: (String?) -> String? = { type.name }
+        val keySupplier: (String?) -> String? = { if (type == SplashType.MUD) null else type.name }
         val animations = ObjectMap<String, IAnimation>()
-        SplashType.entries.forEach { t -> animations.put(t.name, Animation(regions[t.name], 1, 5, 0.075f, false)) }
+        SplashType.entries.forEach { t ->
+            if (t != SplashType.MUD) animations.put(t.name, Animation(regions[t.name], 1, 5, 0.075f, false))
+        }
         val animator = Animator(keySupplier, animations)
         return AnimationsComponent(this, animator)
     }

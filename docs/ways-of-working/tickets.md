@@ -14,7 +14,7 @@ project board linked to the repo. Each change is reviewed in a pull request link
 
 There are no other committed process docs: no item or branch folders, no plans, scopes, briefs, logs or roadmaps,
 and no plans or specs as ticket comments. Working notes go in `temp/<task>/` (`temp-files.md`). The one exception
-is a branch's `wip/` folder, which is deleted before the merge (`temp-files.md`).
+is a task's `wip/` folder, deleted when the task is done (`temp-files.md`).
 
 ## The board
 
@@ -236,15 +236,16 @@ gh api $R/pulls -f title='190a: ...' -f head=<branch> -f base=master -F draft=tr
    The commit message lists the main changes. `-F` reads the file; `-f` sends the path as the message.
 5. **Update the main checkout** and nothing more:
    `git fetch --depth=50 origin master && git merge --ff-only origin/master` (no depth in a full clone). Do not run
-   the build or the tests on `master`: CI on the `master` push runs them (owner, 2026-12-02, #436). If that CI run
-   fails, fix `master` at once, before any other merge.
+   the build or the tests on `master` (owner, 2026-12-02, #436). Do not wait for the CI run of the `master` push, and
+   do not keep the session or the worktree for it: the owner checks the CI of `master` by hand (owner, 2026-12-17).
 6. **`.git-blame-ignore-revs`:** if the branch has a mechanical commit that the file lists (for example a rename),
    replace its branch SHA with the SHA of the squash commit, in a separate commit on `master`. Branch SHAs do not
    exist on `master` after a squash.
 7. **Tickets:** check that the branch ticket is closed. If the item needs no more branches, close the item ticket as
    completed and remove its status label.
-8. **Clean up:** `git worktree remove .worktrees/<branch>`, then `git branch -D <branch>` (after a squash, git does
-   not see the branch as merged, so `-d` refuses). GitHub deletes the remote branch at the merge. If
+8. **Clean up:** right after the squash merge, with no wait for CI on `master` (owner, 2026-12-17). The session is
+   then ready to be settled. `git worktree remove .worktrees/<branch>`, then `git branch -D <branch>` (after a squash,
+   git does not see the branch as merged, so `-d` refuses). GitHub deletes the remote branch at the merge. If
    an empty folder stays behind (Gradle can leave an empty `.gradle` folder), remove it with
    `rmdir .worktrees/<branch>/.gradle .worktrees/<branch>`; `rmdir` removes only empty folders.
 
