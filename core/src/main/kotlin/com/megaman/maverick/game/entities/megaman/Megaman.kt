@@ -452,7 +452,6 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
             axeShieldFixture.putProperty("${ConstKeys.REFLECT}_${ConstKeys.DIRECTION}", axeShieldReflectDir)
         }
 
-        defineWallClimbSensor(body)
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 
         return BodyComponentCreator.create(this, body)

@@ -21,7 +21,7 @@ class WallSlideParams(
     val onEnd: () -> Unit
 )
 
-internal fun pressedWallSide(player: MegaPlayer): Facing? = when {
+private fun pressedWallSide(player: MegaPlayer): Facing? = when {
     player.body.isSensing(BodySense.SIDE_TOUCHING_BLOCK_LEFT) && player.isRunSidePressed(Facing.LEFT) -> Facing.LEFT
     player.body.isSensing(BodySense.SIDE_TOUCHING_BLOCK_RIGHT) && player.isRunSidePressed(Facing.RIGHT) -> Facing.RIGHT
     else -> null
