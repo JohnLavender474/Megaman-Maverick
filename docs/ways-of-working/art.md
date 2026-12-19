@@ -123,6 +123,11 @@ Read this file before you draw, fix or convert art (sprites, tiles, backgrounds)
   owner once that the work uses Fable and ask for confirmation with `AskUserQuestion`. Later Fable agents of the same
   item or branch need no new confirmation. This rule holds while the owner is on the $20/month plan, and the owner
   lifts it after the upgrade back to the $100/month plan (owner, 2026-11-19).
+- **A fix brief names what stays.** When the owner names one fault of a frame (for example the proportions), the
+  brief says to keep everything else of the frame (pose, silhouette, placement, movement) and to change only that
+  fault. A reference frame is a measure, not parts to paste in (owner, 2026-12-18, branch `204a`: the brief said
+  "build the body from the `wallslide` parts", and the art agent pasted the `wallslide` torso and limbs over the
+  climb poses that the owner had liked).
 - **A fresh art agent for each round.** Each round of owner feedback goes to a new art subagent, not to the agent of
   the last round. The images of each round stay in the context of an agent and make each later request more costly
   (one agent reached about 727k tokens over many rounds). Give the new agent the paths of the current frames, the
