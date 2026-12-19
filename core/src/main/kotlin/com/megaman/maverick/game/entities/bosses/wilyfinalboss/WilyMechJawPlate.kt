@@ -13,11 +13,14 @@ class WilyMechJawPlate {
     companion object {
         const val REGION = "phase_3/mech/jaw_plate/open"
 
-        /** The plate's strip per damage level: [REGION], then the same frames cracked. */
+        /**
+         * The plate's strip per damage level: [REGION], then the same frames cracked. No name ends in `_<digits>`:
+         * TexturePacker reads that as a frame index and packs both strips as one indexed region.
+         */
         val LEVEL_REGIONS = arrayOf(
             REGION,
-            "phase_3/mech/jaw_plate/open_damage_1",
-            "phase_3/mech/jaw_plate/open_damage_2"
+            "phase_3/mech/jaw_plate/open_damage1",
+            "phase_3/mech/jaw_plate/open_damage2"
         )
         const val CELL_WIDTH = 64
         const val CELL_HEIGHT = 112
