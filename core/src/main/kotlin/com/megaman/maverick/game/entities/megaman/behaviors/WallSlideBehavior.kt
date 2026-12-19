@@ -57,6 +57,7 @@ internal fun Megaman.wallSlideBehavior(): IBehavior = playerWallSlideBehavior(
             when {
                 currentWeapon == MegamanWeapons.RODENT_CLAWS -> gripWall(delta)
                 else -> {
+                    wallClimbBlocked = false
                     val friction = MegamanValues.WALL_SLIDE_FRICTION_TO_APPLY * ConstVals.PPM
                     when {
                         direction.isVertical() -> body.physics.frictionOnSelf.y = friction
