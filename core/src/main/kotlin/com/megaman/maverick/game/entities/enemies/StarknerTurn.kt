@@ -38,3 +38,9 @@ fun starknerTurnFrame(directionIndex: Int, out: StarknerTurnFrame): StarknerTurn
 
 fun starknerDirectionIndex(degrees: Float) =
     Math.floorMod(MathUtils.floor(degrees / STARKNER_DIRECTION_DEGREES), STARKNER_DIRECTIONS)
+
+/** The direction index whose tip leads along [headingDegrees], for a star whose up is the world angle [upDegrees]. */
+fun starknerHeadingDirectionIndex(headingDegrees: Float, upDegrees: Float) = Math.floorMod(
+    MathUtils.round((headingDegrees - upDegrees) / STARKNER_DIRECTION_DEGREES),
+    STARKNER_DIRECTIONS
+)

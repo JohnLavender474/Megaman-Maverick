@@ -71,9 +71,9 @@ class StarknerHoming {
     }
 
     /** The direction index (16 directions) whose tip leads along the heading, in the frame of [upDegrees]. */
-    fun directionIndex(upDegrees: Float) = Math.floorMod(
-        MathUtils.round(wrapDegrees(heading - upDegrees) / STARKNER_DIRECTION_DEGREES),
-        STARKNER_DIRECTIONS
+    fun directionIndex(upDegrees: Float) = starknerHeadingDirectionIndex(
+        headingDegrees = heading,
+        upDegrees = upDegrees
     )
 
     private fun wrapDegrees(degrees: Float): Float {

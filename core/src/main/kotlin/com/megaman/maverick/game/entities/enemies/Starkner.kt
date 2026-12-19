@@ -2,6 +2,7 @@ package com.megaman.maverick.game.entities.enemies
 
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
@@ -42,6 +43,7 @@ import com.maverick.game.engine.drawables.sprites.splitAndFlatten
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.entities.direction
+import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
@@ -60,16 +62,21 @@ import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.decorations.StarknerTrailSprite
+import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.explosions.IceBombExplosion
 import com.megaman.maverick.game.entities.explosions.MagmaExplosion
 import com.megaman.maverick.game.entities.explosions.StarExplosion
 import com.megaman.maverick.game.entities.hazards.StarknerGlitter
 import com.megaman.maverick.game.entities.invincible
+import com.megaman.maverick.game.entities.projectiles.StarknerFlare
+import com.megaman.maverick.game.entities.projectiles.StarknerShard
 import com.megaman.maverick.game.entities.special.GauntletMaster
 import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.entities.utils.GroundProbe
+import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getCenter
+import com.megaman.maverick.game.utils.extensions.getRotatedBounds
 import com.megaman.maverick.game.utils.misc.FacingUtils
 import com.megaman.maverick.game.utils.misc.NesPixelGrid
 import com.megaman.maverick.game.world.body.BodyComponentCreator
@@ -79,8 +86,10 @@ import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 import com.megaman.maverick.game.world.body.setReceiver
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sin
 import kotlin.reflect.KClass
 
 class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL, dmgDuration = DMG_DUR),
@@ -92,7 +101,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         private const val CULL_TIME = 2f
         private const val DMG_DUR = 0.25f
         private const val ROTS_PER_SEC = 4
-        private const val MAX_TARGET_TIME = 2f
         private const val TRAIL_SPRITE_DELAY = 0.1f
         private val STATE_DURS = objectMapOf(
             StarknerState.SLEEP pairTo 0.5f,
@@ -100,11 +108,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             StarknerState.YELLOW pairTo 1f,
             StarknerState.RED pairTo 0.75f,
             StarknerState.BLACKHOLE pairTo 2f
-        )
-        private val STATE_SPEEDS = orderedMapOf(
-            StarknerState.BLUE pairTo 5f,
-            StarknerState.YELLOW pairTo 7.5f,
-            StarknerState.RED pairTo 10f,
         )
         internal const val BLUE_TELEGRAPH_DUR = 0.6f
         internal const val YELLOW_TELEGRAPH_DUR = 0.6f
@@ -217,6 +220,54 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         internal const val HOMING_BRAKE_TIME = 14f / 30f
         internal const val HOMING_PULL_UP_HEIGHT = 2.5f
         internal const val HOMING_PULL_UP_MAX_UPWARD = 0.3f
+
+        internal const val METEOR_RISE_TIME = 14f / 30f
+        internal const val METEOR_HIDE_HEIGHT = 1.875f
+        internal const val METEOR_MARKER_DELAY = 8f / 30f
+        /** The star waits above the view for this long after the marker: keep the whole hide under [CULL_TIME]. */
+        internal const val METEOR_FALL_DELAY = 1f
+        internal const val METEOR_FALL_TIME = 10f / 30f
+        internal const val METEOR_FALL_SLOPE = 0.3f
+        internal const val METEOR_BURY_DEPTH = 0.125f
+        internal const val METEOR_BURIED_TIME = 38f / 30f
+        internal const val METEOR_WIGGLE_START = 28f / 30f
+        internal const val METEOR_WIGGLE_STEP = 1f / 30f
+        internal const val METEOR_PULL_OUT_TIME = 18f / 30f
+        internal const val METEOR_TRAIL_INTERVAL = 1f / 30f
+        internal const val METEOR_MARKER_SLOW_BLINK = 4f / 30f
+        internal const val METEOR_MARKER_FAST_BLINK = 2f / 30f
+        internal const val METEOR_MARKER_FAST_START = 16f / 30f
+        private const val METEOR_MARKER_GLINT_FRAME = 2
+        internal const val METEOR_SHAKE_DUR = 0.4f
+        private const val METEOR_SHAKE_INTERVAL = 0.05f
+        private const val METEOR_SHAKE_X = 0.001f
+        private const val METEOR_SHAKE_Y = 0.003f
+        internal const val METEOR_EXPLOSION_RISE = 0.625f
+        internal const val METEOR_FLARE_RISE = 0.5f
+        internal val METEOR_FLARE_ARC_VELOCITIES_X = floatArrayOf(-3.5625f, -1.6875f, -0.375f, 0.9375f, 2.25f)
+        internal val METEOR_FLARE_ARC_VELOCITIES_Y = floatArrayOf(7.125f, 8.625f, 9.375f, 8.625f, 7.125f)
+        internal const val METEOR_FLARE_SKID_SPEED = 4.875f
+
+        internal const val SUPERNOVA_SWELL_TIME = 1f
+        internal const val SUPERNOVA_SWELL_HOLD_END = 0.2f
+        internal const val SUPERNOVA_SWELL_FLICKER_SMALL_END = 0.4f
+        internal const val SUPERNOVA_SWELL_MID_END = 0.5f
+        internal const val SUPERNOVA_SWELL_FLICKER_BIG_END = 0.6f
+        internal const val SUPERNOVA_FLASH_SLOW_END = 0.4f
+        internal const val SUPERNOVA_FLASH_FAST_END = 0.7f
+        internal const val SUPERNOVA_SHRINK_TIME = 8f / 30f
+        internal const val SUPERNOVA_SHRINK_HOLD_END = 2f / 30f
+        internal const val SUPERNOVA_SHRINK_FLICKER_BIG_END = 4f / 30f
+        internal const val SUPERNOVA_SHRINK_FLICKER_SMALL_END = 6f / 30f
+        internal const val SUPERNOVA_FLICKER_STEPS_PER_SEC = 30f
+        internal const val SUPERNOVA_SHARDS = 8
+        internal const val SUPERNOVA_SHARD_SPEED = 8.4375f
+        internal const val SUPERNOVA_SHARD_START_DISTANCE = 0.5f
+        private val SUPERNOVA_SIZE_SCALES = floatArrayOf(1f, 1.5f, 2f)
+        private const val SWELL_FRAMES = 2
+        private const val SWELL_REGION_KEY = "red_swell"
+        private val SWELL_KEYS = (0 until SWELL_FRAMES).map { "${SWELL_REGION_KEY}_$it" }.toTypedArray()
+        private const val MARKER_KEY = "meteor_marker"
         private val SIZES = objectMapOf(
             StarknerState.SLEEP pairTo 0.75f,
             StarknerState.BLUE pairTo 0.75f,
@@ -288,14 +339,16 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     private val stageMoves = Array<StarknerMove>()
     private var lastMoveIndex = -1
 
-    // TODO: each red move's own state goes here when its real path comes (078j step 9)
-    private val targetTimer = Timer(MAX_TARGET_TIME)
     private val target = Vector2()
     private val swim = StarknerSwim()
     private val orbit = StarknerOrbit()
     private val ricochet = StarknerRicochet()
     private val twinkle = StarknerTwinkle { out -> chooseTwinkleSpot(out) }
     private val homing = StarknerHoming()
+    private val meteor = StarknerMeteor { onMeteorImpact() }
+    private val supernova = StarknerSupernova { burstShards() }
+    private val floor = GameRectangle()
+    private val blockedMoves = ObjectSet<StarknerMove>()
     private val blockProbe = GroundProbe(this, services.levelState)
     private val probeArea = GameRectangle()
     private val glitterTimer = Timer(RICOCHET_GLITTER_INTERVAL)
@@ -324,6 +377,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                 regions.put(key, atlas.findRegion("$TAG/$key"))
             }
             regions.put(SHRINK_REGION_KEY, atlas.findRegion("$TAG/$SHRINK_REGION_KEY"))
+            regions.put(SWELL_REGION_KEY, atlas.findRegion("$TAG/$SWELL_REGION_KEY"))
             atlas.findRegion("$TAG/glow_ring").splitAndFlatten(RED_RING_FRAMES, 1, ringFrames)
             services.assets.getTextureAtlas(TextureAsset.PROJECTILES_1.source)
                 .findRegion("StarknerGlint")
@@ -370,7 +424,13 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         body.setCenter(center)
         target.set(center)
 
-        targetTimer.reset()
+        // A star with no `floor` (as in MoonMan_16x14_v5.tmx) has nothing to land on, so it never picks METEOR.
+        blockedMoves.clear()
+        when {
+            spawnProps.containsKey(ConstKeys.FLOOR) ->
+                floor.set(spawnProps.get(ConstKeys.FLOOR, RectangleMapObject::class)!!.rectangle)
+            else -> blockedMoves.add(StarknerMove.METEOR)
+        }
 
         val rawMoves = spawnProps.get(ConstKeys.MOVES, String::class)
         when (rawMoves) {
@@ -497,6 +557,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         collectStageMoves(
             stage = state,
             allowed = allowedMoves,
+            blocked = blockedMoves,
             out = stageMoves
         )
         lastMoveIndex = -1
@@ -603,11 +664,10 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     }
 
     private fun startMove() {
-        // TODO: each red move's own start, when its real path comes (078j step 9)
-        targetTimer.reset()
         target.set(targetPlayer.body.getCenter())
         resetTurn()
         moveGlintSize = 0
+        trailSpriteTimer.resetDuration(TRAIL_SPRITE_DELAY)
         when (move!!) {
             StarknerMove.SWIM -> swim.begin(
                 from = body.getCenter(),
@@ -630,7 +690,12 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                 from = body.getCenter(),
                 target = target
             )
-            else -> {}
+            StarknerMove.METEOR -> meteor.begin(
+                from = body.getCenter(),
+                hideY = services.gameCamera.getRotatedBounds().getMaxY() + METEOR_HIDE_HEIGHT * ConstVals.PPM,
+                floor = floor
+            )
+            StarknerMove.SUPERNOVA -> supernova.begin()
         }
         phase = StarknerPhase.MOVE
         GameLogger.debug(TAG, "startMove(): move=$move, target=$target")
@@ -643,10 +708,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         StarknerMove.RICOCHET -> updateRicochet(delta)
         StarknerMove.TWINKLE -> updateTwinkle(delta)
         StarknerMove.HOMING -> updateHoming(delta)
-        // TODO: the meteor dive (078j step 9)
-        StarknerMove.METEOR -> updateDash(delta)
-        // TODO: the supernova (078j step 9)
-        StarknerMove.SUPERNOVA -> updateDash(delta)
+        StarknerMove.METEOR -> updateMeteor(delta)
+        StarknerMove.SUPERNOVA -> updateSupernova(delta)
     }
 
     private fun updateSwim(delta: Float): Boolean {
@@ -669,21 +732,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         turnIndex = orbit.directionIndex
         if (orbit.stage == StarknerOrbit.StarknerOrbitStage.STOP) trailSpriteTimer.setToEnd() else updateTrail(delta)
         return done
-    }
-
-    private fun updateDash(delta: Float): Boolean {
-        val speed = STATE_SPEEDS[state]
-        val trajectory = GameObjectPools.fetch(Vector2::class)
-            .set(target)
-            .sub(body.getCenter())
-            .nor()
-            .scl(speed * ConstVals.PPM)
-        body.physics.velocity.set(trajectory)
-        spin(delta)
-        updateTrail(delta)
-
-        targetTimer.update(delta)
-        return targetTimer.isFinished() || body.getCenter().epsilonEquals(target, 0.25f * ConstVals.PPM)
     }
 
     private fun updateRicochet(delta: Float): Boolean {
@@ -842,6 +890,127 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         return blockProbe.overlapsBlockingSolid(probeArea)
     }
 
+    private fun updateMeteor(delta: Float): Boolean {
+        body.physics.velocity.setZero()
+        val stageBefore = meteor.stage
+        val done = meteor.update(
+            delta = delta,
+            targetX = targetPlayer.body.getCenter().x
+        )
+        body.setCenter(meteor.position)
+        when (meteor.stage) {
+            StarknerMeteor.StarknerMeteorStage.RISE -> {
+                spin(delta)
+                updateTrail(delta)
+            }
+            StarknerMeteor.StarknerMeteorStage.FALL -> {
+                if (stageBefore != StarknerMeteor.StarknerMeteorStage.FALL) {
+                    trailSpriteTimer.resetDuration(METEOR_TRAIL_INTERVAL)
+                    trailSpriteTimer.setToEnd()
+                }
+                turnIndex = starknerHeadingDirectionIndex(
+                    headingDegrees = meteor.fallHeading,
+                    upDegrees = 90f + direction.rotation
+                )
+                updateTrail(delta)
+            }
+            else -> {
+                resetTurn()
+                trailSpriteTimer.setToEnd()
+            }
+        }
+        return done
+    }
+
+    // TODO: the meteor lands on the floor block's top and hides above the camera's top, so a star under a turned
+    //  gravity still dives down (078j)
+    private fun onMeteorImpact() {
+        GameLogger.debug(TAG, "onMeteorImpact(): marker=${meteor.marker}")
+        services.events.submitEvent(
+            Event(
+                EventType.SHAKE_CAM, props(
+                    ConstKeys.DURATION pairTo METEOR_SHAKE_DUR,
+                    ConstKeys.INTERVAL pairTo METEOR_SHAKE_INTERVAL,
+                    ConstKeys.X pairTo METEOR_SHAKE_X * ConstVals.PPM,
+                    ConstKeys.Y pairTo METEOR_SHAKE_Y * ConstVals.PPM
+                )
+            )
+        )
+        val impact = meteor.marker
+        val explosion = MegaEntityFactory.fetch(Explosion::class)!!
+        explosion.spawn(
+            props(
+                ConstKeys.OWNER pairTo this,
+                ConstKeys.DAMAGER pairTo false,
+                ConstKeys.SOUND pairTo SoundAsset.EXPLOSION_2_SOUND,
+                ConstKeys.POSITION pairTo GameObjectPools.fetch(Vector2::class)
+                    .set(impact.x, impact.y + METEOR_EXPLOSION_RISE * ConstVals.PPM)
+            )
+        )
+        for (i in 0 until METEOR_FLARE_ARC_VELOCITIES_X.size) spawnFlare(
+            mode = StarknerFlare.StarknerFlareMode.ARC,
+            position = GameObjectPools.fetch(Vector2::class).set(impact.x, impact.y + METEOR_FLARE_RISE * ConstVals.PPM),
+            trajectory = GameObjectPools.fetch(Vector2::class).set(
+                METEOR_FLARE_ARC_VELOCITIES_X[i] * ConstVals.PPM,
+                METEOR_FLARE_ARC_VELOCITIES_Y[i] * ConstVals.PPM
+            )
+        )
+        for (sign in -1..1 step 2) spawnFlare(
+            mode = StarknerFlare.StarknerFlareMode.SKID,
+            position = GameObjectPools.fetch(Vector2::class).set(impact),
+            trajectory = GameObjectPools.fetch(Vector2::class).set(sign * METEOR_FLARE_SKID_SPEED * ConstVals.PPM, 0f)
+        )
+    }
+
+    private fun spawnFlare(mode: StarknerFlare.StarknerFlareMode, position: Vector2, trajectory: Vector2) {
+        val flare = MegaEntityFactory.fetch(StarknerFlare::class)!!
+        flare.spawn(
+            props(
+                ConstKeys.OWNER pairTo this,
+                ConstKeys.TYPE pairTo mode,
+                ConstKeys.POSITION pairTo position,
+                ConstKeys.TRAJECTORY pairTo trajectory
+            )
+        )
+    }
+
+    private fun updateSupernova(delta: Float): Boolean {
+        holdStill()
+        return supernova.update(delta)
+    }
+
+    private fun burstShards() {
+        GameLogger.debug(TAG, "burstShards()")
+        val center = body.getCenter()
+        for (i in 0 until SUPERNOVA_SHARDS) {
+            val radians = i * MathUtils.PI2 / SUPERNOVA_SHARDS
+            val directionX = cos(radians)
+            val directionY = sin(radians)
+            val shard = MegaEntityFactory.fetch(StarknerShard::class)!!
+            shard.spawn(
+                props(
+                    ConstKeys.OWNER pairTo this,
+                    ConstKeys.POSITION pairTo GameObjectPools.fetch(Vector2::class).set(
+                        center.x + directionX * SUPERNOVA_SHARD_START_DISTANCE * ConstVals.PPM,
+                        center.y + directionY * SUPERNOVA_SHARD_START_DISTANCE * ConstVals.PPM
+                    ),
+                    ConstKeys.TRAJECTORY pairTo GameObjectPools.fetch(Vector2::class).set(
+                        directionX * SUPERNOVA_SHARD_SPEED * ConstVals.PPM,
+                        directionY * SUPERNOVA_SHARD_SPEED * ConstVals.PPM
+                    )
+                )
+            )
+        }
+    }
+
+    private fun isMoving(which: StarknerMove) = phase == StarknerPhase.MOVE && move == which
+
+    /** 0 is the 1x star; 1 and 2 are the frames of `red_swell` during the supernova. */
+    private fun supernovaSizeLevel() = if (isMoving(StarknerMove.SUPERNOVA)) supernova.sizeLevel else 0
+
+    private fun isMeteorBuried() =
+        isMoving(StarknerMove.METEOR) && meteor.stage == StarknerMeteor.StarknerMeteorStage.BURIED
+
     /**
      * Pushes the star out of the block face it touches. The ricochet reflects on it, the twinkle's dash stops, and
      * the homing slides along it.
@@ -933,7 +1102,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         body.addFixture(blockListener)
 
         body.preProcess.put(ConstKeys.DEFAULT) {
-            val radius = body.getWidth() / 2f
+            val radius = body.getWidth() / 2f * SUPERNOVA_SIZE_SCALES[supernovaSizeLevel()]
             for (i in 0 until circles.size) circles[i].setRadius(radius)
             blockListenerShape.setSize(body.getWidth(), body.getHeight())
         }
@@ -955,15 +1124,19 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         builder
             .sprite(MOVE_GLINT_KEY, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 6)))
             .preProcess { _, sprite -> drawMoveGlint(sprite) }
+            .sprite(MARKER_KEY, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 6)))
+            .preProcess { _, sprite -> drawMeteorMarker(sprite) }
         return builder.build()
     }
 
     private fun drawStar(sprite: GameSprite) {
-        val size = when (state) {
-            StarknerState.BLACKHOLE -> 5f
+        val size = when {
+            state == StarknerState.BLACKHOLE -> 5f
+            supernovaSizeLevel() > 0 && !supernova.flashing -> 5f
             else -> 2.5f
         }
         sprite.setSize(size * ConstVals.PPM)
+        sprite.priority.section = if (isMeteorBuried()) DrawingSection.BACKGROUND else DrawingSection.PLAYGROUND
         sprite.setCenter(NesPixelGrid.snap(drawCenter()))
         sprite.setOriginCenter()
         if (!services.clock.paused) updateDrawnTurn()
@@ -994,6 +1167,9 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     private fun drawCenter(): Vector2 {
         val center = GameObjectPools.fetch(Vector2::class).set(body.getCenter())
         if (phase == StarknerPhase.MOVE && move == StarknerMove.TWINKLE) addTwinkleHoldJitter(center)
+        if (isMeteorBuried() && meteor.time >= METEOR_WIGGLE_START &&
+            MathUtils.floor(meteor.time / METEOR_WIGGLE_STEP) % 2 == 1
+        ) center.x += NesPixelGrid.PIXEL
         if (phase != StarknerPhase.TELEGRAPH) return center
         val time = telegraphTimer.time
         when (state) {
@@ -1018,9 +1194,12 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     }
 
     private fun drawRing(sprite: GameSprite) {
-        sprite.hidden = phase != StarknerPhase.TELEGRAPH || state != StarknerState.RED
+        val swelling = isMoving(StarknerMove.SUPERNOVA) &&
+            supernova.stage == StarknerSupernova.StarknerSupernovaStage.SWELL
+        sprite.hidden = !swelling && (phase != StarknerPhase.TELEGRAPH || state != StarknerState.RED)
         if (sprite.hidden) return
-        sprite.setRegion(ringFrames[starknerRedRingFrame(telegraphTimer.time)])
+        val frame = if (swelling) supernova.ringFrame else starknerRedRingFrame(telegraphTimer.time)
+        sprite.setRegion(ringFrames[frame])
         sprite.setSize(RED_RING_CELL * NesPixelGrid.PIXEL)
         sprite.setCenter(NesPixelGrid.snap(drawCenter()))
     }
@@ -1046,6 +1225,23 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         sprite.setCenter(NesPixelGrid.snap(GameObjectPools.fetch(Vector2::class).set(moveGlintCenter)))
     }
 
+    private fun drawMeteorMarker(sprite: GameSprite) {
+        sprite.hidden = !isMoving(StarknerMove.METEOR) || !meteor.markerSet || !meteorMarkerBlinkOn() ||
+            meteor.stage.ordinal > StarknerMeteor.StarknerMeteorStage.FALL.ordinal
+        if (sprite.hidden) return
+        sprite.setRegion(glintFrames[METEOR_MARKER_GLINT_FRAME])
+        sprite.setSize(GLINT_CELL * NesPixelGrid.PIXEL)
+        val spot = GameObjectPools.fetch(Vector2::class).set(meteor.marker)
+        spot.y += sprite.height / 2f
+        sprite.setCenter(NesPixelGrid.snap(spot))
+    }
+
+    private fun meteorMarkerBlinkOn(): Boolean {
+        val time = meteor.markerTime
+        val halfPeriod = if (time < METEOR_MARKER_FAST_START) METEOR_MARKER_SLOW_BLINK else METEOR_MARKER_FAST_BLINK
+        return MathUtils.floor(time / halfPeriod) % 2 == 0
+    }
+
     private fun defineAnimationsComponent() = AnimationsComponentBuilder(this)
         .key(TAG)
         .animator(
@@ -1062,6 +1258,11 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                             val level = twinkleStarLevel()
                             when {
                                 move == StarknerMove.ORBIT && orbit.flashing -> "blue_flash"
+                                move == StarknerMove.SUPERNOVA -> when {
+                                    supernova.flashing -> "red_flash"
+                                    supernova.sizeLevel > 0 -> SWELL_KEYS[supernova.sizeLevel - 1]
+                                    else -> STATE_KEYS[state.ordinal]
+                                }
                                 level in 1..SHRINK_FRAMES -> SHRINK_KEYS[level - 1]
                                 else -> TURN_KEYS[state.ordinal][starknerTurnFrame(turnIndex, turnFrame).frame]
                             }
@@ -1086,6 +1287,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                     }
                     val shrinkFrames = regions[SHRINK_REGION_KEY].splitAndFlatten(SHRINK_FRAMES, 1, Array())
                     for (i in 0 until SHRINK_FRAMES) animations.put(SHRINK_KEYS[i], Animation(shrinkFrames[i]))
+                    val swellFrames = regions[SWELL_REGION_KEY].splitAndFlatten(SWELL_FRAMES, 1, Array())
+                    for (i in 0 until SWELL_FRAMES) animations.put(SWELL_KEYS[i], Animation(swellFrames[i]))
                 }
                 .build()
         )

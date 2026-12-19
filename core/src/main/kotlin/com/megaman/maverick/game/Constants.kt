@@ -59,6 +59,7 @@ object ConstKeys {
     const val DO_UPDATE = "do_update"
     const val GROUND = "ground"
     const val CEILING = "ceiling"
+    const val FLOOR = "floor"
     const val MODE = "mode"
     const val CONTACT = "contact"
     const val THIS = "this"

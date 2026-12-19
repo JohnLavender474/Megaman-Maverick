@@ -38,18 +38,26 @@ fun parseStarknerMoves(raw: String, out: ObjectSet<StarknerMove>) {
     }
 }
 
-/** Fills [out] with the moves of [stage] in [allowed], or with all moves of [stage] when none of them is allowed. */
-fun collectStageMoves(stage: StarknerState, allowed: ObjectSet<StarknerMove>, out: Array<StarknerMove>) {
+/**
+ * Fills [out] with the moves of [stage] in [allowed], or with all moves of [stage] when none of them is allowed. A
+ * move in [blocked] is never collected, also not by that fallback.
+ */
+fun collectStageMoves(
+    stage: StarknerState,
+    allowed: ObjectSet<StarknerMove>,
+    blocked: ObjectSet<StarknerMove>,
+    out: Array<StarknerMove>
+) {
     out.clear()
     val moves = StarknerMove.entries
     for (i in 0 until moves.size) {
         val move = moves[i]
-        if (move.stage == stage && allowed.contains(move)) out.add(move)
+        if (move.stage == stage && allowed.contains(move) && !blocked.contains(move)) out.add(move)
     }
     if (!out.isEmpty) return
     for (i in 0 until moves.size) {
         val move = moves[i]
-        if (move.stage == stage) out.add(move)
+        if (move.stage == stage && !blocked.contains(move)) out.add(move)
     }
 }
 

@@ -3,6 +3,7 @@ package com.megaman.maverick.game.entities.enemies
 import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
+import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectSet
@@ -89,6 +90,7 @@ class StarknerMoveTest : DescribeSpec({
                     add(StarknerMove.TWINKLE)
                     add(StarknerMove.HOMING)
                 },
+                blocked = ObjectSet(),
                 out = out
             )
 
@@ -101,10 +103,24 @@ class StarknerMoveTest : DescribeSpec({
             collectStageMoves(
                 stage = StarknerState.RED,
                 allowed = ObjectSet<StarknerMove>().apply { add(StarknerMove.SWIM) },
+                blocked = ObjectSet(),
                 out = out
             )
 
             out.toList() shouldBe listOf(StarknerMove.METEOR, StarknerMove.SUPERNOVA)
+        }
+
+        it("never collects a blocked move, also not when it falls back to all moves of the stage") {
+            val out = Array<StarknerMove>()
+
+            collectStageMoves(
+                stage = StarknerState.RED,
+                allowed = ObjectSet<StarknerMove>().apply { add(StarknerMove.METEOR) },
+                blocked = ObjectSet<StarknerMove>().apply { add(StarknerMove.METEOR) },
+                out = out
+            )
+
+            out.toList() shouldBe listOf(StarknerMove.SUPERNOVA)
         }
     }
 
@@ -271,7 +287,17 @@ class StarknerMoveTest : DescribeSpec({
         }
 
         it("pick only the allowed moves of each stage, and repeat a stage's one move") {
-            val starkner = spawn(props(ConstKeys.MOVES pairTo "swim,Ricochet"))
+            val starkner = spawn(
+                props(
+                    ConstKeys.MOVES pairTo "swim,Ricochet",
+                    ConstKeys.FLOOR pairTo RectangleMapObject(
+                        -10f * ConstVals.PPM,
+                        -3f * ConstVals.PPM,
+                        20f * ConstVals.PPM,
+                        ConstVals.PPM.toFloat()
+                    )
+                )
+            )
 
             picksOver(starkner, 3) shouldBe List(3) { StarknerMove.SWIM }
 
