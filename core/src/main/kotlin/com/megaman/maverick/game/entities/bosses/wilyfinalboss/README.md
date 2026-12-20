@@ -269,13 +269,17 @@ stateDiagram-v2
   before the attack, with a ping and chomping claws; the claws of a lunge and a pin (and the charging hull) go to the
   locked aim, while a dive's grab spots come from Mega Man's place at the dive start. The lunges of phase 2 are simple stabs (`CLAW_LUNGE_SPEED`, 11 / 13 tiles per second). A charge's tell also leans the
   hull toward the aim.
-- The claw that lunges or pins lashes when its stab ends (after its pause, its pin hold or its stick): the tip pulls
-  back 1 tile (`LASH_WINDUP_DISTANCE` in `WilyCapsuleTentacle`, 0.4 s in both modes: the cue), then sweeps 6 tiles
-  toward Mega Man at the height of the stab (`CLAW_LASH_SPEED`), inside `lashBounds` (clear of the wall steps), rises
-  to the anchor's height and returns. The tip of a floor stab sweeps the floor at shin height, so a standing Mega Man
-  jumps it; the body sags near the tip only (`LASH_DROOP`), so it passes over his head: he goes through the gap
-  between the tip and the next joint. The rise goes straight up, or leans 45 degrees away from a Mega Man near the
-  tip, so it does not come up under him. The pin's follow-up claw (the brawl) and the dive's claws do not lash.
+- The claw that lunges or pins lashes when its stab ends (after its pause, its pin hold or its stick). A lash is a
+  swing (owner, 2026-12-20, round 3: the old sweep and straight rise read as a right angle), on
+  `WilyCapsuleTentacleLashPath`: the tip eases back 1 tile (0.4 s in both modes: the cue), then one ease (slow start,
+  fast middle, peak twice `CLAW_LASH_SPEED`) carries it forward 6 tiles past the stab at the stab's height, up a
+  quarter ellipse (2.5 tiles wide, up to 4 tall) and straight on to the anchor's height, 0.75 tiles past it, and it
+  settles back in 0.25 s before it returns. In the lash the chain's springs are softer (`LASH_STIFFNESS`), so the body
+  trails the tip like a whip. Everything stays inside `lashBounds` (clear of the wall steps). The tip of a floor stab
+  sweeps the floor at shin height, so a standing Mega Man jumps it; the body sags near the tip only (`LASH_DROOP`), so
+  it passes over his head: he goes through the gap between the tip and the next joint. The arc's place comes from
+  Mega Man's place at the swing's start: it rises 2 tiles or more from him (past him or short of him), so it does
+  not come up under him. The pin's follow-up claw (the brawl) and the dive's claws do not lash.
 - The claws are loose but calm (`WilyCapsuleTentacleChain`, owner 2026-12-20: the body follows the tip's path): each
   joint follows its rest point on the line from the anchor to the tip on a stiff, well damped spring, softer toward
   the tip, so the body trails a fast tip a little and barely swings past a tip that stops; each stab and each lash
@@ -319,7 +323,9 @@ stateDiagram-v2
 - In a lash, each link of the claw keeps at least `LASH_MIN_LINK` (`WilyCapsuleTentacle`) long (the chain bows when the
   claw is shorter), and the lashing tip stays closed, so each gap between two parts is wider than Mega Man is tall
   (`WilyFinalBossPhase2WhipTest`). A dodge of a lash must stay possible with a reaction of 0.4 s (normal) or 0.3 s
-  (hard) after a cue (the stab, the stick or the windup).
+  (hard) after a cue (the stab, the stick or the windup); the lash's tip is 1.5 tiles past its stab no sooner than
+  0.2 s after that reaction, it never dips under its stab, and its rise keeps 2 tiles from Mega Man
+  (`WilyFinalBossPhase2WhipTest`, `WilyCapsuleTentacleLashPathTest`).
 - A tell is one entry per card in `WilyCapsuleTells`; a new card gets a pose, a face of the existing phase 2 frames
   and a sound there, and its own state in the boss. A tell's claw path never passes the space where Mega Man stands on
   a platform (`WilyCapsuleTells.tellPose`), and no rest pose puts a tip there. An idle claw tip, drift included,

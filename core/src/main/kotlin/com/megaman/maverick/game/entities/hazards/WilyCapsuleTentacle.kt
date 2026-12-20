@@ -31,7 +31,6 @@ import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.utils.OwnedArray
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.world.body.getCenter
-import kotlin.math.abs
 import kotlin.math.sqrt
 
 class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), IDrawableShapesEntity, Updatable,
@@ -76,20 +75,14 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         private const val PIN_DURATION = 0.35f
 
         /**
-         * The lash after a stab: the tip pulls back this far (tiles) at the windup speed, the same in both modes, then
-         * sweeps this far toward Mega Man at the stab's height. In the lash each link of the body keeps at least
-         * [LASH_MIN_LINK] (tiles) long, so the gap between two parts is wider than Mega Man is tall, and the body
+         * The lash after a stab swings the tip on [WilyCapsuleTentacleLashPath]. In the lash each link of the body keeps
+         * at least [LASH_MIN_LINK] (tiles) long, so the gap between two parts is wider than Mega Man is tall, the body
          * droops ([LASH_DROOP]): it stays high and drops steeply to the tip, so a jump over the low tip passes under
-         * the joints.
+         * the joints, and its springs soften to [LASH_STIFFNESS], so it trails the swung tip like a chain.
          */
-        private const val LASH_WINDUP_DISTANCE = 1f
-        private const val LASH_WINDUP_SPEED = 2.5f
-        private const val LASH_DISTANCE = 6f
         private const val LASH_MIN_LINK = 3.5f
         private const val LASH_DROOP = 4f
-
-        /** The rise after a lash goes straight up unless Mega Man is this close (tiles) to the tip in x. */
-        private const val LASH_RISE_CLEAR_X = 2f
+        private const val LASH_STIFFNESS = 0.6f
 
         // Floor stab: the tip stops this far above the floor, so the blade bites into it
         private const val FLOOR_TIP_HEIGHT = 0.75f
@@ -113,8 +106,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     }
 
     enum class LungeType { SIMPLE, MULTI_STEP, LUNGE_PAST_AND_SWIPE }
-
-    private enum class LashPhase { WINDUP, SWEEP, RISE }
 
     override var on = true
 
@@ -201,13 +192,12 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
     private var lashSpeed = 0f
     private var lashPending = false
-    private var lashPhase = LashPhase.WINDUP
     private var lashDirection = 1f
-    private var lashEndX = 0f
+    private val lashPath = WilyCapsuleTentacleLashPath()
 
     /**
-     * The claw lashes: it pulls back, sweeps sideways at the height of its stab, and rises straight up to its anchor's
-     * height before it returns, so the return never cuts back through the floor it swept.
+     * The claw lashes: it winds up, sweeps sideways at the height of its stab and swings up over its anchor's height
+     * ([WilyCapsuleTentacleLashPath]) before it returns, so the return never cuts back through the floor it swept.
      */
     var lashing = false
         private set
@@ -285,7 +275,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         lashSpeed = 0f
         lashPending = false
         lashing = false
-        lashPhase = LashPhase.WINDUP
         holding = false
         plantsOnArrival = false
         holdSpeed = 0f
@@ -397,7 +386,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         this.lashSpeed = lashSpeed
         lashPending = lashSpeed > 0f
         lashing = false
-        lashPhase = LashPhase.WINDUP
         chain.crack(if (target.x > anchor.x) 1f else -1f)
         lungePhase = 0
         coilingBack = false
@@ -529,7 +517,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         pinned = false
         lashPending = false
         lashing = false
-        lashPhase = LashPhase.WINDUP
         tentacle!!.setState(TentacleState.RETURNING)
     }
 
@@ -541,18 +528,13 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         }
         lashPending = false
         lashing = true
-        lashPhase = LashPhase.WINDUP
         lashDirection = lashDirectionFrom(currentTipTarget.x)
-        lashEndX = lashSweepEndX(
-            stabX = currentTipTarget.x,
-            direction = lashDirection
-        )
-        lungeTarget.set(
-            lashWindupX(
-                stabX = currentTipTarget.x,
-                direction = lashDirection
-            ),
-            currentTipTarget.y
+        lashPath.beginWindup(
+            fromX = currentTipTarget.x,
+            fromY = currentTipTarget.y,
+            sweepDirection = lashDirection,
+            boundsMinX = lashBounds.getX(),
+            boundsMaxX = lashBounds.getMaxX()
         )
         tentacle!!.setState(TentacleState.LUNGING)
     }
@@ -565,29 +547,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             megamanX < stabX - ConstVals.PPM / 2f -> -1f
             else -> if (anchor.x > stabX) 1f else -1f
         }
-    }
-
-    private fun lashWindupX(stabX: Float, direction: Float) =
-        (stabX - direction * LASH_WINDUP_DISTANCE * ConstVals.PPM).coerceIn(lashBounds.getX(), lashBounds.getMaxX())
-
-    private fun lashSweepEndX(stabX: Float, direction: Float) =
-        (stabX + direction * LASH_DISTANCE * ConstVals.PPM).coerceIn(lashBounds.getX(), lashBounds.getMaxX())
-
-    /**
-     * Where the rise after a lash's sweep ends in x, from the sweep's end at ([tipX], [tipY]): straight up, or, when
-     * Mega Man is near the tip (cornered at the end of the sweep), at 45 degrees away from him, so the rise never
-     * comes up under him.
-     */
-    private fun lashRiseX(tipX: Float, tipY: Float): Float {
-        val megamanX = targetPlayer.body.getCenter().x
-        val dx = megamanX - tipX
-        if (abs(dx) >= LASH_RISE_CLEAR_X * ConstVals.PPM) return tipX
-        val away = when {
-            dx > 0f -> -1f
-            dx < 0f -> 1f
-            else -> if (anchor.x > tipX) 1f else -1f
-        }
-        return (tipX + away * (anchor.y - tipY)).coerceIn(lashBounds.getX(), lashBounds.getMaxX())
     }
 
     fun explodeAndDestroy() {
@@ -703,7 +662,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
                 tentacle!!.setTarget(currentTipTarget)
             }
 
-            TentacleState.LUNGING -> {
+            TentacleState.LUNGING -> if (lashing) updateLash(delta) else {
                 val target = if (coilingBack) coilBackTarget else lungeTarget
 
                 val dx = target.x - currentTipTarget.x
@@ -717,23 +676,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
                     if (coilingBack) {
                         coilingBack = false
                         // Stay in LUNGING — next frame will chase lungeTarget
-                    } else if (lashing && lashPhase == LashPhase.WINDUP) {
-                        lashPhase = LashPhase.SWEEP
-                        lungeTarget.set(lashEndX, currentTipTarget.y)
-                        chain.crack(-lashDirection)
-                    } else if (lashing && lashPhase == LashPhase.SWEEP && currentTipTarget.y < anchor.y) {
-                        lashPhase = LashPhase.RISE
-                        lungeTarget.set(
-                            lashRiseX(
-                                tipX = currentTipTarget.x,
-                                tipY = currentTipTarget.y
-                            ),
-                            anchor.y
-                        )
-                    } else if (lashing) {
-                        lashing = false
-                        lashPhase = LashPhase.WINDUP
-                        tentacle!!.setState(TentacleState.RETURNING)
                     } else {
                         pauseTimer = 0f
                         if (stabsFloor) {
@@ -855,17 +797,33 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         updateChain(delta)
     }
 
-    /** The speed (tiles per second) of the tip in a lunge, a lash, a coil or a held move. */
+    /** The speed (tiles per second) of the tip in a lunge, a coil or a held move. */
     private fun lungingTipSpeed() = when {
         holding -> holdSpeed
-        lashing -> when (lashPhase) {
-            LashPhase.WINDUP -> LASH_WINDUP_SPEED
-            LashPhase.SWEEP -> lashSpeed
-            LashPhase.RISE -> RETURN_SPEED
-        }
-
         coilingBack -> COIL_BACK_SPEED
         else -> lungeSpeed
+    }
+
+    /**
+     * Moves the tip along its lash: at the windup's end the swing starts, aimed from Mega Man's place then, with a
+     * whip crack; at the settle's end the claw returns.
+     */
+    private fun updateLash(delta: Float) {
+        lashPath.update(delta)
+        if (lashPath.windupDone) {
+            lashPath.beginSwing(
+                anchorY = anchor.y,
+                megamanX = targetPlayer.body.getCenter().x,
+                lashSpeed = lashSpeed
+            )
+            chain.crack(-lashDirection)
+        }
+        lashPath.tip(currentTipTarget)
+        tentacle!!.setTarget(currentTipTarget)
+        if (lashPath.phase == WilyCapsuleTentacleLashPath.LashPathPhase.DONE) {
+            lashing = false
+            tentacle!!.setState(TentacleState.RETURNING)
+        }
     }
 
     /** Moves the body after the tip: the joints, the scissor and the debug lines follow the chain's points. */
@@ -877,6 +835,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             anchor = anchor,
             tip = currentTipTarget,
             sway = swayLevel,
+            stiffness = if (lashing) LASH_STIFFNESS else 1f,
             minLinkLength = chainLinkFloor(),
             bowSide = chainBowSide(),
             droop = chainDroop()

@@ -44,6 +44,7 @@ private fun farthestFromTipLine(): Float {
             anchor = anchor,
             tip = tip,
             sway = 0f,
+            stiffness = 1f,
             minLinkLength = 0f,
             bowSide = 1f,
             droop = 1f
@@ -84,6 +85,7 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
                     anchor = anchor,
                     tip = tip,
                     sway = 0f,
+                    stiffness = 1f,
                     minLinkLength = 0f,
                     bowSide = 1f,
                     droop = 1f
@@ -98,6 +100,7 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
                     anchor = anchor,
                     tip = tip,
                     sway = 0f,
+                    stiffness = 1f,
                     minLinkLength = 0f,
                     bowSide = 1f,
                     droop = 1f
@@ -121,6 +124,7 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
                     anchor = anchor,
                     tip = tip,
                     sway = 0f,
+                    stiffness = 1f,
                     minLinkLength = 0f,
                     bowSide = 1f,
                     droop = 1f
@@ -148,6 +152,7 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
                     anchor = anchor,
                     tip = tip,
                     sway = 1f,
+                    stiffness = 1f,
                     minLinkLength = 0f,
                     bowSide = 1f,
                     droop = 1f
@@ -188,6 +193,7 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
                     anchor = anchor,
                     tip = tip,
                     sway = 0f,
+                    stiffness = 1f,
                     minLinkLength = 0f,
                     bowSide = 1f,
                     droop = 1f
@@ -220,6 +226,7 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
                     anchor = anchor,
                     tip = tip,
                     sway = 0f,
+                    stiffness = 1f,
                     minLinkLength = floor,
                     bowSide = -1f,
                     droop = 1f

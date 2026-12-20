@@ -73,22 +73,35 @@ private class LashRecord(
     val lowFrames: Int,
     val finalRise: Float,
     val narrowestGap: Float,
-    val frames: Int
+    val frames: Int,
+    val stabHeight: Float,
+    val lowestTip: Float,
+    val reachTime: Float,
+    val nearestRise: Float
 )
+
+/** Mega Man's center x (tiles) in [recordLash]. */
+private const val LASH_MEGAMAN_X = 3f
+
+/** A dodge must start before the tip is this far (tiles) past the stab toward the sweep. */
+private const val DODGE_REACH = 1.5f
 
 /**
  * Runs phase 2 with Mega Man standing on the floor at x 3 until a claw sticks in the floor, then follows that claw
  * until it is idle again. The lash frames are the frames after the stick in which the claw still moves out.
  */
 private fun recordLash(rig: WilyFinalBossRig): LashRecord {
-    rig.standMegaman(x = 3f, feetY = 1f)
+    rig.standMegaman(x = LASH_MEGAMAN_X, feetY = 1f)
     var claw: WilyCapsuleTentacle? = null
     rig.ticksUntil(120f) {
         claw = rig.claws().firstOrNull { it.stuckInFloor }
         claw != null
     } shouldBe true
     val stab = claw!!.getTarget(Vector2())!!.scl(1f / T)
-    rig.ticksUntil(2f) { !claw!!.stuckInFloor } shouldBe true
+    rig.ticksUntil(2f) { claw!!.lashing } shouldBe true
+    var lowestTip = Float.MAX_VALUE
+    val tipXs = ArrayList<Float>()
+    var nearestRise = Float.MAX_VALUE
     var farthestSweep = 0f
     var lowFrames = 0
     var finalRise = 0f
@@ -98,6 +111,9 @@ private fun recordLash(rig: WilyFinalBossRig): LashRecord {
         if (claw!!.getTentacleState() != TentacleState.LUNGING) return@ticksUntil true
         frames++
         val tip = claw!!.getTarget(Vector2())!!.scl(1f / T)
+        lowestTip = minOf(lowestTip, tip.y)
+        tipXs.add(tip.x)
+        if (tip.y > stab.y + 0.25f) nearestRise = minOf(nearestRise, abs(tip.x - LASH_MEGAMAN_X))
         if (abs(tip.y - stab.y) < 0.25f) {
             lowFrames++
             farthestSweep = maxOf(farthestSweep, abs(tip.x - stab.x))
@@ -108,12 +124,19 @@ private fun recordLash(rig: WilyFinalBossRig): LashRecord {
             narrowestGap = minOf(narrowestGap, clearance(damagerBox(parts[i - 1]), damagerBox(parts[i])))
         false
     }
+    val direction = if (tipXs.last() > stab.x) 1f else -1f
+    val reachFrame = tipXs.indexOfFirst { direction * (it - stab.x) >= DODGE_REACH }
+    val reachTime = if (reachFrame < 0) Float.NaN else (reachFrame + 1) * STEP
     return LashRecord(
         farthestSweep = farthestSweep,
         lowFrames = lowFrames,
         finalRise = finalRise,
         narrowestGap = narrowestGap,
-        frames = frames
+        frames = frames,
+        stabHeight = stab.y - 1f,
+        lowestTip = lowestTip - stab.y,
+        reachTime = reachTime,
+        nearestRise = nearestRise
     )
 }
 
@@ -175,6 +198,20 @@ class WilyFinalBossPhase2WhipTest : DescribeSpec({
                 val lash = recordLash(rig)
                 lash.frames shouldBeGreaterThan 20
                 withClue("narrowest gap in tiles") { lash.narrowestGap shouldBeGreaterThanOrEqual MEGAMAN_BODY_HEIGHT }
+            }
+
+            val reaction = if (hardMode) 0.3f else 0.4f
+            it("gives Mega Man $reaction s to react to the windup cue, sweeps at shin height and rises clear of him (hard=$hardMode)") {
+                rig = WilyFinalBossRig(hardMode = hardMode)
+                rig.toPhase2()
+                rig.landPlayers()
+                val lash = recordLash(rig)
+                withClue("seconds from the cue until the tip is $DODGE_REACH tiles past the stab") {
+                    lash.reachTime shouldBeGreaterThanOrEqual reaction + 0.2f
+                }
+                withClue("stab height over the floor") { lash.stabHeight shouldBeLessThan 0.76f }
+                withClue("lowest tip under the stab") { lash.lowestTip shouldBeGreaterThan -0.01f }
+                withClue("nearest rise to Mega Man") { lash.nearestRise shouldBeGreaterThanOrEqual 2f - 0.01f }
             }
         }
 

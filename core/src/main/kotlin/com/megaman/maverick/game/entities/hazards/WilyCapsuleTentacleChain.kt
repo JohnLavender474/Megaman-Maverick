@@ -89,6 +89,7 @@ class WilyCapsuleTentacleChain(private val fractions: FloatArray) {
 
     /**
      * @param sway the scale of the sway, 0 (none) to 1.
+     * @param stiffness scales every joint's spring: 1 for the calm body, below 1 for a body that trails its tip more.
      * @param minLinkLength the link floor in game px; 0 for none.
      * @param bowSide the side (1 or -1) that a claw shorter than its links bows to.
      * @param droop 1 for rest points on the straight line; above 1, a joint's height follows its fraction to this
@@ -99,6 +100,7 @@ class WilyCapsuleTentacleChain(private val fractions: FloatArray) {
         anchor: Vector2,
         tip: Vector2,
         sway: Float,
+        stiffness: Float,
         minLinkLength: Float,
         bowSide: Float,
         droop: Float
@@ -109,6 +111,7 @@ class WilyCapsuleTentacleChain(private val fractions: FloatArray) {
             anchor = anchor,
             tip = tip,
             sway = sway,
+            stiffness = stiffness,
             minLinkLength = minLinkLength,
             bowSide = bowSide,
             droop = droop
@@ -124,6 +127,7 @@ class WilyCapsuleTentacleChain(private val fractions: FloatArray) {
         anchor: Vector2,
         tip: Vector2,
         sway: Float,
+        stiffness: Float,
         minLinkLength: Float,
         bowSide: Float,
         droop: Float
@@ -144,7 +148,7 @@ class WilyCapsuleTentacleChain(private val fractions: FloatArray) {
                 droop = droop
             )
             for (i in 1 until pointCount - 1) {
-                val omega = MathUtils.lerp(SPRING_ROOT, SPRING_TIP, fractions[i])
+                val omega = MathUtils.lerp(SPRING_ROOT, SPRING_TIP, fractions[i]) * stiffness
                 val point = state.points[i]
                 val velocity = state.velocities[i]
                 val ax = omega * omega * (rest[i].x - point.x) - 2f * DAMPING_RATIO * omega * velocity.x
