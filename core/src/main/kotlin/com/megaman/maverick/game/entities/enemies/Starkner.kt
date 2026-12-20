@@ -86,6 +86,7 @@ import com.megaman.maverick.game.entities.enemies.starkner.starknerHeadingDirect
 import com.megaman.maverick.game.entities.enemies.starkner.starknerRedRingFrame
 import com.megaman.maverick.game.entities.enemies.starkner.starknerRedTelegraphFlashing
 import com.megaman.maverick.game.entities.enemies.starkner.starknerRedTelegraphVibration
+import com.megaman.maverick.game.entities.enemies.starkner.starknerRicochetLaunch
 import com.megaman.maverick.game.entities.enemies.starkner.starknerTurnFrame
 import com.megaman.maverick.game.entities.enemies.starkner.starknerYellowGlintDistance
 import com.megaman.maverick.game.entities.enemies.starkner.starknerYellowGlintFrame
@@ -223,6 +224,13 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         internal const val RICOCHET_GLITTER_SCATTER = 3
         internal const val RICOCHET_GLINT_STEPS_PER_SEC = 30f
         internal val RICOCHET_GLINT_SIZES = intArrayOf(6, 5, 4, 3, 2, 1)
+        internal const val RICOCHET_TELL_TIME = 0.3f
+
+        internal const val DASH_TELL_DOTS = 32
+        internal const val DASH_TELL_GAP = 16
+        internal const val DASH_TELL_SPACING = 6
+        internal const val DASH_TELL_DOT_SIZE = 2
+        internal const val DASH_TELL_BLINK_STEP = 2f / 30f
 
         internal const val TWINKLE_STEPS_PER_SEC = 30f
         internal const val TWINKLE_SPARK_TIME = 14f / 30f
@@ -307,6 +315,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         private const val SWELL_REGION_KEY = "red_swell"
         private val SWELL_KEYS = (0 until SWELL_FRAMES).map { "${SWELL_REGION_KEY}_$it" }.toTypedArray()
         private const val MARKER_KEY = "meteor_marker"
+        private const val DASH_TELL_KEY_PREFIX = "dash_tell_"
         private val SIZES = objectMapOf(
             StarknerState.SLEEP pairTo 0.75f,
             StarknerState.BLUE pairTo 0.75f,
@@ -349,6 +358,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         private val regions = ObjectMap<String, TextureRegion>()
         private val glintFrames = Array<TextureRegion>()
         private val ringFrames = Array<TextureRegion>()
+        private var dashTellDot: TextureRegion? = null
         private val STATE_KEYS = StarknerState.entries.map { it.name.lowercase() }.toTypedArray()
         private val TURN_KEYS = StarknerState.entries.map { state ->
             (0 until TURN_ANGLE_FRAMES).map { angle -> "${state.name.lowercase()}_turn_$angle" }.toTypedArray()
@@ -413,6 +423,10 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     private var bounceGlintTime = 0f
     private val moveGlintCenter = Vector2()
     private var moveGlintSize = 0
+    private val dashTellStart = Vector2()
+    private val dashTellDirection = Vector2()
+    private var dashTellLength = 0f
+    private var dashTellTime = 0f
 
     private val trailSpriteTimer = Timer(TRAIL_SPRITE_DELAY)
 
@@ -444,6 +458,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             services.assets.getTextureAtlas(TextureAsset.PROJECTILES_1.source)
                 .findRegion("StarknerGlint")
                 .splitAndFlatten(GLINT_FRAMES, 1, glintFrames)
+            // A yellow pixel of the middle glint frame: the left end of its bar.
+            dashTellDot = TextureRegion(glintFrames[1], 1, 3, 1, 1)
         }
         super.init()
         addComponent(defineAnimationsComponent())
@@ -664,7 +680,10 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                         enterStageMoves()
                     }
                 }
-                StarknerState.BLUE, StarknerState.YELLOW, StarknerState.RED -> updateStarStage(delta)
+                StarknerState.BLUE, StarknerState.YELLOW, StarknerState.RED -> {
+                    updateStarStage(delta)
+                    updateDashTell(delta)
+                }
                 StarknerState.BLACKHOLE -> {
                     stateTimer.update(delta)
                     if (stateTimer.isFinished()) destroy() else if (blackHoleOpen) pullBlackHoleDebris(delta)
@@ -785,6 +804,48 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                 recoverTimer.update(delta)
                 if (recoverTimer.isFinished()) enterIdle()
             }
+        }
+    }
+
+    /**
+     * The yellow tell of where the star is about to dash: a blinking dotted line along the ricochet's launch in the last
+     * [RICOCHET_TELL_TIME] of its wind-up, and along the twinkle's dash in its hold. The line ends at a block, at the
+     * camera edge, or at the twinkle's dash length.
+     */
+    private fun updateDashTell(delta: Float) {
+        var maxLength = Float.MAX_VALUE
+        when {
+            phase == StarknerPhase.TELEGRAPH && move == StarknerMove.RICOCHET &&
+                telegraphTimer.time >= telegraphTimer.duration - RICOCHET_TELL_TIME -> starknerRicochetLaunch(
+                from = body.getCenter(),
+                target = targetPlayer.body.getCenter(),
+                out = dashTellDirection
+            )
+            isMoving(StarknerMove.TWINKLE) && twinkle.stage == StarknerTwinkle.StarknerTwinkleStage.HOLD -> {
+                dashTellDirection.set(targetPlayer.body.getCenter()).sub(twinkle.position)
+                maxLength = dashTellDirection.len() + TWINKLE_DASH_OVERSHOOT * ConstVals.PPM
+                if (dashTellDirection.isZero) dashTellDirection.set(1f, 0f) else dashTellDirection.nor()
+            }
+            else -> {
+                dashTellLength = 0f
+                dashTellTime = 0f
+                return
+            }
+        }
+        dashTellTime += delta
+        dashTellStart.set(body.getCenter())
+        val view = services.gameCamera.getRotatedBounds()
+        val dot = GameObjectPools.fetch(Vector2::class)
+        val half = NesPixelGrid.PIXEL / 2f
+        dashTellLength = 0f
+        for (i in 0 until DASH_TELL_DOTS) {
+            val distance = (DASH_TELL_GAP + i * DASH_TELL_SPACING) * NesPixelGrid.PIXEL
+            if (distance > maxLength) break
+            dot.set(dashTellStart).mulAdd(dashTellDirection, distance)
+            if (!view.contains(dot)) break
+            probeArea.set(dot.x - half, dot.y - half, 2f * half, 2f * half)
+            if (blockProbe.overlapsBlockingSolid(probeArea)) break
+            dashTellLength = distance
         }
     }
 
@@ -1182,6 +1243,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
 
     private fun burstShards() {
         GameLogger.debug(TAG, "burstShards()")
+        services.audio.playSound(SoundAsset.ENEMY_BULLET_SOUND, false)
         val center = body.getCenter()
         for (i in 0 until SUPERNOVA_SHARDS) {
             val radians = i * MathUtils.PI2 / SUPERNOVA_SHARDS
@@ -1357,6 +1419,9 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             .preProcess { _, sprite -> drawMoveGlint(sprite) }
             .sprite(MARKER_KEY, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 6)))
             .preProcess { _, sprite -> drawMeteorMarker(sprite) }
+        for (i in 0 until DASH_TELL_DOTS) builder
+            .sprite("$DASH_TELL_KEY_PREFIX$i", GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 6)))
+            .preProcess { _, sprite -> drawDashTellDot(i, sprite) }
         return builder.build()
     }
 
@@ -1468,6 +1533,17 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         sprite.setSize(GLINT_CELL * NesPixelGrid.PIXEL)
         val spot = GameObjectPools.fetch(Vector2::class).set(meteor.marker)
         spot.y += sprite.height / 2f
+        sprite.setCenter(NesPixelGrid.snap(spot))
+    }
+
+    private fun drawDashTellDot(index: Int, sprite: GameSprite) {
+        val distance = (DASH_TELL_GAP + index * DASH_TELL_SPACING) * NesPixelGrid.PIXEL
+        sprite.hidden = dashTellLength <= 0f || distance > dashTellLength ||
+            MathUtils.floor(dashTellTime / DASH_TELL_BLINK_STEP) % 2 == 1
+        if (sprite.hidden) return
+        sprite.setRegion(dashTellDot!!)
+        sprite.setSize(DASH_TELL_DOT_SIZE * NesPixelGrid.PIXEL)
+        val spot = GameObjectPools.fetch(Vector2::class).set(dashTellStart).mulAdd(dashTellDirection, distance)
         sprite.setCenter(NesPixelGrid.snap(spot))
     }
 

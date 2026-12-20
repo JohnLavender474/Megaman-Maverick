@@ -35,11 +35,10 @@ class StarknerRicochet {
         bounces = 0
         time = 0f
         speed = RICOCHET_SPEED * ConstVals.PPM
-        val signX = if (target.x >= from.x) 1f else -1f
-        val signY = if (target.y > from.y) 1f else -1f
-        direction.set(
-            signX * MathUtils.cosDeg(RICOCHET_LAUNCH_DEGREES),
-            signY * MathUtils.sinDeg(RICOCHET_LAUNCH_DEGREES)
+        starknerRicochetLaunch(
+            from = from,
+            target = target,
+            out = direction
         )
     }
 
@@ -69,4 +68,14 @@ class StarknerRicochet {
         if (stage == StarknerRicochetStage.FLY) bounces++
         return true
     }
+}
+
+/** Puts in [out] the unit direction of the launch from [from]: the diagonal toward [target]'s side. */
+fun starknerRicochetLaunch(from: Vector2, target: Vector2, out: Vector2): Vector2 {
+    val signX = if (target.x >= from.x) 1f else -1f
+    val signY = if (target.y > from.y) 1f else -1f
+    return out.set(
+        signX * MathUtils.cosDeg(RICOCHET_LAUNCH_DEGREES),
+        signY * MathUtils.sinDeg(RICOCHET_LAUNCH_DEGREES)
+    )
 }

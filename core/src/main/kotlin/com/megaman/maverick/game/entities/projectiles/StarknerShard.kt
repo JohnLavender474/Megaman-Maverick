@@ -8,6 +8,8 @@ import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Size
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.objects.Properties
+import com.maverick.game.engine.common.objects.pairTo
+import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.IGameShape2D
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
@@ -25,7 +27,9 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
+import com.megaman.maverick.game.entities.decorations.BulletResidual
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.misc.NesPixelGrid
 import com.megaman.maverick.game.world.body.BodyComponentCreator
@@ -33,7 +37,10 @@ import com.megaman.maverick.game.world.body.BodyFixtureDef
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getCenter
 
-/** A shard of the red Starkner's supernova: it flies straight, and dies on a block contact or off the camera. */
+/**
+ * A shard of the red Starkner's supernova: it flies straight, and dies off the camera or on a block contact, where it
+ * leaves a [BulletResidual] at its tip.
+ */
 class StarknerShard(services: MegaServices) : AbstractProjectile(services, Size.SMALL) {
 
     companion object {
@@ -68,7 +75,24 @@ class StarknerShard(services: MegaServices) : AbstractProjectile(services, Size.
 
     override fun hitBlock(blockFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
         GameLogger.debug(TAG, "hitBlock()")
+        spawnResidual()
         destroy()
+    }
+
+    private fun spawnResidual() {
+        val rotation = body.physics.velocity.angleDeg()
+        val tip = GameObjectPools.fetch(Vector2::class)
+            .set(1f, 0f)
+            .rotateDeg(rotation)
+            .scl(body.getWidth() / 2f)
+            .add(body.getCenter())
+        val residual = MegaEntityFactory.fetch(BulletResidual::class)!!
+        residual.spawn(
+            props(
+                ConstKeys.POSITION pairTo tip,
+                ConstKeys.ROTATION pairTo rotation
+            )
+        )
     }
 
     override fun defineBodyComponent(): BodyComponent {
