@@ -376,18 +376,14 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
 
     describe("claw attacks") {
         for (hardMode in listOf(false, true)) {
-            it("tells a lunge and a pin for their own time, the other attacks for the tell time (hard=$hardMode)") {
+            it("tells a lunge and a pin for their own time, the other attacks for the tell time, in both modes (hard=$hardMode)") {
                 rig = dodgeRig(hardMode = hardMode)
                 rig.toPhase2()
                 rig.landPlayers()
                 rig.ticks(90f)
                 val changes = rig.phase2Changes.toList()
-                val clawTicks = ticksOf(
-                    if (hardMode) Phase2ConstVals.PREPARE_DURATION_HARD else Phase2ConstVals.CLAW_PREPARE_DURATION
-                )
-                val otherTicks = ticksOf(
-                    if (hardMode) Phase2ConstVals.PREPARE_DURATION_HARD else Phase2ConstVals.PREPARE_DURATION
-                )
+                val clawTicks = ticksOf(Phase2ConstVals.CLAW_PREPARE_DURATION)
+                val otherTicks = ticksOf(Phase2ConstVals.PREPARE_DURATION)
                 val attacks = ArrayList<String>()
                 for (i in 1 until changes.size) {
                     if (changes[i].from != "PREPARE") continue
@@ -404,39 +400,41 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
             }
         }
 
-        it("locks the aim of a lunge with a ping before the attack, and stabs where Mega Man was at the lock (the stab, not its lash)") {
-            rig = dodgeRig()
-            rig.toPhase2()
-            rig.landPlayers()
-            rig.placeMegaman(x = 3f, feetY = 1f)
-            val whips = rig.soundCount(SoundAsset.CAPSULE_LUNGE_TELL_SOUND)
-            rig.ticksUntil(60f) { rig.soundCount(SoundAsset.CAPSULE_LUNGE_TELL_SOUND) > whips } shouldBe true
-            rig.phase2State shouldBe "PREPARE"
-            val pings = rig.soundCount(SoundAsset.CAPSULE_AIM_LOCK_SOUND)
-            var ticks = 0
-            rig.ticksUntil(3f) {
-                ticks++
-                rig.soundCount(SoundAsset.CAPSULE_AIM_LOCK_SOUND) > pings
-            } shouldBe true
-            val expected = ticksOf(Phase2ConstVals.CLAW_PREPARE_DURATION - Phase2ConstVals.AIM_LOCK_TIME)
-            ticks shouldBeInRange expected - TICK_TOLERANCE..expected + TICK_TOLERANCE
-            rig.phase2State shouldBe "PREPARE"
-            rig.claws().any { it.chomping } shouldBe true
-            rig.placeMegaman(x = 13f, feetY = 1f)
-            rig.ticksUntil(3f) { rig.phase2State == "LUNGE" } shouldBe true
-            var nearestToAim = Float.MAX_VALUE
-            var nearestToNow = Float.MAX_VALUE
-            rig.ticksUntil(6f) {
-                for (claw in rig.claws()) {
-                    if (claw.getTentacleState() != TentacleState.LUNGING || claw.lashing) continue
-                    val tip = claw.getTarget(Vector2())!!.scl(1f / T)
-                    nearestToAim = minOf(nearestToAim, abs(tip.x - 3f))
-                    nearestToNow = minOf(nearestToNow, abs(tip.x - 13f))
-                }
-                rig.phase2State != "LUNGE"
-            } shouldBe true
-            nearestToAim shouldBeLessThan 0.5f
-            nearestToNow shouldBeGreaterThan 4f
+        for (hardMode in listOf(false, true)) {
+            it("locks the aim of a lunge with a ping before the attack, and stabs where Mega Man was at the lock (the stab, not its lash) (hard=$hardMode)") {
+                rig = dodgeRig(hardMode = hardMode)
+                rig.toPhase2()
+                rig.landPlayers()
+                rig.placeMegaman(x = 3f, feetY = 1f)
+                val whips = rig.soundCount(SoundAsset.CAPSULE_LUNGE_TELL_SOUND)
+                rig.ticksUntil(60f) { rig.soundCount(SoundAsset.CAPSULE_LUNGE_TELL_SOUND) > whips } shouldBe true
+                rig.phase2State shouldBe "PREPARE"
+                val pings = rig.soundCount(SoundAsset.CAPSULE_AIM_LOCK_SOUND)
+                var ticks = 0
+                rig.ticksUntil(3f) {
+                    ticks++
+                    rig.soundCount(SoundAsset.CAPSULE_AIM_LOCK_SOUND) > pings
+                } shouldBe true
+                val expected = ticksOf(Phase2ConstVals.CLAW_PREPARE_DURATION - Phase2ConstVals.AIM_LOCK_TIME)
+                ticks shouldBeInRange expected - TICK_TOLERANCE..expected + TICK_TOLERANCE
+                rig.phase2State shouldBe "PREPARE"
+                rig.claws().any { it.chomping } shouldBe true
+                rig.placeMegaman(x = 13f, feetY = 1f)
+                rig.ticksUntil(3f) { rig.phase2State == "LUNGE" } shouldBe true
+                var nearestToAim = Float.MAX_VALUE
+                var nearestToNow = Float.MAX_VALUE
+                rig.ticksUntil(6f) {
+                    for (claw in rig.claws()) {
+                        if (claw.getTentacleState() != TentacleState.LUNGING || claw.lashing) continue
+                        val tip = claw.getTarget(Vector2())!!.scl(1f / T)
+                        nearestToAim = minOf(nearestToAim, abs(tip.x - 3f))
+                        nearestToNow = minOf(nearestToNow, abs(tip.x - 13f))
+                    }
+                    rig.phase2State != "LUNGE"
+                } shouldBe true
+                nearestToAim shouldBeLessThan 0.5f
+                nearestToNow shouldBeGreaterThan 4f
+            }
         }
 
         it("lunges the claws of a lunge and a pin at the claw lunge speed in normal mode (the stab, not its lash)") {

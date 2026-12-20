@@ -3779,15 +3779,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val SETTLE_DURATION = 1.75f
         const val SETTLE_DURATION_HARD = 1.25f
 
-        // The tell of the coming attack; a lunge and a pin tell a little shorter in normal mode
+        // The tell of the coming attack, the same in both modes; a lunge and a pin tell a little shorter
         const val PREPARE_DURATION = 1.5f
         const val CLAW_PREPARE_DURATION = 1.4f
-        const val PREPARE_DURATION_HARD = 1f
 
         // A lunge, a pin, a dive and a charge aim at Mega Man during the tell and lock the aim this long before the
-        // attack, with a ping and chomping claws; the attack then goes to the locked aim
+        // attack, with a ping and chomping claws; the attack then goes to the locked aim. The same in both modes
         const val AIM_LOCK_TIME = 0.5f
-        const val AIM_LOCK_TIME_HARD = 0.4f
 
         // The claws of a lunge and a pin; in a pin of the brawl, the other claw stabs the same aim this long after
         const val CLAW_LUNGE_SPEED = 11f
@@ -4245,9 +4243,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private fun megamanBelowPlatforms() =
             WilyCapsuleStations.feetBelowPlatforms((targetPlayer.body.getY() - room.getY()) / ConstVals.PPM)
 
-        private fun tellDuration() = when {
-            services.gameState.hardMode -> Phase2ConstVals.PREPARE_DURATION_HARD
-            card == WilyCapsuleCard.LUNGE || card == WilyCapsuleCard.PIN -> Phase2ConstVals.CLAW_PREPARE_DURATION
+        private fun tellDuration() = when (card) {
+            WilyCapsuleCard.LUNGE, WilyCapsuleCard.PIN -> Phase2ConstVals.CLAW_PREPARE_DURATION
             else -> Phase2ConstVals.PREPARE_DURATION
         }
 
@@ -4266,13 +4263,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             else -> false
         }
 
-        private fun aimLockTime() =
-            if (services.gameState.hardMode) Phase2ConstVals.AIM_LOCK_TIME_HARD else Phase2ConstVals.AIM_LOCK_TIME
-
         /** The aim follows Mega Man until the lock; a charge's target is the aim kept inside its bounds. */
         private fun updateAim() {
             if (!aimsAtMegaman() || aimLocked) return
-            if (prepareTimer.duration - prepareTimer.time > aimLockTime()) followAim() else lockAim()
+            if (prepareTimer.duration - prepareTimer.time > Phase2ConstVals.AIM_LOCK_TIME) followAim() else lockAim()
         }
 
         private fun followAim() {

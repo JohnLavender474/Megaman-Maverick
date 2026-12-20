@@ -269,11 +269,13 @@ stateDiagram-v2
   (toward the room center from a side station); an attack card shows its tell in PREPARE (`WilyCapsuleTells`: a claw
   pose, a face, a sound), then attacks. So each attack starts from a station, except the second attack of a chain,
   which starts where the first one ended.
-- A body card is dealt only where it fits Mega Man's place: a dive and a walk only while he is below the platforms, a
-  charge only from a station far enough from him. A charge never goes lower than over the head of Mega Man standing
+- A body card is dealt only where it fits Mega Man's place: a dive only while he is below the platforms and within 5
+  tiles in x of the dive station (`DIVE_CHECK_X_OFFSET`), a walk only while he is below the platforms, a charge only
+  from a station far enough from him. A charge never goes lower than over the head of Mega Man standing
   on the floor.
 - An aimed attack (a lunge, a pin, a dive, a charge) aims at Mega Man during its tell and locks the aim a fixed time
-  before the attack, with a ping and chomping claws; the claws of a lunge and a pin (and the charging hull) go to the
+  before the attack (0.5 s in both modes), with a ping and chomping claws; the claws of a lunge and a pin (and the
+  charging hull) go to the
   locked aim, while a dive's grab spots come from Mega Man's place at the dive start. The lunges of phase 2 are simple stabs (`CLAW_LUNGE_SPEED`, 11 / 13 tiles per second). A charge's tell also leans the
   hull toward the aim.
 - The claw that lunges or pins lashes when its stab ends (after its pause, its pin hold or its stick). A lash is a
@@ -326,8 +328,9 @@ stateDiagram-v2
 - The capsule light is several overlapping circles, so its count stays within `HangarLights.CAPACITY`. Phase 3 adds no
   light.
 - Flame animation defs stay out of the boss's `animDefs`: its `init()` adds a `_frozen` def for each key there.
-- Phase 2 keeps rest windows in both modes: hard mode shortens the hops, the rests and the walk's lifts and shifts,
-  never the tells (also a step's hang and chops and a lash's windup), the stamp speed or the punish windows (the stuck
+- Phase 2 keeps rest windows in both modes: hard mode shortens the hops, the settles, the rests and the walk's descent,
+  lifts and shifts, never the tells (1.5 s, 1.4 s for a lunge and a pin) or the aim locks (0.5 s) (also a step's hang
+  and chops and a lash's windup), the stamp speed or the punish windows (the stuck
   claw, the collapse). The delays between attacks (hops, settles, tells, aim locks, the pin follow, rests) keep their
   values when the attacks change speed (`WilyFinalBossPhase2WhipTest` pins them).
 - In a lash, each link of the claw keeps at least `LASH_MIN_LINK` (`WilyCapsuleTentacle`) long (the chain bows when the

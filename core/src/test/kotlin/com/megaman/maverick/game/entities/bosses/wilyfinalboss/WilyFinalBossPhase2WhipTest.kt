@@ -243,9 +243,7 @@ class WilyFinalBossPhase2WhipTest : DescribeSpec({
             Phase2ConstVals.SETTLE_DURATION_HARD shouldBe 1.25f
             Phase2ConstVals.PREPARE_DURATION shouldBe 1.5f
             Phase2ConstVals.CLAW_PREPARE_DURATION shouldBe 1.4f
-            Phase2ConstVals.PREPARE_DURATION_HARD shouldBe 1f
             Phase2ConstVals.AIM_LOCK_TIME shouldBe 0.5f
-            Phase2ConstVals.AIM_LOCK_TIME_HARD shouldBe 0.4f
             Phase2ConstVals.PIN_FOLLOW_DELAY shouldBe 0.4f
             Phase2ConstVals.GLOAT_DURATION shouldBe 1f
             Phase2ConstVals.GLOAT_DURATION_HARD shouldBe 0.75f
