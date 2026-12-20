@@ -28,8 +28,8 @@ enum class WilyCapsuleHealthStage(
         round = gdxArrayOf(WilyCapsuleSlot.CLAW, WilyCapsuleSlot.BODY, WilyCapsuleSlot.CLOSE),
         bodyCards = gdxArrayOf(WilyCapsuleCard.DIVE, WilyCapsuleCard.CHARGE, WilyCapsuleCard.LOW_SWAY),
         closingCard = WilyCapsuleCard.REST,
-        restDuration = 3f,
-        restDurationHard = 2.25f,
+        restDuration = 2f,
+        restDurationHard = 1.25f,
         chainChance = 0f,
         chainChanceHard = 0f
     ),
@@ -49,8 +49,8 @@ enum class WilyCapsuleHealthStage(
             WilyCapsuleCard.WALK
         ),
         closingCard = WilyCapsuleCard.REST,
-        restDuration = 2.5f,
-        restDurationHard = 1.75f,
+        restDuration = 1.5f,
+        restDurationHard = 0.75f,
         chainChance = 0f,
         chainChanceHard = 0f
     ),
@@ -70,8 +70,8 @@ enum class WilyCapsuleHealthStage(
             WilyCapsuleCard.WALK
         ),
         closingCard = WilyCapsuleCard.COLLAPSE,
-        restDuration = 2.5f,
-        restDurationHard = 1.75f,
+        restDuration = 1.5f,
+        restDurationHard = 0.75f,
         chainChance = 0.35f,
         chainChanceHard = 0.5f
     );

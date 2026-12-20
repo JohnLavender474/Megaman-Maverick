@@ -148,13 +148,16 @@ stateDiagram-v2
   stepping claw rises straight up, tracks Mega Man at the hang height (`reachAndHold`), hangs still over him, chops
   twice, stamps where it hung, and the hull shifts over the middle of the feet. A lifted claw never sweeps low. The floor under a foot comes from the room's grounds
   (`lazor_ground_N`): a foot on a bump plants on the bump.
-- The cannon clock runs only in a hover and a rest, so no volley flies out in a tell or an attack. Outside a volley
-  hover it holds just before the charge-up art (80 % of the clock). A hover that starts with no orb out and the clock
+- The cannon clock runs only in a hover, a rest and a tell (the tell since round 5, so that the shorter hovers keep
+  about the old number of volleys a minute), never in an attack. Outside a volley hover it holds just before the
+  charge-up art (80 % of the clock), so no volley flies out in a tell or an attack. A hover that starts with no orb out and the clock
   within one hover's length of the hold is a volley hover (owner, 2026-12-20: orbs fired from a spot where both hit a
   platform): it deals no card; the capsule picks an orb spot
-  (`WilyCapsuleOrbSpots`), hops there with the claws tucked and holds still, with no bob. Once it is there and the
-  clock has reached the hold, the clock runs on: the charge-up art, the 1.1 s charge-up sound in the clock's last
-  1.1 s, and the volley. Then the same hover deals its card and hops on. No tell or attack ever cuts the charge-up
+  (`WilyCapsuleOrbSpots`), hops there with the claws tucked, with no bob. The charge-up runs in the hop's last part,
+  timed to end as the hop ends (owner, 2026-12-20, round 5: the capsule waited at the spot for the clock): the clock
+  skips to the hold if it is not there yet, then runs on: the charge-up art, the 1.1 s charge-up sound in the clock's
+  last 1.1 s, and the volley, which flies out only once the capsule holds still at the spot. A charge-up longer than
+  the hop ends at the spot. Then the same hover deals its card and hops on. No tell or attack ever cuts the charge-up
   off, and hard mode keeps the same clock rule.
 - The orb spots are the room's `orb_spot_N` objects (Tiled, `children` of the boss; the boss's spawn props name
   them; `onSpawn` throws when there are none). A spot is a body center. Both test rooms and `WilyStage3_v4` use the
@@ -363,7 +366,10 @@ stateDiagram-v2
   lifts and shifts, never the tells (1.5 s, 1.4 s for a lunge and a pin) or the aim locks (0.5 s) (also a step's hang
   and chops and a lash's windup), the stamp speed or the punish windows (the stuck
   claw, the collapse). The delays between attacks (hops, settles, tells, aim locks, the pin follow, rests) keep their
-  values when the attacks change speed (`WilyFinalBossPhase2WhipTest` pins them).
+  values when the attacks change speed (`WilyFinalBossPhase2WhipTest` pins them). The cadence stays lively (owner,
+  2026-12-20, round 5: the gaps felt very long): the mean time from an attack's end to the next attack's start, tell
+  included, stays at or under the cadence of `9a3e03a45` in each health stage and mode, and hard mode's gaps are
+  clearly shorter than normal's through the hops, the settles and the rests (`WilyFinalBossPhase2CadenceTest`).
 - In a lash, each joint sits `LASH_MIN_LINK` (`WilyCapsuleTentacle`) back from the next part toward the tip, on the
   line (a joint that would pass the anchor sits on it), and the lashing tip stays closed, so each gap between two
   parts off the anchor is wider than Mega Man is tall (`WilyFinalBossPhase2WhipTest`). A dodge of a lash must stay possible with a reaction of 0.4 s (normal) or 0.3 s

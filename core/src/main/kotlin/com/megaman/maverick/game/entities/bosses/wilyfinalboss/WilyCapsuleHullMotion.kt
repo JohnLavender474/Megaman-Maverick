@@ -27,6 +27,10 @@ class WilyCapsuleHullMotion {
     val hopping: Boolean
         get() = !leanTimer.isFinished() || !hopTimer.isFinished()
 
+    /** The seconds left of the hop, its lean included; 0 when no hop runs. */
+    val hopTimeLeft: Float
+        get() = leanTimer.duration - leanTimer.time + hopTimer.duration - hopTimer.time
+
     private val hopFrom = Vector2()
     private val hopTo = Vector2()
     private val leanTo = Vector2()

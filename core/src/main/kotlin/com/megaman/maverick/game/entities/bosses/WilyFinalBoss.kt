@@ -3774,13 +3774,14 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val TENTACLE_OFFSET_X = 1.5f
         const val TENTACLE_OFFSET_Y = -1.5f
 
-        // A hover is a short lean toward the next station (with the whoosh), a hop there, then a settle there
+        // A hover is a short lean toward the next station (with the whoosh), a hop there, then a short settle there
+        // before the tell
         const val HOP_LEAN_DURATION = 0.2f
         const val HOP_LEAN_DISTANCE = 0.5f
-        const val HOP_DURATION = 0.9f
-        const val HOP_DURATION_HARD = 0.7f
-        const val SETTLE_DURATION = 1.75f
-        const val SETTLE_DURATION_HARD = 1.25f
+        const val HOP_DURATION = 0.75f
+        const val HOP_DURATION_HARD = 0.55f
+        const val SETTLE_DURATION = 0.5f
+        const val SETTLE_DURATION_HARD = 0.25f
 
         // The tell of the coming attack, the same in both modes; a lunge and a pin tell a little shorter
         const val PREPARE_DURATION = 1.5f
@@ -3954,7 +3955,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
      * ([WilyCapsuleHealthStage]) sets the pattern's round at each hover start; the frenzy starts with a roar, and can
      * chain a claw attack into the body attack after it (its own tell first). An aimed attack locks its aim before
      * its end of the tell. A claw that stabs the floor sticks there and pulls the hull down; a hit on Mega Man stops
-     * the capsule for a gloat. The cannon clock runs only in a hover and a rest, and holds at the charge-up start; a
+     * the capsule for a gloat. The cannon clock runs only in a hover, a rest and a tell, and holds at the charge-up start; a
      * hover that starts with the clock held there is a volley hover: it hops to the orb spot that [WilyCapsuleOrbSpots]
      * picks, charges up there and fires, then deals its card and hops on. Once the orbs fly out, each one flies, pauses
      * and launches on its own clock ([WilyCapsuleOrb]), whatever the capsule does.
@@ -4197,14 +4198,26 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private fun hoverDuration() = Phase2ConstVals.HOP_LEAN_DURATION + hopDuration() +
             if (services.gameState.hardMode) Phase2ConstVals.SETTLE_DURATION_HARD else Phase2ConstVals.SETTLE_DURATION
 
+        /** The charge-up of a volley: the cannon clock from its hold to its end. */
+        private fun volleyChargeDuration() = cannonTimer.duration - orbClockHold()
+
+        /**
+         * Starts the charge-up in the volley hop, timed to end as the hop ends; the cannon clock skips ahead to its
+         * hold if it is not there yet, so the capsule never waits at the spot for it.
+         */
+        private fun beginVolleyCharge() {
+            volleyPhase = VolleyPhase.CHARGE
+            if (cannonTimer.time < orbClockHold()) cannonTimer.update(orbClockHold() - cannonTimer.time)
+        }
+
         /** The cannon clock holds here outside a volley's charge-up: just before the charge-up art starts. */
         private fun orbClockHold() =
             cannonTimer.duration * WilyCapsuleCannons.CHARGE_UP_START_RATIO - Phase2ConstVals.CANNON_CLOCK_EPSILON
 
         /**
          * Hops to the orb spot picked for Mega Man's place and motion now ([WilyCapsuleOrbSpots.choose]), with the
-         * claws tucked under the hull and no bob, so that the volley flies from the spot itself. The charge-up starts
-         * once the hop has ended and the cannon clock has reached the charge-up start.
+         * claws tucked under the hull and no bob, so that the volley flies from the spot itself. The charge-up runs in
+         * the hop's last part ([beginVolleyCharge]); the volley flies out only once the hop has ended.
          */
         private fun beginVolleyHop() {
             val megaman = targetPlayer.body
@@ -4981,11 +4994,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         /**
-         * The cannon clock runs only in a hover and a rest, never in a gloat: no volley flies out during a tell or an
-         * attack. Orbs that are out already fly, pause and launch on their own clock.
+         * The cannon clock runs only in a hover, a rest and a tell, never in a gloat or an attack; it passes its hold
+         * only in a volley hover, so no volley flies out during a tell or an attack. Orbs that are out already fly,
+         * pause and launch on their own clock.
          */
         private fun orbClockStopped() = gloating || when (currentState()) {
-            WilyPhase2State.HOVER, WilyPhase2State.REST -> false
+            WilyPhase2State.HOVER, WilyPhase2State.REST, WilyPhase2State.PREPARE -> false
             else -> true
         }
 
@@ -5055,9 +5069,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private fun updateState(phase2StateMachine: StateMachine<WilyPhase2State>, delta: Float) {
             when (phase2StateMachine.getCurrentElement()) {
                 WilyPhase2State.HOVER -> {
-                    if (volleyPhase == VolleyPhase.HOP && !hullMotion.hopping &&
-                        cannonTimer.time >= orbClockHold() - Phase2ConstVals.CANNON_CLOCK_EPSILON
-                    ) volleyPhase = VolleyPhase.CHARGE
+                    if (volleyPhase == VolleyPhase.HOP && hullMotion.hopTimeLeft <= volleyChargeDuration())
+                        beginVolleyCharge()
                     if (volleyPhase == VolleyPhase.NONE) {
                         hoverTimer.update(delta)
                         if (hoverTimer.isFinished()) phase2StateMachine.next()
@@ -5392,14 +5405,15 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /**
          * Runs the cannon clock up to [orbClockHold], and past it only in a volley hover's charge-up: the charge-up
          * art plays from there, the charge-up sound starts [WilyCapsuleCannons.CHARGE_UP_SOUND_DURATION] before the
-         * end, and the volley flies out at the end.
+         * end, and the volley flies out at the end, held just short of it while the volley hop still runs.
          */
         private fun runCannonClock(delta: Float) {
             if (volleyPhase != VolleyPhase.CHARGE) {
                 cannonTimer.update(minOf(delta, maxOf(orbClockHold() - cannonTimer.time, 0f)))
                 return
             }
-            cannonTimer.update(delta)
+            val fireTime = cannonTimer.duration - Phase2ConstVals.CANNON_CLOCK_EPSILON
+            cannonTimer.update(if (hullMotion.hopping) minOf(delta, maxOf(fireTime - cannonTimer.time, 0f)) else delta)
             val chargeStart = cannonTimer.duration - WilyCapsuleCannons.CHARGE_UP_SOUND_DURATION
             if (chargingUp || cannonTimer.time < chargeStart - 2f * Phase2ConstVals.CANNON_CLOCK_EPSILON) return
             chargingUp = true

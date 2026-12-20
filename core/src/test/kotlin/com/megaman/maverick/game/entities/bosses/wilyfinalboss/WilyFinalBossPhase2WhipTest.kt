@@ -246,10 +246,10 @@ class WilyFinalBossPhase2WhipTest : DescribeSpec({
     describe("delays between attacks") {
         it("keeps the hops, settles, tells, aim locks, pin follow, rests, gloats, the stick time and the dive's grip and hold") {
             Phase2ConstVals.HOP_LEAN_DURATION shouldBe 0.2f
-            Phase2ConstVals.HOP_DURATION shouldBe 0.9f
-            Phase2ConstVals.HOP_DURATION_HARD shouldBe 0.7f
-            Phase2ConstVals.SETTLE_DURATION shouldBe 1.75f
-            Phase2ConstVals.SETTLE_DURATION_HARD shouldBe 1.25f
+            Phase2ConstVals.HOP_DURATION shouldBe 0.75f
+            Phase2ConstVals.HOP_DURATION_HARD shouldBe 0.55f
+            Phase2ConstVals.SETTLE_DURATION shouldBe 0.5f
+            Phase2ConstVals.SETTLE_DURATION_HARD shouldBe 0.25f
             Phase2ConstVals.PREPARE_DURATION shouldBe 1.5f
             Phase2ConstVals.CLAW_PREPARE_DURATION shouldBe 1.4f
             Phase2ConstVals.AIM_LOCK_TIME shouldBe 0.5f
@@ -259,11 +259,11 @@ class WilyFinalBossPhase2WhipTest : DescribeSpec({
             WilyCapsuleTentacle.STICK_DURATION shouldBe 1f
             Phase2ConstVals.DIVE_GRIP_DURATION shouldBe 0.25f
             Phase2ConstVals.DIVE_HOLD_DURATION shouldBe 0.75f
-            WilyCapsuleHealthStage.PROBE.restDuration(hardMode = false) shouldBe 3f
-            WilyCapsuleHealthStage.PROBE.restDuration(hardMode = true) shouldBe 2.25f
+            WilyCapsuleHealthStage.PROBE.restDuration(hardMode = false) shouldBe 2f
+            WilyCapsuleHealthStage.PROBE.restDuration(hardMode = true) shouldBe 1.25f
             for (stage in listOf(WilyCapsuleHealthStage.BRAWL, WilyCapsuleHealthStage.FRENZY)) {
-                stage.restDuration(hardMode = false) shouldBe 2.5f
-                stage.restDuration(hardMode = true) shouldBe 1.75f
+                stage.restDuration(hardMode = false) shouldBe 1.5f
+                stage.restDuration(hardMode = true) shouldBe 0.75f
             }
         }
     }
