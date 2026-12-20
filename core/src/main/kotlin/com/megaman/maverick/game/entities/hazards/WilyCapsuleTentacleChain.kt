@@ -13,7 +13,7 @@ import kotlin.math.sqrt
  * sets the anchor and the tip each frame; each point between them follows its rest point on a damped spring, so the
  * body trails a moving tip and swings past a tip that stops. The springs get softer toward the tip, so the far joints
  * lag the most. A rest point lies on the line from the anchor to the tip at its fraction of that line, moved sideways
- * by a traveling wave (the writhe) and by a whip crack ([crack]) that runs from the anchor to the tip.
+ * by a whip crack ([crack]) that runs from the anchor to the tip.
  *
  * A link floor above zero ([update]) keeps each pair of neighbours at least that far apart: when the claw is shorter
  * than its links, the rest line bows into an arc to one side, and a last pass pushes the neighbours apart.
@@ -27,11 +27,6 @@ class WilyCapsuleTentacleChain(private val fractions: FloatArray) {
         const val SPRING_ROOT = 32f
         const val SPRING_TIP = 20f
         const val DAMPING_RATIO = 0.6f
-
-        /** The writhe: a wave that runs from the anchor to the tip; amplitude in tiles at full writhe. */
-        const val WRITHE_AMPLITUDE = 0.2f
-        const val WRITHE_SPEED = 3.5f
-        const val WRITHE_PHASE_STEP = 1.7f
 
         /** The whip crack: a sideways bump of this height (tiles) that takes this long to run from anchor to tip. */
         const val CRACK_AMPLITUDE = 0.4f
@@ -88,7 +83,6 @@ class WilyCapsuleTentacleChain(private val fractions: FloatArray) {
     }
 
     /**
-     * @param writhe the scale of the writhe, 0 (still) to 1.
      * @param minLinkLength the link floor in game px; 0 for none.
      * @param bowSide the side (1 or -1) that a claw shorter than its links bows to.
      * @param droop 1 for rest points on the straight line; above 1, a joint's height follows its fraction to this
@@ -98,7 +92,6 @@ class WilyCapsuleTentacleChain(private val fractions: FloatArray) {
         delta: Float,
         anchor: Vector2,
         tip: Vector2,
-        writhe: Float,
         minLinkLength: Float,
         bowSide: Float,
         droop: Float
@@ -108,7 +101,6 @@ class WilyCapsuleTentacleChain(private val fractions: FloatArray) {
             delta = delta,
             anchor = anchor,
             tip = tip,
-            writhe = writhe,
             minLinkLength = minLinkLength,
             bowSide = bowSide,
             droop = droop
@@ -123,7 +115,6 @@ class WilyCapsuleTentacleChain(private val fractions: FloatArray) {
         delta: Float,
         anchor: Vector2,
         tip: Vector2,
-        writhe: Float,
         minLinkLength: Float,
         bowSide: Float,
         droop: Float
@@ -138,7 +129,6 @@ class WilyCapsuleTentacleChain(private val fractions: FloatArray) {
                 state = state,
                 anchor = anchor,
                 tip = tip,
-                writhe = writhe,
                 minLinkLength = minLinkLength,
                 bowSide = bowSide,
                 droop = droop
@@ -159,7 +149,6 @@ class WilyCapsuleTentacleChain(private val fractions: FloatArray) {
         state: ChainState,
         anchor: Vector2,
         tip: Vector2,
-        writhe: Float,
         minLinkLength: Float,
         bowSide: Float,
         droop: Float
@@ -180,8 +169,7 @@ class WilyCapsuleTentacleChain(private val fractions: FloatArray) {
         for (i in 0 until pointCount) {
             val t = fractions[i]
             val envelope = MathUtils.sin(t * MathUtils.PI)
-            var side = writhe * WRITHE_AMPLITUDE * envelope *
-                MathUtils.sin(state.time * WRITHE_SPEED - i * WRITHE_PHASE_STEP)
+            var side = 0f
             if (crackFade > 0f) {
                 val distance = (t - crackFront) / CRACK_WIDTH
                 side += state.crackSide * CRACK_AMPLITUDE * crackFade * envelope * exp(-distance * distance)

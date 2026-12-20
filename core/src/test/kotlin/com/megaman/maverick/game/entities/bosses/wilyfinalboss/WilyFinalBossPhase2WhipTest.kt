@@ -64,15 +64,6 @@ private fun clearance(a: GameRectangle, b: GameRectangle): Float {
     return sqrt(dx * dx + dy * dy)
 }
 
-/** How far (tiles) [point] is from the line through [from] and [to]. */
-private fun distanceFromLine(point: Vector2, from: Vector2, to: Vector2): Float {
-    val dx = to.x - from.x
-    val dy = to.y - from.y
-    val length = sqrt(dx * dx + dy * dy)
-    if (length < 0.0001f) return point.dst(from)
-    return abs((point.x - from.x) * dy - (point.y - from.y) * dx) / length
-}
-
 /**
  * One lash of the claw that stuck in the floor: the farthest sweep at the stab height, the frames at that height, the
  * tip's height over the stab at the lash's last frame, and the narrowest gap of the body.
@@ -162,36 +153,6 @@ class WilyFinalBossPhase2WhipTest : DescribeSpec({
                 fastestStrike shouldBe (expected plusOrMinus 0.05f)
                 fastestReturn shouldBeGreaterThanOrEqual 18f - 0.05f
             }
-        }
-    }
-
-    describe("loose body") {
-        it("writhes the body of a claw stuck in the floor: a joint leaves the line from the anchor to the tip") {
-            rig = WilyFinalBossRig()
-            rig.toPhase2()
-            rig.landPlayers()
-            rig.standMegaman(x = 3f, feetY = 1f)
-            var claw: WilyCapsuleTentacle? = null
-            rig.ticksUntil(120f) {
-                claw = rig.claws().firstOrNull { it.stuckInFloor }
-                claw != null
-            } shouldBe true
-            var farthest = 0f
-            rig.ticksUntil(1f) {
-                val anchor = claw!!.getAnchor(Vector2())!!.scl(1f / T)
-                val tip = claw!!.getTarget(Vector2())!!.scl(1f / T)
-                val parts = rig.partsOf(claw!!)
-                for (i in 1..2) farthest = maxOf(
-                    farthest,
-                    distanceFromLine(
-                        point = (parts[i] as IBodyEntity).body.getCenter(Vector2()).scl(1f / T),
-                        from = anchor,
-                        to = tip
-                    )
-                )
-                !claw!!.stuckInFloor
-            }
-            farthest shouldBeGreaterThan 0.3f
         }
     }
 

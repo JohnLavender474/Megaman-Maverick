@@ -27,7 +27,7 @@ private fun distanceFromLine(point: Vector2, from: Vector2, to: Vector2): Float 
 }
 
 /**
- * Runs a claw at full writhe through the moves of a lunge: a stab from the hang down and out at 11 tiles per second
+ * Runs a claw through the moves of a lunge: a stab from the hang down and out at 11 tiles per second
  * with a crack, a 1 s stop, and a 6-tile sweep at 9 tiles per second with a crack, then a 0.5 s stop. Returns the
  * farthest (tiles) that a joint gets from the line from the anchor to the tip.
  */
@@ -42,7 +42,6 @@ private fun farthestFromTipLine(): Float {
             delta = STEP,
             anchor = anchor,
             tip = tip,
-            writhe = 1f,
             minLinkLength = 0f,
             bowSide = 1f,
             droop = 1f
@@ -82,7 +81,6 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
                     delta = STEP,
                     anchor = anchor,
                     tip = tip,
-                    writhe = 0f,
                     minLinkLength = 0f,
                     bowSide = 1f,
                     droop = 1f
@@ -96,7 +94,6 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
                     delta = STEP,
                     anchor = anchor,
                     tip = tip,
-                    writhe = 0f,
                     minLinkLength = 0f,
                     bowSide = 1f,
                     droop = 1f
@@ -107,57 +104,25 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
         }
     }
 
-    describe("writhe") {
-        it("keeps a still claw's body off the straight line while it writhes, and on it when it does not") {
-            for (writhe in floatArrayOf(0f, 1f)) {
-                val chain = WilyCapsuleTentacleChain(FRACTIONS)
-                val anchor = Vector2(0f, 0f)
-                val tip = Vector2(0f, -6f * T)
-                chain.reset(anchor, tip)
-                var farthest = 0f
-                repeat(120) {
-                    chain.update(
-                        delta = STEP,
-                        anchor = anchor,
-                        tip = tip,
-                        writhe = writhe,
-                        minLinkLength = 0f,
-                        bowSide = 1f,
-                    droop = 1f
-                    )
-                    for (i in 1..2) farthest = maxOf(farthest, abs(chain.tiles(i).x))
-                }
-                if (writhe == 0f) farthest shouldBeLessThan 0.01f else farthest shouldBeGreaterThan 0.1f
-            }
-        }
-    }
-
-    describe("slow writhe") {
-        it("moves a still claw's joints sideways at most 2 tiles per second at full writhe, so their paths read") {
+    describe("no writhe") {
+        it("keeps a still claw's joints on the straight line from the anchor to the tip") {
             val chain = WilyCapsuleTentacleChain(FRACTIONS)
             val anchor = Vector2(0f, 0f)
             val tip = Vector2(0f, -6f * T)
             chain.reset(anchor, tip)
-            val last = FloatArray(4)
-            var fastest = 0f
-            repeat(240) { tick ->
+            var farthest = 0f
+            repeat(240) {
                 chain.update(
                     delta = STEP,
                     anchor = anchor,
                     tip = tip,
-                    writhe = 1f,
                     minLinkLength = 0f,
                     bowSide = 1f,
                     droop = 1f
                 )
-                for (i in 1..2) {
-                    val x = chain.tiles(i).x
-                    if (tick > 60) fastest = maxOf(fastest, abs(x - last[i]) / STEP)
-                    last[i] = x
-                }
+                for (i in 1..2) farthest = maxOf(farthest, abs(chain.tiles(i).x))
             }
-            fastest shouldBeGreaterThan 0.3f
-            fastest shouldBeLessThan 2f
+            farthest shouldBeLessThan 0.001f
         }
     }
 
@@ -181,7 +146,6 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
                     delta = STEP,
                     anchor = anchor,
                     tip = tip,
-                    writhe = 0f,
                     minLinkLength = 0f,
                     bowSide = 1f,
                     droop = 1f
@@ -213,7 +177,6 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
                     delta = STEP,
                     anchor = anchor,
                     tip = tip,
-                    writhe = 1f,
                     minLinkLength = floor,
                     bowSide = -1f,
                     droop = 1f

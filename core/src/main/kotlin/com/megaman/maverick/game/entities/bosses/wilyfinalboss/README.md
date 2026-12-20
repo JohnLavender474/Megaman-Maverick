@@ -267,25 +267,12 @@ stateDiagram-v2
   tip, so it does not come up under him. The pin's follow-up claw (the brawl) and the dive's claws do not lash.
 - The claws are loose but calm (`WilyCapsuleTentacleChain`, owner 2026-12-20: the body follows the tip's path): each
   joint follows its rest point on the line from the anchor to the tip on a stiff, well damped spring, softer toward
-  the tip, so the body trails a fast tip a little and barely swings past a tip that stops; a slow, low traveling wave
-  writhes it, and each stab and each lash sweep sends a small whip crack from the anchor to the tip. Outside a lash
-  the joints stay near the anchor-to-tip line (`WilyFinalBossPhase2WritheTest` bounds it); in a lash the link floor
-  and the droop bend the body on purpose (the gap rule below). The joints hurt, so the whole body is a hazard.
-- The writhe (`WilyCapsuleTentacleWrithe`, owner 2026-12-20: slower, with a tell, readable joint paths) is a little
-  while the claw hangs, full while it acts or is warned, none when it is limp, and it eases between levels, so the
-  full writhe never starts at once. A tell warns each claw that its card moves (`WilyCapsuleTells.warnsClaw`): the
-  chain's sprites shiver (2 NES px, neighbours in turn) for 0.4 s and the writhe ramps to full over 0.8 s, inside the
-  shortest tell, in both modes.
-- The tip path line (`WilyCapsuleTentacleTipPathLine`, owner 2026-12-20, in place of the joint ghosts): one dashed
-  line per acting claw along the path its tip is about to take, from the tip on: a stab to its target (on to the floor
-  for a floor stab) and the lash after it (windup, sweep, rise), a dive's stab, a walk's plant, and a walk step (up,
-  over to the hang, down to the stamp; from the hang on, only the stamp). Dashes of 4 by 2 NES px every 8 NES px,
-  along x or y, on whole NES px, marching toward the path's end; the `Colors` white region tinted dark grey (80, 80,
-  80), unlike the purple joints. Decorative: no fixtures, no damage, `PLAYGROUND` 0, under Mega Man and the shots.
-  It shows in a tell for the claws the tell warns (the boss plans their path each frame: `planStab`, `planTipPath`),
-  and while a claw strikes, lashes or holds; never while it hangs, returns, stands as a planted foot, or is off. The
-  aim follows Mega Man until the lock, so the tell's line follows him too and holds still from the lock; a lash's
-  direction and its rise follow his place until the lash starts.
+  the tip, so the body trails a fast tip a little and barely swings past a tip that stops; each stab and each lash
+  sweep sends a small whip crack from the anchor to the tip. The joints do not writhe (owner, 2026-12-20, round 3): a
+  claw whose tip holds still has its joints on the anchor-to-tip line, and a hanging claw moves only by its tip's
+  drift. Outside a lash the joints stay near that line (`WilyFinalBossPhase2ClawBodyTest` bounds it); in a lash the
+  link floor and the droop bend the body on purpose (the gap rule below). The joints hurt, so the whole body is a
+  hazard.
 - `WilyCapsuleHullMotion` holds the hull anchor. Hops ease it; the attacks (dive, charge, low sway) move it
   directly; the boss sets the body center to its hull center each frame, so the fixtures move with the hull.
 - A downward SIMPLE stab at a grounded Mega Man goes on to the floor; a claw that reaches it sticks there
@@ -307,13 +294,9 @@ stateDiagram-v2
 - A change of a pellet volley's warm-up never moves the shot of a lazor volley (`WilyFinalBossPelletVolleysTest` pins
   the ticks), and a barrage delay stays at least `WilyVolleyWarmUp.JAW_DUR`, so that the jaw closes before the next
   warm-up.
-- Flames are decorative: no fixtures, no damage. So are the break-up's pieces, chunks, junk and effects, and the
-  claws' tip path line, which draws under Mega Man and the shots.
-- The claws' full writhe never starts at once: a tell warns the claws that act, and the writhe ramp
-  (`WilyCapsuleTentacleWrithe.RAMP_UP_TIME`) fits in the shortest tell (`WilyCapsuleTentacleWritheTest`).
-- A claw's tip path line is the path its tip then takes, for each card that moves a claw, and shows only in a tell
-  and the claw's move (`WilyFinalBossPhase2WritheTest`): a new claw move plans its path in the tentacle
-  (`WilyCapsuleTentacle.updateTipPath`) or through the boss's plan.
+- Flames are decorative: no fixtures, no damage. So are the break-up's pieces, chunks, junk and effects.
+- The claw joints never writhe: no traveling wave moves them off the anchor-to-tip line, and a claw draws no path
+  line (`WilyFinalBossPhase2ClawBodyTest`).
 - A break-up hitbox covers only drawn art: a change of a stage or wreck frame updates `STAGE_BOXES` or `WRECK_BOXES`.
 - The capsule light is several overlapping circles, so its count stays within `HangarLights.CAPACITY`. Phase 3 adds no
   light.

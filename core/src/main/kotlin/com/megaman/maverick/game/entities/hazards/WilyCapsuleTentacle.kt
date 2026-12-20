@@ -1,13 +1,11 @@
 package com.megaman.maverick.game.entities.hazards
 
 import com.badlogic.gdx.graphics.Color
-import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.common.GameLogger
-import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.interfaces.IActivatable
 import com.maverick.game.engine.common.interfaces.Updatable
 import com.maverick.game.engine.common.objects.Properties
@@ -16,18 +14,12 @@ import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameLine
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
-import com.maverick.game.engine.drawables.sorting.DrawingPriority
-import com.maverick.game.engine.drawables.sorting.DrawingSection
-import com.maverick.game.engine.drawables.sprites.GameSprite
-import com.maverick.game.engine.drawables.sprites.SpritesComponent
-import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IDrawableShapesEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
-import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
@@ -36,7 +28,6 @@ import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.special.WavyTentacleOfJoints
 import com.megaman.maverick.game.entities.special.WavyTentacleOfJoints.TentacleState
 import com.megaman.maverick.game.entities.utils.hardMode
-import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.OwnedArray
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.world.body.getCenter
@@ -71,14 +62,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
         /** Where the joints rest on the line from the anchor to the tip; the last link is the longest. */
         private val CHAIN_FRACTIONS = floatArrayOf(0f, 0.3f, 0.6f, 1f)
-
-        /**
-         * The tip path line: dashes of the white color region, tinted a dark grey of the game's NES art (80, 80, 80),
-         * under Mega Man and the shots.
-         */
-        const val TIP_PATH_KEY_PREFIX = "${TAG}_tip_path_"
-        private val TIP_PATH_COLOR = Color(80f / 255f, 80f / 255f, 80f / 255f, 1f)
-        private var tipPathRegion: TextureRegion? = null
 
         // Logging
         private const val LOG_INTERVAL = 2f
@@ -128,9 +111,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
     enum class LungeType { SIMPLE, MULTI_STEP, LUNGE_PAST_AND_SWIPE }
 
-    /** What the owner planned for the tip: a stab ([planStab]) or a path of points ([planTipPath]). */
-    private enum class TipPlan { NONE, STAB, PATH }
-
     private enum class LashPhase { WINDUP, SWEEP, RISE }
 
     override var on = true
@@ -171,18 +151,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     // --- The body: joint points from the anchor to the tip ---
 
     private val chain = WilyCapsuleTentacleChain(CHAIN_FRACTIONS)
-    private val writhe = WilyCapsuleTentacleWrithe()
-
-    // --- Tip path line and the owner's plan for the tip ---
-
-    private val tipPathLine = WilyCapsuleTentacleTipPathLine()
-    private var tipPlan = TipPlan.NONE
-    private val plannedStabTarget = Vector2()
-    private var plannedStabFloorY = 0f
-    private var plannedStabHitsFloor = false
-    private var plannedStabLashes = false
-    private val plannedPath = OwnedArray { Vector2() }
-    private val stabScratch = Vector2()
 
     // --- Joint entities ---
 
@@ -282,36 +250,9 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
-        if (tipPathRegion == null)
-            tipPathRegion = services.assets.getTextureAtlas(TextureAsset.COLORS.source).findRegion(ConstKeys.WHITE)
         super.init()
         addComponent(DrawableShapesComponent())
         addComponent(UpdatablesComponent({ delta -> update(delta) }))
-        addComponent(defineSpritesComponent())
-    }
-
-    private fun defineSpritesComponent(): SpritesComponent {
-        val builder = SpritesComponentBuilder()
-        for (i in 0 until WilyCapsuleTentacleTipPathLine.DASH_CAPACITY) builder
-            .sprite(
-                "$TIP_PATH_KEY_PREFIX$i",
-                GameSprite(tipPathRegion!!, DrawingPriority(DrawingSection.PLAYGROUND, 0)).also {
-                    it.color = TIP_PATH_COLOR
-                }
-            )
-            .preProcess { _, sprite -> placeTipPathDash(sprite, i) }
-        return builder.build()
-    }
-
-    /** A dash of the tip path line: decorative, no fixtures; hidden past the line's dashes and while not on. */
-    private fun placeTipPathDash(sprite: GameSprite, index: Int) {
-        sprite.hidden = !on || index >= tipPathLine.dashCount
-        if (sprite.hidden) return
-        val center = tipPathLine.dashCenter(index, GameObjectPools.fetch(Vector2::class))
-        val length = WilyCapsuleTentacleTipPathLine.DASH_LENGTH
-        val thickness = WilyCapsuleTentacleTipPathLine.DASH_THICKNESS
-        if (tipPathLine.dashAlongX(index)) sprite.setSize(length, thickness) else sprite.setSize(thickness, length)
-        sprite.setCenter(center.x, center.y)
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -321,9 +262,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         on = spawnProps.getOrDefault(ConstKeys.ON, true, Boolean::class)
         chomping = false
         driftOn = true
-        writhe.reset()
-        tipPlan = TipPlan.NONE
-        tipPathLine.clear()
 
         time = 0f
         logTimer = 0f
@@ -422,39 +360,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         return out.set(jointPositions[jointPositions.size - 2])
     }
 
-    /**
-     * The tell that the claw is about to act: the writhe ramps up to full and the chain shivers. The boss calls it at
-     * the start of an attack's tell for each claw that the attack moves.
-     */
-    fun warnWrithe() = writhe.warn()
-
-    /** The side step (game px) of the chain part at [partIndex] (0 at the anchor) for the tell's shiver. */
-    fun shiverOffsetX(partIndex: Int) = writhe.shiverOffsetX(partIndex)
-
-    /**
-     * Plans the stab that [lunge] (a SIMPLE one) with the same arguments makes, with its lash when [lashSpeed] is above
-     * 0. The tip path line shows it while the claw is warned and still hangs (a tell). The owner calls it each frame
-     * of the tell, so the line follows an aim that has not locked; the plan holds until the claw's next move starts.
-     */
-    fun planStab(target: Vector2, floorY: Float?, lashSpeed: Float) {
-        tipPlan = TipPlan.STAB
-        plannedStabTarget.set(target)
-        plannedStabHitsFloor = floorY != null
-        plannedStabFloorY = floorY ?: 0f
-        plannedStabLashes = lashSpeed > 0f
-    }
-
-    /**
-     * Plans the tip's path through [waypoints] (game px), in order, for a tell or a held move that the owner drives (a
-     * walk step). The line shows it while the claw is warned and hangs, or while it holds; the plan holds until the
-     * claw's next move starts ([reachAndHold] and [plant] clear it), so the owner plans again after such a call.
-     */
-    fun planTipPath(waypoints: OwnedArray<Vector2>) {
-        tipPlan = TipPlan.PATH
-        plannedPath.clear()
-        for (i in 0 until waypoints.size) plannedPath.add().set(waypoints[i])
-    }
-
     /** The idle offset from the anchor (game px) that the claw moves to at [POSE_SPEED]; a tell sets it. */
     fun setIdlePose(offset: Vector2) {
         idleOffsetGoal.set(offset)
@@ -479,7 +384,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     ) {
         if (tentacle == null || tentacle!!.getState() != TentacleState.IDLE) return
 
-        tipPlan = TipPlan.NONE
         lungeSpeed = speed
         this.lashSpeed = lashSpeed
         lashPending = lashSpeed > 0f
@@ -586,7 +490,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             GameLogger.error(TAG, "startHold(): the claw is busy: state=$state")
             return false
         }
-        tipPlan = TipPlan.NONE
         holding = true
         holdSpeed = speed
         lungeTarget.set(target)
@@ -601,7 +504,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     /** Ends a held move: a planted foot or a hanging claw returns to its idle point. */
     fun releaseHold() {
         if (!holding) return
-        tipPlan = TipPlan.NONE
         holding = false
         plantsOnArrival = false
         planted = false
@@ -614,7 +516,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
      */
     fun retract() {
         if (!stuckInFloor && !lashing && !lashPending) return
-        tipPlan = TipPlan.NONE
         stuckInFloor = false
         pinned = false
         lashPending = false
@@ -730,22 +631,12 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
                     // Spawn scissor at the tip instead of a regular joint
                     val scissorEntity = MegaEntityFactory.fetch(WilyCapsuleTentacleScissor::class)!!
                     scissorEntity.owner = this
-                    scissorEntity.spawn(
-                        props(
-                            ConstKeys.CENTER pairTo pos,
-                            ConstKeys.INDEX pairTo i
-                        )
-                    )
+                    scissorEntity.spawn(props(ConstKeys.CENTER pairTo pos))
                     scissor = scissorEntity
                 } else {
                     val jointEntity = MegaEntityFactory.fetch(WilyCapsuleTentacleJoint::class)!!
                     jointEntity.owner = this
-                    jointEntity.spawn(
-                        props(
-                            ConstKeys.CENTER pairTo pos,
-                            ConstKeys.INDEX pairTo i
-                        )
-                    )
+                    jointEntity.spawn(props(ConstKeys.CENTER pairTo pos))
                     jointEntities.add(jointEntity)
                 }
             }
@@ -970,24 +861,13 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
     /** Moves the body after the tip: the joints, the scissor and the debug lines follow the chain's points. */
     private fun updateChain(delta: Float) {
-        val state = tentacle!!.getState()
-        writhe.update(
-            delta = delta,
-            acting = state != TentacleState.IDLE,
-            limp = !driftOn
-        )
         chain.update(
             delta = delta,
             anchor = anchor,
             tip = currentTipTarget,
-            writhe = writhe.level,
             minLinkLength = chainLinkFloor(),
             bowSide = chainBowSide(),
             droop = chainDroop()
-        )
-        updateTipPath(
-            state = state,
-            delta = delta
         )
 
         val lastIndex = chain.pointCount - 1
@@ -1000,115 +880,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             it.setFirstLocalPoint(jointPositions[i])
             it.setSecondLocalPoint(jointPositions[i + 1])
         }
-    }
-
-    /**
-     * The tip path line: from the tip through the rest of its current move and what follows it. A stab shows its target
-     * and its lash, a lash its phases left, a held move the owner's plan or its target. A hanging claw shows the
-     * owner's plan only while it is warned (a tell); a return, a planted foot and a hanging claw show none.
-     */
-    private fun updateTipPath(state: TentacleState, delta: Float) {
-        tipPathLine.clear()
-        tipPathLine.addPoint(currentTipTarget.x, currentTipTarget.y)
-        when {
-            holding && tipPlan == TipPlan.PATH -> addPlannedPath()
-            holding -> if (state == TentacleState.LUNGING) tipPathLine.addPoint(lungeTarget.x, lungeTarget.y)
-            state == TentacleState.LUNGING || state == TentacleState.PAUSING -> addOwnMovePath(state)
-            state == TentacleState.IDLE && writhe.warned -> when (tipPlan) {
-                TipPlan.STAB -> {
-                    val stab = simpleStabTarget(
-                        target = plannedStabTarget,
-                        floorY = if (plannedStabHitsFloor) plannedStabFloorY else null,
-                        out = stabScratch
-                    )
-                    tipPathLine.addPoint(stab.x, stab.y)
-                    if (plannedStabLashes) addLashPath(
-                        stabX = stab.x,
-                        stabY = stab.y
-                    )
-                }
-
-                TipPlan.PATH -> addPlannedPath()
-                TipPlan.NONE -> Unit
-            }
-
-            else -> Unit
-        }
-        tipPathLine.update(delta)
-    }
-
-    private fun addPlannedPath() {
-        for (i in 0 until plannedPath.size) tipPathLine.addPoint(plannedPath[i].x, plannedPath[i].y)
-    }
-
-    /** The rest of a stab or a lash that the claw runs on its own. */
-    private fun addOwnMovePath(state: TentacleState) {
-        if (lashing) {
-            when (lashPhase) {
-                LashPhase.WINDUP -> {
-                    tipPathLine.addPoint(lungeTarget.x, lungeTarget.y)
-                    tipPathLine.addPoint(lashEndX, lungeTarget.y)
-                    addLashRise(
-                        sweepEndX = lashEndX,
-                        stabY = lungeTarget.y
-                    )
-                }
-
-                LashPhase.SWEEP -> {
-                    tipPathLine.addPoint(lungeTarget.x, lungeTarget.y)
-                    addLashRise(
-                        sweepEndX = lungeTarget.x,
-                        stabY = lungeTarget.y
-                    )
-                }
-
-                LashPhase.RISE -> tipPathLine.addPoint(lungeTarget.x, lungeTarget.y)
-            }
-            return
-        }
-        if (state == TentacleState.LUNGING) {
-            if (coilingBack) tipPathLine.addPoint(coilBackTarget.x, coilBackTarget.y)
-            tipPathLine.addPoint(lungeTarget.x, lungeTarget.y)
-            if (lashPending) addLashPath(
-                stabX = lungeTarget.x,
-                stabY = lungeTarget.y
-            )
-        } else if (lashPending) addLashPath(
-            stabX = currentTipTarget.x,
-            stabY = currentTipTarget.y
-        )
-    }
-
-    /** The lash that follows a stab ending at ([stabX], [stabY]), aimed by Mega Man's place now. */
-    private fun addLashPath(stabX: Float, stabY: Float) {
-        val direction = lashDirectionFrom(stabX)
-        tipPathLine.addPoint(
-            lashWindupX(
-                stabX = stabX,
-                direction = direction
-            ),
-            stabY
-        )
-        val sweepEndX = lashSweepEndX(
-            stabX = stabX,
-            direction = direction
-        )
-        tipPathLine.addPoint(sweepEndX, stabY)
-        addLashRise(
-            sweepEndX = sweepEndX,
-            stabY = stabY
-        )
-    }
-
-    private fun addLashRise(sweepEndX: Float, stabY: Float) {
-        if (stabY >= anchor.y) return
-        tipPathLine.addPoint(
-            lashRiseX(
-                tipX = sweepEndX,
-                tipY = stabY
-            ),
-            anchor.y
-        )
     }
 
     private fun chainLinkFloor() = if (lashing) LASH_MIN_LINK * ConstVals.PPM else 0f

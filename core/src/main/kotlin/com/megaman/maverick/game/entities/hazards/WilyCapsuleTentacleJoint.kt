@@ -52,9 +52,6 @@ class WilyCapsuleTentacleJoint(services: MegaServices) : MegaGameEntity(services
 
     override var owner: WilyCapsuleTentacle? = null
 
-    /** The place of this joint in its claw's chain, 0 at the anchor. */
-    private var partIndex = 0
-
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
@@ -72,7 +69,6 @@ class WilyCapsuleTentacleJoint(services: MegaServices) : MegaGameEntity(services
 
         val center = spawnProps.get(ConstKeys.CENTER, Vector2::class)!!
         body.setCenter(center)
-        partIndex = spawnProps.get(ConstKeys.INDEX, Int::class)!!
     }
 
     override fun onDestroy() {
@@ -108,7 +104,6 @@ class WilyCapsuleTentacleJoint(services: MegaServices) : MegaGameEntity(services
         )
         .preProcess { _, sprite ->
             sprite.setCenter(body.getCenter())
-            sprite.translateX(owner!!.shiverOffsetX(partIndex))
 
             val anchor = owner!!.getAnchor(GameObjectPools.fetch(Vector2::class))!!
             val target = owner!!.getTarget(GameObjectPools.fetch(Vector2::class))!!

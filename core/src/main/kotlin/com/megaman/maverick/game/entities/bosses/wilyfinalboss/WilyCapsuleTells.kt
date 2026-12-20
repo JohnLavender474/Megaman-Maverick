@@ -65,19 +65,6 @@ object WilyCapsuleTells {
     }
 
     /**
-     * Whether the tell warns one claw that it is about to act (`WilyCapsuleTentacle.warnWrithe`): the claw that a
-     * lunge or a pin moves, the other claw of a pin when [bothClawsAct], both claws of a dive and a walk. The claws of
-     * a charge and a low sway hang; the rest and the collapse have no tell.
-     */
-    fun warnsClaw(card: WilyCapsuleCard, leftClaw: Boolean, attackerLeft: Boolean, bothClawsAct: Boolean) =
-        when (card) {
-            WilyCapsuleCard.LUNGE -> leftClaw == attackerLeft
-            WilyCapsuleCard.PIN -> leftClaw == attackerLeft || bothClawsAct
-            WilyCapsuleCard.DIVE, WilyCapsuleCard.WALK -> true
-            WilyCapsuleCard.CHARGE, WilyCapsuleCard.LOW_SWAY, WilyCapsuleCard.REST, WilyCapsuleCard.COLLAPSE -> false
-        }
-
-    /**
      * The idle offset of one claw, in tiles from its anchor. A lunge coils back and a pin lifts only the claw on
      * [attackerLeft]'s side; a dive raises both high, a charge tucks both under the hull, a low sway spreads both, a
      * walk reaches both down to the floor. In a collapse both hang limp, shorter than the rest hang.

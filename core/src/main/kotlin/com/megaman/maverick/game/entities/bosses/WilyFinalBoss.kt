@@ -145,7 +145,6 @@ import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.updatables.VisualUpdatesComponent
 import com.megaman.maverick.game.utils.AnimationUtils
 import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.utils.OwnedArray
 import com.megaman.maverick.game.utils.MegaUtilMethods
 import com.megaman.maverick.game.utils.extensions.getBoundingRectangle
 import com.megaman.maverick.game.utils.extensions.getCenter
@@ -4029,7 +4028,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private var walkStepFloorY = 0f
         private val walkHang = Vector2()
         private val walkTimer = Timer()
-        private val clawPathPoints = OwnedArray { Vector2() }
         private var leftWasPlanted = false
         private var rightWasPlanted = false
 
@@ -4243,86 +4241,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             prepareTimer.resetDuration(tellDuration())
             attackerLeft = targetPlayer.body.getCenter().x < body.getCenter().x
             poseClawsForTell()
-            warnClawsForTell()
             WilyCapsuleTells.sound(card)?.let { requestToPlaySound(it, false) }
             aimLocked = false
             followAim()
-            planClawPathsForTell()
             if (card == WilyCapsuleCard.CHARGE) chargeOrigin.set(hullMotion.anchor)
-        }
-
-        /**
-         * Plans the tip path of each claw that the tell warns, for the card: the stab to the aim (and a lunge's or a
-         * pin's lash), a dive's pincer, a walk's first plant. Called each frame of the tell, so the line follows the
-         * aim until it locks.
-         */
-        private fun planClawPathsForTell() {
-            when (card) {
-                WilyCapsuleCard.LUNGE -> attackingClaw()?.planStab(
-                    target = aim,
-                    floorY = aimFloorY,
-                    lashSpeed = clawLashSpeed()
-                )
-
-                WilyCapsuleCard.PIN -> {
-                    attackingClaw()?.planStab(
-                        target = aim,
-                        floorY = aimFloorY,
-                        lashSpeed = clawLashSpeed()
-                    )
-                    if (healthStage.bothClawsAct) otherClaw()?.planStab(
-                        target = aim,
-                        floorY = null,
-                        lashSpeed = 0f
-                    )
-                }
-
-                WilyCapsuleCard.DIVE -> {
-                    leftTentacle?.planStab(
-                        target = diveClawTarget(leftClaw = true),
-                        floorY = null,
-                        lashSpeed = 0f
-                    )
-                    rightTentacle?.planStab(
-                        target = diveClawTarget(leftClaw = false),
-                        floorY = null,
-                        lashSpeed = 0f
-                    )
-                }
-
-                WilyCapsuleCard.WALK -> {
-                    val hullX = WilyCapsuleWalkGait.startHullX(
-                        megamanX = targetPlayer.body.getCenter().x,
-                        currentX = hullMotion.anchor.x,
-                        room = room
-                    )
-                    val half = WilyCapsuleWalkGait.START_FOOT_GAP / 2f * ConstVals.PPM
-                    planClawPath(
-                        claw = leftTentacle,
-                        point = footTarget(
-                            x = hullX - half,
-                            out = GameObjectPools.fetch(Vector2::class)
-                        )
-                    )
-                    planClawPath(
-                        claw = rightTentacle,
-                        point = footTarget(
-                            x = hullX + half,
-                            out = GameObjectPools.fetch(Vector2::class)
-                        )
-                    )
-                }
-
-                WilyCapsuleCard.CHARGE, WilyCapsuleCard.LOW_SWAY, WilyCapsuleCard.REST, WilyCapsuleCard.COLLAPSE ->
-                    Unit
-            }
-        }
-
-        /** Plans [claw]'s tip path through the one point [point]. */
-        private fun planClawPath(claw: WilyCapsuleTentacle?, point: Vector2) {
-            clawPathPoints.clear()
-            clawPathPoints.add().set(point)
-            claw?.planTipPath(clawPathPoints)
         }
 
         /** Where a dive's claw stabs: beside the aim, the dive's reach below the hull's center now (pool scratch). */
@@ -4333,21 +4255,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 body.getCenter().y +
                     (Phase2ConstVals.TENTACLE_OFFSET_Y - Phase2ConstVals.DIVE_LUNGE_REACH) * ConstVals.PPM
             )
-        }
-
-        private fun warnClawsForTell() {
-            warnClawForTell(claw = leftTentacle, leftClaw = true)
-            warnClawForTell(claw = rightTentacle, leftClaw = false)
-        }
-
-        private fun warnClawForTell(claw: WilyCapsuleTentacle?, leftClaw: Boolean) {
-            val warns = WilyCapsuleTells.warnsClaw(
-                card = card,
-                leftClaw = leftClaw,
-                attackerLeft = attackerLeft,
-                bothClawsAct = healthStage.bothClawsAct
-            )
-            if (warns) claw?.warnWrithe()
         }
 
         private fun aimsAtMegaman() = when (card) {
@@ -4728,45 +4635,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
         }
 
-        /**
-         * Plans the stepping claw's tip path for the rest of its step: up to the hang height, over to where it will
-         * hang, and down to its stamp; from the hang on, only the stamp. Runs after the walk's update, whose
-         * [WilyCapsuleTentacle.reachAndHold] clears the plan.
-         */
-        private fun planStepPath() {
-            val stepper = if (walkStepsLeftFoot) leftTentacle!! else rightTentacle!!
-            clawPathPoints.clear()
-            when (walkPhase) {
-                WalkPhase.RAISE, WalkPhase.LIFT -> {
-                    val planted = if (walkStepsLeftFoot) rightTentacle!! else leftTentacle!!
-                    val x = WilyCapsuleWalkGait.stepTargetX(
-                        otherFootX = planted.getTarget(GameObjectPools.fetch(Vector2::class))!!.x,
-                        stepsLeftFoot = walkStepsLeftFoot,
-                        megamanX = targetPlayer.body.getCenter().x,
-                        room = room
-                    )
-                    if (walkPhase == WalkPhase.RAISE) clawPathPoints.add().set(walkHang)
-                    clawPathPoints.add().set(
-                        x,
-                        WilyCapsuleWalkGait.floorTopAt(x, groundBlocks) +
-                            WilyCapsuleWalkGait.HANG_HEIGHT * ConstVals.PPM
-                    )
-                    footTarget(
-                        x = x,
-                        out = clawPathPoints.add()
-                    )
-                }
-
-                WalkPhase.HANG, WalkPhase.CHOP -> footTarget(
-                    x = walkHang.x,
-                    out = clawPathPoints.add()
-                )
-
-                WalkPhase.DESCEND, WalkPhase.STAMP, WalkPhase.SHIFT -> return
-            }
-            stepper.planTipPath(clawPathPoints)
-        }
-
         /** Stamps and shakes the room when a walking claw plants on the floor. */
         private fun updatePlantedFeet() {
             val leftPlanted = leftTentacle?.planted == true
@@ -5137,7 +5005,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 WilyPhase2State.PREPARE -> {
                     prepareTimer.update(delta)
                     updateAim()
-                    planClawPathsForTell()
                     if (card == WilyCapsuleCard.CHARGE) updateChargeLean(delta)
                     if (prepareTimer.isFinished()) phase2StateMachine.next()
                 }
@@ -5164,10 +5031,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
                 WilyPhase2State.CHARGE -> updateCharge(phase2StateMachine, delta)
                 WilyPhase2State.LOW_SWAY -> updateLowSway(phase2StateMachine, delta)
-                WilyPhase2State.WALK -> {
-                    updateWalk(phase2StateMachine, delta)
-                    planStepPath()
-                }
+                WilyPhase2State.WALK -> updateWalk(phase2StateMachine, delta)
                 WilyPhase2State.FRENZY_ROAR -> updateFrenzyRoar(phase2StateMachine, delta)
                 WilyPhase2State.COLLAPSE -> updateCollapse(phase2StateMachine, delta)
             }
