@@ -29,17 +29,14 @@ class StarknerRicochet {
 
     private var time = 0f
 
-    fun begin(from: Vector2, target: Vector2) {
+    /** Starts the flight from [from] along [launch], a unit diagonal from [starknerRicochetLaunch]. */
+    fun begin(from: Vector2, launch: Vector2) {
         position.set(from)
         stage = StarknerRicochetStage.FLY
         bounces = 0
         time = 0f
         speed = RICOCHET_SPEED * ConstVals.PPM
-        starknerRicochetLaunch(
-            from = from,
-            target = target,
-            out = direction
-        )
+        direction.set(launch)
     }
 
     /** Moves [position] one frame, and returns true when the brake ends. */

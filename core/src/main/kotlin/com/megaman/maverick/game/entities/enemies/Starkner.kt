@@ -435,6 +435,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     private val dashTellDirection = Vector2()
     private var dashTellLength = 0f
     private var dashTellTime = 0f
+    private val ricochetLaunch = Vector2()
+    private var ricochetLaunchAimed = false
 
     private val trailSpriteTimer = Timer(TRAIL_SPRITE_DELAY)
 
@@ -826,11 +828,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         var maxLength = Float.MAX_VALUE
         when {
             phase == StarknerPhase.TELEGRAPH && move == StarknerMove.RICOCHET &&
-                telegraphTimer.time >= telegraphTimer.duration - RICOCHET_TELL_TIME -> starknerRicochetLaunch(
-                from = body.getCenter(),
-                target = targetPlayer.body.getCenter(),
-                out = dashTellDirection
-            )
+                telegraphTimer.time >= telegraphTimer.duration - RICOCHET_TELL_TIME ->
+                dashTellDirection.set(aimRicochetLaunch())
             isMoving(StarknerMove.TWINKLE) && twinkle.stage == StarknerTwinkle.StarknerTwinkleStage.HOLD -> {
                 dashTellDirection.set(targetPlayer.body.getCenter()).sub(twinkle.position)
                 maxLength = dashTellDirection.len() + TWINKLE_DASH_OVERSHOOT * ConstVals.PPM
@@ -859,6 +858,22 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         }
     }
 
+    /**
+     * The ricochet's launch diagonal, aimed at the first call of each wind-up and kept until the launch. Aimed live, it
+     * flipped when the player crossed the star's height in the tell, and the tell showed two diagonals.
+     */
+    private fun aimRicochetLaunch(): Vector2 {
+        if (!ricochetLaunchAimed) {
+            starknerRicochetLaunch(
+                from = body.getCenter(),
+                target = targetPlayer.body.getCenter(),
+                out = ricochetLaunch
+            )
+            ricochetLaunchAimed = true
+        }
+        return ricochetLaunch
+    }
+
     private fun holdStill() {
         body.physics.velocity.setZero()
         trailSpriteTimer.setToEnd()
@@ -884,6 +899,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         move = stageMoves[lastMoveIndex]
         telegraphTimer.resetDuration(TELEGRAPH_DURS[state])
         phase = StarknerPhase.TELEGRAPH
+        ricochetLaunchAimed = false
         aimTelegraph()
         GameLogger.debug(TAG, "startTelegraph(): move=$move")
     }
@@ -912,7 +928,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             StarknerMove.RICOCHET -> {
                 ricochet.begin(
                     from = body.getCenter(),
-                    target = target
+                    launch = aimRicochetLaunch()
                 )
                 glitterTimer.reset()
                 bounceGlintTime = RICOCHET_GLINT_SIZES.size / RICOCHET_GLINT_STEPS_PER_SEC

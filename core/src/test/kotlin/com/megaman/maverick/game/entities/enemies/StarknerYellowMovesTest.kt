@@ -197,6 +197,28 @@ class StarknerYellowMovesTest : DescribeSpec({
             time shouldBe ((fifthBounce + Starkner.RICOCHET_BRAKE_TIME) plusOrMinus 3f * FRAME)
             (maxGlitter > 0) shouldBe true
         }
+
+        it("launches on the diagonal of its tell, also when the player crosses the star's height in the tell") {
+            room(12f, 8f)
+            playerBody.setCenter(9f * PPM, 4.5f * PPM)
+            val starkner = spawn(
+                moves = "ricochet",
+                position = Vector2(3f * PPM, 4f * PPM)
+            )
+            runUntil(starkner, StarknerPhase.TELEGRAPH)
+            val tellStart = Starkner.YELLOW_TELEGRAPH_DUR - Starkner.RICOCHET_TELL_TIME
+            repeat(MathUtils.round(tellStart / FRAME) + 2) { engine.update(FRAME) }
+            starkner.phase shouldBe StarknerPhase.TELEGRAPH
+
+            playerBody.setCenter(9f * PPM, 1.5f * PPM)
+            runUntil(starkner, StarknerPhase.MOVE)
+            val start = center(starkner)
+            engine.update(FRAME)
+            val step = center(starkner).sub(start)
+
+            (step.x > 0f) shouldBe true
+            (step.y > 0f) shouldBe true
+        }
     }
 
     describe("the glitter") {
