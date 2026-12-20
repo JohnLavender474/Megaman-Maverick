@@ -92,7 +92,7 @@ class WilyFinalBossPhase2ClawBodyTest : DescribeSpec({
         tellFrames shouldBeGreaterThan 60
     }
 
-    it("keeps a hanging claw's joints on its anchor-to-tip line: no writhe, only the tip drifts") {
+    it("keeps a hanging claw's joints on its anchor-to-tip line outside a dive: no writhe, only the tip drifts") {
         rig = WilyFinalBossRig()
         rig.toPhase2()
         rig.landPlayers()
@@ -107,7 +107,8 @@ class WilyFinalBossPhase2ClawBodyTest : DescribeSpec({
                 val anchor = claw.getAnchor(Vector2())!!.scl(1f / T)
                 val tip = tipOf(claw)
                 val slow = anchor.dst(lastAnchor[i]) / STEP < STILL_SPEED && tip.dst(lastTip[i]) / STEP < STILL_SPEED
-                stillTime[i] = if (claw.isIdle() && slow) stillTime[i] + STEP else 0f
+                val hangs = claw.isIdle() && rig.phase2State != "DIVE"
+                stillTime[i] = if (hangs && slow) stillTime[i] + STEP else 0f
                 lastAnchor[i].set(anchor)
                 lastTip[i].set(tip)
                 if (stillTime[i] < STILL_TIME) continue

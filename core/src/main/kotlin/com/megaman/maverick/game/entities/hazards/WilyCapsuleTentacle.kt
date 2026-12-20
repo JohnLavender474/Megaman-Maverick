@@ -98,6 +98,9 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         // Idle pose change
         private const val POSE_SPEED = 10f
 
+        /** The sway ([swaying]) eases in and out over this time (seconds), so it never starts or stops at once. */
+        private const val SWAY_EASE_TIME = 0.3f
+
         // Multi-step: pull 2nd lunge slightly toward anchor so it's not directly at Mega Man
         private const val MULTI_STEP_PULL_TOWARD_ANCHOR = 0.2f
 
@@ -120,6 +123,10 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
     /** When false, the idle tip keeps still at its pose: no sine drift and no wander (a limp claw). */
     var driftOn = true
+
+    /** While true, the joints sway left and right ([WilyCapsuleTentacleChain.SWAY_AMPLITUDE]); the dive sets it. */
+    var swaying = false
+    private var swayLevel = 0f
 
     /**
      * Boxes (game px) that the idle tip, drift included, never enters. The owner fills it right after spawn(), which can
@@ -262,6 +269,8 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         on = spawnProps.getOrDefault(ConstKeys.ON, true, Boolean::class)
         chomping = false
         driftOn = true
+        swaying = false
+        swayLevel = 0f
 
         time = 0f
         logTimer = 0f
@@ -861,10 +870,13 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
     /** Moves the body after the tip: the joints, the scissor and the debug lines follow the chain's points. */
     private fun updateChain(delta: Float) {
+        val swayStep = delta / SWAY_EASE_TIME
+        swayLevel = if (swaying) minOf(1f, swayLevel + swayStep) else maxOf(0f, swayLevel - swayStep)
         chain.update(
             delta = delta,
             anchor = anchor,
             tip = currentTipTarget,
+            sway = swayLevel,
             minLinkLength = chainLinkFloor(),
             bowSide = chainBowSide(),
             droop = chainDroop()

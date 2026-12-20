@@ -7,6 +7,7 @@ import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.ints.shouldBeLessThan
+import io.kotest.matchers.shouldBe
 import kotlin.math.abs
 import kotlin.math.sqrt
 
@@ -42,6 +43,7 @@ private fun farthestFromTipLine(): Float {
             delta = STEP,
             anchor = anchor,
             tip = tip,
+            sway = 0f,
             minLinkLength = 0f,
             bowSide = 1f,
             droop = 1f
@@ -81,6 +83,7 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
                     delta = STEP,
                     anchor = anchor,
                     tip = tip,
+                    sway = 0f,
                     minLinkLength = 0f,
                     bowSide = 1f,
                     droop = 1f
@@ -94,6 +97,7 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
                     delta = STEP,
                     anchor = anchor,
                     tip = tip,
+                    sway = 0f,
                     minLinkLength = 0f,
                     bowSide = 1f,
                     droop = 1f
@@ -116,6 +120,7 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
                     delta = STEP,
                     anchor = anchor,
                     tip = tip,
+                    sway = 0f,
                     minLinkLength = 0f,
                     bowSide = 1f,
                     droop = 1f
@@ -123,6 +128,42 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
                 for (i in 1..2) farthest = maxOf(farthest, abs(chain.tiles(i).x))
             }
             farthest shouldBeLessThan 0.001f
+        }
+    }
+
+    describe("sway") {
+        it("swings a still claw's joints left and right together, at most the sway amplitude, slowly") {
+            val chain = WilyCapsuleTentacleChain(FRACTIONS)
+            val anchor = Vector2(0f, 0f)
+            val tip = Vector2(3f * T, -6f * T)
+            chain.reset(anchor, tip)
+            val restX = FloatArray(4) { i -> tip.x / T * FRACTIONS[i] }
+            val lastX = FloatArray(4)
+            var peak = 0f
+            var fastest = 0f
+            var apart = 0
+            repeat(300) { tick ->
+                chain.update(
+                    delta = STEP,
+                    anchor = anchor,
+                    tip = tip,
+                    sway = 1f,
+                    minLinkLength = 0f,
+                    bowSide = 1f,
+                    droop = 1f
+                )
+                val offsets = FloatArray(4) { i -> chain.tiles(i).x - restX[i] }
+                for (i in 1..2) {
+                    peak = maxOf(peak, abs(offsets[i]))
+                    if (tick > 0) fastest = maxOf(fastest, abs(chain.tiles(i).x - lastX[i]) / STEP)
+                    lastX[i] = chain.tiles(i).x
+                }
+                if (abs(offsets[1]) > 0.03f && abs(offsets[2]) > 0.03f && offsets[1] * offsets[2] < 0f) apart++
+            }
+            peak shouldBeGreaterThan 0.18f
+            peak shouldBeLessThan WilyCapsuleTentacleChain.SWAY_AMPLITUDE + 0.02f
+            fastest shouldBeLessThan 1.6f
+            apart shouldBe 0
         }
     }
 
@@ -146,6 +187,7 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
                     delta = STEP,
                     anchor = anchor,
                     tip = tip,
+                    sway = 0f,
                     minLinkLength = 0f,
                     bowSide = 1f,
                     droop = 1f
@@ -177,6 +219,7 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
                     delta = STEP,
                     anchor = anchor,
                     tip = tip,
+                    sway = 0f,
                     minLinkLength = floor,
                     bowSide = -1f,
                     droop = 1f

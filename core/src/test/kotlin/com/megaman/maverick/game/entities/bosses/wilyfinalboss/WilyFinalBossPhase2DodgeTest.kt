@@ -228,7 +228,7 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
                 rig.phase2State != "CHARGE"
             } shouldBe true
             nearest shouldBeLessThan 0.05f
-            nearestToLast shouldBeGreaterThan 5f
+            nearestToLast shouldBeGreaterThan start.dst(3f, Phase2ConstVals.CHARGE_MIN_TARGET_Y) - 0.05f
         }
 
         it("charges no lower than its lowest target, over the head of Mega Man standing on the floor") {

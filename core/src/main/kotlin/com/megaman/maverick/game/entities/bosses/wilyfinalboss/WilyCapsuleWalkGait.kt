@@ -41,10 +41,10 @@ object WilyCapsuleWalkGait {
         return lowest
     }
 
-    /** The top of the highest ground under a sole centered on [x]. */
-    fun floorTopAt(x: Float, grounds: Array<GameRectangle>): Float {
-        val soleLeft = x - SOLE_HALF_WIDTH * ConstVals.PPM
-        val soleRight = x + SOLE_HALF_WIDTH * ConstVals.PPM
+    /** The top of the highest ground under a sole centered on [x], [halfWidth] (tiles) to each side. */
+    fun floorTopAt(x: Float, grounds: Array<GameRectangle>, halfWidth: Float = SOLE_HALF_WIDTH): Float {
+        val soleLeft = x - halfWidth * ConstVals.PPM
+        val soleRight = x + halfWidth * ConstVals.PPM
         var top = -Float.MAX_VALUE
         for (i in 0 until grounds.size) {
             val ground = grounds[i]

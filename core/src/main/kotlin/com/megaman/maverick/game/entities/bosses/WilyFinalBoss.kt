@@ -75,6 +75,7 @@ import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.S
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleAttackPattern
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleCannonStrip
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleCannons
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleDiveGrab
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleCard
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleHealthStage
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleHullMotion
@@ -3814,12 +3815,24 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val STUCK_PULL_SIDE_MAX = 1f
         const val STUCK_HULL_FLOOR_CLEARANCE = 2.5f
 
+        /**
+         * The dive is a grab and slam: the claws reach down to the floor at [DIVE_REACH_SPEED] (tiles per second) and
+         * plant at their grab spots (`WilyCapsuleDiveGrab`), grip for [DIVE_GRIP_DURATION], then pull the hull down,
+         * from rest and faster each frame, so it averages [DIVE_SPEED] and slams the ground under it: its center
+         * [DIVE_SLAM_HULL_HEIGHT] over the highest ground under [DIVE_SLAM_HALF_WIDTH] to each side (its bottom on
+         * that ground). It holds for [DIVE_HOLD_DURATION] (the punish window), the claws let go, and it rises at
+         * [DIVE_ASCEND_SPEED]. The same in both modes.
+         */
+        const val DIVE_REACH_SPEED = 14f
+        const val DIVE_GRIP_DURATION = 0.25f
         const val DIVE_SPEED = 10f
-        const val DIVE_ASCEND_SPEED = 8f
-        const val DIVE_TARGET_OFFSET_Y = 2f
+        const val DIVE_SLAM_HULL_HEIGHT = 2f
+        const val DIVE_SLAM_HALF_WIDTH = 1.5f
         const val DIVE_HOLD_DURATION = 0.75f
-        const val DIVE_LUNGE_REACH = 3f
-        const val DIVE_PINCER_SPREAD = 1f
+        const val DIVE_ASCEND_SPEED = 8f
+        const val DIVE_SLAM_SHAKE_DURATION = 0.3f
+        const val DIVE_SLAM_SHAKE_INTERVAL = 0.05f
+        const val DIVE_SLAM_SHAKE_Y = 0.004f
 
         /** A dive is dealt only while Mega Man is below the platforms and this close (tiles) to its station in x. */
         const val DIVE_CHECK_X_OFFSET = 5f
@@ -3914,7 +3927,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     }
 
     /** Phase 3 fires one volley per attack: the charge-up runs in IDLE, and FIRED waits for the next attack. */
-    private enum class DivePhase { DESCEND, HOLD, ASCEND }
+    private enum class DivePhase { REACH, GRIP, PULL, HOLD, ASCEND }
 
     private enum class ChargePhase { APPROACH, HOLD, RETURN }
 
@@ -3961,13 +3974,18 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         private val cannonTimer = Timer(Phase2ConstVals.CANNON_FIRE_INTERVAL)
         private val diveHoldTimer = Timer(Phase2ConstVals.DIVE_HOLD_DURATION)
+        private val diveGripTimer = Timer(Phase2ConstVals.DIVE_GRIP_DURATION)
 
         private var lungeLaunched = false
 
-        private var divePhase = DivePhase.DESCEND
+        private var divePhase = DivePhase.REACH
         private var diveReturnY = 0f
-        private var diveTargetY = 0f
-        private var diveLaunchedTentacles = false
+        private var diveStartY = 0f
+        private var diveSlamY = 0f
+        private var divePullTime = 0f
+        private var divePullDuration = 0f
+        private var leftGrabX = Float.NaN
+        private var rightGrabX = Float.NaN
 
         private var pinLaunched = false
         private val pinFollowTimer = Timer()
@@ -4104,17 +4122,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     poseClawsAtRest(body.getCenter())
                 }
 
-                WilyPhase2State.DIVE -> {
-                    divePhase = DivePhase.DESCEND
-                    diveReturnY = hullMotion.anchor.y
-                    diveTargetY = minOf(
-                        targetPlayer.body.getCenter().y + Phase2ConstVals.DIVE_TARGET_OFFSET_Y * ConstVals.PPM,
-                        hullMotion.anchor.y
-                    )
-                    diveLaunchedTentacles = false
-                    poseClawsAtRest(body.getCenter())
-                    requestToPlaySound(SoundAsset.CAPSULE_DIVE_SOUND, false)
-                }
+                WilyPhase2State.DIVE -> beginDive()
 
                 WilyPhase2State.PIN -> {
                     pinLaunched = false
@@ -4245,16 +4253,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             aimLocked = false
             followAim()
             if (card == WilyCapsuleCard.CHARGE) chargeOrigin.set(hullMotion.anchor)
-        }
-
-        /** Where a dive's claw stabs: beside the aim, the dive's reach below the hull's center now (pool scratch). */
-        private fun diveClawTarget(leftClaw: Boolean): Vector2 {
-            val side = if (leftClaw) -1f else 1f
-            return GameObjectPools.fetch(Vector2::class).set(
-                aim.x + side * Phase2ConstVals.DIVE_PINCER_SPREAD * ConstVals.PPM,
-                body.getCenter().y +
-                    (Phase2ConstVals.TENTACLE_OFFSET_Y - Phase2ConstVals.DIVE_LUNGE_REACH) * ConstVals.PPM
-            )
         }
 
         private fun aimsAtMegaman() = when (card) {
@@ -4770,11 +4768,16 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             aimLocked = false
             aimFloorY = null
 
-            divePhase = DivePhase.DESCEND
+            divePhase = DivePhase.REACH
             diveReturnY = 0f
-            diveTargetY = 0f
-            diveLaunchedTentacles = false
+            diveStartY = 0f
+            diveSlamY = 0f
+            divePullTime = 0f
+            divePullDuration = 0f
+            leftGrabX = Float.NaN
+            rightGrabX = Float.NaN
             diveHoldTimer.reset()
+            diveGripTimer.reset()
 
             chargePhase = ChargePhase.APPROACH
             chargeTarget.setZero()
@@ -5074,44 +5077,126 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (!pinFollowPending && pinner?.isIdle() == true) finishAttack(phase2StateMachine)
         }
 
+        /**
+         * Starts a dive at the hull's station: the claws stop chomping, sway, and each takes its grab spot, from Mega
+         * Man's place now (`WilyCapsuleDiveGrab`); a claw with no clear spot hangs at rest. The slam height comes from
+         * the ground under the hull, never above the hull.
+         */
+        private fun beginDive() {
+            divePhase = DivePhase.REACH
+            diveReturnY = hullMotion.anchor.y
+            val hullX = hullMotion.anchor.x
+            diveSlamY = minOf(
+                WilyCapsuleWalkGait.floorTopAt(
+                    x = hullX,
+                    grounds = groundBlocks,
+                    halfWidth = Phase2ConstVals.DIVE_SLAM_HALF_WIDTH
+                ) + Phase2ConstVals.DIVE_SLAM_HULL_HEIGHT * ConstVals.PPM,
+                hullMotion.anchor.y
+            )
+            val megamanX = targetPlayer.body.getCenter().x
+            leftGrabX = WilyCapsuleDiveGrab.grabX(
+                leftClaw = true,
+                hullX = hullX,
+                megamanX = megamanX,
+                room = room
+            )
+            rightGrabX = WilyCapsuleDiveGrab.grabX(
+                leftClaw = false,
+                hullX = hullX,
+                megamanX = megamanX,
+                room = room
+            )
+            poseClawsAtRest(body.getCenter())
+            for (claw in arrayOf(leftTentacle, rightTentacle)) {
+                claw?.chomping = false
+                claw?.swaying = true
+            }
+            requestToPlaySound(SoundAsset.CAPSULE_DIVE_SOUND, false)
+        }
+
+        /**
+         * The grab and slam: the claws reach to their grab spots and plant (each plant stamps, `updatePlantedFeet`),
+         * grip, and pull the hull down from rest, faster each frame, into the slam; the hull holds (the punish window),
+         * the claws let go and stop swaying, and the hull rises back to its station's height.
+         */
         private fun updateDive(phase2StateMachine: StateMachine<WilyPhase2State>, delta: Float) {
             val anchor = hullMotion.anchor
             when (divePhase) {
-                DivePhase.DESCEND -> {
-                    val step = Phase2ConstVals.DIVE_SPEED * ConstVals.PPM * delta
-                    if (anchor.y - step <= diveTargetY) {
-                        anchor.y = diveTargetY
+                DivePhase.REACH -> {
+                    val leftGrips = reachToGrab(claw = leftTentacle, grabX = leftGrabX)
+                    val rightGrips = reachToGrab(claw = rightTentacle, grabX = rightGrabX)
+                    if (leftGrips && rightGrips) {
+                        divePhase = DivePhase.GRIP
+                        diveGripTimer.reset()
+                    }
+                }
+
+                DivePhase.GRIP -> {
+                    diveGripTimer.update(delta)
+                    if (diveGripTimer.isFinished()) {
+                        divePhase = DivePhase.PULL
+                        diveStartY = anchor.y
+                        divePullTime = 0f
+                        divePullDuration = (diveStartY - diveSlamY) / (Phase2ConstVals.DIVE_SPEED * ConstVals.PPM)
+                    }
+                }
+
+                DivePhase.PULL -> {
+                    divePullTime += delta
+                    val ratio = if (divePullDuration <= 0f) 1f else minOf(1f, divePullTime / divePullDuration)
+                    anchor.y = diveStartY - (diveStartY - diveSlamY) * ratio * ratio
+                    if (ratio >= 1f) {
                         divePhase = DivePhase.HOLD
                         diveHoldTimer.reset()
-                    } else anchor.y -= step
-
-                    if (!diveLaunchedTentacles) {
-                        leftTentacle?.chomping = false
-                        rightTentacle?.chomping = false
-                        leftTentacle?.lunge(
-                            target = diveClawTarget(leftClaw = true),
-                            lungeType = WilyCapsuleTentacle.LungeType.SIMPLE
-                        )
-                        rightTentacle?.lunge(
-                            target = diveClawTarget(leftClaw = false),
-                            lungeType = WilyCapsuleTentacle.LungeType.SIMPLE
-                        )
-                        diveLaunchedTentacles = true
+                        slamGround()
                     }
                 }
 
                 DivePhase.HOLD -> {
                     diveHoldTimer.update(delta)
-                    if (diveHoldTimer.isFinished()) divePhase = DivePhase.ASCEND
+                    if (diveHoldTimer.isFinished()) {
+                        divePhase = DivePhase.ASCEND
+                        for (claw in arrayOf(leftTentacle, rightTentacle)) {
+                            claw?.releaseHold()
+                            claw?.swaying = false
+                        }
+                    }
                 }
 
                 DivePhase.ASCEND -> {
-                    if (anchor.y >= diveReturnY) {
-                        anchor.y = diveReturnY
-                        finishAttack(phase2StateMachine)
-                    } else anchor.y += Phase2ConstVals.DIVE_ASCEND_SPEED * ConstVals.PPM * delta
+                    anchor.y = minOf(diveReturnY, anchor.y + Phase2ConstVals.DIVE_ASCEND_SPEED * ConstVals.PPM * delta)
+                    if (anchor.y >= diveReturnY) finishAttack(phase2StateMachine)
                 }
             }
+        }
+
+        /**
+         * Sends [claw] to plant at [grabX] once it is free (a claw that still returns from an attack plants once
+         * idle). True when the claw grips: planted, or it has no grab spot ([grabX] is NaN) and does not grab.
+         */
+        private fun reachToGrab(claw: WilyCapsuleTentacle?, grabX: Float): Boolean {
+            if (claw == null || grabX.isNaN()) return true
+            if (!claw.holding && claw.isIdle()) plantFoot(
+                claw = claw,
+                x = grabX,
+                speed = Phase2ConstVals.DIVE_REACH_SPEED
+            )
+            return claw.planted
+        }
+
+        private fun slamGround() {
+            requestToPlaySound(SoundAsset.CAPSULE_CLAW_STICK_SOUND, false)
+            services.events.submitEvent(
+                Event(
+                    EventType.SHAKE_CAM, props(
+                        ConstKeys.DURATION pairTo Phase2ConstVals.DIVE_SLAM_SHAKE_DURATION,
+                        ConstKeys.INTERVAL pairTo Phase2ConstVals.DIVE_SLAM_SHAKE_INTERVAL,
+                        ConstKeys.X pairTo 0f,
+                        ConstKeys.Y pairTo Phase2ConstVals.DIVE_SLAM_SHAKE_Y * ConstVals.PPM
+                    )
+                )
+            )
         }
 
         private fun updateCharge(phase2StateMachine: StateMachine<WilyPhase2State>, delta: Float) {

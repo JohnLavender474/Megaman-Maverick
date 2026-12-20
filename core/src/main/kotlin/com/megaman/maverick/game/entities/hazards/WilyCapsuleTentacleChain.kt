@@ -13,7 +13,8 @@ import kotlin.math.sqrt
  * sets the anchor and the tip each frame; each point between them follows its rest point on a damped spring, so the
  * body trails a moving tip and swings past a tip that stops. The springs get softer toward the tip, so the far joints
  * lag the most. A rest point lies on the line from the anchor to the tip at its fraction of that line, moved sideways
- * by a whip crack ([crack]) that runs from the anchor to the tip.
+ * by a whip crack ([crack]) that runs from the anchor to the tip, and in x by the sway (a standing sine, every joint in
+ * step, so each joint's path is a short left-right swing).
  *
  * A link floor above zero ([update]) keeps each pair of neighbours at least that far apart: when the claw is shorter
  * than its links, the rest line bows into an arc to one side, and a last pass pushes the neighbours apart.
@@ -33,6 +34,10 @@ class WilyCapsuleTentacleChain(private val fractions: FloatArray) {
         const val CRACK_TRAVEL_TIME = 0.4f
         const val CRACK_WIDTH = 0.3f
         const val CRACK_DECAY = 0.35f
+
+        /** The sway at level 1: each joint swings this far (tiles, at most) to each side in x over this period (s). */
+        const val SWAY_AMPLITUDE = 0.25f
+        const val SWAY_PERIOD = 1.2f
 
         private const val SUB_STEP = 1f / 240f
         private const val LINK_PASSES = 12
@@ -83,6 +88,7 @@ class WilyCapsuleTentacleChain(private val fractions: FloatArray) {
     }
 
     /**
+     * @param sway the scale of the sway, 0 (none) to 1.
      * @param minLinkLength the link floor in game px; 0 for none.
      * @param bowSide the side (1 or -1) that a claw shorter than its links bows to.
      * @param droop 1 for rest points on the straight line; above 1, a joint's height follows its fraction to this
@@ -92,6 +98,7 @@ class WilyCapsuleTentacleChain(private val fractions: FloatArray) {
         delta: Float,
         anchor: Vector2,
         tip: Vector2,
+        sway: Float,
         minLinkLength: Float,
         bowSide: Float,
         droop: Float
@@ -101,6 +108,7 @@ class WilyCapsuleTentacleChain(private val fractions: FloatArray) {
             delta = delta,
             anchor = anchor,
             tip = tip,
+            sway = sway,
             minLinkLength = minLinkLength,
             bowSide = bowSide,
             droop = droop
@@ -115,6 +123,7 @@ class WilyCapsuleTentacleChain(private val fractions: FloatArray) {
         delta: Float,
         anchor: Vector2,
         tip: Vector2,
+        sway: Float,
         minLinkLength: Float,
         bowSide: Float,
         droop: Float
@@ -129,6 +138,7 @@ class WilyCapsuleTentacleChain(private val fractions: FloatArray) {
                 state = state,
                 anchor = anchor,
                 tip = tip,
+                sway = sway,
                 minLinkLength = minLinkLength,
                 bowSide = bowSide,
                 droop = droop
@@ -149,6 +159,7 @@ class WilyCapsuleTentacleChain(private val fractions: FloatArray) {
         state: ChainState,
         anchor: Vector2,
         tip: Vector2,
+        sway: Float,
         minLinkLength: Float,
         bowSide: Float,
         droop: Float
@@ -165,6 +176,7 @@ class WilyCapsuleTentacleChain(private val fractions: FloatArray) {
 
         val crackFront = state.crackTime / CRACK_TRAVEL_TIME
         val crackFade = if (state.crackTime == Float.MAX_VALUE) 0f else exp(-state.crackTime / CRACK_DECAY)
+        val swayX = sway * SWAY_AMPLITUDE * ConstVals.PPM * MathUtils.sin(MathUtils.PI2 * state.time / SWAY_PERIOD)
 
         for (i in 0 until pointCount) {
             val t = fractions[i]
@@ -175,7 +187,7 @@ class WilyCapsuleTentacleChain(private val fractions: FloatArray) {
                 side += state.crackSide * CRACK_AMPLITUDE * crackFade * envelope * exp(-distance * distance)
             }
             side = side * ConstVals.PPM + bowSide * bowDepth * envelope
-            rest[i].set(anchor).mulAdd(direction, t * length).add(perpX * side, perpY * side)
+            rest[i].set(anchor).mulAdd(direction, t * length).add(perpX * side + swayX * envelope, perpY * side)
             if (droop != 1f) rest[i].y += (tip.y - anchor.y) * (t.pow(droop) - t)
         }
     }

@@ -237,6 +237,17 @@ stateDiagram-v2
 - Phase 3 fires the same orbs from three holes, one volley per plate, 0.5 s after the plate opens. The bottom hole
   has no art of its own: it shows the side charge-up and launch muzzle turned a quarter turn to point down, and no
   idle smolder.
+- Dive (owner, 2026-12-20, round 3: a grab and slam): the tell raises both claws. At the dive start each claw takes
+  a grab spot on the floor on its own side, toward its wall (`WilyCapsuleDiveGrab`): 4 tiles out from the hull center,
+  at least 2, 2 tiles or more from the room's sides, and never within 2 tiles of Mega Man's center at that moment; a
+  claw with no such spot hangs and does not grab. The claws reach down at 14 tiles per second and plant there
+  (`WilyCapsuleTentacle.plant`: the plant art, the claw dust and a stamp each), grip for 0.25 s, then pull the hull
+  straight down from rest, faster each frame (its average 10 tiles per second, the old dive speed), until it slams the
+  ground under it, its bottom on the highest ground under the hull's width: a clang (the stick sound) and a room shake.
+  The tips stay planted through the pull and the 0.75 s hold (the punish window); then the claws let go and return,
+  and the hull rises at 8 tiles per second. The dive's joints sway left and right in step
+  (`WilyCapsuleTentacleChain.SWAY_AMPLITUDE`, 0.25 tiles at most, period 1.2 s, easing in and out over 0.3 s): a sway,
+  not a wave, so each joint's path is a short swing. No other move sways. Both modes are the same.
 - Low sway: the tell spreads the claws above the platform heads. The hull gathers the claws to hang, drops at the
   room center, sweeps one sine period on the low line (x = center + amplitude · sin), and rises at the center with
   the claws tucked. The claws do not drift in the whole move. The low line is at most `LOW_SWAY_LINE_MAX_Y`, so the
@@ -255,8 +266,8 @@ stateDiagram-v2
   charge only from a station far enough from him. A charge never goes lower than over the head of Mega Man standing
   on the floor.
 - An aimed attack (a lunge, a pin, a dive, a charge) aims at Mega Man during its tell and locks the aim a fixed time
-  before the attack, with a ping and chomping claws; the claws (and the charging hull) go to the locked aim. The
-  lunges of phase 2 are simple stabs (`CLAW_LUNGE_SPEED`, 11 / 13 tiles per second). A charge's tell also leans the
+  before the attack, with a ping and chomping claws; the claws of a lunge and a pin (and the charging hull) go to the
+  locked aim, while a dive's grab spots come from Mega Man's place at the dive start. The lunges of phase 2 are simple stabs (`CLAW_LUNGE_SPEED`, 11 / 13 tiles per second). A charge's tell also leans the
   hull toward the aim.
 - The claw that lunges or pins lashes when its stab ends (after its pause, its pin hold or its stick): the tip pulls
   back 1 tile (`LASH_WINDUP_DISTANCE` in `WilyCapsuleTentacle`, 0.4 s in both modes: the cue), then sweeps 6 tiles
@@ -316,6 +327,9 @@ stateDiagram-v2
   (`WilyCapsuleTentacle.idleKeepOut`), which push the tip out through the top or a side, never down. The platforms'
   places are in `WilyCapsuleStations`. A new card joins the pattern through a stage's body cards (or a
   new slot) in `WilyCapsuleHealthStage`.
+- A dive's claw grabs only where it is at least `WilyCapsuleDiveGrab.CLEARANCE` from Mega Man, and its tip stays
+  planted from the grab until the hold ends (`WilyFinalBossPhase2DiveTest`). Only the dive sways the joints, by at most
+  `WilyCapsuleTentacleChain.SWAY_AMPLITUDE`.
 - A walking foot is a held move of the claw (`holding`), not a stuck claw: the gloat frees stuck claws only, and the
   stuck-claw pull of the hull ignores planted feet.
 - The cannon strips are drawn for the left hole: the right hole flips them, the bottom hole turns them a quarter turn
