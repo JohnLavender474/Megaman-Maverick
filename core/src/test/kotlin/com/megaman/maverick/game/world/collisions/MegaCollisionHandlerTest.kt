@@ -36,6 +36,21 @@ class MegaCollisionHandlerTest : DescribeSpec({
         dynamicBody.putProperty(ConstKeys.ENTITY, mockk<MegaGameEntity>(relaxed = true))
     }
 
+    fun turnedBody(direction: Direction): Body {
+        val entity = mockk<MegaGameEntity>(relaxed = true, moreInterfaces = arrayOf(IDirectional::class))
+        every { (entity as IDirectional).direction } returns direction
+        val body = Body(
+            type = BodyType.DYNAMIC,
+            x = 4f,
+            y = 4f,
+            width = 2f,
+            height = 3f
+        )
+        body.direction = direction
+        body.putProperty(ConstKeys.ENTITY, entity)
+        return body
+    }
+
     describe("a collide-down-only block") {
         beforeEach {
             staticBody.addBodyLabel(BodyLabel.COLLIDE_DOWN_ONLY)
@@ -48,6 +63,31 @@ class MegaCollisionHandlerTest : DescribeSpec({
             dynamicBody.getY() shouldBe 10f
         }
 
+        it("puts a standing body flush on top in its own direction") {
+            val feetEdge = mapOf<Direction, (GameRectangle) -> Float>(
+                Direction.UP to { it.getY() },
+                Direction.DOWN to { it.getMaxY() },
+                Direction.LEFT to { it.getMaxX() },
+                Direction.RIGHT to { it.getX() }
+            )
+            val blockEdge = mapOf(
+                Direction.UP to 10f,
+                Direction.DOWN to 0f,
+                Direction.LEFT to 0f,
+                Direction.RIGHT to 10f
+            )
+            Direction.entries.forEach { direction ->
+                val body = turnedBody(direction)
+                body.addFeetBlock(block)
+
+                MegaCollisionHandler().handleCollision(staticBody, body) shouldBe true
+
+                withClue("$direction") {
+                    feetEdge[direction]!!(body.getBounds(GameRectangle())) shouldBe blockEdge[direction]!!
+                }
+            }
+        }
+
         it("lets a body pass whose pass-through key returns true") {
             dynamicBody.putProperty(BodyKeys.PASS_THROUGH_ONE_WAY) { true }
 
@@ -58,21 +98,6 @@ class MegaCollisionHandlerTest : DescribeSpec({
     }
 
     describe("a collide-up-only block") {
-        fun turnedBody(direction: Direction): Body {
-            val entity = mockk<MegaGameEntity>(relaxed = true, moreInterfaces = arrayOf(IDirectional::class))
-            every { (entity as IDirectional).direction } returns direction
-            val body = Body(
-                type = BodyType.DYNAMIC,
-                x = 4f,
-                y = 4f,
-                width = 2f,
-                height = 3f
-            )
-            body.direction = direction
-            body.putProperty(ConstKeys.ENTITY, entity)
-            return body
-        }
-
         beforeEach {
             staticBody.addBodyLabel(BodyLabel.COLLIDE_UP_ONLY)
             staticBody.physics.frictionToApply.set(3f, 4f)
