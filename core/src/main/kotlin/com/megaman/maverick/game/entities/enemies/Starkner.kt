@@ -117,6 +117,7 @@ import com.megaman.maverick.game.utils.misc.NesPixelGrid
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.Receivers
+import com.megaman.maverick.game.world.body.depleteHealth
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 import com.megaman.maverick.game.world.body.getBody
@@ -316,6 +317,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         private val SWELL_KEYS = (0 until SWELL_FRAMES).map { "${SWELL_REGION_KEY}_$it" }.toTypedArray()
         private const val MARKER_KEY = "meteor_marker"
         private const val DASH_TELL_KEY_PREFIX = "dash_tell_"
+        private const val AURA_KEY_PREFIX = "aura_"
         private val SIZES = objectMapOf(
             StarknerState.SLEEP pairTo 0.75f,
             StarknerState.BLUE pairTo 0.75f,
@@ -331,6 +333,11 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         internal const val BLACKHOLE_PULL_MAX_SPEED = 8f
         /** The radius of the black centre of the 112 px `blackhole` frames: 15 NES px. */
         internal const val BLACKHOLE_CORE_RADIUS = 0.9375f
+        internal const val AURA_DOTS = 72
+        internal const val AURA_TURN_DEGREES_PER_SEC = -20f
+        internal const val AURA_DOT_SIZE = 2
+        private const val AURA_PRIORITY = -2
+        private val AURA_TINT = Color(152f / 255f, 120f / 255f, 248f / 255f, 0.7f)
         private const val BLACKHOLE_SPRITE_SIZE = 7f
         /** Below Mega Man's sprites (body at 1, jetpack flame and damage burst at 0), so the hole is behind him. */
         private const val BLACKHOLE_PRIORITY = -1
@@ -359,6 +366,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         private val glintFrames = Array<TextureRegion>()
         private val ringFrames = Array<TextureRegion>()
         private var dashTellDot: TextureRegion? = null
+        private var auraDot: TextureRegion? = null
         private val STATE_KEYS = StarknerState.entries.map { it.name.lowercase() }.toTypedArray()
         private val TURN_KEYS = StarknerState.entries.map { state ->
             (0 until TURN_ANGLE_FRAMES).map { angle -> "${state.name.lowercase()}_turn_$angle" }.toTypedArray()
@@ -460,6 +468,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                 .splitAndFlatten(GLINT_FRAMES, 1, glintFrames)
             // A yellow pixel of the middle glint frame: the left end of its bar.
             dashTellDot = TextureRegion(glintFrames[1], 1, 3, 1, 1)
+            // A white pixel of the smallest glint frame: its center; the aura tints it.
+            auraDot = TextureRegion(glintFrames[0], 3, 3, 1, 1)
         }
         super.init()
         addComponent(defineAnimationsComponent())
@@ -808,9 +818,9 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     }
 
     /**
-     * The yellow tell of where the star is about to dash: a blinking dotted line along the ricochet's launch in the last
-     * [RICOCHET_TELL_TIME] of its wind-up, and along the twinkle's dash in its hold. The line ends at a block, at the
-     * camera edge, or at the twinkle's dash length.
+     * The yellow tell of where the star is about to dash: a blinking dotted line along the ricochet's launch in the
+     * last [RICOCHET_TELL_TIME] of its wind-up, and along the twinkle's dash in its hold. The line ends at a block, at
+     * the camera edge, or at the twinkle's dash length.
      */
     private fun updateDashTell(delta: Float) {
         var maxLength = Float.MAX_VALUE
@@ -942,7 +952,9 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     private fun updateSwim(delta: Float): Boolean {
         body.physics.velocity.setZero()
         val done = swim.update(delta)
-        body.setCenter(swim.position)
+        val center = GameObjectPools.fetch(Vector2::class).set(swim.position)
+        keepInView(center)
+        body.setCenter(center)
         turnIndex = swim.directionIndex
         updateTrail(delta)
         val nearPlayer = body.getCenter().dst(targetPlayer.body.getCenter()) <= SWIM_END_DISTANCE * ConstVals.PPM
@@ -955,10 +967,35 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             delta = delta,
             center = targetPlayer.body.getCenter()
         )
-        body.setCenter(orbit.position)
+        val center = GameObjectPools.fetch(Vector2::class).set(orbit.position)
+        keepInView(center)
+        body.setCenter(center)
         turnIndex = orbit.directionIndex
         if (orbit.stage == StarknerOrbit.StarknerOrbitStage.STOP) trailSpriteTimer.setToEnd() else updateTrail(delta)
         return done
+    }
+
+    /**
+     * Moves [position], a body center, back inside the camera view by the body's half size, and returns true when it
+     * had to. The swim, orbit, twinkle and homing use it so that the star stays on screen.
+     */
+    private fun keepInView(position: Vector2): Boolean {
+        val view = services.gameCamera.getRotatedBounds()
+        val halfWidth = body.getWidth() / 2f
+        val halfHeight = body.getHeight() / 2f
+        val x = MathUtils.clamp(position.x, view.getX() + halfWidth, view.getMaxX() - halfWidth)
+        val y = MathUtils.clamp(position.y, view.getY() + halfHeight, view.getMaxY() - halfHeight)
+        if (x == position.x && y == position.y) return false
+        position.set(x, y)
+        return true
+    }
+
+    private fun isInView(position: Vector2): Boolean {
+        val view = services.gameCamera.getRotatedBounds()
+        val halfWidth = body.getWidth() / 2f
+        val halfHeight = body.getHeight() / 2f
+        return position.x >= view.getX() + halfWidth && position.x <= view.getMaxX() - halfWidth &&
+            position.y >= view.getY() + halfHeight && position.y <= view.getMaxY() - halfHeight
     }
 
     private fun updateRicochet(delta: Float): Boolean {
@@ -1032,6 +1069,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             delta = delta,
             target = targetPlayer.body.getCenter()
         )
+        if (keepInView(twinkle.position)) twinkle.hitBlock()
         body.setCenter(twinkle.position)
         updateTwinkleGlint()
         if (twinkle.dashing) {
@@ -1091,7 +1129,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
 
     /**
      * Puts in [out] the spot [TWINKLE_SIDE_OFFSET] tiles beside the player, on the side away from the star, or on the
-     * other side when a block is in the way; then above the player; else the star's own spot.
+     * other side when a block or the camera edge is in the way; then above the player; else the star's own spot, moved
+     * into view.
      */
     private fun chooseTwinkleSpot(out: Vector2) {
         val player = GameObjectPools.fetch(Vector2::class).set(targetPlayer.body.getCenter())
@@ -1104,11 +1143,12 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         for (i in 0 until 2) {
             val sign = if (i == 0) awaySign else -awaySign
             out.set(player).add(sideX * sign * offset, sideY * sign * offset)
-            if (hasRoomBetween(player, out)) return
+            if (isInView(out) && hasRoomBetween(player, out)) return
         }
         out.set(player).add(-sideY * offset, sideX * offset)
-        if (hasRoomBetween(player, out)) return
+        if (isInView(out) && hasRoomBetween(player, out)) return
         out.set(vanish)
+        keepInView(out)
     }
 
     private fun hasRoomBetween(from: Vector2, to: Vector2): Boolean {
@@ -1134,6 +1174,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             upDegrees = upDegrees,
             nearFloor = blockBelowWithin(HOMING_PULL_UP_HEIGHT * ConstVals.PPM)
         )
+        keepInView(homing.position)
         body.setCenter(homing.position)
         turnIndex = homing.directionIndex(upDegrees)
         updateTrail(delta)
@@ -1376,6 +1417,10 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                     center = body.getCenter(),
                     strength = starknerBlackHoleLookStrength(distance)
                 )
+                if (distance <= BLACKHOLE_CORE_RADIUS) {
+                    GameLogger.debug(TAG, "pull receiver: ${fixture.getEntity()} fell into the core")
+                    fixture.depleteHealth()
+                }
             }
             pullAlteration
         }
@@ -1422,6 +1467,9 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         for (i in 0 until DASH_TELL_DOTS) builder
             .sprite("$DASH_TELL_KEY_PREFIX$i", GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 6)))
             .preProcess { _, sprite -> drawDashTellDot(i, sprite) }
+        for (i in 0 until AURA_DOTS) builder
+            .sprite("$AURA_KEY_PREFIX$i", GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, AURA_PRIORITY)))
+            .preProcess { _, sprite -> drawAuraDot(i, sprite) }
         return builder.build()
     }
 
@@ -1547,6 +1595,20 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         sprite.setCenter(NesPixelGrid.snap(spot))
     }
 
+    /** A dot of the ring that marks the pull range while the black hole is open; the ring turns slowly. */
+    private fun drawAuraDot(index: Int, sprite: GameSprite) {
+        sprite.hidden = !blackHoleOpen
+        if (sprite.hidden) return
+        sprite.setRegion(auraDot!!)
+        sprite.setSize(AURA_DOT_SIZE * NesPixelGrid.PIXEL)
+        sprite.setColor(AURA_TINT)
+        val degrees = index * 360f / AURA_DOTS + stateTimer.time * AURA_TURN_DEGREES_PER_SEC
+        val radius = BLACKHOLE_PULL_RANGE * ConstVals.PPM
+        val spot = GameObjectPools.fetch(Vector2::class).set(body.getCenter())
+            .add(MathUtils.cosDeg(degrees) * radius, MathUtils.sinDeg(degrees) * radius)
+        sprite.setCenter(NesPixelGrid.snap(spot))
+    }
+
     private fun meteorMarkerBlinkOn(): Boolean {
         val time = meteor.markerTime
         val halfPeriod = if (time < METEOR_MARKER_FAST_START) METEOR_MARKER_SLOW_BLINK else METEOR_MARKER_FAST_BLINK
@@ -1631,6 +1693,9 @@ internal fun starknerBlackHolePullSpeed(distance: Float): Float {
     return Starkner.BLACKHOLE_PULL_MAX_SPEED * left * left
 }
 
-/** The strength of the pull's look on a player's sprite at [distance] tiles: 1 at the center, 0 at the pull range. */
-internal fun starknerBlackHoleLookStrength(distance: Float) =
-    MathUtils.clamp(1f - distance / Starkner.BLACKHOLE_PULL_RANGE, 0f, 1f)
+/** The strength of the pull's look on a player's sprite at [distance] tiles: 1 at the core edge, 0 at the range. */
+internal fun starknerBlackHoleLookStrength(distance: Float) = MathUtils.clamp(
+    (Starkner.BLACKHOLE_PULL_RANGE - distance) / (Starkner.BLACKHOLE_PULL_RANGE - Starkner.BLACKHOLE_CORE_RADIUS),
+    0f,
+    1f
+)

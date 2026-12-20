@@ -20,20 +20,23 @@ import kotlin.math.min
  * The look of a black hole's pull on a player's sprite: the rows (or the columns, when the hole is more above or below)
  * slide straight toward the hole, diagonally when it is off the axes, by whole NES pixels, most where they are level
  * with it, with a tug that flickers between bands of slices. Faint, shrinking copies of the sprite (its "soul") stream
- * from the player into the hole. The strength eases in while a hole records a pull and eases out when none does.
+ * from the player into the hole. The shift grows with the square of the strength and the tug and the stream with the
+ * strength, so the look is mild at the edge of the pull and violent near the core. The strength eases in while a hole
+ * records a pull and eases out when none does.
  */
 class BlackHolePullLookComponent(private val body: IBody) : IGameComponent {
 
     companion object {
         const val EASE_IN_TIME = 0.15f
         const val EASE_OUT_TIME = 0.3f
-        const val MAX_SHIFT = 8
+        const val MAX_SHIFT = 16
         const val SHIFT_FALLOFF = 3f
-        const val TUG = 2
+        const val MAX_TUG = 4
         const val TUG_STEPS_PER_SEC = 15f
         const val TUG_BAND = 2
         const val SOUL_COPIES = 3
-        const val SOUL_CYCLE_TIME = 0.6f
+        const val SOUL_SLOW_CYCLE_TIME = 1f
+        const val SOUL_FAST_CYCLE_TIME = 0.3f
         const val SOUL_REACH = 0.9f
         const val SOUL_END_SCALE = 0.4f
         const val SOUL_MAX_ALPHA = 0.55f
@@ -47,6 +50,7 @@ class BlackHolePullLookComponent(private val body: IBody) : IGameComponent {
     private var recordedStrength = 0f
     private var recordedStep = Body.NO_STEP
     private var pullTime = 0f
+    private var soulPhase = 0f
 
     /** Keeps the strongest record of the body's current step; a record of an earlier step counts as none. */
     fun record(center: Vector2, strength: Float) {
@@ -64,6 +68,9 @@ class BlackHolePullLookComponent(private val body: IBody) : IGameComponent {
         strength = if (target > strength) min(target, strength + delta / EASE_IN_TIME)
         else max(target, strength - delta / EASE_OUT_TIME)
         pullTime = if (strength > 0f) pullTime + delta else 0f
+        soulPhase = if (strength > 0f)
+            (soulPhase + delta / MathUtils.lerp(SOUL_SLOW_CYCLE_TIME, SOUL_FAST_CYCLE_TIME, strength)) % 1f
+        else 0f
     }
 
     /** Sets [slices] for a sprite drawn in [box], so pass the box after the sprite has its place for the frame. */
@@ -88,8 +95,8 @@ class BlackHolePullLookComponent(private val body: IBody) : IGameComponent {
         for (i in 0 until count) {
             val fromHole = abs(start + (i + 0.5f) * NesPixelGrid.PIXEL - holeAcross)
             val weight = MathUtils.clamp(1f - fromHole / (SHIFT_FALLOFF * ConstVals.PPM), 0f, 1f)
-            var pixels = MathUtils.round(strength * weight * MAX_SHIFT)
-            if (pixels > 0 && (i / TUG_BAND + tugStep) % 2 == 0) pixels += TUG
+            var pixels = MathUtils.round(strength * strength * weight * MAX_SHIFT)
+            if (pixels > 0 && (i / TUG_BAND + tugStep) % 2 == 0) pixels += MathUtils.ceil(strength * MAX_TUG)
             val along = MathUtils.round(pixels * alongShare)
             val across = MathUtils.round(pixels * acrossShare)
             moved = moved || along != 0 || across != 0
@@ -104,13 +111,14 @@ class BlackHolePullLookComponent(private val body: IBody) : IGameComponent {
 
     /**
      * Makes [copy] the [index]th of [SOUL_COPIES] soul copies of [player], so call it after the player sprite has its
-     * place, flip and hide for the frame. Each copy loops every [SOUL_CYCLE_TIME]: it leaves the player and moves
+     * place, flip and hide for the frame. Each copy loops, from every [SOUL_SLOW_CYCLE_TIME] at the edge of the pull
+     * to every [SOUL_FAST_CYCLE_TIME] at full strength: it leaves the player and moves
      * [SOUL_REACH] of the way to the hole by whole NES pixels, shrinking to [SOUL_END_SCALE] and fading out.
      */
     fun placeSoulCopy(index: Int, player: GameSprite, copy: GameSprite) {
         copy.hidden = strength <= 0f || player.hidden
         if (copy.hidden) return
-        val progress = (pullTime / SOUL_CYCLE_TIME + index.toFloat() / SOUL_COPIES) % 1f
+        val progress = (soulPhase + index.toFloat() / SOUL_COPIES) % 1f
         copy.set(player)
         val box = player.boundingRectangle
         val reach = progress * SOUL_REACH
@@ -126,5 +134,6 @@ class BlackHolePullLookComponent(private val body: IBody) : IGameComponent {
         recordedStrength = 0f
         recordedStep = Body.NO_STEP
         pullTime = 0f
+        soulPhase = 0f
     }
 }
