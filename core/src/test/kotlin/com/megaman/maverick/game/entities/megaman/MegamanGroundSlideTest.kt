@@ -464,15 +464,27 @@ class MegamanGroundSlideTest : DescribeSpec({
                 turn(direction)
                 megaman.facing = facing
                 step()
-                body.setCenter(10f * ppm, 10f * ppm)
-                val feet = feetPoint(body, direction)
+                body.setCenter(
+                    x = 10f * ppm,
+                    y = 10f * ppm
+                )
+                val feet = feetPoint(
+                    body = body,
+                    direction = direction
+                )
                 start()
                 slide.isActive() shouldBe true
-                feetPoint(body, direction).shouldBeNear(feet)
+                feetPoint(
+                    body = body,
+                    direction = direction
+                ).shouldBeNear(feet)
                 overGround = false
                 step()
                 slide.isActive() shouldBe false
-                feetPoint(body, direction).shouldBeNear(feet)
+                feetPoint(
+                    body = body,
+                    direction = direction
+                ).shouldBeNear(feet)
             }
         }
     }

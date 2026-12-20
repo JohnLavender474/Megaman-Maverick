@@ -8,6 +8,7 @@ import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.enums.ProcessState
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.set
+import com.maverick.game.engine.common.extensions.setTurnedBy
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.input
 import com.maverick.game.engine.entities.isAnyBehaviorActive
@@ -24,7 +25,6 @@ import com.megaman.maverick.game.entities.state.frozen
 import com.megaman.maverick.game.entities.state.inPlay
 import com.megaman.maverick.game.entities.state.preserveMomentum
 import com.megaman.maverick.game.utils.GameObjectPools
-import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
 import com.megaman.maverick.game.world.body.*
@@ -345,13 +345,17 @@ fun <T> playerBody(player: T, params: PlayerBodyParams): Body where T : MegaPlay
  * bottom-left corner of the unturned bounds, which keeps the feet in place only for `UP`.
  */
 internal fun setSizeKeepingFeet(body: Body, direction: Direction, width: Float, height: Float) {
-    if (body.getHeight() == 0f || body.getHeight() == height) {
-        body.setSize(width, height)
-        return
-    }
-    val feet = DirectionPositionMapper.getInvertedPosition(direction)
-    val feetPoint = body.getBounds().getPositionPoint(feet)
-    body.setSize(width, height)
-    val turnedBounds = body.getBounds().positionOnPoint(feetPoint, feet)
-    body.setCenter(turnedBounds.getCenter())
+    val heightChange = height - body.getHeight()
+    val shiftsFeet = body.getHeight() != 0f && heightChange != 0f
+    body.setSize(
+        width = width,
+        height = height
+    )
+    if (!shiftsFeet) return
+    val centerShift = GameObjectPools.fetch(Vector2::class).setTurnedBy(
+        direction = direction,
+        localX = 0f,
+        localY = heightChange / 2f
+    )
+    body.translate(centerShift.sub(0f, heightChange / 2f))
 }

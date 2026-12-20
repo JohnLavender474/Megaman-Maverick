@@ -38,7 +38,10 @@ class MegamanGravityOffsetsTest : DescribeSpec({
         rig.megaman.facing = facing
         rig.ground(pose.overGround)
         if (pose.behavior != null) rig.setActive(pose.behavior)
-        rig.body.setCenter(10f * PPM, 10f * PPM)
+        rig.body.setCenter(
+            x = 10f * PPM,
+            y = 10f * PPM
+        )
         rig.body.preProcess()
     }
 
@@ -46,7 +49,11 @@ class MegamanGravityOffsetsTest : DescribeSpec({
         rig.megaman.require(SpritesComponent::class).preProcess(0f)
         val sprite = rig.megaman.require(SpritesComponent::class).sprites[MEGAMAN_SPRITE_KEY]!!
         val center = Vector2(sprite.x + sprite.width / 2f, sprite.y + sprite.height / 2f)
-        return center.sub(feetPoint(rig.body, direction)).toUpFrame(direction)
+        val feet = feetPoint(
+            body = rig.body,
+            direction = direction
+        )
+        return center.sub(feet).toUpFrame(direction)
     }
 
     fun busterSpawnFromCenter(weaponsHandler: MegamanWeaponsHandler, direction: Direction): Vector2 =
@@ -66,15 +73,29 @@ class MegamanGravityOffsetsTest : DescribeSpec({
 
         it("draws the sprite and spawns the buster shot where UP does, turned: $pose, facing $facing, gravity $direction") {
             val weaponsHandler = MegamanWeaponsHandler(rig.megaman)
-            setDirectionAndPose(Direction.UP, facing, pose)
+            setDirectionAndPose(
+                direction = Direction.UP,
+                facing = facing,
+                pose = pose
+            )
             val upSprite = spriteCenterFromFeet(Direction.UP)
-            val upSpawn = busterSpawnFromCenter(weaponsHandler, Direction.UP)
-            setDirectionAndPose(direction, facing, pose)
+            val upSpawn = busterSpawnFromCenter(
+                weaponsHandler = weaponsHandler,
+                direction = Direction.UP
+            )
+            setDirectionAndPose(
+                direction = direction,
+                facing = facing,
+                pose = pose
+            )
             withClue("sprite center from the feet, in the UP frame") {
                 spriteCenterFromFeet(direction).shouldBeNear(upSprite)
             }
             withClue("buster spawn from the body center, in the UP frame") {
-                busterSpawnFromCenter(weaponsHandler, direction).shouldBeNear(upSpawn)
+                busterSpawnFromCenter(
+                    weaponsHandler = weaponsHandler,
+                    direction = direction
+                ).shouldBeNear(upSpawn)
             }
         }
     }
@@ -85,16 +106,33 @@ class MegamanGravityOffsetsTest : DescribeSpec({
             var crouching = false
             every { crouch.isActive() } answers { crouching }
             rig.behaviors.addBehavior(BehaviorType.CROUCHING, crouch)
-            setDirectionAndPose(direction, Facing.RIGHT, Pose.STAND)
-            val feet = feetPoint(rig.body, direction)
+            setDirectionAndPose(
+                direction = direction,
+                facing = Facing.RIGHT,
+                pose = Pose.STAND
+            )
+            val feet = feetPoint(
+                body = rig.body,
+                direction = direction
+            )
 
             crouching = true
             rig.body.preProcess()
-            withClue("crouch start") { feetPoint(rig.body, direction).shouldBeNear(feet) }
+            withClue("crouch start") {
+                feetPoint(
+                    body = rig.body,
+                    direction = direction
+                ).shouldBeNear(feet)
+            }
 
             crouching = false
             rig.body.preProcess()
-            withClue("crouch end") { feetPoint(rig.body, direction).shouldBeNear(feet) }
+            withClue("crouch end") {
+                feetPoint(
+                    body = rig.body,
+                    direction = direction
+                ).shouldBeNear(feet)
+            }
         }
     }
 })

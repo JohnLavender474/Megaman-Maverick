@@ -72,10 +72,7 @@ fun Vector2.setToDirection(direction: Direction): Vector2 = when (direction) {
     Direction.RIGHT -> set(1f, 0f)
 }
 
-/**
- * Sets this vector to the local offset ([localX] along the floor, [localY] toward the head) turned by the quarter
- * turn of [direction], the way a body with that up direction turns. Exact, with no float error.
- */
+/** Exact quarter turns, with no float error, unlike `rotateDeg(direction.rotation)`. */
 fun Vector2.setTurnedBy(direction: Direction, localX: Float, localY: Float): Vector2 = when (direction) {
     Direction.UP -> set(localX, localY)
     Direction.LEFT -> set(-localY, localX)
