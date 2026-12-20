@@ -55,19 +55,26 @@ object WilyMechPose {
     const val REACTOR_GLOW_DRAW_VALUE = 1
     const val BODY_DAMAGE_DRAW_VALUE = 2
     const val SPIKE_DRAW_VALUE = 3
-
-    /** The veins, and a fist's glow, flame and tether: over the body, under the fists. */
     const val VEIN_DRAW_VALUE = 4
 
-    /** The fist entities and the stand-up's fists: under the head, as they pass behind it. */
-    const val FIST_DRAW_VALUE = 5
+    /** The vein link sparks of the stand-up: over the veins, under the head. */
+    const val LINK_SPARK_DRAW_VALUE = 5
+    const val HEAD_DRAW_VALUE = 6
+    const val HEAD_DAMAGE_DRAW_VALUE = 7
+    const val JAW_PLATE_DRAW_VALUE = 8
+    const val JAW_SPARK_DRAW_VALUE = 9
 
-    /** A fist's top plate, and the vein link sparks of the stand-up. */
-    const val FIST_PLATE_DRAW_VALUE = 6
-    const val HEAD_DRAW_VALUE = 7
-    const val HEAD_DAMAGE_DRAW_VALUE = 8
-    const val JAW_PLATE_DRAW_VALUE = 9
-    const val JAW_SPARK_DRAW_VALUE = 10
+    /** A fist's glow, flame and tether: over the head and the jaw plate, under the fist (owner, 2026-12-20). */
+    const val FIST_PARTS_DRAW_VALUE = 10
+
+    /**
+     * The fist entities and the stand-up's fists: over the head and the jaw plate in every state, so that a punch,
+     * a slam's track or a move-away that crosses the head passes in front of it (owner, 2026-12-20).
+     */
+    const val FIST_DRAW_VALUE = 11
+
+    /** A fist's top plate. */
+    const val FIST_PLATE_DRAW_VALUE = 12
 
     /**
      * The bottom left in game px of a part's cell whose top left is at art px ([x], [y]) of the standing mech and whose

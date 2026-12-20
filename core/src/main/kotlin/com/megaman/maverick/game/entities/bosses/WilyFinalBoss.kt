@@ -1376,7 +1376,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     /** The spark at each vein's port end, once, as the vein plugs in during the stand-up. */
     private fun addLinkSparkSprites(builder: SpritesComponentBuilder) {
         for (i in 0 until WilyMechVeins.PORT_JOINTS.size) {
-            builder.sprite(LINK_SPARK_KEYS[i], mechPartSprite(WilyMechPose.FIST_PLATE_DRAW_VALUE))
+            builder.sprite(LINK_SPARK_KEYS[i], mechPartSprite(WilyMechPose.LINK_SPARK_DRAW_VALUE))
             builder.preProcess { _, sprite ->
                 val port = WilyMechVeins.PORT_JOINTS[i]
                 val time = if (standUpShown()) phaseTransitionHandler.standUpClock - veinPlugTime(port) else -1f

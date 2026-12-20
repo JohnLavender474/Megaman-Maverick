@@ -2,6 +2,7 @@ package com.megaman.maverick.game.entities.hazards
 
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
@@ -130,8 +131,11 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private const val DUST_FRAME_DUR = 0.08f
         private const val DUST_CELL_SIZE = 32
 
-        /** The tether joints: one every [WilyMechVeins.JOINT_SPACING] art px from the wrist to the nozzle. */
-        private const val TETHER_JOINTS = 32
+        /**
+         * The tether joints, the same count at every length (owner, 2026-12-20), spread evenly from the wrist to the
+         * nozzle: they overlap into a tube on a short tether and stand about one joint apart on the longest (a slam).
+         */
+        private const val TETHER_JOINTS = 12
         private val TETHER_KEYS = Array(TETHER_JOINTS) { "tether_$it" }
 
         /** Shown only when the nozzle is this many art px from its rest place: at rest the fist covers the wrist. */
@@ -760,16 +764,22 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         val builder = SpritesComponentBuilder()
             .sprite(TAG, GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.FIST_DRAW_VALUE)))
             .preProcess { _, sprite -> placeFist(sprite) }
-            .sprite(ROCKET_GLOW, GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.VEIN_DRAW_VALUE)))
+            .sprite(
+                ROCKET_GLOW,
+                GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.FIST_PARTS_DRAW_VALUE))
+            )
             .preProcess { _, sprite -> placeGlow(sprite) }
-            .sprite(FLAME, GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.VEIN_DRAW_VALUE)))
+            .sprite(
+                FLAME,
+                GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.FIST_PARTS_DRAW_VALUE))
+            )
             .preProcess { _, sprite -> placeFlame(sprite) }
             .sprite(DUST, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 3)))
             .preProcess { _, sprite -> placeDust(sprite) }
         for (i in 0 until TETHER_JOINTS) {
             builder.sprite(
                 TETHER_KEYS[i],
-                GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.VEIN_DRAW_VALUE))
+                GameSprite(DrawingPriority(DrawingSection.BACKGROUND, WilyMechPose.FIST_PARTS_DRAW_VALUE))
             )
             builder.preProcess { _, sprite -> placeTetherJoint(i, sprite) }
         }
@@ -930,7 +940,10 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         sprite.rotation = if (pose == WilyMechFistPose.DOWN) -90f else 0f
     }
 
-    /** The tether: joints on the line from the wrist to the nozzle (a side fist's outer side, a down fist's top). */
+    /**
+     * The tether: [TETHER_JOINTS] joints spread evenly on the line from the wrist to the nozzle (a side fist's outer
+     * side, a down fist's top), each on whole art px; hidden while the fist covers the wrist at rest.
+     */
     private fun placeTetherJoint(index: Int, sprite: GameSprite) {
         val wristX = mirrorX(WilyMechFistMotion.WRIST_X)
         val wristY = WilyMechFistMotion.WRIST_Y
@@ -940,17 +953,15 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         val nozzleY = if (down) center.y - WilyMechFistMotion.FIST_LONG / 2f else center.y
         val restNozzleX = restX() + outward * WilyMechFistMotion.FIST_LONG / 2f
         val fromRest = Vector2.dst(nozzleX, nozzleY, restNozzleX, WilyMechFistMotion.REST_Y)
-        val length = Vector2.dst(wristX, wristY, nozzleX, nozzleY)
-        val along = index * WilyMechVeins.JOINT_SPACING
-        sprite.hidden = fromRest < TETHER_MIN_LENGTH || along > length
+        sprite.hidden = fromRest < TETHER_MIN_LENGTH
         if (sprite.hidden) return
-        val t = if (length == 0f) 0f else along / length
+        val t = index / (TETHER_JOINTS - 1f)
         val size = WilyMechVeins.JOINT_CELL_SIZE
         sprite.setRegion(tetherJoint[0])
         placeArt(
             sprite = sprite,
-            artX = wristX + (nozzleX - wristX) * t - size / 2f,
-            artY = wristY + (nozzleY - wristY) * t - size / 2f,
+            artX = MathUtils.round(wristX + (nozzleX - wristX) * t - size / 2f).toFloat(),
+            artY = MathUtils.round(wristY + (nozzleY - wristY) * t - size / 2f).toFloat(),
             width = size,
             height = size
         )
