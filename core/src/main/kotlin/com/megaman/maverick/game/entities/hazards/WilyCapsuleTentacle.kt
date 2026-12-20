@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
+import com.badlogic.gdx.utils.IntArray
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.interfaces.IActivatable
 import com.maverick.game.engine.common.interfaces.Updatable
@@ -75,14 +76,14 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         private const val PIN_DURATION = 0.35f
 
         /**
-         * The lash after a stab swings the tip on [WilyCapsuleTentacleLashPath]. In the lash each link of the body keeps
-         * at least [LASH_MIN_LINK] (tiles) long, so the gap between two parts is wider than Mega Man is tall, the body
-         * droops ([LASH_DROOP]): it stays high and drops steeply to the tip, so a jump over the low tip passes under
-         * the joints, and its springs soften to [LASH_STIFFNESS], so it trails the swung tip like a chain.
+         * The lash after a stab swings the tip on [WilyCapsuleTentacleLashPath]. From the stab's start of a claw that
+         * will lash until its lash ends, the joints move to the spaced layout of the chain: each joint sits
+         * [LASH_MIN_LINK] (tiles) back from the next part toward the tip, on the straight line, so the gap between the
+         * tip and the next joint, and between two joints off the anchor, is wider than Mega Man is tall; a joint that
+         * would pass the anchor sits on it. The layout blends in and out over [LASH_LAYOUT_TIME] (seconds).
          */
         private const val LASH_MIN_LINK = 3.5f
-        private const val LASH_DROOP = 4f
-        private const val LASH_STIFFNESS = 0.6f
+        private const val LASH_LAYOUT_TIME = 0.6f
 
         // Floor stab: the tip stops this far above the floor, so the blade bites into it
         private const val FLOOR_TIP_HEIGHT = 0.75f
@@ -91,8 +92,19 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         // Idle pose change
         private const val POSE_SPEED = 10f
 
-        /** The sway ([swaying]) eases in and out over this time (seconds), so it never starts or stops at once. */
-        private const val SWAY_EASE_TIME = 0.3f
+        /**
+         * The slither ([WilyCapsuleTentacleChain.SLITHER_AMPLITUDE]) runs while the anchor or the tip moves faster than
+         * [SLITHER_MOVE_SPEED] (tiles per second), so a hanging claw whose tip only drifts keeps its joints on the line;
+         * it eases in and out over [SLITHER_EASE_TIME] (seconds).
+         */
+        private const val SLITHER_MOVE_SPEED = 1f
+
+        /** The side of a keep-out box that the idle target leaves through ([keepIdleTargetOut]). */
+        private const val NO_EXIT = 0
+        private const val EXIT_TOP = 1
+        private const val EXIT_LEFT = 2
+        private const val EXIT_RIGHT = 3
+        private const val SLITHER_EASE_TIME = 0.3f
 
         // Multi-step: pull 2nd lunge slightly toward anchor so it's not directly at Mega Man
         private const val MULTI_STEP_PULL_TOWARD_ANCHOR = 0.2f
@@ -115,9 +127,10 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     /** When false, the idle tip keeps still at its pose: no sine drift and no wander (a limp claw). */
     var driftOn = true
 
-    /** While true, the joints sway left and right ([WilyCapsuleTentacleChain.SWAY_AMPLITUDE]); the dive sets it. */
-    var swaying = false
-    private var swayLevel = 0f
+    private var slitherLevel = 0f
+    private var lashLayoutWeight = 0f
+    private val lastAnchor = Vector2()
+    private val lastTip = Vector2()
 
     /**
      * Boxes (game px) that the idle tip, drift included, never enters. The owner fills it right after spawn(), which can
@@ -126,6 +139,8 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
      * so the claw never hangs down through a box. Only the idle tip: a lunge and a held move go through.
      */
     val idleKeepOut = Array<GameRectangle>()
+    private val keepOutExits = IntArray()
+    private val lastRawIdleTarget = Vector2()
 
     /**
      * The x span (game px, its x and its max x) that a lash ([lunge]) stays in. The owner sets it right after spawn(),
@@ -259,8 +274,8 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         on = spawnProps.getOrDefault(ConstKeys.ON, true, Boolean::class)
         chomping = false
         driftOn = true
-        swaying = false
-        swayLevel = 0f
+        slitherLevel = 0f
+        lashLayoutWeight = 0f
 
         time = 0f
         logTimer = 0f
@@ -298,6 +313,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
         currentIdleTarget.set(anchor).add(idleOffset)
         currentTipTarget.set(currentIdleTarget)
+        lastRawIdleTarget.set(currentIdleTarget)
 
         tipDriftPhaseX = services.random.nextFloat(0f, MathUtils.PI2)
         tipDriftPhaseY = services.random.nextFloat(0f, MathUtils.PI2)
@@ -317,6 +333,8 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         tentacle!!.setAnchor(anchor)
         tentacle!!.setTarget(currentTipTarget)
         chain.reset(anchor, currentTipTarget)
+        lastAnchor.set(anchor)
+        lastTip.set(currentTipTarget)
 
         tentacleSpawned = false
     }
@@ -329,6 +347,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         tentacle = null
 
         idleKeepOut.clear()
+        keepOutExits.clear()
 
         lines.clear()
 
@@ -386,7 +405,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         this.lashSpeed = lashSpeed
         lashPending = lashSpeed > 0f
         lashing = false
-        chain.crack(if (target.x > anchor.x) 1f else -1f)
         lungePhase = 0
         coilingBack = false
         currentLungeType = lungeType
@@ -805,8 +823,8 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     }
 
     /**
-     * Moves the tip along its lash: at the windup's end the swing starts, aimed from Mega Man's place then, with a
-     * whip crack; at the settle's end the claw returns.
+     * Moves the tip along its lash: at the windup's end the swing starts, aimed from Mega Man's place then; at the
+     * settle's end the claw returns.
      */
     private fun updateLash(delta: Float) {
         lashPath.update(delta)
@@ -816,7 +834,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
                 megamanX = targetPlayer.body.getCenter().x,
                 lashSpeed = lashSpeed
             )
-            chain.crack(-lashDirection)
         }
         lashPath.tip(currentTipTarget)
         tentacle!!.setTarget(currentTipTarget)
@@ -826,19 +843,27 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         }
     }
 
-    /** Moves the body after the tip: the joints, the scissor and the debug lines follow the chain's points. */
+    /**
+     * Moves the body after the tip: the joints, the scissor and the debug lines follow the chain's points. The slither
+     * runs while the claw moves; the spaced layout of a lash blends in from the stab of a claw that will lash.
+     */
     private fun updateChain(delta: Float) {
-        val swayStep = delta / SWAY_EASE_TIME
-        swayLevel = if (swaying) minOf(1f, swayLevel + swayStep) else maxOf(0f, swayLevel - swayStep)
+        val moveLimit = SLITHER_MOVE_SPEED * ConstVals.PPM * delta
+        val moving = anchor.dst(lastAnchor) > moveLimit || currentTipTarget.dst(lastTip) > moveLimit
+        lastAnchor.set(anchor)
+        lastTip.set(currentTipTarget)
+        val slitherStep = delta / SLITHER_EASE_TIME
+        slitherLevel = if (moving) minOf(1f, slitherLevel + slitherStep) else maxOf(0f, slitherLevel - slitherStep)
+        val layoutStep = delta / LASH_LAYOUT_TIME
+        lashLayoutWeight = if (lashing || lashPending) minOf(1f, lashLayoutWeight + layoutStep)
+        else maxOf(0f, lashLayoutWeight - layoutStep)
         chain.update(
             delta = delta,
             anchor = anchor,
             tip = currentTipTarget,
-            sway = swayLevel,
-            stiffness = if (lashing) LASH_STIFFNESS else 1f,
-            minLinkLength = chainLinkFloor(),
-            bowSide = chainBowSide(),
-            droop = chainDroop()
+            slither = smoothstep(slitherLevel),
+            linkSpacing = LASH_MIN_LINK * ConstVals.PPM,
+            spacingWeight = smoothstep(lashLayoutWeight)
         )
 
         val lastIndex = chain.pointCount - 1
@@ -853,18 +878,38 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         }
     }
 
-    private fun chainLinkFloor() = if (lashing) LASH_MIN_LINK * ConstVals.PPM else 0f
+    private fun smoothstep(ratio: Float) = ratio * ratio * (3f - 2f * ratio)
 
-    private fun chainBowSide() = if (currentTipTarget.y < anchor.y) -lashDirection else lashDirection
-
-    private fun chainDroop() = if (lashing) LASH_DROOP else 1f
-
+    /**
+     * Pushes the idle target out of each keep-out box through the side it came in by (top, left or right), and keeps
+     * that side while the target stays in, so the tip slides along the box and never moves to another side in one
+     * frame. A target that comes in from below, or starts inside, leaves through the top while the anchor is above
+     * the box, else through the side nearer the anchor.
+     */
     private fun keepIdleTargetOut() {
+        while (keepOutExits.size < idleKeepOut.size) keepOutExits.add(NO_EXIT)
+        val fromX = lastRawIdleTarget.x
+        val fromY = lastRawIdleTarget.y
+        lastRawIdleTarget.set(currentIdleTarget)
         for (i in 0 until idleKeepOut.size) {
             val box = idleKeepOut[i]
-            if (!box.contains(currentIdleTarget)) continue
-            if (anchor.y >= box.getMaxY()) currentIdleTarget.y = box.getMaxY()
-            else currentIdleTarget.x = if (anchor.x < box.getX() + box.getWidth() / 2f) box.getX() else box.getMaxX()
+            if (!box.contains(currentIdleTarget)) {
+                keepOutExits[i] = NO_EXIT
+                continue
+            }
+            if (keepOutExits[i] == NO_EXIT) keepOutExits[i] = when {
+                fromY >= box.getMaxY() -> EXIT_TOP
+                fromX <= box.getX() -> EXIT_LEFT
+                fromX >= box.getMaxX() -> EXIT_RIGHT
+                anchor.y >= box.getMaxY() -> EXIT_TOP
+                anchor.x < box.getX() + box.getWidth() / 2f -> EXIT_LEFT
+                else -> EXIT_RIGHT
+            }
+            when (keepOutExits[i]) {
+                EXIT_TOP -> currentIdleTarget.y = box.getMaxY()
+                EXIT_LEFT -> currentIdleTarget.x = box.getX()
+                else -> currentIdleTarget.x = box.getMaxX()
+            }
         }
     }
 

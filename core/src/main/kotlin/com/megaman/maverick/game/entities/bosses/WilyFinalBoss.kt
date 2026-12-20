@@ -5110,17 +5110,15 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             poseClawsAtRest(body.getCenter())
             if (leftGrabX.isNaN()) foldClawForDive(claw = leftTentacle, leftClaw = true)
             if (rightGrabX.isNaN()) foldClawForDive(claw = rightTentacle, leftClaw = false)
-            for (claw in arrayOf(leftTentacle, rightTentacle)) {
-                claw?.chomping = false
-                claw?.swaying = true
-            }
+            leftTentacle?.chomping = false
+            rightTentacle?.chomping = false
             requestToPlaySound(SoundAsset.CAPSULE_DIVE_SOUND, false)
         }
 
         /**
          * The grab and slam: the claws reach to their grab spots and plant (each plant stamps, `updatePlantedFeet`),
          * grip, and pull the hull down from rest, faster each frame, into the slam; the hull holds (the punish window),
-         * the claws let go and stop swaying, and the hull rises back to its station's height.
+         * the claws let go, and the hull rises back to its station's height.
          */
         private fun updateDive(phase2StateMachine: StateMachine<WilyPhase2State>, delta: Float) {
             val anchor = hullMotion.anchor
@@ -5159,10 +5157,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     diveHoldTimer.update(delta)
                     if (diveHoldTimer.isFinished()) {
                         divePhase = DivePhase.ASCEND
-                        for (claw in arrayOf(leftTentacle, rightTentacle)) {
-                            claw?.releaseHold()
-                            claw?.swaying = false
-                        }
+                        leftTentacle?.releaseHold()
+                        rightTentacle?.releaseHold()
                     }
                 }
 

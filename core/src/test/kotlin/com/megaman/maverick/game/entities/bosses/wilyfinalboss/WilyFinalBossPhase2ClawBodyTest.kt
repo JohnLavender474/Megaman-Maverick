@@ -3,6 +3,7 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacle
+import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleChain
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleJoint
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.setBodySense
@@ -24,8 +25,28 @@ private const val STILL_SPEED = 0.4f
 private const val STILL_TIME = 0.5f
 private const val HANG_LINE_BOUND = 0.03f
 
-/** After a lash, the link floor's bow lets go of the body over this time (seconds); the bound skips it. */
-private const val LASH_SETTLE_TIME = 0.25f
+/**
+ * No joint moves faster than this (tiles per second): the chain's cap, just above the fastest tip of phase 2 (the
+ * lash's peak in hard mode, 2 x 11). The springs and the link floor's bow flung joints at up to 208 before (round 4).
+ */
+private const val JOINT_SPEED_BOUND = WilyCapsuleTentacleChain.JOINT_MAX_SPEED + 0.01f
+
+/**
+ * The idle tip can jump (a keep-out box, a drift that stops); the joints catch up at their cap in this long (seconds),
+ * and the line bound skips that time.
+ */
+private const val TIP_JUMP_CATCH_UP = 0.15f
+
+/** The move of [claw] in phase 2 [state], for the bounds per attack. */
+private fun attackOf(state: String, claw: WilyCapsuleTentacle) = when {
+    claw.lashing -> "lash"
+    (state == "LUNGE" || state == "PIN") && !claw.isIdle() -> "stab"
+    state == "DIVE" -> "dive"
+    state == "WALK" -> "walk"
+    state == "CHARGE" -> "charge"
+    state == "LOW_SWAY" -> "low sway"
+    else -> "hang"
+}
 
 private fun WilyFinalBossRig.standMegamanOnFloor(x: Float) {
     val body = players[0].body
@@ -121,21 +142,63 @@ class WilyFinalBossPhase2ClawBodyTest : DescribeSpec({
         withClue("farthest joint off the line in tiles") { farthest shouldBeLessThan HANG_LINE_BOUND }
     }
 
-    it("keeps the joints near the line from the anchor to the tip outside a lash and its settle (2.14 tiles before)") {
+    for ((megamanX, hardMode) in listOf(3f to false, 13f to true)) {
+        it("keeps every joint within the slither of its anchor-to-tip line, and no faster than $JOINT_SPEED_BOUND tiles per second, in every attack (Mega Man at $megamanX, hard=$hardMode; 6.7 tiles and 208 before)") {
+            rig = WilyFinalBossRig(hardMode = hardMode)
+            rig.toPhase2()
+            rig.landPlayers()
+            rig.standMegamanOnFloor(x = megamanX)
+            val reach = HashMap<String, Float>()
+            val speed = HashMap<String, Float>()
+            val last = HashMap<WilyCapsuleTentacleJoint, Vector2>()
+            val lastTip = HashMap<WilyCapsuleTentacle, Vector2>()
+            val sinceTipJump = HashMap<WilyCapsuleTentacle, Float>()
+            rig.ticksUntil(90f) {
+                for (claw in rig.claws()) {
+                    val move = attackOf(rig.phase2State, claw)
+                    val anchor = claw.getAnchor(Vector2())!!.scl(1f / T)
+                    val tip = tipOf(claw)
+                    val tipSpeed = lastTip[claw]?.dst(tip)?.div(STEP) ?: 0f
+                    lastTip[claw] = tip
+                    sinceTipJump[claw] = if (tipSpeed > WilyCapsuleTentacleChain.JOINT_MAX_SPEED) 0f
+                    else (sinceTipJump[claw] ?: Float.MAX_VALUE) + STEP
+                    for (joint in rig.jointsOf(claw).drop(1)) {
+                        val center = joint.body.getCenter(Vector2()).scl(1f / T)
+                        if (sinceTipJump[claw]!! >= TIP_JUMP_CATCH_UP)
+                            reach[move] = maxOf(reach[move] ?: 0f, lineDistance(center, anchor, tip))
+                        val previous = last[joint]
+                        if (previous != null) speed[move] = maxOf(speed[move] ?: 0f, center.dst(previous) / STEP)
+                        last[joint] = center
+                    }
+                }
+                false
+            }
+            withClue("attacks seen: ${reach.keys}") { reach.keys.containsAll(listOf("lash", "stab", "dive")) shouldBe true }
+            for ((move, farthest) in reach) withClue("$move: farthest joint off the line (tiles)") {
+                farthest shouldBeLessThan WilyCapsuleTentacleChain.SLITHER_AMPLITUDE + 0.005f
+            }
+            for ((move, fastest) in speed) withClue("$move: fastest joint (tiles per second)") {
+                fastest shouldBeLessThan JOINT_SPEED_BOUND
+            }
+        }
+    }
+
+    it("puts no whip crack on a stab or a lash: at the swing's start the joints are within the slither of the line") {
         rig = WilyFinalBossRig()
         rig.toPhase2()
         rig.landPlayers()
         rig.standMegamanOnFloor(x = 3f)
+        var lashFrames = 0
         var farthest = 0f
-        val sinceLash = FloatArray(2) { Float.MAX_VALUE }
         rig.ticksUntil(60f) {
-            for ((i, claw) in rig.claws().withIndex()) {
-                sinceLash[i] = if (claw.lashing) 0f else sinceLash[i] + STEP
-                if (sinceLash[i] < LASH_SETTLE_TIME) continue
+            for (claw in rig.claws()) {
+                if (!claw.lashing && rig.phase2State != "LUNGE" && rig.phase2State != "PIN") continue
+                if (claw.lashing) lashFrames++
                 farthest = maxOf(farthest, rig.farthestJointOffLine(claw))
             }
-            false
+            lashFrames > 120
         }
-        farthest shouldBeLessThan 1f
+        lashFrames shouldBeGreaterThan 60
+        farthest shouldBeLessThan WilyCapsuleTentacleChain.SLITHER_AMPLITUDE + 0.005f
     }
 })

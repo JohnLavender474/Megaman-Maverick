@@ -3,6 +3,7 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 import com.badlogic.gdx.math.Vector2
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase2ConstVals
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacle
+import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleChain
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleJoint
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.setBodySense
@@ -50,7 +51,7 @@ private class DiveRecord {
     var lowestHullY = Float.MAX_VALUE
     var timeAtBottom = 0f
     var releasedBeforeHold = false
-    var farthestSway = 0f
+    var farthestSlither = 0f
     val lowestFreeTip = FloatArray(2) { Float.MAX_VALUE }
     var hullXAtPlant = 0f
     val lastHull = Vector2()
@@ -88,10 +89,10 @@ private fun recordDives(rig: WilyFinalBossRig, megamanX: Float, dives: Int): Lis
                     } else record.tipDrift[i] = maxOf(record.tipDrift[i], tip.dst(first))
                 } else if (record.plantedTip[i] != null && record.timeAtBottom < Phase2ConstVals.DIVE_HOLD_DURATION - 0.05f)
                     record.releasedBeforeHold = true
-                if (!claw.planted || !hullStill) continue
+                if (!claw.planted || hullStill) continue
                 val anchor = claw.getAnchor(Vector2())!!.scl(1f / T)
-                for (joint in rig.jointsOf(claw).drop(1)) record.farthestSway = maxOf(
-                    record.farthestSway,
+                for (joint in rig.jointsOf(claw).drop(1)) record.farthestSlither = maxOf(
+                    record.farthestSlither,
                     lineDistance(joint.body.getCenter(Vector2()).scl(1f / T), anchor, tipOf(claw))
                 )
             }
@@ -143,14 +144,14 @@ class WilyFinalBossPhase2DiveTest : DescribeSpec({
         abs(record.plantedTip[1]!!.x - megamanX) shouldBeGreaterThanOrEqual WilyCapsuleDiveGrab.CLEARANCE - 0.01f
     }
 
-    it("sways the joints of a planted diving claw a little while the hull is still: off the anchor-to-tip line, never past the sway") {
+    it("slithers the joints of a planted diving claw a little while the hull is pulled down: never past the slither") {
         rig = WilyFinalBossRig()
         rig.toPhase2()
         rig.landPlayers()
         val records = recordDives(rig = rig, megamanX = 7f, dives = 2)
         for (record in records) {
-            record.farthestSway shouldBeGreaterThan 0.12f
-            record.farthestSway shouldBeLessThan 0.35f
+            record.farthestSlither shouldBeGreaterThan 0.06f
+            record.farthestSlither shouldBeLessThan WilyCapsuleTentacleChain.SLITHER_AMPLITUDE + 0.005f
         }
     }
 })

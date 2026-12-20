@@ -83,6 +83,12 @@ private class LashRecord(
 /** Mega Man's center x (tiles) in [recordLash]. */
 private const val LASH_MEGAMAN_X = 3f
 
+/**
+ * A joint this close (tiles) to the anchor sits on it: a lashing claw shorter than its spaced layout tucks its joints
+ * into the anchor, so no gap opens between such a joint and the anchor side.
+ */
+private const val ON_ANCHOR = 0.05f
+
 /** A dodge must start before the tip is this far (tiles) past the stab toward the sweep. */
 private const val DODGE_REACH = 1.5f
 
@@ -120,8 +126,11 @@ private fun recordLash(rig: WilyFinalBossRig): LashRecord {
         }
         finalRise = tip.y - stab.y
         val parts = rig.partsOf(claw!!)
-        for (i in 2 until parts.size)
+        val anchor = claw!!.getAnchor(Vector2())!!
+        for (i in 2 until parts.size) {
+            if ((parts[i - 1] as IBodyEntity).body.getCenter(Vector2()).dst(anchor) < ON_ANCHOR * T) continue
             narrowestGap = minOf(narrowestGap, clearance(damagerBox(parts[i - 1]), damagerBox(parts[i])))
+        }
         false
     }
     val direction = if (tipXs.last() > stab.x) 1f else -1f
@@ -191,7 +200,7 @@ class WilyFinalBossPhase2WhipTest : DescribeSpec({
                 lash.finalRise shouldBeGreaterThan 3f
             }
 
-            it("keeps every gap between two parts of a lashing claw wider than Mega Man is tall (hard=$hardMode)") {
+            it("keeps every gap between two parts of a lashing claw off the anchor wider than Mega Man is tall (hard=$hardMode)") {
                 rig = WilyFinalBossRig(hardMode = hardMode)
                 rig.toPhase2()
                 rig.landPlayers()

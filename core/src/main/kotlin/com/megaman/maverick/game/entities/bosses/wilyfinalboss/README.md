@@ -258,9 +258,8 @@ stateDiagram-v2
   straight down from rest, faster each frame (its average 10 tiles per second, the old dive speed), until it slams the
   ground under it, its bottom on the highest ground under the hull's width: a clang (the stick sound) and a room shake.
   The tips stay planted through the pull and the 0.75 s hold (the punish window); then the claws let go and return,
-  and the hull rises at 8 tiles per second. The dive's joints sway left and right in step
-  (`WilyCapsuleTentacleChain.SWAY_AMPLITUDE`, 0.25 tiles at most, period 1.2 s, easing in and out over 0.3 s): a sway,
-  not a wave, so each joint's path is a short swing. No other move sways. Both modes are the same.
+  and the hull rises at 8 tiles per second. The joints slither while the hull is pulled down, as in every move (below).
+  Both modes are the same.
 - Low sway: the tell spreads the claws above the platform heads. The hull gathers the claws to hang, drops at the
   room center, sweeps one sine period on the low line (x = center + amplitude · sin), and rises at the center with
   the claws tucked. The claws do not drift in the whole move. The low line is at most `LOW_SWAY_LINE_MAX_Y`, so the
@@ -289,20 +288,23 @@ stateDiagram-v2
   `WilyCapsuleTentacleLashPath`: the tip eases back 1 tile (0.4 s in both modes: the cue), then one ease (slow start,
   fast middle, peak twice `CLAW_LASH_SPEED`) carries it forward 6 tiles past the stab at the stab's height, up a
   quarter ellipse (2.5 tiles wide, up to 4 tall) and straight on to the anchor's height, 0.75 tiles past it, and it
-  settles back in 0.25 s before it returns. In the lash the chain's springs are softer (`LASH_STIFFNESS`), so the body
-  trails the tip like a whip. Everything stays inside `lashBounds` (clear of the wall steps). The tip of a floor stab
-  sweeps the floor at shin height, so a standing Mega Man jumps it; the body sags near the tip only (`LASH_DROOP`), so
-  it passes over his head: he goes through the gap between the tip and the next joint. The arc's place comes from
+  settles back in 0.25 s before it returns. The body does not whip (owner, 2026-12-20, round 4): from the stab of a
+  claw that will lash, its joints slide along the straight anchor-to-tip line to the spaced layout, each one
+  `LASH_MIN_LINK` back from the next part toward the tip (a joint that would pass the anchor sits on it), blended in and
+  out over 0.6 s. Everything stays inside `lashBounds` (clear of the wall steps). The tip of a floor stab sweeps the
+  floor at shin height, so a standing Mega Man jumps it; the next joint is 3.5 tiles up the line toward the hull, so
+  he goes through the gap between the tip and that joint. The arc's place comes from
   Mega Man's place at the swing's start: it rises 2 tiles or more from him (past him or short of him), so it does
   not come up under him. The pin's follow-up claw (the brawl) and the dive's claws do not lash.
-- The claws are loose but calm (`WilyCapsuleTentacleChain`, owner 2026-12-20: the body follows the tip's path): each
-  joint follows its rest point on the line from the anchor to the tip on a stiff, well damped spring, softer toward
-  the tip, so the body trails a fast tip a little and barely swings past a tip that stops; each stab and each lash
-  sweep sends a small whip crack from the anchor to the tip. The joints do not writhe (owner, 2026-12-20, round 3): a
-  claw whose tip holds still has its joints on the anchor-to-tip line, and a hanging claw moves only by its tip's
-  drift. Outside a lash the joints stay near that line (`WilyFinalBossPhase2ClawBodyTest` bounds it); in a lash the
-  link floor and the droop bend the body on purpose (the gap rule below). The joints hurt, so the whole body is a
-  hazard.
+- The claw body is a straight line that slithers (`WilyCapsuleTentacleChain`, owner 2026-12-20, round 4: the old
+  springs, whip crack and link-floor bow flung the joints up to 6.7 tiles off the line at up to 208 tiles per second
+  in a lash): each joint sits on the line from the anchor to the tip, with no spring and no crack. While the anchor
+  or the tip moves faster than 1 tile per second, a slow sine wave runs from the anchor to the tip
+  (`SLITHER_AMPLITUDE` 0.125 tiles, `SLITHER_PERIOD` 2 s, half a wave on the body, zero at both ends, easing in and
+  out over 0.3 s), so the joints move together like a snake's body; a claw whose tip holds still or only drifts has
+  its joints on the line. A joint moves at most `JOINT_MAX_SPEED` (24 tiles per second, over every tip move of phase
+  2): the cap only smooths the idle tip's jumps (a keep-out box that lets go of it, a drift that stops), which the
+  joints follow in a few frames. The joints hurt, so the whole body is a hazard.
 - `WilyCapsuleHullMotion` holds the hull anchor. Hops ease it; the attacks (dive, charge, low sway) move it
   directly; the boss sets the body center to its hull center each frame, so the fixtures move with the hull.
 - A downward SIMPLE stab at a grounded Mega Man goes on to the floor; a claw that reaches it sticks there
@@ -328,8 +330,9 @@ stateDiagram-v2
   the ticks), and a barrage delay stays at least `WilyVolleyWarmUp.JAW_DUR`, so that the jaw closes before the next
   warm-up.
 - Flames are decorative: no fixtures, no damage. So are the break-up's pieces, chunks, junk and effects.
-- The claw joints never writhe: no traveling wave moves them off the anchor-to-tip line, and a claw draws no path
-  line (`WilyFinalBossPhase2ClawBodyTest`).
+- The claw joints never leave the anchor-to-tip line by more than the slither, and never move faster than
+  `JOINT_MAX_SPEED`, in any move (outside the catch-up after an idle tip jump); no whip crack; a claw draws no path
+  line (`WilyFinalBossPhase2ClawBodyTest`, `WilyCapsuleTentacleChainTest`).
 - Phase 2 draws, back to front: the capsule (`PLAYGROUND` 3) and its steam (4), the orbs (5), the cannon glow (6),
   the claw joints (7), the claw tip (8) and its dust and sparks (9). No boss sprite draws over a joint
   (`WilyFinalBossPhase2DrawOrderTest`).
@@ -342,9 +345,9 @@ stateDiagram-v2
   and chops and a lash's windup), the stamp speed or the punish windows (the stuck
   claw, the collapse). The delays between attacks (hops, settles, tells, aim locks, the pin follow, rests) keep their
   values when the attacks change speed (`WilyFinalBossPhase2WhipTest` pins them).
-- In a lash, each link of the claw keeps at least `LASH_MIN_LINK` (`WilyCapsuleTentacle`) long (the chain bows when the
-  claw is shorter), and the lashing tip stays closed, so each gap between two parts is wider than Mega Man is tall
-  (`WilyFinalBossPhase2WhipTest`). A dodge of a lash must stay possible with a reaction of 0.4 s (normal) or 0.3 s
+- In a lash, each joint sits `LASH_MIN_LINK` (`WilyCapsuleTentacle`) back from the next part toward the tip, on the
+  line (a joint that would pass the anchor sits on it), and the lashing tip stays closed, so each gap between two
+  parts off the anchor is wider than Mega Man is tall (`WilyFinalBossPhase2WhipTest`). A dodge of a lash must stay possible with a reaction of 0.4 s (normal) or 0.3 s
   (hard) after a cue (the stab, the stick or the windup); the lash's tip is 1.5 tiles past its stab no sooner than
   0.2 s after that reaction, it never dips under its stab, and its rise keeps 2 tiles from Mega Man
   (`WilyFinalBossPhase2WhipTest`, `WilyCapsuleTentacleLashPathTest`).
@@ -352,12 +355,12 @@ stateDiagram-v2
   and a sound there, and its own state in the boss. A tell's claw path never passes the space where Mega Man stands on
   a platform (`WilyCapsuleTells.tellPose`), and no rest pose puts a tip there. An idle claw tip, drift included,
   never enters that space: the boss gives each claw the platform spaces as keep-out boxes
-  (`WilyCapsuleTentacle.idleKeepOut`), which push the tip out through the top or a side, never down. The platforms'
+  (`WilyCapsuleTentacle.idleKeepOut`), which push the tip out through the top or a side, never down: the side the
+  tip came in by, kept while it stays in, so the tip slides along a box and does not jump to another side. The platforms'
   places are in `WilyCapsuleStations`. A new card joins the pattern through a stage's body cards (or a
   new slot) in `WilyCapsuleHealthStage`.
 - A dive's claw grabs only where it is at least `WilyCapsuleDiveGrab.CLEARANCE` from Mega Man, and its tip stays
-  planted from the grab until the hold ends (`WilyFinalBossPhase2DiveTest`). Only the dive sways the joints, by at most
-  `WilyCapsuleTentacleChain.SWAY_AMPLITUDE`.
+  planted from the grab until the hold ends (`WilyFinalBossPhase2DiveTest`).
 - A walking foot is a held move of the claw (`holding`), not a stuck claw: the gloat frees stuck claws only, and the
   stuck-claw pull of the hull ignores planted feet.
 - The cannon strips are drawn for the left hole: the right hole flips them, the bottom hole turns them a quarter turn
