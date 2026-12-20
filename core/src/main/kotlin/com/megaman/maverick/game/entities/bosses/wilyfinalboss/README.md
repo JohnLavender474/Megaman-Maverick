@@ -310,23 +310,25 @@ stateDiagram-v2
   `WilyCapsuleTentacleLashPath`: the tip eases back 1 tile (0.4 s in both modes: the cue), then one ease (slow start,
   fast middle, peak twice `CLAW_LASH_SPEED`) carries it forward 6 tiles past the stab at the stab's height, up a
   quarter ellipse (2.5 tiles wide, up to 4 tall) and straight on to the anchor's height, 0.75 tiles past it, and it
-  settles back in 0.25 s before it returns. The body does not whip (owner, 2026-12-20, round 4): from the stab of a
-  claw that will lash, its joints slide along the straight anchor-to-tip line to the spaced layout, each one
-  `LASH_MIN_LINK` back from the next part toward the tip (a joint that would pass the anchor sits on it), blended in and
-  out over 0.6 s. Everything stays inside `lashBounds` (clear of the wall steps). The tip of a floor stab sweeps the
-  floor at shin height, so a standing Mega Man jumps it; the next joint is 3.5 tiles up the line toward the hull, so
-  he goes through the gap between the tip and that joint. The arc's place comes from
+  settles back in 0.25 s before it returns. The body does not whip (owner, 2026-12-20, round 4), and its joints stay
+  evenly spaced in the lash as in every move (round 5). Everything stays inside `lashBounds` (clear of the wall
+  steps). The tip of a floor stab sweeps the floor at shin height. A straight strike is a line to dodge, not to pass
+  through (owner, 2026-12-20, round 5): the old spaced layout (each joint 3.5 tiles back from the next part) opened
+  gaps for Mega Man only by stacking the inner joints on the anchor. The arc's place comes from
   Mega Man's place at the swing's start: it rises 2 tiles or more from him (past him or short of him), so it does
   not come up under him. The pin's follow-up claw (the brawl) and the dive's claws do not lash.
 - The claw body is a straight line that slithers (`WilyCapsuleTentacleChain`, owner 2026-12-20, round 4: the old
   springs, whip crack and link-floor bow flung the joints up to 6.7 tiles off the line at up to 208 tiles per second
-  in a lash): each joint sits on the line from the anchor to the tip, with no spring and no crack. While the anchor
+  in a lash): each joint sits on the line from the anchor to the tip, with no spring and no crack, and the joints are
+  evenly spaced: the anchor joint to joint 1, joint 1 to joint 2 and joint 2 to the tip are one length in every move
+  (owner, 2026-12-20, round 5: the joints by the capsule bunched up in a lash). While the anchor
   or the tip moves faster than 1 tile per second, a slow sine wave runs from the anchor to the tip
   (`SLITHER_AMPLITUDE` 0.125 tiles, `SLITHER_PERIOD` 2 s, half a wave on the body, zero at both ends, easing in and
   out over 0.3 s), so the joints move together like a snake's body; a claw whose tip holds still or only drifts has
-  its joints on the line. A joint moves at most `JOINT_MAX_SPEED` (24 tiles per second, over every tip move of phase
-  2): the cap only smooths the idle tip's jumps (a keep-out box that lets go of it, a drift that stops), which the
-  joints follow in a few frames. The joints hurt, so the whole body is a hazard.
+  its joints on the line. The drawn tip (the scissor) moves at most `JOINT_MAX_SPEED` (24 tiles per second, over every
+  tip move of phase 2): the cap only smooths the idle tip's jumps (a keep-out box that lets go of it, a drift that
+  stops), which the whole body follows in a few frames, still evenly spaced. The joints hurt, so the whole body is a
+  hazard.
 - `WilyCapsuleHullMotion` holds the hull anchor. Hops ease it; the attacks (dive, charge, low sway) move it
   directly; the boss sets the body center to its hull center each frame, so the fixtures move with the hull.
 - A downward SIMPLE stab at a grounded Mega Man goes on to the floor; a claw that reaches it sticks there
@@ -352,9 +354,10 @@ stateDiagram-v2
   the ticks), and a barrage delay stays at least `WilyVolleyWarmUp.JAW_DUR`, so that the jaw closes before the next
   warm-up.
 - Flames are decorative: no fixtures, no damage. So are the break-up's pieces, chunks, junk and effects.
-- The claw joints never leave the anchor-to-tip line by more than the slither, and never move faster than
-  `JOINT_MAX_SPEED`, in any move (outside the catch-up after an idle tip jump); no whip crack; a claw draws no path
-  line (`WilyFinalBossPhase2ClawBodyTest`, `WilyCapsuleTentacleChainTest`).
+- The claw joints never leave the line from the anchor to the drawn tip by more than the slither, and never move
+  faster than `JOINT_MAX_SPEED`, in any move; along that line every link has the same length in every move (hang,
+  stab, lash, dive, walk, return, stick); no whip crack; a claw draws no path line
+  (`WilyFinalBossPhase2ClawBodyTest`, `WilyCapsuleTentacleChainTest`).
 - Phase 2 draws, back to front: the capsule (`PLAYGROUND` 3) and its steam (4), the orbs (5), the cannon glow (6),
   the claw joints (7), the claw tip (8) and its dust and sparks (9). No boss sprite draws over a joint
   (`WilyFinalBossPhase2DrawOrderTest`).
@@ -370,9 +373,7 @@ stateDiagram-v2
   2026-12-20, round 5: the gaps felt very long): the mean time from an attack's end to the next attack's start, tell
   included, stays at or under the cadence of `9a3e03a45` in each health stage and mode, and hard mode's gaps are
   clearly shorter than normal's through the hops, the settles and the rests (`WilyFinalBossPhase2CadenceTest`).
-- In a lash, each joint sits `LASH_MIN_LINK` (`WilyCapsuleTentacle`) back from the next part toward the tip, on the
-  line (a joint that would pass the anchor sits on it), and the lashing tip stays closed, so each gap between two
-  parts off the anchor is wider than Mega Man is tall (`WilyFinalBossPhase2WhipTest`). A dodge of a lash must stay possible with a reaction of 0.4 s (normal) or 0.3 s
+- A dodge of a lash must stay possible with a reaction of 0.4 s (normal) or 0.3 s
   (hard) after a cue (the stab, the stick or the windup); the lash's tip is 1.5 tiles past its stab no sooner than
   0.2 s after that reaction, it never dips under its stab, and its rise keeps 2 tiles from Mega Man
   (`WilyFinalBossPhase2WhipTest`, `WilyCapsuleTentacleLashPathTest`).

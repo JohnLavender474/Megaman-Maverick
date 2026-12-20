@@ -15,7 +15,10 @@ import kotlin.math.sqrt
 
 private const val T = ConstVals.PPM.toFloat()
 private const val STEP = 1f / 60f
-private val FRACTIONS = floatArrayOf(0f, 0.3f, 0.6f, 1f)
+private const val POINTS = 4
+
+/** Where point [index] sits on the line from the anchor (0) to the tip (1): evenly spaced. */
+private fun fraction(index: Int) = index.toFloat() / (POINTS - 1)
 
 /** The point at [index] in tiles. */
 private fun WilyCapsuleTentacleChain.tiles(index: Int) = point(index, Vector2()).scl(1f / T)
@@ -28,26 +31,28 @@ private fun sideOfLine(point: Vector2, from: Vector2, to: Vector2): Float {
     return (dx * (point.y - from.y) - dy * (point.x - from.x)) / length
 }
 
-private fun WilyCapsuleTentacleChain.step(
-    anchor: Vector2,
-    tip: Vector2,
-    slither: Float = 0f,
-    linkSpacing: Float = 0f,
-    spacingWeight: Float = 0f
-) = update(
-    delta = STEP,
-    anchor = anchor,
-    tip = tip,
-    slither = slither,
-    linkSpacing = linkSpacing,
-    spacingWeight = spacingWeight
-)
+private fun WilyCapsuleTentacleChain.step(anchor: Vector2, tip: Vector2, slither: Float = 0f) =
+    update(delta = STEP, anchor = anchor, tip = tip, slither = slither)
+
+/** The largest difference (tiles) of a link's length from the mean link, along the anchor-to-tip line. */
+private fun WilyCapsuleTentacleChain.spacingError(): Float {
+    val anchor = tiles(0)
+    val direction = tiles(POINTS - 1).sub(anchor)
+    val length = direction.len()
+    direction.scl(1f / length)
+    var worst = 0f
+    for (i in 1 until POINTS) {
+        val link = tiles(i).sub(anchor).dot(direction) - tiles(i - 1).sub(anchor).dot(direction)
+        worst = maxOf(worst, abs(link - length / (POINTS - 1)))
+    }
+    return worst
+}
 
 class WilyCapsuleTentacleChainTest : DescribeSpec({
 
     describe("no spring and no crack (owner, 2026-12-20, round 4)") {
-        it("keeps each joint at its fraction of the line in the frame the tip moves: no trail, no swing past a stop") {
-            val chain = WilyCapsuleTentacleChain(FRACTIONS)
+        it("keeps each joint at its even place on the line in the frame the tip moves: no trail, no swing past a stop") {
+            val chain = WilyCapsuleTentacleChain(POINTS)
             val anchor = Vector2(0f, 0f)
             val tip = Vector2(0f, -2f * T)
             chain.reset(anchor, tip)
@@ -57,7 +62,7 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
                 chain.step(anchor = anchor, tip = tip)
                 for (i in 1..2) farthest = maxOf(
                     farthest,
-                    chain.tiles(i).dst(Vector2(anchor).lerp(tip, FRACTIONS[i]).scl(1f / T))
+                    chain.tiles(i).dst(Vector2(anchor).lerp(tip, fraction(i)).scl(1f / T))
                 )
             }
             farthest shouldBeLessThan 0.001f
@@ -66,7 +71,7 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
 
     describe("slither") {
         it("waves a moving claw's joints to the side of the line, at most the amplitude, slowly, from the anchor to the tip") {
-            val chain = WilyCapsuleTentacleChain(FRACTIONS)
+            val chain = WilyCapsuleTentacleChain(POINTS)
             val anchor = Vector2(0f, 0f)
             val tip = Vector2(3f * T, -6f * T)
             chain.reset(anchor, tip)
@@ -110,7 +115,7 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
         }
 
         it("keeps a claw with no slither on the straight line") {
-            val chain = WilyCapsuleTentacleChain(FRACTIONS)
+            val chain = WilyCapsuleTentacleChain(POINTS)
             val anchor = Vector2(0f, 0f)
             val tip = Vector2(0f, -6f * T)
             chain.reset(anchor, tip)
@@ -123,62 +128,41 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
         }
     }
 
-    describe("spaced layout") {
-        it("puts each joint the spacing back from the next part toward the tip, on the line; a joint that would pass the anchor sits on it") {
-            val chain = WilyCapsuleTentacleChain(FRACTIONS)
+    describe("even spacing (owner, 2026-12-20, round 5)") {
+        it("gives every link the same length along the line, at any claw length and with the slither on") {
+            val chain = WilyCapsuleTentacleChain(POINTS)
             val anchor = Vector2(0f, 0f)
-            val spacing = 3.5f
+            var worst = 0f
             for (length in listOf(12f, 9f, 5f, 2f)) {
-                val tip = Vector2(0f, -length * T)
-                repeat(60) { chain.step(anchor = anchor, tip = tip, linkSpacing = spacing * T, spacingWeight = 1f) }
-                val expected = floatArrayOf(maxOf(0f, length - 2f * spacing), maxOf(0f, length - spacing))
-                for (i in 1..2) {
-                    chain.tiles(i).x shouldBe (0f plusOrMinus 0.001f)
-                    -chain.tiles(i).y shouldBe (expected[i - 1] plusOrMinus 0.001f)
+                val tip = Vector2(length * 0.6f * T, -length * 0.8f * T)
+                chain.reset(anchor, tip)
+                repeat(120) {
+                    chain.step(anchor = anchor, tip = tip, slither = 1f)
+                    worst = maxOf(worst, chain.spacingError())
                 }
             }
+            worst shouldBeLessThan 0.001f
         }
     }
 
     describe("speed cap") {
-        it("moves a joint at most the cap toward its place when the tip jumps, and keeps it there after") {
-            val chain = WilyCapsuleTentacleChain(FRACTIONS)
+        it("moves the drawn tip at most the cap when the tip jumps, keeps the joints evenly spaced on the way, and reaches the tip") {
+            val chain = WilyCapsuleTentacleChain(POINTS)
             val anchor = Vector2(0f, 0f)
             val tip = Vector2(0f, -4f * T)
             chain.reset(anchor, tip)
             tip.set(3f * T, -4f * T)
-            val before = chain.tiles(2)
+            val before = chain.tiles(POINTS - 1)
             chain.step(anchor = anchor, tip = tip)
-            chain.tiles(2).dst(before) shouldBe (WilyCapsuleTentacleChain.JOINT_MAX_SPEED * STEP plusOrMinus 0.001f)
-            repeat(30) { chain.step(anchor = anchor, tip = tip) }
-            chain.tiles(2).dst(Vector2(anchor).lerp(tip, FRACTIONS[2]).scl(1f / T)) shouldBeLessThan 0.001f
-        }
-    }
-
-    describe("no jump") {
-        it("moves no joint farther in a step than the faster end moves, when the layout blends in over 0.6 s") {
-            val chain = WilyCapsuleTentacleChain(FRACTIONS)
-            val anchor = Vector2(0f, 0f)
-            val tip = Vector2(2f * T, -8f * T)
-            chain.reset(anchor, tip)
-            val last = Array(3) { Vector2() }
-            var jumps = 0
-            val blendTicks = (0.6f / STEP).toInt()
-            for (tick in 0..blendTicks) {
-                val ratio = tick.toFloat() / blendTicks
-                chain.step(
-                    anchor = anchor,
-                    tip = tip,
-                    linkSpacing = 3.5f * T,
-                    spacingWeight = ratio * ratio * (3f - 2f * ratio)
-                )
-                for (i in 1..2) {
-                    val point = chain.tiles(i)
-                    if (tick > 0 && point.dst(last[i]) / STEP > 4f) jumps++
-                    last[i].set(point)
-                }
+            chain.tiles(POINTS - 1).dst(before) shouldBe (WilyCapsuleTentacleChain.JOINT_MAX_SPEED * STEP plusOrMinus 0.001f)
+            var worst = chain.spacingError()
+            repeat(30) {
+                chain.step(anchor = anchor, tip = tip)
+                worst = maxOf(worst, chain.spacingError())
             }
-            jumps shouldBeLessThan 1
+            worst shouldBeLessThan 0.001f
+            chain.tiles(POINTS - 1).dst(Vector2(tip).scl(1f / T)) shouldBeLessThan 0.001f
+            chain.tiles(2).dst(Vector2(anchor).lerp(tip, fraction(2)).scl(1f / T)) shouldBeLessThan 0.001f
         }
     }
 })

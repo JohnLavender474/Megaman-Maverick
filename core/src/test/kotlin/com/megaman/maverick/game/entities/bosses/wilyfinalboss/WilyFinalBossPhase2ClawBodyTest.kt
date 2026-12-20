@@ -5,6 +5,7 @@ import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacle
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleChain
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleJoint
+import com.megaman.maverick.game.entities.special.WavyTentacleOfJoints.TentacleState
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.setBodySense
 import io.kotest.assertions.withClue
@@ -32,10 +33,10 @@ private const val HANG_LINE_BOUND = 0.03f
 private const val JOINT_SPEED_BOUND = WilyCapsuleTentacleChain.JOINT_MAX_SPEED + 0.01f
 
 /**
- * The idle tip can jump (a keep-out box, a drift that stops); the joints catch up at their cap in this long (seconds),
- * and the line bound skips that time.
+ * Along the line from the anchor to the drawn tip, no link is longer or shorter than the mean link by more than this
+ * (tiles). Before round 5 a lash put joint 1 on the anchor joint and the outer links at 3.5 tiles.
  */
-private const val TIP_JUMP_CATCH_UP = 0.15f
+private const val LINK_SPREAD_BOUND = 0.01f
 
 /** The move of [claw] in phase 2 [state], for the bounds per attack. */
 private fun attackOf(state: String, claw: WilyCapsuleTentacle) = when {
@@ -46,6 +47,13 @@ private fun attackOf(state: String, claw: WilyCapsuleTentacle) = when {
     state == "CHARGE" -> "charge"
     state == "LOW_SWAY" -> "low sway"
     else -> "hang"
+}
+
+/** The move of [claw] for the spacing bound: the stick and the return on top of [attackOf]. */
+private fun moveOf(state: String, claw: WilyCapsuleTentacle) = when {
+    claw.stuckInFloor -> "stick"
+    claw.getTentacleState() == TentacleState.RETURNING -> "return"
+    else -> attackOf(state, claw)
 }
 
 private fun WilyFinalBossRig.standMegamanOnFloor(x: Float) {
@@ -61,6 +69,29 @@ private fun WilyFinalBossRig.jointsOf(claw: WilyCapsuleTentacle): List<WilyCapsu
 
 private fun tipOf(claw: WilyCapsuleTentacle) = claw.getTarget(Vector2())!!.scl(1f / T)
 
+/** The drawn tip of [claw] (tiles): its scissor, which follows the tip at most `JOINT_MAX_SPEED`. */
+private fun WilyFinalBossRig.drawnTipOf(claw: WilyCapsuleTentacle) =
+    scissors().first { it.owner === claw }.body.getCenter(Vector2()).scl(1f / T)
+
+/**
+ * The largest difference (tiles) of a link of [claw] from its mean link, along the line from the anchor joint to the
+ * drawn tip; 0 for a claw shorter than a tile.
+ */
+private fun WilyFinalBossRig.linkSpread(claw: WilyCapsuleTentacle): Float {
+    val points = jointsOf(claw).map { it.body.getCenter(Vector2()).scl(1f / T) } + drawnTipOf(claw)
+    val direction = Vector2(points.last()).sub(points.first())
+    val length = direction.len()
+    if (length < 1f) return 0f
+    direction.scl(1f / length)
+    val mean = length / (points.size - 1)
+    var spread = 0f
+    for (i in 1 until points.size) {
+        val link = Vector2(points[i]).sub(points[i - 1]).dot(direction)
+        spread = maxOf(spread, abs(link - mean))
+    }
+    return spread
+}
+
 /** How far (tiles) [point] is from the line through [from] and [to]. */
 private fun lineDistance(point: Vector2, from: Vector2, to: Vector2): Float {
     val dx = to.x - from.x
@@ -70,10 +101,10 @@ private fun lineDistance(point: Vector2, from: Vector2, to: Vector2): Float {
     return abs((point.x - from.x) * dy - (point.y - from.y) * dx) / length
 }
 
-/** The farthest (tiles) that a joint of [claw] past the anchor joint is from its anchor-to-tip line. */
+/** The farthest (tiles) that a joint of [claw] past the anchor joint is from its line from the anchor to the drawn tip. */
 private fun WilyFinalBossRig.farthestJointOffLine(claw: WilyCapsuleTentacle): Float {
     val anchor = claw.getAnchor(Vector2())!!.scl(1f / T)
-    val tip = tipOf(claw)
+    val tip = drawnTipOf(claw)
     var farthest = 0f
     for (joint in jointsOf(claw).drop(1))
         farthest = maxOf(farthest, lineDistance(joint.body.getCenter(Vector2()).scl(1f / T), anchor, tip))
@@ -151,21 +182,14 @@ class WilyFinalBossPhase2ClawBodyTest : DescribeSpec({
             val reach = HashMap<String, Float>()
             val speed = HashMap<String, Float>()
             val last = HashMap<WilyCapsuleTentacleJoint, Vector2>()
-            val lastTip = HashMap<WilyCapsuleTentacle, Vector2>()
-            val sinceTipJump = HashMap<WilyCapsuleTentacle, Float>()
             rig.ticksUntil(90f) {
                 for (claw in rig.claws()) {
                     val move = attackOf(rig.phase2State, claw)
                     val anchor = claw.getAnchor(Vector2())!!.scl(1f / T)
-                    val tip = tipOf(claw)
-                    val tipSpeed = lastTip[claw]?.dst(tip)?.div(STEP) ?: 0f
-                    lastTip[claw] = tip
-                    sinceTipJump[claw] = if (tipSpeed > WilyCapsuleTentacleChain.JOINT_MAX_SPEED) 0f
-                    else (sinceTipJump[claw] ?: Float.MAX_VALUE) + STEP
+                    val tip = rig.drawnTipOf(claw)
                     for (joint in rig.jointsOf(claw).drop(1)) {
                         val center = joint.body.getCenter(Vector2()).scl(1f / T)
-                        if (sinceTipJump[claw]!! >= TIP_JUMP_CATCH_UP)
-                            reach[move] = maxOf(reach[move] ?: 0f, lineDistance(center, anchor, tip))
+                        reach[move] = maxOf(reach[move] ?: 0f, lineDistance(center, anchor, tip))
                         val previous = last[joint]
                         if (previous != null) speed[move] = maxOf(speed[move] ?: 0f, center.dst(previous) / STEP)
                         last[joint] = center
@@ -200,5 +224,29 @@ class WilyFinalBossPhase2ClawBodyTest : DescribeSpec({
         }
         lashFrames shouldBeGreaterThan 60
         farthest shouldBeLessThan WilyCapsuleTentacleChain.SLITHER_AMPLITUDE + 0.005f
+    }
+
+    for ((megamanX, hardMode) in listOf(3f to false, 13f to true)) {
+        it("spaces the joints evenly along the claw in every move: hang, stab, lash, dive, walk, return, stick (Mega Man at $megamanX, hard=$hardMode)") {
+            rig = WilyFinalBossRig(hardMode = hardMode)
+            rig.toPhase2()
+            rig.landPlayers()
+            repeat(10) { rig.hitWithBullet() }
+            rig.standMegamanOnFloor(x = megamanX)
+            val spread = HashMap<String, Float>()
+            rig.ticksUntil(120f) {
+                for (claw in rig.claws()) {
+                    val move = moveOf(rig.phase2State, claw)
+                    spread[move] = maxOf(spread[move] ?: 0f, rig.linkSpread(claw))
+                }
+                false
+            }
+            withClue("moves seen: ${spread.keys}") {
+                spread.keys.containsAll(listOf("hang", "stab", "lash", "dive", "walk", "return", "stick")) shouldBe true
+            }
+            for ((move, worst) in spread) withClue("$move: widest link off the mean link (tiles)") {
+                worst shouldBeLessThan LINK_SPREAD_BOUND
+            }
+        }
     }
 })

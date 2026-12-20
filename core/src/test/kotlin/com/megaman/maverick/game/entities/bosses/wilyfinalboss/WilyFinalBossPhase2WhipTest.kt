@@ -1,17 +1,10 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.math.Vector2
-import com.maverick.game.engine.common.shapes.GameRectangle
-import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase2ConstVals
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacle
-import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleJoint
-import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleScissor
-import com.megaman.maverick.game.entities.megaman.components.MEGAMAN_BODY_HEIGHT
 import com.megaman.maverick.game.entities.special.WavyTentacleOfJoints.TentacleState
 import com.megaman.maverick.game.world.body.BodySense
-import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.setBodySense
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -22,7 +15,6 @@ import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import kotlin.math.abs
-import kotlin.math.sqrt
 
 /** Puts Mega Man's feet at [feetY] (tiles), his center at [x] (tiles), standing. */
 private fun WilyFinalBossRig.standMegaman(x: Float, feetY: Float) {
@@ -32,48 +24,14 @@ private fun WilyFinalBossRig.standMegaman(x: Float, feetY: Float) {
     body.setBodySense(BodySense.FEET_ON_GROUND, true)
 }
 
-/** The parts of [claw] that hurt, from the anchor to the tip: its joints in spawn order, then its scissor. */
-private fun WilyFinalBossRig.partsOf(claw: WilyCapsuleTentacle): List<MegaGameEntity> {
-    val parts = clawHitParts()
-    val joints = parts.filter { it is WilyCapsuleTentacleJoint && it.owner === claw }
-    val scissor = parts.filter { it is WilyCapsuleTentacleScissor && it.owner === claw }
-    return joints + scissor
-}
-
-/** The bounding box (tiles) of all damager shapes of [part]. */
-private fun damagerBox(part: MegaGameEntity): GameRectangle {
-    var minX = Float.MAX_VALUE
-    var minY = Float.MAX_VALUE
-    var maxX = -Float.MAX_VALUE
-    var maxY = -Float.MAX_VALUE
-    val scratch = GameRectangle()
-    for (damager in (part as IBodyEntity).body.fixtures[FixtureType.DAMAGER]!!) {
-        val box = damager.getShape().getBoundingRectangle(scratch)
-        minX = minOf(minX, box.getX())
-        minY = minOf(minY, box.getY())
-        maxX = maxOf(maxX, box.getMaxX())
-        maxY = maxOf(maxY, box.getMaxY())
-    }
-    return GameRectangle(minX / T, minY / T, (maxX - minX) / T, (maxY - minY) / T)
-}
-
-/** The clear distance (tiles) between two boxes: 0 when they touch. */
-private fun clearance(a: GameRectangle, b: GameRectangle): Float {
-    val dx = maxOf(0f, maxOf(a.getX() - b.getMaxX(), b.getX() - a.getMaxX()))
-    val dy = maxOf(0f, maxOf(a.getY() - b.getMaxY(), b.getY() - a.getMaxY()))
-    return sqrt(dx * dx + dy * dy)
-}
-
 /**
  * One lash of the claw that stuck in the floor: the farthest sweep at the stab height, the frames at that height, the
- * tip's height over the stab at the lash's last frame, and the narrowest gap of the body.
+ * tip's height over the stab at the lash's last frame.
  */
 private class LashRecord(
     val farthestSweep: Float,
     val lowFrames: Int,
     val finalRise: Float,
-    val narrowestGap: Float,
-    val frames: Int,
     val stabHeight: Float,
     val lowestTip: Float,
     val reachTime: Float,
@@ -82,12 +40,6 @@ private class LashRecord(
 
 /** Mega Man's center x (tiles) in [recordLash]. */
 private const val LASH_MEGAMAN_X = 3f
-
-/**
- * A joint this close (tiles) to the anchor sits on it: a lashing claw shorter than its spaced layout tucks its joints
- * into the anchor, so no gap opens between such a joint and the anchor side.
- */
-private const val ON_ANCHOR = 0.05f
 
 /** A dodge must start before the tip is this far (tiles) past the stab toward the sweep. */
 private const val DODGE_REACH = 1.5f
@@ -111,11 +63,8 @@ private fun recordLash(rig: WilyFinalBossRig): LashRecord {
     var farthestSweep = 0f
     var lowFrames = 0
     var finalRise = 0f
-    var narrowestGap = Float.MAX_VALUE
-    var frames = 0
     rig.ticksUntil(4f) {
         if (claw!!.getTentacleState() != TentacleState.LUNGING) return@ticksUntil true
-        frames++
         val tip = claw!!.getTarget(Vector2())!!.scl(1f / T)
         lowestTip = minOf(lowestTip, tip.y)
         tipXs.add(tip.x)
@@ -125,12 +74,6 @@ private fun recordLash(rig: WilyFinalBossRig): LashRecord {
             farthestSweep = maxOf(farthestSweep, abs(tip.x - stab.x))
         }
         finalRise = tip.y - stab.y
-        val parts = rig.partsOf(claw!!)
-        val anchor = claw!!.getAnchor(Vector2())!!
-        for (i in 2 until parts.size) {
-            if ((parts[i - 1] as IBodyEntity).body.getCenter(Vector2()).dst(anchor) < ON_ANCHOR * T) continue
-            narrowestGap = minOf(narrowestGap, clearance(damagerBox(parts[i - 1]), damagerBox(parts[i])))
-        }
         false
     }
     val direction = if (tipXs.last() > stab.x) 1f else -1f
@@ -140,8 +83,6 @@ private fun recordLash(rig: WilyFinalBossRig): LashRecord {
         farthestSweep = farthestSweep,
         lowFrames = lowFrames,
         finalRise = finalRise,
-        narrowestGap = narrowestGap,
-        frames = frames,
         stabHeight = stab.y - 1f,
         lowestTip = lowestTip - stab.y,
         reachTime = reachTime,
@@ -198,15 +139,6 @@ class WilyFinalBossPhase2WhipTest : DescribeSpec({
                 lash.lowFrames shouldBeGreaterThan 20
                 lash.farthestSweep shouldBeGreaterThan 4f
                 lash.finalRise shouldBeGreaterThan 3f
-            }
-
-            it("keeps every gap between two parts of a lashing claw off the anchor wider than Mega Man is tall (hard=$hardMode)") {
-                rig = WilyFinalBossRig(hardMode = hardMode)
-                rig.toPhase2()
-                rig.landPlayers()
-                val lash = recordLash(rig)
-                lash.frames shouldBeGreaterThan 20
-                withClue("narrowest gap in tiles") { lash.narrowestGap shouldBeGreaterThanOrEqual MEGAMAN_BODY_HEIGHT }
             }
 
             val reaction = if (hardMode) 0.3f else 0.4f

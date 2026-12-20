@@ -43,7 +43,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         /** How long a stab that reaches the floor keeps the claw stuck there. */
         const val STICK_DURATION = 1f
 
-        /** The links of the body: one less than the points of [CHAIN_FRACTIONS]. */
+        /** The links of the body, all of one length: one less than its points (the anchor joint to the tip). */
         private const val SEGMENT_COUNT = 3
         private const val LINE_THICKNESS = 0.1f * ConstVals.PPM
 
@@ -60,9 +60,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         private const val WANDER_RETARGET_MAX = 3f
         private const val WANDER_LERP_SPEED = 3f
 
-        /** Where the joints rest on the line from the anchor to the tip; the last link is the longest. */
-        private val CHAIN_FRACTIONS = floatArrayOf(0f, 0.3f, 0.6f, 1f)
-
         // Logging
         private const val LOG_INTERVAL = 2f
 
@@ -74,16 +71,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
         // Pin hold
         private const val PIN_DURATION = 0.35f
-
-        /**
-         * The lash after a stab swings the tip on [WilyCapsuleTentacleLashPath]. From the stab's start of a claw that
-         * will lash until its lash ends, the joints move to the spaced layout of the chain: each joint sits
-         * [LASH_MIN_LINK] (tiles) back from the next part toward the tip, on the straight line, so the gap between the
-         * tip and the next joint, and between two joints off the anchor, is wider than Mega Man is tall; a joint that
-         * would pass the anchor sits on it. The layout blends in and out over [LASH_LAYOUT_TIME] (seconds).
-         */
-        private const val LASH_MIN_LINK = 3.5f
-        private const val LASH_LAYOUT_TIME = 0.6f
 
         // Floor stab: the tip stops this far above the floor, so the blade bites into it
         private const val FLOOR_TIP_HEIGHT = 0.75f
@@ -128,7 +115,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     var driftOn = true
 
     private var slitherLevel = 0f
-    private var lashLayoutWeight = 0f
     private val lastAnchor = Vector2()
     private val lastTip = Vector2()
 
@@ -163,7 +149,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
     // --- The body: joint points from the anchor to the tip ---
 
-    private val chain = WilyCapsuleTentacleChain(CHAIN_FRACTIONS)
+    private val chain = WilyCapsuleTentacleChain(SEGMENT_COUNT + 1)
 
     // --- Joint entities ---
 
@@ -275,7 +261,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         chomping = false
         driftOn = true
         slitherLevel = 0f
-        lashLayoutWeight = 0f
 
         time = 0f
         logTimer = 0f
@@ -845,7 +830,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
     /**
      * Moves the body after the tip: the joints, the scissor and the debug lines follow the chain's points. The slither
-     * runs while the claw moves; the spaced layout of a lash blends in from the stab of a claw that will lash.
+     * runs while the claw moves; the joints stay evenly spaced in every move, the lash too.
      */
     private fun updateChain(delta: Float) {
         val moveLimit = SLITHER_MOVE_SPEED * ConstVals.PPM * delta
@@ -854,17 +839,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         lastTip.set(currentTipTarget)
         val slitherStep = delta / SLITHER_EASE_TIME
         slitherLevel = if (moving) minOf(1f, slitherLevel + slitherStep) else maxOf(0f, slitherLevel - slitherStep)
-        val layoutStep = delta / LASH_LAYOUT_TIME
-        lashLayoutWeight = if (lashing || lashPending) minOf(1f, lashLayoutWeight + layoutStep)
-        else maxOf(0f, lashLayoutWeight - layoutStep)
-        chain.update(
-            delta = delta,
-            anchor = anchor,
-            tip = currentTipTarget,
-            slither = smoothstep(slitherLevel),
-            linkSpacing = LASH_MIN_LINK * ConstVals.PPM,
-            spacingWeight = smoothstep(lashLayoutWeight)
-        )
+        chain.update(delta = delta, anchor = anchor, tip = currentTipTarget, slither = smoothstep(slitherLevel))
 
         val lastIndex = chain.pointCount - 1
         for (i in 0 until chain.pointCount) {
