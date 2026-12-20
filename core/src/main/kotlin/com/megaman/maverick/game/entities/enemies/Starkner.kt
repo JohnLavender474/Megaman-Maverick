@@ -293,6 +293,9 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         internal const val BLACKHOLE_PULL_RANGE = 6f
         internal const val BLACKHOLE_PULL_MAX_SPEED = 8f
         internal const val BLACKHOLE_CORE_RADIUS = 0.75f
+        /** Below Mega Man's sprites (body at 1, jetpack flame and damage burst at 0), so the hole is behind him. */
+        private const val BLACKHOLE_PRIORITY = -1
+        private const val STAR_PRIORITY = 5
         private val animDefs = orderedMapOf(
             "sleep" pairTo AnimationDef(),
             "blue" pairTo AnimationDef(),
@@ -1297,7 +1300,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         val builder = SpritesComponentBuilder()
             .sprite(RING_KEY, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 4)))
             .preProcess { _, sprite -> drawRing(sprite) }
-            .sprite(TAG, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 5)))
+            .sprite(TAG, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, STAR_PRIORITY)))
             .preProcess { _, sprite -> drawStar(sprite) }
         for (i in 0 until GLINT_DIAGONALS_X.size) builder
             .sprite("$GLINT_KEY_PREFIX$i", GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 6)))
@@ -1318,6 +1321,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         }
         sprite.setSize(size * ConstVals.PPM)
         sprite.priority.section = if (isMeteorBuried()) DrawingSection.BACKGROUND else DrawingSection.PLAYGROUND
+        sprite.priority.value = if (state == StarknerState.BLACKHOLE) BLACKHOLE_PRIORITY else STAR_PRIORITY
         sprite.setCenter(NesPixelGrid.snap(drawCenter()))
         sprite.setOriginCenter()
         if (!services.clock.paused) updateDrawnTurn()
