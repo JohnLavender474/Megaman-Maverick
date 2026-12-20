@@ -18,37 +18,32 @@ import kotlin.math.sqrt
  * A link floor above zero ([update]) keeps each pair of neighbours at least that far apart: when the claw is shorter
  * than its links, the rest line bows into an arc to one side, and a last pass pushes the neighbours apart.
  *
- * [predict] runs a copy of the chain ahead in time, from where it is now, for the path shadow of the joints.
- *
  * @param fractions where each point rests on the line from the anchor (0) to the tip (1), in order.
  */
 class WilyCapsuleTentacleChain(private val fractions: FloatArray) {
 
     companion object {
         /** The spring of the joint next to the anchor and of the joint next to the tip, in radians per second. */
-        const val SPRING_ROOT = 20f
-        const val SPRING_TIP = 8f
-        const val DAMPING_RATIO = 0.3f
+        const val SPRING_ROOT = 32f
+        const val SPRING_TIP = 20f
+        const val DAMPING_RATIO = 0.6f
 
         /** The writhe: a wave that runs from the anchor to the tip; amplitude in tiles at full writhe. */
-        const val WRITHE_AMPLITUDE = 0.4f
+        const val WRITHE_AMPLITUDE = 0.2f
         const val WRITHE_SPEED = 3.5f
         const val WRITHE_PHASE_STEP = 1.7f
 
         /** The whip crack: a sideways bump of this height (tiles) that takes this long to run from anchor to tip. */
-        const val CRACK_AMPLITUDE = 0.9f
+        const val CRACK_AMPLITUDE = 0.4f
         const val CRACK_TRAVEL_TIME = 0.4f
         const val CRACK_WIDTH = 0.3f
         const val CRACK_DECAY = 0.35f
 
         private const val SUB_STEP = 1f / 240f
-
-        /** [predict] moves its tip and keeps its links once per this step, as a frame of [update] does. */
-        private const val PREDICT_TIP_STEP = 1f / 60f
         private const val LINK_PASSES = 12
     }
 
-    /** The moving state of a chain: the live one, or the copy that [predict] runs ahead. */
+    /** The moving state of a chain. */
     private class ChainState(pointCount: Int) {
         val points = Array<Vector2>(pointCount)
         val velocities = Array<Vector2>(pointCount)
@@ -62,25 +57,13 @@ class WilyCapsuleTentacleChain(private val fractions: FloatArray) {
                 velocities.add(Vector2())
             }
         }
-
-        fun set(other: ChainState) {
-            for (i in 0 until points.size) {
-                points[i].set(other.points[i])
-                velocities[i].set(other.velocities[i])
-            }
-            time = other.time
-            crackTime = other.crackTime
-            crackSide = other.crackSide
-        }
     }
 
     val pointCount = fractions.size
 
     private val live = ChainState(pointCount)
-    private val preview = ChainState(pointCount)
     private val rest = Array<Vector2>(pointCount)
     private val direction = Vector2()
-    private val previewTip = Vector2()
 
     init {
         for (i in 0 until pointCount) rest.add(Vector2())
@@ -133,54 +116,6 @@ class WilyCapsuleTentacleChain(private val fractions: FloatArray) {
         live.points[0].set(anchor)
         live.points[pointCount - 1].set(tip)
         if (minLinkLength > 0f) keepLinks(points = live.points, minLinkLength = minLinkLength)
-    }
-
-    /**
-     * Runs a copy of the chain ahead from its live state and writes its points at each lead time; the live chain does
-     * not change. The anchor holds still; the tip moves from [tipStart] straight toward [tipGoal] at [tipSpeed] and
-     * stops there. The other parameters are those of [update].
-     *
-     * @param leads the times ahead (seconds), in ascending order.
-     * @param out the points at lead `k` go to `out[k * pointCount + i]`; it holds at least `leads.size * pointCount`.
-     */
-    fun predict(
-        leads: FloatArray,
-        anchor: Vector2,
-        tipStart: Vector2,
-        tipGoal: Vector2,
-        tipSpeed: Float,
-        writhe: Float,
-        minLinkLength: Float,
-        bowSide: Float,
-        droop: Float,
-        out: Array<Vector2>
-    ) {
-        preview.set(live)
-        val tipDistance = tipStart.dst(tipGoal)
-        var elapsed = 0f
-        for (k in leads.indices) {
-            while (elapsed < leads[k]) {
-                val chunk = minOf(PREDICT_TIP_STEP, leads[k] - elapsed)
-                elapsed += chunk
-                val travel = minOf(tipSpeed * elapsed, tipDistance)
-                if (tipDistance > 0.0001f) previewTip.set(tipStart).lerp(tipGoal, travel / tipDistance)
-                else previewTip.set(tipStart)
-                advance(
-                    state = preview,
-                    delta = chunk,
-                    anchor = anchor,
-                    tip = previewTip,
-                    writhe = writhe,
-                    minLinkLength = minLinkLength,
-                    bowSide = bowSide,
-                    droop = droop
-                )
-                preview.points[0].set(anchor)
-                preview.points[pointCount - 1].set(previewTip)
-                if (minLinkLength > 0f) keepLinks(points = preview.points, minLinkLength = minLinkLength)
-            }
-            for (i in 0 until pointCount) out[k * pointCount + i].set(preview.points[i])
-        }
     }
 
     private fun advance(
