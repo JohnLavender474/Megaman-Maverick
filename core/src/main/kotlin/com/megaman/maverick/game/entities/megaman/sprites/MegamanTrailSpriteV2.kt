@@ -69,8 +69,8 @@ class MegamanTrailSpriteV2(services: MegaServices) : MegaGameEntity(services), I
         defaultSprite.let { sprite ->
             sprite.setPosition(spawn, position)
 
-            sprite.translateX(owner.getSpriteXTranslation() * ConstVals.PPM)
-            sprite.translateY(owner.getSpriteYTranslation() * ConstVals.PPM)
+            val translation = owner.getSpriteTranslation()
+            sprite.translate(translation.x * ConstVals.PPM, translation.y * ConstVals.PPM)
 
             sprite.setOriginCenter()
             sprite.rotation = owner.getSpriteRotation()

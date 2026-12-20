@@ -67,17 +67,13 @@ fun Megaman.getSpriteRotation() = when (getSpriteDirection()) {
     Direction.RIGHT -> 270f
 }
 
-fun Megaman.getSpriteXTranslation() = getSpriteTranslation().x
-
-fun Megaman.getSpriteYTranslation() = getSpriteTranslation().y
-
-private fun Megaman.getSpriteTranslation() = GameObjectPools.fetch(Vector2::class).setTurnedBy(
+internal fun Megaman.getSpriteTranslation() = GameObjectPools.fetch(Vector2::class).setTurnedBy(
     direction = getSpriteDirection(),
     localX = 0f,
     localY = getSpriteLocalOffsetY()
 )
 
-private fun Megaman.getSpriteLocalOffsetY() = when {
+internal fun Megaman.getSpriteLocalOffsetY() = when {
     isBehaviorActive(BehaviorType.AIR_DASHING) -> 0f
     !bodyOverGround && !isBehaviorActive(BehaviorType.WALL_SLIDING) -> -0.25f
     isBehaviorActive(BehaviorType.GROUND_SLIDING) -> -GROUND_SLIDE_SPRITE_OFFSET_Y

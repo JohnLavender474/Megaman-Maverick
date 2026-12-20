@@ -39,6 +39,7 @@ object MegamanValues {
     const val WALL_JUMP_HORIZONTAL = 6f
     const val WALL_JUMP_IMPETUS_TIME = 0.1f
     const val WALL_SLIDE_FRICTION_TO_APPLY = 2.5f
+    const val WALL_CLIMB_SPEED = 2f
 
     const val GROUND_GRAVITY = -0.15f
     const val JUMP_GRAVITY = -30f

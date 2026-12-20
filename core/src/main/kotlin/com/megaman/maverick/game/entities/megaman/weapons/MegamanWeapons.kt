@@ -95,8 +95,7 @@ object MegamanWeapons {
         onDeselect = { megaman, _ ->
             if (megaman.isBehaviorActive(BehaviorType.WALL_SLIDING)) megaman.body.physics.gravityOn = true
         },
-        stopsRunWhileFiring = true,
-        gripsWall = true
+        stopsRunWhileFiring = true
     )
 
     val REACTOR_SHOT: WeaponDef<Megaman> = WeaponDef(
