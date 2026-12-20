@@ -63,9 +63,12 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         /** Where the joints rest on the line from the anchor to the tip; the last link is the longest. */
         private val CHAIN_FRACTIONS = floatArrayOf(0f, 0.3f, 0.6f, 1f)
 
-        // The writhe of the body: a hanging claw writhes a little, a busy one fully; a limp claw is still
-        private const val WRITHE_IDLE = 0.5f
-        private const val WRITHE_BUSY = 1f
+        /**
+         * The path shadow: this many ghosts per joint, at the joint's predicted places up to this many gaps (seconds)
+         * ahead. Each ghost keeps its point in time, so the joint runs into it; a new one starts at the far end.
+         */
+        const val PATH_SHADOW_GHOSTS = 3
+        const val PATH_SHADOW_GAP = 0.1f
 
         // Logging
         private const val LOG_INTERVAL = 2f
@@ -155,6 +158,16 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     // --- The body: joint points from the anchor to the tip ---
 
     private val chain = WilyCapsuleTentacleChain(CHAIN_FRACTIONS)
+    private val writhe = WilyCapsuleTentacleWrithe()
+
+    // --- Path shadow: the chain's points ahead, [ghost * pointCount + point] ---
+
+    private val pathShadowLeads = FloatArray(PATH_SHADOW_GHOSTS)
+    private val pathShadowPoints = Array<Vector2>(PATH_SHADOW_GHOSTS * CHAIN_FRACTIONS.size).also {
+        for (i in 0 until PATH_SHADOW_GHOSTS * CHAIN_FRACTIONS.size) it.add(Vector2())
+    }
+    private val tipGoal = Vector2()
+    private var pathShadowPredicted = false
 
     // --- Joint entities ---
 
@@ -266,6 +279,8 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         on = spawnProps.getOrDefault(ConstKeys.ON, true, Boolean::class)
         chomping = false
         driftOn = true
+        writhe.reset()
+        pathShadowPredicted = false
 
         time = 0f
         logTimer = 0f
@@ -363,6 +378,29 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         if (jointPositions.size < 2) return null
         return out.set(jointPositions[jointPositions.size - 2])
     }
+
+    /**
+     * The tell that the claw is about to act: the writhe ramps up to full and the chain shivers. The boss calls it at
+     * the start of an attack's tell for each claw that the attack moves.
+     */
+    fun warnWrithe() = writhe.warn()
+
+    /** The side step (game px) of the chain part at [partIndex] (0 at the anchor) for the tell's shiver. */
+    fun shiverOffsetX(partIndex: Int) = writhe.shiverOffsetX(partIndex)
+
+    /**
+     * The path shadow shows while the claw acts or is warned, and is not frozen: never while it hangs or hangs limp.
+     * Its points come from the last update.
+     */
+    val pathShadowShows: Boolean
+        get() = on && pathShadowPredicted
+
+    /** How far ahead (seconds) the ghost at [ghost] is, 0 to [PATH_SHADOW_GHOSTS] times [PATH_SHADOW_GAP]. */
+    fun pathShadowLead(ghost: Int) = pathShadowLeads[ghost]
+
+    /** The predicted place (game px) of the chain part at [partIndex] for the ghost at [ghost]. */
+    fun pathShadowPoint(ghost: Int, partIndex: Int, out: Vector2): Vector2 =
+        out.set(pathShadowPoints[ghost * chain.pointCount + partIndex])
 
     /** The idle offset from the anchor (game px) that the claw moves to at [POSE_SPEED]; a tell sets it. */
     fun setIdlePose(offset: Vector2) {
@@ -611,12 +649,22 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
                     // Spawn scissor at the tip instead of a regular joint
                     val scissorEntity = MegaEntityFactory.fetch(WilyCapsuleTentacleScissor::class)!!
                     scissorEntity.owner = this
-                    scissorEntity.spawn(props(ConstKeys.CENTER pairTo pos))
+                    scissorEntity.spawn(
+                        props(
+                            ConstKeys.CENTER pairTo pos,
+                            ConstKeys.INDEX pairTo i
+                        )
+                    )
                     scissor = scissorEntity
                 } else {
                     val jointEntity = MegaEntityFactory.fetch(WilyCapsuleTentacleJoint::class)!!
                     jointEntity.owner = this
-                    jointEntity.spawn(props(ConstKeys.CENTER pairTo pos))
+                    jointEntity.spawn(
+                        props(
+                            ConstKeys.CENTER pairTo pos,
+                            ConstKeys.INDEX pairTo i
+                        )
+                    )
                     jointEntities.add(jointEntity)
                 }
             }
@@ -681,17 +729,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
                 val dy = target.y - currentTipTarget.y
                 val dist = sqrt((dx * dx + dy * dy).toDouble()).toFloat()
 
-                val speed = when {
-                    holding -> holdSpeed
-                    lashing -> when (lashPhase) {
-                        LashPhase.WINDUP -> LASH_WINDUP_SPEED
-                        LashPhase.SWEEP -> lashSpeed
-                        LashPhase.RISE -> RETURN_SPEED
-                    }
-                    coilingBack -> COIL_BACK_SPEED
-                    else -> lungeSpeed
-                }
-                val step = speed * delta * ConstVals.PPM
+                val step = lungingTipSpeed() * delta * ConstVals.PPM
 
                 if (dist <= step) {
                     currentTipTarget.set(target)
@@ -830,24 +868,38 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         updateChain(delta)
     }
 
+    /** The speed (tiles per second) of the tip in a lunge, a lash, a coil or a held move. */
+    private fun lungingTipSpeed() = when {
+        holding -> holdSpeed
+        lashing -> when (lashPhase) {
+            LashPhase.WINDUP -> LASH_WINDUP_SPEED
+            LashPhase.SWEEP -> lashSpeed
+            LashPhase.RISE -> RETURN_SPEED
+        }
+
+        coilingBack -> COIL_BACK_SPEED
+        else -> lungeSpeed
+    }
+
     /** Moves the body after the tip: the joints, the scissor and the debug lines follow the chain's points. */
     private fun updateChain(delta: Float) {
         val state = tentacle!!.getState()
-        val writhe = when {
-            state != TentacleState.IDLE -> WRITHE_BUSY
-            driftOn -> WRITHE_IDLE
-            else -> 0f
-        }
-        val tipBelowAnchor = currentTipTarget.y < anchor.y
+        writhe.update(
+            delta = delta,
+            acting = state != TentacleState.IDLE,
+            limp = !driftOn
+        )
         chain.update(
             delta = delta,
             anchor = anchor,
             tip = currentTipTarget,
-            writhe = writhe,
-            minLinkLength = if (lashing) LASH_MIN_LINK * ConstVals.PPM else 0f,
-            bowSide = if (tipBelowAnchor) -lashDirection else lashDirection,
-            droop = if (lashing) LASH_DROOP else 1f
+            writhe = writhe.level,
+            minLinkLength = chainLinkFloor(),
+            bowSide = chainBowSide(),
+            droop = chainDroop()
         )
+        pathShadowPredicted = writhe.warned || state != TentacleState.IDLE
+        if (pathShadowPredicted) predictPathShadow(state)
 
         val lastIndex = chain.pointCount - 1
         for (i in 0 until chain.pointCount) {
@@ -860,6 +912,51 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             it.setSecondLocalPoint(jointPositions[i + 1])
         }
     }
+
+    /** Runs the chain ahead to the ghosts' leads, with the tip moving on toward the goal of its current move. */
+    private fun predictPathShadow(state: TentacleState) {
+        val march = (time / PATH_SHADOW_GAP) % 1f
+        for (k in 0 until PATH_SHADOW_GHOSTS) pathShadowLeads[k] = (k + 1 - march) * PATH_SHADOW_GAP
+        val tipSpeed = when (state) {
+            TentacleState.IDLE -> {
+                tipGoal.set(anchor).add(idleOffsetGoal)
+                POSE_SPEED
+            }
+
+            TentacleState.LUNGING -> {
+                tipGoal.set(if (coilingBack) coilBackTarget else lungeTarget)
+                lungingTipSpeed()
+            }
+
+            TentacleState.PAUSING -> {
+                tipGoal.set(currentTipTarget)
+                0f
+            }
+
+            TentacleState.RETURNING -> {
+                tipGoal.set(currentIdleTarget)
+                RETURN_SPEED
+            }
+        }
+        chain.predict(
+            leads = pathShadowLeads,
+            anchor = anchor,
+            tipStart = currentTipTarget,
+            tipGoal = tipGoal,
+            tipSpeed = tipSpeed * ConstVals.PPM,
+            writhe = writhe.level,
+            minLinkLength = chainLinkFloor(),
+            bowSide = chainBowSide(),
+            droop = chainDroop(),
+            out = pathShadowPoints
+        )
+    }
+
+    private fun chainLinkFloor() = if (lashing) LASH_MIN_LINK * ConstVals.PPM else 0f
+
+    private fun chainBowSide() = if (currentTipTarget.y < anchor.y) -lashDirection else lashDirection
+
+    private fun chainDroop() = if (lashing) LASH_DROOP else 1f
 
     private fun keepIdleTargetOut() {
         for (i in 0 until idleKeepOut.size) {

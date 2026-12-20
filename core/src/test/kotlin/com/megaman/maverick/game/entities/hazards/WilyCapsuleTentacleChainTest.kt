@@ -1,12 +1,14 @@
 package com.megaman.maverick.game.entities.hazards
 
 import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.utils.Array as GdxArray
 import com.megaman.maverick.game.ConstVals
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.ints.shouldBeLessThan
+import io.kotest.matchers.shouldBe
 import kotlin.math.abs
 
 private const val T = ConstVals.PPM.toFloat()
@@ -78,6 +80,96 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
                 }
                 if (writhe == 0f) farthest shouldBeLessThan 0.01f else farthest shouldBeGreaterThan 0.3f
             }
+        }
+    }
+
+    describe("slow writhe") {
+        it("moves a still claw's joints sideways at most 2 tiles per second at full writhe, so their paths read") {
+            val chain = WilyCapsuleTentacleChain(FRACTIONS)
+            val anchor = Vector2(0f, 0f)
+            val tip = Vector2(0f, -6f * T)
+            chain.reset(anchor, tip)
+            val last = FloatArray(4)
+            var fastest = 0f
+            repeat(240) { tick ->
+                chain.update(
+                    delta = STEP,
+                    anchor = anchor,
+                    tip = tip,
+                    writhe = 1f,
+                    minLinkLength = 0f,
+                    bowSide = 1f,
+                    droop = 1f
+                )
+                for (i in 1..2) {
+                    val x = chain.tiles(i).x
+                    if (tick > 60) fastest = maxOf(fastest, abs(x - last[i]) / STEP)
+                    last[i] = x
+                }
+            }
+            fastest shouldBeGreaterThan 0.3f
+            fastest shouldBeLessThan 2f
+        }
+    }
+
+    describe("prediction") {
+        it("predicts the points that the chain reaches when the tip moves to its goal, and leaves the live chain") {
+            val anchor = Vector2(0f, 0f)
+            val start = Vector2(-2f * T, -4f * T)
+            val goal = Vector2(4f * T, -5f * T)
+            val speed = 11f * T
+            val live = WilyCapsuleTentacleChain(FRACTIONS)
+            live.reset(anchor, start)
+            live.crack(1f)
+            repeat(10) {
+                live.update(
+                    delta = STEP,
+                    anchor = anchor,
+                    tip = start,
+                    writhe = 1f,
+                    minLinkLength = 0f,
+                    bowSide = 1f,
+                    droop = 1f
+                )
+            }
+            val before = Vector2()
+            live.point(2, before)
+            val leads = floatArrayOf(5 * STEP, 10 * STEP, 20 * STEP)
+            val out = GdxArray<Vector2>().also { repeat(leads.size * FRACTIONS.size) { _ -> it.add(Vector2()) } }
+            live.predict(
+                leads = leads,
+                anchor = anchor,
+                tipStart = start,
+                tipGoal = goal,
+                tipSpeed = speed,
+                writhe = 1f,
+                minLinkLength = 0f,
+                bowSide = 1f,
+                droop = 1f,
+                out = out
+            )
+            live.point(2, Vector2()) shouldBe before
+
+            val tip = Vector2(start)
+            var tick = 0
+            for (k in leads.indices) {
+                while (tick < Math.round(leads[k] / STEP)) {
+                    tick++
+                    val travel = minOf(speed * tick * STEP, start.dst(goal))
+                    tip.set(start).lerp(goal, travel / start.dst(goal))
+                    live.update(
+                        delta = STEP,
+                        anchor = anchor,
+                        tip = tip,
+                        writhe = 1f,
+                        minLinkLength = 0f,
+                        bowSide = 1f,
+                        droop = 1f
+                    )
+                }
+                for (i in 1..2) out[k * FRACTIONS.size + i].dst(live.point(i, Vector2())) shouldBeLessThan 0.5f
+            }
+            out[2 * FRACTIONS.size + 2].dst(before) shouldBeGreaterThan T
         }
     }
 

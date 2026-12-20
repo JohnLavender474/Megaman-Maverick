@@ -111,6 +111,9 @@ class WilyCapsuleTentacleScissor(services: MegaServices) : MegaGameEntity(servic
     // Rotation computed in updatables, read by sprites and body
     private var rotation = 0f
 
+    /** The place of the tip in its claw's chain, for the tell's shiver. */
+    private var partIndex = 0
+
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
@@ -148,6 +151,7 @@ class WilyCapsuleTentacleScissor(services: MegaServices) : MegaGameEntity(servic
 
         val center = spawnProps.get(ConstKeys.CENTER, Vector2::class)!!
         body.setCenter(center)
+        partIndex = spawnProps.get(ConstKeys.INDEX, Int::class)!!
     }
 
     override fun onDestroy() {
@@ -268,6 +272,7 @@ class WilyCapsuleTentacleScissor(services: MegaServices) : MegaGameEntity(servic
             sprite.setOriginCenter()
             sprite.rotation = rotation
             if (owner?.stuckInFloor == true) sprite.translateX(shakeOffset())
+            owner?.let { sprite.translateX(it.shiverOffsetX(partIndex)) }
         }
         .sprite(
             DUST, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 7))

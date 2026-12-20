@@ -238,9 +238,18 @@ stateDiagram-v2
   tip, so it does not come up under him. The pin's follow-up claw (the brawl) and the dive's claws do not lash.
 - The claws are loose (`WilyCapsuleTentacleChain`): each joint follows its rest point on the line from the anchor to
   the tip on a damped spring, softer toward the tip, so the body trails a fast tip and swings past a tip that stops; a
-  traveling wave writhes it (a little while the claw hangs, fully while it acts, not at all when it is limp), and each
-  stab and each lash sweep sends a whip crack from the anchor to the tip. The joints hurt, so the whole body is a
-  hazard.
+  slow traveling wave writhes it, and each stab and each lash sweep sends a whip crack from the anchor to the tip. The
+  joints hurt, so the whole body is a hazard.
+- The writhe (`WilyCapsuleTentacleWrithe`, owner 2026-12-20: slower, with a tell, readable joint paths) is a little
+  while the claw hangs, full while it acts or is warned, none when it is limp, and it eases between levels, so the
+  full writhe never starts at once. A tell warns each claw that its card moves (`WilyCapsuleTells.warnsClaw`): the
+  chain's sprites shiver (2 NES px, neighbours in turn) for 0.4 s and the writhe ramps to full over 0.8 s, inside the
+  shortest tell, in both modes.
+- The path shadow: while a claw acts or is warned, each moving joint shows 3 small flickering ghosts of its own art
+  at its predicted places up to 0.3 s ahead (`WilyCapsuleTentacleChain.predict`: the chain run ahead with the tip
+  moving on toward the goal of its current move). Each ghost keeps its point in time, so the joint runs into it. The
+  ghosts are decorative, on whole NES px, and draw under Mega Man and the shots (`PLAYGROUND` 0). None shows while
+  the claw hangs, hangs limp or is frozen.
 - `WilyCapsuleHullMotion` holds the hull anchor. Hops ease it; the attacks (dive, charge, low sway) move it
   directly; the boss sets the body center to its hull center each frame, so the fixtures move with the hull.
 - A downward SIMPLE stab at a grounded Mega Man goes on to the floor; a claw that reaches it sticks there
@@ -257,7 +266,10 @@ stateDiagram-v2
 - A change of a pellet volley's warm-up never moves the shot of a lazor volley (`WilyFinalBossPelletVolleysTest` pins
   the ticks), and a barrage delay stays at least `WilyVolleyWarmUp.JAW_DUR`, so that the jaw closes before the next
   warm-up.
-- Flames are decorative: no fixtures, no damage. So are the break-up's pieces, chunks, junk and effects.
+- Flames are decorative: no fixtures, no damage. So are the break-up's pieces, chunks, junk and effects, and the
+  claws' path shadow, which draws under Mega Man and the shots.
+- The claws' full writhe never starts at once: a tell warns the claws that act, and the writhe ramp
+  (`WilyCapsuleTentacleWrithe.RAMP_UP_TIME`) fits in the shortest tell (`WilyCapsuleTentacleWritheTest`).
 - A break-up hitbox covers only drawn art: a change of a stage or wreck frame updates `STAGE_BOXES` or `WRECK_BOXES`.
 - The capsule light is several overlapping circles, so its count stays within `HangarLights.CAPACITY`. Phase 3 adds no
   light.

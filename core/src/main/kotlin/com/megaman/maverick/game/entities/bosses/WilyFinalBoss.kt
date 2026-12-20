@@ -4243,10 +4243,26 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             prepareTimer.resetDuration(tellDuration())
             attackerLeft = targetPlayer.body.getCenter().x < body.getCenter().x
             poseClawsForTell()
+            warnClawsForTell()
             WilyCapsuleTells.sound(card)?.let { requestToPlaySound(it, false) }
             aimLocked = false
             followAim()
             if (card == WilyCapsuleCard.CHARGE) chargeOrigin.set(hullMotion.anchor)
+        }
+
+        private fun warnClawsForTell() {
+            warnClawForTell(claw = leftTentacle, leftClaw = true)
+            warnClawForTell(claw = rightTentacle, leftClaw = false)
+        }
+
+        private fun warnClawForTell(claw: WilyCapsuleTentacle?, leftClaw: Boolean) {
+            val warns = WilyCapsuleTells.warnsClaw(
+                card = card,
+                leftClaw = leftClaw,
+                attackerLeft = attackerLeft,
+                bothClawsAct = healthStage.bothClawsAct
+            )
+            if (warns) claw?.warnWrithe()
         }
 
         private fun aimsAtMegaman() = when (card) {

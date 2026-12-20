@@ -45,6 +45,27 @@ class WilyCapsuleTellsTest : DescribeSpec({
 
     val restPose = pose(WilyCapsuleCard.REST, leftClaw = true, attackerLeft = true)
 
+    describe("writhe warn") {
+        it("warns the claws that the card moves: the lunge's, the pin's (both from the brawl), a dive's and a walk's") {
+            for (attackerLeft in listOf(true, false)) for (leftClaw in listOf(true, false)) for (both in listOf(true, false)) {
+                fun warns(card: WilyCapsuleCard) = WilyCapsuleTells.warnsClaw(
+                    card = card,
+                    leftClaw = leftClaw,
+                    attackerLeft = attackerLeft,
+                    bothClawsAct = both
+                )
+                withClue("attackerLeft=$attackerLeft leftClaw=$leftClaw both=$both") {
+                    warns(WilyCapsuleCard.LUNGE) shouldBe (leftClaw == attackerLeft)
+                    warns(WilyCapsuleCard.PIN) shouldBe (leftClaw == attackerLeft || both)
+                    warns(WilyCapsuleCard.DIVE) shouldBe true
+                    warns(WilyCapsuleCard.WALK) shouldBe true
+                    warns(WilyCapsuleCard.CHARGE) shouldBe false
+                    warns(WilyCapsuleCard.LOW_SWAY) shouldBe false
+                }
+            }
+        }
+    }
+
     describe("face and sound") {
         it("gives each attack an existing phase 2 face and a sound, and the rest card neither") {
             for (card in ATTACKS) withClue(card) {
