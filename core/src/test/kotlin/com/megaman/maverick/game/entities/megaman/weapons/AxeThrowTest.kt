@@ -30,12 +30,8 @@ private fun oldImpulse(direction: Direction, facing: Facing): Vector2 {
     }.scl(PPM)
 }
 
-private fun oldSpawnOffset(direction: Direction, facing: Facing) = when (direction) {
-    Direction.UP -> Vector2(-0.1f * PPM * facing.value, 0.75f * PPM)
-    Direction.DOWN -> Vector2(0.1f * PPM * facing.value, -0.75f * PPM)
-    Direction.LEFT -> Vector2(-0.75f * PPM, 0.1f * PPM * facing.value)
-    Direction.RIGHT -> Vector2(0.75f * PPM, -0.1f * PPM * facing.value)
-}
+private fun turnedUpSpawnOffset(direction: Direction, facing: Facing) =
+    Vector2(-0.1f * PPM * facing.value, 0.75f * PPM).rotateDeg(direction.rotation)
 
 private fun Vector2.shouldBeNear(expected: Vector2) {
     x shouldBe (expected.x plusOrMinus TOLERANCE)
@@ -105,13 +101,13 @@ class AxeThrowTest : DescribeSpec({
     }
 
     describe("the spawn point") {
-        it("is the old offset from the center for each direction and facing") {
+        it("is the UP offset from the center, turned by the direction, for each direction and facing") {
             val center = Vector2(3f * PPM, 5f * PPM)
             Direction.entries.forEach { direction ->
                 Facing.entries.forEach { facing ->
                     withClue("direction=$direction, facing=$facing") {
                         AxeThrow.spawnPoint(center, direction, facing, Vector2())
-                            .shouldBeNear(Vector2(center).add(oldSpawnOffset(direction, facing)))
+                            .shouldBeNear(Vector2(center).add(turnedUpSpawnOffset(direction, facing)))
                     }
                 }
             }
@@ -135,7 +131,7 @@ class AxeThrowTest : DescribeSpec({
 
             AxeThrow.launch(rig.megaman, MIDPOINT_HOLD, position, impulse)
 
-            position.shouldBeNear(Vector2(4f * PPM, 2f * PPM).add(oldSpawnOffset(Direction.LEFT, Facing.LEFT)))
+            position.shouldBeNear(Vector2(4f * PPM, 2f * PPM).add(turnedUpSpawnOffset(Direction.LEFT, Facing.LEFT)))
             impulse.shouldBeNear(oldImpulse(Direction.LEFT, Facing.LEFT))
         }
 

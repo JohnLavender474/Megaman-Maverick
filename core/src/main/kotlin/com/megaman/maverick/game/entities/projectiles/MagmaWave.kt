@@ -53,6 +53,8 @@ class MagmaWave(services: MegaServices) : AbstractProjectile(services), IAnimate
 
     companion object {
         const val TAG = "MagmaWave"
+        const val BODY_WIDTH = 0.25f
+        const val BODY_HEIGHT = 2.5f
         private const val DISINTEGRATE_TIME = 0.3f
         private const val DEFAULT_DROP_FLAME_DELAY = 0.25f
         private val regions = ObjectMap<String, TextureRegion>()
@@ -156,7 +158,7 @@ class MagmaWave(services: MegaServices) : AbstractProjectile(services), IAnimate
 
     override fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)
-        body.setSize(0.25f * ConstVals.PPM, 2.5f * ConstVals.PPM)
+        body.setSize(BODY_WIDTH * ConstVals.PPM, BODY_HEIGHT * ConstVals.PPM)
         body.physics.applyFrictionX = false
         body.physics.applyFrictionY = false
         body.drawingColor = Color.BLUE

@@ -72,6 +72,14 @@ fun Vector2.setToDirection(direction: Direction): Vector2 = when (direction) {
     Direction.RIGHT -> set(1f, 0f)
 }
 
+/** Exact quarter turns, with no float error, unlike `rotateDeg(direction.rotation)`. */
+fun Vector2.setTurnedBy(direction: Direction, localX: Float, localY: Float): Vector2 = when (direction) {
+    Direction.UP -> set(localX, localY)
+    Direction.LEFT -> set(-localY, localX)
+    Direction.DOWN -> set(-localX, -localY)
+    Direction.RIGHT -> set(localY, -localX)
+}
+
 fun Vector2.midPoint(other: Vector2, out: Vector2): Vector2 {
     val midX = (x + other.x) / 2f
     val midY = (y + other.y) / 2f

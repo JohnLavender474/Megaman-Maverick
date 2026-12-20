@@ -8,6 +8,7 @@ import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.enums.ProcessState
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.set
+import com.maverick.game.engine.common.extensions.setTurnedBy
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.input
 import com.maverick.game.engine.entities.isAnyBehaviorActive
@@ -222,7 +223,12 @@ fun <T> playerBody(player: T, params: PlayerBodyParams): Body where T : MegaPlay
             player.isAnyBehaviorActive(BehaviorType.GROUND_SLIDING, BehaviorType.CROUCHING) -> params.crouchHeight
             else -> params.height
         }
-        body.setSize(params.width * ConstVals.PPM, height * ConstVals.PPM)
+        setSizeKeepingFeet(
+            body = body,
+            direction = player.direction,
+            width = params.width * ConstVals.PPM,
+            height = height * ConstVals.PPM
+        )
 
         fixturesToSizeToBody.forEach { fixture ->
             val bounds = fixture.rawShape as GameRectangle
@@ -332,4 +338,24 @@ fun <T> playerBody(player: T, params: PlayerBodyParams): Body where T : MegaPlay
     }
 
     return body
+}
+
+/**
+ * Sets the body size so that its feet edge (turned by [direction]) stays where it was. A plain `setSize` keeps the
+ * bottom-left corner of the unturned bounds, which keeps the feet in place only for `UP`.
+ */
+internal fun setSizeKeepingFeet(body: Body, direction: Direction, width: Float, height: Float) {
+    val heightChange = height - body.getHeight()
+    val shiftsFeet = body.getHeight() != 0f && heightChange != 0f
+    body.setSize(
+        width = width,
+        height = height
+    )
+    if (!shiftsFeet) return
+    val centerShift = GameObjectPools.fetch(Vector2::class).setTurnedBy(
+        direction = direction,
+        localX = 0f,
+        localY = heightChange / 2f
+    )
+    body.translate(centerShift.sub(0f, heightChange / 2f))
 }
