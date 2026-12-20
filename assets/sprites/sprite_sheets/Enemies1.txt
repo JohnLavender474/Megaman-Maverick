@@ -1,5 +1,5 @@
 Enemies1.png
-size: 2008, 1354
+size: 2008, 1514
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
@@ -3148,23 +3148,23 @@ SpringHead/unleashed
   index: -1
 Starkner/blackhole
   rotate: false
-  xy: 1354, 952
-  size: 80, 320
-  orig: 80, 320
+  xy: 1478, 952
+  size: 112, 448
+  orig: 112, 448
   offset: 0, 0
   index: -1
 Starkner/blackhole_appear
   rotate: false
-  xy: 1560, 952
-  size: 80, 400
-  orig: 80, 400
+  xy: 1592, 952
+  size: 112, 560
+  orig: 112, 560
   offset: 0, 0
   index: -1
 Starkner/blackhole_disappear
   rotate: false
-  xy: 1642, 952
-  size: 80, 400
-  orig: 80, 400
+  xy: 1706, 952
+  size: 112, 560
+  orig: 112, 560
   offset: 0, 0
   index: -1
 Starkner/blue
@@ -3204,7 +3204,7 @@ Starkner/blue_turn
   index: -1
 Starkner/glow_ring
   rotate: false
-  xy: 1436, 952
+  xy: 1354, 952
   size: 80, 320
   orig: 80, 320
   offset: 0, 0
@@ -3232,7 +3232,7 @@ Starkner/red_swell
   index: -1
 Starkner/red_turn
   rotate: false
-  xy: 1518, 952
+  xy: 1436, 952
   size: 40, 360
   orig: 40, 360
   offset: 0, 0

@@ -292,7 +292,9 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         internal const val BLACKHOLE_FADE_DUR = 0.25f
         internal const val BLACKHOLE_PULL_RANGE = 6f
         internal const val BLACKHOLE_PULL_MAX_SPEED = 8f
-        internal const val BLACKHOLE_CORE_RADIUS = 0.75f
+        /** The radius of the black centre of the 112 px `blackhole` frames: 15 NES px. */
+        internal const val BLACKHOLE_CORE_RADIUS = 0.9375f
+        private const val BLACKHOLE_SPRITE_SIZE = 7f
         /** Below Mega Man's sprites (body at 1, jetpack flame and damage burst at 0), so the hole is behind him. */
         private const val BLACKHOLE_PRIORITY = -1
         private const val STAR_PRIORITY = 5
@@ -1315,7 +1317,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
 
     private fun drawStar(sprite: GameSprite) {
         val size = when {
-            state == StarknerState.BLACKHOLE -> 5f
+            state == StarknerState.BLACKHOLE -> BLACKHOLE_SPRITE_SIZE
             supernovaSizeLevel() > 0 && !supernova.flashing -> 5f
             else -> 2.5f
         }
