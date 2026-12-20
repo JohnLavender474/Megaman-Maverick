@@ -40,6 +40,7 @@ import com.megaman.maverick.game.entities.enemies.Starkner.StarknerState
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.StarknerShard
+import com.megaman.maverick.game.players.BlackHolePullLookComponent
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.players.registeredPlayer
@@ -200,6 +201,34 @@ class StarknerBlackHoleTest : DescribeSpec({
             distanceAfter(hole, 3f, 0f, 2f) shouldBe (0f plusOrMinus 0.01f)
             distanceAfter(hole, Starkner.BLACKHOLE_PULL_RANGE + 0.5f, 0f, 1f) shouldBe
                 (Starkner.BLACKHOLE_PULL_RANGE + 0.5f plusOrMinus 0.001f)
+        }
+
+        it("bends the look of a player in its pull by distance, and lets it ease back once the pull ends") {
+            starknerBlackHoleLookStrength(0f) shouldBe 1f
+            starknerBlackHoleLookStrength(Starkner.BLACKHOLE_PULL_RANGE / 2f) shouldBe 0.5f
+            starknerBlackHoleLookStrength(Starkner.BLACKHOLE_PULL_RANGE) shouldBe 0f
+            val hole = spawnBlackHole()
+            runFor(Starkner.BLACKHOLE_FADE_DUR + FRAME)
+            val player = registeredPlayer()
+            player.body.setSize(PPM, 1.5f * PPM)
+            player.body.setCenter((HOLE_X + 3f) * PPM, HOLE_Y * PPM)
+            val look = BlackHolePullLookComponent(player.body)
+            player.addComponent(look)
+            val bodyFixture = Fixture(player.body, FixtureType.BODY)
+            bodyFixture.putProperty(ConstKeys.ENTITY, player)
+            val pull = fixture(hole, FixtureType.FORCE).receiver(Receivers.VELOCITY_ALTERATION)!!
+            repeat(10) { step ->
+                player.body.beginStep(step)
+                pull.invoke(bodyFixture, FRAME, ProcessState.CONTINUE)
+                look.update(FRAME)
+            }
+            look.strength shouldBe (0.5f plusOrMinus 0.01f)
+            repeat(30) { step ->
+                player.body.beginStep(100 + step)
+                pull.invoke(bodyFixture, FRAME, ProcessState.END)
+                look.update(FRAME)
+            }
+            look.strength shouldBe 0f
         }
 
         it("bends a player shot that flies past toward it, and destroys the shot at the core") {

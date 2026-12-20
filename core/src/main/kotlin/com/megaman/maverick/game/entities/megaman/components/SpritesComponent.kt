@@ -23,6 +23,7 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.behaviors.BehaviorType
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
+import com.megaman.maverick.game.players.BlackHolePullLookComponent
 import com.megaman.maverick.game.players.applyHideAndFlash
 import com.megaman.maverick.game.players.bodyOverGround
 import com.megaman.maverick.game.utils.GameObjectPools
@@ -113,9 +114,9 @@ fun getMegamanSpritePriority(out: DrawingPriority): DrawingPriority {
 
 internal fun Megaman.defineMegamanSprite(component: SpritesComponent) {
     val priority = DrawingPriority()
-    val sprite = GameSprite(getMegamanSpritePriority(priority))
+    val sprite = SlicedGameSprite(getMegamanSpritePriority(priority))
     component.putSprite(MEGAMAN_SPRITE_KEY, sprite)
-    val squint = GameSprite(getMegamanSpritePriority(DrawingPriority()), hidden = true)
+    val squint = SlicedGameSprite(getMegamanSpritePriority(DrawingPriority()), hidden = true)
     component.putSprite(MEGAMAN_SQUINT_SPRITE_KEY, squint)
     component.putPreProcess(MEGAMAN_SPRITE_KEY) { _, player ->
         player.setSize(MEGAMAN_SPRITE_SIZE * ConstVals.PPM)
@@ -130,11 +131,15 @@ internal fun Megaman.defineMegamanSprite(component: SpritesComponent) {
         // TODO: a debug marker for the second player, for now; a real marker is an open choice in item 047
         if ((playerSlot?.index ?: 0) > 0) player.setColor(SECOND_PLAYER_TINT)
         applyHideAndFlash(player)
-        updateSquintSprite(squint, player)
+        require(BlackHolePullLookComponent::class).layOutSlices(sprite)
+        updateSquintSprite(
+            squint = squint,
+            player = sprite
+        )
     }
 }
 
-private fun Megaman.updateSquintSprite(squint: GameSprite, player: GameSprite) {
+private fun Megaman.updateSquintSprite(squint: SlicedGameSprite, player: SlicedGameSprite) {
     val patch = currentSquintPatch()
     if (player.hidden || patch == null) {
         squint.hidden = true
@@ -144,6 +149,10 @@ private fun Megaman.updateSquintSprite(squint: GameSprite, player: GameSprite) {
     squint.set(player)
     squint.setRegion(patch)
     squint.setFlip(player.isFlipX, player.isFlipY)
+    squint.sliceSize = player.sliceSize
+    squint.sliceAxis = player.sliceAxis
+    squint.sliceOffsets.clear()
+    squint.sliceOffsets.addAll(player.sliceOffsets)
 }
 
 private fun Megaman.currentSquintPatch(): TextureRegion? {

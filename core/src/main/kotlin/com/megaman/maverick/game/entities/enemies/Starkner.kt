@@ -78,6 +78,7 @@ import com.megaman.maverick.game.entities.special.GauntletMaster
 import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.entities.utils.GroundProbe
 import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.players.BlackHolePullLookComponent
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.players.rootPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
@@ -1269,6 +1270,11 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                 )
                 pullAlteration.forceX = step.x
                 pullAlteration.forceY = step.y
+                val distance = fixture.getBody().getCenter().dst(body.getCenter()) / ConstVals.PPM
+                fixture.getEntity().getComponent(BlackHolePullLookComponent::class)?.record(
+                    center = body.getCenter(),
+                    strength = starknerBlackHoleLookStrength(distance)
+                )
             }
             pullAlteration
         }
@@ -1509,3 +1515,7 @@ internal fun starknerBlackHolePullSpeed(distance: Float): Float {
     val left = 1f - distance / Starkner.BLACKHOLE_PULL_RANGE
     return Starkner.BLACKHOLE_PULL_MAX_SPEED * left * left
 }
+
+/** The strength of the pull's look on a player's sprite at [distance] tiles: 1 at the center, 0 at the pull range. */
+internal fun starknerBlackHoleLookStrength(distance: Float) =
+    MathUtils.clamp(1f - distance / Starkner.BLACKHOLE_PULL_RANGE, 0f, 1f)
