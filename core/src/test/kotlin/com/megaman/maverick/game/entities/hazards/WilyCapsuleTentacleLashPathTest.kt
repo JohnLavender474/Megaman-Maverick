@@ -98,7 +98,7 @@ class WilyCapsuleTentacleLashPathTest : DescribeSpec({
         peakAt shouldBeGreaterThan 0.3f
         peakAt shouldBeLessThan 0.7f
         val apex = frames.maxOf { it.tip.y }
-        apex shouldBe ((ANCHOR_Y + WilyCapsuleTentacleLashPath.OVERSHOOT) plusOrMinus 0.01f)
+        apex shouldBe ((ANCHOR_Y + 0.75f) plusOrMinus 0.01f)
         frames.last().tip.y shouldBe (ANCHOR_Y plusOrMinus 0.001f)
         frames.count { it.phase == LashPathPhase.SETTLE } shouldBeInRange 14..17
     }

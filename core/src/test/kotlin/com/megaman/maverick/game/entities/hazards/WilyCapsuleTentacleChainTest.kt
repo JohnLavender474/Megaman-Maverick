@@ -166,7 +166,7 @@ class WilyCapsuleTentacleChainTest : DescribeSpec({
                 if (abs(offsets[1]) > 0.03f && abs(offsets[2]) > 0.03f && offsets[1] * offsets[2] < 0f) apart++
             }
             peak shouldBeGreaterThan 0.18f
-            peak shouldBeLessThan WilyCapsuleTentacleChain.SWAY_AMPLITUDE + 0.02f
+            peak shouldBeLessThan 0.27f
             fastest shouldBeLessThan 1.6f
             apart shouldBe 0
         }

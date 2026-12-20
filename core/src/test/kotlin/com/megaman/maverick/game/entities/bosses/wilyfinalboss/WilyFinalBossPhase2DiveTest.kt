@@ -3,7 +3,6 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 import com.badlogic.gdx.math.Vector2
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase2ConstVals
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacle
-import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleChain
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleJoint
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.setBodySense
@@ -148,7 +147,7 @@ class WilyFinalBossPhase2DiveTest : DescribeSpec({
         val records = recordDives(rig = rig, megamanX = 7f, dives = 2)
         for (record in records) {
             record.farthestSway shouldBeGreaterThan 0.12f
-            record.farthestSway shouldBeLessThan WilyCapsuleTentacleChain.SWAY_AMPLITUDE + 0.1f
+            record.farthestSway shouldBeLessThan 0.35f
         }
     }
 })
