@@ -9,6 +9,7 @@ import com.maverick.game.engine.common.enums.Size
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.shapes.IGameShape2D
+import com.maverick.game.engine.damage.IDamageableEntity
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
@@ -38,7 +39,8 @@ import kotlin.math.abs
 /**
  * A fireball that the red Starkner's meteor throws at its impact. An [StarknerFlareMode.ARC] flare flies from its
  * center under gravity and dies on a block contact. A [StarknerFlareMode.SKID] flare slides along the floor from its
- * bottom center, and dies on a wall or after [SKID_MAX_DISTANCE] tiles. Both die off the camera.
+ * bottom center; at a wall or after [SKID_MAX_DISTANCE] tiles it [fading]: it slows to a stop as a blinking ember for
+ * [SKID_FADE_DUR], hurts no one, and dies. Both die off the camera.
  */
 class StarknerFlare(services: MegaServices) : AbstractProjectile(services, Size.SMALL) {
 
@@ -46,6 +48,9 @@ class StarknerFlare(services: MegaServices) : AbstractProjectile(services, Size.
         const val TAG = "StarknerFlare"
         const val GRAVITY = 14.0625f
         const val SKID_MAX_DISTANCE = 7.125f
+        const val SKID_FADE_DUR = 10f / 30f
+        private const val SKID_FADE_BLINK_STEP = 2f / 30f
+        private const val EMBER_FRAME = 1
         private const val BODY_SIZE = 0.3125f
         private const val CELL = 8f
         private const val ARC_FRAME_DUR = 1f / 15f
@@ -59,8 +64,13 @@ class StarknerFlare(services: MegaServices) : AbstractProjectile(services, Size.
     var mode = StarknerFlareMode.ARC
         private set
 
+    var fading = false
+        private set
+
     private val start = Vector2()
     private var time = 0f
+    private var fadeTime = 0f
+    private var fadeStartSpeed = 0f
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -84,19 +94,39 @@ class StarknerFlare(services: MegaServices) : AbstractProjectile(services, Size.
         body.physics.velocity.set(spawnProps.get(ConstKeys.TRAJECTORY, Vector2::class)!!)
         body.physics.gravity.set(0f, if (mode == StarknerFlareMode.ARC) -GRAVITY * ConstVals.PPM else 0f)
         time = 0f
+        fading = false
+        fadeTime = 0f
     }
+
+    override fun canDamage(damageable: IDamageableEntity) = !fading
 
     /** A skid ignores the floor it slides on: a block whose top is not above the flare's bottom. */
     override fun hitBlock(blockFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
         if (mode == StarknerFlareMode.SKID && otherShape.getMaxY() <= body.getY() + NesPixelGrid.PIXEL) return
         GameLogger.debug(TAG, "hitBlock(): mode=$mode")
-        destroy()
+        if (mode == StarknerFlareMode.SKID) {
+            body.physics.velocity.setZero()
+            startFade()
+        } else destroy()
     }
 
     private fun update(delta: Float) {
         time += delta
-        if (mode == StarknerFlareMode.SKID && abs(body.getCenter().x - start.x) >= SKID_MAX_DISTANCE * ConstVals.PPM)
-            destroy()
+        if (mode != StarknerFlareMode.SKID) return
+        if (fading) {
+            fadeTime += delta
+            val speedScale = MathUtils.clamp(1f - fadeTime / SKID_FADE_DUR, 0f, 1f)
+            body.physics.velocity.x = Math.signum(body.physics.velocity.x) * fadeStartSpeed * speedScale
+            if (fadeTime >= SKID_FADE_DUR) destroy()
+        } else if (abs(body.getCenter().x - start.x) >= SKID_MAX_DISTANCE * ConstVals.PPM) startFade()
+    }
+
+    private fun startFade() {
+        if (fading) return
+        GameLogger.debug(TAG, "startFade()")
+        fading = true
+        fadeTime = 0f
+        fadeStartSpeed = abs(body.physics.velocity.x)
     }
 
     override fun defineBodyComponent(): BodyComponent {
@@ -116,12 +146,14 @@ class StarknerFlare(services: MegaServices) : AbstractProjectile(services, Size.
         sprite.setSize(CELL * NesPixelGrid.PIXEL)
         when (mode) {
             StarknerFlareMode.ARC -> {
+                sprite.hidden = false
                 sprite.setRegion(frames[MathUtils.floor(time / ARC_FRAME_DUR) % 2])
                 sprite.setCenter(NesPixelGrid.snap(GameObjectPools.fetch(Vector2::class).set(body.getCenter())))
                 sprite.setFlip(false, false)
             }
             StarknerFlareMode.SKID -> {
-                sprite.setRegion(frames[SKID_FRAME])
+                sprite.hidden = fading && MathUtils.floor(fadeTime / SKID_FADE_BLINK_STEP) % 2 == 1
+                sprite.setRegion(frames[if (fading) EMBER_FRAME else SKID_FRAME])
                 val bottomCenter = GameObjectPools.fetch(Vector2::class).set(body.getCenter().x, body.getY())
                 val spot = NesPixelGrid.snap(bottomCenter)
                 sprite.setPosition(spot.x - sprite.width / 2f, spot.y)

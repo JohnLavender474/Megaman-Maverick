@@ -259,7 +259,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         internal const val METEOR_FLARE_RISE = 0.5f
         internal val METEOR_FLARE_ARC_VELOCITIES_X = floatArrayOf(-3.5625f, -1.6875f, -0.375f, 0.9375f, 2.25f)
         internal val METEOR_FLARE_ARC_VELOCITIES_Y = floatArrayOf(7.125f, 8.625f, 9.375f, 8.625f, 7.125f)
-        internal const val METEOR_FLARE_SKID_SPEED = 4.875f
+        internal const val METEOR_FLARE_SKID_SPEED = 7.5f
 
         internal const val SUPERNOVA_SWELL_TIME = 1f
         internal const val SUPERNOVA_SWELL_HOLD_END = 0.2f

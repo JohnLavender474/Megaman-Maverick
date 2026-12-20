@@ -16,6 +16,7 @@ import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.damage.IDamageableEntity
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.players.IPlayer
@@ -334,34 +335,46 @@ class StarknerRedMovesTest : DescribeSpec({
             flare.existenceState.liveNow shouldBe false
         }
 
-        it("a skidding flare slides along the floor and dies at a wall") {
+        it("a skidding flare slides along the floor, stops at a wall, fades harmless and dies") {
             room()
             val flare = spawnFlare(
                 mode = StarknerFlareMode.SKID,
                 position = Vector2(12f * PPM, 0f),
                 trajectory = Vector2(Starkner.METEOR_FLARE_SKID_SPEED * PPM, 0f)
             )
-            runFor(0.3f)
+            runFor(0.2f)
+            flare.fading shouldBe false
+            runFor(0.4f)
             flare.existenceState.liveNow shouldBe true
-            runFor(0.7f)
-            flare.existenceState.liveNow shouldBe false
+            flare.fading shouldBe true
+            flare.canDamage(mockk<IDamageableEntity>()) shouldBe false
+            flare.body.physics.velocity.x shouldBe 0f
             (flare.body.getCenter().x < ROOM_WIDTH * PPM) shouldBe true
+            runFor(StarknerFlare.SKID_FADE_DUR)
+            flare.existenceState.liveNow shouldBe false
         }
 
-        it("a skidding flare ignores the floor it sinks into by 1 px, and dies after its max distance") {
+        it("a skidding flare ignores the floor it sinks into by 1 px, and fades out after its max distance") {
             room()
             val flare = spawnFlare(
                 mode = StarknerFlareMode.SKID,
                 position = Vector2(2f * PPM, -1f),
                 trajectory = Vector2(Starkner.METEOR_FLARE_SKID_SPEED * PPM, 0f)
             )
-            var lastX = flare.body.getCenter().x
-            while (flare.existenceState.liveNow) {
-                lastX = flare.body.getCenter().x
+            var steps = 0
+            while (!flare.fading) {
                 engine.update(FRAME)
-                (lastX < ROOM_WIDTH * PPM) shouldBe true
+                flare.existenceState.liveNow shouldBe true
+                (steps++ < 1000) shouldBe true
             }
-            (lastX - 2f * PPM) shouldBe (StarknerFlare.SKID_MAX_DISTANCE * PPM plusOrMinus 0.2f * PPM)
+            val fadeStartX = flare.body.getCenter().x
+            (fadeStartX - 2f * PPM) shouldBe (StarknerFlare.SKID_MAX_DISTANCE * PPM plusOrMinus 0.2f * PPM)
+            runFor(StarknerFlare.SKID_FADE_DUR / 2f)
+            flare.existenceState.liveNow shouldBe true
+            (flare.body.getCenter().x > fadeStartX) shouldBe true
+            runFor(StarknerFlare.SKID_FADE_DUR / 2f + 0.1f)
+            flare.existenceState.liveNow shouldBe false
+            (flare.body.getCenter().x < ROOM_WIDTH * PPM) shouldBe true
         }
 
         it("a shard dies on a block contact") {
