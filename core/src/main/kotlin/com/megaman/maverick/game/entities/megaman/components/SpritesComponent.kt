@@ -27,8 +27,6 @@ import com.megaman.maverick.game.players.applyHideAndFlash
 import com.megaman.maverick.game.players.bodyOverGround
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
-import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 import com.megaman.maverick.game.world.push.PushComponent
 import com.megaman.maverick.game.world.push.PushKind
@@ -67,6 +65,18 @@ fun Megaman.getSpriteRotation() = when (getSpriteDirection()) {
     Direction.RIGHT -> 270f
 }
 
+/**
+ * The body's feet point in the sprite direction. During an air dash the sprite keeps the dash direction while the
+ * body may already turn to a new gravity, so this reads the center and the height, not the turned bounds.
+ */
+internal fun Megaman.getSpriteFeetPoint(): Vector2 = body.getCenter().add(
+    GameObjectPools.fetch(Vector2::class).setTurnedBy(
+        direction = getSpriteDirection(),
+        localX = 0f,
+        localY = -body.getHeight() / 2f
+    )
+)
+
 internal fun Megaman.getSpriteTranslation() = GameObjectPools.fetch(Vector2::class).setTurnedBy(
     direction = getSpriteDirection(),
     localX = 0f,
@@ -104,7 +114,7 @@ internal fun Megaman.defineMegamanSprite(component: SpritesComponent) {
         player.setOriginCenter()
         player.rotation = getSpriteRotation()
         val position = DirectionPositionMapper.getInvertedPosition(direction)
-        player.setPosition(body.getBounds().getPositionPoint(position), position)
+        player.setPosition(getSpriteFeetPoint(), position)
         val translation = getSpriteTranslation()
         player.translate(translation.x * ConstVals.PPM, translation.y * ConstVals.PPM)
         // TODO: a debug marker for the second player, for now; a real marker is an open choice in item 047

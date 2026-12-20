@@ -229,14 +229,7 @@ internal fun fireInfernalBarrage(megaman: Megaman, state: WeaponState, stat: Meg
         return
     }
 
-    val feet = DirectionPositionMapper.getInvertedPosition(megaman.direction)
-    val spawn = megaman.body.getBounds().getPositionPoint(feet).add(
-        GameObjectPools.fetch(Vector2::class).setTurnedBy(
-            direction = megaman.direction,
-            localX = ConstVals.PPM.toFloat() * megaman.facing.value,
-            localY = 0.25f * ConstVals.PPM
-        )
-    )
+    val spawn = magmaWaveSpawn(megaman)
     val trajectory = GameObjectPools.fetch(Vector2::class).setTurnedBy(
         direction = megaman.direction,
         localX = MegamanValues.MAGMA_WAVE_VEL * megaman.facing.value * ConstVals.PPM,
@@ -256,6 +249,23 @@ internal fun fireInfernalBarrage(megaman: Megaman, state: WeaponState, stat: Meg
 
     state.addSpawned(stat, fireWave)
     megaman.requestToPlaySound(SoundAsset.CRASH_BOMBER_SOUND, loop = false)
+}
+
+/**
+ * `MagmaWave` places its unturned bounds by their feet edge, so a sideways wave lands (height - width) / 2 past the
+ * spawn point; the spawn is lifted by that much to keep the wave's turned feet edge where `UP` puts it.
+ */
+internal fun magmaWaveSpawn(megaman: Megaman): Vector2 {
+    val unturnedEdgeLift =
+        if (megaman.direction.isHorizontal()) (MagmaWave.BODY_HEIGHT - MagmaWave.BODY_WIDTH) / 2f else 0f
+    val feet = DirectionPositionMapper.getInvertedPosition(megaman.direction)
+    return megaman.body.getBounds().getPositionPoint(feet).add(
+        GameObjectPools.fetch(Vector2::class).setTurnedBy(
+            direction = megaman.direction,
+            localX = ConstVals.PPM.toFloat() * megaman.facing.value,
+            localY = (0.25f + unturnedEdgeLift) * ConstVals.PPM
+        )
+    )
 }
 
 internal fun fireMoonScythes(megaman: Megaman, state: WeaponState, stat: MegaChargeStatus) {

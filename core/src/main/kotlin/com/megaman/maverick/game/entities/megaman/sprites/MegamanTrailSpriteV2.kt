@@ -23,9 +23,7 @@ import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.components.*
 import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
 import com.megaman.maverick.game.entities.state.TagsComponent
-import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
-import com.megaman.maverick.game.world.body.getBounds
 
 class MegamanTrailSpriteV2(services: MegaServices) : MegaGameEntity(services), ISpritesEntity {
 
@@ -64,7 +62,7 @@ class MegamanTrailSpriteV2(services: MegaServices) : MegaGameEntity(services), I
         super.onSpawn(spawnProps)
 
         val position = DirectionPositionMapper.getInvertedPosition(owner.getSpriteDirection())
-        val spawn = owner.body.getBounds().getPositionPoint(position)
+        val spawn = owner.getSpriteFeetPoint()
 
         defaultSprite.let { sprite ->
             sprite.setPosition(spawn, position)
