@@ -3830,6 +3830,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val DIVE_SLAM_HALF_WIDTH = 1.5f
         const val DIVE_HOLD_DURATION = 0.75f
         const val DIVE_ASCEND_SPEED = 8f
+
+        /**
+         * In a dive a claw with no grab spot folds up beside the hull, its tip this far (tiles) over its anchor, so it
+         * stays clear of the floor in the slam.
+         */
+        const val DIVE_FOLD_TIP_Y = 1f
         const val DIVE_SLAM_SHAKE_DURATION = 0.3f
         const val DIVE_SLAM_SHAKE_INTERVAL = 0.05f
         const val DIVE_SLAM_SHAKE_Y = 0.004f
@@ -5108,6 +5114,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 room = room
             )
             poseClawsAtRest(body.getCenter())
+            if (leftGrabX.isNaN()) foldClawForDive(claw = leftTentacle, leftClaw = true)
+            if (rightGrabX.isNaN()) foldClawForDive(claw = rightTentacle, leftClaw = false)
             for (claw in arrayOf(leftTentacle, rightTentacle)) {
                 claw?.chomping = false
                 claw?.swaying = true
@@ -5175,6 +5183,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
          * Sends [claw] to plant at [grabX] once it is free (a claw that still returns from an attack plants once
          * idle). True when the claw grips: planted, or it has no grab spot ([grabX] is NaN) and does not grab.
          */
+        private fun foldClawForDive(claw: WilyCapsuleTentacle?, leftClaw: Boolean) {
+            val pose = WilyCapsuleTells.tuckPose(leftClaw = leftClaw, out = GameObjectPools.fetch(Vector2::class))
+            pose.y = Phase2ConstVals.DIVE_FOLD_TIP_Y
+            claw?.setIdlePose(pose.scl(ConstVals.PPM.toFloat()))
+        }
+
         private fun reachToGrab(claw: WilyCapsuleTentacle?, grabX: Float): Boolean {
             if (claw == null || grabX.isNaN()) return true
             if (!claw.holding && claw.isIdle()) plantFoot(

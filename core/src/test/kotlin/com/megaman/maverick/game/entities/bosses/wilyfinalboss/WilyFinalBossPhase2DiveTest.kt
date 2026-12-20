@@ -51,6 +51,7 @@ private class DiveRecord {
     var timeAtBottom = 0f
     var releasedBeforeHold = false
     var farthestSway = 0f
+    val lowestFreeTip = FloatArray(2) { Float.MAX_VALUE }
     var hullXAtPlant = 0f
     val lastHull = Vector2()
 }
@@ -77,6 +78,7 @@ private fun recordDives(rig: WilyFinalBossRig, megamanX: Float, dives: Int): Lis
                 record.timeAtBottom = 0f
             } else record.timeAtBottom += STEP
             for ((i, claw) in rig.claws().withIndex()) {
+                if (record.plantedTip[i] == null) record.lowestFreeTip[i] = minOf(record.lowestFreeTip[i], tipOf(claw).y)
                 if (claw.planted) {
                     val tip = tipOf(claw)
                     val first = record.plantedTip[i]
@@ -129,7 +131,7 @@ class WilyFinalBossPhase2DiveTest : DescribeSpec({
         }
     }
 
-    it("lets a claw with no clear spot hang: Mega Man by the wall under the claw's side gets one grab, away from him") {
+    it("folds up a claw with no clear spot, clear of the floor: Mega Man by the wall under the claw's side gets one grab, away from him") {
         rig = WilyFinalBossRig()
         rig.toPhase2()
         rig.landPlayers()
@@ -137,6 +139,7 @@ class WilyFinalBossPhase2DiveTest : DescribeSpec({
         val records = recordDives(rig = rig, megamanX = megamanX, dives = 1)
         val record = records[0]
         record.plantedTip[0] shouldBe null
+        withClue("lowest tip of the claw with no grab") { record.lowestFreeTip[0] shouldBeGreaterThan 1.5f }
         abs(record.plantedTip[1]!!.x - megamanX) shouldBeGreaterThanOrEqual WilyCapsuleDiveGrab.CLEARANCE - 0.01f
     }
 

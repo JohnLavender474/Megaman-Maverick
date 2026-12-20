@@ -240,7 +240,8 @@ stateDiagram-v2
 - Dive (owner, 2026-12-20, round 3: a grab and slam): the tell raises both claws. At the dive start each claw takes
   a grab spot on the floor on its own side, toward its wall (`WilyCapsuleDiveGrab`): 4 tiles out from the hull center,
   at least 2, 2 tiles or more from the room's sides, and never within 2 tiles of Mega Man's center at that moment; a
-  claw with no such spot hangs and does not grab. The claws reach down at 14 tiles per second and plant there
+  claw with no such spot folds up beside the hull (`DIVE_FOLD_TIP_Y`), clear of the floor in the slam, and does
+  not grab. The claws reach down at 14 tiles per second and plant there
   (`WilyCapsuleTentacle.plant`: the plant art, the claw dust and a stamp each), grip for 0.25 s, then pull the hull
   straight down from rest, faster each frame (its average 10 tiles per second, the old dive speed), until it slams the
   ground under it, its bottom on the highest ground under the hull's width: a clang (the stick sound) and a room shake.
