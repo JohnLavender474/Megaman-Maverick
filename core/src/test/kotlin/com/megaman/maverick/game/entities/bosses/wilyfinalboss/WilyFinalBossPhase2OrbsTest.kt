@@ -171,6 +171,28 @@ class WilyFinalBossPhase2OrbsTest : DescribeSpec({
             }
         }
 
+        for (hardMode in listOf(false, true)) for (megamanX in listOf(3f, 8f, 13f)) {
+            it("fly each volley out of the holes of a capsule at an orb spot (hard=$hardMode, Mega Man at x $megamanX)") {
+                rig = orbRig(hardMode = hardMode)
+                rig.toPhase2()
+                rig.landPlayers()
+                rig.standMegamanAt(megamanX)
+                var logged = rig.spawnLog.size
+                val volleyCenters = ArrayList<Vector2>()
+                rig.ticksUntil(90f) {
+                    var spawnedNow = false
+                    for (i in logged until rig.spawnLog.size) if (rig.spawnLog[i] is WilyCapsuleOrb) spawnedNow = true
+                    logged = rig.spawnLog.size
+                    if (spawnedNow) volleyCenters.add(rig.boss.body.getCenter(Vector2()))
+                    false
+                }
+                withClue("volleys from $volleyCenters") { volleyCenters.size shouldBeGreaterThan 3 }
+                for (center in volleyCenters) withClue("volley from $center") {
+                    ORB_SPOTS.any { center.dst(it.x * T, it.y * T) < 0.5f } shouldBe true
+                }
+            }
+        }
+
         it("launch while the capsule is frozen") {
             rig = orbRig()
             rig.toPhase2()

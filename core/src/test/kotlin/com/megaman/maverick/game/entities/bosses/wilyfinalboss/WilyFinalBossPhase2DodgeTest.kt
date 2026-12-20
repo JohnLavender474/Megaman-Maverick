@@ -6,6 +6,7 @@ import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase2ConstVals
+import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
 import com.megaman.maverick.game.entities.special.WavyTentacleOfJoints.TentacleState
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.FixtureType
@@ -75,21 +76,31 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
     afterEach { rig.dispose() }
 
     describe("hover") {
-        it("lets the claws drift through the whole hover, the hop too, hanging well below their anchors") {
+        it("lets the claws drift through the whole hover past a volley, the hop too, hanging well below their anchors") {
             rig = dodgeRig()
             rig.toPhase2()
             rig.landPlayers()
             var hovers = 0
             var hoverTicks = 0
             var inHover = false
+            var tucked = false
+            var logged = rig.spawnLog.size
             val offsetSum = FloatArray(2)
             rig.ticksUntil(90f) {
+                val volleyNow = (logged until rig.spawnLog.size).any { rig.spawnLog[it] is WilyCapsuleOrb }
+                logged = rig.spawnLog.size
                 if (rig.phase2State != "HOVER") {
+                    if (inHover) withClue("hover $hovers ended with the claws tucked and no volley") { tucked shouldBe false }
                     inHover = false
                     return@ticksUntil hovers >= 4
                 }
-                if (!inHover) hovers++
+                if (!inHover) {
+                    hovers++
+                    tucked = !rig.claws().all { it.driftOn }
+                }
                 inHover = true
+                if (volleyNow) tucked = false
+                if (tucked) return@ticksUntil false
                 hoverTicks++
                 val claws = rig.claws()
                 withClue("hover $hovers at ${rig.tickIndex}") { claws.all { it.driftOn } shouldBe true }

@@ -78,6 +78,9 @@ const val STEP = 1f / 60f
 
 private const val CLEAR_EVERY = 30
 
+/** The orb spots of the maps (`orb_spot_N`), in tiles from the room's bottom left: the body centers. */
+internal val ORB_SPOTS = listOf(Vector2(6.5f, 11.5f), Vector2(9.5f, 11.5f), Vector2(8f, 6f))
+
 /** A pellet spawn, with copies of its spawn position and trajectory; [tick] is the index of the tick that spawned it. */
 internal class PelletSpawn(val tick: Int, val position: Vector2, val trajectory: Vector2)
 
@@ -734,6 +737,9 @@ internal class WilyFinalBossRig(
         keys.forEachIndexed { i, key -> props.put(key, RectangleMapObject((1f + i % 14) * T, (2f + i % 10) * T, T, T)) }
         props.put("skull_head_target", RectangleMapObject(6f * T, 5f * T, T, T))
         props.put("lazor_ground_1", RectangleMapObject(0f, 0f, 16f * T, T))
+        ORB_SPOTS.forEachIndexed { i, spot ->
+            props.put("orb_spot_${i + 1}", RectangleMapObject((spot.x - 0.5f) * T, (spot.y - 0.5f) * T, T, T))
+        }
         editSpawnProps(props)
         return props
     }

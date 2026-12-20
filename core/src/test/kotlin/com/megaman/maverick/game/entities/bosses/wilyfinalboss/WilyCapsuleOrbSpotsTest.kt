@@ -1,0 +1,367 @@
+package com.megaman.maverick.game.entities.bosses.wilyfinalboss
+
+import com.badlogic.gdx.graphics.OrthographicCamera
+import com.badlogic.gdx.graphics.Texture
+import com.badlogic.gdx.graphics.g2d.TextureAtlas
+import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
+import com.badlogic.gdx.maps.objects.RectangleMapObject
+import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.utils.Array
+import com.maverick.game.engine.GameEngine
+import com.maverick.game.engine.camera.CameraView
+import com.maverick.game.engine.common.objects.pairTo
+import com.maverick.game.engine.common.objects.props
+import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.players.PlayerSlot
+import com.maverick.game.engine.systems.GameSystem
+import com.maverick.game.engine.updatables.UpdatablesSystem
+import com.maverick.game.engine.world.WorldSystem
+import com.maverick.game.engine.world.container.SimpleGridWorldContainer
+import com.maverick.game.engine.world.contacts.ContactRuleDispatcher
+import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.ConstVals
+import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.blocks.Block
+import com.megaman.maverick.game.entities.blocks.WilyArenaPlatform
+import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase2ConstVals
+import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
+import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb.WilyCapsuleOrbState
+import com.megaman.maverick.game.players.MegaPlayers
+import com.megaman.maverick.game.players.TestBodyPlayer
+import com.megaman.maverick.game.players.WorldGravity
+import com.megaman.maverick.game.state.GameMode
+import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.utils.GameObjectPools
+import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
+import com.megaman.maverick.game.world.contacts.MegaContactFilter
+import com.megaman.maverick.game.world.contacts.megaContactRules
+import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.assertions.withClue
+import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.ints.shouldBeGreaterThan
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
+import io.mockk.clearAllMocks
+import io.mockk.every
+import io.mockk.mockk
+import kotlin.math.sqrt
+
+private const val PX = ConstVals.PPM.toFloat()
+private const val SIM_STEP = 1f / 150f
+private const val MAX_FLIGHT = 7f
+
+/** The arena of `wily_room` in tiles from its bottom left: min x, min y, width, height. */
+private val ARENA_PLATFORMS = listOf(floatArrayOf(2f, 6f, 2f, 1f), floatArrayOf(12f, 6f, 2f, 1f))
+private val ARENA_GROUNDS = listOf(
+    floatArrayOf(-2f, -2f, 20f, 3f),
+    floatArrayOf(0f, 1f, 1f, 2f),
+    floatArrayOf(15f, 1f, 1f, 2f),
+    floatArrayOf(4f, 1f, 2f, 1f),
+    floatArrayOf(10f, 1f, 2f, 1f)
+)
+private val ARENA_WALLS = listOf(
+    floatArrayOf(-2f, 1f, 2.25f, 13f),
+    floatArrayOf(15.75f, 1f, 2.25f, 12f),
+    floatArrayOf(6f, 13f, 4f, 0.75f)
+)
+private val STATIONS = listOf(Vector2(5.5f, 11f), Vector2(8f, 11.25f), Vector2(10.5f, 11f), Vector2(6.5f, 9.5f), Vector2(9.5f, 9.5f))
+
+/** Mega Man's still places of the pass bar (feet center, tiles): the floor, the bumps, the corners, the walls, the platforms. */
+private val STILL_SAMPLE = listOf(
+    Vector2(0.75f, 3f), Vector2(1.75f, 1f), Vector2(3f, 1f), Vector2(5f, 2f), Vector2(7.75f, 1f), Vector2(8.25f, 1f),
+    Vector2(9.25f, 1f), Vector2(11f, 2f), Vector2(13f, 1f), Vector2(15.25f, 3f), Vector2(0.75f, 6f),
+    Vector2(0.75f, 11f), Vector2(15.25f, 5f), Vector2(15.25f, 9.5f), Vector2(1.75f, 7f), Vector2(3f, 7f),
+    Vector2(13f, 7f), Vector2(14.25f, 7f)
+)
+
+private enum class OrbEnd { HIT, PLATFORM, OTHER }
+
+class WilyCapsuleOrbSpotsTest : DescribeSpec({
+
+    lateinit var engine: GameEngine
+    lateinit var player: TestBodyPlayer
+    lateinit var spots: WilyCapsuleOrbSpots
+    val room = GameRectangle(0f, 0f, 16f * PX, 14f * PX)
+    val box = GameRectangle()
+
+    fun spotProps(count: Int = ORB_SPOTS.size) = props().also { p ->
+        for (i in 0 until count) {
+            val spot = ORB_SPOTS[i]
+            p.put("orb_spot_${i + 1}", RectangleMapObject((spot.x - 0.5f) * PX, (spot.y - 0.5f) * PX, PX, PX))
+        }
+    }
+
+    fun groundRects() = Array<GameRectangle>().also { a ->
+        for (g in ARENA_GROUNDS) a.add(GameRectangle(g[0] * PX, g[1] * PX, g[2] * PX, g[3] * PX))
+    }
+
+    fun megamanBox(feet: Vector2) = box.set((feet.x - 0.5f) * PX, feet.y * PX + 0.01f, PX, 1.5f * PX)
+
+    fun pick(feet: Vector2, station: Vector2, velocity: Vector2 = Vector2()): Int = spots.choose(
+        capsule = Vector2(station.x * PX, station.y * PX),
+        target = megamanBox(feet),
+        velocity = velocity,
+        room = room
+    )
+
+    fun verdicts(spot: Vector2, feet: Vector2): List<Int> {
+        val volley = spots.plan(Vector2(spot.x * PX, spot.y * PX), room, WilyCapsuleOrbVolley())
+        val platforms = FloatArray(ARENA_PLATFORMS.size * 4)
+        ARENA_PLATFORMS.forEachIndexed { i, p ->
+            platforms[i * 4] = p[0] * PX
+            platforms[i * 4 + 1] = p[1] * PX
+            platforms[i * 4 + 2] = (p[0] + p[2]) * PX
+            platforms[i * 4 + 3] = (p[1] + p[3]) * PX
+        }
+        val grounds = FloatArray(ARENA_GROUNDS.size * 4)
+        ARENA_GROUNDS.forEachIndexed { i, g ->
+            grounds[i * 4] = g[0] * PX
+            grounds[i * 4 + 1] = g[1] * PX
+            grounds[i * 4 + 2] = (g[0] + g[2]) * PX
+            grounds[i * 4 + 3] = (g[1] + g[3]) * PX
+        }
+        return (0..1).map { side ->
+            WilyCapsuleOrbSpots.verdict(
+                from = volley.pauses[side],
+                target = megamanBox(feet),
+                platforms = platforms,
+                platformCount = ARENA_PLATFORMS.size,
+                grounds = grounds,
+                groundCount = ARENA_GROUNDS.size
+            )
+        }
+    }
+
+    fun touches(center: Vector2, radius: Float, rect: GameRectangle): Boolean {
+        val dx = center.x - center.x.coerceIn(rect.getX(), rect.getMaxX())
+        val dy = center.y - center.y.coerceIn(rect.getY(), rect.getMaxY())
+        return sqrt(dx * dx + dy * dy) < radius
+    }
+
+    /** Flies the real volley of [spot] at Mega Man held still at [feet]; how each orb ends. */
+    fun flyVolley(spot: Vector2, feet: Vector2, launchSpeed: Float): List<OrbEnd> {
+        player.body.setCenter(feet.x * PX, (feet.y + 0.75f) * PX + 0.01f)
+        val volley = spots.plan(Vector2(spot.x * PX, spot.y * PX), room, WilyCapsuleOrbVolley())
+        val orbs = (0..1).map { side ->
+            MegaEntityFactory.fetch(WilyCapsuleOrb::class)!!.also {
+                it.spawn(
+                    props(
+                        ConstKeys.POSITION pairTo Vector2(volley.holes[side]),
+                        ConstKeys.CULL_OUT_OF_BOUNDS pairTo false,
+                        ConstKeys.TARGET pairTo Vector2(volley.pauses[side]),
+                        ConstKeys.SPEED pairTo Phase2ConstVals.ORB_FLYOUT_SPEED * PX,
+                        ConstKeys.DELAY pairTo volley.delays[side],
+                        ConstKeys.PLAYER pairTo player,
+                        "${ConstKeys.LAUNCH}_${ConstKeys.SPEED}" pairTo launchSpeed * PX,
+                        ConstKeys.BOUNDS pairTo room,
+                        WilyCapsuleOrb.STEERS_AROUND_PLATFORMS pairTo true
+                    )
+                )
+            }
+        }
+        val ends = arrayOfNulls<OrbEnd>(2)
+        val target = GameRectangle()
+        var time = 0f
+        while (ends.any { it == null } && time < MAX_FLIGHT) {
+            player.body.setCenter(feet.x * PX, (feet.y + 0.75f) * PX + 0.01f)
+            engine.update(SIM_STEP)
+            GameObjectPools.performNextReclaim()
+            time += SIM_STEP
+            player.body.getBounds(target)
+            for (side in 0..1) {
+                if (ends[side] != null) continue
+                val orb = orbs[side]
+                val center = orb.body.getCenter(Vector2())
+                if (orb.orbState != WilyCapsuleOrbState.EXPLODING) {
+                    if (touches(center, 0.5f * PX, target)) {
+                        ends[side] = OrbEnd.HIT
+                        orb.pop()
+                    }
+                    continue
+                }
+                val nearPlatform = ARENA_PLATFORMS.any {
+                    touches(center, 0.5f * PX + 2f, GameRectangle(it[0] * PX, it[1] * PX, it[2] * PX, it[3] * PX))
+                }
+                ends[side] = if (nearPlatform) OrbEnd.PLATFORM else OrbEnd.OTHER
+            }
+        }
+        var settle = 0f
+        while (settle < WilyCapsuleOrb.EXPLOSION_DURATION + 0.05f) {
+            if (orbs.any { it.orbState != WilyCapsuleOrbState.EXPLODING && it.existenceState.liveAfterUpdate }) {
+                orbs.forEach { it.pop() }
+            }
+            engine.update(SIM_STEP)
+            GameObjectPools.performNextReclaim()
+            settle += SIM_STEP
+        }
+        return ends.map { it ?: OrbEnd.OTHER }
+    }
+
+    beforeEach {
+        val players = MegaPlayers()
+        val gravity = WorldGravity(players)
+        val worldContainer = SimpleGridWorldContainer(ConstVals.PPM)
+        val worldSystem = WorldSystem(
+            ppm = ConstVals.PPM,
+            fixedStep = SIM_STEP,
+            worldContainerSupplier = { worldContainer },
+            contactListener = ContactRuleDispatcher(
+                megaContactRules(players, gravity, GameMode.SINGLE.rules) { _, _ -> false }
+            ),
+            collisionHandler = MegaCollisionHandler(),
+            contactFilter = MegaContactFilter()
+        )
+        engine = GameEngine(Array<GameSystem>().apply {
+            add(worldSystem)
+            add(UpdatablesSystem())
+        })
+        val services = testServices(
+            engine = engine,
+            players = players,
+            gravity = gravity,
+            gameCamera = CameraView(
+                OrthographicCamera().apply {
+                    viewportWidth = 64f * PX
+                    viewportHeight = 64f * PX
+                }
+            )
+        )
+        val texture = mockk<Texture>(relaxed = true)
+        every { texture.width } returns 1024
+        every { texture.height } returns 1024
+        val atlas = mockk<TextureAtlas>()
+        every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 720, 80)
+        every { atlas.findRegion(any(), any<Int>()) } returns AtlasRegion(texture, 0, 0, 256, 64)
+        every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
+        MegaEntityFactory.init(services)
+
+        player = TestBodyPlayer(services)
+        player.body.physics.collisionOn = false
+        players.register(PlayerSlot(0), player)
+        engine.spawn(player, props())
+        for (g in ARENA_GROUNDS + ARENA_WALLS) Block(services).spawn(
+            props(ConstKeys.BOUNDS pairTo GameRectangle(g[0] * PX, g[1] * PX, g[2] * PX, g[3] * PX))
+        )
+        for (p in ARENA_PLATFORMS) MegaEntityFactory.fetch(WilyArenaPlatform::class)!!.spawn(
+            props(ConstKeys.BOUNDS pairTo GameRectangle(p[0] * PX, p[1] * PX, p[2] * PX, p[3] * PX))
+        )
+        engine.update(SIM_STEP)
+
+        spots = WilyCapsuleOrbSpots(
+            flyoutX = Phase2ConstVals.CANNON_OFFSET_X + Phase2ConstVals.CAPSULE_ORB_FLYOUT_OFFSET_X,
+            flyoutY = Phase2ConstVals.CANNON_OFFSET_Y + Phase2ConstVals.ORB_FLYOUT_OFFSET_Y,
+            flyoutSpeed = Phase2ConstVals.ORB_FLYOUT_SPEED * PX,
+            pauseDuration = Phase2ConstVals.ORB_PAUSE_DURATION
+        )
+        spots.load(spotProps(), groundRects())
+    }
+
+    afterEach {
+        engine.reset()
+        MegaEntityFactory.reset()
+        clearAllMocks(answers = false)
+    }
+
+    describe("the spots") {
+        it("are read in the order of their keys, as body centers") {
+            spots.spots.size shouldBe ORB_SPOTS.size
+            for (i in ORB_SPOTS.indices) spots.spots[i] shouldBe Vector2(ORB_SPOTS[i].x * PX, ORB_SPOTS[i].y * PX)
+        }
+
+        it("fail fast when the spawn props have none") {
+            shouldThrow<IllegalStateException> { spots.load(props(), groundRects()) }
+        }
+    }
+
+    describe("the pick") {
+        it("takes the spot whose orbs reach Mega Man clear of the platforms, when one exists") {
+            val underPlatform = Vector2(3f, 1f)
+            val onPlatform = Vector2(3f, 7f)
+            for (station in STATIONS) {
+                spots.reset()
+                val low = pick(underPlatform, station)
+                withClue("under the platform, from $station") {
+                    verdicts(ORB_SPOTS[low], underPlatform).none { it == WilyCapsuleOrbSpots.RISK } shouldBe true
+                    verdicts(ORB_SPOTS[low], underPlatform).count { it == WilyCapsuleOrbSpots.SURE } shouldBeGreaterThan 0
+                }
+                spots.reset()
+                val high = pick(onPlatform, station)
+                withClue("on the platform, from $station") {
+                    verdicts(ORB_SPOTS[high], onPlatform).none { it == WilyCapsuleOrbSpots.RISK } shouldBe true
+                    verdicts(ORB_SPOTS[high], onPlatform).count { it == WilyCapsuleOrbSpots.SURE } shouldBeGreaterThan 0
+                }
+            }
+        }
+
+        it("moves the old bad case, a volley from the left mid station at Mega Man under a platform, to a clear spot") {
+            val underPlatform = Vector2(3.25f, 1f)
+            val oldStation = STATIONS[3]
+            verdicts(oldStation, underPlatform) shouldBe List(2) { WilyCapsuleOrbSpots.RISK }
+            flyVolley(oldStation, underPlatform, Phase2ConstVals.CAPSULE_ORB_LAUNCH_SPEED) shouldBe
+                List(2) { OrbEnd.PLATFORM }
+
+            val spot = ORB_SPOTS[pick(underPlatform, oldStation)]
+            verdicts(spot, underPlatform).none { it == WilyCapsuleOrbSpots.RISK } shouldBe true
+            val ends = flyVolley(spot, underPlatform, Phase2ConstVals.CAPSULE_ORB_LAUNCH_SPEED)
+            ends.contains(OrbEnd.HIT) shouldBe true
+            ends.contains(OrbEnd.PLATFORM) shouldBe false
+        }
+
+        it("passes over a spot with a RISK orb, even one whose other orb flies straight in") {
+            val floorRight = Vector2(13.75f, 1f)
+            verdicts(ORB_SPOTS[0], floorRight) shouldBe listOf(WilyCapsuleOrbSpots.SURE, WilyCapsuleOrbSpots.RISK)
+            verdicts(ORB_SPOTS[2], floorRight) shouldBe listOf(WilyCapsuleOrbSpots.SAFE, WilyCapsuleOrbSpots.SURE)
+            spots.reset()
+            pick(floorRight, STATIONS[0]) shouldBe 2
+        }
+
+        it("calls a blocked orb LIKELY only when the steer's detour is clear of the platforms and the ground") {
+            val from = Vector2(4.5f * PX, 10f * PX)
+            val platform = floatArrayOf(4f * PX, 6f * PX, 6f * PX, 7f * PX)
+            val ground = floatArrayOf(1f * PX, 4f * PX, 9f * PX, 4.5f * PX)
+            val target = megamanBox(Vector2(3f, 2f))
+            WilyCapsuleOrbSpots.verdict(
+                from = from,
+                target = target,
+                platforms = platform,
+                platformCount = 1,
+                grounds = ground,
+                groundCount = 0
+            ) shouldBe WilyCapsuleOrbSpots.LIKELY
+            WilyCapsuleOrbSpots.verdict(
+                from = from,
+                target = target,
+                platforms = platform,
+                platformCount = 1,
+                grounds = ground,
+                groundCount = 1
+            ) shouldBe WilyCapsuleOrbSpots.RISK
+        }
+
+        it("does not pick the same spot twice in a row when another one is as good") {
+            val onPlatform = Vector2(13f, 7f)
+            spots.reset()
+            val first = pick(onPlatform, STATIONS[1])
+            val second = pick(onPlatform, STATIONS[1])
+            second shouldNotBe first
+        }
+    }
+
+    describe("the volley from the picked spot at a still Mega Man") {
+        for (hardMode in listOf(false, true)) {
+            it("hits him with no orb crashing into a platform, at each place of the sample (hard=$hardMode)") {
+                val launchSpeed = if (hardMode) Phase2ConstVals.CAPSULE_ORB_LAUNCH_SPEED_HARD
+                else Phase2ConstVals.CAPSULE_ORB_LAUNCH_SPEED
+                for (feet in STILL_SAMPLE) for (station in listOf(STATIONS[0], STATIONS[4])) {
+                    spots.reset()
+                    val spot = ORB_SPOTS[pick(feet, station)]
+                    val ends = flyVolley(spot, feet, launchSpeed)
+                    withClue("Mega Man at $feet, capsule from $station, volley from $spot: $ends") {
+                        ends.contains(OrbEnd.HIT) shouldBe true
+                        ends.contains(OrbEnd.PLATFORM) shouldBe false
+                    }
+                }
+            }
+        }
+    }
+})

@@ -72,7 +72,8 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
         /** A detour corner is this far (tiles) out from the platform, past the orb's radius. */
         const val STEER_DETOUR_MARGIN = 0.5f
 
-        private const val BALL_SIZE = 1f
+        /** The orb's body width (tiles) in its flight. */
+        const val BALL_SIZE = 1f
         private const val EXPLOSION_SIZE = 2f
 
         /** The drawn flight angles, in degrees below the horizontal to the right; each angle has its own strip. */
@@ -138,7 +139,7 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
         ) >= 0f
 
         /** The segment's entry fraction (0 to 1) into the grown box of [sweptCircleHitsBox], or -1 when it misses. */
-        private fun sweptCircleEntry(
+        fun sweptCircleEntry(
             ax: Float,
             ay: Float,
             bx: Float,
@@ -238,6 +239,29 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
             return out
         }
 
+        /**
+         * Fills [into] with the bounds of the live arena platforms (4 floats per platform: min x, min y, max x, max y);
+         * returns the array, grown when it was too small, and the count in [count].
+         */
+        fun collectPlatformBoxes(into: FloatArray, count: IntArray): FloatArray {
+            val platforms = MegaGameEntities.getOfTag(WilyArenaPlatform.TAG).orderedItems()
+            var boxes = into
+            var n = 0
+            for (i in 0 until platforms.size) {
+                val platform = platforms[i] as WilyArenaPlatform
+                if (!platform.existenceState.liveAfterUpdate) continue
+                if (boxes.size < (n + 1) * 4) boxes = boxes.copyOf((n + 1) * 4)
+                val bounds = platform.body.getBounds()
+                boxes[n * 4] = bounds.getX()
+                boxes[n * 4 + 1] = bounds.getY()
+                boxes[n * 4 + 2] = bounds.getMaxX()
+                boxes[n * 4 + 3] = bounds.getMaxY()
+                n++
+            }
+            count[0] = n
+            return boxes
+        }
+
         /** [heading] turned toward [desired] (degrees) by at most [maxTurn] degrees, the short way round. */
         fun turnToward(heading: Float, desired: Float, maxTurn: Float): Float {
             val diff = (((desired - heading) % 360f) + 540f) % 360f - 180f
@@ -278,6 +302,7 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
     private val launchPoint = Vector2()
     private var steersAroundPlatforms = false
     private var platformBoxes = FloatArray(8)
+    private val platformCount = IntArray(1)
     private var launchBurstTime = LAUNCH_BURST_FRAMES * LAUNCH_BURST_FRAME_DUR
 
     override fun init(vararg params: Any) {
@@ -397,7 +422,8 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
 
     /** Turns the heading toward [steerTarget] by at most [STEER_TURN_RATE] for [delta], at the launch speed. */
     private fun steer(delta: Float) {
-        val boxCount = collectPlatformBoxes()
+        platformBoxes = collectPlatformBoxes(platformBoxes, platformCount)
+        val boxCount = platformCount[0]
         val center = body.getCenter()
         val aim = steerTarget(
             from = center,
@@ -417,24 +443,6 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
             maxTurn = STEER_TURN_RATE * delta
         ) * MathUtils.degreesToRadians
         velocity.set(cos(turned) * launchSpeed, sin(turned) * launchSpeed)
-    }
-
-    /** Fills [platformBoxes] with the bounds of the live arena platforms; returns their count. */
-    private fun collectPlatformBoxes(): Int {
-        val platforms = MegaGameEntities.getOfTag(WilyArenaPlatform.TAG).orderedItems()
-        var count = 0
-        for (i in 0 until platforms.size) {
-            val platform = platforms[i] as WilyArenaPlatform
-            if (!platform.existenceState.liveAfterUpdate) continue
-            if (platformBoxes.size < (count + 1) * 4) platformBoxes = platformBoxes.copyOf((count + 1) * 4)
-            val bounds = platform.body.getBounds()
-            platformBoxes[count * 4] = bounds.getX()
-            platformBoxes[count * 4 + 1] = bounds.getY()
-            platformBoxes[count * 4 + 2] = bounds.getMaxX()
-            platformBoxes[count * 4 + 3] = bounds.getMaxY()
-            count++
-        }
-        return count
     }
 
     /** Flies toward [flyOutTarget] at [flyOutSpeed]; true once it is there (snapped in the frame it would pass it). */

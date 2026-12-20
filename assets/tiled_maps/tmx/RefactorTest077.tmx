@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="128" height="34" tilewidth="32" tileheight="32" infinite="0" nextlayerid="15" nextobjectid="173">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="128" height="34" tilewidth="32" tileheight="32" infinite="0" nextlayerid="15" nextobjectid="179">
  <tileset firstgid="1" source="../tsx/MM10Endless.tsx"/>
  <tileset firstgid="673" source="../tsx/GlacierManTileset.tsx"/>
  <tileset firstgid="17953" source="../tsx/wily_stage_3_tileset.tsx"/>
@@ -198,6 +198,12 @@
   </object>
  </objectgroup>
  <objectgroup id="3" name="children">
+  <object id="173" name="orb_spot_1" x="2624" y="576" width="32" height="32"/>
+  <object id="174" name="orb_spot_2" x="2720" y="576" width="32" height="32"/>
+  <object id="175" name="orb_spot_3" x="2672" y="752" width="32" height="32"/>
+  <object id="176" name="orb_spot_1" x="3392" y="576" width="32" height="32"/>
+  <object id="177" name="orb_spot_2" x="3488" y="576" width="32" height="32"/>
+  <object id="178" name="orb_spot_3" x="3440" y="752" width="32" height="32"/>
   <object id="3" name="ElecDevil" x="368" y="704" width="32" height="32">
    <properties>
     <property name="from_left" type="bool" value="false"/>
@@ -265,6 +271,9 @@
     <property name="lazor_left_bound" type="object" value="74"/>
     <property name="lazor_right_bound" type="object" value="75"/>
     <property name="low_sway_target_y" type="object" value="106"/>
+    <property name="orb_spot_1" type="object" value="173"/>
+    <property name="orb_spot_2" type="object" value="174"/>
+    <property name="orb_spot_3" type="object" value="175"/>
     <property name="room" type="object" value="51"/>
     <property name="skull_head_target" type="object" value="91"/>
     <property name="start_phase" type="int" value="2"/>
@@ -349,6 +358,9 @@
     <property name="lazor_left_bound" type="object" value="135"/>
     <property name="lazor_right_bound" type="object" value="136"/>
     <property name="low_sway_target_y" type="object" value="167"/>
+    <property name="orb_spot_1" type="object" value="176"/>
+    <property name="orb_spot_2" type="object" value="177"/>
+    <property name="orb_spot_3" type="object" value="178"/>
     <property name="room" type="object" value="112"/>
     <property name="skull_head_target" type="object" value="152"/>
     <property name="start_phase" type="int" value="3"/>

@@ -7,6 +7,7 @@ import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase2ConstVals
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacle
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleTentacleScissor
+import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.setBodySense
 import io.kotest.assertions.withClue
@@ -38,7 +39,8 @@ private class Phase2Run(
     val changes: List<Phase2Change>,
     val samples: List<Phase2Sample>,
     val sounds: List<Any>,
-    val startTick: Int
+    val startTick: Int,
+    val volleyTicks: List<Int>
 ) {
     /** Each card the pattern dealt, in order: the attack after a PREPARE, or REST. */
     val cards: List<String>
@@ -52,11 +54,17 @@ private fun runPhase2(hardMode: Boolean): Phase2Run {
         rig.landPlayers()
         val startTick = rig.tickIndex
         val samples = ArrayList<Phase2Sample>()
+        val volleyTicks = ArrayList<Int>()
+        var logged = rig.spawnLog.size
         var elapsed = 0f
         var count = 0
         while (elapsed < RUN_SECONDS) {
             rig.tick()
             samples.add(Phase2Sample(rig.tickIndex - 1, rig.phase2State, rig.animKey))
+            for (i in logged until rig.spawnLog.size) if (rig.spawnLog[i] is WilyCapsuleOrb) {
+                if (volleyTicks.lastOrNull() != rig.tickIndex - 1) volleyTicks.add(rig.tickIndex - 1)
+            }
+            logged = rig.spawnLog.size
             if (++count % RELEASE_EVERY == 0) rig.releaseShots()
             elapsed += STEP
         }
@@ -64,7 +72,8 @@ private fun runPhase2(hardMode: Boolean): Phase2Run {
             changes = rig.phase2Changes.toList(),
             samples = samples,
             sounds = rig.soundRequests(),
-            startTick = startTick
+            startTick = startTick,
+            volleyTicks = volleyTicks
         )
     } finally {
         rig.dispose()
@@ -141,13 +150,17 @@ class WilyFinalBossPhase2Test : DescribeSpec({
             }
         }
 
-        it("hovers for a lean, a hop and a settle, shorter in hard mode") {
+        it("hovers for a lean, a hop and a settle, shorter in hard mode, past a volley hover's volley") {
             fun hoverTicks(run: Phase2Run): List<Int> {
                 val starts = run.changes.filter { it.to == "HOVER" }.map { it.tick }
                 return starts.mapNotNull { start ->
-                    run.changes.firstOrNull { it.from == "HOVER" && it.tick > start }?.let { it.tick - start }
+                    run.changes.firstOrNull { it.from == "HOVER" && it.tick > start }?.let { end ->
+                        val volley = run.volleyTicks.lastOrNull { it in start until end.tick }
+                        end.tick - (volley ?: start)
+                    }
                 }
             }
+            normal.volleyTicks.isEmpty() shouldBe false
             val normalTicks = ticksOf(
                 Phase2ConstVals.HOP_LEAN_DURATION + Phase2ConstVals.HOP_DURATION + Phase2ConstVals.SETTLE_DURATION
             )

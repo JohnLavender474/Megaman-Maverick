@@ -20,6 +20,7 @@ flowchart LR
     Boss --> Stage["WilyCapsuleHealthStage<br/>round, body cards, rests, chains per stage"]
     Boss --> Gait["WilyCapsuleWalkGait<br/>where the walking feet go"]
     Boss --> Stations["WilyCapsuleStations<br/>where the capsule parks"]
+    Boss --> OrbSpots["WilyCapsuleOrbSpots<br/>where the capsule fires an orb volley"]
     Boss --> Hull["WilyCapsuleHullMotion<br/>hop, bob, pull: the hull center"]
     Boss --> Tells["WilyCapsuleTells<br/>pose, face, sound per card"]
     Boss --> Cannons["WilyCapsuleCannons<br/>cannon holes, strip and frame"]
@@ -147,10 +148,27 @@ stateDiagram-v2
   stepping claw rises straight up, tracks Mega Man at the hang height (`reachAndHold`), hangs still over him, chops
   twice, stamps where it hung, and the hull shifts over the middle of the feet. A lifted claw never sweeps low. The floor under a foot comes from the room's grounds
   (`lazor_ground_N`): a foot on a bump plants on the bump.
-- The cannon clock runs only in a hover and a rest, so no volley flies out in a tell or an attack. Its last 1.1 s is
-  the charge-up sound: the clock holds just before it until the hover or rest (with the rest that a hover's rest card
-  brings) has 1.1 s left, so no tell cuts the charge-up off (owner, 2026-12-17). The charge-up art starts at 80 % of
-  the clock, as the old glow did, and a held charge still flickers.
+- The cannon clock runs only in a hover and a rest, so no volley flies out in a tell or an attack. Outside a volley
+  hover it holds just before the charge-up art (80 % of the clock). A hover that starts with no orb out and the clock
+  within one hover's length of the hold is a volley hover (owner, 2026-12-20: orbs fired from a spot where both hit a
+  platform): it deals no card; the capsule picks an orb spot
+  (`WilyCapsuleOrbSpots`), hops there with the claws tucked and holds still, with no bob. Once it is there and the
+  clock has reached the hold, the clock runs on: the charge-up art, the 1.1 s charge-up sound in the clock's last
+  1.1 s, and the volley. Then the same hover deals its card and hops on. No tell or attack ever cuts the charge-up
+  off, and hard mode keeps the same clock rule.
+- The orb spots are the room's `orb_spot_N` objects (Tiled, `children` of the boss; the boss's spawn props name
+  them; `onSpawn` throws when there are none). A spot is a body center. Both test rooms and `WilyStage3_v4` use the
+  same three spots, from the room's bottom left in tiles: (6.5, 11.5), (9.5, 11.5) and (8, 6). They came from a
+  sim harness that ticks the real `WilyCapsuleOrb` against a dense grid of still and moving Mega Man places; spots
+  between y 6.5 and 9 fly their orbs out into the platforms.
+- The capsule picks the spot whose two orbs have the best paths to Mega Man's box now and to where he would be in
+  0.5 s (`WilyCapsuleOrbSpots.choose`). For each orb, a swept path from its pause point is SURE (clear of platforms
+  and the floor), SAFE (clear of platforms), LIKELY (blocked, but the steer's detour round the first platform is
+  clear) or RISK. The rank puts fewer RISK orbs first, then more SURE, more LIKELY, then pause points at least
+  3 tiles from Mega Man, then a spot other than the last one; a tie goes to the spot nearest the capsule. The check
+  is a few swept-box tests per spot, once per volley. Change a spot, the rank or the steer, and re-run the
+  `WilyCapsuleOrbSpotsTest` pass-bar sample: a still Mega Man at any holdable place gets a hit and no platform
+  crash.
 - The orbs are `WilyCapsuleOrb`, their own entity (`BigAssMaverickRobotOrb` keeps its look for `GutsTank` and
   `BigAssMaverickRobot`). They spawn at the holes (`WilyCapsuleCannons`), with the launch muzzle over them. Once out,
   each orb flies to its pause point, pauses and launches at Mega Man on its own clock, whatever the capsule does: a
@@ -158,7 +176,8 @@ stateDiagram-v2
   attack sequence). Both orbs of a volley launch together, a pause after the later arrival. The cannon clock starts
   again when both have launched or gone. When phase 2 ends, the orbs that have not launched pop where they are;
   launched orbs fly on. The orbs pause beside the platforms, never over one (`WilyCapsuleStations.orbPauseX`); the
-  pause points keep their place from the cannon offsets, not from the holes.
+  pause points keep their place from the cannon offsets, not from the holes. The orbs keep this volley geometry at
+  every spot (`WilyCapsuleOrbSpots.plan`).
 - A launched phase 2 orb steers (owner, 2026-12-19): each frame it tests its swept path (its body width, so a graze
   counts) to Mega Man against the live `WilyArenaPlatform`s. A clear path aims at him; a blocked one aims at the
   corner of the first platform in the way that gives the shortest way round. The heading turns at most

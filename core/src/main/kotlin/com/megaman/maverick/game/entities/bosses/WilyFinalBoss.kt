@@ -80,6 +80,8 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleCard
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleHealthStage
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleHullMotion
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleLight
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleOrbSpots
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleOrbVolley
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleStations
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleTells
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleWalkGait
@@ -646,6 +648,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         val startPhase = readStartPhase(spawnProps)
 
         loadGroundBlocks(spawnProps)
+        phase2Handler.loadOrbSpots(spawnProps)
 
         resetBody()
         if (startPhase == WilyFinalBossPhase.PHASE_1) {
@@ -3941,6 +3944,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
     private enum class CollapsePhase { SAG, HOLD, RECOVER }
 
+    private enum class VolleyPhase { NONE, HOP, CHARGE }
+
     /**
      * Phase 2, the capsule with two claws. Each cycle: a hover (a lean and a hop to a station, then a settle), then the
      * card that the attack pattern ([WilyCapsuleAttackPattern]) dealt at the hover start: a rest, a collapse, or a tell
@@ -3949,8 +3954,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
      * ([WilyCapsuleHealthStage]) sets the pattern's round at each hover start; the frenzy starts with a roar, and can
      * chain a claw attack into the body attack after it (its own tell first). An aimed attack locks its aim before
      * its end of the tell. A claw that stabs the floor sticks there and pulls the hull down; a hit on Mega Man stops
-     * the capsule for a gloat. The cannon clock runs only in a hover and a rest; once the orbs fly out, each one flies,
-     * pauses and launches on its own clock ([WilyCapsuleOrb]), whatever the capsule does.
+     * the capsule for a gloat. The cannon clock runs only in a hover and a rest, and holds at the charge-up start; a
+     * hover that starts with the clock held there is a volley hover: it hops to the orb spot that [WilyCapsuleOrbSpots]
+     * picks, charges up there and fires, then deals its card and hops on. Once the orbs fly out, each one flies, pauses
+     * and launches on its own clock ([WilyCapsuleOrb]), whatever the capsule does.
      */
     private inner class Phase2Handler : PhaseHandler, Updatable {
 
@@ -4005,6 +4012,16 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private var leftOrb: WilyCapsuleOrb? = null
         private var rightOrb: WilyCapsuleOrb? = null
         private var chargingUp = false
+
+        private val orbSpots = WilyCapsuleOrbSpots(
+            flyoutX = Phase2ConstVals.CANNON_OFFSET_X + Phase2ConstVals.CAPSULE_ORB_FLYOUT_OFFSET_X,
+            flyoutY = Phase2ConstVals.CANNON_OFFSET_Y + Phase2ConstVals.ORB_FLYOUT_OFFSET_Y,
+            flyoutSpeed = Phase2ConstVals.ORB_FLYOUT_SPEED * ConstVals.PPM,
+            pauseDuration = Phase2ConstVals.ORB_PAUSE_DURATION
+        )
+        private val volley = WilyCapsuleOrbVolley()
+        private var volleyPhase = VolleyPhase.NONE
+        private val megamanBox = GameRectangle()
 
         /** The time since the last volley flew out: the launch muzzle plays at its start. */
         var timeSinceVolley = WilyCapsuleCannons.LAUNCH_MUZZLE_DURATION
@@ -4158,9 +4175,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (services.gameState.hardMode) Phase2ConstVals.HOP_DURATION_HARD else Phase2ConstVals.HOP_DURATION
 
         /**
-         * Deals the next card, and hops to the station it needs. A new health stage starts here, never in an attack:
-         * the pattern deals its rounds from now on, and the frenzy roars before its first card. The whoosh plays as the
-         * hull leans toward the station; the claws hang and drift all the way.
+         * Starts a hover: a volley hover when the cannon clock reaches the charge-up start within a hover's length
+         * and no roar is due, else the deal and the hop ([dealAndHop]). A new health stage starts here, never in an attack: the pattern
+         * deals its rounds from now on, and the frenzy roars before its first card.
          */
         private fun beginHover() {
             inChain = false
@@ -4171,6 +4188,51 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 attackPattern.setStage(stage)
                 if (stage == WilyCapsuleHealthStage.FRENZY) roarPending = true
             }
+            if (!roarPending && volleyDue()) beginVolleyHop() else dealAndHop()
+        }
+
+        private fun volleyDue() = leftOrb == null && rightOrb == null &&
+            orbClockHold() - cannonTimer.time <= hoverDuration()
+
+        private fun hoverDuration() = Phase2ConstVals.HOP_LEAN_DURATION + hopDuration() +
+            if (services.gameState.hardMode) Phase2ConstVals.SETTLE_DURATION_HARD else Phase2ConstVals.SETTLE_DURATION
+
+        /** The cannon clock holds here outside a volley's charge-up: just before the charge-up art starts. */
+        private fun orbClockHold() =
+            cannonTimer.duration * WilyCapsuleCannons.CHARGE_UP_START_RATIO - Phase2ConstVals.CANNON_CLOCK_EPSILON
+
+        /**
+         * Hops to the orb spot picked for Mega Man's place and motion now ([WilyCapsuleOrbSpots.choose]), with the
+         * claws tucked under the hull and no bob, so that the volley flies from the spot itself. The charge-up starts
+         * once the hop has ended and the cannon clock has reached the charge-up start.
+         */
+        private fun beginVolleyHop() {
+            val megaman = targetPlayer.body
+            megaman.getBounds(megamanBox)
+            val spot = orbSpots.choose(
+                capsule = hullMotion.anchor,
+                target = megamanBox,
+                velocity = megaman.physics.velocity,
+                room = room
+            )
+            GameLogger.debug(TAG, "Phase2Handler: volley from orb spot ${spot + 1}")
+            volleyPhase = VolleyPhase.HOP
+            hullMotion.startHop(
+                to = orbSpots.spots[spot],
+                duration = hopDuration(),
+                leanDuration = Phase2ConstVals.HOP_LEAN_DURATION,
+                leanDistance = Phase2ConstVals.HOP_LEAN_DISTANCE * ConstVals.PPM
+            )
+            setClawDrift(false)
+            poseClawsTucked()
+            requestToPlaySound(SoundAsset.CAPSULE_HOP_SOUND, false)
+        }
+
+        /**
+         * Deals the next card, and hops to the station it needs. The whoosh plays as the hull leans toward the
+         * station; the claws hang and drift all the way.
+         */
+        private fun dealAndHop() {
             val from = station
             val roamStation = WilyCapsuleStations.next(
                 current = from,
@@ -4197,11 +4259,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 leanDuration = Phase2ConstVals.HOP_LEAN_DURATION,
                 leanDistance = Phase2ConstVals.HOP_LEAN_DISTANCE * ConstVals.PPM
             )
-            hoverTimer.resetDuration(
-                Phase2ConstVals.HOP_LEAN_DURATION + hopDuration() +
-                    if (services.gameState.hardMode) Phase2ConstVals.SETTLE_DURATION_HARD
-                    else Phase2ConstVals.SETTLE_DURATION
-            )
+            hoverTimer.resetDuration(hoverDuration())
             poseClawsAtRest(to)
             setClawDrift(true)
             requestToPlaySound(SoundAsset.CAPSULE_HOP_SOUND, false)
@@ -4795,6 +4853,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             rightOrb = null
             chargingUp = false
             timeSinceVolley = WilyCapsuleCannons.LAUNCH_MUZZLE_DURATION
+            volleyPhase = VolleyPhase.NONE
+            orbSpots.reset()
         }
 
         override fun buildBody(body: Body) {
@@ -4909,7 +4969,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             val anyClawStuck = leftTentacle?.stuckInFloor == true || rightTentacle?.stuckInFloor == true
             hullMotion.updateBobAndPull(
                 delta = delta,
-                bobOn = !gloating && !anyClawStuck && bobsIn(phase2StateMachine.getCurrentElement()),
+                bobOn = !gloating && !anyClawStuck && volleyPhase == VolleyPhase.NONE &&
+                    bobsIn(phase2StateMachine.getCurrentElement()),
                 pullGoal = pullGoal
             )
 
@@ -4994,8 +5055,13 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private fun updateState(phase2StateMachine: StateMachine<WilyPhase2State>, delta: Float) {
             when (phase2StateMachine.getCurrentElement()) {
                 WilyPhase2State.HOVER -> {
-                    hoverTimer.update(delta)
-                    if (hoverTimer.isFinished()) phase2StateMachine.next()
+                    if (volleyPhase == VolleyPhase.HOP && !hullMotion.hopping &&
+                        cannonTimer.time >= orbClockHold() - Phase2ConstVals.CANNON_CLOCK_EPSILON
+                    ) volleyPhase = VolleyPhase.CHARGE
+                    if (volleyPhase == VolleyPhase.NONE) {
+                        hoverTimer.update(delta)
+                        if (hoverTimer.isFinished()) phase2StateMachine.next()
+                    }
                 }
 
                 WilyPhase2State.REST -> {
@@ -5316,85 +5382,49 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 cannonTimer.reset()
                 chargingUp = false
                 spawnCannonOrbs()
+                if (volleyPhase == VolleyPhase.CHARGE) {
+                    volleyPhase = VolleyPhase.NONE
+                    dealAndHop()
+                }
             }
         }
 
         /**
-         * Runs the cannon clock, but holds it just before its last [WilyCapsuleCannons.CHARGE_UP_SOUND_DURATION] until
-         * the hover or rest has that long left ([orbClockWindow]): the charge-up sound starts there, and no tell or
-         * attack cuts it off. Some volleys fly out a little later for it.
+         * Runs the cannon clock up to [orbClockHold], and past it only in a volley hover's charge-up: the charge-up
+         * art plays from there, the charge-up sound starts [WilyCapsuleCannons.CHARGE_UP_SOUND_DURATION] before the
+         * end, and the volley flies out at the end.
          */
         private fun runCannonClock(delta: Float) {
-            if (chargingUp) {
-                cannonTimer.update(delta)
+            if (volleyPhase != VolleyPhase.CHARGE) {
+                cannonTimer.update(minOf(delta, maxOf(orbClockHold() - cannonTimer.time, 0f)))
                 return
             }
+            cannonTimer.update(delta)
             val chargeStart = cannonTimer.duration - WilyCapsuleCannons.CHARGE_UP_SOUND_DURATION
-            cannonTimer.update(minOf(delta, maxOf(chargeStart - cannonTimer.time, 0f)))
-            if (cannonTimer.time < chargeStart - Phase2ConstVals.CANNON_CLOCK_EPSILON) return
-            if (orbClockWindow() < WilyCapsuleCannons.CHARGE_UP_SOUND_DURATION) return
+            if (chargingUp || cannonTimer.time < chargeStart - 2f * Phase2ConstVals.CANNON_CLOCK_EPSILON) return
             chargingUp = true
             // TODO: a gloat or a freeze in the charge-up stops the clock, so the sound ends before the launch (077j)
             requestToPlaySound(SoundAsset.CAPSULE_ORB_CHARGE_UP_SOUND, false)
         }
 
-        /** The time left in the hover or the rest, with the rest that a hover's rest card brings after it. */
-        private fun orbClockWindow() = when (currentState()) {
-            WilyPhase2State.HOVER -> hoverTimer.duration - hoverTimer.time +
-                if (card == WilyCapsuleCard.REST && !roarPending) healthStage.restDuration(services.gameState.hardMode)
-                else 0f
-
-            WilyPhase2State.REST -> restTimer.duration - restTimer.time
-            else -> 0f
-        }
-
         /**
-         * Flies a volley out of the side holes. Each orb flies to its pause point, then waits its delay and launches at
-         * Mega Man by itself; the orb that arrives first waits for the other one, so both launch
-         * [Phase2ConstVals.ORB_PAUSE_DURATION] after the later arrival. The pause points keep their place from the
-         * cannon offsets, not from the holes.
+         * Flies a volley out of the side holes ([WilyCapsuleOrbSpots.plan]). Each orb flies to its pause point, then
+         * waits its delay and launches at Mega Man by itself; the orb that arrives first waits for the other one, so
+         * both launch [Phase2ConstVals.ORB_PAUSE_DURATION] after the later arrival.
          */
         private fun spawnCannonOrbs() {
-            val center = body.getCenter()
-
-            val leftHole = GameObjectPools.fetch(Vector2::class).set(
-                center.x - WilyCapsuleCannons.SIDE_HOLE_X,
-                center.y + WilyCapsuleCannons.SIDE_HOLE_Y
-            )
-            val rightHole = GameObjectPools.fetch(Vector2::class).set(
-                center.x + WilyCapsuleCannons.SIDE_HOLE_X,
-                center.y + WilyCapsuleCannons.SIDE_HOLE_Y
-            )
-
-            val cannonY = center.y + Phase2ConstVals.CANNON_OFFSET_Y * ConstVals.PPM
-            val leftTarget = GameObjectPools.fetch(Vector2::class).set(
-                orbPauseX(
-                    center.x - (Phase2ConstVals.CANNON_OFFSET_X + Phase2ConstVals.CAPSULE_ORB_FLYOUT_OFFSET_X) * ConstVals.PPM
-                ),
-                cannonY + Phase2ConstVals.ORB_FLYOUT_OFFSET_Y * ConstVals.PPM
-            )
-            val rightTarget = GameObjectPools.fetch(Vector2::class).set(
-                orbPauseX(
-                    center.x + (Phase2ConstVals.CANNON_OFFSET_X + Phase2ConstVals.CAPSULE_ORB_FLYOUT_OFFSET_X) * ConstVals.PPM
-                ),
-                cannonY + Phase2ConstVals.ORB_FLYOUT_OFFSET_Y * ConstVals.PPM
-            )
-
-            val leftFlight = orbFlyOutTime(leftHole, leftTarget)
-            val rightFlight = orbFlyOutTime(rightHole, rightTarget)
-            val lastArrival = maxOf(leftFlight, rightFlight)
-
+            orbSpots.plan(body.getCenter(), room, volley)
             leftOrb = spawnCapsuleOrb(
-                position = leftHole,
-                target = leftTarget,
-                delay = Phase2ConstVals.ORB_PAUSE_DURATION + lastArrival - leftFlight,
+                position = volley.holes[0],
+                target = volley.pauses[0],
+                delay = volley.delays[0],
                 launchSpeed = orbLaunchSpeed,
                 steersAroundPlatforms = true
             )
             rightOrb = spawnCapsuleOrb(
-                position = rightHole,
-                target = rightTarget,
-                delay = Phase2ConstVals.ORB_PAUSE_DURATION + lastArrival - rightFlight,
+                position = volley.holes[1],
+                target = volley.pauses[1],
+                delay = volley.delays[1],
                 launchSpeed = orbLaunchSpeed,
                 steersAroundPlatforms = true
             )
@@ -5403,9 +5433,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             requestToPlaySound(SoundAsset.CAPSULE_ORB_LAUNCH_SOUND, false)
         }
 
-        /** A pause point in the room and beside the platforms, not over one ([WilyCapsuleStations.orbPauseX]). */
-        private fun orbPauseX(flyoutX: Float) =
-            room.getX() + WilyCapsuleStations.orbPauseX((flyoutX - room.getX()) / ConstVals.PPM) * ConstVals.PPM
+        /** Reads the orb spots and the ground boxes the orbs can hit ([WilyCapsuleOrbSpots.load]). */
+        fun loadOrbSpots(spawnProps: Properties) = orbSpots.load(spawnProps, groundBlocks)
 
         /** The phase ends: the orbs that have not launched pop where they are; launched orbs fly on. */
         fun popUnlaunchedOrbs() {
