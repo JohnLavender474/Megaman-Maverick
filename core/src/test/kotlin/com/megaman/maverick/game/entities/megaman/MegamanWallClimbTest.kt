@@ -17,8 +17,7 @@ import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.entities.leftSideFixture
 import com.megaman.maverick.game.entities.megaman.components.MEGAMAN_SPRITE_KEY
 import com.megaman.maverick.game.entities.megaman.components.MEGAMAN_SPRITE_SIZE
-import com.megaman.maverick.game.entities.megaman.components.getSpriteXTranslation
-import com.megaman.maverick.game.entities.megaman.components.getSpriteYTranslation
+import com.megaman.maverick.game.entities.megaman.components.getSpriteLocalOffsetY
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.megaman.sprites.MegamanAnimationDefs
 import com.megaman.maverick.game.entities.megaman.sprites.MegamanAnimations
@@ -70,12 +69,8 @@ class MegamanWallClimbTest : DescribeSpec({
 
     fun key() = rig.megaman.getAnimationKey(null)
 
-    fun clawHeight(): Float {
-        val megaman = rig.megaman
-        val translation =
-            if (megaman.direction.isVertical()) megaman.getSpriteYTranslation() else megaman.getSpriteXTranslation()
-        return (MEGAMAN_SPRITE_SIZE * CLAW_ROW_IN_SPRITE + megaman.direction.upSign() * translation) * ppm
-    }
+    fun clawHeight(): Float =
+        (MEGAMAN_SPRITE_SIZE * CLAW_ROW_IN_SPRITE + rig.megaman.getSpriteLocalOffsetY()) * ppm
 
     fun bodyBottomInGravityFrame(): Float =
         GravityFrame.toLocal(rig.megaman.direction, rig.body.getBounds(), GameRectangle()).getY()

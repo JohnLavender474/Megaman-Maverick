@@ -11,8 +11,7 @@ import com.megaman.maverick.game.controllers.MegaControllerButton
 import com.megaman.maverick.game.entities.leftSideFixture
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.components.MEGAMAN_SPRITE_SIZE
-import com.megaman.maverick.game.entities.megaman.components.getSpriteXTranslation
-import com.megaman.maverick.game.entities.megaman.components.getSpriteYTranslation
+import com.megaman.maverick.game.entities.megaman.components.getSpriteLocalOffsetY
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.megaman.constants.MegamanWallClimb
 import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
@@ -130,7 +129,4 @@ private fun Megaman.clawRoomToWallTop(): Float {
     return (wallTop - bounds.getY() - clawHeight()).coerceAtLeast(0f)
 }
 
-private fun Megaman.clawHeight(): Float {
-    val spriteTranslation = if (direction.isVertical()) getSpriteYTranslation() else getSpriteXTranslation()
-    return (CLAW_HEIGHT_ABOVE_SPRITE_BASE + direction.upSign() * spriteTranslation) * ConstVals.PPM
-}
+private fun Megaman.clawHeight() = (CLAW_HEIGHT_ABOVE_SPRITE_BASE + getSpriteLocalOffsetY()) * ConstVals.PPM

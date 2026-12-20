@@ -72,14 +72,6 @@ fun playerGroundSlideBehavior(player: MegaPlayer, params: GroundSlideParams): IB
             minTimer.reset()
             maxTimer.reset()
 
-            val body = player.body
-            when (player.direction) {
-                Direction.UP -> {}
-                Direction.DOWN -> body.translate(0f, 0.6f * ConstVals.PPM)
-                Direction.LEFT -> body.translate(0.5f * ConstVals.PPM, 0.1f * ConstVals.PPM * player.facing.value)
-                Direction.RIGHT -> body.translate(-0.5f * ConstVals.PPM, -0.1f * ConstVals.PPM * player.facing.value)
-            }
-
             directionOnInit = player.direction
         }
 
@@ -102,7 +94,6 @@ fun playerGroundSlideBehavior(player: MegaPlayer, params: GroundSlideParams): IB
 
         override fun end() {
             GameLogger.debug(TAG, "end()")
-            if (player.direction.isHorizontal()) player.body.translate(0f, -0.35f * ConstVals.PPM)
             minTimer.reset()
             maxTimer.reset()
             cooldown.reset()
