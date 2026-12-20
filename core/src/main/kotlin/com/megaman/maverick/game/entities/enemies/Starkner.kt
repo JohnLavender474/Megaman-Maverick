@@ -577,7 +577,15 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     override fun onDestroy() {
         releaseAliveId()
         releaseBeams()
+        stopHeldSounds()
         super.onDestroy()
+    }
+
+    /** Stops the sounds that would outlast this star: the black hole's loop, and the charge of a cut-off supernova. */
+    private fun stopHeldSounds() {
+        if (state == StarknerState.BLACKHOLE) services.audio.stopSound(SoundAsset.STARKNER_BLACKHOLE_LOOP_SOUND)
+        if (isMoving(StarknerMove.SUPERNOVA) && supernova.stage == StarknerSupernova.StarknerSupernovaStage.SWELL)
+            services.audio.stopSound(SoundAsset.STARKNER_SUPERNOVA_CHARGE_SOUND)
     }
 
     private fun releaseBeams() {
@@ -700,8 +708,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                     stateTimer.update(delta)
                     if (stateTimer.isFinished()) destroy() else if (blackHoleOpen) pullBlackHoleDebris(delta)
 
-                    if (!services.audio.isSoundPlaying(SoundAsset.BLACKHOLE_SOUND))
-                        services.audio.playSound(SoundAsset.BLACKHOLE_SOUND, false)
+                    if (!services.audio.isSoundPlaying(SoundAsset.STARKNER_BLACKHOLE_LOOP_SOUND))
+                        services.audio.playSound(SoundAsset.STARKNER_BLACKHOLE_LOOP_SOUND, false)
                 }
             }
         }
@@ -932,6 +940,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                 )
                 glitterTimer.reset()
                 bounceGlintTime = RICOCHET_GLINT_SIZES.size / RICOCHET_GLINT_STEPS_PER_SEC
+                services.audio.playSound(SoundAsset.STARKNER_DASH_SOUND, false)
             }
             StarknerMove.TWINKLE -> twinkle.begin(body.getCenter())
             StarknerMove.HOMING -> homing.begin(
@@ -948,7 +957,10 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                     viewMaxX = view.getMaxX()
                 )
             }
-            StarknerMove.SUPERNOVA -> supernova.begin()
+            StarknerMove.SUPERNOVA -> {
+                supernova.begin()
+                services.audio.playSound(SoundAsset.STARKNER_SUPERNOVA_CHARGE_SOUND, false)
+            }
         }
         phase = StarknerPhase.MOVE
         GameLogger.debug(TAG, "startMove(): move=$move, target=$target")
@@ -1059,6 +1071,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         if (bounced) {
             bounceGlintTime = 0f
             moveGlintCenter.set(position)
+            services.audio.playSound(SoundAsset.STARKNER_BOUNCE_SOUND, false)
         }
     }
 
@@ -1081,10 +1094,19 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
 
     private fun updateTwinkle(delta: Float): Boolean {
         body.physics.velocity.setZero()
+        val stageBefore = twinkle.stage
         val done = twinkle.update(
             delta = delta,
             target = targetPlayer.body.getCenter()
         )
+        if (twinkle.stage != stageBefore) when (twinkle.stage) {
+            StarknerTwinkle.StarknerTwinkleStage.SHRINK ->
+                services.audio.playSound(SoundAsset.STARKNER_TWINKLE_VANISH_SOUND, false)
+            StarknerTwinkle.StarknerTwinkleStage.APPEAR ->
+                services.audio.playSound(SoundAsset.STARKNER_TWINKLE_APPEAR_SOUND, false)
+            StarknerTwinkle.StarknerTwinkleStage.DASH -> services.audio.playSound(SoundAsset.STARKNER_DASH_SOUND, false)
+            else -> {}
+        }
         if (keepInView(twinkle.position)) twinkle.hitBlock()
         body.setCenter(twinkle.position)
         updateTwinkleGlint()
@@ -1227,6 +1249,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                 if (stageBefore != StarknerMeteor.StarknerMeteorStage.FALL) {
                     trailSpriteTimer.resetDuration(METEOR_TRAIL_INTERVAL)
                     trailSpriteTimer.setToEnd()
+                    services.audio.playSound(SoundAsset.STARKNER_METEOR_FALL_SOUND, false)
                 }
                 turnIndex = starknerHeadingDirectionIndex(
                     headingDegrees = meteor.fallHeading,
@@ -1263,7 +1286,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             props(
                 ConstKeys.OWNER pairTo this,
                 ConstKeys.DAMAGER pairTo false,
-                ConstKeys.SOUND pairTo SoundAsset.EXPLOSION_2_SOUND,
+                ConstKeys.SOUND pairTo SoundAsset.STARKNER_METEOR_CRASH_SOUND,
                 ConstKeys.POSITION pairTo GameObjectPools.fetch(Vector2::class)
                     .set(impact.x, impact.y + METEOR_EXPLOSION_RISE * ConstVals.PPM)
             )
@@ -1302,7 +1325,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
 
     private fun burstShards() {
         GameLogger.debug(TAG, "burstShards()")
-        services.audio.playSound(SoundAsset.ENEMY_BULLET_SOUND, false)
+        services.audio.playSound(SoundAsset.STARKNER_SUPERNOVA_SHOT_SOUND, false)
         val center = body.getCenter()
         for (i in 0 until SUPERNOVA_SHARDS) {
             val radians = i * MathUtils.PI2 / SUPERNOVA_SHARDS
@@ -1366,6 +1389,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                 ) {
                     bounceGlintTime = 0f
                     moveGlintCenter.set(center)
+                    services.audio.playSound(SoundAsset.STARKNER_BOUNCE_SOUND, false)
                 }
                 ricochet.position.set(center)
             }
