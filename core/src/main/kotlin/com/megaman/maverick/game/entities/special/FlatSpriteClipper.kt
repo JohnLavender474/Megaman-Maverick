@@ -44,6 +44,8 @@ internal class FlatSpriteClipper {
         }
     }
 
+    // TODO: a sprite with GameSprite.sliceOffsets (Megaman in a black hole's pull) draws here unsliced, so its mud
+    //  silhouette stays straight; seen only if a black hole and mud share a room (078j follow-up)
     private fun load(sprite: GameSprite) {
         val vertices = sprite.vertices
         count = 4

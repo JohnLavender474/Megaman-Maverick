@@ -1,10 +1,11 @@
 package com.megaman.maverick.game.players
 
 import com.badlogic.gdx.math.MathUtils
+import com.badlogic.gdx.math.Rectangle
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.components.IGameComponent
 import com.maverick.game.engine.drawables.sprites.SliceAxis
-import com.maverick.game.engine.drawables.sprites.SlicedGameSprite
+import com.maverick.game.engine.drawables.sprites.SpriteSliceOffsets
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.IBody
 import com.megaman.maverick.game.ConstVals
@@ -56,11 +57,10 @@ class BlackHolePullLookComponent(private val body: IBody) : IGameComponent {
         tugTime = if (strength > 0f) tugTime + delta else 0f
     }
 
-    /** Sets the slices of [sprite] from its drawn box, so call it after the sprite has its place for the frame. */
-    fun layOutSlices(sprite: SlicedGameSprite) {
-        sprite.sliceOffsets.clear()
+    /** Sets [slices] for a sprite drawn in [box], so pass the box after the sprite has its place for the frame. */
+    fun layOutSlices(box: Rectangle, slices: SpriteSliceOffsets) {
+        slices.offsets.clear()
         if (strength <= 0f) return
-        val box = sprite.boundingRectangle
         val toHoleX = center.x - (box.x + box.width / 2f)
         val toHoleY = center.y - (box.y + box.height / 2f)
         val rows = abs(toHoleX) >= abs(toHoleY)
@@ -71,17 +71,17 @@ class BlackHolePullLookComponent(private val body: IBody) : IGameComponent {
         val count = MathUtils.ceil((if (rows) box.height else box.width) / NesPixelGrid.PIXEL)
         val tugStep = MathUtils.floor(tugTime * TUG_STEPS_PER_SEC)
         var moved = false
-        sprite.sliceSize = NesPixelGrid.PIXEL
-        sprite.sliceAxis = if (rows) SliceAxis.ROWS else SliceAxis.COLUMNS
+        slices.sliceSize = NesPixelGrid.PIXEL
+        slices.axis = if (rows) SliceAxis.ROWS else SliceAxis.COLUMNS
         for (i in 0 until count) {
             val across = abs(start + (i + 0.5f) * NesPixelGrid.PIXEL - holeAcross)
             val weight = MathUtils.clamp(1f - across / (SHIFT_FALLOFF * ConstVals.PPM), 0f, 1f)
             var pixels = MathUtils.round(strength * weight * MAX_SHIFT)
             if (pixels > 0 && (i / TUG_BAND + tugStep) % 2 == 0) pixels += TUG
             moved = moved || pixels > 0
-            sprite.sliceOffsets.add(sign * pixels * NesPixelGrid.PIXEL)
+            slices.offsets.add(sign * pixels * NesPixelGrid.PIXEL)
         }
-        if (!moved) sprite.sliceOffsets.clear()
+        if (!moved) slices.offsets.clear()
     }
 
     override fun reset() {

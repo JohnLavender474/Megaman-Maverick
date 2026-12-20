@@ -21,11 +21,12 @@ private fun FloatArray.minOf(field: Int) = (0 until 4).minOf { this[it * STRIDE 
 
 private fun FloatArray.maxOf(field: Int) = (0 until 4).maxOf { this[it * STRIDE + field] }
 
-class SlicedGameSpriteTest : DescribeSpec({
+class SpriteSliceOffsetsTest : DescribeSpec({
 
     lateinit var draws: ArrayList<FloatArray>
     lateinit var batch: Batch
-    lateinit var sprite: SlicedGameSprite
+    lateinit var sprite: GameSprite
+    lateinit var slices: SpriteSliceOffsets
 
     beforeEach {
         draws = ArrayList()
@@ -38,14 +39,21 @@ class SlicedGameSpriteTest : DescribeSpec({
             every { width } returns 4
             every { height } returns 4
         }
-        sprite = SlicedGameSprite()
+        sprite = GameSprite()
+        slices = SpriteSliceOffsets()
+        sprite.sliceOffsets = slices
         sprite.setRegion(TextureRegion(texture, 0, 0, 4, 4))
         sprite.setBounds(10f, 20f, 8f, 8f)
         sprite.setOriginCenter()
-        sprite.sliceSize = 2f
+        slices.sliceSize = 2f
     }
 
-    it("draws one quad with no offsets") {
+    it("draws one quad with no offsets, and with no slice object") {
+        sprite.sliceOffsets = null
+        sprite.draw(batch)
+        draws.size shouldBe 1
+        sprite.sliceOffsets = slices
+        draws.clear()
         sprite.draw(batch)
         draws.size shouldBe 1
         draws[0].minOf(X) shouldBe 10f
@@ -53,7 +61,7 @@ class SlicedGameSpriteTest : DescribeSpec({
     }
 
     it("draws rows from the bottom up, each moved along x by its offset, and the rest unmoved") {
-        sprite.sliceOffsets.addAll(0f, 2f, -4f)
+        slices.offsets.addAll(0f, 2f, -4f)
         sprite.draw(batch)
         draws.size shouldBe 4
         val shifts = floatArrayOf(0f, 2f, -4f, 0f)
@@ -71,8 +79,8 @@ class SlicedGameSpriteTest : DescribeSpec({
     }
 
     it("draws columns from the left, each moved along y") {
-        sprite.sliceAxis = SliceAxis.COLUMNS
-        sprite.sliceOffsets.addAll(6f, 0f, 0f, -2f)
+        slices.axis = SliceAxis.COLUMNS
+        slices.offsets.addAll(6f, 0f, 0f, -2f)
         sprite.draw(batch)
         draws.size shouldBe 4
         draws[0].minOf(X) shouldBe 10f
@@ -85,8 +93,8 @@ class SlicedGameSpriteTest : DescribeSpec({
 
     it("maps the texture through a flip") {
         sprite.setFlip(true, false)
-        sprite.sliceAxis = SliceAxis.COLUMNS
-        sprite.sliceOffsets.add(0f)
+        slices.axis = SliceAxis.COLUMNS
+        slices.offsets.add(0f)
         sprite.draw(batch)
         draws[0].minOf(U) shouldBe (0.75f plusOrMinus 0.0001f)
         draws[0].maxOf(U) shouldBe (1f plusOrMinus 0.0001f)
@@ -94,7 +102,7 @@ class SlicedGameSpriteTest : DescribeSpec({
 
     it("maps the texture through a 90-degree turn") {
         sprite.rotation = 90f
-        sprite.sliceOffsets.add(0f)
+        slices.offsets.add(0f)
         sprite.draw(batch)
         draws.size shouldBe 4
         draws[0].minOf(U) shouldBe (0f plusOrMinus 0.0001f)
@@ -104,7 +112,7 @@ class SlicedGameSpriteTest : DescribeSpec({
     }
 
     it("keeps the draw offset and draws the far half a second time") {
-        sprite.sliceOffsets.add(2f)
+        slices.offsets.add(2f)
         sprite.drawOffsetX = 1f
         sprite.drawOffsetY = -2f
         sprite.wrapOffsetX = 100f
@@ -117,15 +125,26 @@ class SlicedGameSpriteTest : DescribeSpec({
     }
 
     it("draws nothing when hidden") {
-        sprite.sliceOffsets.add(2f)
+        slices.offsets.add(2f)
         sprite.hidden = true
         sprite.draw(batch)
         draws.size shouldBe 0
     }
 
+    it("lets two sprites share one object") {
+        val other = GameSprite()
+        other.set(sprite)
+        other.sliceOffsets = slices
+        slices.offsets.add(2f)
+        sprite.draw(batch)
+        other.draw(batch)
+        draws.size shouldBe 8
+        draws[4].minOf(X) shouldBe draws[0].minOf(X)
+    }
+
     it("throws off a 90-degree step") {
         sprite.rotation = 45f
-        sprite.sliceOffsets.add(2f)
+        slices.offsets.add(2f)
         shouldThrow<SpriteSliceRotationException> { sprite.draw(batch) }
     }
 })

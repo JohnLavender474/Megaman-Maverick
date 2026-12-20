@@ -2,8 +2,6 @@ package com.maverick.game.engine.drawables.sprites
 
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.math.MathUtils
-import com.maverick.game.engine.drawables.sorting.DrawingPriority
-import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.badlogic.gdx.utils.FloatArray as GdxFloatArray
 
 enum class SliceAxis {
@@ -15,14 +13,12 @@ enum class SliceAxis {
 }
 
 /**
- * A sprite that can draw its quad as slices of [sliceSize] world units along [sliceAxis], each moved along itself by
- * its entry in [sliceOffsets]; a slice past the last entry does not move. With no offsets it draws as one quad, as a
- * [GameSprite] does. The slices keep the draw offset, the far-half draw, the flip and the color.
+ * Makes a [GameSprite] that holds it in [GameSprite.sliceOffsets] draw its quad as slices of [sliceSize] world units
+ * along [axis], each moved along itself by its entry in [offsets]; a slice past the last entry does not move. With no
+ * offsets the sprite draws as one quad. The slices keep the draw offset, the far-half draw, the flip and the color.
+ * Several sprites can share one object.
  */
-open class SlicedGameSprite(
-    priority: DrawingPriority = DrawingPriority(DrawingSection.PLAYGROUND, 0),
-    hidden: Boolean = false
-) : GameSprite(priority, hidden) {
+class SpriteSliceOffsets {
 
     companion object {
         private const val VERTEX_STRIDE = 5
@@ -39,34 +35,13 @@ open class SlicedGameSprite(
     }
 
     var sliceSize = 1f
-    var sliceAxis = SliceAxis.ROWS
-    val sliceOffsets = GdxFloatArray()
+    var axis = SliceAxis.ROWS
+    val offsets = GdxFloatArray()
 
-    private var shiftX = 0f
-    private var shiftY = 0f
-
-    /** Throws [SpriteSliceRotationException] when it has [sliceOffsets] and the rotation is off a 90-degree step. */
-    override fun draw(drawer: Batch) {
-        if (sliceOffsets.isEmpty) {
-            super.draw(drawer)
-            return
-        }
-        if (hidden || texture == null) return
-        if (rotation % 90f != 0f) throw SpriteSliceRotationException(rotation)
-        drawSlices(
-            drawer = drawer,
-            offsetX = drawOffsetX,
-            offsetY = drawOffsetY
-        )
-        if (wrapOffsetX != 0f) drawSlices(
-            drawer = drawer,
-            offsetX = drawOffsetX + wrapOffsetX,
-            offsetY = drawOffsetY
-        )
-    }
-
-    private fun drawSlices(drawer: Batch, offsetX: Float, offsetY: Float) {
-        val quad = vertices
+    /** Throws [SpriteSliceRotationException] when the sprite's rotation is off a 90-degree step. */
+    internal fun draw(drawer: Batch, sprite: GameSprite, offsetX: Float, offsetY: Float) {
+        if (sprite.rotation % 90f != 0f) throw SpriteSliceRotationException(sprite.rotation)
+        val quad = sprite.vertices
         var minX = quad[X]
         var maxX = quad[X]
         var minY = quad[Y]
@@ -77,16 +52,14 @@ open class SlicedGameSprite(
             minY = minOf(minY, quad[i + Y])
             maxY = maxOf(maxY, quad[i + Y])
         }
-        val rows = sliceAxis == SliceAxis.ROWS
+        val rows = axis == SliceAxis.ROWS
         val start = if (rows) minY else minX
         val end = if (rows) maxY else maxX
         val count = MathUtils.ceil((end - start) / sliceSize - MathUtils.FLOAT_ROUNDING_ERROR)
         for (i in 0 until count) {
             val from = start + i * sliceSize
             val to = minOf(from + sliceSize, end)
-            val offset = if (i < sliceOffsets.size) sliceOffsets[i] else 0f
-            shiftX = if (rows) offsetX + offset else offsetX
-            shiftY = if (rows) offsetY else offsetY + offset
+            val offset = if (i < offsets.size) offsets[i] else 0f
             val left = if (rows) minX else from
             val right = if (rows) maxX else to
             val bottom = if (rows) from else minY
@@ -95,13 +68,15 @@ open class SlicedGameSprite(
                 quad = quad,
                 index = corner,
                 x = if (corner < 2) left else right,
-                y = if (corner == 1 || corner == 2) top else bottom
+                y = if (corner == 1 || corner == 2) top else bottom,
+                shiftX = if (rows) offsetX + offset else offsetX,
+                shiftY = if (rows) offsetY else offsetY + offset
             )
-            drawer.draw(texture, slice, 0, QUAD_SIZE)
+            drawer.draw(sprite.texture, slice, 0, QUAD_SIZE)
         }
     }
 
-    private fun putCorner(quad: FloatArray, index: Int, x: Float, y: Float) {
+    private fun putCorner(quad: FloatArray, index: Int, x: Float, y: Float, shiftX: Float, shiftY: Float) {
         val originX = quad[BOTTOM_LEFT + X]
         val originY = quad[BOTTOM_LEFT + Y]
         val alongUX = quad[BOTTOM_RIGHT + X] - originX
