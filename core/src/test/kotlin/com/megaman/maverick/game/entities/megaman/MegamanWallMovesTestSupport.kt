@@ -1,6 +1,9 @@
 package com.megaman.maverick.game.entities.megaman
 
+import com.badlogic.gdx.graphics.OrthographicCamera
 import com.maverick.game.engine.GameEngine
+import com.maverick.game.engine.camera.CameraView
+import com.maverick.game.engine.camera.ICameraView
 import com.maverick.game.engine.behaviors.BehaviorsComponent
 import com.maverick.game.engine.behaviors.IBehavior
 import com.maverick.game.engine.common.enums.Facing
@@ -30,9 +33,12 @@ import com.megaman.maverick.game.testServices
 import io.mockk.every
 import io.mockk.mockk
 
-class MegamanMovesRig {
+class MegamanMovesRig(gameCamera: ICameraView = CameraView(OrthographicCamera())) {
 
-    val services: MegaServices = testServices(engine = mockk<GameEngine>(relaxed = true))
+    val services: MegaServices = testServices(
+        engine = mockk<GameEngine>(relaxed = true),
+        gameCamera = gameCamera
+    )
     val megaman: Megaman
     val body = Body(BodyType.DYNAMIC)
     val behaviors = BehaviorsComponent()
