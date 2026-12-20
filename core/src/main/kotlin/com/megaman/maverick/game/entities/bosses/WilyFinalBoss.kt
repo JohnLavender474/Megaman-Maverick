@@ -5480,7 +5480,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private var nextPunchSide = WilyMechSide.LEFT
         private var nextPunchLane = WilyMechFistLane.LOW
 
-        /** The card that the vein tell announces; [cardStarted] is false when no fist could start it. */
+        /**
+         * The card dealt at the end of the vein tell, for the fists as they are then; [cardStarted] is false when no
+         * fist could start it, and the round keeps it next.
+         */
         private var card = WilyMechCard.PUNCH
         private var cardStarted = false
 
@@ -5521,6 +5524,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             private set
 
         private var orbLaunchSpeed = 0f
+
+        private val startDealtCard: (WilyMechCard) -> Boolean = {
+            card = it
+            startCard()
+        }
 
         fun buildStateMachine() = EnumStateMachineBuilder
             .create<WilyPhase3State>()
@@ -5704,12 +5712,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     idleTimer.update(delta)
                     spawnDueFists()
                     if (idleTimer.isFinished() && fistsReady()) {
-                        val ridden = riddenRestingFist()
-                        if (ridden != null) riddenSide = ridden.side
-                        card = pattern.next(
-                            bothFistsPresent = leftFist.present() && rightFist.present(),
-                            riderOnRestingFist = ridden != null
-                        )
                         cardStarted = false
                         phase3StateMachine.next()
                     }
@@ -5718,7 +5720,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 WilyPhase3State.VEIN_TELL -> {
                     veinTellTimer.update(delta)
                     if (veinTellTimer.isFinished()) {
-                        cardStarted = startCard()
+                        dealCard()
                         phase3StateMachine.next()
                     }
                 }
@@ -5730,7 +5732,21 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
         }
 
-        /** A card is dealt only when each fist that is there rests, and at least one is there. */
+        /**
+         * Deals the card at the end of the vein tell, so that a fist lost in the tell counts. A card that no fist can
+         * start goes back to the idle and stays the round's next card.
+         */
+        private fun dealCard() {
+            val ridden = riddenRestingFist()
+            if (ridden != null) riddenSide = ridden.side
+            cardStarted = pattern.deal(
+                bothFistsPresent = leftFist.present() && rightFist.present(),
+                riderOnRestingFist = ridden != null,
+                start = startDealtCard
+            ) != null
+        }
+
+        /** The vein tell starts only when each fist that is there rests, and at least one is there. */
         private fun fistsReady(): Boolean {
             if (leftFist == null && rightFist == null) return false
             return (leftFist == null || leftFist.resting()) && (rightFist == null || rightFist.resting())
@@ -5971,7 +5987,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /**
          * The double punch (stage 3): the fist on the side of the next punch flies the low lane at once, the other
          * fist the high lane [Phase3ConstVals.DOUBLE_PUNCH_DELAY] later. Each leaves its wall in its own tell, before
-         * the other's punch arrives there. With a fist lost in the vein tell, a plain punch goes instead.
+         * the other's punch arrives there. With a fist that does not rest, a plain punch goes instead.
          */
         private fun startDoublePunchCard(): Boolean {
             val first = fistOf(nextPunchSide)

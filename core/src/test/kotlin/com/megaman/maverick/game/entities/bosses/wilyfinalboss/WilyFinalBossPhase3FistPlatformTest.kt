@@ -238,6 +238,30 @@ class WilyFinalBossPhase3FistPlatformTest : DescribeSpec({
             }
         }
 
+        it("opens the plate after 2 sweeps in a row, with the rider still on the fist") {
+            rig = WilyFinalBossRig()
+            rig.toPhase3Fight()
+            val ridden = rig.fistOn(WilyMechSide.LEFT)!!
+            val sweeper = rig.fistOn(WilyMechSide.RIGHT)!!
+            mount(rig.players[0], rig.plateOf(ridden)!!)
+            var sweeps = 0
+            var stuck = false
+            var riddenAtOpen = false
+            val opened = rig.ticksUntil(40f) {
+                val nowStuck =
+                    sweeper.state == WilyMechFistState.STUCK && sweeper.lane == WilyMechFistLane.OVER_RESTING_FIST
+                if (nowStuck && !stuck) sweeps++
+                stuck = nowStuck
+                val frame = rig.jawPlateFrame()
+                val open = frame != null && frame != 0
+                if (open) riddenAtOpen = ridden.ridden()
+                open
+            }
+            withClue("the plate opens") { opened shouldBe true }
+            withClue("after 2 sweeps") { sweeps shouldBe WilyMechAttackPattern.RIDE_RESPONSES_BEFORE_HEAD_CARD }
+            withClue("with the rider still on the fist") { riddenAtOpen shouldBe true }
+        }
+
         it("deals the round's cards again once the rider is off") {
             rig = WilyFinalBossRig()
             rig.toPhase3Fight()

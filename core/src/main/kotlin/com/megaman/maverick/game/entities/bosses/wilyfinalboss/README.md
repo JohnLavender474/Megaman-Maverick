@@ -220,14 +220,20 @@ stateDiagram-v2
   then the punch tell in which it rises to his height), flies the lane `OVER_RESTING_FIST`, whose bottom is the
   resting fist's top, and sticks in the wall over the ridden fist. He jumps it or drops off; a rider who stays is hit
   in its flight. The ridden fist stays at rest. With one fist the round goes on, and that fist carries him along.
+  After 2 ride responses in a row (`WilyMechAttackPattern.RIDE_RESPONSES_BEFORE_HEAD_CARD`), the round goes on to its
+  head card (the plate, or the sortie in stage 3) with the rider still on, so a rider who jumps each sweep cannot keep
+  the head shut (owner, 2026-12-20). That card keeps its tells and its punish window.
 - The move-away place (cell (20, 44)) keeps the fist's top 29 art px under the ceiling, more than Mega Man is tall,
   so a rider is not pressed into the ceiling.
 - A fist has 6 buster shots of health and costs Wily none. A destroyed fist's side is empty for 6 s; its replacement
   then flies in from above its top corner at the next idle, hurting, with the jet sound. A punch chained into the
   plate waits until both fists are present, so a plain punch goes first.
 - Phase 3 cards: an idle, then the vein tell (0.6 s: the vein joints light from the head out, the reactor glow), then
-  the card that `WilyMechAttackPattern` deals from the round of the `WilyMechHealthStage`. A card is dealt only when
-  every fist there rests. The stage, and with it the damage art level (the body and head overlays, the plate strip and
+  the card that `WilyMechAttackPattern` deals from the round of the `WilyMechHealthStage`. The tell starts only when
+  every fist there rests. The card is dealt at the end of the tell, for the fists and the rider as they are then
+  (owner, 2026-12-20), so a fist lost in the tell turns the plate card into a plain punch and the plate stays next. A
+  card that no fist can start (both fists lost in the tell) goes back to the idle and stays the round's next card.
+  The stage, and with it the damage art level (the body and head overlays, the plate strip and
   its seam sparks), changes only at an idle start.
 - A slam: the fist on Mega Man's side turns knuckles down, rises and tracks him, holds (the aim locks), slams into the
   highest ground under it and sticks there, a platform. The other fist moves away for a plain slam. In a slam + punch
