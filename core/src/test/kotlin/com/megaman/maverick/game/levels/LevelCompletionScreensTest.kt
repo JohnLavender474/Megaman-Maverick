@@ -57,6 +57,7 @@ class LevelCompletionScreensTest : DescribeSpec({
         MaverickLevels.FIX_TEST_SPAWNER_REARM to ScreenEnum.SAVE_GAME_SCREEN.name,
         MaverickLevels.FIX_TEST_LAVA_DROP_CULL to ScreenEnum.SAVE_GAME_SCREEN.name,
         MaverickLevels.FIX_TEST_GRAVITY_OFFSETS to ScreenEnum.SAVE_GAME_SCREEN.name,
+        MaverickLevels.FIX_TEST_GRAVITY_TURN to ScreenEnum.SAVE_GAME_SCREEN.name,
         MaverickLevels.SMB3_1 to ScreenEnum.LEVEL_SCREEN.name,
         MaverickLevels.GAUNTLET_1 to ScreenEnum.EXTRAS_SCREEN.name,
         MaverickLevels.X6_INTRO to ScreenEnum.EXTRAS_SCREEN.name

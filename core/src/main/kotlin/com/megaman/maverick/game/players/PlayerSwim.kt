@@ -4,7 +4,7 @@ import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.behaviors.AbstractBehaviorImpl
 import com.maverick.game.engine.behaviors.IBehavior
 import com.maverick.game.engine.common.GameLogger
-import com.maverick.game.engine.common.enums.Direction
+import com.maverick.game.engine.common.extensions.setTurnedBy
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.entities.input
 import com.maverick.game.engine.entities.isBehaviorActive
@@ -18,6 +18,7 @@ import com.megaman.maverick.game.world.body.isSensing
 
 private const val TAG = "PlayerSwim"
 
+/** @property speed unsigned; the stroke turns it away from the ground of the player's direction. */
 class SwimParams(
     val time: Float,
     val speed: () -> Float,
@@ -48,16 +49,11 @@ fun playerSwimBehavior(player: MegaPlayer, params: SwimParams): IBehavior = obje
         GameLogger.debug(TAG, "init()")
         timer.reset()
 
-        // TODO: DOWN and RIGHT negate the signed speed again, so the stroke pushes the wrong way
-        //  (bug candidate, 060m, ticket #100)
-        val speed = params.speed()
-        val impulse = GameObjectPools.fetch(Vector2::class)
-        when (player.direction) {
-            Direction.UP -> impulse.set(0f, speed)
-            Direction.DOWN -> impulse.set(0f, -speed)
-            Direction.LEFT -> impulse.set(speed, 0f)
-            Direction.RIGHT -> impulse.set(-speed, 0f)
-        }.scl(ConstVals.PPM.toFloat())
+        val impulse = GameObjectPools.fetch(Vector2::class).setTurnedBy(
+            direction = player.direction,
+            localX = 0f,
+            localY = params.speed()
+        ).scl(ConstVals.PPM.toFloat())
         player.body.physics.velocity.add(impulse)
     }
 
