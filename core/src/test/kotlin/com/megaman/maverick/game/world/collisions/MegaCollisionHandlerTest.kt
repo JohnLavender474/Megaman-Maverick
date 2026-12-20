@@ -1,5 +1,8 @@
 package com.megaman.maverick.game.world.collisions
 
+import com.badlogic.gdx.math.Vector2
+import com.maverick.game.engine.common.enums.Direction
+import com.maverick.game.engine.common.interfaces.IDirectional
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyType
 import com.megaman.maverick.game.ConstKeys
@@ -7,8 +10,11 @@ import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.world.body.BodyKeys
 import com.megaman.maverick.game.world.body.BodyLabel
+import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.addBodyLabel
 import com.megaman.maverick.game.world.body.addFeetBlock
+import com.megaman.maverick.game.world.body.setBodySense
+import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every
@@ -48,6 +54,56 @@ class MegaCollisionHandlerTest : DescribeSpec({
             MegaCollisionHandler().handleCollision(staticBody, dynamicBody) shouldBe true
 
             dynamicBody.getY() shouldBe 9f
+        }
+    }
+
+    describe("a collide-up-only block") {
+        fun turnedBody(direction: Direction): Body {
+            val entity = mockk<MegaGameEntity>(relaxed = true, moreInterfaces = arrayOf(IDirectional::class))
+            every { (entity as IDirectional).direction } returns direction
+            val body = Body(BodyType.DYNAMIC, 4f, 4f, 2f, 2f)
+            body.putProperty(ConstKeys.ENTITY, entity)
+            return body
+        }
+
+        beforeEach {
+            staticBody.addBodyLabel(BodyLabel.COLLIDE_UP_ONLY)
+            staticBody.physics.frictionToApply.set(3f, 4f)
+        }
+
+        it("puts a body on the ground under it, on the head side of the body's direction, with friction along it") {
+            val expected = mapOf(
+                Direction.UP to Triple(4f, -2f, Vector2(4f, 1f)),
+                Direction.DOWN to Triple(4f, 10f, Vector2(4f, 1f)),
+                Direction.LEFT to Triple(10f, 4f, Vector2(1f, 5f)),
+                Direction.RIGHT to Triple(-2f, 4f, Vector2(1f, 5f))
+            )
+            expected.forEach { (direction, place) ->
+                val body = turnedBody(direction)
+                body.setBodySense(BodySense.FEET_ON_GROUND, true)
+
+                MegaCollisionHandler().handleCollision(staticBody, body) shouldBe true
+
+                withClue("$direction") {
+                    body.getX() shouldBe place.first
+                    body.getY() shouldBe place.second
+                    body.physics.frictionOnSelf.x shouldBe place.third.x
+                    body.physics.frictionOnSelf.y shouldBe place.third.y
+                }
+            }
+        }
+
+        it("lets a body that is not on the ground pass through it in each direction") {
+            Direction.entries.forEach { direction ->
+                val body = turnedBody(direction)
+
+                MegaCollisionHandler().handleCollision(staticBody, body) shouldBe true
+
+                withClue("$direction") {
+                    body.getX() shouldBe 4f
+                    body.getY() shouldBe 4f
+                }
+            }
         }
     }
 

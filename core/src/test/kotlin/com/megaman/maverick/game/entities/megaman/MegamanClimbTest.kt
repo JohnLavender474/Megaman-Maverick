@@ -3,6 +3,7 @@ package com.megaman.maverick.game.entities.megaman
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.behaviors.IBehavior
 import com.maverick.game.engine.common.enums.Direction
+import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.controller.buttons.ButtonStatus
 import com.maverick.game.engine.entities.contracts.IBodyEntity
@@ -21,6 +22,7 @@ import com.megaman.maverick.game.entities.megaman.weapons.MegamanWeapons
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.setBodySense
+import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
@@ -110,6 +112,32 @@ class MegamanClimbTest : DescribeSpec({
             rig.megaman.currentWeapon = MegamanWeapons.NEEDLE_SPIN
             rig.megaman.shooting = true
             climb.evaluate(0f) shouldBe false
+        }
+
+        it("puts the turned body at the ladder bottom with the gravity RIGHT and LEFT, as with UP turned") {
+            ladderBody.set(0f, 4f * ppm, 6f * ppm, 1f * ppm)
+            val cases = listOf(
+                Triple(Direction.RIGHT, Facing.RIGHT, -0.8f),
+                Triple(Direction.LEFT, Facing.LEFT, 6.8f)
+            )
+            cases.forEach { (direction, facing, centerX) ->
+                climb.reset()
+                rig.body.direction = direction
+                rig.megaman.facing = facing
+                rig.body.setCenter(centerX * ppm, 4.5f * ppm)
+                touch(head = true, feet = false)
+                rig.press(MegaControllerButton.UP to ButtonStatus.PRESSED)
+                climb.update(0f)
+                climb.isActive() shouldBe true
+                val bounds = rig.body.getBounds(GameRectangle())
+                withClue("$direction") {
+                    when (direction) {
+                        Direction.RIGHT -> bounds.getX() shouldBe (0f plusOrMinus 0.01f)
+                        else -> bounds.getMaxX() shouldBe (6f * ppm plusOrMinus 0.01f)
+                    }
+                    (bounds.getY() + bounds.getHeight() / 2f) shouldBe (4.5f * ppm plusOrMinus 0.01f)
+                }
+            }
         }
 
         it("sets the A button task and stops the land sound") {

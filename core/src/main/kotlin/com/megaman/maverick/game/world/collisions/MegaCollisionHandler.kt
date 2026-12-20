@@ -129,17 +129,47 @@ class MegaCollisionHandler : ICollisionHandler {
                 }
             }
         } else if (staticBody.hasBodyLabel(BodyLabel.COLLIDE_UP_ONLY)) {
-            // TODO: account for IDirectional logic similar to "collide down only" logic
-
             if (dynamicBody.getProperty(BodyKeys.PASS_THROUGH_ONE_WAY)?.invoke() == true) return true
 
-            if (dynamicBody.isSensing(BodySense.FEET_ON_GROUND)) {
-                dynamicBody.setMaxY(staticBody.getY())
-                dynamicBody.physics.frictionOnSelf.x += staticBody.physics.frictionToApply.x
-                return true
-            }
+            val feetOnGround = dynamicBody.isSensing(BodySense.FEET_ON_GROUND)
+            when (directionOf(dynamicEntity)) {
+                Direction.UP -> {
+                    if (feetOnGround) {
+                        dynamicBody.setMaxY(staticBody.getY())
+                        dynamicBody.physics.frictionOnSelf.x += staticBody.physics.frictionToApply.x
+                        return true
+                    }
 
-            return dynamicBody.getMaxY() > staticBody.getY()
+                    return dynamicBody.getMaxY() > staticBody.getY()
+                }
+                Direction.DOWN -> {
+                    if (feetOnGround) {
+                        dynamicBody.setY(staticBody.getMaxY())
+                        dynamicBody.physics.frictionOnSelf.x += staticBody.physics.frictionToApply.x
+                        return true
+                    }
+
+                    return dynamicBody.getY() < staticBody.getMaxY()
+                }
+                Direction.LEFT -> {
+                    if (feetOnGround) {
+                        dynamicBody.setX(staticBody.getMaxX())
+                        dynamicBody.physics.frictionOnSelf.y += staticBody.physics.frictionToApply.y
+                        return true
+                    }
+
+                    return dynamicBody.getX() < staticBody.getMaxX()
+                }
+                Direction.RIGHT -> {
+                    if (feetOnGround) {
+                        dynamicBody.setMaxX(staticBody.getX())
+                        dynamicBody.physics.frictionOnSelf.y += staticBody.physics.frictionToApply.y
+                        return true
+                    }
+
+                    return dynamicBody.getMaxX() > staticBody.getX()
+                }
+            }
         }
 
         if (standsOnSlopeBeside(dynamicBody, dynamicEntity, staticBody)) return true
