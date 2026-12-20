@@ -346,17 +346,25 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
     }
 
     describe("cannon orbs") {
-        it("runs the orb clock only in a hover and a rest: it stops in every tell and every attack") {
+        it("runs the orb clock only in a hover, a rest and a tell: it stops in every attack, and holds before the charge-up in a tell") {
             rig = dodgeRig()
             rig.toPhase2()
             rig.landPlayers()
             rig.placeMegaman(x = ROOM_CENTER_X, feetY = 1f)
-            val stopped = listOf("PREPARE", "LUNGE", "PIN", "LOW_SWAY", "DIVE", "CHARGE")
+            val stopped = listOf("LUNGE", "PIN", "LOW_SWAY", "DIVE", "CHARGE")
             val seen = HashSet<String>()
             var state = rig.phase2State
             var clock = 0f
+            var tellRan = false
             rig.ticksUntil(150f) {
                 val now = rig.phase2State
+                if (now == "PREPARE") {
+                    if (now == state && rig.cannonTimeRatio > clock + 0.0001f) tellRan = true
+                    withClue("tell at ${rig.tickIndex}") {
+                        rig.cannonTimeRatio shouldBeLessThan WilyCapsuleCannons.CHARGE_UP_START_RATIO
+                    }
+                    clock = rig.cannonTimeRatio
+                }
                 if (now in stopped) {
                     if (now != state) {
                         seen.add(now)
@@ -367,7 +375,7 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
                     }
                 }
                 state = now
-                seen.size == stopped.size
+                seen.size == stopped.size && tellRan
             } shouldBe true
         }
     }
