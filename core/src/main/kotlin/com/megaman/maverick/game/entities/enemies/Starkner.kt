@@ -162,6 +162,9 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         internal const val RED_FLASH_FAST_PERIOD = 4f / 30f
         internal const val RED_FLASH_FASTEST_PERIOD = 2f / 30f
 
+        internal const val FADE_BLINK_TIME = 8f / 30f
+        internal const val FADE_BLINK_STEP = 2f / 30f
+
         internal const val SWIM_SPEED = 3f
         internal const val SWIM_STROKE_LENGTH = 2f
         internal const val SWIM_SPEED_DIP = 0.85f
@@ -1374,7 +1377,9 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     private fun drawRing(sprite: GameSprite) {
         val swelling = isMoving(StarknerMove.SUPERNOVA) &&
             supernova.stage == StarknerSupernova.StarknerSupernovaStage.SWELL
-        sprite.hidden = !swelling && (phase != StarknerPhase.TELEGRAPH || state != StarknerState.RED)
+        val blinkOn = if (swelling) starknerFadeBlinkOn(supernova.time, SUPERNOVA_SWELL_TIME)
+        else starknerFadeBlinkOn(telegraphTimer.time, RED_TELEGRAPH_DUR)
+        sprite.hidden = !blinkOn || (!swelling && (phase != StarknerPhase.TELEGRAPH || state != StarknerState.RED))
         if (sprite.hidden) return
         val frame = if (swelling) supernova.ringFrame else starknerRedRingFrame(telegraphTimer.time)
         sprite.setRegion(ringFrames[frame])
@@ -1383,9 +1388,10 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     }
 
     private fun drawGlint(index: Int, sprite: GameSprite) {
-        sprite.hidden = phase != StarknerPhase.TELEGRAPH || state != StarknerState.YELLOW
-        if (sprite.hidden) return
         val time = telegraphTimer.time
+        sprite.hidden = phase != StarknerPhase.TELEGRAPH || state != StarknerState.YELLOW ||
+            !starknerFadeBlinkOn(time, YELLOW_TELEGRAPH_DUR)
+        if (sprite.hidden) return
         sprite.setRegion(glintFrames[starknerYellowGlintFrame(time)])
         sprite.setSize(GLINT_CELL * NesPixelGrid.PIXEL)
         val distance = starknerYellowGlintDistance(time) * NesPixelGrid.PIXEL

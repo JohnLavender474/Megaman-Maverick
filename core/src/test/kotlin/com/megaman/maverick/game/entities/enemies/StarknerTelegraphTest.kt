@@ -97,4 +97,13 @@ class StarknerTelegraphTest : DescribeSpec({
             }
         }
     }
+
+    describe("the fade blink") {
+        it("stays on, then blinks on, off, on, off for 4 frames each before the effect is gone") {
+            val beats = runs(samples(Starkner.RED_TELEGRAPH_DUR) { starknerFadeBlinkOn(it, Starkner.RED_TELEGRAPH_DUR) })
+
+            beats.map { it.first } shouldContainExactly listOf(true, false, true, false)
+            beats.drop(1).map { it.second }.all { it in 3..5 } shouldBe true
+        }
+    }
 })

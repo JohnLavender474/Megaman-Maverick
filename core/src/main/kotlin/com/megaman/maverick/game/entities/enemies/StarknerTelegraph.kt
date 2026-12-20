@@ -11,6 +11,8 @@ import com.megaman.maverick.game.entities.enemies.Starkner.Companion.BLUE_SQUASH
 import com.megaman.maverick.game.entities.enemies.Starkner.Companion.BLUE_SQUASH_NEAR_END
 import com.megaman.maverick.game.entities.enemies.Starkner.Companion.BLUE_SQUASH_NEAR_LEAN
 import com.megaman.maverick.game.entities.enemies.Starkner.Companion.BLUE_STRETCH_LEAN
+import com.megaman.maverick.game.entities.enemies.Starkner.Companion.FADE_BLINK_STEP
+import com.megaman.maverick.game.entities.enemies.Starkner.Companion.FADE_BLINK_TIME
 import com.megaman.maverick.game.entities.enemies.Starkner.Companion.RED_FLASH_FASTEST_PERIOD
 import com.megaman.maverick.game.entities.enemies.Starkner.Companion.RED_FLASH_FAST_END
 import com.megaman.maverick.game.entities.enemies.Starkner.Companion.RED_FLASH_FAST_PERIOD
@@ -81,4 +83,14 @@ fun starknerRedFlashPeriod(time: Float) = when {
 fun starknerRedTelegraphFlashing(time: Float): Boolean {
     val period = starknerRedFlashPeriod(time)
     return time % period < period / 2f
+}
+
+/**
+ * False on the off beats of the blink in the last [FADE_BLINK_TIME] before an effect of [duration] is gone: on, off,
+ * on, off, each [FADE_BLINK_STEP] long. True before that.
+ */
+fun starknerFadeBlinkOn(time: Float, duration: Float): Boolean {
+    val fadeTime = time - (duration - FADE_BLINK_TIME)
+    if (fadeTime < 0f) return true
+    return MathUtils.floor(fadeTime / FADE_BLINK_STEP) % 2 == 0
 }
