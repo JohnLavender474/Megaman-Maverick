@@ -45,7 +45,7 @@ fun playerWallSlideBehavior(player: MegaPlayer, params: WallSlideParams): IBehav
     act = { delta -> params.onAct(delta) },
     end = {
         params.onEnd()
-        player.body.physics.gravityOn = true
+        if (!player.services.gameCamera.rotating) player.body.physics.gravityOn = true
         GameLogger.debug(TAG, "end()")
     }
 )
