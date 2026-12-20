@@ -14,8 +14,8 @@ enum class SliceAxis {
 
 /**
  * Makes a [GameSprite] that holds it in [GameSprite.sliceOffsets] draw its quad as slices of [sliceSize] world units
- * along [axis], each moved along itself by its entry in [offsets]; a slice past the last entry does not move. With no
- * offsets the sprite draws as one quad. The slices keep the draw offset, the far-half draw, the flip and the color.
+ * along [axis], each moved along itself by its entry in [offsets] and across itself by its entry in [acrossOffsets];
+ * a slice past the last entry of a list does not move that way. With no [offsets] the sprite draws as one quad. The slices keep the draw offset, the far-half draw, the flip and the color.
  * Several sprites can share one object.
  */
 class SpriteSliceOffsets {
@@ -37,6 +37,7 @@ class SpriteSliceOffsets {
     var sliceSize = 1f
     var axis = SliceAxis.ROWS
     val offsets = GdxFloatArray()
+    val acrossOffsets = GdxFloatArray()
 
     /** Throws [SpriteSliceRotationException] when the sprite's rotation is off a 90-degree step. */
     internal fun draw(drawer: Batch, sprite: GameSprite, offsetX: Float, offsetY: Float) {
@@ -60,6 +61,7 @@ class SpriteSliceOffsets {
             val from = start + i * sliceSize
             val to = minOf(from + sliceSize, end)
             val offset = if (i < offsets.size) offsets[i] else 0f
+            val across = if (i < acrossOffsets.size) acrossOffsets[i] else 0f
             val left = if (rows) minX else from
             val right = if (rows) maxX else to
             val bottom = if (rows) from else minY
@@ -69,8 +71,8 @@ class SpriteSliceOffsets {
                 index = corner,
                 x = if (corner < 2) left else right,
                 y = if (corner == 1 || corner == 2) top else bottom,
-                shiftX = if (rows) offsetX + offset else offsetX,
-                shiftY = if (rows) offsetY else offsetY + offset
+                shiftX = offsetX + if (rows) offset else across,
+                shiftY = offsetY + if (rows) across else offset
             )
             drawer.draw(sprite.texture, slice, 0, QUAD_SIZE)
         }

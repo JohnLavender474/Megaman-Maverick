@@ -36,6 +36,7 @@ import com.megaman.maverick.game.entities.megaman.weapons.currentLook
 const val MEGAMAN_SPRITE_KEY = "Megaman"
 const val MEGAMAN_SPRITE_SIZE = 3f
 const val MEGAMAN_SQUINT_SPRITE_KEY = "MegamanSquint"
+const val MEGAMAN_SOUL_SPRITE_KEY_PREFIX = "MegamanSoul"
 
 const val JETPACK_FLAME_SPRITE_KEY = "JetpackFlame"
 const val JETPACK_FLAME_SPRITE_SIZE = 1f
@@ -111,6 +112,12 @@ internal fun Megaman.defineMegamanSprite(component: SpritesComponent) {
     val squint = GameSprite(getMegamanSpritePriority(DrawingPriority()), hidden = true)
     squint.sliceOffsets = slices
     component.putSprite(MEGAMAN_SQUINT_SPRITE_KEY, squint)
+    val souls = Array(BlackHolePullLookComponent.SOUL_COPIES) { i ->
+        val soul = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 0), hidden = true)
+        soul.sliceOffsets = slices
+        component.putSprite("$MEGAMAN_SOUL_SPRITE_KEY_PREFIX$i", soul)
+        soul
+    }
     component.putPreProcess(MEGAMAN_SPRITE_KEY) { _, player ->
         player.setSize(MEGAMAN_SPRITE_SIZE * ConstVals.PPM)
         val direction = getSpriteDirection()
@@ -124,10 +131,18 @@ internal fun Megaman.defineMegamanSprite(component: SpritesComponent) {
         // TODO: a debug marker for the second player, for now; a real marker is an open choice in item 047
         if ((playerSlot?.index ?: 0) > 0) player.setColor(SECOND_PLAYER_TINT)
         applyHideAndFlash(player)
-        require(BlackHolePullLookComponent::class).layOutSlices(
+        val pullLook = require(BlackHolePullLookComponent::class)
+        pullLook.layOutSlices(
             box = player.boundingRectangle,
             slices = slices
         )
+        souls.forEachIndexed { i, soul ->
+            pullLook.placeSoulCopy(
+                index = i,
+                player = player,
+                copy = soul
+            )
+        }
         updateSquintSprite(
             squint = squint,
             player = player
