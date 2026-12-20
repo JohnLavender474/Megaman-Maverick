@@ -358,6 +358,14 @@ object MaverickLevels {
         screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
     )
 
+    val FIX_TEST_GRAVITY_OFFSETS = LevelDefinition(
+        name = "FIX_TEST_GRAVITY_OFFSETS",
+        type = LevelType.TEST_LEVEL,
+        tmxMapSource = "FixTestGravityOffsets.tmx",
+        music = MusicAsset.MM3_SNAKE_MAN_MUSIC,
+        screenOnCompletion = { ScreenEnum.SAVE_GAME_SCREEN.name }
+    )
+
     val SMB3_1 = LevelDefinition(
         name = "SMB3_1",
         type = LevelType.MARIO_LEVEL,
@@ -475,6 +483,7 @@ object MaverickLevels {
         REFACTOR_TEST_017,
         FIX_TEST_SPAWNER_REARM,
         FIX_TEST_LAVA_DROP_CULL,
+        FIX_TEST_GRAVITY_OFFSETS,
         SMB3_1,
         GAUNTLET_1,
         X6_INTRO
