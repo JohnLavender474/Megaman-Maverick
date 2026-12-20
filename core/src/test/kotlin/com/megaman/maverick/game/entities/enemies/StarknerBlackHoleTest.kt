@@ -54,6 +54,7 @@ import com.megaman.maverick.game.world.body.receiver
 import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
 import com.megaman.maverick.game.world.contacts.MegaContactFilter
 import com.megaman.maverick.game.world.contacts.megaContactRules
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
@@ -116,15 +117,15 @@ class StarknerBlackHoleTest : DescribeSpec({
         clearAllMocks(answers = false)
     }
 
-    fun spawnBlackHole(): Starkner {
+    fun spawnBlackHole(vararg extra: Pair<Any, Any?>): Starkner {
         val starkner = Starkner(services)
-        starkner.spawn(
-            props(
-                ConstKeys.ID pairTo 9,
-                ConstKeys.POSITION pairTo Vector2(HOLE_X * PPM, HOLE_Y * PPM),
-                ConstKeys.STATE pairTo StarknerState.BLACKHOLE
-            )
-        ) shouldBe true
+        val spawnProps = props(
+            ConstKeys.ID pairTo 9,
+            ConstKeys.POSITION pairTo Vector2(HOLE_X * PPM, HOLE_Y * PPM),
+            ConstKeys.STATE pairTo StarknerState.BLACKHOLE
+        )
+        extra.forEach { (key, value) -> spawnProps.put(key, value) }
+        starkner.spawn(spawnProps) shouldBe true
         engine.update(0f)
         return starkner
     }
@@ -159,6 +160,27 @@ class StarknerBlackHoleTest : DescribeSpec({
             runFor(0.15f)
             engine.update(0f)
             hole.existenceState shouldBe EntityExistenceState.UNSPAWNED
+        }
+
+        it("lives as long as its blackhole_duration map property says, as a map string state") {
+            val hole = spawnBlackHole(
+                ConstKeys.STATE to "blackhole",
+                Starkner.BLACKHOLE_DURATION_KEY to 10f
+            )
+            runFor(Starkner.BLACKHOLE_DUR + 2f)
+            hole.existenceState shouldBe EntityExistenceState.LIVE
+            fixture(hole, FixtureType.FORCE).isActive() shouldBe true
+
+            runFor(10f - Starkner.BLACKHOLE_DUR - 2f + 0.1f)
+            engine.update(0f)
+            hole.existenceState shouldBe EntityExistenceState.UNSPAWNED
+        }
+
+        it("throws for a blackhole_duration shorter than its fade in and fade out") {
+            shouldThrow<IllegalArgumentException> {
+                spawnBlackHole(Starkner.BLACKHOLE_DURATION_KEY to Starkner.BLACKHOLE_FADE_DUR)
+                engine.update(0f)
+            }
         }
 
         it("pulls only while fully open, and its core is the only part that hurts") {

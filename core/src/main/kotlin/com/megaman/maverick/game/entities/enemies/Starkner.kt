@@ -315,6 +315,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             StarknerState.BLACKHOLE pairTo 3f
         )
         internal const val BLACKHOLE_DUR = 3f
+        /** The map property that sets a black hole's life in seconds, fade in and fade out included. */
+        const val BLACKHOLE_DURATION_KEY = "blackhole_duration"
         internal const val BLACKHOLE_FADE_DUR = 0.25f
         internal const val BLACKHOLE_PULL_RANGE = 6f
         internal const val BLACKHOLE_PULL_MAX_SPEED = 8f
@@ -384,7 +386,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             (state == StarknerState.BLUE || state == StarknerState.YELLOW || state == StarknerState.RED)
     private val blackHoleOpen: Boolean
         get() = state == StarknerState.BLACKHOLE && stateTimer.time >= BLACKHOLE_FADE_DUR &&
-            stateTimer.time <= BLACKHOLE_DUR - BLACKHOLE_FADE_DUR
+            stateTimer.time <= stateTimer.duration - BLACKHOLE_FADE_DUR
     private val stateTimer = Timer()
     private val telegraphTimer = Timer()
     private val recoverTimer = Timer(RECOVER_DUR)
@@ -448,6 +450,15 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         canDamagePredicates.add { !isTwinkleGone() }
     }
 
+    private fun blackHoleDuration(spawnProps: Properties): Float {
+        val duration = spawnProps.getOrDefault(BLACKHOLE_DURATION_KEY, BLACKHOLE_DUR, Float::class)
+        if (duration < 2f * BLACKHOLE_FADE_DUR) throw IllegalArgumentException(
+            "The map property \"$BLACKHOLE_DURATION_KEY\" of Starkner ${spawnProps.get(ConstKeys.ID)} is " +
+                "$duration s; it must be at least ${2f * BLACKHOLE_FADE_DUR} s, the fade in and fade out."
+        )
+        return duration
+    }
+
     override fun canSpawn(spawnProps: Properties): Boolean {
         if (!super.canSpawn(spawnProps)) return false
 
@@ -471,7 +482,10 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         }
         if (this.state != StarknerState.SLEEP) damageTimer.reset() else damageTimer.setToEnd()
 
-        val duration = STATE_DURS[this.state]
+        val duration = when (this.state) {
+            StarknerState.BLACKHOLE -> blackHoleDuration(spawnProps)
+            else -> STATE_DURS[this.state]
+        }
         if (duration != null) stateTimer.resetDuration(duration) else stateTimer.setToEnd()
 
         val size = SIZES[this.state]
@@ -1471,7 +1485,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                     if (state == StarknerState.BLACKHOLE) {
                         val time = stateTimer.time
                         if (time < BLACKHOLE_FADE_DUR) return@key "blackhole_appear"
-                        if (time > STATE_DURS[state] - BLACKHOLE_FADE_DUR) return@key "blackhole_disappear"
+                        if (time > stateTimer.duration - BLACKHOLE_FADE_DUR) return@key "blackhole_disappear"
                     }
                     return@key when (phase) {
                         StarknerPhase.TELEGRAPH -> telegraphKey()
