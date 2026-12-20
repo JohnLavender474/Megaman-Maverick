@@ -1,8 +1,8 @@
 package com.megaman.maverick.game.world.collisions
 
-import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.interfaces.IDirectional
+import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyType
 import com.megaman.maverick.game.ConstKeys
@@ -61,7 +61,14 @@ class MegaCollisionHandlerTest : DescribeSpec({
         fun turnedBody(direction: Direction): Body {
             val entity = mockk<MegaGameEntity>(relaxed = true, moreInterfaces = arrayOf(IDirectional::class))
             every { (entity as IDirectional).direction } returns direction
-            val body = Body(BodyType.DYNAMIC, 4f, 4f, 2f, 2f)
+            val body = Body(
+                type = BodyType.DYNAMIC,
+                x = 4f,
+                y = 4f,
+                width = 2f,
+                height = 3f
+            )
+            body.direction = direction
             body.putProperty(ConstKeys.ENTITY, entity)
             return body
         }
@@ -71,24 +78,30 @@ class MegaCollisionHandlerTest : DescribeSpec({
             staticBody.physics.frictionToApply.set(3f, 4f)
         }
 
-        it("puts a body on the ground under it, on the head side of the body's direction, with friction along it") {
-            val expected = mapOf(
-                Direction.UP to Triple(4f, -2f, Vector2(4f, 1f)),
-                Direction.DOWN to Triple(4f, 10f, Vector2(4f, 1f)),
-                Direction.LEFT to Triple(10f, 4f, Vector2(1f, 5f)),
-                Direction.RIGHT to Triple(-2f, 4f, Vector2(1f, 5f))
+        it("puts a body on the ground flush under it, on the head side of the body's direction, with friction along it") {
+            val headEdge = mapOf<Direction, (GameRectangle) -> Float>(
+                Direction.UP to { it.getMaxY() },
+                Direction.DOWN to { it.getY() },
+                Direction.LEFT to { it.getX() },
+                Direction.RIGHT to { it.getMaxX() }
             )
-            expected.forEach { (direction, place) ->
+            val blockEdge = mapOf(
+                Direction.UP to 0f,
+                Direction.DOWN to 10f,
+                Direction.LEFT to 10f,
+                Direction.RIGHT to 0f
+            )
+            Direction.entries.forEach { direction ->
                 val body = turnedBody(direction)
                 body.setBodySense(BodySense.FEET_ON_GROUND, true)
 
                 MegaCollisionHandler().handleCollision(staticBody, body) shouldBe true
 
                 withClue("$direction") {
-                    body.getX() shouldBe place.first
-                    body.getY() shouldBe place.second
-                    body.physics.frictionOnSelf.x shouldBe place.third.x
-                    body.physics.frictionOnSelf.y shouldBe place.third.y
+                    headEdge[direction]!!(body.getBounds(GameRectangle())) shouldBe blockEdge[direction]!!
+                    val vertical = direction.isVertical()
+                    body.physics.frictionOnSelf.x shouldBe if (vertical) 4f else 1f
+                    body.physics.frictionOnSelf.y shouldBe if (vertical) 1f else 5f
                 }
             }
         }

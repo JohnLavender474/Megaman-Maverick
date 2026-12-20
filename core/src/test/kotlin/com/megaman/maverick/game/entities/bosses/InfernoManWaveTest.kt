@@ -79,6 +79,7 @@ class InfernoManWaveTest : DescribeSpec({
     describe("the magma wave") {
         it("spawns at his feet one tile ahead, turned with him, and drops flames in the world gravity") {
             rig.services.gravity.set(Direction.DOWN)
+            rig.playerBody.direction = Direction.DOWN
 
             val (wave, waveProps) = shootWave()
 

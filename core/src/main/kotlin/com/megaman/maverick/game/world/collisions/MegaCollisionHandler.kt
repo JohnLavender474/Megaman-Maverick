@@ -152,22 +152,30 @@ class MegaCollisionHandler : ICollisionHandler {
                     return dynamicBody.getY() < staticBody.getMaxY()
                 }
                 Direction.LEFT -> {
+                    val bounds = dynamicBody.getBounds()
                     if (feetOnGround) {
-                        dynamicBody.setX(staticBody.getMaxX())
+                        dynamicBody.translate(
+                            x = staticBody.getMaxX() - bounds.getX(),
+                            y = 0f
+                        )
                         dynamicBody.physics.frictionOnSelf.y += staticBody.physics.frictionToApply.y
                         return true
                     }
 
-                    return dynamicBody.getX() < staticBody.getMaxX()
+                    return bounds.getX() < staticBody.getMaxX()
                 }
                 Direction.RIGHT -> {
+                    val bounds = dynamicBody.getBounds()
                     if (feetOnGround) {
-                        dynamicBody.setMaxX(staticBody.getX())
+                        dynamicBody.translate(
+                            x = staticBody.getX() - bounds.getMaxX(),
+                            y = 0f
+                        )
                         dynamicBody.physics.frictionOnSelf.y += staticBody.physics.frictionToApply.y
                         return true
                     }
 
-                    return dynamicBody.getMaxX() > staticBody.getX()
+                    return bounds.getMaxX() > staticBody.getX()
                 }
             }
         }

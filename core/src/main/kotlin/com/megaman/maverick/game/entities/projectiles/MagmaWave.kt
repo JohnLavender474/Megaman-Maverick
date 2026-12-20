@@ -91,7 +91,11 @@ class MagmaWave(services: MegaServices) : AbstractProjectile(services), IAnimate
         super.onSpawn(spawnProps)
 
         direction = spawnProps.getOrDefault(ConstKeys.DIRECTION, services.gravity.direction, Direction::class)
-        flameDirection = spawnProps.getOrDefault("${ConstKeys.FLAME}_${ConstKeys.DIRECTION}", direction, Direction::class)
+        flameDirection = spawnProps.getOrDefault(
+            key = "${ConstKeys.FLAME}_${ConstKeys.DIRECTION}",
+            defaultValue = direction,
+            type = Direction::class
+        )
 
         val spawn = spawnProps.get(ConstKeys.POSITION, Vector2::class)!!
         val position = DirectionPositionMapper.getPosition(direction).opposite()
