@@ -1094,6 +1094,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         } else {
             resetTurn()
             trailSpriteTimer.setToEnd()
+            FacingUtils.setFacingOf(this)
         }
         return done
     }
@@ -1236,6 +1237,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             else -> {
                 resetTurn()
                 trailSpriteTimer.setToEnd()
+                FacingUtils.setFacingOf(this)
             }
         }
         return done
@@ -1508,7 +1510,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
 
     private fun updateDrawnTurn() {
         when {
-            phase == StarknerPhase.MOVE -> {
+            phase == StarknerPhase.MOVE && moveTurnsStar() -> {
                 starknerTurnFrame(turnIndex, turnFrame)
                 drawnRotation = turnFrame.rotation + direction.rotation
                 drawnFlipX = turnFrame.flipX
@@ -1522,6 +1524,18 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                 drawnFlipX = isFacing(Facing.RIGHT)
             }
         }
+    }
+
+    /**
+     * True while the move turns the star through its 16 directions. In the other move frames the star faces the player
+     * as it does at rest; drawn from turn index 0, it faced left there.
+     */
+    private fun moveTurnsStar() = when (move) {
+        StarknerMove.SUPERNOVA -> false
+        StarknerMove.TWINKLE -> twinkle.dashing
+        StarknerMove.METEOR -> meteor.stage == StarknerMeteor.StarknerMeteorStage.RISE ||
+            meteor.stage == StarknerMeteor.StarknerMeteorStage.FALL
+        else -> true
     }
 
     /** The body center plus the lean or shake of the wind-up or the twinkle's hold, in whole NES px; a pool scratch. */

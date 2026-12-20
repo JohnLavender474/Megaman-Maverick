@@ -294,6 +294,24 @@ class StarknerRedMovesTest : DescribeSpec({
             }
         }
 
+        it("faces the player through its swell, as it does at rest") {
+            room()
+            playerBody.setCenter(12f * PPM, 0.75f * PPM)
+            val starkner = spawn(
+                position = Vector2(8f * PPM, 6f * PPM),
+                extra = props(ConstKeys.MOVES pairTo "supernova")
+            )
+            runUntil(starkner, StarknerPhase.MOVE)
+            val sprites = starkner.getComponent(SpritesComponent::class)!!
+            val star = sprites.sprites[Starkner.TAG]
+
+            repeat(MathUtils.round(Starkner.SUPERNOVA_SWELL_TIME / FRAME) - 3) {
+                engine.update(FRAME)
+                sprites.preProcess(FRAME)
+                star.isFlipX shouldBe true
+            }
+        }
+
         it("draws each of the 8 shard directions from its 2 frames and a 90° step") {
             val out = StarknerShardFrame()
             for (i in 0 until 8) {
