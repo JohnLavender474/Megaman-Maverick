@@ -1,8 +1,9 @@
-package com.megaman.maverick.game.entities.enemies
+package com.megaman.maverick.game.entities.enemies.starkner
 
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.common.random.GameRandom
+import com.megaman.maverick.game.entities.enemies.Starkner
 import com.megaman.maverick.game.entities.enemies.Starkner.StarknerState
 
 enum class StarknerMove(val stage: StarknerState) {

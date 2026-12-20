@@ -1,5 +1,16 @@
 package com.megaman.maverick.game.entities.enemies
 
+import com.megaman.maverick.game.entities.enemies.starkner.StarknerBlueTelegraphPose
+import com.megaman.maverick.game.entities.enemies.starkner.starknerBlueTelegraphLean
+import com.megaman.maverick.game.entities.enemies.starkner.starknerBlueTelegraphPose
+import com.megaman.maverick.game.entities.enemies.starkner.starknerFadeBlinkOn
+import com.megaman.maverick.game.entities.enemies.starkner.starknerRedFlashPeriod
+import com.megaman.maverick.game.entities.enemies.starkner.starknerRedRingFrame
+import com.megaman.maverick.game.entities.enemies.starkner.starknerRedTelegraphFlashing
+import com.megaman.maverick.game.entities.enemies.starkner.starknerRedTelegraphVibration
+import com.megaman.maverick.game.entities.enemies.starkner.starknerYellowGlintDistance
+import com.megaman.maverick.game.entities.enemies.starkner.starknerYellowGlintFrame
+import com.megaman.maverick.game.entities.enemies.starkner.starknerYellowTelegraphFlashing
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.ints.shouldBeGreaterThan

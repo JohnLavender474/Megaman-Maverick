@@ -32,6 +32,11 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.enemies.Starkner.StarknerPhase
 import com.megaman.maverick.game.entities.enemies.Starkner.StarknerState
+import com.megaman.maverick.game.entities.enemies.starkner.StarknerMove
+import com.megaman.maverick.game.entities.enemies.starkner.UnknownStarknerMoveException
+import com.megaman.maverick.game.entities.enemies.starkner.collectStageMoves
+import com.megaman.maverick.game.entities.enemies.starkner.parseStarknerMoves
+import com.megaman.maverick.game.entities.enemies.starkner.pickNextStarknerMoveIndex
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.testServices
 import io.kotest.assertions.throwables.shouldThrow

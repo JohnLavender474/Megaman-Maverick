@@ -1,4 +1,4 @@
-package com.megaman.maverick.game.entities.enemies
+package com.megaman.maverick.game.entities.enemies.starkner
 
 import com.badlogic.gdx.math.MathUtils
 

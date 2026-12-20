@@ -1,6 +1,11 @@
 package com.megaman.maverick.game.entities.enemies
 
 import com.badlogic.gdx.math.Vector2
+import com.megaman.maverick.game.entities.enemies.starkner.STARKNER_DIRECTIONS
+import com.megaman.maverick.game.entities.enemies.starkner.STARKNER_DIRECTION_DEGREES
+import com.megaman.maverick.game.entities.enemies.starkner.StarknerTurnFrame
+import com.megaman.maverick.game.entities.enemies.starkner.starknerDirectionIndex
+import com.megaman.maverick.game.entities.enemies.starkner.starknerTurnFrame
 import com.megaman.maverick.game.utils.misc.NesPixelGrid
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe

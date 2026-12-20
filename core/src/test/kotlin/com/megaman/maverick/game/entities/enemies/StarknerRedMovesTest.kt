@@ -39,6 +39,7 @@ import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.enemies.Starkner.StarknerPhase
 import com.megaman.maverick.game.entities.enemies.Starkner.StarknerState
+import com.megaman.maverick.game.entities.enemies.starkner.StarknerMove
 import com.megaman.maverick.game.entities.projectiles.StarknerFlare
 import com.megaman.maverick.game.entities.projectiles.StarknerFlare.StarknerFlareMode
 import com.megaman.maverick.game.entities.projectiles.StarknerShard
