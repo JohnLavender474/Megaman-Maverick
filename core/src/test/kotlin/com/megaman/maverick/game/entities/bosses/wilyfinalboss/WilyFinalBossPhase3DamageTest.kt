@@ -7,6 +7,7 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.hazards.WilyMechFist
+import com.megaman.maverick.game.entities.hazards.WilyMechFistState
 import com.megaman.maverick.game.world.body.FixtureType
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -95,18 +96,18 @@ class WilyFinalBossPhase3DamageTest : DescribeSpec({
     }
 
     describe("a fist (Q6)") {
-        it("hurts on touch at rest, shows its rocket glow and is no platform") {
+        it("hurts on touch at rest and shows its rocket glow; its top is a platform (owner, 2026-12-20)") {
             rig = WilyFinalBossRig()
             rig.toPhase3Fight()
             rig.fists().size shouldBe 2
             for (fist in rig.fists()) withClue("fist $fist") {
                 fist.fixtureActive(FixtureType.DAMAGER) shouldBe true
                 rig.fistSpriteShown(fist, WilyMechFist.ROCKET_GLOW) shouldBe true
-                rig.liveBlockOf(fist) shouldBe false
+                rig.liveBlockOf(fist) shouldBe true
             }
         }
 
-        it("hurts exactly while its glow or its flame shows, never both, and is safe while its top is a platform") {
+        it("hurts exactly while its glow or its flame shows, never both, and keeps its top platform throughout") {
             rig = WilyFinalBossRig()
             rig.toPhase3Fight()
             rig.fists().size shouldBe 2
@@ -120,13 +121,14 @@ class WilyFinalBossPhase3DamageTest : DescribeSpec({
                     val glows = rig.fistSpriteShown(fist, WilyMechFist.ROCKET_GLOW)
                     val flames = rig.fistSpriteShown(fist, WilyMechFist.FLAME)
                     val platform = rig.liveBlockOf(fist)
-                    if (platform) stuckTicks++
+                    if (fist.state == WilyMechFistState.STUCK) stuckTicks++
                     if (flames) flameTicks++
                     val at = "tick ${rig.tickIndex}, ${fist.state}"
                     if ((glows || flames) != hurts) faults.add("$at: glow $glows, flame $flames, damager $hurts")
                     if (hittable != hurts) faults.add("$at: damageable $hittable, damager $hurts")
                     if (glows && flames) faults.add("$at: glow and flame")
-                    if (platform && (hurts || glows || flames)) faults.add("$at: platform and a hurting fist")
+                    if (!platform) faults.add("$at: no top platform")
+                    if (fist.state == WilyMechFistState.STUCK && hurts) faults.add("$at: a stuck fist hurts")
                 }
                 false
             }

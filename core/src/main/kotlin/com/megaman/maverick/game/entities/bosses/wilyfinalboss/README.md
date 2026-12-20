@@ -177,8 +177,15 @@ stateDiagram-v2
   change, no music call (owner, 2026-12-18). The flash is a `FOREGROUND` sprite over the game camera's view.
 - Phase 3: the capsule docks as the head of the mech (`WilyMechPose.dockedHeadCenter`) and stays there. The plate of a
   chained punch drops the jaw plate (`WilyMechJawPlate`): the head takes damage only while `openToShots` (from frame 4
-  of the drop until the close starts), and a `SHIELD` fixture covers it the rest of the time. The mech body draws
-  behind the tiles, the lit spikes over the ceiling tiles, the veins and the plate over the body.
+  of the drop until the close starts), and a `SHIELD` fixture covers it the rest of the time.
+- Draw order (owner, 2026-12-20): every part of the mech draws in `BACKGROUND`, so the tiles (drawn between
+  `BACKGROUND` and `PLAYGROUND`) cover it, the ceiling, the walls and the floor included: the body and its overlays,
+  the spikes (cut by the ceiling in every pose), the veins, the head (in phase 3 and in the whole stand-up), its
+  damage, the jaw plate and its sparks, and the fists with their glow, flame, tether and top plate. The values are in
+  `WilyMechPose` (`*_DRAW_VALUE`) and keep the old order: body, veins, fists, head, plate. In front stay the cannons
+  (their launch muzzle covers the orbs, and they show only at the docked head, clear of the tiles), a fist's impact
+  dust (an effect on the open side of the surface), the orbs and the screen flash. The stand-up's capsule drifts
+  behind the tiles too.
 - Phase 3 has two rocket fists (`WilyMechFist`, in `entities/hazards/`), one per side, on vein tethers from the
   wrists; `WilyMechFistMotion` holds their places in art px. The boss commands them; each fist runs its motion. A punch
   card moves the resting fist of the target wall up and out first, then the punch tells (the lane locks), flies across
@@ -186,7 +193,23 @@ stateDiagram-v2
   closes: its top is the step up to the open head. The punch side alternates; with one fist, that fist punches.
 - The glow rule (owner, 2026-12-18): a fist hurts on touch, and takes damage from Mega Man's shots, exactly while its
   rocket glow or its punch flame shows (the glow is off under the flame). A stuck fist shows neither: no damage either
-  way, and its top is a platform (a `Block` owned by the fist).
+  way.
+- The top plate (owner, 2026-12-20, over the glow rule for the top): each fist's top is a platform for the fist's
+  whole life, also while it glows, punches, slams or flies in: a `Block` owned by the fist (`COLLIDE_DOWN_ONLY`),
+  spawned and destroyed with the fist, so a destroyed fist's plate goes and its replacement brings one. The fist's
+  body pre-process gives the block the size of the top and the velocity that brings it there in one world step, so
+  `FeetBlockRule` carries a rider by the block's position delta. The damager leaves out the top band (a quarter tile)
+  and 4 art px of each side (the feet leave the plate while the body still overlaps the fist), and a fist never hurts
+  its own rider (`canDamage`: the block trails the fist by one step). The plate art is two rows of 4 pieces of the
+  arena platform (`fx/platform`, rows 0-3 and 12-15) over the top 8 art px of the fist: 56 px wide on a side fist,
+  44 px on a down fist; it blinks with the fist.
+- The ride response: when an idle ends with Mega Man on a resting fist and both fists there, the card is
+  `PUNCH_OVER_RIDDEN_FIST`, and the round does not move on. The other fist's punch tells as any punch (the vein tell,
+  then the punch tell in which it rises to his height), flies the lane `OVER_RESTING_FIST`, whose bottom is the
+  resting fist's top, and sticks in the wall over the ridden fist. He jumps it or drops off; a rider who stays is hit
+  in its flight. The ridden fist stays at rest. With one fist the round goes on, and that fist carries him along.
+- The move-away place (cell (20, 44)) keeps the fist's top 29 art px under the ceiling, more than Mega Man is tall,
+  so a rider is not pressed into the ceiling.
 - A fist has 6 buster shots of health and costs Wily none. A destroyed fist's side is empty for 6 s; its replacement
   then flies in from above its top corner at the next idle, hurting, with the jet sound. A punch chained into the
   plate waits until both fists are present, so a plain punch goes first.
@@ -261,6 +284,10 @@ stateDiagram-v2
 ## Rules a change must keep
 
 - Every offset and anchor is a whole NES px (2 game px); 1 art px of the ship is 1 NES px.
+- Every part of the phase 3 mech draws in `BACKGROUND`, behind the tiles; a new part takes a `WilyMechPose`
+  `*_DRAW_VALUE` (`WilyFinalBossPhase3FistPlatformTest`).
+- A fist's top never hurts and is a platform in every state; a place where a fist moves keeps Mega Man's height
+  between the fist's top and the ceiling. A new card keeps the tells of the punch it uses (hard mode too).
 - The ship frames keep the hull registered (top row 75, cols 5-251); art animates only local parts. Whole-hull motion
   comes from `WilyShipMotion`, never from the frames.
 - A change of a pellet volley's warm-up never moves the shot of a lazor volley (`WilyFinalBossPelletVolleysTest` pins

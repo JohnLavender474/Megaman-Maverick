@@ -54,6 +54,7 @@ class WilyFinalBossPhase3SlamTest : DescribeSpec({
             withClue("the floor covers the fist's knuckles") {
                 bounds.getY() shouldBe (ConstVals.PPM - WilyMechFistMotion.STUCK_DEPTH * px plusOrMinus 0.01f)
             }
+            rig.tick()
             val block = rig.blockOf(fist)
             withClue("the stuck fist's top is a platform") { (block != null) shouldBe true }
             block!!.body.getMaxY() shouldBe (bounds.getMaxY() plusOrMinus 0.01f)
@@ -61,7 +62,10 @@ class WilyFinalBossPhase3SlamTest : DescribeSpec({
             val back = rig.ticksUntil(10f) { fist.state == WilyMechFistState.REST }
             withClue("the fist returns to rest") { back shouldBe true }
             fist.pose shouldBe WilyMechFistPose.SIDE
-            withClue("the platform goes with the return") { (rig.blockOf(fist) == null) shouldBe true }
+            withClue("the platform stays on the fist's top after the return (owner, 2026-12-20)") {
+                rig.tick()
+                rig.blockOf(fist)!!.body.getMaxY() shouldBe (fist.body.getMaxY() plusOrMinus 0.01f)
+            }
         }
     }
 

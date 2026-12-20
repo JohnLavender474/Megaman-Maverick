@@ -7,8 +7,11 @@ import com.megaman.maverick.game.ConstVals
 /** The side of the mech that a fist belongs to: the left fist rests on the left wall, knuckles to the right. */
 enum class WilyMechSide { LEFT, RIGHT }
 
-/** The two heights a punch flies at: the low lane is jumped, the high lane is passed under (or stood on, stuck). */
-enum class WilyMechFistLane { LOW, HIGH }
+/**
+ * The heights a punch flies at: the low lane is jumped, the high lane is passed under (or stood on, stuck). The lane
+ * [OVER_RESTING_FIST] skims the top of the far wall's resting fist: it sweeps a rider off that fist.
+ */
+enum class WilyMechFistLane { LOW, HIGH, OVER_RESTING_FIST }
 
 /** The fist's art: knuckles inward ([SIDE], `fist/`) or knuckles down for a slam ([DOWN], `fist_down/`). */
 enum class WilyMechFistPose { SIDE, DOWN }
@@ -40,9 +43,12 @@ object WilyMechFistMotion {
     const val REST_X = 2f + SIDE_CENTER_IN_CELL_X
     const val REST_Y = 127f + SIDE_CENTER_IN_CELL_Y
 
-    /** Where a resting fist moves to, up and out, so that a punch from the other side has the whole wall. */
+    /**
+     * Where a resting fist moves to, up and out, so that a punch from the other side has the whole wall. Its top (art y
+     * 45) stays 29 art px under the ceiling (y 16), more than Mega Man is tall, so a rider is not pressed into it.
+     */
     const val MOVE_AWAY_X = 20f + SIDE_CENTER_IN_CELL_X
-    const val MOVE_AWAY_Y = 24f + SIDE_CENTER_IN_CELL_Y
+    const val MOVE_AWAY_Y = 44f + SIDE_CENTER_IN_CELL_Y
 
     /** The fist's bottom per lane: the high lane on the wall step (3 tiles up), the low lane on the bumps (2 tiles). */
     const val HIGH_LANE_BOTTOM_Y = 176f
@@ -70,13 +76,19 @@ object WilyMechFistMotion {
     fun mirrorX(x: Float, side: WilyMechSide) =
         if (side == WilyMechSide.LEFT) x else WilyMechPose.BODY_CELL_WIDTH - x
 
+    /** The top of a resting fist, the bottom of the lane [WilyMechFistLane.OVER_RESTING_FIST]. */
+    fun restTopY() = REST_Y - FIST_SHORT / 2f
+
     /** The center y of a side fist that flies on [lane]. */
-    fun laneCenterY(lane: WilyMechFistLane) =
-        (if (lane == WilyMechFistLane.HIGH) HIGH_LANE_BOTTOM_Y else LOW_LANE_BOTTOM_Y) - FIST_SHORT / 2f
+    fun laneCenterY(lane: WilyMechFistLane) = when (lane) {
+        WilyMechFistLane.HIGH -> HIGH_LANE_BOTTOM_Y
+        WilyMechFistLane.LOW -> LOW_LANE_BOTTOM_Y
+        WilyMechFistLane.OVER_RESTING_FIST -> restTopY()
+    } - FIST_SHORT / 2f
 
     /** The center x of a left fist stuck in the far wall on [lane]: the wall covers [STUCK_DEPTH] px of it. */
     fun stuckCenterX(lane: WilyMechFistLane) =
-        (if (lane == WilyMechFistLane.HIGH) FAR_WALL_X else FAR_WALL_STEP_X) + STUCK_DEPTH - FIST_LONG / 2f
+        (if (lane == WilyMechFistLane.LOW) FAR_WALL_STEP_X else FAR_WALL_X) + STUCK_DEPTH - FIST_LONG / 2f
 
     /** The center y of a down fist that tracks Mega Man before a slam. */
     fun slamTrackCenterY() = SLAM_TRACK_BOTTOM_Y - FIST_LONG / 2f

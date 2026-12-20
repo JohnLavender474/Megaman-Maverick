@@ -1092,8 +1092,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             if (phaseTransitionHandler.active) {
                 sprite.setFlip(false, false)
-                sprite.priority.section = DrawingSection.PLAYGROUND
-                sprite.priority.value = 3
+                val mechHead = standUpShown()
+                sprite.priority.section = if (mechHead) DrawingSection.BACKGROUND else DrawingSection.PLAYGROUND
+                sprite.priority.value = if (mechHead) WilyMechPose.HEAD_DRAW_VALUE else 3
                 return@preProcess
             } else when (currentPhase) {
                 WilyFinalBossPhase.PHASE_1 -> {
@@ -1135,8 +1136,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 }
 
                 WilyFinalBossPhase.PHASE_3 -> {
-                    sprite.priority.section = DrawingSection.PLAYGROUND
-                    sprite.priority.value = 3
+                    sprite.priority.section = DrawingSection.BACKGROUND
+                    sprite.priority.value = WilyMechPose.HEAD_DRAW_VALUE
 
                     sprite.setFlip(false, false)
 
@@ -1144,26 +1145,26 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 }
             }
         }
-        .sprite(MECH_BODY, GameSprite(DrawingPriority(DrawingSection.BACKGROUND, 0)))
+        .sprite(MECH_BODY, mechPartSprite(WilyMechPose.BODY_DRAW_VALUE))
         .preProcess { _, sprite -> placeMechBody(sprite) }
-        .sprite(MECH_REACTOR_GLOW, GameSprite(DrawingPriority(DrawingSection.BACKGROUND, 1)))
+        .sprite(MECH_REACTOR_GLOW, mechPartSprite(WilyMechPose.REACTOR_GLOW_DRAW_VALUE))
         .preProcess { _, sprite -> placeReactorGlow(sprite) }
-        .sprite(MECH_BODY_DAMAGE, GameSprite(DrawingPriority(DrawingSection.BACKGROUND, 2)))
+        .sprite(MECH_BODY_DAMAGE, mechPartSprite(WilyMechPose.BODY_DAMAGE_DRAW_VALUE))
         .preProcess { _, sprite -> placeMechBodyDamage(sprite) }
-        .sprite(HEAD_DAMAGE, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 4)))
+        .sprite(HEAD_DAMAGE, mechPartSprite(WilyMechPose.HEAD_DAMAGE_DRAW_VALUE))
         .preProcess { _, sprite -> placeHeadDamage(sprite) }
-        .sprite(MECH_SPIKE_LEFT, GameSprite(DrawingPriority(DrawingSection.BACKGROUND, 3)))
+        .sprite(MECH_SPIKE_LEFT, mechPartSprite(WilyMechPose.SPIKE_DRAW_VALUE))
         .preProcess { _, sprite -> placeMechSpike(sprite, right = false) }
-        .sprite(MECH_SPIKE_RIGHT, GameSprite(DrawingPriority(DrawingSection.BACKGROUND, 3)))
+        .sprite(MECH_SPIKE_RIGHT, mechPartSprite(WilyMechPose.SPIKE_DRAW_VALUE))
         .preProcess { _, sprite -> placeMechSpike(sprite, right = true) }
         .also { builder -> addMechVeinSprites(builder) }
-        .sprite(JAW_PLATE, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 5)))
+        .sprite(JAW_PLATE, mechPartSprite(WilyMechPose.JAW_PLATE_DRAW_VALUE))
         .preProcess { _, sprite -> placeJawPlate(sprite) }
-        .sprite(JAW_SPARK, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 6)))
+        .sprite(JAW_SPARK, mechPartSprite(WilyMechPose.JAW_SPARK_DRAW_VALUE))
         .preProcess { _, sprite -> placeJawSpark(sprite) }
-        .sprite(STAND_UP_FIST_LEFT, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 2)))
+        .sprite(STAND_UP_FIST_LEFT, mechPartSprite(WilyMechPose.FIST_DRAW_VALUE))
         .preProcess { _, sprite -> placeStandUpFist(sprite, WilyMechSide.LEFT) }
-        .sprite(STAND_UP_FIST_RIGHT, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 2)))
+        .sprite(STAND_UP_FIST_RIGHT, mechPartSprite(WilyMechPose.FIST_DRAW_VALUE))
         .preProcess { _, sprite -> placeStandUpFist(sprite, WilyMechSide.RIGHT) }
         .also { builder -> addLinkSparkSprites(builder) }
         .sprite(SCREEN_FLASH, GameSprite(DrawingPriority(DrawingSection.FOREGROUND, SCREEN_FLASH_PRIORITY)))
@@ -1206,6 +1207,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         .preProcess { _, sprite -> placeCannon(sprite, 0) }
         .build()
 
+    /** A sprite of a mech part: behind the tiles ([WilyMechPose.BODY_DRAW_VALUE]). */
+    private fun mechPartSprite(value: Int) = GameSprite(DrawingPriority(DrawingSection.BACKGROUND, value))
+
     /** True in the phase 2 to 3 transition: the mech stands up ([WilyMechStandUp]). */
     private fun standUpShown() = phaseTransitionHandler.active && phaseTransitionHandler.standUp
 
@@ -1235,15 +1239,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         )
     }
 
-    /**
-     * The shoulder spikes; the right one is the left one flipped. Lying, the ceiling tiles cut them; standing lit, they
-     * draw over the ceiling (the tiles render between `BACKGROUND` and `PLAYGROUND`).
-     */
+    /** The shoulder spikes; the right one is the left one flipped. The ceiling and wall tiles cut them in every pose. */
     private fun placeMechSpike(sprite: GameSprite, right: Boolean) {
         val frame = mechLightFrame()
-        val lit = frame == WilyMechPose.LIT_FRAME
-        sprite.priority.section = if (lit) DrawingSection.PLAYGROUND else DrawingSection.BACKGROUND
-        sprite.priority.value = if (lit) 0 else 3
         sprite.setRegion(mechSpikeLightFrames[frame])
         sprite.setFlip(right, false)
         placeMechPart(
@@ -1337,7 +1335,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
      */
     private fun addMechVeinSprites(builder: SpritesComponentBuilder) {
         for (i in 0 until WilyMechVeins.JOINT_COUNT) {
-            builder.sprite(MECH_VEIN_KEYS[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 1)))
+            builder.sprite(MECH_VEIN_KEYS[i], mechPartSprite(WilyMechPose.VEIN_DRAW_VALUE))
             builder.preProcess { _, sprite ->
                 sprite.hidden = currentPhase != WilyFinalBossPhase.PHASE_3 || !veinJointLinked(i)
                 if (sprite.hidden) return@preProcess
@@ -1378,7 +1376,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     /** The spark at each vein's port end, once, as the vein plugs in during the stand-up. */
     private fun addLinkSparkSprites(builder: SpritesComponentBuilder) {
         for (i in 0 until WilyMechVeins.PORT_JOINTS.size) {
-            builder.sprite(LINK_SPARK_KEYS[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 2)))
+            builder.sprite(LINK_SPARK_KEYS[i], mechPartSprite(WilyMechPose.FIST_PLATE_DRAW_VALUE))
             builder.preProcess { _, sprite ->
                 val port = WilyMechVeins.PORT_JOINTS[i]
                 val time = if (standUpShown()) phaseTransitionHandler.standUpClock - veinPlugTime(port) else -1f
@@ -5404,6 +5402,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private var card = WilyMechCard.PUNCH
         private var cardStarted = false
 
+        /** The side of the resting fist that Mega Man rode when [WilyMechCard.PUNCH_OVER_RIDDEN_FIST] was dealt. */
+        private var riddenSide = WilyMechSide.LEFT
+
         // The punch card: the fist that punches, the fist on the wall it hits, and the plate it may chain into
         private var punchFist: WilyMechFist? = null
         private var farFist: WilyMechFist? = null
@@ -5621,7 +5622,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     idleTimer.update(delta)
                     spawnDueFists()
                     if (idleTimer.isFinished() && fistsReady()) {
-                        card = pattern.next(bothFistsPresent = leftFist.present() && rightFist.present())
+                        val ridden = riddenRestingFist()
+                        if (ridden != null) riddenSide = ridden.side
+                        card = pattern.next(
+                            bothFistsPresent = leftFist.present() && rightFist.present(),
+                            riderOnRestingFist = ridden != null
+                        )
                         cardStarted = false
                         phase3StateMachine.next()
                     }
@@ -5656,6 +5662,35 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             WilyMechCard.DOUBLE_PUNCH -> startDoublePunchCard()
             WilyMechCard.SLAM -> startSlamCard(withPunch = false)
             WilyMechCard.SLAM_PUNCH -> startSlamCard(withPunch = true)
+            WilyMechCard.PUNCH_OVER_RIDDEN_FIST -> startPunchOverRiddenFistCard()
+        }
+
+        /** The resting fist that a player stands on, or null. */
+        private fun riddenRestingFist(): WilyMechFist? = when {
+            leftFist.resting() && leftFist!!.ridden() -> leftFist
+            rightFist.resting() && rightFist!!.ridden() -> rightFist
+            else -> null
+        }
+
+        /**
+         * The ride response: the fist of the other side punches along the top of the ridden fist
+         * ([WilyMechFistLane.OVER_RESTING_FIST]) and sticks in the wall over it. Its tell is the vein tell and the
+         * punch tell, in which the fist rises to the rider's height; the rider jumps it or drops off. The ridden fist
+         * stays at rest; the side and lane of the plain punches do not change. Returns false when the other fist does
+         * not rest.
+         */
+        private fun startPunchOverRiddenFistCard(): Boolean {
+            val sweeper = fistOf(riddenSide.other())
+            if (!sweeper.resting()) return false
+            punchFist = sweeper
+            farFist = null
+            punchChainsHeadCard = false
+            punchChainsSortie = false
+            punchLane = WilyMechFistLane.OVER_RESTING_FIST
+            punchStarted = false
+            headCardStarted = false
+            GameLogger.debug(TAG, "Phase3Handler: startPunchOverRiddenFistCard(): riddenSide=$riddenSide")
+            return true
         }
 
         /**

@@ -38,6 +38,7 @@ import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
+import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.decorations.WilyShipDebris
@@ -355,6 +356,7 @@ internal class WilyFinalBossRig(
             body.translate(body.physics.velocity.x * STEP, body.physics.velocity.y * STEP)
             body.postProcess()
         }
+        stepFistPlates()
         logic.forEach { entity ->
             entity.getComponent(UpdatablesComponent::class)?.updatables?.values()?.toList()?.forEach { it.update(STEP) }
         }
@@ -474,6 +476,21 @@ internal class WilyFinalBossRig(
         this is WilyCapsuleTentacleScissor || this is WilyCapsuleTentacleJoint
 
     private fun IGameEntity.isMechFist() = this is WilyMechFist
+
+    /**
+     * Moves the top plate (a `Block`) of each fist as one world step does after the fist's body pre-process set its
+     * velocity: the pre-process stores the prior position (`getPositionDelta`), then the velocity of one fixed step.
+     */
+    private fun stepFistPlates() {
+        val step = services.settings.performance.fixedStep
+        for (i in 0 until spawned.size) {
+            val block = spawned[i] as? Block ?: continue
+            if (!block.existenceState.liveNow || block.getProperty(ConstKeys.OWNER) !is WilyMechFist) continue
+            block.body.preProcess()
+            block.body.translate(block.body.physics.velocity.x * step, block.body.physics.velocity.y * step)
+            block.body.postProcess()
+        }
+    }
 
     /** The live phase 3 fists in spawn order. */
     fun fists(): List<WilyMechFist> =

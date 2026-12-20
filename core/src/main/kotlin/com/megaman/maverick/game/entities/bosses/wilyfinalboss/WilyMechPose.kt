@@ -46,6 +46,30 @@ object WilyMechPose {
     const val LYING_OFFSET_Y = 96
 
     /**
+     * The draw values of the mech's parts, all in `DrawingSection.BACKGROUND`, so that the tiles (drawn between the
+     * background and the playground) cover every part, floor and walls included (owner, 2026-12-20). Lower draws first.
+     * The cannons, the impact dust, the orbs and the screen flash stay in front: they never overlap a tile, or they
+     * must show over the orbs or the room.
+     */
+    const val BODY_DRAW_VALUE = 0
+    const val REACTOR_GLOW_DRAW_VALUE = 1
+    const val BODY_DAMAGE_DRAW_VALUE = 2
+    const val SPIKE_DRAW_VALUE = 3
+
+    /** The veins, and a fist's glow, flame and tether: over the body, under the fists. */
+    const val VEIN_DRAW_VALUE = 4
+
+    /** The fist entities and the stand-up's fists: under the head, as they pass behind it. */
+    const val FIST_DRAW_VALUE = 5
+
+    /** A fist's top plate, and the vein link sparks of the stand-up. */
+    const val FIST_PLATE_DRAW_VALUE = 6
+    const val HEAD_DRAW_VALUE = 7
+    const val HEAD_DAMAGE_DRAW_VALUE = 8
+    const val JAW_PLATE_DRAW_VALUE = 9
+    const val JAW_SPARK_DRAW_VALUE = 10
+
+    /**
      * The bottom left in game px of a part's cell whose top left is at art px ([x], [y]) of the standing mech and whose
      * height is [height] art px, for the boss [room], with the mech [dropY] art px under its standing place
      * ([LYING_OFFSET_Y] when lying).

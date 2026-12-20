@@ -6,8 +6,9 @@ import com.maverick.game.engine.common.extensions.gdxArrayOf
 /**
  * The attack cards of phase 3. [PUNCH_PLATE] is a punch on the high lane chained into the plate; [PUNCH_SORTIE] the
  * same punch chained into the head's sortie (stage 3); [DOUBLE_PUNCH] both fists punch, low lane then high lane.
+ * [PUNCH_OVER_RIDDEN_FIST] is in no round: the other fist punches along the top of the fist that Mega Man rides.
  */
-enum class WilyMechCard { PUNCH, SLAM, SLAM_PUNCH, PUNCH_PLATE, DOUBLE_PUNCH, PUNCH_SORTIE }
+enum class WilyMechCard { PUNCH, SLAM, SLAM_PUNCH, PUNCH_PLATE, DOUBLE_PUNCH, PUNCH_SORTIE, PUNCH_OVER_RIDDEN_FIST }
 
 /**
  * The stages of phase 3 by health (30 HP, one bar): each deals its [round] in order, and shows its [damageLevel] of the
