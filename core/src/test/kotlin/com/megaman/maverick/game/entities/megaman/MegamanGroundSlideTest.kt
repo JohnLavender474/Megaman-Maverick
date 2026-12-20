@@ -459,38 +459,20 @@ class MegamanGroundSlideTest : DescribeSpec({
             (body.getHeight() / ppm) shouldBe (1.5f plusOrMinus TOLERANCE)
         }
 
-        it("moves the body at the start for each gravity direction") {
-            val expected = mapOf(
-                (Direction.UP to Facing.RIGHT) to (0f to 0f),
-                (Direction.DOWN to Facing.RIGHT) to (0f to 0.6f),
-                (Direction.LEFT to Facing.RIGHT) to (0.5f to 0.1f),
-                (Direction.LEFT to Facing.LEFT) to (0.5f to -0.1f),
-                (Direction.RIGHT to Facing.RIGHT) to (-0.5f to -0.1f),
-                (Direction.RIGHT to Facing.LEFT) to (-0.5f to 0.1f)
-            )
-            expected.forEach { (state, move) ->
-                megaman.direction = state.first
-                megaman.facing = state.second
-                body.setPosition(10f * ppm, 10f * ppm)
-                slide.init()
-                (body.getX() / ppm - 10f) shouldBe (move.first plusOrMinus TOLERANCE)
-                (body.getY() / ppm - 10f) shouldBe (move.second plusOrMinus TOLERANCE)
-            }
-        }
-
-        it("moves the body down 0.35 tiles at the end only for a sideways gravity") {
-            val expected = mapOf(
-                Direction.UP to 0f,
-                Direction.DOWN to 0f,
-                Direction.LEFT to -0.35f,
-                Direction.RIGHT to -0.35f
-            )
-            expected.forEach { (direction, move) ->
-                megaman.direction = direction
-                body.setPosition(10f * ppm, 10f * ppm)
-                slide.end()
-                (body.getX() / ppm - 10f) shouldBe (0f plusOrMinus TOLERANCE)
-                (body.getY() / ppm - 10f) shouldBe (move plusOrMinus TOLERANCE)
+        for (direction in Direction.entries) for (facing in Facing.entries) {
+            it("keeps the feet edge in place at the start and the end of the slide, $direction $facing") {
+                turn(direction)
+                megaman.facing = facing
+                step()
+                body.setCenter(10f * ppm, 10f * ppm)
+                val feet = feetPoint(body, direction)
+                start()
+                slide.isActive() shouldBe true
+                feetPoint(body, direction).shouldBeNear(feet)
+                overGround = false
+                step()
+                slide.isActive() shouldBe false
+                feetPoint(body, direction).shouldBeNear(feet)
             }
         }
     }

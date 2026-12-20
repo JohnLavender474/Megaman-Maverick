@@ -24,6 +24,7 @@ import com.megaman.maverick.game.entities.state.frozen
 import com.megaman.maverick.game.entities.state.inPlay
 import com.megaman.maverick.game.entities.state.preserveMomentum
 import com.megaman.maverick.game.utils.GameObjectPools
+import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
 import com.megaman.maverick.game.world.body.*
@@ -222,7 +223,12 @@ fun <T> playerBody(player: T, params: PlayerBodyParams): Body where T : MegaPlay
             player.isAnyBehaviorActive(BehaviorType.GROUND_SLIDING, BehaviorType.CROUCHING) -> params.crouchHeight
             else -> params.height
         }
-        body.setSize(params.width * ConstVals.PPM, height * ConstVals.PPM)
+        setSizeKeepingFeet(
+            body = body,
+            direction = player.direction,
+            width = params.width * ConstVals.PPM,
+            height = height * ConstVals.PPM
+        )
 
         fixturesToSizeToBody.forEach { fixture ->
             val bounds = fixture.rawShape as GameRectangle
@@ -332,4 +338,20 @@ fun <T> playerBody(player: T, params: PlayerBodyParams): Body where T : MegaPlay
     }
 
     return body
+}
+
+/**
+ * Sets the body size so that its feet edge (turned by [direction]) stays where it was. A plain `setSize` keeps the
+ * bottom-left corner of the unturned bounds, which keeps the feet in place only for `UP`.
+ */
+internal fun setSizeKeepingFeet(body: Body, direction: Direction, width: Float, height: Float) {
+    if (body.getHeight() == 0f || body.getHeight() == height) {
+        body.setSize(width, height)
+        return
+    }
+    val feet = DirectionPositionMapper.getInvertedPosition(direction)
+    val feetPoint = body.getBounds().getPositionPoint(feet)
+    body.setSize(width, height)
+    val turnedBounds = body.getBounds().positionOnPoint(feetPoint, feet)
+    body.setCenter(turnedBounds.getCenter())
 }
