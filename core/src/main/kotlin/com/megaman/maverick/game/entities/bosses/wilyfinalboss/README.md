@@ -330,6 +330,9 @@ stateDiagram-v2
 - Flames are decorative: no fixtures, no damage. So are the break-up's pieces, chunks, junk and effects.
 - The claw joints never writhe: no traveling wave moves them off the anchor-to-tip line, and a claw draws no path
   line (`WilyFinalBossPhase2ClawBodyTest`).
+- Phase 2 draws, back to front: the capsule (`PLAYGROUND` 3) and its steam (4), the orbs (5), the cannon glow (6),
+  the claw joints (7), the claw tip (8) and its dust and sparks (9). No boss sprite draws over a joint
+  (`WilyFinalBossPhase2DrawOrderTest`).
 - A break-up hitbox covers only drawn art: a change of a stage or wreck frame updates `STAGE_BOXES` or `WRECK_BOXES`.
 - The capsule light is several overlapping circles, so its count stays within `HangarLights.CAPACITY`. Phase 3 adds no
   light.

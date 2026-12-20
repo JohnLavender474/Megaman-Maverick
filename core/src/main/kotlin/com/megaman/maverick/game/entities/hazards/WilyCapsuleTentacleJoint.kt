@@ -99,7 +99,7 @@ class WilyCapsuleTentacleJoint(services: MegaServices) : MegaGameEntity(services
 
     private fun defineSpritesComponent() = SpritesComponentBuilder()
         .sprite(
-            TAG, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 5))
+            TAG, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 7))
                 .also { it.setSize(SPRITE_SIZE * ConstVals.PPM) }
         )
         .preProcess { _, sprite ->

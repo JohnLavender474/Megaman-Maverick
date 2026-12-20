@@ -260,7 +260,7 @@ class WilyCapsuleTentacleScissor(services: MegaServices) : MegaGameEntity(servic
 
     private fun defineSpritesComponent() = SpritesComponentBuilder()
         .sprite(
-            TAG, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 6))
+            TAG, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 8))
                 .also { it.setSize(SPRITE_WIDTH * ConstVals.PPM, SPRITE_HEIGHT * ConstVals.PPM) }
         )
         .preProcess { _, sprite ->
@@ -270,7 +270,7 @@ class WilyCapsuleTentacleScissor(services: MegaServices) : MegaGameEntity(servic
             if (owner?.stuckInFloor == true) sprite.translateX(shakeOffset())
         }
         .sprite(
-            DUST, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 7))
+            DUST, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 9))
                 .also { it.setSize(DUST_FRAME_WIDTH * NES_PX, DUST_FRAME_HEIGHT * NES_PX) }
         )
         .preProcess { _, sprite ->
@@ -282,7 +282,7 @@ class WilyCapsuleTentacleScissor(services: MegaServices) : MegaGameEntity(servic
             sprite.setPosition(body.getCenter().x - sprite.width / 2f, claw!!.floorContactY)
         }
         .sprite(
-            SPARK, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 7))
+            SPARK, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 9))
                 .also { it.setSize(SPARK_FRAME_SIZE * NES_PX, SPARK_FRAME_SIZE * NES_PX) }
         )
         .preProcess { _, sprite ->
