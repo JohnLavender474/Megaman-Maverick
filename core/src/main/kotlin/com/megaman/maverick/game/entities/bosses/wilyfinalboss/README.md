@@ -190,10 +190,16 @@ stateDiagram-v2
   dust (an effect on the open side of the surface), the orbs and the screen flash. The stand-up's capsule drifts
   behind the tiles too.
 - Phase 3 has two rocket fists (`WilyMechFist`, in `entities/hazards/`), one per side, on vein tethers from the
-  wrists; `WilyMechFistMotion` holds their places in art px. A tether always has 12 joints, spread evenly on the line
-  from the wrist to the fist's nozzle on whole NES px (owner, 2026-12-20: no joint appears or goes as a fist moves);
-  it hides while the fist covers the wrist at rest, and goes with a destroyed fist. Its joints are drawn only: they
-  do not hurt. The boss commands them; each fist runs its motion. A punch
+  wrists; `WilyMechFistMotion` holds their places in art px. A tether always has 4 joints, shown for the fist's whole
+  life on whole NES px (owner, 2026-12-20: none appears, hides or goes as a fist moves). In flight they spread evenly
+  on a path from the wrist to the fist's nozzle that wraps around the fist's outline where a straight line would pass
+  behind it. At rest they sit in a row in the notch under the fist's cuff, their lower halves under its bottom, inside
+  the space where the resting fist already hurts. Near rest, or while the fist covers the wrist, they slide between
+  the two layouts along the path, which goes on down the fist's outer side and along its bottom. A slide, and the
+  move to the new layout after a turn (slam, return), is capped at twice the fist's own step plus 2 art px a frame,
+  so the joints never fly ahead of the fist and never pass behind it. The joints hurt on touch and bounce Mega Man's shots
+  off, as the phase 2 claw joints do (`WilyMechFistTetherJoint`, spawned and destroyed with its fist), but never hurt
+  him while he stands on a fist's top plate. The boss commands the fists; each fist runs its motion. A punch
   card moves the resting fist of the target wall up and out first, then the punch tells (the lane locks), flies across
   and sticks in the far wall, and returns. The punch before a plate flies the high lane and holds stuck until the plate
   closes: its top is the step up to the open head. The punch side alternates; with one fist, that fist punches.
@@ -302,7 +308,10 @@ stateDiagram-v2
 - Every offset and anchor is a whole NES px (2 game px); 1 art px of the ship is 1 NES px.
 - Every part of the phase 3 mech draws in `BACKGROUND`, behind the tiles; a new part takes a `WilyMechPose`
   `*_DRAW_VALUE` (`WilyFinalBossPhase3FistPlatformTest`). A fist and its glow, flame and tether draw over the head
-  and the jaw plate in every state, and a tether keeps its joint count (`WilyFinalBossPhase3FistDrawTest`).
+  and the jaw plate in every state (`WilyFinalBossPhase3FistDrawTest`).
+- A tether keeps 4 joints, shown, with no jump, in every state; at rest they stay clear of the top plate, the way
+  onto it and the floor under the fist; a joint never hurts Mega Man on a fist's top plate; and on a tether stuck in
+  the far wall each gap between joints is wider than Mega Man is tall (`WilyFinalBossPhase3TetherTest`).
 - A fist's top never hurts and is a platform in every state; a place where a fist moves keeps Mega Man's height
   between the fist's top and the ceiling. A new card keeps the tells of the punch it uses (hard mode too).
 - The ship frames keep the hull registered (top row 75, cols 5-251); art animates only local parts. Whole-hull motion

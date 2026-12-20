@@ -64,6 +64,7 @@ import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 import com.megaman.maverick.game.world.body.hasFeetBlock
+import kotlin.math.abs
 
 /** The steps of a phase 3 fist ([WilyMechFist]). */
 enum class WilyMechFistState { ENTERING, REST, MOVE_AWAY, AWAY, TELL, FLY, RISE_TRACK, HOLD, SLAM, STUCK, RETURN }
@@ -131,15 +132,38 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         private const val DUST_FRAME_DUR = 0.08f
         private const val DUST_CELL_SIZE = 32
 
-        /**
-         * The tether joints, the same count at every length (owner, 2026-12-20), spread evenly from the wrist to the
-         * nozzle: they overlap into a tube on a short tether and stand about one joint apart on the longest (a slam).
-         */
-        private const val TETHER_JOINTS = 12
+        /** The tether joints: always 4 (owner, 2026-12-20), shown and hurting for the fist's whole life. */
+        private const val TETHER_JOINTS = 4
         private val TETHER_KEYS = Array(TETHER_JOINTS) { "tether_$it" }
 
-        /** Shown only when the nozzle is this many art px from its rest place: at rest the fist covers the wrist. */
-        private const val TETHER_MIN_LENGTH = 4f
+        /**
+         * The rest layout of the joints, in art px from the fist's center (x outward): a row in the notch under the
+         * cuff, their lower halves under the fist's bottom, inside the space where the resting fist already hurts; a
+         * down fist over the wrist (a slam's rise) shows the row under its knuckles.
+         */
+        private const val TETHER_REST_INNER_X = 4f
+        private const val TETHER_REST_STEP_X = 6f
+        private const val TETHER_REST_Y = 20.5f
+        private const val TETHER_REST_DOWN_Y = 25f
+
+        /**
+         * Art px over which the joints move from the rest layout to the path: of the fist from its rest place, and of
+         * the wrist's clearance beside or under the fist (a wrist over the fist's top counts none: a tell keeps the
+         * rest layout, and no joint comes over the top plate).
+         */
+        private const val TETHER_REST_BLEND = 48f
+        private const val TETHER_LINE_BLEND = 32f
+        private const val TETHER_PATH_POINTS = 7
+
+        /**
+         * A joint slides between the rest layout and its place on the line at most [TETHER_FIST_STEP_RATIO] times the
+         * fist's own step in a frame, plus [TETHER_JOINT_SPEED] art px a second, so a long slide along the path (around
+         * the fist, or while the fist holds still) does not fling it faster than the fist. A joint that lags stays on
+         * the path, so it is never behind the fist. When the fist turns (slam, return), each joint slides from the old
+         * pose's layout to the new one under the same cap.
+         */
+        private const val TETHER_FIST_STEP_RATIO = 2f
+        private const val TETHER_JOINT_SPEED = 120f
 
         /** The plate on the top: [BLOCK_HEIGHT] tiles (8 art px), the band of the fist where the damager does not reach. */
         private const val BLOCK_HEIGHT = 0.25f
@@ -218,6 +242,20 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private var holdsStuck = false
     private var clock = 0f
     private var block: Block? = null
+    private val tetherJoints = Array<WilyMechFistTetherJoint>()
+    private var tetherPoseFrom = WilyMechFistPose.SIDE
+    private val tetherPoseBlends = FloatArray(TETHER_JOINTS)
+    private val tetherWeights = FloatArray(TETHER_JOINTS)
+    private var tetherRestAlong = 0f
+    private var tetherLineAlong = 0f
+    private val tetherFrom = Vector2()
+    private val tetherShown = Array<Vector2>(TETHER_JOINTS).apply { repeat(TETHER_JOINTS) { add(Vector2()) } }
+    private val tetherLastCenter = Vector2()
+    private val tetherBox = GameRectangle()
+    private val tetherPath = Array<Vector2>(TETHER_PATH_POINTS).apply { repeat(TETHER_PATH_POINTS) { add(Vector2()) } }
+    private var tetherPathSize = 0
+    private var clipFrom = 0f
+    private var clipTo = 1f
 
     /** The room's grounds (the boss's owned rectangles): a slam sticks in the highest one under the fist. */
     private var grounds: Array<GameRectangle>? = null
@@ -335,15 +373,26 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
             center.set(restX(), WilyMechFistMotion.REST_Y)
             state = WilyMechFistState.REST
         }
+        tetherPoseFrom = WilyMechFistPose.SIDE
+        tetherPoseBlends.fill(1f)
+        tetherLastCenter.set(center)
+        val weight = tetherWeightTarget(pose)
+        for (i in 0 until TETHER_JOINTS) {
+            tetherWeights[i] = weight
+            pointOnTetherPath(tetherAlong(i, pose, weight), tetherShown[i])
+        }
         placeBody()
         applyFixtures()
         spawnBlock()
+        spawnTetherJoints()
     }
 
     override fun onDestroy() {
         GameLogger.debug(TAG, "onDestroy()")
         super.onDestroy()
         destroyBlock()
+        for (i in 0 until tetherJoints.size) tetherJoints[i].destroy()
+        tetherJoints.clear()
         owner = null
         grounds = null
     }
@@ -367,7 +416,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     fun slam(holdsStuck: Boolean) {
         check(state == WilyMechFistState.REST) { "$TAG: slam() in state $state; a fist slams only from rest" }
         this.holdsStuck = holdsStuck
-        pose = WilyMechFistPose.DOWN
+        turnTo(WilyMechFistPose.DOWN)
         goTo(
             state = WilyMechFistState.RISE_TRACK,
             duration = RISE_TRACK_DUR
@@ -407,6 +456,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
     private fun update(delta: Float) {
         if (owner!!.frozen) {
             applyFixtures()
+            moveTetherJoints(delta)
             return
         }
         clock += delta
@@ -485,6 +535,7 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         }
         placeBody()
         applyFixtures()
+        moveTetherJoints(delta)
     }
 
     private fun mirrorX(x: Float) = WilyMechFistMotion.mirrorX(
@@ -579,8 +630,206 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
 
     /** The return is in the side pose, from wherever the fist is. */
     private fun startReturn() {
-        pose = WilyMechFistPose.SIDE
+        turnTo(WilyMechFistPose.SIDE)
         state = WilyMechFistState.RETURN
+    }
+
+    /** The art turns at once; the joints slide to the new pose's layout ([moveTetherJoints]). */
+    private fun turnTo(pose: WilyMechFistPose) {
+        if (pose == this.pose) return
+        tetherPoseFrom = this.pose
+        tetherPoseBlends.fill(0f)
+        this.pose = pose
+    }
+
+    private fun spawnTetherJoints() {
+        for (i in 0 until TETHER_JOINTS) {
+            val joint = MegaEntityFactory.fetch(WilyMechFistTetherJoint::class)!!
+            joint.spawn(
+                props(
+                    ConstKeys.OWNER pairTo this,
+                    ConstKeys.CENTER pairTo tetherJointGameCenter(i)
+                )
+            )
+            tetherJoints.add(joint)
+        }
+    }
+
+    /**
+     * Slides each joint's weight toward [tetherWeightTarget], and after a turn from the old pose's layout to the new
+     * one, no faster than the cap of [TETHER_JOINT_SPEED].
+     */
+    private fun moveTetherJoints(delta: Float) {
+        val maxStep = TETHER_FIST_STEP_RATIO * tetherLastCenter.dst(center) + TETHER_JOINT_SPEED * delta
+        tetherLastCenter.set(center)
+        val target = tetherWeightTarget(pose)
+        for (i in 0 until tetherJoints.size) {
+            val oldWeight = tetherWeights[i]
+            tetherAlong(i, pose, 0f)
+            val arc = abs(tetherLineAlong - tetherRestAlong)
+            val maxChange = if (arc > maxStep) maxStep / arc else 1f
+            tetherWeights[i] += MathUtils.clamp(target - tetherWeights[i], -maxChange, maxChange)
+            val shown = pointOnTetherPath(
+                tetherRestAlong + (tetherLineAlong - tetherRestAlong) * tetherWeights[i], tetherShown[i]
+            )
+            if (tetherPoseBlends[i] < 1f) {
+                val from = pointOnTetherPath(tetherAlong(i, tetherPoseFrom, oldWeight), tetherFrom)
+                val apart = from.dst(shown)
+                val blend = if (apart <= maxStep) 1f else minOf(1f, tetherPoseBlends[i] + maxStep / apart)
+                tetherPoseBlends[i] = blend
+                shown.set(from.x + (shown.x - from.x) * blend, from.y + (shown.y - from.y) * blend)
+            }
+            tetherJoints[i].body.setCenter(tetherJointGameCenter(i))
+        }
+    }
+
+    private fun tetherJointGameCenter(index: Int): Vector2 {
+        val art = tetherJointCenter(index, GameObjectPools.fetch(Vector2::class))
+        return WilyMechFistMotion.toGame(
+            room = room,
+            artX = art.x,
+            artY = art.y,
+            out = GameObjectPools.fetch(Vector2::class)
+        )
+    }
+
+    /** The center of tether joint [index] in art px, on whole art px; the sprite and the hazard both use it. */
+    private fun tetherJointCenter(index: Int, out: Vector2): Vector2 {
+        val shown = tetherShown[index]
+        return out.set(MathUtils.round(shown.x).toFloat(), MathUtils.round(shown.y).toFloat())
+    }
+
+    /**
+     * The place of joint [index] for [pose], as a distance along [tetherPath], which this fills: the 4 joints spread evenly along the tether's path from the wrist to the nozzle (a side
+     * fist's outer side, a down fist's top), which wraps around the fist's outline where a straight line would pass
+     * behind the fist. Near rest, or while the fist covers the wrist, they slide on along the path, which goes on down
+     * the fist's outer side and along its bottom to the rest layout; on or outside the outline, never behind the fist.
+     */
+    private fun tetherAlong(index: Int, pose: WilyMechFistPose, weight: Float): Float {
+        val outward = if (side == WilyMechSide.LEFT) -1f else 1f
+        val wristX = mirrorX(WilyMechFistMotion.WRIST_X)
+        val wristY = WilyMechFistMotion.WRIST_Y
+        val down = pose == WilyMechFistPose.DOWN
+        val halfWidth = (if (down) WilyMechFistMotion.FIST_SHORT else WilyMechFistMotion.FIST_LONG) / 2f
+        val halfHeight = (if (down) WilyMechFistMotion.FIST_LONG else WilyMechFistMotion.FIST_SHORT) / 2f
+        tetherBox.set(center.x - halfWidth, center.y - halfHeight, 2f * halfWidth, 2f * halfHeight)
+        val restY = center.y + if (down) TETHER_REST_DOWN_Y else TETHER_REST_Y
+        val length = buildTetherPath(
+            wristX = wristX,
+            wristY = wristY,
+            outward = outward,
+            down = down,
+            restY = restY
+        )
+        val toCorner = if (down) halfWidth + restY - tetherBox.getY() else restY - center.y
+        tetherRestAlong = length + toCorner + halfWidth - TETHER_REST_INNER_X - TETHER_REST_STEP_X * index
+        tetherLineAlong = length * index / (TETHER_JOINTS - 1f)
+        return tetherRestAlong + (tetherLineAlong - tetherRestAlong) * weight
+    }
+
+    /**
+     * How far the joints are from the rest layout (0) to the path (1) for [pose]: by the fist's distance from its rest
+     * place and by the wrist's clearance beside or under the fist.
+     */
+    private fun tetherWeightTarget(pose: WilyMechFistPose): Float {
+        val down = pose == WilyMechFistPose.DOWN
+        val halfWidth = (if (down) WilyMechFistMotion.FIST_SHORT else WilyMechFistMotion.FIST_LONG) / 2f
+        val halfHeight = (if (down) WilyMechFistMotion.FIST_LONG else WilyMechFistMotion.FIST_SHORT) / 2f
+        val wristX = mirrorX(WilyMechFistMotion.WRIST_X)
+        val clearanceX = maxOf(center.x - halfWidth - wristX, 0f, wristX - center.x - halfWidth)
+        val clearanceY = maxOf(0f, WilyMechFistMotion.WRIST_Y - center.y - halfHeight)
+        val clearance = Vector2.len(clearanceX, clearanceY)
+        val fromRest = Vector2.dst(center.x, center.y, restX(), WilyMechFistMotion.REST_Y)
+        return minOf(
+            MathUtils.clamp(fromRest / TETHER_REST_BLEND, 0f, 1f),
+            MathUtils.clamp(clearance / TETHER_LINE_BLEND, 0f, 1f)
+        )
+    }
+
+    /**
+     * Fills [tetherPath] from the wrist to the nozzle on [tetherBox] (art px, y down) and returns its length: straight,
+     * or over the nozzle edge's corner, or over two corners, always around the outward side (a down fist) or around the
+     * wrist's side of the nozzle (a side fist), so the path never flips sides. A wrist inside the box gives a straight
+     * path; the rest layout covers that case. Past the nozzle the path goes on down the outer side to [restY] and in
+     * along the bottom to the rest layout.
+     */
+    private fun buildTetherPath(wristX: Float, wristY: Float, outward: Float, down: Boolean, restY: Float): Float {
+        val box = tetherBox
+        val edgeX = if (outward < 0f) box.getX() else box.getMaxX()
+        val innerX = if (outward < 0f) box.getMaxX() else box.getX()
+        val nozzleX = if (down) center.x else edgeX
+        val nozzleY = if (down) box.getY() else center.y
+        val firstX: Float
+        val firstY: Float
+        val secondX: Float
+        val secondY: Float
+        if (down) {
+            firstX = edgeX
+            firstY = box.getY()
+            secondX = edgeX
+            secondY = box.getMaxY()
+        } else {
+            firstX = edgeX
+            firstY = if (wristY < nozzleY) box.getY() else box.getMaxY()
+            secondX = innerX
+            secondY = firstY
+        }
+        tetherPathSize = 0
+        tetherPath[tetherPathSize++].set(wristX, wristY)
+        if (crossesTetherBox(wristX, wristY, nozzleX, nozzleY)) {
+            if (crossesTetherBox(wristX, wristY, firstX, firstY)) tetherPath[tetherPathSize++].set(secondX, secondY)
+            tetherPath[tetherPathSize++].set(firstX, firstY)
+        }
+        tetherPath[tetherPathSize++].set(nozzleX, nozzleY)
+        var length = 0f
+        for (i in 1 until tetherPathSize) length += tetherPath[i - 1].dst(tetherPath[i])
+        if (down) tetherPath[tetherPathSize++].set(edgeX, box.getY())
+        tetherPath[tetherPathSize++].set(edgeX, restY)
+        tetherPath[tetherPathSize++].set(center.x - (edgeX - center.x), restY)
+        return length
+    }
+
+    private fun pointOnTetherPath(distance: Float, out: Vector2): Vector2 {
+        var left = distance
+        for (i in 1 until tetherPathSize) {
+            val from = tetherPath[i - 1]
+            val to = tetherPath[i]
+            val segment = from.dst(to)
+            if (left <= segment || i == tetherPathSize - 1) {
+                val t = if (segment == 0f) 0f else MathUtils.clamp(left / segment, 0f, 1f)
+                return out.set(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t)
+            }
+            left -= segment
+        }
+        return out.set(tetherPath[0])
+    }
+
+    /** True when the segment passes through the inside of [tetherBox] (Liang-Barsky); along an edge does not. */
+    private fun crossesTetherBox(fromX: Float, fromY: Float, toX: Float, toY: Float): Boolean {
+        val inset = 0.01f
+        val box = tetherBox
+        val dx = toX - fromX
+        val dy = toY - fromY
+        clipFrom = 0f
+        clipTo = 1f
+        return clipEdge(-dx, fromX - box.getX() - inset) &&
+            clipEdge(dx, box.getMaxX() - inset - fromX) &&
+            clipEdge(-dy, fromY - box.getY() - inset) &&
+            clipEdge(dy, box.getMaxY() - inset - fromY) &&
+            clipFrom < clipTo
+    }
+
+    private fun clipEdge(p: Float, q: Float): Boolean {
+        if (p == 0f) return q > 0f
+        val r = q / p
+        if (p < 0f) {
+            if (r > clipTo) return false
+            if (r > clipFrom) clipFrom = r
+        } else {
+            if (r < clipFrom) return false
+            if (r < clipTo) clipTo = r
+        }
+        return true
     }
 
     /** The platform on the fist's whole top, for the fist's whole life: it follows the top ([moveBlock]). */
@@ -940,28 +1189,15 @@ class WilyMechFist(services: MegaServices) : MegaGameEntity(services), IBodyEnti
         sprite.rotation = if (pose == WilyMechFistPose.DOWN) -90f else 0f
     }
 
-    /**
-     * The tether: [TETHER_JOINTS] joints spread evenly on the line from the wrist to the nozzle (a side fist's outer
-     * side, a down fist's top), each on whole art px; hidden while the fist covers the wrist at rest.
-     */
+    /** The sprite of tether joint [index], always shown, on the joint's center ([tetherJointCenter]). */
     private fun placeTetherJoint(index: Int, sprite: GameSprite) {
-        val wristX = mirrorX(WilyMechFistMotion.WRIST_X)
-        val wristY = WilyMechFistMotion.WRIST_Y
-        val outward = if (side == WilyMechSide.LEFT) -1f else 1f
-        val down = pose == WilyMechFistPose.DOWN
-        val nozzleX = if (down) center.x else center.x + outward * WilyMechFistMotion.FIST_LONG / 2f
-        val nozzleY = if (down) center.y - WilyMechFistMotion.FIST_LONG / 2f else center.y
-        val restNozzleX = restX() + outward * WilyMechFistMotion.FIST_LONG / 2f
-        val fromRest = Vector2.dst(nozzleX, nozzleY, restNozzleX, WilyMechFistMotion.REST_Y)
-        sprite.hidden = fromRest < TETHER_MIN_LENGTH
-        if (sprite.hidden) return
-        val t = index / (TETHER_JOINTS - 1f)
+        val jointCenter = tetherJointCenter(index, GameObjectPools.fetch(Vector2::class))
         val size = WilyMechVeins.JOINT_CELL_SIZE
         sprite.setRegion(tetherJoint[0])
         placeArt(
             sprite = sprite,
-            artX = MathUtils.round(wristX + (nozzleX - wristX) * t - size / 2f).toFloat(),
-            artY = MathUtils.round(wristY + (nozzleY - wristY) * t - size / 2f).toFloat(),
+            artX = jointCenter.x - size / 2,
+            artY = jointCenter.y - size / 2,
             width = size,
             height = size
         )
