@@ -40,6 +40,7 @@ import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.enemies.Starkner.StarknerPhase
 import com.megaman.maverick.game.entities.enemies.Starkner.StarknerState
 import com.megaman.maverick.game.entities.enemies.starkner.StarknerMove
+import com.megaman.maverick.game.entities.decorations.StarknerMeteorHole
 import com.megaman.maverick.game.entities.projectiles.StarknerFlare
 import com.megaman.maverick.game.entities.projectiles.StarknerFlare.StarknerFlareMode
 import com.megaman.maverick.game.entities.projectiles.StarknerShard
@@ -162,6 +163,8 @@ class StarknerRedMovesTest : DescribeSpec({
 
     fun shards() = MegaGameEntities.getOfTag(StarknerShard.TAG).map { it as StarknerShard }
 
+    fun holes() = MegaGameEntities.getOfTag(StarknerMeteorHole.TAG).map { it as StarknerMeteorHole }
+
     describe("the meteor") {
         it("rises out of the view, then lands on the floor top under the player's x at the time of the marker") {
             val floor = room()
@@ -195,6 +198,37 @@ class StarknerRedMovesTest : DescribeSpec({
             lowest.x shouldBe (5f * PPM plusOrMinus 0.01f)
             lowest.y shouldBe (-Starkner.METEOR_BURY_DEPTH * PPM plusOrMinus 0.01f)
             last.y shouldBe (6f * PPM plusOrMinus 0.01f)
+        }
+
+        it("leaves a crater that stays, and draws behind the terrain until it has risen out of it") {
+            val floor = room()
+            playerBody.setCenter(5f * PPM, 0.75f * PPM)
+            val starkner = spawn(
+                position = Vector2(10f * PPM, 6f * PPM),
+                extra = props(
+                    ConstKeys.MOVES pairTo "meteor",
+                    ConstKeys.FLOOR pairTo floor
+                )
+            )
+            runUntil(starkner, StarknerPhase.MOVE)
+            var inGroundAbove = false
+            var inGroundOnPullOut = false
+            while (starkner.phase == StarknerPhase.MOVE) {
+                engine.update(FRAME)
+                val bottom = center(starkner).y - Starkner.METEOR_STAR_HALF_HEIGHT * 2f
+                if (starkner.isMeteorInGround()) {
+                    if (bottom >= 0f) inGroundAbove = true
+                    if (holes().isNotEmpty() && bottom > -PPM / 2f) inGroundOnPullOut = true
+                }
+            }
+
+            inGroundOnPullOut shouldBe true
+            inGroundAbove shouldBe false
+            starkner.isMeteorInGround() shouldBe false
+            runFor(2f)
+            val craters = holes()
+            craters.size shouldBe 1
+            craters[0].existenceState.liveAfterUpdate shouldBe true
         }
 
         it("throws a fan of arcing flares and 2 flares that skid left and right at the impact") {

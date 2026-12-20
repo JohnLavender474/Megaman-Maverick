@@ -69,6 +69,7 @@ import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.decorations.BlackHoleTornCopy
+import com.megaman.maverick.game.entities.decorations.StarknerMeteorHole
 import com.megaman.maverick.game.entities.decorations.StarknerTrailSprite
 import com.megaman.maverick.game.entities.enemies.starkner.StarknerBlueTelegraphPose
 import com.megaman.maverick.game.entities.enemies.starkner.StarknerHoming
@@ -283,6 +284,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         internal const val METEOR_FALL_TIME = 10f / 30f
         internal const val METEOR_FALL_SLOPE = 0.3f
         internal const val METEOR_BURY_DEPTH = 0.125f
+        /** Half the drawn red star's height in NES px: it draws behind the terrain until it clears the floor. */
+        internal const val METEOR_STAR_HALF_HEIGHT = 8
         internal const val METEOR_BURIED_TIME = 38f / 30f
         internal const val METEOR_WIGGLE_START = 28f / 30f
         internal const val METEOR_WIGGLE_STEP = 1f / 30f
@@ -1390,6 +1393,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             )
         )
         val impact = meteor.marker
+        MegaEntityFactory.fetch(StarknerMeteorHole::class)!!.spawn(props(ConstKeys.POSITION pairTo impact))
         val explosion = MegaEntityFactory.fetch(Explosion::class)!!
         explosion.spawn(
             props(
@@ -1464,6 +1468,11 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
 
     private fun isMeteorBuried() =
         isMoving(StarknerMove.METEOR) && meteor.stage == StarknerMeteor.StarknerMeteorStage.BURIED
+
+    /** True while the meteor star is in its crater: buried, or pulling out until its drawn bottom clears the floor. */
+    internal fun isMeteorInGround() = isMeteorBuried() || isMoving(StarknerMove.METEOR) &&
+        meteor.stage == StarknerMeteor.StarknerMeteorStage.PULL_OUT &&
+        body.getCenter().y - METEOR_STAR_HALF_HEIGHT * NesPixelGrid.PIXEL < meteor.marker.y
 
     /**
      * Pushes the star out of the block face it touches. The ricochet reflects on it, the twinkle's dash stops, and
@@ -1630,7 +1639,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             else -> 2.5f
         }
         sprite.setSize(size * ConstVals.PPM)
-        sprite.priority.section = if (isMeteorBuried()) DrawingSection.BACKGROUND else DrawingSection.PLAYGROUND
+        sprite.priority.section = if (isMeteorInGround()) DrawingSection.BACKGROUND else DrawingSection.PLAYGROUND
         sprite.priority.value = if (state == StarknerState.BLACKHOLE) BLACKHOLE_PRIORITY else STAR_PRIORITY
         sprite.setCenter(NesPixelGrid.snap(drawCenter()))
         sprite.setOriginCenter()
