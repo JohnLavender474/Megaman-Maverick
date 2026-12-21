@@ -1,9 +1,6 @@
 package com.megaman.maverick.game.entities.megaman.sprites
 
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
-import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.Animator
 import com.maverick.game.engine.common.enums.Facing
@@ -18,11 +15,10 @@ import com.megaman.maverick.game.entities.megaman.MegamanSpawnedRig
 import com.megaman.maverick.game.entities.megaman.components.MEGAMAN_SPRITE_KEY
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.locks.MegaLockReason
+import com.megaman.maverick.game.oneRegionAtlas
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
-import io.mockk.clearMocks
 import io.mockk.every
-import io.mockk.mockk
 import io.mockk.unmockkAll
 
 private const val FRAME_DELTA = 0.02f
@@ -30,18 +26,11 @@ private const val FRAMES = 20
 
 private class SizedAtlas {
 
-    private val texture = mockk<Texture>(relaxed = true)
-    private val atlas = mockk<TextureAtlas>()
+    private val atlas = oneRegionAtlas(192, 96)
 
     fun stub(services: MegaServices) {
-        every { texture.width } returns 1024
-        every { texture.height } returns 1024
-        every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 192, 96)
-        every { atlas.regions } returns Array()
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
     }
-
-    fun clearRecordedCalls() = clearMocks(texture, atlas, answers = false, childMocks = false)
 }
 
 class MegamanTornadoSpinTest : DescribeSpec({
@@ -73,7 +62,6 @@ class MegamanTornadoSpinTest : DescribeSpec({
     }
 
     afterEach {
-        atlas.clearRecordedCalls()
         unmockkAll()
     }
 
