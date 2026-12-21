@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
+import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Intersector
 import com.badlogic.gdx.math.MathUtils
@@ -424,6 +425,11 @@ class StarknerRedMovesTest : DescribeSpec({
             runUntil(starkner, StarknerPhase.MOVE)
             val sprites = starkner.getComponent(SpritesComponent::class)!!
             val star = sprites.sprites[Starkner.TAG]
+            // With no animation system the star sprite has no region, and a flip of an empty region does not show.
+            val texture = mockk<Texture>(relaxed = true)
+            every { texture.width } returns 64
+            every { texture.height } returns 64
+            star.setRegion(TextureRegion(texture, 0, 0, 64, 64))
 
             repeat(MathUtils.round(Starkner.SUPERNOVA_SWELL_TIME / FRAME) - 3) {
                 engine.update(FRAME)

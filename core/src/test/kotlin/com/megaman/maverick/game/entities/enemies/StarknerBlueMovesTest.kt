@@ -1,11 +1,13 @@
 package com.megaman.maverick.game.entities.enemies
 
+import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.GameEngine
+import com.maverick.game.engine.camera.CameraView
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.interfaces.IDirectional
 import com.maverick.game.engine.common.objects.pairTo
@@ -50,7 +52,16 @@ class StarknerBlueMovesTest : DescribeSpec({
             add(PointsSystem())
             add(UpdatablesSystem())
         })
-        services = testServices(engine = engine, players = mockk<MegaPlayers>(relaxed = true))
+        // The swim and the orbit keep the star in the camera view; this view holds every path of these tests.
+        val camera = OrthographicCamera().apply {
+            viewportWidth = 400f * PPM
+            viewportHeight = 400f * PPM
+        }
+        services = testServices(
+            engine = engine,
+            players = mockk<MegaPlayers>(relaxed = true),
+            gameCamera = CameraView(camera)
+        )
         val atlas = mockk<TextureAtlas>()
         every { atlas.findRegion(any()) } returns AtlasRegion(mockk<Texture>(relaxed = true), 0, 0, 64, 64)
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
