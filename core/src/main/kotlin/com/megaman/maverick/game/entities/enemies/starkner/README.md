@@ -13,7 +13,7 @@ The work is ticket #481 (item `078j`).
 ```mermaid
 flowchart LR
     Starkner["Starkner<br/>(enemies/): phases, state,<br/>body, sprites, tunings"] --> Moves["move classes<br/>one per move"]
-    Starkner --> Pure["pure functions<br/>telegraph look, turn frames,<br/>move lists, supernova aim"]
+    Starkner --> Pure["pure functions<br/>telegraph look, turn frames,<br/>move lists, supernova aim,<br/>panic spot"]
     Moves --> Starkner
 ```
 

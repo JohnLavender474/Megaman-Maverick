@@ -89,6 +89,7 @@ import com.megaman.maverick.game.entities.enemies.starkner.starknerBlueTelegraph
 import com.megaman.maverick.game.entities.enemies.starkner.starknerDirectionIndex
 import com.megaman.maverick.game.entities.enemies.starkner.starknerFadeBlinkOn
 import com.megaman.maverick.game.entities.enemies.starkner.starknerHeadingDirectionIndex
+import com.megaman.maverick.game.entities.enemies.starkner.starknerPanicSpot
 import com.megaman.maverick.game.entities.enemies.starkner.starknerRedRingFrame
 import com.megaman.maverick.game.entities.enemies.starkner.starknerRedTelegraphFlashing
 import com.megaman.maverick.game.entities.enemies.starkner.starknerRedTelegraphVibration
@@ -145,7 +146,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     companion object {
         const val TAG = "Starkner"
         private val ALIVE = ObjectSet<Int>()
-        private const val CULL_TIME = 2f
+        internal const val CULL_TIME = 2f
         private const val DMG_DUR = 0.25f
         private const val ROTS_PER_SEC = 4
         private const val TRAIL_SPRITE_DELAY = 0.1f
@@ -284,6 +285,14 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         internal const val HOMING_BRAKE_TIME = 14f / 30f
         internal const val HOMING_PULL_UP_HEIGHT = 2.5f
         internal const val HOMING_PULL_UP_MAX_UPWARD = 0.3f
+
+        /**
+         * Out of view this long, a star that is not in a move panics: it races back to [PANIC_INSET] tiles inside the
+         * view at [PANIC_SPEED] tiles/s, so that a player who runs past it does not get it culled after [CULL_TIME].
+         */
+        internal const val PANIC_AFTER = 0.5f
+        internal const val PANIC_SPEED = 16f
+        internal const val PANIC_INSET = 2f
 
         internal const val METEOR_RISE_TIME = 14f / 30f
         /** The step of the search for the ground under the meteor's target, in tiles; then it halves to the pixel. */
@@ -428,7 +437,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
 
     enum class StarknerState { SLEEP, BLUE, YELLOW, RED, BLACKHOLE }
 
-    enum class StarknerPhase { IDLE, TELEGRAPH, MOVE, RECOVER }
+    /** [PANIC] is the race back into view, between the other phases; see [PANIC_AFTER]. */
+    enum class StarknerPhase { IDLE, TELEGRAPH, MOVE, RECOVER, PANIC }
 
     override val invincible: Boolean
         get() = state == StarknerState.BLACKHOLE || super.invincible
@@ -495,6 +505,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
 
     private val turnFrame = StarknerTurnFrame()
     private var turnIndex = 0
+    /** How long the star has been out of view, by the same test as its cull. */
+    private var offScreenTime = 0f
     private var spinDegrees = 0f
     private var drawnRotation = 0f
     private var drawnFlipX = false
@@ -603,6 +615,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         }
         enterStageMoves()
         phase = StarknerPhase.IDLE
+        offScreenTime = 0f
 
         trailSpriteTimer.setToEnd()
 
@@ -904,6 +917,13 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
 
     private fun updateStarStage(delta: Float) {
         val playerLive = targetPlayer.existenceState.liveAfterUpdate
+        if (body.getBounds().overlaps(services.gameCamera.getRotatedBounds())) offScreenTime = 0f
+        else offScreenTime += delta
+        // A move keeps the star in view or hides it on purpose (the meteor), so the panic waits for the move's end.
+        if (phase != StarknerPhase.MOVE && phase != StarknerPhase.PANIC && offScreenTime >= PANIC_AFTER) {
+            GameLogger.debug(TAG, "updateStarStage(): out of view for $offScreenTime s, panic")
+            phase = StarknerPhase.PANIC
+        }
         when (phase) {
             StarknerPhase.IDLE -> {
                 holdStill()
@@ -931,7 +951,31 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                 recoverTimer.update(delta)
                 if (recoverTimer.isFinished()) enterIdle()
             }
+            StarknerPhase.PANIC -> if (updatePanic(delta)) enterRecover()
         }
+    }
+
+    /** Races the star toward [starknerPanicSpot] in the view; returns true once it is there. */
+    private fun updatePanic(delta: Float): Boolean {
+        body.physics.velocity.setZero()
+        val center = body.getCenter()
+        val spot = starknerPanicSpot(
+            from = center,
+            view = services.gameCamera.getRotatedBounds(),
+            inset = PANIC_INSET * ConstVals.PPM,
+            out = GameObjectPools.fetch(Vector2::class)
+        )
+        val toSpot = GameObjectPools.fetch(Vector2::class).set(spot).sub(center)
+        val distance = toSpot.len()
+        val step = PANIC_SPEED * ConstVals.PPM * delta
+        if (distance <= step) {
+            body.setCenter(spot)
+            return true
+        }
+        body.setCenter(center.mulAdd(toSpot, step / distance))
+        turnIndex = starknerHeadingDirectionIndex(toSpot.angleDeg(), 90f + direction.rotation)
+        updateTrail(delta)
+        return false
     }
 
     /**
@@ -1780,7 +1824,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
 
     private fun updateDrawnTurn() {
         when {
-            phase == StarknerPhase.MOVE && moveTurnsStar() -> {
+            phase == StarknerPhase.PANIC || (phase == StarknerPhase.MOVE && moveTurnsStar()) -> {
                 starknerTurnFrame(turnIndex, turnFrame)
                 drawnRotation = turnFrame.rotation + direction.rotation
                 drawnFlipX = turnFrame.flipX
@@ -1927,6 +1971,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                     }
                     return@key when (phase) {
                         StarknerPhase.TELEGRAPH -> telegraphKey()
+                        StarknerPhase.PANIC -> TURN_KEYS[state.ordinal][starknerTurnFrame(turnIndex, turnFrame).frame]
                         StarknerPhase.MOVE -> {
                             val level = twinkleStarLevel()
                             when {
