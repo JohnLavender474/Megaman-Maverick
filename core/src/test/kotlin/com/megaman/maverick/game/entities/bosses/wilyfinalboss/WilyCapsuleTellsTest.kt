@@ -209,11 +209,11 @@ class WilyCapsuleTellsTest : DescribeSpec({
                 }
         }
 
-        it("holds the low sway's spread over the platforms at the center station, with room for the drift") {
+        it("holds the slingshot's spread over the platforms at the center station, with room for the drift") {
             for (leftClaw in listOf(true, false)) {
                 val anchor = anchorAt(WilyCapsuleStations.CENTER, leftClaw)
                 val from = WilyCapsuleTells.restPose(leftClaw = leftClaw, anchorX = anchor.x, anchorY = anchor.y, out = Vector2())
-                val spread = pose(WilyCapsuleCard.LOW_SWAY, leftClaw = leftClaw, attackerLeft = true)
+                val spread = pose(WilyCapsuleCard.SLINGSHOT, leftClaw = leftClaw, attackerLeft = true)
                 val hang = pose(WilyCapsuleCard.REST, leftClaw = leftClaw, attackerLeft = true)
                 withClue("left claw $leftClaw") {
                     WilyCapsuleStations.crossesPlatformSpace(

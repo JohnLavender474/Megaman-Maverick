@@ -49,7 +49,7 @@ object WilyCapsuleTells {
 
     /** A suffix of the phase 2 animation keys; null for the rest card. */
     fun face(card: WilyCapsuleCard) = when (card) {
-        WilyCapsuleCard.DIVE, WilyCapsuleCard.CHARGE, WilyCapsuleCard.LOW_SWAY, WilyCapsuleCard.WALK -> "angry"
+        WilyCapsuleCard.DIVE, WilyCapsuleCard.CHARGE, WilyCapsuleCard.SLINGSHOT, WilyCapsuleCard.WALK -> "angry"
         WilyCapsuleCard.LUNGE, WilyCapsuleCard.PIN -> "laugh"
         WilyCapsuleCard.REST, WilyCapsuleCard.COLLAPSE -> null
     }
@@ -59,14 +59,14 @@ object WilyCapsuleTells {
         WilyCapsuleCard.PIN -> SoundAsset.CAPSULE_PIN_TELL_SOUND
         WilyCapsuleCard.DIVE -> SoundAsset.CAPSULE_DIVE_TELL_SOUND
         WilyCapsuleCard.CHARGE -> SoundAsset.CAPSULE_CHARGE_TELL_SOUND
-        WilyCapsuleCard.LOW_SWAY -> SoundAsset.CAPSULE_LOW_SWAY_TELL_SOUND
+        WilyCapsuleCard.SLINGSHOT -> SoundAsset.CAPSULE_LOW_SWAY_TELL_SOUND
         WilyCapsuleCard.WALK -> SoundAsset.CAPSULE_WALK_TELL_SOUND
         WilyCapsuleCard.REST, WilyCapsuleCard.COLLAPSE -> null
     }
 
     /**
      * The idle offset of one claw, in tiles from its anchor. A lunge coils back and a pin lifts only the claw on
-     * [attackerLeft]'s side; a dive raises both high, a charge tucks both under the hull, a low sway spreads both, a
+     * [attackerLeft]'s side; a dive raises both high, a charge tucks both under the hull, a slingshot spreads both, a
      * walk reaches both down to the floor. In a collapse both hang limp, shorter than the rest hang.
      */
     fun pose(card: WilyCapsuleCard, leftClaw: Boolean, attackerLeft: Boolean, out: Vector2): Vector2 {
@@ -79,7 +79,7 @@ object WilyCapsuleTells {
 
             WilyCapsuleCard.DIVE -> out.set(RAISE_X, RAISE_Y)
             WilyCapsuleCard.CHARGE -> out.set(TUCK_X, TUCK_Y)
-            WilyCapsuleCard.LOW_SWAY -> out.set(SPREAD_X, SPREAD_Y)
+            WilyCapsuleCard.SLINGSHOT -> out.set(SPREAD_X, SPREAD_Y)
             WilyCapsuleCard.WALK -> out.set(REACH_DOWN_X, REACH_DOWN_Y)
             WilyCapsuleCard.REST -> out.set(HANG_X, HANG_Y)
             WilyCapsuleCard.COLLAPSE -> out.set(LIMP_X, LIMP_Y)

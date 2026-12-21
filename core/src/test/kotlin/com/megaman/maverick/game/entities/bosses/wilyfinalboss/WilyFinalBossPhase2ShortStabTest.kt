@@ -65,11 +65,14 @@ class WilyFinalBossPhase2ShortStabTest : DescribeSpec({
             var wasLunging = false
             var last = claw.getTarget(Vector2())!!
             rig.ticksUntil(90f) {
-                val lunging = claw.getTentacleState() == TentacleState.LUNGING
+                // Neither is a stab. The slingshot's claw shots are faster (WilyFinalBossPhase2SlingshotTest), and a charge
+                // can carry an idle claw through the rider's space.
+                val otherMove = rig.phase2State == "SLINGSHOT" || rig.phase2State == "CHARGE"
+                val lunging = !otherMove && claw.getTentacleState() == TentacleState.LUNGING
                 if (wasLunging && !lunging) stabs++
                 wasLunging = lunging
                 val tip = claw.getTarget(Vector2())!!
-                if (!lunging) withClue("tip ${tip.x / T}, ${tip.y / T} at ${rig.tickIndex} in ${rig.phase2State}") {
+                if (!lunging && !otherMove) withClue("tip ${tip.x / T}, ${tip.y / T} at ${rig.tickIndex} in ${rig.phase2State}") {
                     tip.dst(last) / T / STEP shouldBeLessThanOrEqual 24f
                 }
                 last = tip

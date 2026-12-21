@@ -11,7 +11,7 @@ import io.kotest.matchers.floats.shouldBeLessThanOrEqual
 import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 
-private val OLD_BODY = listOf(WilyCapsuleCard.DIVE, WilyCapsuleCard.CHARGE, WilyCapsuleCard.LOW_SWAY)
+private val OLD_BODY = listOf(WilyCapsuleCard.DIVE, WilyCapsuleCard.CHARGE, WilyCapsuleCard.SLINGSHOT)
 private val CLAW_ATTACKS = listOf(WilyCapsuleCard.LUNGE, WilyCapsuleCard.PIN)
 
 private fun bodyCardsOf(stage: WilyCapsuleHealthStage) = List(stage.bodyCards.size) { stage.bodyCards[it] }

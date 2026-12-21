@@ -22,6 +22,7 @@ flowchart LR
     Boss --> Stations["WilyCapsuleStations<br/>where the capsule parks"]
     Boss --> OrbSpots["WilyCapsuleOrbSpots<br/>where the capsule fires an orb volley"]
     Boss --> Hull["WilyCapsuleHullMotion<br/>hop, bob, pull: the hull center"]
+    Boss --> Slingshot["WilyCapsuleSlingshot<br/>where a slingshot snap plants and lands"]
     Boss --> Tells["WilyCapsuleTells<br/>pose, face, sound per card"]
     Boss --> Cannons["WilyCapsuleCannons<br/>cannon holes, strip and frame"]
     Boss --> HitShapes["WilyCapsuleHitShapes<br/>phase 2 shields and damageable shapes"]
@@ -203,7 +204,7 @@ stateDiagram-v2
   contact through `DAMAGER` boxes fitted to its art, the same boxes as its shields; a broken barrel's damagers shrink to
   its stub (`WilyCapsuleBarrelContactTest`). The hull has no cannon damagers in phase 2 or 3, its skull damager stops
   above the barrels, and its body damagers follow the art down to the skirt's bottom corners
-  (`WilyCapsuleHitShapes.placeHullDamager`). The bottom barrel stays out in a dive and a low sway, and overlaps the
+  (`WilyCapsuleHitShapes.placeHullDamager`). The bottom barrel stays out in a dive and a slingshot, and overlaps the
   floor for the moment of a slam (owner, 2026-12-21). The boss places the barrels each time it moves the body. A level
   reset or a respawn brings them back whole. Phase 3 keeps them as phase 2 left them, drawn on the docked head between
   the head damage and the jaw plate, which draws over every barrel in every plate state (owner, 2026-12-21); there they
@@ -317,11 +318,26 @@ stateDiagram-v2
   (`WilyCapsuleTentacleReachPath`); the body follows its trail and slithers while the hull is pulled down, as in every
   move (below).
   Both modes are the same.
-- Low sway: the tell spreads the claws above the platform heads. The hull gathers the claws to hang, drops at the
-  room center, sweeps one sine period on the low line (x = center + amplitude · sin), and rises at the center with
-  the claws tucked. The claws do not drift in the whole move. The low line is at most `LOW_SWAY_LINE_MAX_Y`, so the
-  platforms stay above the hull's top cap all the way, and the amplitude keeps the cannons off the wall steps, the
-  floor's safe spots.
+- Slingshot (owner, 2026-12-21; it replaced the low sway): the tell spreads the claws above the platform heads. The
+  hull tucks its claws, drops at the room center to the low line, and makes 3 snaps, 4 in hard mode. Then it goes level
+  to the room center and rises to its station.
+  - A snap: one claw shoots out (0.2 s) and plants; the hull strains up to 1.4 tiles away from it, shaking, with its
+    jets (0.5 s, hard 0.45 s), holds (0.1 s), snaps (0.33 s, hard 0.3 s) with three ghosts behind it, and settles
+    (0.45 s, hard 0.35 s) while the claw comes home.
+  - Each snap goes where Mega Man is as the claw shoots, led by 0.2 s of his movement. The landing locks as the claw
+    plants, about 0.6 s before the snap; nothing re-aims after that.
+  - Floor (also the bumps and the wall steps): the claw plants in the ground 2 tiles short of him, and the hull lands
+    1 tile short of him on the low line, under the platforms. The open spot is past the hull, on his far side; from a wall
+    step it is the floor right beside the step; in the corner beside a step the hull stops 0.6 tiles higher, and he ducks.
+  - Wall (feet 1 tile or more over the step's top): the claw plants in the wall over him, or in the ceiling when the
+    wall has no room or the arm would pass through him, and the hull goes up against the wall. He drops to the step.
+  - Platform: the claw grabs the underside, or the top when the hull is above and Mega Man is off its other edge, and
+    the hull flies up to over the platform. He drops off on the wall side.
+  - In hard mode one snap after the first starts with a fake: the claw on the side away from him plants and the hull
+    strains, then the other claw plants for the real snap, with its own full warning.
+  - The claws do not drift in the whole move, and their keep-out boxes are off (`WilyCapsuleTentacle.keepsOut`), as the
+    hull flies through the platforms' space. The shot is `WilyCapsuleTentacle.shootAndPlant`; a planted claw turns
+    to its surface (`plantDirection`). A gloat, a freeze or a break reaction holds the beat, and the move goes on.
 
 - A hover deals the next card from `WilyCapsuleAttackPattern`, hops to the station that the card needs
   (`WilyCapsuleStations`), then settles there. The hop reads ahead: the whoosh plays as the hull leans a little toward
@@ -382,7 +398,7 @@ stateDiagram-v2
   follow (8 per second, at most 10 tiles per second, turning no tighter than 1.5 tiles above about 1.2 tiles per
   second) takes the head there in the anchor's frame, and a head that the follow still carries into a box is pushed
   out of it at its edge. So a tell's or a hop's pose change is a curve, not a lunge.
-- `WilyCapsuleHullMotion` holds the hull anchor. Hops ease it; the attacks (dive, charge, low sway) move it
+- `WilyCapsuleHullMotion` holds the hull anchor. Hops ease it; the attacks (dive, charge, slingshot) move it
   directly; the boss sets the body center to its hull center each frame, so the fixtures move with the hull.
 - A downward SIMPLE stab at a grounded Mega Man goes on to the floor; a claw that reaches it sticks there
   (`WilyCapsuleTentacle.STICK_DURATION`), and the hull is pulled down toward it: the punish window of a dodge. A
@@ -396,6 +412,9 @@ stateDiagram-v2
 - Every part of the phase 3 mech draws in `BACKGROUND`, behind the tiles; a new part takes a `WilyMechPose`
   `*_DRAW_VALUE` (`WilyFinalBossPhase3FistPlatformTest`). A fist and its glow, flame and tether draw over the head
   and the jaw plate in every state (`WilyFinalBossPhase3FistDrawTest`).
+- A slingshot snap always leaves its open spot to a Mega Man who moves 0.2 s after the claw plants, and reaches one who
+  stays; a change of a hull or claw outline, or of a number in `WilyCapsuleSlingshot`, keeps
+  `WilyFinalBossPhase2SlingshotTest` green. A landing beside the wall has no overshoot, which would close that spot.
 - A tether keeps 4 joints, shown, with no jump, in every state; at rest they stay clear of the top plate, the way
   onto it and the floor under the fist; a joint never hurts Mega Man on a fist's top plate; and on a tether stuck in
   the far wall each gap between joints is wider than Mega Man is tall (`WilyFinalBossPhase3TetherTest`).
@@ -414,7 +433,8 @@ stateDiagram-v2
   anchor) and its drift stays bounded and out of sync between the claws; a claw draws no path line
   (`WilyFinalBossPhase2ClawBodyTest`, `WilyCapsuleTentacleChainTest`, `WilyCapsuleTentacleLashPathTest`,
   `WilyCapsuleClawDriftTest`).
-- Phase 2 draws, back to front: the capsule's jets (`PLAYGROUND` 2), the capsule with its glass (3), its barrels and
+- Phase 2 draws, back to front: the ghosts of a slingshot snap (`PLAYGROUND` 0),
+  the capsule's jets (`PLAYGROUND` 2), the capsule with its glass (3), its barrels and
   their debris and its steam (4), an orb that flies out of its hole (5), the cannon glow and the hit spark, smoke and
   backfire (6), the claw joints (7), the claw tip (8) and its dust and sparks (9), then an orb that is out of its hole
   and its launch burst (10). No boss sprite draws over a joint (`WilyFinalBossPhase2DrawOrderTest`).

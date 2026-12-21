@@ -35,6 +35,7 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleWalkGait
 import com.megaman.maverick.game.entities.contracts.IHazard
 import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
@@ -76,8 +77,11 @@ class WilyCapsuleTentacleScissor(services: MegaServices) : MegaGameEntity(servic
         private const val CLOSED_KEY = "closed"
         private const val CHOP_KEY = "chop"
 
-        /** The claw as a foot: rotation 0 only, the soles on the bottom row; its ring matches `closed`. */
+        /** The claw as a foot, turned to its surface: the soles on the bottom row; its ring matches `closed`. */
         private const val PLANT_KEY = "plant"
+
+        /** From the claw's center to the soles of the planted claw. */
+        private const val SOLE_REACH = WilyCapsuleWalkGait.PLANT_HEIGHT
 
         const val DUST = "claw_dust"
         const val SPARK = "claw_spark"
@@ -174,7 +178,9 @@ class WilyCapsuleTentacleScissor(services: MegaServices) : MegaGameEntity(servic
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ _ ->
         val prevJoint = owner?.getPenultimateJointPosition(GameObjectPools.fetch(Vector2::class))
-        if (owner?.planted == true) rotation = 0f
+        val claw = owner
+        if (claw?.planted == true)
+            rotation = MathUtils.atan2(claw.plantDirection.x, -claw.plantDirection.y) * MathUtils.radiansToDegrees
         else if (prevJoint != null) {
             val tipPos = body.getCenter()
 
@@ -279,7 +285,18 @@ class WilyCapsuleTentacleScissor(services: MegaServices) : MegaGameEntity(servic
             sprite.hidden = claw == null || !claw.inFloorContact || frame >= DUST_FRAMES
             if (sprite.hidden) return@preProcess
             sprite.setRegion(dustFrames[frame])
-            sprite.setPosition(body.getCenter().x - sprite.width / 2f, claw!!.floorContactY)
+            val center = body.getCenter()
+            sprite.setOrigin(sprite.width / 2f, 0f)
+            if (claw!!.planted) {
+                sprite.rotation = rotation
+                sprite.setPosition(
+                    center.x + claw.plantDirection.x * SOLE_REACH * ConstVals.PPM - sprite.width / 2f,
+                    center.y + claw.plantDirection.y * SOLE_REACH * ConstVals.PPM
+                )
+            } else {
+                sprite.rotation = 0f
+                sprite.setPosition(center.x - sprite.width / 2f, claw.floorContactY)
+            }
         }
         .sprite(
             SPARK, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 9))

@@ -183,12 +183,12 @@ class WilyCapsuleStationsTest : DescribeSpec({
     }
 
     describe("next") {
-        it("moves to another station for every card but a dive and a low sway, and visits every station") {
+        it("moves to another station for every card but a dive and a slingshot, and visits every station") {
             val random = SeededRandom(Random(7L))
             val visited = HashSet<Int>()
             var current = 0
             for (card in WilyCapsuleCard.entries) {
-                if (card == WilyCapsuleCard.DIVE || card == WilyCapsuleCard.LOW_SWAY) continue
+                if (card == WilyCapsuleCard.DIVE || card == WilyCapsuleCard.SLINGSHOT) continue
                 repeat(40) {
                     val next = WilyCapsuleStations.next(
                         current = current,
@@ -210,7 +210,7 @@ class WilyCapsuleStationsTest : DescribeSpec({
             for (current in -1 until WilyCapsuleStations.COUNT) {
                 val station = WilyCapsuleStations.next(
                     current = current,
-                    card = WilyCapsuleCard.LOW_SWAY,
+                    card = WilyCapsuleCard.SLINGSHOT,
                     megamanX = room.getX() + 3f * T,
                     room = room,
                     random = random

@@ -98,7 +98,7 @@ class WilyFinalBossPhase2Test : DescribeSpec({
     describe("attack pattern") {
         it("deals every attack, LUNGE too, and the rest card") {
             for (run in listOf(normal, hard)) {
-                run.cards shouldContainAll listOf("LUNGE", "PIN", "DIVE", "CHARGE", "LOW_SWAY", "REST")
+                run.cards shouldContainAll listOf("LUNGE", "PIN", "DIVE", "CHARGE", "SLINGSHOT", "REST")
             }
         }
 

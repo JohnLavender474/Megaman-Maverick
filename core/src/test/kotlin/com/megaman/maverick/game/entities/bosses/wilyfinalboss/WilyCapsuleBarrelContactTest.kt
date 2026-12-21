@@ -96,12 +96,12 @@ class WilyCapsuleBarrelContactTest : DescribeSpec({
             rig.boss.getCurrentHealth() shouldBe bossHealth
         }
 
-        it("stays out through a dive and a low sway: its damagers and shields stay as when it is whole") {
+        it("stays out through a dive and a slingshot: its damagers and shields stay as when it is whole") {
             startPhase2(hardMode = true)
             val barrel = rig.barrel(WilyCapsuleBarrelMount.BOTTOM)
             val edge = CONTACT_POINTS.getValue(WilyCapsuleBarrelMount.BOTTOM).edge
             val whole = fixturesOf(barrel, FixtureType.SHIELD).size
-            for (state in listOf("DIVE", "LOW_SWAY")) {
+            for (state in listOf("DIVE", "SLINGSHOT")) {
                 withClue(state) { rig.ticksUntil(180f) { rig.phase2State == state } shouldBe true }
                 var checked = 0
                 while (rig.phase2State == state && checked < 120) {

@@ -114,8 +114,8 @@ class WilyCapsuleAttackPatternTest : DescribeSpec({
             }
             val only = pattern(WilyCapsuleHealthStage.PROBE)
             repeat(30) {
-                val card = only.deal(random) { it == WilyCapsuleCard.LOW_SWAY || it in CLAW_CARDS }
-                if (slotOf(card) == WilyCapsuleSlot.BODY) card shouldBe WilyCapsuleCard.LOW_SWAY
+                val card = only.deal(random) { it == WilyCapsuleCard.SLINGSHOT || it in CLAW_CARDS }
+                if (slotOf(card) == WilyCapsuleSlot.BODY) card shouldBe WilyCapsuleCard.SLINGSHOT
             }
         }
 

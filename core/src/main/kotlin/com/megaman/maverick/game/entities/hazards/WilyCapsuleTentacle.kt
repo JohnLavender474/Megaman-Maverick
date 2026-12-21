@@ -141,6 +141,9 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
      * the idle tip: a lunge and a held move go through.
      */
     val idleKeepOut = Array<GameRectangle>()
+
+    /** When false, the idle tip may enter the boxes of [idleKeepOut]: the owner moves the anchor through them. */
+    var keepsOut = true
     private val keepOutExits = IntArray()
     private val headKeepOutExits = IntArray()
     private val lastIdleHead = Vector2()
@@ -241,15 +244,18 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     val holdReached: Boolean
         get() = holding && tentacle?.getState() == TentacleState.PAUSING
 
-    /** A [plant] has reached the floor: the claw stands there as a foot until [releaseHold]. */
+    /** A [plant] or a [shootAndPlant] has reached its surface: the claw stands there until [releaseHold]. */
     var planted = false
         private set
+
+    /** The unit direction in which a planted claw points into its surface: down for a foot. */
+    val plantDirection = Vector2(0f, -1f)
 
     /** The claw is in the floor: stuck after a stab, or planted as a foot. */
     val inFloorContact: Boolean
         get() = stuckInFloor || planted
 
-    /** The time since the claw reached the floor, stuck or planted. */
+    /** The time since the claw reached its surface, stuck or planted. */
     var floorContactTime = 0f
         private set
 
@@ -284,6 +290,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         on = spawnProps.getOrDefault(ConstKeys.ON, true, Boolean::class)
         chomping = false
         driftOn = true
+        keepsOut = true
 
         time = 0f
         logTimer = 0f
@@ -303,6 +310,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         holdSpeed = 0f
         lungeSpeed = 0f
         planted = false
+        plantDirection.set(0f, -1f)
         floorContactTime = 0f
         floorContactY = 0f
 
@@ -500,7 +508,36 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     fun plant(target: Vector2, floorY: Float, speed: Float) {
         if (!startHold(target = target, speed = speed, plants = true)) return
         planted = false
+        plantDirection.set(0f, -1f)
         floorContactY = floorY
+    }
+
+    /**
+     * Shoots an idle claw straight to [target] at [speed] (tiles per second); there it stands on the surface that lies
+     * along the unit [direction] from it ([planted]) until [releaseHold].
+     */
+    fun shootAndPlant(target: Vector2, direction: Vector2, speed: Float) {
+        if (tentacle?.getState() != TentacleState.IDLE) {
+            GameLogger.error(TAG, "shootAndPlant(): the claw is busy: state=${tentacle?.getState()}")
+            return
+        }
+        holding = true
+        plantsOnArrival = true
+        planted = false
+        plantDirection.set(direction)
+        holdSpeed = speed
+        lungeTarget.set(target)
+        coilingBack = false
+        stabsFloor = false
+        holdBackLeft = 0f
+        reachProgress = 0f
+        reachPath.planStraight(
+            fromX = currentTipTarget.x,
+            fromY = currentTipTarget.y,
+            toX = target.x,
+            toY = target.y
+        )
+        tentacle!!.setState(TentacleState.LUNGING)
     }
 
     private fun startHold(target: Vector2, speed: Float, plants: Boolean): Boolean {
@@ -766,7 +803,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     private fun updateIdleHead(delta: Float) {
         val raw = GameObjectPools.fetch(Vector2::class).set(anchor).add(idleOffsetGoal)
         if (driftOn) raw.add(drift.offset(time = time, out = GameObjectPools.fetch(Vector2::class)))
-        keepOut(
+        if (keepsOut) keepOut(
             point = raw,
             from = lastIdleHead,
             pad = KEEP_OUT_PAD * ConstVals.PPM,
@@ -802,7 +839,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         currentIdleTarget.set(anchor).add(idleFollowOffset)
         val beforeX = currentIdleTarget.x
         val beforeY = currentIdleTarget.y
-        keepOut(
+        if (keepsOut) keepOut(
             point = currentIdleTarget,
             from = lastIdleHead,
             pad = 0f,
@@ -1045,6 +1082,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     }
 
     private fun inKeepOutBox(point: Vector2): Boolean {
+        if (!keepsOut) return false
         for (i in 0 until idleKeepOut.size) {
             val box = idleKeepOut[i]
             if (point.x > box.getX() && point.x < box.getMaxX() && point.y > box.getY() && point.y < box.getMaxY())

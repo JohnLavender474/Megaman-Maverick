@@ -27,14 +27,8 @@ import kotlin.math.abs
 
 private const val TICK_TOLERANCE = 3
 
-/** The low line of the low sway in the real room: the center of `low_sway_target_y` (4 tiles), capped. */
-/** How far the top cap of the hull (damager 4 × 0.5 at +3) reaches above the anchor, in tiles. */
-private const val HULL_TOP_CAP_REACH = 3.25f
-
 /** The feet of Mega Man standing on a platform, in tiles. */
 private const val PLATFORM_FEET_Y = 7f
-
-private val LOW_LINE_Y = minOf(4f, Phase2ConstVals.LOW_SWAY_LINE_MAX_Y)
 
 private const val ROOM_CENTER_X = 8f
 
@@ -148,7 +142,8 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
                 }
                 var idleTicks = 0
                 rig.ticksUntil(120f) {
-                    for (claw in rig.claws()) {
+                    // The slingshot flies its hull, and its tucked claws, through that space (WilyFinalBossPhase2SlingshotTest).
+                    if (rig.phase2State != "SLINGSHOT") for (claw in rig.claws()) {
                         if (!claw.isIdle()) continue
                         idleTicks++
                         val tip = claw.getTarget(Vector2())!!.scl(1f / T)
@@ -283,75 +278,13 @@ class WilyFinalBossPhase2DodgeTest : DescribeSpec({
         }
     }
 
-    describe("low sway") {
-        for (hardMode in listOf(false, true)) {
-            it("descends at the room center, sweeps one sine period of its amplitude, and rises at the center (hard=$hardMode)") {
-                rig = dodgeRig(hardMode = hardMode)
-                rig.toPhase2()
-                rig.landPlayers()
-                rig.placeMegaman(x = 3f, feetY = 1f)
-                val period = if (hardMode) Phase2ConstVals.LOW_SWAY_PERIOD_HARD else Phase2ConstVals.LOW_SWAY_PERIOD
-                var sways = 0
-                rig.ticksUntil(240f) {
-                    if (rig.phase2State != "LOW_SWAY") return@ticksUntil sways >= 2
-                    sways++
-                    val entry = rig.hull()
-                    withClue("sway $sways entry") { entry.x shouldBe (ROOM_CENTER_X plusOrMinus 0.01f) }
-                    repeat(ticksOf(Phase2ConstVals.LOW_SWAY_GATHER_DURATION) - 2) {
-                        rig.tick()
-                        withClue("sway $sways gathers the claws before the drop") {
-                            rig.hull().x shouldBe (entry.x plusOrMinus 0.01f)
-                            rig.hull().y shouldBeGreaterThan entry.y - WilyCapsuleHullMotion.BOB_AMPLITUDE / T - 0.01f
-                        }
-                    }
-                    var lowTicks = 0
-                    var lowest = Float.MAX_VALUE
-                    var highest = -Float.MAX_VALUE
-                    var last = rig.hull()
-                    while (rig.phase2State == "LOW_SWAY") {
-                        val hull = rig.hull()
-                        withClue("sway $sways: the claws hold still") { rig.claws().all { !it.driftOn } shouldBe true }
-                        hull.y shouldBeGreaterThan LOW_LINE_Y - 0.01f
-                        if (abs(hull.x - ROOM_CENTER_X) > 3f) {
-                            withClue("sway $sways: the top cap stays below the platforms") {
-                                hull.y + HULL_TOP_CAP_REACH shouldBeLessThan PLATFORM_FEET_Y
-                            }
-                        }
-                        if (hull.y < LOW_LINE_Y + 0.01f) {
-                            lowTicks++
-                            lowest = minOf(lowest, hull.x)
-                            highest = maxOf(highest, hull.x)
-                            if (lowTicks == 2) {
-                                val claws = rig.claws()
-                                for (claw in claws) withClue("sway $sways: claws hang on the low line") {
-                                    val offset = claw.getTarget(Vector2())!!.sub(claw.getAnchor(Vector2())!!)
-                                    abs(offset.x) shouldBeLessThan 2f * T
-                                    offset.y shouldBeLessThan 0f
-                                }
-                            }
-                        } else withClue("sway $sways off the low line at $hull") {
-                            hull.x shouldBe (ROOM_CENTER_X plusOrMinus 0.01f)
-                        }
-                        last = hull
-                        rig.tick()
-                    }
-                    withClue("sway $sways exit at $last") { last.x shouldBe (ROOM_CENTER_X plusOrMinus 0.01f) }
-                    lowest shouldBe (ROOM_CENTER_X - Phase2ConstVals.LOW_SWAY_AMPLITUDE plusOrMinus 0.05f)
-                    highest shouldBe (ROOM_CENTER_X + Phase2ConstVals.LOW_SWAY_AMPLITUDE plusOrMinus 0.05f)
-                    lowTicks shouldBeInRange ticksOf(period) - TICK_TOLERANCE..ticksOf(period) + TICK_TOLERANCE
-                    sways >= 2
-                } shouldBe true
-            }
-        }
-    }
-
     describe("cannon orbs") {
         it("runs the orb clock only in a hover, a rest and a tell: it stops in every attack, and holds before the charge-up in a tell") {
             rig = dodgeRig()
             rig.toPhase2()
             rig.landPlayers()
             rig.placeMegaman(x = ROOM_CENTER_X, feetY = 1f)
-            val stopped = listOf("LUNGE", "PIN", "LOW_SWAY", "DIVE", "CHARGE")
+            val stopped = listOf("LUNGE", "PIN", "SLINGSHOT", "DIVE", "CHARGE")
             val seen = HashSet<String>()
             var state = rig.phase2State
             var clock = 0f

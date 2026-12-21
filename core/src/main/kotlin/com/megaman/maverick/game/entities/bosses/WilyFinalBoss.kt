@@ -40,6 +40,7 @@ import com.maverick.game.engine.drawables.shapes.IDrawableShape
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
+import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
 import com.maverick.game.engine.drawables.sprites.containsRegion
 import com.maverick.game.engine.drawables.sprites.setCenter
@@ -88,6 +89,7 @@ import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleHullMo
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleLight
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleOrbSpots
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleOrbVolley
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleSlingshot
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleStations
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleTells
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleWalkGait
@@ -215,6 +217,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val CAPSULE_HIT_SPARK = "capsule_hit_spark"
         val CAPSULE_SMOKE_KEYS = List(WilyCapsuleFx.SMOKE_SLOTS) { "capsule_smoke_$it" }
         val CAPSULE_BACKFIRE_KEYS = listOf("capsule_backfire_left", "capsule_backfire_right")
+        val CAPSULE_GHOST_KEYS = List(Phase2ConstVals.SLINGSHOT_GHOSTS) { "capsule_ghost_$it" }
+        private const val CAPSULE_GHOST_ALPHA = 0.45f
         private const val CAPSULE_JET_DRAW_VALUE = 2
         private const val CAPSULE_FX_DRAW_VALUE = 6
         private val capsuleFxFrames = ObjectMap<WilyCapsuleFxStrip, Array<TextureRegion>>()
@@ -405,7 +409,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     }
 
     private enum class WilyPhase2State {
-        HOVER, REST, PREPARE, LUNGE, DIVE, PIN, CHARGE, LOW_SWAY, WALK, FRENZY_ROAR, COLLAPSE
+        HOVER, REST, PREPARE, LUNGE, DIVE, PIN, CHARGE, SLINGSHOT, WALK, FRENZY_ROAR, COLLAPSE
     }
 
     private enum class WilyPhase3State { IDLE, VEIN_TELL, PUNCH, SLAM, SLAM_PUNCH, DOUBLE_PUNCH }
@@ -1288,6 +1292,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         .sprite(CANNON_BOTTOM, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 6)))
         .preProcess { _, sprite -> placeCannon(sprite, 0) }
         .also { builder -> addCapsuleFxSprites(builder) }
+        .also { builder -> addCapsuleGhostSprites(builder) }
         .build()
 
     /** A sprite of a mech part: behind the tiles ([WilyMechPose.BODY_DRAW_VALUE]). */
@@ -1858,6 +1863,24 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             frameTopLeft = capsuleFrameTopLeft(GameObjectPools.fetch(Vector2::class)),
             backfires = capsuleJetsShown()
         )
+    }
+
+    /** The ghosts of a slingshot snap: the hull's frame, under the player, so that a ghost never hides him. */
+    private fun addCapsuleGhostSprites(builder: SpritesComponentBuilder) {
+        for (i in CAPSULE_GHOST_KEYS.indices) {
+            builder.sprite(CAPSULE_GHOST_KEYS[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 0)))
+            builder.preProcess { _, sprite ->
+                val ghost = if (currentPhase == WilyFinalBossPhase.PHASE_2 && !phaseTransitionHandler.active)
+                    phase2Handler.slingshotGhost(i) else null
+                val hull = getComponent(SpritesComponent::class)!!.sprites[TAG]
+                sprite.hidden = ghost == null || shipHidden() || hull.texture == null
+                if (sprite.hidden) return@preProcess
+                sprite.setRegion(hull)
+                sprite.setSize(WILY_PHASE_2_SPRITE_WIDTH * ConstVals.PPM, WILY_PHASE_2_SPRITE_HEIGHT * ConstVals.PPM)
+                sprite.setCenter(ghost!!.x, ghost.y + SHIP_DRAW_ABOVE_BODY * ConstVals.PPM)
+                sprite.setAlpha(CAPSULE_GHOST_ALPHA * (1f - i.toFloat() / CAPSULE_GHOST_KEYS.size))
+            }
+        }
     }
 
     private fun addCapsuleFxSprites(builder: SpritesComponentBuilder) {
@@ -4198,20 +4221,38 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
          */
         const val CHARGE_MIN_TARGET_Y = 6f
 
-        // The low sway: the hull gathers its claws, drops at the room center, sweeps one sine period of this amplitude
-        // (tiles) on the low line, and rises at the center. The amplitude keeps the cannons off the wall steps
-        const val LOW_SWAY_GATHER_DURATION = 0.5f
-        const val LOW_SWAY_AMPLITUDE = 3.25f
-        const val LOW_SWAY_PERIOD = 2.5f
-        const val LOW_SWAY_PERIOD_HARD = 2f
-        const val LOW_SWAY_DESCEND_SPEED = 10f
-        const val LOW_SWAY_ASCEND_SPEED = 8f
+        // The slingshot: the hull tucks its claws, drops at the room center to the low line, and snaps; then it goes
+        // back to the center and rises. The claw flies out in SHOOT, whatever the distance
+        const val SLINGSHOT_GATHER_DURATION = 0.5f
+        const val SLINGSHOT_TUCK_Y = -0.5f
+        const val SLINGSHOT_DESCEND_SPEED = 12.5f
+        const val SLINGSHOT_ASCEND_SPEED = 8f
+
+        /** The hull goes back to the center on its line no faster than Mega Man runs. */
+        const val SLINGSHOT_RECENTER_SPEED = 6f
+        const val SLINGSHOT_SNAPS = 3
+        const val SLINGSHOT_SNAPS_HARD = 4
+        const val SLINGSHOT_NO_FAKE = -1
+        const val SLINGSHOT_SHOOT_DURATION = 0.2f
+        const val SLINGSHOT_STRAIN_DURATION = 0.5f
+        const val SLINGSHOT_STRAIN_DURATION_HARD = 0.45f
+        const val SLINGSHOT_SHAKE_STEP = 0.05f
+        const val SLINGSHOT_COIL_DURATION = 0.1f
+        const val SLINGSHOT_SNAP_DURATION = 0.33f
+        const val SLINGSHOT_SNAP_DURATION_HARD = 0.3f
+        const val SLINGSHOT_SETTLE_DURATION = 0.45f
+        const val SLINGSHOT_SETTLE_DURATION_HARD = 0.35f
+
+        /** The hull's ghosts trail a snap this many seconds apart, and go this long after it. */
+        const val SLINGSHOT_GHOSTS = 3
+        const val SLINGSHOT_GHOST_STEP = 0.04f
+        const val SLINGSHOT_GHOST_LINGER = 0.1f
 
         /**
          * The highest low line, in tiles above the room bottom. The top cap of the hull reaches 3.25 tiles above the
          * anchor, so a higher line puts it into the feet of Mega Man on a platform (feet at 7) as the hull passes below.
          */
-        const val LOW_SWAY_LINE_MAX_Y = 3.7f
+        const val SLINGSHOT_LINE_MAX_Y = 3.7f
 
         // The roar at the start of the frenzy (10 HP down): the hull shakes 1 NES px per step, the room shakes
         const val FRENZY_ROAR_DURATION = 1.5f
@@ -4254,7 +4295,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
     private enum class ChargePhase { APPROACH, HOLD, RETURN }
 
-    private enum class LowSwayPhase { GATHER, DESCEND, SWEEP, ASCEND }
+    private enum class SlingshotPhase { GATHER, DESCEND, SHOOT, STRAIN, COIL, SNAP, SETTLE, RECENTER, ASCEND }
 
     private enum class WalkPhase { DESCEND, RAISE, LIFT, HANG, CHOP, STAMP, SHIFT }
 
@@ -4368,10 +4409,23 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         private val chargeHoldTimer = Timer(Phase2ConstVals.CHARGE_HOLD_DURATION)
         private val chargeOrigin = Vector2()
 
-        // Low-sway state
-        private var lowSwayPhase = LowSwayPhase.GATHER
-        private var lowSwayReturnY = 0f
-        private val lowSwayTimer = Timer()
+        // Slingshot state
+        private val slingshot = WilyCapsuleSlingshot()
+        private var slingshotPhase = SlingshotPhase.GATHER
+        private var slingshotReturnY = 0f
+        private val slingshotTimer = Timer()
+        private val slingshotFrom = Vector2()
+        private var slingshotSnap = 0
+        private var slingshotSnapCount = 0
+        private var slingshotFakeSnap = Phase2ConstVals.SLINGSHOT_NO_FAKE
+        private var slingshotFaking = false
+        private var slingshotShot = false
+        private var slingshotUsesLeft = true
+        private val slingshotGhosts = Array<Vector2>().also { ghosts ->
+            repeat(Phase2ConstVals.SLINGSHOT_GHOSTS) { ghosts.add(Vector2()) }
+        }
+        private var slingshotGhostCount = 0
+        private var slingshotGhostTime = 0f
 
         // Rest drift state
         private var restStartX = 0f
@@ -4421,7 +4475,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             .transition(WilyPhase2State.PREPARE, WilyPhase2State.PIN) { card == WilyCapsuleCard.PIN }
             .transition(WilyPhase2State.PREPARE, WilyPhase2State.DIVE) { card == WilyCapsuleCard.DIVE }
             .transition(WilyPhase2State.PREPARE, WilyPhase2State.CHARGE) { card == WilyCapsuleCard.CHARGE }
-            .transition(WilyPhase2State.PREPARE, WilyPhase2State.LOW_SWAY) { card == WilyCapsuleCard.LOW_SWAY }
+            .transition(WilyPhase2State.PREPARE, WilyPhase2State.SLINGSHOT) { card == WilyCapsuleCard.SLINGSHOT }
             .transition(WilyPhase2State.PREPARE, WilyPhase2State.WALK) { card == WilyCapsuleCard.WALK }
             .also { builder ->
                 val attacks = arrayOf(
@@ -4429,7 +4483,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     WilyPhase2State.PIN,
                     WilyPhase2State.DIVE,
                     WilyPhase2State.CHARGE,
-                    WilyPhase2State.LOW_SWAY,
+                    WilyPhase2State.SLINGSHOT,
                     WilyPhase2State.WALK
                 )
                 for (attack in attacks) builder
@@ -4495,13 +4549,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                     rightTentacle?.chomping = true
                 }
 
-                WilyPhase2State.LOW_SWAY -> {
-                    lowSwayPhase = LowSwayPhase.GATHER
-                    lowSwayTimer.resetDuration(Phase2ConstVals.LOW_SWAY_GATHER_DURATION)
-                    lowSwayReturnY = hullMotion.anchor.y
-                    setClawDrift(false)
-                    poseClaws(WilyCapsuleCard.REST)
-                }
+                WilyPhase2State.SLINGSHOT -> beginSlingshot()
             }
         }
 
@@ -4613,9 +4661,9 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             requestToPlaySound(SoundAsset.CAPSULE_HOP_SOUND, false)
         }
 
-        /** A dive and a low sway have their own station; any other card goes to [roamStation]. */
+        /** A dive and a slingshot have their own station; any other card goes to [roamStation]. */
         private fun stationFor(card: WilyCapsuleCard, from: Int, roamStation: Int) = when (card) {
-            WilyCapsuleCard.DIVE, WilyCapsuleCard.LOW_SWAY -> WilyCapsuleStations.next(
+            WilyCapsuleCard.DIVE, WilyCapsuleCard.SLINGSHOT -> WilyCapsuleStations.next(
                 current = from,
                 card = card,
                 megamanX = targetPlayer.body.getCenter().x,
@@ -5196,9 +5244,18 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             chargeOrigin.setZero()
             chargeHoldTimer.reset()
 
-            lowSwayPhase = LowSwayPhase.GATHER
-            lowSwayReturnY = 0f
-            lowSwayTimer.setToEnd()
+            slingshotPhase = SlingshotPhase.GATHER
+            slingshotReturnY = 0f
+            slingshotTimer.setToEnd()
+            slingshotFrom.setZero()
+            slingshotSnap = 0
+            slingshotSnapCount = 0
+            slingshotFakeSnap = Phase2ConstVals.SLINGSHOT_NO_FAKE
+            slingshotFaking = false
+            slingshotShot = false
+            slingshotUsesLeft = true
+            slingshotGhostCount = 0
+            slingshotGhostTime = 0f
 
             restStartX = 0f
 
@@ -5517,7 +5574,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 WilyPhase2State.PIN -> updatePin(phase2StateMachine, delta)
 
                 WilyPhase2State.CHARGE -> updateCharge(phase2StateMachine, delta)
-                WilyPhase2State.LOW_SWAY -> updateLowSway(phase2StateMachine, delta)
+                WilyPhase2State.SLINGSHOT -> updateSlingshot(phase2StateMachine, delta)
                 WilyPhase2State.WALK -> updateWalk(phase2StateMachine, delta)
                 WilyPhase2State.FRENZY_ROAR -> updateFrenzyRoar(phase2StateMachine, delta)
                 WilyPhase2State.COLLAPSE -> updateCollapse(phase2StateMachine, delta)
@@ -5715,55 +5772,211 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
         }
 
+        /** A slingshot starts at the center station: the claws tuck in, still, and the snaps and the fake are counted. */
+        private fun beginSlingshot() {
+            slingshotPhase = SlingshotPhase.GATHER
+            slingshotTimer.resetDuration(Phase2ConstVals.SLINGSHOT_GATHER_DURATION)
+            slingshotReturnY = hullMotion.anchor.y
+            val hardMode = services.gameState.hardMode
+            slingshotSnap = 0
+            slingshotSnapCount =
+                if (hardMode) Phase2ConstVals.SLINGSHOT_SNAPS_HARD else Phase2ConstVals.SLINGSHOT_SNAPS
+            slingshotFakeSnap =
+                if (hardMode) services.random.nextInt(1, slingshotSnapCount - 1) else Phase2ConstVals.SLINGSHOT_NO_FAKE
+            slingshotFaking = false
+            slingshotShot = false
+            setClawDrift(false)
+            setClawsKeepOut(false)
+            poseClawForSlingshot(claw = leftTentacle, leftClaw = true)
+            poseClawForSlingshot(claw = rightTentacle, leftClaw = false)
+        }
+
+        private fun poseClawForSlingshot(claw: WilyCapsuleTentacle?, leftClaw: Boolean) {
+            val pose = WilyCapsuleTells.tuckPose(leftClaw = leftClaw, out = GameObjectPools.fetch(Vector2::class))
+            pose.y = Phase2ConstVals.SLINGSHOT_TUCK_Y
+            claw?.setIdlePose(pose.scl(ConstVals.PPM.toFloat()))
+        }
+
+        private fun setClawsKeepOut(on: Boolean) {
+            leftTentacle?.keepsOut = on
+            rightTentacle?.keepsOut = on
+        }
+
+        private fun slingshotLineY() =
+            minOf(lowSwayTargetY, room.getY() + Phase2ConstVals.SLINGSHOT_LINE_MAX_Y * ConstVals.PPM)
+
+        private fun slingshotClaw() = if (slingshotUsesLeft) leftTentacle else rightTentacle
+
         /**
-         * Gathers the claws to hang, drops to the low line at the room center, sweeps one sine period there, and rises
-         * at the center with the claws tucked. The claws hold still (no drift) for the whole move, so their tips stay
-         * out of the platform space.
+         * The slingshot ([WilyCapsuleSlingshot] picks the places): the hull tucks its claws and drops to the low line at
+         * the room center, then snaps. In each snap a claw shoots out and plants, the hull strains away from it, holds for
+         * a moment, snaps along, and settles while the claw lets go. A fake only strains; the other claw then plants
+         * for the snap. At the end the hull goes back to the center and rises to its station.
          */
-        private fun updateLowSway(phase2StateMachine: StateMachine<WilyPhase2State>, delta: Float) {
+        private fun updateSlingshot(phase2StateMachine: StateMachine<WilyPhase2State>, delta: Float) {
             val anchor = hullMotion.anchor
             val centerX = room.getX() + room.getWidth() / 2f
-            when (lowSwayPhase) {
-                LowSwayPhase.GATHER -> {
-                    lowSwayTimer.update(delta)
-                    if (lowSwayTimer.isFinished()) lowSwayPhase = LowSwayPhase.DESCEND
+            val hardMode = services.gameState.hardMode
+            when (slingshotPhase) {
+                SlingshotPhase.GATHER -> {
+                    slingshotTimer.update(delta)
+                    if (slingshotTimer.isFinished()) slingshotPhase = SlingshotPhase.DESCEND
                 }
 
-                LowSwayPhase.DESCEND -> {
-                    val lowY = minOf(lowSwayTargetY, room.getY() + Phase2ConstVals.LOW_SWAY_LINE_MAX_Y * ConstVals.PPM)
-                    val lowPoint = GameObjectPools.fetch(Vector2::class).set(centerX, lowY)
-                    if (stepAnchorToward(lowPoint, Phase2ConstVals.LOW_SWAY_DESCEND_SPEED, delta)) {
-                        lowSwayPhase = LowSwayPhase.SWEEP
-                        lowSwayTimer.resetDuration(
-                            if (services.gameState.hardMode) Phase2ConstVals.LOW_SWAY_PERIOD_HARD
-                            else Phase2ConstVals.LOW_SWAY_PERIOD
-                        )
-                        requestToPlaySound(SoundAsset.CAPSULE_LOW_SWAY_SOUND, false)
+                SlingshotPhase.DESCEND -> {
+                    val lowPoint = GameObjectPools.fetch(Vector2::class).set(centerX, slingshotLineY())
+                    if (stepAnchorToward(lowPoint, Phase2ConstVals.SLINGSHOT_DESCEND_SPEED, delta))
+                        slingshotPhase = SlingshotPhase.SHOOT
+                }
+
+                SlingshotPhase.SHOOT -> if (!slingshotShot) shootSlingshotClaw()
+                else if (slingshotClaw()?.planted == true) {
+                    slingshotShot = false
+                    if (!slingshotFaking) slingshot.lockLanding(
+                        hull = anchor,
+                        megaman = targetPlayer.body.getBounds(),
+                        velocity = targetPlayer.body.physics.velocity,
+                        room = room,
+                        grounds = groundBlocks,
+                        lineY = slingshotLineY()
+                    )
+                    slingshot.planStrain(
+                        hull = anchor,
+                        megaman = targetPlayer.body.getCenter(),
+                        room = room,
+                        lineY = slingshotLineY()
+                    )
+                    slingshotFrom.set(anchor)
+                    slingshotTimer.resetDuration(
+                        if (hardMode) Phase2ConstVals.SLINGSHOT_STRAIN_DURATION_HARD
+                        else Phase2ConstVals.SLINGSHOT_STRAIN_DURATION
+                    )
+                    slingshotPhase = SlingshotPhase.STRAIN
+                }
+
+                SlingshotPhase.STRAIN -> {
+                    slingshotTimer.update(delta)
+                    val left = 1f - slingshotTimer.getRatio()
+                    anchor.set(slingshotFrom).lerp(slingshot.strain, 1f - left * left * left)
+                    if (!slingshotTimer.isFinished()) {
+                        val step = (slingshotTimer.time / Phase2ConstVals.SLINGSHOT_SHAKE_STEP).toInt()
+                        anchor.x += if (step % 2 == 0) ConstVals.GAME_PX_PER_NES_PX else -ConstVals.GAME_PX_PER_NES_PX
+                    } else if (slingshotFaking) slingshotPhase = SlingshotPhase.SHOOT
+                    else {
+                        slingshotPhase = SlingshotPhase.COIL
+                        slingshotTimer.resetDuration(Phase2ConstVals.SLINGSHOT_COIL_DURATION)
                     }
                 }
 
-                LowSwayPhase.SWEEP -> {
-                    val ratioBefore = lowSwayTimer.getRatio()
-                    lowSwayTimer.update(delta)
-                    if (ratioBefore < 0.5f && lowSwayTimer.getRatio() >= 0.5f)
-                        requestToPlaySound(SoundAsset.CAPSULE_LOW_SWAY_SOUND, false)
-                    if (lowSwayTimer.isFinished()) {
-                        anchor.x = centerX
-                        lowSwayPhase = LowSwayPhase.ASCEND
-                        poseClawsTucked()
-                    } else anchor.x = centerX + Phase2ConstVals.LOW_SWAY_AMPLITUDE * ConstVals.PPM *
-                        MathUtils.sin(MathUtils.PI2 * lowSwayTimer.getRatio())
+                SlingshotPhase.COIL -> {
+                    slingshotTimer.update(delta)
+                    if (!slingshotTimer.isFinished()) return
+                    slingshotPhase = SlingshotPhase.SNAP
+                    slingshotTimer.resetDuration(
+                        if (hardMode) Phase2ConstVals.SLINGSHOT_SNAP_DURATION_HARD
+                        else Phase2ConstVals.SLINGSHOT_SNAP_DURATION
+                    )
+                    slingshotGhostCount = 0
+                    slingshotGhostTime = 0f
+                    requestToPlaySound(SoundAsset.CAPSULE_LOW_SWAY_SOUND, false)
                 }
 
-                LowSwayPhase.ASCEND -> {
-                    val step = Phase2ConstVals.LOW_SWAY_ASCEND_SPEED * ConstVals.PPM * delta
-                    if (anchor.y + step >= lowSwayReturnY) {
-                        anchor.y = lowSwayReturnY
-                        setClawDrift(true)
-                        finishAttack(phase2StateMachine)
-                    } else anchor.y += step
+                SlingshotPhase.SNAP -> {
+                    slingshotTimer.update(delta)
+                    trailSlingshotGhost(delta)
+                    slingshot.snapPoint(
+                        ratio = slingshotTimer.getRatio(),
+                        room = room,
+                        lineY = slingshotLineY(),
+                        out = anchor
+                    )
+                    if (!slingshotTimer.isFinished()) return
+                    slingshotClaw()?.releaseHold()
+                    slingshotSnap++
+                    slingshotPhase = SlingshotPhase.SETTLE
+                    slingshotTimer.resetDuration(
+                        if (hardMode) Phase2ConstVals.SLINGSHOT_SETTLE_DURATION_HARD
+                        else Phase2ConstVals.SLINGSHOT_SETTLE_DURATION
+                    )
+                }
+
+                SlingshotPhase.SETTLE -> {
+                    slingshotTimer.update(delta)
+                    if (slingshotTimer.isFinished()) slingshotPhase =
+                        if (slingshotSnap < slingshotSnapCount) SlingshotPhase.SHOOT else SlingshotPhase.RECENTER
+                }
+
+                SlingshotPhase.RECENTER -> {
+                    val center = GameObjectPools.fetch(Vector2::class).set(centerX, anchor.y)
+                    if (stepAnchorToward(center, Phase2ConstVals.SLINGSHOT_RECENTER_SPEED, delta))
+                        slingshotPhase = SlingshotPhase.ASCEND
+                }
+
+                SlingshotPhase.ASCEND -> {
+                    val station = GameObjectPools.fetch(Vector2::class).set(centerX, slingshotReturnY)
+                    if (!stepAnchorToward(station, Phase2ConstVals.SLINGSHOT_ASCEND_SPEED, delta)) return
+                    setClawDrift(true)
+                    setClawsKeepOut(true)
+                    finishAttack(phase2StateMachine)
                 }
             }
+        }
+
+        /** Leaves a ghost where the hull is, once per ghost step; the oldest one goes. */
+        private fun trailSlingshotGhost(delta: Float) {
+            slingshotGhostTime += delta
+            if (slingshotGhostTime < Phase2ConstVals.SLINGSHOT_GHOST_STEP) return
+            slingshotGhostTime -= Phase2ConstVals.SLINGSHOT_GHOST_STEP
+            for (i in slingshotGhosts.size - 1 downTo 1) slingshotGhosts[i].set(slingshotGhosts[i - 1])
+            slingshotGhosts[0].set(hullMotion.anchor)
+            slingshotGhostCount = minOf(slingshotGhostCount + 1, slingshotGhosts.size)
+        }
+
+        /** The hull center of ghost [index] (0 the newest) of the slingshot's snap; null while it does not show. */
+        fun slingshotGhost(index: Int): Vector2? {
+            if (currentState() != WilyPhase2State.SLINGSHOT || index >= slingshotGhostCount) return null
+            val shown = slingshotPhase == SlingshotPhase.SNAP || (slingshotPhase == SlingshotPhase.SETTLE &&
+                slingshotTimer.time < Phase2ConstVals.SLINGSHOT_GHOST_LINGER)
+            return if (shown) slingshotGhosts[index] else null
+        }
+
+        /**
+         * Aims at Mega Man and shoots the claw, once that claw is idle. The snap after a fake uses the other claw, and the
+         * fake claw lets go as it shoots.
+         */
+        private fun shootSlingshotClaw() {
+            val anchor = hullMotion.anchor
+            val fakes = slingshotSnap == slingshotFakeSnap && !slingshotFaking && slingshot.aimFake(
+                hull = anchor,
+                megamanX = targetPlayer.body.getCenter().x,
+                room = room,
+                grounds = groundBlocks
+            )
+            if (!fakes) slingshot.aim(
+                hull = anchor,
+                megaman = targetPlayer.body.getBounds(),
+                velocity = targetPlayer.body.physics.velocity,
+                room = room,
+                grounds = groundBlocks,
+                lineY = slingshotLineY()
+            )
+            val fakeClaw = if (slingshotFaking) slingshotClaw() else null
+            val usesLeft = if (slingshotFaking) !slingshotUsesLeft else slingshot.leftClaw
+            val claw = (if (usesLeft) leftTentacle else rightTentacle) ?: return
+            if (!claw.isIdle()) return
+            fakeClaw?.releaseHold()
+            if (slingshotFaking) slingshotFakeSnap = Phase2ConstVals.SLINGSHOT_NO_FAKE
+            else if (slingshotSnap == slingshotFakeSnap && !fakes) slingshotFakeSnap++
+            slingshotFaking = fakes
+            slingshotUsesLeft = usesLeft
+            slingshotShot = true
+            val distance = claw.getTarget(GameObjectPools.fetch(Vector2::class))!!.dst(slingshot.plant) / ConstVals.PPM
+            claw.shootAndPlant(
+                target = slingshot.plant,
+                direction = slingshot.plantDirection,
+                speed = distance / Phase2ConstVals.SLINGSHOT_SHOOT_DURATION
+            )
+            requestToPlaySound(SoundAsset.CAPSULE_CLAW_LUNGE_SOUND, false)
         }
 
         private fun clampChargeTarget(out: Vector2): Vector2 {
@@ -5964,8 +6177,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             return barrel == null || barrel.broken
         }
 
-        /** The jets burst while the hull speeds up into a hop ([WilyCapsuleHullMotion.hopAccelerating]). */
-        fun jetsBurst() = hullMotion.hopAccelerating
+        /**
+         * The jets burst while the hull speeds up into a hop ([WilyCapsuleHullMotion.hopAccelerating]), and while it
+         * strains against a claw of the slingshot.
+         */
+        fun jetsBurst() = hullMotion.hopAccelerating ||
+            (currentState() == WilyPhase2State.SLINGSHOT && slingshotPhase == SlingshotPhase.STRAIN)
 
         /** The phase ends: the orbs that have not launched pop where they are; launched orbs fly on. */
         fun popUnlaunchedOrbs() {

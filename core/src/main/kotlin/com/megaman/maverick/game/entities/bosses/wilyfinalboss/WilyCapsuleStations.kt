@@ -54,11 +54,11 @@ object WilyCapsuleStations {
 
     /**
      * The station of the next hop: for a dive, the high station nearest Mega Man (which can be the current one), so
-     * that the dive comes down near him; for a low sway, the center station; for any other card, a random station
+     * that the dive comes down near him; for a slingshot, the center station; for any other card, a random station
      * other than [current] (-1 for none).
      */
     fun next(current: Int, card: WilyCapsuleCard, megamanX: Float, room: GameRectangle, random: GameRandom): Int {
-        if (card == WilyCapsuleCard.LOW_SWAY) return CENTER
+        if (card == WilyCapsuleCard.SLINGSHOT) return CENTER
         if (card == WilyCapsuleCard.DIVE) {
             var nearest = 0
             for (station in 1 until HIGH_COUNT) {

@@ -26,7 +26,7 @@ enum class WilyCapsuleHealthStage(
     PROBE(
         lowestHealth = 21,
         round = gdxArrayOf(WilyCapsuleSlot.CLAW, WilyCapsuleSlot.BODY, WilyCapsuleSlot.CLOSE),
-        bodyCards = gdxArrayOf(WilyCapsuleCard.DIVE, WilyCapsuleCard.CHARGE, WilyCapsuleCard.LOW_SWAY),
+        bodyCards = gdxArrayOf(WilyCapsuleCard.DIVE, WilyCapsuleCard.CHARGE, WilyCapsuleCard.SLINGSHOT),
         closingCard = WilyCapsuleCard.REST,
         restDuration = 2f,
         restDurationHard = 1.25f,
@@ -45,7 +45,7 @@ enum class WilyCapsuleHealthStage(
         bodyCards = gdxArrayOf(
             WilyCapsuleCard.DIVE,
             WilyCapsuleCard.CHARGE,
-            WilyCapsuleCard.LOW_SWAY,
+            WilyCapsuleCard.SLINGSHOT,
             WilyCapsuleCard.WALK
         ),
         closingCard = WilyCapsuleCard.REST,
@@ -66,7 +66,7 @@ enum class WilyCapsuleHealthStage(
         bodyCards = gdxArrayOf(
             WilyCapsuleCard.DIVE,
             WilyCapsuleCard.CHARGE,
-            WilyCapsuleCard.LOW_SWAY,
+            WilyCapsuleCard.SLINGSHOT,
             WilyCapsuleCard.WALK
         ),
         closingCard = WilyCapsuleCard.COLLAPSE,

@@ -18,7 +18,7 @@ import io.kotest.matchers.ints.shouldBeGreaterThan
  */
 private const val RUN_SECONDS = 180f
 private val MEGAMAN_XS = listOf(3f, 8f, 13f)
-private val ATTACKS = setOf("LUNGE", "PIN", "DIVE", "CHARGE", "LOW_SWAY", "WALK")
+private val ATTACKS = setOf("LUNGE", "PIN", "DIVE", "CHARGE", "SLINGSHOT", "WALK")
 
 /**
  * The mean gap (seconds) from an attack's end to the next attack's start, tell included, of `9a3e03a45` (before the

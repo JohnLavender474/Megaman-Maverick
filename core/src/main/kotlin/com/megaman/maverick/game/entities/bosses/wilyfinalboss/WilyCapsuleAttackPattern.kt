@@ -6,7 +6,7 @@ import com.maverick.game.engine.common.random.GameRandom
 /**
  * One card of phase 2: an attack of the capsule, a rest with no attack, or the collapse at the end of a frenzy round.
  */
-enum class WilyCapsuleCard { LUNGE, PIN, DIVE, CHARGE, LOW_SWAY, WALK, REST, COLLAPSE }
+enum class WilyCapsuleCard { LUNGE, PIN, DIVE, CHARGE, SLINGSHOT, WALK, REST, COLLAPSE }
 
 /** A slot of a phase 2 round: a claw attack (a lunge or a pin), a body attack, or the card that closes the round. */
 enum class WilyCapsuleSlot { CLAW, BODY, CLOSE }

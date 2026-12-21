@@ -23,7 +23,7 @@ private const val RELEASE_EVERY = 60
 private const val FLOOR_Y = T
 private const val ROOM_CENTER_X = 8f * T
 
-private val ATTACK_STATES = listOf("LUNGE", "PIN", "DIVE", "CHARGE", "LOW_SWAY", "WALK")
+private val ATTACK_STATES = listOf("LUNGE", "PIN", "DIVE", "CHARGE", "SLINGSHOT", "WALK")
 private val CLAW_ATTACKS = listOf("LUNGE", "PIN")
 
 private fun ticksOf(seconds: Float) = Math.round(seconds / STEP)
@@ -112,7 +112,7 @@ class WilyFinalBossPhase2StagesTest : DescribeSpec({
                 run.chains.size shouldBeGreaterThan 0
                 for ((first, next) in run.chains) withClue("$first then $next") {
                     first shouldBeIn CLAW_ATTACKS
-                    next shouldBeIn listOf("DIVE", "CHARGE", "LOW_SWAY", "WALK")
+                    next shouldBeIn listOf("DIVE", "CHARGE", "SLINGSHOT", "WALK")
                 }
                 for (i in 2 until run.changes.size) {
                     val change = run.changes[i]
