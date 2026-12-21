@@ -333,8 +333,11 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         internal const val BLACKHOLE_FADE_DUR = 0.25f
         internal const val BLACKHOLE_PULL_RANGE = 6f
         internal const val BLACKHOLE_PULL_MAX_SPEED = 12f
-        /** The pull just inside the range, so a player whose body overlaps the drawn ring is pulled at once. */
-        internal const val BLACKHOLE_PULL_RING_SPEED = 1.5f
+        /**
+         * The pull just inside the range, so a player whose body overlaps the drawn ring is pulled at once. No player
+         * move gets him out again: the pull cancels each move away from the core.
+         */
+        internal const val BLACKHOLE_PULL_RING_SPEED = 2f
         /** The radius of the black centre of the 112 px `blackhole` frames: 15 NES px. */
         internal const val BLACKHOLE_CORE_RADIUS = 0.9375f
         internal const val AURA_DOTS = 72
@@ -773,19 +776,20 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     }
 
     /**
-     * Removes the part of [playerBody]'s velocity that falls away from the core under its gravity, whose up is [up]. A
-     * fall reaches 40 tiles/s and the pull at most [BLACKHOLE_PULL_MAX_SPEED], so without this a player under the hole
-     * hangs where the pull and the fall meet, outside the core. A run or a jump keeps its velocity.
+     * Makes the pull inescapable: removes the part of [playerBody]'s velocity that points away from the core (a run, a
+     * jump, a dash, a fall or a knockback), and puts in [out] the move back over what that part carried the body away
+     * in this step of [delta] seconds; zero when the body did not move away.
      */
-    private fun cancelFallAway(playerBody: IBody, up: Direction) {
+    private fun cancelEscape(playerBody: IBody, delta: Float, out: Vector2): Vector2 {
+        out.setZero()
+        val away = GameObjectPools.fetch(Vector2::class).set(playerBody.getCenter()).sub(body.getCenter())
+        if (away.isZero) return out
+        away.nor()
         val velocity = playerBody.physics.velocity
-        val toCore = GameObjectPools.fetch(Vector2::class).set(body.getCenter()).sub(playerBody.getCenter())
-        when (up) {
-            Direction.UP -> if (velocity.y < 0f && toCore.y > 0f) velocity.y = 0f
-            Direction.DOWN -> if (velocity.y > 0f && toCore.y < 0f) velocity.y = 0f
-            Direction.LEFT -> if (velocity.x > 0f && toCore.x < 0f) velocity.x = 0f
-            Direction.RIGHT -> if (velocity.x < 0f && toCore.x > 0f) velocity.x = 0f
-        }
+        val outward = velocity.dot(away)
+        if (outward <= 0f) return out
+        velocity.mulAdd(away, -outward)
+        return out.set(away).scl(-outward * delta)
     }
 
     /** The distance in tiles from the hole's center to the nearest point of [bounds]; 0 when the center is inside. */
@@ -1484,19 +1488,21 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             pullAlteration.forceX = 0f
             pullAlteration.forceY = 0f
             if (processState != ProcessState.END && fixture.getEntity().asPlayer != null) {
-                val step = GameObjectPools.fetch(Vector2::class)
+                val step = cancelEscape(
+                    playerBody = fixture.getBody(),
+                    delta = delta,
+                    out = GameObjectPools.fetch(Vector2::class)
+                )
+                val pull = GameObjectPools.fetch(Vector2::class)
                 setBlackHolePull(
-                    from = fixture.getBody().getCenter(),
+                    from = fixture.getBody().getCenter().add(step),
                     pullDistance = distanceToBounds(fixture.getBody().getBounds()),
                     delta = delta,
-                    out = step
+                    out = pull
                 )
+                step.add(pull)
                 pullAlteration.forceX = step.x
                 pullAlteration.forceY = step.y
-                cancelFallAway(
-                    playerBody = fixture.getBody(),
-                    up = (fixture.getEntity() as? IDirectional)?.direction ?: Direction.UP
-                )
                 val distance = fixture.getBody().getCenter().dst(body.getCenter()) / ConstVals.PPM
                 fixture.getEntity().getComponent(BlackHolePullLookComponent::class)?.record(
                     center = body.getCenter(),

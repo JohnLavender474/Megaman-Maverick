@@ -136,7 +136,7 @@ class StarknerBlackHoleTest : DescribeSpec({
 
     fun holeCenter() = Vector2(HOLE_X * PPM, HOLE_Y * PPM)
 
-    /** Moves a player body for [seconds] at [runSpeed] tiles/s away from the hole, under the hole's pull. */
+    /** Runs a player body for [seconds] at [runSpeed] tiles/s away from the hole, under the hole's pull. */
     fun distanceAfter(hole: Starkner, startTiles: Float, runSpeed: Float, seconds: Float): Float {
         val player = registeredPlayer()
         player.body.setSize(PPM, 1.5f * PPM)
@@ -145,7 +145,8 @@ class StarknerBlackHoleTest : DescribeSpec({
         bodyFixture.putProperty(ConstKeys.ENTITY, player)
         val pull = fixture(hole, FixtureType.FORCE).receiver(Receivers.VELOCITY_ALTERATION)!!
         repeat(MathUtils.round(seconds / FRAME)) {
-            player.body.translate(runSpeed * PPM * FRAME, 0f)
+            player.body.physics.velocity.x = runSpeed * PPM
+            player.body.translate(player.body.physics.velocity.x * FRAME, 0f)
             VelocityAlterator.alterate(player.body, pull.invoke(bodyFixture, FRAME, ProcessState.CONTINUE))
         }
         return player.body.getCenter().dst(holeCenter()) / PPM
@@ -212,14 +213,13 @@ class StarknerBlackHoleTest : DescribeSpec({
             starknerBlackHolePullSpeed(Starkner.BLACKHOLE_PULL_RANGE + 2f) shouldBe 0f
         }
 
-        it("lets a player who runs away near the ring gain distance, and pulls in one who runs from 3 tiles") {
+        it("pulls in a player who runs away at full speed, even from the edge of its range") {
             val hole = spawnBlackHole()
             runFor(Starkner.BLACKHOLE_FADE_DUR + FRAME)
-            val runSpeed = MegamanValues.RUN_MAX_SPEED * MegamanValues.RUN_1_SCALAR *
-                MegamanValues.MOON_RUN_MAX_SPEED_SCALAR
+            val runSpeed = MegamanValues.RUN_MAX_SPEED
 
-            (distanceAfter(hole, 5f, runSpeed, 1f) > 5.5f) shouldBe true
-            (distanceAfter(hole, 3f, runSpeed, 1f) < 3f) shouldBe true
+            (distanceAfter(hole, 5.4f, runSpeed, 1f) < 5.4f) shouldBe true
+            distanceAfter(hole, 3f, runSpeed, 2f) shouldBe (0f plusOrMinus 0.01f)
             (distanceAfter(hole, 3f, 0f, 0.5f) < 2.5f) shouldBe true
             distanceAfter(hole, 3f, 0f, 2f) shouldBe (0f plusOrMinus 0.01f)
             distanceAfter(hole, Starkner.BLACKHOLE_PULL_RANGE + 0.5f, 0f, 1f) shouldBe
