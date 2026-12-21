@@ -5127,12 +5127,15 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 leftTentacle!!.idleKeepOut.add(space)
                 rightTentacle!!.idleKeepOut.add(space)
             }
-            for (claw in arrayOf(leftTentacle!!, rightTentacle!!)) claw.lashBounds.set(
-                room.getX() + Phase2ConstVals.CLAW_LASH_WALL_GAP * ConstVals.PPM,
-                room.getY(),
-                room.getWidth() - 2f * Phase2ConstVals.CLAW_LASH_WALL_GAP * ConstVals.PPM,
-                room.getHeight()
-            )
+            for (claw in arrayOf(leftTentacle!!, rightTentacle!!)) {
+                claw.lashBounds.set(
+                    room.getX() + Phase2ConstVals.CLAW_LASH_WALL_GAP * ConstVals.PPM,
+                    room.getY(),
+                    room.getWidth() - 2f * Phase2ConstVals.CLAW_LASH_WALL_GAP * ConstVals.PPM,
+                    room.getHeight()
+                )
+                claw.lashGrounds.addAll(groundBlocks)
+            }
         }
 
         /** Clears the state of the attack cycle; init() and reset() share it. */

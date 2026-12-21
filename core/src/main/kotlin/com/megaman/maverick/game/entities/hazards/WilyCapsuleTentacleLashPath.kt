@@ -2,7 +2,10 @@ package com.megaman.maverick.game.entities.hazards
 
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.utils.Array
+import com.maverick.game.engine.common.shapes.GameRectangle
 import com.megaman.maverick.game.ConstVals
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleWalkGait
 import kotlin.math.abs
 import kotlin.math.acos
 import kotlin.math.sqrt
@@ -14,11 +17,11 @@ import kotlin.math.tan
  * - the windup: the tip backs up its straight body (the line from the anchor to the stab), at least [WINDUP_DISTANCE]
  *   and as far as the turn into the sweep needs, in [WINDUP_TIME] (the cue, the same in both modes);
  * - the swing: the tip comes back down that line, turns on a circle of [TURN_RADIUS] into the sweep at the
- *   stab's height (the circle sits over that height, so the tip never dips under the stab), sweeps forward, curves
- *   up on a quarter ellipse up to [ARC_RADIUS_X] wide and [ARC_RADIUS_Y] tall, then goes straight up to its rise top,
- *   over the anchor's height; one ease (slow start, fast middle) carries it the whole way and [OVERSHOOT] past the
- *   top;
- * - the settle: the tip eases back down to the top in [SETTLE_TIME].
+ *   stab's height (the circle sits over that height, so the tip never dips under it there), sweeps forward, curls up
+ *   or down on a quarter ellipse up to [ARC_RADIUS_X] wide and [ARC_RADIUS_Y] tall, then goes straight on to its end:
+ *   the anchor's height for an upward curl, over the floor for a downward one; one ease (slow start, fast middle)
+ *   carries it the whole way and [OVERSHOOT] past the end;
+ * - the settle: the tip eases back to the end in [SETTLE_TIME].
  *
  * The swing's ends come from Mega Man's place at its start ([beginSwing]): the arc rises [SWEEP_DISTANCE] past the
  * stab, or, when he stands within [RISE_CLEAR_X] of the arc's span, [RISE_CLEAR_X] past him, or else
@@ -26,6 +29,11 @@ import kotlin.math.tan
  * room for its turns before the bound (the turn into the sweep and one of [TURN_RADIUS] into the rise) goes the other
  * way, and so does a swing whose turns leave its rise near him, when the other way rises clear of him with a full
  * turn from its windup.
+ *
+ * The curl goes down, at the same x as the rise it replaces, when Mega Man's center is more than [BELOW_MARGIN] under
+ * the stab at the swing's start (owner, 2026-12-21). It stays up when the arc would come down within [RISE_CLEAR_X] of
+ * him, or when the floor under the arc leaves less than [MIN_RISE] of drop. The overshoot of a downward curl ends at
+ * a floor stab's height over that floor ([WilyCapsuleTentacle.FLOOR_TIP_HEIGHT]).
  */
 class WilyCapsuleTentacleLashPath {
 
@@ -50,6 +58,12 @@ class WilyCapsuleTentacleLashPath {
 
         /** The rise top is at least this far (tiles) over the stab: room for a turn of [TURN_RADIUS] into the rise. */
         const val MIN_RISE = TURN_RADIUS
+
+        /** Mega Man is below the stab when his center is more than this far (tiles) under it. */
+        const val BELOW_MARGIN = 0.5f
+
+        /** Half the claw's width (tiles): the floor under a downward curl is the highest ground under the whole claw. */
+        const val TIP_HALF_WIDTH = 0.5f
 
         /** The swing's peak speed is this many times the lash speed; the ease's average is 2 / pi of the peak. */
         const val PEAK_SPEED_SCALE = 2f
@@ -79,6 +93,7 @@ class WilyCapsuleTentacleLashPath {
     private var sweepLength = 0f
     private var arcStartX = 0f
     private var arcRadiusX = 0f
+    private var curlSign = 1f
     private var riseHeight = 0f
     private var arcHeight = 0f
     private var pathLength = 0f
@@ -154,26 +169,27 @@ class WilyCapsuleTentacleLashPath {
     }
 
     /**
-     * Plans the swing from the windup's end, with its rise top at [anchorY] (at least [MIN_RISE] over the stab) and
-     * clear of Mega Man at [megamanX], and starts it at [lashSpeed] (tiles per second).
+     * Plans the swing from the windup's end, clear of Mega Man at ([megamanX], [megamanY]), and starts it at
+     * [lashSpeed] (tiles per second). It curls up to [anchorY] (at least [MIN_RISE] over the stab), or down to the
+     * floor of [grounds] (see the class doc).
      */
-    fun beginSwing(anchorY: Float, megamanX: Float, lashSpeed: Float) {
+    fun beginSwing(
+        anchorY: Float,
+        megamanX: Float,
+        megamanY: Float,
+        lashSpeed: Float,
+        grounds: Array<GameRectangle>
+    ) {
         val tile = ConstVals.PPM.toFloat()
         val turn = TURN_RADIUS * tile
-        riseHeight = maxOf(anchorY - stabY, MIN_RISE * tile)
-        var riseX = planRise(megamanX)
-        if (nearArc(riseX = riseX, megamanX = megamanX)) {
-            direction = -direction
-            planTurn(maxBack = windupDistance)
-            val otherRiseX = planRise(megamanX)
-            val fullTurn = turnAngle == 0f || turnRadius >= TURN_RADIUS * tile - 0.01f
-            if (fullTurn && roomToSweep() && !nearArc(riseX = otherRiseX, megamanX = megamanX)) riseX = otherRiseX
-            else {
-                direction = -direction
-                planTurn(maxBack = windupDistance)
-                riseX = planRise(megamanX)
-            }
-        }
+        val riseX = planClearRise(megamanX)
+        val drop = if (megamanY < stabY - BELOW_MARGIN * tile) dropAt(
+            riseX = riseX,
+            megamanX = megamanX,
+            grounds = grounds
+        ) else 0f
+        curlSign = if (drop > 0f) -1f else 1f
+        riseHeight = if (drop > 0f) drop else maxOf(anchorY - stabY, MIN_RISE * tile)
         arcRadiusX = minOf(ARC_RADIUS_X * tile, abs(riseX - sweepStartX))
         arcHeight = minOf(riseHeight, ARC_RADIUS_Y * tile)
         arcRadiusX = minOf(arcRadiusX, arcHeight * arcHeight / turn)
@@ -187,6 +203,38 @@ class WilyCapsuleTentacleLashPath {
         swingDuration = (pathLength + OVERSHOOT * tile) * MathUtils.PI / (2f * peakSpeed)
         time = 0f
         phase = LashPathPhase.SWING
+    }
+
+    /**
+     * Plans the rise in the swing's direction, or the other way when only that way rises clear of Mega Man at
+     * [megamanX] with a full turn, and returns the rise's x.
+     */
+    private fun planClearRise(megamanX: Float): Float {
+        val riseX = planRise(megamanX)
+        if (!nearArc(riseX = riseX, megamanX = megamanX)) return riseX
+        direction = -direction
+        planTurn(maxBack = windupDistance)
+        val otherRiseX = planRise(megamanX)
+        val fullTurn = turnAngle == 0f || turnRadius >= TURN_RADIUS * ConstVals.PPM - 0.01f
+        if (fullTurn && roomToSweep() && !nearArc(riseX = otherRiseX, megamanX = megamanX)) return otherRiseX
+        direction = -direction
+        planTurn(maxBack = windupDistance)
+        return planRise(megamanX)
+    }
+
+    /** How far (game px) a downward curl at [riseX] drops under the stab; 0 when it must not go down there. */
+    private fun dropAt(riseX: Float, megamanX: Float, grounds: Array<GameRectangle>): Float {
+        val tile = ConstVals.PPM.toFloat()
+        val turn = TURN_RADIUS * tile
+        if (abs(riseX - sweepStartX) < turn - 0.01f || nearArc(riseX = riseX, megamanX = megamanX)) return 0f
+        val arcStart = arcStartFor(riseX)
+        val floorY = WilyCapsuleWalkGait.floorTopAt(
+            x = (arcStart + riseX) / 2f,
+            grounds = grounds,
+            halfWidth = abs(riseX - arcStart) / 2f / tile + TIP_HALF_WIDTH
+        )
+        val drop = stabY - floorY - (WilyCapsuleTentacle.FLOOR_TIP_HEIGHT + OVERSHOOT) * tile
+        return if (drop >= MIN_RISE * tile) drop else 0f
     }
 
     /** Advances the lash; a finished windup waits in [LashPathPhase.WINDUP] at its end until [beginSwing]. */
@@ -212,7 +260,7 @@ class WilyCapsuleTentacleLashPath {
     val windupDone: Boolean
         get() = phase == LashPathPhase.WINDUP && time >= WINDUP_TIME
 
-    /** The tip's place now. After the settle it stays at the rise top. */
+    /** The tip's place now. After the settle it stays at the swing's end. */
     fun tip(out: Vector2): Vector2 {
         val tile = ConstVals.PPM.toFloat()
         return when (phase) {
@@ -256,15 +304,19 @@ class WilyCapsuleTentacleLashPath {
     /** Whether Mega Man at [megamanX] is within [RISE_CLEAR_X] of the span of an arc that rises at [riseX]. */
     private fun nearArc(riseX: Float, megamanX: Float): Boolean {
         val clear = RISE_CLEAR_X * ConstVals.PPM
-        val arcStart = riseX - direction * minOf(ARC_RADIUS_X * ConstVals.PPM, abs(riseX - sweepStartX))
+        val arcStart = arcStartFor(riseX)
         val low = minOf(arcStart, riseX) - clear
         val high = maxOf(arcStart, riseX) + clear
         return megamanX in low..high
     }
 
+    /** Where the widest arc that rises at [riseX] leaves the sweep. */
+    private fun arcStartFor(riseX: Float) =
+        riseX - direction * minOf(ARC_RADIUS_X * ConstVals.PPM, abs(riseX - sweepStartX))
+
     /**
      * The point at [distance] (game px) along the swing from the windup's end: down the strike line, the turn, the
-     * sweep, the arc; past the arc's top it goes straight up.
+     * sweep, the arc; past the arc's end it goes straight on, up or down.
      */
     private fun pointAt(distance: Float, out: Vector2): Vector2 {
         var along = distance
@@ -280,7 +332,10 @@ class WilyCapsuleTentacleLashPath {
         if (along <= sweepLength) return out.set(sweepStartX + direction * along, stabY)
         along -= sweepLength
         val arcLength = arcLengths[ARC_SAMPLES]
-        if (along >= arcLength) return out.set(arcStartX + direction * arcRadiusX, stabY + arcHeight + along - arcLength)
+        if (along >= arcLength) return out.set(
+            arcStartX + direction * arcRadiusX,
+            stabY + curlSign * (arcHeight + along - arcLength)
+        )
         var i = 1
         while (i < ARC_SAMPLES && arcLengths[i] < along) i++
         val segment = arcLengths[i] - arcLengths[i - 1]
@@ -298,10 +353,10 @@ class WilyCapsuleTentacleLashPath {
         return out.set(sweepStartX + turnRadius * MathUtils.cos(angle), stabY + turnRadius + turnRadius * MathUtils.sin(angle))
     }
 
-    /** The quarter ellipse from the arc's start (theta 0, moving along x) to its top (theta pi / 2, moving up). */
+    /** The quarter ellipse from the arc's start (theta 0, moving along x) to its end (theta pi / 2, moving up or down). */
     private fun arcPoint(theta: Float, out: Vector2): Vector2 = out.set(
         arcStartX + direction * arcRadiusX * MathUtils.sin(theta),
-        stabY + arcHeight * (1f - MathUtils.cos(theta))
+        stabY + curlSign * arcHeight * (1f - MathUtils.cos(theta))
     )
 
     private fun fillArcLengths() {

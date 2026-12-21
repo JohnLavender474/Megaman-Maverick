@@ -66,7 +66,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         private const val PIN_DURATION = 0.35f
 
         // Floor stab: the tip stops this far above the floor, so the blade bites into it
-        private const val FLOOR_TIP_HEIGHT = 0.75f
+        const val FLOOR_TIP_HEIGHT = 0.75f
         private const val FLOOR_STAB_MIN_DROP = 1f
 
         /**
@@ -151,6 +151,9 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
      */
     val lashBounds = GameRectangle()
 
+    /** The grounds (game px) that a lash which curls down stops over. The owner fills it as [idleKeepOut]. */
+    val lashGrounds = Array<GameRectangle>()
+
     // --- Child tentacle ---
 
     private var tentacle: WavyTentacleOfJoints? = null
@@ -217,8 +220,9 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     private val lashPath = WilyCapsuleTentacleLashPath()
 
     /**
-     * The claw lashes: it winds up, sweeps sideways at the height of its stab and swings up over its anchor's height
-     * ([WilyCapsuleTentacleLashPath]) before it returns, so the return never cuts back through the floor it swept.
+     * The claw lashes: it winds up, sweeps sideways at the height of its stab and curls up over its anchor's height,
+     * or down toward the floor when Mega Man is below the stab ([WilyCapsuleTentacleLashPath]), before it returns, so
+     * the return never cuts back through the floor it swept.
      */
     var lashing = false
         private set
@@ -349,6 +353,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         idleKeepOut.clear()
         keepOutExits.clear()
         headKeepOutExits.clear()
+        lashGrounds.clear()
 
         lines.clear()
 
@@ -979,10 +984,13 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     private fun updateLash(delta: Float) {
         lashPath.update(delta)
         if (lashPath.windupDone) {
+            val megamanCenter = targetPlayer.body.getCenter()
             lashPath.beginSwing(
                 anchorY = anchor.y,
-                megamanX = targetPlayer.body.getCenter().x,
-                lashSpeed = lashSpeed
+                megamanX = megamanCenter.x,
+                megamanY = megamanCenter.y,
+                lashSpeed = lashSpeed,
+                grounds = lashGrounds
             )
         }
         lashPath.tip(currentTipTarget)

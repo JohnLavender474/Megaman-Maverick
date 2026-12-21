@@ -351,6 +351,12 @@ stateDiagram-v2
   other way. The tip of a floor stab sweeps the floor at shin height. The arc's place comes from Mega Man's place at
   the swing's start: it rises 2 tiles or more from him (past him or short of him), so it does not come up under him;
   a swing whose turns would leave the rise near him goes the other way when that way rises clear with a full turn.
+  The curl goes up or down (owner, 2026-12-21), picked once, at the swing's start: down when Mega Man's center is more
+  than 0.5 tiles under the stab, else up. A downward curl is the mirror of the upward one, at the same x: the quarter
+  ellipse, then straight down. Its overshoot ends 0.75 tiles (a floor stab's tip height) over the highest ground under
+  the arc and the claw (`lashGrounds`: the floor, the bumps, the wall steps), and it settles back up 0.75 tiles. It
+  needs 1.5 tiles of drop, so a stab 3 tiles or more over that ground; a lower stab, a floor stab included, curls up,
+  and so does a swing whose arc would come down within 2 tiles of Mega Man on both sides.
   The pin's follow-up claw (the brawl) and the dive's claws do not lash.
 - The claw body is a snake (`WilyCapsuleTentacleChain`, owner 2026-12-20, the snake rebuild,
   `temp/.../snake-reference/model.md`): the claw (the head) leads and the body is the trail it drew, 64 stored points
@@ -437,8 +443,9 @@ stateDiagram-v2
   clearly shorter than normal's through the hops, the settles and the rests (`WilyFinalBossPhase2CadenceTest`).
 - A dodge of a lash must stay possible with a reaction of 0.4 s (normal) or 0.3 s
   (hard) after a cue (the stab, the stick or the windup); the lash's tip is 1.5 tiles past its stab no sooner than
-  0.2 s after that reaction, it never dips under its stab, and its rise keeps 2 tiles from Mega Man
-  (`WilyFinalBossPhase2WhipTest`, `WilyCapsuleTentacleLashPathTest`).
+  0.2 s after that reaction, it never dips under its stab before a downward curl, and its curl, up or
+  down, keeps 2 tiles from Mega Man (`WilyFinalBossPhase2WhipTest`, `WilyFinalBossPhase2LashCurlTest`,
+  `WilyCapsuleTentacleLashPathTest`).
 - A tell is one entry per card in `WilyCapsuleTells`; a new card gets a pose, a face of the existing phase 2 frames
   and a sound there, and its own state in the boss. A tell's claw path never passes the space where Mega Man stands on
   a platform (`WilyCapsuleTells.tellPose`), and no rest pose puts a tip there. An idle claw tip, drift included,
