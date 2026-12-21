@@ -122,6 +122,8 @@ decorations.Splash: Splash
 decorations.StarknerTrailSprite: StarknerTrailSprite
 decorations.SteamValve: SteamValve
 decorations.SteamVent: SteamVent
+decorations.SubmarineJoePilot: SubmarineJoePilot
+decorations.SubmarineJoeWreck: SubmarineJoeWreck
 decorations.ToxicWaterfall: ToxicWaterfall
 decorations.Tree: Tree
 decorations.UnderWaterBubble: UnderWaterBubble
