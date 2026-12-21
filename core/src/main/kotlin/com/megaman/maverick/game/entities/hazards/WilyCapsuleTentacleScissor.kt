@@ -71,7 +71,7 @@ class WilyCapsuleTentacleScissor(services: MegaServices) : MegaGameEntity(servic
         // How far the blade fixture is offset from center along the pointing direction
         private const val BLADE_OFFSET = 0.25f
 
-        private const val CHOP_DURATION = 0.1f
+        private const val CHOP_FRAME_DURATION = 0.05f
 
         private const val CLOSED_KEY = "closed"
         private const val CHOP_KEY = "chop"
@@ -303,7 +303,16 @@ class WilyCapsuleTentacleScissor(services: MegaServices) : MegaGameEntity(servic
         val animator = AnimatorBuilder()
             .setKeySupplier { clawKey() }
             .addAnimation(CLOSED_KEY, Animation(regions[CLOSED_KEY], 1, 1, 1f, false))
-            .addAnimation(CHOP_KEY, Animation(regions[CHOP_KEY], 2, 1, CHOP_DURATION, true))
+            .addAnimation(
+                key = CHOP_KEY,
+                animation = Animation(
+                    region = regions[CHOP_KEY],
+                    rows = 4,
+                    columns = 1,
+                    frameDuration = CHOP_FRAME_DURATION,
+                    loop = true
+                )
+            )
             .addAnimation(PLANT_KEY, Animation(regions[PLANT_KEY], 1, 1, 1f, false))
             .build()
         val component = AnimationsComponent(this)
