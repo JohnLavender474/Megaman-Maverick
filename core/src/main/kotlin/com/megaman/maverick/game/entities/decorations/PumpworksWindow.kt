@@ -44,8 +44,8 @@ import kotlin.math.roundToInt
 
 /**
  * A window of the pumpworks that a storm rattles, with no body. Its map object is the rect of the art, 2 by 2 tiles,
- * anywhere on the NES pixel grid. At each gust of a storm that covers its center, its sash creaks open a little
- * ([PumpworksWindowCreak]) and sand grains blow in through the gap on its upwind side; at the end of the gust it
+ * anywhere on the NES pixel grid. At each gust of a storm that covers its center, its panes swing apart
+ * ([PumpworksWindowCreak]) and sand grains blow in through the center gap; at the end of the gust it
  * closes. A window that spawns during a gust stays closed until the next one. The creak and the grains come from a
  * random stream seeded by the object id, so each window differs from the others and is the same on each visit.
  *
@@ -64,10 +64,11 @@ class PumpworksWindow(services: MegaServices) : MegaGameEntity(services), ICulla
         private const val REGION = "Decor/window"
         private const val FRAMES = PumpworksWindowCreak.WIDEST_STEP + 1
         private const val NES_PIXEL = 2f
-        private const val GAP_FROM_UPWIND_EDGE = 12f
         private const val GAP_BOTTOM = 18f
         private const val GAP_TOP = 48f
-        private const val GRAIN_CAPACITY = 24
+        private const val GRAIN_CAPACITY = 72
+        private const val GRAINS_PER_PUFF = 2
+        private const val STREAK_COLUMNS = 2
 
         /** Seeds of neighbouring object ids give nearly equal first draws; this factor spreads the seeds apart. */
         private const val SEED_SPREAD = 2654435761L
@@ -91,11 +92,12 @@ class PumpworksWindow(services: MegaServices) : MegaGameEntity(services), ICulla
                 val left = 1f - grains.time[i] / RiftSandGrains.LIFE
                 val fade = ceil(left * RiftSandGrains.FADE_STEPS) / RiftSandGrains.FADE_STEPS
                 drawer.setColor(red, green, blue, alpha * fade)
-                SandGrainArt.drawGrain(
+                SandGrainArt.drawRowRun(
                     batch = drawer,
                     color = grains.variant[i].toInt(),
-                    centerX = grains.x[i],
-                    centerY = grains.y[i]
+                    left = grains.x[i] - NES_PIXEL,
+                    bottom = grains.y[i] - NES_PIXEL / 2f,
+                    columns = STREAK_COLUMNS
                 )
             }
             drawer.packedColor = packedColor
@@ -212,7 +214,7 @@ class PumpworksWindow(services: MegaServices) : MegaGameEntity(services), ICulla
         if (step > 0) {
             timeToNextGrain -= delta
             while (timeToNextGrain <= 0f) {
-                spawnGrain()
+                repeat(GRAINS_PER_PUFF) { spawnGrain() }
                 timeToNextGrain += creak.grainInterval / step
             }
         } else timeToNextGrain = 0f
@@ -230,10 +232,8 @@ class PumpworksWindow(services: MegaServices) : MegaGameEntity(services), ICulla
     }
 
     private fun spawnGrain() {
-        val gapX =
-            if (wind == Facing.LEFT) bounds.getMaxX() - GAP_FROM_UPWIND_EDGE else bounds.getX() + GAP_FROM_UPWIND_EDGE
         grains.add(
-            x = gapX,
+            x = center.x,
             y = bounds.getY() + random.nextFloat(
                 min = GAP_BOTTOM,
                 max = GAP_TOP
