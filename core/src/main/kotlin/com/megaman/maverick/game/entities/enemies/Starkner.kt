@@ -282,6 +282,10 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         internal const val METEOR_RISE_TIME = 14f / 30f
         /** The step of the search for the ground under the meteor's target, in tiles; then it halves to the pixel. */
         internal const val METEOR_GROUND_PROBE_STEP = 0.25f
+        /** The step, in tiles, of the search sideways for the nearest ground in view when the target is over a pit. */
+        internal const val METEOR_GROUND_SEARCH_STEP = 0.5f
+        /** How far in from each view edge, in tiles, the meteor may land. */
+        internal const val METEOR_GROUND_SEARCH_MARGIN = 0.5f
         internal const val METEOR_GROUND_PROBE_HALVINGS = 6
         internal const val METEOR_HIDE_HEIGHT = 1.875f
         internal const val METEOR_MARKER_DELAY = 8f / 30f
@@ -465,11 +469,9 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     private val ricochet = StarknerRicochet()
     private val twinkle = StarknerTwinkle { out -> chooseTwinkleSpot(out) }
     private val homing = StarknerHoming()
-    private val meteorGroundTopUnder: (Float) -> Float = { x -> groundTopUnder(x) }
+    private val meteorChooseMarker: (Vector2) -> Unit = { out -> chooseMeteorMarker(out) }
     private val meteor = StarknerMeteor { onMeteorImpact() }
     private val supernova = StarknerSupernova { burstShards() }
-    private val floor = GameRectangle()
-    private val blockedMoves = ObjectSet<StarknerMove>()
     private val blockProbe = GroundProbe(this, services.levelState)
     private val probeArea = GameRectangle()
     private val glitterTimer = Timer(RICOCHET_GLITTER_INTERVAL)
@@ -574,14 +576,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         }
         body.setCenter(center)
         target.set(center)
-
-        // A star with no `floor` (as in MoonMan_16x14_v5.tmx) has nothing to land on, so it never picks METEOR.
-        blockedMoves.clear()
-        when {
-            spawnProps.containsKey(ConstKeys.FLOOR) ->
-                floor.set(spawnProps.get(ConstKeys.FLOOR, RectangleMapObject::class)!!.rectangle)
-            else -> blockedMoves.add(StarknerMove.METEOR)
-        }
 
         val rawMoves = spawnProps.get(ConstKeys.MOVES, String::class)
         when (rawMoves) {
@@ -721,7 +715,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         collectStageMoves(
             stage = state,
             allowed = allowedMoves,
-            blocked = blockedMoves,
             out = stageMoves
         )
         lastMoveIndex = -1
@@ -1085,7 +1078,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                 meteor.begin(
                     from = body.getCenter(),
                     hideY = view.getMaxY() + METEOR_HIDE_HEIGHT * ConstVals.PPM,
-                    floor = floor,
                     viewMinX = view.getX(),
                     viewMaxX = view.getMaxX()
                 )
@@ -1360,29 +1352,76 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         state != StarknerState.SLEEP && state != StarknerState.BLACKHOLE && !isTwinkleGone()
 
     /**
-     * The top of the first blocking solid under [x], searched from the target's feet down to the bottom of the view in
-     * steps of [METEOR_GROUND_PROBE_STEP] tiles and then to the pixel; NaN when there is none (a pit).
+     * Puts in [out] the meteor's landing spot: the ground top under the target, else the nearest ground top in view,
+     * searched every [METEOR_GROUND_SEARCH_STEP] tiles out from the target, ahead of his run (his x velocity, else
+     * his facing) before behind him. With no ground in view it lands at the view's bottom under the target.
+     */
+    private fun chooseMeteorMarker(out: Vector2) {
+        val view = services.gameCamera.getRotatedBounds()
+        val targetX = targetPlayer.body.getCenter().x
+        val velocityX = targetPlayer.body.physics.velocity.x
+        val ahead = when {
+            velocityX > 0f -> 1f
+            velocityX < 0f -> -1f
+            else -> ((targetPlayer as? IFaceable)?.facing ?: Facing.RIGHT).value.toFloat()
+        }
+        val minX = view.getX() + METEOR_GROUND_SEARCH_MARGIN * ConstVals.PPM
+        val maxX = view.getMaxX() - METEOR_GROUND_SEARCH_MARGIN * ConstVals.PPM
+        val step = METEOR_GROUND_SEARCH_STEP * ConstVals.PPM
+        var distance = 0f
+        while (distance <= view.getWidth()) {
+            for (side in 0 until 2) {
+                if (distance == 0f && side == 1) break
+                val x = targetX + (if (side == 0) ahead else -ahead) * distance
+                if (x < minX || x > maxX) continue
+                val top = groundTopUnder(x)
+                if (!top.isNaN()) {
+                    out.set(x, top)
+                    return
+                }
+            }
+            distance += step
+        }
+        out.set(targetX, view.getY())
+    }
+
+    /**
+     * The top of the ground under [x]: searched from the target's head down to the bottom of the view, or, when [x]
+     * at his head is inside a block, up to that block's top under the top of the view. It goes in steps of
+     * [METEOR_GROUND_PROBE_STEP] tiles and then to the pixel; NaN when there is none (a pit, or a wall up to the top).
      */
     private fun groundTopUnder(x: Float): Float {
-        val bottom = services.gameCamera.getRotatedBounds().getY()
+        val view = services.gameCamera.getRotatedBounds()
         val step = METEOR_GROUND_PROBE_STEP * ConstVals.PPM
-        var high = targetPlayer.body.getY()
-        while (high > bottom) {
+        var high = targetPlayer.body.getMaxY()
+        probeArea.set(x - 1f, high - step, 2f, step)
+        if (blockProbe.overlapsBlockingSolid(probeArea)) {
+            while (high < view.getMaxY()) {
+                probeArea.set(x - 1f, high, 2f, step)
+                if (!blockProbe.overlapsBlockingSolid(probeArea)) return refineGroundTop(x, high - step, high)
+                high += step
+            }
+            return Float.NaN
+        }
+        while (high > view.getY()) {
             val low = high - step
             probeArea.set(x - 1f, low, 2f, step)
-            if (blockProbe.overlapsBlockingSolid(probeArea)) {
-                var below = low
-                var above = high
-                repeat(METEOR_GROUND_PROBE_HALVINGS) {
-                    val middle = (below + above) / 2f
-                    probeArea.set(x - 1f, middle, 2f, above - middle)
-                    if (blockProbe.overlapsBlockingSolid(probeArea)) below = middle else above = middle
-                }
-                return MathUtils.round(above).toFloat()
-            }
+            if (blockProbe.overlapsBlockingSolid(probeArea)) return refineGroundTop(x, low, high)
             high = low
         }
         return Float.NaN
+    }
+
+    /** The top of the block under [x] whose top lies between [low] and [high], to the pixel. */
+    private fun refineGroundTop(x: Float, low: Float, high: Float): Float {
+        var below = low
+        var above = high
+        repeat(METEOR_GROUND_PROBE_HALVINGS) {
+            val middle = (below + above) / 2f
+            probeArea.set(x - 1f, middle, 2f, above - middle)
+            if (blockProbe.overlapsBlockingSolid(probeArea)) below = middle else above = middle
+        }
+        return MathUtils.round(above).toFloat()
     }
 
     private fun blockBelowWithin(height: Float): Boolean {
@@ -1402,8 +1441,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         val stageBefore = meteor.stage
         val done = meteor.update(
             delta = delta,
-            targetX = targetPlayer.body.getCenter().x,
-            groundTopUnder = meteorGroundTopUnder
+            chooseMarker = meteorChooseMarker
         )
         body.setCenter(meteor.position)
         when (meteor.stage) {
@@ -1432,8 +1470,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         return done
     }
 
-    // TODO: the meteor lands on the floor block's top and hides above the camera's top, so a star under a turned
-    //  gravity still dives down (078j)
+    // TODO: the meteor lands on a ground top and hides above the camera's top, so a star under a turned gravity still
+    //  dives down (078j)
     private fun onMeteorImpact() {
         GameLogger.debug(TAG, "onMeteorImpact(): marker=${meteor.marker}")
         services.events.submitEvent(

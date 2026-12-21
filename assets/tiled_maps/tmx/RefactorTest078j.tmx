@@ -210,81 +210,55 @@
  <objectgroup id="6" name="enemies">
   <object id="79" name="Starkner" x="960" y="1504" width="32" height="32">
    <properties>
-    <property name="floor" type="object" value="75"/>
     <property name="moves" value="swim"/>
    </properties>
   </object>
   <object id="88" name="Starkner" x="2208" y="1472" width="32" height="32">
    <properties>
-    <property name="floor" type="object" value="81"/>
     <property name="moves" value="orbit"/>
    </properties>
   </object>
   <object id="96" name="Starkner" x="3552" y="1536" width="32" height="32">
    <properties>
-    <property name="floor" type="object" value="90"/>
     <property name="moves" value="swim,ricochet"/>
    </properties>
   </object>
   <object id="102" name="Starkner" x="4800" y="1600" width="32" height="32">
    <properties>
-    <property name="floor" type="object" value="98"/>
     <property name="moves" value="swim,twinkle"/>
    </properties>
   </object>
   <object id="108" name="Starkner" x="960" y="864" width="32" height="32">
    <properties>
-    <property name="floor" type="object" value="104"/>
     <property name="moves" value="swim,homing"/>
    </properties>
   </object>
   <object id="114" name="Starkner" x="2240" y="832" width="32" height="32">
    <properties>
-    <property name="floor" type="object" value="110"/>
     <property name="moves" value="swim,ricochet,meteor"/>
    </properties>
   </object>
   <object id="120" name="Starkner" x="3520" y="896" width="32" height="32">
    <properties>
-    <property name="floor" type="object" value="116"/>
     <property name="moves" value="swim,ricochet,supernova"/>
    </properties>
   </object>
   <object id="126" name="Starkner" x="4736" y="896" width="32" height="32">
    <properties>
-    <property name="floor" type="object" value="122"/>
     <property name="moves" value="swim,ricochet,supernova"/>
    </properties>
   </object>
   <object id="154" name="Starkner" x="1792" y="224" width="32" height="32">
-   <properties>
-    <property name="floor" type="object" value="141"/>
-   </properties>
   </object>
   <object id="155" name="Starkner" x="2336" y="256" width="32" height="32">
-   <properties>
-    <property name="floor" type="object" value="145"/>
-   </properties>
   </object>
   <object id="181" name="Starkner" x="2976" y="224" width="32" height="32">
-   <properties>
-    <property name="floor" type="object" value="163"/>
-   </properties>
   </object>
   <object id="182" name="Starkner" x="3328" y="192" width="32" height="32">
-   <properties>
-    <property name="floor" type="object" value="167"/>
-   </properties>
   </object>
   <object id="183" name="Starkner" x="3616" y="192" width="32" height="32">
-   <properties>
-    <property name="floor" type="object" value="171"/>
-   </properties>
   </object>
   <object id="184" name="Starkner" x="3936" y="224" width="32" height="32">
-   <properties>
-    <property name="floor" type="object" value="171"/>
-   </properties>
   </object>
   <object id="195" name="Starkner" x="4992" y="224" width="32" height="32">
    <properties>
@@ -369,31 +343,26 @@
   <object id="31" name="MinY" x="1568" y="2560" width="32" height="32"/>
   <object id="37" name="Starkner" x="864" y="2176" width="32" height="32">
    <properties>
-    <property name="floor" type="object" value="17"/>
     <property name="spawn_blink" type="float" value="1"/>
    </properties>
   </object>
   <object id="38" name="Starkner" x="768" y="2144" width="32" height="32">
    <properties>
-    <property name="floor" type="object" value="17"/>
     <property name="spawn_blink" type="float" value="1"/>
    </properties>
   </object>
   <object id="39" name="Starkner" x="896" y="2208" width="32" height="32">
    <properties>
-    <property name="floor" type="object" value="17"/>
     <property name="spawn_blink" type="float" value="1"/>
    </properties>
   </object>
   <object id="40" name="Starkner" x="1312" y="2144" width="32" height="32">
    <properties>
-    <property name="floor" type="object" value="19"/>
     <property name="spawn_blink" type="float" value="1"/>
    </properties>
   </object>
   <object id="41" name="Starkner" x="1440" y="2208" width="32" height="32">
    <properties>
-    <property name="floor" type="object" value="19"/>
     <property name="spawn_blink" type="float" value="1"/>
    </properties>
   </object>
@@ -404,13 +373,11 @@
   </object>
   <object id="43" name="Starkner" x="1248" y="2112" width="32" height="32">
    <properties>
-    <property name="floor" type="object" value="19"/>
     <property name="spawn_blink" type="float" value="1"/>
    </properties>
   </object>
   <object id="44" name="Starkner" x="1408" y="2176" width="32" height="32">
    <properties>
-    <property name="floor" type="object" value="19"/>
     <property name="spawn_blink" type="float" value="1"/>
    </properties>
   </object>
@@ -427,19 +394,16 @@
   </object>
   <object id="47" name="Starkner" x="1216" y="2112" width="32" height="32">
    <properties>
-    <property name="floor" type="object" value="19"/>
     <property name="spawn_blink" type="float" value="1"/>
    </properties>
   </object>
   <object id="48" name="Starkner" x="1344" y="2176" width="32" height="32">
    <properties>
-    <property name="floor" type="object" value="19"/>
     <property name="spawn_blink" type="float" value="1"/>
    </properties>
   </object>
   <object id="49" name="Starkner" x="1440" y="2112" width="32" height="32">
    <properties>
-    <property name="floor" type="object" value="19"/>
     <property name="spawn_blink" type="float" value="1"/>
    </properties>
   </object>
@@ -460,13 +424,11 @@
   </object>
   <object id="53" name="Starkner" x="1792" y="2112" width="32" height="32">
    <properties>
-    <property name="floor" type="object" value="22"/>
     <property name="spawn_blink" type="float" value="1"/>
    </properties>
   </object>
   <object id="54" name="Starkner" x="1952" y="2176" width="32" height="32">
    <properties>
-    <property name="floor" type="object" value="22"/>
     <property name="spawn_blink" type="float" value="1"/>
    </properties>
   </object>
@@ -483,19 +445,16 @@
   </object>
   <object id="57" name="Starkner" x="1728" y="2080" width="32" height="32">
    <properties>
-    <property name="floor" type="object" value="22"/>
     <property name="spawn_blink" type="float" value="1"/>
    </properties>
   </object>
   <object id="58" name="Starkner" x="1856" y="2080" width="32" height="32">
    <properties>
-    <property name="floor" type="object" value="22"/>
     <property name="spawn_blink" type="float" value="1"/>
    </properties>
   </object>
   <object id="59" name="Starkner" x="1952" y="2176" width="32" height="32">
    <properties>
-    <property name="floor" type="object" value="22"/>
     <property name="spawn_blink" type="float" value="1"/>
    </properties>
   </object>
@@ -516,25 +475,21 @@
   </object>
   <object id="63" name="Starkner" x="1696" y="2080" width="32" height="32">
    <properties>
-    <property name="floor" type="object" value="22"/>
     <property name="spawn_blink" type="float" value="1"/>
    </properties>
   </object>
   <object id="64" name="Starkner" x="1824" y="2112" width="32" height="32">
    <properties>
-    <property name="floor" type="object" value="22"/>
     <property name="spawn_blink" type="float" value="1"/>
    </properties>
   </object>
   <object id="65" name="Starkner" x="1920" y="2112" width="32" height="32">
    <properties>
-    <property name="floor" type="object" value="22"/>
     <property name="spawn_blink" type="float" value="1"/>
    </properties>
   </object>
   <object id="66" name="Starkner" x="1984" y="2208" width="32" height="32">
    <properties>
-    <property name="floor" type="object" value="22"/>
     <property name="spawn_blink" type="float" value="1"/>
    </properties>
   </object>

@@ -28,6 +28,6 @@ flowchart LR
 
 - `Starkner` owns the tunings: the constants are in its companion object, and a part reads them through imports of
   `Starkner.Companion`. A part does not keep its own copy of a value.
-- A part holds no services and no entity; what a move must reach in the world (the target, the floor, the camera
+- A part holds no services and no entity; what a move must reach in the world (the target, the landing spot, the camera
   edges) comes in as a parameter.
 - A new move gets its own class here and an entry in `StarknerMove`.

@@ -5,7 +5,6 @@ import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.graphics.g2d.TextureRegion
-import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Intersector
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Rectangle
@@ -58,7 +57,6 @@ import com.megaman.maverick.game.world.body.getCenter
 import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
 import com.megaman.maverick.game.world.contacts.MegaContactFilter
 import com.megaman.maverick.game.world.contacts.megaContactRules
-import io.kotest.assertions.throwables.shouldThrowAny
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
@@ -129,12 +127,11 @@ class StarknerRedMovesTest : DescribeSpec({
         ) shouldBe true
     }
 
-    /** A floor with its top at y 0 and two walls; returns the floor's map object. */
-    fun room(): RectangleMapObject {
+    /** A floor with its top at y 0 and two walls. */
+    fun room() {
         block(-1f, -1f, ROOM_WIDTH + 2f, 1f)
         block(-1f, 0f, 1f, 12f)
         block(ROOM_WIDTH, 0f, 1f, 12f)
-        return RectangleMapObject(-PPM, -PPM, (ROOM_WIDTH + 2f) * PPM, PPM)
     }
 
     fun spawn(position: Vector2, extra: Properties): Starkner {
@@ -171,14 +168,11 @@ class StarknerRedMovesTest : DescribeSpec({
 
     describe("the meteor") {
         it("rises out of the view, then lands on the floor top under the player's x at the time of the marker") {
-            val floor = room()
+            room()
             playerBody.setCenter(3f * PPM, 0.75f * PPM)
             val starkner = spawn(
                 position = Vector2(10f * PPM, 6f * PPM),
-                extra = props(
-                    ConstKeys.MOVES pairTo "meteor",
-                    ConstKeys.FLOOR pairTo floor
-                )
+                extra = props(ConstKeys.MOVES pairTo "meteor")
             )
             runUntil(starkner, StarknerPhase.MOVE)
             starkner.move shouldBe StarknerMove.METEOR
@@ -204,17 +198,13 @@ class StarknerRedMovesTest : DescribeSpec({
             last.y shouldBe (6f * PPM plusOrMinus 0.01f)
         }
 
-        it("lands on the ground under the player, not only on its floor block, wherever he stands") {
+        it("lands on the ground under the player, wherever he stands") {
             room()
             block(12f, 0f, 2f, 1f)
-            val plateau = RectangleMapObject(12f * PPM, 0f, 2f * PPM, PPM)
             playerBody.setCenter(3f * PPM, 0.75f * PPM)
             val starkner = spawn(
                 position = Vector2(10f * PPM, 6f * PPM),
-                extra = props(
-                    ConstKeys.MOVES pairTo "meteor",
-                    ConstKeys.FLOOR pairTo plateau
-                )
+                extra = props(ConstKeys.MOVES pairTo "meteor")
             )
             runUntil(starkner, StarknerPhase.MOVE)
             var lowest = center(starkner)
@@ -231,14 +221,11 @@ class StarknerRedMovesTest : DescribeSpec({
         }
 
         it("leaves a crater that stays, and draws behind the terrain until it has risen out of it") {
-            val floor = room()
+            room()
             playerBody.setCenter(5f * PPM, 0.75f * PPM)
             val starkner = spawn(
                 position = Vector2(10f * PPM, 6f * PPM),
-                extra = props(
-                    ConstKeys.MOVES pairTo "meteor",
-                    ConstKeys.FLOOR pairTo floor
-                )
+                extra = props(ConstKeys.MOVES pairTo "meteor")
             )
             runUntil(starkner, StarknerPhase.MOVE)
             var inGroundAbove = false
@@ -262,14 +249,11 @@ class StarknerRedMovesTest : DescribeSpec({
         }
 
         it("throws a fan of arcing flares and 2 flares that skid left and right at the impact") {
-            val floor = room()
+            room()
             playerBody.setCenter(8f * PPM, 0.75f * PPM)
             val starkner = spawn(
                 position = Vector2(4f * PPM, 6f * PPM),
-                extra = props(
-                    ConstKeys.MOVES pairTo "meteor",
-                    ConstKeys.FLOOR pairTo floor
-                )
+                extra = props(ConstKeys.MOVES pairTo "meteor")
             )
             runUntil(starkner, StarknerPhase.MOVE)
             var steps = 0
@@ -293,32 +277,30 @@ class StarknerRedMovesTest : DescribeSpec({
             skids.forEach { it.body.getY() shouldBe (0f plusOrMinus 0.01f) }
         }
 
-        it("is never picked by a red star without a floor, also when it is the one allowed move") {
-            room()
-            playerBody.setCenter(8f * PPM, 0.75f * PPM)
-            for (moves in listOf(null, "meteor", "swim,ricochet,meteor,supernova")) {
-                val extra = if (moves == null) props() else props(ConstKeys.MOVES pairTo moves)
+        it("over a pit, lands on the nearest ground ahead of the player's run") {
+            for (velocityX in listOf(-5f, 5f)) {
+                block(-1f, -1f, 7f, 1f)
+                block(10f, -1f, ROOM_WIDTH - 9f, 1f)
+                playerBody.setCenter(8f * PPM, 3f * PPM)
+                playerBody.physics.velocity.set(velocityX * PPM, 0f)
                 val starkner = spawn(
                     position = Vector2(8f * PPM, 6f * PPM),
-                    extra = extra
+                    extra = props(ConstKeys.MOVES pairTo "meteor")
                 )
-                repeat(3) {
-                    runUntil(starkner, StarknerPhase.TELEGRAPH)
-                    starkner.move shouldBe StarknerMove.SUPERNOVA
-                    runUntil(starkner, StarknerPhase.IDLE)
+                runUntil(starkner, StarknerPhase.MOVE)
+                var lowest = center(starkner)
+                var steps = 0
+                while (starkner.phase == StarknerPhase.MOVE) {
+                    engine.update(FRAME)
+                    if (center(starkner).y < lowest.y) lowest = center(starkner)
+                    steps++
+                    (steps < 2000) shouldBe true
                 }
+
+                lowest.x shouldBe ((if (velocityX < 0f) 6f else 10f) * PPM plusOrMinus 0.01f)
+                lowest.y shouldBe (-Starkner.METEOR_BURY_DEPTH * PPM plusOrMinus 0.01f)
                 starkner.destroy()
                 engine.update(0f)
-            }
-        }
-
-        it("fails the spawn when the floor refers to a missing map object") {
-            room()
-            shouldThrowAny {
-                spawn(
-                    position = Vector2(8f * PPM, 6f * PPM),
-                    extra = props(ConstKeys.FLOOR pairTo null)
-                )
             }
         }
     }
