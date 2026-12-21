@@ -34,6 +34,8 @@ import kotlin.math.tan
  * the stab at the swing's start (owner, 2026-12-21). It stays up when the arc would come down within [RISE_CLEAR_X] of
  * him, or when the floor under the arc leaves less than [MIN_RISE] of drop. The overshoot of a downward curl ends at
  * a floor stab's height over that floor ([WilyCapsuleTentacle.FLOOR_TIP_HEIGHT]).
+ *
+ * A stab so close to the anchor that the windup has no room for the full turn gets no lash (owner, 2026-12-21).
  */
 class WilyCapsuleTentacleLashPath {
 
@@ -105,7 +107,8 @@ class WilyCapsuleTentacleLashPath {
     /**
      * Starts the windup from the stab at ([fromX], [fromY]), which lies along the unit direction ([lineX], [lineY])
      * from the anchor, [lineLength] (game px) away, for a sweep toward [sweepDirection] (see the class doc for when it
-     * goes the other way), inside [boundsMinX] to [boundsMaxX].
+     * goes the other way), inside [boundsMinX] to [boundsMaxX]. Returns false, with no lash, when the stab is too close
+     * to the anchor to back up as far as its full turn needs.
      */
     fun beginWindup(
         fromX: Float,
@@ -116,7 +119,7 @@ class WilyCapsuleTentacleLashPath {
         sweepDirection: Float,
         boundsMinX: Float,
         boundsMaxX: Float
-    ) {
+    ): Boolean {
         val tile = ConstVals.PPM.toFloat()
         stabX = fromX
         stabY = fromY
@@ -135,10 +138,18 @@ class WilyCapsuleTentacleLashPath {
                 planTurn(maxBack)
             }
         }
+        if (maxBack < MAX_WINDUP_DISTANCE * tile && !fullTurn()) {
+            phase = LashPathPhase.DONE
+            return false
+        }
         windupDistance = maxOf(WINDUP_DISTANCE * tile, turnLength).coerceAtMost(maxOf(turnLength, maxBack))
         time = 0f
         phase = LashPathPhase.WINDUP
+        return true
     }
+
+    /** Whether the turn into the sweep is no tighter than [TURN_RADIUS]. */
+    private fun fullTurn() = turnAngle == 0f || turnRadius >= TURN_RADIUS * ConstVals.PPM - 0.01f
 
     /** Whether the bound leaves room past the stab for the turn into the sweep and a turn into the rise. */
     private fun roomToSweep(): Boolean {
@@ -215,8 +226,7 @@ class WilyCapsuleTentacleLashPath {
         direction = -direction
         planTurn(maxBack = windupDistance)
         val otherRiseX = planRise(megamanX)
-        val fullTurn = turnAngle == 0f || turnRadius >= TURN_RADIUS * ConstVals.PPM - 0.01f
-        if (fullTurn && roomToSweep() && !nearArc(riseX = otherRiseX, megamanX = megamanX)) return otherRiseX
+        if (fullTurn() && roomToSweep() && !nearArc(riseX = otherRiseX, megamanX = megamanX)) return otherRiseX
         direction = -direction
         planTurn(maxBack = windupDistance)
         return planRise(megamanX)

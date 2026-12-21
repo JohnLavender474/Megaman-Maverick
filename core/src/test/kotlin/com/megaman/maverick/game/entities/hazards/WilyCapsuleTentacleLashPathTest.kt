@@ -315,6 +315,42 @@ class WilyCapsuleTentacleLashPathTest : DescribeSpec({
         withClue("downward curls of $lashes lashes") { down shouldBeGreaterThan lashes / 4 }
     }
 
+    for ((slope, room) in listOf(0f to 2.5f, 1f to 1.62f, -1f to 4.62f)) {
+        it("gives no lash to a stab with less than $room tiles of line, too short to turn 1.5 tiles into the sweep (line slope $slope)") {
+            for (direction in floatArrayOf(-1f, 1f)) for (length in floatArrayOf(0.8f, 1.5f, room - 0.05f, room + 0.05f, 7f)) {
+                val line = Vector2(direction * slope, -1f).nor()
+                val path = WilyCapsuleTentacleLashPath()
+                val lashes = path.beginWindup(
+                    fromX = STAB_X * T,
+                    fromY = AIR_STAB_Y * T,
+                    lineX = line.x,
+                    lineY = line.y,
+                    lineLength = length * T,
+                    sweepDirection = direction,
+                    boundsMinX = BOUNDS_MIN * T,
+                    boundsMaxX = BOUNDS_MAX * T
+                )
+                withClue("direction $direction, line of $length tiles") {
+                    lashes shouldBe (length > room)
+                    path.phase shouldBe if (lashes) LashPathPhase.WINDUP else LashPathPhase.DONE
+                }
+            }
+        }
+    }
+
+    it("lashes from a level stab next to the anchor, which needs no turn") {
+        WilyCapsuleTentacleLashPath().beginWindup(
+            fromX = STAB_X * T,
+            fromY = AIR_STAB_Y * T,
+            lineX = 1f,
+            lineY = 0f,
+            lineLength = 1.5f * T,
+            sweepDirection = 1f,
+            boundsMinX = BOUNDS_MIN * T,
+            boundsMaxX = BOUNDS_MAX * T
+        ) shouldBe true
+    }
+
     for ((lashSpeed, reaction) in listOf(9f to 0.4f, 11f to 0.3f)) {
         it("gives $reaction s plus 0.2 s from the cue before a downward curl's tip is 1.5 tiles past its stab (lash speed $lashSpeed)") {
             for (anchorX in floatArrayOf(5f, 8f, 11f)) for (stabY in floatArrayOf(4f, 5f, 6f)) {

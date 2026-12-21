@@ -357,6 +357,8 @@ stateDiagram-v2
   the arc and the claw (`lashGrounds`: the floor, the bumps, the wall steps), and it settles back up 0.75 tiles. It
   needs 1.5 tiles of drop, so a stab 3 tiles or more over that ground; a lower stab, a floor stab included, curls up,
   and so does a swing whose arc would come down within 2 tiles of Mega Man on both sides.
+  A stab that ends too close to the anchor for the windup to back up as far as the full 1.5-tile turn needs gets no
+  lash: the claw returns (owner, 2026-12-21). A stab straight down needs 2.5 tiles of line; a floor stab always has room.
   The pin's follow-up claw (the brawl) and the dive's claws do not lash.
 - The claw body is a snake (`WilyCapsuleTentacleChain`, owner 2026-12-20, the snake rebuild,
   `temp/.../snake-reference/model.md`): the claw (the head) leads and the body is the trail it drew, 64 stored points

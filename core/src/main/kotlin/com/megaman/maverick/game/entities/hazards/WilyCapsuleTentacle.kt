@@ -612,19 +612,18 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         tentacle!!.setState(TentacleState.RETURNING)
     }
 
-    /** Ends a stab: the claw lashes when its lunge asked for it, else it returns. */
+    /** Ends a stab: the claw lashes when its lunge asked for it and the lash has room to turn, else it returns. */
     private fun endStab() {
         if (!lashPending) {
             startReturn()
             return
         }
         lashPending = false
-        lashing = true
         lashDirection = lashDirectionFrom(currentTipTarget.x)
         val lineX = currentTipTarget.x - anchor.x
         val lineY = currentTipTarget.y - anchor.y
         val lineLength = sqrt(lineX * lineX + lineY * lineY)
-        lashPath.beginWindup(
+        lashing = lashPath.beginWindup(
             fromX = currentTipTarget.x,
             fromY = currentTipTarget.y,
             lineX = if (lineLength < 0.001f) 0f else lineX / lineLength,
@@ -634,7 +633,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             boundsMinX = lashBounds.getX(),
             boundsMaxX = lashBounds.getMaxX()
         )
-        tentacle!!.setState(TentacleState.LUNGING)
+        if (lashing) tentacle!!.setState(TentacleState.LUNGING) else startReturn()
     }
 
     /** The lash sweeps toward Mega Man, or toward the anchor's side when he is in line with the stab at [stabX]. */
