@@ -16,7 +16,8 @@ import com.megaman.maverick.game.entities.enemies.Starkner.Companion.METEOR_RISE
 
 /**
  * The red meteor dive: the star rises out of the top of the view ([METEOR_RISE_TIME]) and hides there. After
- * [METEOR_MARKER_DELAY] it marks the floor top under the target's x, and after [METEOR_FALL_DELAY] more it falls on
+ * [METEOR_MARKER_DELAY] it marks the ground top under the target's x (the top of its `floor` block, under the nearest
+ * x on it, when no ground is under the target), and after [METEOR_FALL_DELAY] more it falls on
  * a slanted line onto the mark ([METEOR_FALL_TIME]), sinks [METEOR_BURY_DEPTH] tiles into the floor, stays buried
  * for [METEOR_BURIED_TIME], and pulls itself out back to the height where the move started ([METEOR_PULL_OUT_TIME]).
  *
@@ -72,8 +73,11 @@ class StarknerMeteor(private val onImpact: () -> Unit) {
         time = 0f
     }
 
-    /** Moves [position] one frame, and returns true when the star is back at its start height. */
-    fun update(delta: Float, targetX: Float): Boolean {
+    /**
+     * Moves [position] one frame, and returns true when the star is back at its start height. [groundTopUnder] gives
+     * the top of the ground under an x, or NaN when there is none (a pit).
+     */
+    fun update(delta: Float, targetX: Float, groundTopUnder: (x: Float) -> Float = { Float.NaN }): Boolean {
         time += delta
         if (markerSet) markerTime += delta
         when (stage) {
@@ -83,7 +87,7 @@ class StarknerMeteor(private val onImpact: () -> Unit) {
                 if (time >= METEOR_RISE_TIME) enter(StarknerMeteorStage.HIDDEN)
             }
             StarknerMeteorStage.HIDDEN -> {
-                if (!markerSet && time >= METEOR_MARKER_DELAY) setMarker(targetX)
+                if (!markerSet && time >= METEOR_MARKER_DELAY) setMarker(targetX, groundTopUnder(targetX))
                 if (markerSet && time >= METEOR_MARKER_DELAY + METEOR_FALL_DELAY) enter(StarknerMeteorStage.FALL)
             }
             StarknerMeteorStage.FALL -> {
@@ -110,8 +114,9 @@ class StarknerMeteor(private val onImpact: () -> Unit) {
         time = 0f
     }
 
-    private fun setMarker(targetX: Float) {
-        marker.set(MathUtils.clamp(targetX, floor.getX(), floor.getMaxX()), floor.getMaxY())
+    private fun setMarker(targetX: Float, groundTop: Float) {
+        if (groundTop.isNaN()) marker.set(MathUtils.clamp(targetX, floor.getX(), floor.getMaxX()), floor.getMaxY())
+        else marker.set(targetX, groundTop)
         markerSet = true
         markerTime = 0f
         impact.set(marker.x, marker.y - METEOR_BURY_DEPTH * ConstVals.PPM)

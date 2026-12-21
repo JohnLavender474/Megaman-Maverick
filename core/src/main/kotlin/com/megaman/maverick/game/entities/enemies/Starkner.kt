@@ -286,6 +286,9 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         internal const val HOMING_PULL_UP_MAX_UPWARD = 0.3f
 
         internal const val METEOR_RISE_TIME = 14f / 30f
+        /** The step of the search for the ground under the meteor's target, in tiles; then it halves to the pixel. */
+        internal const val METEOR_GROUND_PROBE_STEP = 0.25f
+        internal const val METEOR_GROUND_PROBE_HALVINGS = 6
         internal const val METEOR_HIDE_HEIGHT = 1.875f
         internal const val METEOR_MARKER_DELAY = 8f / 30f
         /** The star waits above the view for this long after the marker: keep the whole hide under [CULL_TIME]. */
@@ -467,6 +470,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     private val ricochet = StarknerRicochet()
     private val twinkle = StarknerTwinkle { out -> chooseTwinkleSpot(out) }
     private val homing = StarknerHoming()
+    private val meteorGroundTopUnder: (Float) -> Float = { x -> groundTopUnder(x) }
     private val homingWaypoint = Vector2()
     private var homingWaypointSet = false
     private var homingSearchCountAtBegin = 0
@@ -1373,6 +1377,32 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     private fun canSmashAsteroids() =
         state != StarknerState.SLEEP && state != StarknerState.BLACKHOLE && !isTwinkleGone()
 
+    /**
+     * The top of the first blocking solid under [x], searched from the target's feet down to the bottom of the view in
+     * steps of [METEOR_GROUND_PROBE_STEP] tiles and then to the pixel; NaN when there is none (a pit).
+     */
+    private fun groundTopUnder(x: Float): Float {
+        val bottom = services.gameCamera.getRotatedBounds().getY()
+        val step = METEOR_GROUND_PROBE_STEP * ConstVals.PPM
+        var high = targetPlayer.body.getY()
+        while (high > bottom) {
+            val low = high - step
+            probeArea.set(x - 1f, low, 2f, step)
+            if (blockProbe.overlapsBlockingSolid(probeArea)) {
+                var below = low
+                var above = high
+                repeat(METEOR_GROUND_PROBE_HALVINGS) {
+                    val middle = (below + above) / 2f
+                    probeArea.set(x - 1f, middle, 2f, above - middle)
+                    if (blockProbe.overlapsBlockingSolid(probeArea)) below = middle else above = middle
+                }
+                return MathUtils.round(above).toFloat()
+            }
+            high = low
+        }
+        return Float.NaN
+    }
+
     private fun blockBelowWithin(height: Float): Boolean {
         val center = body.getCenter()
         val width = body.getWidth()
@@ -1390,7 +1420,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         val stageBefore = meteor.stage
         val done = meteor.update(
             delta = delta,
-            targetX = targetPlayer.body.getCenter().x
+            targetX = targetPlayer.body.getCenter().x,
+            groundTopUnder = meteorGroundTopUnder
         )
         body.setCenter(meteor.position)
         when (meteor.stage) {

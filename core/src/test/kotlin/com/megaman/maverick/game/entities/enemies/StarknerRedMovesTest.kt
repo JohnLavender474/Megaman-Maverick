@@ -202,6 +202,32 @@ class StarknerRedMovesTest : DescribeSpec({
             last.y shouldBe (6f * PPM plusOrMinus 0.01f)
         }
 
+        it("lands on the ground under the player, not only on its floor block, wherever he stands") {
+            room()
+            block(12f, 0f, 2f, 1f)
+            val plateau = RectangleMapObject(12f * PPM, 0f, 2f * PPM, PPM)
+            playerBody.setCenter(3f * PPM, 0.75f * PPM)
+            val starkner = spawn(
+                position = Vector2(10f * PPM, 6f * PPM),
+                extra = props(
+                    ConstKeys.MOVES pairTo "meteor",
+                    ConstKeys.FLOOR pairTo plateau
+                )
+            )
+            runUntil(starkner, StarknerPhase.MOVE)
+            var lowest = center(starkner)
+            var steps = 0
+            while (starkner.phase == StarknerPhase.MOVE) {
+                engine.update(FRAME)
+                if (center(starkner).y < lowest.y) lowest = center(starkner)
+                steps++
+                (steps < 2000) shouldBe true
+            }
+
+            lowest.x shouldBe (3f * PPM plusOrMinus 0.01f)
+            lowest.y shouldBe (-Starkner.METEOR_BURY_DEPTH * PPM plusOrMinus 0.01f)
+        }
+
         it("leaves a crater that stays, and draws behind the terrain until it has risen out of it") {
             val floor = room()
             playerBody.setCenter(5f * PPM, 0.75f * PPM)
