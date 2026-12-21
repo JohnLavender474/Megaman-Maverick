@@ -237,7 +237,8 @@ class StormLayerFill {
         actors: StormActorCaps,
         columns: StormColumns,
         art: StormStripArt,
-        pixels: StormLayerPixels
+        pixels: StormLayerPixels,
+        sunlightEnabled: Boolean = true
     ) {
         veilVisible = time.visible
         frontVisible = time.visible && time.frontTime > FRONT_IN
@@ -272,7 +273,7 @@ class StormLayerFill {
         val front = pixels.front
         val frontStrips = pixels.frontStrips
         for (y in 0 until HEIGHT) {
-            fillVeilRow(y, veil, shine)
+            fillVeilRow(y, veil, shine, sunlightEnabled)
             prepareColumnRow(y)
             fillStripRow(y, backStrips, frontStrips)
             if (frontVisible) fillFrontRow(y, front)
@@ -410,7 +411,7 @@ class StormLayerFill {
         return if (rowBase >= 0 && column >= 0) rowBase * mapWidth + column else -1
     }
 
-    private fun fillVeilRow(y: Int, veil: IntArray, shine: IntArray) {
+    private fun fillVeilRow(y: Int, veil: IntArray, shine: IntArray, sunlightEnabled: Boolean) {
         val row = y * WIDTH
         val rowBase = mapRow[y]
         val y8 = (y and 7) * 8
@@ -471,7 +472,7 @@ class StormLayerFill {
             var halo = 0f
             if (inShineRows && x >= SHINE_X && x < SHINE_X + SHINE_WIDTH) {
                 shineIndex = (y - SHINE_Y) * SHINE_WIDTH + (x - SHINE_X)
-                sunDistance = SUN_DISTANCE[shineIndex]
+                if (sunlightEnabled) sunDistance = SUN_DISTANCE[shineIndex]
                 if (sunDistance <= SUN_CORE) density = min(density, SUN_CAP)
                 if (sunDistance != Float.MAX_VALUE) halo = clamp01(1f - (sunDistance - SUN_RIM) * INV_HALO)
             }

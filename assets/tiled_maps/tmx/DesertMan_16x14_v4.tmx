@@ -3838,6 +3838,7 @@
     <property name="direction" value="left"/>
     <property name="room" value="storm_market,storm_pump_house,storm_cistern,storm_roofs"/>
     <property name="spawn_type" value="spawn_now"/>
+    <property name="sunlight" type="bool" value="false"/>
    </properties>
   </object>
   <object id="973" name="QuickSand" x="15296" y="1056" width="224" height="256">

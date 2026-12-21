@@ -104,6 +104,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     companion object {
         const val TAG = "SandstormZone"
         const val ROOM_GUST_KEY = "storm_gust"
+        const val SUNLIGHT_KEY = "sunlight"
         private const val CALM_DURATION = 3f
         private const val TELEGRAPH_DURATION = 1.5f
         private const val GUST_DURATION = 2.5f
@@ -283,6 +284,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
     private val fillView = GameRectangle()
     private val tailView = GameRectangle()
     private val drawView = GameRectangle()
+    private var sunlightEnabled = true
     private var fillDue = false
     private var soundsPlaying = false
     private var loopPlaying = false
@@ -342,6 +344,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
                     "Set it to ${ConstKeys.LEFT} or ${ConstKeys.RIGHT}, or remove it for ${ConstKeys.LEFT}."
             )
         }
+        sunlightEnabled = spawnProps.getOrDefault(SUNLIGHT_KEY, true, Boolean::class)
         push = spawnProps.getOrDefault(ConstKeys.PUSH, STORM_PUSH_SPEED, Float::class) * ConstVals.PPM
         pushFixture.setFullPushSpeedX(push)
         calm = spawnProps.getOrDefault(ConstKeys.CALM, CALM_DURATION, Float::class)
@@ -775,7 +778,7 @@ class SandstormZone(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         diagnostics?.beginEntry("storm.fill")
         fill.fill(
             lookTime, roomMap, viewLeft, viewTop, actorCaps, dustFreeColumns, layers.stripArt(services.assets),
-            layers.pixels
+            layers.pixels, sunlightEnabled
         )
         diagnostics?.endEntry()
 
