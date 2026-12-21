@@ -10,8 +10,11 @@ import com.megaman.maverick.game.entities.enemies.Starkner.Companion.SUPERNOVA_A
 import com.megaman.maverick.game.entities.enemies.Starkner.Companion.SUPERNOVA_SHARDS
 import com.megaman.maverick.game.entities.enemies.Starkner.Companion.SUPERNOVA_SHARD_START_DISTANCE
 import com.megaman.maverick.game.utils.GameObjectPools
+import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sin
 
 /**
  * Puts in [out] the spot that the supernova star moves to before it bursts, and returns how far the best of its
@@ -82,10 +85,13 @@ fun starknerSupernovaAim(
     return bestMiss
 }
 
-/** The unit direction of shard [index]: shard 0 flies along +x, and each next one 360 / [SUPERNOVA_SHARDS] more. */
+/**
+ * The unit direction of shard [index]: shard 0 flies along +x, and each next one 360 / [SUPERNOVA_SHARDS] more. It
+ * uses `kotlin.math`, not the `MathUtils` sine table, whose 45° is 0.011° off.
+ */
 fun starknerShardDirection(index: Int, out: Vector2): Vector2 {
-    val degrees = index * 360f / SUPERNOVA_SHARDS
-    return out.set(MathUtils.cosDeg(degrees), MathUtils.sinDeg(degrees))
+    val radians = index * 2.0 * PI / SUPERNOVA_SHARDS
+    return out.set(cos(radians).toFloat(), sin(radians).toFloat())
 }
 
 /**

@@ -118,6 +118,7 @@ decorations.SnowFluff: SnowFluff
 decorations.Snow: Snow
 decorations.SpaceSatellite: SpaceSatellite
 decorations.Splash: Splash
+decorations.StarknerMeteorHole: StarknerMeteorHole
 decorations.StarknerTrailSprite: StarknerTrailSprite
 decorations.SteamValve: SteamValve
 decorations.SteamVent: SteamVent
