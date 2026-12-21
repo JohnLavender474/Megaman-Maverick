@@ -32,6 +32,18 @@ class WilyFinalBossStartPhaseTest : DescribeSpec({
             rig.boss.healthPhases shouldBe 2
             rig.spawnLog.count { it is WilyDeathPlaneLazor } shouldBe 2
         }
+
+        for (hardMode in listOf(false, true)) for (seed in 1L..4L) {
+            it("is ready once the players land, then hovers and attacks (hard=$hardMode, seed=$seed; owner, 2026-12-21)") {
+                rig = WilyFinalBossRig(hardMode = hardMode, seed = seed)
+                rig.spawnBoss()
+                rig.ticks(1f)
+                rig.boss.bossComponent.phase shouldBe BossPhase.ENTRANCE
+                rig.landPlayers()
+                rig.ticksUntil(20f) { rig.boss.bossComponent.phase == BossPhase.INTRO } shouldBe true
+                rig.ticksUntil(20f) { rig.phase1Changes.any { it.from == "HOVER" } } shouldBe true
+            }
+        }
     }
 
     describe("a boss with start phase 2") {
