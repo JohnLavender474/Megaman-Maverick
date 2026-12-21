@@ -85,6 +85,13 @@ class SpikeBot_OLD(services: MegaServices) : AbstractEnemy(services, size = Size
         private val angles = gdxArrayOf(45f, 0f, 315f)
         private val xOffsets = gdxArrayOf(-0.1f, 0f, 0.1f)
         private val regions = ObjectMap<String, TextureRegion>()
+        private val JUMP_KEYS = SpikeBotType.entries.map { "jump${it.append}" }.toTypedArray()
+
+        private val STATE_KEYS = SpikeBotType.entries.map { type ->
+            SpikeBotState.entries.map { state -> "${state.name.lowercase()}${type.append}" }.toTypedArray()
+        }.toTypedArray()
+
+        private fun stateKey(type: SpikeBotType, state: SpikeBotState) = STATE_KEYS[type.ordinal][state.ordinal]
     }
 
     enum class SpikeBotType(val append: String) { DEFAULT(""), SNOW("_snow") }
@@ -307,15 +314,13 @@ class SpikeBot_OLD(services: MegaServices) : AbstractEnemy(services, size = Size
 
     private fun defineAnimationsComponent(): AnimationsComponent {
         val keySupplier: (String?) -> String? = {
-            val key = when {
-                !body.isSensing(BodySense.FEET_ON_GROUND) -> "jump"
-                else -> when (loop.getCurrent()) {
-                    SpikeBotState.STAND -> "stand"
-                    SpikeBotState.WALK -> "walk"
-                    SpikeBotState.SHOOT -> "shoot"
-                }
+            when {
+                !body.isSensing(BodySense.FEET_ON_GROUND) -> JUMP_KEYS[type.ordinal]
+                else -> stateKey(
+                    type = type,
+                    state = loop.getCurrent()
+                )
             }
-            "${key}${type.append}"
         }
         val animations = ObjectMap<String, IAnimation>()
         gdxArrayOf(

@@ -16,6 +16,7 @@ import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.Disposable
 import com.badlogic.gdx.utils.ObjectMap
 import com.badlogic.gdx.utils.ObjectSet
+import com.badlogic.gdx.utils.OrderedSet
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.behaviors.BehaviorsSystem
 import com.maverick.game.engine.camera.CameraFollow
@@ -27,6 +28,7 @@ import com.maverick.game.engine.common.enums.Position
 import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.getTextureRegion
 import com.maverick.game.engine.common.extensions.objectSetOf
+import com.maverick.game.engine.common.extensions.roundXYToWholeUnits
 import com.maverick.game.engine.common.interfaces.Initializable
 import com.maverick.game.engine.common.interfaces.Resettable
 import com.maverick.game.engine.common.objects.InsertionOrderPriorityQueue
@@ -64,6 +66,7 @@ import com.megaman.maverick.game.assets.MusicAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.drawables.backgrounds.Background
+import com.megaman.maverick.game.drawables.fonts.CachedIntText
 import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
@@ -244,6 +247,8 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
 
     private lateinit var levelPointsText: MegaFontHandle
     private lateinit var coinsText: MegaFontHandle
+    private val levelPointsTextCache = CachedIntText { points -> "POINTS: $points" }
+    private val coinsTextCache = CachedIntText { coins -> "COINS: $coins" }
 
     private val gameCameraPriorPosition = Vector3()
     private var camerasSetToGameCamera = false
@@ -326,7 +331,8 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         game.cameraController.addMover(roomTransition)
         game.cameraController.addMover(cameraFollow)
         val cameraHold = {
-            game.cameraView.rotating || game.getSystem(WorldSystem::class)?.on == false || !anyInPlay
+            game.cameraView.rotating || game.getSystem(WorldSystem::class)?.on == false || gateRunning ||
+                fights.skipsWorld || !anyInPlay
         }
         val limitStage = CameraLimitStage(
             game.cameraView,
@@ -439,14 +445,14 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         EntityFactories.init()
 
         levelPointsText = MegaFontHandle(
-            { "POINTS: " + game.levelState.levelPoints.toString() },
+            { levelPointsTextCache.get(game.levelState.levelPoints) },
             positionX = (ConstVals.VIEW_WIDTH - 0.5f) * ConstVals.PPM,
             positionY = ConstVals.VIEW_HEIGHT * ConstVals.PPM
         )
         levelPointsText.attachment = Position.TOP_RIGHT
 
         coinsText = MegaFontHandle(
-            { "COINS: " + game.levelState.coins.toString() },
+            { coinsTextCache.get(game.levelState.coins) },
             positionX = 0.5f * ConstVals.PPM,
             positionY = ConstVals.VIEW_HEIGHT * ConstVals.PPM
         )
@@ -588,6 +594,10 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
 
         val disposables = result.get(ConstKeys.DISPOSABLES) as Array<Disposable>? ?: Array()
         this.disposables.addAll(disposables)
+
+        @Suppress("UNCHECKED_CAST")
+        val loadRunnables = result.get(ConstKeys.LOAD_RUNNABLES) as OrderedSet<Runnable>?
+        loadRunnables?.forEach { it.run() }
     }
 
     private fun startAtLaunchRoom(
@@ -641,6 +651,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         cameraFollow.stopSmoothFollow()
         game.levelState.roomTransition = false
         gateRunning = false
+        game.getSystem(WorldSystem::class)?.let { GateWorldSkip.end(it) }
 
         slotRespawn?.reset()
 
@@ -747,8 +758,8 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
                     MEGA_LEVEL_SCREEN_EVENT_LISTENER_TAG, "onEvent(): gate init opening --> start room transition"
                 )
 
+                game.getSystem(WorldSystem::class)?.let { GateWorldSkip.begin(it) }
                 val systemsToTurnOff = gdxArrayOf(
-                    WorldSystem::class,
                     MotionSystem::class,
                     BehaviorsSystem::class,
                     AsyncPathfindingSystem::class,
@@ -761,8 +772,8 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
                 gateRunning = false
                 GameLogger.debug(MEGA_LEVEL_SCREEN_EVENT_LISTENER_TAG, "onEvent(): gate init closing")
 
+                game.getSystem(WorldSystem::class)?.let { GateWorldSkip.end(it) }
                 val systemsToTurnOn = gdxArrayOf(
-                    WorldSystem::class,
                     MotionSystem::class,
                     BehaviorsSystem::class,
                     SimplePathfindingSystem::class,
@@ -944,17 +955,13 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
             game.levelState.timeSinceLastFloatingPoints = timeSinceLastFloatingPoints + delta
         }
 
+        playerStatsHandler.updateHudBars(delta)
+        bossHealthHandler.updateHudBar(delta)
+
         val gameCamDeltaX = gameCamera.position.x - gameCameraPriorPosition.x
         val gameCamDeltaY = gameCamera.position.y - gameCameraPriorPosition.y
         backgrounds.forEach { it.move(gameCamDeltaX, gameCamDeltaY) }
         gameCameraPriorPosition.set(gameCamera.position)
-
-        // perform this on all cameras to reduce floating point rounding errors
-        game.viewports.values().forEach { viewport ->
-            val camera = viewport.camera
-            camera.position.x = (camera.position.x * ConstVals.PPM) / ConstVals.PPM
-            camera.position.y = (camera.position.y * ConstVals.PPM) / ConstVals.PPM
-        }
 
         if (game.clock.paused) pauseScreen.render(delta)
 
@@ -980,6 +987,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         val cameraY = gameCamera.position.y
         gameCamera.position.x += cameraOffset.x
         gameCamera.position.y += cameraOffset.y
+        if (game.isPixelPerfect()) gameCamera.position.roundXYToWholeUnits()
         game.viewports.get(ConstKeys.GAME).apply()
         drawer.projectionMatrix = gameCamera.combined
 
@@ -1139,6 +1147,7 @@ class MegaLevelScreen(private val game: MegamanMaverickGame) :
         game.levelState.groundGraph = null
         game.levelState.roomExitSideSupplier = null
         gateRunning = false
+        game.getSystem(WorldSystem::class)?.let { GateWorldSkip.end(it) }
         eventsMan.submitEvent(Event(EventType.TURN_CONTROLLER_ON))
 
         cameraFollow.stopSmoothFollow()

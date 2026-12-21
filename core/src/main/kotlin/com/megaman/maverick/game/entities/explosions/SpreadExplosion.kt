@@ -57,6 +57,7 @@ class SpreadExplosion(services: MegaServices) : MegaGameEntity(services), IBodyE
         const val TAG = "SpreadExplosion"
         private const val DURATION = 0.3f
         private val regions = ObjectMap<String, TextureRegion>()
+        private val COLOR_KEYS = SpreadExplosionColor.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     enum class SpreadExplosionColor { GREEN, DEFAULT }
@@ -234,10 +235,10 @@ class SpreadExplosion(services: MegaServices) : MegaGameEntity(services), IBodyE
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { color.name.lowercase() }
+                .setKeySupplier { COLOR_KEYS[color.ordinal] }
                 .applyToAnimations { animations ->
                     SpreadExplosionColor.entries.forEach { color ->
-                        val key = color.name.lowercase()
+                        val key = COLOR_KEYS[color.ordinal]
                         val animation = Animation(regions[key], 3, 2, 0.05f, false)
                         animations.put(key, animation)
                     }

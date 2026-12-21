@@ -11,7 +11,6 @@ import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.extensions.objectSetOf
-import com.maverick.game.engine.common.extensions.toObjectSet
 import com.maverick.game.engine.common.interfaces.IDirectional
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
@@ -46,7 +45,7 @@ import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
 import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
 import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.utils.GameObjectPools
+import com.megaman.maverick.game.events.readEventTypes
 import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
 import com.megaman.maverick.game.world.body.*
 
@@ -57,6 +56,11 @@ open class Spike(services: MegaServices) : MegaGameEntity(services), IChildEntit
         const val TAG = "Spike"
         private const val GRAVITY = 22.5f
         private const val GROUND_GRAVITY = 1.5f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAVITY,
+            air = GRAVITY,
+            holdsSpeedIntoGround = true
+        )
         private var atlas: TextureAtlas? = null
     }
 
@@ -154,11 +158,12 @@ open class Spike(services: MegaServices) : MegaGameEntity(services), IChildEntit
 
         when {
             !cullOutOfBounds && spawnProps.containsKey(ConstKeys.CULL_EVENTS) -> {
-                val cullEvents: ObjectSet<Any> =
-                    spawnProps.get(ConstKeys.CULL_EVENTS, String::class)!!
-                        .split(",")
-                        .map { EventType.valueOf(it.uppercase()) }
-                        .toObjectSet()
+                val cullEvents = ObjectSet<Any>()
+                readEventTypes(
+                    spawnProps.get(ConstKeys.CULL_EVENTS, String::class)!!,
+                    "$TAG (id=${spawnProps.get(ConstKeys.ID)}, ${ConstKeys.CULL_EVENTS})",
+                    cullEvents
+                )
                 val cullOnEvents = when {
                     cullEvents.isEmpty -> getStandardEventCullingLogic(this)
                     else -> getStandardEventCullingLogic(this, cullEvents)
@@ -236,6 +241,7 @@ open class Spike(services: MegaServices) : MegaGameEntity(services), IChildEntit
         deathFixture.drawingColor = Color.RED
         debugShapes.add { deathFixture }
 
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
             body.physics.collisionOn = collisionOn
 
@@ -249,16 +255,6 @@ open class Spike(services: MegaServices) : MegaGameEntity(services), IChildEntit
                 it.body.setCenter(body.getCenter())
                 it.body.physics.collisionOn = body.isSensing(BodySense.FEET_ON_GROUND)
             }
-
-            val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY
-            val gravityVec = GameObjectPools.fetch(Vector2::class)
-            when (direction) {
-                Direction.UP -> gravityVec.set(0f, -gravity)
-                Direction.DOWN -> gravityVec.set(0f, gravity)
-                Direction.LEFT -> gravityVec.set(gravity, 0f)
-                Direction.RIGHT -> gravityVec.set(-gravity, 0f)
-            }.scl(ConstVals.PPM.toFloat())
-            body.physics.gravity.set(gravityVec)
 
             parent?.let { p ->
                 if (!body.physics.gravityOn && p is IBodyEntity) {

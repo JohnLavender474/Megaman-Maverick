@@ -96,6 +96,17 @@ class SniperJoe_OLD(services: MegaServices) : AbstractEnemy(services, size = Siz
             "StandShielded",
             "ThrowShield"
         )
+        private val TYPE_KEYS = ObjectMap<String, ObjectMap<String, String>>().also { typeKeys ->
+            for (i in 0 until joeTypes.size) {
+                val joeType = joeTypes[i]
+                val keys = ObjectMap<String, String>()
+                for (j in 0 until regionKeys.size) {
+                    val regionKey = regionKeys[j]
+                    keys.put(regionKey, "$joeType/$regionKey")
+                }
+                typeKeys.put(joeType, keys)
+            }
+        }
     }
 
     enum class SniperJoeState {
@@ -111,6 +122,7 @@ class SniperJoe_OLD(services: MegaServices) : AbstractEnemy(services, size = Siz
     override var gravityScalar = 1f
 
     private lateinit var type: String
+    private lateinit var typeKeys: ObjectMap<String, String>
     private lateinit var sniperJoeState: SniperJoeState
 
     private var throwShieldTrigger: GameRectangle? = null
@@ -178,6 +190,9 @@ class SniperJoe_OLD(services: MegaServices) : AbstractEnemy(services, size = Siz
         canJump = spawnProps.getOrDefault(ConstKeys.JUMP, true, Boolean::class)
 
         type = spawnProps.getOrDefault(ConstKeys.TYPE, DEFAULT_TYPE, String::class)
+        typeKeys = TYPE_KEYS[type] ?: throw IllegalArgumentException(
+            "SniperJoe_OLD has no animations for type '$type'. Use one of ${joeTypes.joinToString { "'$it'" }}."
+        )
         sniperJoeState = SniperJoeState.WAITING_SHIELDED
 
         waitTimer.reset()
@@ -439,7 +454,7 @@ class SniperJoe_OLD(services: MegaServices) : AbstractEnemy(services, size = Siz
 
                 SniperJoeState.THROWING_SHIELD -> "ThrowShield"
             }
-            "$type/$regionKey"
+            typeKeys[regionKey]
         }
 
         val animations = ObjectMap<String, IAnimation>()

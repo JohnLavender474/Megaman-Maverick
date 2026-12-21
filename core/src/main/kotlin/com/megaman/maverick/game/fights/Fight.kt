@@ -40,6 +40,8 @@ class Fight(
         leases.put(key, lease)
     }
 
+    fun hasLease(key: FightLease) = leases.containsKey(key)
+
     fun release(key: FightLease) {
         leases.remove(key)?.release()
     }

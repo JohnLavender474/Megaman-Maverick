@@ -1,8 +1,6 @@
 package com.megaman.maverick.game.entities
 
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.common.objects.pairTo
@@ -25,6 +23,7 @@ import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.factories.EntityFactories
 import com.megaman.maverick.game.entities.projectiles.SpiderWeb
 import com.megaman.maverick.game.locks.MegaLockGroup
+import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.body.FixtureType
@@ -66,8 +65,7 @@ class TwoPlayerSitesTest : DescribeSpec({
         engine = GameEngine()
         players = MegaPlayers(2)
         services = testServices(engine = engine, players = players)
-        val atlas = mockk<TextureAtlas>()
-        every { atlas.findRegion(any()) } returns AtlasRegion(mockk<Texture>(relaxed = true), 0, 0, 64, 64)
+        val atlas = oneRegionAtlas()
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         mockkObject(EntityFactories)
         every { EntityFactories.fetch(any(), any()) } returns mockk(relaxed = true)

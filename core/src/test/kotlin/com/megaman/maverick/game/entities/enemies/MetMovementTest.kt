@@ -167,7 +167,7 @@ class MetMovementTest : DescribeSpec({
             withClue("fetch from ${rig.time - start - fetch}") { fetch shouldBe (4f plusOrMinus 0.1f) }
             met.key() shouldBe "Cry"
             helmet.owner.shouldBeNull()
-            helmet.status shouldBe MetHelmet.HelmetStatus.RESTING
+            helmet.status shouldBe MetHelmet.HelmetStatus.LOST
         }
 
         it("leaves a Met that never shoots") {

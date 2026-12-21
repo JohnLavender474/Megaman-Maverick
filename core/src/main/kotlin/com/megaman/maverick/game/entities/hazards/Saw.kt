@@ -115,8 +115,8 @@ class Saw(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpri
         addComponent(defineDrawableShapesComponent())
 
         pendulum = Pendulum(LENGTH * ConstVals.PPM, PENDULUM_GRAVITY * ConstVals.PPM, anchor, 1 / 60f, services.random)
-        pendulumDefinition = MotionDefinition(motion = pendulum, function = { value, _ -> body.setCenter(value) })
-        rotationDefinition = MotionDefinition(motion = rotation, function = { value, _ -> body.setCenter(value) })
+        pendulumDefinition = MotionDefinition(motion = pendulum, function = { _, value -> body.setCenter(value) })
+        rotationDefinition = MotionDefinition(motion = rotation, function = { _, value -> body.setCenter(value) })
 
         for (i in 0..RING_COUNT) putSpritePreProcess("ring_$i") { _, sprite ->
             when (type) {
@@ -188,7 +188,7 @@ class Saw(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpri
             ?: Trajectory(definitions, ConstVals.PPM).also { this.trajectory = it }
         val definition = trajectoryDefinition ?: MotionDefinition(
             motion = trajectory,
-            function = { value, _ -> body.setCenter(value) },
+            function = { _, value -> body.setCenter(value) },
             onReset = { body.setCenter(trajectorySpawn) }
         ).also { trajectoryDefinition = it }
 

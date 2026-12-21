@@ -37,9 +37,10 @@ object ConstVals {
     const val GRAVITY_TURN_FADE_OUT = 0.25f
     const val GRAVITY_TURN_HOLD_BEFORE = GRAVITY_TURN_DELAY + GRAVITY_TURN_FADE_IN
     const val GRAVITY_TURN_TOTAL = GRAVITY_TURN_HOLD_BEFORE + GAME_CAM_ROTATE_TIME + GRAVITY_TURN_FADE_OUT
-    const val DEFAULT_PARALLAX_X = 0.25f
+    const val DEFAULT_PARALLAX_X = 5f / 16f
     const val DEFAULT_PARALLAX_Y = 0f
-    const val DUR_PER_BIT = 0.075f
+    /** Three frames at 60 FPS. A fill runs bit `i` at [ConstFuncs.fillBitTime], not at `i * DUR_PER_BIT`. */
+    const val DUR_PER_BIT = 1f / 20f
     const val EMPTY_STRING = ""
     const val TEXT_ROW_DECREMENT = 0.025f
     const val ARROW_CENTER_ROW_DECREMENT = 0.25f
@@ -262,6 +263,7 @@ object ConstKeys {
     const val HIT_BY_PLAYER = "hit_by_player"
     const val HIT_BY_FEET = "hit_by_feet"
     const val ACTIVE = "active"
+    const val AGE = "age"
     const val BIG = "big"
     const val DELAY = "delay"
     const val FALL = "fall"
@@ -398,6 +400,7 @@ object ConstKeys {
     const val EVENT = "event"
     const val SPAWN_TYPE = "spawn_type"
     const val SPAWNERS = "spawners"
+    const val LOAD_RUNNABLES = "load_runnables"
     const val READY = "ready"
     const val TYPE = "type"
     const val COLLECTION = "collection"
@@ -460,9 +463,27 @@ object ConstKeys {
     const val CONTACT_WATER = "contact_water"
     const val SPRITE_WIDTH = "sprite_width"
     const val SPRITE_HEIGHT = "sprite_height"
+    const val PHASE = "phase"
+    const val CALM = "calm"
+    const val TELEGRAPH = "telegraph"
+    const val GUST = "gust"
+    const val PUSH = "push"
+    const val STORM_COVER = "storm_cover"
+    const val STORM_SHELTER = "storm_shelter"
+    const val STORM = "storm"
+    const val ALWAYS = "always"
+    const val LIFT = "lift"
+    const val THROW = "throw"
+    const val SHELTER = "shelter"
 }
 
 object ConstFuncs {
+
+    /**
+     * Bit `bit` runs half a 60 FPS frame after its slot starts. On the slot start itself, timer drift and frame jitter
+     * move single bits a frame early or late, so an even spacing of whole frames becomes uneven.
+     */
+    fun fillBitTime(bit: Int) = bit * ConstVals.DUR_PER_BIT + 1f / 120f
 
     fun getGameCamInitPos(out: Vector3 = Vector3()): Vector3 {
         out.x = ConstVals.VIEW_WIDTH * ConstVals.PPM / 2f

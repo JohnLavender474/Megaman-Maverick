@@ -1,5 +1,6 @@
 package com.megaman.maverick.game.players
 
+import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
@@ -15,6 +16,13 @@ import com.megaman.maverick.game.utils.extensions.startSmoothFollow
 fun Direction.upSign() = when (this) {
     Direction.UP, Direction.RIGHT -> 1f
     Direction.DOWN, Direction.LEFT -> -1f
+}
+
+fun Vector2.movesAwayFromGround(direction: Direction) = when (direction) {
+    Direction.UP -> y > 0f
+    Direction.DOWN -> y < 0f
+    Direction.LEFT -> x < 0f
+    Direction.RIGHT -> x > 0f
 }
 
 class PlayerGravityValues(

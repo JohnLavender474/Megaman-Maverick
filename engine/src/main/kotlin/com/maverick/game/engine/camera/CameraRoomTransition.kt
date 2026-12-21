@@ -8,6 +8,7 @@ import com.maverick.game.engine.common.UtilMethods.interpolate
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.ProcessState
 import com.maverick.game.engine.common.extensions.toVector2
+import com.maverick.game.engine.common.interfaces.Updatable
 import com.maverick.game.engine.common.time.Timer
 import kotlin.math.min
 
@@ -22,7 +23,7 @@ class CameraRoomTransition(
     }
 
     var onBegin: (() -> Unit)? = null
-    var onContinue: ((Float) -> Unit)? = null
+    var onContinue: Updatable? = null
     var onEnd: (() -> Unit)? = null
 
     private val delayTimer = Timer(transDelay)
@@ -116,7 +117,7 @@ class CameraRoomTransition(
                 if (current == ProcessState.BEGIN) {
                     onBegin?.invoke()
                     GameLogger.debug(TAG, "update(): transition start = $start")
-                } else onContinue?.invoke(delta)
+                } else onContinue?.update(delta)
 
                 state = ProcessState.CONTINUE
 

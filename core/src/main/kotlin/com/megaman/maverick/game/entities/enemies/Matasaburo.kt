@@ -30,19 +30,26 @@ import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.VelocityAlteration
+import com.megaman.maverick.game.utils.VelocityAlterationType
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.world.body.*
+import com.megaman.maverick.game.world.push.PushKind
+import com.megaman.maverick.game.world.push.setPushKind
 
 class Matasaburo(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIUM), IFaceable {
 
     companion object {
         const val TAG = "Matasaburo"
-        private const val BLOW_FORCE = 20f
-        private const val BLOW_MAX = 8f
+        private const val BLOW_SPEED = 3f
         private var region: TextureRegion? = null
     }
 
     override lateinit var facing: Facing
+
+    private val blowPush = VelocityAlteration(
+        actionX = VelocityAlterationType.TRANSLATE,
+        actionY = VelocityAlterationType.TRANSLATE
+    )
 
     override fun init(vararg params: Any) {
         super.init()
@@ -68,9 +75,9 @@ class Matasaburo(services: MegaServices) : AbstractEnemy(services, size = Size.M
             FixtureType.FORCE,
             GameRectangle().setSize(10f * ConstVals.PPM, 1.25f * ConstVals.PPM)
         )
+        blowFixture.setPushKind(PushKind.FAN)
         blowFixture.setReceiver(Receivers.VELOCITY_ALTERATION) { fixture, delta, _ ->
-            val entity = fixture.getEntity()
-            val player = entity.asPlayer ?: return@setReceiver VelocityAlteration.addNone()
+            val player = fixture.getEntity().asPlayer
 
             /*
             TODO: for now, ONLY apply force to Megaman and no other entities
@@ -78,12 +85,9 @@ class Matasaburo(services: MegaServices) : AbstractEnemy(services, size = Size.M
             if (entity is AbstractProjectile) entity.owner = null
              */
 
-            if ((isFacing(Facing.LEFT) && player.body.physics.velocity.x <= -BLOW_MAX * ConstVals.PPM) ||
-                (isFacing(Facing.RIGHT) && player.body.physics.velocity.x >= BLOW_MAX * ConstVals.PPM)
-            ) return@setReceiver VelocityAlteration.addNone()
-
-            val force = BLOW_FORCE * ConstVals.PPM * facing.value
-            return@setReceiver VelocityAlteration.add(force * delta, 0f)
+            blowPush.forceX = if (player == null) 0f else BLOW_SPEED * ConstVals.PPM * facing.value * delta
+            blowPush.forceY = 0f
+            blowPush
         }
         body.addFixture(blowFixture)
 

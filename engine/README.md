@@ -44,6 +44,24 @@ stateDiagram-v2
 `EntityExistenceState` holds the state; its `liveNow` and `liveAfterUpdate` say whether the entity is in the engine now
 and after the next update. `GameSystem.onEntityJoined` and `onEntityLeft` fire when the entity really joins or leaves.
 
+## Entity skip
+
+A `GameSystem` can skip some entities while it stays on: set `isEntitySkipped` to a rule, and `null` to end the skip.
+The host game decides which entities a rule skips; the engine only applies it. `on = false` still stops the whole
+system.
+
+```mermaid
+flowchart LR
+    Rule["isEntitySkipped"] --> Plain["most systems:<br/>process() gets only the entities<br/>that the rule does not skip"]
+    Rule --> World["WorldSystem:<br/>skipped bodies do not step,<br/>but stay colliders"]
+```
+
+- A system that sets `handlesSkippedEntities` gets every entity in `process()` and asks `isSkipped(entity)`.
+  `WorldSystem` does so: it keeps a skipped body in the world container, so a free body collides with it and gets its
+  contacts. A contact of two skipped fixtures gets no listener call during the skip, and continues after it.
+
+The first user is the boss health-bar fill (item 203, #543).
+
 ## Tests
 
 - `./gradlew engine:test` runs the Kotest specs in `src/test/` and the `allocationTest` suite.

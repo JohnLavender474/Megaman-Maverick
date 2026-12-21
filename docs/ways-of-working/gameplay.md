@@ -13,9 +13,9 @@ or before you write play checks or hand over a play test.
 - **Review before the play test** (owner, 2026-11-06: the owner often runs only some checks, and a skipped check must
   still be correct). Before you ask the owner to play:
   1. The automated checks pass.
-  2. Dispatch one code-review subagent on Sonnet (Agent `model: "sonnet"`; owner accepted the recommendation,
-     2026-11-19) with the branch diff, the ticket goal, the play checks, `docs/CODE_STYLE.md` and the rule "do not
-     launch the game". Use a second agent only when one cannot hold the diff and the checks.
+  2. Dispatch one code-review subagent with the branch diff, the ticket goal, the play checks, `docs/CODE_STYLE.md`
+     and the rule "do not launch the game". Use an available model from any provider that can review the Kotlin code
+     and validate the play checks. Use a second agent only when one cannot hold the diff and the checks.
   3. It reviews the diff (bugs, behavior changes that the ticket does not name, the code style) and makes sure that
      **every** play check compiles, launches and runs as written:
      - the command is valid: the `--level` is the `name` of a `MaverickLevels` level, the `--room` is a room of the live TMX with a player spawn in it, and
@@ -37,6 +37,11 @@ or before you write play checks or hand over a play test.
   behavior did not change) (owner, 2026-10-30); a fix after an experimental check means the control checks run again.
   Within each group, the simplest launch comes first: 1 player before 2, the default mode before `--mode coop` or
   `--mode pvp`, no extra flags before extra flags (owner, 2026-11-20).
+- **Group checks into one launch where it makes sense** (owner, 2026-12-07, PR #497: 6 checks with the same command
+  were listed apart). Checks with the same command that one play session can cover are one check: the command once,
+  then each thing to look at, in the order the session reaches it. Grouping comes before the experimental-then-control
+  order. Keep a check apart only when it needs other flags, a fresh start (an earlier step changes the state it
+  needs), or a session too long to play at once.
 - **Format of the handover.** A list, not a table. First the worktree as a `cd` command in its own inline code span
   (for example `cd /home/johnlavender/IdeaProjects/Megaman-Maverick/.worktrees/<branch>`), then each full command in
   its own inline code span on its own line, followed by what to look at. The pull request body has the same commands
@@ -71,11 +76,10 @@ or before you write play checks or hand over a play test.
   deletes the line. The merge rules do not change: a branch still merges only with every check passed. (Owner, 2026-11-14, branch `077a`: waiting for test rewrites at each
   boss change was too slow.)
 
-- **No JAR build during a play test round.** After the play checks are handed over, a fix runs only the unit tests
-  (`engine:test`, `core:test`), and only when the owner says no game runs from the
-  worktree. Do not run a jar task (`lwjgl3:jar`):
-  the owner's next launch compiles the change. The full automated checks run once, when the round closes. (Owner,
-  2026-11-14, branch `024a`: the play test already covers the JAR build.)
+- **No JAR build during a play test round.** After the play checks are handed over, push each fix and let CI run
+  the tests (`git.md`, "CI runs the test suite of a pushed branch"); run no local Gradle task in the worktree, and
+  no jar task (`lwjgl3:jar`): the owner's next launch compiles the change. The full automated checks run once, when
+  the round closes. (Owner, 2026-11-14, branch `024a`: the play test already covers the JAR build.)
 
 - **A play check's `--room` names a room with a player spawn.** `--room` needs a `player` layer spawn inside that
   room, and the launch fails if it has none (most boss and mini-boss rooms have none). Before you hand over a launch

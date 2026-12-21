@@ -91,6 +91,7 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
             "die" pairTo AnimationDef()
         )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = DrillTankXTState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class DrillTankXTState { SLEEP, SURPRISED, MOVE, DRILL, DIE }
@@ -343,6 +344,7 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
             leftConsumerFixture.putProperty(ConstKeys.DEATH, false)
             rightConsumerFixture.putProperty(ConstKeys.BLOCK, false)
             rightConsumerFixture.putProperty(ConstKeys.DEATH, false)
+            body.holdSpeedIntoGround()
         }
 
         body.postProcess.put(ConstKeys.DEFAULT) {
@@ -391,7 +393,7 @@ class DrillTankXT(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { state.name.lowercase() }
+                .setKeySupplier { STATE_KEYS[state.ordinal] }
                 .applyToAnimations { animations ->
                     AnimationUtils.loadAnimationDefs(animDefs, animations, regions)
                 }

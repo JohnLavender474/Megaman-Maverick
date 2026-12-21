@@ -82,6 +82,8 @@ class Beezee(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL
             "attack" pairTo AnimationDef(3, 1, 0.05f, true)
         )
         private var regions = ObjectMap<String, TextureRegion>()
+
+        private val STATE_KEYS = BeezeeState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class BeezeeState { HOVER, ATTACK }
@@ -272,7 +274,7 @@ class Beezee(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { if (frozen) "frozen" else state.name.lowercase() }
+                .setKeySupplier { if (frozen) "frozen" else STATE_KEYS[state.ordinal] }
                 .applyToAnimations { animations ->
                     AnimationUtils.loadAnimationDefs(animDefs, animations, regions)
                 }

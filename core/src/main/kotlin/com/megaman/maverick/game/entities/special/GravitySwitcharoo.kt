@@ -82,6 +82,18 @@ class GravitySwitcharoo(services: MegaServices) : Switch(services), IBodyEntity,
 
         private val SKINS = objectSetOf(SpriteSkin.DEFAULT, SpriteSkin.LAB)
         private val regions = ObjectMap<String, TextureRegion>()
+        private val ARROW_KEYS = SpriteSkin.entries.map {
+            it.regionName(
+                tag = TAG,
+                key = ConstKeys.ARROW
+            )
+        }.toTypedArray()
+        private val DEACTIVATED_KEYS = SpriteSkin.entries.map {
+            it.regionName(
+                tag = TAG,
+                key = ConstKeys.DEACTIVATED
+            )
+        }.toTypedArray()
     }
 
     override var direction: Direction
@@ -285,16 +297,15 @@ class GravitySwitcharoo(services: MegaServices) : Switch(services), IBodyEntity,
         .animator(
             AnimatorBuilder()
                 .setKeySupplier {
-                    val key = if (!on || services.gameCamera.rotating || services.gravity.direction == direction)
-                        ConstKeys.DEACTIVATED
-                    else ConstKeys.ARROW
-                    skin.regionName(TAG, key)
+                    if (!on || services.gameCamera.rotating || services.gravity.direction == direction)
+                        DEACTIVATED_KEYS[skin.ordinal]
+                    else ARROW_KEYS[skin.ordinal]
                 }
                 .applyToAnimations { animations ->
                     SKINS.forEach { entry ->
-                        val arrow = entry.regionName(TAG, ConstKeys.ARROW)
+                        val arrow = ARROW_KEYS[entry.ordinal]
                         animations.put(arrow, Animation(regions[arrow], 3, 1, 0.1f, true))
-                        val deactivated = entry.regionName(TAG, ConstKeys.DEACTIVATED)
+                        val deactivated = DEACTIVATED_KEYS[entry.ordinal]
                         animations.put(deactivated, Animation(regions[deactivated]))
                     }
                 }

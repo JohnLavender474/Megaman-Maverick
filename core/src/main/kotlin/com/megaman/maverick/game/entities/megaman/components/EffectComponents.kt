@@ -13,10 +13,12 @@ import com.megaman.maverick.game.entities.megaman.Megaman
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.weapons.TrailWhileFiring
 import com.megaman.maverick.game.entities.megaman.sprites.MegamanTrailSpriteV2
+import com.megaman.maverick.game.entities.special.Mud
 import com.megaman.maverick.game.entities.state.BubbleEmitterComponent
 import com.megaman.maverick.game.entities.state.TrailSpriteComponent
 import com.megaman.maverick.game.entities.utils.isHeadUnderWater
 import com.megaman.maverick.game.world.body.getCenter
+import com.megaman.maverick.game.world.body.getContactWater
 import com.megaman.maverick.game.entities.megaman.weapons.currentLook
 
 internal fun Megaman.defineBubbleEmitterComponent() = BubbleEmitterComponent(
@@ -47,10 +49,13 @@ private fun Megaman.spawnBubble() {
 }
 
 private fun Megaman.tryToSpawnTrailSprite(): Boolean {
+    if (gateRunning) return false
+
     val animKey: String
 
     when {
         isBehaviorActive(BehaviorType.GROUND_SLIDING) -> {
+            if (body.getContactWater().any { it is Mud }) return false
             var key = "groundslide"
             if (shooting) {
                 when (currentLook.trailWhileFiring) {

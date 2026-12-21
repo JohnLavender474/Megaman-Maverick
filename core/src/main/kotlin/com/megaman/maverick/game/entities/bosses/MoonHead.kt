@@ -725,14 +725,19 @@ class MoonHead(services: MegaServices) : AbstractBoss(services, dmgDuration = DA
 
     private fun defineAnimationsComponent(): AnimationsComponent {
         val keySupplier: (String?) -> String? = {
-            val key = if (defeated) "cracked" else when (state) {
+            if (defeated) {
+                if (inPhase2) "cracked$PHASE_2_SUFFIX" else "cracked"
+            } else when (state) {
                 MoonHeadState.DELAY, MoonHeadState.DARK -> "dark"
-                MoonHeadState.AWAKEN -> if (usesPhase2Rules()) "awaken_fast" else "awaken"
-                MoonHeadState.VOLLEY, MoonHeadState.SPREAD -> "shoot"
-                MoonHeadState.READY, MoonHeadState.SLAM, MoonHeadState.MOVE -> "angry"
-                MoonHeadState.CRUMBLE -> "crumble"
+                MoonHeadState.AWAKEN -> when {
+                    usesPhase2Rules() -> if (inPhase2) "awaken_fast$PHASE_2_SUFFIX" else "awaken_fast"
+                    else -> if (inPhase2) "awaken$PHASE_2_SUFFIX" else "awaken"
+                }
+                MoonHeadState.VOLLEY, MoonHeadState.SPREAD -> if (inPhase2) "shoot$PHASE_2_SUFFIX" else "shoot"
+                MoonHeadState.READY, MoonHeadState.SLAM, MoonHeadState.MOVE ->
+                    if (inPhase2) "angry$PHASE_2_SUFFIX" else "angry"
+                MoonHeadState.CRUMBLE -> if (inPhase2) "crumble$PHASE_2_SUFFIX" else "crumble"
             }
-            if (inPhase2 && key != "dark") "$key$PHASE_2_SUFFIX" else key
         }
         val animations = objectMapOf<String, IAnimation>("dark" pairTo Animation(regions.get("dark")))
         gdxArrayOf("", PHASE_2_SUFFIX).forEach { suffix ->

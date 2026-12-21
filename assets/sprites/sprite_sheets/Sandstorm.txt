@@ -1,0 +1,264 @@
+Sandstorm.png
+size: 1800, 1032
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+Debris/Chips
+  rotate: false
+  xy: 1, 1
+  size: 32, 8
+  orig: 32, 8
+  offset: 0, 0
+  index: -1
+Debris/DustPuff
+  rotate: false
+  xy: 101, 1
+  size: 64, 16
+  orig: 64, 16
+  offset: 0, 0
+  index: -1
+Debris/Tumbleweed
+  rotate: false
+  xy: 391, 19
+  size: 48, 24
+  orig: 48, 24
+  offset: 0, 0
+  index: -1
+Decor/drift_1x1
+  rotate: false
+  xy: 441, 19
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+Decor/drift_2x1_a
+  rotate: false
+  xy: 475, 19
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+Decor/drift_2x1_b
+  rotate: false
+  xy: 509, 19
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+Decor/drift_2x2_a
+  rotate: false
+  xy: 543, 19
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+Decor/drift_2x2_c
+  rotate: false
+  xy: 577, 19
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+Decor/drift_2x2_d
+  rotate: false
+  xy: 611, 19
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+Decor/lee_bloom
+  rotate: false
+  xy: 645, 19
+  size: 96, 32
+  orig: 96, 32
+  offset: 0, 0
+  index: -1
+Decor/lee_bud
+  rotate: false
+  xy: 743, 19
+  size: 96, 32
+  orig: 96, 32
+  offset: 0, 0
+  index: -1
+Decor/lee_end
+  rotate: false
+  xy: 841, 19
+  size: 96, 32
+  orig: 96, 32
+  offset: 0, 0
+  index: -1
+Decor/lee_face
+  rotate: false
+  xy: 939, 19
+  size: 96, 32
+  orig: 96, 32
+  offset: 0, 0
+  index: -1
+SandTornado/collapse_base_back
+  rotate: false
+  xy: 167, 1
+  size: 96, 16
+  orig: 96, 16
+  offset: 0, 0
+  index: -1
+SandTornado/collapse_base_front
+  rotate: false
+  xy: 265, 1
+  size: 96, 16
+  orig: 96, 16
+  offset: 0, 0
+  index: -1
+SandTornado/collapse_mid_back
+  rotate: false
+  xy: 363, 1
+  size: 96, 16
+  orig: 96, 16
+  offset: 0, 0
+  index: -1
+SandTornado/collapse_mid_front
+  rotate: false
+  xy: 461, 1
+  size: 96, 16
+  orig: 96, 16
+  offset: 0, 0
+  index: -1
+SandTornado/collapse_top_back
+  rotate: false
+  xy: 559, 1
+  size: 96, 16
+  orig: 96, 16
+  offset: 0, 0
+  index: -1
+SandTornado/collapse_top_front
+  rotate: false
+  xy: 657, 1
+  size: 96, 16
+  orig: 96, 16
+  offset: 0, 0
+  index: -1
+SandTornado/forming_back
+  rotate: false
+  xy: 755, 1
+  size: 192, 16
+  orig: 192, 16
+  offset: 0, 0
+  index: -1
+SandTornado/forming_front
+  rotate: false
+  xy: 949, 1
+  size: 192, 16
+  orig: 192, 16
+  offset: 0, 0
+  index: -1
+SandTornado/loop_base_back
+  rotate: false
+  xy: 1143, 1
+  size: 128, 16
+  orig: 128, 16
+  offset: 0, 0
+  index: -1
+SandTornado/loop_base_front
+  rotate: false
+  xy: 1273, 1
+  size: 128, 16
+  orig: 128, 16
+  offset: 0, 0
+  index: -1
+SandTornado/loop_mid_alt_back
+  rotate: false
+  xy: 1403, 1
+  size: 128, 16
+  orig: 128, 16
+  offset: 0, 0
+  index: -1
+SandTornado/loop_mid_alt_front
+  rotate: false
+  xy: 1533, 1
+  size: 128, 16
+  orig: 128, 16
+  offset: 0, 0
+  index: -1
+SandTornado/loop_mid_back
+  rotate: false
+  xy: 1663, 1
+  size: 128, 16
+  orig: 128, 16
+  offset: 0, 0
+  index: -1
+SandTornado/loop_mid_front
+  rotate: false
+  xy: 1, 19
+  size: 128, 16
+  orig: 128, 16
+  offset: 0, 0
+  index: -1
+SandTornado/loop_top_back
+  rotate: false
+  xy: 131, 19
+  size: 128, 16
+  orig: 128, 16
+  offset: 0, 0
+  index: -1
+SandTornado/loop_top_front
+  rotate: false
+  xy: 261, 19
+  size: 128, 16
+  orig: 128, 16
+  offset: 0, 0
+  index: -1
+Sky/SunSkyStorm1
+  rotate: false
+  xy: 775, 133
+  size: 1024, 448
+  orig: 1024, 448
+  offset: 0, 0
+  index: -1
+Sky/SunSkyStorm2
+  rotate: false
+  xy: 1, 583
+  size: 1024, 448
+  orig: 1024, 448
+  offset: 0, 0
+  index: -1
+Storm/Far
+  rotate: false
+  xy: 1037, 19
+  size: 256, 112
+  orig: 256, 112
+  offset: 0, 0
+  index: -1
+Storm/Grit
+  rotate: false
+  xy: 1295, 19
+  size: 256, 112
+  orig: 256, 112
+  offset: 0, 0
+  index: -1
+Storm/Gust
+  rotate: false
+  xy: 1, 133
+  size: 256, 112
+  orig: 256, 112
+  offset: 0, 0
+  index: -1
+Storm/Mid
+  rotate: false
+  xy: 259, 133
+  size: 256, 112
+  orig: 256, 112
+  offset: 0, 0
+  index: -1
+Storm/Near
+  rotate: false
+  xy: 517, 133
+  size: 256, 112
+  orig: 256, 112
+  offset: 0, 0
+  index: -1
+Storm/SandSheet
+  rotate: false
+  xy: 35, 1
+  size: 64, 8
+  orig: 64, 8
+  offset: 0, 0
+  index: -1

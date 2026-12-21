@@ -83,7 +83,9 @@ class MegaContactFilter : IContactFilter {
             FixtureType.SHIELD,
             FixtureType.SAND,
             FixtureType.PROJECTILE,
-            FixtureType.EXPLOSION
+            FixtureType.EXPLOSION,
+            FixtureType.FORCE,
+            FixtureType.BOUNCER
         ),
         FixtureType.LASER pairTo objectSetOf(
             FixtureType.BLOCK,

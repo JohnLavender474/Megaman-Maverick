@@ -75,6 +75,7 @@ class JetpackBlaster(services: MegaServices) : AbstractEnemy(services, size = Si
         private const val MAX_Y_AIM_ADJUSTMENT = 3f
 
         private val regions = ObjectMap<String, TextureRegion>()
+        private val THRUST_KEYS = DistanceType.entries.map { "${it.name.lowercase()}_thrust" }.toTypedArray()
     }
 
     private enum class JetpackBlasterState { FLY_TO_TARGET, ADJUST_AIM, SHOOT }
@@ -362,10 +363,10 @@ class JetpackBlaster(services: MegaServices) : AbstractEnemy(services, size = Si
     }
 
     private fun defineAnimationsComponent(): AnimationsComponent {
-        val keySupplier: (String?) -> String? = { "${distanceType.name.lowercase()}_thrust" }
+        val keySupplier: (String?) -> String? = { THRUST_KEYS[distanceType.ordinal] }
         val animations = objectMapOf<String, IAnimation>()
         DistanceType.entries.forEach { d ->
-            val regionKey = "${d.name.lowercase()}_thrust"
+            val regionKey = THRUST_KEYS[d.ordinal]
             val region = regions[regionKey]
             animations.put(regionKey, Animation(region!!, 2, 1, 0.1f, true))
         }

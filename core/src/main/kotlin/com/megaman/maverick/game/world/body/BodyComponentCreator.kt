@@ -47,6 +47,8 @@ object BodyComponentCreator {
         body.preProcess.put(ConstKeys.PRIOR) { body.putProperty(ConstKeys.PRIOR, body.getPosition()) }
         body.onReset.put(ConstKeys.BODY_SENSES) {
             body.resetBodySenses()
+            body.clearContactWater()
+            body.removeProperty(HELD_SPEED_INTO_GROUND)
             body.forEachFixture { fixture -> fixture.clearTouchedSideBlocks() }
         }
 

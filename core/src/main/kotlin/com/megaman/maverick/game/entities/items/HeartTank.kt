@@ -2,7 +2,6 @@ package com.megaman.maverick.game.entities.items
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
-import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.animations.Animation
@@ -32,15 +31,14 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.blocks.FeetRiseSinkBlock
-import com.megaman.maverick.game.entities.contracts.ILightSource
 import com.megaman.maverick.game.entities.megaman.constants.MegaHeartTank
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.events.PlayerEventKeys
 import com.megaman.maverick.game.levels.MaverickLevels
+import com.megaman.maverick.game.lights.LightSourceUtils
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.toProps
 import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
-import com.megaman.maverick.game.utils.misc.LightSourceUtils
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.Receivers
 import com.megaman.maverick.game.world.body.addBlockFilter
@@ -48,7 +46,7 @@ import com.megaman.maverick.game.world.body.getEntity
 import com.megaman.maverick.game.world.body.getPositionPoint
 import com.megaman.maverick.game.world.body.setReceiver
 
-class HeartTank(services: MegaServices) : AbstractItem(services), ISpritesEntity, IAnimatedEntity, ILightSource {
+class HeartTank(services: MegaServices) : AbstractItem(services), ISpritesEntity, IAnimatedEntity {
 
     companion object {
         const val TAG = "HeartTank"
@@ -64,11 +62,7 @@ class HeartTank(services: MegaServices) : AbstractItem(services), ISpritesEntity
         private var region: TextureRegion? = null
     }
 
-    override val lightSourceKeys = ObjectSet<Int>()
-    override val lightSourceCenter: Vector2
-        get() = body.getCenter()
-    override var lightSourceRadius = LIGHT_RADIUS
-    override var lightSourceRadiance = LIGHT_RADIANCE
+    private val lightSourceKeys = ObjectSet<Int>()
 
     lateinit var heartTank: MegaHeartTank
         private set
@@ -113,7 +107,7 @@ class HeartTank(services: MegaServices) : AbstractItem(services), ISpritesEntity
             return@filter entity !is FeetRiseSinkBlock
         }
 
-        LightSourceUtils.loadLightSourceKeysFromProps(this, spawnProps)
+        LightSourceUtils.loadLightSourceKeysFromProps(lightSourceKeys, spawnProps)
     }
 
     override fun onDestroy() {
@@ -166,7 +160,12 @@ class HeartTank(services: MegaServices) : AbstractItem(services), ISpritesEntity
         super.defineUpdatablesComponent(component)
         component.add {
             if (services.levelState.currentLevel!! == MaverickLevels.DESERT_MAN)
-                LightSourceUtils.sendLightSourceEvent(this)
+                services.lights.add(
+                    keys = lightSourceKeys,
+                    center = body.getCenter(),
+                    radius = LIGHT_RADIUS * ConstVals.PPM,
+                    radiance = LIGHT_RADIANCE
+                )
         }
     }
 

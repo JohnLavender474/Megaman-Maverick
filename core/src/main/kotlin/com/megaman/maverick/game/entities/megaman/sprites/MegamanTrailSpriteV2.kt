@@ -24,7 +24,6 @@ import com.megaman.maverick.game.entities.megaman.components.*
 import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
 import com.megaman.maverick.game.entities.state.TagsComponent
 import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
-import com.megaman.maverick.game.world.body.getPositionPoint
 
 class MegamanTrailSpriteV2(services: MegaServices) : MegaGameEntity(services), ISpritesEntity {
 
@@ -35,6 +34,7 @@ class MegamanTrailSpriteV2(services: MegaServices) : MegaGameEntity(services), I
 
     private val fadeTimer = Timer(FADE_DUR)
     private lateinit var animKey: String
+    private lateinit var owner: Megaman
     private var flipX = false
     private var flipY = false
 
@@ -47,7 +47,7 @@ class MegamanTrailSpriteV2(services: MegaServices) : MegaGameEntity(services), I
     }
 
     override fun onSpawn(spawnProps: Properties) {
-        val owner = spawnProps.get(ConstKeys.OWNER, Megaman::class)!!
+        owner = spawnProps.get(ConstKeys.OWNER, Megaman::class)!!
         val rawAnimKey = when {
             spawnProps.containsKey(ConstKeys.KEY) -> spawnProps.get(ConstKeys.KEY, String::class)
             else -> owner.currentAnimKey
@@ -62,13 +62,13 @@ class MegamanTrailSpriteV2(services: MegaServices) : MegaGameEntity(services), I
         super.onSpawn(spawnProps)
 
         val position = DirectionPositionMapper.getInvertedPosition(owner.getSpriteDirection())
-        val spawn = owner.body.getPositionPoint(position)
+        val spawn = owner.getSpriteFeetPoint()
 
         defaultSprite.let { sprite ->
             sprite.setPosition(spawn, position)
 
-            sprite.translateX(owner.getSpriteXTranslation() * ConstVals.PPM)
-            sprite.translateY(owner.getSpriteYTranslation() * ConstVals.PPM)
+            val translation = owner.getSpriteTranslation()
+            sprite.translate(translation.x * ConstVals.PPM, translation.y * ConstVals.PPM)
 
             sprite.setOriginCenter()
             sprite.rotation = owner.getSpriteRotation()
@@ -104,7 +104,7 @@ class MegamanTrailSpriteV2(services: MegaServices) : MegaGameEntity(services), I
             val alpha = 1f - fadeTimer.getRatio()
             sprite.setAlpha(alpha)
             sprite.setFlip(flipX, flipY)
-            sprite.hidden = services.gameCamera.rotating
+            sprite.hidden = services.gameCamera.rotating || owner.gateRunning
         }
         return component
     }

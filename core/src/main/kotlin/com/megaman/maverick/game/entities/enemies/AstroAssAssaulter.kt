@@ -85,9 +85,22 @@ class AstroAssAssaulter(services: MegaServices) : AbstractEnemy(services, size =
 
         private fun animationKey(skin: SpriteSkin, key: String) =
             if (key == FROZEN) key else skin.regionName(TAG, key)
+
+        private val ANIMATION_KEYS = SpriteSkin.entries.map { skin ->
+            AstroAssPose.entries.map { pose ->
+                animationKey(
+                    skin = skin,
+                    key = pose.key
+                )
+            }.toTypedArray()
+        }.toTypedArray()
+
+        private fun animationKey(skin: SpriteSkin, pose: AstroAssPose) = ANIMATION_KEYS[skin.ordinal][pose.ordinal]
     }
 
     private enum class AstroAssState { STAND, SHOOT, THROW }
+
+    private enum class AstroAssPose(val key: String) { STAND("stand"), THROW("throw"), SHOOT("shoot"), SHOOT_UP("shoot_up") }
 
     override lateinit var facing: Facing
 
@@ -305,12 +318,14 @@ class AstroAssAssaulter(services: MegaServices) : AbstractEnemy(services, size =
         .animator(
             AnimatorBuilder()
                 .setKeySupplier {
-                    val key = if (frozen) FROZEN else when (currentState) {
-                        AstroAssState.STAND -> "stand"
-                        AstroAssState.THROW -> "throw"
-                        else -> if (shootUp) "shoot_up" else "shoot"
-                    }
-                    animationKey(skin, key)
+                    if (frozen) FROZEN else animationKey(
+                        skin = skin,
+                        pose = when (currentState) {
+                            AstroAssState.STAND -> AstroAssPose.STAND
+                            AstroAssState.THROW -> AstroAssPose.THROW
+                            else -> if (shootUp) AstroAssPose.SHOOT_UP else AstroAssPose.SHOOT
+                        }
+                    )
                 }
                 .applyToAnimations { animations ->
                     SKINS.forEach { skin ->

@@ -325,7 +325,7 @@
     <property name="duration" type="float" value="0.15"/>
     <property name="offset_x" type="float" value="10"/>
     <property name="offset_y" type="float" value="2"/>
-    <property name="parallax_x" type="float" value="0.1"/>
+    <property name="parallax_x" type="float" value="0.3125"/>
     <property name="parallax_y" type="float" value="0"/>
     <property name="priority" type="int" value="0"/>
     <property name="region" value="PunkCityAnimated"/>
@@ -366,90 +366,6 @@
     <property name="spawn15" type="object" value="205"/>
     <property name="spawn16" type="object" value="206"/>
     <property name="type" value="purple"/>
-   </properties>
-  </object>
-  <object id="218" name="RainDrop" x="216" y="2776" width="16" height="16">
-   <properties>
-    <property name="type" value="purple"/>
-    <property name="velocity_x" type="float" value="0"/>
-    <property name="velocity_y" type="float" value="-16"/>
-   </properties>
-  </object>
-  <object id="219" name="RainDrop" x="280" y="2840" width="16" height="16">
-   <properties>
-    <property name="type" value="purple"/>
-    <property name="velocity_x" type="float" value="0"/>
-    <property name="velocity_y" type="float" value="-16"/>
-   </properties>
-  </object>
-  <object id="220" name="RainDrop" x="88" y="2904" width="16" height="16">
-   <properties>
-    <property name="type" value="purple"/>
-    <property name="velocity_x" type="float" value="0"/>
-    <property name="velocity_y" type="float" value="-16"/>
-   </properties>
-  </object>
-  <object id="221" name="RainDrop" x="24" y="2840" width="16" height="16">
-   <properties>
-    <property name="type" value="purple"/>
-    <property name="velocity_x" type="float" value="0"/>
-    <property name="velocity_y" type="float" value="-16"/>
-   </properties>
-  </object>
-  <object id="222" name="RainDrop" x="104" y="2776" width="16" height="16">
-   <properties>
-    <property name="type" value="purple"/>
-    <property name="velocity_x" type="float" value="0"/>
-    <property name="velocity_y" type="float" value="-16"/>
-   </properties>
-  </object>
-  <object id="223" name="RainDrop" x="40" y="2680" width="16" height="16">
-   <properties>
-    <property name="type" value="purple"/>
-    <property name="velocity_x" type="float" value="0"/>
-    <property name="velocity_y" type="float" value="-16"/>
-   </properties>
-  </object>
-  <object id="224" name="RainDrop" x="376" y="2680" width="16" height="16">
-   <properties>
-    <property name="type" value="purple"/>
-    <property name="velocity_x" type="float" value="0"/>
-    <property name="velocity_y" type="float" value="-16"/>
-   </properties>
-  </object>
-  <object id="225" name="RainDrop" x="504" y="2808" width="16" height="16">
-   <properties>
-    <property name="type" value="purple"/>
-    <property name="velocity_x" type="float" value="0"/>
-    <property name="velocity_y" type="float" value="-16"/>
-   </properties>
-  </object>
-  <object id="226" name="RainDrop" x="440" y="2904" width="16" height="16">
-   <properties>
-    <property name="type" value="purple"/>
-    <property name="velocity_x" type="float" value="0"/>
-    <property name="velocity_y" type="float" value="-16"/>
-   </properties>
-  </object>
-  <object id="227" name="RainDrop" x="408" y="2776" width="16" height="16">
-   <properties>
-    <property name="type" value="purple"/>
-    <property name="velocity_x" type="float" value="0"/>
-    <property name="velocity_y" type="float" value="-16"/>
-   </properties>
-  </object>
-  <object id="228" name="RainDrop" x="216" y="2936" width="16" height="16">
-   <properties>
-    <property name="type" value="purple"/>
-    <property name="velocity_x" type="float" value="0"/>
-    <property name="velocity_y" type="float" value="-16"/>
-   </properties>
-  </object>
-  <object id="229" name="RainDrop" x="248" y="2648" width="16" height="16">
-   <properties>
-    <property name="type" value="purple"/>
-    <property name="velocity_x" type="float" value="0"/>
-    <property name="velocity_y" type="float" value="-16"/>
    </properties>
   </object>
   <object id="274" name="PunkCityLampPost" x="192" y="2976" width="32" height="32">

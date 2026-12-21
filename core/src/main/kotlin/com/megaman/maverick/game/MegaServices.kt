@@ -8,11 +8,13 @@ import com.maverick.game.engine.camera.CameraController
 import com.maverick.game.engine.camera.ICameraView
 import com.maverick.game.engine.common.interfaces.Updatable
 import com.maverick.game.engine.common.random.GameRandom
+import com.maverick.game.engine.diagnostics.RuntimeDiagnostics
 import com.maverick.game.engine.events.EventsManager
 import com.maverick.game.engine.groups.GroupsSystem
 import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.entities.EntityClassResolver
 import com.megaman.maverick.game.levels.LevelState
+import com.megaman.maverick.game.lights.LightSourceBatch
 import com.megaman.maverick.game.pathfinding.PathServices
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
@@ -20,10 +22,12 @@ import com.megaman.maverick.game.state.GameClock
 import com.megaman.maverick.game.state.GameSettings
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.state.SessionRules
+import com.megaman.maverick.game.weather.StormLayers
 
 class MegaServices(
     val engine: GameEngine,
     val events: EventsManager,
+    val lights: LightSourceBatch,
     val assets: AssetManager,
     val audio: MegaAudioManager,
     val gameState: GameState,
@@ -40,5 +44,7 @@ class MegaServices(
     val rules: SessionRules,
     val random: GameRandom,
     val entityClassResolver: EntityClassResolver,
+    val diagnostics: RuntimeDiagnostics?,
+    val stormLayers: StormLayers,
     val pathServices: PathServices
 )

@@ -9,12 +9,14 @@ import com.maverick.game.engine.common.interfaces.Initializable
 import com.maverick.game.engine.common.interfaces.Updatable
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
+import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.time.TimeMarkedRunnable
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.drawables.IDrawable
 import com.maverick.game.engine.events.Event
 import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.players.PlayerSlot
+import com.megaman.maverick.game.ConstFuncs
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
@@ -58,6 +60,16 @@ class PlayerStatsHandler(
 
     private lateinit var healthBar: BitsBar
     private lateinit var weaponBarSupplier: () -> BitsBar?
+
+    private val hudBarCover = HudBarCover(
+        camera = game.gameCamera,
+        players = game.players,
+        worldContainer = { game.levelState.worldContainer }
+    )
+    private val healthBarFade = HudBarFade()
+    private val healthBarDamageFlash = HudBarDamageFlash()
+    private val weaponBarFade = HudBarFade()
+    private val barUiBounds = GameRectangle()
 
     private var initialized = false
 
@@ -283,7 +295,7 @@ class PlayerStatsHandler(
 
         val timeMarkedRunnables = Array<TimeMarkedRunnable>()
         for (i in 0 until healthToAddNow) {
-            val time = i * ConstVals.DUR_PER_BIT
+            val time = ConstFuncs.fillBitTime(i)
             GameLogger.debug(TAG, "addHealth(): add runnable to timer: time=$time")
 
             timeMarkedRunnables.add(TimeMarkedRunnable(time) {
@@ -325,8 +337,33 @@ class PlayerStatsHandler(
         }
     }
 
+    fun updateHudBars(delta: Float) {
+        healthBarDamageFlash.update(
+            delta = delta,
+            count = player.currentHealth
+        )
+        healthBar.getUiBounds(barUiBounds)
+        healthBarFade.update(
+            delta = delta,
+            covered = hudBarCover.covers(barUiBounds),
+            playerNear = hudBarCover.playerNear(barUiBounds)
+        )
+        val weaponBar = weaponBarSupplier()
+        weaponBar?.getUiBounds(barUiBounds)
+        weaponBarFade.update(
+            delta = delta,
+            covered = weaponBar != null && hudBarCover.covers(barUiBounds),
+            playerNear = weaponBar != null && hudBarCover.playerNear(barUiBounds)
+        )
+    }
+
     override fun draw(drawer: Batch) {
+        healthBar.alpha = healthBarFade.alpha
+        healthBar.deductedBitsEnd = healthBarDamageFlash.deductedBitsEnd
+        healthBar.deductedBitsShown = healthBarDamageFlash.deductedBitsShown
         healthBar.draw(drawer)
-        weaponBarSupplier()?.draw(drawer)
+        val weaponBar = weaponBarSupplier() ?: return
+        weaponBar.alpha = weaponBarFade.alpha
+        weaponBar.draw(drawer)
     }
 }

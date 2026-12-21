@@ -50,6 +50,7 @@ import com.megaman.maverick.game.entities.projectiles.ChargedShot
 import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.explosions.SmokePuff
 import com.megaman.maverick.game.players.rootPlayer
+import com.megaman.maverick.game.updatables.VisualUpdatesComponent
 import com.megaman.maverick.game.utils.extensions.toGameRectangle
 import com.megaman.maverick.game.entities.projectiles.EnemyShot
 import com.megaman.maverick.game.world.body.BodyComponentCreator
@@ -230,6 +231,7 @@ class D1000Core(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
     private var driftCorner = 0
     private var driftHold = 0f
     private var driftReturning = true
+    private var idleDriftDue = false
     private var hurtTime = 0f
     private var dodging = false
     private var dodgeTime = 0f
@@ -285,6 +287,7 @@ class D1000Core(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
             TextureRegion(thruster, 0, it * D1000Frames.THRUSTER_SIZE, D1000Frames.THRUSTER_SIZE, D1000Frames.THRUSTER_SIZE)
         }
         addComponent(defineUpdatablesComponent())
+        addComponent(defineVisualUpdatesComponent())
         addComponent(defineBodyComponent())
         addComponent(defineSpritesComponent())
         addComponent(defineAnimationsComponent())
@@ -305,6 +308,7 @@ class D1000Core(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         driftCorner = 0
         driftHold = 0f
         driftReturning = true
+        idleDriftDue = false
         hurtTime = 0f
         dodging = false
         dodgeTime = 0f
@@ -762,7 +766,6 @@ class D1000Core(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
         time += delta
-        thrusterTime += delta
         if (hurtTime > 0f) hurtTime = maxOf(0f, hurtTime - delta)
         updateFacing()
         updateDodge(delta)
@@ -770,12 +773,13 @@ class D1000Core(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
             driftReturning = true
             driftHold = 0f
         }
+        idleDriftDue = state == D1000CoreState.IDLE && !dodging
         when (state) {
             D1000CoreState.APPEAR -> if (currentAnimation()?.isFinished() == true && animator.currentKey == "core_appear")
                 setState(D1000CoreState.IDLE)
 
             D1000CoreState.IDLE -> {
-                if (dodging) glide(dodgeTarget, DODGE_SPEED, delta, true) else updateDrift(delta)
+                if (dodging) glide(dodgeTarget, DODGE_SPEED, delta, true)
                 if (signalPending && time >= APPEAR_SIGNAL_DELAY) {
                     signalPending = false
                     signal()
@@ -827,6 +831,11 @@ class D1000Core(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
                 appear()
             }
         }
+    })
+
+    private fun defineVisualUpdatesComponent() = VisualUpdatesComponent({ delta ->
+        thrusterTime += delta
+        if (idleDriftDue) updateDrift(delta)
         trackSteps(delta)
         body.setCenter(position)
     })

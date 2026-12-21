@@ -3,7 +3,6 @@ package com.megaman.maverick.game.entities.enemies
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.utils.ObjectMap
-import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.animations.AnimationsComponentBuilder
 import com.maverick.game.engine.animations.AnimatorBuilder
 import com.maverick.game.engine.common.GameLogger
@@ -11,8 +10,8 @@ import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.enums.Position
 import com.maverick.game.engine.common.enums.ProcessState
 import com.maverick.game.engine.common.enums.Size
+import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.getTextureAtlas
-import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.extensions.orderedMapOf
 import com.maverick.game.engine.common.interfaces.IFaceable
 import com.maverick.game.engine.common.objects.Properties
@@ -26,7 +25,6 @@ import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
 import com.maverick.game.engine.drawables.sprites.setPosition
 import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.entities.body
-import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
@@ -38,12 +36,11 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.animations.AnimationDef
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
-import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.utils.DrawableShapesComponentBuilder
+import com.megaman.maverick.game.entities.utils.firstOverlappingEntityOfTags
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.AnimationUtils
 import com.megaman.maverick.game.utils.extensions.getPosition
@@ -66,7 +63,7 @@ class Goomba(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL
 
         private const val KNOCKED_TO_DEATH_BUMP = 5f
 
-        private val SHELL_TAGS = objectSetOf(GreenKoopaShell.TAG, RedKoopaShell.TAG)
+        private val SHELL_TAGS = gdxArrayOf(GreenKoopaShell.TAG, RedKoopaShell.TAG)
 
         private val animDefs = orderedMapOf(
             "walk" pairTo AnimationDef(2, 1, 0.1f, true),
@@ -81,8 +78,6 @@ class Goomba(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL
     private val smashedTimer = Timer(SMASHED_DUR)
 
     private var knockedToDeath = false
-
-    private val tempOut = ObjectSet<MegaGameEntity>()
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -115,7 +110,6 @@ class Goomba(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL
     override fun onDestroy() {
         GameLogger.debug(TAG, "onDestroy()")
         super.onDestroy()
-        tempOut.clear()
     }
 
     override fun canDamage(damageable: IDamageableEntity) = !smashed && super.canDamage(damageable)
@@ -131,8 +125,6 @@ class Goomba(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL
     override fun defineUpdatablesComponent(updatablesComponent: UpdatablesComponent) {
         super.defineUpdatablesComponent(updatablesComponent)
         updatablesComponent.add { delta ->
-            tempOut.clear()
-
             if (knockedToDeath) body.physics.velocity.x = 0f
             else if (smashed) {
                 body.physics.velocity.setZero()
@@ -140,13 +132,10 @@ class Goomba(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL
                 smashedTimer.update(delta)
                 if (smashedTimer.isFinished()) destroy()
             } else {
-                val shells = MegaGameEntities.getOfTags(tempOut, SHELL_TAGS)
-                for (shell in shells) {
-                    shell as IBodyEntity
-                    if (body.getBounds().overlaps(shell.body.getBounds())) {
-                        getKnockedToDeath(shell.body.getBounds())
-                        return@add
-                    }
+                val shell = firstOverlappingEntityOfTags(SHELL_TAGS)
+                if (shell != null) {
+                    getKnockedToDeath(shell.body.getBounds())
+                    return@add
                 }
 
                 if (FacingUtils.isFacingBlock(this)) swapFacing()
@@ -222,6 +211,7 @@ class Goomba(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL
                 else -> GROUND_GRAVITY
             }
             body.physics.gravity.y = gravity * ConstVals.PPM
+            if (!smashed && !knockedToDeath) body.holdSpeedIntoGround()
         }
 
         addComponent(drawableShapesComponent.build())

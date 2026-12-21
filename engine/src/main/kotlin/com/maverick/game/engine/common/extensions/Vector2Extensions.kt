@@ -13,6 +13,9 @@ fun Vector2.rotateAroundOrigin(degrees: Float, originX: Float, originY: Float): 
     return set(newX, newY)
 }
 
+/** Rounds x and y to the nearest whole number, for drawing on whole world units. */
+fun Vector2.roundToWholeUnits(): Vector2 = set(MathUtils.round(x).toFloat(), MathUtils.round(y).toFloat())
+
 fun Vector2.toIntPair(out: IntPair): IntPair = out.set(x.toInt(), y.toInt())
 
 fun Vector2.swapped(): Vector2 = set(y, x)
@@ -67,6 +70,14 @@ fun Vector2.setToDirection(direction: Direction): Vector2 = when (direction) {
     Direction.DOWN -> set(0f, -1f)
     Direction.LEFT -> set(-1f, 0f)
     Direction.RIGHT -> set(1f, 0f)
+}
+
+/** Exact quarter turns, with no float error, unlike `rotateDeg(direction.rotation)`. */
+fun Vector2.setTurnedBy(direction: Direction, localX: Float, localY: Float): Vector2 = when (direction) {
+    Direction.UP -> set(localX, localY)
+    Direction.LEFT -> set(-localY, localX)
+    Direction.DOWN -> set(-localX, -localY)
+    Direction.RIGHT -> set(localY, -localX)
 }
 
 fun Vector2.midPoint(other: Vector2, out: Vector2): Vector2 {

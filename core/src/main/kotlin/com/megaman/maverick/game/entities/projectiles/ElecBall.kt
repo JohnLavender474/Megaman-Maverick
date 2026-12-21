@@ -36,13 +36,11 @@ import com.megaman.maverick.game.animations.AnimationDef
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
-import com.megaman.maverick.game.entities.contracts.ILightSource
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.utils.AnimationUtils
-import com.megaman.maverick.game.utils.misc.LightSourceUtils
 import com.megaman.maverick.game.world.body.*
 
-class ElecBall(services: MegaServices) : AbstractProjectile(services), IAnimatedEntity, ILightSource {
+class ElecBall(services: MegaServices) : AbstractProjectile(services), IAnimatedEntity {
 
     companion object {
         const val TAG = "ElecBall"
@@ -71,18 +69,37 @@ class ElecBall(services: MegaServices) : AbstractProjectile(services), IAnimated
         }
 
         private fun colorKey(base: String, color: String) = if (color == BLUE) base else "${base}_$color"
+
+        private val COLOR_ORB_KEYS = ObjectMap<String, String>().also { keys ->
+            for (i in 0 until COLORS.size) {
+                val color = COLORS[i]
+                val key = colorKey(
+                    base = "orb",
+                    color = color
+                )
+                keys.put(color, key)
+            }
+        }
+        private val COLOR_HIT_KEYS = ObjectMap<String, String>().also { keys ->
+            for (i in 0 until COLORS.size) {
+                val color = COLORS[i]
+                val key = colorKey(
+                    base = "hit",
+                    color = color
+                )
+                keys.put(color, key)
+            }
+        }
     }
 
-    override val lightSourceKeys = ObjectSet<Int>()
-    override val lightSourceCenter: Vector2
-        get() = body.getCenter()
-    override var lightSourceRadius = LIGHT_SOURCE_RADIUS
-    override var lightSourceRadiance = LIGHT_SOURCE_RADIANCE
+    private val lightSourceKeys = ObjectSet<Int>()
 
     private val hitTimer = Timer(HIT_DUR)
     private var hit = false
 
     private var color = BLUE
+    private lateinit var orbKey: String
+    private lateinit var hitKey: String
     private var stallMoveDur = 0f
     private var stallPauseDur = 0f
     private var dartSpeed = 0f
@@ -102,6 +119,9 @@ class ElecBall(services: MegaServices) : AbstractProjectile(services), IAnimated
         addComponent(defineAnimationsComponent())
     }
 
+    override val straightCourse: Vector2?
+        get() = body.physics.velocity
+
     override fun onSpawn(spawnProps: Properties) {
         GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
         super.onSpawn(spawnProps)
@@ -116,6 +136,8 @@ class ElecBall(services: MegaServices) : AbstractProjectile(services), IAnimated
 
         color = spawnProps.getOrDefault(ConstKeys.COLOR, BLUE, String::class)
         if (!COLORS.contains(color, false)) throw IllegalArgumentException("ElecBall has no color $color")
+        orbKey = COLOR_ORB_KEYS[color]
+        hitKey = COLOR_HIT_KEYS[color]
         stallMoveDur = spawnProps.getOrDefault(ConstKeys.DELAY, 0f, Float::class)
         stallPauseDur = spawnProps.getOrDefault(ConstKeys.PAUSE, 0f, Float::class)
         dartSpeed = spawnProps.getOrDefault(DART_SPEED, 0f, Float::class)
@@ -175,7 +197,12 @@ class ElecBall(services: MegaServices) : AbstractProjectile(services), IAnimated
     }
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
-        LightSourceUtils.sendLightSourceEvent(this)
+        services.lights.add(
+            keys = lightSourceKeys,
+            center = body.getCenter(),
+            radius = LIGHT_SOURCE_RADIUS * ConstVals.PPM,
+            radiance = LIGHT_SOURCE_RADIANCE
+        )
 
         if (hit) {
             body.physics.velocity.setZero()
@@ -227,7 +254,7 @@ class ElecBall(services: MegaServices) : AbstractProjectile(services), IAnimated
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { colorKey(if (hit) "hit" else "orb", color) }
+                .setKeySupplier { if (hit) hitKey else orbKey }
                 .applyToAnimations { animations ->
                     AnimationUtils.loadAnimationDefs(animDefs, animations, regions)
                 }

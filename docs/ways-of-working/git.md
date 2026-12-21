@@ -27,16 +27,36 @@ Read this file before you commit, start or merge a branch, run Gradle or stop a 
     Read the log only after the notification.
   - The CI of a pull request or a commit: `utils/github_board/run.sh ci-wait <pr|sha>` in the background. It is the
     one permitted wait, because it always ends by itself (`--timeout`, exit 3).
+  - Start a CI wait only after the last push of a batch of work: when more fixes are about to follow, push them
+    first, then wait once on the last commit. A newer push cancels the CI run of the older commit, so its wait only
+    reports a cancel. When a push replaces a commit whose wait still runs, stop that wait at once (owner, 2026-12-17).
   - A subagent stops each background command that it started before its final report. A brief for a subagent that
     runs long commands repeats this rule.
 
-  The hook `.claude/hooks/block-poll-loops.sh` blocks the `Monitor` tool, `tail -f`/`-F`, sleep loops and
-  `pgrep -f`.
+  The hook `.claude/hooks/block-poll-loops.sh` blocks the `Monitor` tool, `tail -f`/`-F`, sleep loops,
+  `pgrep -f` and `gradle --stop` (see "Free memory from Gradle").
+- **Free memory from Gradle with `utils/gradle_daemons/run.sh stop-idle`**, never `./gradlew --stop` (owner,
+  2026-12-17). `--stop` stops every daemon of the machine, also the busy ones: the owner's play test runs the game
+  inside a daemon (`./run-game-*.sh`), and it died twice with "stop command received" when another session ran
+  `--stop`. `stop-idle` signals only the daemons that `./gradlew --status` lists as `IDLE`. Stuck test JVMs are
+  stopped by the owner's reaper hook, not by `--stop`.
 - **Select a process by its PID.** Several sessions run Gradle at once on this machine. List the candidates with
   the PID, the age (`etimes`), the working folder (`readlink /proc/<pid>/cwd`) and the parent, keep only those whose
   folder is your worktree, and act on those PIDs. Never use `pkill -f <name>`, and never take `pgrep ... | head -1`
   as yours. (A `pkill -f` on 2026-11-11 stopped the test JVMs of other sessions.) A `pgrep -f` pattern also matches
   the shell whose command line holds it. A Gradle daemon's folder is `~/.gradle/daemon/<version>`, not the worktree.
+- **CI runs the test suite of a pushed branch** (owner, 2026-12-05, branch `078i`). On a branch with a pull
+  request, commit, push, and wait for CI with `utils/github_board/run.sh ci-wait <sha>` in the background. Do not run
+  the full suite (`engine:test`, `core:test`) locally as well: CI runs it on each push. Run tests locally only when a
+  result is needed before the push, and then only the target specs (see the next rule). A result is needed:
+  - for a mutation check;
+  - when the commit writes or changes a test, or fixes a failing CI check (owner, 2026-12-08, `078n`: a test fix was
+    pushed with no local run). Run the specs that the commit touches, or the spec that failed in CI, and see them
+    pass before the push. CI then runs the rest of the suite.
+
+  When a push starts a new CI run, stop any local run of an older commit: its result no longer counts. The full
+  automated checks before a merge or after a play-test round (`tickets.md`, `gameplay.md`) are the CI run of the last
+  push.
 - **Mutation checks: few, batched runs** (owner, 2026-11-16). A mutation check shows that a new test fails when its
   rule breaks. Each run recompiles `core`, so the cost is the number of Gradle runs, not the number of tests:
   - Scope: one mutation per rule (or per group of asserts on one rule), only for new or changed rules. Rules that a
@@ -47,7 +67,8 @@ Read this file before you commit, start or merge a branch, run Gradle or stop a 
   - Keep the compiler warm for the loop: run it with the daemon and the Kotlin compiler in the daemon, and a short
     idle time, so the daemon stops by itself after the loop:
     `./gradlew --daemon -Dorg.gradle.daemon.idletimeout=120000 -Pkotlin.compiler.execution.strategy=in-process ...`.
-    Do not use `./gradlew --stop`: it stops the daemons of every session.
+    Do not use `./gradlew --stop`: it stops the daemons of every session. After the loop, if memory is short,
+    use `utils/gradle_daemons/run.sh stop-idle`.
   - Restore the code exactly after each run (`git diff` of the mutated file is empty, or equal to the uncommitted
     change it had before), and write the mutations and the failing cases in `temp/<branch>/notes.md`.
 
@@ -57,8 +78,11 @@ Merges are in `tickets.md` ("Merge").
 
 - **Worktrees.** The main checkout stays on `master`. Never switch branches in it (`git switch`,
   `git checkout <branch>`). Every other branch, whatever its type, goes in its own worktree in
-  `.worktrees/<branch>/` (git-ignored): `git worktree add -b <branch> .worktrees/<branch> master`. `master` itself
-  never goes in a worktree: work that belongs on `master`, such as a merge or an ad-hoc change, is done in the main
+  `.worktrees/<branch>/` (git-ignored): `git worktree add -b <branch> .worktrees/<branch> master`. A worktree that
+  T3 Code makes for a session is also fine (owner, 2026-12-16, `fix/grounded-friction-y-sink`): it is in
+  `~/.t3/worktrees/Megaman-Maverick/`, and its folder name is the branch name, with `/` as `-` and maybe shortened,
+  plus a random id suffix (for example `fix-grounded-friction-y-92b9f231eb6d6739`). `master` itself never goes in a
+  worktree: work that belongs on `master`, such as a merge or an ad-hoc change, is done in the main
   checkout.
 - **Names.** A branch of an item has the item ID plus a letter (`001a`, `001b`, ...) and is named
   `mega-refactor-<id><letter>-<slug>`, for example `mega-refactor-001a-package-rename`. A fix cut from an item's
@@ -76,7 +100,8 @@ Merges are in `tickets.md` ("Merge").
     ship, or branches that only make sense together).
 - **Small out-of-scope changes.** A very small quality-of-life change that is out of scope (for example a run
   script option or a docs line) may go into the current branch with no new approval. It must not change gameplay.
-  Name it in the pull request ("Fix"). Anything larger, or anything that changes gameplay, is a new ticket.
+  Name it in the pull request ("Fix"). Anything larger, or anything that changes gameplay, needs a new ticket:
+  propose it to the owner (`tickets.md`, "Ask before you create a ticket").
 - **Parallel branches.** Before a branch starts and before it merges, look at the other active branches (the tickets
   with `status:active`, `status:review` or `status:tentative`; their worktrees or pull requests). Look for overlap,
   for example two branches that change the same classes or plan the same feature. Tell the owner of each overlap.
@@ -85,7 +110,7 @@ Merges are in `tickets.md` ("Merge").
   merged). It must not change gameplay or belong to an active branch. It is one commit whose message says that it is
   a direct change to `master`, what it changes and why it did not go through a branch. It passes the build and the
   tests before the commit. A change to code comments only needs no build and no tests (owner, 2026-11-23). Anything
-  larger is a ticket and a branch.
+  larger needs a ticket and a branch, which the owner approves (`tickets.md`).
 
 ## Parent branches
 

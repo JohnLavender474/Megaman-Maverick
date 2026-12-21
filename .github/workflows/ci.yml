@@ -59,6 +59,7 @@ jobs:
           pip install -r utils/level_analyzer/requirements-test.txt
           pip install -r utils/level_builder/requirements-test.txt
           pip install -r utils/sprite_slicer/requirements-test.txt
+          pip install -r utils/gameplay_gif/requirements-test.txt
 
       - name: Run level-analyzer tests
         run: python -m pytest
@@ -72,9 +73,17 @@ jobs:
         run: python -m pytest
         working-directory: utils/sprite_slicer
 
+      - name: Run gameplay-gif tests
+        run: python -m pytest
+        working-directory: utils/gameplay_gif
+
       - name: Run diagnostics tests
         run: ./run_tests.sh
         working-directory: utils/diagnostics
+
+      - name: Run gradle-daemons tests
+        run: python -m pytest
+        working-directory: utils/gradle_daemons
 
   utils-node:
     runs-on: ubuntu-latest

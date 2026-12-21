@@ -78,7 +78,7 @@ import com.megaman.maverick.game.entities.projectiles.MoonScythe
 import com.megaman.maverick.game.entities.projectiles.Needle
 import com.megaman.maverick.game.entities.projectiles.PreciousGem
 import com.megaman.maverick.game.entities.projectiles.ProtoBuster
-import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
+import com.megaman.maverick.game.entities.projectiles.ReactorShot
 import com.megaman.maverick.game.entities.projectiles.SlashWave
 import com.megaman.maverick.game.entities.projectiles.Snowhead
 import com.megaman.maverick.game.entities.state.BossPhase
@@ -196,7 +196,7 @@ class GlacierMan(services: MegaServices) : AbstractBoss(services, defeatDur = DE
             Fireball::class pairTo dmgNeg(8),
             MagmaWave::class pairTo dmgNeg(8),
             MagmaFlame::class pairTo dmgNeg(8),
-            ReactorManProjectile::class pairTo dmgNeg(6),
+            ReactorShot::class pairTo dmgNeg(6),
             MoonScythe::class pairTo dmgNeg(2),
             SmallIceCube::class pairTo dmgNeg(2),
             Axe::class pairTo dmgNeg(2),
@@ -208,6 +208,7 @@ class GlacierMan(services: MegaServices) : AbstractBoss(services, defeatDur = DE
         )
 
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = GlacierManState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class GlacierManState {
@@ -728,6 +729,12 @@ class GlacierMan(services: MegaServices) : AbstractBoss(services, defeatDur = DE
             "aim_up" pairTo Animation(regions["aim_up"], IceThrow.AIM_UP.frames, 1, 0.1f, false),
             "pound" pairTo Animation(regions["pound"], POUND_FRAMES, 1, POUND_FRAME_DUR, false)
         )
+        val shootKeys = ObjectMap<String, String>()
+        val shootUpKeys = ObjectMap<String, String>()
+        animations.keys().forEach { key ->
+            if (key.endsWith("_shoot")) shootKeys.put(key.removeSuffix("_shoot"), key)
+            if (key.endsWith("_shoot_up")) shootUpKeys.put(key.removeSuffix("_shoot_up"), key)
+        }
         val keySupplier: (String?) -> String? = {
             if (defeated) defeatKey() else if (fired) "fired" else {
                 val state = stateMachine.getCurrentElement()
@@ -742,14 +749,11 @@ class GlacierMan(services: MegaServices) : AbstractBoss(services, defeatDur = DE
 
                     GlacierManState.SLED_RAM -> "sled"
                     GlacierManState.PHASE_START -> "fist_flash"
-                    else -> state.name.lowercase()
+                    else -> STATE_KEYS[state.ordinal]
                 }
 
                 when {
-                    !timers["shoot_anim"].isFinished() -> {
-                        val shootKey = if (shootUp) "${key}_shoot_up" else "${key}_shoot"
-                        if (animations.containsKey(shootKey)) shootKey else key
-                    }
+                    !timers["shoot_anim"].isFinished() -> (if (shootUp) shootUpKeys else shootKeys).get(key) ?: key
 
                     else -> key
                 }

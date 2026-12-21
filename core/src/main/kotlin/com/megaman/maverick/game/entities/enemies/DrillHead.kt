@@ -95,6 +95,7 @@ class DrillHead(services: MegaServices) : AbstractEnemy(services), IFreezableEnt
             "frozen" pairTo AnimationDef()
         )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = DrillHeadState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class DrillHeadState {
@@ -323,7 +324,7 @@ class DrillHead(services: MegaServices) : AbstractEnemy(services), IFreezableEnt
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { if (frozen) "frozen" else currentState.name.lowercase() }
+                .setKeySupplier { if (frozen) "frozen" else STATE_KEYS[currentState.ordinal] }
                 .applyToAnimations { animations ->
                     AnimationUtils.loadAnimationDefs(animDefs, animations, regions)
                 }

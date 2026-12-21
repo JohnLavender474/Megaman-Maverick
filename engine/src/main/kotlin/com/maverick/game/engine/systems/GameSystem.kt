@@ -30,16 +30,27 @@ abstract class GameSystem(
 
     private val entitiesToAdd = Array<IGameEntity>()
     private val entitiesToRemove = Array<IGameEntity>()
+    private val processedEntities = MutableOrderedSet<IGameEntity>()
 
     protected val disposables = Array<Disposable>()
 
     var on = true
+
+    /**
+     * The entities that this system skips: null skips none. [process] gets only the entities that are not skipped,
+     * unless [handlesSkippedEntities] is true; then [process] gets all of them and asks [isSkipped]. [on] = false still
+     * wins.
+     */
+    var isEntitySkipped: ((IGameEntity) -> Boolean)? = null
+
     var updating = false
         private set
 
+    protected open val handlesSkippedEntities = false
+
     constructor(vararg componentMask: KClass<out IGameComponent>) : this(buildComponentMaskFromVarArgs(componentMask))
 
-    internal abstract fun process(on: Boolean, entities: ImmutableCollection<IGameEntity>, delta: Float)
+    protected abstract fun process(on: Boolean, entities: ImmutableCollection<IGameEntity>, delta: Float)
 
     fun contains(e: IGameEntity) = entities.contains(e)
 
@@ -70,6 +81,8 @@ abstract class GameSystem(
 
     fun qualifies(e: IGameEntity) = componentMask.all { e.hasComponent(it) }
 
+    protected fun isSkipped(entity: IGameEntity) = isEntitySkipped?.invoke(entity) == true
+
     final override fun update(delta: Float) {
         updating = true
 
@@ -93,7 +106,15 @@ abstract class GameSystem(
                 onEntityLeft(e)
             }
         }
-        process(on, ImmutableCollection(entities), delta)
+        if (on && isEntitySkipped != null && !handlesSkippedEntities) {
+            val items = entities.orderedItems()
+            for (i in 0 until items.size) {
+                val e = items[i]
+                if (!isSkipped(e)) processedEntities.add(e)
+            }
+            process(on, ImmutableCollection(processedEntities), delta)
+            processedEntities.clear()
+        } else process(on, ImmutableCollection(entities), delta)
 
         updating = false
     }

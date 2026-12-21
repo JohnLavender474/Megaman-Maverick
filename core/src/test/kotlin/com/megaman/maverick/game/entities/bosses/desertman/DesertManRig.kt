@@ -1,7 +1,6 @@
 package com.megaman.maverick.game.entities.bosses.desertman
 
 import com.badlogic.gdx.assets.AssetManager
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
@@ -37,6 +36,7 @@ import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.TestAtlas
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.difficulty.DifficultyMode
@@ -51,8 +51,10 @@ import com.megaman.maverick.game.entities.state.BossPhase
 import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.PlayPhaseComponent
 import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.lights.LightConsumer
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.testTexture
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.setBodySense
@@ -118,19 +120,18 @@ internal class DesertManRig(hard: Boolean = false) {
     private val engine = mockk<GameEngine>(relaxed = true)
     private val audio = mockk<MegaAudioManager>(relaxed = true)
     private val assets = mockk<AssetManager>(relaxed = true)
-    private val atlas = mockk<TextureAtlas>()
-    private val texture = mockk<Texture>(relaxed = true)
+    private val texture = testTexture()
     private var ticks = 0
 
     private val recorder = object : IEventListener {
-        override val eventKeyMask = objectSetOf<Any>(EventType.SHAKE_CAM, EventType.ADD_LIGHT_SOURCE)
+        override val eventKeyMask = objectSetOf<Any>(EventType.SHAKE_CAM)
 
         override fun onEvent(event: Event) {
             events.add(event)
-            if (event.key == EventType.ADD_LIGHT_SOURCE)
-                lights.add(state to Vector2(event.properties.get(ConstKeys.CENTER, Vector2::class)!!))
         }
     }
+
+    private val recordLight = LightConsumer { _, center, _, _ -> lights.add(state to Vector2(center)) }
 
     init {
         every { engine.spawn(any(), any()) } answers {
@@ -154,10 +155,9 @@ internal class DesertManRig(hard: Boolean = false) {
         }
         services = testServices(engine = engine, assets = assets, audio = audio, players = MegaPlayers(2), random = random)
         if (hard) services.gameState.setDifficultyMode(DifficultyMode.HARD)
-        every { texture.width } returns 1024
-        every { texture.height } returns 1024
-        every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 64, 64)
-        every { atlas.findRegion("${DesertMan.TAG}/punch_arm") } returns AtlasRegion(texture, 0, 49, 192, 5)
+        val region = AtlasRegion(texture, 0, 0, 64, 64)
+        val punchArm = AtlasRegion(texture, 0, 49, 192, 5)
+        val atlas = TestAtlas { if (it == "${DesertMan.TAG}/punch_arm") punchArm else region }
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         services.events.addListener(recorder)
         MegaEntityFactory.init(services)
@@ -285,9 +285,12 @@ internal class DesertManRig(hard: Boolean = false) {
         animations.update(STEP)
         boss.getComponent(SpritesComponent::class)!!.preProcess(STEP)
         services.events.run()
+        // the game delivers the frame's lights in this run and clears them after it
+        services.lights.forEachLight(recordLight)
+        services.lights.clear()
         processSpawns()
         if (++ticks % CLEAR_EVERY == 0) clearMocks(
-            texture, engine, audio, assets, answers = false, recordedCalls = true, childMocks = false,
+            engine, audio, assets, answers = false, recordedCalls = true, childMocks = false,
             verificationMarks = false, exclusionRules = false
         )
     }

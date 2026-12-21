@@ -75,6 +75,8 @@ class FireFlower(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
             "fire" pairTo AnimationDef(),
             "fall" pairTo AnimationDef(2, 2, 0.1f, false)
         )
+
+        private val STATE_KEYS = FireFlowerState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class FireFlowerState { IDLE, RISE, FIRE, FALL }
@@ -239,7 +241,7 @@ class FireFlower(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { currentState.name.lowercase() }
+                .setKeySupplier { STATE_KEYS[currentState.ordinal] }
                 .applyToAnimations { animations ->
                     AnimationUtils.loadAnimationDefs(animDefs, animations, regions)
                 }

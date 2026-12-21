@@ -51,7 +51,7 @@ import com.megaman.maverick.game.entities.items.HealthBulb
 import com.megaman.maverick.game.entities.items.Life
 import com.megaman.maverick.game.entities.items.WeaponEnergyBulb
 import com.megaman.maverick.game.entities.megaman.constants.MegaEnhancement
-import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
+import com.megaman.maverick.game.entities.projectiles.ReactorShot
 import com.megaman.maverick.game.entities.shooting
 import com.megaman.maverick.game.entities.state.SandReactionComponent
 import com.megaman.maverick.game.entities.state.sandReaction
@@ -272,7 +272,7 @@ abstract class AbstractEnemy(
         val canBeDamaged = super.canBeDamagedBy(damager)
         if (!canBeDamaged) return false
 
-        if (damager is ReactorManProjectile) return damager.owner != this
+        if (damager is ReactorShot) return damager.owner != this
         if (damager is IOwnable<*>) return damager.owner.asPlayer != null || damager.owner == null
 
         return true

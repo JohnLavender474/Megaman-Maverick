@@ -136,6 +136,7 @@ class MoonMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntity,
         private val STAND_SHOOT_DURS = gdxArrayOf(0.5f, 0.5f, 1f, 0.5f, 1f, 0.5f, 0.6f)
         private val SHOOT_KEYS = kotlin.Array(STAND_SHOOT_DURS.size + 1) { "shoot_$it" }
         private val GRAVITY_CHANGE_TIMER_KEYS = ProcessState.entries.map { "gravity_change_${it.name.lowercase()}" }
+        private val STATE_KEYS = MoonManState.entries.map { it.name.lowercase() }.toTypedArray()
 
         private val ANIM_DEFS = orderedMapOf<String, AnimationDef>(
             "defeated" pairTo AnimationDef(2, 2, 0.1f),
@@ -508,7 +509,7 @@ class MoonMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntity,
                     else -> "jump"
                 }
                 MoonManState.GRAVITY_CHANGE -> GRAVITY_CHANGE_TIMER_KEYS[gravityChangeState.ordinal]
-                else -> currentState.name.lowercase()
+                else -> STATE_KEYS[currentState.ordinal]
             }
         }
         val animations = ObjectMap<String, IAnimation>()

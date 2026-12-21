@@ -78,6 +78,9 @@ class Petal(services: MegaServices) : AbstractProjectile(services), IHealthEntit
         putProperty(ConstKeys.ENTITY_KILLED_BY_DEATH_FIXTURE, false)
     }
 
+    override val straightCourse: Vector2?
+        get() = body.physics.velocity
+
     override fun onSpawn(spawnProps: Properties) {
         spawnProps.put(ConstKeys.CULL_TIME, CULL_TIME)
         super.onSpawn(spawnProps)

@@ -95,6 +95,7 @@ class SubmarineJoe(services: MegaServices) : AbstractEnemy(services), IAnimatedE
             "frozen" pairTo AnimationDef()
         )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = SubmarineJoeState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class SubmarineJoeState { MOVE, IDLE, SHOOT }
@@ -294,7 +295,7 @@ class SubmarineJoe(services: MegaServices) : AbstractEnemy(services), IAnimatedE
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { if (frozen) "frozen" else stateLoopHandler.getCurrentState().name.lowercase() }
+                .setKeySupplier { if (frozen) "frozen" else STATE_KEYS[stateLoopHandler.getCurrentState().ordinal] }
                 .applyToAnimations { animations ->
                     AnimationUtils.loadAnimationDefs(animDefs, animations, regions)
                 }

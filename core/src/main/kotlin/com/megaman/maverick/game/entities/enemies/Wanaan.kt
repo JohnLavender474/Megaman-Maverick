@@ -62,6 +62,13 @@ class Wanaan(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIU
 
         private fun animationKey(skin: SpriteSkin, key: String) =
             if (key == FROZEN) key else skin.regionName(TAG, key)
+
+        private val CHOMP_KEYS = SpriteSkin.entries.map {
+            animationKey(
+                skin = it,
+                key = "chomp"
+            )
+        }.toTypedArray()
     }
 
     override var direction: Direction
@@ -218,7 +225,7 @@ class Wanaan(services: MegaServices) : AbstractEnemy(services, size = Size.MEDIU
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { if (frozen) FROZEN else animationKey(skin, "chomp") }
+                .setKeySupplier { if (frozen) FROZEN else CHOMP_KEYS[skin.ordinal] }
                 .applyToAnimations { animations ->
                     SKINS.forEach { skin ->
                         animDefs.forEach { entry ->

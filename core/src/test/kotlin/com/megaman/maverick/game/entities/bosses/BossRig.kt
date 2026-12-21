@@ -1,9 +1,7 @@
 package com.megaman.maverick.game.entities.bosses
 
 import com.badlogic.gdx.assets.AssetManager
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
@@ -38,8 +36,10 @@ import com.megaman.maverick.game.entities.projectiles.ChargedShot
 import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.PlayPhaseComponent
 import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.updatables.VisualUpdatesComponent
 import com.megaman.maverick.game.utils.GameObjectPools
 import io.mockk.clearAllMocks
 import io.mockk.clearMocks
@@ -66,8 +66,6 @@ class BossRig(random: GameRandom? = null) {
     private val engine = mockk<GameEngine>(relaxed = true)
     private val audio = mockk<MegaAudioManager>(relaxed = true)
     private val assets = mockk<AssetManager>(relaxed = true)
-    private val atlas = mockk<TextureAtlas>()
-    private val texture = mockk<Texture>(relaxed = true)
 
     private val recorder = object : IEventListener {
         override val eventKeyMask = objectSetOf<Any>(
@@ -101,9 +99,7 @@ class BossRig(random: GameRandom? = null) {
         services = testServices(engine = engine, assets = assets, audio = audio, players = MegaPlayers(2),
             random = random ?: SeededRandom(randomSource)
         )
-        every { texture.width } returns 1024
-        every { texture.height } returns 1024
-        every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 64, 64)
+        val atlas = oneRegionAtlas()
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         services.events.addListener(recorder)
         MegaEntityFactory.init(services)
@@ -138,7 +134,11 @@ class BossRig(random: GameRandom? = null) {
         points.update(0f)
     }
 
-    fun runEvents() = services.events.run()
+    /** Runs the events, then clears the frame's lights, as the game does after each run. */
+    fun runEvents() {
+        services.events.run()
+        services.lights.clear()
+    }
 
     val step: Float
         get() = services.settings.performance.fixedStep
@@ -167,6 +167,9 @@ class BossRig(random: GameRandom? = null) {
             entity.getComponent(UpdatablesComponent::class)?.updatables?.values()?.forEach { it.update(delta) }
         }
         live.forEach { entity ->
+            entity.getComponent(VisualUpdatesComponent::class)?.updatables?.forEach { it.update(delta) }
+        }
+        live.forEach { entity ->
             val body = entity.getComponent(BodyComponent::class)?.body ?: return@forEach
             body.preProcess()
             if (body.physics.gravityOn) body.physics.velocity.mulAdd(body.physics.gravity, delta)
@@ -175,7 +178,7 @@ class BossRig(random: GameRandom? = null) {
         time += delta
         GameObjectPools.performNextReclaim()
         if (++ticks % 30 == 0) clearMocks(
-            texture, engine, audio, assets, answers = false, recordedCalls = true, childMocks = false,
+            engine, audio, assets, answers = false, recordedCalls = true, childMocks = false,
             verificationMarks = false, exclusionRules = false
         )
     }

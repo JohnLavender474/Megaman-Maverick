@@ -66,8 +66,12 @@ class IceSkaterPeng(services: MegaServices) : AbstractEnemy(services), IFreezabl
         private const val DEFAULT_FRICTION_X = 1.25f
         private const val BRAKE_FRICTION_X = 2.5f
 
-        private const val GRAVITY = -22.5f
-        private const val GROUND_GRAVITY = -1.5f
+        private const val GRAVITY = 22.5f
+        private const val GROUND_GRAVITY = 1.5f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAVITY,
+            air = GRAVITY
+        )
 
         private const val CULL_TIME = 1f
 
@@ -79,6 +83,7 @@ class IceSkaterPeng(services: MegaServices) : AbstractEnemy(services), IFreezabl
             "frozen" pairTo AnimationDef()
         )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = IceSkaterPengState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class IceSkaterPengState { SKATE, BRAKE, JUMP }
@@ -242,10 +247,8 @@ class IceSkaterPeng(services: MegaServices) : AbstractEnemy(services), IFreezabl
         feetFixture.drawingColor = Color.GREEN
         debugShapes.add { feetFixture }
 
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
-            body.physics.gravity.y =
-                ConstVals.PPM * if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY
-
             if (body.physics.velocity.y > 0f && body.isSensing(BodySense.HEAD_TOUCHING_BLOCK))
                 body.physics.velocity.y = 0f
         }
@@ -275,7 +278,7 @@ class IceSkaterPeng(services: MegaServices) : AbstractEnemy(services), IFreezabl
                 .setKeySupplier {
                     if (frozen) "frozen" else when (currentState) {
                         IceSkaterPengState.JUMP -> if (jumpDelay.isFinished()) "jump2" else "jump1"
-                        else -> currentState.name.lowercase()
+                        else -> STATE_KEYS[currentState.ordinal]
                     }
                 }
                 .applyToAnimations { animations ->

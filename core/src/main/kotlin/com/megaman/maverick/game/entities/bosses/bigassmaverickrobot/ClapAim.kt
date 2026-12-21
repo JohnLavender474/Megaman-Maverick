@@ -15,7 +15,7 @@ class ClapPlan {
 
 object ClapAim {
 
-    const val LEAD = 4f
+    const val LEAD = 5f
     const val WALL_GAP = 1f
     const val CEILING_GAP = 1.5f
 

@@ -77,7 +77,7 @@ import com.megaman.maverick.game.entities.projectiles.MoonScythe
 import com.megaman.maverick.game.entities.projectiles.Needle
 import com.megaman.maverick.game.entities.projectiles.PreciousGem
 import com.megaman.maverick.game.entities.projectiles.ProtoBuster
-import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
+import com.megaman.maverick.game.entities.projectiles.ReactorShot
 import com.megaman.maverick.game.entities.projectiles.ReactorMonkeyBall
 import com.megaman.maverick.game.entities.projectiles.SlashWave
 import com.megaman.maverick.game.entities.state.BossPhase
@@ -340,7 +340,7 @@ class ReactorMonkey(services: MegaServices) :
             Needle::class pairTo dmgNeg(2),
             SlashWave::class pairTo dmgNeg(2),
             PreciousGem::class pairTo dmgNeg(2),
-            ReactorManProjectile::class pairTo dmgNeg(2),
+            ReactorShot::class pairTo dmgNeg(2),
             IceBombExplosion::class pairTo dmgNeg(2),
             ReactorExplosion::class pairTo dmgNeg(2),
             ReactorMonkeyBall::class pairTo dmgNeg {
@@ -1237,14 +1237,20 @@ class ReactorMonkey(services: MegaServices) :
         ReactorMonkeyState.INTRO_LAND -> "intro_land"
         ReactorMonkeyState.INTRO_ROAR -> "intro_roar"
         ReactorMonkeyState.STAND -> if (enraged) "mad_stand" else "stand"
-        ReactorMonkeyState.TELL -> madKey(if (throwType == ReactorMonkeyThrowType.SKIP) "tell_skip" else "tell_lob")
-        ReactorMonkeyState.HOLD -> madKey("tell_fake")
-        ReactorMonkeyState.THROW -> madKey(if (isSkipRelease()) "skip_release" else "throw")
+        ReactorMonkeyState.TELL -> when {
+            throwType == ReactorMonkeyThrowType.SKIP -> if (enraged) "mad_tell_skip" else "tell_skip"
+            enraged -> "mad_tell_lob"
+            else -> "tell_lob"
+        }
+        ReactorMonkeyState.HOLD -> if (enraged) "mad_tell_fake" else "tell_fake"
+        ReactorMonkeyState.THROW -> when {
+            isSkipRelease() -> if (enraged) "mad_skip_release" else "skip_release"
+            enraged -> "mad_throw"
+            else -> "throw"
+        }
         ReactorMonkeyState.MAD_BEAT -> "chest_beat"
         ReactorMonkeyState.BALL_HIT -> if (enraged) "mad_ball_hit" else "ball_hit"
     }
-
-    private fun madKey(key: String) = if (enraged) "mad_$key" else key
 
     private fun defeatKey() = when {
         defeatTimer.time < DYING_DUR -> "dying"

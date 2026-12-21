@@ -111,6 +111,7 @@ class MockingByte(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
             "dive2" pairTo AnimationDef()
         )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = MockingByteState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     enum class MockingByteState { SLEEP, AWAKEN, LEAVE_NEST, RETURN_TO_NEST, ENTER_NEST, RISE, HOVER, DIVE, FALL_ASLEEP }
@@ -464,7 +465,7 @@ class MockingByte(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
                     when {
                         frozen -> "frozen"
                         currentState == MockingByteState.DIVE -> if (!diveDelay.isFinished()) "dive1" else "dive2"
-                        else -> currentState.name.lowercase()
+                        else -> STATE_KEYS[currentState.ordinal]
                     }
                 }
                 .applyToAnimations { animations ->

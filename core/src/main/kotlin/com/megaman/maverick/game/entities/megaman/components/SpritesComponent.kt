@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.entities.megaman.components
 
 import com.badlogic.gdx.graphics.Color
+import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.animations.AnimationsComponent
@@ -9,11 +10,11 @@ import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.enums.Position
 import com.maverick.game.engine.common.extensions.getTextureRegion
+import com.maverick.game.engine.common.extensions.setTurnedBy
 import com.maverick.game.engine.components.require
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.*
-import com.maverick.game.engine.entities.isAnyBehaviorActive
 import com.maverick.game.engine.entities.isBehaviorActive
 import com.maverick.game.engine.players.playerSlot
 import com.megaman.maverick.game.ConstKeys
@@ -27,11 +28,13 @@ import com.megaman.maverick.game.players.bodyOverGround
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.misc.DirectionPositionMapper
 import com.megaman.maverick.game.world.body.getCenter
-import com.megaman.maverick.game.world.body.getPositionPoint
+import com.megaman.maverick.game.world.push.PushComponent
+import com.megaman.maverick.game.world.push.PushKind
 import com.megaman.maverick.game.entities.megaman.weapons.currentLook
 
 const val MEGAMAN_SPRITE_KEY = "Megaman"
 const val MEGAMAN_SPRITE_SIZE = 3f
+const val MEGAMAN_SQUINT_SPRITE_KEY = "MegamanSquint"
 
 const val JETPACK_FLAME_SPRITE_KEY = "JetpackFlame"
 const val JETPACK_FLAME_SPRITE_SIZE = 1f
@@ -62,38 +65,29 @@ fun Megaman.getSpriteRotation() = when (getSpriteDirection()) {
     Direction.RIGHT -> 270f
 }
 
-fun Megaman.getSpriteXTranslation() = when (getSpriteDirection()) {
-    Direction.UP, Direction.DOWN -> 0f
-    Direction.LEFT -> when {
-        isAnyBehaviorActive(BehaviorType.GROUND_SLIDING, BehaviorType.CROUCHING) -> 0f
-        else -> 0.3f
-    }
-    Direction.RIGHT -> when {
-        isAnyBehaviorActive(BehaviorType.GROUND_SLIDING, BehaviorType.CROUCHING) -> 0f
-        !bodyOverGround || isBehaviorActive(BehaviorType.JUMPING) -> -0.5f
-        else -> -0.3f
-    }
-}
+/**
+ * The body's feet point in the sprite direction. During an air dash the sprite keeps the dash direction while the
+ * body may already turn to a new gravity, so this reads the center and the height, not the turned bounds.
+ */
+internal fun Megaman.getSpriteFeetPoint(): Vector2 = body.getCenter().add(
+    GameObjectPools.fetch(Vector2::class).setTurnedBy(
+        direction = getSpriteDirection(),
+        localX = 0f,
+        localY = -body.getHeight() / 2f
+    )
+)
 
-fun Megaman.getSpriteYTranslation() = when (getSpriteDirection()) {
-    Direction.UP -> when {
-        isBehaviorActive(BehaviorType.AIR_DASHING) -> 0f
-        !bodyOverGround && !isBehaviorActive(BehaviorType.WALL_SLIDING) -> -0.25f
-        isBehaviorActive(BehaviorType.GROUND_SLIDING) -> -GROUND_SLIDE_SPRITE_OFFSET_Y
-        else -> 0f
-    }
-    Direction.DOWN -> when {
-        isBehaviorActive(BehaviorType.GROUND_SLIDING) -> GROUND_SLIDE_SPRITE_OFFSET_Y
-        else -> 0f
-    }
-    Direction.LEFT -> when {
-        isAnyBehaviorActive(BehaviorType.GROUND_SLIDING, BehaviorType.CROUCHING) -> 0f
-        else -> 0.1f
-    }
-    Direction.RIGHT -> when {
-        isAnyBehaviorActive(BehaviorType.GROUND_SLIDING, BehaviorType.CROUCHING) -> 0f
-        else -> 0f
-    }
+internal fun Megaman.getSpriteTranslation() = GameObjectPools.fetch(Vector2::class).setTurnedBy(
+    direction = getSpriteDirection(),
+    localX = 0f,
+    localY = getSpriteLocalOffsetY()
+)
+
+internal fun Megaman.getSpriteLocalOffsetY() = when {
+    isBehaviorActive(BehaviorType.AIR_DASHING) -> 0f
+    !bodyOverGround && !isBehaviorActive(BehaviorType.WALL_SLIDING) -> -0.25f
+    isBehaviorActive(BehaviorType.GROUND_SLIDING) -> -GROUND_SLIDE_SPRITE_OFFSET_Y
+    else -> 0f
 }
 
 private fun Megaman.slotTint(): Color = when {
@@ -111,6 +105,8 @@ internal fun Megaman.defineMegamanSprite(component: SpritesComponent) {
     val priority = DrawingPriority()
     val sprite = GameSprite(getMegamanSpritePriority(priority))
     component.putSprite(MEGAMAN_SPRITE_KEY, sprite)
+    val squint = GameSprite(getMegamanSpritePriority(DrawingPriority()), hidden = true)
+    component.putSprite(MEGAMAN_SQUINT_SPRITE_KEY, squint)
     component.putPreProcess(MEGAMAN_SPRITE_KEY) { _, player ->
         player.setSize(MEGAMAN_SPRITE_SIZE * ConstVals.PPM)
         val direction = getSpriteDirection()
@@ -118,13 +114,33 @@ internal fun Megaman.defineMegamanSprite(component: SpritesComponent) {
         player.setOriginCenter()
         player.rotation = getSpriteRotation()
         val position = DirectionPositionMapper.getInvertedPosition(direction)
-        player.setPosition(body.getPositionPoint(position), position)
-        player.translateX(getSpriteXTranslation() * ConstVals.PPM)
-        player.translateY(getSpriteYTranslation() * ConstVals.PPM)
+        player.setPosition(getSpriteFeetPoint(), position)
+        val translation = getSpriteTranslation()
+        player.translate(translation.x * ConstVals.PPM, translation.y * ConstVals.PPM)
         // TODO: a debug marker for the second player, for now; a real marker is an open choice in item 047
         if ((playerSlot?.index ?: 0) > 0) player.setColor(SECOND_PLAYER_TINT)
         applyHideAndFlash(player)
+        updateSquintSprite(squint, player)
     }
+}
+
+private fun Megaman.updateSquintSprite(squint: GameSprite, player: GameSprite) {
+    val patch = currentSquintPatch()
+    if (player.hidden || patch == null) {
+        squint.hidden = true
+        return
+    }
+    squint.hidden = false
+    squint.set(player)
+    squint.setRegion(patch)
+    squint.setFlip(player.isFlipX, player.isFlipY)
+}
+
+private fun Megaman.currentSquintPatch(): TextureRegion? {
+    if (require(PushComponent::class).pushVelocityX(PushKind.STORM) == 0f) return null
+    val animator = require(AnimationsComponent::class).getAnimator(MEGAMAN_SPRITE_KEY) as Animator
+    val frame = animator.currentAnimation?.getCurrentRegion() ?: return null
+    return squintRegions[frame]
 }
 
 internal fun Megaman.defineJetpackFlameSprite(component: SpritesComponent) {
@@ -140,15 +156,12 @@ internal fun Megaman.defineJetpackFlameSprite(component: SpritesComponent) {
         flame.setOriginCenter()
         flame.rotation = direction.rotation
 
-        val verticalOffset = -0.25f * ConstVals.PPM
-        val facingOffsetScaled = -0.45f * facing.value * ConstVals.PPM
-        val offset = when (direction) {
-            Direction.UP -> floatArrayOf(facingOffsetScaled, verticalOffset)
-            Direction.DOWN -> floatArrayOf(facingOffsetScaled, -verticalOffset)
-            Direction.LEFT -> floatArrayOf(verticalOffset, facingOffsetScaled)
-            Direction.RIGHT -> floatArrayOf(-verticalOffset, -facingOffsetScaled)
-        }
-        val position = body.getPositionPoint(Position.CENTER).add(offset[0], offset[1])
+        val offset = GameObjectPools.fetch(Vector2::class).setTurnedBy(
+            direction = direction,
+            localX = -0.45f * facing.value * ConstVals.PPM,
+            localY = -0.25f * ConstVals.PPM
+        )
+        val position = body.getCenter().add(offset)
         flame.setPosition(position, Position.CENTER)
     }
 }

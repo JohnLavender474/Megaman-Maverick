@@ -2,6 +2,7 @@ package com.megaman.maverick.game.entities.bosses
 
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
+import com.maverick.game.engine.entities.EntityExistenceState
 import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.Animator
 import com.maverick.game.engine.audio.AudioComponent
@@ -13,6 +14,7 @@ import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.IGameEntity
+import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.IFixture
 import com.megaman.maverick.game.ConstKeys
@@ -23,8 +25,12 @@ import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.BigAssMaverickRobotTuning
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.HandSide
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.HandState
+import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.MotionMode
+import com.megaman.maverick.game.entities.decorations.DefeatBlast
+import com.megaman.maverick.game.entities.decorations.FallingPiece
 import com.megaman.maverick.game.entities.explosions.BigAssMaverickRobotOrbExplosion
 import com.megaman.maverick.game.entities.explosions.Explosion
+import com.megaman.maverick.game.entities.explosions.ExplosionOrb
 import com.megaman.maverick.game.entities.feetFixture
 import com.megaman.maverick.game.entities.megamanx.MegamanX
 import com.megaman.maverick.game.entities.projectiles.BigAssMaverickRobotOrb
@@ -77,6 +83,12 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
     fun damager(hand: BigAssMaverickRobotHand): IFixture =
         hand.getComponent(BodyComponent::class)!!.body.fixtures[FixtureType.DAMAGER].first()
 
+    fun glows(hand: BigAssMaverickRobotHand): Boolean {
+        val animator =
+            hand.getComponent(AnimationsComponent::class)!!.getAnimator(BigAssMaverickRobotHand.TAG) as Animator
+        return animator.keySupplier(animator.currentKey) == "rocket"
+    }
+
     fun soundsOf(entity: IGameEntity, sound: SoundAsset) =
         entity.getComponent(AudioComponent::class)!!.playSoundRequests.count { it.source == sound }
 
@@ -126,6 +138,7 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
             seen.add(hand.state)
             each()
             withClue("${hand.state} damager") { damager(hand).isActive() shouldBe hand.state.damager }
+            withClue("${hand.state} glow") { glows(hand) shouldBe damager(hand).isActive() }
             withClue("${hand.state} platform") {
                 block.getComponent(BodyComponent::class)!!.body.physics.collisionOn shouldBe hand.state.platform
             }
@@ -145,14 +158,24 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
     }
 
     describe("the entrance") {
-        it("ends with both hands IDLE on the first ORBIT slot") {
-            val slot = Vector2()
-            hands().forEach {
-                val center = it.getComponent(BodyComponent::class)!!.body.getCenter(Vector2())
-                it.slotTarget(slot)
-                center.dst(slot) shouldBe (0f plusOrMinus 0.25f * T)
-            }
-            hand(HandSide.LEFT).getComponent(BodyComponent::class)!!.body.getCenter(Vector2()).x shouldBe (320f * T plusOrMinus 0.25f * T)
+        it("holds both hands at their opening positions until the fight starts in HOVER") {
+            val left = hand(HandSide.LEFT).getComponent(BodyComponent::class)!!.body
+            val right = hand(HandSide.RIGHT).getComponent(BodyComponent::class)!!.body
+            val leftStart = Vector2(320f * T, 59.5f * T)
+            val rightStart = Vector2(330f * T, 59.5f * T)
+
+            left.getCenter(Vector2()) shouldBe leftStart
+            right.getCenter(Vector2()) shouldBe rightStart
+            rig.ticks(0.5f)
+            boss.bossComponent.phase shouldBe BossPhase.INTRO
+            left.getCenter(Vector2()) shouldBe leftStart
+            right.getCenter(Vector2()) shouldBe rightStart
+
+            boss.bossComponent.phase = BossPhase.FIGHT
+            rig.tick()
+            boss.motionMode shouldBe MotionMode.HOVER
+            (left.getCenter(Vector2()).x > leftStart.x) shouldBe true
+            (right.getCenter(Vector2()).x < rightStart.x) shouldBe true
         }
     }
 
@@ -210,18 +233,23 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
             rested()
         }
 
-        it("a slam at a player on the floor aligns, locks with a flash, dives to the floor, and sends waves both ways around the room") {
+        it("a slam at a player on the floor aligns, locks with a glow, dives to the floor, and sends waves both ways around the room") {
             val right = hand(HandSide.RIGHT)
             var rest: GameRectangle? = null
+            val sprites = right.getComponent(SpritesComponent::class)!!
             val seen = runAttack(right, each = {
                 checkRest(right) { rest = right.getComponent(BodyComponent::class)!!.body.getBounds(GameRectangle()) }
+                sprites.preProcess(rig.step)
+                withClue("${right.state} slam glow") {
+                    sprites.sprites["SlamGlow"].hidden shouldBe (right.state != HandState.HANG)
+                }
             }) { right.slam(Vector2(327f * T, 55.75f * T), BigAssMaverickRobotTuning.NORMAL_PHASE_2) }
             seen shouldContainAll setOf(HandState.RISE, HandState.HANG, HandState.FALL, HandState.REST, HandState.RETURN)
             withClue("the fist rested with its feet on the floor") {
                 rest!!.getY() shouldBe (54.5f * T plusOrMinus 0.01f)
             }
-            withClue("the lock flash") {
-                rig.spawned.filterIsInstance<BigAssMaverickRobotOrb>().count { it.owner == boss && it.hit } shouldBe 1
+            withClue("no orb of the boss at the lock") {
+                rig.spawned.filterIsInstance<BigAssMaverickRobotOrb>().count { it.owner == boss && it.hit } shouldBe 0
             }
             rig.ticks(3f)
             val pillars = checkPillars()
@@ -284,11 +312,20 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
             hand(HandSide.RIGHT).state shouldBe HandState.CLAP_ALIGN
         }
 
-        it("closes twice on the player center, aims the second clap again at the moved player, and returns both hands to IDLE") {
+        it("opens with two fist bumps in the center of the room") {
+            startClap(3L)
+            withClue("a thud at each bump") { soundsOf(boss, SoundAsset.POUND_SOUND) shouldBe 2 }
+            withClue("no clap boom before the first clap") {
+                soundsOf(boss, SoundAsset.CLAP_OOMPH_SOUND) shouldBe 0
+            }
+        }
+
+        it("closes 3 times on the player center, aims each later clap again at the moved player, and returns both hands to IDLE") {
             startClap(3L)
             val left = hand(HandSide.LEFT)
             val right = hand(HandSide.RIGHT)
             val firstY = rig.playerBody.getCenter(Vector2()).y
+            val bumpsBefore = hands().map { soundsOf(it, SoundAsset.SMB3_BUMP_SOUND) }
             rig.runEvents()
             val shakes = rig.eventsOf(EventType.SHAKE_CAM)
             val spawnedBefore = rig.spawned.size
@@ -301,6 +338,7 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
             rig.ticksUntil(15f, each = {
                 hands().forEach { hand ->
                     seen.add(hand.state)
+                    withClue("${hand.state} glow") { glows(hand) shouldBe damager(hand).isActive() }
                     withClue("${hand.side} ${hand.state} damager") { damager(hand).isActive() shouldBe hand.state.damager }
                 }
                 if (left.state.name.startsWith("CLAP") || right.state.name.startsWith("CLAP"))
@@ -314,7 +352,7 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
                 val impact = left.state == HandState.CLAP_IMPACT && right.state == HandState.CLAP_IMPACT
                 if (impact && !wasImpact) {
                     impacts.add(center(left) to center(right))
-                    if (impacts.size == 1) {
+                    if (impacts.size < 3) {
                         place(328f, 56f)
                         secondY = rig.playerBody.getCenter(Vector2()).y
                     }
@@ -325,7 +363,10 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
                 HandState.CLAP_ALIGN, HandState.CLAP_LOCK, HandState.CLAP_CLOSE, HandState.CLAP_IMPACT, HandState.RETURN
             )
             withClue("impacts: $impacts") {
-                impacts.size shouldBe 2
+                impacts.size shouldBe 3
+                val (thirdLeft, thirdRight) = impacts[2]
+                thirdLeft.x shouldBe (327f * T plusOrMinus 0.1f * T)
+                thirdRight.x shouldBe (329f * T plusOrMinus 0.1f * T)
                 val (firstLeft, firstRight) = impacts[0]
                 firstLeft.x shouldBe (321f * T plusOrMinus 0.1f * T)
                 firstRight.x shouldBe (323f * T plusOrMinus 0.1f * T)
@@ -337,14 +378,80 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
                 secondLeft.y shouldBe (secondY plusOrMinus 0.1f * T)
                 secondRight.y shouldBe (secondY plusOrMinus 0.1f * T)
             }
-            withClue("2 lock flashes and 1 impact flash per clap, and no volley orb during the clap") {
+            withClue("no orb of the boss during the clap: no flash and no volley") {
                 val flashes = (spawnedBefore until rig.spawned.size).map { rig.spawned[it] }
                     .filterIsInstance<BigAssMaverickRobotOrb>().filter { it.owner == boss }
-                flashes.size shouldBe 6
-                flashes.forEach { it.hit shouldBe true }
+                flashes.size shouldBe 0
+            }
+            withClue("a lock sound of each fist per clap") {
+                hands().map { soundsOf(it, SoundAsset.SMB3_BUMP_SOUND) } shouldBe bumpsBefore.map { it + 3 }
             }
             rig.runEvents()
-            withClue("a camera shake at each impact") { rig.eventsOf(EventType.SHAKE_CAM) shouldBe shakes + 2 }
+            withClue("a camera shake at each impact") { rig.eventsOf(EventType.SHAKE_CAM) shouldBe shakes + 3 }
+            withClue("a clap sound at each impact") { soundsOf(boss, SoundAsset.CLAP_OOMPH_SOUND) shouldBe 3 }
+        }
+
+        fun playerCenter() = rig.playerBody.getCenter(Vector2())
+
+        fun closesOn(point: Vector2) {
+            val left = hand(HandSide.LEFT)
+            val right = hand(HandSide.RIGHT)
+            rig.ticksUntil(8f) { left.state == HandState.CLAP_IMPACT } shouldBe true
+            withClue("the fists closed on $point") {
+                center(left).x shouldBe (point.x - T plusOrMinus 0.1f * T)
+                center(right).x shouldBe (point.x + T plusOrMinus 0.1f * T)
+                center(left).y shouldBe (point.y plusOrMinus 0.1f * T)
+                center(right).y shouldBe (point.y plusOrMinus 0.1f * T)
+            }
+        }
+
+        it("aims both fists again at a player who moves on both axes during the alignment") {
+            startClap(3L)
+            place(326f, 59f)
+            closesOn(playerCenter())
+        }
+
+        listOf(false, true).forEach { hard ->
+            val row = if (hard) "hard" else "normal"
+
+            it("holds the aim of the $row tracking cap when the player moves after it and after the lock flash") {
+                if (hard) rig.services.gameState.setDifficultyMode(DifficultyMode.HARD)
+                startClap(3L)
+                val left = hand(HandSide.LEFT)
+                val cap = boss.tuning.clapTrackingDur
+                var step = 0
+                rig.ticksUntil(3f, each = { place(if (step++ % 2 == 0) 324f else 328f, 56f) }) {
+                    left.stateTime >= cap - 0.1f
+                } shouldBe true
+                place(322f, 59f)
+                val aimed = playerCenter()
+                rig.ticksUntil(1f) { left.state != HandState.CLAP_ALIGN || left.stateTime >= cap + 0.05f }
+                place(329f, 56f)
+                rig.ticksUntil(3f) { left.state == HandState.CLAP_LOCK } shouldBe true
+                place(327f, 58f)
+                closesOn(aimed)
+            }
+        }
+
+        it("locks soon after the tracking cap while the player keeps moving") {
+            startClap(3L)
+            val left = hand(HandSide.LEFT)
+            var step = 0
+            withClue("the lock comes although the player never stops") {
+                rig.ticksUntil(boss.tuning.clapTrackingDur + 1.5f, each = {
+                    place(if (step++ % 2 == 0) 324f else 328f, 56f)
+                }) { left.state == HandState.CLAP_LOCK } shouldBe true
+            }
+        }
+
+        it("holds its aim when the selected player leaves play during the alignment") {
+            startClap(3L)
+            place(325f, 59f)
+            val aimed = playerCenter()
+            rig.ticks(0.1f)
+            rig.player.existenceState = EntityExistenceState.UNSPAWNED
+            place(329f, 56f)
+            closesOn(aimed)
         }
 
         it("keeps both hands moving through a head stun in the clap") {
@@ -408,9 +515,8 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
                 rig.spawned.any { it is BigAssMaverickRobotOrb && it.owner == boss && !it.hit }
             } shouldBe true
             val orbs = rig.spawned.filterIsInstance<BigAssMaverickRobotOrb>()
-            withClue("an orb of the head, a lock flash and an arm orb") {
+            withClue("an orb of the head and an arm orb") {
                 orbs.any { it.owner == boss && !it.hit } shouldBe true
-                orbs.any { it.owner == boss && it.hit } shouldBe true
                 orbs.any { it.owner is BigAssMaverickRobotHand } shouldBe true
             }
             val damagers = listOf<IDamagerEntity>(boss) + hands() + orbs +
@@ -523,7 +629,7 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
             boss.bossComponent.phase = BossPhase.FIGHT
             var rightAttacked = false
             var braced = false
-            rig.ticks(20f, each = {
+            rig.ticks(30f, each = {
                 standOn(rig.player, left)
                 withClue("left hand state") { left.state shouldBe HandState.IDLE }
                 if (right.state != HandState.IDLE) rightAttacked = true
@@ -565,6 +671,39 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
             }
         }
 
+        it("opens each health phase with a slam, also when the roll would pick a punch") {
+            rig.randomSource.setSeed(3L)
+            boss.bossComponent.phase = BossPhase.FIGHT
+            fun attacking() = hands().firstOrNull { it.state != HandState.IDLE }
+            withClue("phase 1") {
+                rig.ticksUntil(5f) { attacking() != null } shouldBe true
+                attacking()!!.state shouldBe HandState.RISE
+            }
+            hit(30)
+            boss.healthPhase shouldBe 2
+            rig.ticksUntil(15f) { attacking() == null } shouldBe true
+            withClue("phase 2") {
+                rig.ticksUntil(5f) { attacking() != null } shouldBe true
+                attacking()!!.state shouldBe HandState.RISE
+            }
+        }
+
+        it("frees a hand that returns during the orbit") {
+            val second = rig.addPlayer(1)
+            val left = hand(HandSide.LEFT)
+            val right = hand(HandSide.RIGHT)
+            boss.bossComponent.phase = BossPhase.FIGHT
+            rig.ticksUntil(10f, each = {
+                standOn(rig.player, left)
+                standOn(second, right)
+            }) { boss.motionMode == MotionMode.ORBIT } shouldBe true
+            left.punch(Vector2(320f * T, 57f * T), BigAssMaverickRobotTuning.NORMAL)
+            rig.ticksUntil(3f, each = { standOn(second, right) }) { left.state == HandState.RETURN } shouldBe true
+            withClue("orbit at the return") { boss.motionMode shouldBe MotionMode.ORBIT }
+            rig.ticksUntil(1.5f, each = { standOn(second, right) }) { left.state == HandState.IDLE } shouldBe true
+            withClue("orbit at the arrival") { boss.motionMode shouldBe MotionMode.ORBIT }
+        }
+
         it("blocks a second hit in the same frame as a health phase roll-over") {
             boss.bossComponent.phase = BossPhase.FIGHT
             hit(27)
@@ -585,7 +724,7 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
             boss.bossComponent.phase = BossPhase.FIGHT
             place(318.5f, 55f)
             rig.ticks(6.5f)
-            val orbs = rig.spawned.filterIsInstance<BigAssMaverickRobotOrb>().filter { it.owner == boss }
+            val orbs = rig.spawned.filterIsInstance<BigAssMaverickRobotOrb>().filter { it.owner == boss && !it.hit }
             orbs.size shouldBe 2
             orbs.count { !it.getComponent(BodyComponent::class)!!.body.physics.velocity.isZero } shouldBeGreaterThan 0
         }
@@ -604,6 +743,16 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
             val armOrbs = rig.spawned.filterIsInstance<BigAssMaverickRobotOrb>().filter { it.owner is BigAssMaverickRobotHand }
             armOrbs.size shouldBe 8
             armOrbs.forEach { it.color shouldBe OrbColor.ORANGE }
+        }
+
+        it("frees a hand that returns during the drift") {
+            boss.bossComponent.phase = BossPhase.FIGHT
+            hit(30)
+            val left = hand(HandSide.LEFT)
+            left.punch(Vector2(322f * T, 56f * T), BigAssMaverickRobotTuning.NORMAL_PHASE_2)
+            rig.ticksUntil(3f) { left.state == HandState.RETURN } shouldBe true
+            withClue("drift") { boss.motionMode shouldBe MotionMode.HOVER }
+            rig.ticksUntil(2f) { left.state == HandState.IDLE } shouldBe true
         }
     }
 
@@ -635,6 +784,60 @@ class BigAssMaverickRobotFightTest : DescribeSpec({
             rig.destroyed.contains(boss, true) shouldBe false
             rig.ticks(0.5f)
             rig.destroyed.contains(boss, true) shouldBe true
+        }
+
+        it("releases one burst from both live fists and the sunk head with the four-second orb ring") {
+            boss.bossComponent.phase = BossPhase.FIGHT
+            hit(60)
+            boss.defeated shouldBe true
+            hands().forEach { it.onBossDefeated(boss) }
+            val defeatedAt = rig.time
+            rig.ticks(4f - 2f * rig.step)
+            rig.spawned.none { it is FallingPiece || it is ExplosionOrb } shouldBe true
+            rig.queued.none { (entity, _) -> entity is FallingPiece || entity is ExplosionOrb } shouldBe true
+
+            val leftBody = hand(HandSide.LEFT).body
+            val rightBody = hand(HandSide.RIGHT).body
+            val leftCenter = leftBody.getCenter(Vector2())
+            val rightCenter = rightBody.getCenter(Vector2())
+            leftBody.setCenter(
+                x = rightCenter.x + T,
+                y = leftCenter.y
+            )
+            val leftTop = Vector2()
+            val rightTop = Vector2()
+            val headTop = Vector2()
+            rig.ticksUntil(
+                maxSeconds = 5f * rig.step,
+                each = {
+                    leftBody.getPositionPoint(Position.TOP_CENTER, leftTop)
+                    rightBody.getPositionPoint(Position.TOP_CENTER, rightTop)
+                    boss.body.getPositionPoint(Position.TOP_CENTER, headTop)
+                },
+                done = { rig.destroyed.contains(boss, true) }
+            ) shouldBe true
+            (rig.time - defeatedAt) shouldBe (4f plusOrMinus 2f * rig.step)
+            withClue("crossed fists at release: LEFT $leftTop, RIGHT $rightTop") {
+                (leftTop.x > rightTop.x) shouldBe true
+            }
+
+            rig.processSpawns()
+            val pieces = rig.spawned.filterIsInstance<FallingPiece>()
+            pieces.size shouldBe 18
+            rig.spawned.filterIsInstance<DefeatBlast>().map { it.key.substringAfterLast('/') } shouldBe
+                listOf("blast_hand", "blast_hand", "blast_head")
+            val knuckles = pieces.filter { it.key == "${BigAssMaverickRobot.TAG}/Defeat/knuckles" }
+            knuckles.map { it.body.getCenter(Vector2()) } shouldBe listOf(
+                Vector2(leftTop.x - 12f, leftTop.y - 24f + 16f),
+                Vector2(rightTop.x - 12f, rightTop.y - 24f + 10f)
+            )
+            val lens = pieces.single { it.key == "${BigAssMaverickRobot.TAG}/Defeat/lens" }
+            lens.body.getCenter(Vector2()) shouldBe Vector2(headTop.x + 4f, headTop.y - 112f + 42f)
+            rig.spawned.count { it is ExplosionOrb } shouldBe 8
+
+            rig.ticks(0.2f)
+            rig.spawned.count { it is FallingPiece } shouldBe 18
+            rig.spawned.count { it is ExplosionOrb } shouldBe 8
         }
 
         it("shows the defeated face, blinks the head each 0.05 s and keeps the explosions coming for the whole 4 s") {

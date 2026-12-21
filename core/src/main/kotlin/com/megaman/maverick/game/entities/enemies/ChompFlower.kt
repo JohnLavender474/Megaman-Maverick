@@ -65,6 +65,8 @@ class ChompFlower(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
             "chomp" pairTo AnimationDef(2, 1, 0.1f, true),
             "fall" pairTo AnimationDef(2, 2, 0.1f, false)
         )
+
+        private val STATE_KEYS = ChompFlowerState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class ChompFlowerState { IDLE, RISE, CHOMP, FALL }
@@ -204,7 +206,7 @@ class ChompFlower(services: MegaServices) : AbstractEnemy(services), IAnimatedEn
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { currentState.name.lowercase() }
+                .setKeySupplier { STATE_KEYS[currentState.ordinal] }
                 .applyToAnimations { animations ->
                     AnimationUtils.loadAnimationDefs(animDefs, animations, regions)
                 }

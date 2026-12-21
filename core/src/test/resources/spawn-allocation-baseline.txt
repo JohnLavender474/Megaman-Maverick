@@ -25,12 +25,11 @@ enemies/BulbBlaster.kt 2
 enemies/SniperJoe_OLD.kt 2
 enemies/TestEnemy.kt 1
 hazards/AsteroidsSpawner.kt 2
-hazards/CeilingCrusher.kt 4
+hazards/CeilingCrusher.kt 3
 hazards/IceCubeMaker.kt 1
 hazards/InfernoMeteorShower.kt 2
 hazards/Spike.kt 1
 special/CapsuleTeleporter.kt 1
-special/Darkness.kt 3
 special/FlipperPlatform.kt 1
 special/RailTrack.kt 9
 special/RoomShaker.kt 1

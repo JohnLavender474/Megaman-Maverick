@@ -11,7 +11,11 @@ enum class FallingPieceDef(
     val spin: FallingPieceSpin?,
     val blink: Float?,
     val life: Float = FallingPiece.DEFAULT_LIFE,
-    val cullable: Boolean = false
+    val cullable: Boolean = false,
+    val poses: Int = 1,
+    val showDelay: Float = 0f,
+    val blinkDelay: Float = 0f,
+    val snapToNesGrid: Boolean = false
 ) {
     DEBRIS(
         gravity = -35f,
@@ -30,6 +34,27 @@ enum class FallingPieceDef(
         size = FallingPieceSize.Tiles(1f),
         spin = FallingPieceSpin(step = 45f, delay = 0.1f),
         blink = null
+    ),
+    BLOCK_CHIP(
+        gravity = -37.5f,
+        fallClamp = null,
+        frictionX = true,
+        jitter = 0f,
+        size = FallingPieceSize.Tiles(1f),
+        spin = FallingPieceSpin(step = 45f, delay = 0.1f),
+        blink = null,
+        poses = 8
+    ),
+    ASTEROID_CHIP(
+        gravity = -35f,
+        fallClamp = 12f,
+        frictionX = false,
+        jitter = 0.1875f,
+        size = FallingPieceSize.Tiles(1f),
+        spin = FallingPieceSpin(step = 90f, delay = 0.1f),
+        blink = 0.066f,
+        showDelay = 0.048f,
+        blinkDelay = 0.3f
     ),
     WOOD_CRATE(
         gravity = -37.5f,
@@ -61,6 +86,22 @@ enum class FallingPieceDef(
         blink = 0.05f,
         life = 5f,
         cullable = true
+    ),
+    INTRO_BOSS_SHARD(
+        gravity = -35f,
+        fallClamp = null,
+        frictionX = false,
+        jitter = 0f,
+        size = FallingPieceSize.RegionScale(TickFrames.SCALE),
+        spin = FallingPieceSpin(
+            step = 90f,
+            delay = 0.1f,
+            usesElapsedTime = true
+        ),
+        blink = null,
+        life = 1.2f,
+        cullable = true,
+        snapToNesGrid = true
     )
 }
 
@@ -71,4 +112,8 @@ sealed interface FallingPieceSize {
     data class RegionScale(val scale: Float) : FallingPieceSize
 }
 
-data class FallingPieceSpin(val step: Float, val delay: Float)
+data class FallingPieceSpin(
+    val step: Float,
+    val delay: Float,
+    val usesElapsedTime: Boolean = false
+)

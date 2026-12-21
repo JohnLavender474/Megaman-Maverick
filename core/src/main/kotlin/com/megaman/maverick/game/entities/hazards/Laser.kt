@@ -60,14 +60,14 @@ import com.megaman.maverick.game.entities.projectiles.PreciousGemBomb
 import com.megaman.maverick.game.entities.projectiles.PreciousShard
 import com.megaman.maverick.game.entities.projectiles.PreciousShard.PreciousShardColor
 import com.megaman.maverick.game.entities.projectiles.PreciousShard.PreciousShardSize
-import com.megaman.maverick.game.entities.special.DarknessV2
+import com.megaman.maverick.game.entities.special.Darkness
 import com.megaman.maverick.game.entities.state.mapObjectId
+import com.megaman.maverick.game.lights.LightSourceBatch
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.MegaUtilMethods
 import com.megaman.maverick.game.utils.OwnedArray
 import com.megaman.maverick.game.utils.extensions.*
-import com.megaman.maverick.game.utils.misc.LightSourceUtils
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureLabel
 import com.megaman.maverick.game.world.body.FixtureType
@@ -136,6 +136,27 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
         }
 
         private fun toArtPixels(value: Float) = (value / ART_PIXEL).roundToInt()
+
+        internal fun sendBeamLights(line: GameLine, lights: LightSourceBatch, keys: ObjectSet<Int>) {
+            val (worldPoint1, worldPoint2) = line.getWorldPoints()
+
+            val parts = line.getLength().div(LIGHT_SOURCE_OFFSET * ConstVals.PPM).toInt()
+            for (point in 0..parts) {
+                val fraction = if (parts == 0) 0f else point.toFloat() / parts.toFloat()
+                val position = MegaUtilMethods.interpolate(
+                    start = worldPoint1,
+                    target = worldPoint2,
+                    delta = fraction
+                )
+
+                lights.add(
+                    keys = keys,
+                    center = position,
+                    radius = LIGHT_SOURCE_RADIUS * ConstVals.PPM,
+                    radiance = LIGHT_SOURCE_RADIANCE
+                )
+            }
+        }
     }
 
     override var on: Boolean
@@ -654,27 +675,15 @@ class Laser(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISp
         owner = reflector
     }
 
-    private fun shouldSendLightSourceEvents() = MegaGameEntities.getOfTag(DarknessV2.TAG).any {
-        (it as DarknessV2).overlaps(damagerFixture.getShape())
+    private fun shouldSendLightSourceEvents() = MegaGameEntities.getOfTag(Darkness.TAG).any {
+        (it as Darkness).overlaps(damagerFixture.getShape())
     }
 
-    private fun sendLightSourceEvents() {
-        val line = damagerFixture.getShape() as GameLine
-        val (worldPoint1, worldPoint2) = line.getWorldPoints()
-
-        val parts = line.getLength().div(LIGHT_SOURCE_OFFSET * ConstVals.PPM).toInt()
-        for (point in 0..parts) {
-            val position = MegaUtilMethods.interpolate(worldPoint1, worldPoint2, point.toFloat() / parts.toFloat())
-
-            LightSourceUtils.sendLightSourceEvent(
-                this,
-                lightSourceKeys,
-                position,
-                LIGHT_SOURCE_RADIANCE,
-                LIGHT_SOURCE_RADIUS
-            )
-        }
-    }
+    private fun sendLightSourceEvents() = sendBeamLights(
+        line = damagerFixture.getShape() as GameLine,
+        lights = services.lights,
+        keys = lightSourceKeys
+    )
 
     private fun loadFrames(out: Array<TextureRegion>, name: String, width: Int, height: Int) {
         val region = services.assets.getTextureRegion(TextureAsset.HAZARDS_1.source, "$TAG/$name")
