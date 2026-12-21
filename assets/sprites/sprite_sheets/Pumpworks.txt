@@ -5,63 +5,63 @@ filter: Nearest, Nearest
 repeat: none
 Decor/belt
   rotate: false
-  xy: 11, 1
+  xy: 33, 1
   size: 128, 8
   orig: 128, 8
   offset: 0, 0
   index: -1
 Decor/cup0
   rotate: false
-  xy: 933, 1
+  xy: 421, 1
   size: 638, 72
   orig: 638, 72
   offset: 0, 0
   index: -1
 Decor/cup1
   rotate: false
-  xy: 1573, 1
+  xy: 1061, 1
   size: 638, 72
   orig: 638, 72
   offset: 0, 0
   index: -1
 Decor/cup2
   rotate: false
-  xy: 2213, 1
+  xy: 1701, 1
   size: 638, 72
   orig: 638, 72
   offset: 0, 0
   index: -1
 Decor/daisy0
   rotate: false
-  xy: 2853, 1
+  xy: 2341, 1
   size: 638, 72
   orig: 638, 72
   offset: 0, 0
   index: -1
 Decor/daisy1
   rotate: false
-  xy: 1, 75
+  xy: 2981, 1
   size: 638, 72
   orig: 638, 72
   offset: 0, 0
   index: -1
 Decor/daisy2
   rotate: false
-  xy: 641, 75
+  xy: 1, 75
   size: 638, 72
   orig: 638, 72
   offset: 0, 0
   index: -1
 Decor/lamp
   rotate: false
-  xy: 141, 1
+  xy: 11, 1
   size: 20, 10
   orig: 20, 10
   offset: 0, 0
   index: -1
 Decor/spray0
   rotate: false
-  xy: 1281, 75
+  xy: 1411, 75
   size: 1776, 82
   orig: 1776, 82
   offset: 0, 0
@@ -103,8 +103,15 @@ Decor/wheel
   index: -1
 Decor/wheel_small
   rotate: false
-  xy: 163, 1
+  xy: 641, 75
   size: 768, 64
   orig: 768, 64
+  offset: 0, 0
+  index: -1
+Decor/window
+  rotate: false
+  xy: 163, 1
+  size: 256, 64
+  orig: 256, 64
   offset: 0, 0
   index: -1
