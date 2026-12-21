@@ -209,6 +209,7 @@ enemies.Met: Met
 enemies.MockingBit: MockingBit
 enemies.MockingByte: MockingByte
 enemies.MoonEyeStone: MoonEyeStone
+enemies.Mosquito: Mosquito
 enemies.NuttGlider: NuttGlider
 enemies.Peat: Peat
 enemies.PenguinBot: PenguinBot
@@ -434,6 +435,7 @@ sensors.Gate: Gate
 sensors.InfernoDeath: InfernoDeath,Death
 sensors.InstantDeath: InstantDeath,Death
 sensors.PlayerDeath: PlayerDeath
+special.BugZapper: BugZapper
 special.CapsuleTeleporter: CapsuleTeleporter
 special.Cart: Cart,Block
 special.Darkness: Darkness

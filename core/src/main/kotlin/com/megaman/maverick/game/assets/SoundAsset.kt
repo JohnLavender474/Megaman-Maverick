@@ -97,6 +97,7 @@ enum class SoundAsset(
     VOLT_SOUND("volt.ogg", 1f),
     ELECTRIC_1_SOUND("electric_1.ogg", 1f),
     ELECTRIC_2_SOUND("electric_2.ogg", 2f),
+    BUG_ZAP_SOUND("electric_2.ogg", 0.35f, volume = 0.3f),
     POUND_SOUND("pound.ogg", 1f),
     CLAP_OOMPH_SOUND("clap_oomph.ogg", 1f, volume = 1.35f),
     BLACKHOLE_SOUND("blackhole.ogg", 0.35f),
