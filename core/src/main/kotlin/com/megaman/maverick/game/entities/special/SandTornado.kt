@@ -196,6 +196,8 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), IBodyEntit
     private var patrolMaxX = 0f
     private var patrolSpeed = 0f
     private var patrolDirection = 1f
+    private var patrolDelay = 0f
+    private var patrolActiveTime = 0f
 
     private lateinit var riding: BooleanArray
     private lateinit var flung: BooleanArray
@@ -359,6 +361,8 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), IBodyEntit
         )
         patrolSpeed = spawnProps.getOrDefault(ConstKeys.SPEED, PATROL_SPEED, Float::class) * ConstVals.PPM
         patrolDirection = 1f
+        patrolDelay = spawnProps.getOrDefault(ConstKeys.DELAY, 0f, Float::class)
+        patrolActiveTime = 0f
     }
 
     private fun learnPhaseOfSpawnedZone() {
@@ -487,8 +491,20 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), IBodyEntit
         look.resize(tilesOf(column.getHeight()))
     }
 
+    /** With a [ConstKeys.DELAY], the column holds still while it is not active and for that many seconds after each
+     *  rise, so a player can get in before the gust carries it away. */
     private fun updatePatrol(delta: Float) {
         if (!patrols) return
+        if (patrolDelay > 0f) {
+            if (!active) {
+                patrolActiveTime = 0f
+                return
+            }
+            if (patrolActiveTime < patrolDelay) {
+                patrolActiveTime += delta
+                return
+            }
+        }
         var velocityX = patrolSpeed * patrolDirection
         val pushingZone = zone
         if (pushingZone != null && pushingZone.phase == StormPhase.GUST)

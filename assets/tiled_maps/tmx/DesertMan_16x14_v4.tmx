@@ -3852,8 +3852,9 @@
     <property name="throw_y" type="float" value="24"/>
    </properties>
   </object>
-  <object id="1322" name="SandTornado" x="12640" y="1024" width="64" height="288">
+  <object id="1322" name="SandTornado" x="12576" y="1024" width="64" height="512">
    <properties>
+    <property name="delay" type="float" value="1.5"/>
     <property name="lift" type="float" value="2.5"/>
     <property name="max_x" type="object" value="1321"/>
     <property name="min_x" type="object" value="1320"/>
@@ -3861,8 +3862,8 @@
     <property name="spawn_room" value="storm_eye"/>
     <property name="spawn_type" value="spawn_room"/>
     <property name="speed" type="float" value="3.65"/>
-    <property name="throw_direction" value="right"/>
     <property name="storm" type="object" value="756"/>
+    <property name="throw_direction" value="right"/>
     <property name="throw_y" type="float" value="14"/>
    </properties>
   </object>
@@ -4075,8 +4076,8 @@
   <object id="1305" name="rift_dust_band" x="6464" y="2064" width="64" height="46"/>
   <object id="1307" name="rift_dust_band" x="6304" y="2124" width="96" height="38"/>
   <object id="1309" name="rift_dust_band" x="6592" y="1900" width="96" height="38"/>
-  <object id="1320" name="min_x" x="12512" y="1280" width="32" height="32"/>
-  <object id="1321" name="max_x" x="12864" y="1280" width="32" height="32"/>
+  <object id="1320" name="min_x" x="12576" y="1280" width="32" height="32"/>
+  <object id="1321" name="max_x" x="12736" y="1280" width="32" height="32"/>
   <object id="1329" name="rift_mouth" x="6539" y="1745">
    <polyline points="0,0 7,-3 15,-3 23,-10 27,-8 35,-9 50,-16"/>
   </object>
