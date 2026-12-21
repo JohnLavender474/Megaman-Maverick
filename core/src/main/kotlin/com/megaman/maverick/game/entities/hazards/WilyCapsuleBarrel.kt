@@ -60,12 +60,8 @@ import com.megaman.maverick.game.world.body.setReceiver
  * shields go, the damagers shrink to the stub, the debris strip plays once over the stub, and the boss reacts
  * ([WilyFinalBoss.onCapsuleBarrelBroken]). The stub stays on the mount until the barrel is destroyed.
  *
- * The bottom barrel tucks into its mount while the boss asks ([WilyFinalBoss.capsuleBottomBarrelTucks]): its art and
- * its boxes rise [TUCK_STEP_PX] per [TUCK_FRAME_DUR], and fully in its boxes are off; the mount stays drawn over it.
- * A stub does not tuck.
- *
- * In phase 3 the barrels draw on the docked capsule with their phase 2 state, with no fixtures: they take no hits and
- * hurt no one ([WilyFinalBoss.capsuleBarrelFixturesOn]).
+ * In phase 3 the barrels draw on the docked capsule with their phase 2 state: they take no hits (no shields), and
+ * their damagers, whole or stub, still hurt on contact ([WilyFinalBoss.capsuleBarrelDamagersOn]).
  */
 class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ISpritesEntity, IHazard,
     IDamagerEntity, IOwnable<WilyFinalBoss> {
@@ -79,11 +75,6 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         const val MAX_HEALTH = 6
         const val MAX_HEALTH_HARD = 8
 
-        /** The tuck strip: each frame lifts the bottom barrel this many art px into its mount, for this long. */
-        const val TUCK_FRAMES = 4
-        const val TUCK_STEP_PX = 8
-        const val TUCK_FRAME_DUR = 0.1f
-
         private const val SIDE_PREFIX = "phase_2/barrel/"
         private const val BOTTOM_PREFIX = "phase_2/barrel/bottom/"
         private const val INTACT = "intact"
@@ -94,7 +85,6 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         private const val BROKEN = "broken"
         private const val DEBRIS_REGION = "debris"
         private const val MOUNT_REGION = "mount"
-        private const val TUCK_REGION = "tuck"
         private val STATE_KEYS = arrayOf(INTACT, FROZEN, DAMAGED, FROZEN_DAMAGED, BROKEN)
 
         private const val DEBRIS_FRAME_DUR = 0.05f
@@ -104,10 +94,6 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         private val sideDebris = Array<TextureRegion>()
         private val bottomRegions = ObjectMap<String, TextureRegion>()
         private val bottomDebris = Array<TextureRegion>()
-        private val tuckFrames = Array<TextureRegion>()
-
-        /** The bottom barrel's state regions cropped at the top by each tuck lift, by state then tuck frame. */
-        private val bottomLifted = ObjectMap<String, Array<TextureRegion>>()
         private var mountRegion: TextureRegion? = null
 
         private fun strip(region: TextureRegion, cell: Int, out: Array<TextureRegion>) {
@@ -128,15 +114,10 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
     val broken: Boolean
         get() = health <= 0
 
-    /** The bottom barrel's tuck frame, 0 (out) to [TUCK_FRAMES] - 1 (fully in). */
-    val tuckFrame: Int
-        get() = minOf((tuckTime / TUCK_FRAME_DUR + 0.5f).toInt(), TUCK_FRAMES - 1)
-
     private val shields = Array<Fixture>()
     private val damagers = Array<Fixture>()
     private val hitBlinkTimer = Timer(HIT_BLINK_DUR)
     private var timeSinceBreak = Float.MAX_VALUE
-    private var tuckTime = 0f
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -156,19 +137,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         for (key in STATE_KEYS) bottomRegions.put(key, region(BOTTOM_PREFIX, key))
         val bottomStrip = region(BOTTOM_PREFIX, DEBRIS_REGION)
         strip(bottomStrip, bottomStrip.regionHeight, bottomDebris)
-        strip(region(BOTTOM_PREFIX, TUCK_REGION), WilyCapsuleHitShapes.BARREL_CELL_SIZE, tuckFrames)
         mountRegion = region(BOTTOM_PREFIX, MOUNT_REGION)
-
-        val cell = WilyCapsuleHitShapes.BARREL_CELL_SIZE
-        for (key in STATE_KEYS) {
-            val lifted = Array<TextureRegion>()
-            val whole = bottomRegions[key]
-            for (frame in 0 until TUCK_FRAMES) {
-                val lift = frame * TUCK_STEP_PX
-                lifted.add(TextureRegion(whole, 0, lift, cell, cell - lift))
-            }
-            bottomLifted.put(key, lifted)
-        }
     }
 
     private fun region(prefix: String, key: String): TextureRegion =
@@ -191,7 +160,6 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         health = maxHealth()
         hitBlinkTimer.setToEnd()
         timeSinceBreak = Float.MAX_VALUE
-        tuckTime = 0f
         followOwner()
         placeFixtures()
     }
@@ -230,7 +198,6 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
     private fun breakOff() {
         GameLogger.debug(TAG, "breakOff(): mount=$mount")
         health = 0
-        tuckTime = 0f
         timeSinceBreak = 0f
         placeFixtures()
         services.audio.playSound(SoundAsset.EXPLOSION_2_SOUND, false)
@@ -241,23 +208,22 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         followOwner()
         hitBlinkTimer.update(delta)
         if (timeSinceBreak < Float.MAX_VALUE) timeSinceBreak += delta
-        val tucks = bottom && !broken && owner?.capsuleBottomBarrelTucks() == true
-        val fullyIn = (TUCK_FRAMES - 1) * TUCK_FRAME_DUR
-        tuckTime = (tuckTime + if (tucks) delta else -delta).coerceIn(0f, fullyIn)
         placeFixtures()
     }
 
     /**
-     * Fits the shields and the damagers to the whole barrel, or the damagers to the stub once it is broken, lifted with
-     * the tuck; all are off in phase 3, and when the bottom barrel is fully in its mount.
+     * Fits the shields and the damagers to the whole barrel, or the damagers to the stub once it is broken. The shields
+     * work only in the phase 2 fight ([WilyFinalBoss.capsuleBarrelShieldsOn]), the damagers also on the docked phase 3
+     * capsule ([WilyFinalBoss.capsuleBarrelDamagersOn]).
      */
     private fun placeFixtures() {
-        val on = owner?.capsuleBarrelFixturesOn() == true && tuckFrame < TUCK_FRAMES - 1
+        val owner = owner
+        val damagersOn = owner?.capsuleBarrelDamagersOn() == true
+        val shieldsOn = owner?.capsuleBarrelShieldsOn() == true && !broken
         val count = WilyCapsuleHitShapes.barrelBoxCount(
             mount = mount,
             broken = broken
         )
-        val lift = tuckFrame * TUCK_STEP_PX * ConstVals.GAME_PX_PER_NES_PX.toFloat()
         for (i in 0 until shields.size) {
             val damager = damagers[i]
             val shield = shields[i]
@@ -273,11 +239,10 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
                 box = damager.rawShape as GameRectangle,
                 offset = damager.offsetFromBodyAttachment
             )
-            damager.offsetFromBodyAttachment.y += lift
             (shield.rawShape as GameRectangle).set(damager.rawShape as GameRectangle)
             shield.offsetFromBodyAttachment.set(damager.offsetFromBodyAttachment)
-            damager.setActive(on)
-            shield.setActive(on && !broken)
+            damager.setActive(damagersOn)
+            shield.setActive(shieldsOn)
         }
     }
 
@@ -347,8 +312,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
 
     /**
      * The side barrel's region (the right one draws [INTACT_RIGHT] as it is, each other left region flipped); the
-     * bottom barrel's region lifted by its tuck ([tuckFrames] while whole, else its state cropped at the top), and its
-     * mount over it.
+     * bottom barrel's region, and its mount over it.
      */
     private fun placeBarrel(sprite: MountedBarrelSprite) {
         val owner = owner
@@ -357,10 +321,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
             return
         }
         sprite.hidden = false
-        owner.capsuleBarrelPriority(
-            mount = mount,
-            out = sprite.priority
-        )
+        owner.capsuleBarrelPriority(sprite.priority)
         sprite.barrelShown = hitBlinkTimer.isFinished()
         val key = stateKey(owner)
         val center = owner.capsuleBarrelDrawCenter(mount = mount, out = GameObjectPools.fetch(Vector2::class))
@@ -375,17 +336,9 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
             sprite.setPosition(center.x - cell / 2f, center.y - cell / 2f)
             return
         }
-        val frame = if (broken) 0 else tuckFrame
-        val lift = frame * TUCK_STEP_PX * px
-        if (key == INTACT) {
-            sprite.setRegion(tuckFrames[frame])
-            sprite.setSize(cell, cell)
-            sprite.setPosition(center.x - cell / 2f, center.y - cell / 2f)
-        } else {
-            sprite.setRegion(bottomLifted[key][frame])
-            sprite.setSize(cell, cell - lift)
-            sprite.setPosition(center.x - cell / 2f, center.y - cell / 2f + lift)
-        }
+        sprite.setRegion(bottomRegions[key])
+        sprite.setSize(cell, cell)
+        sprite.setPosition(center.x - cell / 2f, center.y - cell / 2f)
         sprite.setFlip(false, false)
         sprite.mountShown = true
         val mountCenter = WilyCapsuleHitShapes.bottomMountCenter(GameObjectPools.fetch(Vector2::class))
@@ -412,10 +365,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
             sprite.hidden = true
             return
         }
-        owner.capsuleBarrelPriority(
-            mount = mount,
-            out = sprite.priority
-        )
+        owner.capsuleBarrelPriority(sprite.priority)
         if (owner.capsuleBarrelHidden() || frame >= frames.size) {
             sprite.hidden = true
             return

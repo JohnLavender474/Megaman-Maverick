@@ -62,12 +62,12 @@ object WilyMechPose {
     const val HEAD_DRAW_VALUE = 6
     const val HEAD_DAMAGE_DRAW_VALUE = 7
 
-    /** The barrels carried over from phase 2 (`WilyCapsuleBarrel`): over the head damage, under the jaw plate. */
+    /**
+     * The barrels carried over from phase 2 (`WilyCapsuleBarrel`): over the head damage, under the jaw plate in every
+     * plate state (owner, 2026-12-21), the bottom barrel included.
+     */
     const val BARREL_DRAW_VALUE = 8
     const val JAW_PLATE_DRAW_VALUE = 9
-
-    /** The bottom barrel once the jaw plate is open: over the plate, which would hide its mouth. */
-    const val BOTTOM_BARREL_OPEN_DRAW_VALUE = 10
     const val JAW_SPARK_DRAW_VALUE = 11
 
     /** A fist's glow, flame and tether: over the head and the jaw plate, under the fist (owner, 2026-12-20). */

@@ -25,7 +25,7 @@ flowchart LR
     Boss --> Tells["WilyCapsuleTells<br/>pose, face, sound per card"]
     Boss --> Cannons["WilyCapsuleCannons<br/>cannon holes, strip and frame"]
     Boss --> HitShapes["WilyCapsuleHitShapes<br/>phase 2 shields and damageable shapes"]
-    Boss --> Barrels["WilyCapsuleBarrel (hazards)<br/>barrel: shields, damagers, health, break, tuck"]
+    Boss --> Barrels["WilyCapsuleBarrel (hazards)<br/>barrel: shields, damagers, health, break"]
     Boss --> CapsuleFx["WilyCapsuleFx<br/>capsule jets, hit spark, smoke, backfire"]
     Boss --> Breakup["WilyShipBreakup<br/>break-up and wreck tables, timeline"]
     Boss --> Field["WilyShipDebrisField<br/>flying parts and effects"]
@@ -200,12 +200,14 @@ stateDiagram-v2
   hull, the claws and the cannon clock hold, while orbs that are out fly on. A second break restarts it; a freeze ends
   it, and a defeated boss or a transition does not start it. A collapse keeps its own face. A barrel hurts Mega Man on
   contact through `DAMAGER` boxes fitted to its art, the same boxes as its shields; a broken barrel's damagers shrink to
-  its stub (`WilyCapsuleBarrelContactTest`). The hull has no cannon damagers in phase 2, and its skull damager stops
-  above the barrels. The bottom barrel tucks up into its mount in a dive and a low sway, 8 art px per 0.1 s; its boxes
-  rise with it, and they turn off once it is fully in. The boss places the barrels each time it moves the body. A level
+  its stub (`WilyCapsuleBarrelContactTest`). The hull has no cannon damagers in phase 2 or 3, its skull damager stops
+  above the barrels, and its body damagers follow the art down to the skirt's bottom corners
+  (`WilyCapsuleHitShapes.placeHullDamager`). The bottom barrel stays out in a dive and a low sway, and overlaps the
+  floor for the moment of a slam (owner, 2026-12-21). The boss places the barrels each time it moves the body. A level
   reset or a respawn brings them back whole. Phase 3 keeps them as phase 2 left them, drawn on the docked head between
-  the head damage and the jaw plate, the bottom barrel over the plate once the plate opens; there they take no hit and
-  hurt no one, and a broken barrel's hole fires no orb.
+  the head damage and the jaw plate, which draws over every barrel in every plate state (owner, 2026-12-21); there they
+  take no hit, a broken barrel's hole fires no orb, and once docked their damagers, whole or stub, are the head's cannon
+  damagers (the stand-up is harmless).
 - A launched phase 2 orb steers (owner, 2026-12-19): each frame it tests its swept path (its body width, so a graze
   counts) to Mega Man against the live `WilyArenaPlatform`s. A clear path aims at him; a blocked one aims at the
   corner of the first platform in the way that gives the shortest way round. The heading turns at most
@@ -229,17 +231,17 @@ stateDiagram-v2
 - Phase 3: the capsule docks as the head of the mech (`WilyMechPose.dockedHeadCenter`) and stays there. The plate of a
   chained punch drops the jaw plate (`WilyMechJawPlate`): the head takes damage only while `openToShots` (from frame 4
   of the drop until the close starts), and a `SHIELD` fixture covers it the rest of the time.
-- Draw order (owner, 2026-12-20): every part of the mech draws in `BACKGROUND`, so the tiles (drawn between
-  `BACKGROUND` and `PLAYGROUND`) cover it, the ceiling, the walls and the floor included: the body and its overlays,
-  the spikes (cut by the ceiling in every pose), the veins, the head (in phase 3 and in the whole stand-up), its
-  damage, the jaw plate and its sparks, and the fists with their glow, flame, tether and top plate. The values are in
-  `WilyMechPose` (`*_DRAW_VALUE`), in the order body, veins, link sparks, head, jaw plate, then the fists: a fist
-  draws over the head and the jaw plate in every state (owner, 2026-12-20), its glow, flame and tether just under it
-  and its top plate just over it, so a punch, a slam's track or a move-away passes in front of the head, and no
-  state change pops a fist from behind the head to in front of it. In front stay the cannons
-  (their launch muzzle covers the orbs, and they show only at the docked head, clear of the tiles), a fist's impact
-  dust (an effect on the open side of the surface), the orbs and the screen flash. The stand-up's capsule drifts
-  behind the tiles too.
+- Draw order (owner, 2026-12-20): every part of the mech draws in `BACKGROUND`, so the tiles (drawn between `BACKGROUND`
+  and `PLAYGROUND`) cover it, the ceiling, the walls and the floor included: the body and its overlays, the spikes (cut
+  by the ceiling in every pose), the veins, the head (in phase 3 and in the whole stand-up), its damage, the jaw plate
+  and its sparks, and the fists with their glow, flame, tether and top plate. The values are in `WilyMechPose`
+  (`*_DRAW_VALUE`), in the order body, veins, link sparks, head, head damage, the carried-over barrels, jaw plate, then
+  the fists (the jaw plate over every barrel in every plate state, `WilyCapsuleBarrelContactTest`): a fist draws over
+  the head and the jaw plate in every state (owner, 2026-12-20), its glow, flame and tether just under it and its top
+  plate just over it, so a punch, a slam's track or a move-away passes in front of the head, and no state change pops a
+  fist from behind the head to in front of it. In front stay the cannons (their launch muzzle covers the orbs, and they
+  show only at the docked head, clear of the tiles), a fist's impact dust (an effect on the open side of the surface),
+  the orbs and the screen flash. The stand-up's capsule drifts behind the tiles too.
 - Phase 3 has two rocket fists (`WilyMechFist`, in `entities/hazards/`), one per side, on vein tethers from the
   wrists; `WilyMechFistMotion` holds their places in art px. A tether always has 4 joints, shown for the fist's whole
   life on whole NES px (owner, 2026-12-20: none appears, hides or goes as a fist moves). In flight they spread evenly

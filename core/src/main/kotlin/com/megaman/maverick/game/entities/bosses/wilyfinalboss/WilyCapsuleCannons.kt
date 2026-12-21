@@ -19,7 +19,7 @@ object WilyCapsuleCannons {
 
     /**
      * The bottom barrel's mouth (hard mode), in game px from the body center: frame (64, 122) of the capsule art, the
-     * same point as [WilyCapsuleHitShapes.bottomMouth] with the barrel not tucked.
+     * same point as [WilyCapsuleHitShapes.bottomMouth].
      */
     const val BOTTOM_HOLE_Y = -100f
 

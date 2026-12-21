@@ -1945,29 +1945,55 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         sprite.setPosition(x, top - strip.frameHeight * px)
     }
 
+    /**
+     * The hull's contact damagers in phases 2 and 3, fitted to the art down to its bottom corners
+     * ([WilyCapsuleHitShapes.placeHullDamager]); the barrels hurt with their own.
+     */
+    private fun addHullDamagers(body: Body, debugShapes: Array<() -> IDrawableShape?>) {
+        for (index in 0 until WilyCapsuleHitShapes.hullDamagerCount) {
+            val box = GameRectangle()
+            val damager = Fixture(
+                body = body,
+                type = FixtureType.DAMAGER,
+                rawShape = box
+            )
+            WilyCapsuleHitShapes.placeHullDamager(
+                index = index,
+                frameAboveBody = SHIP_DRAW_ABOVE_BODY * ConstVals.PPM,
+                box = box,
+                offset = damager.offsetFromBodyAttachment
+            )
+            body.addFixture(damager)
+            debugShapes.add { damager }
+        }
+    }
+
     /** The barrels show with the capsule of phases 2 and 3, in the transitions too, and blink with it. */
     fun capsuleBarrelHidden() = currentPhase == WilyFinalBossPhase.PHASE_1 || shipHidden()
 
-    /** A barrel's shields and damagers work only in phase 2; in phase 3 the barrels are art on the docked capsule. */
-    fun capsuleBarrelFixturesOn() = currentPhase == WilyFinalBossPhase.PHASE_2
+    /** A barrel's shields work only in phase 2: in phase 3 the barrels take no hits. */
+    fun capsuleBarrelShieldsOn() = currentPhase == WilyFinalBossPhase.PHASE_2
 
     /**
-     * Sets [out] to the draw priority of the barrel on [mount]: over the hull in the playground in phase 2; in phase 3
-     * between the head damage and the jaw plate, and the bottom barrel over the open plate.
+     * A barrel's damagers (whole or stub) work in phase 2 and on the docked phase 3 capsule, in place of fixed cannon
+     * circles; the stand-up is harmless.
      */
-    fun capsuleBarrelPriority(mount: WilyCapsuleBarrelMount, out: DrawingPriority) {
+    fun capsuleBarrelDamagersOn() = currentPhase == WilyFinalBossPhase.PHASE_2 ||
+        (currentPhase == WilyFinalBossPhase.PHASE_3 && !phaseTransitionHandler.active)
+
+    /**
+     * Sets [out] to the draw priority of a barrel: over the hull in the playground in phase 2; in phase 3
+     * between the head damage and the jaw plate, which draws over every barrel in every plate state.
+     */
+    fun capsuleBarrelPriority(out: DrawingPriority) {
         if (!capsuleDocked()) {
             out.section = DrawingSection.PLAYGROUND
             out.value = CAPSULE_BARREL_DRAW_VALUE
             return
         }
         out.section = DrawingSection.BACKGROUND
-        out.value = if (mount == WilyCapsuleBarrelMount.BOTTOM && phase3Handler.jawOpen())
-            WilyMechPose.BOTTOM_BARREL_OPEN_DRAW_VALUE else WilyMechPose.BARREL_DRAW_VALUE
+        out.value = WilyMechPose.BARREL_DRAW_VALUE
     }
-
-    /** The hard-mode bottom barrel tucks into its mount in a phase 2 dive and low sway. */
-    fun capsuleBottomBarrelTucks() = currentPhase == WilyFinalBossPhase.PHASE_2 && phase2Handler.tucksBottomBarrel()
 
     /** A barrel takes hits only in the phase 2 fight: not in a transition, nor after the defeat. */
     fun capsuleBarrelsTakeHits() =
@@ -4048,6 +4074,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /**
          * The skull's top damager (tiles): its rows of the frame (32 to 51), over the full width of the skull, so that
          * it stops above the barrels' tops (row 52); the barrels hurt with their own damagers (`WilyCapsuleBarrel`).
+         * Phase 3 keeps the same skull damager on the docked head.
          */
         const val SKULL_DAMAGER_WIDTH = 6f
         const val SKULL_DAMAGER_HEIGHT = 1.25f
@@ -5278,8 +5305,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             body.addFixture(bodyFixture)
             debugShapes.add { bodyFixture }
 
-            val damager = Fixture(body, FixtureType.DAMAGER, GameRectangle(body))
-            body.addFixture(damager)
+            addHullDamagers(body, debugShapes)
 
             val topDamagerFixture1 = Fixture(
                 body,
@@ -5938,12 +5964,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /** The jets burst while the hull speeds up into a hop ([WilyCapsuleHullMotion.hopAccelerating]). */
         fun jetsBurst() = hullMotion.hopAccelerating
 
-        /** The bottom barrel tucks into its mount in a dive and a low sway. */
-        fun tucksBottomBarrel() = when (currentState()) {
-            WilyPhase2State.DIVE, WilyPhase2State.LOW_SWAY -> true
-            else -> false
-        }
-
         /** The phase ends: the orbs that have not launched pop where they are; launched orbs fly on. */
         fun popUnlaunchedOrbs() {
             if (leftOrb.waitsToLaunch()) leftOrb!!.pop()
@@ -6199,15 +6219,17 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             body.addFixture(bodyFixture)
             debugShapes.add { bodyFixture }
 
-            val damagerFixture = Fixture(body, FixtureType.DAMAGER, GameRectangle(body))
-            body.addFixture(damagerFixture)
+            addHullDamagers(body, debugShapes)
 
             val topDamagerFixture1 = Fixture(
                 body,
                 FixtureType.DAMAGER,
-                GameRectangle().setSize(6f * ConstVals.PPM, 2f * ConstVals.PPM)
+                GameRectangle().setSize(
+                    Phase2ConstVals.SKULL_DAMAGER_WIDTH * ConstVals.PPM,
+                    Phase2ConstVals.SKULL_DAMAGER_HEIGHT * ConstVals.PPM
+                )
             )
-            topDamagerFixture1.offsetFromBodyAttachment.y = 1.5f * ConstVals.PPM
+            topDamagerFixture1.offsetFromBodyAttachment.y = Phase2ConstVals.SKULL_DAMAGER_OFFSET_Y * ConstVals.PPM
             body.addFixture(topDamagerFixture1)
             debugShapes.add { topDamagerFixture1 }
 
@@ -6219,16 +6241,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             topDamagerFixture2.offsetFromBodyAttachment.y = 3f * ConstVals.PPM
             body.addFixture(topDamagerFixture2)
             debugShapes.add { topDamagerFixture2 }
-
-            val leftCannonDamager = Fixture(body, FixtureType.DAMAGER, GameCircle().setRadius(1f * ConstVals.PPM))
-            leftCannonDamager.offsetFromBodyAttachment.set(-2f, 0.5f).scl(ConstVals.PPM.toFloat())
-            body.addFixture(leftCannonDamager)
-            debugShapes.add { leftCannonDamager }
-
-            val rightCannonDamager = Fixture(body, FixtureType.DAMAGER, GameCircle().setRadius(1f * ConstVals.PPM))
-            rightCannonDamager.offsetFromBodyAttachment.set(2f, 0.5f).scl(ConstVals.PPM.toFloat())
-            body.addFixture(rightCannonDamager)
-            debugShapes.add { rightCannonDamager }
 
             body.preProcess.put(ConstKeys.DEFAULT) { setHeadFixtures() }
 
@@ -6638,8 +6650,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
         /** True while the plate is fully open: the only time the cannons show. */
         fun cannonsShown() = jawPlate.phase == WilyMechJawPlatePhase.OPEN && !punchChainsSortie
-
-        fun jawOpen() = jawPlate.phase == WilyMechJawPlatePhase.OPEN
 
         fun volleyPending() = !volleyFired
 

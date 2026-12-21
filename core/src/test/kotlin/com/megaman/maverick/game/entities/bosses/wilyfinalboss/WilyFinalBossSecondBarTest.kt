@@ -11,7 +11,6 @@ import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals
-import com.megaman.maverick.game.utils.GameObjectPools
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.core.spec.style.scopes.DescribeSpecContainerScope
@@ -102,8 +101,6 @@ private fun runPhase1(hardMode: Boolean, secondBar: Boolean, seconds: Float): Ph
         while (elapsed < seconds) {
             rig.tick()
             elapsed += STEP
-            // The game reclaims the scratch pools each frame; without it a long run fills the heap.
-            GameObjectPools.performNextReclaim()
             if (rig.tickIndex % RELEASE_EVERY == 0) rig.releaseShots()
             when (rig.phase1State) {
                 SHOOT_MISSILES -> missileAnim.add(animTime(rig))
@@ -175,7 +172,6 @@ class WilyFinalBossSecondBarTest : DescribeSpec({
             var elapsed = 0f
             while (rig.missileSpawns.isEmpty && elapsed < 240f) {
                 rig.tick()
-                GameObjectPools.performNextReclaim()
                 elapsed += STEP
             }
             withClue("a salvo spawns") { rig.missileSpawns.isEmpty shouldBe false }

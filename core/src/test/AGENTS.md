@@ -22,6 +22,9 @@ mocks only for the engine, the assets and the audio. `MegamanHeartTankTest` show
   leaves a MockK "temporary mock" that is never released, for the whole run. To check a call each tick, stub it once
   with an answer that counts (`WilyFinalBossPhase3TransitionTest.countMusicCalls`). (2026-12-18, branch
   `mega-refactor-077j-wily-final-boss`: about 424 000 such mocks filled the 1 GiB test heap.)
+- Do not step the game in a loop without `GameObjectPools.performNextReclaim()` once per step, as the game does each
+  frame (`BossRig.tick`). Without it, every scratch object of the test stays in one bucket, and the free list keeps
+  that peak for the whole run. (2026-12-21: `WilyFinalBossRig.tick` left about 250 MB live after its package.)
 - Do not rely on state that an earlier spec left. `ProjectConfig` (`io/kotest/provided/`) cleans up after each spec
   and each test; read it for what it keeps.
 

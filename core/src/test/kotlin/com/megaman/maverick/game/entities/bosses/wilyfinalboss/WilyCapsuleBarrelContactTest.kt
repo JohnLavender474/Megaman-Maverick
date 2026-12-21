@@ -2,6 +2,8 @@ package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.math.Vector2
 import com.megaman.maverick.game.ConstVals
+import com.maverick.game.engine.drawables.sprites.SpritesComponent
+import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleBarrel
 import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
 import com.megaman.maverick.game.world.body.FixtureType
@@ -94,23 +96,23 @@ class WilyCapsuleBarrelContactTest : DescribeSpec({
             rig.boss.getCurrentHealth() shouldBe bossHealth
         }
 
-        it("tucks into its mount in a dive: its damager rises with it and goes off once fully in; it comes back out") {
+        it("stays out through a dive and a low sway: its damagers and shields stay as when it is whole") {
             startPhase2(hardMode = true)
             val barrel = rig.barrel(WilyCapsuleBarrelMount.BOTTOM)
             val edge = CONTACT_POINTS.getValue(WilyCapsuleBarrelMount.BOTTOM).edge
-            withClue("a dive") { rig.ticksUntil(120f) { rig.phase2State == "DIVE" } shouldBe true }
-            withClue("part way in") { rig.ticksUntil(0.3f) { barrel.tuckFrame in 1..2 } shouldBe true }
-            withClue("the lowest row is out of reach part way in") {
-                rig.damagersAt(edge, barrel).shouldBeEmpty()
+            val whole = fixturesOf(barrel, FixtureType.SHIELD).size
+            for (state in listOf("DIVE", "LOW_SWAY")) {
+                withClue(state) { rig.ticksUntil(180f) { rig.phase2State == state } shouldBe true }
+                var checked = 0
+                while (rig.phase2State == state && checked < 120) {
+                    withClue("$state, tick $checked") {
+                        rig.damagersAt(edge, barrel).shouldNotBeEmpty()
+                        fixturesOf(barrel, FixtureType.SHIELD).size shouldBe whole
+                    }
+                    rig.tick()
+                    checked++
+                }
             }
-            fixturesOf(barrel, FixtureType.DAMAGER).shouldNotBeEmpty()
-            withClue("fully in") { rig.ticksUntil(0.5f) { barrel.tuckFrame == 3 } shouldBe true }
-            fixturesOf(barrel, FixtureType.DAMAGER).shouldBeEmpty()
-            fixturesOf(barrel, FixtureType.SHIELD).shouldBeEmpty()
-            withClue("out again after the dive") {
-                rig.ticksUntil(20f) { rig.phase2State != "DIVE" && barrel.tuckFrame == 0 } shouldBe true
-            }
-            rig.damagersAt(edge, barrel).shouldNotBeEmpty()
         }
     }
 
@@ -151,6 +153,74 @@ class WilyCapsuleBarrelContactTest : DescribeSpec({
             rig.tick()
             for (barrel in rig.barrels()) rig.breakBarrel(barrel)
             rig.ticksUntil(60f) { liveOrbs().isNotEmpty() } shouldBe false
+        }
+    }
+
+    describe("phase 3 contact") {
+        fun startPhase3(breakLeft: Boolean) {
+            rig = WilyFinalBossRig(hardMode = true)
+            rig.toPhase2()
+            rig.landPlayers()
+            rig.tick()
+            if (breakLeft) rig.breakBarrel(rig.barrel(WilyCapsuleBarrelMount.LEFT))
+            rig.killPhase()
+            check(rig.untilPhaseStarts(maxSeconds = 40f)) { "phase 3 did not start" }
+            rig.landPlayers()
+            rig.tick()
+        }
+
+        it("hurts on the docked barrels, whole or stub, not past a stub; the barrels take no hit") {
+            startPhase3(breakLeft = true)
+            val left = CONTACT_POINTS.getValue(WilyCapsuleBarrelMount.LEFT)
+            val right = CONTACT_POINTS.getValue(WilyCapsuleBarrelMount.RIGHT)
+            for (point in left.pastStub) withClue("past the left stub at $point") {
+                rig.damagersAt(point).shouldBeEmpty()
+            }
+            withClue("the left stub") {
+                rig.damagersAt(left.stub, rig.barrel(WilyCapsuleBarrelMount.LEFT)).shouldNotBeEmpty()
+            }
+            withClue("the whole right barrel's edge") {
+                rig.damagersAt(right.edge, rig.barrel(WilyCapsuleBarrelMount.RIGHT)).shouldNotBeEmpty()
+            }
+            for (barrel in rig.barrels()) withClue("${barrel.mount} shields") {
+                fixturesOf(barrel, FixtureType.SHIELD).shouldBeEmpty()
+            }
+        }
+
+        it("draws every barrel under the jaw plate in each plate state") {
+            startPhase3(breakLeft = false)
+            val seen = HashSet<Int>()
+            val faults = ArrayList<String>()
+            rig.ticksUntil(30f) {
+                val frame = rig.jawPlateFrame()
+                if (frame != null) {
+                    seen.add(frame)
+                    val plate = rig.bossSprite(WilyFinalBoss.JAW_PLATE)!!.priority
+                    for (barrel in rig.barrels()) {
+                        val sprites = barrel.getComponent(SpritesComponent::class)!!
+                        sprites.preProcess(0f)
+                        val priority = sprites.sprites[WilyCapsuleBarrel.TAG]!!.priority
+                        if (priority >= plate) faults.add("${barrel.mount} $priority over plate frame $frame $plate")
+                    }
+                }
+                seen.size == WilyMechJawPlate.FRAMES
+            } shouldBe true
+            faults.shouldBeEmpty()
+        }
+    }
+
+    describe("the hull's contact damage") {
+        for (phase in listOf(2, 3)) {
+            it("does not hurt past the art at the hull's bottom corners (phase $phase)") {
+                rig = WilyFinalBossRig()
+                if (phase == 2) rig.toPhase2() else rig.toPhase3()
+                rig.landPlayers()
+                rig.tick()
+                for (point in listOf(43 to 100, 85 to 100, 48 to 103, 80 to 103)) withClue("corner $point") {
+                    rig.damagersAt(point).shouldBeEmpty()
+                }
+                withClue("the skirt still hurts") { rig.damagersAt(64 to 100).shouldNotBeEmpty() }
+            }
         }
     }
 })

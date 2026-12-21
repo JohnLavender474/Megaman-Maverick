@@ -254,7 +254,7 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
             }
         }
 
-        it("carries into phase 3 as it was: the broken one stays broken, and no barrel takes a hit or hurts there") {
+        it("carries into phase 3 as it was: the broken one stays broken, takes no hit, and hurts only once docked") {
             startPhase2()
             breakBarrel(barrel(right = false))
             rig.killPhase()
@@ -265,9 +265,14 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
             barrel(right = false).broken shouldBe true
             barrel(right = true).broken shouldBe false
             rig.ticks(1f)
-            for (barrel in barrels) withClue("right=${barrel.right}") {
+            for (barrel in barrels) withClue("stand-up, right=${barrel.right}") {
                 fixturesOf(barrel, FixtureType.SHIELD).shouldBeEmpty()
                 fixturesOf(barrel, FixtureType.DAMAGER).shouldBeEmpty()
+            }
+            check(rig.untilPhaseStarts(maxSeconds = 40f)) { "phase 3 did not start" }
+            for (barrel in barrels) withClue("docked, right=${barrel.right}") {
+                fixturesOf(barrel, FixtureType.SHIELD).shouldBeEmpty()
+                fixturesOf(barrel, FixtureType.DAMAGER).size shouldBe if (barrel.broken) 3 else 7
                 val sprites = barrel.getComponent(SpritesComponent::class)!!
                 sprites.preProcess(0f)
                 withClue("drawn") { sprites.sprites[WilyCapsuleBarrel.TAG]!!.hidden shouldBe false }

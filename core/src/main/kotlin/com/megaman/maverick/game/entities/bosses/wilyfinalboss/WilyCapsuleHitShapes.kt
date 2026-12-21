@@ -119,6 +119,17 @@ object WilyCapsuleHitShapes {
         59, 112, 64, 114
     )
 
+    /**
+     * The hull's contact `DAMAGER` boxes (phases 2 and 3), as [SKULL_SHIELD_BOXES]: the body from the skull down to the
+     * skirt, then the skirt's narrowing rows, so that the bottom corners hurt no one past the art (owner, 2026-12-21).
+     */
+    private val HULL_DAMAGER_BOXES = intArrayOf(
+        40, 40, 88, 96,
+        42, 96, 86, 99,
+        45, 99, 83, 102,
+        50, 102, 78, 103
+    )
+
     /** Center x, center y and radius of each enclosure circle in the capsule frame, NES px, y down: Dr. Wily. */
     private val SEAT_CIRCLES = intArrayOf(64, 67, 10)
 
@@ -133,6 +144,9 @@ object WilyCapsuleHitShapes {
 
     val skirtShieldCount: Int
         get() = SKIRT_SHIELD_BOXES.size / 4
+
+    val hullDamagerCount: Int
+        get() = HULL_DAMAGER_BOXES.size / 4
 
     /** The most boxes of any barrel, whole or broken: a barrel entity makes this many fixtures of each type. */
     val maxBarrelBoxCount: Int
@@ -175,6 +189,15 @@ object WilyCapsuleHitShapes {
     /** Sets [box] and [offset] to skirt box [index], as [placeBox]. */
     fun placeSkirtShield(index: Int, frameAboveBody: Float, box: GameRectangle, offset: Vector2) = placeBox(
         boxes = SKIRT_SHIELD_BOXES,
+        index = index,
+        frameAboveBody = frameAboveBody,
+        box = box,
+        offset = offset
+    )
+
+    /** Sets [box] and [offset] to hull damager box [index], as [placeBox]. */
+    fun placeHullDamager(index: Int, frameAboveBody: Float, box: GameRectangle, offset: Vector2) = placeBox(
+        boxes = HULL_DAMAGER_BOXES,
         index = index,
         frameAboveBody = frameAboveBody,
         box = box,
