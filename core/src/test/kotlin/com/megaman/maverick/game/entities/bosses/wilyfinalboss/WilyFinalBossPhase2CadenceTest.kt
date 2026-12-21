@@ -12,13 +12,17 @@ import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.floats.shouldBeLessThanOrEqual
 import io.kotest.matchers.ints.shouldBeGreaterThan
 
-private const val RUN_SECONDS = 90f
+/**
+ * Each run's length (seconds): 90 s held only 4 or 5 volleys, so one volley's draw moved the rate by 0.67 a minute and
+ * the claw shape's random draws decided the volley check (`077j` snake claw).
+ */
+private const val RUN_SECONDS = 180f
 private val MEGAMAN_XS = listOf(3f, 8f, 13f)
 private val ATTACKS = setOf("LUNGE", "PIN", "DIVE", "CHARGE", "LOW_SWAY", "WALK")
 
 /**
  * The mean gap (seconds) from an attack's end to the next attack's start, tell included, of `9a3e03a45` (before the
- * orb-spot hop and the equal hard tells), from the same runs: 3 Mega Man places, 90 s each.
+ * orb-spot hop and the equal hard tells), from 3 Mega Man places, 90 s each.
  */
 private val OLD_MEAN_GAP = mapOf(
     (WilyCapsuleHealthStage.PROBE to false) to 7.01f,
