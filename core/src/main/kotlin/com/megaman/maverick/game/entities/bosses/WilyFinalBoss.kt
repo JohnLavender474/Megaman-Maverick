@@ -2,6 +2,7 @@ package com.megaman.maverick.game.entities.bosses
 
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.Batch
+import com.badlogic.gdx.graphics.g2d.Sprite
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Interpolation
@@ -44,6 +45,7 @@ import com.maverick.game.engine.drawables.sprites.containsRegion
 import com.maverick.game.engine.drawables.sprites.setCenter
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
+import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
 import com.maverick.game.engine.entities.facing
 import com.maverick.game.engine.events.Event
@@ -73,9 +75,12 @@ import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.M
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.OFF_SCREEN_BUFFER
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.STATE_QUEUE_MAX_SIZE
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleAttackPattern
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleBarrelMount
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleCannonStrip
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleCannons
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleHitShapes
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleFx
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleFxStrip
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleDiveGrab
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleCard
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleHealthStage
@@ -195,6 +200,28 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val CANNON_RIGHT = "cannon_right"
         const val CANNON_BOTTOM = "cannon_bottom"
         private val cannonFrames = ObjectMap<WilyCapsuleCannonStrip, Array<TextureRegion>>()
+
+        /**
+         * The barrels (`WilyCapsuleBarrel`) and their debris in phase 2: over the hull (3), under an orb in a hole (5).
+         */
+        const val CAPSULE_BARREL_DRAW_VALUE = 4
+
+        /**
+         * The capsule's jets, under the hull with the phase 1 pods (2), and its damage effects ([WilyCapsuleFx]), over
+         * the barrels with the cannon art (6); docked in phase 3 the effects go with the head damage.
+         */
+        const val CAPSULE_JET_LEFT = "capsule_jet_left"
+        const val CAPSULE_JET_RIGHT = "capsule_jet_right"
+        const val CAPSULE_HIT_SPARK = "capsule_hit_spark"
+        val CAPSULE_SMOKE_KEYS = List(WilyCapsuleFx.SMOKE_SLOTS) { "capsule_smoke_$it" }
+        val CAPSULE_BACKFIRE_KEYS = listOf("capsule_backfire_left", "capsule_backfire_right")
+        private const val CAPSULE_JET_DRAW_VALUE = 2
+        private const val CAPSULE_FX_DRAW_VALUE = 6
+        private val capsuleFxFrames = ObjectMap<WilyCapsuleFxStrip, Array<TextureRegion>>()
+
+        /** The glass over Dr. Wily, one 128 px square cell over each face of phases 2 and 3. */
+        private const val GLASS_REGION = "phase_2/glass"
+        private var glassRegion: TextureRegion? = null
 
         /** The steam over the two hull vents in the phase 2 collapse; the left vent runs [STEAM_LEFT_FRAMES_LATE] late. */
         const val STEAM_RIGHT_VENT = "steam_right_vent"
@@ -436,6 +463,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     private val capsuleOrbs = Array<WilyCapsuleOrb>()
     private var orbFlightLooping = false
     private val flightFx = WilyShipFlightFx()
+    private val capsuleFx = WilyCapsuleFx()
+    private val glassSprite = Sprite()
     private val lightKeys = ObjectSet<Int>()
 
     private val phase1Handler = Phase1Handler()
@@ -628,6 +657,15 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 }
                 flightFxFrames.put(strip, frames)
             }
+
+            WilyCapsuleFxStrip.entries.forEach { strip ->
+                val region = bossAtlas.findRegion(strip.key)
+                val frames = Array<TextureRegion>()
+                for (i in 0 until strip.frames)
+                    frames.add(TextureRegion(region, i * strip.frameWidth, 0, strip.frameWidth, strip.frameHeight))
+                capsuleFxFrames.put(strip, frames)
+            }
+            glassRegion = bossAtlas.findRegion(GLASS_REGION)
         }
         super.init()
         buildStateMachines()
@@ -647,6 +685,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         logicRanShipVisuals = false
         cannonArtClock = 0f
         flightFx.reset()
+        capsuleFx.reset()
         lightKeys.clear()
         LightSourceUtils.loadLightSourceKeysFromProps(lightKeys, spawnProps)
 
@@ -729,6 +768,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
      * players stand on the ground.
      */
     private fun startAtStandUp() {
+        phase2Handler.spawnBarrels()
         startNextHealthPhaseGroup()
         phaseTransitionHandler.start()
         setHealth(0)
@@ -802,6 +842,26 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     }
 
     override fun playBossMusic() = services.audio.getCurrentMusicAsset() == null
+
+    /** A hit on the capsule of phases 2 and 3 sparks where the shot is, or at the fallback when it is off the art. */
+    override fun takeDamageFrom(damager: IDamagerEntity): Boolean {
+        val damaged = super.takeDamageFrom(damager)
+        if (damaged && capsuleShown()) {
+            val topLeft = capsuleFrameTopLeft(GameObjectPools.fetch(Vector2::class))
+            val px = ConstVals.GAME_PX_PER_NES_PX.toFloat()
+            val size = WilyCapsuleHitShapes.FRAME_SIZE * px
+            val point = GameObjectPools.fetch(Vector2::class).set(
+                topLeft.x + WilyCapsuleFx.SPARK_FALLBACK_X * px,
+                topLeft.y - WilyCapsuleFx.SPARK_FALLBACK_Y * px
+            )
+            if (damager is IBodyEntity) {
+                val shot = damager.body.getCenter()
+                if (shot.x in topLeft.x..topLeft.x + size && shot.y in topLeft.y - size..topLeft.y) point.set(shot)
+            }
+            capsuleFx.hit(point.x, point.y)
+        }
+        return damaged
+    }
 
     override fun canBeDamagedBy(damager: IDamagerEntity): Boolean {
         if (phaseTransitionHandler.active) return false
@@ -885,9 +945,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
     })
 
-    /** The flight effects, the hangar lights, the flame flicker and the capsule light. */
+    /** The flight effects, the capsule effects, the hangar lights, the flame flicker and the capsule light. */
     private fun updateShipVisuals(delta: Float) {
         updateFlightFx(delta)
+        updateCapsuleFx(delta)
         addShipLights()
         thrusterFlickerClock = (thrusterFlickerClock + delta) % (2f * WilyShipThrusters.FRAME_DUR)
         capsuleLightClock = (capsuleLightClock + delta) % WilyCapsuleLight.LOOP_DUR
@@ -1076,6 +1137,11 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 override fun draw(drawer: Batch) {
                     super.draw(drawer)
                     if (hidden || texture == null || color.a <= 0f) return
+                    if (capsuleShown()) {
+                        glassSprite.setRegion(glassRegion!!)
+                        glassSprite.setBounds(x, y, width, height)
+                        glassSprite.draw(drawer)
+                    }
                     services.players.forEach { player ->
                         if (!player.existenceState.liveNow || player !is ISpritesEntity) return@forEach
                         for (sprite in player.sprites.values()) playerSilhouette.draw(drawer, this, sprite)
@@ -1221,6 +1287,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         .preProcess { _, sprite -> placeCannon(sprite, 1) }
         .sprite(CANNON_BOTTOM, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 6)))
         .preProcess { _, sprite -> placeCannon(sprite, 0) }
+        .also { builder -> addCapsuleFxSprites(builder) }
         .build()
 
     /** A sprite of a mech part: behind the tiles ([WilyMechPose.BODY_DRAW_VALUE]). */
@@ -1587,25 +1654,26 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
     /**
      * The strip of one cannon hole ([placeCannon]): the launch muzzle just after a volley flies out, the charge-up
-     * before it, the idle smolder otherwise; null when the hole shows nothing. Phase 2 fires from the side holes;
-     * phase 3 shows the art only while the jaw plate is fully open, and its bottom hole has no idle art and fires
-     * only in hard mode.
+     * before it, the idle smolder otherwise; null when the hole shows nothing. Only the hole of a whole barrel shows
+     * art ([Phase2Handler.barrelBroken]): the bottom hole only in hard mode, and it has no idle art. Phase 3 shows the
+     * art only while the jaw plate is fully open.
      */
     private fun cannonStrip(side: Int): WilyCapsuleCannonStrip? {
         if (defeated || frozen || phaseTransitionHandler.active) return null
         return when (currentPhase) {
             WilyFinalBossPhase.PHASE_2 -> when {
-                side == 0 || phase2Handler.barrelBroken(side) -> null
+                phase2Handler.barrelBroken(side) -> null
                 phase2Handler.timeSinceVolley < WilyCapsuleCannons.LAUNCH_MUZZLE_DURATION ->
                     WilyCapsuleCannonStrip.LAUNCH_MUZZLE
                 WilyCapsuleCannons.phase2ChargeUpProgress(phase2Handler.getCannonTimeRatio()) >= 0f ->
                     WilyCapsuleCannonStrip.CHARGE_UP
+                side == 0 -> null
                 else -> WilyCapsuleCannonStrip.IDLE
             }
 
             WilyFinalBossPhase.PHASE_3 -> when {
                 !phase3Handler.cannonsShown() -> null
-                side == 0 && !services.gameState.hardMode -> null
+                phase2Handler.barrelBroken(side) -> null
                 phase3Handler.timeSinceVolley < WilyCapsuleCannons.LAUNCH_MUZZLE_DURATION ->
                     WilyCapsuleCannonStrip.LAUNCH_MUZZLE
                 phase3Handler.volleyPending() -> WilyCapsuleCannonStrip.CHARGE_UP
@@ -1734,28 +1802,172 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
     private fun shipDrawCenter(out: Vector2): Vector2 =
         body.getCenter(out).add(flyByPullBack(), SHIP_DRAW_ABOVE_BODY * ConstVals.PPM + phase1Handler.shipMotion.offsetY)
 
-    /** The center of the [right] or left barrel's mount at the body, where its shields go (no draw offset). */
-    fun capsuleBarrelCenter(right: Boolean, out: Vector2): Vector2 {
+    /** The center of the cell of the barrel on [mount] at the body, where its boxes go (no draw offset). */
+    fun capsuleBarrelCenter(mount: WilyCapsuleBarrelMount, out: Vector2): Vector2 {
         WilyCapsuleHitShapes.barrelCenter(
-            right = right,
+            mount = mount,
             frameAboveBody = SHIP_DRAW_ABOVE_BODY * ConstVals.PPM,
             out = out
         )
         return out.add(body.getCenter())
     }
 
-    /** The center of the [right] or left barrel's cell at the drawn hull ([shipDrawCenter]), where its art goes. */
-    fun capsuleBarrelDrawCenter(right: Boolean, out: Vector2): Vector2 {
+    /** The center of the cell of the barrel on [mount] at the drawn hull ([shipDrawCenter]), where its art goes. */
+    fun capsuleBarrelDrawCenter(mount: WilyCapsuleBarrelMount, out: Vector2): Vector2 {
         WilyCapsuleHitShapes.barrelCenter(
-            right = right,
+            mount = mount,
             frameAboveBody = 0f,
             out = out
         )
         return out.add(shipDrawCenter(GameObjectPools.fetch(Vector2::class)))
+            .add(0f, breakupShakeY() * ConstVals.GAME_PX_PER_NES_PX)
     }
 
-    /** The barrels show with the phase 2 hull, also in the transition out of phase 2, and blink with it. */
-    fun capsuleBarrelHidden() = currentPhase != WilyFinalBossPhase.PHASE_2 || shipHidden()
+    /** The capsule of phases 2 and 3 is drawn: not the phase 1 ship, nor its break-up. */
+    private fun capsuleShown() = breakupStageShown() <= 0 &&
+        (currentPhase == WilyFinalBossPhase.PHASE_2 || currentPhase == WilyFinalBossPhase.PHASE_3)
+
+    /** The capsule is the docked mech's head: phase 3 from the stand-up on. */
+    private fun capsuleDocked() =
+        currentPhase == WilyFinalBossPhase.PHASE_3 && (!phaseTransitionHandler.active || standUpShown())
+
+    /** Sets [out] to the top left of the drawn capsule frame, world game px. */
+    private fun capsuleFrameTopLeft(out: Vector2): Vector2 {
+        val half = WilyCapsuleHitShapes.FRAME_SIZE * ConstVals.GAME_PX_PER_NES_PX / 2f
+        return shipDrawCenter(out).add(-half, half + breakupShakeY() * ConstVals.GAME_PX_PER_NES_PX)
+    }
+
+    /** The jets burn under the flying capsule: not frozen, collapsed, docked or hidden. */
+    private fun capsuleJetsShown() = capsuleShown() && !capsuleDocked() && !frozen && !shipHidden() &&
+        !capsuleCollapsed()
+
+    /**
+     * The capsule effects age, and smoke and backfire spawn by the share of the phase's health lost; nothing shows off
+     * the capsule, and the effects end with it.
+     */
+    private fun updateCapsuleFx(delta: Float) {
+        if (!capsuleShown()) {
+            capsuleFx.reset()
+            return
+        }
+        val max = getMaxHealth()
+        val damage = if (max > 0) 1f - getCurrentHealth().toFloat() / max else 0f
+        capsuleFx.update(
+            delta = delta,
+            damage = damage,
+            frameTopLeft = capsuleFrameTopLeft(GameObjectPools.fetch(Vector2::class)),
+            backfires = capsuleJetsShown()
+        )
+    }
+
+    private fun addCapsuleFxSprites(builder: SpritesComponentBuilder) {
+        for (side in 0..1) {
+            val key = if (side == 0) CAPSULE_JET_LEFT else CAPSULE_JET_RIGHT
+            builder.sprite(key, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, CAPSULE_JET_DRAW_VALUE)))
+            builder.preProcess { _, sprite -> placeCapsuleJet(sprite, side) }
+        }
+        for (i in CAPSULE_BACKFIRE_KEYS.indices) {
+            builder.sprite(CAPSULE_BACKFIRE_KEYS[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 0)))
+            builder.preProcess { _, sprite -> placeCapsuleBackfire(sprite, i) }
+        }
+        for (i in CAPSULE_SMOKE_KEYS.indices) {
+            builder.sprite(CAPSULE_SMOKE_KEYS[i], GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 0)))
+            builder.preProcess { _, sprite ->
+                placeCapsuleFxCell(
+                    sprite = sprite,
+                    strip = WilyCapsuleFxStrip.DAMAGE_SMOKE,
+                    age = capsuleFx.smokeAges[i],
+                    x = capsuleFx.smokePivots[i].x - WilyCapsuleFx.SMOKE_PIVOT_X * ConstVals.GAME_PX_PER_NES_PX,
+                    top = capsuleFx.smokePivots[i].y + WilyCapsuleFx.SMOKE_PIVOT_Y * ConstVals.GAME_PX_PER_NES_PX
+                )
+            }
+        }
+        builder.sprite(CAPSULE_HIT_SPARK, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 0)))
+        builder.preProcess { _, sprite ->
+            val half = WilyCapsuleFxStrip.HIT_SPARK.frameWidth * ConstVals.GAME_PX_PER_NES_PX / 2f
+            placeCapsuleFxCell(
+                sprite = sprite,
+                strip = WilyCapsuleFxStrip.HIT_SPARK,
+                age = capsuleFx.sparkAge,
+                x = capsuleFx.sparkCenter.x - half,
+                top = capsuleFx.sparkCenter.y + half
+            )
+        }
+    }
+
+    /** A jet: the burst while the hull speeds up into a hop, the idle burn otherwise. */
+    private fun placeCapsuleJet(sprite: GameSprite, side: Int) {
+        sprite.hidden = !capsuleJetsShown()
+        if (sprite.hidden) return
+        val strip = if (currentPhase == WilyFinalBossPhase.PHASE_2 && phase2Handler.jetsBurst())
+            WilyCapsuleFxStrip.JET_BURST else WilyCapsuleFxStrip.JET_IDLE
+        val px = ConstVals.GAME_PX_PER_NES_PX.toFloat()
+        val topLeft = capsuleFrameTopLeft(GameObjectPools.fetch(Vector2::class))
+        sprite.setRegion(capsuleFxFrames[strip][capsuleFx.jetFrame()])
+        sprite.setSize(strip.frameWidth * px, strip.frameHeight * px)
+        sprite.setPosition(
+            topLeft.x + WilyCapsuleFx.JET_CELLS[side * 2] * px,
+            topLeft.y - (WilyCapsuleFx.JET_CELLS[side * 2 + 1] + strip.frameHeight) * px
+        )
+    }
+
+    /** A backfire stays on its nozzle, so it follows the capsule; it shows only with the jets. */
+    private fun placeCapsuleBackfire(sprite: GameSprite, nozzle: Int) {
+        val px = ConstVals.GAME_PX_PER_NES_PX.toFloat()
+        val topLeft = capsuleFrameTopLeft(GameObjectPools.fetch(Vector2::class))
+        placeCapsuleFxCell(
+            sprite = sprite,
+            strip = WilyCapsuleFxStrip.BACKFIRE,
+            age = if (capsuleJetsShown()) capsuleFx.backfireAges[nozzle] else -1f,
+            x = topLeft.x + (WilyCapsuleFx.NOZZLES[nozzle * 2] - WilyCapsuleFx.BACKFIRE_PIVOT_X) * px,
+            top = topLeft.y - (WilyCapsuleFx.NOZZLES[nozzle * 2 + 1] - WilyCapsuleFx.BACKFIRE_PIVOT_Y) * px
+        )
+    }
+
+    /**
+     * One cell of a one-shot capsule effect at [age], its top left at [x], [top] (world game px). It does not blink
+     * with the hull: a hit starts the spark and the damage blink together.
+     */
+    private fun placeCapsuleFxCell(sprite: GameSprite, strip: WilyCapsuleFxStrip, age: Float, x: Float, top: Float) {
+        if (capsuleDocked()) {
+            sprite.priority.section = DrawingSection.BACKGROUND
+            sprite.priority.value = WilyMechPose.HEAD_DAMAGE_DRAW_VALUE
+        } else {
+            sprite.priority.section = DrawingSection.PLAYGROUND
+            sprite.priority.value = CAPSULE_FX_DRAW_VALUE
+        }
+        val frame = capsuleFx.frame(strip, age)
+        sprite.hidden = frame < 0 || !capsuleShown()
+        if (sprite.hidden) return
+        val px = ConstVals.GAME_PX_PER_NES_PX.toFloat()
+        sprite.setRegion(capsuleFxFrames[strip][frame])
+        sprite.setSize(strip.frameWidth * px, strip.frameHeight * px)
+        sprite.setPosition(x, top - strip.frameHeight * px)
+    }
+
+    /** The barrels show with the capsule of phases 2 and 3, in the transitions too, and blink with it. */
+    fun capsuleBarrelHidden() = currentPhase == WilyFinalBossPhase.PHASE_1 || shipHidden()
+
+    /** A barrel's shields and damagers work only in phase 2; in phase 3 the barrels are art on the docked capsule. */
+    fun capsuleBarrelFixturesOn() = currentPhase == WilyFinalBossPhase.PHASE_2
+
+    /**
+     * Sets [out] to the draw priority of the barrel on [mount]: over the hull in the playground in phase 2; in phase 3
+     * between the head damage and the jaw plate, and the bottom barrel over the open plate.
+     */
+    fun capsuleBarrelPriority(mount: WilyCapsuleBarrelMount, out: DrawingPriority) {
+        if (!capsuleDocked()) {
+            out.section = DrawingSection.PLAYGROUND
+            out.value = CAPSULE_BARREL_DRAW_VALUE
+            return
+        }
+        out.section = DrawingSection.BACKGROUND
+        out.value = if (mount == WilyCapsuleBarrelMount.BOTTOM && phase3Handler.jawOpen())
+            WilyMechPose.BOTTOM_BARREL_OPEN_DRAW_VALUE else WilyMechPose.BARREL_DRAW_VALUE
+    }
+
+    /** The hard-mode bottom barrel tucks into its mount in a phase 2 dive and low sway. */
+    fun capsuleBottomBarrelTucks() = currentPhase == WilyFinalBossPhase.PHASE_2 && phase2Handler.tucksBottomBarrel()
 
     /** A barrel takes hits only in the phase 2 fight: not in a transition, nor after the defeat. */
     fun capsuleBarrelsTakeHits() =
@@ -2199,7 +2411,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             }
 
             WilyFinalBossPhase.PHASE_3 -> {
-                phase2Handler.removeBarrels()
                 phase3Handler.init(cachedSpawnProps!!)
                 phase3Handler.buildBody(body)
             }
@@ -3834,6 +4045,20 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         const val BREAK_REACTION_DURATION = 1f
         const val BREAK_REACTION_SCARED_DURATION = 0.4f
 
+        /**
+         * The skull's top damager (tiles): its rows of the frame (32 to 51), over the full width of the skull, so that
+         * it stops above the barrels' tops (row 52); the barrels hurt with their own damagers (`WilyCapsuleBarrel`).
+         */
+        const val SKULL_DAMAGER_WIDTH = 6f
+        const val SKULL_DAMAGER_HEIGHT = 1.25f
+        const val SKULL_DAMAGER_OFFSET_Y = 1.875f
+
+        /**
+         * The hard-mode bottom orb flies this far (tiles) straight down from the bottom barrel's mouth to its pause
+         * point, less where a platform or the ground is in the way ([WilyCapsuleOrbSpots.bottomPause]).
+         */
+        const val BOTTOM_ORB_FLYOUT = 2.5f
+
         const val TENTACLE_OFFSET_X = 1.5f
         const val TENTACLE_OFFSET_Y = -1.5f
 
@@ -4075,18 +4300,24 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         // The orbs of the last volley until they launch: the cannon clock waits for them
         private var leftOrb: WilyCapsuleOrb? = null
         private var rightOrb: WilyCapsuleOrb? = null
+        private var bottomOrb: WilyCapsuleOrb? = null
         // An orb shot down before its launch holds the cannon clock until its launch was due, so shooting orbs down
         // does not bring the next volley sooner
         private var leftOrbLaunchIn = 0f
         private var rightOrbLaunchIn = 0f
+        private var bottomOrbLaunchIn = 0f
+        private val bottomHole = Vector2()
+        private val bottomPause = Vector2()
 
         private val breakReactionTimer = Timer(Phase2ConstVals.BREAK_REACTION_DURATION).setToEnd()
         private var chargingUp = false
-
+        /** The barrels live from the phase 2 start to a reset, a respawn or the boss's end; phase 3 keeps them. */
         // The side barrels: they live from the phase start to the phase 3 start, also through the transition
         var leftBarrel: WilyCapsuleBarrel? = null
             private set
         var rightBarrel: WilyCapsuleBarrel? = null
+            private set
+        var bottomBarrel: WilyCapsuleBarrel? = null
             private set
 
         private val orbSpots = WilyCapsuleOrbSpots(
@@ -4267,7 +4498,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             if (!roarPending && volleyDue()) beginVolleyHop() else dealAndHop()
         }
 
-        private fun volleyDue() = !orbsOut() && !(barrelBroken(-1) && barrelBroken(1)) &&
+        private fun volleyDue() = !orbsOut() && !(barrelBroken(-1) && barrelBroken(1) && barrelBroken(0)) &&
             orbClockHold() - cannonTimer.time <= hoverDuration()
 
         private fun hoverDuration() = Phase2ConstVals.HOP_LEAN_DURATION + hopDuration() +
@@ -4943,8 +5174,10 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             leftOrb = null
             rightOrb = null
+            bottomOrb = null
             leftOrbLaunchIn = 0f
             rightOrbLaunchIn = 0f
+            bottomOrbLaunchIn = 0f
             breakReactionTimer.setToEnd()
             chargingUp = false
             timeSinceVolley = WilyCapsuleCannons.LAUNCH_MUZZLE_DURATION
@@ -5051,9 +5284,12 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             val topDamagerFixture1 = Fixture(
                 body,
                 FixtureType.DAMAGER,
-                GameRectangle().setSize(6f * ConstVals.PPM, 2f * ConstVals.PPM)
+                GameRectangle().setSize(
+                    Phase2ConstVals.SKULL_DAMAGER_WIDTH * ConstVals.PPM,
+                    Phase2ConstVals.SKULL_DAMAGER_HEIGHT * ConstVals.PPM
+                )
             )
-            topDamagerFixture1.offsetFromBodyAttachment.y = 1.5f * ConstVals.PPM
+            topDamagerFixture1.offsetFromBodyAttachment.y = Phase2ConstVals.SKULL_DAMAGER_OFFSET_Y * ConstVals.PPM
             body.addFixture(topDamagerFixture1)
             debugShapes.add { topDamagerFixture1 }
 
@@ -5075,16 +5311,6 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             body.addFixture(topBodyFixture)
             debugShapes.add { topBodyFixture }
 
-            val leftCannonDamager = Fixture(body, FixtureType.DAMAGER, GameCircle().setRadius(1f * ConstVals.PPM))
-            leftCannonDamager.offsetFromBodyAttachment.set(-2f, 0.5f).scl(ConstVals.PPM.toFloat())
-            body.addFixture(leftCannonDamager)
-            debugShapes.add { leftCannonDamager }
-
-            val rightCannonDamager = Fixture(body, FixtureType.DAMAGER, GameCircle().setRadius(1f * ConstVals.PPM))
-            rightCannonDamager.offsetFromBodyAttachment.set(2f, 0.5f).scl(ConstVals.PPM.toFloat())
-            body.addFixture(rightCannonDamager)
-            debugShapes.add { rightCannonDamager }
-
             BodyComponentCreator.amend(this@WilyFinalBoss, bodyComponent)
         }
 
@@ -5093,6 +5319,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         fun updateAnchors() {
             leftBarrel?.followOwner()
             rightBarrel?.followOwner()
+            bottomBarrel?.followOwner()
             val center = body.getCenter()
             leftTentacle?.setAnchor(
                 GameObjectPools.fetch(Vector2::class)
@@ -5553,15 +5780,18 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             timeSinceVolley += delta
             leftOrbLaunchIn = orbLaunchIn(leftOrb, leftOrbLaunchIn, delta)
             rightOrbLaunchIn = orbLaunchIn(rightOrb, rightOrbLaunchIn, delta)
+            bottomOrbLaunchIn = orbLaunchIn(bottomOrb, bottomOrbLaunchIn, delta)
             if (!leftOrb.waitsToLaunch()) leftOrb = null
             if (!rightOrb.waitsToLaunch()) rightOrb = null
+            if (!bottomOrb.waitsToLaunch()) bottomOrb = null
         }
 
         private fun orbLaunchIn(orb: WilyCapsuleOrb?, last: Float, delta: Float) =
             if (orb.waitsToLaunch()) orb!!.timeToLaunch() else maxOf(0f, last - delta)
 
         /** True while an orb of the last volley waits to launch, or one shot down would not have launched yet. */
-        private fun orbsOut() = leftOrb != null || rightOrb != null || leftOrbLaunchIn > 0f || rightOrbLaunchIn > 0f
+        private fun orbsOut() = leftOrb != null || rightOrb != null || bottomOrb != null ||
+            leftOrbLaunchIn > 0f || rightOrbLaunchIn > 0f || bottomOrbLaunchIn > 0f
 
         fun startBreakReaction() = breakReactionTimer.reset()
 
@@ -5603,12 +5833,40 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         /**
-         * Flies a volley out of the side holes ([WilyCapsuleOrbSpots.plan]). Each orb flies to its pause point, then
-         * waits its delay and launches at Mega Man by itself; the orb that arrives first waits for the other one, so
-         * both launch [Phase2ConstVals.ORB_PAUSE_DURATION] after the later arrival.
+         * Flies a volley out of the holes of the whole barrels ([WilyCapsuleOrbSpots.plan], and in hard mode
+         * [WilyCapsuleOrbSpots.bottomPause] for the bottom barrel). Each orb flies to its pause point, then waits its
+         * delay and launches at Mega Man by itself; the orbs that arrive first wait for the last one, so all launch
+         * [Phase2ConstVals.ORB_PAUSE_DURATION] after the latest arrival.
          */
         private fun spawnCannonOrbs() {
-            orbSpots.plan(body.getCenter(), room, volley)
+            val center = body.getCenter()
+            orbSpots.plan(center, room, volley)
+            val firesBottom = !barrelBroken(0)
+            if (firesBottom) {
+                WilyCapsuleHitShapes.bottomMouth(
+                    frameAboveBody = SHIP_DRAW_ABOVE_BODY * ConstVals.PPM,
+                    out = bottomHole
+                ).add(center)
+                orbSpots.bottomPause(
+                    mouth = bottomHole,
+                    distance = Phase2ConstVals.BOTTOM_ORB_FLYOUT * ConstVals.PPM,
+                    out = bottomPause
+                )
+                val bottomFlight = orbFlyOutTime(bottomHole, bottomPause)
+                var lastArrival = bottomFlight
+                for (side in 0..1) if (!barrelBroken(if (side == 0) -1 else 1))
+                    lastArrival = maxOf(lastArrival, orbFlyOutTime(volley.holes[side], volley.pauses[side]))
+                for (side in 0..1) volley.delays[side] = Phase2ConstVals.ORB_PAUSE_DURATION + lastArrival -
+                    orbFlyOutTime(volley.holes[side], volley.pauses[side])
+                bottomOrb = spawnCapsuleOrb(
+                    position = bottomHole,
+                    target = bottomPause,
+                    delay = Phase2ConstVals.ORB_PAUSE_DURATION + lastArrival - bottomFlight,
+                    launchSpeed = orbLaunchSpeed,
+                    steersAroundPlatforms = true
+                )
+                bottomOrbLaunchIn = Phase2ConstVals.ORB_PAUSE_DURATION + lastArrival
+            }
             if (!barrelBroken(-1)) leftOrb = spawnCapsuleOrb(
                 position = volley.holes[0],
                 target = volley.pauses[0],
@@ -5635,47 +5893,68 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /** Reads the orb spots and the ground boxes the orbs can hit ([WilyCapsuleOrbSpots.load]). */
         fun loadOrbSpots(spawnProps: Properties) = orbSpots.load(spawnProps, groundBlocks)
 
-        /** Spawns both barrels whole; a barrel left from an earlier spawn goes first. */
-        private fun spawnBarrels() {
+        /** Spawns the side barrels, and in hard mode the bottom barrel, whole; barrels left from a spawn go first. */
+        fun spawnBarrels() {
             removeBarrels()
-            leftBarrel = MegaEntityFactory.fetch(WilyCapsuleBarrel::class)!!
-            leftBarrel!!.spawn(
-                props(
-                    ConstKeys.OWNER pairTo this@WilyFinalBoss,
-                    ConstKeys.RIGHT pairTo false
-                )
-            )
-            rightBarrel = MegaEntityFactory.fetch(WilyCapsuleBarrel::class)!!
-            rightBarrel!!.spawn(
-                props(
-                    ConstKeys.OWNER pairTo this@WilyFinalBoss,
-                    ConstKeys.RIGHT pairTo true
-                )
-            )
+            leftBarrel = spawnBarrel(WilyCapsuleBarrelMount.LEFT)
+            rightBarrel = spawnBarrel(WilyCapsuleBarrelMount.RIGHT)
+            if (services.gameState.hardMode) bottomBarrel = spawnBarrel(WilyCapsuleBarrelMount.BOTTOM)
         }
 
-        /** The phase 3 start, a level reset or a respawn: the barrels go, whole or broken. */
+        private fun spawnBarrel(mount: WilyCapsuleBarrelMount): WilyCapsuleBarrel {
+            val barrel = MegaEntityFactory.fetch(WilyCapsuleBarrel::class)!!
+            barrel.spawn(
+                props(
+                    ConstKeys.OWNER pairTo this@WilyFinalBoss,
+                    ConstKeys.POSITION pairTo mount
+                )
+            )
+            return barrel
+        }
+
+        /** A level reset, a respawn or the boss's end: the barrels go, whole or broken; phase 3 keeps them. */
         fun removeBarrels() {
             leftBarrel?.destroy()
             leftBarrel = null
             rightBarrel?.destroy()
             rightBarrel = null
+            bottomBarrel?.destroy()
+            bottomBarrel = null
         }
 
-        /** True when the barrel on the side (-1 left, 1 right) is gone or broken: its hole fires no orb. */
+        /**
+         * True when the barrel on [side] (-1 left, 1 right, 0 the hard-mode bottom barrel) is gone or broken: its hole
+         * fires no orb, in phases 2 and 3.
+         */
         fun barrelBroken(side: Int): Boolean {
-            val barrel = if (side < 0) leftBarrel else rightBarrel
+            val barrel = when {
+                side < 0 -> leftBarrel
+                side > 0 -> rightBarrel
+                else -> bottomBarrel
+            }
             return barrel == null || barrel.broken
+        }
+
+        /** The jets burst while the hull speeds up into a hop ([WilyCapsuleHullMotion.hopAccelerating]). */
+        fun jetsBurst() = hullMotion.hopAccelerating
+
+        /** The bottom barrel tucks into its mount in a dive and a low sway. */
+        fun tucksBottomBarrel() = when (currentState()) {
+            WilyPhase2State.DIVE, WilyPhase2State.LOW_SWAY -> true
+            else -> false
         }
 
         /** The phase ends: the orbs that have not launched pop where they are; launched orbs fly on. */
         fun popUnlaunchedOrbs() {
             if (leftOrb.waitsToLaunch()) leftOrb!!.pop()
             if (rightOrb.waitsToLaunch()) rightOrb!!.pop()
+            if (bottomOrb.waitsToLaunch()) bottomOrb!!.pop()
             leftOrb = null
             rightOrb = null
+            bottomOrb = null
             leftOrbLaunchIn = 0f
             rightOrbLaunchIn = 0f
+            bottomOrbLaunchIn = 0f
             breakReactionTimer.setToEnd()
         }
 
@@ -5690,6 +5969,7 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
 
             leftOrb?.destroy()
             rightOrb?.destroy()
+            bottomOrb?.destroy()
 
             resetCycle()
         }
@@ -6359,6 +6639,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         /** True while the plate is fully open: the only time the cannons show. */
         fun cannonsShown() = jawPlate.phase == WilyMechJawPlatePhase.OPEN && !punchChainsSortie
 
+        fun jawOpen() = jawPlate.phase == WilyMechJawPlatePhase.OPEN
+
         fun volleyPending() = !volleyFired
 
         /** The charge-up's progress, 0 to 1, from the plate card's start to the volley. */
@@ -6368,7 +6650,8 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
         }
 
         /**
-         * Flies a volley out of the side holes, and in hard mode out of the bottom hole too. Each orb flies to its
+         * Flies a volley out of the holes of the barrels that phase 2 left whole; the bottom barrel exists only in hard
+         * mode. Each orb flies to its
          * pause point, then waits its delay and launches at Mega Man by itself; all launch
          * [Phase2ConstVals.ORB_PAUSE_DURATION] after the latest arrival. The pause points keep their place from the
          * cannon offsets, not from the holes.
@@ -6403,21 +6686,26 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
                 center.y - (Phase3ConstVals.CANNON_BOTTOM_OFFSET_Y - Phase3ConstVals.ORB_FLYOUT_BOTTOM_Y) * ConstVals.PPM
             )
 
+            val firesLeft = !phase2Handler.barrelBroken(-1)
+            val firesRight = !phase2Handler.barrelBroken(1)
+            val firesBottom = !phase2Handler.barrelBroken(0)
+            if (!firesLeft && !firesRight && !firesBottom) return
             val leftFlight = orbFlyOutTime(leftHole, leftTarget)
             val rightFlight = orbFlyOutTime(rightHole, rightTarget)
-            val firesBottom = services.gameState.hardMode
             val bottomFlight = orbFlyOutTime(bottomHole, bottomTarget)
-            val lastArrival =
-                if (firesBottom) maxOf(leftFlight, rightFlight, bottomFlight) else maxOf(leftFlight, rightFlight)
+            var lastArrival = 0f
+            if (firesLeft) lastArrival = maxOf(lastArrival, leftFlight)
+            if (firesRight) lastArrival = maxOf(lastArrival, rightFlight)
+            if (firesBottom) lastArrival = maxOf(lastArrival, bottomFlight)
 
-            leftOrb = spawnCapsuleOrb(
+            if (firesLeft) leftOrb = spawnCapsuleOrb(
                 position = leftHole,
                 target = leftTarget,
                 delay = Phase2ConstVals.ORB_PAUSE_DURATION + lastArrival - leftFlight,
                 launchSpeed = orbLaunchSpeed,
                 steersAroundPlatforms = false
             )
-            rightOrb = spawnCapsuleOrb(
+            if (firesRight) rightOrb = spawnCapsuleOrb(
                 position = rightHole,
                 target = rightTarget,
                 delay = Phase2ConstVals.ORB_PAUSE_DURATION + lastArrival - rightFlight,

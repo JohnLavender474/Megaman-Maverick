@@ -61,20 +61,26 @@ object WilyMechPose {
     const val LINK_SPARK_DRAW_VALUE = 5
     const val HEAD_DRAW_VALUE = 6
     const val HEAD_DAMAGE_DRAW_VALUE = 7
-    const val JAW_PLATE_DRAW_VALUE = 8
-    const val JAW_SPARK_DRAW_VALUE = 9
+
+    /** The barrels carried over from phase 2 (`WilyCapsuleBarrel`): over the head damage, under the jaw plate. */
+    const val BARREL_DRAW_VALUE = 8
+    const val JAW_PLATE_DRAW_VALUE = 9
+
+    /** The bottom barrel once the jaw plate is open: over the plate, which would hide its mouth. */
+    const val BOTTOM_BARREL_OPEN_DRAW_VALUE = 10
+    const val JAW_SPARK_DRAW_VALUE = 11
 
     /** A fist's glow, flame and tether: over the head and the jaw plate, under the fist (owner, 2026-12-20). */
-    const val FIST_PARTS_DRAW_VALUE = 10
+    const val FIST_PARTS_DRAW_VALUE = 12
 
     /**
      * The fist entities and the stand-up's fists: over the head and the jaw plate in every state, so that a punch,
      * a slam's track or a move-away that crosses the head passes in front of it (owner, 2026-12-20).
      */
-    const val FIST_DRAW_VALUE = 11
+    const val FIST_DRAW_VALUE = 13
 
     /** A fist's top plate. */
-    const val FIST_PLATE_DRAW_VALUE = 12
+    const val FIST_PLATE_DRAW_VALUE = 14
 
     /**
      * The bottom left in game px of a part's cell whose top left is at art px ([x], [y]) of the standing mech and whose

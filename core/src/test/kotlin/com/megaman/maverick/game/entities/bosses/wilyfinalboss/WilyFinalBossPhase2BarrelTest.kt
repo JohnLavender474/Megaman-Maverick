@@ -1,6 +1,7 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.math.Vector2
+import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.EntityExistenceState
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleBarrel
@@ -48,7 +49,7 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
         rig.tick()
     }
 
-    fun barrel(right: Boolean) = rig.barrels().single { it.right == right }
+    fun barrel(right: Boolean) = rig.barrels().single { !it.bottom && it.right == right }
 
     fun point(barrel: WilyCapsuleBarrel) = if (barrel.right) RIGHT_BARREL_POINT else LEFT_BARREL_POINT
 
@@ -253,13 +254,24 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
             }
         }
 
-        it("goes with the phase 2 end: the stand-up starts phase 3 at once, with the barrels baked in the phase 3 art") {
+        it("carries into phase 3 as it was: the broken one stays broken, and no barrel takes a hit or hurts there") {
             startPhase2()
             breakBarrel(barrel(right = false))
             rig.killPhase()
             rig.tick()
-            rig.barrels().shouldBeEmpty()
             withClue("the capsule shows phase 3 art") { rig.animKey!!.startsWith("phase_3/") shouldBe true }
+            val barrels = rig.barrels()
+            barrels shouldHaveSize 2
+            barrel(right = false).broken shouldBe true
+            barrel(right = true).broken shouldBe false
+            rig.ticks(1f)
+            for (barrel in barrels) withClue("right=${barrel.right}") {
+                fixturesOf(barrel, FixtureType.SHIELD).shouldBeEmpty()
+                fixturesOf(barrel, FixtureType.DAMAGER).shouldBeEmpty()
+                val sprites = barrel.getComponent(SpritesComponent::class)!!
+                sprites.preProcess(0f)
+                withClue("drawn") { sprites.sprites[WilyCapsuleBarrel.TAG]!!.hidden shouldBe false }
+            }
         }
     }
 })

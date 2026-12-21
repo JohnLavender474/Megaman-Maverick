@@ -26,10 +26,10 @@ private val SEAT_POINTS = listOf(
     64 to 66, 44 to 59, 84 to 59, 46 to 68, 82 to 68, 64 to 80, 46 to 88, 82 to 88, 64 to 85
 )
 
-/** Frame points on the skirt and the round port under the enclosure: shields, not barrels. */
-private val SKIRT_POINTS = listOf(64 to 91, 46 to 95, 82 to 95, 64 to 99, 50 to 99, 78 to 99, 64 to 104)
+/** Frame points on the skirt under the enclosure: shields, not barrels. */
+private val SKIRT_POINTS = listOf(64 to 91, 46 to 95, 82 to 95, 64 to 99, 50 to 99, 78 to 99, 64 to 102)
 
-/** Frame points outside the enclosure, under the skull: the left and right barrels, the skirt, the round port. */
+/** Frame points outside the enclosure, under the skull: the left and right barrels, the skirt. */
 private val OUTSIDE_POINTS = listOf(24 to 68, 104 to 68, 64 to 99, 46 to 99, 82 to 99)
 
 /** The band around the edge between the skull and the enclosure (frame rows), and its columns. */
@@ -68,7 +68,7 @@ class WilyFinalBossPhase2HitShapesTest : DescribeSpec({
     }
 
     describe("the hit shapes of the phase 2 capsule") {
-        it("bounces a bullet at any part of the skull, the skirt or the round port off a shield, and the shot touches no damageable shape") {
+        it("bounces a bullet at the skull or the skirt off a shield, and the shot touches no damageable shape") {
             startPhase2()
             val health = rig.boss.getCurrentHealth()
             for (point in SKULL_POINTS + SKIRT_POINTS) withClue("shield point $point") {
@@ -101,7 +101,7 @@ class WilyFinalBossPhase2HitShapesTest : DescribeSpec({
             damages(SEAT_POINTS[0])
         }
 
-        it("gives the barrels, the skirt and the round port no damageable shape") {
+        it("gives the barrels and the skirt no damageable shape") {
             startPhase2()
             for (point in OUTSIDE_POINTS) withClue("outside point $point") {
                 rig.touched(rig.bulletAt(point), FixtureType.DAMAGEABLE).shouldBeEmpty()

@@ -208,6 +208,11 @@ comprehensive listing of the credits for the artwork used in this game.
 #### Other Bosses
 
 - Final Boss (Wily) - [kwad_rat](https://www.fiverr.com/kwad_rat)
+- Wily Capsule (barrels, enclosure recolor, thrusters, glass and effects)
+  - Original by [kwad_rat](https://www.fiverr.com/kwad_rat) (Final Boss (Wily))
+  - Updated by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+  - Glass, thrusters and damage effects inspired by Claude Fable 5.2's Wily Ship Thruster Flames and the existing claw
+    spark, steam and dust effects
 - Wily Ship Thruster Flames
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by [kwad_rat](https://www.fiverr.com/kwad_rat) (Final Boss (Wily)): the thruster puffs

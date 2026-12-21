@@ -9,7 +9,7 @@ enum class WilyCapsuleCannonStrip(val key: String, val frameSize: Int, val frame
 
 /**
  * The cannon art of the capsule: the holes, which strip a hole shows and its frame. The strips are drawn for the left
- * hole; the right hole flips them in x, and the bottom hole of phase 3 turns them a quarter turn so that they point down.
+ * hole; the right hole flips them in x, and the bottom hole turns them a quarter turn so that they point down.
  */
 object WilyCapsuleCannons {
 
@@ -17,8 +17,11 @@ object WilyCapsuleCannons {
     const val SIDE_HOLE_X = 88f
     const val SIDE_HOLE_Y = -2f
 
-    /** The bottom hole's center (phase 3), in game px from the body center. */
-    const val BOTTOM_HOLE_Y = -52f
+    /**
+     * The bottom barrel's mouth (hard mode), in game px from the body center: frame (64, 122) of the capsule art, the
+     * same point as [WilyCapsuleHitShapes.bottomMouth] with the barrel not tucked.
+     */
+    const val BOTTOM_HOLE_Y = -100f
 
     /** The charge-up starts at this ratio of the phase 2 cannon clock, as the old glow did. */
     const val CHARGE_UP_START_RATIO = 0.8f

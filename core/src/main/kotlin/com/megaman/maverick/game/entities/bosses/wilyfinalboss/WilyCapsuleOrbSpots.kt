@@ -39,6 +39,9 @@ class WilyCapsuleOrbSpots(
     companion object {
         const val SPOT_KEY_PREFIX = "orb_spot_"
 
+        /** The gap, game px, that the bottom orb keeps from a box below its pause point ([bottomPause]). */
+        const val BOTTOM_PAUSE_MARGIN = 4f
+
         /** A pause point closer than this (tiles) to Mega Man's center strikes him too soon to read. */
         const val FAIR_DISTANCE = 3f
 
@@ -213,6 +216,60 @@ class WilyCapsuleOrbSpots(
         out.delays[0] = pauseDuration + lastArrival - leftFlight
         out.delays[1] = pauseDuration + lastArrival - rightFlight
         return out
+    }
+
+    /**
+     * Sets [out] to the pause point of the hard-mode bottom orb: [distance] (game px) straight down from [mouth], or
+     * short of the first platform or ground box on that path, [BOTTOM_PAUSE_MARGIN] game px clear of it, so that the
+     * orb's flight out of the mouth never touches a box. The volley and spot tests ([plan], [choose]) judge only the
+     * side orbs; nothing there covers the bottom barrel.
+     */
+    fun bottomPause(mouth: Vector2, distance: Float, out: Vector2): Vector2 {
+        platforms = WilyCapsuleOrb.collectPlatformBoxes(platforms, platformCount)
+        val radius = WilyCapsuleOrb.BALL_SIZE * ConstVals.PPM / 2f + BOTTOM_PAUSE_MARGIN
+        var reach = shortestReach(
+            mouth = mouth,
+            distance = distance,
+            radius = radius,
+            boxes = platforms,
+            count = platformCount[0],
+            reach = distance
+        )
+        reach = shortestReach(
+            mouth = mouth,
+            distance = distance,
+            radius = radius,
+            boxes = grounds,
+            count = groundCount,
+            reach = reach
+        )
+        return out.set(mouth.x, mouth.y - reach)
+    }
+
+    private fun shortestReach(
+        mouth: Vector2,
+        distance: Float,
+        radius: Float,
+        boxes: FloatArray,
+        count: Int,
+        reach: Float
+    ): Float {
+        var shortest = reach
+        for (i in 0 until count) {
+            val entry = WilyCapsuleOrb.sweptCircleEntry(
+                ax = mouth.x,
+                ay = mouth.y,
+                bx = mouth.x,
+                by = mouth.y - distance,
+                radius = radius,
+                minX = boxes[i * 4],
+                minY = boxes[i * 4 + 1],
+                maxX = boxes[i * 4 + 2],
+                maxY = boxes[i * 4 + 3]
+            )
+            if (entry >= 0f) shortest = minOf(shortest, entry * distance)
+        }
+        return shortest
     }
 
     /**

@@ -53,6 +53,26 @@ class WilyFinalBossPhase3OrbsTest : DescribeSpec({
             }
         }
 
+        it("fly from no barrel that phase 2 broke (hard)") {
+            rig = WilyFinalBossRig(
+                stepsCannonOrbs = true,
+                hardMode = true
+            )
+            rig.toPhase2()
+            rig.landPlayers()
+            rig.tick()
+            rig.breakBarrel(rig.barrel(WilyCapsuleBarrelMount.LEFT))
+            rig.breakBarrel(rig.barrel(WilyCapsuleBarrelMount.BOTTOM))
+            rig.killPhase()
+            check(rig.untilPhaseStarts()) { "phase 3 did not start" }
+            rig.landPlayers()
+            rig.ticksUntil(30f) { rig.volley().isNotEmpty() } shouldBe true
+            val volley = rig.volley()
+            volley shouldHaveSize 1
+            val center = rig.boss.body.getCenter(Vector2())
+            (volley[0].body.getCenter(Vector2()).x > center.x) shouldBe true
+        }
+
         it("launch while the capsule is frozen") {
             rig = WilyFinalBossRig(stepsCannonOrbs = true)
             rig.toPhase3()

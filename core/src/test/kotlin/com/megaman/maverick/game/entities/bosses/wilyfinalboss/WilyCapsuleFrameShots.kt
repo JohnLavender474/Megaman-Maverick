@@ -5,6 +5,7 @@ import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.world.body.IFixture
+import com.maverick.game.engine.common.shapes.GameRectangle
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleBarrel
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.projectiles.Bullet
@@ -30,11 +31,41 @@ internal fun WilyFinalBossRig.framePoint(point: Pair<Int, Int>) = framePoint(
     y = point.second.toFloat()
 )
 
-/** The live phase 2 barrels, left first. */
+/** The live capsule barrels: left, right, then the hard-mode bottom barrel. */
 internal fun WilyFinalBossRig.barrels(): List<WilyCapsuleBarrel> = spawned
     .filterIsInstance<WilyCapsuleBarrel>()
     .filter { it.existenceState.liveNow }
-    .sortedBy { it.right }
+    .sortedBy { it.mount.ordinal }
+
+internal fun WilyFinalBossRig.barrel(mount: WilyCapsuleBarrelMount) = barrels().single { it.mount == mount }
+
+/** A frame point on the middle of each barrel, on a shield of the whole barrel. */
+internal fun barrelPoint(mount: WilyCapsuleBarrelMount) = when (mount) {
+    WilyCapsuleBarrelMount.LEFT -> 24 to 66
+    WilyCapsuleBarrelMount.RIGHT -> 104 to 66
+    WilyCapsuleBarrelMount.BOTTOM -> 64 to 113
+}
+
+/** Buster shots at the middle of [barrel], each on one of its shields, until it breaks. */
+internal fun WilyFinalBossRig.breakBarrel(barrel: WilyCapsuleBarrel) {
+    while (!barrel.broken) {
+        val bullet = bulletAt(barrelPoint(barrel.mount))
+        val shot = bulletFixture(bullet, FixtureType.PROJECTILE).getShape()
+        val shield = fixturesOf(barrel, FixtureType.SHIELD).first { it.getShape().overlaps(shot) }
+        hitWith(bullet, shield)
+    }
+}
+
+/**
+ * The active `DAMAGER` fixtures that a 2 game px square on a frame point touches: of [entity], or with none of the boss
+ * and its barrels.
+ */
+internal fun WilyFinalBossRig.damagersAt(point: Pair<Int, Int>, entity: IBodyEntity? = null): List<IFixture> {
+    val center = framePoint(point)
+    val probe = GameRectangle().setSize(2f, 2f).setCenter(center)
+    val fixtures = if (entity == null) capsuleFixtures(FixtureType.DAMAGER) else fixturesOf(entity, FixtureType.DAMAGER)
+    return fixtures.filter { it.getShape().overlaps(probe) }
+}
 
 internal fun fixturesOf(entity: IBodyEntity, type: FixtureType): List<IFixture> {
     val out = Array<IFixture>()

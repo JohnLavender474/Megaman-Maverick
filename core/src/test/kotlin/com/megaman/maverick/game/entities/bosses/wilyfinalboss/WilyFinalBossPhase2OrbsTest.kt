@@ -94,8 +94,8 @@ private fun WilyFinalBossRig.trackOrbs(
     done()
 }
 
-/** The orbs of one volley: the two orbs spawned in the same tick. */
-private fun volleys(tracked: List<TrackedOrb>) = tracked.groupBy { it.spawnTick }.values.filter { it.size == 2 }
+/** The orbs of one volley: the orbs spawned in the same tick, two or (hard mode, bottom barrel) three. */
+private fun volleys(tracked: List<TrackedOrb>) = tracked.groupBy { it.spawnTick }.values.filter { it.size >= 2 }
 
 class WilyFinalBossPhase2OrbsTest : DescribeSpec({
 
@@ -105,7 +105,7 @@ class WilyFinalBossPhase2OrbsTest : DescribeSpec({
 
     describe("cannon orbs") {
         for (hardMode in listOf(false, true)) {
-            it("launch a volley a pause after both orbs arrive (hard=$hardMode)") {
+            it("launch a volley a pause after all its orbs arrive (hard=$hardMode)") {
                 rig = orbRig(hardMode = hardMode)
                 rig.toPhase2()
                 rig.landPlayers()

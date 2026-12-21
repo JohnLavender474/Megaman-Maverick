@@ -38,6 +38,7 @@ import com.megaman.maverick.game.world.contacts.megaContactRules
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
@@ -388,6 +389,25 @@ class WilyCapsuleOrbSpotsTest : DescribeSpec({
                     }
                 }
             }
+        }
+    }
+
+    describe("the hard-mode bottom orb's pause point") {
+        it("stops short of the platform under the mouth, so that its flight out never touches it") {
+            val radius = WilyCapsuleOrb.BALL_SIZE * PX / 2f
+            val overPlatform = spots.bottomPause(
+                mouth = Vector2(3f * PX, 10f * PX),
+                distance = 6f * PX,
+                out = Vector2()
+            )
+            overPlatform.x shouldBe 3f * PX
+            overPlatform.y shouldBe (7f * PX + radius + WilyCapsuleOrbSpots.BOTTOM_PAUSE_MARGIN plusOrMinus 0.01f)
+            val clear = spots.bottomPause(
+                mouth = Vector2(8f * PX, 10f * PX),
+                distance = 4f * PX,
+                out = Vector2()
+            )
+            withClue("a clear path keeps its full length") { clear.y shouldBe (6f * PX plusOrMinus 0.01f) }
         }
     }
 })

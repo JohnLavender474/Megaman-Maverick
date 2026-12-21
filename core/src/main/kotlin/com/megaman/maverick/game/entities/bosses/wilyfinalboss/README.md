@@ -25,7 +25,8 @@ flowchart LR
     Boss --> Tells["WilyCapsuleTells<br/>pose, face, sound per card"]
     Boss --> Cannons["WilyCapsuleCannons<br/>cannon holes, strip and frame"]
     Boss --> HitShapes["WilyCapsuleHitShapes<br/>phase 2 shields and damageable shapes"]
-    Boss --> Barrels["WilyCapsuleBarrel (hazards)<br/>side barrel: shields, health, break"]
+    Boss --> Barrels["WilyCapsuleBarrel (hazards)<br/>barrel: shields, damagers, health, break, tuck"]
+    Boss --> CapsuleFx["WilyCapsuleFx<br/>capsule jets, hit spark, smoke, backfire"]
     Boss --> Breakup["WilyShipBreakup<br/>break-up and wreck tables, timeline"]
     Boss --> Field["WilyShipDebrisField<br/>flying parts and effects"]
     Motion -. offsetY .-> Draw["ship draw center"]
@@ -183,19 +184,28 @@ stateDiagram-v2
   launched pop where they are; launched orbs fly on. The orbs pause beside the platforms, never over one
   (`WilyCapsuleStations.orbPauseX`); the pause points keep their place from the cannon offsets, not from the holes. The
   orbs keep this volley geometry at every spot (`WilyCapsuleOrbSpots.plan`). A broken barrel's hole fires no orb and
-  shows no cannon art; with both barrels broken no volley hover comes (`WilyFinalBossPhase2BarrelTest`).
-- The side barrels (owner, 2026-12-21) are `WilyCapsuleBarrel` entities on the capsule, as the fists are in phase 3; the
-  phase 2 frames no longer draw them. A barrel bounces shots off with `SHIELD` boxes fitted to its art, and each shot of
-  Mega Man on a box also costs it health (a buster shot 1, any other shot 2; 6 in normal mode, 8 in hard mode), with no
-  hit pause, so the count is a count of shots. At half health it shows `damaged`; a collapse shows a whole barrel
-  damaged, and a freeze shows `frozen` (`frozen_damaged` below half). At 0 it breaks: its boxes go, the `debris` strip
-  plays once over the `broken` stub, which stays on the mount, and that side is open to shots at Dr. Wily. A break costs
-  the boss no health. It starts the break reaction (owner, 2026-12-21; `Phase2ConstVals.BREAK_REACTION_DURATION`, 1 s):
-  Dr. Wily is scared for 0.4 s, then angry, and the state timers, the hull, the claws and the cannon clock hold, while
-  orbs that are out fly on. A second break restarts it; a freeze ends it, and a defeated boss or a transition does
-  not start it. A collapse keeps its own face. The capsule's cannon damagers still hurt Mega Man on contact. The
-  boss places both barrels each time it moves the body. A level reset or a respawn brings them back whole; the phase 3
-  start removes them, and the phase 3 frames keep their baked barrels.
+  shows no cannon art; with every barrel broken no volley hover comes (`WilyFinalBossPhase2BarrelTest`,
+  `WilyCapsuleBarrelContactTest`). The hard-mode bottom orb flies 2.5 tiles straight down from the bottom barrel's
+  mouth, or stops short of the first platform or ground box on that path (`WilyCapsuleOrbSpots.bottomPause`), and
+  launches with the side orbs. The spot pick and the volley plan judge only the side orbs.
+- The barrels (owner, 2026-12-21) are `WilyCapsuleBarrel` entities on the capsule, as the fists are in phase 3: one on
+  each side, and in hard mode a third under the skirt that points down, on its mount (`WilyCapsuleBarrelMount`). The
+  capsule frames of phases 2 and 3 no longer draw them. A barrel bounces shots off with `SHIELD` boxes fitted to its
+  art, and each shot of Mega Man on a box also costs it health (a buster shot 1, any other shot 2; 6 in normal mode, 8
+  in hard mode), with no hit pause, so the count is a count of shots. At half health it shows `damaged`; a collapse
+  shows a whole barrel damaged, and a freeze shows `frozen` (`frozen_damaged` below half). At 0 it breaks: its boxes go,
+  the `debris` strip plays once over the `broken` stub, which stays on the mount, and that side is open to shots at Dr.
+  Wily. A break costs the boss no health. It starts the break reaction (owner, 2026-12-21;
+  `Phase2ConstVals.BREAK_REACTION_DURATION`, 1 s): Dr. Wily is scared for 0.4 s, then angry, and the state timers, the
+  hull, the claws and the cannon clock hold, while orbs that are out fly on. A second break restarts it; a freeze ends
+  it, and a defeated boss or a transition does not start it. A collapse keeps its own face. A barrel hurts Mega Man on
+  contact through `DAMAGER` boxes fitted to its art, the same boxes as its shields; a broken barrel's damagers shrink to
+  its stub (`WilyCapsuleBarrelContactTest`). The hull has no cannon damagers in phase 2, and its skull damager stops
+  above the barrels. The bottom barrel tucks up into its mount in a dive and a low sway, 8 art px per 0.1 s; its boxes
+  rise with it, and they turn off once it is fully in. The boss places the barrels each time it moves the body. A level
+  reset or a respawn brings them back whole. Phase 3 keeps them as phase 2 left them, drawn on the docked head between
+  the head damage and the jaw plate, the bottom barrel over the plate once the plate opens; there they take no hit and
+  hurt no one, and a broken barrel's hole fires no orb.
 - A launched phase 2 orb steers (owner, 2026-12-19): each frame it tests its swept path (its body width, so a graze
   counts) to Mega Man against the live `WilyArenaPlatform`s. A clear path aims at him; a blocked one aims at the
   corner of the first platform in the way that gives the shortest way round. The heading turns at most
@@ -287,8 +297,8 @@ stateDiagram-v2
   floor (`WilyMechSortie`), redocks, and the plate closes. The head takes damage the whole time the plate is open. The
   veins stretch after the head (`WilyMechVeins.stretchWeight`); the plate, the body and the cannons stay put, and the
   cannons do not show.
-- Phase 3 fires the same orbs from the two side holes, and in hard mode from the bottom hole too (owner, 2026-12-21),
-  one volley per plate, 0.5 s after the plate opens. The bottom hole
+- Phase 3 fires the same orbs from the holes of the barrels that phase 2 left whole: the side holes, and in hard mode
+  the bottom barrel's mouth too (owner, 2026-12-21), one volley per plate, 0.5 s after the plate opens. The bottom hole
   has no art of its own: it shows the side charge-up and launch muzzle turned a quarter turn to point down, and no
   idle smolder.
 - Dive (owner, 2026-12-20, round 3: a grab and slam): the tell raises both claws. At the dive start each claw takes
@@ -393,11 +403,18 @@ stateDiagram-v2
   anchor) and its drift stays bounded and out of sync between the claws; a claw draws no path line
   (`WilyFinalBossPhase2ClawBodyTest`, `WilyCapsuleTentacleChainTest`, `WilyCapsuleTentacleLashPathTest`,
   `WilyCapsuleClawDriftTest`).
-- Phase 2 draws, back to front: the capsule (`PLAYGROUND` 3), its barrels and their debris and its steam (4), an orb
-  that flies out of its hole (5), the cannon glow (6), the claw joints (7), the claw tip (8) and its dust and sparks
-  (9), then an orb that is out of its hole and its launch burst (10). No boss sprite draws over a joint (`WilyFinalBossPhase2DrawOrderTest`).
+- Phase 2 draws, back to front: the capsule's jets (`PLAYGROUND` 2), the capsule with its glass (3), its barrels and
+  their debris and its steam (4), an orb that flies out of its hole (5), the cannon glow and the hit spark, smoke and
+  backfire (6), the claw joints (7), the claw tip (8) and its dust and sparks (9), then an orb that is out of its hole
+  and its launch burst (10). No boss sprite draws over a joint (`WilyFinalBossPhase2DrawOrderTest`).
+- The capsule effects (`WilyCapsuleFx`, art notes in the task folder): the glass draws over every face of phases 2
+  and 3, in the hull sprite. The two jets burn under the flying capsule, the burst strip while a hop speeds up; they
+  hide when it is frozen, collapsed, docked or blinking. A hit spark plays where a shot hits, or at the frame's center
+  when the shot is off the art. Damage smoke (from a quarter of the phase's health lost) and backfire (from half, only
+  with the jets on) come more often as health falls; smoke is released where it spawns, a backfire stays on its
+  nozzle. Docked in phase 3 the effects draw with the head damage (`WilyCapsuleFxTest`).
 - The phase 2 hit shapes (`WilyCapsuleHitShapes`) are traced in frame px and placed at the ship draw center: `SHIELD`
-  boxes over the skull, the skirt, the round port and each barrel, and `DAMAGEABLE` boxes and a circle over the
+  boxes over the skull, the skirt and each barrel, and `DAMAGEABLE` boxes and a circle over the
   enclosure that holds Dr. Wily, down to and with its spikes. A shield meets the enclosure on an edge, with no gap and
   no overlap; a shot at a shield bounces, a shot at the enclosure damages, and one that touches both damages
   (`WilyFinalBossPhase2HitShapesTest`). A change of an outline in the phase 2 frames or the barrel art updates the

@@ -6,12 +6,17 @@ import com.maverick.game.engine.common.shapes.GameRectangle
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.utils.GameObjectPools
 
+/** Where a `WilyCapsuleBarrel` sits on the capsule: a side barrel, or the hard-mode bottom barrel under the skirt. */
+enum class WilyCapsuleBarrelMount { LEFT, RIGHT, BOTTOM }
+
 /**
  * The hit shapes of the phase 2 capsule, traced in the capsule frame: the `SHIELD` boxes over the skull, the
  * `DAMAGEABLE` boxes and circle of the enclosure that holds Dr. Wily, down to and with its two spikes, the `SHIELD`
- * boxes of the skirt and the round port under it, and the `SHIELD` boxes of a side barrel (`WilyCapsuleBarrel`
- * entities). The outlines are the same in every phase 2 frame. Each shield box meets the enclosure on an edge, with no
- * gap and no overlap; a barrel's boxes stop at the enclosure's left edge (frame x 40), 2 px short of its art.
+ * boxes of the skirt, and the boxes of each barrel (`WilyCapsuleBarrel` entities): a whole barrel's boxes are its
+ * `SHIELD` and `DAMAGER` boxes, a broken barrel's stub boxes its `DAMAGER` boxes. The outlines are the same in every
+ * phase 2 frame. Each shield box meets the enclosure on an edge, with no gap and no overlap; a side barrel's boxes stop
+ * at the enclosure's left edge (frame x 40), 2 px short of its art; the bottom barrel's boxes start under its mount
+ * (frame y 103), which the skirt's boxes cover.
  */
 object WilyCapsuleHitShapes {
 
@@ -44,18 +49,14 @@ object WilyCapsuleHitShapes {
         51, 84, 77, 88
     )
 
-    /**
-     * The skirt and the round port under the enclosure, as [SKULL_SHIELD_BOXES]: the port's top between the spikes,
-     * then the skirt and the port row by row down.
-     */
+    /** The skirt under the enclosure, as [SKULL_SHIELD_BOXES]: its top between the spikes, then row by row down. */
     private val SKIRT_SHIELD_BOXES = intArrayOf(
         51, 88, 77, 92,
         39, 92, 89, 94,
         40, 94, 88, 96,
         42, 96, 86, 99,
         45, 99, 83, 102,
-        50, 102, 78, 103,
-        58, 103, 70, 107
+        50, 102, 78, 103
     )
 
     /** The side of a barrel's square cell, NES px. */
@@ -65,10 +66,25 @@ object WilyCapsuleHitShapes {
     private const val BARREL_CELL_LEFT = 12
     private const val BARREL_CELL_TOP = 50
 
+    /** The bottom barrel cell's top left in the capsule frame, NES px; its mount pivot is (64, 97). */
+    private const val BOTTOM_CELL_LEFT = 48
+    private const val BOTTOM_CELL_TOP = 97
+
+    /** The bottom barrel's mount: its top left in the capsule frame and its size, NES px. */
+    const val BOTTOM_MOUNT_LEFT = 48
+    const val BOTTOM_MOUNT_TOP = 91
+    const val BOTTOM_MOUNT_WIDTH = 32
+    const val BOTTOM_MOUNT_HEIGHT = 12
+
+    /** The bottom barrel's orb mouth in the capsule frame, NES px. */
+    const val BOTTOM_MOUTH_X = 64
+    const val BOTTOM_MOUTH_Y = 122
+
     /**
-     * The left barrel, as [SKULL_SHIELD_BOXES] in the capsule frame, from its top down; the right barrel mirrors them.
+     * The whole left barrel, as [SKULL_SHIELD_BOXES] in the capsule frame, from its top down; the right barrel mirrors
+     * them.
      */
-    private val BARREL_SHIELD_BOXES = intArrayOf(
+    private val SIDE_BARREL_BOXES = intArrayOf(
         26, 52, 38, 55,
         22, 55, 40, 58,
         18, 58, 40, 62,
@@ -76,6 +92,31 @@ object WilyCapsuleHitShapes {
         14, 72, 40, 76,
         16, 76, 38, 79,
         19, 79, 32, 81
+    )
+
+    /** The left barrel's broken stub, as [SIDE_BARREL_BOXES]. */
+    private val SIDE_STUB_BOXES = intArrayOf(
+        24, 55, 40, 67,
+        22, 67, 38, 71,
+        28, 71, 32, 74
+    )
+
+    /** The whole bottom barrel under its mount, as [SKULL_SHIELD_BOXES]. */
+    private val BOTTOM_BARREL_BOXES = intArrayOf(
+        52, 103, 76, 105,
+        53, 105, 75, 107,
+        52, 107, 76, 119,
+        53, 119, 75, 121,
+        52, 121, 76, 123,
+        54, 123, 74, 125,
+        56, 125, 72, 127
+    )
+
+    /** The bottom barrel's broken stub under its mount, as [SKULL_SHIELD_BOXES]. */
+    private val BOTTOM_STUB_BOXES = intArrayOf(
+        53, 103, 75, 108,
+        56, 108, 72, 112,
+        59, 112, 64, 114
     )
 
     /** Center x, center y and radius of each enclosure circle in the capsule frame, NES px, y down: Dr. Wily. */
@@ -93,8 +134,25 @@ object WilyCapsuleHitShapes {
     val skirtShieldCount: Int
         get() = SKIRT_SHIELD_BOXES.size / 4
 
-    val barrelShieldCount: Int
-        get() = BARREL_SHIELD_BOXES.size / 4
+    /** The most boxes of any barrel, whole or broken: a barrel entity makes this many fixtures of each type. */
+    val maxBarrelBoxCount: Int
+        get() = maxOf(
+            SIDE_BARREL_BOXES.size,
+            SIDE_STUB_BOXES.size,
+            BOTTOM_BARREL_BOXES.size,
+            BOTTOM_STUB_BOXES.size
+        ) / 4
+
+    /** The boxes of the barrel on [mount], its stub when [broken]. */
+    fun barrelBoxCount(mount: WilyCapsuleBarrelMount, broken: Boolean) = barrelBoxes(
+        mount = mount,
+        broken = broken
+    ).size / 4
+
+    private fun barrelBoxes(mount: WilyCapsuleBarrelMount, broken: Boolean) = when (mount) {
+        WilyCapsuleBarrelMount.BOTTOM -> if (broken) BOTTOM_STUB_BOXES else BOTTOM_BARREL_BOXES
+        else -> if (broken) SIDE_STUB_BOXES else SIDE_BARREL_BOXES
+    }
 
     /** Sets [box] and [offset] to skull box [index], as [placeBox]. */
     fun placeSkullShield(index: Int, frameAboveBody: Float, box: GameRectangle, offset: Vector2) = placeBox(
@@ -124,40 +182,72 @@ object WilyCapsuleHitShapes {
     )
 
     /**
-     * Sets [out] to the center of the [right] or left barrel cell from the body center, for a frame drawn centered
+     * Sets [out] to the center of the cell of the barrel on [mount] from the body center, for a frame drawn centered
      * [frameAboveBody] game px above the body center, game px.
      */
-    fun barrelCenter(right: Boolean, frameAboveBody: Float, out: Vector2): Vector2 {
+    fun barrelCenter(mount: WilyCapsuleBarrelMount, frameAboveBody: Float, out: Vector2): Vector2 {
         val half = BARREL_CELL_SIZE / 2f
+        val bottom = mount == WilyCapsuleBarrelMount.BOTTOM
         frameOffset(
-            x = BARREL_CELL_LEFT + half,
-            y = BARREL_CELL_TOP + half,
+            x = (if (bottom) BOTTOM_CELL_LEFT else BARREL_CELL_LEFT) + half,
+            y = (if (bottom) BOTTOM_CELL_TOP else BARREL_CELL_TOP) + half,
             frameAboveBody = frameAboveBody,
             out = out
         )
-        if (right) out.x = -out.x
+        if (mount == WilyCapsuleBarrelMount.RIGHT) out.x = -out.x
         return out
     }
 
     /**
-     * Sets [box] to the size of barrel box [index], and [offset] to its center from the barrel cell's center, for the
-     * [right] or left barrel, game px.
+     * Sets [box] to the size of box [index] of the barrel on [mount] (its stub when [broken]), and [offset] to its
+     * center from the barrel cell's center, game px.
      */
-    fun placeBarrelShield(index: Int, right: Boolean, box: GameRectangle, offset: Vector2) {
+    fun placeBarrelBox(
+        mount: WilyCapsuleBarrelMount,
+        broken: Boolean,
+        index: Int,
+        box: GameRectangle,
+        offset: Vector2
+    ) {
         placeBox(
-            boxes = BARREL_SHIELD_BOXES,
+            boxes = barrelBoxes(
+                mount = mount,
+                broken = broken
+            ),
             index = index,
             frameAboveBody = 0f,
             box = box,
             offset = offset
         )
         val cell = barrelCenter(
-            right = false,
+            mount = if (mount == WilyCapsuleBarrelMount.BOTTOM) mount else WilyCapsuleBarrelMount.LEFT,
             frameAboveBody = 0f,
             out = GameObjectPools.fetch(Vector2::class)
         )
         offset.sub(cell)
-        if (right) offset.x = -offset.x
+        if (mount == WilyCapsuleBarrelMount.RIGHT) offset.x = -offset.x
+    }
+
+    /** Sets [out] to the bottom barrel's orb mouth from the body center, for a frame [frameAboveBody] up, game px. */
+    fun bottomMouth(frameAboveBody: Float, out: Vector2): Vector2 {
+        frameOffset(
+            x = BOTTOM_MOUTH_X.toFloat(),
+            y = BOTTOM_MOUTH_Y.toFloat(),
+            frameAboveBody = frameAboveBody,
+            out = out
+        )
+        return out
+    }
+
+    /** Sets [out] to the center of the bottom barrel's mount from the frame center, game px. */
+    fun bottomMountCenter(out: Vector2): Vector2 {
+        frameOffset(
+            x = BOTTOM_MOUNT_LEFT + BOTTOM_MOUNT_WIDTH / 2f,
+            y = BOTTOM_MOUNT_TOP + BOTTOM_MOUNT_HEIGHT / 2f,
+            frameAboveBody = 0f,
+            out = out
+        )
+        return out
     }
 
     /**
