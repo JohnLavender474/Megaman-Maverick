@@ -75,7 +75,7 @@ import com.megaman.maverick.game.entities.bosses.WilyFinalBoss.Phase1ConstVals.S
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleAttackPattern
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleCannonStrip
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleCannons
-import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleSkullShields
+import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleHitShapes
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleDiveGrab
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleCard
 import com.megaman.maverick.game.entities.bosses.wilyfinalboss.WilyCapsuleHealthStage
@@ -4885,25 +4885,54 @@ class WilyFinalBoss(services: MegaServices) : AbstractBoss(services), IAnimatedE
             addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
             debugShapes.add { body.getBounds() }
 
-            val damageable = Fixture(
-                body, FixtureType.DAMAGEABLE,
-                GameRectangle().setSize(3f * ConstVals.PPM, 2.5f * ConstVals.PPM)
-            )
-            damageable.offsetFromBodyAttachment.y = -0.25f * ConstVals.PPM
-            body.addFixture(damageable)
-            damageable.drawingColor = Color.PURPLE
-            debugShapes.add { damageable }
+            val frameAboveBody = SHIP_DRAW_ABOVE_BODY * ConstVals.PPM
 
-            for (index in 0 until WilyCapsuleSkullShields.count) {
+            for (index in 0 until WilyCapsuleHitShapes.seatCircleCount) {
+                val circle = GameCircle()
+                val seatDamageable = Fixture(
+                    body = body,
+                    type = FixtureType.DAMAGEABLE,
+                    rawShape = circle
+                )
+                WilyCapsuleHitShapes.placeSeatCircle(
+                    index = index,
+                    frameAboveBody = frameAboveBody,
+                    circle = circle,
+                    offset = seatDamageable.offsetFromBodyAttachment
+                )
+                body.addFixture(seatDamageable)
+                seatDamageable.drawingColor = Color.PURPLE
+                debugShapes.add { seatDamageable }
+            }
+
+            for (index in 0 until WilyCapsuleHitShapes.seatBoxCount) {
+                val box = GameRectangle()
+                val seatDamageable = Fixture(
+                    body = body,
+                    type = FixtureType.DAMAGEABLE,
+                    rawShape = box
+                )
+                WilyCapsuleHitShapes.placeSeatBox(
+                    index = index,
+                    frameAboveBody = frameAboveBody,
+                    box = box,
+                    offset = seatDamageable.offsetFromBodyAttachment
+                )
+                body.addFixture(seatDamageable)
+                seatDamageable.drawingColor = Color.PURPLE
+                debugShapes.add { seatDamageable }
+            }
+
+            for (index in 0 until WilyCapsuleHitShapes.skullShieldCount) {
                 val box = GameRectangle()
                 val skullShield = Fixture(
                     body = body,
                     type = FixtureType.SHIELD,
                     rawShape = box
                 )
-                WilyCapsuleSkullShields.place(
+                WilyCapsuleHitShapes.placeSkullShield(
                     index = index,
-                    frameAboveBody = SHIP_DRAW_ABOVE_BODY * ConstVals.PPM,
+                    frameAboveBody = frameAboveBody,
                     box = box,
                     offset = skullShield.offsetFromBodyAttachment
                 )
