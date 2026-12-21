@@ -13,15 +13,16 @@ The work is ticket #481 (item `078j`).
 ```mermaid
 flowchart LR
     Starkner["Starkner<br/>(enemies/): phases, state,<br/>body, sprites, tunings"] --> Moves["move classes<br/>one per move"]
-    Starkner --> Pure["pure functions<br/>telegraph look, turn frames,<br/>move lists"]
+    Starkner --> Pure["pure functions<br/>telegraph look, turn frames,<br/>move lists, supernova aim"]
     Moves --> Starkner
 ```
 
 - **Move classes.** Each move of a stage is a small class with no services and no entity: `begin(...)` takes the start
   state, and `update(delta, ...)` advances one frame and returns true when the move ends. `Starkner` reads the
   position, the stage and the flags that it draws from them, and applies the body, the damage and the spawns itself.
-- **Pure functions.** The telegraph look (poses, glints, flashes), the 16-direction turn frames and the parsing and
-  picking of the move list are functions of time or input, so their specs need no engine.
+- **Pure functions.** The telegraph look (poses, glints, flashes), the 16-direction turn frames, the parsing and
+  picking of the move list and the supernova aim (`starknerSupernovaAim`, which takes the block checks as functions)
+  are functions of time or input, so their specs need no engine.
 
 ## Rules
 

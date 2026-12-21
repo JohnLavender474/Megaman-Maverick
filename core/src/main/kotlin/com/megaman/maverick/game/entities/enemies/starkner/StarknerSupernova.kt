@@ -19,9 +19,9 @@ import com.megaman.maverick.game.entities.enemies.Starkner.Companion.SUPERNOVA_S
 import com.megaman.maverick.game.entities.enemies.Starkner.Companion.SUPERNOVA_SWELL_TIME
 
 /**
- * The red supernova: the star holds still and swells for [SUPERNOVA_SWELL_TIME] (1x, a flicker to 1.5x, 1.5x, a
- * flicker to 2x, 2x) under a growing glow ring and a speeding flash, bursts, and shrinks back by flicker in
- * [SUPERNOVA_SHRINK_TIME].
+ * The red supernova: the star swells for [SUPERNOVA_SWELL_TIME] (1x, a flicker to 1.5x, 1.5x, a flicker to 2x, 2x)
+ * under a growing glow ring and a speeding flash, bursts, and shrinks back by flicker in [SUPERNOVA_SHRINK_TIME].
+ * Through the swell `Starkner` glides the star to the spot from `starknerSupernovaAim`.
  *
  * @param onBurst runs once, in the frame the swell ends.
  */

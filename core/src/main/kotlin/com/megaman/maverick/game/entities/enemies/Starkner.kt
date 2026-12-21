@@ -88,6 +88,8 @@ import com.megaman.maverick.game.entities.enemies.starkner.starknerRedRingFrame
 import com.megaman.maverick.game.entities.enemies.starkner.starknerRedTelegraphFlashing
 import com.megaman.maverick.game.entities.enemies.starkner.starknerRedTelegraphVibration
 import com.megaman.maverick.game.entities.enemies.starkner.starknerRicochetLaunch
+import com.megaman.maverick.game.entities.enemies.starkner.starknerShardDirection
+import com.megaman.maverick.game.entities.enemies.starkner.starknerSupernovaAim
 import com.megaman.maverick.game.entities.enemies.starkner.starknerTurnFrame
 import com.megaman.maverick.game.entities.enemies.starkner.starknerYellowGlintDistance
 import com.megaman.maverick.game.entities.enemies.starkner.starknerYellowGlintFrame
@@ -124,10 +126,8 @@ import com.megaman.maverick.game.world.body.getBody
 import com.megaman.maverick.game.world.body.getEntity
 import com.megaman.maverick.game.world.body.setReceiver
 import kotlin.math.abs
-import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.sin
 import kotlin.reflect.KClass
 
 class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL, dmgDuration = DMG_DUR),
@@ -313,6 +313,14 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         internal const val SUPERNOVA_SHARDS = 8
         internal const val SUPERNOVA_SHARD_SPEED = 8.4375f
         internal const val SUPERNOVA_SHARD_START_DISTANCE = 0.5f
+        /** The star stays this many tiles off the player while it lines up a shard, unless it is nearer already. */
+        internal const val SUPERNOVA_AIM_MIN_DISTANCE = 3f
+        internal const val SUPERNOVA_AIM_MAX_DISTANCE = 7f
+        internal const val SUPERNOVA_AIM_DISTANCE_STEP = 1f
+        internal const val SUPERNOVA_AIM_HIT_RADIUS = 0.5f
+        internal const val SUPERNOVA_AIM_SHOT_STEP = 0.25f
+        internal const val SUPERNOVA_AIM_SPEED = 6f
+        internal const val SUPERNOVA_AIM_INTERVAL = 0.1f
         private val SUPERNOVA_SIZE_SCALES = floatArrayOf(1f, 1.5f, 2f)
         private const val SWELL_FRAMES = 2
         private const val SWELL_REGION_KEY = "red_swell"
@@ -413,6 +421,12 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         get() = state == StarknerState.BLACKHOLE && stateTimer.time >= BLACKHOLE_FADE_DUR &&
             stateTimer.time <= stateTimer.duration - BLACKHOLE_FADE_DUR
     private val stateTimer = Timer()
+    private val supernovaAimSpot = Vector2()
+    private val supernovaAimTimer = Timer(SUPERNOVA_AIM_INTERVAL)
+    private val supernovaCanFlyTo: (Vector2, Vector2) -> Boolean = { from, to ->
+        isInView(to) && hasClearFlight(from, to)
+    }
+    private val supernovaShotBlocked: (Vector2) -> Boolean = { point -> isShotBlocked(point) }
     private val telegraphTimer = Timer()
     private val recoverTimer = Timer(RECOVER_DUR)
     private var telegraphTargetVertical = false
@@ -995,6 +1009,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             }
             StarknerMove.SUPERNOVA -> {
                 supernova.begin()
+                supernovaAimSpot.set(body.getCenter())
+                supernovaAimTimer.setToEnd()
                 services.audio.playSound(SoundAsset.STARKNER_SUPERNOVA_CHARGE_SOUND, false)
             }
         }
@@ -1357,7 +1373,57 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
 
     private fun updateSupernova(delta: Float): Boolean {
         holdStill()
+        if (supernova.stage == StarknerSupernova.StarknerSupernovaStage.SWELL) moveToSupernovaAim(delta)
         return supernova.update(delta)
+    }
+
+    /**
+     * Glides the swelling star toward the spot where one of its shards lines up on the player ([starknerSupernovaAim]),
+     * picked again every [SUPERNOVA_AIM_INTERVAL] as the player moves, at up to [SUPERNOVA_AIM_SPEED] tiles/s.
+     */
+    private fun moveToSupernovaAim(delta: Float) {
+        supernovaAimTimer.update(delta)
+        if (supernovaAimTimer.isFinished()) {
+            supernovaAimTimer.reset()
+            val center = body.getCenter()
+            val target = targetPlayer.body.getCenter()
+            starknerSupernovaAim(
+                from = center,
+                target = target,
+                minDistance = min(SUPERNOVA_AIM_MIN_DISTANCE * ConstVals.PPM, center.dst(target)),
+                maxDistance = SUPERNOVA_AIM_MAX_DISTANCE * ConstVals.PPM,
+                canFlyTo = supernovaCanFlyTo,
+                isShotBlocked = supernovaShotBlocked,
+                out = supernovaAimSpot
+            )
+        }
+        val center = GameObjectPools.fetch(Vector2::class).set(body.getCenter())
+        val toSpot = GameObjectPools.fetch(Vector2::class).set(supernovaAimSpot).sub(center)
+        val distance = toSpot.len()
+        if (distance == 0f) return
+        toSpot.scl(min(SUPERNOVA_AIM_SPEED * ConstVals.PPM * delta, distance) / distance)
+        body.setCenter(center.add(toSpot))
+    }
+
+    /** True when the star's body fits at each point of the straight flight from [from] to [to], every half body. */
+    private fun hasClearFlight(from: Vector2, to: Vector2): Boolean {
+        val width = body.getWidth()
+        val height = body.getHeight()
+        val steps = max(1, MathUtils.ceil(from.dst(to) / (min(width, height) / 2f)))
+        val point = GameObjectPools.fetch(Vector2::class)
+        for (i in 0..steps) {
+            point.set(from).lerp(to, i / steps.toFloat())
+            probeArea.set(point.x - width / 2f, point.y - height / 2f, width, height)
+            if (blockProbe.overlapsBlockingSolid(probeArea)) return false
+        }
+        return true
+    }
+
+    /** True when a shard centered on [point] would touch a block. */
+    private fun isShotBlocked(point: Vector2): Boolean {
+        val size = StarknerShard.BODY_SIZE * ConstVals.PPM
+        probeArea.set(point.x - size / 2f, point.y - size / 2f, size, size)
+        return blockProbe.overlapsBlockingSolid(probeArea)
     }
 
     private fun burstShards() {
@@ -1365,9 +1431,9 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         services.audio.playSound(SoundAsset.STARKNER_SUPERNOVA_SHOT_SOUND, false)
         val center = body.getCenter()
         for (i in 0 until SUPERNOVA_SHARDS) {
-            val radians = i * MathUtils.PI2 / SUPERNOVA_SHARDS
-            val directionX = cos(radians)
-            val directionY = sin(radians)
+            val shardDirection = starknerShardDirection(i, GameObjectPools.fetch(Vector2::class))
+            val directionX = shardDirection.x
+            val directionY = shardDirection.y
             val shard = MegaEntityFactory.fetch(StarknerShard::class)!!
             shard.spawn(
                 props(

@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
+import com.badlogic.gdx.math.Intersector
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
@@ -326,6 +327,35 @@ class StarknerRedMovesTest : DescribeSpec({
                 sprite.isFlipX shouldBe false
                 sprite.isFlipY shouldBe false
             }
+        }
+
+        it("lines up a shard on the player during its swell, without flying into him") {
+            room()
+            val player = Vector2(12f * PPM, 0.75f * PPM)
+            playerBody.setCenter(player)
+            val starkner = spawn(
+                position = Vector2(8f * PPM, 6f * PPM),
+                extra = props(ConstKeys.MOVES pairTo "supernova")
+            )
+            runUntil(starkner, StarknerPhase.MOVE)
+            var nearest = Float.MAX_VALUE
+            var steps = 0
+            while (shards().isEmpty()) {
+                engine.update(FRAME)
+                steps++
+                (steps < 2000) shouldBe true
+                nearest = minOf(nearest, center(starkner).dst(player))
+            }
+
+            (nearest >= Starkner.SUPERNOVA_AIM_MIN_DISTANCE * PPM - 1f) shouldBe true
+            shards().any { shard ->
+                val position = shard.body.getCenter()
+                val velocity = shard.body.physics.velocity
+                val toPlayer = Vector2(player).sub(position)
+                val far = Vector2(position).mulAdd(velocity, 10f)
+                toPlayer.dot(velocity) > 0f &&
+                    Intersector.distanceSegmentPoint(position, far, player) <= Starkner.SUPERNOVA_AIM_HIT_RADIUS * PPM
+            } shouldBe true
         }
 
         it("faces the player through its swell, as it does at rest") {

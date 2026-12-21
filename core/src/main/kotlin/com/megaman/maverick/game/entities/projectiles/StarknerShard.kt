@@ -45,7 +45,7 @@ class StarknerShard(services: MegaServices) : AbstractProjectile(services, Size.
 
     companion object {
         const val TAG = "StarknerShard"
-        private const val BODY_SIZE = 0.3125f
+        internal const val BODY_SIZE = 0.3125f
         private const val CELL = 8f
         private const val FRAMES = 2
         private val frames = Array<TextureRegion>()
