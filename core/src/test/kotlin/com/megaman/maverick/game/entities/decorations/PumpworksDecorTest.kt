@@ -12,6 +12,8 @@ import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.cullables.CullablesSystem
 import com.maverick.game.engine.cullables.GameEntityCuller
+import com.maverick.game.engine.drawables.sorting.DrawingPriority
+import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.SpritesSystem
 import com.maverick.game.engine.entities.IGameEntity
 import com.maverick.game.engine.systems.GameSystem
@@ -22,6 +24,7 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.entities.special.SandstormZone
 import com.megaman.maverick.game.entities.special.sendRoomEvent
 import com.megaman.maverick.game.entities.special.stormTestRoom
 import io.kotest.assertions.throwables.shouldThrow
@@ -39,6 +42,9 @@ private const val PPM = ConstVals.PPM.toFloat()
 private const val ART_FRAME = 0.08f
 private const val ROOMS = "a,b"
 private const val SHEET_HEIGHT = 32
+private const val BELT_WIDTH = 16
+private const val BELT_HEIGHT = 8
+private const val BELT_FRAMES = 8
 
 private val FRAME_COUNTS = mapOf(
     "wheel" to 24,
@@ -67,6 +73,8 @@ private fun stubPumpworksAtlas(services: MegaServices) {
         every { atlas.findRegion("Decor/$name") } returns
             AtlasRegion(texture, 0, row * SHEET_HEIGHT, frames * SHEET_HEIGHT, SHEET_HEIGHT)
     }
+    every { atlas.findRegion("Decor/belt") } returns
+        AtlasRegion(texture, 0, FRAME_COUNTS.size * SHEET_HEIGHT, BELT_FRAMES * BELT_WIDTH, BELT_HEIGHT)
     every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
 }
 
@@ -103,7 +111,8 @@ class PumpworksDecorTest : DescribeSpec({
         width: Float = 1f,
         height: Float = 1f,
         flip: Boolean = false,
-        rooms: String? = ROOMS
+        rooms: String? = ROOMS,
+        direction: String? = null
     ): PumpworksDecor {
         val decor = PumpworksDecor(services)
         val spawnProps = props(
@@ -113,6 +122,7 @@ class PumpworksDecorTest : DescribeSpec({
         )
         if (region != null) spawnProps.put(ConstKeys.REGION, region)
         if (rooms != null) spawnProps.put(SpawnType.SPAWN_ROOM, rooms)
+        if (direction != null) spawnProps.put(ConstKeys.DIRECTION, direction)
         decor.spawn(spawnProps) shouldBe true
         engine.update(0f)
         return decor
@@ -249,6 +259,105 @@ class PumpworksDecorTest : DescribeSpec({
                     }
                 }
             }
+        }
+    }
+
+    describe("the belts") {
+
+        data class BeltDraw(val x: Float, val width: Float, val height: Float, val frame: Int, val artWidth: Int)
+
+        fun spawnBelt(direction: String? = "right", widthPixels: Int = 40, heightPixels: Int = BELT_HEIGHT) = spawn(
+            region = "belt",
+            width = widthPixels / PPM,
+            height = heightPixels / PPM,
+            direction = direction
+        )
+
+        fun beltDrawsAt(belt: PumpworksDecor, at: Int): List<BeltDraw> {
+            stepTo(at)
+            val draws = mutableListOf<BeltDraw>()
+            val batch = mockk<Batch>()
+            every { batch.draw(any<TextureRegion>(), any(), any(), any(), any()) } answers {
+                val region = firstArg<TextureRegion>()
+                region.regionHeight shouldBe BELT_HEIGHT
+                draws.add(
+                    BeltDraw(
+                        x = secondArg(),
+                        width = arg(3),
+                        height = arg(4),
+                        frame = region.regionX / BELT_WIDTH,
+                        artWidth = region.regionWidth
+                    )
+                )
+            }
+            belt.defaultSprite.draw(batch)
+            return draws
+        }
+
+        it("repeats whole segments from the left end and crops the last one at the end of the run") {
+            val belt = spawnBelt(widthPixels = 40)
+
+            val draws = beltDrawsAt(belt, 0)
+
+            draws.map { it.x } shouldBe listOf(PPM, PPM + 16f, PPM + 32f)
+            draws.map { it.artWidth } shouldBe listOf(16, 16, 8)
+            draws.forEach { draw ->
+                draw.width shouldBe draw.artWidth.toFloat()
+                draw.height shouldBe BELT_HEIGHT.toFloat()
+            }
+        }
+
+        it("shows the same frame in each segment, so that the tread runs on with no seam") {
+            val belt = spawnBelt(widthPixels = 64)
+
+            val draws = beltDrawsAt(belt, 5)
+
+            draws.map { it.frame } shouldBe listOf(5, 5, 5, 5)
+        }
+
+        it("moves its top the way of its direction while the wheels turn and stops at frame 0 with them") {
+            val right = spawnBelt(direction = "right")
+            val left = spawnBelt(direction = "left")
+
+            val shown = listOf(0, 1, 3, 23, 24, 30, 37).map { at ->
+                beltDrawsAt(right, at).first().frame to beltDrawsAt(left, at).first().frame
+            }
+
+            shown shouldBe listOf(0 to 0, 1 to 7, 3 to 5, 7 to 1, 0 to 0, 0 to 0, 1 to 7)
+        }
+
+        it("draws just behind the wheels, and both under every other entity") {
+            val wheel = spawn("wheel")
+            val smallWheel = spawn("wheel_small")
+            val belt = spawnBelt()
+            val lowestOtherEntity = listOf(
+                SunBeam.PRIORITY.value,
+                SandstormDecor.PRIORITY.value,
+                SandstormZone.BACK_STRIPS_PRIORITY.value,
+                SandstormZone.SHINE_PRIORITY.value,
+                PumpworksArt.DAISY_0.priority,
+                PumpworksArt.SPRAY_0.priority
+            ).min()
+
+            wheel.defaultSprite.priority shouldBe DrawingPriority(
+                section = DrawingSection.PLAYGROUND,
+                value = PUMPWORKS_WHEEL_PRIORITY
+            )
+            smallWheel.defaultSprite.priority shouldBe wheel.defaultSprite.priority
+            belt.defaultSprite.priority.section shouldBe DrawingSection.PLAYGROUND
+            belt.defaultSprite.priority.value shouldBe PUMPWORKS_BELT_PRIORITY
+            (PUMPWORKS_WHEEL_PRIORITY < lowestOtherEntity).shouldBeTrue()
+        }
+
+        it("fails at its spawn without a direction of left or right") {
+            shouldThrow<IllegalArgumentException> { spawnBelt(direction = null) }
+            shouldThrow<IllegalArgumentException> { spawnBelt(direction = "up") }
+        }
+
+        it("fails at its spawn when it is not as tall as its art or its width is off the art pixels") {
+            shouldThrow<IllegalArgumentException> { spawnBelt(heightPixels = 6) }
+            shouldThrow<IllegalArgumentException> { spawnBelt(heightPixels = 16) }
+            shouldThrow<IllegalArgumentException> { spawnBelt(widthPixels = 41) }
         }
     }
 

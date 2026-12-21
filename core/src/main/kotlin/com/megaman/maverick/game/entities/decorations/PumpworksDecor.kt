@@ -31,9 +31,10 @@ import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 import kotlin.math.roundToInt
 
 /**
- * One animated piece of the pumpworks (a wheel, a spray, a flower or water in a pipe window), with no body.
+ * One animated piece of the pumpworks (a wheel, a belt, a spray, a flower or water in a pipe window), with no body.
  * Its map object is the rect that the art fills; `region` names its [PumpworksArt], `bank` (0 or 1) the burst that
- * waters it, and `flip` mirrors it.
+ * waters it, and `flip` mirrors it. A belt is a horizontal run as tall as its art, `direction` (`left` or `right`) is
+ * the way its top travels, and it repeats its segment from the left end, cropping the last one.
  *
  * Each piece keeps its own clock from its spawn, so pieces are in step only when they spawn together: spawn each with
  * `spawn_type=spawn_room` and give all of them the same `spawn_room` list. A piece culls itself as [RiftBackdrop] does.
@@ -50,29 +51,39 @@ class PumpworksDecor(services: MegaServices) : MegaGameEntity(services), ISprite
         private const val BLUE = 1
         private const val LIGHT = 2
         private const val GLINT = 3
+        private const val BELT_LEFT = "left"
+        private const val BELT_RIGHT = "right"
         private val GLINT_ALONG = intArrayOf(0, 1, 2, 3, 4, 7, 8, 12)
         private val GLINT_ROW = intArrayOf(1, 2, 2, 1, 1, 0, 0, 1)
         private val regions = ObjectMap<String, Array<TextureRegion>>()
     }
 
-    private inner class PumpworksSprite : GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 0)) {
+    private inner class PumpworksSprite : GameSprite(
+        DrawingPriority(
+            section = DrawingSection.PLAYGROUND,
+            value = PUMPWORKS_WHEEL_PRIORITY
+        )
+    ) {
 
         override fun draw(drawer: Batch) {
-            if (!art.isWater) {
+            if (!art.fillsBounds) {
                 super.draw(drawer)
                 return
             }
             if (hidden) return
-            drawWater(drawer)
+            if (art.isWater) drawWater(drawer) else drawBelt(drawer)
         }
     }
 
     private val bounds = GameRectangle()
     private val rooms = ObjectSet<String>()
+    private val beltSegment = TextureRegion()
     private lateinit var art: PumpworksArt
     private lateinit var frames: Array<TextureRegion>
     private var bank = 0
     private var flip = false
+    private var beltRunsLeft = false
+    private var frame = 0
     private var time = 0f
 
     private val loopFrame: Int
@@ -131,10 +142,16 @@ class PumpworksDecor(services: MegaServices) : MegaGameEntity(services), ISprite
         flip = spawnProps.getOrDefault(ConstKeys.FLIP, false, Boolean::class)
         frames = regions[art.regionName]
         time = 0f
+        frame = 0
+        beltRunsLeft = false
 
         val spawnBounds = spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!
-        val width = if (art.isWater) spawnBounds.getWidth() else frames[0].regionWidth.toFloat()
-        val height = if (art.isWater) spawnBounds.getHeight() else frames[0].regionHeight.toFloat()
+        if (art == PumpworksArt.BELT) readBelt(
+            spawnProps = spawnProps,
+            spawnBounds = spawnBounds
+        )
+        val width = if (art.fillsBounds) spawnBounds.getWidth() else frames[0].regionWidth.toFloat()
+        val height = if (art.fillsBounds) spawnBounds.getHeight() else frames[0].regionHeight.toFloat()
         bounds.set(
             x = onNesPixel(spawnBounds.getX()),
             y = onNesPixel(spawnBounds.getY()),
@@ -154,18 +171,40 @@ class PumpworksDecor(services: MegaServices) : MegaGameEntity(services), ISprite
         super.onDestroy()
     }
 
+    private fun readBelt(spawnProps: Properties, spawnBounds: GameRectangle) {
+        val direction = spawnProps.get(ConstKeys.DIRECTION, String::class)
+        beltRunsLeft = when (direction) {
+            BELT_LEFT -> true
+            BELT_RIGHT -> false
+            else -> throw IllegalArgumentException(
+                "$TAG (id=$mapObjectId) is a belt with ${ConstKeys.DIRECTION}=$direction. Set it to " +
+                    "$BELT_LEFT or $BELT_RIGHT, the way the top of the belt travels."
+            )
+        }
+        val beltHeight = frames[0].regionHeight.toFloat()
+        val width = spawnBounds.getWidth()
+        if (spawnBounds.getHeight() != beltHeight || width <= 0f || width % NES_PIXEL != 0f)
+            throw IllegalArgumentException(
+                "$TAG (id=$mapObjectId) is a belt of ${width}x${spawnBounds.getHeight()}. Make it " +
+                    "${beltHeight.toInt()} high and a width of a positive multiple of ${NES_PIXEL.toInt()}."
+            )
+    }
+
     private fun onNesPixel(position: Float) = (position / NES_PIXEL).roundToInt() * NES_PIXEL
 
     private fun defineSpritesComponent() = SpritesComponentBuilder()
         .sprite(PumpworksSprite())
         .preProcess { _, sprite ->
             if (art.isWater) return@preProcess
-            val frame = art.frameAt(
+            val shown = art.frameAt(
                 loopFrame = loopFrame,
                 bank = bank
             )
-            sprite.hidden = frame == null
-            if (frame != null) sprite.setRegion(frames[frame])
+            sprite.hidden = shown == null
+            if (shown != null) {
+                frame = if (beltRunsLeft) (art.frames - shown) % art.frames else shown
+                sprite.setRegion(frames[frame])
+            }
             sprite.setFlip(flip, false)
         }
         .build()
@@ -206,6 +245,19 @@ class PumpworksDecor(services: MegaServices) : MegaGameEntity(services), ISprite
                 row = GLINT_ROW[i],
                 count = 1
             )
+        }
+    }
+
+    private fun drawBelt(drawer: Batch) {
+        val segmentWidth = frames[frame].regionWidth
+        val segmentHeight = frames[frame].regionHeight
+        val length = bounds.getWidth().roundToInt()
+        var along = 0
+        while (along < length) {
+            val width = minOf(segmentWidth, length - along)
+            beltSegment.setRegion(frames[frame], 0, 0, width, segmentHeight)
+            drawer.draw(beltSegment, bounds.getX() + along, bounds.getY(), width.toFloat(), segmentHeight.toFloat())
+            along += segmentWidth
         }
     }
 
