@@ -81,6 +81,7 @@ class StarknerYellowMovesTest : DescribeSpec({
     lateinit var engine: GameEngine
     lateinit var services: MegaServices
     lateinit var playerBody: Body
+    lateinit var camera: OrthographicCamera
 
     beforeEach {
         val players = mockk<MegaPlayers>(relaxed = true)
@@ -101,7 +102,7 @@ class StarknerYellowMovesTest : DescribeSpec({
             add(PointsSystem())
             add(UpdatablesSystem())
         })
-        val camera = OrthographicCamera().apply {
+        camera = OrthographicCamera().apply {
             viewportWidth = 400f * PPM
             viewportHeight = 400f * PPM
         }
@@ -183,10 +184,14 @@ class StarknerYellowMovesTest : DescribeSpec({
     fun glitterCount() = MegaGameEntities.getOfTag(StarknerGlitter.TAG).size
 
     describe("the ricochet") {
-        it("reflects on each block it flies into, stays in the room, and brakes after 5 bounces") {
+        it("flies through blocks, reflects only on the camera edges, stays in view, and brakes after 5 bounces") {
             val width = 12f
             val height = 8f
-            room(width, height)
+            camera.viewportWidth = width * PPM
+            camera.viewportHeight = height * PPM
+            camera.position.set(width * PPM / 2f, height * PPM / 2f, 0f)
+            val wall = GameRectangle(5.5f * PPM, 0f, 1f * PPM, height * PPM)
+            block(5.5f, 0f, 1f, height)
             playerBody.setCenter(9f * PPM, 1.5f * PPM)
             val starkner = spawn(
                 moves = "ricochet",
@@ -200,11 +205,13 @@ class StarknerYellowMovesTest : DescribeSpec({
             var time = 0f
             val flipTimes = ArrayList<Float>()
             var maxGlitter = 0
+            var crossedWall = false
 
             while (starkner.phase == StarknerPhase.MOVE) {
                 engine.update(FRAME)
                 time += FRAME
                 val now = center(starkner)
+                crossedWall = crossedWall || (last.x < wall.getX()) != (now.x < wall.getX())
                 (now.x >= radius - frameStep && now.x <= width * PPM - radius + frameStep) shouldBe true
                 (now.y >= radius - frameStep && now.y <= height * PPM - radius + frameStep) shouldBe true
                 val step = Vector2(now).sub(last)
@@ -219,6 +226,7 @@ class StarknerYellowMovesTest : DescribeSpec({
                 maxGlitter = maxOf(maxGlitter, glitterCount())
             }
 
+            crossedWall shouldBe true
             (flipTimes.size >= Starkner.RICOCHET_BOUNCES) shouldBe true
             val fifthBounce = flipTimes[Starkner.RICOCHET_BOUNCES - 1]
             (fifthBounce < Starkner.RICOCHET_MAX_TIME) shouldBe true
@@ -408,6 +416,29 @@ class StarknerYellowMovesTest : DescribeSpec({
             // At its open-air turn rate the star comes out beside the platform too steep to pass close to the player.
             flewOverPlatform shouldBe true
             (steps * FRAME <= Starkner.HOMING_FLY_TIME + Starkner.HOMING_BRAKE_TIME + 0.1f) shouldBe true
+        }
+
+        it("flies straight through the blocks to a player that no path reaches") {
+            block(6f, 7.5f, 4f, 0.5f)
+            block(6f, 11f, 4f, 0.5f)
+            block(6f, 8f, 0.5f, 3f)
+            block(9.5f, 8f, 0.5f, 3f)
+            playerBody.setCenter(8f * PPM, 8.75f * PPM)
+            val starkner = spawn(
+                moves = "homing",
+                position = Vector2(8f * PPM, 3f * PPM)
+            )
+            runUntil(starkner, StarknerPhase.MOVE)
+            var closest = Float.MAX_VALUE
+            var steps = 0
+            while (starkner.phase == StarknerPhase.MOVE) {
+                engine.update(FRAME)
+                closest = minOf(closest, center(starkner).dst(playerBody.getCenter()))
+                steps++
+                (steps < 2000) shouldBe true
+            }
+
+            (closest < 0.75f * PPM) shouldBe true
         }
 
         it("turns its heading no faster than the rate cap, overshoots a sidestep and curves back") {

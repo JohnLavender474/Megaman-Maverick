@@ -26,7 +26,6 @@ import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameCircle
 import com.maverick.game.engine.common.shapes.GameRectangle
-import com.maverick.game.engine.common.shapes.IGameShape2D
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
@@ -282,8 +281,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         internal const val HOMING_PATH_LOOKAHEAD = 10
         /**
          * The cells that the flyer path search of the homing star may expand. The search grows evenly round the star,
-         * so the game's default of 100 runs out under a wide platform, and its best cell is then the one under the
-         * player, in the platform's shade.
+         * so the game's default of 100 runs out under a wide platform before it finds the way round.
          */
         internal const val HOMING_PATH_MAX_ITERATIONS = 1000
         internal const val HOMING_EASE_TIME = 8f / 30f
@@ -986,8 +984,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
 
     /**
      * The yellow tell of where the star is about to dash: a blinking dotted line along the ricochet's launch in the
-     * last [RICOCHET_TELL_TIME] of its wind-up, and along the twinkle's dash in its hold. The line ends at a block, at
-     * the camera edge, or at the twinkle's dash length.
+     * last [RICOCHET_TELL_TIME] of its wind-up, and along the twinkle's dash in its hold. The line ends at the camera
+     * edge or at the twinkle's dash length; the star flies through blocks.
      */
     private fun updateDashTell(delta: Float) {
         var maxLength = Float.MAX_VALUE
@@ -1010,15 +1008,12 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         dashTellStart.set(body.getCenter())
         val view = services.gameCamera.getRotatedBounds()
         val dot = GameObjectPools.fetch(Vector2::class)
-        val half = NesPixelGrid.PIXEL / 2f
         dashTellLength = 0f
         for (i in 0 until DASH_TELL_DOTS) {
             val distance = (DASH_TELL_GAP + i * DASH_TELL_SPACING) * NesPixelGrid.PIXEL
             if (distance > maxLength) break
             dot.set(dashTellStart).mulAdd(dashTellDirection, distance)
             if (!view.contains(dot)) break
-            probeArea.set(dot.x - half, dot.y - half, 2f * half, 2f * half)
-            if (blockProbe.overlapsBlockingSolid(probeArea)) break
             dashTellLength = distance
         }
     }
@@ -1203,8 +1198,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         return done
     }
 
-    // The camera view edges reflect the ricochet like block faces, so that a star in a room with no ceiling or walls
-    // stays in view instead of flying off and being culled.
+    // Only the camera view edges reflect the ricochet: the star flies through blocks, so that it never sticks in one,
+    // and it stays in view instead of flying off and being culled.
     private fun bounceOffCameraEdges() {
         val view = services.gameCamera.getRotatedBounds()
         val halfWidth = body.getWidth() / 2f
@@ -1270,7 +1265,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             StarknerTwinkle.StarknerTwinkleStage.DASH -> services.audio.playSound(SoundAsset.STARKNER_DASH_SOUND, false)
             else -> {}
         }
-        if (keepInView(twinkle.position)) twinkle.hitBlock()
+        if (keepInView(twinkle.position)) twinkle.hitEdge()
         body.setCenter(twinkle.position)
         updateTwinkleGlint()
         if (twinkle.dashing) {
@@ -1388,8 +1383,10 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     }
 
     /**
-     * The flyer path of the homing star to its target, so that a block in the straight line (a platform over the star
-     * and the player on it) does not stop it: while the line is blocked, the star steers to [homingWaypoint].
+     * The flyer path of the homing star to its target, so that the star flies round a block in the straight line (a
+     * platform over the star and the player on it): while the line is blocked, it steers to [homingWaypoint]. A search
+     * that does not reach the target gives no path, not its best cell, and the star then flies straight through the
+     * blocks.
      */
     private fun defineHomingPathComponent(): PathfindingComponent {
         val params = PathfinderParams(
@@ -1399,7 +1396,9 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             filter = { x, y, cells -> cells == null || !BlockCells.containsBlockOverlappingCell(cells, x, y) },
             properties = props(
                 ConstKeys.HEURISTIC pairTo DynamicBodyHeuristic(),
-                ConstKeys.ITERATIONS pairTo HOMING_PATH_MAX_ITERATIONS
+                ConstKeys.ITERATIONS pairTo HOMING_PATH_MAX_ITERATIONS,
+                // FlyerPathStrategy reads "return the best path on failure" from this key.
+                ConstKeys.DEFAULT pairTo false
             )
         )
         return PathfindingComponent(
@@ -1649,52 +1648,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         meteor.stage == StarknerMeteor.StarknerMeteorStage.PULL_OUT &&
         body.getCenter().y - METEOR_STAR_HALF_HEIGHT * NesPixelGrid.PIXEL < meteor.marker.y
 
-    /**
-     * Pushes the star out of the block face it touches. The ricochet reflects on it, the twinkle's dash stops, and
-     * the homing slides along it.
-     */
-    private fun onBlockContact(blockShape: IGameShape2D) {
-        if (phase != StarknerPhase.MOVE) return
-        val activeMove = move
-        when {
-            activeMove == StarknerMove.RICOCHET || activeMove == StarknerMove.HOMING -> {}
-            activeMove == StarknerMove.TWINKLE && twinkle.dashing -> {}
-            else -> return
-        }
-        val center = GameObjectPools.fetch(Vector2::class).set(body.getCenter())
-        var normalX = 0f
-        var normalY = 0f
-        if (center.y >= blockShape.getMaxY() || center.y <= blockShape.getY()) {
-            normalY = if (center.y >= blockShape.getMaxY()) 1f else -1f
-            center.y = if (normalY > 0f) blockShape.getMaxY() + body.getHeight() / 2f
-            else blockShape.getY() - body.getHeight() / 2f
-        } else {
-            normalX = if (center.x >= (blockShape.getX() + blockShape.getMaxX()) / 2f) 1f else -1f
-            center.x = if (normalX > 0f) blockShape.getMaxX() + body.getWidth() / 2f
-            else blockShape.getX() - body.getWidth() / 2f
-        }
-        when (activeMove) {
-            StarknerMove.RICOCHET -> {
-                if (ricochet.bounce(
-                        normalX = normalX,
-                        normalY = normalY
-                    )
-                ) {
-                    bounceGlintTime = 0f
-                    moveGlintCenter.set(center)
-                    services.audio.playSound(SoundAsset.STARKNER_BOUNCE_SOUND, false)
-                }
-                ricochet.position.set(center)
-            }
-            StarknerMove.TWINKLE -> {
-                twinkle.hitBlock()
-                twinkle.position.set(center)
-            }
-            else -> homing.position.set(center)
-        }
-        body.setCenter(center)
-    }
-
     private fun spin(delta: Float) {
         spinDegrees += ROTS_PER_SEC * 360f * delta * -facing.value
         turnIndex = starknerDirectionIndex(spinDegrees)
@@ -1755,14 +1708,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         body.addFixture(pullFixture)
         debugShapes.add { if (pullFixture.isActive()) pullFixture else null }
 
-        val blockListenerShape = GameRectangle()
-        val blockListener = Fixture(body, FixtureType.CONSUMER, blockListenerShape)
-        blockListener.setReceiver(Receivers.FILTER) { fixture -> fixture.getType() == FixtureType.BLOCK }
-        blockListener.setReceiver(Receivers.CONSUMER) { state, fixture ->
-            if (state != ProcessState.END) onBlockContact(fixture.getShape())
-        }
-        body.addFixture(blockListener)
-
         // A star smashes each asteroid it touches; the asteroid's own explosion is the bang. The hole and a star that
         // is gone in its twinkle do not.
         val asteroidSmasher = Fixture(body, FixtureType.CONSUMER, damageableCircle)
@@ -1783,7 +1728,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             damagerCircle.setRadius(if (blackHole) BLACKHOLE_DAMAGE_RADIUS * ConstVals.PPM else radius)
             damagerFixture.setActive(!blackHole || blackHoleOpen)
             pullFixture.setActive(blackHoleOpen)
-            blockListenerShape.setSize(body.getWidth(), body.getHeight())
         }
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))

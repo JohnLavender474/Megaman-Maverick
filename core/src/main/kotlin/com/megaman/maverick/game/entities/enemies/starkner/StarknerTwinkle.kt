@@ -18,8 +18,8 @@ import com.megaman.maverick.game.entities.enemies.Starkner.Companion.TWINKLE_STE
 /**
  * The yellow twinkle: the star sparkles, shrinks to a dot and is gone; it reappears at the spot that
  * [chooseReappearSpot] gives, grows back, holds a beat, then dashes straight through the target's spot at the dash
- * start, on for [TWINKLE_DASH_OVERSHOOT] tiles past it, and brakes. A block contact in the dash or the brake ends the
- * move ([hitBlock]).
+ * start, on for [TWINKLE_DASH_OVERSHOOT] tiles past it, and brakes. It flies through blocks; the camera edge in the
+ * dash or the brake ends the move ([hitEdge]).
  */
 class StarknerTwinkle(private val chooseReappearSpot: (out: Vector2) -> Unit) {
 
@@ -45,19 +45,19 @@ class StarknerTwinkle(private val chooseReappearSpot: (out: Vector2) -> Unit) {
     private var brakeStartSpeed = 0f
     private var dashLength = 0f
     private var dashTravelled = 0f
-    private var stoppedByBlock = false
+    private var stoppedByEdge = false
 
     fun begin(from: Vector2) {
         position.set(from)
         dashDirection.set(1f, 0f)
         speed = 0f
-        stoppedByBlock = false
+        stoppedByEdge = false
         enter(StarknerTwinkleStage.SPARK)
     }
 
     /** Runs one frame against the live [target], and returns true when the move ends. */
     fun update(delta: Float, target: Vector2): Boolean {
-        if (stoppedByBlock) return true
+        if (stoppedByEdge) return true
         stageTime += delta
         when (stage) {
             StarknerTwinkleStage.SPARK -> if (stageTime >= TWINKLE_SPARK_TIME) enter(StarknerTwinkleStage.SHRINK)
@@ -89,9 +89,9 @@ class StarknerTwinkle(private val chooseReappearSpot: (out: Vector2) -> Unit) {
         return false
     }
 
-    /** Ends the move when the star is [dashing]; a contact in the other stages changes nothing. */
-    fun hitBlock() {
-        if (dashing) stoppedByBlock = true
+    /** Ends the move when the star is [dashing]; the edge in the other stages changes nothing. */
+    fun hitEdge() {
+        if (dashing) stoppedByEdge = true
     }
 
     private fun startDash(target: Vector2) {

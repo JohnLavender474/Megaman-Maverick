@@ -11,8 +11,8 @@ import com.megaman.maverick.game.entities.enemies.Starkner.Companion.RICOCHET_SP
 
 /**
  * The yellow ricochet: the star shoots off on a diagonal toward the target's side and flies straight at
- * [RICOCHET_SPEED] tiles/s. Each block contact that it flies into reflects it ([bounce]). After [RICOCHET_BOUNCES]
- * bounces or [RICOCHET_MAX_TIME] it brakes to a stop in [RICOCHET_BRAKE_TIME], still bouncing.
+ * [RICOCHET_SPEED] tiles/s, through blocks. Each camera edge that it flies into reflects it ([bounce]). After
+ * [RICOCHET_BOUNCES] bounces or [RICOCHET_MAX_TIME] it brakes to a stop in [RICOCHET_BRAKE_TIME], still bouncing.
  */
 class StarknerRicochet {
 
@@ -55,7 +55,7 @@ class StarknerRicochet {
     }
 
     /**
-     * Reflects the flight on a block face with the outward normal ([normalX], [normalY]), one of the 4 axis units.
+     * Reflects the flight on a camera edge with the outward normal ([normalX], [normalY]), one of the 4 axis units.
      * Returns false, and changes nothing, when the star already flies away from that face. A bounce in the brake is
      * not counted.
      */
