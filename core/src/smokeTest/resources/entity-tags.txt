@@ -195,6 +195,7 @@ enemies.IceFox: IceFox
 enemies.IceSkaterPeng: IceSkaterPeng
 enemies.IcicleTelly: IcicleTelly
 enemies.Imorm: Imorm
+enemies.Jellyfish: Jellyfish
 enemies.JetpackBlaster: JetpackBlaster
 enemies.Jetto: Jetto
 enemies.Junkroid: Junkroid
@@ -277,6 +278,7 @@ explosions.ExplosionOrb: ExplosionOrb
 explosions.GroundExplosion: GroundExplosion
 explosions.IceBombExplosion: IceBombExplosion
 explosions.IceShard: IceShard
+explosions.JellyfishShock: JellyfishShock
 explosions.MagmaExplosion: MagmaExplosion
 explosions.MagmaGoopExplosion: MagmaGoopExplosion
 explosions.ReactorExplosion: ReactorExplosion

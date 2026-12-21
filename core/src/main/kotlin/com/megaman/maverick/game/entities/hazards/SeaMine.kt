@@ -46,6 +46,8 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.IHazard
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
+import com.megaman.maverick.game.entities.enemies.Jellyfish
+import com.megaman.maverick.game.entities.explosions.JellyfishShock
 import com.megaman.maverick.game.entities.explosions.SeaMineBlast
 import com.megaman.maverick.game.entities.projectiles.SubmarineMissile
 import com.megaman.maverick.game.entities.utils.DynamicBodyHeuristic
@@ -119,6 +121,7 @@ class SeaMine(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
     private var state = SeaMineState.SLEEP
     private var detonate = false
     private var respawn = false
+    private var touchedJellyfish: Jellyfish? = null
 
     private val home = Vector2()
     private val homeBounds = GameRectangle().setSize(ConstVals.PPM.toFloat())
@@ -188,6 +191,7 @@ class SeaMine(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
         course.setZero()
         strayTimer.reset()
         detonate = false
+        touchedJellyfish = null
         wakeArea.setCenter(home)
         getComponent(PathfindingComponent::class)!!.reset()
     }
@@ -203,13 +207,23 @@ class SeaMine(services: MegaServices) : MegaGameEntity(services), IBodyEntity, I
     }
 
     private fun blast() {
-        GameLogger.debug(TAG, "blast()")
-        val blast = MegaEntityFactory.fetch(SeaMineBlast::class)!!
-        blast.spawn(props(ConstKeys.POSITION pairTo body.getCenter()))
+        val jellyfish = touchedJellyfish
+        GameLogger.debug(TAG, "blast(): jellyfish=$jellyfish")
+        if (jellyfish != null) shockWith(jellyfish) else {
+            val blast = MegaEntityFactory.fetch(SeaMineBlast::class)!!
+            blast.spawn(props(ConstKeys.POSITION pairTo body.getCenter()))
+        }
         if (respawn) awaitRespawn() else destroy()
     }
 
+    private fun shockWith(jellyfish: Jellyfish) {
+        val shock = MegaEntityFactory.fetch(JellyfishShock::class)!!
+        shock.spawn(props(ConstKeys.POSITION pairTo body.getCenter(), ConstKeys.BIG pairTo true))
+        if (jellyfish.existenceState.liveAfterUpdate) jellyfish.depleteHealth(shock)
+    }
+
     private fun hitByDamageable(damageable: IDamageableEntity) {
+        if (damageable is Jellyfish) touchedJellyfish = damageable
         if (damageable.asPlayer != null ||
             (damageable as MegaGameEntity).getType() == EntityType.ENEMY ||
             damageable.getType() == EntityType.BOSS
