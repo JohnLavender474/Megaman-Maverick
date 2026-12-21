@@ -102,12 +102,8 @@ fun <T> playerBody(player: T, params: PlayerBodyParams): Body where T : MegaPlay
             ProcessState.BEGIN -> {
                 val blockMakesSound = block.getOrDefaultProperty(
                     "${ConstKeys.FEET}_${ConstKeys.SOUND}",
-                    !block.body.hasBodyLabel(BodyLabel.COLLIDE_DOWN_ONLY) || when (player.direction) {
-                        Direction.UP -> body.physics.velocity.y <= 0f
-                        Direction.DOWN -> body.physics.velocity.y >= 0f
-                        Direction.LEFT -> body.physics.velocity.x >= 0f
-                        Direction.RIGHT -> body.physics.velocity.x <= 0f
-                    },
+                    !block.body.hasBodyLabel(BodyLabel.COLLIDE_DOWN_ONLY) ||
+                        !body.physics.velocity.movesAwayFromGround(player.direction),
                     Boolean::class
                 )
                 params.onFeetBlockBegin(blockMakesSound)
@@ -136,7 +132,9 @@ fun <T> playerBody(player: T, params: PlayerBodyParams): Body where T : MegaPlay
         when (processState) {
             ProcessState.BEGIN, ProcessState.CONTINUE -> {
                 val block = fixture.getEntity() as Block
-                if (block.body.hasBodyLabel(BodyLabel.COLLIDE_DOWN_ONLY) && body.physics.velocity.y > 0f) {
+                if (block.body.hasBodyLabel(BodyLabel.COLLIDE_DOWN_ONLY) &&
+                    body.physics.velocity.movesAwayFromGround(player.direction)
+                ) {
                     feetGravitySet.remove(fixture)
                     return@consumer
                 }

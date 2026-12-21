@@ -519,7 +519,7 @@ class Protoman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, I
                 this,
                 SwimParams(
                     time = ProtomanValues.SWIM_TIMER,
-                    speed = { ProtomanValues.SWIM_VEL_Y * direction.upSign() },
+                    speed = { ProtomanValues.SWIM_VEL_Y },
                     blocked = { false },
                     canStart = { aButtonTask == AButtonTask.SWIM }
                 )

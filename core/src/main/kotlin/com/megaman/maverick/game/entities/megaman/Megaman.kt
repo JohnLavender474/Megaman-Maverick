@@ -129,7 +129,6 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
             val sign = value.upSign()
             jumpVel = MegamanValues.JUMP_VEL * sign
             wallJumpVel = MegamanValues.WALL_JUMP_VEL * sign
-            swimVel = MegamanValues.SWIM_VEL_Y * sign
         }
 
     private var weapon: WeaponDef<Megaman>? = null
@@ -218,7 +217,6 @@ class Megaman(services: MegaServices) : MegaPlayer(services), ISpritesEntity, IS
             waterIce = MegamanValues.WATER_ICE_GRAVITY
         )
     )
-    internal var swimVel = 0f
 
     internal var canMakeLandSound = false
     internal var applyMovementScalarToBullet = false

@@ -1,9 +1,7 @@
 package com.megaman.maverick.game.entities.hazards
 
 import com.badlogic.gdx.graphics.OrthographicCamera
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.camera.CameraView
@@ -13,11 +11,11 @@ import com.maverick.game.engine.cullables.CullablesComponent
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.testServices
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every
-import io.mockk.mockk
 import io.mockk.unmockkAll
 
 private const val PPM = ConstVals.PPM.toFloat()
@@ -37,8 +35,7 @@ class LavaDropCullTest : DescribeSpec({
             position.set(8f * PPM, 7f * PPM, 0f)
         }
         services = testServices(engine = engine, gameCamera = CameraView(camera))
-        val atlas = mockk<TextureAtlas>()
-        every { atlas.findRegion(any()) } returns AtlasRegion(mockk<Texture>(relaxed = true), 0, 0, 96, 32)
+        val atlas = oneRegionAtlas(96, 32)
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
     }
 

@@ -1,7 +1,6 @@
 package com.megaman.maverick.game.entities.special
 
 import com.badlogic.gdx.graphics.Color
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.audio.AudioComponent
@@ -31,6 +30,7 @@ import com.megaman.maverick.game.entities.enemies.CanonHopper
 import com.megaman.maverick.game.entities.items.HealthBulb
 import com.megaman.maverick.game.entities.players.PlayerSabreSlash
 import com.megaman.maverick.game.entities.state.TagsComponent
+import com.megaman.maverick.game.testTexture
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.BodyFixtureDef
 import com.megaman.maverick.game.world.body.FixtureType
@@ -44,16 +44,13 @@ import io.kotest.matchers.floats.shouldBeLessThanOrEqual
 import io.kotest.matchers.ints.shouldBeInRange
 import io.kotest.matchers.shouldBe
 import io.mockk.every
-import io.mockk.mockk
 import java.util.IdentityHashMap
 
 private val BLACK = Color.toFloatBits(0f, 0f, 0f, 1f)
 
 private fun sprite(section: DrawingSection, priority: Int, x: Float, y: Float, width: Float, height: Float) =
     GameSprite(DrawingPriority(section, priority)).apply {
-        val texture = mockk<Texture>(relaxed = true)
-        every { texture.width } returns 1024
-        every { texture.height } returns 1024
+        val texture = testTexture()
         setRegion(TextureRegion(texture, 0, 0, 32, 32))
         setBounds(x * BAYOU_PPM, y * BAYOU_PPM, width * BAYOU_PPM, height * BAYOU_PPM)
     }

@@ -19,7 +19,7 @@ class MaverickLevelsTest : DescribeSpec({
                 "REFACTOR_TEST_078", "REFACTOR_TEST_109", "REFACTOR_TEST_178", "REFACTOR_TEST_182",
                 "REFACTOR_TEST_183", "REFACTOR_TEST_191", "REFACTOR_TEST_204", "REFACTOR_TEST_017",
                 "REFACTOR_TEST_078J", "FIX_TEST_SPAWNER_REARM", "FIX_TEST_LAVA_DROP_CULL", "FIX_TEST_GRAVITY_OFFSETS",
-                "SMB3_1", "GAUNTLET_1", "X6_INTRO"
+                "FIX_TEST_GRAVITY_TURN", "SMB3_1", "GAUNTLET_1", "X6_INTRO"
             )
         }
 
