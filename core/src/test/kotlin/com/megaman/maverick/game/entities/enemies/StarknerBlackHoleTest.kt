@@ -207,7 +207,7 @@ class StarknerBlackHoleTest : DescribeSpec({
             }
         }
 
-        it("pulls only while fully open, and its core is the only part that hurts") {
+        it("pulls and hurts only while fully open, and hurts out to the edge of its swirl") {
             val hole = spawnBlackHole()
             runFor(0.1f)
             fixture(hole, FixtureType.FORCE).isActive() shouldBe false
@@ -215,9 +215,9 @@ class StarknerBlackHoleTest : DescribeSpec({
 
             runFor(Starkner.BLACKHOLE_FADE_DUR)
             fixture(hole, FixtureType.FORCE).isActive() shouldBe true
-            val core = fixture(hole, FixtureType.DAMAGER)
-            core.isActive() shouldBe true
-            (core.getShape() as GameCircle).getRadius() shouldBe Starkner.BLACKHOLE_CORE_RADIUS * PPM
+            val damager = fixture(hole, FixtureType.DAMAGER)
+            damager.isActive() shouldBe true
+            (damager.getShape() as GameCircle).getRadius() shouldBe Starkner.BLACKHOLE_DAMAGE_RADIUS * PPM
             hole.invincible shouldBe true
 
             runFor(Starkner.BLACKHOLE_DUR - 2f * Starkner.BLACKHOLE_FADE_DUR)

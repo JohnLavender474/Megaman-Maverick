@@ -355,6 +355,11 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         internal const val BLACKHOLE_ESCAPE_SPEED = 0.5f
         /** The radius of the black centre of the 112 px `blackhole` frames: 15 NES px. */
         internal const val BLACKHOLE_CORE_RADIUS = 0.9375f
+        /**
+         * The radius of the hole's damager: the outer edge of the red and orange swirl arms of the 112 px `blackhole`
+         * frames, 36 NES px; only the loose wisps reach out past it.
+         */
+        internal const val BLACKHOLE_DAMAGE_RADIUS = 2.25f
         /** Within this many tiles the pull's look turns from a slide toward the hole into a tear in place. */
         internal const val BLACKHOLE_LOOK_TEAR_RANGE = 2.5f
         /** How often the sprite of a player in the core flashes up as a torn copy somewhere around the center. */
@@ -1653,7 +1658,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             val radius = body.getWidth() / 2f * SUPERNOVA_SIZE_SCALES[supernovaSizeLevel()]
             damageableCircle.setRadius(radius)
             val blackHole = state == StarknerState.BLACKHOLE
-            damagerCircle.setRadius(if (blackHole) BLACKHOLE_CORE_RADIUS * ConstVals.PPM else radius)
+            damagerCircle.setRadius(if (blackHole) BLACKHOLE_DAMAGE_RADIUS * ConstVals.PPM else radius)
             damagerFixture.setActive(!blackHole || blackHoleOpen)
             pullFixture.setActive(blackHoleOpen)
             blockListenerShape.setSize(body.getWidth(), body.getHeight())
