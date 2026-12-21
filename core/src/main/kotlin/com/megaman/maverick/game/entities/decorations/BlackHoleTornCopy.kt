@@ -23,10 +23,10 @@ import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.utils.misc.NesPixelGrid
 
 /**
- * A torn copy of a player's sprite that flashes up around a black hole's core while it holds him (`Starkner`): it
- * appears [MIN_REACH] to [MAX_REACH] tiles off the sprite in a random direction, torn into strips of [STRIP_SIZE] NES px
- * that slide apart sideways, blinks every [FLASH_TIME], and fades out over [LIFE]. The copy keeps the frame and the
- * flip that the player showed at its spawn.
+ * A torn copy of a player's sprite that flashes up around a black hole's core while his center is in it (`Starkner`):
+ * it appears [MIN_REACH] to [MAX_REACH] tiles off the sprite in a random direction, torn into strips of [STRIP_SIZE]
+ * NES px that slide apart sideways, blinks every [FLASH_TIME], and fades out over [LIFE]. The copy keeps the frame and
+ * the flip that the player showed at its spawn.
  */
 class BlackHoleTornCopy(services: MegaServices) : MegaGameEntity(services), ISpritesEntity {
 

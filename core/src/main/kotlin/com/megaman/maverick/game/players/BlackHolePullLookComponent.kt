@@ -54,7 +54,7 @@ class BlackHolePullLookComponent(private val body: IBody) : IGameComponent {
     var tear = 0f
         private set
 
-    /** The player's main sprite as last drawn; a black hole that holds the player flashes torn copies of it. */
+    /** The player's main sprite as last drawn; a black hole flashes torn copies of it while he is in its core. */
     var drawnSprite: GameSprite? = null
 
     private val center = Vector2()

@@ -11,7 +11,6 @@ import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.animations.Animation
 import com.maverick.game.engine.animations.AnimationsComponentBuilder
 import com.maverick.game.engine.animations.AnimatorBuilder
-import com.maverick.game.engine.behaviors.BehaviorsComponent
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.ProcessState
@@ -44,7 +43,6 @@ import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.entities.direction
 import com.maverick.game.engine.events.Event
-import com.maverick.game.engine.locks.LocksComponent
 import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
@@ -111,8 +109,6 @@ import com.megaman.maverick.game.entities.special.GauntletMaster
 import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.entities.utils.GroundProbe
 import com.megaman.maverick.game.events.EventType
-import com.megaman.maverick.game.locks.MegaLockGroup
-import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.players.BlackHolePullLookComponent
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.players.rootPlayer
@@ -348,10 +344,15 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         internal const val BLACKHOLE_PULL_RANGE = 6f
         internal const val BLACKHOLE_PULL_MAX_SPEED = 12f
         /**
-         * The pull just inside the range, so a player whose body overlaps the drawn ring is pulled at once. No player
-         * move gets him out again: the pull cancels each move away from the core.
+         * The pull just inside the range, so a player whose body overlaps the drawn ring is pulled at once.
          */
         internal const val BLACKHOLE_PULL_RING_SPEED = 2f
+        /**
+         * How fast a player gets away from the core at least, in tiles/s, while his own sideways move (a run, an air
+         * dash, a ground slide) points away from it, however strong the pull there. Each other move away (a fall, a
+         * jump) is cancelled.
+         */
+        internal const val BLACKHOLE_ESCAPE_SPEED = 0.5f
         /** The radius of the black centre of the 112 px `blackhole` frames: 15 NES px. */
         internal const val BLACKHOLE_CORE_RADIUS = 0.9375f
         /** Within this many tiles the pull's look turns from a slide toward the hole into a tear in place. */
@@ -478,7 +479,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     private var drawnFlipX = false
 
     private var holdsAliveId = false
-    private val heldPlayers = Array<IPlayer>()
+    private val playersInCore = Array<IPlayer>()
     private val tornCopyTimer = Timer(BLACKHOLE_TORN_COPY_INTERVAL)
     private val stageSpawnProps = Properties()
     private val pullAlteration = VelocityAlteration(
@@ -604,14 +605,14 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     override fun onDestroyQueued() {
         releaseAliveId()
         releaseBeams()
-        releaseHeldPlayers()
+        playersInCore.clear()
         super<AbstractEnemy>.onDestroyQueued()
     }
 
     override fun onDestroy() {
         releaseAliveId()
         releaseBeams()
-        releaseHeldPlayers()
+        playersInCore.clear()
         stopHeldSounds()
         super.onDestroy()
     }
@@ -742,7 +743,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                 StarknerState.BLACKHOLE -> {
                     stateTimer.update(delta)
                     if (stateTimer.isFinished()) destroy() else if (blackHoleOpen) pullBlackHoleDebris(delta)
-                    updateHeldPlayers(delta)
+                    updatePlayersInCore(delta)
 
                     if (!services.audio.isSoundPlaying(SoundAsset.STARKNER_BLACKHOLE_LOOP_SOUND))
                         services.audio.playSound(SoundAsset.STARKNER_BLACKHOLE_LOOP_SOUND, false)
@@ -780,7 +781,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         val step = GameObjectPools.fetch(Vector2::class)
         setBlackHolePull(
             from = entityBody.getCenter(),
-            pullDistance = entityBody.getCenter().dst(body.getCenter()) / ConstVals.PPM,
+            speed = starknerBlackHolePullSpeed(entityBody.getCenter().dst(body.getCenter()) / ConstVals.PPM) *
+                ConstVals.PPM,
             delta = delta,
             out = step
         )
@@ -796,29 +798,34 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
      * Puts in [out] the move of one frame from [from] toward the core, in game px, at the pull speed of [pullDistance]
      * tiles; it never passes the center.
      */
-    private fun setBlackHolePull(from: Vector2, pullDistance: Float, delta: Float, out: Vector2) {
+    /** Puts in [out] the move from [from] toward the center at [speed] px/s for [delta] seconds, never past it. */
+    private fun setBlackHolePull(from: Vector2, speed: Float, delta: Float, out: Vector2) {
         out.set(body.getCenter()).sub(from)
         val distance = out.len()
         if (distance == 0f) return
-        val speed = starknerBlackHolePullSpeed(pullDistance) * ConstVals.PPM
         out.scl(min(speed * delta, distance) / distance)
     }
 
     /**
-     * Makes the pull inescapable: removes the part of [playerBody]'s velocity that points away from the core (a run, a
-     * jump, a dash, a fall or a knockback), and puts in [out] the move back over what that part carried the body away
-     * in this step of [delta] seconds; zero when the body did not move away.
+     * Cuts the part of [playerBody]'s velocity that points away from the core down to the part of his sideways move
+     * along [lateral] (a unit axis) that points away, so a fall, a jump or a push away is cancelled. Puts in [out] the
+     * move back over what the cut part carried the body away in this step of [delta] seconds, and returns the speed
+     * away that it keeps, in px/s; 0 when the body did not move away.
      */
-    private fun cancelEscape(playerBody: IBody, delta: Float, out: Vector2): Vector2 {
+    private fun resistEscape(playerBody: IBody, lateral: Vector2, delta: Float, out: Vector2): Float {
         out.setZero()
         val away = GameObjectPools.fetch(Vector2::class).set(playerBody.getCenter()).sub(body.getCenter())
-        if (away.isZero) return out
+        if (away.isZero) return 0f
         away.nor()
         val velocity = playerBody.physics.velocity
         val outward = velocity.dot(away)
-        if (outward <= 0f) return out
-        velocity.mulAdd(away, -outward)
-        return out.set(away).scl(-outward * delta)
+        if (outward <= 0f) return 0f
+        val sidewaysOutward = velocity.dot(lateral) * lateral.dot(away)
+        val kept = MathUtils.clamp(sidewaysOutward, 0f, outward)
+        val cut = outward - kept
+        velocity.mulAdd(away, -cut)
+        out.set(away).scl(-cut * delta)
+        return kept
     }
 
     /** The distance in tiles from the hole's center to the nearest point of [bounds]; 0 when the center is inside. */
@@ -830,91 +837,52 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
     }
 
     /**
-     * Puts in [pullAlteration] the pull on [player]'s body ([playerBody]) for a step of [delta] seconds, and holds him
-     * instead when the pull brings his center into the core.
+     * Puts in [pullAlteration] the pull on [player]'s body ([playerBody]) for a step of [delta] seconds. Each move away
+     * from the core but his own sideways one is cancelled; that one beats the pull, by at least
+     * [BLACKHOLE_ESCAPE_SPEED]. A player whose center ends in the core sheds torn copies of his sprite.
      */
     private fun pullPlayer(player: IPlayer, playerBody: IBody, delta: Float) {
-        val step = cancelEscape(playerBody = playerBody, delta = delta, out = GameObjectPools.fetch(Vector2::class))
+        val lateral = GameObjectPools.fetch(Vector2::class)
+        val direction = (player as? IDirectional)?.direction ?: Direction.UP
+        if (direction.isVertical()) lateral.set(1f, 0f) else lateral.set(0f, 1f)
+        val step = GameObjectPools.fetch(Vector2::class)
+        val kept = resistEscape(playerBody = playerBody, lateral = lateral, delta = delta, out = step)
         val from = GameObjectPools.fetch(Vector2::class).set(playerBody.getCenter()).add(step)
+        val pullSpeed = starknerBlackHolePullSpeed(distanceToBounds(playerBody.getBounds())) * ConstVals.PPM
+        val escapeSpeed = BLACKHOLE_ESCAPE_SPEED * ConstVals.PPM
+        val speed = if (kept > 0f) min(pullSpeed, max(kept - escapeSpeed, 0f)) else pullSpeed
         val pull = GameObjectPools.fetch(Vector2::class)
-        val pullDistance = distanceToBounds(playerBody.getBounds())
-        setBlackHolePull(from = from, pullDistance = pullDistance, delta = delta, out = pull)
-        if (from.add(pull).dst(body.getCenter()) <= BLACKHOLE_CORE_RADIUS * ConstVals.PPM) {
-            holdPlayer(player, playerBody)
-            return
-        }
+        setBlackHolePull(from = from, speed = speed, delta = delta, out = pull)
         step.add(pull)
         pullAlteration.forceX = step.x
         pullAlteration.forceY = step.y
+        val inCore = from.add(pull).dst(body.getCenter()) <= BLACKHOLE_CORE_RADIUS * ConstVals.PPM
+        val index = playersInCore.indexOf(player, true)
+        if (inCore && index < 0) {
+            if (playersInCore.isEmpty) tornCopyTimer.reset()
+            playersInCore.add(player)
+        } else if (!inCore && index >= 0) playersInCore.removeIndex(index)
     }
 
-    /**
-     * Holds [player], whose center the pull brought into the core: he loses control, and each step his body
-     * ([playerBody]) moves to the center with gravity off. Blocks still push him out, so a block between him and the
-     * center keeps him where it stops him. The core's damager hurts him each time his damage invincibility ends, and
-     * his sprite flashes up around the center as torn copies. The hole lets go when it starts to fade out or goes, or
-     * when he dies.
-     */
-    private fun holdPlayer(player: IPlayer, playerBody: IBody) {
-        GameLogger.debug(TAG, "holdPlayer(): player=$player")
-        if (heldPlayers.isEmpty) tornCopyTimer.reset()
-        heldPlayers.add(player)
-        player.getComponent(BehaviorsComponent::class)?.reset()
-        player.getComponent(LocksComponent::class)?.let { locks ->
-            locks.add(MegaLockGroup.MOVEMENT, MegaLockReason.BLACK_HOLE)
-            locks.add(MegaLockGroup.BEHAVIORS, MegaLockReason.BLACK_HOLE)
-        }
-        pinHeldPlayer(playerBody)
-    }
-
-    /** Stops [playerBody] and puts in [pullAlteration] the move to the center; block collisions resolve after it. */
-    private fun pinHeldPlayer(playerBody: IBody) {
-        stopHeldPlayer(playerBody)
-        val toCenter = GameObjectPools.fetch(Vector2::class).set(body.getCenter()).sub(playerBody.getCenter())
-        pullAlteration.forceX = toCenter.x
-        pullAlteration.forceY = toCenter.y
-    }
-
-    private fun stopHeldPlayer(playerBody: IBody) {
-        val physics = playerBody.physics
-        physics.velocity.setZero()
-        physics.gravityOn = false
-    }
-
-    private fun updateHeldPlayers(delta: Float) {
-        if (heldPlayers.isEmpty) return
+    /** Flashes torn copies of each player in the core; drops the ones that are no longer live or no longer pulled. */
+    private fun updatePlayersInCore(delta: Float) {
+        if (playersInCore.isEmpty) return
         if (!blackHoleOpen) {
-            releaseHeldPlayers()
+            playersInCore.clear()
             return
         }
-        for (i in heldPlayers.size - 1 downTo 0) {
-            val player = heldPlayers[i]
-            if (player.existenceState.liveAfterUpdate) stopHeldPlayer(player.body) else releaseHeldPlayer(i)
-        }
+        for (i in playersInCore.size - 1 downTo 0)
+            if (!playersInCore[i].existenceState.liveAfterUpdate) playersInCore.removeIndex(i)
         tornCopyTimer.update(delta)
         if (!tornCopyTimer.isFinished()) return
         tornCopyTimer.reset()
-        for (i in 0 until heldPlayers.size) spawnTornCopy(heldPlayers[i])
+        for (i in 0 until playersInCore.size) spawnTornCopy(playersInCore[i])
     }
 
     private fun spawnTornCopy(player: IPlayer) {
         val sprite = player.getComponent(BlackHolePullLookComponent::class)?.drawnSprite ?: return
         if (sprite.hidden) return
         MegaEntityFactory.fetch(BlackHoleTornCopy::class)!!.spawn(props(ConstKeys.SPRITE pairTo sprite))
-    }
-
-    private fun releaseHeldPlayer(index: Int) {
-        val player = heldPlayers.removeIndex(index)
-        GameLogger.debug(TAG, "releaseHeldPlayer(): player=$player")
-        player.getComponent(LocksComponent::class)?.let { locks ->
-            locks.remove(MegaLockGroup.MOVEMENT, MegaLockReason.BLACK_HOLE)
-            locks.remove(MegaLockGroup.BEHAVIORS, MegaLockReason.BLACK_HOLE)
-        }
-        player.body.physics.gravityOn = true
-    }
-
-    private fun releaseHeldPlayers() {
-        while (!heldPlayers.isEmpty) releaseHeldPlayer(heldPlayers.size - 1)
     }
 
     private fun linkNearbyStars() {
@@ -1656,12 +1624,12 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         pullFixture.setReceiver(Receivers.VELOCITY_ALTERATION) { fixture, delta, processState ->
             pullAlteration.forceX = 0f
             pullAlteration.forceY = 0f
-            val player = if (processState != ProcessState.END) fixture.getEntity().asPlayer else null
-            if (player != null) {
+            val player = fixture.getEntity().asPlayer
+            if (player != null && processState == ProcessState.END) playersInCore.removeValue(player, true)
+            else if (player != null) {
                 val playerBody = fixture.getBody()
                 val distance = playerBody.getCenter().dst(body.getCenter()) / ConstVals.PPM
-                if (heldPlayers.contains(player, true)) pinHeldPlayer(playerBody)
-                else pullPlayer(player, playerBody, delta)
+                pullPlayer(player, playerBody, delta)
                 fixture.getEntity().getComponent(BlackHolePullLookComponent::class)?.record(
                     center = body.getCenter(),
                     strength = starknerBlackHoleLookStrength(distance),
