@@ -16,6 +16,7 @@ import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 
 /** A frame point on the middle of the left barrel, and its mirror on the right barrel. */
 private val LEFT_BARREL_POINT = 24 to 66
@@ -26,14 +27,22 @@ private const val LANE_Y = 66
 private const val LANE_FROM_X = 12
 private const val LANE_TO_X = 46
 
+private object BreakReaction {
+    const val DURATION = WilyFinalBoss.Phase2ConstVals.BREAK_REACTION_DURATION
+    const val SCARED = WilyFinalBoss.Phase2ConstVals.BREAK_REACTION_SCARED_DURATION
+}
+
 class WilyFinalBossPhase2BarrelTest : DescribeSpec({
 
     lateinit var rig: WilyFinalBossRig
 
     afterEach { rig.dispose() }
 
-    fun startPhase2(hardMode: Boolean = false) {
-        rig = WilyFinalBossRig(hardMode = hardMode)
+    fun startPhase2(hardMode: Boolean = false, stepsCannonOrbs: Boolean = false) {
+        rig = WilyFinalBossRig(
+            hardMode = hardMode,
+            stepsCannonOrbs = stepsCannonOrbs
+        )
         rig.toPhase2()
         rig.landPlayers()
         rig.tick()
@@ -57,6 +66,17 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
         while (!barrel.broken) shoot(barrel)
     }
 
+    fun breakReacting(): Boolean {
+        val field = WilyFinalBoss::class.java.getDeclaredField("phase2Handler")
+        field.isAccessible = true
+        val handler = field.get(rig.boss)
+        val method = handler.javaClass.getDeclaredMethod("breakReacting")
+        method.isAccessible = true
+        return method.invoke(handler) as Boolean
+    }
+
+    fun bossCenter() = rig.boss.body.getCenter(Vector2())
+
     describe("a phase 2 side barrel") {
         it("bounces a buster shot back, takes 1 health from it, and costs the boss none") {
             startPhase2()
@@ -77,7 +97,7 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
 
         for (hardMode in listOf(false, true)) {
             val shots = if (hardMode) WilyCapsuleBarrel.MAX_HEALTH_HARD else WilyCapsuleBarrel.MAX_HEALTH
-            it("breaks on the ${shots}th buster shot and costs the boss ${WilyFinalBoss.Phase2ConstVals.BARREL_BREAK_COST} HP (hard=$hardMode)") {
+            it("breaks on the ${shots}th buster shot and costs the boss no health (hard=$hardMode)") {
                 startPhase2(hardMode = hardMode)
                 val barrel = barrel(right = true)
                 val bossHealth = rig.boss.getCurrentHealth()
@@ -85,7 +105,7 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
                 withClue("whole after ${shots - 1} shots") { barrel.broken shouldBe false }
                 shoot(barrel)
                 barrel.broken shouldBe true
-                rig.boss.getCurrentHealth() shouldBe bossHealth - WilyFinalBoss.Phase2ConstVals.BARREL_BREAK_COST
+                rig.boss.getCurrentHealth() shouldBe bossHealth
                 withClue("the stub stays") { barrel.existenceState.liveNow shouldBe true }
                 fixturesOf(barrel, FixtureType.SHIELD).shouldBeEmpty()
             }
@@ -117,16 +137,83 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
             rig.boss.getCurrentHealth() shouldBeLessThan before
         }
 
-        it("never ends the phase: a break at 2 HP costs 1, a break at 1 HP costs none") {
+        it("makes Dr. Wily scared, then angry, for the break reaction, with the capsule, claws and clock held") {
             startPhase2()
-            rig.boss.translateHealth(-(rig.boss.getCurrentHealth() - 2))
-            breakBarrel(barrel(right = false))
-            rig.boss.getCurrentHealth() shouldBe 1
-            breakBarrel(barrel(right = true))
-            rig.boss.getCurrentHealth() shouldBe 1
             rig.ticks(1f)
-            withClue("still phase 2") { rig.animKey!!.startsWith("phase_2/") shouldBe true }
-            rig.barrels() shouldHaveSize 2
+            val center = bossCenter()
+            val state = rig.phase2State
+            val clock = rig.cannonTimeRatio
+            breakBarrel(barrel(right = false))
+            rig.tick()
+            rig.animKey shouldBe "phase_2/scared"
+            rig.ticks(BreakReaction.SCARED - 0.1f)
+            rig.animKey shouldBe "phase_2/scared"
+            rig.ticks(0.2f)
+            rig.animKey shouldBe "phase_2/angry"
+            rig.ticks(BreakReaction.DURATION - BreakReaction.SCARED - 0.2f)
+            withClue("held through the reaction") {
+                rig.animKey shouldBe "phase_2/angry"
+                bossCenter() shouldBe center
+                rig.phase2State shouldBe state
+                rig.cannonTimeRatio shouldBe clock
+                rig.claws().forEach { it.on shouldBe false }
+            }
+            rig.ticks(0.2f)
+            breakReacting() shouldBe false
+            rig.claws().forEach { it.on shouldBe true }
+            withClue("the boss goes on after the reaction") {
+                rig.ticksUntil(3f) {
+                    bossCenter() != center || rig.phase2State != state || rig.cannonTimeRatio != clock
+                } shouldBe true
+            }
+        }
+
+        it("restarts the reaction on a second break") {
+            startPhase2()
+            rig.ticks(1f)
+            breakBarrel(barrel(right = false))
+            rig.ticks(BreakReaction.DURATION - 0.2f)
+            breakBarrel(barrel(right = true))
+            rig.tick()
+            rig.animKey shouldBe "phase_2/scared"
+            rig.ticks(BreakReaction.DURATION - 0.2f)
+            breakReacting() shouldBe true
+        }
+
+        it("gives way to a freeze, and a frozen boss does not react") {
+            startPhase2()
+            rig.ticks(1f)
+            breakBarrel(barrel(right = false))
+            rig.tick()
+            breakReacting() shouldBe true
+            rig.boss.frozen = true
+            rig.tick()
+            breakReacting() shouldBe false
+            rig.animKey shouldBe "phase_2/frozen"
+            breakBarrel(barrel(right = true))
+            rig.tick()
+            breakReacting() shouldBe false
+        }
+
+        it("lets an orb that is out fly on through the reaction") {
+            startPhase2(stepsCannonOrbs = true)
+            rig.ticksUntil(60f) {
+                rig.spawned.any {
+                    it is WilyCapsuleOrb && it.existenceState.liveNow &&
+                        it.orbState == WilyCapsuleOrb.WilyCapsuleOrbState.FLYING_OUT
+                }
+            } shouldBe true
+            val orb = rig.spawned.first {
+                it is WilyCapsuleOrb && it.existenceState.liveNow &&
+                    it.orbState == WilyCapsuleOrb.WilyCapsuleOrbState.FLYING_OUT
+            } as WilyCapsuleOrb
+            val orbCenter = orb.body.getCenter(Vector2())
+            val center = bossCenter()
+            breakBarrel(barrel(right = false))
+            rig.ticks(0.1f)
+            breakReacting() shouldBe true
+            bossCenter() shouldBe center
+            withClue("the orb moved on") { orb.body.getCenter(Vector2()) shouldNotBe orbCenter }
         }
 
         it("fires a volley from the right hole only when the left barrel is broken") {

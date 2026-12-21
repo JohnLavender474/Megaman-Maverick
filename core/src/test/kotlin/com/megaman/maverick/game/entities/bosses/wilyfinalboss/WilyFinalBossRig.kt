@@ -571,6 +571,11 @@ internal class WilyFinalBossRig(
             orb.isAccessible = true
             orb.set(handler, null)
         }
+        for (name in listOf("leftOrbLaunchIn", "rightOrbLaunchIn")) {
+            val launchIn = handler.javaClass.getDeclaredField(name)
+            launchIn.isAccessible = true
+            launchIn.setFloat(handler, 0f)
+        }
     }
 
     /** The name of the phase 2 state machine's current state. */

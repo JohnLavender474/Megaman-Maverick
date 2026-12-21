@@ -166,40 +166,46 @@ stateDiagram-v2
   same three spots, from the room's bottom left in tiles: (6.5, 11.5), (9.5, 11.5) and (8, 6). They came from a
   sim harness that ticks the real `WilyCapsuleOrb` against a dense grid of still and moving Mega Man places; spots
   between y 6.5 and 9 fly their orbs out into the platforms.
-- The capsule picks the spot whose two orbs have the best paths to Mega Man's box now and to where he would be in
-  0.5 s (`WilyCapsuleOrbSpots.choose`). For each orb, a swept path from its pause point is SURE (clear of platforms
-  and the floor), SAFE (clear of platforms), LIKELY (blocked, but the steer's detour round the first platform is
-  clear) or RISK. The rank puts fewer RISK orbs first, then more SURE, more LIKELY, then pause points at least
-  3 tiles from Mega Man, then a spot other than the last one; a tie goes to the spot nearest the capsule. The check
-  is a few swept-box tests per spot, once per volley. Change a spot, the rank or the steer, and re-run the
-  `WilyCapsuleOrbSpotsTest` pass-bar sample: a still Mega Man at any holdable place gets a hit and no platform
-  crash.
+- The capsule picks the spot whose orbs (those of whole barrels) have the best paths to Mega Man's box now and to where
+  he would be in 0.5 s (`WilyCapsuleOrbSpots.choose`). For each orb, a swept path from its pause point is SURE (clear of
+  platforms and the floor), SAFE (clear of platforms), LIKELY (blocked, but the steer's detour round the first platform
+  is clear) or RISK. The rank puts fewer RISK orbs first, then more SURE, more LIKELY, then pause points at least 3
+  tiles from Mega Man, then a spot other than the last one; a tie goes to the spot nearest the capsule. The check is a
+  few swept-box tests per spot, once per volley. Change a spot, the rank or the steer, and re-run the
+  `WilyCapsuleOrbSpotsTest` pass-bar sample: a still Mega Man at any holdable place gets a hit and no platform crash.
 - The orbs are `WilyCapsuleOrb`, their own entity (`BigAssMaverickRobotOrb` keeps its look for `GutsTank` and
   `BigAssMaverickRobot`). They spawn at the holes (`WilyCapsuleCannons`), with the launch muzzle over them. Once out,
   each orb flies to its pause point, pauses and launches at Mega Man on its own clock, whatever the capsule does: a
   tell, an attack, a collapse, a gloat or a freeze never holds an orb (owner, 2026-12-17: orbs sat still through an
   attack sequence). Both orbs of a volley launch together, a pause after the later arrival. The cannon clock starts
-  again when both have launched or gone. When phase 2 ends, the orbs that have not launched pop where they are;
-  launched orbs fly on. The orbs pause beside the platforms, never over one (`WilyCapsuleStations.orbPauseX`); the
-  pause points keep their place from the cannon offsets, not from the holes. The orbs keep this volley geometry at
-  every spot (`WilyCapsuleOrbSpots.plan`). A broken barrel's hole fires no orb and shows no cannon art; with both
-  barrels broken no volley hover comes (`WilyFinalBossPhase2BarrelTest`).
-- The side barrels (owner, 2026-12-21) are `WilyCapsuleBarrel` entities on the capsule, as the fists are in phase 3;
-  the phase 2 frames no longer draw them. A barrel bounces shots off with `SHIELD` boxes fitted to its art, and each
-  shot of Mega Man on a box also costs it health (a buster shot 1, any other shot 2; 6 in normal mode, 8 in hard
-  mode), with no hit pause, so the count is a count of shots. At half health it shows `damaged`; a collapse shows a
-  whole barrel damaged, and a freeze shows `frozen` (`frozen_damaged` below half). At 0 it breaks: its boxes go, the
-  `debris` strip plays once over the `broken` stub, which stays on the mount, and that side is open to shots at Dr.
-  Wily. A break costs the boss `Phase2ConstVals.BARREL_BREAK_COST` (3 HP), never its last 1 HP, so a break never ends
-  the phase. The capsule's cannon damagers still hurt Mega Man on contact. The boss places both barrels each time it
-  moves the body. A level reset or a respawn brings them back whole; the phase 3 start removes them, and the phase 3
-  frames keep their baked barrels.
+  again when both have launched or gone; an orb shot down before its launch counts as gone only at the time it would
+  have launched, so shooting orbs down never brings the next volley sooner. When phase 2 ends, the orbs that have not
+  launched pop where they are; launched orbs fly on. The orbs pause beside the platforms, never over one
+  (`WilyCapsuleStations.orbPauseX`); the pause points keep their place from the cannon offsets, not from the holes. The
+  orbs keep this volley geometry at every spot (`WilyCapsuleOrbSpots.plan`). A broken barrel's hole fires no orb and
+  shows no cannon art; with both barrels broken no volley hover comes (`WilyFinalBossPhase2BarrelTest`).
+- The side barrels (owner, 2026-12-21) are `WilyCapsuleBarrel` entities on the capsule, as the fists are in phase 3; the
+  phase 2 frames no longer draw them. A barrel bounces shots off with `SHIELD` boxes fitted to its art, and each shot of
+  Mega Man on a box also costs it health (a buster shot 1, any other shot 2; 6 in normal mode, 8 in hard mode), with no
+  hit pause, so the count is a count of shots. At half health it shows `damaged`; a collapse shows a whole barrel
+  damaged, and a freeze shows `frozen` (`frozen_damaged` below half). At 0 it breaks: its boxes go, the `debris` strip
+  plays once over the `broken` stub, which stays on the mount, and that side is open to shots at Dr. Wily. A break costs
+  the boss no health. It starts the break reaction (owner, 2026-12-21; `Phase2ConstVals.BREAK_REACTION_DURATION`, 1 s):
+  Dr. Wily is scared for 0.4 s, then angry, and the state timers, the hull, the claws and the cannon clock hold, while
+  orbs that are out fly on. A second break restarts it; a freeze ends it, and a defeated boss or a transition does
+  not start it. A collapse keeps its own face. The capsule's cannon damagers still hurt Mega Man on contact. The
+  boss places both barrels each time it moves the body. A level reset or a respawn brings them back whole; the phase 3
+  start removes them, and the phase 3 frames keep their baked barrels.
 - A launched phase 2 orb steers (owner, 2026-12-19): each frame it tests its swept path (its body width, so a graze
   counts) to Mega Man against the live `WilyArenaPlatform`s. A clear path aims at him; a blocked one aims at the
   corner of the first platform in the way that gives the shortest way round. The heading turns at most
   `WilyCapsuleOrb.STEER_TURN_RATE` (100 deg/s) at the launch speed, so a dodge it cannot turn in time still hits the
   platform and explodes. It explodes in mid-air `STEER_LIFETIME` (3 s) after its launch. The first aim at the launch
   is unchanged. Phase 3 orbs fly straight, with no lifetime (`spawnCapsuleOrb(steersAroundPlatforms = false)`).
+- An orb has 30 HP (owner, 2026-12-21) on the `MEDIUM` table of `StandardDamageNegotiator`: 2 full charged shots, 2
+  moon scythes, 3 half charged shots or 6 buster shots; a precious gem or an axe destroys it at once. Only a player's
+  shot hurts it, in each state before its explosion, and a shot that pierces counts once. A destroyed orb plays its
+  explosion, which still hurts Mega Man.
 - An orb explodes on a hit on Mega Man or a block, when a launched orb leaves the room after it was in it (a phase 3
   pause point can be outside the room), on a pop and at a defeat. The explosion plays 0.45 s and hurts only for its
   first 0.2 s. One looped hum plays while any launched orb flies, in phases 2 and 3; a defeat or a phase change stops
@@ -281,7 +287,8 @@ stateDiagram-v2
   floor (`WilyMechSortie`), redocks, and the plate closes. The head takes damage the whole time the plate is open. The
   veins stretch after the head (`WilyMechVeins.stretchWeight`); the plate, the body and the cannons stay put, and the
   cannons do not show.
-- Phase 3 fires the same orbs from three holes, one volley per plate, 0.5 s after the plate opens. The bottom hole
+- Phase 3 fires the same orbs from the two side holes, and in hard mode from the bottom hole too (owner, 2026-12-21),
+  one volley per plate, 0.5 s after the plate opens. The bottom hole
   has no art of its own: it shows the side charge-up and launch muzzle turned a quarter turn to point down, and no
   idle smolder.
 - Dive (owner, 2026-12-20, round 3: a grab and slam): the tell raises both claws. At the dive start each claw takes

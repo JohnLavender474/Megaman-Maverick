@@ -6,15 +6,16 @@ import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
+import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Size
 import com.maverick.game.engine.common.extensions.getTextureAtlas
-import com.maverick.game.engine.common.extensions.isAny
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.shapes.GameCircle
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.maverick.game.engine.common.shapes.IGameShape2D
 import com.maverick.game.engine.damage.IDamageableEntity
+import com.maverick.game.engine.damage.IDamagerEntity
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
 import com.maverick.game.engine.drawables.shapes.IDrawableShape
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
@@ -30,10 +31,13 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.damage.StandardDamageNegotiator
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.blocks.WilyArenaPlatform
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
+import com.megaman.maverick.game.entities.contracts.IProjectileEntity
+import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.*
 import kotlin.math.abs
@@ -47,20 +51,26 @@ import kotlin.math.sqrt
  * at [ConstKeys.SPEED], pauses there [ConstKeys.DELAY], then launches at the [ConstKeys.PLAYER]'s center at the launch
  * speed, so no owner that stops, freezes or changes phase leaves it paused. It explodes on a hit on a player or a block,
  * when a launched orb leaves the room ([ConstKeys.BOUNDS]) after it was in it (a pause point can be outside the room),
- * on a pop and at a boss defeat: the explosion art plays
- * [EXPLOSION_DURATION], and it hurts only for its first [EXPLOSION_DAMAGE_DURATION].
+ * when a player's shot takes its [MAX_HEALTH] ([takeDamageFrom]), on a pop and at a boss defeat: the explosion art
+ * plays [EXPLOSION_DURATION], and it hurts only for its first [EXPLOSION_DAMAGE_DURATION].
  *
  * With [STEERS_AROUND_PLATFORMS] (phase 2), a launched orb steers each frame at the launch speed, its heading turning
  * at most [STEER_TURN_RATE]: at the player while its swept path to him is clear, else at the cheapest corner of the
  * first [WilyArenaPlatform] in the way ([steerTarget]). A dodge that the turn rate cannot make still hits the platform.
  * Such an orb explodes in mid-air [STEER_LIFETIME] after its launch.
+ *
+ * A player's shot hurts the orb in each state before its explosion, once per shot: on the [Size.MEDIUM] table of
+ * [StandardDamageNegotiator], a [PreciousGem] and an [Axe] at once. A shot that pierces (a [MoonScythe]) stays in
+ * [damagersHit] until it is gone, so its contact over several frames counts once.
  */
-class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size = Size.MEDIUM) {
+class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size = Size.MEDIUM), IDamageableEntity {
 
     companion object {
         const val TAG = "WilyCapsuleOrb"
         const val LAUNCH_BURST = "launch_burst"
         const val STEERS_AROUND_PLATFORMS = "steers_around_platforms"
+
+        const val MAX_HEALTH = ConstVals.MAX_HEALTH
 
         const val EXPLOSION_DURATION = 0.45f
         const val EXPLOSION_DAMAGE_DURATION = 0.2f
@@ -291,6 +301,14 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
     val hurts: Boolean
         get() = orbState != WilyCapsuleOrbState.EXPLODING || stateTime < EXPLOSION_DAMAGE_DURATION
 
+    var health = MAX_HEALTH
+        private set
+
+    override val invincible: Boolean
+        get() = orbState == WilyCapsuleOrbState.EXPLODING
+
+    private val damagersHit = ObjectSet<IDamagerEntity>()
+
     private val flyOutTarget = Vector2()
     private var flyOutSpeed = 0f
     private var pauseDuration = 0f
@@ -343,18 +361,35 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
         enterState(WilyCapsuleOrbState.FLYING_OUT)
         enteredExpiryBounds = false
         launchBurstTime = LAUNCH_BURST_FRAMES * LAUNCH_BURST_FRAME_DUR
+        health = MAX_HEALTH
+        damagersHit.clear()
     }
 
     override fun onDestroy() {
         super.onDestroy()
         launchTarget = null
+        damagersHit.clear()
     }
 
     override fun hitBlock(blockFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) = explode()
 
-    override fun hitProjectile(projectileFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
-        val projectile = projectileFixture.getEntity()
-        if (projectile.isAny(MoonScythe::class, Axe::class, PreciousGem::class)) explode()
+    override fun canBeDamagedBy(damager: IDamagerEntity) =
+        !invincible &&
+            damager is IProjectileEntity &&
+            damager.owner.asPlayer != null &&
+            !damagersHit.contains(damager)
+
+    override fun takeDamageFrom(damager: IDamagerEntity): Boolean {
+        damagersHit.add(damager)
+        val damage = when (damager) {
+            is PreciousGem, is Axe -> MAX_HEALTH
+            else -> StandardDamageNegotiator.get(Size.MEDIUM, damager)
+        }
+        if (damage <= 0) return false
+        health = (health - damage).coerceAtLeast(0)
+        GameLogger.debug(TAG, "takeDamageFrom(): damager=$damager, damage=$damage, health=$health")
+        if (health == 0) explode() else requestToPlaySound(SoundAsset.ENEMY_DAMAGE_SOUND, false)
+        return true
     }
 
     override fun onDamageInflictedTo(damageable: IDamageableEntity) {
@@ -368,6 +403,13 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
     }
 
     fun pop() = explode()
+
+    /** Seconds until the launch: the rest of the fly-out at its speed and the pause; 0 once launched or exploding. */
+    fun timeToLaunch() = when (orbState) {
+        WilyCapsuleOrbState.FLYING_OUT -> body.getCenter().dst(flyOutTarget) / flyOutSpeed + pauseDuration
+        WilyCapsuleOrbState.PAUSING -> maxOf(0f, pauseDuration - stateTime)
+        else -> 0f
+    }
 
     private fun explode() {
         if (orbState == WilyCapsuleOrbState.EXPLODING) return
@@ -386,6 +428,7 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
     }
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
+        forgetGoneDamagers()
         stateTime += delta
         launchBurstTime += delta
         when (orbState) {
@@ -410,6 +453,14 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
             flipY = velocity.y > 0f
         }
     })
+
+    private fun forgetGoneDamagers() {
+        val iterator = damagersHit.iterator()
+        while (iterator.hasNext()) {
+            val damager = iterator.next()
+            if (!damager.existenceState.liveAfterUpdate) iterator.remove()
+        }
+    }
 
     private fun fly(delta: Float) {
         if (steersAroundPlatforms) {
@@ -497,10 +548,15 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
         val damagerFixture = Fixture(body, FixtureType.DAMAGER, GameCircle())
         body.addFixture(damagerFixture)
 
+        val damageableFixture = Fixture(body, FixtureType.DAMAGEABLE, GameCircle())
+        body.addFixture(damageableFixture)
+
         body.preProcess.put(ConstKeys.DEFAULT) {
             (projectileFixture.rawShape as GameCircle).setRadius(body.getWidth() / 2f)
             (damagerFixture.rawShape as GameCircle).setRadius(body.getWidth() / 2f)
+            (damageableFixture.rawShape as GameCircle).setRadius(body.getWidth() / 2f)
             body.forEachFixture { it.setActive(hurts) }
+            damageableFixture.setActive(!invincible)
         }
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))

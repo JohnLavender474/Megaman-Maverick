@@ -75,7 +75,6 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         private const val FROZEN = "frozen"
         private const val DAMAGED = "damaged"
         private const val FROZEN_DAMAGED = "frozen_damaged"
-        private const val FROZEN_DAMAGED_RIGHT = "frozen_damaged_right"
         private const val BROKEN = "broken"
         private const val DEBRIS_REGION = "debris"
 
@@ -83,12 +82,6 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         private const val HIT_BLINK_DUR = 0.1f
 
         private val regions = ObjectMap<String, TextureRegion>()
-
-        /** The regions drawn for the right barrel as they are, by the left region they stand for. */
-        private val unflippedKeys = ObjectMap<String, String>().apply {
-            put(INTACT, INTACT_RIGHT)
-            put(FROZEN_DAMAGED, FROZEN_DAMAGED_RIGHT)
-        }
         private val debrisFrames = Array<TextureRegion>()
     }
 
@@ -111,7 +104,6 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
             for (key in arrayOf(INTACT, INTACT_RIGHT, FROZEN, FROZEN_DAMAGED, DAMAGED, BROKEN)) {
                 regions.put(key, region(key))
             }
-            optionalRegion(FROZEN_DAMAGED_RIGHT)?.let { regions.put(FROZEN_DAMAGED_RIGHT, it) }
             val debris = region(DEBRIS_REGION)
             val cell = debris.regionHeight
             for (i in 0 until debris.regionWidth / cell) {
@@ -124,12 +116,11 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         addComponent(UpdatablesComponent({ delta -> update(delta) }))
     }
 
-    private fun optionalRegion(key: String): TextureRegion? =
+    private fun region(key: String): TextureRegion =
         services.assets.getTextureAtlas(TextureAsset.WILY_FINAL_BOSS.source).findRegion(REGION_PREFIX + key)
-
-    private fun region(key: String): TextureRegion = optionalRegion(key) ?: throw IllegalStateException(
-        "$TAG: no region $REGION_PREFIX$key in the WilyFinalBoss atlas; repack the atlas"
-    )
+            ?: throw IllegalStateException(
+                "$TAG: no region $REGION_PREFIX$key in the WilyFinalBoss atlas; repack the atlas"
+            )
 
     /** @param spawnProps [ConstKeys.OWNER] the boss, [ConstKeys.RIGHT] true for the right barrel. */
     override fun onSpawn(spawnProps: Properties) {
@@ -221,7 +212,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
 
     /**
      * The region key: a whole barrel below half health, or in a collapse, looks damaged, also when frozen; the right
-     * barrel takes its own region where the atlas has one ([unflippedKeys]), else the left one flipped.
+     * barrel draws [INTACT_RIGHT] as it is for a whole barrel, and each other left region flipped.
      */
     private fun regionKey(owner: WilyFinalBoss): String {
         val damagedLook = health * 2 < maxHealth() || owner.capsuleCollapsed()
@@ -231,9 +222,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
             damagedLook -> DAMAGED
             else -> INTACT
         }
-        if (!right) return key
-        val rightKey = unflippedKeys[key] ?: return key
-        return if (regions.containsKey(rightKey)) rightKey else key
+        return if (right && key == INTACT) INTACT_RIGHT else key
     }
 
     private fun maxHealth() = if (services.gameState.hardMode) MAX_HEALTH_HARD else MAX_HEALTH
@@ -247,7 +236,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         val key = regionKey(owner)
         sprite.setRegion(regions[key]!!)
         sprite.hidden = !hitBlinkTimer.isFinished()
-        sprite.setFlip(right && !unflippedKeys.containsValue(key, false), false)
+        sprite.setFlip(right && key != INTACT_RIGHT, false)
         placeOnCell(sprite = sprite, nesSize = WilyCapsuleHitShapes.BARREL_CELL_SIZE)
     }
 

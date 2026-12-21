@@ -22,25 +22,35 @@ class WilyFinalBossPhase3OrbsTest : DescribeSpec({
         spawnLog.filterIsInstance<WilyCapsuleOrb>().filter { it.existenceState.liveNow }.distinct()
 
     describe("the phase 3 cannon orbs") {
-        it("fly out of the three holes, with the launch sound") {
-            rig = WilyFinalBossRig(stepsCannonOrbs = true)
-            rig.toPhase3()
-            rig.landPlayers()
-            rig.ticksUntil(30f) { rig.volley().size == 3 } shouldBe true
-            val center = rig.boss.body.getCenter(Vector2())
-            val spawns = rig.volley().map { it.body.getCenter(Vector2()).sub(center) }
-            // The orbs have flown one tick; the holes are within a tick of fly-out from them
-            val tick = Phase2ConstVals.ORB_FLYOUT_SPEED * T * STEP + 0.01f
-            val holes = listOf(
-                Vector2(-WilyCapsuleCannons.SIDE_HOLE_X, WilyCapsuleCannons.SIDE_HOLE_Y),
-                Vector2(WilyCapsuleCannons.SIDE_HOLE_X, WilyCapsuleCannons.SIDE_HOLE_Y),
-                Vector2(0f, WilyCapsuleCannons.BOTTOM_HOLE_Y)
-            )
-            for (hole in holes) withClue("hole $hole, spawns $spawns") {
-                spawns.minOf { it.dst(hole) } shouldBe (0f plusOrMinus tick)
+        for (hardMode in listOf(false, true)) {
+            val count = if (hardMode) 3 else 2
+            it("fly out of the side holes, and the bottom one in hard mode, with the launch sound (hard=$hardMode)") {
+                rig = WilyFinalBossRig(
+                    stepsCannonOrbs = true,
+                    hardMode = hardMode
+                )
+                rig.toPhase3()
+                rig.landPlayers()
+                rig.ticksUntil(30f) { rig.volley().isNotEmpty() } shouldBe true
+                val volley = rig.volley()
+                volley shouldHaveSize count
+                val center = rig.boss.body.getCenter(Vector2())
+                val spawns = volley.map { it.body.getCenter(Vector2()).sub(center) }
+                // The orbs have flown one tick; the holes are within a tick of fly-out from them
+                val tick = Phase2ConstVals.ORB_FLYOUT_SPEED * T * STEP + 0.01f
+                val holes = mutableListOf(
+                    Vector2(-WilyCapsuleCannons.SIDE_HOLE_X, WilyCapsuleCannons.SIDE_HOLE_Y),
+                    Vector2(WilyCapsuleCannons.SIDE_HOLE_X, WilyCapsuleCannons.SIDE_HOLE_Y)
+                )
+                if (hardMode) holes.add(Vector2(0f, WilyCapsuleCannons.BOTTOM_HOLE_Y))
+                for (hole in holes) withClue("hole $hole, spawns $spawns") {
+                    spawns.minOf { it.dst(hole) } shouldBe (0f plusOrMinus tick)
+                }
+                rig.soundRequests() shouldContain SoundAsset.CAPSULE_ORB_LAUNCH_SOUND
+                rig.soundRequests() shouldContain SoundAsset.CAPSULE_ORB_CHARGE_UP_SOUND
+                rig.ticks(0.2f)
+                rig.volley() shouldHaveSize count
             }
-            rig.soundRequests() shouldContain SoundAsset.CAPSULE_ORB_LAUNCH_SOUND
-            rig.soundRequests() shouldContain SoundAsset.CAPSULE_ORB_CHARGE_UP_SOUND
         }
 
         it("launch while the capsule is frozen") {
@@ -49,10 +59,10 @@ class WilyFinalBossPhase3OrbsTest : DescribeSpec({
             rig.landPlayers()
             rig.ticksUntil(30f) {
                 val volley = rig.volley()
-                volley.size == 3 && volley.all { it.orbState == WilyCapsuleOrbState.PAUSING }
+                volley.size == 2 && volley.all { it.orbState == WilyCapsuleOrbState.PAUSING }
             } shouldBe true
             val volley = rig.volley()
-            volley shouldHaveSize 3
+            volley shouldHaveSize 2
             rig.boss.frozen = true
             rig.boss.frozen shouldBe true
             // The freeze lasts about the pause, so a pause on the capsule's clock would not end in this window

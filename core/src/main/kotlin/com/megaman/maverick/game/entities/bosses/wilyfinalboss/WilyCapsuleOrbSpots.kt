@@ -22,11 +22,12 @@ class WilyCapsuleOrbVolley {
  * The preset spots that the phase 2 capsule fires its orb volleys from (`orb_spot_N` in the boss's spawn props: each
  * spot is the body center at a child object's center), the plan of a volley, and the rule that picks the spot.
  *
- * The pick judges each orb of a spot's volley by its path from the pause point to Mega Man's box ([verdict]), for
- * his box now and for his box [NEXT_CELL_LEAD] on at his velocity. It ranks the spots by, in order: the fewest orbs at
- * risk of a platform, now and next together; the most sure hits now; the most likely hits now; the most sure hits
- * next; a fair strike (both pause points at least [FAIR_DISTANCE] from him); a spot other than the last one; then the
- * nearest to the capsule. For a Mega Man who stands still, the next box is the box now.
+ * The pick judges each orb that the volley fires (the orbs of whole barrels) by its path from the pause point to
+ * Mega Man's box ([verdict]), for his box now and for his box [NEXT_CELL_LEAD] on at his velocity. It ranks the
+ * spots by, in order: the fewest orbs at risk of a platform, now and next together; the most sure hits now; the most
+ * likely hits now; the most sure hits next; a fair strike (the pause points at least [FAIR_DISTANCE] from him); a spot
+ * other than the last one; then the nearest to the capsule. For a Mega Man who stands still, the next box is the box
+ * now.
  */
 class WilyCapsuleOrbSpots(
     private val flyoutX: Float,
@@ -216,9 +217,17 @@ class WilyCapsuleOrbSpots(
 
     /**
      * Picks the spot of the next volley for the capsule at [capsule] and Mega Man's box [target] moving at [velocity]
-     * (game px per second), in [room] (see the class doc); returns its index, which [last] keeps.
+     * (game px per second), in [room] (see the class doc), judging only the orbs that fire: the left one with
+     * [leftFires], the right one with [rightFires]; returns its index, which [last] keeps.
      */
-    fun choose(capsule: Vector2, target: GameRectangle, velocity: Vector2, room: GameRectangle): Int {
+    fun choose(
+        capsule: Vector2,
+        target: GameRectangle,
+        velocity: Vector2,
+        room: GameRectangle,
+        leftFires: Boolean,
+        rightFires: Boolean
+    ): Int {
         platforms = WilyCapsuleOrb.collectPlatformBoxes(platforms, platformCount)
         next.set(target)
         next.setX(
@@ -240,6 +249,7 @@ class WilyCapsuleOrbSpots(
             var sureNext = 0
             var fair = 1
             for (side in 0..1) {
+                if (!(if (side == 0) leftFires else rightFires)) continue
                 val pause = volley.pauses[side]
                 val now = verdict(
                     from = pause,

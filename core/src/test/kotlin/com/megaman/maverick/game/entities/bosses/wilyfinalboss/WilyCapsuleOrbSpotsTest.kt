@@ -97,11 +97,19 @@ class WilyCapsuleOrbSpotsTest : DescribeSpec({
 
     fun megamanBox(feet: Vector2) = box.set((feet.x - 0.5f) * PX, feet.y * PX + 0.01f, PX, 1.5f * PX)
 
-    fun pick(feet: Vector2, station: Vector2, velocity: Vector2 = Vector2()): Int = spots.choose(
+    fun pick(
+        feet: Vector2,
+        station: Vector2,
+        velocity: Vector2 = Vector2(),
+        leftFires: Boolean = true,
+        rightFires: Boolean = true
+    ): Int = spots.choose(
         capsule = Vector2(station.x * PX, station.y * PX),
         target = megamanBox(feet),
         velocity = velocity,
-        room = room
+        room = room,
+        leftFires = leftFires,
+        rightFires = rightFires
     )
 
     fun verdicts(spot: Vector2, feet: Vector2): List<Int> {
@@ -313,6 +321,24 @@ class WilyCapsuleOrbSpotsTest : DescribeSpec({
             verdicts(ORB_SPOTS[2], floorRight) shouldBe listOf(WilyCapsuleOrbSpots.SAFE, WilyCapsuleOrbSpots.SURE)
             spots.reset()
             pick(floorRight, STATIONS[0]) shouldBe 2
+        }
+
+        it("judges only the orbs of whole barrels: with the right barrel broken, the left orb's path alone counts") {
+            val floorRight = Vector2(13.75f, 1f)
+            spots.reset()
+            val spot = pick(
+                feet = floorRight,
+                station = STATIONS[0],
+                rightFires = false
+            )
+            verdicts(ORB_SPOTS[spot], floorRight)[0] shouldBe WilyCapsuleOrbSpots.SURE
+            spots.reset()
+            val mirrored = pick(
+                feet = floorRight,
+                station = STATIONS[0],
+                leftFires = false
+            )
+            verdicts(ORB_SPOTS[mirrored], floorRight)[1] shouldBe WilyCapsuleOrbSpots.SURE
         }
 
         it("calls a blocked orb LIKELY only when the steer's detour is clear of the platforms and the ground") {
