@@ -3854,7 +3854,7 @@
   </object>
   <object id="1322" name="SandTornado" x="12576" y="1024" width="64" height="512">
    <properties>
-    <property name="delay" type="float" value="1.5"/>
+    <property name="delay" type="float" value="3"/>
     <property name="lift" type="float" value="2.5"/>
     <property name="max_x" type="object" value="1321"/>
     <property name="min_x" type="object" value="1320"/>
