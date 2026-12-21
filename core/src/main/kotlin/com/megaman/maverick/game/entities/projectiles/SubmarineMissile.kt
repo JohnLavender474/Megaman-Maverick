@@ -31,9 +31,11 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
 import com.megaman.maverick.game.entities.explosions.Explosion
+import com.megaman.maverick.game.entities.hazards.SeaMine
 import com.megaman.maverick.game.world.body.*
 
 class SubmarineMissile(services: MegaServices) : AbstractProjectile(services), IAnimatedEntity, IFaceable {
@@ -69,7 +71,13 @@ class SubmarineMissile(services: MegaServices) : AbstractProjectile(services), I
 
     override fun hitBlock(blockFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) = explodeAndDie()
 
+    override fun hitShield(shieldFixture: IFixture, thisShape: IGameShape2D, otherShape: IGameShape2D) {
+        val entity = shieldFixture.getEntity()
+        if (entity is Block || entity is SeaMine) explodeAndDie()
+    }
+
     override fun explodeAndDie(vararg params: Any?) {
+        if (!existenceState.liveAfterUpdate) return
         GameLogger.debug(TAG, "explodeAndDie()")
         destroy()
         val explosion = MegaEntityFactory.fetch(Explosion::class)!!

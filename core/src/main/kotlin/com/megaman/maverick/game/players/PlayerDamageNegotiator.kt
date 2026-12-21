@@ -33,6 +33,7 @@ import com.megaman.maverick.game.entities.enemies.MetaDridler
 import com.megaman.maverick.game.entities.enemies.MetaWheelF
 import com.megaman.maverick.game.entities.explosions.BigAssMaverickRobotOrbExplosion
 import com.megaman.maverick.game.entities.explosions.ElecExplosion
+import com.megaman.maverick.game.entities.explosions.SeaMineBlast
 import com.megaman.maverick.game.entities.hazards.D1000CeilingDebris
 import com.megaman.maverick.game.entities.hazards.Laser
 import com.megaman.maverick.game.entities.hazards.SmallIceCube
@@ -95,6 +96,7 @@ class PlayerDamageNegotiator(private val player: MegaGameEntity) : IDamageNegoti
         },
         ReactorShockwave.TAG pairTo dmgNeg(3),
         RocketPlatform.TAG pairTo dmgNeg(1),
+        SeaMineBlast.TAG pairTo dmgNeg(4),
         TimberWalker.TAG pairTo dmgNeg(4),
         TimberWalkerLog.TAG pairTo dmgNeg(3),
         TimberWalkerChipWave.TAG pairTo dmgNeg(2),

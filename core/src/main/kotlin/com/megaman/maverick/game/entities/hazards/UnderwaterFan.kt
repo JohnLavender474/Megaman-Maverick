@@ -218,7 +218,7 @@ class UnderwaterFan(services: MegaServices) : MegaGameEntity(services), IBodyEnt
         blowFixture.attachedToBody = false
         blowFixture.setReceiver(Receivers.VELOCITY_ALTERATION) { fixture, delta, _ ->
             val entity = fixture.getEntity() as IBodyEntity
-            if (!entity.isPlayer) return@setReceiver VelocityAlteration.addNone()
+            if (!entity.isPlayer && (entity as? SeaMine)?.awake != true) return@setReceiver VelocityAlteration.addNone()
 
             val isMax = when (direction) {
                 Direction.UP -> entity.body.physics.velocity.y >= MAX_FORCE_TO_APPLY * ConstVals.PPM

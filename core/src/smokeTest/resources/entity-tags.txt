@@ -277,6 +277,7 @@ explosions.IceShard: IceShard
 explosions.MagmaExplosion: MagmaExplosion
 explosions.MagmaGoopExplosion: MagmaGoopExplosion
 explosions.ReactorExplosion: ReactorExplosion
+explosions.SeaMineBlast: SeaMineBlast
 explosions.SigmaRatElectricBallExplosion: SigmaRatElectricBallExplosion
 explosions.SmokePuff: SmokePuff
 explosions.SnowballExplosion: SnowballExplosion
