@@ -11,6 +11,7 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.utils.misc.NesPixelGrid
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
+import kotlin.math.abs
 
 private const val FRAME = 1f / 60f
 private const val PPM = ConstVals.PPM.toFloat()
@@ -21,12 +22,13 @@ class BlackHolePullLookComponentTest : DescribeSpec({
     lateinit var look: BlackHolePullLookComponent
     var step = 0
 
-    fun frame(record: Boolean, center: Vector2 = Vector2(), strength: Float = 1f) {
+    fun frame(record: Boolean, center: Vector2 = Vector2(), strength: Float = 1f, tear: Float = 0f) {
         step++
         body.beginStep(step)
         if (record) look.record(
             center = center,
-            strength = strength
+            strength = strength,
+            tear = tear
         )
         look.update(FRAME)
     }
@@ -110,6 +112,40 @@ class BlackHolePullLookComponentTest : DescribeSpec({
         )
         slices.axis shouldBe SliceAxis.COLUMNS
         (slices.offsets[slices.offsets.size / 2] < 0f) shouldBe true
+    }
+
+    it("at full tear, tears the rows back and forth around the body and does not slide them toward a hole below") {
+        repeat(20) { frame(record = true, center = Vector2(1.5f * PPM, -0.5f * PPM), tear = 1f) }
+        val slices = SpriteSliceOffsets()
+        look.layOutSlices(
+            box = box,
+            slices = slices
+        )
+        slices.axis shouldBe SliceAxis.ROWS
+        (slices.offsets.size > 0) shouldBe true
+        for (i in 0 until slices.acrossOffsets.size) slices.acrossOffsets[i] shouldBe 0f
+        val limit = BlackHolePullLookComponent.MAX_TEAR * NesPixelGrid.PIXEL
+        var left = false
+        var right = false
+        for (i in 0 until slices.offsets.size) {
+            val offset = slices.offsets[i]
+            (abs(offset) <= limit) shouldBe true
+            (offset % NesPixelGrid.PIXEL) shouldBe 0f
+            left = left || offset < 0f
+            right = right || offset > 0f
+        }
+        left shouldBe true
+        right shouldBe true
+    }
+
+    it("tears a sprite that sits right on the hole's center") {
+        repeat(20) { frame(record = true, center = Vector2(1.5f * PPM, 1.5f * PPM), tear = 1f) }
+        val slices = SpriteSliceOffsets()
+        look.layOutSlices(
+            box = box,
+            slices = slices
+        )
+        (slices.offsets.size > 0) shouldBe true
     }
 
     it("clears the slices once it has eased out") {

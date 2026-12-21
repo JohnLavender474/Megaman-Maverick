@@ -354,6 +354,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         internal const val BLACKHOLE_PULL_RING_SPEED = 2f
         /** The radius of the black centre of the 112 px `blackhole` frames: 15 NES px. */
         internal const val BLACKHOLE_CORE_RADIUS = 0.9375f
+        /** Within this many tiles the pull's look turns from a slide toward the hole into a tear in place. */
+        internal const val BLACKHOLE_LOOK_TEAR_RANGE = 2.5f
         /** How often a held player's sprite flashes up as a torn copy somewhere around the center. */
         internal const val BLACKHOLE_TORN_COPY_INTERVAL = 0.05f
         internal const val AURA_DOTS = 72
@@ -1662,7 +1664,8 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                 else pullPlayer(player, playerBody, delta)
                 fixture.getEntity().getComponent(BlackHolePullLookComponent::class)?.record(
                     center = body.getCenter(),
-                    strength = starknerBlackHoleLookStrength(distance)
+                    strength = starknerBlackHoleLookStrength(distance),
+                    tear = starknerBlackHoleLookTear(distance)
                 )
             }
             pullAlteration
@@ -1949,6 +1952,17 @@ internal fun starknerBlackHolePullSpeed(distance: Float): Float {
     return Starkner.BLACKHOLE_PULL_RING_SPEED +
         (Starkner.BLACKHOLE_PULL_MAX_SPEED - Starkner.BLACKHOLE_PULL_RING_SPEED) * left * left
 }
+
+/**
+ * How much of the pull's look on a player's sprite at [distance] tiles is a tear in place: 1 in the core, falling to 0
+ * at [Starkner.BLACKHOLE_LOOK_TEAR_RANGE], so the sprite stops sliding toward the hole where the slide would pass it.
+ */
+internal fun starknerBlackHoleLookTear(distance: Float) = MathUtils.clamp(
+    (Starkner.BLACKHOLE_LOOK_TEAR_RANGE - distance) /
+        (Starkner.BLACKHOLE_LOOK_TEAR_RANGE - Starkner.BLACKHOLE_CORE_RADIUS),
+    0f,
+    1f
+)
 
 /** The strength of the pull's look on a player's sprite at [distance] tiles: 1 at the core edge, 0 at the range. */
 internal fun starknerBlackHoleLookStrength(distance: Float) = MathUtils.clamp(

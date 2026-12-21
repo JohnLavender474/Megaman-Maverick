@@ -276,6 +276,15 @@ class StarknerBlackHoleTest : DescribeSpec({
             (player.body.getCenter().dst(holeCenter()) < Starkner.BLACKHOLE_CORE_RADIUS * PPM) shouldBe true
         }
 
+        it("turns its look into a tear in place within the tear range, fully in the core") {
+            starknerBlackHoleLookTear(0f) shouldBe 1f
+            starknerBlackHoleLookTear(Starkner.BLACKHOLE_CORE_RADIUS) shouldBe 1f
+            val middle = (Starkner.BLACKHOLE_CORE_RADIUS + Starkner.BLACKHOLE_LOOK_TEAR_RANGE) / 2f
+            starknerBlackHoleLookTear(middle) shouldBe (0.5f plusOrMinus 0.001f)
+            starknerBlackHoleLookTear(Starkner.BLACKHOLE_LOOK_TEAR_RANGE) shouldBe 0f
+            starknerBlackHoleLookTear(4f) shouldBe 0f
+        }
+
         it("bends the look of a player in its pull by distance, and lets it ease back once the pull ends") {
             starknerBlackHoleLookStrength(0f) shouldBe 1f
             starknerBlackHoleLookStrength(Starkner.BLACKHOLE_CORE_RADIUS) shouldBe 1f
