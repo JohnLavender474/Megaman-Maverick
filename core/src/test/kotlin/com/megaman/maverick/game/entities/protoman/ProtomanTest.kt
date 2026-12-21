@@ -19,6 +19,7 @@ import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.megaman.maverick.game.entities.projectiles.Picket
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.setBodySense
@@ -150,6 +151,7 @@ class ProtomanTest : DescribeSpec({
         proto.updateGuard(DELTA)
         proto.updateDeflects()
         proto.updateAButtonTask()
+        GameObjectPools.performNextReclaim()
     }
 
     fun hold(button: MegaControllerButton, seconds: Float) {

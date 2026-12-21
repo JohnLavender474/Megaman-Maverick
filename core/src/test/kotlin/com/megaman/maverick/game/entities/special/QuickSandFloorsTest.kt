@@ -39,6 +39,7 @@ import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
@@ -92,7 +93,10 @@ class QuickSandFloorsTest : DescribeSpec({
     lateinit var players: MegaPlayers
     lateinit var camera: OrthographicCamera
 
-    fun step(cycles: Int) = repeat(cycles) { engine.update(STEP) }
+    fun step(cycles: Int) = repeat(cycles) {
+        engine.update(STEP)
+        GameObjectPools.performNextReclaim()
+    }
 
     beforeEach {
         players = MegaPlayers(2)

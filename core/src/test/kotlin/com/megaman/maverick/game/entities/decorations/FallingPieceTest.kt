@@ -38,6 +38,7 @@ import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
 import com.megaman.maverick.game.world.contacts.MegaContactFilter
 import com.megaman.maverick.game.world.contacts.megaContactRules
@@ -118,6 +119,7 @@ class FallingPieceTest : DescribeSpec({
     fun step(piece: FallingPiece, delta: Float = DT) {
         engine.update(delta)
         piece.getComponent(SpritesComponent::class)!!.preProcess(delta)
+        GameObjectPools.performNextReclaim()
     }
 
     fun spawnWith(spawnProps: Properties): FallingPiece {

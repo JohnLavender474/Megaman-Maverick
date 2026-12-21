@@ -24,6 +24,7 @@ import com.megaman.maverick.game.entities.bosses.reactormonkey.STEP
 import com.megaman.maverick.game.entities.bosses.reactormonkey.T
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
+import com.megaman.maverick.game.utils.GameObjectPools
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
@@ -70,6 +71,7 @@ class TubeBeamerV2Test : DescribeSpec({
         beamer.getComponent(SpritesComponent::class)!!.preProcess(STEP)
         rig.services.events.run()
         rig.processSpawns()
+        GameObjectPools.performNextReclaim()
     }
 
     fun ticks(seconds: Float) {

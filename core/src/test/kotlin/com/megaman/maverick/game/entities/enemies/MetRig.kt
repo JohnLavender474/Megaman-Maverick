@@ -54,6 +54,7 @@ import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.state.Performance
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
 import com.megaman.maverick.game.world.contacts.MegaContactFilter
 import com.megaman.maverick.game.world.contacts.megaContactRules
@@ -224,6 +225,7 @@ class MetRig(
     fun tick() {
         engine.update(MET_DELTA)
         rotation?.step(MET_DELTA)
+        GameObjectPools.performNextReclaim()
         time += MET_DELTA
         MegaGameEntities.getOfTag(Bullet.TAG).forEach { if (it is Bullet) bulletsSeen.add(it) }
     }

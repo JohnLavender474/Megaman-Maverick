@@ -23,6 +23,7 @@ import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.maverick.game.engine.common.shapes.GameRectangle
 import com.megaman.maverick.game.entities.enemies.MetaWheelF
 import com.megaman.maverick.game.entities.state.TagsComponent
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.ConstKeys
@@ -76,6 +77,7 @@ class MegamanXMovesTest : DescribeSpec({
         x.endKickLockOnBlock()
         x.keepStartPresses()
         x.resetAirMovesOnLanding()
+        GameObjectPools.performNextReclaim()
     }
 
     fun ticks(seconds: Float) {

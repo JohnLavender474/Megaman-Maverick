@@ -53,6 +53,7 @@ import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.state.Performance
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.weather.tiledMap
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.BodyFixtureDef
@@ -187,6 +188,7 @@ class SandTornadoTest : DescribeSpec({
     fun frame() {
         engine.update(STEP)
         services.events.run()
+        GameObjectPools.performNextReclaim()
     }
 
     fun step(seconds: Float) = repeat(Math.round(seconds / STEP)) { frame() }

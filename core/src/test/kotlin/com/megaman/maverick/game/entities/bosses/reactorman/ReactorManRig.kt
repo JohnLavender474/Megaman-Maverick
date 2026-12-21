@@ -46,6 +46,7 @@ import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.PlayPhaseComponent
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.setBodySense
@@ -273,6 +274,7 @@ internal class ReactorManRig {
         boss.getComponent(SpritesComponent::class)!!.preProcess(STEP)
         services.events.run()
         processSpawns()
+        GameObjectPools.performNextReclaim()
         if (++ticks % CLEAR_EVERY == 0) clearMocks(
             texture, engine, audio, assets, answers = false, recordedCalls = true, childMocks = false,
             verificationMarks = false, exclusionRules = false

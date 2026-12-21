@@ -51,6 +51,7 @@ import com.megaman.maverick.game.entities.state.PlayPhaseComponent
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.updatables.VisualUpdatesComponent
+import com.megaman.maverick.game.utils.GameObjectPools
 import io.mockk.clearAllMocks
 import io.mockk.clearMocks
 import io.mockk.every
@@ -177,6 +178,7 @@ class D1000Rig(val arenaHeight: Float = RIG_ARENA_HEIGHT, val arenaWidth: Float 
         live.forEach { if (!animations.contains(it)) animations.add(it) }
         animations.update(RIG_DELTA)
         live.forEach { it.getComponent(SpritesComponent::class)?.preProcess(RIG_DELTA) }
+        GameObjectPools.performNextReclaim()
         if (++ticksSinceClear >= CLEAR_EVERY) {
             ticksSinceClear = 0
             clearMocks(texture, engine, audio, assets, answers = false, recordedCalls = true, childMocks = false,

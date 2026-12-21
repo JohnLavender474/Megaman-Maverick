@@ -43,6 +43,7 @@ import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
 import com.megaman.maverick.game.world.contacts.MegaContactFilter
 import com.megaman.maverick.game.world.contacts.megaContactRules
@@ -118,7 +119,10 @@ class ChargedShotTest : DescribeSpec({
     lateinit var services: MegaServices
     lateinit var player: TestShooterPlayer
 
-    fun step(cycles: Int = 1) = repeat(cycles) { engine.update(STEP) }
+    fun step(cycles: Int = 1) = repeat(cycles) {
+        engine.update(STEP)
+        GameObjectPools.performNextReclaim()
+    }
 
     beforeEach {
         val players = MegaPlayers()

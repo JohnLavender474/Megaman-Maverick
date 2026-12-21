@@ -29,6 +29,7 @@ import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.locks.MegaLockGroup
 import com.megaman.maverick.game.players.playerCanMove
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.BodyKeys
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.setBodySense
@@ -71,6 +72,7 @@ class MegamanXClimbCrouchTest : DescribeSpec({
         x.updateLadderPose(delta)
         x.keepStartPresses()
         x.resetAirMovesOnLanding()
+        GameObjectPools.performNextReclaim()
     }
 
     fun ticks(seconds: Float) {

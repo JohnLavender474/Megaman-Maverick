@@ -43,6 +43,7 @@ import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.state.Performance
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.weather.StormLookTime
 import com.megaman.maverick.game.weather.StormPhase
 import com.megaman.maverick.game.weather.mapLayer
@@ -129,7 +130,10 @@ class SandstormZoneTest : DescribeSpec({
     lateinit var engine: GameEngine
     lateinit var services: MegaServices
 
-    fun step(seconds: Float) = repeat(Math.round(seconds / STEP)) { engine.update(STEP) }
+    fun step(seconds: Float) = repeat(Math.round(seconds / STEP)) {
+        engine.update(STEP)
+        GameObjectPools.performNextReclaim()
+    }
 
     fun useMap(map: TiledMap) {
         services.levelState.tiledMapLoadResult = TiledMapLoadResult(map, ObjectMap(), 60, 14, 32, 32)

@@ -53,6 +53,7 @@ import com.megaman.maverick.game.entities.state.PlayPhaseComponent
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.utils.GameObjectPools
 import io.kotest.assertions.withClue
 import io.kotest.matchers.shouldBe
 import io.mockk.clearAllMocks
@@ -312,6 +313,7 @@ internal class ReactorMonkeyRig(hardMode: Boolean = false) {
         processSpawns()
         processDestroys()
         time += STEP
+        GameObjectPools.performNextReclaim()
         if (++ticks % CLEAR_EVERY == 0) clearMocks(
             texture, engine, audio, assets, answers = false, recordedCalls = true, childMocks = false,
             verificationMarks = false, exclusionRules = false

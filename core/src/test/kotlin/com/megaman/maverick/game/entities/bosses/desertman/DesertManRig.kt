@@ -54,6 +54,7 @@ import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.lights.LightConsumer
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.setBodySense
@@ -290,6 +291,7 @@ internal class DesertManRig(hard: Boolean = false) {
         services.lights.forEachLight(recordLight)
         services.lights.clear()
         processSpawns()
+        GameObjectPools.performNextReclaim()
         if (++ticks % CLEAR_EVERY == 0) clearMocks(
             texture, engine, audio, assets, answers = false, recordedCalls = true, childMocks = false,
             verificationMarks = false, exclusionRules = false

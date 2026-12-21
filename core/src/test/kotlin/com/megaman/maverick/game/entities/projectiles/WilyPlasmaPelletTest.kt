@@ -34,6 +34,7 @@ import com.megaman.maverick.game.players.TestBodyPlayer
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.setEntity
 import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
@@ -61,7 +62,10 @@ class WilyPlasmaPelletTest : DescribeSpec({
     lateinit var services: MegaServices
     lateinit var player: TestBodyPlayer
 
-    fun step(cycles: Int = 1) = repeat(cycles) { engine.update(STEP) }
+    fun step(cycles: Int = 1) = repeat(cycles) {
+        engine.update(STEP)
+        GameObjectPools.performNextReclaim()
+    }
 
     fun steps(seconds: Float) = step(Math.ceil((seconds / STEP).toDouble()).toInt() + 1)
 
