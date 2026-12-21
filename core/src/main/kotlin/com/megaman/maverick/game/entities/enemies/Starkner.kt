@@ -105,6 +105,7 @@ import com.megaman.maverick.game.entities.explosions.MagmaExplosion
 import com.megaman.maverick.game.entities.explosions.StarExplosion
 import com.megaman.maverick.game.entities.hazards.StarknerGlitter
 import com.megaman.maverick.game.entities.invincible
+import com.megaman.maverick.game.entities.projectiles.Asteroid
 import com.megaman.maverick.game.entities.projectiles.StarknerFlare
 import com.megaman.maverick.game.entities.projectiles.StarknerShard
 import com.megaman.maverick.game.entities.special.GauntletMaster
@@ -1369,6 +1370,9 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         }
     }
 
+    private fun canSmashAsteroids() =
+        state != StarknerState.SLEEP && state != StarknerState.BLACKHOLE && !isTwinkleGone()
+
     private fun blockBelowWithin(height: Float): Boolean {
         val center = body.getCenter()
         val width = body.getWidth()
@@ -1674,6 +1678,19 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             if (state != ProcessState.END) onBlockContact(fixture.getShape())
         }
         body.addFixture(blockListener)
+
+        // A star smashes each asteroid it touches; the asteroid's own explosion is the bang. The hole and a star that
+        // is gone in its twinkle do not.
+        val asteroidSmasher = Fixture(body, FixtureType.CONSUMER, damageableCircle)
+        asteroidSmasher.setReceiver(Receivers.FILTER) { fixture ->
+            fixture.getType() == FixtureType.PROJECTILE && fixture.getEntity() is Asteroid
+        }
+        asteroidSmasher.setReceiver(Receivers.CONSUMER) { state, fixture ->
+            val asteroid = fixture.getEntity() as Asteroid
+            if (state != ProcessState.END && canSmashAsteroids() && asteroid.existenceState.liveAfterUpdate)
+                asteroid.explodeAndDie()
+        }
+        body.addFixture(asteroidSmasher)
 
         body.preProcess.put(ConstKeys.DEFAULT) {
             val radius = body.getWidth() / 2f * SUPERNOVA_SIZE_SCALES[supernovaSizeLevel()]

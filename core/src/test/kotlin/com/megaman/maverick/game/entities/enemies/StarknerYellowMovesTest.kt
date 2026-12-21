@@ -13,6 +13,7 @@ import com.badlogic.gdx.utils.ObjectMap
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.camera.CameraView
 import com.maverick.game.engine.common.enums.Direction
+import com.maverick.game.engine.common.enums.ProcessState
 import com.maverick.game.engine.common.interfaces.IDirectional
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
@@ -31,6 +32,7 @@ import com.maverick.game.engine.world.WorldSystem
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
+import com.maverick.game.engine.world.body.Fixture
 import com.maverick.game.engine.world.body.IFixture
 import com.maverick.game.engine.world.contacts.ContactRuleDispatcher
 import com.maverick.game.engine.world.container.SimpleGridWorldContainer
@@ -45,6 +47,7 @@ import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.enemies.Starkner.StarknerPhase
 import com.megaman.maverick.game.entities.enemies.Starkner.StarknerState
 import com.megaman.maverick.game.entities.hazards.StarknerGlitter
+import com.megaman.maverick.game.entities.projectiles.Asteroid
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.pathfinding.PathServices
 import com.megaman.maverick.game.players.MegaPlayers
@@ -52,6 +55,7 @@ import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.body.FixtureType
+import com.megaman.maverick.game.world.body.Receivers
 import com.megaman.maverick.game.world.body.getCenter
 import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
 import com.megaman.maverick.game.world.contacts.MegaContactFilter
@@ -62,6 +66,7 @@ import io.kotest.matchers.shouldBe
 import io.mockk.clearAllMocks
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlin.math.abs
 import kotlin.math.sign
 
@@ -355,6 +360,26 @@ class StarknerYellowMovesTest : DescribeSpec({
 
             (closest < 0.25f * PPM) shouldBe true
             (last.x > 8f * PPM + Starkner.TWINKLE_DASH_OVERSHOOT * PPM * 0.9f) shouldBe true
+        }
+    }
+
+    describe("asteroids") {
+        it("are smashed by a star they touch") {
+            val starkner = spawn(
+                moves = "homing",
+                position = Vector2(5f * PPM, 5f * PPM)
+            )
+            val asteroid = mockk<Asteroid>(relaxed = true)
+            every { asteroid.existenceState } returns EntityExistenceState.LIVE
+            val asteroidFixture = Fixture(Body(BodyType.ABSTRACT), FixtureType.PROJECTILE)
+            asteroidFixture.putProperty(ConstKeys.ENTITY, asteroid)
+            val smasher = starkner.body.getFixtures(Array(), FixtureType.CONSUMER).first { consumer ->
+                consumer.receiver(Receivers.FILTER)!!.invoke(asteroidFixture)
+            }
+
+            smasher.receiver(Receivers.CONSUMER)!!.invoke(ProcessState.BEGIN, asteroidFixture)
+
+            verify(exactly = 1) { asteroid.explodeAndDie() }
         }
     }
 
