@@ -1,8 +1,6 @@
 package com.megaman.maverick.game.entities.decorations
 
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
@@ -13,11 +11,11 @@ import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.entities.utils.GroundProbe
 import com.megaman.maverick.game.entities.utils.GroundTestWorld
+import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.utils.misc.NesPixelGrid
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every
-import io.mockk.mockk
 
 private const val PPM = ConstVals.PPM.toFloat()
 private const val CENTER_X = 5f * PPM
@@ -30,11 +28,7 @@ class StarknerMeteorHoleTest : DescribeSpec({
 
     beforeEach {
         world = GroundTestWorld()
-        val texture = mockk<Texture>(relaxed = true)
-        every { texture.width } returns 64
-        every { texture.height } returns 64
-        val atlas = mockk<TextureAtlas>()
-        every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 64, 64)
+        val atlas = oneRegionAtlas()
         every { world.services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         hole = StarknerMeteorHole(world.services)
         hole.init()

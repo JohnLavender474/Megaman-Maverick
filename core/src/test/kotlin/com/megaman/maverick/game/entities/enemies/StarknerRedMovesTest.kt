@@ -1,9 +1,7 @@
 package com.megaman.maverick.game.entities.enemies
 
 import com.badlogic.gdx.graphics.OrthographicCamera
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Intersector
 import com.badlogic.gdx.math.MathUtils
@@ -48,10 +46,12 @@ import com.megaman.maverick.game.entities.projectiles.StarknerFlare.StarknerFlar
 import com.megaman.maverick.game.entities.projectiles.StarknerShard
 import com.megaman.maverick.game.entities.projectiles.StarknerShardFrame
 import com.megaman.maverick.game.entities.projectiles.starknerShardFrame
+import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.testTexture
 import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
@@ -99,11 +99,7 @@ class StarknerRedMovesTest : DescribeSpec({
         }
         services = testServices(engine = engine, players = players, gameCamera = CameraView(camera))
         services.levelState.worldContainer = container
-        val atlas = mockk<TextureAtlas>()
-        val texture = mockk<Texture>(relaxed = true)
-        every { texture.width } returns 64
-        every { texture.height } returns 64
-        every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 64, 64)
+        val atlas = oneRegionAtlas()
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         playerBody = Body(BodyType.ABSTRACT)
         playerBody.setSize(PPM, 1.5f * PPM)
@@ -451,10 +447,7 @@ class StarknerRedMovesTest : DescribeSpec({
             val sprites = starkner.getComponent(SpritesComponent::class)!!
             val star = sprites.sprites[Starkner.TAG]
             // With no animation system the star sprite has no region, and a flip of an empty region does not show.
-            val texture = mockk<Texture>(relaxed = true)
-            every { texture.width } returns 64
-            every { texture.height } returns 64
-            star.setRegion(TextureRegion(texture, 0, 0, 64, 64))
+            star.setRegion(TextureRegion(testTexture(), 0, 0, 64, 64))
 
             repeat(MathUtils.round(Starkner.SUPERNOVA_SWELL_TIME / FRAME) - 3) {
                 engine.update(FRAME)

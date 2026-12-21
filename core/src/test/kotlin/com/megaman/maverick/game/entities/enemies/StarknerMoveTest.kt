@@ -1,8 +1,6 @@
 package com.megaman.maverick.game.entities.enemies
 
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectSet
@@ -36,6 +34,7 @@ import com.megaman.maverick.game.entities.enemies.starkner.UnknownStarknerMoveEx
 import com.megaman.maverick.game.entities.enemies.starkner.collectStageMoves
 import com.megaman.maverick.game.entities.enemies.starkner.parseStarknerMoves
 import com.megaman.maverick.game.entities.enemies.starkner.pickNextStarknerMoveIndex
+import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.testServices
 import io.kotest.assertions.throwables.shouldThrow
@@ -173,8 +172,7 @@ class StarknerMoveTest : DescribeSpec({
             })
             services = testServices(engine = engine, players = mockk<MegaPlayers>(relaxed = true))
             services.levelState.worldContainer = SimpleGridWorldContainer(ConstVals.PPM)
-            val atlas = mockk<TextureAtlas>()
-            every { atlas.findRegion(any()) } returns AtlasRegion(mockk<Texture>(relaxed = true), 0, 0, 64, 64)
+            val atlas = oneRegionAtlas()
             every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
             val target = mockk<IPlayer>(relaxed = true, moreInterfaces = arrayOf(IDirectional::class))
             every { (target as IDirectional).direction } returns Direction.UP

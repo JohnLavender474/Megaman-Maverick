@@ -1,8 +1,6 @@
 package com.megaman.maverick.game.entities.special
 
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
@@ -28,6 +26,7 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.enemies.Starkner
 import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.testServices
 import io.kotest.core.spec.style.DescribeSpec
@@ -48,8 +47,7 @@ class GauntletMasterHandOffTest : DescribeSpec({
             add(UpdatablesSystem())
         })
         services = testServices(engine = engine, players = mockk<MegaPlayers>(relaxed = true))
-        val atlas = mockk<TextureAtlas>()
-        every { atlas.findRegion(any()) } returns AtlasRegion(mockk<Texture>(relaxed = true), 0, 0, 64, 64)
+        val atlas = oneRegionAtlas()
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         val target = mockk<IPlayer>(relaxed = true, moreInterfaces = arrayOf(IDirectional::class))
         every { (target as IDirectional).direction } returns Direction.UP

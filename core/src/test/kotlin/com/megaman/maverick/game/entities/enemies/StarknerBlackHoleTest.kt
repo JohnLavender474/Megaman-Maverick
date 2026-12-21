@@ -1,9 +1,7 @@
 package com.megaman.maverick.game.entities.enemies
 
 import com.badlogic.gdx.graphics.OrthographicCamera
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
@@ -40,6 +38,7 @@ import com.megaman.maverick.game.entities.enemies.Starkner.StarknerState
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.StarknerShard
+import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.players.BlackHolePullLookComponent
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.SecondPlayerEntity
@@ -100,8 +99,7 @@ class StarknerBlackHoleTest : DescribeSpec({
         }
         services = testServices(engine = engine, players = players, gameCamera = CameraView(camera))
         services.levelState.worldContainer = container
-        val atlas = mockk<TextureAtlas>()
-        every { atlas.findRegion(any()) } returns AtlasRegion(mockk<Texture>(relaxed = true), 0, 0, 64, 64)
+        val atlas = oneRegionAtlas()
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         val target = mockk<IPlayer>(relaxed = true, moreInterfaces = arrayOf(IDirectional::class))
         every { (target as IDirectional).direction } returns Direction.UP
