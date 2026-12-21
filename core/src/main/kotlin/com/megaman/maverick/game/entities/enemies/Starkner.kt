@@ -861,6 +861,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         step.add(pull)
         pullAlteration.forceX = step.x
         pullAlteration.forceY = step.y
+        // TODO: a player who reaches the core falls through Moon Man's book shaft back to the checkpoint (item 205, #564)
         val inCore = from.add(pull).dst(body.getCenter()) <= BLACKHOLE_CORE_RADIUS * ConstVals.PPM
         val index = playersInCore.indexOf(player, true)
         if (inCore && index < 0) {
