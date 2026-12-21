@@ -364,6 +364,42 @@ class StarknerBlackHoleTest : DescribeSpec({
             atCenter.forceY shouldBe (0f plusOrMinus 0.0001f)
         }
 
+        it("holds a player whose center the pull brings into the core: at the center each step, with gravity off") {
+            val hole = openBlackHole()
+            val pull = pullOf(hole)
+            val player = registeredPlayer()
+            val bodyFixture = bodyFixtureAt(player, HOLE_X + 0.5f, HOLE_Y)
+
+            VelocityAlterator.alterate(player.body, pull.invoke(bodyFixture, FRAME, ProcessState.CONTINUE))
+            player.body.getCenter().x shouldBe (HOLE_X * PPM plusOrMinus 0.001f)
+            player.body.getCenter().y shouldBe (HOLE_Y * PPM plusOrMinus 0.001f)
+            player.body.physics.gravityOn shouldBe false
+
+            player.body.setCenter((HOLE_X + 0.8f) * PPM, (HOLE_Y - 0.6f) * PPM)
+            player.body.physics.velocity.set(5f * PPM, -10f * PPM)
+            VelocityAlterator.alterate(player.body, pull.invoke(bodyFixture, FRAME, ProcessState.CONTINUE))
+            player.body.getCenter().x shouldBe (HOLE_X * PPM plusOrMinus 0.001f)
+            player.body.getCenter().y shouldBe (HOLE_Y * PPM plusOrMinus 0.001f)
+            player.body.physics.velocity.isZero shouldBe true
+            player.body.physics.collisionOn shouldBe true
+        }
+
+        it("lets go of a held player who is no longer live, and then only pulls him") {
+            val hole = openBlackHole()
+            val pull = pullOf(hole)
+            val player = registeredPlayer()
+            val bodyFixture = bodyFixtureAt(player, HOLE_X + 0.5f, HOLE_Y)
+            VelocityAlterator.alterate(player.body, pull.invoke(bodyFixture, FRAME, ProcessState.CONTINUE))
+            player.body.physics.gravityOn shouldBe false
+
+            engine.update(FRAME)
+            player.body.physics.gravityOn shouldBe true
+
+            player.body.setCenter((HOLE_X + 3f) * PPM, HOLE_Y * PPM)
+            VelocityAlterator.alterate(player.body, pull.invoke(bodyFixture, FRAME, ProcessState.CONTINUE))
+            player.body.getCenter().x shouldBe ((HOLE_X + 3f) * PPM - pullStep(2.5f) plusOrMinus 0.001f)
+        }
+
         it("does not pull or stop a player whose contact ends, nor a body that is not a player") {
             val hole = openBlackHole()
             val pull = pullOf(hole)

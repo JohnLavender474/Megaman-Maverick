@@ -136,6 +136,7 @@ internal fun Megaman.defineMegamanSprite(component: SpritesComponent) {
             box = player.boundingRectangle,
             slices = slices
         )
+        pullLook.drawnSprite = player
         souls.forEachIndexed { i, soul ->
             pullLook.placeSoulCopy(
                 index = i,
