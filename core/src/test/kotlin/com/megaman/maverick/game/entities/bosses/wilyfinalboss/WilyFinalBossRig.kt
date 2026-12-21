@@ -1,7 +1,6 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.assets.AssetManager
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
@@ -27,6 +26,7 @@ import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.TestAtlas
 import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
@@ -41,6 +41,7 @@ import com.megaman.maverick.game.locks.MegaLockReason
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.TestHealthPlayer
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.testTexture
 import io.mockk.clearAllMocks
 import io.mockk.clearMocks
 import io.mockk.every
@@ -67,8 +68,7 @@ internal class WilyFinalBossRig(playerCount: Int = 1) {
     private val engine = mockk<GameEngine>(relaxed = true)
     private val audio = mockk<MegaAudioManager>(relaxed = true)
     private val assets = mockk<AssetManager>(relaxed = true)
-    private val atlas = mockk<TextureAtlas>()
-    private val texture = mockk<Texture>(relaxed = true)
+    private val texture = testTexture()
     private var ticks = 0
 
     private val recorder = object : IEventListener {
@@ -112,10 +112,8 @@ internal class WilyFinalBossRig(playerCount: Int = 1) {
             true
         }
         services = testServices(engine = engine, assets = assets, audio = audio, players = MegaPlayers(playerCount))
-        every { texture.width } returns 1024
-        every { texture.height } returns 1024
-        every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 64, 64)
-        every { atlas.findRegion(match { it.endsWith("_frozen_frozen") }) } returns null
+        val region = AtlasRegion(texture, 0, 0, 64, 64)
+        val atlas = TestAtlas { if (it.endsWith("_frozen_frozen")) null else region }
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         services.events.addListener(recorder)
         MegaEntityFactory.init(services)
@@ -192,7 +190,7 @@ internal class WilyFinalBossRig(playerCount: Int = 1) {
         processSpawns()
         processDestroys()
         if (++ticks % CLEAR_EVERY == 0) clearMocks(
-            texture, engine, audio, assets, answers = false, recordedCalls = true, childMocks = false,
+            engine, audio, assets, answers = false, recordedCalls = true, childMocks = false,
             verificationMarks = false, exclusionRules = false
         )
     }

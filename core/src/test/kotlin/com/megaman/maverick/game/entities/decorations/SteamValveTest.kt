@@ -1,8 +1,6 @@
 package com.megaman.maverick.game.entities.decorations
 
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.common.objects.pairTo
@@ -17,13 +15,13 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.hazards.SteamClock
 import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
 import com.megaman.maverick.game.testServices
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.every
-import io.mockk.mockk
 import io.mockk.unmockkAll
 
 private const val PPM = ConstVals.PPM.toFloat()
@@ -37,11 +35,7 @@ class SteamValveTest : DescribeSpec({
     beforeEach {
         engine = GameEngine()
         services = testServices(engine = engine)
-        val atlas = mockk<TextureAtlas>()
-        val texture = mockk<Texture>(relaxed = true)
-        every { texture.width } returns 96
-        every { texture.height } returns 32
-        every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 96, 32)
+        val atlas = oneRegionAtlas(96, 32)
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
     }
 

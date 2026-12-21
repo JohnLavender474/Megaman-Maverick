@@ -1,8 +1,6 @@
 package com.megaman.maverick.game.entities.megamanx
 
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.audio.AudioComponent
 import com.maverick.game.engine.behaviors.BehaviorsComponent
@@ -46,6 +44,7 @@ import com.megaman.maverick.game.entities.projectiles.ChargedShot
 import com.megaman.maverick.game.entities.state.*
 import com.megaman.maverick.game.levels.MaverickLevels
 import com.megaman.maverick.game.locks.MegaLockGroup
+import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.FixtureType
@@ -153,8 +152,7 @@ class MegamanXSabreTest : DescribeSpec({
             true
         }
         services = testServices(engine = engine)
-        val atlas = mockk<TextureAtlas>()
-        every { atlas.findRegion(any()) } returns AtlasRegion(mockk<Texture>(relaxed = true), 0, 0, 64, 64)
+        val atlas = oneRegionAtlas()
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         services.levelState.currentLevel = MaverickLevels.X6_INTRO
         services.levelState.worldContainer = SimpleGridWorldContainer(ConstVals.PPM)

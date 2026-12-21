@@ -1,9 +1,7 @@
 package com.megaman.maverick.game.entities.megaman.weapons
 
 import com.badlogic.gdx.graphics.OrthographicCamera
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.GameEngine
@@ -36,6 +34,7 @@ import com.megaman.maverick.game.entities.state.TeleportableComponent
 import com.megaman.maverick.game.entities.state.WeaponWindupComponent
 import com.megaman.maverick.game.entities.state.setPlayPhase
 import com.megaman.maverick.game.levels.MaverickLevels
+import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.players.windups
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.body.getCenter
@@ -222,8 +221,7 @@ class AxeThrowPreviewTest : DescribeSpec({
         lateinit var sprites: SpritesComponent
 
         beforeEach {
-            val atlas = mockk<TextureAtlas>()
-            every { atlas.findRegion(any()) } returns AtlasRegion(mockk<Texture>(relaxed = true), 0, 0, 4, 4)
+            val atlas = oneRegionAtlas(4, 4)
             every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
             sprites = SpritesComponent()
             megaman.defineAxeThrowPreviewSprites(sprites)

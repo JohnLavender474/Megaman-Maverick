@@ -1,9 +1,6 @@
 package com.megaman.maverick.game.entities.megaman
 
-import com.badlogic.gdx.graphics.Texture
-import com.badlogic.gdx.graphics.TextureData
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.behaviors.BehaviorsComponent
@@ -36,6 +33,7 @@ import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.PlayPhaseComponent
 import com.megaman.maverick.game.entities.state.TagsComponent
 import com.megaman.maverick.game.levels.MaverickLevels
+import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.players.updateAButtonTask
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.body.BodySense
@@ -46,25 +44,11 @@ import com.megaman.maverick.game.world.body.setBodySense
 import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
-import org.objenesis.ObjenesisStd
 
 const val SPAWNED_RIG_DELTA = 0.05f
 
-/** Make it with Objenesis: each `Texture` constructor calls OpenGL, which the tests do not load. */
-private class FixedSizeTexture : Texture(null as TextureData?) {
-    override fun getWidth() = 64
-    override fun getHeight() = 64
-}
-
-/**
- * The atlas and its texture are not MockK mocks: a Megaman init reads them about 25 000 times, and MockK keeps each
- * call with its stack trace until the calls are cleared.
- */
 fun stubOneRegionAtlas(services: MegaServices) {
-    val region = AtlasRegion(ObjenesisStd().newInstance(FixedSizeTexture::class.java), 0, 0, 64, 64)
-    val atlas = object : TextureAtlas() {
-        override fun findRegion(name: String) = region
-    }
+    val atlas = oneRegionAtlas()
     every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
 }
 

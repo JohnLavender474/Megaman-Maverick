@@ -18,6 +18,7 @@ import com.megaman.maverick.game.entities.decorations.GatorMudEffect
 import com.megaman.maverick.game.entities.enemies.Gator.GatorState
 import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.special.Mud
+import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.world.body.addContactWater
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -47,12 +48,7 @@ class GatorLookTest : DescribeSpec({
     beforeEach {
         rig = MetRig(cameraTiles = 200f)
         clearGatorRegions()
-        val texture = mockk<Texture>(relaxed = true)
-        every { texture.width } returns 1024
-        every { texture.height } returns 1024
-        val atlas = mockk<com.badlogic.gdx.graphics.g2d.TextureAtlas>()
-        every { atlas.findRegion(any()) } returns
-            com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion(texture, 0, 0, 96, 192)
+        val atlas = oneRegionAtlas(96, 192)
         every { rig.services.assets.get(any<String>(), com.badlogic.gdx.graphics.g2d.TextureAtlas::class.java) } returns atlas
     }
 

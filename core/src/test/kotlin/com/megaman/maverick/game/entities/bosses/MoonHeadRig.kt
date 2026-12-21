@@ -21,13 +21,14 @@ import com.maverick.game.engine.events.IEventListener
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.megaman.maverick.game.ConstKeys
+import com.megaman.maverick.game.TestAtlas
 import com.megaman.maverick.game.difficulty.DifficultyMode
 import com.megaman.maverick.game.entities.projectiles.Asteroid
 import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.testTexture
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.setBodySense
 import io.mockk.every
-import io.mockk.mockk
 import java.util.Random
 
 private const val T = BOSS_RIG_PPM
@@ -39,16 +40,9 @@ val MOON_ARENA = GameRectangle(0f, 0f, 20f * T, 16f * T)
 private val MOON_REGION_NAMES = listOf("dark", "awaken", "angry", "shoot", "crumble", "cracked")
     .flatMap { listOf(it, "${it}_p2") }.filter { it != "dark_p2" }.map { "${MoonHead.TAG}/$it" }
 
-private fun regionTexture(): Texture {
-    val texture = mockk<Texture>(relaxed = true)
-    every { texture.width } returns 1024
-    every { texture.height } returns 1024
-    return texture
-}
+private val sharedTexture = testTexture()
 
-private val sharedTexture = regionTexture()
-
-val moonTextures: Map<String, Texture> = MOON_REGION_NAMES.associateWith { regionTexture() }
+val moonTextures: Map<String, Texture> = MOON_REGION_NAMES.associateWith { testTexture() }
 
 fun fallSpawnCenter(index: Int) = Vector2((2f * index + 3f) * T, 14.5f * T)
 
@@ -100,7 +94,6 @@ class MoonHeadRig(val random: ScriptedRandom = ScriptedRandom(), hard: Boolean =
         private set
     var follow: Vector2? = null
 
-    private val atlas = mockk<TextureAtlas>()
     private var dropping = false
 
     private val stunRecorder = object : IEventListener {
@@ -112,10 +105,7 @@ class MoonHeadRig(val random: ScriptedRandom = ScriptedRandom(), hard: Boolean =
     }
 
     init {
-        every { atlas.findRegion(any()) } answers {
-            AtlasRegion(moonTextures[firstArg<String>()] ?: sharedTexture, 0, 0, 64, 64)
-        }
-        every { atlas.findRegion(any(), any()) } returns AtlasRegion(sharedTexture, 0, 0, 64, 64)
+        val atlas = TestAtlas { AtlasRegion(moonTextures[it] ?: sharedTexture, 0, 0, 64, 64) }
         every { rig.services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         if (hard) services.gameState.setDifficultyMode(DifficultyMode.HARD)
         services.events.addListener(stunRecorder)
