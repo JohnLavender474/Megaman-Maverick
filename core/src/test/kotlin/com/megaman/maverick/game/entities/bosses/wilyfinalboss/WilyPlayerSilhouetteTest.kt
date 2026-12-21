@@ -7,6 +7,8 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
+import com.megaman.maverick.game.TEST_TEXTURE_SIZE
+import com.megaman.maverick.game.testTexture
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
@@ -16,13 +18,17 @@ import io.mockk.mockk
 
 class WilyPlayerSilhouetteTest : DescribeSpec({
     fun sprite(priority: Int): GameSprite {
-        val texture = mockk<Texture>(relaxed = true)
-        every { texture.width } returns 2
-        every { texture.height } returns 2
         return GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, priority)).apply {
-            setRegion(TextureRegion(texture, 0, 0, 2, 2))
+            setRegion(TextureRegion(testTexture(), 0, 0, 2, 2))
             setBounds(0f, 0f, 2f, 2f)
         }
+    }
+
+    // The mask must have the size of the hull's texture page. Only the 2 x 2 pixels of the sprite's region are set.
+    val mask = ByteArray(TEST_TEXTURE_SIZE * TEST_TEXTURE_SIZE).let {
+        it[0] = 255.toByte()
+        it[TEST_TEXTURE_SIZE + 1] = 128.toByte()
+        WilyHullAlpha(TEST_TEXTURE_SIZE, TEST_TEXTURE_SIZE, it)
     }
 
     fun draw(hull: GameSprite, player: GameSprite): List<FloatArray> {
@@ -31,7 +37,6 @@ class WilyPlayerSilhouetteTest : DescribeSpec({
         every { batch.draw(any<Texture>(), any<FloatArray>(), any(), any()) } answers {
             quads.add(secondArg<FloatArray>().copyOf())
         }
-        val mask = WilyHullAlpha(2, 2, byteArrayOf(255.toByte(), 0, 0, 128.toByte()))
         WilyPlayerSilhouette { mask }.draw(batch, hull, player)
         return quads
     }

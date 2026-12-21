@@ -1,7 +1,6 @@
 package com.megaman.maverick.game.entities.bosses.wilyfinalboss
 
 import com.badlogic.gdx.graphics.OrthographicCamera
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
@@ -20,6 +19,7 @@ import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.maverick.game.engine.world.contacts.ContactRuleDispatcher
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
+import com.megaman.maverick.game.TestAtlas
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.blocks.WilyArenaPlatform
@@ -31,6 +31,7 @@ import com.megaman.maverick.game.players.TestBodyPlayer
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.testTexture
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
 import com.megaman.maverick.game.world.contacts.MegaContactFilter
@@ -235,12 +236,10 @@ class WilyCapsuleOrbSpotsTest : DescribeSpec({
                 }
             )
         )
-        val texture = mockk<Texture>(relaxed = true)
-        every { texture.width } returns 1024
-        every { texture.height } returns 1024
-        val atlas = mockk<TextureAtlas>()
-        every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 720, 80)
-        every { atlas.findRegion(any(), any<Int>()) } returns AtlasRegion(texture, 0, 0, 256, 64)
+        val texture = testTexture()
+        val strip = AtlasRegion(texture, 0, 0, 720, 80)
+        val flightStrip = AtlasRegion(texture, 0, 0, 256, 64)
+        val atlas = TestAtlas { if (it == "${WilyCapsuleOrb.TAG}/flight") flightStrip else strip }
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         MegaEntityFactory.init(services)
 

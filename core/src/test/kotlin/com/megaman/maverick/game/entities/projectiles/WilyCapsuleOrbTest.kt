@@ -1,7 +1,6 @@
 package com.megaman.maverick.game.entities.projectiles
 
 import com.badlogic.gdx.graphics.OrthographicCamera
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.math.Vector2
@@ -24,6 +23,7 @@ import com.maverick.game.engine.world.contacts.ContactRuleDispatcher
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.TestAtlas
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.blocks.Block
@@ -34,6 +34,7 @@ import com.megaman.maverick.game.players.TestBodyPlayer
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.testTexture
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.setEntity
@@ -57,7 +58,6 @@ private const val PPM = ConstVals.PPM.toFloat()
 private const val STEP = 1f / 150f
 private const val VIEW_SIZE = 64f
 private const val PLAYER_X = 10f
-private const val TEXTURE_SIZE = 1024
 private const val FLY_OUT_SPEED = 12f
 private const val LAUNCH_SPEED = 8f
 private const val PAUSE = 0.75f
@@ -106,12 +106,10 @@ class WilyCapsuleOrbTest : DescribeSpec({
                 }
             )
         )
-        val texture = mockk<Texture>(relaxed = true)
-        every { texture.width } returns TEXTURE_SIZE
-        every { texture.height } returns TEXTURE_SIZE
-        val atlas = mockk<TextureAtlas>()
-        every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 720, 80)
-        every { atlas.findRegion(any(), any<Int>()) } returns AtlasRegion(texture, 0, 0, 256, 64)
+        val texture = testTexture()
+        val strip = AtlasRegion(texture, 0, 0, 720, 80)
+        val flightStrip = AtlasRegion(texture, 0, 0, 256, 64)
+        val atlas = TestAtlas { if (it == "${WilyCapsuleOrb.TAG}/flight") flightStrip else strip }
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         MegaEntityFactory.init(services)
 
