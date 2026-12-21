@@ -6,6 +6,7 @@ import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.world.body.IFixture
 import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.common.time.Timer
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleBarrel
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.projectiles.Bullet
@@ -46,12 +47,20 @@ internal fun barrelPoint(mount: WilyCapsuleBarrelMount) = when (mount) {
     WilyCapsuleBarrelMount.BOTTOM -> 64 to 113
 }
 
-/** Buster shots at the middle of [barrel], each on one of its shields, until it breaks. */
+/** Ends the pause after the last hit on the barrel, so that the next shot costs it health at once. */
+internal fun WilyCapsuleBarrel.endHitPause() {
+    val field = WilyCapsuleBarrel::class.java.getDeclaredField("hitPauseTimer")
+    field.isAccessible = true
+    (field.get(this) as Timer).setToEnd()
+}
+
+/** Buster shots at the middle of [barrel], each on one of its shields, until it breaks; no time passes. */
 internal fun WilyFinalBossRig.breakBarrel(barrel: WilyCapsuleBarrel) {
     while (!barrel.broken) {
         val bullet = bulletAt(barrelPoint(barrel.mount))
         val shot = bulletFixture(bullet, FixtureType.PROJECTILE).getShape()
         val shield = fixturesOf(barrel, FixtureType.SHIELD).first { it.getShape().overlaps(shot) }
+        barrel.endHitPause()
         hitWith(bullet, shield)
     }
 }

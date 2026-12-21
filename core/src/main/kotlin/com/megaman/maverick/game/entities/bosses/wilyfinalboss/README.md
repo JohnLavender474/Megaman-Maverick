@@ -191,8 +191,9 @@ stateDiagram-v2
 - The barrels (owner, 2026-12-21) are `WilyCapsuleBarrel` entities on the capsule, as the fists are in phase 3: one on
   each side, and in hard mode a third under the skirt that points down, on its mount (`WilyCapsuleBarrelMount`). The
   capsule frames of phases 2 and 3 no longer draw them. A barrel bounces shots off with `SHIELD` boxes fitted to its
-  art, and each shot of Mega Man on a box also costs it health (a buster shot 1, any other shot 2; 6 in normal mode, 8
-  in hard mode), with no hit pause, so the count is a count of shots. At half health it shows `damaged`; a collapse
+  art, and a shot of Mega Man on a box also costs it health: 30 health in both modes, a full charged shot costs 2 and any
+  other shot 1, and after a hit no shot costs health for 0.75 s, as `GutsTankFist` (owner, 2026-12-21). The pause also
+  keeps one shot that touches several boxes to one hit. Below half health it shows `damaged`; a collapse
   shows a whole barrel damaged, and a freeze shows `frozen` (`frozen_damaged` below half). At 0 it breaks: its boxes go,
   the `debris` strip plays once over the `broken` stub, which stays on the mount, and that side is open to shots at Dr.
   Wily. A break costs the boss no health. It starts the break reaction (owner, 2026-12-21;

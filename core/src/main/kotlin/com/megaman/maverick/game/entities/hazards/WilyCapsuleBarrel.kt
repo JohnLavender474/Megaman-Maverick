@@ -42,8 +42,7 @@ import com.megaman.maverick.game.entities.contracts.IHazard
 import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.contracts.IProjectileEntity
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
-import com.megaman.maverick.game.entities.projectiles.Bullet
-import com.megaman.maverick.game.entities.utils.hardMode
+import com.megaman.maverick.game.entities.projectiles.ChargedShot
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.world.body.BodyComponentCreator
@@ -55,8 +54,8 @@ import com.megaman.maverick.game.world.body.setReceiver
  * An orb barrel of the capsule: a side barrel ([WilyCapsuleBarrelMount.LEFT], [WilyCapsuleBarrelMount.RIGHT]) or the
  * hard-mode bottom barrel ([WilyCapsuleBarrelMount.BOTTOM]) on its mount; its own entity on the capsule, as the fists
  * are in phase 3. In phase 2 it bounces shots off with `SHIELD` boxes fitted to its art and hurts Mega Man on contact
- * with `DAMAGER` boxes on the same outline ([WilyCapsuleHitShapes.placeBarrelBox]); each shot of Mega Man that touches
- * a shield also costs it health ([hitBy]): a buster shot 1, any other shot 2. When its health runs out it breaks: the
+ * with `DAMAGER` boxes on the same outline ([WilyCapsuleHitShapes.placeBarrelBox]); a shot of Mega Man that touches a
+ * shield also costs it health ([hitBy]): a full charged shot 2, any other shot 1. When its health runs out it breaks: the
  * shields go, the damagers shrink to the stub, the debris strip plays once over the stub, and the boss reacts
  * ([WilyFinalBoss.onCapsuleBarrelBroken]). The stub stays on the mount until the barrel is destroyed.
  *
@@ -71,9 +70,14 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
 
         const val DEBRIS = "debris"
 
-        /** The barrel takes this many buster shots (normal and hard mode); another weapon's shot counts 2. */
-        const val MAX_HEALTH = 6
-        const val MAX_HEALTH_HARD = 8
+        /** In both modes, as `GutsTankFist` (owner, 2026-12-21). */
+        const val MAX_HEALTH = ConstVals.MAX_HEALTH
+
+        /**
+         * After a hit no shot costs health for this long, as `GutsTankFist`. A shot often touches several shield boxes
+         * at once and each box reports it, so without this pause one shot would cost its damage once per box.
+         */
+        const val HIT_PAUSE_DURATION = 0.75f
 
         private const val SIDE_PREFIX = "phase_2/barrel/"
         private const val BOTTOM_PREFIX = "phase_2/barrel/bottom/"
@@ -88,7 +92,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         private val STATE_KEYS = arrayOf(INTACT, FROZEN, DAMAGED, FROZEN_DAMAGED, BROKEN)
 
         private const val DEBRIS_FRAME_DUR = 0.05f
-        private const val HIT_BLINK_DUR = 0.1f
+        private const val HIT_BLINK_DUR = 0.05f
 
         private val sideRegions = ObjectMap<String, TextureRegion>()
         private val sideDebris = Array<TextureRegion>()
@@ -116,7 +120,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
 
     private val shields = Array<Fixture>()
     private val damagers = Array<Fixture>()
-    private val hitBlinkTimer = Timer(HIT_BLINK_DUR)
+    private val hitPauseTimer = Timer(HIT_PAUSE_DURATION)
     private var timeSinceBreak = Float.MAX_VALUE
 
     override fun init(vararg params: Any) {
@@ -157,8 +161,8 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
             WilyCapsuleBarrelMount.LEFT,
             WilyCapsuleBarrelMount::class
         )
-        health = maxHealth()
-        hitBlinkTimer.setToEnd()
+        health = MAX_HEALTH
+        hitPauseTimer.setToEnd()
         timeSinceBreak = Float.MAX_VALUE
         followOwner()
         placeFixtures()
@@ -184,13 +188,14 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
 
     /**
      * A shot that touches a shield box: one of Mega Man's shots costs health while the barrel is whole and the capsule
-     * takes hits. It runs before the shot's own bounce, so the shot still bounces.
+     * takes hits, unless the pause after the last hit still runs. It runs before the shot's own bounce, so the shot still bounces.
      */
     private fun hitBy(projectile: IProjectileEntity) {
         val owner = owner ?: return
         if (broken || !owner.capsuleBarrelsTakeHits() || projectile.owner.asPlayer == null) return
-        health -= if (projectile is Bullet) 1 else 2
-        hitBlinkTimer.reset()
+        if (!hitPauseTimer.isFinished()) return
+        health -= if (projectile is ChargedShot && projectile.fullyCharged) 2 else 1
+        hitPauseTimer.reset()
         services.audio.playSound(SoundAsset.ENEMY_DAMAGE_SOUND, false)
         if (broken) breakOff()
     }
@@ -206,7 +211,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
 
     private fun update(delta: Float) {
         followOwner()
-        hitBlinkTimer.update(delta)
+        hitPauseTimer.update(delta)
         if (timeSinceBreak < Float.MAX_VALUE) timeSinceBreak += delta
         placeFixtures()
     }
@@ -299,7 +304,7 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
 
     /** The state key: a whole barrel below half health, or in a phase 2 collapse, looks damaged, also when frozen. */
     private fun stateKey(owner: WilyFinalBoss): String {
-        val damagedLook = health * 2 < maxHealth() || owner.capsuleCollapsed()
+        val damagedLook = health * 2 < MAX_HEALTH || owner.capsuleCollapsed()
         return when {
             broken -> BROKEN
             owner.frozen -> if (damagedLook) FROZEN_DAMAGED else FROZEN
@@ -307,8 +312,6 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
             else -> INTACT
         }
     }
-
-    private fun maxHealth() = if (services.gameState.hardMode) MAX_HEALTH_HARD else MAX_HEALTH
 
     /**
      * The side barrel's region (the right one draws [INTACT_RIGHT] as it is, each other left region flipped); the
@@ -322,7 +325,8 @@ class WilyCapsuleBarrel(services: MegaServices) : MegaGameEntity(services), IBod
         }
         sprite.hidden = false
         owner.capsuleBarrelPriority(sprite.priority)
-        sprite.barrelShown = hitBlinkTimer.isFinished()
+        sprite.barrelShown = broken || hitPauseTimer.isFinished() ||
+            (hitPauseTimer.time / HIT_BLINK_DUR).toInt() % 2 == 1
         val key = stateKey(owner)
         val center = owner.capsuleBarrelDrawCenter(mount = mount, out = GameObjectPools.fetch(Vector2::class))
         val px = ConstVals.GAME_PX_PER_NES_PX.toFloat()

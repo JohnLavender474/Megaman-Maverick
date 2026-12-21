@@ -4,9 +4,14 @@ import com.badlogic.gdx.math.Vector2
 import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.entities.EntityExistenceState
 import com.megaman.maverick.game.entities.bosses.WilyFinalBoss
+import com.megaman.maverick.game.entities.contracts.IProjectileEntity
 import com.megaman.maverick.game.entities.hazards.WilyCapsuleBarrel
+import com.megaman.maverick.game.entities.projectiles.ChargedShot
+import com.megaman.maverick.game.entities.projectiles.MoonScythe
 import com.megaman.maverick.game.entities.projectiles.WilyCapsuleOrb
 import com.megaman.maverick.game.world.body.FixtureType
+import com.megaman.maverick.game.world.body.Receivers
+import com.megaman.maverick.game.world.body.receiver
 import com.megaman.maverick.game.world.contacts.rules.DamageRule
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
@@ -15,9 +20,12 @@ import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeLessThan
+import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
+import io.mockk.every
+import io.mockk.mockk
 
 /** A frame point on the middle of the left barrel, and its mirror on the right barrel. */
 private val LEFT_BARREL_POINT = 24 to 66
@@ -53,15 +61,20 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
 
     fun point(barrel: WilyCapsuleBarrel) = if (barrel.right) RIGHT_BARREL_POINT else LEFT_BARREL_POINT
 
-    /** One buster shot at the middle of [barrel]: it must touch one of the barrel's shields. */
+    /** One buster shot at the middle of [barrel], after its hit pause: it must touch one of the barrel's shields. */
     fun shoot(barrel: WilyCapsuleBarrel) {
         val bullet = rig.bulletAt(point(barrel))
         val shield = fixturesOf(barrel, FixtureType.SHIELD).firstOrNull {
             it.getShape().overlaps(bulletFixture(bullet, FixtureType.PROJECTILE).getShape())
         }
         withClue("the shot touches a shield of the barrel") { (shield != null) shouldBe true }
+        barrel.endHitPause()
         rig.hitWith(bullet, shield!!)
     }
+
+    /** Tells the barrel that [shot] touches one of its shields, without the shot's own bounce. */
+    fun hit(barrel: WilyCapsuleBarrel, shot: IProjectileEntity) =
+        fixturesOf(barrel, FixtureType.SHIELD).first().receiver(Receivers.HIT_BY_PROJECTILE)!!.invoke(shot)
 
     fun breakBarrel(barrel: WilyCapsuleBarrel) {
         while (!barrel.broken) shoot(barrel)
@@ -96,8 +109,39 @@ class WilyFinalBossPhase2BarrelTest : DescribeSpec({
             rig.boss.getCurrentHealth() shouldBe bossHealth
         }
 
+        it("loses health once to a shot that touches several of its shields, and to none in the hit pause") {
+            startPhase2()
+            val barrel = barrel(right = false)
+            val shields = fixturesOf(barrel, FixtureType.SHIELD)
+            shields.size shouldBeGreaterThan 1
+            val bullet = rig.bulletAt(LEFT_BARREL_POINT)
+            shields.forEach { it.receiver(Receivers.HIT_BY_PROJECTILE)!!.invoke(bullet) }
+            barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH - 1
+            rig.ticks(WilyCapsuleBarrel.HIT_PAUSE_DURATION - 0.1f)
+            hit(barrel, bullet)
+            barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH - 1
+            rig.ticks(0.2f)
+            hit(barrel, bullet)
+            barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH - 2
+        }
+
+        it("loses 2 health to a full charged shot, and 1 to a half charged shot or a special weapon") {
+            startPhase2()
+            val barrel = barrel(right = false)
+            val player = rig.players[0]
+            val full = mockk<ChargedShot> { every { owner } returns player; every { fullyCharged } returns true }
+            val half = mockk<ChargedShot> { every { owner } returns player; every { fullyCharged } returns false }
+            val scythe = mockk<MoonScythe> { every { owner } returns player }
+            for ((shot, cost) in listOf(full to 2, half to 1, scythe to 1)) {
+                val before = barrel.health
+                barrel.endHitPause()
+                hit(barrel, shot)
+                before - barrel.health shouldBe cost
+            }
+        }
+
         for (hardMode in listOf(false, true)) {
-            val shots = if (hardMode) WilyCapsuleBarrel.MAX_HEALTH_HARD else WilyCapsuleBarrel.MAX_HEALTH
+            val shots = WilyCapsuleBarrel.MAX_HEALTH
             it("breaks on the ${shots}th buster shot and costs the boss no health (hard=$hardMode)") {
                 startPhase2(hardMode = hardMode)
                 val barrel = barrel(right = true)

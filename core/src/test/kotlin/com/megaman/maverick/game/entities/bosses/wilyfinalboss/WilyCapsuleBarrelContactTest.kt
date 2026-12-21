@@ -90,7 +90,7 @@ class WilyCapsuleBarrelContactTest : DescribeSpec({
             startPhase2(hardMode = true)
             val barrel = rig.barrel(WilyCapsuleBarrelMount.BOTTOM)
             val bossHealth = rig.boss.getCurrentHealth()
-            barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH_HARD
+            barrel.health shouldBe WilyCapsuleBarrel.MAX_HEALTH
             rig.breakBarrel(barrel)
             barrel.broken shouldBe true
             rig.boss.getCurrentHealth() shouldBe bossHealth
