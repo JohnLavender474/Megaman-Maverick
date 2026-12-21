@@ -1,18 +1,17 @@
 package com.megaman.maverick.game.screens.levels
 
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.maverick.game.engine.camera.CameraRotation
 import com.maverick.game.engine.common.enums.Direction
 import com.megaman.maverick.game.ConstVals
+import com.megaman.maverick.game.testTexture
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
-import io.mockk.mockk
 
 class GravityTurnFlashTest : DescribeSpec({
 
-    val region = TextureRegion(mockk<Texture>(relaxed = true), 0, 0, 1, 1)
+    val region = TextureRegion(testTexture(), 0, 0, 1, 1)
 
     fun startedFlash(): Pair<CameraRotation, GravityTurnFlash> {
         val rotation = CameraRotation()
