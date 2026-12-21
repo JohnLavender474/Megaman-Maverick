@@ -29,6 +29,7 @@ import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.special.WavyTentacleOfJoints
 import com.megaman.maverick.game.entities.special.WavyTentacleOfJoints.TentacleState
 import com.megaman.maverick.game.entities.utils.hardMode
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.OwnedArray
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.world.body.getCenter
@@ -43,22 +44,14 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         /** How long a stab that reaches the floor keeps the claw stuck there. */
         const val STICK_DURATION = 1f
 
-        /** The links of the body, all of one length: one less than its points (the anchor joint to the tip). */
-        private const val SEGMENT_COUNT = 3
+        /**
+         * The links of the body, all of one length along it: one less than its points (the anchor joint, 3 joints,
+         * the claw; owner, 2026-12-20).
+         */
+        const val SEGMENT_COUNT = 4
         private const val LINE_THICKNESS = 0.1f * ConstVals.PPM
 
         private const val DEFAULT_IDLE_OFFSET = 2f
-
-        // Idle tip drift: sine base + random wander layered on top
-        private const val TIP_DRIFT_RADIUS = 0.5f * ConstVals.PPM
-        private const val TIP_DRIFT_SPEED_X = 0.65f
-        private const val TIP_DRIFT_SPEED_Y = 0.43f
-
-        // Random wander
-        private const val WANDER_RADIUS = 1f * ConstVals.PPM
-        private const val WANDER_RETARGET_MIN = 1f
-        private const val WANDER_RETARGET_MAX = 3f
-        private const val WANDER_LERP_SPEED = 3f
 
         // Logging
         private const val LOG_INTERVAL = 2f
@@ -76,22 +69,49 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         private const val FLOOR_TIP_HEIGHT = 0.75f
         private const val FLOOR_STAB_MIN_DROP = 1f
 
-        // Idle pose change
+        /**
+         * The idle head follows its pose and drift, from the anchor, as a critically damped spring of [IDLE_FOLLOW_RATE]
+         * (radians per second), at most [POSE_SPEED] (tiles per second), and turning no tighter than
+         * [WilyCapsuleTentacleReachPath.TURN_RADIUS] once it moves faster than about 1.2 tiles per second (its turn
+         * pull is capped at [IDLE_SLOW_TURN_PULL] tiles per second squared below that): a pose change, a keep-out box
+         * that lets go and the drift give a smooth path, never a jump.
+         */
+        private const val IDLE_FOLLOW_RATE = 8f
         private const val POSE_SPEED = 10f
+        private const val IDLE_SLOW_TURN_PULL = 1f
 
         /**
-         * The slither ([WilyCapsuleTentacleChain.SLITHER_AMPLITUDE]) runs while the anchor or the tip moves faster than
-         * [SLITHER_MOVE_SPEED] (tiles per second), so a hanging claw whose tip only drifts keeps its joints on the line;
-         * it eases in and out over [SLITHER_EASE_TIME] (seconds).
+         * The idle target keeps this far (tiles) outside each keep-out box, and [KEEP_OUT_BELOW] below it, so the
+         * smoothed head, which lags its target, stays out of it: a head under a box that the hull lifts moves out to
+         * the side before it reaches the box. The target leaves a box on the head's side, so the head never cuts
+         * across it.
          */
-        private const val SLITHER_MOVE_SPEED = 1f
+        private const val KEEP_OUT_PAD = 0.5f
+        private const val KEEP_OUT_BELOW = 1.5f
+
+        /**
+         * A return backs the head along the body until the body is this much (tiles) longer than the rest distance,
+         * then steers it home.
+         */
+        private const val HOME_LEAD = 1f
+
+        /**
+         * A held move from a still head toward a target this far off the head's facing (the cosine of the angle)
+         * turns where the head stands, so a lifted foot never dips while it turns.
+         */
+        private const val REST_TURN_COS = 0.17f
+
+        /**
+         * A plant ends with a straight approach down of up to this length (tiles): a walking foot lifts back along it to
+         * the walk's hang height (`WilyCapsuleWalkGait.HANG_HEIGHT - PLANT_HEIGHT`).
+         */
+        private const val PLANT_APPROACH = 2.5f
 
         /** The side of a keep-out box that the idle target leaves through ([keepIdleTargetOut]). */
         private const val NO_EXIT = 0
         private const val EXIT_TOP = 1
         private const val EXIT_LEFT = 2
         private const val EXIT_RIGHT = 3
-        private const val SLITHER_EASE_TIME = 0.3f
 
         // Multi-step: pull 2nd lunge slightly toward anchor so it's not directly at Mega Man
         private const val MULTI_STEP_PULL_TOWARD_ANCHOR = 0.2f
@@ -111,22 +131,19 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     // When true, the scissor tip chomps even though the tentacle stays idle (used during the boss CHARGE).
     var chomping = false
 
-    /** When false, the idle tip keeps still at its pose: no sine drift and no wander (a limp claw). */
+    /** When false, the idle tip keeps still at its pose: no drift ([WilyCapsuleClawDrift]; a limp claw). */
     var driftOn = true
-
-    private var slitherLevel = 0f
-    private val lastAnchor = Vector2()
-    private val lastTip = Vector2()
 
     /**
      * Boxes (game px) that the idle tip, drift included, never enters. The owner fills it right after spawn(), which can
-     * run onSpawn() later, so only onDestroy() clears it. A tip that
-     * would go in leaves through the top while the anchor is above the box, else through the side nearer the anchor,
-     * so the claw never hangs down through a box. Only the idle tip: a lunge and a held move go through.
+     * run onSpawn() later, so only onDestroy() clears it. A tip that would go in leaves through the top while the anchor
+     * is above the box, else through a side, never down, so the claw never hangs down through a box ([keepOut]). Only
+     * the idle tip: a lunge and a held move go through.
      */
     val idleKeepOut = Array<GameRectangle>()
     private val keepOutExits = IntArray()
-    private val lastRawIdleTarget = Vector2()
+    private val headKeepOutExits = IntArray()
+    private val lastIdleHead = Vector2()
 
     /**
      * The x span (game px, its x and its max x) that a lash ([lunge]) stays in. The owner sets it right after spawn(),
@@ -159,19 +176,14 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     // --- Anchor and idle offset ---
 
     private val anchor = Vector2()
-    private val idleOffset = Vector2()
     private val idleOffsetGoal = Vector2()
 
-    // --- Time and drift ---
+    // --- Time, drift and the idle head's follow ---
 
     private var time = 0f
-    private var tipDriftPhaseX = 0f
-    private var tipDriftPhaseY = 0f
-
-    private val wanderOffset = Vector2()
-    private val wanderGoal = Vector2()
-    private var wanderTimer = 0f
-    private var wanderRetargetTime = 0f
+    private val drift = WilyCapsuleClawDrift()
+    private val idleFollowOffset = Vector2()
+    private val idleFollowVelocity = Vector2()
 
     // Computed each frame
     private val currentIdleTarget = Vector2()
@@ -182,6 +194,14 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
     private var pauseTimer = 0f
 
     private val lungeTarget = Vector2()
+
+    // --- Held moves and the return ---
+
+    private val reachPath = WilyCapsuleTentacleReachPath()
+    private var reachProgress = 0f
+    private var holdBackLeft = 0f
+    private val homeVelocity = Vector2()
+    private val heading = Vector2()
 
     private var coilingBack = false
     private val coilBackTarget = Vector2()
@@ -260,7 +280,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         on = spawnProps.getOrDefault(ConstKeys.ON, true, Boolean::class)
         chomping = false
         driftOn = true
-        slitherLevel = 0f
 
         time = 0f
         logTimer = 0f
@@ -284,6 +303,9 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         floorContactY = 0f
 
         coilingBack = false
+        reachProgress = 0f
+        holdBackLeft = 0f
+        homeVelocity.setZero()
 
         lungePhase = 0
         lungeCount = 0
@@ -293,20 +315,15 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         anchor.set(anchorPos)
 
         val offset = spawnProps.get(ConstKeys.OFFSET, Vector2::class)
-        if (offset != null) idleOffset.set(offset) else idleOffset.set(0f, -DEFAULT_IDLE_OFFSET * ConstVals.PPM)
-        idleOffsetGoal.set(idleOffset)
+        if (offset != null) idleOffsetGoal.set(offset) else idleOffsetGoal.set(0f, -DEFAULT_IDLE_OFFSET * ConstVals.PPM)
 
-        currentIdleTarget.set(anchor).add(idleOffset)
+        currentIdleTarget.set(anchor).add(idleOffsetGoal)
         currentTipTarget.set(currentIdleTarget)
-        lastRawIdleTarget.set(currentIdleTarget)
+        lastIdleHead.set(currentIdleTarget)
+        idleFollowOffset.set(idleOffsetGoal)
+        idleFollowVelocity.setZero()
 
-        tipDriftPhaseX = services.random.nextFloat(0f, MathUtils.PI2)
-        tipDriftPhaseY = services.random.nextFloat(0f, MathUtils.PI2)
-
-        wanderOffset.setZero()
-        rollWanderGoal()
-        wanderTimer = 0f
-        wanderRetargetTime = services.random.nextFloat(WANDER_RETARGET_MIN, WANDER_RETARGET_MAX)
+        drift.roll(services.random)
 
         tentacle = MegaEntityFactory.fetch(WavyTentacleOfJoints::class)!!
         tentacle!!.spawn(
@@ -318,8 +335,6 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         tentacle!!.setAnchor(anchor)
         tentacle!!.setTarget(currentTipTarget)
         chain.reset(anchor, currentTipTarget)
-        lastAnchor.set(anchor)
-        lastTip.set(currentTipTarget)
 
         tentacleSpawned = false
     }
@@ -333,6 +348,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
         idleKeepOut.clear()
         keepOutExits.clear()
+        headKeepOutExits.clear()
 
         lines.clear()
 
@@ -362,7 +378,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         return out.set(jointPositions[jointPositions.size - 2])
     }
 
-    /** The idle offset from the anchor (game px) that the claw moves to at [POSE_SPEED]; a tell sets it. */
+    /** The idle offset from the anchor (game px) that the idle head eases to (see [IDLE_FOLLOW_RATE]); a tell sets it. */
     fun setIdlePose(offset: Vector2) {
         idleOffsetGoal.set(offset)
     }
@@ -468,8 +484,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
      * held move runs or holds moves it on to the new target, so a caller can track a point each frame.
      */
     fun reachAndHold(target: Vector2, speed: Float) {
-        if (!startHold(target, speed)) return
-        plantsOnArrival = false
+        if (!startHold(target = target, speed = speed, plants = false)) return
         planted = false
     }
 
@@ -478,27 +493,90 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
      * [floorY] ([planted]) until [releaseHold].
      */
     fun plant(target: Vector2, floorY: Float, speed: Float) {
-        if (!startHold(target, speed)) return
-        plantsOnArrival = true
+        if (!startHold(target = target, speed = speed, plants = true)) return
         planted = false
         floorContactY = floorY
     }
 
-    private fun startHold(target: Vector2, speed: Float): Boolean {
+    private fun startHold(target: Vector2, speed: Float, plants: Boolean): Boolean {
         val state = tentacle?.getState() ?: return false
         if (!holding && state != TentacleState.IDLE) {
             GameLogger.error(TAG, "startHold(): the claw is busy: state=$state")
             return false
         }
+        val moving = holding && state == TentacleState.LUNGING
+        plantsOnArrival = plants
+        if (moving && lungeTarget.epsilonEquals(target, 0.01f)) {
+            holdSpeed = speed
+            return true
+        }
+        val restarts = state == TentacleState.IDLE ||
+            (state == TentacleState.PAUSING && !currentTipTarget.epsilonEquals(target, 0.01f))
         holding = true
         holdSpeed = speed
         lungeTarget.set(target)
         coilingBack = false
         stabsFloor = false
-        if (state == TentacleState.IDLE ||
-            (state == TentacleState.PAUSING && !currentTipTarget.epsilonEquals(target, 0.01f))
-        ) tentacle!!.setState(TentacleState.LUNGING)
+        if (moving) planHeldMove(fromRest = false) else if (restarts) planHeldMove(fromRest = true)
+        if (restarts) tentacle!!.setState(TentacleState.LUNGING)
         return true
+    }
+
+    /**
+     * Plans the head's way to [lungeTarget]: back along the body when the target lies on it, else a path that leaves
+     * the way the head faces and turns no tighter than [WilyCapsuleTentacleReachPath.TURN_RADIUS] (a plant ends with a
+     * straight approach down). From a still head, a target far off its facing gets a straight line instead.
+     */
+    private fun planHeldMove(fromRest: Boolean) {
+        if (fromRest) {
+            val back = chain.backingDistanceTo(target = lungeTarget, anchorGap = ConstVals.PPM.toFloat())
+            if (back > 0f) {
+                reachProgress = 0f
+                holdBackLeft = back
+                return
+            }
+            chain.headHeading(heading)
+        } else if (holdBackLeft > 0f) chain.headHeading(heading).scl(-1f)
+        else reachPath.tangentAt(distance = reachProgress, out = heading)
+        reachProgress = 0f
+        holdBackLeft = 0f
+        val dx = lungeTarget.x - currentTipTarget.x
+        val dy = lungeTarget.y - currentTipTarget.y
+        val distance = sqrt(dx * dx + dy * dy)
+        val facing = if (distance < 0.001f) 1f else (heading.x * dx + heading.y * dy) / distance
+        val approach = minOf(
+            PLANT_APPROACH * ConstVals.PPM,
+            distance - 2f * WilyCapsuleTentacleReachPath.TURN_RADIUS * ConstVals.PPM
+        )
+        when {
+            plantsOnArrival && approach >= 0.5f * ConstVals.PPM -> reachPath.planApproach(
+                fromX = currentTipTarget.x,
+                fromY = currentTipTarget.y,
+                headingX = heading.x,
+                headingY = heading.y,
+                toX = lungeTarget.x,
+                toY = lungeTarget.y,
+                approachX = 0f,
+                approachY = -1f,
+                approach = approach
+            )
+
+            plantsOnArrival || (fromRest && facing < REST_TURN_COS) -> reachPath.planStraight(
+                fromX = currentTipTarget.x,
+                fromY = currentTipTarget.y,
+                toX = lungeTarget.x,
+                toY = lungeTarget.y
+            )
+
+            else -> reachPath.planFree(
+                fromX = currentTipTarget.x,
+                fromY = currentTipTarget.y,
+                headingX = heading.x,
+                headingY = heading.y,
+                toX = lungeTarget.x,
+                toY = lungeTarget.y
+            )
+        }
     }
 
     /** Ends a held move: a planted foot or a hanging claw returns to its idle point. */
@@ -507,7 +585,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         holding = false
         plantsOnArrival = false
         planted = false
-        tentacle!!.setState(TentacleState.RETURNING)
+        startReturn()
     }
 
     /**
@@ -520,21 +598,33 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         pinned = false
         lashPending = false
         lashing = false
+        startReturn()
+    }
+
+    /** The return backs the head along its body first ([updateReturn]). */
+    private fun startReturn() {
+        homeVelocity.setZero()
         tentacle!!.setState(TentacleState.RETURNING)
     }
 
     /** Ends a stab: the claw lashes when its lunge asked for it, else it returns. */
     private fun endStab() {
         if (!lashPending) {
-            tentacle!!.setState(TentacleState.RETURNING)
+            startReturn()
             return
         }
         lashPending = false
         lashing = true
         lashDirection = lashDirectionFrom(currentTipTarget.x)
+        val lineX = currentTipTarget.x - anchor.x
+        val lineY = currentTipTarget.y - anchor.y
+        val lineLength = sqrt(lineX * lineX + lineY * lineY)
         lashPath.beginWindup(
             fromX = currentTipTarget.x,
             fromY = currentTipTarget.y,
+            lineX = if (lineLength < 0.001f) 0f else lineX / lineLength,
+            lineY = if (lineLength < 0.001f) -1f else lineY / lineLength,
+            lineLength = lineLength,
             sweepDirection = lashDirection,
             boundsMinX = lashBounds.getX(),
             boundsMaxX = lashBounds.getMaxX()
@@ -607,6 +697,7 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
                 } else {
                     val jointEntity = MegaEntityFactory.fetch(WilyCapsuleTentacleJoint::class)!!
                     jointEntity.owner = this
+                    jointEntity.chainIndex = i
                     jointEntity.spawn(props(ConstKeys.CENTER pairTo pos))
                     jointEntities.add(jointEntity)
                 }
@@ -629,161 +720,23 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
             throw IllegalStateException("Joint entities should be spawned by this point")
 
         time += delta
-
-        // Update random wander
-        wanderTimer += delta
-        if (wanderTimer >= wanderRetargetTime) {
-            wanderTimer = 0f
-            wanderRetargetTime = services.random.nextFloat(WANDER_RETARGET_MIN, WANDER_RETARGET_MAX)
-            rollWanderGoal()
-        }
-        wanderOffset.x = MathUtils.lerp(wanderOffset.x, wanderGoal.x, WANDER_LERP_SPEED * delta)
-        wanderOffset.y = MathUtils.lerp(wanderOffset.y, wanderGoal.y, WANDER_LERP_SPEED * delta)
-
-        val poseDx = idleOffsetGoal.x - idleOffset.x
-        val poseDy = idleOffsetGoal.y - idleOffset.y
-        val poseDistance = sqrt(poseDx * poseDx + poseDy * poseDy)
-        val poseStep = POSE_SPEED * ConstVals.PPM * delta
-        if (poseDistance <= poseStep) idleOffset.set(idleOffsetGoal)
-        else idleOffset.add(poseDx / poseDistance * poseStep, poseDy / poseDistance * poseStep)
-
-        // Compute idle target = anchor + idleOffset + sine drift + random wander
-        currentIdleTarget.set(anchor).add(idleOffset)
-        if (driftOn) {
-            currentIdleTarget.x += MathUtils.sin(time * TIP_DRIFT_SPEED_X + tipDriftPhaseX) * TIP_DRIFT_RADIUS
-            currentIdleTarget.y += MathUtils.sin(time * TIP_DRIFT_SPEED_Y + tipDriftPhaseY) * TIP_DRIFT_RADIUS
-            currentIdleTarget.add(wanderOffset)
-        }
-        keepIdleTargetOut()
-
+        updateIdleHead(delta)
         tentacle!!.setAnchor(anchor)
 
-        // Run the lunge state machine
         when (tentacle!!.getState()) {
             TentacleState.IDLE -> {
                 currentTipTarget.set(currentIdleTarget)
                 tentacle!!.setTarget(currentTipTarget)
             }
 
-            TentacleState.LUNGING -> if (lashing) updateLash(delta) else {
-                val target = if (coilingBack) coilBackTarget else lungeTarget
-
-                val dx = target.x - currentTipTarget.x
-                val dy = target.y - currentTipTarget.y
-                val dist = sqrt((dx * dx + dy * dy).toDouble()).toFloat()
-
-                val step = lungingTipSpeed() * delta * ConstVals.PPM
-
-                if (dist <= step) {
-                    currentTipTarget.set(target)
-                    if (coilingBack) {
-                        coilingBack = false
-                        // Stay in LUNGING — next frame will chase lungeTarget
-                    } else {
-                        pauseTimer = 0f
-                        if (stabsFloor) {
-                            stabsFloor = false
-                            stuckInFloor = true
-                            floorContactTime = 0f
-                        }
-                        if (plantsOnArrival) {
-                            plantsOnArrival = false
-                            planted = true
-                            floorContactTime = 0f
-                        }
-                        tentacle!!.setState(TentacleState.PAUSING)
-                    }
-                } else {
-                    currentTipTarget.x += dx / dist * step
-                    currentTipTarget.y += dy / dist * step
-                }
-                tentacle!!.setTarget(currentTipTarget)
+            TentacleState.LUNGING -> when {
+                lashing -> updateLash(delta)
+                holding -> updateHeldMove(delta)
+                else -> updateStab(delta)
             }
 
-            TentacleState.PAUSING -> {
-                if (holding) {
-                    if (planted) floorContactTime += delta
-                } else if (stuckInFloor) {
-                    floorContactTime += delta
-                    if (floorContactTime >= STICK_DURATION) {
-                        stuckInFloor = false
-                        pinned = false
-                        endStab()
-                    }
-                } else if (pinned) {
-                    pinTimer += delta
-                    if (pinTimer >= PIN_DURATION) {
-                        pinned = false
-                        endStab()
-                    }
-                } else {
-                    pauseTimer += delta
-                    if (pauseTimer >= LUNGE_PAUSE_DURATION) {
-                        pauseTimer = 0f
-                        when (currentLungeType) {
-                            LungeType.SIMPLE -> endStab()
-
-                            LungeType.MULTI_STEP -> {
-                                if (lungePhase == 0) {
-                                    // Fire the second lunge, pulled slightly toward the anchor
-                                    // so it's not aimed perfectly at Mega Man
-                                    lungePhase = 1
-                                    val megaCenter = targetPlayer.body.getCenter()
-                                    lungeTarget.set(
-                                        megaCenter.x + (anchor.x - megaCenter.x) * MULTI_STEP_PULL_TOWARD_ANCHOR,
-                                        megaCenter.y + (anchor.y - megaCenter.y) * MULTI_STEP_PULL_TOWARD_ANCHOR
-                                    )
-                                    tentacle!!.setState(TentacleState.LUNGING)
-                                } else tentacle!!.setState(TentacleState.RETURNING)
-                            }
-
-                            LungeType.LUNGE_PAST_AND_SWIPE -> {
-                                if (lungePhase == 0) {
-                                    // Coil back before swiping
-                                    val swipeUp = targetPlayer.body.getY() > currentTipTarget.y
-                                    val swipeDir = if (swipeUp) 1f else -1f
-
-                                    // Extend further horizontally away from the anchor during swipe
-                                    val horizDir = if (currentTipTarget.x > anchor.x) 1f else -1f
-                                    val horizExtend = horizDir * SWIPE_HORIZONTAL_EXTEND * ConstVals.PPM
-
-                                    // Swipe target
-                                    lungeTarget.set(
-                                        currentTipTarget.x + horizExtend,
-                                        currentTipTarget.y + swipeDir * SWIPE_DISTANCE * ConstVals.PPM
-                                    )
-
-                                    // Coil back target (opposite direction vertically, same horizontal extend)
-                                    coilBackTarget.set(
-                                        currentTipTarget.x + horizExtend * 0.5f,
-                                        currentTipTarget.y - swipeDir * COIL_BACK_DISTANCE * ConstVals.PPM
-                                    )
-                                    coilingBack = true
-
-                                    lungePhase = 1
-                                    tentacle!!.setState(TentacleState.LUNGING)
-                                } else tentacle!!.setState(TentacleState.RETURNING)
-                            }
-                        }
-                    }
-                }
-            }
-
-            TentacleState.RETURNING -> {
-                val dx = currentIdleTarget.x - currentTipTarget.x
-                val dy = currentIdleTarget.y - currentTipTarget.y
-                val dist = sqrt((dx * dx + dy * dy).toDouble()).toFloat()
-                val step = RETURN_SPEED * delta * ConstVals.PPM
-
-                if (dist <= step) {
-                    currentTipTarget.set(currentIdleTarget)
-                    tentacle!!.setState(TentacleState.IDLE)
-                } else {
-                    currentTipTarget.x += dx / dist * step
-                    currentTipTarget.y += dy / dist * step
-                }
-                tentacle!!.setTarget(currentTipTarget)
-            }
+            TentacleState.PAUSING -> updatePause(delta)
+            TentacleState.RETURNING -> updateReturn(delta)
         }
 
         logTimer += delta
@@ -800,12 +753,224 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         updateChain(delta)
     }
 
-    /** The speed (tiles per second) of the tip in a lunge, a coil or a held move. */
-    private fun lungingTipSpeed() = when {
-        holding -> holdSpeed
-        coilingBack -> COIL_BACK_SPEED
-        else -> lungeSpeed
+    /**
+     * The idle head's place this frame, [currentIdleTarget]: the pose plus the drift from the anchor, kept out of the
+     * keep-out boxes (with [KEEP_OUT_PAD]), followed from the anchor by a smooth spring (see [IDLE_FOLLOW_RATE]); a
+     * head that the spring still carries into a box is pushed out of it. It runs in every state, so a claw that comes
+     * back to idle meets a smooth target.
+     */
+    private fun updateIdleHead(delta: Float) {
+        val raw = GameObjectPools.fetch(Vector2::class).set(anchor).add(idleOffsetGoal)
+        if (driftOn) raw.add(drift.offset(time = time, out = GameObjectPools.fetch(Vector2::class)))
+        keepOut(
+            point = raw,
+            from = lastIdleHead,
+            pad = KEEP_OUT_PAD * ConstVals.PPM,
+            below = KEEP_OUT_BELOW * ConstVals.PPM,
+            sideOfAnchor = true,
+            exits = keepOutExits
+        )
+        val goalX = raw.x - anchor.x
+        val goalY = raw.y - anchor.y
+        val rate = IDLE_FOLLOW_RATE
+        val pullX = rate * rate * (goalX - idleFollowOffset.x) - 2f * rate * idleFollowVelocity.x
+        val pullY = rate * rate * (goalY - idleFollowOffset.y) - 2f * rate * idleFollowVelocity.y
+        val speed = idleFollowVelocity.len()
+        if (speed > 0.001f) {
+            val dirX = idleFollowVelocity.x / speed
+            val dirY = idleFollowVelocity.y / speed
+            val along = minOf(speed + (pullX * dirX + pullY * dirY) * delta, POSE_SPEED * ConstVals.PPM)
+            var sideX = (pullX - (pullX * dirX + pullY * dirY) * dirX) * delta
+            var sideY = (pullY - (pullX * dirX + pullY * dirY) * dirY) * delta
+            val side = sqrt(sideX * sideX + sideY * sideY)
+            val maxSide = maxOf(
+                along * along / (WilyCapsuleTentacleReachPath.TURN_RADIUS * ConstVals.PPM),
+                IDLE_SLOW_TURN_PULL * ConstVals.PPM
+            ) * delta
+            if (side > maxSide) {
+                sideX *= maxSide / side
+                sideY *= maxSide / side
+            }
+            idleFollowVelocity.set(dirX * along + sideX, dirY * along + sideY)
+        } else idleFollowVelocity.add(pullX * delta, pullY * delta)
+        idleFollowVelocity.limit(POSE_SPEED * ConstVals.PPM)
+        idleFollowOffset.mulAdd(idleFollowVelocity, delta)
+        currentIdleTarget.set(anchor).add(idleFollowOffset)
+        val beforeX = currentIdleTarget.x
+        val beforeY = currentIdleTarget.y
+        keepOut(
+            point = currentIdleTarget,
+            from = lastIdleHead,
+            pad = 0f,
+            below = 0f,
+            sideOfAnchor = false,
+            exits = headKeepOutExits
+        )
+        if (currentIdleTarget.x != beforeX) idleFollowVelocity.x = 0f
+        if (currentIdleTarget.y != beforeY) idleFollowVelocity.y = 0f
+        idleFollowOffset.set(currentIdleTarget).sub(anchor)
+        lastIdleHead.set(currentIdleTarget)
     }
+
+    /** A stab (or a coil): the tip moves straight to its target at [lungingTipSpeed]. */
+    private fun updateStab(delta: Float) {
+        val target = if (coilingBack) coilBackTarget else lungeTarget
+        val dx = target.x - currentTipTarget.x
+        val dy = target.y - currentTipTarget.y
+        val dist = sqrt((dx * dx + dy * dy).toDouble()).toFloat()
+        val step = lungingTipSpeed() * delta * ConstVals.PPM
+        if (dist <= step) {
+            currentTipTarget.set(target)
+            if (coilingBack) coilingBack = false else arrive()
+        } else {
+            currentTipTarget.x += dx / dist * step
+            currentTipTarget.y += dy / dist * step
+        }
+        tentacle!!.setTarget(currentTipTarget)
+    }
+
+    /** A held move: the head backs along its body, then follows its planned path ([planHeldMove]) at the hold speed. */
+    private fun updateHeldMove(delta: Float) {
+        var step = holdSpeed * delta * ConstVals.PPM
+        if (holdBackLeft > 0f) {
+            val back = minOf(step, holdBackLeft)
+            chain.pointAlongBody(distance = back, out = currentTipTarget)
+            holdBackLeft -= back
+            step -= back
+            if (holdBackLeft <= 0f) reachPath.planStraight(
+                fromX = currentTipTarget.x,
+                fromY = currentTipTarget.y,
+                toX = lungeTarget.x,
+                toY = lungeTarget.y
+            )
+            if (holdBackLeft > 0f || step <= 0f) {
+                tentacle!!.setTarget(currentTipTarget)
+                if (holdBackLeft <= 0f && reachPath.length <= 0.01f) arrive()
+                return
+            }
+        }
+        reachProgress += step
+        reachPath.pointAt(distance = reachProgress, out = currentTipTarget)
+        if (reachProgress >= reachPath.length) {
+            currentTipTarget.set(lungeTarget)
+            arrive()
+        }
+        tentacle!!.setTarget(currentTipTarget)
+    }
+
+    /** The tip reached its target: a stab sticks or pauses, a plant stands, a held move holds. */
+    private fun arrive() {
+        pauseTimer = 0f
+        if (stabsFloor) {
+            stabsFloor = false
+            stuckInFloor = true
+            floorContactTime = 0f
+        }
+        if (plantsOnArrival) {
+            plantsOnArrival = false
+            planted = true
+            floorContactTime = 0f
+        }
+        tentacle!!.setState(TentacleState.PAUSING)
+    }
+
+    private fun updatePause(delta: Float) {
+        if (holding) {
+            if (planted) floorContactTime += delta
+            return
+        }
+        if (stuckInFloor) {
+            floorContactTime += delta
+            if (floorContactTime >= STICK_DURATION) {
+                stuckInFloor = false
+                pinned = false
+                endStab()
+            }
+            return
+        }
+        if (pinned) {
+            pinTimer += delta
+            if (pinTimer >= PIN_DURATION) {
+                pinned = false
+                endStab()
+            }
+            return
+        }
+        pauseTimer += delta
+        if (pauseTimer < LUNGE_PAUSE_DURATION) return
+        pauseTimer = 0f
+        when (currentLungeType) {
+            LungeType.SIMPLE -> endStab()
+
+            LungeType.MULTI_STEP -> {
+                if (lungePhase == 0) {
+                    // Fire the second lunge, pulled slightly toward the anchor
+                    // so it's not aimed perfectly at Mega Man
+                    lungePhase = 1
+                    val megaCenter = targetPlayer.body.getCenter()
+                    lungeTarget.set(
+                        megaCenter.x + (anchor.x - megaCenter.x) * MULTI_STEP_PULL_TOWARD_ANCHOR,
+                        megaCenter.y + (anchor.y - megaCenter.y) * MULTI_STEP_PULL_TOWARD_ANCHOR
+                    )
+                    tentacle!!.setState(TentacleState.LUNGING)
+                } else startReturn()
+            }
+
+            LungeType.LUNGE_PAST_AND_SWIPE -> {
+                if (lungePhase == 0) {
+                    // Coil back before swiping
+                    val swipeUp = targetPlayer.body.getY() > currentTipTarget.y
+                    val swipeDir = if (swipeUp) 1f else -1f
+
+                    // Extend further horizontally away from the anchor during swipe
+                    val horizDir = if (currentTipTarget.x > anchor.x) 1f else -1f
+                    val horizExtend = horizDir * SWIPE_HORIZONTAL_EXTEND * ConstVals.PPM
+
+                    // Swipe target
+                    lungeTarget.set(
+                        currentTipTarget.x + horizExtend,
+                        currentTipTarget.y + swipeDir * SWIPE_DISTANCE * ConstVals.PPM
+                    )
+
+                    // Coil back target (opposite direction vertically, same horizontal extend)
+                    coilBackTarget.set(
+                        currentTipTarget.x + horizExtend * 0.5f,
+                        currentTipTarget.y - swipeDir * COIL_BACK_DISTANCE * ConstVals.PPM
+                    )
+                    coilingBack = true
+
+                    lungePhase = 1
+                    tentacle!!.setState(TentacleState.LUNGING)
+                } else startReturn()
+            }
+        }
+    }
+
+    /**
+     * The return: the head backs along its body at [RETURN_SPEED] until the body is [HOME_LEAD] longer than the rest
+     * distance; then the claw is idle, and the idle head's follow ([IDLE_FOLLOW_RATE]) takes the head home from where
+     * it is, at the speed and in the direction it backed, so it turns home no tighter than
+     * [WilyCapsuleTentacleReachPath.TURN_RADIUS].
+     */
+    private fun updateReturn(delta: Float) {
+        val spare = chain.bodyLength - currentIdleTarget.dst(anchor) - HOME_LEAD * ConstVals.PPM
+        if (spare > 0f) {
+            val back = minOf(RETURN_SPEED * delta * ConstVals.PPM, spare)
+            val fromX = currentTipTarget.x
+            val fromY = currentTipTarget.y
+            chain.pointAlongBody(distance = back, out = currentTipTarget)
+            homeVelocity.set(currentTipTarget.x - fromX, currentTipTarget.y - fromY).scl(1f / delta)
+            tentacle!!.setTarget(currentTipTarget)
+            return
+        }
+        idleFollowOffset.set(currentTipTarget).sub(anchor)
+        idleFollowVelocity.set(homeVelocity)
+        lastIdleHead.set(currentTipTarget)
+        tentacle!!.setState(TentacleState.IDLE)
+    }
+
+    /** The speed (tiles per second) of the tip in a lunge or a coil. */
+    private fun lungingTipSpeed() = if (coilingBack) COIL_BACK_SPEED else lungeSpeed
 
     /**
      * Moves the tip along its lash: at the windup's end the swing starts, aimed from Mega Man's place then; at the
@@ -824,22 +989,27 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         tentacle!!.setTarget(currentTipTarget)
         if (lashPath.phase == WilyCapsuleTentacleLashPath.LashPathPhase.DONE) {
             lashing = false
-            tentacle!!.setState(TentacleState.RETURNING)
+            startReturn()
         }
     }
 
     /**
-     * Moves the body after the tip: the joints, the scissor and the debug lines follow the chain's points. The slither
-     * runs while the claw moves; the joints stay evenly spaced in every move, the lash too.
+     * Moves the body after the head (the snake, [WilyCapsuleTentacleChain]): a stab, a stick and a lash snap it
+     * straight; a held move or a return lets it follow the head's trail with the slither; an idle claw hangs. The
+     * joints, the scissor and the debug lines follow the chain's points, evenly spaced along the body.
      */
     private fun updateChain(delta: Float) {
-        val moveLimit = SLITHER_MOVE_SPEED * ConstVals.PPM * delta
-        val moving = anchor.dst(lastAnchor) > moveLimit || currentTipTarget.dst(lastTip) > moveLimit
-        lastAnchor.set(anchor)
-        lastTip.set(currentTipTarget)
-        val slitherStep = delta / SLITHER_EASE_TIME
-        slitherLevel = if (moving) minOf(1f, slitherLevel + slitherStep) else maxOf(0f, slitherLevel - slitherStep)
-        chain.update(delta = delta, anchor = anchor, tip = currentTipTarget, slither = smoothstep(slitherLevel))
+        val mode = when (tentacle!!.getState()) {
+            TentacleState.IDLE -> WilyCapsuleTentacleChain.BodyMode.CARRIED
+            TentacleState.LUNGING -> if (holding) WilyCapsuleTentacleChain.BodyMode.TRAVEL
+            else WilyCapsuleTentacleChain.BodyMode.STRAIGHT
+
+            TentacleState.PAUSING -> if (holding) WilyCapsuleTentacleChain.BodyMode.HELD
+            else WilyCapsuleTentacleChain.BodyMode.STRAIGHT
+
+            TentacleState.RETURNING -> WilyCapsuleTentacleChain.BodyMode.RETURN
+        }
+        chain.update(delta = delta, anchor = anchor, head = currentTipTarget, mode = mode)
 
         val lastIndex = chain.pointCount - 1
         for (i in 0 until chain.pointCount) {
@@ -853,45 +1023,59 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         }
     }
 
-    private fun smoothstep(ratio: Float) = ratio * ratio * (3f - 2f * ratio)
-
     /**
-     * Pushes the idle target out of each keep-out box through the side it came in by (top, left or right), and keeps
-     * that side while the target stays in, so the tip slides along the box and never moves to another side in one
-     * frame. A target that comes in from below, or starts inside, leaves through the top while the anchor is above
-     * the box, else through the side nearer the anchor.
+     * The direction of the body at point [index] (from the anchor, 0, to the claw), from its neighbors, toward the
+     * claw; a joint's sprite turns with it.
      */
-    private fun keepIdleTargetOut() {
-        while (keepOutExits.size < idleKeepOut.size) keepOutExits.add(NO_EXIT)
-        val fromX = lastRawIdleTarget.x
-        val fromY = lastRawIdleTarget.y
-        lastRawIdleTarget.set(currentIdleTarget)
-        for (i in 0 until idleKeepOut.size) {
-            val box = idleKeepOut[i]
-            if (!box.contains(currentIdleTarget)) {
-                keepOutExits[i] = NO_EXIT
-                continue
-            }
-            if (keepOutExits[i] == NO_EXIT) keepOutExits[i] = when {
-                fromY >= box.getMaxY() -> EXIT_TOP
-                fromX <= box.getX() -> EXIT_LEFT
-                fromX >= box.getMaxX() -> EXIT_RIGHT
-                anchor.y >= box.getMaxY() -> EXIT_TOP
-                anchor.x < box.getX() + box.getWidth() / 2f -> EXIT_LEFT
-                else -> EXIT_RIGHT
-            }
-            when (keepOutExits[i]) {
-                EXIT_TOP -> currentIdleTarget.y = box.getMaxY()
-                EXIT_LEFT -> currentIdleTarget.x = box.getX()
-                else -> currentIdleTarget.x = box.getMaxX()
-            }
-        }
+    fun bodyDirection(index: Int, out: Vector2): Vector2 {
+        if (jointPositions.size < 2) return out.set(0f, -1f)
+        val last = jointPositions.size - 1
+        val before = jointPositions[maxOf(0, index - 1)]
+        val after = jointPositions[minOf(last, index + 1)]
+        return out.set(after).sub(before)
     }
 
-    private fun rollWanderGoal() {
-        val angle = services.random.nextFloat(0f, MathUtils.PI2)
-        val radius = services.random.nextFloat(0f, WANDER_RADIUS)
-        wanderGoal.set(MathUtils.cos(angle) * radius, MathUtils.sin(angle) * radius)
+    /**
+     * Pushes [point] out of each keep-out box, grown by [pad] (game px) and by [below] more at its bottom, through the
+     * side it came in by (top, left or right) from [from], and keeps that side in [exits] while the point stays in, so
+     * the point slides along the box and never moves to another side in one frame. A point that comes in from below,
+     * or starts inside, leaves through the top while the anchor is above the box, else through the side nearer the
+     * anchor when [sideOfAnchor] (the target, which the head follows smoothly), or nearer the point (the head itself,
+     * so its push is short).
+     */
+    private fun keepOut(
+        point: Vector2,
+        from: Vector2,
+        pad: Float,
+        below: Float,
+        sideOfAnchor: Boolean,
+        exits: IntArray
+    ) {
+        while (exits.size < idleKeepOut.size) exits.add(NO_EXIT)
+        for (i in 0 until idleKeepOut.size) {
+            val box = idleKeepOut[i]
+            val minX = box.getX() - pad
+            val maxX = box.getMaxX() + pad
+            val minY = box.getY() - pad - below
+            val maxY = box.getMaxY() + pad
+            if (point.x <= minX || point.x >= maxX || point.y <= minY || point.y >= maxY) {
+                exits[i] = NO_EXIT
+                continue
+            }
+            if (exits[i] == NO_EXIT) exits[i] = when {
+                from.y >= maxY -> EXIT_TOP
+                from.x <= minX -> EXIT_LEFT
+                from.x >= maxX -> EXIT_RIGHT
+                anchor.y >= maxY -> EXIT_TOP
+                (if (sideOfAnchor) anchor.x else point.x) < (minX + maxX) / 2f -> EXIT_LEFT
+                else -> EXIT_RIGHT
+            }
+            when (exits[i]) {
+                EXIT_TOP -> point.y = maxY
+                EXIT_LEFT -> point.x = minX
+                else -> point.x = maxX
+            }
+        }
     }
 
     override fun getType() = EntityType.SPECIAL

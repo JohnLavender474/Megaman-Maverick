@@ -4,74 +4,409 @@ import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.megaman.maverick.game.ConstVals
+import kotlin.math.exp
+import kotlin.math.sqrt
 
 /**
- * The points of one Wily capsule claw, from its anchor (index 0) to its tip (the last index), in game px. The owner
- * sets the anchor and the tip each frame; the points between them sit evenly spaced on the straight line from the
- * anchor to the drawn tip, with no spring, so every link has the same length in every move (owner, 2026-12-20, round
- * 5: the joints by the capsule bunched up while the outer ones were far apart). The slither ([SLITHER_AMPLITUDE])
- * moves the joints a little to the side of the line: a slow sine wave that runs from the anchor to the tip, zero at
- * both ends; it never moves a joint along the line.
+ * The body of one Wily capsule claw as a snake (owner, 2026-12-20: `temp/.../snake-reference/model.md`), in game px.
+ * The head (the claw) leads; the body is the trail that the head drew, stored as [DENSE] points from the head to the
+ * anchor, with no wave in it. The owner sets the anchor and the head each frame; [point] gives the drawn points from
+ * the anchor (index 0) to the head (the last index), evenly spaced along the drawn body.
  *
- * The drawn tip follows the tip at most [JOINT_MAX_SPEED], faster than any move of the tip in phase 2, so the cap only
- * smooths a tip that jumps (the idle tip jumps where a keep-out box lets go of it, or where its drift stops): the
- * whole body follows it in a few frames, still evenly spaced, instead of in one.
+ * Each frame:
+ * - in [BodyMode.CARRIED] and [BodyMode.HELD] (the head hangs or holds, so it lays no trail) the body bends between
+ *   its ends: each point moves by the head's move and the anchor's move, weighted by its place along the body; else
+ *   the anchor's move carries the body, weighted from 0 at the head to 1 at the anchor (the head is set in the room);
+ * - the head grows the trail at its front; a head that moves backward (against the body's direction half a tile to a
+ *   tile behind it) cuts the body at its point nearest the head, past the length of the move, instead, so the arm
+ *   backs along its body with no fold; one that backs more than [BACK_RADIUS] off its body (a lifted foot that rises
+ *   the way it came down, after the hull moved the body aside) also pulls the body straight fast
+ *   ([BACK_OFF_RELAX_TIME]), so it puts no hairpin at the head;
+ * - the anchor feeds out length up to [MAX_LENGTH]; past that, the oldest part goes and the cut end is pulled onto the
+ *   anchor, weighted from 0 at the head to 1 at the anchor, so the body tightens toward the capsule;
+ * - the anchor takes length back in, at up to [REEL_SPEED], while the body is longer than [REEL_RATIO] times the
+ *   anchor-to-head distance plus [REEL_SLACK]: a head that comes back near the anchor (a walking foot) draws its body
+ *   into the capsule, so the body never folds up between them;
+ * - a body whose head hangs or holds still relaxes toward the straight anchor-to-head line ([RELAX_TIME]), and so
+ *   does a body whose head is near the anchor ([NEAR_LENGTH]);
+ * - [BodyMode.STRAIGHT] (a stab, a stick, a lash) snaps the body straight in [STRAIGHTEN_TIME] and resets the trail;
+ *   after it the slither melts back in over [MELT_TIME].
+ *
+ * The slither is a wave that travels from the head to the anchor, added only to the drawn body: zero at the head
+ * (the claw stays on its path) and at the anchor, and never more than the amplitude off the stored body, because
+ * each sample moves at most the amplitude along its normal.
  */
 class WilyCapsuleTentacleChain(val pointCount: Int) {
 
     companion object {
-        /** The slither at level 1: each joint moves at most this far (tiles) to the side of the line. */
-        const val SLITHER_AMPLITUDE = 0.125f
+        /** Samples of the stored body, from the head (0) to the anchor (the last). */
+        const val DENSE = 64
 
-        /** One slither wave takes this long (seconds) to pass a joint. */
-        const val SLITHER_PERIOD = 2f
+        /** The longest body (tiles): the anchor feeds out no more (the tail pin can add a little). */
+        const val MAX_LENGTH = 10f
 
-        /** The slither's wave length: this many waves fit on the line from the anchor to the tip. */
-        const val SLITHER_WAVES = 0.5f
+        /**
+         * The body reels in past this length: [REEL_RATIO] times the anchor-to-head distance plus [REEL_SLACK] (tiles).
+         */
+        const val REEL_RATIO = 1.5f
+        const val REEL_SLACK = 0.5f
 
-        /** The drawn tip moves at most this fast (tiles per second): just above the hard lash's peak tip speed (22). */
-        const val JOINT_MAX_SPEED = 24f
+        /** Tiles per second that the anchor takes the body back in. */
+        const val REEL_SPEED = 12f
+
+        /**
+         * A head nearer the anchor than this (tiles) pulls the body toward the straight line each frame, fully at the
+         * anchor: a walking foot that passes by the anchor never ties the short body in a knot.
+         */
+        const val NEAR_LENGTH = 1.5f
+
+        /**
+         * A held move backs along the body to a target within this distance (tiles) of it; a head that backs more
+         * than this off its body pulls the body straight ([BACK_OFF_RELAX_TIME]).
+         */
+        const val BACK_RADIUS = 0.35f
+
+        /** The slither's amplitude (tiles) while the arm travels or holds, and while it hangs idle. */
+        const val WAVE_AMPLITUDE = 0.35f
+        const val WAVE_AMPLITUDE_IDLE = 0.25f
+
+        /** Tiles of body per wave, and seconds for a wave to pass a point: it runs about 3 tiles per second. */
+        const val WAVE_LENGTH = 5f
+        const val WAVE_PERIOD = 1.6f
+
+        /** Seconds to ease the amplitude between idle and travel. */
+        const val WAVE_EASE_TIME = 0.3f
+
+        /** The time constant (seconds) of the relax toward the straight line, for a body that hangs or holds. */
+        const val RELAX_TIME = 0.8f
+
+        /** The same for a returning body: it straightens fast, so the head can turn home with no fold. */
+        const val RETURN_RELAX_TIME = 0.15f
+
+        /** The same for a body whose head backs off it ([BACK_RADIUS]). */
+        const val BACK_OFF_RELAX_TIME = 0.05f
+
+        /** Seconds for the body to snap straight in a strike, and to melt back into the slither after it. */
+        const val STRAIGHTEN_TIME = 0.15f
+        const val MELT_TIME = 0.45f
+
+        /** The normal of a sample comes from the samples this many steps before and after it. */
+        private const val NORMAL_REACH = 3
+    }
+
+    /** How the body moves this frame; the owner picks it from the claw's move. */
+    enum class BodyMode {
+        /** The head hangs from the anchor (idle): the body bends between its moving ends; idle slither; relax. */
+        CARRIED,
+
+        /** The head travels in the room: the body follows its trail with the slither. */
+        TRAVEL,
+
+        /** The head holds still in the room (a plant, a hold): the body bends between its ends and relaxes. */
+        HELD,
+
+        /** The head returns: as [TRAVEL], and the body straightens fast ([RETURN_RELAX_TIME]). */
+        RETURN,
+
+        /** A strike: the body snaps straight from the anchor to the head. */
+        STRAIGHT
     }
 
     private val points = Array<Vector2>(pointCount)
-    private val drawnTip = Vector2()
-    private val direction = Vector2()
+    private val body = Array<Vector2>(DENSE)
+    private val work = Array<Vector2>(DENSE + 2)
+    private val drawn = Array<Vector2>(DENSE)
+    private val lengths = FloatArray(DENSE + 2)
+    private var workSize = 0
+    private val lastAnchor = Vector2()
+    private val lastHead = Vector2()
+    private val scratch = Vector2()
     private var time = 0f
+    private var waveScale = WAVE_AMPLITUDE_IDLE / WAVE_AMPLITUDE
+    private var straightness = 0f
+    private var backsOff = false
+
+    /** The length of the stored body (game px), along it. */
+    var bodyLength = 0f
+        private set
 
     init {
         for (i in 0 until pointCount) points.add(Vector2())
+        for (i in 0 until DENSE) {
+            body.add(Vector2())
+            drawn.add(Vector2())
+        }
+        for (i in 0 until DENSE + 2) work.add(Vector2())
     }
 
     fun point(index: Int, out: Vector2): Vector2 = out.set(points[index])
 
-    /** Puts every point evenly on the straight line from [anchor] to [tip]. */
-    fun reset(anchor: Vector2, tip: Vector2) {
+    /** Puts the body straight from [anchor] to [head], with the idle slither and no strike. */
+    fun reset(anchor: Vector2, head: Vector2) {
         time = 0f
-        drawnTip.set(tip)
-        val last = pointCount - 1
-        for (i in 0 until pointCount) points[i].set(anchor).lerp(tip, i.toFloat() / last)
+        waveScale = WAVE_AMPLITUDE_IDLE / WAVE_AMPLITUDE
+        straightness = 0f
+        lastAnchor.set(anchor)
+        lastHead.set(head)
+        for (i in 0 until DENSE) body[i].set(head).lerp(anchor, i.toFloat() / (DENSE - 1))
+        bodyLength = head.dst(anchor)
+        render(anchor = anchor, head = head)
     }
 
-    /** @param slither the scale of the slither, 0 (none) to 1. */
-    fun update(delta: Float, anchor: Vector2, tip: Vector2, slither: Float) {
-        time = (time + delta) % SLITHER_PERIOD
-        val tipGap = drawnTip.dst(tip)
-        val maxStep = JOINT_MAX_SPEED * ConstVals.PPM * delta
-        if (tipGap <= maxStep) drawnTip.set(tip) else drawnTip.lerp(tip, maxStep / tipGap)
-        direction.set(drawnTip).sub(anchor)
-        val length = direction.len()
-        if (length > 0.0001f) direction.scl(1f / length) else direction.set(0f, -1f)
-        val perpX = -direction.y
-        val perpY = direction.x
+    /** The point [distance] (game px) along the stored body from the head, toward the anchor. */
+    fun pointAlongBody(distance: Float, out: Vector2): Vector2 = pointAt(
+        pts = body,
+        size = DENSE,
+        distance = distance,
+        out = out
+    )
+
+    /** The unit direction the head moves in when it moves forward: from the body half a tile behind it to the head. */
+    fun headHeading(out: Vector2): Vector2 {
+        pointAlongBody(distance = 0.5f * ConstVals.PPM, out = out)
+        out.set(body[0].x - out.x, body[0].y - out.y)
+        val length = out.len()
+        return if (length < 0.001f) out.set(0f, -1f) else out.scl(1f / length)
+    }
+
+    /**
+     * The distance (game px) along the stored body from the head to its point nearest [target], when that point is
+     * within [BACK_RADIUS] of [target] and short of the anchor by [anchorGap] (game px); else -1.
+     */
+    fun backingDistanceTo(target: Vector2, anchorGap: Float): Float {
+        var best = BACK_RADIUS * ConstVals.PPM
+        var bestDistance = -1f
+        var along = 0f
+        for (i in 0 until DENSE - 1) {
+            val a = body[i]
+            val b = body[i + 1]
+            val segment = a.dst(b)
+            if (along + segment > bodyLength - anchorGap) break
+            val t = projection(point = target, a = a, b = b)
+            scratch.set(a).lerp(b, t)
+            val d = scratch.dst(target)
+            if (d < best) {
+                best = d
+                bestDistance = along + segment * t
+            }
+            along += segment
+        }
+        return bestDistance
+    }
+
+    fun update(delta: Float, anchor: Vector2, head: Vector2, mode: BodyMode) {
+        time = (time + delta) % WAVE_PERIOD
+        carry(
+            anchor = anchor,
+            head = head,
+            bends = mode == BodyMode.CARRIED || mode == BodyMode.HELD
+        )
+        growTrail(anchor = anchor, head = head)
+        fitLength(delta = delta, anchor = anchor, head = head)
+        val relaxTime = when {
+            backsOff -> BACK_OFF_RELAX_TIME
+            mode == BodyMode.RETURN -> RETURN_RELAX_TIME
+            mode == BodyMode.CARRIED || mode == BodyMode.HELD -> RELAX_TIME
+            else -> 0f
+        }
+        if (relaxTime > 0f) relax(anchor = anchor, head = head, ratio = 1f - exp(-delta / relaxTime))
+        val near = 1f - head.dst(anchor) / (NEAR_LENGTH * ConstVals.PPM)
+        if (near > 0f) relax(anchor = anchor, head = head, ratio = near)
+        val wantsStraight = mode == BodyMode.STRAIGHT
+        straightness = if (wantsStraight) minOf(1f, straightness + delta / STRAIGHTEN_TIME)
+        else maxOf(0f, straightness - delta / MELT_TIME)
+        if (straightness >= 0.999f) relax(anchor = anchor, head = head, ratio = 1f)
+        val wantScale = if (mode == BodyMode.CARRIED) WAVE_AMPLITUDE_IDLE / WAVE_AMPLITUDE else 1f
+        val step = delta / WAVE_EASE_TIME
+        waveScale += (wantScale - waveScale).coerceIn(-step, step)
+        bodyLength = polylineLength(pts = body, size = DENSE)
+        render(anchor = anchor, head = head)
+    }
+
+    private fun carry(anchor: Vector2, head: Vector2, bends: Boolean) {
+        val anchorX = anchor.x - lastAnchor.x
+        val anchorY = anchor.y - lastAnchor.y
+        val headX = if (bends) head.x - lastHead.x else 0f
+        val headY = if (bends) head.y - lastHead.y else 0f
+        lastAnchor.set(anchor)
+        lastHead.set(head)
+        if (anchorX == 0f && anchorY == 0f && headX == 0f && headY == 0f) return
+        for (i in 0 until DENSE) {
+            val along = i.toFloat() / (DENSE - 1)
+            val weight = if (bends) along else smoothstep(along)
+            body[i].add(headX + (anchorX - headX) * weight, headY + (anchorY - headY) * weight)
+        }
+    }
+
+    /** The head grows the trail at its front, or trims the part it backs over. */
+    private fun growTrail(anchor: Vector2, head: Vector2) {
+        pointAlongBody(distance = 0.5f * ConstVals.PPM, out = scratch)
+        val nearX = scratch.x
+        val nearY = scratch.y
+        pointAlongBody(distance = ConstVals.PPM.toFloat(), out = scratch)
+        var cutIndex = -1
+        var cutT = 0f
+        var best = Float.MAX_VALUE
+        if ((head.x - body[0].x) * (nearX - scratch.x) + (head.y - body[0].y) * (nearY - scratch.y) < 0f) {
+            val skip = head.dst(body[0])
+            var along = 0f
+            for (i in 0 until DENSE - 1) {
+                along += body[i].dst(body[i + 1])
+                if (along <= skip) continue
+                val t = projection(point = head, a = body[i], b = body[i + 1])
+                val d = scratch.set(body[i]).lerp(body[i + 1], t).dst(head)
+                if (d < best) {
+                    best = d
+                    cutIndex = i
+                    cutT = t
+                }
+            }
+        }
+        backsOff = cutIndex >= 0 && best > BACK_RADIUS * ConstVals.PPM
+        workSize = 0
+        work[workSize++].set(head)
+        val start: Int
+        if (cutIndex >= 0) {
+            scratch.set(body[cutIndex]).lerp(body[cutIndex + 1], cutT)
+            if (!scratch.epsilonEquals(head, 0.01f)) work[workSize++].set(scratch)
+            start = cutIndex + 1
+        } else start = if (body[0].epsilonEquals(head, 0.01f)) 1 else 0
+        for (i in start until DENSE) work[workSize++].set(body[i])
+        work[workSize - 1].set(anchor)
+    }
+
+    /** Resamples the trail onto the body, up to [MAX_LENGTH] and reeled in, and pulls a cut end onto the anchor. */
+    private fun fitLength(delta: Float, anchor: Vector2, head: Vector2) {
+        val total = polylineLength(pts = work, size = workSize)
+        val chord = head.dst(anchor)
+        val reelFrom = REEL_RATIO * chord + REEL_SLACK * ConstVals.PPM
+        var target = minOf(total, MAX_LENGTH * ConstVals.PPM)
+        if (target > reelFrom) target = maxOf(reelFrom, target - REEL_SPEED * ConstVals.PPM * delta)
+        target = maxOf(target, chord)
+        resample(from = work, fromSize = workSize, upTo = target, to = body)
+        pinTail(anchor)
+        if (polylineLength(pts = body, size = DENSE) > target + 0.01f * ConstVals.PPM) {
+            copyBodyToWork()
+            resample(from = work, fromSize = DENSE, upTo = target, to = body)
+            pinTail(anchor)
+        }
+        copyBodyToWork()
+        resample(from = work, fromSize = DENSE, upTo = Float.MAX_VALUE, to = body)
+    }
+
+    /** Pulls the body's end onto [anchor], weighted from 0 at the head to 1 at the anchor; the pull adds some length. */
+    private fun pinTail(anchor: Vector2) {
+        val errX = anchor.x - body[DENSE - 1].x
+        val errY = anchor.y - body[DENSE - 1].y
+        for (i in 0 until DENSE) {
+            val weight = smoothstep(i.toFloat() / (DENSE - 1))
+            body[i].add(errX * weight, errY * weight)
+        }
+    }
+
+    /** Eases the body toward the straight line from the head to the anchor by [ratio] (1: onto it). */
+    private fun relax(anchor: Vector2, head: Vector2, ratio: Float) {
+        for (i in 0 until DENSE) {
+            val along = i.toFloat() / (DENSE - 1)
+            val lineX = head.x + (anchor.x - head.x) * along
+            val lineY = head.y + (anchor.y - head.y) * along
+            body[i].x += (lineX - body[i].x) * ratio
+            body[i].y += (lineY - body[i].y) * ratio
+        }
+        copyBodyToWork()
+        resample(from = work, fromSize = DENSE, upTo = Float.MAX_VALUE, to = body)
+    }
+
+    /** The drawn body (the stored one, the slither, the strike's blend) and the evenly spaced points on it. */
+    private fun render(anchor: Vector2, head: Vector2) {
+        val length = polylineLength(pts = body, size = DENSE)
+        val straight = smoothstep(straightness)
+        val amplitude = WAVE_AMPLITUDE * ConstVals.PPM * waveScale * (1f - straight)
+        val wavePhase = MathUtils.PI2 * time / WAVE_PERIOD
+        for (i in 0 until DENSE) {
+            val along = i.toFloat() / (DENSE - 1)
+            val before = body[maxOf(0, i - NORMAL_REACH)]
+            val after = body[minOf(DENSE - 1, i + NORMAL_REACH)]
+            var tx = before.x - after.x
+            var ty = before.y - after.y
+            val tl = sqrt(tx * tx + ty * ty)
+            if (tl > 0.0001f) {
+                tx /= tl
+                ty /= tl
+            } else {
+                tx = 0f
+                ty = 1f
+            }
+            val arc = length * along / ConstVals.PPM
+            val side = amplitude * MathUtils.sin(MathUtils.PI * along) *
+                MathUtils.sin(MathUtils.PI2 * arc / WAVE_LENGTH - wavePhase)
+            val lineX = head.x + (anchor.x - head.x) * along
+            val lineY = head.y + (anchor.y - head.y) * along
+            val x = body[i].x - ty * side
+            val y = body[i].y + tx * side
+            drawn[i].set(x + (lineX - x) * straight, y + (lineY - y) * straight)
+        }
+        drawn[0].set(head)
+        drawn[DENSE - 1].set(anchor)
+        val drawnLength = polylineLength(pts = drawn, size = DENSE)
         val last = pointCount - 1
-        val wave = MathUtils.PI2 * time / SLITHER_PERIOD
-        for (i in 1 until last) {
-            val along = i.toFloat() / last
-            val side = slither * SLITHER_AMPLITUDE * ConstVals.PPM * MathUtils.sin(along * MathUtils.PI) *
-                MathUtils.sin(wave - MathUtils.PI2 * SLITHER_WAVES * along)
-            points[i].set(anchor).mulAdd(direction, along * length).add(perpX * side, perpY * side)
+        for (k in 0 until pointCount) {
+            pointAt(pts = drawn, size = DENSE, distance = drawnLength * k / last, out = points[last - k])
         }
         points[0].set(anchor)
-        points[last].set(drawnTip)
+        points[last].set(head)
+    }
+
+    private fun copyBodyToWork() {
+        for (i in 0 until DENSE) work[i].set(body[i])
+        workSize = DENSE
+    }
+
+    /** Fills [to] with [DENSE] points evenly spaced along [from] up to [upTo] (game px) from its first point. */
+    private fun resample(from: Array<Vector2>, fromSize: Int, upTo: Float, to: Array<Vector2>) {
+        lengths[0] = 0f
+        for (i in 1 until fromSize) lengths[i] = lengths[i - 1] + from[i].dst(from[i - 1])
+        val total = minOf(upTo, lengths[fromSize - 1])
+        var segment = 1
+        for (k in 0 until DENSE) {
+            val distance = total * k / (DENSE - 1)
+            while (segment < fromSize - 1 && lengths[segment] < distance) segment++
+            val span = lengths[segment] - lengths[segment - 1]
+            val t = if (span <= 0.0001f) 0f else ((distance - lengths[segment - 1]) / span).coerceIn(0f, 1f)
+            scratch.set(from[segment - 1]).lerp(from[segment], t)
+            to[k].set(scratch)
+        }
+    }
+
+    private fun pointAt(pts: Array<Vector2>, size: Int, distance: Float, out: Vector2): Vector2 {
+        var remaining = maxOf(0f, distance)
+        for (i in 0 until size - 1) {
+            val segment = pts[i].dst(pts[i + 1])
+            if (remaining <= segment) {
+                val t = if (segment <= 0.0001f) 0f else remaining / segment
+                return out.set(pts[i]).lerp(pts[i + 1], t)
+            }
+            remaining -= segment
+        }
+        return out.set(pts[size - 1])
+    }
+
+    private fun polylineLength(pts: Array<Vector2>, size: Int): Float {
+        var total = 0f
+        for (i in 1 until size) total += pts[i].dst(pts[i - 1])
+        return total
+    }
+
+    private fun projection(point: Vector2, a: Vector2, b: Vector2): Float {
+        val abx = b.x - a.x
+        val aby = b.y - a.y
+        val lengthSquared = abx * abx + aby * aby
+        if (lengthSquared < 0.0001f) return 0f
+        return (((point.x - a.x) * abx + (point.y - a.y) * aby) / lengthSquared).coerceIn(0f, 1f)
+    }
+
+    private fun smoothstep(ratio: Float): Float {
+        val x = ratio.coerceIn(0f, 1f)
+        return x * x * (3f - 2f * x)
     }
 }

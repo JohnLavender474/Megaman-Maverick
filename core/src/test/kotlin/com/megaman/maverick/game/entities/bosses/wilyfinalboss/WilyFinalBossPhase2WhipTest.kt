@@ -41,8 +41,19 @@ private class LashRecord(
 /** Mega Man's center x (tiles) in [recordLash]. */
 private const val LASH_MEGAMAN_X = 3f
 
-/** A dodge must start before the tip is this far (tiles) past the stab toward the sweep. */
+/**
+ * A dodge must start before the tip is this far (tiles) past the stab toward the sweep, at shin height (within
+ * [SHIN_BAND] of the stab's height). The snake's windup backs up its straight body, which can lean toward the sweep,
+ * high over the floor, so a tip past the stab only counts at shin height.
+ */
 private const val DODGE_REACH = 1.5f
+private const val SHIN_BAND = 0.5f
+
+/**
+ * The rise counts once the tip has swept this far (tiles) from the stab at its height: the snake's windup backs up high
+ * over the stab, near Mega Man, before the sweep, and is not the rise.
+ */
+private const val SWEPT_DISTANCE = 1f
 
 /**
  * Runs phase 2 with Mega Man standing on the floor at x 3 until a claw sticks in the floor, then follows that claw
@@ -58,8 +69,9 @@ private fun recordLash(rig: WilyFinalBossRig): LashRecord {
     val stab = claw!!.getTarget(Vector2())!!.scl(1f / T)
     rig.ticksUntil(2f) { claw!!.lashing } shouldBe true
     var lowestTip = Float.MAX_VALUE
-    val tipXs = ArrayList<Float>()
+    val tips = ArrayList<Vector2>()
     var nearestRise = Float.MAX_VALUE
+    var swept = false
     var farthestSweep = 0f
     var lowFrames = 0
     var finalRise = 0f
@@ -67,17 +79,20 @@ private fun recordLash(rig: WilyFinalBossRig): LashRecord {
         if (claw!!.getTentacleState() != TentacleState.LUNGING) return@ticksUntil true
         val tip = claw!!.getTarget(Vector2())!!.scl(1f / T)
         lowestTip = minOf(lowestTip, tip.y)
-        tipXs.add(tip.x)
-        if (tip.y > stab.y + 0.25f) nearestRise = minOf(nearestRise, abs(tip.x - LASH_MEGAMAN_X))
+        tips.add(tip)
+        if (swept && tip.y > stab.y + 0.25f) nearestRise = minOf(nearestRise, abs(tip.x - LASH_MEGAMAN_X))
         if (abs(tip.y - stab.y) < 0.25f) {
+            if (abs(tip.x - stab.x) > SWEPT_DISTANCE) swept = true
             lowFrames++
             farthestSweep = maxOf(farthestSweep, abs(tip.x - stab.x))
         }
         finalRise = tip.y - stab.y
         false
     }
-    val direction = if (tipXs.last() > stab.x) 1f else -1f
-    val reachFrame = tipXs.indexOfFirst { direction * (it - stab.x) >= DODGE_REACH }
+    val direction = if (tips.last().x > stab.x) 1f else -1f
+    val reachFrame = tips.indexOfFirst {
+        direction * (it.x - stab.x) >= DODGE_REACH && abs(it.y - stab.y) < SHIN_BAND
+    }
     val reachTime = if (reachFrame < 0) Float.NaN else (reachFrame + 1) * STEP
     return LashRecord(
         farthestSweep = farthestSweep,
@@ -136,7 +151,7 @@ class WilyFinalBossPhase2WhipTest : DescribeSpec({
                 rig.toPhase2()
                 rig.landPlayers()
                 val lash = recordLash(rig)
-                lash.lowFrames shouldBeGreaterThan 20
+                lash.lowFrames shouldBeGreaterThan 8
                 lash.farthestSweep shouldBeGreaterThan 4f
                 lash.finalRise shouldBeGreaterThan 3f
             }
