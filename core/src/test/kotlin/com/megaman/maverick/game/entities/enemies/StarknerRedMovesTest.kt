@@ -358,6 +358,62 @@ class StarknerRedMovesTest : DescribeSpec({
             } shouldBe true
         }
 
+        /** True when one of the shards flies at [player] and passes within the hit radius of him. */
+        fun aShardHits(player: Vector2) = shards().any { shard ->
+            val position = shard.body.getCenter()
+            val velocity = shard.body.physics.velocity
+            val far = Vector2(position).mulAdd(velocity, 10f)
+            Vector2(player).sub(position).dot(velocity) > 0f &&
+                Intersector.distanceSegmentPoint(position, far, player) <= Starkner.SUPERNOVA_AIM_HIT_RADIUS * PPM
+        }
+
+        it("lines up a shard on a player nearer than the min distance, and does not close in on him") {
+            room()
+            val player = Vector2(10f * PPM, 5f * PPM)
+            playerBody.setCenter(player)
+            val starkner = spawn(
+                position = Vector2(8f * PPM, 6f * PPM),
+                extra = props(ConstKeys.MOVES pairTo "supernova")
+            )
+            runUntil(starkner, StarknerPhase.MOVE)
+            val start = center(starkner).dst(player)
+            (start < Starkner.SUPERNOVA_AIM_MIN_DISTANCE * PPM) shouldBe true
+            var nearest = start
+            var steps = 0
+            while (shards().isEmpty()) {
+                engine.update(FRAME)
+                steps++
+                (steps < 2000) shouldBe true
+                nearest = minOf(nearest, center(starkner).dst(player))
+            }
+
+            (nearest >= start - 0.25f * PPM) shouldBe true
+            aShardHits(player) shouldBe true
+        }
+
+        it("lines up a shot past a block between it and the player, and flies around the block") {
+            room()
+            block(9f, 2f, 2f, 2f)
+            val player = Vector2(12f * PPM, 0.75f * PPM)
+            playerBody.setCenter(player)
+            val starkner = spawn(
+                position = Vector2(8f * PPM, 6f * PPM),
+                extra = props(ConstKeys.MOVES pairTo "supernova")
+            )
+            runUntil(starkner, StarknerPhase.MOVE)
+            var steps = 0
+            while (shards().isEmpty()) {
+                engine.update(FRAME)
+                steps++
+                (steps < 2000) shouldBe true
+            }
+
+            // With no block it takes the diagonal shot from (7.375, 5.375) tiles, through where the block is now.
+            center(starkner).x shouldBe (12f * PPM plusOrMinus 1f)
+            center(starkner).y shouldBe (6f * PPM plusOrMinus 1f)
+            aShardHits(player) shouldBe true
+        }
+
         it("faces the player through its swell, as it does at rest") {
             room()
             playerBody.setCenter(12f * PPM, 0.75f * PPM)

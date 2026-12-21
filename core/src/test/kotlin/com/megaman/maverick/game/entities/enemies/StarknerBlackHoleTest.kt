@@ -42,7 +42,9 @@ import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.StarknerShard
 import com.megaman.maverick.game.players.BlackHolePullLookComponent
 import com.megaman.maverick.game.players.MegaPlayers
+import com.megaman.maverick.game.players.SecondPlayerEntity
 import com.megaman.maverick.game.players.WorldGravity
+import com.megaman.maverick.game.players.nonPlayer
 import com.megaman.maverick.game.players.registeredPlayer
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.testServices
@@ -54,6 +56,7 @@ import com.megaman.maverick.game.world.body.receiver
 import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
 import com.megaman.maverick.game.world.contacts.MegaContactFilter
 import com.megaman.maverick.game.world.contacts.megaContactRules
+import com.megaman.maverick.game.world.contacts.rules.ForceRule
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
@@ -135,6 +138,26 @@ class StarknerBlackHoleTest : DescribeSpec({
     fun fixture(starkner: Starkner, type: FixtureType): IFixture = starkner.body.getFixtures(Array(), type).first()
 
     fun holeCenter() = Vector2(HOLE_X * PPM, HOLE_Y * PPM)
+
+    fun openBlackHole(): Starkner {
+        val hole = spawnBlackHole()
+        runFor(Starkner.BLACKHOLE_FADE_DUR + FRAME)
+        return hole
+    }
+
+    fun pullOf(hole: Starkner) = fixture(hole, FixtureType.FORCE).receiver(Receivers.VELOCITY_ALTERATION)!!
+
+    /** Gives [entity] a 1 x 1.5 tile body centered at ([x], [y]) tiles, and returns its BODY fixture. */
+    fun bodyFixtureAt(entity: SecondPlayerEntity, x: Float, y: Float): IFixture {
+        entity.body.setSize(PPM, 1.5f * PPM)
+        entity.body.setCenter(x * PPM, y * PPM)
+        val bodyFixture = Fixture(entity.body, FixtureType.BODY)
+        bodyFixture.putProperty(ConstKeys.ENTITY, entity)
+        return bodyFixture
+    }
+
+    /** The move of one frame at the pull of [tiles] tiles, in game px. */
+    fun pullStep(tiles: Float) = starknerBlackHolePullSpeed(tiles) * PPM * FRAME
 
     /** Runs a player body for [seconds] at [runSpeed] tiles/s away from the hole, under the hole's pull. */
     fun distanceAfter(hole: Starkner, startTiles: Float, runSpeed: Float, seconds: Float): Float {
@@ -255,7 +278,9 @@ class StarknerBlackHoleTest : DescribeSpec({
 
         it("bends the look of a player in its pull by distance, and lets it ease back once the pull ends") {
             starknerBlackHoleLookStrength(0f) shouldBe 1f
-            starknerBlackHoleLookStrength(Starkner.BLACKHOLE_PULL_RANGE / 2f) shouldBe 0.5f
+            starknerBlackHoleLookStrength(Starkner.BLACKHOLE_CORE_RADIUS) shouldBe 1f
+            val midway = (Starkner.BLACKHOLE_PULL_RANGE + Starkner.BLACKHOLE_CORE_RADIUS) / 2f
+            starknerBlackHoleLookStrength(midway) shouldBe (0.5f plusOrMinus 0.0001f)
             starknerBlackHoleLookStrength(Starkner.BLACKHOLE_PULL_RANGE) shouldBe 0f
             val hole = spawnBlackHole()
             runFor(Starkner.BLACKHOLE_FADE_DUR + FRAME)
@@ -272,13 +297,147 @@ class StarknerBlackHoleTest : DescribeSpec({
                 pull.invoke(bodyFixture, FRAME, ProcessState.CONTINUE)
                 look.update(FRAME)
             }
-            look.strength shouldBe (0.5f plusOrMinus 0.01f)
+            // (6 - 3) / (6 - 0.9375): the center of the player is 3 tiles from the hole's.
+            look.strength shouldBe (0.5926f plusOrMinus 0.01f)
             repeat(30) { step ->
                 player.body.beginStep(100 + step)
                 pull.invoke(bodyFixture, FRAME, ProcessState.END)
                 look.update(FRAME)
             }
             look.strength shouldBe 0f
+        }
+
+        it("pulls at 2 tiles/s just inside its range, 12 at its center, and with the square of the distance between") {
+            starknerBlackHolePullSpeed(0f) shouldBe (Starkner.BLACKHOLE_PULL_MAX_SPEED plusOrMinus 0.0001f)
+            starknerBlackHolePullSpeed(3f) shouldBe (4.5f plusOrMinus 0.0001f)
+            starknerBlackHolePullSpeed(4.5f) shouldBe (2.625f plusOrMinus 0.0001f)
+            starknerBlackHolePullSpeed(5.999f) shouldBe (Starkner.BLACKHOLE_PULL_RING_SPEED plusOrMinus 0.001f)
+        }
+
+        it("measures the pull from the nearest point of the player's body, not from its center") {
+            val hole = openBlackHole()
+            val player = registeredPlayer()
+            val bodyFixture = bodyFixtureAt(player, HOLE_X + 3f, HOLE_Y)
+
+            VelocityAlterator.alterate(player.body, pullOf(hole).invoke(bodyFixture, FRAME, ProcessState.CONTINUE))
+
+            // The near side of the body is 2.5 tiles from the hole's center, the body's own center 3.
+            player.body.getCenter().x shouldBe ((HOLE_X + 3f) * PPM - pullStep(2.5f) plusOrMinus 0.001f)
+            player.body.getCenter().y shouldBe (HOLE_Y * PPM plusOrMinus 0.001f)
+        }
+
+        it("zeroes only the part of a player's velocity that points away, and undoes the move it carried him out") {
+            val hole = openBlackHole()
+            val pull = pullOf(hole)
+            val knockedBack = registeredPlayer()
+            val knockedBackFixture = bodyFixtureAt(knockedBack, HOLE_X + 3f, HOLE_Y)
+            knockedBack.body.physics.velocity.set(5f * PPM, 3f * PPM)
+            val walker = registeredPlayer()
+            val walkerFixture = bodyFixtureAt(walker, HOLE_X - 3f, HOLE_Y)
+            walker.body.physics.velocity.set(5f * PPM, 0f)
+
+            VelocityAlterator.alterate(knockedBack.body, pull.invoke(knockedBackFixture, FRAME, ProcessState.CONTINUE))
+            VelocityAlterator.alterate(walker.body, pull.invoke(walkerFixture, FRAME, ProcessState.CONTINUE))
+
+            knockedBack.body.physics.velocity.x shouldBe (0f plusOrMinus 0.001f)
+            knockedBack.body.physics.velocity.y shouldBe (3f * PPM plusOrMinus 0.001f)
+            knockedBack.body.getCenter().x shouldBe
+                ((HOLE_X + 3f) * PPM - 5f * PPM * FRAME - pullStep(2.5f) plusOrMinus 0.001f)
+            knockedBack.body.getCenter().y shouldBe (HOLE_Y * PPM plusOrMinus 0.001f)
+            walker.body.physics.velocity.x shouldBe (5f * PPM plusOrMinus 0.001f)
+            walker.body.getCenter().x shouldBe ((HOLE_X - 3f) * PPM + pullStep(2.5f) plusOrMinus 0.001f)
+        }
+
+        it("never pulls a player past its center, and leaves one at the center where he is") {
+            val hole = openBlackHole()
+            val pull = pullOf(hole)
+            val player = registeredPlayer()
+            val bodyFixture = bodyFixtureAt(player, HOLE_X + 0.05f, HOLE_Y)
+
+            VelocityAlterator.alterate(player.body, pull.invoke(bodyFixture, FRAME, ProcessState.CONTINUE))
+            player.body.getCenter().x shouldBe (HOLE_X * PPM plusOrMinus 0.001f)
+            player.body.getCenter().y shouldBe (HOLE_Y * PPM plusOrMinus 0.001f)
+
+            player.body.setCenter(holeCenter())
+            val atCenter = pull.invoke(bodyFixture, FRAME, ProcessState.CONTINUE)
+            atCenter.forceX shouldBe (0f plusOrMinus 0.0001f)
+            atCenter.forceY shouldBe (0f plusOrMinus 0.0001f)
+        }
+
+        it("does not pull or stop a player whose contact ends, nor a body that is not a player") {
+            val hole = openBlackHole()
+            val pull = pullOf(hole)
+            val player = registeredPlayer()
+            val playerFixture = bodyFixtureAt(player, HOLE_X + 3f, HOLE_Y)
+            player.body.physics.velocity.set(5f * PPM, 0f)
+            val other = nonPlayer()
+            val otherFixture = bodyFixtureAt(other, HOLE_X + 3f, HOLE_Y)
+            other.body.physics.velocity.set(5f * PPM, 0f)
+
+            val ended = pull.invoke(playerFixture, FRAME, ProcessState.END)
+            ended.forceX shouldBe 0f
+            ended.forceY shouldBe 0f
+            player.body.physics.velocity.x shouldBe 5f * PPM
+            val ignored = pull.invoke(otherFixture, FRAME, ProcessState.CONTINUE)
+            ignored.forceX shouldBe 0f
+            ignored.forceY shouldBe 0f
+            other.body.physics.velocity.x shouldBe 5f * PPM
+
+            (pull.invoke(playerFixture, FRAME, ProcessState.CONTINUE).forceX < 0f) shouldBe true
+        }
+
+        it("pulls two players at once, each by his own distance and his own escape, as the force rule applies each") {
+            val hole = openBlackHole()
+            val force = fixture(hole, FixtureType.FORCE)
+            val rule = ForceRule(receiverNeedsPushComponent = false)
+            val first = registeredPlayer()
+            val firstFixture = bodyFixtureAt(first, HOLE_X + 3f, HOLE_Y)
+            val second = registeredPlayer()
+            val secondFixture = bodyFixtureAt(second, HOLE_X, HOLE_Y - 4f)
+            second.body.physics.velocity.set(0f, -5f * PPM)
+
+            rule.onContinue(firstFixture, force, FRAME)
+            rule.onContinue(secondFixture, force, FRAME)
+
+            first.body.getCenter().x shouldBe ((HOLE_X + 3f) * PPM - pullStep(2.5f) plusOrMinus 0.001f)
+            first.body.getCenter().y shouldBe (HOLE_Y * PPM plusOrMinus 0.001f)
+            second.body.physics.velocity.y shouldBe (0f plusOrMinus 0.001f)
+            second.body.getCenter().x shouldBe (HOLE_X * PPM plusOrMinus 0.001f)
+            // The top of the second body is 3.25 tiles below the hole's center.
+            second.body.getCenter().y shouldBe
+                ((HOLE_Y - 4f) * PPM + 5f * PPM * FRAME + pullStep(3.25f) plusOrMinus 0.001f)
+
+            repeat(MathUtils.round(2f / FRAME)) {
+                rule.onContinue(firstFixture, force, FRAME)
+                rule.onContinue(secondFixture, force, FRAME)
+            }
+            first.body.getCenter().dst(holeCenter()) shouldBe (0f plusOrMinus 0.01f * PPM)
+            second.body.getCenter().dst(holeCenter()) shouldBe (0f plusOrMinus 0.01f * PPM)
+        }
+
+        it("bends the look of each of two players in its pull by his own distance") {
+            val hole = openBlackHole()
+            val pull = pullOf(hole)
+            val first = registeredPlayer()
+            val firstFixture = bodyFixtureAt(first, HOLE_X + 3f, HOLE_Y)
+            val firstLook = BlackHolePullLookComponent(first.body)
+            first.addComponent(firstLook)
+            val second = registeredPlayer()
+            val secondFixture = bodyFixtureAt(second, HOLE_X, HOLE_Y - 4f)
+            val secondLook = BlackHolePullLookComponent(second.body)
+            second.addComponent(secondLook)
+
+            repeat(10) { step ->
+                first.body.beginStep(step)
+                second.body.beginStep(step)
+                pull.invoke(firstFixture, FRAME, ProcessState.CONTINUE)
+                pull.invoke(secondFixture, FRAME, ProcessState.CONTINUE)
+                firstLook.update(FRAME)
+                secondLook.update(FRAME)
+            }
+
+            firstLook.strength shouldBe (starknerBlackHoleLookStrength(3f) plusOrMinus 0.001f)
+            secondLook.strength shouldBe (starknerBlackHoleLookStrength(4f) plusOrMinus 0.001f)
         }
 
         it("bends a player shot that flies past toward it, and destroys the shot at the core") {

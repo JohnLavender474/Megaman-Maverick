@@ -12,7 +12,10 @@ private const val PPM = ConstVals.PPM.toFloat()
 
 private fun tiles(x: Float, y: Float) = Vector2(x * PPM, y * PPM)
 
-/** The angle of [spot] to [target] in degrees, folded into 0 until 45: 0 when the spot is on a shard line. */
+/**
+ * The angle of [spot] to [target] in degrees, folded into 0 until 45: 0 when the spot is on a shard line. A diagonal
+ * shard line is about 0.011° off 45°, as `MathUtils.cosDeg` and `MathUtils.sinDeg` read a table.
+ */
 private fun offLine(spot: Vector2, target: Vector2): Float {
     val degrees = Vector2(target).sub(spot).angleDeg()
     val folded = degrees % 45f
@@ -41,7 +44,7 @@ class StarknerSupernovaAimTest : DescribeSpec({
             )
 
             miss shouldBe 0f
-            offLine(out, target) shouldBe (0f plusOrMinus 0.01f)
+            offLine(out, target) shouldBe (0f plusOrMinus 0.05f)
             (out.dst(target) >= 3f * PPM - 1f) shouldBe true
             (Intersector.distanceSegmentPoint(from, out, target) >= 3f * PPM - 1f) shouldBe true
         }
@@ -106,7 +109,7 @@ class StarknerSupernovaAimTest : DescribeSpec({
 
             miss shouldBe 0f
             (out.y > wallTop) shouldBe true
-            offLine(out, target) shouldBe (0f plusOrMinus 0.01f)
+            offLine(out, target) shouldBe (0f plusOrMinus 0.05f)
         }
 
         it("takes its best shot when no shard can reach the player") {
