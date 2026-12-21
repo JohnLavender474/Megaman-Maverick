@@ -26,7 +26,7 @@ class WilyFinalBossPhase2DrawOrderTest : DescribeSpec({
 
     afterEach { rig.dispose() }
 
-    it("draws, back to front, the capsule, the cannon glow, the claw joints, then the claw tips; no capsule part over a joint (owner, 2026-12-20)") {
+    it("draws, back to front, the capsule, the cannon glow, the claw joints, then the claw tips; no capsule part over a joint (owner, 2026-12-20); an orb out of its hole over the claw (owner, 2026-12-21)") {
         rig = WilyFinalBossRig()
         rig.toPhase2()
         rig.landPlayers()
@@ -50,11 +50,12 @@ class WilyFinalBossPhase2DrawOrderTest : DescribeSpec({
             if (priority >= lowestJoint) faults.add("boss sprite $key $priority not under the joints")
         }
         val orb = WilyCapsuleOrb(rig.services).also { it.init() }
-        val orbSprites = orb.getComponent(SpritesComponent::class)!!.sprites
-        for (entry in orbSprites) for (cannon in cannons) {
-            val key = entry.key
-            val priority = entry.value.priority
-            if (priority >= cannon) faults.add("orb $key $priority not under the cannon's launch muzzle $cannon")
+        val inHole = prioritiesOf(orb)[WilyCapsuleOrb.TAG]!!
+        for (cannon in cannons) if (inHole >= cannon) faults.add("orb in its hole $inHole not under the cannon $cannon")
+        orb.pop()
+        val topClawPart = (joints + tips).max()
+        for ((key, priority) in prioritiesOf(orb)) {
+            if (priority <= topClawPart) faults.add("orb out of its hole: $key $priority not over the claw $topClawPart")
         }
         faults.shouldBeEmpty()
     }

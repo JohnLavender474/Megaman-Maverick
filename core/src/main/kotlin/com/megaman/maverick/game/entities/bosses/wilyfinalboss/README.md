@@ -373,9 +373,9 @@ stateDiagram-v2
   anchor) and its drift stays bounded and out of sync between the claws; a claw draws no path line
   (`WilyFinalBossPhase2ClawBodyTest`, `WilyCapsuleTentacleChainTest`, `WilyCapsuleTentacleLashPathTest`,
   `WilyCapsuleClawDriftTest`).
-- Phase 2 draws, back to front: the capsule (`PLAYGROUND` 3) and its steam (4), the orbs (5), the cannon glow (6),
-  the claw joints (7), the claw tip (8) and its dust and sparks (9). No boss sprite draws over a joint
-  (`WilyFinalBossPhase2DrawOrderTest`).
+- Phase 2 draws, back to front: the capsule (`PLAYGROUND` 3) and its steam (4), an orb that flies out of its hole (5),
+  the cannon glow (6), the claw joints (7), the claw tip (8) and its dust and sparks (9), then an orb that is out of
+  its hole and its launch burst (10). No boss sprite draws over a joint (`WilyFinalBossPhase2DrawOrderTest`).
 - A break-up hitbox covers only drawn art: a change of a stage or wreck frame updates `STAGE_BOXES` or `WRECK_BOXES`.
 - The capsule light is several overlapping circles, so its count stays within `HangarLights.CAPACITY`. Phase 3 adds no
   light.

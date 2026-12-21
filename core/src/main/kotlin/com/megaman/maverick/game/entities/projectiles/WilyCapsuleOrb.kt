@@ -87,6 +87,11 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
         private const val PAUSE_FRAMES = 8
         private const val PAUSE_FRAME_DUR = 0.09375f
 
+        /** Under the capsule's cannon (6) while the orb leaves its hole. */
+        const val IN_HOLE_DRAW_VALUE = 5
+        /** Over the claw joints (7), tips (8) and their dust and sparks (9) once the orb is out (owner, 2026-12-21). */
+        const val OUT_DRAW_VALUE = 10
+
         private const val LAUNCH_BURST_FRAME_SIZE = 64
         private const val LAUNCH_BURST_FRAMES = 5
         private const val LAUNCH_BURST_FRAME_DUR = 0.05f
@@ -504,13 +509,15 @@ class WilyCapsuleOrb(services: MegaServices) : AbstractProjectile(services, size
     }
 
     override fun defineSpritesComponent() = SpritesComponentBuilder()
-        .sprite(TAG, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 5)))
+        .sprite(TAG, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, IN_HOLE_DRAW_VALUE)))
         .preProcess { _, sprite -> placeOrb(sprite) }
-        .sprite(LAUNCH_BURST, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, 5)))
+        .sprite(LAUNCH_BURST, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, OUT_DRAW_VALUE)))
         .preProcess { _, sprite -> placeLaunchBurst(sprite) }
         .build()
 
     private fun placeOrb(sprite: GameSprite) {
+        sprite.priority.value =
+            if (orbState == WilyCapsuleOrbState.FLYING_OUT) IN_HOLE_DRAW_VALUE else OUT_DRAW_VALUE
         val frameSize = when (orbState) {
             WilyCapsuleOrbState.FLYING_OUT, WilyCapsuleOrbState.FLYING -> {
                 sprite.setRegion(flightFrames[flightAngleIndex][frameAt(stateTime, FLIGHT_FRAME_DUR, FLIGHT_FRAMES, true)])
