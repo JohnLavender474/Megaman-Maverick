@@ -4,7 +4,10 @@ import com.badlogic.gdx.math.Vector2
 import com.megaman.maverick.game.entities.special.WavyTentacleOfJoints.TentacleState
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.setBodySense
+import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.floats.shouldBeLessThanOrEqual
+import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 
 /** The offset (tiles) of a claw's anchor from the hull center. */
@@ -50,6 +53,29 @@ class WilyFinalBossPhase2ShortStabTest : DescribeSpec({
         it("lashes the $name claw after a stab that ends 4 tiles under its anchor (hard=$hardMode)") {
             rig = WilyFinalBossRig(hardMode = hardMode)
             lashesAfterStab(rig = rig, side = side, below = 4f) shouldBe true
+        }
+
+        it("brings the $name claw out of a platform rider's space with no jump after its stab there (hard=$hardMode)") {
+            rig = WilyFinalBossRig(hardMode = hardMode)
+            rig.toPhase2()
+            rig.landPlayers()
+            rig.players[0].body.setCenter((if (side < 0f) 3f else 13f) * T, 7.75f * T)
+            val claw = rig.claws()[if (side < 0f) 0 else 1]
+            var stabs = 0
+            var wasLunging = false
+            var last = claw.getTarget(Vector2())!!
+            rig.ticksUntil(90f) {
+                val lunging = claw.getTentacleState() == TentacleState.LUNGING
+                if (wasLunging && !lunging) stabs++
+                wasLunging = lunging
+                val tip = claw.getTarget(Vector2())!!
+                if (!lunging) withClue("tip ${tip.x / T}, ${tip.y / T} at ${rig.tickIndex} in ${rig.phase2State}") {
+                    tip.dst(last) / T / STEP shouldBeLessThanOrEqual 24f
+                }
+                last = tip
+                false
+            }
+            stabs shouldBeGreaterThan 3
         }
     }
 })

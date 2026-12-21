@@ -952,14 +952,16 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
 
     /**
      * The return: the head backs along its body at [RETURN_SPEED] until the body is [HOME_LEAD] longer than the rest
-     * distance; then the claw is idle, and the idle head's follow ([IDLE_FOLLOW_RATE]) takes the head home from where
-     * it is, at the speed and in the direction it backed, so it turns home no tighter than
-     * [WilyCapsuleTentacleReachPath.TURN_RADIUS].
+     * distance. After a short stab at a platform rider it backs on until it is out of the keep-out box, at most to the
+     * anchor, where it waits while a pulled hull holds the anchor in the box. Then the claw is idle, and the idle head's
+     * follow ([IDLE_FOLLOW_RATE]) takes the head home from where it is, at the speed and in the direction it backed, so
+     * it turns home no tighter than [WilyCapsuleTentacleReachPath.TURN_RADIUS].
      */
     private fun updateReturn(delta: Float) {
         val spare = chain.bodyLength - currentIdleTarget.dst(anchor) - HOME_LEAD * ConstVals.PPM
-        if (spare > 0f) {
-            val back = minOf(RETURN_SPEED * delta * ConstVals.PPM, spare)
+        val room = if (inKeepOutBox(currentTipTarget)) chain.bodyLength else spare
+        if (room > 0f) {
+            val back = minOf(RETURN_SPEED * delta * ConstVals.PPM, room)
             val fromX = currentTipTarget.x
             val fromY = currentTipTarget.y
             chain.pointAlongBody(distance = back, out = currentTipTarget)
@@ -1040,6 +1042,15 @@ class WilyCapsuleTentacle(services: MegaServices) : MegaGameEntity(services), ID
         val before = jointPositions[maxOf(0, index - 1)]
         val after = jointPositions[minOf(last, index + 1)]
         return out.set(after).sub(before)
+    }
+
+    private fun inKeepOutBox(point: Vector2): Boolean {
+        for (i in 0 until idleKeepOut.size) {
+            val box = idleKeepOut[i]
+            if (point.x > box.getX() && point.x < box.getMaxX() && point.y > box.getY() && point.y < box.getMaxY())
+                return true
+        }
+        return false
     }
 
     /**
