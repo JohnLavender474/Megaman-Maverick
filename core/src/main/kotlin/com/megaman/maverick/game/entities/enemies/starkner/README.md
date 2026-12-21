@@ -3,7 +3,7 @@
 This package holds the parts of the Starkner enemy (the star that turns blue, yellow and red, and ends as a black
 hole). The entity itself, `Starkner`, stays one level up in `enemies/`, because the map spawner resolves a Tiled name
 through the package of its layer (`EntityClassResolver`): an object named `Starkner` on an enemy layer must be
-`entities.enemies.Starkner`. The other entities that a Starkner spawns (its flares, shards, beams, glitter and trail
+`entities.enemies.Starkner`. The other entities that a Starkner spawns (its flares, shards, glitter and trail
 sprites) stay in the package of their entity type, as every entity does.
 
 The work is ticket #481 (item `078j`).

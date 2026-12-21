@@ -103,7 +103,6 @@ import com.megaman.maverick.game.entities.explosions.Explosion
 import com.megaman.maverick.game.entities.explosions.IceBombExplosion
 import com.megaman.maverick.game.entities.explosions.MagmaExplosion
 import com.megaman.maverick.game.entities.explosions.StarExplosion
-import com.megaman.maverick.game.entities.hazards.StarknerBeam
 import com.megaman.maverick.game.entities.hazards.StarknerGlitter
 import com.megaman.maverick.game.entities.invincible
 import com.megaman.maverick.game.entities.projectiles.StarknerFlare
@@ -442,11 +441,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         private set
     var move: StarknerMove? = null
         private set
-    /** The constellation beams this star is in; [StarknerBeam] adds and removes itself. */
-    val beams = Array<StarknerBeam>()
-    val canLinkInConstellation: Boolean
-        get() = existenceState.liveAfterUpdate &&
-            (state == StarknerState.BLUE || state == StarknerState.YELLOW || state == StarknerState.RED)
     private val blackHoleOpen: Boolean
         get() = state == StarknerState.BLACKHOLE && stateTimer.time >= BLACKHOLE_FADE_DUR &&
             stateTimer.time <= stateTimer.duration - BLACKHOLE_FADE_DUR
@@ -557,7 +551,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         super.onSpawn(spawnProps)
         stageSpawnProps.clear()
         stageSpawnProps.putAll(spawnProps)
-        beams.clear()
 
         val state = spawnProps.get(ConstKeys.STATE)
         this.state = when (state) {
@@ -627,14 +620,12 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
 
     override fun onDestroyQueued() {
         releaseAliveId()
-        releaseBeams()
         playersInCore.clear()
         super<AbstractEnemy>.onDestroyQueued()
     }
 
     override fun onDestroy() {
         releaseAliveId()
-        releaseBeams()
         playersInCore.clear()
         stopHeldSounds()
         super.onDestroy()
@@ -645,10 +636,6 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         if (state == StarknerState.BLACKHOLE) services.audio.stopSound(SoundAsset.STARKNER_BLACKHOLE_LOOP_SOUND)
         if (isMoving(StarknerMove.SUPERNOVA) && supernova.stage == StarknerSupernova.StarknerSupernovaStage.SWELL)
             services.audio.stopSound(SoundAsset.STARKNER_SUPERNOVA_CHARGE_SOUND)
-    }
-
-    private fun releaseBeams() {
-        while (!beams.isEmpty) beams.pop().release()
     }
 
     private fun releaseAliveId() {
@@ -910,38 +897,7 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         MegaEntityFactory.fetch(BlackHoleTornCopy::class)!!.spawn(props(ConstKeys.SPRITE pairTo sprite))
     }
 
-    private fun linkNearbyStars() {
-        val stars = MegaGameEntities.getOfTag(TAG).orderedItems()
-        var ownIndex = -1
-        for (i in 0 until stars.size) if (stars[i] === this) ownIndex = i
-        if (ownIndex < 0) return
-        val center = GameObjectPools.fetch(Vector2::class).set(body.getCenter())
-        val linkDistance = StarknerBeam.LINK_DISTANCE * ConstVals.PPM
-        for (i in ownIndex + 1 until stars.size) {
-            val other = stars[i]
-            if (other !is Starkner || !other.canLinkInConstellation || isLinkedTo(other)) continue
-            if (center.dst(other.body.getCenter()) >= linkDistance) continue
-            GameLogger.debug(TAG, "linkNearbyStars(): link to $other")
-            val beam = MegaEntityFactory.fetch(StarknerBeam::class)!!
-            beam.spawn(
-                props(
-                    ConstKeys.OWNER pairTo this,
-                    ConstKeys.OTHER pairTo other
-                )
-            )
-        }
-    }
-
-    private fun isLinkedTo(other: Starkner): Boolean {
-        for (i in 0 until beams.size) {
-            val beam = beams[i]
-            if (beam.firstStar === other || beam.secondStar === other) return true
-        }
-        return false
-    }
-
     private fun updateStarStage(delta: Float) {
-        if (canLinkInConstellation) linkNearbyStars()
         val playerLive = targetPlayer.existenceState.liveAfterUpdate
         when (phase) {
             StarknerPhase.IDLE -> {
