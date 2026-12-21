@@ -772,6 +772,22 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         out.scl(min(speed * delta, distance) / distance)
     }
 
+    /**
+     * Removes the part of [playerBody]'s velocity that falls away from the core under its gravity, whose up is [up]. A
+     * fall reaches 40 tiles/s and the pull at most [BLACKHOLE_PULL_MAX_SPEED], so without this a player under the hole
+     * hangs where the pull and the fall meet, outside the core. A run or a jump keeps its velocity.
+     */
+    private fun cancelFallAway(playerBody: IBody, up: Direction) {
+        val velocity = playerBody.physics.velocity
+        val toCore = GameObjectPools.fetch(Vector2::class).set(body.getCenter()).sub(playerBody.getCenter())
+        when (up) {
+            Direction.UP -> if (velocity.y < 0f && toCore.y > 0f) velocity.y = 0f
+            Direction.DOWN -> if (velocity.y > 0f && toCore.y < 0f) velocity.y = 0f
+            Direction.LEFT -> if (velocity.x > 0f && toCore.x < 0f) velocity.x = 0f
+            Direction.RIGHT -> if (velocity.x < 0f && toCore.x > 0f) velocity.x = 0f
+        }
+    }
+
     /** The distance in tiles from the hole's center to the nearest point of [bounds]; 0 when the center is inside. */
     private fun distanceToBounds(bounds: GameRectangle): Float {
         val center = body.getCenter()
@@ -1477,6 +1493,10 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
                 )
                 pullAlteration.forceX = step.x
                 pullAlteration.forceY = step.y
+                cancelFallAway(
+                    playerBody = fixture.getBody(),
+                    up = (fixture.getEntity() as? IDirectional)?.direction ?: Direction.UP
+                )
                 val distance = fixture.getBody().getCenter().dst(body.getCenter()) / ConstVals.PPM
                 fixture.getEntity().getComponent(BlackHolePullLookComponent::class)?.record(
                     center = body.getCenter(),

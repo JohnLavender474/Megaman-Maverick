@@ -234,6 +234,25 @@ class StarknerBlackHoleTest : DescribeSpec({
             (distanceAfter(hole, start, 0f, 0.5f) < start - 0.5f) shouldBe true
         }
 
+        it("pulls a falling player under it into the core, where the core's damager reaches him") {
+            val hole = spawnBlackHole()
+            runFor(Starkner.BLACKHOLE_FADE_DUR + FRAME)
+            val player = registeredPlayer()
+            player.body.setSize(PPM, 1.5f * PPM)
+            player.body.setCenter(HOLE_X * PPM, (HOLE_Y - 2.5f) * PPM)
+            val bodyFixture = Fixture(player.body, FixtureType.BODY)
+            bodyFixture.putProperty(ConstKeys.ENTITY, player)
+            val pull = fixture(hole, FixtureType.FORCE).receiver(Receivers.VELOCITY_ALTERATION)!!
+            val velocity = player.body.physics.velocity
+            repeat(MathUtils.round(1.5f / FRAME)) {
+                velocity.y = maxOf(velocity.y + MegamanValues.FALL_GRAVITY * PPM * FRAME, -MegamanValues.CLAMP_Y * PPM)
+                player.body.translate(velocity.x * FRAME, velocity.y * FRAME)
+                VelocityAlterator.alterate(player.body, pull.invoke(bodyFixture, FRAME, ProcessState.CONTINUE))
+            }
+
+            (player.body.getCenter().dst(holeCenter()) < Starkner.BLACKHOLE_CORE_RADIUS * PPM) shouldBe true
+        }
+
         it("bends the look of a player in its pull by distance, and lets it ease back once the pull ends") {
             starknerBlackHoleLookStrength(0f) shouldBe 1f
             starknerBlackHoleLookStrength(Starkner.BLACKHOLE_PULL_RANGE / 2f) shouldBe 0.5f
