@@ -69,9 +69,14 @@ class FireDispensenator(services: MegaServices) : AbstractEnemy(services, size =
         private const val FIRE_DUR = 1f
         private const val SLEEP_DUR = 0.25f
         private const val FIRE_TRAJ_X = 8f
-        private const val GROUND_GRAVITY = -1.5f
-        private const val GRAVITY = -22.5f
+        private const val GROUND_GRAVITY = 1.5f
+        private const val GRAVITY = 22.5f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAVITY,
+            air = GRAVITY
+        )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = FireDispensenatorState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class FireDispensenatorState { OPEN, CLOSE, FIRE, SLEEP }
@@ -189,10 +194,7 @@ class FireDispensenator(services: MegaServices) : AbstractEnemy(services, size =
         feetFixture.drawingColor = Color.GREEN
         debugShapes.add { feetFixture }
 
-        body.preProcess.put(ConstKeys.GRAVITY) {
-            val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY
-            body.physics.gravity.y = gravity * ConstVals.PPM
-        }
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 
@@ -216,7 +218,7 @@ class FireDispensenator(services: MegaServices) : AbstractEnemy(services, size =
     }
 
     private fun defineAnimationsComponent(): AnimationsComponent {
-        val keySupplier: (String?) -> String? = { if (frozen) "frozen" else stateMachine.getCurrentElement().name.lowercase() }
+        val keySupplier: (String?) -> String? = { if (frozen) "frozen" else STATE_KEYS[stateMachine.getCurrentElement().ordinal] }
         val animations = objectMapOf<String, IAnimation>(
             "sleep" pairTo Animation(regions["sleep"]),
             "open" pairTo Animation(regions["open"], 2, 1, 0.1f, false),

@@ -83,7 +83,7 @@ object FightPlans {
     private fun stageBossPlan(music: MusicAsset?, gateKey: String?, vararg exit: Step<Fight>) = FightPlan(
         intro = gdxArrayOf(
             AwaitBossReady,
-            HoldWorld,
+            SkipWorld,
             FillBossHealthBar,
             StartBossFight,
             ReleaseWorld,

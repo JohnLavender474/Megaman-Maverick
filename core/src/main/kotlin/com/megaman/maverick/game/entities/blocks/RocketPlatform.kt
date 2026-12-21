@@ -94,7 +94,7 @@ class RocketPlatform(services: MegaServices) : Block(services), IParentEntity<Me
         val motionDefinition = MotionDefinition(
             motion = trajectory,
             doUpdate = { canMove },
-            function = { value, _ -> body.physics.velocity.set(value) },
+            function = { _, value -> body.physics.velocity.set(value) },
             onReset = {
                 body.setSize(WIDTH * ConstVals.PPM, HEIGHT * ConstVals.PPM)
                     .positionOnPoint(bounds.getPositionPoint(position), position)

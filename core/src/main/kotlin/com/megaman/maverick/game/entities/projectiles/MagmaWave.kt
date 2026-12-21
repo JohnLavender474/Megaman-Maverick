@@ -53,6 +53,8 @@ class MagmaWave(services: MegaServices) : AbstractProjectile(services), IAnimate
 
     companion object {
         const val TAG = "MagmaWave"
+        const val BODY_WIDTH = 0.25f
+        const val BODY_HEIGHT = 2.5f
         private const val DISINTEGRATE_TIME = 0.3f
         private const val DEFAULT_DROP_FLAME_DELAY = 0.25f
         private val regions = ObjectMap<String, TextureRegion>()
@@ -69,6 +71,7 @@ class MagmaWave(services: MegaServices) : AbstractProjectile(services), IAnimate
 
     var disintegrating = false
 
+    private var flameDirection = Direction.UP
     private val dropFlameDelay = Timer()
     private val disintegrationTimer = Timer(DISINTEGRATE_TIME)
 
@@ -88,6 +91,11 @@ class MagmaWave(services: MegaServices) : AbstractProjectile(services), IAnimate
         super.onSpawn(spawnProps)
 
         direction = spawnProps.getOrDefault(ConstKeys.DIRECTION, services.gravity.direction, Direction::class)
+        flameDirection = spawnProps.getOrDefault(
+            key = "${ConstKeys.FLAME}_${ConstKeys.DIRECTION}",
+            defaultValue = direction,
+            type = Direction::class
+        )
 
         val spawn = spawnProps.get(ConstKeys.POSITION, Vector2::class)!!
         val position = DirectionPositionMapper.getPosition(direction).opposite()
@@ -149,7 +157,7 @@ class MagmaWave(services: MegaServices) : AbstractProjectile(services), IAnimate
         flame.spawn(
             props(
                 ConstKeys.OWNER pairTo owner,
-                ConstKeys.DIRECTION pairTo direction,
+                ConstKeys.DIRECTION pairTo flameDirection,
                 ConstKeys.POSITION pairTo body.getCenter(),
             )
         )
@@ -157,7 +165,7 @@ class MagmaWave(services: MegaServices) : AbstractProjectile(services), IAnimate
 
     override fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)
-        body.setSize(0.25f * ConstVals.PPM, 2.5f * ConstVals.PPM)
+        body.setSize(BODY_WIDTH * ConstVals.PPM, BODY_HEIGHT * ConstVals.PPM)
         body.physics.applyFrictionX = false
         body.physics.applyFrictionY = false
         body.drawingColor = Color.BLUE

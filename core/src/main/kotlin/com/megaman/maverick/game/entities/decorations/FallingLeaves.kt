@@ -16,6 +16,7 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.state.mapObjectId
 import com.megaman.maverick.game.entities.utils.getGameCameraCullingLogic
@@ -33,11 +34,15 @@ class FallingLeaves(services: MegaServices) : MegaGameEntity(services), ICullabl
         private const val MAX_SPAWN_DELAY = 1.5f
 
         private const val CAM_SCAN_BUFFER_X = 5f
+
+        private const val PREWARM_AGES_CAPACITY = 16
     }
 
     private val bounds = GameRectangle()
     private var spawnRoom: String? = null
     private val spawnTimer = Timer()
+    private val prewarmAges = FloatArray(PREWARM_AGES_CAPACITY)
+    private var prewarmed = false
     private val otherBounds = GameRectangle()
     private val cullOnBody = getGameCameraCullingLogic(services.gameCamera, { bounds })
     private val cullOnOther = getGameCameraCullingLogic(services.gameCamera, { otherBounds })
@@ -83,6 +88,7 @@ class FallingLeaves(services: MegaServices) : MegaGameEntity(services), ICullabl
         }
 
         spawnRoom = spawnProps.get(SpawnType.SPAWN_ROOM, String::class)
+        prewarmed = false
     }
 
     override fun onDestroy() {
@@ -90,15 +96,45 @@ class FallingLeaves(services: MegaServices) : MegaGameEntity(services), ICullabl
         super.onDestroy()
     }
 
-    private fun spawnLeaf() {
+    private fun spawnLeaf(age: Float) {
         val x = services.random.nextFloat(bounds.getX(), bounds.getMaxX())
         val y = bounds.getMaxY()
 
         val leaf = MegaEntityFactory.fetch(FallingLeaf::class)!!
-        leaf.spawn(props(ConstKeys.X pairTo x, ConstKeys.Y pairTo y))
+        leaf.spawn(props(ConstKeys.X pairTo x, ConstKeys.Y pairTo y, ConstKeys.AGE pairTo age))
 
-        GameLogger.debug(TAG, "spawnLeaf(): x=$x, y=$y")
+        GameLogger.debug(TAG, "spawnLeaf(): x=$x, y=$y, age=$age")
     }
+
+    private fun prewarm() {
+        val budget = prewarmBudget(
+            cap = FallingLeaf.maxAllowedSpawned(services),
+            live = MegaGameEntities.getOfTag(FallingLeaf.TAG).size,
+            activeEmitters = countActiveFallingLeaves()
+        )
+        val count = prewarmAges(
+            fillTime = FallingLeaf.LIFETIME,
+            budget = budget,
+            minDelay = MIN_SPAWN_DELAY,
+            maxDelay = MAX_SPAWN_DELAY,
+            random = services.random,
+            out = prewarmAges
+        )
+        for (index in 0 until count) spawnLeaf(age = prewarmAges[index])
+    }
+
+    private fun countActiveFallingLeaves(): Int {
+        var count = 0
+        val emitters = MegaGameEntities.getOfTag(TAG).orderedItems()
+        for (index in 0 until emitters.size) {
+            val emitter = emitters[index]
+            if (emitter is FallingLeaves && emitter.isActive()) count++
+        }
+        return count
+    }
+
+    private fun isActive() =
+        shouldSpawnLeaf() && (spawnRoom == null || services.levelState.currentRoom?.name == spawnRoom)
 
     private fun shouldSpawnLeaf(): Boolean {
         val minX = bounds.getX() - CAM_SCAN_BUFFER_X * ConstVals.PPM
@@ -113,11 +149,15 @@ class FallingLeaves(services: MegaServices) : MegaGameEntity(services), ICullabl
 
     private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
         spawnTimer.update(delta)
-        if (shouldSpawnLeaf() &&
-            spawnTimer.isFinished() &&
-            (spawnRoom == null || services.levelState.currentRoom?.name == spawnRoom)
-        ) {
-            spawnLeaf()
+        if (!isActive()) return@UpdatablesComponent
+
+        if (!prewarmed) {
+            prewarmed = true
+            prewarm()
+        }
+
+        if (spawnTimer.isFinished()) {
+            spawnLeaf(age = 0f)
 
             val duration = services.random.nextFloat(MIN_SPAWN_DELAY, MAX_SPAWN_DELAY)
             spawnTimer.resetDuration(duration)

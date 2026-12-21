@@ -3,6 +3,7 @@ package com.megaman.maverick.game.entities.enemies
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.Animator
+import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
@@ -58,8 +59,6 @@ private fun animationKeyOrNull(entity: IGameEntity, key: String): String? {
 }
 
 private fun animationKey(entity: IGameEntity, key: String) = animationKeyOrNull(entity, key)!!
-
-private fun SuctionRoller.key() = animationKey(this, SuctionRoller.TAG)
 
 private fun SteamRollerMan.key() = animationKey(this, SteamRollerMan.TAG)
 
@@ -175,6 +174,36 @@ class SuctionRollerFlattenTest : DescribeSpec({
             )
         ) shouldBe true
         rig.engine.update(0f)
+        return victim
+    }
+
+    fun drumOver(victim: SuctionRoller) = GameRectangle(
+        x = victim.body.getX() - MET_PPM,
+        y = victim.body.getY(),
+        width = 2f * MET_PPM,
+        height = MET_PPM
+    )
+
+    fun shouldNotFlatten(victim: SuctionRoller, key: String) {
+        victim.flattenUnder(drumOver(victim)) shouldBe 0f
+        victim.key() shouldBe key
+    }
+
+    fun walkingRoller(): SuctionRoller {
+        longFloor()
+        rig.placePlayer(-20f, 0f)
+        val victim = suctionRoller(12f, 0f)
+        repeat(10) { step(FLATTEN_DELTA_SEQUENCES[1]) }
+        victim.key() shouldBe "walk"
+        return victim
+    }
+
+    fun climbingRoller(wallHeight: Float): SuctionRoller {
+        longFloor()
+        rig.block(14f, 0f, 1f, wallHeight)
+        rig.placePlayer(60f, 0f)
+        val victim = suctionRoller(12f, 0f)
+        stepUntil(FLATTEN_DELTA_SEQUENCES[1], 3f) { victim.inWallPose() } shouldBe true
         return victim
     }
 
@@ -490,6 +519,97 @@ class SuctionRollerFlattenTest : DescribeSpec({
             val flattener = GameRectangle(victim.body.getX() - MET_PPM, victim.body.getY(), 2f * MET_PPM, MET_PPM)
             victim.flattenUnder(flattener) shouldBe 0f
             victim.key() shouldBe "walk"
+        }
+
+        it("is flattened while it stares at a player it cannot reach") {
+            val sequence = FLATTEN_DELTA_SEQUENCES[1]
+            longFloor()
+            rig.block(10f, 6f, 6f, 1f)
+            rig.camera.viewportWidth = 16f * MET_PPM
+            rig.camera.viewportHeight = 14f * MET_PPM
+            rig.lookAt(12f, 6f)
+            rig.standPlayer(
+                x = 13f,
+                y = 7f
+            )
+            val roller = steamRollerMan(0f, Facing.RIGHT)
+            val victim = suctionRoller(12f, 0f)
+            stepUntil(sequence, 3f) {
+                victim.animate()
+                victim.settledInStare()
+            } shouldBe true
+            withClue("the drum has not reached it") { (drumOverlap(roller, victim) < 0f) shouldBe true }
+            val record = record(sequence, roller, victim, 8f)
+            runsOf(record.victimKeys).filter { !STILL_KEYS.contains(it) } shouldBe FLATTEN_KEYS
+            (record.goneTime > 0f) shouldBe true
+        }
+
+        it("is not flattened on the first climbing step, with its feet still on the floor") {
+            val victim = climbingRoller(wallHeight = 10f)
+            victim.body.isSensing(BodySense.FEET_ON_GROUND) shouldBe true
+            shouldNotFlatten(
+                victim = victim,
+                key = "walk"
+            )
+        }
+
+        it("is not flattened in the hop at a wall top") {
+            val victim = climbingRoller(wallHeight = 3f)
+            stepUntil(FLATTEN_DELTA_SEQUENCES[1], 3f) { !victim.inWallPose() } shouldBe true
+            victim.body.isSensing(BodySense.FEET_ON_GROUND) shouldBe false
+            shouldNotFlatten(
+                victim = victim,
+                key = "walk"
+            )
+        }
+
+        it("is not flattened from the gravity change on: not before the latch, in it, or walking on after it") {
+            val sequence = FLATTEN_DELTA_SEQUENCES[1]
+            val victim = walkingRoller()
+            rig.gravity.set(Direction.DOWN)
+            victim.body.isSensing(BodySense.FEET_ON_GROUND) shouldBe true
+            shouldNotFlatten(
+                victim = victim,
+                key = "latch"
+            )
+            repeat(5) { step(sequence) }
+            victim.body.isSensing(BodySense.FEET_ON_GROUND) shouldBe true
+            shouldNotFlatten(
+                victim = victim,
+                key = "latch"
+            )
+            stepUntil(sequence, 3f) { victim.key() == "walk" } shouldBe true
+            repeat(3) { step(sequence) }
+            victim.direction shouldBe Direction.UP
+            victim.body.isSensing(BodySense.FEET_ON_GROUND) shouldBe true
+            shouldNotFlatten(
+                victim = victim,
+                key = "walk"
+            )
+        }
+
+        for (turn in arrayOf(Direction.DOWN, Direction.LEFT, Direction.RIGHT)) {
+            for (turnKey in arrayOf("flatten2", "pancake")) {
+                for (byZone in booleanArrayOf(false, true)) {
+                    val source = if (byZone) "zone" else "world"
+                    it("stays in place until it goes when the $source gravity turns $turn at $turnKey") {
+                        val sequence = FLATTEN_DELTA_SEQUENCES[1]
+                        val (roller, victim) = rollOverScene(Facing.RIGHT)
+                        stepUntil(sequence, 4f) { victim.key() == turnKey } shouldBe true
+                        val center = victim.tiles()
+                        if (byZone) victim.direction = turn else rig.gravity.set(turn)
+                        val record = record(sequence, roller, victim, 6f) {
+                            withClue("at $time s") {
+                                victim.tiles().dst(center) shouldBeLessThan 0.001f
+                                victim.direction shouldBe Direction.UP
+                                victim.sprite().rotation shouldBe 0f
+                            }
+                        }
+                        runsOf(record.victimKeys) shouldBe FLATTEN_KEYS.dropWhile { it != turnKey }
+                        (record.goneTime > 0f) shouldBe true
+                    }
+                }
+            }
         }
 
         it("is not flattened in the air") {

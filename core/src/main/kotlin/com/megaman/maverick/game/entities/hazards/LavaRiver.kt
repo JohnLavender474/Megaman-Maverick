@@ -23,7 +23,6 @@ import com.maverick.game.engine.entities.contracts.IAnimatedEntity
 import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.entities.contracts.ICullableEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
-import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
 import com.maverick.game.engine.world.body.BodyComponent
 import com.maverick.game.engine.world.body.BodyType
@@ -41,6 +40,7 @@ import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.levels.LevelUtils
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
+import com.megaman.maverick.game.updatables.VisualUpdatesComponent
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getRandomPositionInBounds
@@ -64,24 +64,56 @@ class LavaRiver(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         private const val EMBER_SPAWN_X_BUFFER = ConstVals.VIEW_WIDTH + 6
         private const val EMBER_SPAWN_Y_BUFFER = ConstVals.VIEW_HEIGHT + 12
 
+        private const val FLOW_FRAMES = 8
+        private const val FLOW_FRAME_DUR = 0.075f
+
         private val animDefs = orderedMapOf(
-            TOP pairTo AnimationDef(3, 1, 0.1f, true),
+            TOP pairTo AnimationDef(
+                rows = FLOW_FRAMES,
+                cols = 1,
+                duration = FLOW_FRAME_DUR,
+                loop = true
+            ),
             "${TOP}_${ConstKeys.FROZEN}" pairTo AnimationDef(),
 
-            INNER pairTo AnimationDef(3, 1, 0.1f, true),
+            INNER pairTo AnimationDef(
+                rows = FLOW_FRAMES,
+                cols = 1,
+                duration = FLOW_FRAME_DUR,
+                loop = true
+            ),
             "${INNER}_${ConstKeys.FROZEN}" pairTo AnimationDef(),
 
-            FALL_START pairTo AnimationDef(3, 1, 0.1f, true),
+            FALL_START pairTo AnimationDef(
+                rows = FLOW_FRAMES,
+                cols = 1,
+                duration = FLOW_FRAME_DUR,
+                loop = true
+            ),
             "${FALL_START}_${ConstKeys.FROZEN}" pairTo AnimationDef(),
 
-            FALL pairTo AnimationDef(3, 1, 0.1f, true),
+            FALL pairTo AnimationDef(
+                rows = FLOW_FRAMES,
+                cols = 1,
+                duration = FLOW_FRAME_DUR,
+                loop = true
+            ),
             "${FALL}_${ConstKeys.FROZEN}" pairTo AnimationDef(),
         )
         private val regions = ObjectMap<String, TextureRegion>()
+
+        private val TYPES = gdxArrayOf(TOP, INNER, FALL_START, FALL)
+        private val TYPE_FROZEN_KEYS = ObjectMap<String, String>().also { keys ->
+            for (i in 0 until TYPES.size) {
+                val type = TYPES[i]
+                keys.put(type, "${type}_${ConstKeys.FROZEN}")
+            }
+        }
     }
 
     private lateinit var spawnRooms: HashSet<String>
     private lateinit var type: String
+    private lateinit var typeFrozenKey: String
 
     private val bounds = GameRectangle()
 
@@ -99,7 +131,7 @@ class LavaRiver(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         super.init()
         addComponent(defineSpritesComponent())
         addComponent(defineCullablesComponent())
-        addComponent(defineUpdatablesComponent())
+        addComponent(defineVisualUpdatesComponent())
         addComponent(defineAnimationsComponent())
         addComponent(defineBodyComponent())
     }
@@ -116,6 +148,9 @@ class LavaRiver(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
             .split(",").map { it.trim() }.toHashSet()
 
         type = spawnProps.get(ConstKeys.TYPE, String::class)!!
+        typeFrozenKey = TYPE_FROZEN_KEYS[type] ?: throw IllegalArgumentException(
+            "$TAG has no animations for type '$type'. Use one of ${TYPES.joinToString { "'$it'" }}."
+        )
         left = spawnProps.getOrDefault(ConstKeys.LEFT, false, Boolean::class)
         frozen = spawnProps.getOrDefault(
             ConstKeys.FROZEN, LevelUtils.isInfernoManLevelFrozen(services.gameState), Boolean::class
@@ -129,7 +164,7 @@ class LavaRiver(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         super.onDestroy()
     }
 
-    private fun defineUpdatablesComponent() = UpdatablesComponent({ delta ->
+    private fun defineVisualUpdatesComponent() = VisualUpdatesComponent({ delta ->
         when {
             !frozen -> {
                 emberDelay.update(delta)
@@ -195,11 +230,7 @@ class LavaRiver(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier keySupplier@{
-                    var key = type
-                    if (frozen) key = "${key}_${ConstKeys.FROZEN}"
-                    return@keySupplier key
-                }
+                .setKeySupplier { if (frozen) typeFrozenKey else type }
                 .applyToAnimations { animations ->
                     animDefs.forEach { entry ->
                         val key = entry.key

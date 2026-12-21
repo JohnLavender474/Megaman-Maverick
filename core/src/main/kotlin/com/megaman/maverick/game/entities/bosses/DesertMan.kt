@@ -57,7 +57,6 @@ import com.megaman.maverick.game.entities.EntityType
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.bosses.desertman.DesertManTuning
 import com.megaman.maverick.game.entities.contracts.AbstractBoss
-import com.megaman.maverick.game.entities.contracts.ILightSource
 import com.megaman.maverick.game.entities.contracts.targetPlayer
 import com.megaman.maverick.game.entities.decorations.DustPuff
 import com.megaman.maverick.game.entities.decorations.Splash
@@ -79,14 +78,13 @@ import com.megaman.maverick.game.entities.projectiles.MoonScythe
 import com.megaman.maverick.game.entities.projectiles.Needle
 import com.megaman.maverick.game.entities.projectiles.PreciousGem
 import com.megaman.maverick.game.entities.projectiles.ProtoBuster
-import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
+import com.megaman.maverick.game.entities.projectiles.ReactorShot
 import com.megaman.maverick.game.entities.projectiles.SlashWave
 import com.megaman.maverick.game.entities.utils.hardMode
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.utils.MegaUtilMethods
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
-import com.megaman.maverick.game.utils.misc.LightSourceUtils
 import com.megaman.maverick.game.world.body.*
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -96,7 +94,7 @@ import kotlin.math.sign
 import kotlin.math.sqrt
 import kotlin.reflect.KClass
 
-class DesertMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntity, ILightSource, IFaceable {
+class DesertMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntity, IFaceable {
 
     companion object {
         const val TAG = "DesertMan"
@@ -247,7 +245,7 @@ class DesertMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntit
                 if (it.fullyCharged) 4 else 2
             },
             MoonScythe::class pairTo dmgNeg(8),
-            ReactorManProjectile::class pairTo dmgNeg(6),
+            ReactorShot::class pairTo dmgNeg(6),
             SmallIceCube::class pairTo dmgNeg(2),
             MagmaWave::class pairTo dmgNeg(2),
             Fireball::class pairTo dmgNeg(2),
@@ -279,11 +277,7 @@ class DesertMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntit
     override val healthBarRegions = gdxArrayOf(ConstKeys.STANDARD, BossBitsBar.PHASE_2_BITS)
 
     override lateinit var facing: Facing
-    override val lightSourceKeys = ObjectSet<Int>()
-    override val lightSourceCenter: Vector2
-        get() = body.getCenter()
-    override var lightSourceRadius = LIGHT_SOURCE_RADIUS
-    override var lightSourceRadiance = LIGHT_SOURCE_RADIANCE
+    private val lightSourceKeys = ObjectSet<Int>()
 
     private val timers = OrderedMap<String, Timer>()
 
@@ -463,7 +457,7 @@ class DesertMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntit
                             danceNeedlesTimer.reset()
                         }
 
-                        if (inDarkness) LightSourceUtils.sendLightSourceEvent(this)
+                        if (inDarkness) addLight(body.getCenter())
                     }
 
                     val danceTimer = timers["dance"]
@@ -572,7 +566,7 @@ class DesertMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntit
                     if (timer.isFinished()) stateMachine.next()
                 }
                 DesertManState.ERUPT -> {
-                    if (inDarkness) LightSourceUtils.sendLightSourceEvent(this)
+                    if (inDarkness) addLight(body.getCenter())
 
                     val riseTimer = timers["erupt_rise"]
                     if (!riseTimer.isFinished()) {
@@ -1299,10 +1293,15 @@ class DesertMan(services: MegaServices) : AbstractBoss(services), IAnimatedEntit
     private fun lightBurrowSpot() {
         if (!inDarkness) return
         burrowLightCenter.set(burrowX, burrowY + BURROW_LIGHT_Y_OFFSET * ConstVals.PPM)
-        LightSourceUtils.sendLightSourceEvent(
-            this, lightSourceKeys, burrowLightCenter, lightSourceRadiance, lightSourceRadius
-        )
+        addLight(burrowLightCenter)
     }
+
+    private fun addLight(center: Vector2) = services.lights.add(
+        keys = lightSourceKeys,
+        center = center,
+        radius = LIGHT_SOURCE_RADIUS * ConstVals.PPM,
+        radiance = LIGHT_SOURCE_RADIANCE
+    )
 
     private fun clampToArena(x: Float): Float {
         val halfWidth = BODY_WIDTH * ConstVals.PPM / 2f

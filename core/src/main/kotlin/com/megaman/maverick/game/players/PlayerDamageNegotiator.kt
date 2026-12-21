@@ -26,6 +26,7 @@ import com.megaman.maverick.game.entities.bosses.TimberWalker
 import com.megaman.maverick.game.entities.contracts.IHazard
 import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.enemies.Gator
 import com.megaman.maverick.game.entities.enemies.HoverGunner
 import com.megaman.maverick.game.entities.enemies.Junkroid
 import com.megaman.maverick.game.entities.enemies.MetaDridler
@@ -42,6 +43,7 @@ import com.megaman.maverick.game.entities.projectiles.EnemyShot
 import com.megaman.maverick.game.entities.projectiles.FallingIcicle
 import com.megaman.maverick.game.entities.projectiles.Needle
 import com.megaman.maverick.game.entities.projectiles.ReactorMonkeyBall
+import com.megaman.maverick.game.entities.projectiles.ReactorShockwave
 import com.megaman.maverick.game.entities.projectiles.Snowhead
 import com.megaman.maverick.game.entities.projectiles.TimberWalkerChipWave
 import com.megaman.maverick.game.entities.projectiles.TimberWalkerLog
@@ -62,6 +64,7 @@ class PlayerDamageNegotiator(private val player: MegaGameEntity) : IDamageNegoti
         Junkroid.TAG pairTo dmgNeg(4),
         HoverGunner.TAG pairTo dmgNeg(3),
         MetaWheelF.TAG pairTo dmgNeg(4),
+        Gator.TAG pairTo dmgNeg { if ((it as Gator).attacking) 4 else 3 },
         MetaDridler.TAG pairTo dmgNeg(8),
         D1000Bomb.TAG pairTo dmgNeg(2),
         D1000CeilingDebris.TAG pairTo dmgNeg(D1000CeilingDebris.DAMAGE),
@@ -90,6 +93,7 @@ class PlayerDamageNegotiator(private val player: MegaGameEntity) : IDamageNegoti
         ReactorMonkeyBall.TAG pairTo dmgNeg {
             if ((it as ReactorMonkeyBall).owner is ReactorMonkey) 3 else fallbackDamage(it)
         },
+        ReactorShockwave.TAG pairTo dmgNeg(3),
         RocketPlatform.TAG pairTo dmgNeg(1),
         TimberWalker.TAG pairTo dmgNeg(4),
         TimberWalkerLog.TAG pairTo dmgNeg(3),

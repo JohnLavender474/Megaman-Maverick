@@ -55,7 +55,7 @@ import com.megaman.maverick.game.entities.decorations.SlashDissipation
 import com.megaman.maverick.game.entities.enemies.RatRobot
 import com.megaman.maverick.game.entities.invincible
 import com.megaman.maverick.game.entities.projectiles.Needle
-import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
+import com.megaman.maverick.game.entities.projectiles.ReactorShot
 import com.megaman.maverick.game.entities.projectiles.SlashWave
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.MegaUtilMethods
@@ -159,6 +159,7 @@ class RodentMan(services: MegaServices) : AbstractBoss(services), IParentEntity<
             "stunned" pairTo AnimationDef(3, 1, 0.1f, true)
         )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = RodentManState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class RodentManState { INIT, STAND, JUMP, RUN, SHIELDED }
@@ -225,7 +226,7 @@ class RodentMan(services: MegaServices) : AbstractBoss(services), IParentEntity<
         stateMachine = buildStateMachine()
         addComponent(defineAnimationsComponent())
         damageOverrides.put(Needle::class, dmgNeg(3))
-        damageOverrides.put(ReactorManProjectile::class, dmgNeg(3))
+        damageOverrides.put(ReactorShot::class, dmgNeg(3))
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -660,7 +661,7 @@ class RodentMan(services: MegaServices) : AbstractBoss(services), IParentEntity<
                                     else -> "jump_down_look_down"
                                 }
                             }
-                            else -> currentState.name.lowercase()
+                            else -> STATE_KEYS[currentState.ordinal]
                         }
                     }
                 }

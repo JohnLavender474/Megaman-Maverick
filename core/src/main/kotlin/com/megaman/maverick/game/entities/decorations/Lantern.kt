@@ -1,12 +1,17 @@
 package com.megaman.maverick.game.entities.decorations
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.animations.Animation
 import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.Animator
 import com.maverick.game.engine.common.GameLogger
+import com.maverick.game.engine.common.enums.Position
 import com.maverick.game.engine.common.extensions.getTextureRegion
+import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.objects.Properties
+import com.maverick.game.engine.common.shapes.GameRectangle
+import com.maverick.game.engine.cullables.CullablesComponent
 import com.maverick.game.engine.drawables.sorting.DrawingPriority
 import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
@@ -14,14 +19,23 @@ import com.maverick.game.engine.drawables.sprites.SpritesComponent
 import com.maverick.game.engine.drawables.sprites.setPosition
 import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
+import com.maverick.game.engine.entities.contracts.ICullableEntity
 import com.maverick.game.engine.entities.contracts.ISpritesEntity
+import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
+import com.megaman.maverick.game.entities.EntityType
+import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
+import com.megaman.maverick.game.events.EventType
+import com.megaman.maverick.game.lights.LightSourceUtils
+import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 
-class Lantern(services: MegaServices) : LightSourceEntity(services), ISpritesEntity, IAnimatedEntity {
+class Lantern(services: MegaServices) : MegaGameEntity(services), ICullableEntity, ISpritesEntity,
+    IAnimatedEntity {
 
     companion object {
         const val TAG = "Lantern"
@@ -30,21 +44,58 @@ class Lantern(services: MegaServices) : LightSourceEntity(services), ISpritesEnt
         private var region: TextureRegion? = null
     }
 
+    private val lightSourceKeys = ObjectSet<Int>()
+
+    private lateinit var spritePos: Position
+
+    private val bounds = GameRectangle()
+
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (region == null) region = services.assets.getTextureRegion(TextureAsset.DECORATIONS_1.source, TAG)
         super.init()
+        addComponent(CullablesComponent())
+        addComponent(defineUpdatablesComponent())
         addComponent(defineSpritesComponent())
         addComponent(defineAnimationsComponent())
     }
 
     override fun onSpawn(spawnProps: Properties) {
-        spawnProps.put(ConstKeys.RADIUS, RADIUS)
-        spawnProps.put(ConstKeys.RADIANCE, RADIANCE)
-        spawnProps.put(ConstKeys.CULL_OUT_OF_BOUNDS, false)
-        GameLogger.debug(TAG, "onSpawn(): spawnProps=$TAG")
+        GameLogger.debug(TAG, "onSpawn(): spawnProps=$spawnProps")
         super.onSpawn(spawnProps)
+
+        bounds.set(spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!)
+
+        LightSourceUtils.loadLightSourceKeysFromProps(lightSourceKeys, spawnProps)
+
+        val rawSpritePos = spawnProps.get("${ConstKeys.SPRITE}_${ConstKeys.POSITION}")
+        spritePos = when (rawSpritePos) {
+            is Position -> rawSpritePos
+            is String -> Position.valueOf(rawSpritePos.uppercase())
+            else -> Position.BOTTOM_CENTER
+        }
+
+        val cullEvents = spawnProps.getOrDefault(ConstKeys.CULL_EVENTS, true, Boolean::class)
+        // TODO: made after super.onSpawn ran its add runnable: gets no events, leaks a listener (item 045, 045c)
+        if (cullEvents) putCullable(
+            ConstKeys.CULL_EVENTS, getStandardEventCullingLogic(this, objectSetOf(EventType.BEGIN_ROOM_TRANS))
+        ) else removeCullable(ConstKeys.CULL_EVENTS)
     }
+
+    override fun onDestroy() {
+        GameLogger.debug(TAG, "onDestroy()")
+        super.onDestroy()
+        lightSourceKeys.clear()
+    }
+
+    private fun defineUpdatablesComponent() = UpdatablesComponent({
+        services.lights.add(
+            keys = lightSourceKeys,
+            center = bounds.getCenter(),
+            radius = RADIUS * ConstVals.PPM,
+            radiance = RADIANCE
+        )
+    })
 
     private fun defineSpritesComponent(): SpritesComponent {
         val sprite = GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, -1))
@@ -59,4 +110,6 @@ class Lantern(services: MegaServices) : LightSourceEntity(services), ISpritesEnt
         val animator = Animator(animation)
         return AnimationsComponent(this, animator)
     }
+
+    override fun getType() = EntityType.DECORATION
 }

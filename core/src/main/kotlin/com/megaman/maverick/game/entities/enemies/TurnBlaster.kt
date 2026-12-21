@@ -40,7 +40,7 @@ import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
 import com.megaman.maverick.game.entities.contracts.targetPlayer
-import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
+import com.megaman.maverick.game.entities.projectiles.ReactorShot
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.world.body.*
@@ -66,7 +66,7 @@ class TurnBlaster(services: MegaServices) : AbstractEnemy(services, size = Size.
     private val aimTimer = Timer(AIM_DUR)
     private val shootDelayTimer = Timer(SHOOT_DELAY)
 
-    private var orb: ReactorManProjectile? = null
+    private var orb: ReactorShot? = null
 
     private var angleOffset = 0f
 
@@ -107,7 +107,7 @@ class TurnBlaster(services: MegaServices) : AbstractEnemy(services, size = Size.
         val offset = Vector2(0f, 0.65f * ConstVals.PPM).rotateDeg(direction.rotation + angleOffset)
         val position = body.getCenter().add(offset)
 
-        orb = MegaEntityFactory.fetch(ReactorManProjectile::class)!!
+        orb = MegaEntityFactory.fetch(ReactorShot::class)!!
         orb!!.spawn(props(ConstKeys.OWNER pairTo this, ConstKeys.POSITION pairTo position, ConstKeys.BIG pairTo false))
     }
 

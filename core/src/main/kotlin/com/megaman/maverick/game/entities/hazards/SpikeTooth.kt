@@ -55,7 +55,12 @@ class SpikeTooth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
         const val WIDTH = 0.25f
         const val HEIGHT = 0.5f
 
-        private const val GRAVITY = -22.5f
+        private const val GRAVITY = 22.5f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = 0f,
+            air = GRAVITY,
+            holdsSpeedIntoGround = true
+        )
         private val SHARDS = arrayOf("$TAG/shard1", "$TAG/shard2", "$TAG/shard3")
 
         private var region: TextureRegion? = null
@@ -131,12 +136,7 @@ class SpikeTooth(services: MegaServices) : MegaGameEntity(services), IBodyEntity
         feetFixture.drawingColor = Color.GREEN
         debugShapes.add { feetFixture }
 
-        body.preProcess.put(ConstKeys.DEFAULT) {
-            if (body.isSensing(BodySense.FEET_ON_GROUND)) {
-                body.physics.gravity.y = 0f
-                body.physics.velocity.y = 0f
-            } else body.physics.gravity.y = GRAVITY * ConstVals.PPM
-        }
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
 
         addComponent(DrawableShapesComponent(debugShapeSuppliers = debugShapes, debug = true))
 

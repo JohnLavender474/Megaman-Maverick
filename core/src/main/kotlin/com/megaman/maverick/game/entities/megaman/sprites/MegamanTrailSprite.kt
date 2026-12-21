@@ -78,8 +78,6 @@ package com.megaman.maverick.game.entities.megaman.sprites
 //
 //         val position = DirectionPositionMapper.getInvertedPosition(megaman.getSpriteDirection())
 //         defaultSprite.setPosition(megaman.body.getPositionPoint(position), position)
-//         defaultSprite.translateX(megaman.getSpriteXTranslation() * ConstVals.PPM)
-//         defaultSprite.translateY(megaman.getSpriteYTranslation() * ConstVals.PPM)
 //
 //         fadeTimer.reset()
 //     }

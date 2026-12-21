@@ -75,8 +75,12 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
     companion object {
         const val TAG = "BikerKibbo"
 
-        private const val GRAVITY = -56.25f
-        private const val GROUND_GRAVITY = -0.15f
+        private const val GRAVITY = 56.25f
+        private const val GROUND_GRAVITY = 0.15f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAVITY,
+            air = GRAVITY
+        )
 
         private const val X_VEL = 8f
         private const val X_IMPULSE = 10f
@@ -163,7 +167,7 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
         jumpPlanner = JumpPlanner(
             owner = this,
             probe = groundProbe,
-            gravity = -GRAVITY,
+            gravity = GRAVITY,
             maxSpeedForward = Float.POSITIVE_INFINITY,
             maxSpeedUp = Float.POSITIVE_INFINITY,
             maxFlightTime = MAX_JUMP_FLIGHT_TIME,
@@ -497,11 +501,8 @@ class BikerKibbo(services: MegaServices) : AbstractEnemy(services), IAnimatedEnt
         flameDamager.drawingColor = Color.ORANGE
         debugShapes.add { if (flameDamager.isActive()) flameDamager else null }
 
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
-            body.physics.gravity.y = ConstVals.PPM * when {
-                body.isSensing(BodySense.FEET_ON_GROUND) -> GROUND_GRAVITY
-                else -> GRAVITY
-            }
             flameDamager.offsetFromBodyAttachment.x = -facing.value * (FLAME_OFFSET_X * ConstVals.PPM + flameSize / 2f)
             flameDamager.setActive(state == BikerKibboState.REV)
         }

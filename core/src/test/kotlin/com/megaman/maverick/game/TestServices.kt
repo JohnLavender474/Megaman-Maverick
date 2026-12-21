@@ -17,6 +17,7 @@ import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.entities.EntityClassResolver
 import com.megaman.maverick.game.levels.LevelState
 import com.megaman.maverick.game.levels.MaverickLevels
+import com.megaman.maverick.game.lights.LightSourceBatch
 import com.megaman.maverick.game.pathfinding.PathServices
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
@@ -26,6 +27,7 @@ import com.megaman.maverick.game.state.GameSettings
 import com.megaman.maverick.game.state.GameState
 import com.megaman.maverick.game.state.Performance
 import com.megaman.maverick.game.state.SessionRules
+import com.megaman.maverick.game.weather.StormLayers
 import io.mockk.mockk
 import java.util.Random
 
@@ -36,6 +38,7 @@ import java.util.Random
 fun testServices(
     engine: GameEngine = mockk(relaxed = true),
     events: EventsManager = EventsManager(),
+    lights: LightSourceBatch = LightSourceBatch(),
     assets: AssetManager = mockk(relaxed = true),
     audio: MegaAudioManager = mockk(relaxed = true),
     gameState: GameState = GameState(),
@@ -52,10 +55,12 @@ fun testServices(
     rules: SessionRules = GameMode.SINGLE.rules,
     random: GameRandom = SeededRandom(Random(1L)),
     entityClassResolver: EntityClassResolver = EntityClassResolver(),
+    stormLayers: StormLayers = StormLayers(),
     pathServices: PathServices = PathServices(mockk(relaxed = true))
 ) = MegaServices(
     engine,
     events,
+    lights,
     assets,
     audio,
     gameState,
@@ -72,5 +77,7 @@ fun testServices(
     rules,
     random,
     entityClassResolver,
-    pathServices
+    diagnostics = null,
+    stormLayers = stormLayers,
+    pathServices = pathServices
 )

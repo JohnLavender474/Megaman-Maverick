@@ -30,6 +30,7 @@ class BeamInView(private val game: MegamanMaverickGame) : Initializable, Updatab
         private const val PRE_BEAM_DUR = 1f
         private const val BLINK_READY_DUR = 0.125f
         private const val FADE_IN_DUR = 0.25f
+        private val READY_TEXT = ConstKeys.READY.uppercase()
     }
 
     // TODO: the beam-in acts on the lead player in slot 0; with more players, each player needs its own (item 047)
@@ -57,7 +58,7 @@ class BeamInView(private val game: MegamanMaverickGame) : Initializable, Updatab
 
         if (!initialized) {
             ready = MegaFontHandle(
-                { ConstKeys.READY.uppercase() },
+                { READY_TEXT },
                 positionX = ConstVals.VIEW_WIDTH * ConstVals.PPM / 2f,
                 positionY = ConstVals.VIEW_HEIGHT * ConstVals.PPM / 2f,
                 priority = DrawingPriority(DrawingSection.FOREGROUND, 15)

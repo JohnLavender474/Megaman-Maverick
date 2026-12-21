@@ -11,7 +11,6 @@ import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.Animator
 import com.maverick.game.engine.animations.IAnimation
 import com.maverick.game.engine.common.GameLogger
-import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.enums.Position
 import com.maverick.game.engine.common.extensions.gdxArrayOf
@@ -33,7 +32,6 @@ import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.*
 import com.maverick.game.engine.entities.body
 import com.maverick.game.engine.entities.contracts.IAnimatedEntity
-import com.maverick.game.engine.entities.direction
 import com.maverick.game.engine.state.StateMachine
 import com.maverick.game.engine.state.StateMachineBuilder
 import com.maverick.game.engine.updatables.UpdatablesComponent
@@ -130,6 +128,9 @@ class InfernoMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
         private const val FROZEN_DUR = 0.75f
 
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = InfernoManState.entries.map { it.name.lowercase() }.toTypedArray()
+        private val JUMP_SHOOT_KEYS = ShootMethod.entries.map { "jump_shoot_${it.name.lowercase()}" }.toTypedArray()
+        private val STAND_SHOOT_KEYS = ShootMethod.entries.map { "stand_shoot_${it.name.lowercase()}" }.toTypedArray()
     }
 
     private enum class InfernoManState { INIT, STAND, JUMP, WALLSLIDE, FLAMEHEAD }
@@ -469,17 +470,17 @@ class InfernoMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
                 else -> when (currentState) {
                     InfernoManState.INIT -> if (body.isSensing(BodySense.FEET_ON_GROUND)) "init" else "jump_down"
 
-                    InfernoManState.JUMP -> "jump" + when {
-                        shooting && timers["shoot_delay"].isFinished() -> "_shoot_${shootMethod.name.lowercase()}"
-                        else -> "_down"
+                    InfernoManState.JUMP -> when {
+                        shooting && timers["shoot_delay"].isFinished() -> JUMP_SHOOT_KEYS[shootMethod.ordinal]
+                        else -> "jump_down"
                     }
 
-                    InfernoManState.STAND -> "stand" + when {
-                        shooting -> "_shoot_${shootMethod.name.lowercase()}"
-                        else -> ""
+                    InfernoManState.STAND -> when {
+                        shooting -> STAND_SHOOT_KEYS[shootMethod.ordinal]
+                        else -> "stand"
                     }
 
-                    else -> currentState.name.lowercase()
+                    else -> STATE_KEYS[currentState.ordinal]
                 }
             }
         }
@@ -630,18 +631,7 @@ class InfernoMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
     }
 
     private fun shootWave() {
-        // The magma wave's spawn position is dependent on Mega Man's direction. This is for the
-        // fight in Wily Stage 2.
-        val spawn = when (targetPlayer.direction) {
-            Direction.UP -> body.getPositionPoint(Position.BOTTOM_CENTER)
-                .add(ConstVals.PPM.toFloat() * facing.value, 0f)
-            Direction.DOWN -> body.getPositionPoint(Position.TOP_CENTER)
-                .add(ConstVals.PPM.toFloat() * facing.value, 0.5f * ConstVals.PPM)
-            Direction.LEFT -> body.getPositionPoint(Position.CENTER_RIGHT)
-                .add(-ConstVals.PPM.toFloat(), ConstVals.PPM.toFloat() * -facing.value)
-            Direction.RIGHT -> body.getPositionPoint(Position.CENTER_LEFT)
-                .add(ConstVals.PPM.toFloat(), ConstVals.PPM.toFloat() * -facing.value)
-        }
+        val spawn = body.getPositionPoint(Position.BOTTOM_CENTER).add(ConstVals.PPM.toFloat() * facing.value, 0f)
 
         val trajectory = GameObjectPools.fetch(Vector2::class)
             .set(WAVE_SPEED * ConstVals.PPM * facing.value, 0f)
@@ -650,7 +640,9 @@ class InfernoMan(services: MegaServices) : AbstractBoss(services), IAnimatedEnti
 
         val props = props(
             ConstKeys.POSITION pairTo spawn,
-            ConstKeys.TRAJECTORY pairTo trajectory
+            ConstKeys.TRAJECTORY pairTo trajectory,
+            ConstKeys.DIRECTION pairTo body.direction,
+            "${ConstKeys.FLAME}_${ConstKeys.DIRECTION}" pairTo services.gravity.direction
         )
 
         if (services.gameState.getDifficultyMode() == DifficultyMode.HARD)

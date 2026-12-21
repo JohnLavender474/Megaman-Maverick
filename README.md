@@ -155,6 +155,9 @@ comprehensive listing of the credits for the artwork used in this game.
 #### Megaman
 
 - Megaman spritesheet - [SamuelX4](https://www.deviantart.com/samuelx4) and [oldlavygenes](https://www.deviantart.com/oldlavygenes474)
+- Rodent Claws wall climb
+  - Original by [SamuelX4](https://www.deviantart.com/samuelx4) and [oldlavygenes](https://www.deviantart.com/oldlavygenes474) (the Megaman Rodent Claws spritesheet)
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), and GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
 - Charged shot, its explosion and its residual: diagonal frames
   - Original by [SamuelX4](https://www.deviantart.com/samuelx4) and [oldlavygenes](https://www.deviantart.com/oldlavygenes474) (the straight charged shot frames)
   - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
@@ -163,6 +166,9 @@ comprehensive listing of the credits for the artwork used in this game.
   - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Axe Swinger: run while the axe is held
   - Original by [SamuelX4](https://www.deviantart.com/samuelx4) and [oldlavygenes](https://www.deviantart.com/oldlavygenes474) (the run and axe throw frames)
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Brace pose, tornado spin and squinted eyes
+  - Original by [SamuelX4](https://www.deviantart.com/samuelx4) and [oldlavygenes](https://www.deviantart.com/oldlavygenes474) (the Megaman spritesheet)
   - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 
 #### Proto Man
@@ -190,6 +196,11 @@ comprehensive listing of the credits for the artwork used in this game.
 - Reactor Man
   - Original by [Balloon Cart](https://balloon-cart.itch.io/reactor-man-asset-pack)
   - Updated by [SamuelX4](https://www.deviantart.com/samuelx4)
+  - New frames (charge-up throw, phase 2 flash, core orbit, giga attack aura, and the meltdown slam: crouch, fist charge, atoms and punch) by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by [ZerXL](https://www.deviantart.com/zerxl) (Zero from Mega Man X4, Giga Attack sheet; Copyright Capcom): the slam poses and body turns
+- Reactor Man's Reactor Shot, its burst and the new slam shockwave with its dissipation
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by the earlier Reactor Man shot and explosion sprites of this game
 - Glacier Man
   - Original by [Balloon Cart](https://balloon-cart.itch.io/glacier-man-asset-pack)
   - New frames (throws, ground pound, forming icicles, freeze-and-shatter death) by Claude Fable 5.2, an AI model by Anthropic, directed by the developer
@@ -200,7 +211,9 @@ comprehensive listing of the credits for the artwork used in this game.
 #### Other Bosses
 
 - Final Boss (Wily) - [kwad_rat](https://www.fiverr.com/kwad_rat)
-- Maverick Robot (Intro Boss) - [Ansimuz](https://ansimuz.itch.io/mega-bot)
+- Maverick Robot (Intro Boss)
+  - Original by [Ansimuz](https://ansimuz.itch.io/mega-bot)
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Inferno Dragon and its fireball
   - Original by [Ansimuz](https://ansimuz.itch.io/mega-bot)
   - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
@@ -290,6 +303,18 @@ comprehensive listing of the credits for the artwork used in this game.
 - Suction Roller: flatten and pancake
   - Original by Capcom, sourced from https://www.spriters-resource.com/
   - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Cannon Hopper mud frames (mud stand, skate, mud rings, skate wake)
+  - Original: the Cannon Hopper sprite above, by [MegaRed225](https://www.deviantart.com/megared225/art/Random-Enemies-Set-5-517418497)
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- Timber Woman bayou terrain (mud, mud splash, lily pad, sinking log)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by the water of this game (`Water_v2`): the wave line
+- Gator (all frames, eye glow, overhead marks, mud effects and bubbles)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by the Cannon Hopper sprite above, by [MegaRed225](https://www.deviantart.com/megared225/art/Random-Enemies-Set-5-517418497): the eye
+- Suction Roller
+  - Original by Capcom, sourced from https://www.spriters-resource.com/
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Bulb Blaster (Wily Stage 1 skin)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by the earlier Bulb Blaster sprite of this game (the frame layout and the wing flap)
@@ -306,7 +331,33 @@ comprehensive listing of the credits for the artwork used in this game.
   - Original sprites by the artists credited in this section for each enemy
   - Lab skins of the Inferno Oven, Rising Lava River and Floating Ember hazards redrawn by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer, on the original hazard sprites of this game
   - Lab skins of the Gravity Switcharoo and its Gravity Switch Aura redrawn by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer, on the original Gravity Switcharoo sprites of this game
+- Sandstorm frames of Jetto (squint) and Cactus (squint); Jetto's bomb hatch (closed and open) and its bomb popping out of it
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Original sprites: Jetto by MegaRed225 and Cactus by Samuel_X7, credited above; the pop-out frames reuse the pixels of this game's Death Bomb sprite
+- Met and Snow Met: jump crouch and jump; Met blown away by the sandstorm (cry and tumble)
+  - Original by Capcom, sourced from https://www.spriters-resource.com/
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - All other enemy sprites made by Capcom and sourced from https://www.spriters-resource.com/
+
+#### Hazards and Effects
+
+- Lava River, Rising Lava River and default Floating Ember
+  - Updated by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer, on the original hazard sprites of this game
+- Moon Man asteroids and their rock fragments
+  - Updated by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer, on the original asteroid sprites of this game
+- Desert Man and Rodent Man block fragments
+  - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+  - Inspired by the earlier block piece sprites of this game
+- Intro boss slam impact and shock waves
+  - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+  - Inspired by the original electric shock waves of this game
+- Intro boss ceiling debris
+  - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+  - Inspired by [Ansimuz](https://ansimuz.itch.io/mega-bot): the intro stage arena
+- Intro boss defeat fragments
+  - Made by GPT-6.3 Astra, an AI model by [OpenAI](https://openai.com), directed by the developer
+  - Inspired by [Ansimuz](https://ansimuz.itch.io/mega-bot) for the Maverick Robot's fists and head
+  - Inspired by the varied mechanical debris of this game's Junkroid
 
 #### Blocks / Platforms
 
@@ -345,7 +396,12 @@ List of creators and the stages in which their artwork is used. Some stages cont
     - Original by [SamuelX4](https://www.deviantart.com/samuelx4)
     - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - [Gektorne](https://gektorne.itch.io/)
-  - [Wily Stage 2](https://gektorne.itch.io/8bit-tileset-for-action-platformer)
+  - Wily Stage 2
+    - Original by [Gektorne](https://gektorne.itch.io/) ([8bit Tileset for Action Platformer](https://gektorne.itch.io/8bit-tileset-for-action-platformer))
+    - Updated by Claude Opus 5.5, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Wily Stage 2 Background Fans
+    - Made by Claude Opus 5.5, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+    - Inspired by [Gektorne](https://gektorne.itch.io/) ([8bit Tileset for Action Platformer](https://gektorne.itch.io/8bit-tileset-for-action-platformer)): the factory pipes and palette
 - [Anokolisa](https://anokolisa.itch.io)
   - Timber Woman:
     - [Forest Tiles](https://anokolisa.itch.io/legacy-classic-vlii-swamp)
@@ -366,6 +422,12 @@ List of creators and the stages in which their artwork is used. Some stages cont
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by [Super Icon Ltd](https://assetstore.unity.com/publishers/5990) ([Mega 8-Bit Pixel Pack](https://assetstore.unity.com/packages/2d/environments/mega-8-bit-pixel-pack-60158)): the hills
   - Inspired by Capcom: the sunset
+- Desert Man sandstorm (storm streaks, sand tornado, debris, tumbleweed, lee and drift decor)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+  - Inspired by [Super Icon Ltd](https://assetstore.unity.com/publishers/5990) ([Mega 8-Bit Pixel Pack](https://assetstore.unity.com/packages/2d/environments/mega-8-bit-pixel-pack-60158)): the Desert Man tileset that the decor is drawn for
+- Desert Man storm sky (`DesertSunSky` storm steps)
+  - Original: the Desert Man Backgrounds above (`DesertSunSky`)
+  - Updated by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Moon Man Backgrounds (`Space`, `MoonNebula`, `MoonSky`, `MoonComets`, `MoonRidge`)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Wily Stage 1 (tileset, backgrounds and the generator)
@@ -431,6 +493,8 @@ List of creators and the stages in which their artwork is used. Some stages cont
 
 - Megaman 5 sounds: https://www.sounds-resource.com/nes/megaman5/sound/3618/
 - Megaman 6 sounds: https://www.sounds-resource.com/nes/megaman6/sound/3619/
+- Sandstorm sounds (`storm_gust_loop`, `storm_telegraph`, `storm_gust_hit`)
+  - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - Megaman 9 sounds: https://www.sounds-resource.com/xbox_360/megaman9/sound/33185/
 - Megaman 10 sounds: https://www.sounds-resource.com/xbox_360/megaman10/sound/33186/
 - `laser_loop.ogg` and `pink_block_explode.ogg`: synthesized NES-style by Claude Opus 5.5, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
@@ -438,6 +502,8 @@ List of creators and the stages in which their artwork is used. Some stages cont
 - `tube_beam_fire.ogg`: synthesized NES-style by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - `floating_can_knock_off.ogg`: synthesized NES-style by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 - `pancake.ogg`: synthesized NES-style by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- `mud_splash.ogg`: synthesized NES-style by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
+- `gator_chomp.ogg`, `gator_chomp_mud.ogg`, `gator_hop.ogg` and `gator_leap_mud.ogg`: synthesized NES-style by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
 
 Sounds belong to Capcom (Megaman-ripped sound effects) and Nintendo (Mario-ripped sound effects)
 

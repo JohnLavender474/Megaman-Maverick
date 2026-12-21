@@ -5,14 +5,13 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.utils.ObjectMap
+import com.maverick.game.engine.animations.Animation
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.enums.Position
 import com.maverick.game.engine.common.enums.Size
 import com.maverick.game.engine.common.extensions.getTextureAtlas
-import com.maverick.game.engine.common.extensions.toGdxArray
 import com.maverick.game.engine.common.interfaces.IFaceable
-import com.maverick.game.engine.common.objects.Loop
 import com.maverick.game.engine.common.objects.Properties
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
@@ -21,6 +20,8 @@ import com.maverick.game.engine.common.time.TimeMarkedRunnable
 import com.maverick.game.engine.common.time.Timer
 import com.maverick.game.engine.drawables.shapes.DrawableShapesComponent
 import com.maverick.game.engine.drawables.shapes.IDrawableShape
+import com.maverick.game.engine.drawables.sorting.DrawingPriority
+import com.maverick.game.engine.drawables.sorting.DrawingSection
 import com.maverick.game.engine.drawables.sprites.GameSprite
 import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
 import com.maverick.game.engine.drawables.sprites.setPosition
@@ -37,37 +38,58 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
+import com.megaman.maverick.game.entities.blocks.MudSurface
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.IFreezableEntity
 import com.megaman.maverick.game.entities.contracts.targetPlayer
+import com.megaman.maverick.game.entities.decorations.Splash
+import com.megaman.maverick.game.entities.decorations.Splash.SplashType
 import com.megaman.maverick.game.entities.projectiles.Bullet
+import com.megaman.maverick.game.entities.special.Mud
+import com.megaman.maverick.game.entities.state.MudReaction
+import com.megaman.maverick.game.entities.state.MudReactionComponent
 import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
 import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.utils.extensions.getPositionPoint
 import com.megaman.maverick.game.utils.misc.FacingUtils
 import com.megaman.maverick.game.world.body.*
+import kotlin.math.abs
+import kotlin.math.exp
 
 class CanonHopper(services: MegaServices) : AbstractEnemy(services, size = Size.SMALL), IFaceable, IFreezableEntity {
 
     companion object {
         const val TAG = "CanonHopper"
+        private const val MUD_EFFECT = "mud_effect"
 
         private const val STAND_DUR = 1f
         private const val SHOOT_TIME = 0.5f
 
-        private const val GRAVITY = -22.5f
-        private const val GROUND_GRAVITY = -1.5f
+        private const val GRAVITY = 22.5f
+        private const val GROUND_GRAVITY = 1.5f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAVITY,
+            air = GRAVITY
+        )
 
         private const val BULLET_SPEED = 10f
 
         private const val JUMP_X = 5f
         private const val JUMP_Y = 8f
 
+        private const val SKATE_FRICTION = 3f
+        private const val SKATE_STOP_SPEED = 0.25f
+        private const val SKATE_BLOCKED_RATIO = 0.1f
+
+        private const val MUD_STAND_FRAME_DUR = 0.2f
+        private const val SKATE_FRAME_DUR = 0.1f
+        private const val MUD_EFFECT_BELOW_FEET = 4f
+
         private val regions = ObjectMap<String, TextureRegion>()
     }
 
-    private enum class CanonHopperState { STAND, HOP }
+    private enum class CanonHopperState { STAND, HOP, SKATE }
 
     override lateinit var facing: Facing
 
@@ -79,23 +101,29 @@ class CanonHopper(services: MegaServices) : AbstractEnemy(services, size = Size.
 
     private val freezeHandler = FreezableEntityHandler(this)
 
-    private val loop = Loop(CanonHopperState.entries.toGdxArray())
-    private val currentState: CanonHopperState
-        get() = loop.getCurrent()
+    private var currentState = CanonHopperState.STAND
 
     private val standTimer = Timer(STAND_DUR).addRunnables(TimeMarkedRunnable(SHOOT_TIME) { shoot() })
+
+    private lateinit var mudStandAnimation: Animation
+    private lateinit var skateAnimation: Animation
+    private lateinit var mudStandRingsAnimation: Animation
+    private lateinit var skateWakeAnimation: Animation
+    private var skateLastX = 0f
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
         if (regions.isEmpty) {
             val atlas = services.assets.getTextureAtlas(TextureAsset.ENEMIES_1.source)
-            CanonHopperState.entries.forEach { state ->
-                val key = state.name.lowercase()
+            for (key in arrayOf("stand", "hop", "frozen", "mud_stand", "skate", "mud_stand_rings", "skate_wake"))
                 regions.put(key, atlas.findRegion("$TAG/$key"))
-            }
-            regions.put("frozen", atlas.findRegion("$TAG/frozen"))
         }
         super.init()
+        addComponent(MudReactionComponent(MudReaction.SKATE))
+        mudStandAnimation = Animation(regions["mud_stand"], 1, 2, MUD_STAND_FRAME_DUR, true)
+        skateAnimation = Animation(regions["skate"], 1, 2, SKATE_FRAME_DUR, true)
+        mudStandRingsAnimation = Animation(regions["mud_stand_rings"], 1, 2, MUD_STAND_FRAME_DUR, true)
+        skateWakeAnimation = Animation(regions["skate_wake"], 1, 2, SKATE_FRAME_DUR, true)
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -105,7 +133,7 @@ class CanonHopper(services: MegaServices) : AbstractEnemy(services, size = Size.
         val spawn = spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!.getPositionPoint(Position.BOTTOM_CENTER)
         body.setBottomCenterToPoint(spawn)
 
-        loop.reset()
+        currentState = CanonHopperState.STAND
         standTimer.reset()
 
         frozen = false
@@ -138,6 +166,46 @@ class CanonHopper(services: MegaServices) : AbstractEnemy(services, size = Size.
     private fun jump() =
         body.physics.velocity.set(JUMP_X * ConstVals.PPM * facing.value, JUMP_Y * ConstVals.PPM)
 
+    private fun isOnMud() =
+        body.isSensing(BodySense.FEET_ON_GROUND) && body.getFeetBlocks().any { it is MudSurface }
+
+    private fun stand() {
+        currentState = CanonHopperState.STAND
+        standTimer.reset()
+    }
+
+    private fun splashOnMud() {
+        val position = body.getPositionPoint(Position.BOTTOM_CENTER)
+        MegaEntityFactory.fetch(Splash::class)!!.spawn(
+            props(
+                ConstKeys.POSITION pairTo position,
+                ConstKeys.TYPE pairTo SplashType.MUD
+            )
+        )
+    }
+
+    private fun updateSkate(delta: Float) {
+        if (!body.isSensing(BodySense.FEET_ON_GROUND)) {
+            currentState = CanonHopperState.HOP
+            return
+        }
+        if (!isOnMud()) {
+            body.physics.velocity.x = 0f
+            stand()
+            return
+        }
+
+        val expectedMove = abs(body.physics.velocity.x) * delta
+        val blocked = abs(body.getX() - skateLastX) < expectedMove * SKATE_BLOCKED_RATIO
+        skateLastX = body.getX()
+
+        body.physics.velocity.x *= exp(-SKATE_FRICTION * delta)
+        if (blocked || abs(body.physics.velocity.x) < SKATE_STOP_SPEED * ConstVals.PPM) {
+            body.physics.velocity.x = 0f
+            stand()
+        }
+    }
+
     override fun defineUpdatablesComponent(updatablesComponent: UpdatablesComponent) {
         super.defineUpdatablesComponent(updatablesComponent)
         updatablesComponent.add { delta ->
@@ -156,13 +224,25 @@ class CanonHopper(services: MegaServices) : AbstractEnemy(services, size = Size.
 
                     if (standTimer.isFinished()) {
                         jump()
-                        loop.next()
+                        currentState = CanonHopperState.HOP
                         standTimer.reset()
                     }
                 }
                 CanonHopperState.HOP ->
-                    if (body.isSensing(BodySense.FEET_ON_GROUND) && body.physics.velocity.y <= 0f) loop.next()
+                    if (body.isSensing(BodySense.FEET_ON_GROUND) && body.physics.velocity.y <= 0f) {
+                        if (isOnMud()) {
+                            currentState = CanonHopperState.SKATE
+                            skateLastX = body.getX()
+                            splashOnMud()
+                        } else stand()
+                    }
+                CanonHopperState.SKATE -> updateSkate(delta)
             }
+
+            mudStandAnimation.update(delta)
+            skateAnimation.update(delta)
+            mudStandRingsAnimation.update(delta)
+            skateWakeAnimation.update(delta)
         }
     }
 
@@ -189,14 +269,12 @@ class CanonHopper(services: MegaServices) : AbstractEnemy(services, size = Size.
         headFixture.drawingColor = Color.ORANGE
         debugShapes.add { headFixture }
 
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
-            val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAVITY else GRAVITY
-            body.physics.gravity.y = gravity * ConstVals.PPM
-
             if (body.isSensing(BodySense.HEAD_TOUCHING_BLOCK) && body.physics.velocity.y > 0f)
                 body.physics.velocity.y = 0f
 
-            if (body.physics.velocity.y <= 0f && body.isSensing(BodySense.FEET_ON_GROUND))
+            if (body.physics.velocity.y <= 0f && body.isSensing(BodySense.FEET_ON_GROUND) && !isOnMud())
                 body.physics.velocity.x = 0f
         }
 
@@ -212,7 +290,14 @@ class CanonHopper(services: MegaServices) : AbstractEnemy(services, size = Size.
     override fun defineSpritesComponent() = SpritesComponentBuilder()
         .sprite(TAG, GameSprite().also { sprite -> sprite.setSize(2f * ConstVals.PPM) })
         .preProcess { _, sprite ->
-            val region = if (frozen) regions["frozen"] else regions[currentState.name.lowercase()]
+            val onMud = isOnMud()
+            val region = when {
+                frozen -> regions["frozen"]
+                currentState == CanonHopperState.SKATE -> skateAnimation.getCurrentRegion()
+                currentState == CanonHopperState.STAND && onMud -> mudStandAnimation.getCurrentRegion()
+                currentState == CanonHopperState.HOP -> regions["hop"]
+                else -> regions["stand"]
+            }
             sprite.setRegion(region)
 
             sprite.hidden = damageBlink
@@ -220,10 +305,31 @@ class CanonHopper(services: MegaServices) : AbstractEnemy(services, size = Size.
             sprite.setFlip(isFacing(Facing.LEFT), false)
 
             val position = when {
-                frozen || currentState == CanonHopperState.STAND -> Position.BOTTOM_CENTER
+                frozen || currentState != CanonHopperState.HOP -> Position.BOTTOM_CENTER
                 else -> Position.CENTER
             }
             sprite.setPosition(body.getPositionPoint(position), position)
         }
+        .sprite(MUD_EFFECT, GameSprite(DrawingPriority(DrawingSection.PLAYGROUND, Mud.SURFACE_DECOR_PRIORITY)))
+        .preProcess { _, sprite -> updateMudEffect(sprite) }
         .build()
+
+    private fun updateMudEffect(sprite: GameSprite) {
+        val skating = currentState == CanonHopperState.SKATE
+        sprite.hidden = frozen || damageBlink || !isOnMud() || currentState == CanonHopperState.HOP
+        if (sprite.hidden) return
+
+        val region = if (skating) skateWakeAnimation.getCurrentRegion() else mudStandRingsAnimation.getCurrentRegion()
+        sprite.setRegion(region)
+        sprite.setSize(2f * region.regionWidth, 2f * region.regionHeight)
+        sprite.setFlip(isFacing(Facing.LEFT), false)
+
+        val bottom = body.getPositionPoint(Position.BOTTOM_CENTER)
+        val x = when {
+            !skating -> bottom.x - sprite.width / 2f
+            isFacing(Facing.RIGHT) -> body.getX() - sprite.width
+            else -> body.getMaxX()
+        }
+        sprite.setPosition(x, bottom.y - MUD_EFFECT_BELOW_FEET)
+    }
 }

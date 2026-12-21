@@ -9,6 +9,7 @@ import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.Animator
 import com.maverick.game.engine.animations.IAnimation
 import com.maverick.game.engine.common.GameLogger
+import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.getTextureAtlas
 import com.maverick.game.engine.common.extensions.isAny
 import com.maverick.game.engine.common.extensions.objectSetOf
@@ -38,12 +39,15 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
+import com.megaman.maverick.game.entities.decorations.FallingPiece
+import com.megaman.maverick.game.entities.decorations.FallingPieceDef
 import com.megaman.maverick.game.entities.bosses.MoonHead
 import com.megaman.maverick.game.entities.contracts.AbstractProjectile
 import com.megaman.maverick.game.entities.contracts.IOwnable
 import com.megaman.maverick.game.entities.contracts.IProjectileEntity
 import com.megaman.maverick.game.entities.enemies.MoonEyeStone
 import com.megaman.maverick.game.entities.explosions.AsteroidExplosion
+import com.megaman.maverick.game.utils.GameObjectPools
 import com.megaman.maverick.game.utils.extensions.getCenter
 import com.megaman.maverick.game.world.body.*
 import kotlin.reflect.KClass
@@ -57,8 +61,9 @@ class Asteroid(services: MegaServices) : AbstractProjectile(services), IOwnable<
         const val BLUE = "Blue"
 
         private const val VARIANTS = 3
-        private const val FRAMES = 4
-        private const val FRAME_DUR = 0.12f
+        private const val FRAMES = 12
+        private const val FRAME_DUR = 0.1f
+        private const val CHIPS = 6
         private const val FORM_FRAMES = 5
         private const val FORM_FRAME_DUR = 0.05f
         private const val FORM_SUFFIX = "Form"
@@ -104,8 +109,33 @@ class Asteroid(services: MegaServices) : AbstractProjectile(services), IOwnable<
             oldestLive?.explodeAndDie()
         }
 
+        private val CHIP_VELOCITIES = gdxArrayOf(
+            Vector2(-5.6f, 6.6f), Vector2(4.7f, 8.4f), Vector2(-3.75f, 10.3f),
+            Vector2(5.6f, 4.7f), Vector2(-6.6f, 4.7f), Vector2(2.8f, 11.25f)
+        )
+
         private val regions = ObjectMap<String, TextureRegion>()
         private val formRegions = ObjectMap<String, TextureRegion>()
+
+        private val TYPES = gdxArrayOf(REGULAR, BLUE)
+        private val TYPE_TUMBLE_KEYS = ObjectMap<String, kotlin.Array<String>>().also { keys ->
+            for (i in 0 until TYPES.size) {
+                val type = TYPES[i]
+                keys.put(type, kotlin.Array(VARIANTS) { variant -> "${type}_$variant" })
+            }
+        }
+        private val TYPE_CHIP_KEYS = ObjectMap<String, kotlin.Array<String>>().also { keys ->
+            for (i in 0 until TYPES.size) {
+                val type = TYPES[i]
+                keys.put(type, kotlin.Array(CHIPS) { chip -> "$TAG/$type/chip${chip + 1}" })
+            }
+        }
+        private val TYPE_FORM_KEYS = ObjectMap<String, kotlin.Array<String>>().also { keys ->
+            for (i in 0 until TYPES.size) {
+                val type = TYPES[i]
+                keys.put(type, kotlin.Array(VARIANTS) { variant -> "$type${FORM_SUFFIX}_$variant" })
+            }
+        }
     }
 
     override var owner: IGameEntity? = null
@@ -117,6 +147,8 @@ class Asteroid(services: MegaServices) : AbstractProjectile(services), IOwnable<
 
     private lateinit var type: String
     private var variant = 0
+    private lateinit var tumbleKey: String
+    private lateinit var formKey: String
 
     private val animations = ObjectMap<String, IAnimation>()
 
@@ -139,6 +171,11 @@ class Asteroid(services: MegaServices) : AbstractProjectile(services), IOwnable<
                 "$BLUE${FORM_SUFFIX}_$i", atlas.findRegion("$TAG/$BLUE$FORM_SUFFIX", i)
             )
         }
+        for (i in 0 until TYPES.size) FallingPiece.load(
+            services = services,
+            keys = TYPE_CHIP_KEYS[TYPES[i]],
+            asset = TextureAsset.PROJECTILES_1
+        )
         super.init()
         addComponent(defineUpdatablesComponent())
         addComponent(defineAnimationsComponent())
@@ -152,6 +189,7 @@ class Asteroid(services: MegaServices) : AbstractProjectile(services), IOwnable<
         val spawn = when {
             spawnProps.containsKey(ConstKeys.BOUNDS) ->
                 spawnProps.get(ConstKeys.BOUNDS, GameRectangle::class)!!.getCenter()
+
             else -> spawnProps.get(ConstKeys.POSITION, Vector2::class)!!
         }
         body.setCenter(spawn)
@@ -167,7 +205,12 @@ class Asteroid(services: MegaServices) : AbstractProjectile(services), IOwnable<
         if (forming && type != BLUE) throw IllegalArgumentException("Only a $BLUE asteroid can form: type=$type")
 
         variant = services.random.nextInt(0, VARIANTS - 1)
-        val tumble = animations.get(tumbleKey())
+        val tumbleKeys = TYPE_TUMBLE_KEYS[type] ?: throw IllegalArgumentException(
+            "$TAG has no animations for type '$type'. Use one of ${TYPES.joinToString { "'$it'" }}."
+        )
+        tumbleKey = tumbleKeys[variant]
+        formKey = TYPE_FORM_KEYS[type][variant]
+        val tumble = animations.get(tumbleKey)
         if (forming) tumble.setIndex(0) else tumble.setIndex(services.random.nextInt(0, FRAMES - 1))
 
         val delay = spawnProps.get(ConstKeys.DELAY, Float::class)
@@ -268,9 +311,25 @@ class Asteroid(services: MegaServices) : AbstractProjectile(services), IOwnable<
 
     override fun explodeAndDie(vararg params: Any?) {
         GameLogger.debug(TAG, "explodeAndDie()")
+        if (existenceState.liveAfterUpdate) throwChips()
         destroy()
         val explosion = MegaEntityFactory.fetch(AsteroidExplosion::class)!!
         explosion.spawn(props(ConstKeys.POSITION pairTo body.getCenter()))
+    }
+
+    private fun throwChips() {
+        val keys = TYPE_CHIP_KEYS[type]
+        for (i in 0 until CHIP_VELOCITIES.size) {
+            val position = GameObjectPools.fetch(Vector2::class).set(body.getCenter())
+            val velocity = GameObjectPools.fetch(Vector2::class).set(CHIP_VELOCITIES[i]).scl(ConstVals.PPM.toFloat())
+            FallingPiece.spawn(
+                def = FallingPieceDef.ASTEROID_CHIP,
+                key = keys[i],
+                position = position,
+                velocity = velocity,
+                angle = i % 4 * 90f
+            )
+        }
     }
 
     override fun defineBodyComponent(): BodyComponent {
@@ -317,9 +376,7 @@ class Asteroid(services: MegaServices) : AbstractProjectile(services), IOwnable<
         return component
     }
 
-    private fun tumbleKey() = "${type}_$variant"
-
-    private fun animationKey() = if (forming) "$type${FORM_SUFFIX}_$variant" else tumbleKey()
+    private fun animationKey() = if (forming) formKey else tumbleKey
 
     private fun defineAnimationsComponent(): AnimationsComponent {
         regions.forEach { animations.put(it.key, Animation(it.value, 1, FRAMES, FRAME_DUR, true)) }

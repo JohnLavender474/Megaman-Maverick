@@ -38,14 +38,12 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.damage.StandardDamageNegotiator
 import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.AbstractHealthEntity
-import com.megaman.maverick.game.entities.contracts.ILightSource
 import com.megaman.maverick.game.entities.contracts.IProjectileEntity
-import com.megaman.maverick.game.entities.special.DarknessV2
-import com.megaman.maverick.game.utils.misc.LightSourceUtils
+import com.megaman.maverick.game.entities.special.Darkness
 import com.megaman.maverick.game.world.body.*
 
 class DarkSerketClaw(services: MegaServices) : AbstractHealthEntity(services), IProjectileEntity, ISpritesEntity,
-    IAnimatedEntity, IFaceable, ILightSource {
+    IAnimatedEntity, IFaceable {
 
     companion object {
         const val TAG = "DarkSerketClaw"
@@ -60,11 +58,7 @@ class DarkSerketClaw(services: MegaServices) : AbstractHealthEntity(services), I
     override lateinit var facing: Facing
     override var size = Size.SMALL
 
-    override val lightSourceKeys = ObjectSet<Int>()
-    override val lightSourceCenter: Vector2
-        get() = body.getCenter()
-    override var lightSourceRadius = LIGHT_RADIUS
-    override var lightSourceRadiance = LIGHT_RADIANCE
+    private val lightSourceKeys = ObjectSet<Int>()
 
     override fun init(vararg params: Any) {
         GameLogger.debug(TAG, "init()")
@@ -94,8 +88,8 @@ class DarkSerketClaw(services: MegaServices) : AbstractHealthEntity(services), I
 
         facing = spawnProps.get(ConstKeys.FACING, Facing::class)!!
 
-        MegaGameEntities.getOfTag(DarknessV2.TAG).forEach { darkness ->
-            darkness as DarknessV2
+        MegaGameEntities.getOfTag(Darkness.TAG).forEach { darkness ->
+            darkness as Darkness
             lightSourceKeys.add(darkness.key)
         }
     }
@@ -112,7 +106,12 @@ class DarkSerketClaw(services: MegaServices) : AbstractHealthEntity(services), I
 
     override fun defineUpdatablesComponent(updatablesComponent: UpdatablesComponent) {
         super.defineUpdatablesComponent(updatablesComponent)
-        updatablesComponent.add { LightSourceUtils.sendLightSourceEvent(this) }
+        updatablesComponent.add { services.lights.add(
+            keys = lightSourceKeys,
+            center = body.getCenter(),
+            radius = LIGHT_RADIUS * ConstVals.PPM,
+            radiance = LIGHT_RADIANCE
+        ) }
     }
 
     override fun defineBodyComponent(): BodyComponent {

@@ -1,6 +1,8 @@
 package com.megaman.maverick.game.entities.enemies
 
+import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
+import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
@@ -215,6 +217,48 @@ class SpikeCopterTest : DescribeSpec({
                 }
             }
             teeth().all { it.body.isSensing(BodySense.FEET_ON_GROUND) } shouldBe true
+        }
+
+        for (turn in arrayOf(Direction.DOWN, Direction.LEFT, Direction.RIGHT)) {
+            it("stays put on the floor when the world gravity turns $turn") {
+                rig.block(-30f, 0f, 90f, 1f)
+                rig.placePlayer(40f, 1f)
+                val copter = copter(5f * GRID, 5f * MET_PPM)
+                stepUntilTeeth(1f / 60f, 1.5f)
+                copter.destroy()
+                rig.ticks(2f)
+                val landed = teeth().map { it.body.getX() to it.body.getY() }
+                landed.size shouldBe 4
+                rig.gravity.set(turn)
+                rig.ticks(5f)
+                teeth().map { it.body.getX() to it.body.getY() } shouldBe landed
+            }
+        }
+
+        it("a tooth with sideways speed stays flush on the floor and keeps that speed") {
+            val speed = 2f * MET_PPM
+            rig.block(-30f, 0f, 90f, 1f)
+            rig.placePlayer(40f, 1f)
+            val tooth = MegaEntityFactory.fetch(SpikeTooth::class)!!
+            tooth.spawn(
+                props(
+                    ConstKeys.POSITION pairTo Vector2(0f, 3f * MET_PPM),
+                    ConstKeys.IMPULSE pairTo Vector2(speed, 0f),
+                    ConstKeys.CULL_OUT_OF_BOUNDS pairTo false
+                )
+            ) shouldBe true
+            rig.engine.update(0f)
+            rig.ticksUntil(2f) { tooth.body.isSensing(BodySense.FEET_ON_GROUND) } shouldBe true
+            var time = 0f
+            while (time < 10f) {
+                rig.tick()
+                time += 1f / 60f
+                withClue("at $time s") {
+                    tooth.body.isSensing(BodySense.FEET_ON_GROUND) shouldBe true
+                    tooth.body.getY() shouldBe (MET_PPM plusOrMinus 0.0001f)
+                    tooth.body.physics.velocity.x shouldBe (speed plusOrMinus 0.001f)
+                }
+            }
         }
 
         it("lets a charged shot pass through all 4 teeth, and each tooth breaks into 3 shards") {

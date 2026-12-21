@@ -22,7 +22,7 @@ import com.megaman.maverick.game.entities.projectiles.MoonScythe
 import com.megaman.maverick.game.entities.projectiles.Needle
 import com.megaman.maverick.game.entities.projectiles.PreciousGem
 import com.megaman.maverick.game.entities.projectiles.ProtoBuster
-import com.megaman.maverick.game.entities.projectiles.ReactorManProjectile
+import com.megaman.maverick.game.entities.projectiles.ReactorShot
 import com.megaman.maverick.game.entities.projectiles.ReactorMonkeyBall
 import com.megaman.maverick.game.entities.projectiles.SlashWave
 import com.megaman.maverick.game.players.PlayerDamageNegotiator
@@ -138,7 +138,7 @@ class ReactorMonkeyDamageTest : DescribeSpec({
             Triple("MagmaWave", { MagmaWave(services()) }, 8),
             Triple("MagmaFlame", { MagmaFlame(services()) }, 8),
             Triple("MoonScythe", { MoonScythe(services()) }, 4),
-            Triple("ReactorManProjectile", { ReactorManProjectile(services()) }, 2),
+            Triple("ReactorShot", { ReactorShot(services()) }, 2),
             Triple("SmallIceCube", { SmallIceCube(services()) }, 2),
             Triple("Axe", { Axe(services()) }, 2),
             Triple("Needle", { Needle(services()) }, 2),

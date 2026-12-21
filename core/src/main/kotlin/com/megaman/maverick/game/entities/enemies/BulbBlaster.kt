@@ -39,19 +39,18 @@ import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
 import com.megaman.maverick.game.entities.contracts.IBossListener
 import com.megaman.maverick.game.entities.contracts.IFreezableEntity
-import com.megaman.maverick.game.entities.contracts.ILightSource
 import com.megaman.maverick.game.entities.utils.FreezableEntityHandler
 import com.megaman.maverick.game.entities.utils.SpriteSkin
 import com.megaman.maverick.game.events.EventType
 import com.megaman.maverick.game.screens.levels.spawns.SpawnType
+import com.megaman.maverick.game.updatables.VisualUpdatesComponent
 import com.megaman.maverick.game.utils.extensions.getCenter
-import com.megaman.maverick.game.utils.misc.LightSourceUtils
 import com.megaman.maverick.game.world.body.BodyComponentCreator
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.getCenter
 
 // implements `IBossListener` to ensure is destroyed after 2nd Desert Man fight
-class BulbBlaster(services: MegaServices) : AbstractEnemy(services), IFreezableEntity, ILightSource, IAnimatedEntity, IMotionEntity,
+class BulbBlaster(services: MegaServices) : AbstractEnemy(services), IFreezableEntity, IAnimatedEntity, IMotionEntity,
     IBossListener, IEventListener {
 
     companion object {
@@ -65,6 +64,19 @@ class BulbBlaster(services: MegaServices) : AbstractEnemy(services), IFreezableE
         private const val DARK = "Dark"
         private const val FROZEN = "frozen"
         private val regions = ObjectMap<String, TextureRegion>()
+        private val FROZEN_KEYS = SpriteSkin.entries.map { "$FROZEN/${it.name}" }.toTypedArray()
+        private val LIGHT_KEYS = SpriteSkin.entries.map {
+            it.regionName(
+                tag = TAG,
+                key = LIGHT
+            )
+        }.toTypedArray()
+        private val DARK_KEYS = SpriteSkin.entries.map {
+            it.regionName(
+                tag = TAG,
+                key = DARK
+            )
+        }.toTypedArray()
     }
 
     override val eventKeyMask = objectSetOf<Any>(EventType.END_ROOM_TRANS)
@@ -78,11 +90,7 @@ class BulbBlaster(services: MegaServices) : AbstractEnemy(services), IFreezableE
 
     private val freezeHandler = FreezableEntityHandler(this)
 
-    override val lightSourceKeys = ObjectSet<Int>()
-    override var lightSourceRadius = RADIUS
-    override var lightSourceRadiance = RADIANCE
-    override val lightSourceCenter: Vector2
-        get() = body.getCenter()
+    private val lightSourceKeys = ObjectSet<Int>()
 
     private lateinit var spawnRoom: String
     private val timer = Timer(STATE_DUR)
@@ -105,6 +113,7 @@ class BulbBlaster(services: MegaServices) : AbstractEnemy(services), IFreezableE
         super.init()
         addComponent(defineAnimationsComponent())
         addComponent(MotionComponent())
+        addComponent(defineVisualUpdatesComponent())
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -127,14 +136,19 @@ class BulbBlaster(services: MegaServices) : AbstractEnemy(services), IFreezableE
             .forEach { lightSourceKeys.add(it.toInt()) }
         timer.reset()
 
-        if (light) LightSourceUtils.sendLightSourceEvent(this)
+        if (light) services.lights.add(
+            keys = lightSourceKeys,
+            center = body.getCenter(),
+            radius = RADIUS * ConstVals.PPM,
+            radiance = RADIANCE
+        )
 
         if (spawnProps.containsKey(ConstKeys.TRAJECTORY)) {
             val text = spawnProps.get(ConstKeys.TRAJECTORY) as String
             val definition = trajectoryDefinition?.also { (it.motion as Trajectory).set(text) }
                 ?: MotionDefinition(
                     motion = Trajectory(text, ConstVals.PPM),
-                    function = { value, _ -> if (!frozen) body.physics.velocity.set(value) },
+                    function = { _, value -> if (!frozen) body.physics.velocity.set(value) },
                     doUpdate = { !frozen },
                     onReset = { body.setCenter(spawnPosition) }
                 ).also { trajectoryDefinition = it }
@@ -173,21 +187,26 @@ class BulbBlaster(services: MegaServices) : AbstractEnemy(services), IFreezableE
         super.defineUpdatablesComponent(updatablesComponent)
         updatablesComponent.add {
             freezeHandler.update(it)
-
-            if (frozen) {
-                body.physics.velocity.setZero()
-                return@add
-            }
-
-            timer.update(it)
-            if (timer.isFinished()) {
-                light = !light
-                timer.reset()
-            }
-
-            if (light) LightSourceUtils.sendLightSourceEvent(this)
+            if (frozen) body.physics.velocity.setZero()
         }
     }
+
+    private fun defineVisualUpdatesComponent() = VisualUpdatesComponent({ delta ->
+        if (frozen) return@VisualUpdatesComponent
+
+        timer.update(delta)
+        if (timer.isFinished()) {
+            light = !light
+            timer.reset()
+        }
+
+        if (light) services.lights.add(
+            keys = lightSourceKeys,
+            center = body.getCenter(),
+            radius = RADIUS * ConstVals.PPM,
+            radiance = RADIANCE
+        )
+    })
 
     override fun defineBodyComponent(): BodyComponent {
         val body = Body(BodyType.ABSTRACT)
@@ -216,14 +235,18 @@ class BulbBlaster(services: MegaServices) : AbstractEnemy(services), IFreezableE
     private fun defineAnimationsComponent(): AnimationsComponent {
         val keySupplier: (String?) -> String? = {
             when {
-                frozen -> "$FROZEN/${skin.name}"
-                light -> skin.regionName(TAG, LIGHT)
-                else -> skin.regionName(TAG, DARK)
+                frozen -> FROZEN_KEYS[skin.ordinal]
+                light -> LIGHT_KEYS[skin.ordinal]
+                else -> DARK_KEYS[skin.ordinal]
             }
         }
         val animations = objectMapOf<String, IAnimation>()
         SKINS.forEach { skin ->
-            animations.put("$FROZEN/${skin.name}", Animation(regions[skin.regionName(TAG, DARK)]))
+            val frozenRegionName = skin.regionName(
+                tag = TAG,
+                key = DARK
+            )
+            animations.put(FROZEN_KEYS[skin.ordinal], Animation(regions[frozenRegionName]))
             gdxArrayOf(LIGHT, DARK).forEach { key ->
                 val name = skin.regionName(TAG, key)
                 animations.put(name, Animation(regions[name], 1, 4, 0.1f, true))

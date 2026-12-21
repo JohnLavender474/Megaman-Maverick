@@ -205,6 +205,7 @@ class TimberWoman(services: MegaServices) : AbstractBoss(services), IFireableEnt
 
         private val regions = ObjectMap<String, TextureRegion>()
         private val animDefs = ObjectMap<String, AnimationDef>()
+        private val STATE_KEYS = TimberWomanState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class TimberWomanState {
@@ -334,7 +335,7 @@ class TimberWoman(services: MegaServices) : AbstractBoss(services), IFireableEnt
         damageOverrides.put(MagmaWave::class, dmgNeg(5))
         damageOverrides.put(MagmaFlame::class, dmgNeg(5))
         damageOverrides.put(ReactorExplosion::class, dmgNeg(3))
-        damageOverrides.put(ReactorManProjectile::class, dmgNeg(3))
+        damageOverrides.put(ReactorShot::class, dmgNeg(3))
     }
 
     override fun onSpawn(spawnProps: Properties) {
@@ -1179,21 +1180,21 @@ class TimberWoman(services: MegaServices) : AbstractBoss(services), IFireableEnt
                         else -> when (currentState) {
                             TimberWomanState.INIT -> when {
                                 body.isSensing(BodySense.FEET_ON_GROUND) -> if (initAnimTimer.isFinished()) "stand" else "init"
-                                else -> TimberWomanState.JUMP_DOWN.name.lowercase()
+                                else -> "jump_down"
                             }
 
                             TimberWomanState.STAND -> when {
                                 body.isSensing(BodySense.FEET_ON_GROUND) -> if (initAnimTimer.isFinished()) "stand" else "init"
-                                else -> TimberWomanState.JUMP_DOWN.name.lowercase()
+                                else -> "jump_down"
                             }
 
-                            else -> currentState.name.lowercase()
+                            else -> STATE_KEYS[currentState.ordinal]
                         }
                     }
                 }
                 .applyToAnimations { animations ->
                     val keys = gdxArrayOf(ConstKeys.DEFEATED)
-                    TimberWomanState.entries.forEach { state -> keys.add(state.name.lowercase()) }
+                    STATE_KEYS.forEach { key -> keys.add(key) }
                     keys.forEach { key ->
                         val def = animDefs[key]
                         GameLogger.debug(TAG, "defineAnimationsComponent(): putting animation: key=$key, def=$def")

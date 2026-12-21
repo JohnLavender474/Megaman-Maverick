@@ -1,6 +1,10 @@
 package com.megaman.maverick.game.entities.megaman
 
+import com.badlogic.gdx.graphics.OrthographicCamera
 import com.maverick.game.engine.behaviors.IBehavior
+import com.maverick.game.engine.camera.CameraRotation
+import com.maverick.game.engine.camera.CameraView
+import com.maverick.game.engine.common.enums.Direction
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.controller.buttons.ButtonStatus
 import com.megaman.maverick.game.ConstVals
@@ -138,6 +142,15 @@ class MegamanWallSlideTest : DescribeSpec({
             slide.end()
             rig.megaman.aButtonTask shouldBe AButtonTask.AIR_DASH
             rig.body.physics.gravityOn shouldBe true
+        }
+
+        it("keeps gravity off at the end during a camera turn") {
+            val rotation = CameraRotation().also { it.start(Direction.DOWN, 1f) }
+            rig = MegamanMovesRig(gameCamera = CameraView(OrthographicCamera(), rotation))
+            slide = rig.megaman.wallSlideBehavior()
+            rig.body.physics.gravityOn = false
+            slide.end()
+            rig.body.physics.gravityOn shouldBe false
         }
 
         it("keeps the A task at the end in water") {

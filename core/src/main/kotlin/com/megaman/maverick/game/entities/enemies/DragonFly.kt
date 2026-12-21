@@ -70,6 +70,8 @@ class DragonFly(services: MegaServices) : AbstractEnemy(services, size = Size.SM
 
         private fun flyRegionName(skin: SpriteSkin) =
             if (skin == SpriteSkin.DEFAULT) TAG else skin.regionName(TAG, TAG)
+
+        private val FLY_KEYS = SpriteSkin.entries.map { flyRegionName(it) }.toTypedArray()
     }
 
     override lateinit var direction: Direction
@@ -286,7 +288,7 @@ class DragonFly(services: MegaServices) : AbstractEnemy(services, size = Size.SM
     }
 
     private fun defineAnimationsComponent(): AnimationsComponent {
-        val keySupplier: (String?) -> String? = { if (frozen) FROZEN else flyRegionName(skin) }
+        val keySupplier: (String?) -> String? = { if (frozen) FROZEN else FLY_KEYS[skin.ordinal] }
         val animations = objectMapOf<String, IAnimation>(FROZEN pairTo Animation(regions[FROZEN]))
         SKINS.forEach { skin ->
             val name = flyRegionName(skin)

@@ -100,9 +100,27 @@ class UziJoe(services: MegaServices) : AbstractEnemy(services), IFreezableEntity
 
         private fun animationKey(skin: SpriteSkin, key: String) =
             if (key == FROZEN) key else skin.regionName(TAG, key)
+
+        private val ANIMATION_KEYS = SpriteSkin.entries.map { skin ->
+            UziJoeState.entries.map { state ->
+                UziJoeShootPhase.entries.map { shootPhase ->
+                    animationKey(
+                        skin = skin,
+                        key = "${state.name.lowercase()}${shootPhase.suffix}"
+                    )
+                }.toTypedArray()
+            }.toTypedArray()
+        }.toTypedArray()
+
+        private fun animationKey(skin: SpriteSkin, state: UziJoeState, shootPhase: UziJoeShootPhase) =
+            ANIMATION_KEYS[skin.ordinal][state.ordinal][shootPhase.ordinal]
     }
 
     private enum class UziJoeState { STAND, JUMP }
+
+    private enum class UziJoeShootPhase(val suffix: String) {
+        NONE(""), BLAST("_shoot_blast"), START("_shoot_start"), SHOOT("_shoot")
+    }
 
     override var direction: Direction
         get() = body.direction
@@ -444,15 +462,18 @@ class UziJoe(services: MegaServices) : AbstractEnemy(services), IFreezableEntity
                 .setKeySupplier keySupplier@{
                     if (frozen) return@keySupplier FROZEN
 
-                    var key = state.name.lowercase()
-
-                    if (!blastTimer.isFinished()) key += when {
-                        blasting -> "_shoot_blast"
-                        blastTimer.time <= BLAST_START_DELAY -> "_shoot_start"
-                        else -> "_shoot"
+                    val shootPhase = when {
+                        blastTimer.isFinished() -> UziJoeShootPhase.NONE
+                        blasting -> UziJoeShootPhase.BLAST
+                        blastTimer.time <= BLAST_START_DELAY -> UziJoeShootPhase.START
+                        else -> UziJoeShootPhase.SHOOT
                     }
 
-                    return@keySupplier animationKey(skin, key)
+                    return@keySupplier animationKey(
+                        skin = skin,
+                        state = state,
+                        shootPhase = shootPhase
+                    )
                 }
                 .applyToAnimations { animations ->
                     SKINS.forEach { skin ->

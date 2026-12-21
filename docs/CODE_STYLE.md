@@ -18,12 +18,23 @@ them.
   class SabreParams(val moves: ObjectMap<SabreState, Array<SabreMove>>)   // not Map<SabreState, List<SabreMove>>
   ```
 
-- **Iterate a shared LibGDX `Array` by index.** A LibGDX `Array` reuses one iterator, so a second `for (x in array)`,
-  `forEach` or `forEachIndexed` over the same `Array` while the first one runs throws
-  `GdxRuntimeException: #iterator() cannot be used nested`. The second walk can be far away: a spawn inside the loop
-  runs the new entity's `init()`, an event handler or a callback, which walks the same `Array`. So walk an `Array`
-  that more than one place reads (a companion table, a static spec list, a list other code can reach during the loop)
-  with an index loop. A local `Array` that only this loop reads can use `forEach`.
+- **`ObjectSet.addAll` of a set with another element type adds the set itself.** `ObjectSet.addAll(ObjectSet<T>)`
+  takes only the same `T`, so `ObjectSet<Any>.addAll(ObjectSet<EventType>)` resolves to `addAll(vararg T)` and adds
+  one element: the set. It compiles with no warning. Add the elements one by one, or declare both sets with the same
+  element type.
+
+  ```kotlin
+  onEvents.forEach { eventKeyMask.add(it) }   // not eventKeyMask.addAll(onEvents)
+  ```
+
+- **Iterate a shared LibGDX `Array` by index.** LibGDX collections (`Array`, `ObjectSet`, `OrderedSet`, `ObjectMap`
+  and its `values()`, `keys()` and `entries()`) reuse a cached iterator, so `for (x in coll)` and `forEach` on them
+  make no garbage per frame. The cost of that reuse: a second `for (x in array)`, `forEach` or `forEachIndexed` over
+  the same collection while the first one runs throws `GdxRuntimeException: #iterator() cannot be used nested`. The
+  second walk can be far away: a spawn inside the loop runs the new entity's `init()`, an event handler or a callback,
+  which walks the same `Array`. So walk an `Array` that more than one place reads (a companion table, a static spec
+  list, a list other code can reach during the loop) with an index loop. A local `Array` that only this loop reads can
+  use `forEach`.
 
   ```kotlin
   for (index in 0 until DebrisSpec.ALL.size) {   // not DebrisSpec.ALL.forEach { ... }
@@ -33,6 +44,10 @@ them.
   ```
 
   (Branch `077i`, 2026-11-29: the Reactor Monkey's blast crashed this way.)
+
+  In per-frame code, a loop over a Kotlin `List`, `Set` or `Map`, or over an enum's `entries`, makes a new iterator
+  each time, and so does `(0 until n).forEach`. Use an index loop (`for (i in 0 until n)` makes no object), or a
+  LibGDX collection.
 
 - **One shape for every case.** When a value can have one or many entries for some owners, make it a collection for
   all of them, so that one rule handles each case (a list of 1 move, not a single move next to a list of moves).
@@ -54,14 +69,31 @@ them.
   (a draw offset, a link to the body whose offset a sprite uses) goes on the draw side (`SpritesComponent`,
   `GameSprite`, the sprites system), not on the body (owner, 2026-11-09, `134b`). When a design puts state of one
   concern on a type of another concern, ask the owner in the brief.
+- **A generic name holds no tunings of one use** (owner, 2026-12-05, branch `078i`). A class or file whose name sounds
+  generic (`DebrisPieces`, `StormDebrisHelpers.kt`) holds only the mechanism: helper functions, or a small class, that
+  take the sizes, speeds, counts and timings as parameters or as a def (`FallingPieceDef`). The class that uses the
+  mechanism owns its tunings and calls the helpers with them, so that another class can reuse the helpers with its own
+  tunings. A class that does hold the tunings of one use has a specific name (`SandstormDebris`, not `StormDebris`).
+
+  ```kotlin
+  // weather/: the mechanism, with no tumbleweed values
+  fun DebrisPieces.hop(i: Int, delta: Float, map: StormRoomMap, wind: Facing, def: StormDebrisDef, ...): Boolean
+  // entities/special/SandstormDebris.kt: the tunings of the sandstorm
+  val TUMBLEWEED = StormDebrisDef(capacity = 4, size = 48f, hopHeight = 44f, hopTime = 0.3125f, ...)
+  ```
 
 ## Calls
 
-- **Named arguments for a `null` or a literal boolean**, where the meaning is not clear from the call.
+- **Named arguments, one per line, in a call with more than one argument** (owner, 2026-12-06, PR #501). When a
+  Kotlin function or constructor gets two or more arguments, name each argument and put each on its own line. A call
+  with one argument needs no name. Kotlin cannot name the arguments of a Java method (for example LibGDX
+  `Vector2.set(x, y)` or `OrderedMap.put(key, value)`) or of a lambda, so those calls stay positional.
 
   ```kotlin
-  spawnShot(target = null, charged = false)   // not spawnShot(null, false)
-  requestToPlaySound(SoundAsset.WHIP, loop = false)
+  spawnShot(
+      target = null,
+      charged = false
+  )   // not spawnShot(null, false) or spawnShot(target = null, charged = false)
   ```
 
 - **One entry point per interface method.** Do not add an overload or a second method next to it to pass one more
@@ -114,6 +146,17 @@ them.
   // not: private fun isHardMode() = services.gameState.getDifficultyMode() == DifficultyMode.HARD
   ```
 
+- **Call a hook at each use; do not keep its result** (owner, 2026-12-07, PR #503). A parameter or field of a
+  function type that gives a value (a hook, such as `drawsOnWholeUnits: () -> Boolean`) is called again at each
+  place that needs the value, also inside a loop. Do not store its result in a local or a field for later uses: the
+  value can change between uses, and the hook is the single source of it.
+
+  ```kotlin
+  private fun drawOffsetFor(position: Float, offset: Float) =
+      if (drawsOnWholeUnits()) MathUtils.round(position + offset) - position else offset
+  // not: val onWholeUnits = drawsOnWholeUnits() at the top of process(), then passed down
+  ```
+
 - **Search for a shared helper before you write a private one.** When the same check or formula is in more than one
   class (a difficulty check, a stepped ratio), use the shared helper, or add one in a shared place and tell the owner
   about the old copies. Do not add one more private copy.
@@ -148,6 +191,20 @@ them.
       super.onSpawn(spawnProps)
       trajectory.set(spawnProps.get(ConstKeys.TRAJECTORY, Vector2::class)!!)
       body.setCenter(spawnProps.get(ConstKeys.POSITION, Vector2::class)!!)
+  }
+  ```
+
+- **Class-level properties go together at the top** (owner, 2026-12-15, PR #535). Declare all properties of a class
+  (`val`, `var`, and lambdas held in a field) in one group above its functions, after the companion object and the
+  `init` blocks. Do not put a new property next to the function that uses it.
+
+  ```kotlin
+  class WorldSystem(...) {
+      private val counters = WorldSystemCounters()
+      private val countBounds = GameRectangle()
+      private val countFixture: (IFixture) -> Unit = { ... }   // not below cellsOf(), next to its user
+
+      private fun cellsOf(bounds: GameRectangle): Int { ... }
   }
   ```
 
@@ -186,6 +243,16 @@ them.
   ```kotlin
   /** render() drains this queue with removeLast(): the last runnable added runs first. */
   val runQueue = Queue<() -> Unit>()
+  ```
+
+- **A trap KDoc goes where the code that causes the trap lives** (owner, 2026-12-15, PR #535). Put the KDoc on the
+  declaration of the code that creates the trap or enforces the rule, not on the data or the type that other code
+  reads (a flag, a field, a contract). A note on the data drifts when that code changes. The data declaration can stay
+  with no note, or name the place in a short line.
+
+  ```kotlin
+  /** `physics.collisionOn` is read once per cycle, at the insert ... */   // on WorldSystem.cycle()
+  var collisionOn: Boolean = true                                           // in PhysicsData: no note about WorldSystem
   ```
 
 ## Timing and units

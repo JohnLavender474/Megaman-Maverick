@@ -28,6 +28,7 @@ object ContactRuleIds {
     const val HEAD_LADDER = "head-ladder"
     const val FEET_LADDER = "feet-ladder"
     const val BODY_FORCE = "body-force"
+    const val PROJECTILE_FORCE = "projectile-force"
     const val BODY_GRAVITY_CHANGE = "body-gravity-change"
     const val BLOCK_GRAVITY_CHANGE = "block-gravity-change"
     const val BODY_PLAYER = "body-player"

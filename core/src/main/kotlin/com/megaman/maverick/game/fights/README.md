@@ -145,6 +145,29 @@ No system runs between `events.run` of frame F and the tick of frame F+1. So a s
 
 `Fight` is not an entity. A step can turn off `UpdatablesSystem`, so an entity could not end its own freeze.
 
+## The world skip of the bar fill
+
+While the health bar fills, the stage plans skip the world: the players and the boss stay locked, but nothing may look
+different from outside the fill. So `SkipWorld` does not turn the systems off. It gives each logic system an entity
+skip rule (`GameSystem.isEntitySkipped`, `engine/README.md`):
+
+| Entities | During the skip |
+|---|---|
+| `DECORATION` | Run as outside the skip. |
+| All others | Keep their sprites, animations, fonts and visual updates (`updatables/README.md`). Lose their logic updatables, behaviors, controller, motion, pathfinding, points, culling and world step. Their bodies stay colliders, so rain still hits the floor and the player keeps the floor contact. |
+
+`SkipWorld` leaves the draw systems and `VisualUpdatesSystem` alone. `AudioSystem` is off during the skip, so entity
+sounds stay muted; the bar's own sound does not go through it. The camera stays still while `FightDirector.skipsWorld`
+is true. The release clears the rule and turns every system on.
+
+`Darkness` runs during the fill, so a light that a skipped entity sends from its logic fades. Move such a sender to a
+visual update when it goes into a dark room with a boss fill.
+
+The other users of the system switch (pause, the stats refills) still turn systems off. A pause during the fill turns
+every system off, and the resume brings back the skip. A gate gives the world the same rule (`GateWorldSkip`, in
+`screens/levels/`) and turns the motion, behavior and pathfinding systems off, which hold no decoration. The gate ends
+only its own rule, so a fill that starts while the gate closes keeps its skip.
+
 ## Events
 
 A routine gets no event for its order. It reads state, for example the boss phase or `boss.defeated`. Events stay as output for listeners, such as `AbstractBoss` and hazards that react to a defeat.

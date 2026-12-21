@@ -26,7 +26,6 @@ class DecorationsFactory(private val services: MegaServices) : EntityFactory() {
         const val RAIN_FALL = "RainFall"
         const val DRIPPING_TOXIC_GOOP = "DrippingToxicGoop"
         const val TOXIC_WATERFALL = "ToxicWaterfall"
-        const val LIGHT_SOURCE = "LightSource"
         const val LANTERN = "Lantern"
         const val SPACE_SATELLITE = "SpaceSatellite"
         const val MEGAMAN_TRAIL_SPRITE = "MegamanTrailSprite"
@@ -60,7 +59,6 @@ class DecorationsFactory(private val services: MegaServices) : EntityFactory() {
         pools.put(RAIN_FALL, GameEntityPoolCreator.create { RainFall(services) })
         pools.put(DRIPPING_TOXIC_GOOP, GameEntityPoolCreator.create { DrippingToxicGoop(services) })
         pools.put(TOXIC_WATERFALL, GameEntityPoolCreator.create { ToxicWaterfall(services) })
-        pools.put(LIGHT_SOURCE, GameEntityPoolCreator.create { LightSourceEntity(services) })
         pools.put(LANTERN, GameEntityPoolCreator.create { Lantern(services) })
         pools.put(SPACE_SATELLITE, GameEntityPoolCreator.create { SpaceSatellite(services) })
         // pools.put(MEGAMAN_TRAIL_SPRITE, GameEntityPoolCreator.create { MegamanTrailSprite(game) })

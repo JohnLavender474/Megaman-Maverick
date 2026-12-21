@@ -103,8 +103,12 @@ class SteamRollerMan(services: MegaServices) : AbstractEnemy(services), IAnimate
         private const val DRUM_ARM_KEY = "drum_arm"
         private const val DRUM_ARM_SPRITE_PRIORITY_VALUE = 1
 
-        private const val GRAVITY = -22.5f
-        private const val GROUND_GRAV = -1.5f
+        private const val GRAVITY = 22.5f
+        private const val GROUND_GRAV = 1.5f
+        private val STANDARD_GRAVITY = StandardGravity(
+            ground = GROUND_GRAV,
+            air = GRAVITY
+        )
 
         private val animDefs = orderedMapOf(
             "idle" pairTo AnimationDef(2, 1, gdxArrayOf(0.4f, 0.1f), true),
@@ -116,6 +120,7 @@ class SteamRollerMan(services: MegaServices) : AbstractEnemy(services), IAnimate
         private val DRUM_ARM_BENDS = gdxArrayOf(0, 2, 5, 8)
         private val drumArmAnimDef = AnimationDef(2, 1, 0.1f, true)
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = SteamRollerManState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class SteamRollerManState { IDLE, ROLL, SMASH, REVERSE }
@@ -343,10 +348,8 @@ class SteamRollerMan(services: MegaServices) : AbstractEnemy(services), IAnimate
         damageableFixture.drawingColor = Color.PURPLE
         debugShapes.add { damageableFixture }
 
+        body.preProcess.put(ConstKeys.GRAVITY, STANDARD_GRAVITY)
         body.preProcess.put(ConstKeys.DEFAULT) {
-            val gravity = if (body.isSensing(BodySense.FEET_ON_GROUND)) GROUND_GRAV else GRAVITY
-            body.physics.gravity.y = gravity * ConstVals.PPM
-
             damageableFixture.offsetFromBodyAttachment.set(
                 1f * ConstVals.PPM * -facing.value,
                 0.35f * ConstVals.PPM
@@ -401,7 +404,7 @@ class SteamRollerMan(services: MegaServices) : AbstractEnemy(services), IAnimate
 
     private fun defineAnimationsComponent(): AnimationsComponent {
         val bodyAnimator = AnimatorBuilder()
-            .setKeySupplier { if (drawsSplitDrum()) ROLL_BODY_KEY else currentState.name.lowercase() }
+            .setKeySupplier { if (drawsSplitDrum()) ROLL_BODY_KEY else STATE_KEYS[currentState.ordinal] }
             .setOnChangeKeyListener { animator, oldKey, newKey ->
                 if (isRollKey(oldKey) && isRollKey(newKey))
                     animator.animations[newKey]!!.setCurrentTime(animator.animations[oldKey]!!.getCurrentTime())

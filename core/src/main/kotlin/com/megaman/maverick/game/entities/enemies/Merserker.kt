@@ -58,6 +58,7 @@ class Merserker(services: MegaServices) : AbstractEnemy(services), IAnimatedEnti
             MerserkerState.RETURN_UP pairTo AnimationDef(2, 1, 0.1f, true)
         )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = MerserkerState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class MerserkerState { FLY, PRE_CHOP_DOWN, CHOP_DOWN, ON_GROUND, RETURN_UP }
@@ -141,11 +142,11 @@ class Merserker(services: MegaServices) : AbstractEnemy(services), IAnimatedEnti
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { state.name.lowercase() }
+                .setKeySupplier { STATE_KEYS[state.ordinal] }
                 .addAnimations(
                     ObjectMap<String, IAnimation>().apply {
                         ANIM_DEFS.entries().forEach {
-                            val key = it.key.name.lowercase()
+                            val key = STATE_KEYS[it.key.ordinal]
                             val def = it.value
                             put(key, Animation(regions[key], def.rows, def.cols, def.durations, def.loop))
                         }

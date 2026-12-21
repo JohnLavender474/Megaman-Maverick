@@ -20,6 +20,9 @@ Read this file before you draft or edit a level or a test map (TMX), or an entit
     changes. The map is rough by design; the owner can fix it by hand.
   - Every room has a painted `tiles` layer (see "The tiles agree with the goal"); block objects alone are invisible
     in the game. Look at a render of the tiles with the blocks before the handover.
+  - A test room holds only what a real level would hold. Leave out objects that exist only to override or show a
+    rule (for example a hand-placed square that changes what the code computes), so that each odd result in play is
+    a bug. A unit test covers such an override.
   - Only spawn `0` near the world origin (see below); check it with a script before the handover.
   - Do not launch the game to check that a room loads: the review before the play test checks it (`gameplay.md`).
   - Test-only entities: when no existing entity can trigger a behavior in a small room (for example a boss attack),

@@ -35,7 +35,7 @@ class Snow(services: MegaServices) : MegaGameEntity(services), ISpritesEntity {
         private const val FADE_DUR = 0.5f
         private const val PLAYGROUND_SIZE = 0.125f
         private const val BACKGROUND_SIZE = 0.0625f
-        private const val MAX_SPAWNED_ALLOWED = 25
+        internal const val MAX_SPAWNED_ALLOWED = 25
         private const val ROTATION_PER_SECOND = 1f
         private const val ROTATION_ENABLED = false
         private var region: TextureRegion? = null
@@ -98,6 +98,17 @@ class Snow(services: MegaServices) : MegaGameEntity(services), ISpritesEntity {
         fadingOut = false
         fadeTimer.reset()
 
+        val age = spawnProps.getOrDefault(ConstKeys.AGE, 0f, Float::class)
+        if (age > 0f) {
+            sine.update(age)
+            accumulatedDrift = driftEachFrame * age
+            updatePosition()
+            if (position.y < minY || services.levelState.isOutsideCurrentRoom(position.x, position.y)) {
+                destroy()
+                return
+            }
+        }
+
         val setOfAllSnow = MegaGameEntities.getOfTag(TAG)
 
         GameLogger.debug(
@@ -153,10 +164,14 @@ class Snow(services: MegaServices) : MegaGameEntity(services), ISpritesEntity {
         sine.update(delta)
 
         accumulatedDrift += driftEachFrame * delta
-        position.set(sine.getMotionValue(out).swapped()).add(accumulatedDrift, 0f)
+        updatePosition()
 
         if (position.y < minY) destroy()
     })
+
+    private fun updatePosition() {
+        position.set(sine.getMotionValue(out).swapped()).add(accumulatedDrift, 0f)
+    }
 
     private fun defineSpritesComponent() = SpritesComponentBuilder()
         .sprite(GameSprite(region!!))

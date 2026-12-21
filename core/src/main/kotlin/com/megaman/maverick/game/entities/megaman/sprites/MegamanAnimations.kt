@@ -14,6 +14,7 @@ import com.maverick.game.engine.common.interfaces.Initializable
 import com.maverick.game.engine.drawables.sprites.containsRegion
 import com.maverick.game.engine.drawables.sprites.splitAndFlatten
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.megaman.weapons.MEGAMAN_LOADOUT
 import com.megaman.maverick.game.weapons.WeaponDef
 import com.megaman.maverick.game.entities.megaman.sprites.MegamanAnimationDefs.CHARGING_FRAME_DUR
@@ -21,11 +22,14 @@ import java.util.function.Supplier
 
 class MegamanAnimations(
     private val services: MegaServices,
-    private val regionProcessor: MegaRegionProcessor? = null
+    private val regionProcessor: MegaRegionProcessor? = null,
+    private val squintRegions: ObjectMap<TextureRegion, TextureRegion>? = null
 ) : Initializable, Supplier<OrderedMap<String, IAnimation>> {
 
     companion object {
         const val TAG = "MegamanAnimations"
+
+        private const val ATLAS_FILE_SUFFIX = ".txt"
 
         private val fullKeys = ObjectMap<WeaponDef<*>, ObjectMap<String, String>>()
 
@@ -37,19 +41,23 @@ class MegamanAnimations(
     }
 
     private val animations = OrderedMap<String, IAnimation>()
+    private val squintPatches = ObjectMap<String, TextureRegion>()
 
     private var initialized = false
 
     override fun init(vararg params: Any) {
+        if (squintRegions != null) loadSquintPatches()
+
         MEGAMAN_LOADOUT.weapons.forEach { weapon ->
             val assetSource = MEGAMAN_LOADOUT.lookOf(weapon).atlas.source
             val atlas = services.assets.getTextureAtlas(assetSource)
+            val atlasName = assetSource.substringAfterLast('/').removeSuffix(ATLAS_FILE_SUFFIX)
 
             MegamanAnimationDefs.getKeys().forEach { defKey ->
                 if (!atlas.containsRegion(defKey)) return@forEach
 
                 val fullKey = buildFullKey(defKey, weapon)
-                val animation = buildAnimation(defKey, atlas, fullKey)
+                val animation = buildAnimation(defKey, atlas, atlasName, fullKey)
                 animations.put(fullKey, animation)
 
                 GameLogger.debug(TAG, "init(): put animation \'$defKey\' with key \'$fullKey\'")
@@ -65,17 +73,40 @@ class MegamanAnimations(
         return animations
     }
 
+    private fun loadSquintPatches() {
+        val regions = services.assets.getTextureAtlas(TextureAsset.MEGAMAN_SQUINT.source).regions
+        for (i in 0 until regions.size) {
+            val region = regions[i]
+            squintPatches.put(squintPatchKey(region.name, region.index), region)
+        }
+    }
+
+    private fun squintPatchKey(regionName: String, index: Int) = "$regionName#$index"
+
+    private fun putSquintFrame(atlasName: String, regionKey: String, index: Int, frame: TextureRegion) {
+        val frameToPatch = squintRegions ?: return
+        val patch = squintPatches.get(squintPatchKey("$atlasName/$regionKey", index)) ?: return
+        frameToPatch.put(frame, patch)
+    }
+
+    private fun putSquintFrames(atlasName: String, regionKey: String, frames: Array<TextureRegion>, count: Int) {
+        for (i in 0 until count) putSquintFrame(atlasName, regionKey, i, frames[i])
+    }
+
     private fun buildAnimation(
         defKey: String,
         atlas: TextureAtlas,
+        atlasName: String,
         fullKey: String
     ) = when (defKey) {
-        "stand" -> buildStandAnimation(atlas, shoot = false, loop = true)
-        "stand_shoot" -> buildStandAnimation(atlas, shoot = true, loop = true)
+        "stand" -> buildStandAnimation(atlas, atlasName, shoot = false, loop = true)
+        "stand_shoot" -> buildStandAnimation(atlas, atlasName, shoot = true, loop = true)
         else -> {
             val region = atlas.findRegion(defKey)
             var (rows, columns, durations, loop, reverse) = MegamanAnimationDefs.get(defKey)
             val regions = region.splitAndFlatten(rows, columns, Array())
+            val stripFrameCount = regions.size
+            var appendedFrameKey: String? = null
 
             // I'm too lazy to go in and manually add the "uncharged" region to each charging animation, so I'm doing
             // programatically here. Not the smartest move, but... well, yeah, just not the smartest move lol. This
@@ -94,6 +125,7 @@ class MegamanAnimations(
                 )
 
                 if (atlas.containsRegion(unchargedKey)) {
+                    appendedFrameKey = unchargedKey
                     val unchargedRegion = atlas.findRegion(unchargedKey)
 
                     val (uRows, uColumns, _, _) = MegamanAnimationDefs.get(unchargedKey)
@@ -114,12 +146,16 @@ class MegamanAnimations(
             if (regionProcessor != null) for (i in 0 until regions.size)
                 regions[i] = regionProcessor.process(regions[i], defKey, fullKey, rows, columns, durations, loop, i)
 
+            putSquintFrames(atlasName, defKey, regions, stripFrameCount)
+            if (appendedFrameKey != null) putSquintFrame(atlasName, appendedFrameKey, 0, regions[regions.size - 1])
+
             Animation(regions, durations, loop, reverse)
         }
     }
 
     private fun buildStandAnimation(
         atlas: TextureAtlas,
+        atlasName: String?,
         shoot: Boolean,
         loop: Boolean = true,
         reverse: Boolean = false
@@ -129,12 +165,14 @@ class MegamanAnimations(
         val runTransDef = MegamanAnimationDefs.get(runTransKey)
         val runTransRegs = region2.splitAndFlatten(runTransDef.rows, runTransDef.cols, Array())
         val runTransAnim = Animation(runTransRegs, runTransDef.durations, false, reverse)
+        if (atlasName != null) putSquintFrames(atlasName, runTransKey, runTransRegs, runTransRegs.size)
 
         val standKey = if (shoot) "stand_shoot" else "stand"
         val region1 = atlas.findRegion(standKey)
         val standDef = MegamanAnimationDefs.get(standKey)
         val standRegs = region1.splitAndFlatten(standDef.rows, standDef.cols, Array())
         val standAnim = Animation(standRegs, standDef.durations, loop, reverse)
+        if (atlasName != null) putSquintFrames(atlasName, standKey, standRegs, standRegs.size)
 
         return object : IAnimation {
 
@@ -209,7 +247,7 @@ class MegamanAnimations(
                 standAnim.setToEnd()
             }
 
-            override fun copy() = buildStandAnimation(atlas, shoot, loop, reverse)
+            override fun copy() = buildStandAnimation(atlas, atlasName = null, shoot, loop, reverse)
         }
     }
 }

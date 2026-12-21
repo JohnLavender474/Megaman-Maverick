@@ -73,7 +73,7 @@ class SpikeBall(services: MegaServices) : MegaGameEntity(services), IBodyEntity,
         pendulum = Pendulum(ConstVals.PPM.toFloat(), PENDULUM_GRAVITY * ConstVals.PPM, anchor, 1 / 60f, services.random)
         putMotionDefinition(
             ConstKeys.PENDULUM,
-            MotionDefinition(motion = pendulum, function = { value, _ -> body.setCenter(value) })
+            MotionDefinition(motion = pendulum, function = { _, value -> body.setCenter(value) })
         )
     }
 

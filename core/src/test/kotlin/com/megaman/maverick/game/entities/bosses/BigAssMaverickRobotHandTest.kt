@@ -1,9 +1,7 @@
 package com.megaman.maverick.game.entities.bosses
 
 import com.badlogic.gdx.graphics.OrthographicCamera
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.GameEngine
@@ -23,6 +21,7 @@ import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.blocks.Block
 import com.megaman.maverick.game.entities.bosses.bigassmaverickrobot.HandSide
+import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.body.getPositionPoint
 import io.kotest.assertions.withClue
@@ -30,7 +29,6 @@ import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
 import io.mockk.every
-import io.mockk.mockk
 
 private const val PPM = ConstVals.PPM.toFloat()
 
@@ -50,8 +48,7 @@ class BigAssMaverickRobotHandTest : DescribeSpec({
                 }
             )
         )
-        val atlas = mockk<TextureAtlas>()
-        every { atlas.findRegion(any()) } returns AtlasRegion(mockk<Texture>(relaxed = true), 0, 0, 64, 64)
+        val atlas = oneRegionAtlas()
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
 
         MegaEntityFactory.init(services)

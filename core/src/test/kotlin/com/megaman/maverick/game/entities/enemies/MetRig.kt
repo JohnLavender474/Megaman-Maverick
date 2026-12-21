@@ -1,16 +1,17 @@
 package com.megaman.maverick.game.entities.enemies
 
 import com.badlogic.gdx.graphics.OrthographicCamera
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.GameEngine
 import com.maverick.game.engine.animations.AnimationsComponent
 import com.maverick.game.engine.animations.Animator
+import com.maverick.game.engine.camera.CameraRotation
 import com.maverick.game.engine.camera.CameraView
 import com.maverick.game.engine.common.objects.Properties
+import com.maverick.game.engine.common.random.GameRandom
+import com.maverick.game.engine.common.random.SeededRandom
 import com.maverick.game.engine.common.objects.pairTo
 import com.maverick.game.engine.common.objects.props
 import com.maverick.game.engine.common.shapes.GameRectangle
@@ -46,6 +47,7 @@ import com.maverick.game.engine.world.body.BodyComponent
 import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.megaman.maverick.game.entities.projectiles.ChargedShot
 import com.megaman.maverick.game.entities.sensors.Death
+import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
@@ -58,13 +60,16 @@ import com.badlogic.gdx.utils.ObjectSet
 import io.kotest.matchers.shouldBe
 import io.mockk.clearAllMocks
 import io.mockk.every
-import io.mockk.excludeRecords
-import io.mockk.mockk
 
 const val MET_PPM = ConstVals.PPM.toFloat()
 const val MET_DELTA = 1f / 60f
 
-class MetRig(cameraTiles: Float = 60f) {
+class MetRig(
+    cameraTiles: Float = 60f,
+    fixedStep: Float = Performance.MEDIUM.fixedStep,
+    val rotation: CameraRotation? = null,
+    random: GameRandom = SeededRandom(1L)
+) {
 
     val players = MegaPlayers()
     val gravity = WorldGravity(players)
@@ -83,7 +88,7 @@ class MetRig(cameraTiles: Float = 60f) {
     init {
         val world = WorldSystem(
             ppm = ConstVals.PPM,
-            fixedStep = Performance.MEDIUM.fixedStep,
+            fixedStep = fixedStep,
             worldContainerSupplier = { container },
             contactListener = ContactRuleDispatcher(megaContactRules(players, gravity, GameMode.SINGLE.rules) { _, _ -> false }),
             collisionHandler = MegaCollisionHandler { container },
@@ -100,16 +105,18 @@ class MetRig(cameraTiles: Float = 60f) {
             add(PointsSystem())
             add(UpdatablesSystem())
         })
-        services = testServices(engine = engine, players = players, gravity = gravity, gameCamera = CameraView(camera))
+        services = testServices(
+            engine = engine,
+            players = players,
+            gravity = gravity,
+            gameCamera = CameraView(
+                camera = camera,
+                rotation = rotation
+            ),
+            random = random
+        )
         services.levelState.worldContainer = container
-        val texture = mockk<Texture>(relaxed = true)
-        every { texture.width } returns 1024
-        every { texture.height } returns 1024
-        excludeRecords { texture.width }
-        excludeRecords { texture.height }
-        val atlas = mockk<TextureAtlas>()
-        every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 64, 64)
-        every { atlas.findRegion(any(), any()) } returns AtlasRegion(texture, 0, 0, 64, 64)
+        val atlas = oneRegionAtlas()
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         MegaEntityFactory.init(services)
         player = MegamanX(services)
@@ -210,6 +217,7 @@ class MetRig(cameraTiles: Float = 60f) {
 
     fun tick() {
         engine.update(MET_DELTA)
+        rotation?.step(MET_DELTA)
         time += MET_DELTA
         MegaGameEntities.getOfTag(Bullet.TAG).forEach { if (it is Bullet) bulletsSeen.add(it) }
     }
@@ -267,3 +275,24 @@ fun MetHelmet.sprite() = getComponent(SpritesComponent::class)!!.let {
 fun MetHelmet.tiles() = body.getCenter(Vector2()).scl(1f / MET_PPM)
 
 fun Met.tiles() = body.getCenter(Vector2()).scl(1f / MET_PPM)
+
+/**
+ * Answers each `nextFloat(-spread, spread)` with the next of [fractions] of that range (the last one repeats), and every
+ * other call from a seeded random: the storm debris draws floats each frame, so a script of every draw would not hold.
+ * With no fractions, every call goes to the seeded random.
+ */
+class SpreadScriptedRandom(
+    private val spread: Float,
+    private vararg val fractions: Float,
+    private val seeded: GameRandom = SeededRandom(1L)
+) : GameRandom by seeded {
+
+    private var next = 0
+
+    override fun nextFloat(min: Float, max: Float): Float {
+        if (fractions.isEmpty() || min != -spread || max != spread) return seeded.nextFloat(min, max)
+        val fraction = fractions[minOf(next, fractions.size - 1)]
+        next++
+        return min + fraction * (max - min)
+    }
+}

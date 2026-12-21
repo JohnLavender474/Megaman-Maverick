@@ -1,9 +1,7 @@
 package com.megaman.maverick.game.entities.bosses
 
 import com.badlogic.gdx.assets.AssetManager
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.GameEngine
@@ -25,6 +23,7 @@ import com.maverick.game.engine.world.body.BodyComponent
 import com.megaman.maverick.game.ConstKeys
 import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
+import com.megaman.maverick.game.TEST_TEXTURE_SIZE
 import com.megaman.maverick.game.audio.MegaAudioManager
 import com.megaman.maverick.game.entities.MegaEntityFactory
 import com.megaman.maverick.game.entities.MegaGameEntities
@@ -49,7 +48,9 @@ import com.megaman.maverick.game.entities.state.BossPhase
 import com.megaman.maverick.game.entities.state.PlayPhase
 import com.megaman.maverick.game.entities.state.PlayPhaseComponent
 import com.megaman.maverick.game.levels.MaverickLevels
+import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.updatables.VisualUpdatesComponent
 import io.mockk.clearAllMocks
 import io.mockk.clearMocks
 import io.mockk.every
@@ -61,7 +62,7 @@ private const val CLEAR_EVERY = 30
 private const val HALF_HEALTH_HITS_DAMAGE = D1000.HALF_HEALTH / 3
 const val ENTRY_SECONDS = 6f
 const val RIG_DELTA = 1f / 60f
-const val RIG_TEXTURE_SIZE = 1024
+const val RIG_TEXTURE_SIZE = TEST_TEXTURE_SIZE
 const val RIG_PPM = ConstVals.PPM.toFloat()
 const val RIG_ARENA_X = 10f * RIG_PPM
 const val RIG_FLOOR = 4f * RIG_PPM
@@ -83,11 +84,9 @@ class D1000Rig(val arenaHeight: Float = RIG_ARENA_HEIGHT, val arenaWidth: Float 
 
     private val animations = AnimationsSystem()
     private val points = PointsSystem()
-    private val texture = mockk<Texture>(relaxed = true)
     private val engine = mockk<GameEngine>(relaxed = true)
     private val audio = mockk<MegaAudioManager>(relaxed = true)
     private val assets = mockk<AssetManager>(relaxed = true)
-    private val atlas = mockk<TextureAtlas>()
     private var ticksSinceClear = 0
 
     init {
@@ -110,9 +109,7 @@ class D1000Rig(val arenaHeight: Float = RIG_ARENA_HEIGHT, val arenaWidth: Float 
             true
         }
         services = testServices(engine = engine, assets = assets, audio = audio, random = SeededRandom(randomSource))
-        every { texture.width } returns RIG_TEXTURE_SIZE
-        every { texture.height } returns RIG_TEXTURE_SIZE
-        every { atlas.findRegion(any()) } returns AtlasRegion(texture, 0, 0, 64, 64)
+        val atlas = oneRegionAtlas()
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         services.levelState.currentLevel = MaverickLevels.X6_INTRO
         MegaEntityFactory.init(services)
@@ -168,6 +165,9 @@ class D1000Rig(val arenaHeight: Float = RIG_ARENA_HEIGHT, val arenaWidth: Float 
         live.forEach { entity ->
             if (entity is D1000Bomb || entity is EnemyShot || entity is FallingPiece || entity is D1000CeilingDebris) fly(entity.getComponent(BodyComponent::class)!!.body)
             entity.getComponent(UpdatablesComponent::class)?.updatables?.values()?.forEach { it.update(RIG_DELTA) }
+        }
+        live.forEach { entity ->
+            entity.getComponent(VisualUpdatesComponent::class)?.updatables?.forEach { it.update(RIG_DELTA) }
             entity.getComponent(BodyComponent::class)?.body?.preProcess()
         }
         live.forEach { if (!animations.contains(it)) animations.add(it) }
@@ -175,7 +175,7 @@ class D1000Rig(val arenaHeight: Float = RIG_ARENA_HEIGHT, val arenaWidth: Float 
         live.forEach { it.getComponent(SpritesComponent::class)?.preProcess(RIG_DELTA) }
         if (++ticksSinceClear >= CLEAR_EVERY) {
             ticksSinceClear = 0
-            clearMocks(texture, engine, audio, assets, answers = false, recordedCalls = true, childMocks = false,
+            clearMocks(engine, audio, assets, answers = false, recordedCalls = true, childMocks = false,
                 verificationMarks = false, exclusionRules = false)
         }
     }

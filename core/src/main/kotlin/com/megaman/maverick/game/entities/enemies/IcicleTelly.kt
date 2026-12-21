@@ -74,6 +74,7 @@ class IcicleTelly(services: MegaServices) : AbstractEnemy(services, size = Size.
             IcicleTellyState.SPAWN_ICICLE pairTo AnimationDef(1, 3, gdxArrayOf(0.3f, 0.1f, 0.1f), false)
         )
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = IcicleTellyState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class IcicleTellyState { SPIN, DROP_ICICLE, SPAWN_ICICLE }
@@ -253,10 +254,10 @@ class IcicleTelly(services: MegaServices) : AbstractEnemy(services, size = Size.
         .key(TAG)
         .animator(
             AnimatorBuilder()
-                .setKeySupplier { currentState.name.lowercase() }
+                .setKeySupplier { STATE_KEYS[currentState.ordinal] }
                 .applyToAnimations { animations ->
                     animDefs.forEach { entry ->
-                        val key = entry.key.name.lowercase()
+                        val key = STATE_KEYS[entry.key.ordinal]
                         val (rows, columns, durations, loop) = entry.value
                         animations.put(key, Animation(regions[key], rows, columns, durations, loop))
                     }

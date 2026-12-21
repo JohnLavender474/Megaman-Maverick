@@ -55,6 +55,7 @@ class TotemPolem(services: MegaServices) : AbstractEnemy(services, size = Size.M
     companion object {
         const val TAG = "TotemPolem"
         private const val SHOOT_OPTIONS = 4
+        private val SHOOT_KEYS = kotlin.Array(SHOOT_OPTIONS) { "shoot_${it + 1}" }
         private const val EYES_OPEN_DUR = 0.5f
         private const val EYES_CLOSE_DUR = 1f
         private const val EYES_OPENING_DUR = 0.35f
@@ -213,7 +214,7 @@ class TotemPolem(services: MegaServices) : AbstractEnemy(services, size = Size.M
                 TotemPolemState.EYES_OPENING -> "eyes_opening"
                 TotemPolemState.EYES_OPEN -> "eyes_open"
                 TotemPolemState.EYES_CLOSING -> "eyes_closing"
-                TotemPolemState.EYES_OPEN_SHOOTING -> "shoot_${shootPositionIndex + 1}"
+                TotemPolemState.EYES_OPEN_SHOOTING -> SHOOT_KEYS[shootPositionIndex]
             }
         }
         val animations = objectMapOf<String, IAnimation>(

@@ -1,5 +1,5 @@
 Hazards1.png
-size: 2042, 332
+size: 2042, 352
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
@@ -40,7 +40,7 @@ AcidGoop/landed_green
   index: -1
 AcidGoop/landed_old
   rotate: false
-  xy: 400, 96
+  xy: 336, 96
   size: 48, 96
   orig: 48, 96
   offset: 0, 0
@@ -75,14 +75,14 @@ CeilingCrusher/Crusher
   index: -1
 DeadlyLeaf
   rotate: false
-  xy: 1292, 32
+  xy: 1212, 32
   size: 640, 64
   orig: 640, 64
   offset: 0, 0
   index: -1
 DiamondForger/forge
   rotate: false
-  xy: 1932, 32
+  xy: 1852, 32
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
@@ -173,84 +173,84 @@ FlameThrower/Hot
   index: -1
 IceCubeMaker
   rotate: false
-  xy: 144, 96
+  xy: 80, 96
   size: 128, 80
   orig: 128, 80
   offset: 0, 0
   index: -1
 InfernoOven/cold
   rotate: false
-  xy: 448, 96
+  xy: 384, 96
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 InfernoOven/flame
   rotate: false
-  xy: 480, 96
+  xy: 416, 96
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
   index: -1
 InfernoOven/hot
   rotate: false
-  xy: 544, 96
+  xy: 480, 96
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
   index: -1
 InfernoOven/lab/cold
   rotate: false
-  xy: 608, 96
+  xy: 544, 96
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 InfernoOven/lab/flame
   rotate: false
-  xy: 640, 96
+  xy: 576, 96
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
   index: -1
 InfernoOven/lab/hot
   rotate: false
-  xy: 704, 96
+  xy: 640, 96
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
   index: -1
 InfernoOven/lab/warming_up
   rotate: false
-  xy: 768, 96
+  xy: 704, 96
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
   index: -1
 InfernoOven/warming_up
   rotate: false
-  xy: 832, 96
+  xy: 768, 96
   size: 64, 96
   orig: 64, 96
   offset: 0, 0
   index: -1
 Laser/beam
   rotate: false
-  xy: 128, 96
+  xy: 64, 96
   size: 16, 72
   orig: 16, 72
   offset: 0, 0
   index: -1
 Laser/end
   rotate: false
-  xy: 1996, 32
+  xy: 1916, 32
   size: 16, 64
   orig: 16, 64
   offset: 0, 0
   index: -1
 Laser/origin
   rotate: false
-  xy: 2012, 32
+  xy: 1932, 32
   size: 16, 64
   orig: 16, 64
   offset: 0, 0
@@ -271,14 +271,14 @@ LaserBeamer/wily/LaserBeamer
   index: -1
 Lava/Fall
   rotate: false
-  xy: 896, 96
+  xy: 832, 96
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 Lava/FallBlack
   rotate: false
-  xy: 928, 96
+  xy: 864, 96
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
@@ -292,42 +292,42 @@ Lava/Flow
   index: -1
 Lava/Flow1
   rotate: false
-  xy: 960, 96
+  xy: 896, 96
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 Lava/Flow2
   rotate: false
-  xy: 992, 96
+  xy: 928, 96
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 Lava/Flow3
   rotate: false
-  xy: 1024, 96
+  xy: 960, 96
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 Lava/TopFlow1
   rotate: false
-  xy: 1056, 96
+  xy: 992, 96
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 Lava/TopFlow2
   rotate: false
-  xy: 1088, 96
+  xy: 1024, 96
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
   index: -1
 Lava/TopFlow3
   rotate: false
-  xy: 1120, 96
+  xy: 1056, 96
   size: 32, 96
   orig: 32, 96
   offset: 0, 0
@@ -341,7 +341,7 @@ LavaBeam
   index: -1
 LavaBeamer
   rotate: false
-  xy: 272, 96
+  xy: 208, 96
   size: 64, 88
   orig: 64, 88
   offset: 0, 0
@@ -362,7 +362,7 @@ LavaBeamer/On
   index: -1
 LavaBeamer/SwitchingOn
   rotate: false
-  xy: 336, 96
+  xy: 272, 96
   size: 64, 88
   orig: 64, 88
   offset: 0, 0
@@ -383,9 +383,9 @@ LavaDrop/Landed
   index: -1
 LavaRiver/fall
   rotate: false
-  xy: 1152, 96
-  size: 16, 96
-  orig: 16, 96
+  xy: 2010, 96
+  size: 16, 256
+  orig: 16, 256
   offset: 0, 0
   index: -1
 LavaRiver/fall_frozen
@@ -397,9 +397,9 @@ LavaRiver/fall_frozen
   index: -1
 LavaRiver/fall_start
   rotate: false
-  xy: 892, 32
-  size: 16, 48
-  orig: 16, 48
+  xy: 1184, 96
+  size: 16, 128
+  orig: 16, 128
   offset: 0, 0
   index: -1
 LavaRiver/fall_start_frozen
@@ -411,9 +411,9 @@ LavaRiver/fall_start_frozen
   index: -1
 LavaRiver/inner
   rotate: false
-  xy: 908, 32
-  size: 32, 48
-  orig: 32, 48
+  xy: 1200, 96
+  size: 32, 128
+  orig: 32, 128
   offset: 0, 0
   index: -1
 LavaRiver/inner_frozen
@@ -425,9 +425,9 @@ LavaRiver/inner_frozen
   index: -1
 LavaRiver/top
   rotate: false
-  xy: 940, 32
-  size: 32, 48
-  orig: 32, 48
+  xy: 1232, 96
+  size: 32, 128
+  orig: 32, 128
   offset: 0, 0
   index: -1
 LavaRiver/top_frozen
@@ -446,7 +446,7 @@ MagmaFlame
   index: -1
 PipePuff
   rotate: false
-  xy: 1168, 96
+  xy: 1088, 96
   size: 96, 96
   orig: 96, 96
   offset: 0, 0
@@ -600,7 +600,7 @@ SpikeTooth/tooth
   index: -1
 SwingingAxe
   rotate: false
-  xy: 0, 96
+  xy: 1948, 32
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
@@ -614,21 +614,21 @@ SwingingAxe_HandleEndCentered
   index: -1
 SwingingAxe_UpsideDown
   rotate: false
-  xy: 64, 96
+  xy: 0, 96
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 UnderwaterFan/gray
   rotate: false
-  xy: 972, 32
+  xy: 892, 32
   size: 160, 56
   orig: 160, 56
   offset: 0, 0
   index: -1
 UnderwaterFan/green
   rotate: false
-  xy: 1132, 32
+  xy: 1052, 32
   size: 160, 56
   orig: 160, 56
   offset: 0, 0

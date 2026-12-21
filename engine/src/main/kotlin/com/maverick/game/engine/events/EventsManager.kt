@@ -17,6 +17,7 @@ class EventsManager : Runnable {
     internal val listenersToAdd = SimpleQueueSet<IEventListener>()
     internal val listenersToRemove = SimpleQueueSet<IEventListener>()
 
+    // run() empties each key's array but keeps the key, so a key's array is made once and reused every frame.
     internal val eventsMap = OrderedMap<Any, Array<Event>>()
     internal val eventsToAdd = Queue<Event>()
 
@@ -79,7 +80,8 @@ class EventsManager : Runnable {
             }
         }
 
-        eventsMap.clear()
+        val eventKeys = eventsMap.orderedKeys()
+        for (index in 0 until eventKeys.size) eventsMap[eventKeys[index]].clear()
 
         running = false
         runCount++

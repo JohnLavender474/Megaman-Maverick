@@ -76,6 +76,25 @@ class DuoBallCanon(services: MegaServices) : AbstractEnemy(services), IFreezable
         private const val FROZEN = "frozen"
 
         private val regions = ObjectMap<String, TextureRegion>()
+
+        private val ANIMATION_KEYS = SpriteSkin.entries.map { skin ->
+            DuoBallCanonDirection.entries.map { direction ->
+                val key = direction.name.lowercase()
+                arrayOf(
+                    skin.regionName(
+                        tag = TAG,
+                        key = key
+                    ),
+                    skin.regionName(
+                        tag = TAG,
+                        key = "${key}${SHOOT_SUFFIX}"
+                    )
+                )
+            }.toTypedArray()
+        }.toTypedArray()
+
+        private fun animationKey(skin: SpriteSkin, direction: DuoBallCanonDirection, shooting: Boolean) =
+            ANIMATION_KEYS[skin.ordinal][direction.ordinal][if (shooting) 1 else 0]
     }
 
     private enum class DuoBallCanonDirection { STRAIGHT, UP }
@@ -262,19 +281,29 @@ class DuoBallCanon(services: MegaServices) : AbstractEnemy(services), IFreezable
                 .setKeySupplier keySupplier@{
                     if (frozen) return@keySupplier FROZEN
 
-                    var key = canonDirection.name.lowercase()
-                    if (shooting) key = "${key}${SHOOT_SUFFIX}"
-                    return@keySupplier skin.regionName(TAG, key)
+                    return@keySupplier animationKey(
+                        skin = skin,
+                        direction = canonDirection,
+                        shooting = shooting
+                    )
                 }
                 .applyToAnimations { animations ->
                     animations.put(FROZEN, Animation(regions[FROZEN]))
 
                     SKINS.forEach { skin ->
                         DuoBallCanonDirection.entries.forEach { direction ->
-                            val key = skin.regionName(TAG, direction.name.lowercase())
+                            val key = animationKey(
+                                skin = skin,
+                                direction = direction,
+                                shooting = false
+                            )
                             animations.put(key, Animation(regions[key]))
 
-                            val shootingKey = skin.regionName(TAG, "${direction.name.lowercase()}${SHOOT_SUFFIX}")
+                            val shootingKey = animationKey(
+                                skin = skin,
+                                direction = direction,
+                                shooting = true
+                            )
                             animations.put(shootingKey, Animation(regions[shootingKey], 2, 1, 0.1f, false))
                         }
                     }

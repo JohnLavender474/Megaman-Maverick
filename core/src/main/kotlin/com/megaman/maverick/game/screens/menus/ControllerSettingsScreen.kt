@@ -20,6 +20,7 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegamanMaverickGame
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.controllers.*
+import com.megaman.maverick.game.drawables.fonts.CachedIntText
 import com.megaman.maverick.game.drawables.fonts.MegaFontHandle
 import com.megaman.maverick.game.input.GamepadInput
 import com.megaman.maverick.game.players.KeyCapture
@@ -67,6 +68,14 @@ class ControllerSettingsScreen(
     private var actionOnNextUpdate: (() -> Unit)? = null
     private var captureRefused = false
     private var capturePad: Controller? = null
+
+    private var hintText: String? = null
+    private var hintTextButton: MegaControllerButton? = null
+    private var hintTextRefused = false
+    private var hintTextForKeyboard = false
+    private val selectActionTextCache = CachedIntText { ordinal ->
+        "${SELECT_ACTION}: ${SelectButtonAction.entries[ordinal].text}"
+    }
 
     override fun init(vararg params: Any) {
         if (initialized) return
@@ -144,11 +153,7 @@ class ControllerSettingsScreen(
         }
 
         hintFontHandle = MegaFontHandle(
-            {
-                "Press any ${if (isKeyboardSettings) "keyboard key" else "controller\nbutton or trigger"}\n" +
-                    "to set a new code for\nthe button: $selectedMegaButton" +
-                    if (captureRefused) "\nRefused: reserved key" else ""
-            },
+            { hintText() },
             positionX =
                 ConstVals.VIEW_WIDTH * ConstVals.PPM / 2f,
             positionY = ConstVals.VIEW_HEIGHT * ConstVals.PPM / 2f,
@@ -257,12 +262,13 @@ class ControllerSettingsScreen(
         MegaControllerButton.entries.forEach { b ->
             row -= 1f
 
+            val keyboardCodeText = CachedIntText { code -> "${b.name}: ${keyLabel(code)}" }
+            val padCodeText = CachedIntText { code -> "${b.name}: ${padLabel(code)}" }
             val codeHintSupplier = {
-                val label = when {
-                    isKeyboardSettings -> keyLabel(settings.keyCodes[b.index])
-                    else -> padLabel(settings.padCodes[b.index])
+                when {
+                    isKeyboardSettings -> keyboardCodeText.get(settings.keyCodes[b.index])
+                    else -> padCodeText.get(settings.padCodes[b.index])
                 }
-                "${b.name}: $label"
             }
             val buttonFontHandle = MegaFontHandle(
                 { codeHintSupplier() },
@@ -317,9 +323,7 @@ class ControllerSettingsScreen(
 
         row -= 1f
 
-        val selectActionTextSupplier = {
-            "${SELECT_ACTION}: ${settings.selectButtonAction.text}"
-        }
+        val selectActionTextSupplier = { selectActionTextCache.get(settings.selectButtonAction.ordinal) }
         val selectActionFontHandle = MegaFontHandle(
             selectActionTextSupplier,
             positionX = 3f * ConstVals.PPM,
@@ -432,6 +436,21 @@ class ControllerSettingsScreen(
             }
         }
         game.batch.end()
+    }
+
+    private fun hintText(): String {
+        val text = hintText
+        if (text != null && hintTextButton == selectedMegaButton && hintTextRefused == captureRefused &&
+            hintTextForKeyboard == isKeyboardSettings
+        ) return text
+        val built = "Press any ${if (isKeyboardSettings) "keyboard key" else "controller\nbutton or trigger"}\n" +
+            "to set a new code for\nthe button: $selectedMegaButton" +
+            if (captureRefused) "\nRefused: reserved key" else ""
+        hintText = built
+        hintTextButton = selectedMegaButton
+        hintTextRefused = captureRefused
+        hintTextForKeyboard = isKeyboardSettings
+        return built
     }
 
     private fun endCapture() {

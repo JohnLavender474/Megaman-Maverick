@@ -27,6 +27,7 @@ blocks.InfernoChainPlatform: InfernoChainPlatform,Block
 blocks.InfernoIceBlock: InfernoIceBlock,Block
 blocks.LadderTop: LadderTop,Block
 blocks.Lift: Lift,Block
+blocks.MudSurface: MudSurface,Block
 blocks.PinkBlock: PinkBlock,Block
 blocks.PreciousBlock: PreciousBlock,Block
 blocks.PrivateSandFloor: PrivateSandFloor,Block
@@ -40,6 +41,7 @@ blocks.SharedSandFloor: SharedSandFloor,Block
 blocks.ShieldBlock: ShieldBlock,Block
 blocks.ShieldEntity: ShieldEntity
 blocks.SMB3_GoldBreakableBlock: SMB3_GoldBreakableBlock,Block
+blocks.SinkingLog: SinkingLog,Block
 blocks.SteamRoller: SteamRoller
 blocks.SwingingPlatform: SwingingPlatform,Block
 blocks.SwitchGate: SwitchGate,Block
@@ -81,6 +83,7 @@ decorations.D1000BombMarker: D1000BombMarker
 decorations.D1000DebrisWarning: D1000DebrisWarning
 decorations.D1000RubblePile: D1000RubblePile
 decorations.DecorLaserTube: DecorLaserTube
+decorations.DefeatBlast: DefeatBlast
 decorations.DustPuff: DustPuff
 decorations.FallingLeaf: FallingLeaf
 decorations.FallingLeaves: FallingLeaves
@@ -90,12 +93,13 @@ decorations.FloatingEmber: FloatingEmber
 decorations.FloatingPoints: FloatingPoints
 decorations.ForceDecoration: ForceDecoration
 decorations.Furnace: Furnace
+decorations.GatorMudEffect: GatorMudEffect
 decorations.GravitySwitchAura: GravitySwitchAura
+decorations.IntroCeilingDebris: IntroCeilingDebris
 decorations.KibboBike: KibboBike
 decorations.KoopaShellTrailSprite: KoopaShellTrailSprite
-decorations.Lantern: LightSource
+decorations.Lantern: Lantern
 decorations.LavaFall: LavaFall
-decorations.LightSourceEntity: LightSource
 decorations.MapSprite: MapSprite
 decorations.MechaDragonDebris: MechaDragonDebris
 decorations.MechaDragonFx: MechaDragonFx
@@ -107,6 +111,7 @@ decorations.PunkCityLampPost: PunkCityLampPost
 decorations.RainDrop: RainDrop
 decorations.RainFall: RainFall
 decorations.ReactorMonkeyDebris: ReactorMonkeyDebris
+decorations.SandstormDecor: SandstormDecor
 decorations.SlashDissipation: SlashDissipation
 decorations.SmallGrassPatch: SmallGrassPatch
 decorations.SmallGrass: SmallGrass
@@ -117,6 +122,7 @@ decorations.Snow: Snow
 decorations.SpaceSatellite: SpaceSatellite
 decorations.Splash: Splash
 decorations.StarknerTrailSprite: StarknerTrailSprite
+decorations.SteamValve: SteamValve
 decorations.SteamVent: SteamVent
 decorations.ToxicWaterfall: ToxicWaterfall
 decorations.Tree: Tree
@@ -178,6 +184,7 @@ enemies.FloatingCan: FloatingCan
 enemies.FloatingCanHole: FloatingCanHole
 enemies.FlyBoy: FlyBoy
 enemies.Gachappan: Gachappan
+enemies.Gator: Gator
 enemies.Goomba: Goomba
 enemies.GreenKoopa: GreenKoopa
 enemies.GreenKoopaShell: GreenKoopaShell
@@ -397,8 +404,9 @@ projectiles.PreciousGem: PreciousGem
 projectiles.PreciousShard: PreciousShard
 projectiles.ProtoBuster: ProtoBuster
 projectiles.PurpleBlast: PurpleBlast
-projectiles.ReactorManProjectile: ReactorManProjectile
 projectiles.ReactorMonkeyBall: ReactorMonkeyBall
+projectiles.ReactorShockwave: ReactorShockwave
+projectiles.ReactorShot: ReactorShot
 projectiles.RocketBomb: RocketBomb
 projectiles.Rock: Rock
 projectiles.SealionBall: SealionBall
@@ -431,8 +439,6 @@ sensors.PlayerDeath: PlayerDeath
 special.CapsuleTeleporter: CapsuleTeleporter
 special.Cart: Cart,Block
 special.Darkness: Darkness
-special.DarknessV2: DarknessV2
-special.DarknessV4: DarknessV4
 special.DecoratedGravityForce: GravityForce
 special.DisappearingBlocks: DisappearingBlocks
 special.DrWily: DrWily
@@ -446,7 +452,9 @@ special.GravitySwitcharoo: GravitySwitcharoo,Switch
 special.GroundSnow: GroundSnow
 special.GrowingVine: GrowingVine
 special.Ladder: Ladder
+special.LilyPad: LilyPad
 special.MegaPreciousCluster: PreciousCluster
+special.Mud: Mud
 special.PipePortal: PipePortal
 special.PolygonWater: PolygonWater
 special.PortalHopper: PortalHopper
@@ -455,6 +463,8 @@ special.RailTrackPlatform: RailTrackPlatform,Block
 special.RailTrack: RailTrack
 special.RoomShaker: RoomShaker
 special.RotationAnchor: RotationAnchor
+special.SandstormZone: SandstormZone
+special.SandTornado: SandTornado
 special.SpringBouncer: SpringBouncer
 special.SwimBooster: SwimBooster
 special.TestChargedShooter: TestChargedShooter

@@ -1,8 +1,6 @@
 package com.megaman.maverick.game.entities.protoman
 
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
-import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
@@ -19,6 +17,7 @@ import com.megaman.maverick.game.entities.projectiles.Bullet
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.container.SimpleGridWorldContainer
 import com.megaman.maverick.game.entities.projectiles.Picket
+import com.megaman.maverick.game.oneRegionAtlas
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.BodySense
 import com.megaman.maverick.game.world.body.setBodySense
@@ -190,8 +189,7 @@ class ProtomanTest : DescribeSpec({
             true
         }
         val services = testServices(engine = engine)
-        val atlas = mockk<TextureAtlas>()
-        every { atlas.findRegion(any()) } returns AtlasRegion(mockk<Texture>(relaxed = true), 0, 0, 64, 64)
+        val atlas = oneRegionAtlas()
         every { services.assets.get(any<String>(), TextureAtlas::class.java) } returns atlas
         services.levelState.currentLevel = MaverickLevels.REFACTOR_TEST_060
         MegaEntityFactory.init(services)

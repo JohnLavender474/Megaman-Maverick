@@ -55,6 +55,7 @@ class Tropish(services: MegaServices) : AbstractEnemy(services, size = Size.SMAL
         private const val SWIM_SPEED = 6f
         private const val GRAVITY = -15.0f
         private val regions = ObjectMap<String, TextureRegion>()
+        private val STATE_KEYS = TropishState.entries.map { it.name.lowercase() }.toTypedArray()
     }
 
     private enum class TropishState { WAIT, SWIM, BENT }
@@ -201,7 +202,7 @@ class Tropish(services: MegaServices) : AbstractEnemy(services, size = Size.SMAL
         val keySupplier: (String?) -> String? = {
             if (frozen) "frozen"
             else if (state == TropishState.WAIT) null
-            else state.name.lowercase()
+            else STATE_KEYS[state.ordinal]
         }
         val animations = objectMapOf<String, IAnimation>(
             "frozen" pairTo Animation(regions["frozen"]),

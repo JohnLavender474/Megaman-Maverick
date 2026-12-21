@@ -4,15 +4,14 @@ import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.ObjectMap
-import com.badlogic.gdx.utils.ObjectSet
 import com.maverick.game.engine.animations.AnimationsComponentBuilder
 import com.maverick.game.engine.animations.AnimatorBuilder
 import com.maverick.game.engine.common.GameLogger
 import com.maverick.game.engine.common.enums.Facing
 import com.maverick.game.engine.common.enums.Position
 import com.maverick.game.engine.common.enums.ProcessState
+import com.maverick.game.engine.common.extensions.gdxArrayOf
 import com.maverick.game.engine.common.extensions.getTextureAtlas
-import com.maverick.game.engine.common.extensions.objectSetOf
 import com.maverick.game.engine.common.extensions.orderedMapOf
 import com.maverick.game.engine.common.interfaces.IFaceable
 import com.maverick.game.engine.common.objects.Properties
@@ -25,7 +24,6 @@ import com.maverick.game.engine.drawables.sprites.SpritesComponentBuilder
 import com.maverick.game.engine.drawables.sprites.setPosition
 import com.maverick.game.engine.drawables.sprites.setSize
 import com.maverick.game.engine.entities.body
-import com.maverick.game.engine.entities.contracts.IBodyEntity
 import com.maverick.game.engine.players.IPlayer
 import com.maverick.game.engine.updatables.UpdatablesComponent
 import com.maverick.game.engine.world.body.Body
@@ -39,9 +37,7 @@ import com.megaman.maverick.game.animations.AnimationDef
 import com.megaman.maverick.game.assets.SoundAsset
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.MegaEntityFactory
-import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.AbstractEnemy
-import com.megaman.maverick.game.entities.contracts.MegaGameEntity
 import com.megaman.maverick.game.entities.contracts.overlapsGameCamera
 import com.megaman.maverick.game.entities.decorations.KoopaShellTrailSprite
 import com.megaman.maverick.game.entities.feetFixture
@@ -49,6 +45,7 @@ import com.megaman.maverick.game.entities.leftSideFixture
 import com.megaman.maverick.game.entities.megaman.constants.MegamanValues
 import com.megaman.maverick.game.entities.rightSideFixture
 import com.megaman.maverick.game.entities.utils.DrawableShapesComponentBuilder
+import com.megaman.maverick.game.entities.utils.firstOverlappingEntityOfTags
 import com.megaman.maverick.game.players.asPlayer
 import com.megaman.maverick.game.utils.AnimationUtils
 import com.megaman.maverick.game.world.body.*
@@ -65,7 +62,7 @@ class GreenKoopaShell(services: MegaServices) : AbstractEnemy(services), IFaceab
 
         private const val KNOCKED_TO_DEATH_BUMP = 5f
 
-        private val OTHER_SHELL_TAGS = objectSetOf(TAG, RedKoopaShell.TAG)
+        private val OTHER_SHELL_TAGS = gdxArrayOf(TAG, RedKoopaShell.TAG)
 
         private val animDefs = orderedMapOf(
             "shell" pairTo AnimationDef()
@@ -83,7 +80,6 @@ class GreenKoopaShell(services: MegaServices) : AbstractEnemy(services), IFaceab
         private set
 
     private lateinit var state: GreenKoopaShellState
-    private val tempOut = ObjectSet<MegaGameEntity>()
     private val trailSpriteTimer = Timer(ConstVals.STANDARD_TRAIL_SPRITE_DELAY)
 
     override fun init(vararg params: Any) {
@@ -112,7 +108,6 @@ class GreenKoopaShell(services: MegaServices) : AbstractEnemy(services), IFaceab
     override fun onDestroy() {
         GameLogger.debug(TAG, "onDestroy()")
         super.onDestroy()
-        tempOut.clear()
         koopaId = -1
     }
 
@@ -125,19 +120,9 @@ class GreenKoopaShell(services: MegaServices) : AbstractEnemy(services), IFaceab
     override fun defineUpdatablesComponent(updatablesComponent: UpdatablesComponent) {
         super.defineUpdatablesComponent(updatablesComponent)
         updatablesComponent.add { delta ->
-            tempOut.clear()
-
             if (state != GreenKoopaShellState.KNOCKED_TO_DEATH) {
-                val otherShells = MegaGameEntities.getOfTags(tempOut, OTHER_SHELL_TAGS)
-                for (otherShell in otherShells) {
-                    if (otherShell == this) continue
-
-                    otherShell as IBodyEntity
-                    if (body.getBounds().overlaps(otherShell.body.getBounds())) {
-                        getKnockedToDeath(otherShell.body.getBounds())
-                        break
-                    }
-                }
+                val otherShell = firstOverlappingEntityOfTags(OTHER_SHELL_TAGS)
+                if (otherShell != null) getKnockedToDeath(otherShell.body.getBounds())
             }
 
             when (state) {
@@ -257,6 +242,7 @@ class GreenKoopaShell(services: MegaServices) : AbstractEnemy(services), IFaceab
                 else -> GROUND_GRAVITY
             }
             body.physics.gravity.y = gravity * ConstVals.PPM
+            if (state != GreenKoopaShellState.KNOCKED_TO_DEATH) body.holdSpeedIntoGround()
         }
 
         body.postProcess.put(ConstKeys.SCANNER) {
