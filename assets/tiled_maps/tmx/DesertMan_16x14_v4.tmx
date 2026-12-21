@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.11" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="750" height="125" tilewidth="32" tileheight="32" infinite="0" nextlayerid="25" nextobjectid="1419">
+<map version="1.11" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="750" height="125" tilewidth="32" tileheight="32" infinite="0" nextlayerid="25" nextobjectid="1421">
  <tileset firstgid="1" source="../tsx/desert_man_tileset.tsx"/>
  <layer id="18" name="tiles3" width="750" height="125">
   <data encoding="csv">
@@ -3194,12 +3194,6 @@
   </object>
   <object id="1053" name="CollideDownOnlyBlock" x="15456" y="1024" width="64" height="8"/>
   <object id="1056" x="6336" y="1600" width="288" height="128"/>
-  <object id="1069" name="AbstractBlock" x="13824" y="512" width="384" height="64">
-   <properties>
-    <property name="cull_out_of_bounds" type="bool" value="false"/>
-    <property name="spawn_type" value="spawn_now"/>
-   </properties>
-  </object>
   <object id="1072" name="AbstractBlock" x="17376" y="448" width="1216" height="64">
    <properties>
     <property name="cull_out_of_bounds" type="bool" value="false"/>
@@ -4615,7 +4609,7 @@
     <property name="big" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="1241" name="Met" x="14008" y="1168" width="16" height="16"/>
+  <object id="1241" name="Met" x="14000" y="1008" width="16" height="16"/>
   <object id="1242" name="Met" x="15784" y="1008" width="16" height="16"/>
   <object id="1243" name="Arigock" x="15880" y="592" width="16" height="16"/>
   <object id="1244" name="Met" x="16552" y="848" width="16" height="16"/>
@@ -4654,6 +4648,18 @@
   </object>
   <object id="616" name="Bat" x="7344" y="2624" width="32" height="32"/>
   <object id="1378" name="Bat" x="14208" y="864" width="32" height="32"/>
+  <object id="1419" name="ScooperPete" x="14448" y="1088" width="32" height="32">
+   <properties>
+    <property name="facing" value="left"/>
+    <property name="keys" value="1"/>
+   </properties>
+  </object>
+  <object id="1420" name="ScooperPete" x="14448" y="1280" width="32" height="32">
+   <properties>
+    <property name="facing" value="left"/>
+    <property name="keys" value="1"/>
+   </properties>
+  </object>
  </objectgroup>
  <objectgroup id="5" name="temp">
   <object id="721" name="0" x="6568" y="3264" width="32" height="32"/>
