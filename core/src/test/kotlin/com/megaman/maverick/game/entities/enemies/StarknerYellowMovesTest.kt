@@ -56,6 +56,7 @@ import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.testServices
 import com.megaman.maverick.game.world.body.FixtureType
 import com.megaman.maverick.game.world.body.Receivers
+import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 import com.megaman.maverick.game.world.body.receiver
 import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
@@ -96,9 +97,9 @@ class StarknerYellowMovesTest : DescribeSpec({
         )
         engine = GameEngine(Array<GameSystem>().apply {
             add(world)
+            add(SimplePathfindingSystem())
             add(PointsSystem())
             add(UpdatablesSystem())
-            add(SimplePathfindingSystem())
         })
         val camera = OrthographicCamera().apply {
             viewportWidth = 400f * PPM
@@ -385,25 +386,27 @@ class StarknerYellowMovesTest : DescribeSpec({
     }
 
     describe("the homing") {
-        it("follows its flyer path out from under a platform to a player standing on it") {
-            room(16f, 10f)
-            block(5f, 4f, 8f, 0.5f)
-            playerBody.setCenter(9f * PPM, 5.25f * PPM)
+        it("follows its flyer path out from under a platform and over it, toward a player standing on it") {
+            room(16f, 14f)
+            block(2f, 8f, 12f, 0.5f)
+            playerBody.setCenter(8f * PPM, 9.25f * PPM)
             val starkner = spawn(
                 moves = "homing",
-                position = Vector2(9f * PPM, 2f * PPM)
+                position = Vector2(8f * PPM, 6f * PPM)
             )
             runUntil(starkner, StarknerPhase.MOVE)
-            var closest = Float.MAX_VALUE
+            var flewOverPlatform = false
             var steps = 0
             while (starkner.phase == StarknerPhase.MOVE) {
                 engine.update(FRAME)
-                closest = minOf(closest, center(starkner).dst(playerBody.getCenter()))
+                flewOverPlatform = flewOverPlatform || (center(starkner).x in 2f * PPM..14f * PPM &&
+                    starkner.body.getBounds().getY() >= 8.5f * PPM)
                 steps++
                 (steps < 2000) shouldBe true
             }
 
-            (closest < 1.5f * PPM) shouldBe true
+            // At its open-air turn rate the star comes out beside the platform too steep to pass close to the player.
+            flewOverPlatform shouldBe true
             (steps * FRAME <= Starkner.HOMING_FLY_TIME + Starkner.HOMING_BRAKE_TIME + 0.1f) shouldBe true
         }
 

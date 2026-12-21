@@ -280,6 +280,12 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
         internal const val HOMING_PATH_TURN_DEGREES_PER_SEC = 360f
         /** How many steps of the flyer path the homing star looks along for the farthest one in clear flight. */
         internal const val HOMING_PATH_LOOKAHEAD = 10
+        /**
+         * The cells that the flyer path search of the homing star may expand. The search grows evenly round the star,
+         * so the game's default of 100 runs out under a wide platform, and its best cell is then the one under the
+         * player, in the platform's shade.
+         */
+        internal const val HOMING_PATH_MAX_ITERATIONS = 1000
         internal const val HOMING_EASE_TIME = 8f / 30f
         internal const val HOMING_FLY_TIME = 4.6f
         internal const val HOMING_BRAKE_TIME = 14f / 30f
@@ -1391,7 +1397,10 @@ class Starkner(services: MegaServices) : AbstractEnemy(services, size = Size.SMA
             targetCoordinateSupplier = { targetPlayer.body.getCenter().toGridCoordinate() },
             allowDiagonal = { true },
             filter = { x, y, cells -> cells == null || !BlockCells.containsBlockOverlappingCell(cells, x, y) },
-            properties = props(ConstKeys.HEURISTIC pairTo DynamicBodyHeuristic())
+            properties = props(
+                ConstKeys.HEURISTIC pairTo DynamicBodyHeuristic(),
+                ConstKeys.ITERATIONS pairTo HOMING_PATH_MAX_ITERATIONS
+            )
         )
         return PathfindingComponent(
             FlyerPathStrategy(services.levelState, services.pathServices, params),

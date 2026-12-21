@@ -96,7 +96,7 @@ class BlackHolePullLookComponentTest : DescribeSpec({
         for (i in 0 until slices.offsets.size) {
             val offset = slices.offsets[i]
             (offset >= 0f) shouldBe true
-            (offset % NesPixelGrid.PIXEL) shouldBe 0f
+            abs(offset % NesPixelGrid.PIXEL) shouldBe 0f
         }
         val middle = slices.offsets[slices.offsets.size / 2]
         (middle >= BlackHolePullLookComponent.MAX_SHIFT * NesPixelGrid.PIXEL) shouldBe true
@@ -130,7 +130,7 @@ class BlackHolePullLookComponentTest : DescribeSpec({
         for (i in 0 until slices.offsets.size) {
             val offset = slices.offsets[i]
             (abs(offset) <= limit) shouldBe true
-            (offset % NesPixelGrid.PIXEL) shouldBe 0f
+            abs(offset % NesPixelGrid.PIXEL) shouldBe 0f
             left = left || offset < 0f
             right = right || offset > 0f
         }

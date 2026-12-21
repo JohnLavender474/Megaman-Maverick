@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.math.Intersector
 import com.badlogic.gdx.math.MathUtils
+import com.badlogic.gdx.math.Rectangle
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
 import com.maverick.game.engine.GameEngine
@@ -52,6 +53,7 @@ import com.megaman.maverick.game.players.MegaPlayers
 import com.megaman.maverick.game.players.WorldGravity
 import com.megaman.maverick.game.state.GameMode
 import com.megaman.maverick.game.testServices
+import com.megaman.maverick.game.world.body.getBounds
 import com.megaman.maverick.game.world.body.getCenter
 import com.megaman.maverick.game.world.collisions.MegaCollisionHandler
 import com.megaman.maverick.game.world.contacts.MegaContactFilter
@@ -428,17 +430,29 @@ class StarknerRedMovesTest : DescribeSpec({
                 extra = props(ConstKeys.MOVES pairTo "supernova")
             )
             runUntil(starkner, StarknerPhase.MOVE)
+            val blockBounds = GameRectangle(9f * PPM, 2f * PPM, 2f * PPM, 2f * PPM)
+            val blockRectangle = blockBounds.get(Rectangle())
+            var flewIntoBlock = false
             var steps = 0
             while (shards().isEmpty()) {
                 engine.update(FRAME)
                 steps++
                 (steps < 2000) shouldBe true
+                flewIntoBlock = flewIntoBlock || starkner.body.getBounds().overlaps(blockBounds)
             }
 
-            // With no block it takes the diagonal shot from (7.375, 5.375) tiles, through where the block is now.
-            center(starkner).x shouldBe (12f * PPM plusOrMinus 1f)
-            center(starkner).y shouldBe (6f * PPM plusOrMinus 1f)
-            aShardHits(player) shouldBe true
+            // With no block it takes the diagonal shot from (7.375, 5.375) tiles, through where the block is now. It
+            // may stop short of the straight drop from (12, 6) once its down shard passes within the hit radius.
+            flewIntoBlock shouldBe false
+            shards().any { shard ->
+                val position = shard.body.getCenter()
+                val velocity = shard.body.physics.velocity
+                val far = Vector2(position).mulAdd(velocity, 10f)
+                Vector2(player).sub(position).dot(velocity) > 0f &&
+                    Intersector.distanceSegmentPoint(position, far, player) <=
+                    Starkner.SUPERNOVA_AIM_HIT_RADIUS * PPM &&
+                    !Intersector.intersectSegmentRectangle(position, player, blockRectangle)
+            } shouldBe true
         }
 
         it("faces the player through its swell, as it does at rest") {
