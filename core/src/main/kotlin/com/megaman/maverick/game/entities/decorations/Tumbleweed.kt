@@ -27,7 +27,9 @@ import com.megaman.maverick.game.ConstVals
 import com.megaman.maverick.game.MegaServices
 import com.megaman.maverick.game.assets.TextureAsset
 import com.megaman.maverick.game.entities.EntityType
+import com.megaman.maverick.game.entities.MegaGameEntities
 import com.megaman.maverick.game.entities.contracts.MegaGameEntity
+import com.megaman.maverick.game.entities.special.QuickSand
 import com.megaman.maverick.game.entities.special.SandstormZone
 import com.megaman.maverick.game.entities.utils.getStandardEventCullingLogic
 import com.megaman.maverick.game.events.EventType
@@ -42,11 +44,13 @@ import com.megaman.maverick.game.world.push.PushHazardPhase
 import com.megaman.maverick.game.world.push.PushKind
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.pow
+import kotlin.math.sqrt
 
 /**
  * A tumbleweed of a sandstorm: decor with no body. While a storm push hazard is active over the center of the camera
- * view, it rolls with that storm's wind; while none is, it slows to rest on the ground ([SETTLE_DURATION]) and stays
- * there. At a block face it breaks apart: [BREAK_PIECES] pieces cut from its frame bounce back against the wind, turn
+ * view, it rolls with that storm's wind; while none is, it rolls on and slows to rest on the ground
+ * ([SETTLE_DURATION]) and stays there. At a block face, and where it touches a [QuickSand], it breaks apart: [BREAK_PIECES] pieces cut from its frame bounce back against the wind, turn
  * in quarter turns, fall through the terrain and blink, in front of a large slow dust puff that lasts [BREAK_DURATION].
  * Each piece is removed when it leaves the view below or at a side, and the tumbleweed when the puff is over and no
  * piece is left. It reads the floors and the faces from the [StormRoomMap] of its spawn; it does not read the shelters.
@@ -67,7 +71,9 @@ class Tumbleweed(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
             reach = 20f,
             stepUp = 16f
         )
-        const val SETTLE_DURATION = 0.6f
+        const val SETTLE_DURATION = 2f
+        private const val SETTLE_EASE_POWER = 3f
+        private const val QUICK_SAND_DEPTH = 2f
         const val PUFF_FRAMES = 4
         const val BREAK_PUFF_SIZE = 48f
         const val BREAK_PUFF_FRAME_TIME = 0.18f
@@ -168,6 +174,7 @@ class Tumbleweed(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
     private val pieceSpinDirection = FloatArray(BREAK_PIECES)
     private lateinit var map: StormRoomMap
     private val view = GameRectangle()
+    private val sandBounds = GameRectangle()
     private val viewCenter = Vector2()
     private val cullOnLevelReset = getStandardEventCullingLogic(this, objectSetOf(EventType.LEVEL_RESET))
 
@@ -258,8 +265,10 @@ class Tumbleweed(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
         if (!breaking && isOutOfView()) destroy()
     }
 
+    /** After the storm the speed falls off as a cube, so the tumbleweed loses most of its speed at once and then rolls
+     *  slowly to rest; the hop speed falls as the square root of that, so the hops shrink with the speed. */
     private fun roll(delta: Float) {
-        val scale = max(0f, 1f - settleTime / SETTLE_DURATION)
+        val scale = max(0f, 1f - settleTime / SETTLE_DURATION).pow(SETTLE_EASE_POWER)
         rollTime += delta * scale
         val nextX = centerX + wind.value * speed * scale * delta
         if (scale > 0f && map.isBlockAtWorld(nextX + wind.value * DEF.reach, bottomY + DEF.stepUp)) {
@@ -269,11 +278,24 @@ class Tumbleweed(services: MegaServices) : MegaGameEntity(services), ISpritesEnt
         centerX = nextX
         velocityY -= DEF.gravity * delta
         bottomY += velocityY * delta
+        if (isInQuickSand()) {
+            startBreak()
+            return
+        }
         val ground = map.floorTopBelow(centerX, bottomY + DEF.stepUp, view.getHeight())
         if (ground.isNaN() || bottomY > ground) return
         bottomY = ground
-        velocityY = DEF.hopSpeed * scale
+        velocityY = DEF.hopSpeed * sqrt(scale)
         resting = scale == 0f
+    }
+
+    private fun isInQuickSand(): Boolean {
+        val sands = MegaGameEntities.getOfTag(QuickSand.TAG).orderedItems()
+        for (i in 0 until sands.size) {
+            val sand = sands[i] as QuickSand
+            if (sand.body.getBounds(sandBounds).contains(centerX, bottomY - QUICK_SAND_DEPTH)) return true
+        }
+        return false
     }
 
     private fun startBreak() {

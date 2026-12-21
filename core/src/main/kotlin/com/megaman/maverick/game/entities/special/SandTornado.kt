@@ -69,9 +69,13 @@ import com.megaman.maverick.game.world.body.getFeetBlocks
 import com.megaman.maverick.game.world.body.isSensing
 import com.megaman.maverick.game.world.body.isSensingAny
 import com.megaman.maverick.game.world.body.setReceiver
+import kotlin.math.PI
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
+import kotlin.math.sin
 
 class SandTornado(services: MegaServices) : MegaGameEntity(services), IBodyEntity, ICullableEntity, IEventListener {
 
@@ -82,6 +86,7 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), IBodyEntit
         private const val RANDOM_THROW_MAX_Y = 26f
         private const val TOP_RELEASE_BOOST = 4f
         private const val PATROL_SPEED = 2f
+        private const val SINE_FREQUENCY = 0.5f
         private const val GUST_DRIFT_SCALAR = 0.3f
         private const val COLLAPSE_DELAY = 0.3f
         private const val REGRAB_DELAY = 0.5f
@@ -97,6 +102,8 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), IBodyEntit
         private const val THROW_DIRECTION_KEY = "${ConstKeys.THROW}_${ConstKeys.DIRECTION}"
         private const val MIN_X_KEY = "${ConstKeys.MIN}_${ConstKeys.X}"
         private const val MAX_X_KEY = "${ConstKeys.MAX}_${ConstKeys.X}"
+        private const val SINE_AMPLITUDE_KEY = "${ConstKeys.SINE}_${ConstKeys.AMPLITUDE}"
+        private const val SINE_FREQUENCY_KEY = "${ConstKeys.SINE}_${ConstKeys.FREQUENCY}"
         const val BACK_LAYER = "back"
         const val FRONT_LAYER = "front"
         const val PUFF = "puff"
@@ -199,6 +206,8 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), IBodyEntit
     private var patrolHomeX = 0f
     private var patrolDelay = 0f
     private var patrolActiveTime = 0f
+    private var sineAmplitude = 0f
+    private var sineFrequency = 0f
 
     private lateinit var riding: BooleanArray
     private lateinit var flung: BooleanArray
@@ -365,6 +374,9 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), IBodyEntit
         patrolHomeX = column.getX()
         patrolDelay = spawnProps.getOrDefault(ConstKeys.DELAY, 0f, Float::class)
         patrolActiveTime = 0f
+        sineAmplitude = spawnProps.getOrDefault(SINE_AMPLITUDE_KEY, 0f, Float::class) * ConstVals.PPM
+        val frequency = spawnProps.getOrDefault(SINE_FREQUENCY_KEY, SINE_FREQUENCY, Float::class)
+        sineFrequency = if (patrolDelay > 0f) max(1, (patrolDelay * frequency).roundToInt()) / patrolDelay else 0f
     }
 
     private fun learnPhaseOfSpawnedZone() {
@@ -502,12 +514,16 @@ class SandTornado(services: MegaServices) : MegaGameEntity(services), IBodyEntit
         patrolActiveTime = 0f
     }
 
-    /** The column holds still while it is not active. With a [ConstKeys.DELAY], it also holds for that many seconds
-     *  after each rise, so a player can get in before the gust carries it away. */
+    /** The column holds still while it is not active. With a [ConstKeys.DELAY], it also stays near its spawn x for
+     *  that many seconds after each rise, so a player can get in before the gust carries it away. In that time it
+     *  sways [SINE_AMPLITUDE_KEY] tiles to each side. The sway frequency is rounded to whole cycles in the delay, so
+     *  the sway ends at the spawn x moving right, and the patrol goes on from there. */
     private fun updatePatrol(delta: Float) {
         if (!patrols || !active) return
         if (patrolActiveTime < patrolDelay) {
-            patrolActiveTime += delta
+            patrolActiveTime = min(patrolActiveTime + delta, patrolDelay)
+            val phase = 2f * PI.toFloat() * sineFrequency * patrolActiveTime
+            column.setX(patrolHomeX + sineAmplitude * sin(phase))
             return
         }
         var velocityX = patrolSpeed * patrolDirection

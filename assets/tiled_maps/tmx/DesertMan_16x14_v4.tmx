@@ -3852,13 +3852,14 @@
     <property name="throw_y" type="float" value="24"/>
    </properties>
   </object>
-  <object id="1322" name="SandTornado" x="12576" y="1024" width="64" height="512">
+  <object id="1322" name="SandTornado" x="12608" y="1024" width="64" height="512">
    <properties>
     <property name="delay" type="float" value="3"/>
     <property name="lift" type="float" value="2.5"/>
     <property name="max_x" type="object" value="1321"/>
     <property name="min_x" type="object" value="1320"/>
     <property name="mode" value="storm"/>
+    <property name="sine_amplitude" type="float" value="1"/>
     <property name="spawn_room" value="storm_eye"/>
     <property name="spawn_type" value="spawn_room"/>
     <property name="speed" type="float" value="3.65"/>
