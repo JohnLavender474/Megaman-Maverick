@@ -440,6 +440,8 @@ List of creators and the stages in which their artwork is used. Some stages cont
   shard, glitter, glint and beam, the meteor crater, the `StarknerTestTiles` tileset and the `StarfieldTest` background)
   - Made by Claude Fable 5.2, an AI model by [Anthropic](https://www.anthropic.com/claude), directed by the developer
   - Inspired by [Samuel_X7](https://www.deviantart.com/samuelx4): the Starkner sprite that the new frames build on
+  - Inspired by [SamuelX4](https://www.deviantart.com/samuelx4): the rock of the Moon Man tileset, for the
+    `StarknerTestTiles` rock
 
 ### Music
 
